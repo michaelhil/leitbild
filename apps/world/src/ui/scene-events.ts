@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { projectTimelineProgress } from '../core/model/timeline-progress.ts'
 import type { CommandResult, CompiledScene, SceneId, IsoTimestamp, ObjectId, OperationalNotification, OperationalObject, SceneGuidance, SceneExecutionState, SimulationClockState } from '../core/model/index.ts'
-import type { PackRuntimeRealtimeMessage } from '../simulation/protocol.ts'
+import type { PluginRuntimeRealtimeMessage } from '../simulation/protocol.ts'
 import { workspaceIdSchema, type WorkspaceId } from '@leitbild/contracts'
 import {
   procedureRunClosedEventSchema,
@@ -71,7 +71,7 @@ export interface RuntimeRealtimeMessageBatch extends PerspectiveEpochTag {
   readonly sceneId: SceneId
   readonly preparedId?: string
   readonly snapshotSeq: number
-  readonly messages: ReadonlyArray<PackRuntimeRealtimeMessage>
+  readonly messages: ReadonlyArray<PluginRuntimeRealtimeMessage>
 }
 
 export interface RuntimeInputErrorMessage extends PerspectiveEpochTag {
@@ -165,7 +165,7 @@ const parseEventPayload = (value: unknown): SceneEventPayload => {
   }
 }
 
-const parseRealtimeMessage = (value: unknown): PackRuntimeRealtimeMessage => {
+const parseRealtimeMessage = (value: unknown): PluginRuntimeRealtimeMessage => {
   if (!isRecord(value)) throw new Error('invalid runtime realtime message: expected object')
   if (typeof value.type !== 'string' || value.type.trim().length === 0) throw new Error('invalid runtime realtime message: missing type')
   if (typeof value.at !== 'string') throw new Error('invalid runtime realtime message: missing timestamp')

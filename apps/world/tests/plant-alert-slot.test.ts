@@ -136,7 +136,7 @@ describe('plant alerts in the core slot (P4)', () => {
     expect(returned.every(alert => !alert.acknowledged)).toBe(true)
   })
 
-  test('T36: priorities per pack, and no undeclared standing alarm at warning or above at steady state', () => {
+  test('T36: priorities per plugin, and no undeclared standing alarm at warning or above at steady state', () => {
     const distribution = (alerts: ReadonlyArray<AlertState>) => Object.fromEntries(['notice', 'caution', 'warning', 'alarm'].map(priority => [priority, alerts.filter(alert => alert.priority === priority).length]))
     expect(distribution(facts.standing)).toEqual({ notice: 0, caution: 0, warning: 1, alarm: 0 })
     const undeclared = (facts.standing as ReadonlyArray<AlertState>).filter(alert => priorityOrder[alert.priority!] >= priorityOrder.warning && alert.returned !== true

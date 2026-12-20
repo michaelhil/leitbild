@@ -1,4 +1,4 @@
-import type { PhysicalSceneObject, PhysicalSceneScope } from '../../core/packs/scene.ts'
+import type { PhysicalSceneObject, PhysicalSceneScope } from '../../core/plugins/scene.ts'
 import type { PhysicalSceneDescriptor, PhysicalSceneView } from '../map/physical-scene/types.ts'
 import { levelLabel } from './view.ts'
 import { physicalScopeMembers } from '../map/physical-scene/scopes.ts'

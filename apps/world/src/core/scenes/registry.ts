@@ -11,7 +11,7 @@ import { openSceneHistorian, recordedHistoryOf } from '../../features/historian/
 import { createProcedureSourceService,type ProcedureSourceService } from '../../features/procedures/source.ts'
 import { capabilityJsonSchema, isPublicCapability } from '../../simulation/capabilities.ts'
 import { worldCoreCapabilities } from '../../simulation/core-capabilities.ts'
-import type { PackRuntimeAdapter, PackWorkspaceCapability } from '../../simulation/protocol.ts'
+import type { PluginRuntimeAdapter, PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import { createRuntimeHub } from '../../simulation/runtime-hub.ts'
 import type { CompiledScene,IsoTimestamp,SceneRoles,SimulationClockState,SceneEvent,SceneId } from '../model/index.ts'
 import {
@@ -44,7 +44,7 @@ import { createPresentationDelivery, type PresentationDelivery } from '../guides
 import type { GuidePromptEvidenceReader } from '../guides/prompt-evidence.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
 import type { SceneContinuationSeed } from './execution.ts'
-import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
 import { createEngineeringService, type EngineeringService } from '../engineering/service.ts'
 import { isExternalSceneId, lastWrittenMs, sharedScreensOtherScene, sharedScreensRealtimeOnly, type SharedScreensPolicy } from './shared-screens.ts'
 
@@ -189,13 +189,13 @@ export interface SceneRegistry {
   readonly workspaceId: WorkspaceId
   readonly engineering: EngineeringService
   readonly sourceEpoch: (id: SceneId) => Promise<string | null>
-  readonly captureContinuation: (id: SceneId, reads: ReadonlyArray<PackRuntimeQuery>) => Promise<SceneContinuationSeed>
+  readonly captureContinuation: (id: SceneId, reads: ReadonlyArray<PluginRuntimeQuery>) => Promise<SceneContinuationSeed>
   /** Used by the private worker registry only, rooted outside public scene storage. */
   readonly restoreContinuation: (seed: SceneContinuationSeed) => Promise<SceneRuntime>
-  /** What a scene's form is read with here: the library and the installed Packs as its plugins (core/scenes/components.ts). */
+  /** What a scene's form is read with here: the library and the installed plugins as its plugins (core/scenes/components.ts). */
   readonly form: FormGiven
   readonly installedCapabilities: ReadonlyArray<ActiveSimulationCapability>
-  readonly workspaceCapabilities: ReadonlyArray<PackWorkspaceCapability>
+  readonly workspaceCapabilities: ReadonlyArray<PluginWorkspaceCapability>
   readonly create: (config: CreateScene) => Promise<SceneRuntime>
   /**
    * The external scene with this id, ready to join (only where the registry has
@@ -296,12 +296,12 @@ export interface SceneRegistry {
 export const createSceneRegistry = (config: {
   readonly dataDir: string
   readonly workspaceId: WorkspaceId
-  readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
-  readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
+  readonly runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter>
+  readonly workspaceCapabilities?: ReadonlyArray<PluginWorkspaceCapability>
   readonly sceneRuntimeResolver: SceneRuntimeResolver
   /** The prepared scenes (src/scenes), as stored. */
   readonly preparedScenes: ReadonlyArray<StoredScene>
-  /** A stored scene compiled with the installed Packs (core/scenes/compile.ts, compileScene). */
+  /** A stored scene compiled with the installed plugins (core/scenes/compile.ts, compileScene). */
   readonly compileScene: (stored: StoredScene) => Promise<CompiledScene>
   readonly storageBudget?: StorageBudget
   readonly idleRuntimeCloseDelayMs?: number
@@ -346,7 +346,7 @@ export const createSceneRegistry = (config: {
   const storageBudget = config.storageBudget ?? createStorageBudget({ root: config.dataDir })
   const sceneRoot = workspacePaths.scenes
   const pathsOf = (id: SceneId) => scenePaths(sceneRoot, id)
-  // What the form is read with: the component library and the plugins of the installed Packs.
+  // What the form is read with: the component library and the plugins of the installed plugins.
   const form = config.sceneRuntimeResolver.form
   // The prepared scenes, as shipped; a Workspace stores only its own scenes (core/scenes/stored.ts).
   const prepared = createPreparedScenes(config.preparedScenes)
@@ -361,9 +361,9 @@ export const createSceneRegistry = (config: {
   // or execution read of such a scene answers from here, so a page polling it does not read its snapshot each time.
   const standingScenes = new Map<SceneId, StandingScene>()
   const installedCapabilities: ReadonlyArray<ActiveSimulationCapability> = [
-    ...worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
+    ...worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability })),
     ...config.runtimeAdapters.flatMap(adapter =>
-      adapter.capabilities.map(capability => ({ packId: adapter.packId, runtimeId: adapter.id, capability }))),
+      adapter.capabilities.map(capability => ({ pluginId: adapter.pluginId, runtimeId: adapter.id, capability }))),
   ]
 
   const compileValidated = async (stored: StoredScene): Promise<CompiledScene> => {
@@ -379,7 +379,7 @@ export const createSceneRegistry = (config: {
     for (const runtime of resolved.runtimes) {
       const adapter = config.runtimeAdapters.find(adapter => adapter.id === runtime.runtimeId)!
       for (const queryId of adapter.requiredQueries?.(resolved.runtimeConfigByRuntimeId[runtime.runtimeId]) ?? []) {
-        if (available.get(queryId)?.kind !== 'query') throw new z.ZodError([{ code: 'custom', path: ['packs', runtime.packId, 'config'], message: `${runtime.packId} requires an active query provider: ${queryId}` }])
+        if (available.get(queryId)?.kind !== 'query') throw new z.ZodError([{ code: 'custom', path: ['plugins', runtime.pluginId, 'config'], message: `${runtime.pluginId} requires an active query provider: ${queryId}` }])
       }
     }
     for (const cue of compiled.timeline?.cues ?? []) {
@@ -500,7 +500,7 @@ export const createSceneRegistry = (config: {
         ...(capability.schedulable === undefined ? {} : { schedulable: capability.schedulable }),
         inputSchema: capabilityJsonSchema(capability.input),
         outputSchema: capabilityJsonSchema(capability.output),
-        packId: 'world',
+        pluginId: 'world',
         runtimeId: 'world.core',
       })),
       ...activeAdapters.flatMap(adapter => adapter.capabilities.filter(isPublicCapability).map(capability => ({
@@ -513,29 +513,29 @@ export const createSceneRegistry = (config: {
         ...(capability.schedulable === undefined ? {} : { schedulable: capability.schedulable }),
         inputSchema: capabilityJsonSchema(capability.input),
         outputSchema: capabilityJsonSchema(capability.output),
-        packId: adapter.packId,
+        pluginId: adapter.pluginId,
         runtimeId: adapter.id,
       }))),
     ].sort((left, right) => left.id.localeCompare(right.id) || left.runtimeId.localeCompare(right.runtimeId))
     return {
       workspaceId: config.workspaceId,
       preparedId: sceneRuntime.preparedId,
-      activePackIds: [...sceneRuntime.scene.packs],
+      activePluginIds: [...sceneRuntime.scene.plugins],
       runtimes: activeAdapters.map(adapter => ({
         id: adapter.id,
-        packId: adapter.packId,
+        pluginId: adapter.pluginId,
         clock: adapter.clock,
       })).sort((left, right) => left.id.localeCompare(right.id)),
       capabilities,
-      wikiRefs: sceneRuntime.packs.flatMap(pack => pack.knowledge?.wikiRefs ?? []),
+      wikiRefs: sceneRuntime.plugins.flatMap(plugin => plugin.knowledge?.wikiRefs ?? []),
       recording: {
         selections: sceneRuntime.scene.recording,
-        profiles: sceneRuntime.packs.flatMap(pack => {
-          const runtimeId = sceneRuntime.runtimes.find(runtime => runtime.packId === pack.descriptor.id)?.runtimeId
+        profiles: sceneRuntime.plugins.flatMap(plugin => {
+          const runtimeId = sceneRuntime.runtimes.find(runtime => runtime.pluginId === plugin.descriptor.id)?.runtimeId
           if (runtimeId === undefined) return []
-          return (pack.recording?.profiles ?? []).map(profile => ({
+          return (plugin.recording?.profiles ?? []).map(profile => ({
             ...profile,
-            packId: pack.descriptor.id,
+            pluginId: plugin.descriptor.id,
             runtimeId,
           }))
         }),
@@ -583,8 +583,8 @@ export const createSceneRegistry = (config: {
   const executionStoreFor = (id: SceneId) => createExecutionStore(pathsOf(id).execution)
 
   const validateRetainedObjects = (runtime: ResolvedSceneRuntime, objects: ResolvedSceneRuntime['initialObjects']): void => {
-    for (const pack of runtime.packs) {
-      if (pack.validateRetainedObjects) pack.validateRetainedObjects(objects.filter(object => object.packId === pack.descriptor.id))
+    for (const plugin of runtime.plugins) {
+      if (plugin.validateRetainedObjects) plugin.validateRetainedObjects(objects.filter(object => object.pluginId === plugin.descriptor.id))
     }
   }
 
@@ -629,17 +629,17 @@ export const createSceneRegistry = (config: {
   /** What a now began from, checked against the plugins and engines installed now. */
   const resolveBegan = (id: SceneId, began: Began): ResolvedSceneRuntime => {
     const sceneRuntime = config.sceneRuntimeResolver.resolve(began.compiled)
-    const packVersions = new Map(sceneRuntime.packs.map(pack => [pack.descriptor.id, pack.descriptor.version]))
+    const pluginVersions = new Map(sceneRuntime.plugins.map(plugin => [plugin.descriptor.id, plugin.descriptor.version]))
     const installedAdapters = new Map(config.runtimeAdapters.map(adapter => [adapter.id, adapter]))
-    if (JSON.stringify(began.packs.map(pack => pack.id).sort()) !== JSON.stringify(sceneRuntime.packs.map(pack => pack.descriptor.id).sort())) {
-      throw new Error(`Scene resolved Pack set mismatch: ${id}`)
+    if (JSON.stringify(began.plugins.map(plugin => plugin.id).sort()) !== JSON.stringify(sceneRuntime.plugins.map(plugin => plugin.descriptor.id).sort())) {
+      throw new Error(`Scene resolved plugin set mismatch: ${id}`)
     }
     if (JSON.stringify(began.engines.map(engine => engine.id).sort()) !== JSON.stringify(sceneRuntime.runtimes.map(runtime => runtime.runtimeId).sort())) {
-      throw new Error(`Scene resolved Pack Runtime set mismatch: ${id}`)
+      throw new Error(`Scene resolved plugin Runtime set mismatch: ${id}`)
     }
-    for (const pack of began.packs) {
-      if (packVersions.get(pack.id) !== pack.version) {
-        throw new Error(`Scene Pack version mismatch for ${pack.id}: expected ${pack.version}, installed ${packVersions.get(pack.id) ?? 'missing'}`)
+    for (const plugin of began.plugins) {
+      if (pluginVersions.get(plugin.id) !== plugin.version) {
+        throw new Error(`Scene plugin version mismatch for ${plugin.id}: expected ${plugin.version}, installed ${pluginVersions.get(plugin.id) ?? 'missing'}`)
       }
     }
     for (const engine of began.engines) {
@@ -647,8 +647,8 @@ export const createSceneRegistry = (config: {
       if (installed?.version !== engine.version) {
         throw new Error(`Scene runtime version mismatch for ${engine.id}: expected ${engine.version}, installed ${installed?.version ?? 'missing'}`)
       }
-      if (installed.packId !== engine.packId || installed.clock !== engine.clock) {
-        throw new Error(`Scene Pack Runtime contract mismatch for ${engine.id}`)
+      if (installed.pluginId !== engine.pluginId || installed.clock !== engine.clock) {
+        throw new Error(`Scene plugin Runtime contract mismatch for ${engine.id}`)
       }
     }
     return sceneRuntime
@@ -660,11 +660,11 @@ export const createSceneRegistry = (config: {
       at: nowIso(),
       compiled,
       digest: sceneDigest(stored),
-      packs: sceneRuntime.packs.map(pack => ({ id: pack.descriptor.id, version: semanticVersionSchema.parse(pack.descriptor.version) })),
+      plugins: sceneRuntime.plugins.map(plugin => ({ id: plugin.descriptor.id, version: semanticVersionSchema.parse(plugin.descriptor.version) })),
       engines: sceneRuntime.runtimes.map(runtime => {
         const adapter = adaptersById.get(runtime.runtimeId)
-        if (!adapter) throw new Error(`missing Pack Runtime: ${runtime.runtimeId}`)
-        return { id: runtime.runtimeId, version: semanticVersionSchema.parse(adapter.version), packId: runtime.packId, clock: adapter.clock }
+        if (!adapter) throw new Error(`missing plugin Runtime: ${runtime.runtimeId}`)
+        return { id: runtime.runtimeId, version: semanticVersionSchema.parse(adapter.version), pluginId: runtime.pluginId, clock: adapter.clock }
       }),
       epoch: randomUUID(),
     }
@@ -766,11 +766,11 @@ export const createSceneRegistry = (config: {
         if (issue !== null) throw new Error(issue.message)
       }
     }
-    // A restore any active Pack refuses no longer fits (a connected Pack saves its state when it closes).
+    // A restore any active plugin refuses no longer fits (a connected plugin saves its state when it closes).
     if (restoredSnapshot) {
       for (const adapter of config.runtimeAdapters.filter(candidate => sceneRuntime.runtimes.some(runtime => runtime.runtimeId === candidate.id))) {
         if (adapter.refuseRestore === undefined) continue
-        adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.packId === adapter.packId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
+        adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.pluginId === adapter.pluginId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
       }
     }
     const eventLogBytes = await eventLog.sizeBytes()
@@ -803,7 +803,7 @@ export const createSceneRegistry = (config: {
     const id = createConfig.id
     standingScenes.delete(id)
     const { sceneRuntime, eventLog, snapshotStore, runtimeStateStores, restoredSnapshot, restoredEvents, maxEventSeq } = createConfig.saved
-    const interactionHandlers = sceneRuntime.packs.flatMap(pack => pack.interactions?.handlers ?? [])
+    const interactionHandlers = sceneRuntime.plugins.flatMap(plugin => plugin.interactions?.handlers ?? [])
     const interactionHandlerIds = new Set<string>()
     for (const handler of interactionHandlers) {
       if (interactionHandlerIds.has(handler.id)) throw new Error(`duplicate active interaction handler id: ${handler.id}`)
@@ -811,8 +811,8 @@ export const createSceneRegistry = (config: {
     }
     const paths = pathsOf(id)
     const recordingByRuntimeId = Object.fromEntries(sceneRuntime.scene.recording.map(selection => {
-      const runtime = sceneRuntime.runtimes.find(candidate => candidate.packId === selection.packId)
-      if (!runtime) throw new Error(`recording selection has no active Pack Runtime: ${selection.packId}`)
+      const runtime = sceneRuntime.runtimes.find(candidate => candidate.pluginId === selection.pluginId)
+      if (!runtime) throw new Error(`recording selection has no active plugin Runtime: ${selection.pluginId}`)
       return [runtime.runtimeId, selection]
     }))
     const historian = sceneRuntime.scene.recording.length === 0
@@ -898,10 +898,10 @@ export const createSceneRegistry = (config: {
         runtimeCapabilities: installedCapabilities.filter(entry =>
           entry.runtimeId === 'world.core'
           || sceneRuntime.runtimes.some(runtime => runtime.runtimeId === entry.runtimeId)),
-        roleAwarePackIds: sceneRuntime.packs.flatMap(pack => pack.roleAware === true ? [pack.descriptor.id] : []),
+        roleAwarePluginIds: sceneRuntime.plugins.flatMap(plugin => plugin.roleAware === true ? [plugin.descriptor.id] : []),
         procedureSourceService,
-        procedureProvider: object => sceneRuntime.packs.find(pack => pack.descriptor.id === object.packId)?.procedures,
-        packs: sceneRuntime.packs,
+        procedureProvider: object => sceneRuntime.plugins.find(plugin => plugin.descriptor.id === object.pluginId)?.procedures,
+        plugins: sceneRuntime.plugins,
         runtimeStateLoaders: Object.fromEntries(Object.entries(runtimeStateStores).map(([runtimeId, store]) => [runtimeId, store.load])),
         ...(historian === undefined ? {} : { historian }),
       })
@@ -1830,7 +1830,7 @@ export const createSceneRegistry = (config: {
     preview: given => definitionOperations.run(async () => {
       // A preview never passes what a save refuses: it is read and compiled as a save is.
       const compiled = await compileValidated(readGivenScene(given))
-      return scenePreviewFor(compiled, config.sceneRuntimeResolver.resolve(compiled).packs)
+      return scenePreviewFor(compiled, config.sceneRuntimeResolver.resolve(compiled).plugins)
     }),
     storedScene: readScene,
     close,

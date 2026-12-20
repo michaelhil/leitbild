@@ -1,7 +1,7 @@
 // The diagram engine's input and output. The engine lays out any directed
 // flow graph as an orthogonal, P&ID-style drawing on OpenBridge's 24 px grid.
-// It knows nothing about any pack: no kinds, media, partitions or ids have
-// meaning to it. The caller (a pack's topology view, such as the process-plant
+// It knows nothing about any plugin: no kinds, media, partitions or ids have
+// meaning to it. The caller (a plugin's topology view, such as the process-plant
 // mimic) states structure (footprints, ports, partitions, common nodes, bars,
 // text) and rules (a DiagramProfile); the
 // engine returns geometry and a verification report, or the reasons a graph
@@ -109,7 +109,7 @@ export interface DiagramGraph {
 export interface DiagramProfile {
   /**
    * Grid pitch in px (OpenBridge GRID = 24). Symbols, ports and tracks sit on
-   * it; a channel no crossing passes may pack its tracks at half pitch.
+   * it; a channel no crossing passes may plugin its tracks at half pitch.
    */
   readonly grid: number
   /** Px per footprint cell. */

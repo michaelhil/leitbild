@@ -45,7 +45,7 @@
 //   Drift in the surface size is monitored by eyeballing — a single
 //   maintainer can spot bloat in review. A previous attempt at a runtime
 //   token cap (deleted in de6c0d1) and the alternative of a CI budget
-//   test were both rejected: the cap silently dropped pack tools when
+//   test were both rejected: the cap silently dropped plugin tools when
 //   registration order changed, and the CI test creates friction against
 //   every legitimate new tool without solving the real problem
 //   (LLM-correctness regression, which a token count cannot detect).

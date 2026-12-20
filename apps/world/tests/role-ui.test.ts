@@ -35,7 +35,7 @@ import {
 import { fetchScenePresence, joinScene, worldApiErrorCode } from '../src/ui/scene-client.ts'
 import { parseSceneWebSocketMessage } from '../src/ui/scene-events.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
-import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleScene, sidedRoles, sides } from './fixtures/role-scenes.ts'
+import { compileWithRolePlugins, declaredPresets, declaredRoles, openScene, roleScene, sidedRoles, sides } from './fixtures/role-scenes.ts'
 
 const declaration: SceneRoles = { roles: [...declaredRoles], presets: [...declaredPresets] }
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
@@ -181,7 +181,7 @@ describe('per-tab role set', () => {
 
 const object = (id: string, revision = 0): OperationalObject => ({ id, revision } as unknown as OperationalObject)
 
-const compiledRoleScene = async (): Promise<CompiledScene> => await compileWithRolePacks(roleScene)
+const compiledRoleScene = async (): Promise<CompiledScene> => await compileWithRolePlugins(roleScene)
 
 /** Everything a store holds, Maps included, as text to search for ids. */
 const storeText = (stores: SceneScopedStores): string =>
@@ -206,8 +206,8 @@ describe('perspective epochs', () => {
     stores = {
       ...stores,
       selectedControllerId: objectIdSchema.parse('red-1'),
-      packDataRevisions: { fixture: 4 },
-      packPanelSelections: { 'fixture.board': 'red-1' },
+      pluginDataRevisions: { fixture: 4 },
+      pluginPanelSelections: { 'fixture.board': 'red-1' },
       commandFeedback: beginAction(stores.commandFeedback, 'Deleting red-1').feedback,
     }
     expect(storeText(stores)).toContain('red-1')
@@ -228,8 +228,8 @@ describe('perspective epochs', () => {
       clock: { currentTime: '2026-01-01T08:00:00.000Z' } as never,
       selectedControllerId: null,
       seenRevisions: new Map([['blue-1', 1]]),
-      packDataRevisions: {},
-      packPanelSelections: {},
+      pluginDataRevisions: {},
+      pluginPanelSelections: {},
       commandFeedback: { nextActionId: 4, line: { actionId: 3, tone: 'notice', subject: 'Switched to Dispatcher' } },
     })
     // No store of the new perspective holds an id only the old one could see.
@@ -362,8 +362,8 @@ describe('realtime connection in a role scene', () => {
 
 describe('inert in a scene without roles', () => {
   test('the role dialog and the role bar mount only for a scene that declares roles', async () => {
-    expect(sceneRolesOf(await compileWithRolePacks(openScene))).toBeNull()
-    expect(sceneRolesOf(await compileWithRolePacks(roleScene))).toEqual(declaration)
+    expect(sceneRolesOf(await compileWithRolePlugins(openScene))).toBeNull()
+    expect(sceneRolesOf(await compileWithRolePlugins(roleScene))).toEqual(declaration)
     const route = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'routes', 'ControlSurfaceRoute.svelte'), 'utf8')
     const markup = route.slice(route.indexOf('</script>'))
     expect(markup.match(/<RoleBar\b/g)).toHaveLength(1)

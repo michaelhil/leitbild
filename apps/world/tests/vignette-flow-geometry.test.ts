@@ -124,7 +124,7 @@ describe('the drawing\'s key and pipe sizes (W6.7; U-05, U-20, #35)', () => {
     const rcp = section.nodes.find(node => node.id === 'rcpA')!.bindings.find(binding => binding.role === 'running')!
     const observations = [...flowing(section), { ref: rcp.ref, value: 'off', quality: 'good', at, why: 'CMD RUN' } as never]
     const sg = section.nodes.find(node => node.id === 'sgA')!
-    const expected = { key: 'k', objectId: section.objectId, objectLabel: 'Unit', packId: 'process-plant', categoryId: 'unit', group: { objectId: section.objectId }, priority: 'alarm', state: 'active-unack', raised: null,
+    const expected = { key: 'k', objectId: section.objectId, objectLabel: 'Unit', pluginId: 'process-plant', categoryId: 'unit', group: { objectId: section.objectId }, priority: 'alarm', state: 'active-unack', raised: null,
       alert: { id: 'sg-lo-lo', kind: 'alarm', severity: 'critical', message: 'm', raisedAt: at, acknowledged: false, priority: 'alarm', subject: { element: sg.element } }, expected: { after: 'RX TRIP' } } as never
     const keys = legendKeys(flowDrawing(section, observations, [expected], false)).map(key => [key.kind, key.text])
     expect(keys).toEqual([['pipe', 'flow'], ['command', 'command not followed'], ['expected', 'expected after RX TRIP']])

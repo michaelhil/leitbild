@@ -1,6 +1,6 @@
 {
   "ownerRole": "unit",
-  "ownerPackId": "process-plant",
+  "ownerPluginId": "process-plant",
   "includeGraphConnections": true,
   "relatedMembers": [],
   "connections": []

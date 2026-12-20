@@ -3,7 +3,7 @@ import { commandIdSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint } from
 
 /**
  * Plans: every unit holds an ordered list of steps (the stops of its plan)
- * in its `packData` (`orders`). The first step is the one the unit carries
+ * in its `pluginData` (`orders`). The first step is the one the unit carries
  * out (`active`); the steps behind it wait (`queued`). A step that is done
  * or skipped leaves the list: its end shows in the unit's `lastAction`, and
  * a skipped step an actor gave also in a `step_skipped` alert. The head is

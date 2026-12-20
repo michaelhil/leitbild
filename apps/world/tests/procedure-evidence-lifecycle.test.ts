@@ -9,7 +9,7 @@ import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 
 const operator: Actor = { id: actorIdSchema.parse('operator:evidence'), label: 'Evidence operator', role: 'operator' }
 const agent: Actor = { id: actorIdSchema.parse('agent:evidence'), label: 'Evidence reader', role: 'ai_agent' }
@@ -62,7 +62,7 @@ describe('procedure evidence through the real scene and process-plant runtime', 
     })
     const registry = createSceneRegistry({ dataDir, workspaceId,
       sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(), procedureSourceService: source,
+      runtimeAdapters: createTestPluginRuntimeAdapters(), procedureSourceService: source,
     })
     try {
       let runtime = await registry.create({ preparedId: 'test-plant' })

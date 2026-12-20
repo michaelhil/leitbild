@@ -96,7 +96,7 @@ export interface TileFeature {
 }
 
 /**
- * The Pack's tile projection of one sidecar feature: its tile geometries, or the reason it
+ * The plugin's tile projection of one sidecar feature: its tile geometries, or the reason it
  * stays out of the tiles. Exclusion reasons are counted in the dataset manifest.
  */
 export type TileProjection =

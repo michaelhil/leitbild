@@ -1,4 +1,4 @@
-import type { PhysicalPlanPrimitive, PhysicalSceneObject } from '../../core/packs/scene.ts'
+import type { PhysicalPlanPrimitive, PhysicalSceneObject } from '../../core/plugins/scene.ts'
 type Geometry = Exclude<PhysicalPlanPrimitive, { kind: 'text' }>
 type Bounds = PhysicalPlanPrimitive['bounds']
 export type PhysicalPlanPaint = { readonly kind: 'text'; readonly primitive: Extract<PhysicalPlanPrimitive, { kind: 'text' }> } | {

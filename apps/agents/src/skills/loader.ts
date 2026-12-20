@@ -23,7 +23,7 @@ import { join } from 'node:path'
 import { RETIRED_SKILL_MARKER } from './authoring.ts'
 
 export interface Skill {
-  readonly name: string                 // registry key — `<pack>/<raw>` for pack skills, else raw
+  readonly name: string                 // registry key — `<plugin>/<raw>` for plugin skills, else raw
   readonly description: string
   readonly body: string
   readonly tools: ReadonlyArray<string>
@@ -33,8 +33,8 @@ export interface Skill {
   // for the skill detail endpoint and for future runtime consumers.
   readonly allowedToolNames: ReadonlyArray<string>
   readonly dirPath: string
-  readonly pack?: string                // owning pack namespace (pack-scoped skills only)
-  readonly displayName?: string         // unprefixed frontmatter name (pack-scoped only)
+  readonly plugin?: string                // owning plugin namespace (plugin-scoped skills only)
+  readonly displayName?: string         // unprefixed frontmatter name (plugin-scoped only)
 }
 
 export interface SkillStore {
@@ -42,8 +42,8 @@ export interface SkillStore {
   readonly list: () => ReadonlyArray<Skill>
   readonly register: (skill: Skill) => void
   readonly remove: (name: string) => boolean
-  // Bulk removal keyed by pack namespace — used on pack uninstall.
-  readonly removeByPack: (pack: string) => ReadonlyArray<string>
+  // Bulk removal keyed by plugin namespace — used on plugin uninstall.
+  readonly removeByPlugin: (plugin: string) => ReadonlyArray<string>
 }
 
 export const createSkillStore = (): SkillStore => {
@@ -59,10 +59,10 @@ export const createSkillStore = (): SkillStore => {
       skills.set(skill.name, skill)
     },
     remove: (name) => skills.delete(name),
-    removeByPack: (pack) => {
+    removeByPlugin: (plugin) => {
       const removed: string[] = []
       for (const [key, skill] of skills) {
-        if (skill.pack === pack) {
+        if (skill.plugin === plugin) {
           skills.delete(key)
           removed.push(key)
         }
@@ -183,11 +183,11 @@ export interface SkillLoadResult {
 
 // When `namespacePrefix` is set, each skill's registry key becomes
 // `${prefix}/${frontmatter.name}` and any bundled tools under tools/ are
-// registered as pack-owned with the same prefix. The raw frontmatter name
+// registered as plugin-owned with the same prefix. The raw frontmatter name
 // is still validated against `VALID_NAME` — the prefix is applied after.
 export interface LoadSkillsOptions {
   readonly namespacePrefix?: string
-  readonly pack?: string  // forwarded to bundled-tool source meta and Skill.pack
+  readonly plugin?: string  // forwarded to bundled-tool source meta and Skill.plugin
 }
 
 export const loadSkills = async (
@@ -261,17 +261,17 @@ export const loadSkills = async (
       ? `${options.namespacePrefix}/${rawName}`
       : rawName
 
-    // Load bundled tools from tools/ subdir. Pack-scoped skills get
-    // pack-owned tools with the pack's namespace prefix; unscoped skills
+    // Load bundled tools from tools/ subdir. Plugin-scoped skills get
+    // plugin-owned tools with the plugin's namespace prefix; unscoped skills
     // keep the existing skill-bundled pathway.
     const toolsDir = join(dirPath, 'tools')
     let bundledTools: ReadonlyArray<string> = []
     try {
-      const toolResult = options.pack
+      const toolResult = options.plugin
         ? await loadToolDirectory(toolsDir, toolRegistry, {
-            kind: 'pack-owned',
-            pack: options.pack,
-            namespacePrefix: options.pack,
+            kind: 'plugin-owned',
+            plugin: options.plugin,
+            namespacePrefix: options.plugin,
           })
         : await loadToolDirectory(toolsDir, toolRegistry, {
             kind: 'skill-bundled',
@@ -293,7 +293,7 @@ export const loadSkills = async (
       tools: bundledTools,
       allowedToolNames: frontmatter.allowedTools ?? [],
       dirPath,
-      ...(options.pack ? { pack: options.pack, displayName: rawName } : {}),
+      ...(options.plugin ? { plugin: options.plugin, displayName: rawName } : {}),
     }
 
     store.register(skill)
@@ -302,7 +302,7 @@ export const loadSkills = async (
 
   // Do not validate `allowed-tools` against this registry during file loading.
   // The effective tool surface is assembled later and can include Workspace-
-  // bound tools, Pack-gated tools, and built-ins registered after the scan.
+  // bound tools, plugin-gated tools, and built-ins registered after the scan.
   // A load-time comparison therefore reports valid tools as missing. AIAgent
   // performs the authoritative coherence check against the actual per-Room
   // LLM surface immediately before each model call.

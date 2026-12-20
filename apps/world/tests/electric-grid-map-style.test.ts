@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test'
 import { expression, featureFilter, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec'
-import { createActivePackViews } from '../src/core/packs/active-views.ts'
-import { layerIdsMatching } from '../src/core/packs/layer-id-glob.ts'
-import type { PackMapTheme, PackReferenceLayerSpec } from '../src/core/packs/reference-style.ts'
-import { electricGridPackView } from '../src/packs/electric-grid/ui-pack.ts'
+import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
+import { layerIdsMatching } from '../src/core/plugins/layer-id-glob.ts'
+import type { PluginMapTheme, PluginReferenceLayerSpec } from '../src/core/plugins/reference-style.ts'
+import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
 import { gridLiveStateLegend } from '../src/packs/electric-grid/ui/grid-live-layer.ts'
 import { gridMapPalette, gridVoltageClasses, gridVoltageLegend } from '../src/packs/electric-grid/ui/grid-map-palette.ts'
 import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
 import { buildReferenceDatasetLayers, type ReferenceLayerSpec } from '../src/ui/map/reference-layer-factory.ts'
 import { gridNorwayReferenceTileset, gridNorwaySlimReferenceTileset } from './fixtures/grid-norway-reference-manifest.ts'
 
-const themes: ReadonlyArray<PackMapTheme> = ['light', 'dark']
-const built = (theme: PackMapTheme) => buildReferenceDatasetLayers(gridNorwayReferenceTileset, gridNorwayStyle, { theme })
-const layer = (id: string, theme: PackMapTheme = 'light'): ReferenceLayerSpec => {
+const themes: ReadonlyArray<PluginMapTheme> = ['light', 'dark']
+const built = (theme: PluginMapTheme) => buildReferenceDatasetLayers(gridNorwayReferenceTileset, gridNorwayStyle, { theme })
+const layer = (id: string, theme: PluginMapTheme = 'light'): ReferenceLayerSpec => {
   const found = built(theme).layers.find(candidate => candidate.id === `reference:grid-norway:${id}`)
   if (!found) throw new Error(`no grid layer ${id}`)
   return found
@@ -304,25 +304,25 @@ const colorObject = (hex: string) => {
   return { r: expect.closeTo(r, 3), g: expect.closeTo(g, 3), b: expect.closeTo(b, 3), a: 1 }
 }
 
-describe('grid-norway Pack presentation', () => {
+describe('grid-norway plugin presentation', () => {
   test('every grid layer belongs to exactly one layer-group toggle, and every drawn category has one', () => {
-    const groups = (electricGridPackView.presentation.mapLayerGroups ?? []).filter(group => group.layerIdPattern.startsWith('reference:'))
+    const groups = (electricGridPluginView.presentation.mapLayerGroups ?? []).filter(group => group.layerIdPattern.startsWith('reference:'))
     const ids = built('light').layers.map(spec => spec.id)
     for (const id of ids) expect(groups.filter(group => layerIdsMatching([id], group.layerIdPattern).length === 1)).toHaveLength(1)
     for (const group of groups) expect(layerIdsMatching(ids, group.layerIdPattern).length).toBeGreaterThan(0)
-    const drawnCategories = (spec: PackReferenceLayerSpec) => gridNorwayStyle.categories.filter(category => containsToken(spec.filter, category))
+    const drawnCategories = (spec: PluginReferenceLayerSpec) => gridNorwayStyle.categories.filter(category => containsToken(spec.filter, category))
     const covered = new Set(gridNorwayStyle.layersFor({ theme: 'light' }).flatMap(drawnCategories))
     expect([...covered].sort()).toEqual([...gridNorwayStyle.categories].sort())
   })
 
-  test('active Pack views carry the grid style and legend, and reject a dataset without exactly one style', () => {
-    const views = createActivePackViews([electricGridPackView])
+  test('active plugin views carry the grid style and legend, and reject a dataset without exactly one style', () => {
+    const views = createActivePluginViews([electricGridPluginView])
     expect(views.referenceStyles).toEqual([gridNorwayStyle])
     expect(views.referenceDatasetIds).toEqual(['grid-norway'])
     expect(views.presentation.mapLegends).toEqual([gridVoltageLegend, gridLiveStateLegend])
-    const unstyled = { ...electricGridPackView, presentation: { ...electricGridPackView.presentation, referenceStyles: [] } }
-    expect(() => createActivePackViews([unstyled])).toThrow('reference dataset grid-norway with 0 styles')
-    const foreign = { ...electricGridPackView, referenceData: { datasetIds: [] } }
-    expect(() => createActivePackViews([foreign])).toThrow('styles undeclared reference dataset grid-norway')
+    const unstyled = { ...electricGridPluginView, presentation: { ...electricGridPluginView.presentation, referenceStyles: [] } }
+    expect(() => createActivePluginViews([unstyled])).toThrow('reference dataset grid-norway with 0 styles')
+    const foreign = { ...electricGridPluginView, referenceData: { datasetIds: [] } }
+    expect(() => createActivePluginViews([foreign])).toThrow('styles undeclared reference dataset grid-norway')
   })
 })

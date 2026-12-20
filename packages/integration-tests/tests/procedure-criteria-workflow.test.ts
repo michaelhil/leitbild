@@ -10,7 +10,7 @@ import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSc
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
 import { makeStubGateway, makeStubSetup, stubProviderConfig } from '../../../apps/agents/src/api/__fixtures__/stub-gateway.ts'
 import { createDeploymentRuntime } from '../../../apps/agents/src/core/deployment-runtime.ts'
@@ -116,7 +116,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
       moduleState: createWorldModuleState({ dataDir }),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(),
       procedureSourceService: createProcedureSourceService({
         sources: [{ sourceId: 'guarded-fixture', label: 'Guarded workflow fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
         retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge,

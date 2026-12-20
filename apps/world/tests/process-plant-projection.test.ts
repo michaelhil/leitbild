@@ -6,7 +6,7 @@ import {
   createProcessPlantRampRunner,
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
-  processPlantUnitPackDataSchema,
+  processPlantUnitPluginDataSchema,
   projectedProcessPlantUnit,
   type CompiledProcessPlant,
   type ProcessPlantIcLifecycleState,
@@ -21,7 +21,7 @@ guardPlantTests()
 
 const at = '2026-10-14T09:00:00.000Z' as IsoTimestamp
 const builtIn = scenes.find(scene => scene.id === 'test-plant')
-const unit = builtIn?.initialObjects.find(object => object.packId === 'process-plant')
+const unit = builtIn?.initialObjects.find(object => object.pluginId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant persistence fixture has no Plant')
 
 const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'projection', loopCount: 4 }))
@@ -54,7 +54,7 @@ const plantWith = (
 }
 
 const projectionOf = (object: OperationalObject) => {
-  const projection = processPlantUnitPackDataSchema.parse(object.packData).projection
+  const projection = processPlantUnitPluginDataSchema.parse(object.pluginData).projection
   if (projection === undefined) throw new Error('expected a projection')
   return projection
 }
@@ -148,11 +148,11 @@ describe('a Plant\'s projection, which colours it on the map', () => {
 
   test('a projection stored before the mode and the reactor trip were projected still restores', () => {
     const projected = projectedProcessPlantUnit({ object: unit, plant: plantWith(activating(reactorTrip.id)), at, simulationTime: at })
-    const data = processPlantUnitPackDataSchema.parse(projected.packData)
+    const data = processPlantUnitPluginDataSchema.parse(projected.pluginData)
     const { modeLabel, reactorTripped, ...stored } = projectionOf(projected)
     expect(modeLabel).toBe('Power operation')
     expect(reactorTripped).toBe(true)
-    expect(processPlantUnitPackDataSchema.safeParse({ ...data, projection: stored }).success).toBe(true)
+    expect(processPlantUnitPluginDataSchema.safeParse({ ...data, projection: stored }).success).toBe(true)
   })
 
   test('reads the energy its model declares on sources and sinks by variable, at the scene time, as its summary words them', () => {
@@ -168,10 +168,10 @@ describe('a Plant\'s projection, which colours it on the map', () => {
 
   test('a projection stored before the energy readings were projected no longer restores: the owner chose to restart such scenes (14 Oct 2026)', () => {
     const projected = projectedProcessPlantUnit({ object: unit, plant: plantWith(quiet), at, simulationTime: at })
-    const data = processPlantUnitPackDataSchema.parse(projected.packData)
+    const data = processPlantUnitPluginDataSchema.parse(projected.pluginData)
     const { energy, ...stored } = projectionOf(projected)
     expect(energy).toHaveLength(2)
-    expect(processPlantUnitPackDataSchema.safeParse({ ...data, projection: stored }).success).toBe(false)
+    expect(processPlantUnitPluginDataSchema.safeParse({ ...data, projection: stored }).success).toBe(false)
   })
 
   test('names its most challenged critical safety function, and none where its model declares none', () => {

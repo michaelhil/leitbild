@@ -26,7 +26,7 @@ import { findGridIslands } from '../src/packs/electric-grid/runtime/network/isla
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
 import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import { runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
 import type { SceneId } from '../src/core/model/index.ts'
@@ -407,7 +407,7 @@ describe('electric grid N-1 screening', () => {
 
   test('the adapter awaits the asynchronous N-1 answers; every other query still answers synchronously', async () => {
     const scene = scenes.find(candidate => candidate.id === 'test-grid')!
-    const adapter = createLocalElectricGridPackRuntimeAdapter()
+    const adapter = createLocalElectricGridPluginRuntimeAdapter()
     const connection = await adapter.connect({
       sceneId: 'scene-contingency-test' as SceneId,
       scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },

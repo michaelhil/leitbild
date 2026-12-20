@@ -14,7 +14,7 @@ import { distanceToLocation, pairBranchEnds, type ReferenceGeometry, type Termin
 import { splitTerminals } from './way-segments.ts'
 
 // Grid Model v2 → audit graph. Typed structurally against the fields the audit reads, so the
-// Pack's v2 schema type is assignable to it. The v2 schema writes stations as `osm-way-<n>` and
+// plugin's v2 schema type is assignable to it. The v2 schema writes stations as `osm-way-<n>` and
 // way ids as bare numbers; the audit, golden list and curations use OSM's `way/<n>` notation, so
 // both are converted here (strictly). Curated assets name their curation in provenance.sources
 // as `curation:<id>`.

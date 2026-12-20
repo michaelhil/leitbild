@@ -9,13 +9,13 @@
     "Restore offsite power: close one Hasle circuit onto the dead switchyard (dead-bus closing), check that the bays are energised and the Plants draw station service from the grid, then close the remaining five circuits; synchro-check limits the voltage-angle difference across each loop you close.",
     "Restore the grid: raise hydro output until the frequency is back within the ±100 mHz standard range, then reconnect the load that automatic under-frequency shedding cut, one stage at a time, without another under-frequency excursion, and re-arm each stage."
   ],
-  "packs": [
+  "plugins": [
     "process-plant",
     "physical-layout",
     "electric-grid"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "process-plant": {},
     "physical-layout": {},
     "electric-grid": {}
@@ -124,11 +124,11 @@
   },
   "recording": [
     {
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "profileId": "operations"
     },
     {
-      "packId": "electric-grid",
+      "pluginId": "electric-grid",
       "profileId": "operations"
     }
   ],
@@ -425,43 +425,43 @@
   "initialObjects": [
     [
       "halden-1",
-      "45200af7b40a141e6fb69064e3bf1b88704d3bdf03a29586fcab92b6d519796b"
+      "f7c8bee3eaebcd2cf6e632f98c70343d09ad04ffdaa126955b91ecf7949eab20"
     ],
     [
       "halden-2",
-      "5dcf1a410bdc8dc2d720257ff651f1bbd12271c6d75135701732917634966b16"
+      "b3aba81d662592bbe234ba15812d23318c5d322d0d008a3a6ef5ab70134d54df"
     ],
     [
       "halden-3",
-      "643f8a202d70bda6db3f8ffb79cc919c38f4b6ce14e24e503dd61e6fc2552516"
+      "baf7f52382de97e4b0d66f84b68fa2ef05dbce5b86fcc3336f208260ad16a432"
     ],
     [
       "halden-4",
-      "ce1742dd5b10647c5f91165a5e56c6787287c49747e05b39efe2b0bdfdafde44"
+      "2c43152f1c73e418e5e746328352ca958f98910cfab52c6decd96592969244df"
     ],
     [
       "layout-halden-1",
-      "97b7afb6c10665d338111e93ba36f4e9d795bbc167c1e3d694da0ee63049aefe"
+      "a4750dd510bec0b4af87f7a53f5b4a8a8f932dfee26f9e2df028baa9646e19ab"
     ],
     [
       "layout-halden-2",
-      "a1df1e645613132be8b3896b737766a39534d8e654d9bd0677e9bbe6bca6954c"
+      "42ccdaa6b2ebb156373fa84b820bc2c9915c3231c94dd819ee64f6b18acccc15"
     ],
     [
       "layout-halden-3",
-      "7f23988c402a5836ffe0e4d873f8dc6e0871f944bf72d5131f5fced4815d9c09"
+      "2be3d502084444505f54eeba12af96ab66886c2d27207c5375cf8582d2621d82"
     ],
     [
       "layout-halden-4",
-      "c2345cedcf885472bbc4830199ca844bfcfffe3cf982237e7df0dc851ee1d2e2"
+      "a9b67431bca5a8e84fd80a577cb463a0ee6543e0f1f50fc8a262e632874d510a"
     ],
     [
       "halden-four-unit",
-      "8d01bd78c25bc02061b44f51eb73671d8785a5c9604e578bf50fd0c397890346"
+      "ccf38d16dbf617310d6a953d5ed1375ebd29ba3732c10cf0c6e888be30ee3843"
     ],
     [
       "halden-campus",
-      "deb572caebe8f7c07ece17426e4fb32eaf7a9d78ffbbadc32decbcecaf205012"
+      "959b769dfa6c0b8c3a4144cc7724c4d8b6ff942eb6f21ed64205fc610656618a"
     ]
   ]
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema, type AlertState, type Priority } from '../src/core/model/alerts.ts'
-import type { ObjectId, PackId } from '../src/core/model/ids.ts'
+import type { ObjectId, PluginId } from '../src/core/model/ids.ts'
 import type { IsoTimestamp } from '../src/core/model/time.ts'
 import { annunciatorTiles } from '../src/features/displays/alerts/annunciator.ts'
 import { alertRows, raisedWords, stateWords, type AlertObject } from '../src/features/displays/alerts/rows.ts'
@@ -24,7 +24,7 @@ const alert = (id: string, priority: Priority | null, facets: Partial<AlertState
   raisedAt: at(0), acknowledged: false, clock: 'simulation', ...(priority === null ? {} : { priority }), ...facets,
 })
 const object = (id: string, alerts: ReadonlyArray<AlertState>, lifecycle: AlertObject['lifecycle'] = 'active'): AlertObject =>
-  ({ id: id as ObjectId, packId: id.split('-')[0]! as PackId, lifecycle, alerts })
+  ({ id: id as ObjectId, pluginId: id.split('-')[0]! as PluginId, lifecycle, alerts })
 const present = (subject: AlertObject) => ({ label: `Label of ${subject.id}`, categoryId: 'unit' })
 const stripOf = (objects: ReadonlyArray<AlertObject>, maxRows: number): AlertStrip => alertStrip(alertRows(objects, present), { maxRows })
 
@@ -39,7 +39,7 @@ describe('alert rows', () => {
     expect(rows.map(row => [row.key, row.state])).toEqual([
       ['plant-b|b1', 'active-unack'], ['plant-a|a1', 'active-unack'], ['plant-a|a2', 'returned-unack'],
     ])
-    expect(rows[0]).toMatchObject({ objectLabel: 'Label of plant-b', packId: 'plant', categoryId: 'unit' })
+    expect(rows[0]).toMatchObject({ objectLabel: 'Label of plant-b', pluginId: 'plant', categoryId: 'unit' })
   })
 
   test('an alert without a priority keeps priority null ("priority not declared"); a critical one never protects a group', () => {

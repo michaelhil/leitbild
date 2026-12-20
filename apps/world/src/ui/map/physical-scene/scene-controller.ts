@@ -1,5 +1,5 @@
 import { MercatorCoordinate } from 'maplibre-gl'
-import { physicalSceneInitialVisibleLayers, type PackPhysicalScene, type PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import { physicalSceneInitialVisibleLayers, type PluginPhysicalScene, type PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import type { PhysicalLayerEntry } from './layer.ts'
 import { meshBounds, type PhysicalMesh } from './geometry.ts'
 import { boundsCorners, localMercatorMatrix, transform, type Vector3 } from './math.ts'
@@ -16,7 +16,7 @@ import { physicalPlanDrawingBounds } from '../../physical-layout/plan-drawing.ts
 import type { PhysicalViewport, PhysicalViewportRenderer } from './viewport.ts'
 import { defaultPhysicalSceneView, type PhysicalProjectedPointVisitor, type PhysicalSceneControllerOptions, type PhysicalSceneFocus, type PhysicalSceneHighlight, type PhysicalScenePalette, type PhysicalScenePresentation, type PhysicalSceneSource, type PhysicalSceneView, type PhysicalSubjectStyle, type PhysicalViewportFitOptions } from './types.ts'
 
-interface Entry { planSignature?: string; renderRevision: number; source: PhysicalSceneSource; generation: number; viewGeneration: number; scene: PackPhysicalScene | null; prepared: PhysicalPreparedGeometry | null; meshes: ReadonlyArray<PhysicalMesh>; view: PhysicalSceneView; status: ReadonlyMap<string, PhysicalSubjectStyle>; signature: string; state: PhysicalScenePresentation['status']; reason?: string | undefined; loading: boolean; preparing?: boolean; preparationAbort?: AbortController | undefined; eligible: boolean; failure?: string | undefined; scopeId?: string | undefined; preparedLayers?: ReadonlyArray<string> | undefined; requestedLayers?: ReadonlyArray<string> | undefined; layerFailure?: { layerIds: ReadonlyArray<string>; reason: string } | undefined; overview?: { scene: PackPhysicalScene; asset: PhysicalPreparedGeometry } | undefined; overviewPreparing?: boolean; overviewAbort?: AbortController | undefined; overviewFilter?: { key: string; meshes: ReadonlyArray<PhysicalMesh> } | undefined }
+interface Entry { planSignature?: string; renderRevision: number; source: PhysicalSceneSource; generation: number; viewGeneration: number; scene: PluginPhysicalScene | null; prepared: PhysicalPreparedGeometry | null; meshes: ReadonlyArray<PhysicalMesh>; view: PhysicalSceneView; status: ReadonlyMap<string, PhysicalSubjectStyle>; signature: string; state: PhysicalScenePresentation['status']; reason?: string | undefined; loading: boolean; preparing?: boolean; preparationAbort?: AbortController | undefined; eligible: boolean; failure?: string | undefined; scopeId?: string | undefined; preparedLayers?: ReadonlyArray<string> | undefined; requestedLayers?: ReadonlyArray<string> | undefined; layerFailure?: { layerIds: ReadonlyArray<string>; reason: string } | undefined; overview?: { scene: PluginPhysicalScene; asset: PhysicalPreparedGeometry } | undefined; overviewPreparing?: boolean; overviewAbort?: AbortController | undefined; overviewFilter?: { key: string; meshes: ReadonlyArray<PhysicalMesh> } | undefined }
 type Options = Omit<PhysicalSceneControllerOptions, 'map' | 'beforeId'>
 const worldBounds = (anchor: readonly [number, number], bearing: number, bounds: PhysicalSceneBounds): PhysicalSceneBounds => {
   const matrix = localMercatorMatrix(anchor, bearing), points = boundsCorners(bounds).map(p => transform(matrix, p))
@@ -39,7 +39,7 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
   const clearHighlight = (): void => { highlight = null; renderer?.setHighlight(null) }
   const setPlanarity = (value: boolean): void => { const prior = reconcilingCamera; reconcilingCamera = true; try { viewport.setPlanarInspection?.(value) } finally { reconcilingCamera = prior } }
   const syncPlanarity = (): void => setPlanarity(active && cameraOwned && mode === '2d' && [...entries.values()].some(entry => entry.eligible && entry.state === 'ready' && entry.scene?.planDrawing?.views.some(view => view.levelId === entry.view.levelId)))
-  const occurrenceBounds = new WeakMap<PackPhysicalScene['objects'][number], PhysicalSceneBounds>()
+  const occurrenceBounds = new WeakMap<PluginPhysicalScene['objects'][number], PhysicalSceneBounds>()
   const planPlacements = new WeakMap<PhysicalSceneSource['descriptor'], Float64Array>()
   const emptyStatus: ReadonlyMap<string, PhysicalSubjectStyle> = new Map()
   const disposals: NonNullable<ReturnType<PhysicalViewportRenderer['metrics']>>[] = []

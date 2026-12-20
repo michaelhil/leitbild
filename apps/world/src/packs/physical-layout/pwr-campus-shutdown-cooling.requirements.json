@@ -1,6 +1,6 @@
 {
   "ownerRole": "grid",
-  "ownerPackId": "electric-grid",
+  "ownerPluginId": "electric-grid",
   "placement": {
     "anchor": [
       11.48,
@@ -12,7 +12,7 @@
   "relatedMembers": [
     {
       "role": "unit-1",
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "modelRef": "process-plant.pwr.reference",
       "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
       "anchor": [
@@ -22,14 +22,14 @@
       "physicalLayout": {
         "physical": {
           "id": "pwr-full-unit",
-          "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+          "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
         },
         "bearing": 0
       }
     },
     {
       "role": "unit-2",
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "modelRef": "process-plant.pwr.reference",
       "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
       "anchor": [
@@ -39,14 +39,14 @@
       "physicalLayout": {
         "physical": {
           "id": "pwr-full-unit",
-          "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+          "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
         },
         "bearing": 0
       }
     },
     {
       "role": "unit-3",
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "modelRef": "process-plant.pwr.reference",
       "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
       "anchor": [
@@ -56,14 +56,14 @@
       "physicalLayout": {
         "physical": {
           "id": "pwr-full-unit",
-          "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+          "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
         },
         "bearing": 0
       }
     },
     {
       "role": "unit-4",
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "modelRef": "process-plant.pwr.reference",
       "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
       "anchor": [
@@ -73,7 +73,7 @@
       "physicalLayout": {
         "physical": {
           "id": "pwr-full-unit",
-          "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+          "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
         },
         "bearing": 0
       }

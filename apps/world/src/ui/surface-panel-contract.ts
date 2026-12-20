@@ -1,7 +1,7 @@
 import type { SceneRoles } from '../core/model/index.ts'
 
 /**
- * The parts of the surface panel contract that name no browser type, so Pack
+ * The parts of the surface panel contract that name no browser type, so plugin
  * code that lays a panel out or reads its roles can be typechecked and run
  * without a DOM.
  */

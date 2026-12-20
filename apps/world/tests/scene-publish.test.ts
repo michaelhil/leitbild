@@ -25,11 +25,11 @@ test('a scene takes its library\'s values each time it begins: every unit type i
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [supply], runtimeAdapters: assembly.runtimeAdapters,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const began = async (id: SceneId) => (await registry.compiledSceneFor(id)).packConfigs.fieldwork as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
+  const began = async (id: SceneId) => (await registry.compiledSceneFor(id)).pluginConfigs.fieldwork as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
   const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type.label])
 
   // A prepared scene keeps no order of its types: they are a set.

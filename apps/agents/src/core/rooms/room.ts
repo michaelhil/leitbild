@@ -89,9 +89,9 @@ export const createRoom = (
   let paused = false
   let summaryConfig: SummaryConfig = DEFAULT_SUMMARY_CONFIG
   let latestSummary: string | undefined
-  // Definitions and explicit operator actions select the exact Pack set.
-  // Built-in and local contributions are not Packs.
-  let activePacks: ReadonlyArray<string> = []
+  // Definitions and explicit operator actions select the exact plugin set.
+  // Built-in and local contributions are not plugins.
+  let activePlugins: ReadonlyArray<string> = []
   // --- Eligible set: members minus user-muted ---
 
   const computeEligible = (): Set<string> =>
@@ -335,17 +335,17 @@ export const createRoom = (
       members: [...members],
       summaryConfig,
       ...(latestSummary ? { latestSummary } : {}),
-      // Always include: activePacks is the full truth, including the empty
-      // case ("the Room has no active Packs").
-      activePacks: [...activePacks],
+      // Always include: activePlugins is the full truth, including the empty
+      // case ("the Room has no active plugins").
+      activePlugins: [...activePlugins],
     }),
 
-    getActivePacks: (): ReadonlyArray<string> => activePacks,
-    setActivePacks: (ns: ReadonlyArray<string>): void => {
+    getActivePlugins: (): ReadonlyArray<string> => activePlugins,
+    setActivePlugins: (ns: ReadonlyArray<string>): void => {
       const seen = new Set<string>()
       const out: string[] = []
       for (const n of ns) { if (!seen.has(n)) { seen.add(n); out.push(n) } }
-      activePacks = out
+      activePlugins = out
     },
 
     setMuted,
@@ -404,7 +404,7 @@ export const createRoom = (
       }
       if (state.summaryConfig) summaryConfig = state.summaryConfig
       if (state.latestSummary !== undefined) latestSummary = state.latestSummary
-      activePacks = [...state.activePacks]
+      activePlugins = [...state.activePlugins]
     },
   }
 }

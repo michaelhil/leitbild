@@ -1,6 +1,6 @@
-// What an element's faceplate (L2, plan v5 §3, W3.2) shows besides its Pack's
+// What an element's faceplate (L2, plan v5 §3, W3.2) shows besides its plugin's
 // proposal and controls: at most six of the element's readings, its lead
-// values as its Pack judges them each sample (a host's own before its bundled
+// values as its plugin judges them each sample (a host's own before its bundled
 // devices'), and at most three of its own alerts. One sample a second serves
 // every faceplate a drawing has open or pinned: their elements' lead requests
 // in one state, read through World's display routes as the person (a state
@@ -95,7 +95,7 @@ export const readingsOf = (elements: ReadonlyArray<string>, view: VignetteView |
 /**
  * A faceplate's reading rows as the column's lead rows read (value-rows.ts, D-C): value and unit aligned, the chip
  * past a limit, the rate, and the registered 10-min sparkline where the reading has a record. Each is named by its
- * Pack's short label without its element's own name, else by its label without the display's object and that name.
+ * Plugin's short label without its element's own name, else by its label without the display's object and that name.
  */
 export const faceplateRows = (readings: FaceplateReadings, shown: number, context: { readonly title: string; readonly elementId: string; readonly frozen: boolean }): ReadonlyArray<ValueRow> => {
   const values = readings.values.slice(0, shown)

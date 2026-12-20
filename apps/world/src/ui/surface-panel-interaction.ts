@@ -1,6 +1,6 @@
 import type { GeoJsonPoint, IsoTimestamp, ObjectId, OperationalObject, SceneId } from '../core/model/index.ts'
-import type { ActivePackViews } from '../core/packs/active-views.ts'
-import type { PackMapTarget, PackSurfacePanelContribution, PackTargetContext, PackTargetPreview, WorldPackView } from '../core/packs/protocol.ts'
+import type { ActivePluginViews } from '../core/plugins/active-views.ts'
+import type { PluginMapTarget, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview, WorldPluginView } from '../core/plugins/protocol.ts'
 import type { PanelKey } from './keys/panel-key.ts'
 import type { MapCover, PanelRoleSet } from './surface-panel-contract.ts'
 import type { CameraInteraction } from './map/map-camera.ts'
@@ -14,18 +14,18 @@ import type { MapFocusTarget, MapView } from './map-view.ts'
  */
 export interface SurfacePanelInteraction {
   /**
-   * Every map target click while a controller of the panel's own Pack is
+   * Every map target click while a controller of the panel's own plugin is
    * selected; the surface never sends one itself. A controller of another
-   * Pack keeps that Pack's generic targeting and never reaches the panel.
+   * Plugin keeps that plugin's generic targeting and never reaches the panel.
    */
-  readonly onMapTarget?: (controllerId: ObjectId, target: PackMapTarget) => void
+  readonly onMapTarget?: (controllerId: ObjectId, target: PluginMapTarget) => void
   /**
    * The hover preview of a target for such a controller: verb and ETA, or
    * the refusal, answered synchronously from what the panel already holds
-   * (its recommendation cache). It replaces the Pack's describeTarget for
+   * (its recommendation cache). It replaces the plugin's describeTarget for
    * those controllers; null shows no preview.
    */
-  readonly previewMapTarget?: (controllerId: ObjectId, target: PackMapTarget) => PackTargetPreview | null
+  readonly previewMapTarget?: (controllerId: ObjectId, target: PluginMapTarget) => PluginTargetPreview | null
   /** A key the World key router let through; true when the panel handled it. */
   readonly onKey?: (key: PanelKey) => boolean
 }
@@ -141,7 +141,7 @@ export interface SurfacePanelProps {
   /** The screen's projection: for a role, its own view of the scene. */
   readonly objects: ReadonlyArray<OperationalObject>
   readonly mapView: MapView | null
-  /** The newest `pack.data.changed` revision of the panel's Pack (the panel id's first segment). */
+  /** The newest `plugin.data.changed` revision of the panel's plugin (the panel id's first segment). */
   readonly dataRevision: number
   readonly selectedItemId: string | null
   readonly onSelectItem: (itemId: string | null) => void
@@ -168,7 +168,7 @@ export interface SurfacePanelProps {
   /**
    * In a role scene, the roles this screen shows (the role dialog's See boxes;
    * every held role is shown); null in open mode. A display filter only: the
-   * panel may hide its own Pack's objects of roles not shown, never anything
+   * panel may hide its own plugin's objects of roles not shown, never anything
    * the scene's per-side visibility decides.
    */
   readonly seenRoleIds: ReadonlyArray<string> | null
@@ -188,7 +188,7 @@ export interface SurfacePanelProps {
 }
 
 /** A panel connects the handlers its contribution declares, and only those. */
-export const assertPanelInteraction = (panel: PackSurfacePanelContribution, interaction: SurfacePanelInteraction): void => {
+export const assertPanelInteraction = (panel: PluginSurfacePanelContribution, interaction: SurfacePanelInteraction): void => {
   if ((panel.mapTargets === true) !== (interaction.onMapTarget !== undefined)) {
     throw new Error(`Surface panel ${panel.id} ${panel.mapTargets ? 'declares map targets but connects no onMapTarget' : 'connects onMapTarget without declaring map targets'}`)
   }
@@ -201,12 +201,12 @@ export const assertPanelInteraction = (panel: PackSurfacePanelContribution, inte
 }
 
 /**
- * The Pack panels a scene page offers. The scene page offers them all; the map
+ * The plugin panels a scene page offers. The scene page offers them all; the map
  * shown alone (a screen's map surface, `surface-route.ts`) offers none.
  *
  * One exception: the map alone on another site's screen, while a person
  * operates it (`external-screen/greeting.ts`, `use`). That map is the only
- * place its site shows the scene's map, so a click on a Pack's map feature (a
+ * place its site shows the scene's map, so a click on a plugin's map feature (a
  * power line, a generator) opens the feature's panel there as it does on the
  * scene page. Each panel starts closed, whatever its `defaultOpen`: the screen
  * stays the map until such a click, and is the map alone again when the
@@ -214,30 +214,30 @@ export const assertPanelInteraction = (panel: PackSurfacePanelContribution, inte
  * alone routes no orders (`map-target-routing.ts`, `mapAloneClicks`).
  */
 export const surfacePanelsOffered = (
-  panels: ReadonlyArray<PackSurfacePanelContribution>,
+  panels: ReadonlyArray<PluginSurfacePanelContribution>,
   page: { readonly mapAlone: boolean; readonly operatedScreen: boolean },
-): ReadonlyArray<PackSurfacePanelContribution> => {
+): ReadonlyArray<PluginSurfacePanelContribution> => {
   if (!page.mapAlone) return panels
   if (!page.operatedScreen) return []
   return panels.filter(panel => panel.mapTargets !== true).map(panel => ({ ...panel, defaultOpen: false }))
 }
 
-/** The open panel that declares the hook, if any; active Pack views admit at most one per hook. */
+/** The open panel that declares the hook, if any; active plugin views admit at most one per hook. */
 export const openPanelDeclaring = (
-  panels: ReadonlyArray<PackSurfacePanelContribution>,
-  isOpen: (panel: PackSurfacePanelContribution) => boolean,
+  panels: ReadonlyArray<PluginSurfacePanelContribution>,
+  isOpen: (panel: PluginSurfacePanelContribution) => boolean,
   hook: 'mapTargets' | 'keymap',
-): PackSurfacePanelContribution | null =>
+): PluginSurfacePanelContribution | null =>
   panels.find(panel => panel[hook] === true && isOpen(panel)) ?? null
 
 /**
- * The Pack that contributes a surface panel, found by the panel's id: the
- * route holds its active Pack views in deep state, whose proxies differ per
+ * The plugin that contributes a surface panel, found by the panel's id: the
+ * route holds its active plugin views in deep state, whose proxies differ per
  * path, so the same panel reached through two paths is never the same object.
  */
-export const surfacePanelPackId = (packs: ReadonlyArray<WorldPackView>, panel: PackSurfacePanelContribution): string => {
-  const owner = packs.find(pack => pack.ui?.surfacePanels.some(candidate => candidate.id === panel.id) === true)
-  if (!owner) throw new Error(`Surface panel ${panel.id} belongs to no active Pack`)
+export const surfacePanelPluginId = (plugins: ReadonlyArray<WorldPluginView>, panel: PluginSurfacePanelContribution): string => {
+  const owner = plugins.find(plugin => plugin.ui?.surfacePanels.some(candidate => candidate.id === panel.id) === true)
+  if (!owner) throw new Error(`Surface panel ${panel.id} belongs to no active plugin`)
   return owner.descriptor.id
 }
 
@@ -249,17 +249,17 @@ export const surfacePanelPackId = (packs: ReadonlyArray<WorldPackView>, panel: P
  */
 export const startingControllerId = (
   objects: ReadonlyArray<OperationalObject>,
-  pack: Pick<ActivePackViews, 'targeting' | 'surfacePanels'>,
-  context: PackTargetContext,
-  isOpen: (panel: PackSurfacePanelContribution) => boolean,
+  plugin: Pick<ActivePluginViews, 'targeting' | 'surfacePanels'>,
+  context: PluginTargetContext,
+  isOpen: (panel: PluginSurfacePanelContribution) => boolean,
 ): ObjectId | null => {
-  if (openPanelDeclaring(pack.surfacePanels, isOpen, 'mapTargets') !== null) return null
-  return objects.find(object => pack.targeting?.isController(object, context) === true)?.id ?? null
+  if (openPanelDeclaring(plugin.surfacePanels, isOpen, 'mapTargets') !== null) return null
+  return objects.find(object => plugin.targeting?.isController(object, context) === true)?.id ?? null
 }
 
-/** The camera gestures the map keeps on: each is off only when an active Pack switches it off. */
-export const mapCameraInteractionFor = (packs: ReadonlyArray<WorldPackView>): CameraInteraction => {
-  const declared = packs.flatMap(pack => pack.ui?.mapInteraction ? [pack.ui.mapInteraction] : [])
+/** The camera gestures the map keeps on: each is off only when an active plugin switches it off. */
+export const mapCameraInteractionFor = (plugins: ReadonlyArray<WorldPluginView>): CameraInteraction => {
+  const declared = plugins.flatMap(plugin => plugin.ui?.mapInteraction ? [plugin.ui.mapInteraction] : [])
   return {
     doubleClickZoom: !declared.some(interaction => interaction.doubleClickZoom === false),
     keyboard: !declared.some(interaction => interaction.keyboard === false),
@@ -268,16 +268,16 @@ export const mapCameraInteractionFor = (packs: ReadonlyArray<WorldPackView>): Ca
 }
 
 /** Whether the surface starts with the control rail collapsed. */
-export const railStartsCollapsed = (packs: ReadonlyArray<WorldPackView>): boolean =>
-  packs.some(pack => pack.ui?.surfaceLayout?.railCollapsed === true)
+export const railStartsCollapsed = (plugins: ReadonlyArray<WorldPluginView>): boolean =>
+  plugins.some(plugin => plugin.ui?.surfaceLayout?.railCollapsed === true)
 
 /**
  * Whether a surface panel is open: what this tab chose for it, else the
  * panel's declared `defaultOpen`. A panel the tab never touched opens as its
- * Pack declares, so a Pack whose only list and map-target handler is its
+ * Plugin declares, so a plugin whose only list and map-target handler is its
  * panel (Fieldwork) is usable without first finding it under the rail's Tools.
  */
-export const surfacePanelIsOpen = (panel: Pick<PackSurfacePanelContribution, 'id' | 'defaultOpen'>, chosen: Readonly<Record<string, boolean>>): boolean =>
+export const surfacePanelIsOpen = (panel: Pick<PluginSurfacePanelContribution, 'id' | 'defaultOpen'>, chosen: Readonly<Record<string, boolean>>): boolean =>
   chosen[panel.id] ?? panel.defaultOpen
 
 /**
@@ -288,6 +288,6 @@ export const surfacePanelIsOpen = (panel: Pick<PackSurfacePanelContribution, 'id
  */
 export const armedPanelStays = (
   panelId: string,
-  openMapTargetPanel: Pick<PackSurfacePanelContribution, 'id'> | null,
+  openMapTargetPanel: Pick<PluginSurfacePanelContribution, 'id'> | null,
   targetings: Readonly<Record<string, MapTargeting | null>>,
 ): boolean => openMapTargetPanel?.id === panelId && targetings[panelId] != null

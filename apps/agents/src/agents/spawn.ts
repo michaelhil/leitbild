@@ -15,7 +15,7 @@ import type { LLMProvider } from '../core/types/llm.ts'
 import type { LLMService } from '../llm/llm-service.ts'
 import type { MessageTarget } from '../core/types/messaging.ts'
 import type { Tool, ToolContext, ToolDefinition, ToolExecutor, ToolRegistry, ToolResult } from '../core/types/tool.ts'
-import { owningPackFor } from '../core/types/tool-pack.ts'
+import { owningPluginFor } from '../core/types/tool-plugin.ts'
 import { createAIAgent } from './ai-agent.ts'
 import type { AgentProgress, AgentTurnStart, Decision } from './ai-agent.ts'
 import { createToolModelContext } from './tool-model-context.ts'
@@ -41,7 +41,7 @@ interface AgentToolContextRef {
 // --- Tool executor ---
 
 // Tool access has two explicit dimensions: the Agent's exact tool selection
-// and, for Pack-owned tools only, the Room's active Pack set.
+// and, for plugin-owned tools only, the Room's active plugin set.
 
 export const createToolExecutor = (
   registry: ToolRegistry,
@@ -66,7 +66,7 @@ export const createToolExecutor = (
       : context
 
     // Two access gates: Agent Tool Selection and, where applicable, Room
-    // Pack activation. NO skill-level whitelist: skill
+    // plugin activation. NO skill-level whitelist: skill
     // `allowed-tools` is documentary only (see README + ai-agent.ts
     // coherence check). Earlier versions of this executor enforced
     // the skill whitelist at runtime — that contradicted the README,
@@ -114,7 +114,7 @@ export const createToolExecutor = (
       // Rejections name the exact dimension that needs changing. The operator's mental
       // model is "I see this tool in the inspector → it should work." When
       // it doesn't, the message must name what to change: the agent's
-      // allowlist OR the room's pack activation.
+      // allowlist OR the room's plugin activation.
       if (!allowed.has(call.tool)) {
         results.push(retainOutcome({ success: false, error: `Tool "${call.tool}" is not in this Agent's tool selection` }))
         continue
@@ -140,9 +140,9 @@ export const createToolExecutor = (
           if (roomId !== undefined && getRoomActivation !== undefined && room === undefined) {
             return retainOutcome({ success: false, error: `Room "${roomId}" is unavailable; no tool was dispatched` })
           }
-          const owningPack = owningPackFor(entry)
-          if (owningPack !== undefined && room !== undefined && !room.getActivePacks().includes(owningPack)) {
-            return retainOutcome({ success: false, error: `Tool "${call.tool}" belongs to Pack "${owningPack}", which is not active in this Room` })
+          const owningPlugin = owningPluginFor(entry)
+          if (owningPlugin !== undefined && room !== undefined && !room.getActivePlugins().includes(owningPlugin)) {
+            return retainOutcome({ success: false, error: `Tool "${call.tool}" belongs to plugin "${owningPlugin}", which is not active in this Room` })
           }
           let result: ToolResult
           dispatched = true
@@ -188,7 +188,7 @@ export const createToolExecutor = (
 
 // Test seam — executor isn't part of the public spawn API but is the
 // load-bearing piece for the two-gate tool access check (agent's spawn-time
-// allowlist + per-room pack activation). Exported so tests can construct
+// allowlist + per-room plugin activation). Exported so tests can construct
 // an executor directly without standing up an agent.
 export const __testSeam = { createToolExecutor }
 
@@ -201,13 +201,13 @@ export interface AgentToolSupport {
   readonly toolExecutor?: ToolExecutor
   // Static tool definitions — the maximal set across all rooms. Used as a
   // fallback when no resolver is wired (tests, MCP-only mode).
-  // Pack-aware spawns also set resolveToolDefinitions, which the
+  // Plugin-aware spawns also set resolveToolDefinitions, which the
   // agent prefers per eval.
   readonly toolDefinitions?: ReadonlyArray<ToolDefinition>
   // Per-eval tool surface resolver. Filters definitions + executor allow-set
-  // by the active packs in `roomId`. Unknown rooms expose no tools.
+  // by the active plugins in `roomId`. Unknown rooms expose no tools.
   //
-  // The LLM sees only selected tools whose owning Packs are active.
+  // The LLM sees only selected tools whose owning plugins are active.
   readonly resolveToolDefinitions?: (roomId: string) => ReadonlyArray<ToolDefinition> | null
 }
 
@@ -217,11 +217,11 @@ const warnMissingTools = (agentName: string, requested: ReadonlyArray<string>, r
     console.warn(`[spawn] Agent "${agentName}": tools not found in registry: ${missing.join(', ')}`)
 }
 
-// Resolves a room → pack-activation view. Used by the per-eval tool surface
-// resolver to filter the static tool list down to tools whose owning pack is
+// Resolves a room → plugin-activation view. Used by the per-eval tool surface
+// resolver to filter the static tool list down to tools whose owning plugin is
 // active in the current room. An unknown room exposes no tools.
 export type GetRoomActivation = (roomId: string) =>
-  | { readonly getActivePacks: () => ReadonlyArray<string> }
+  | { readonly getActivePlugins: () => ReadonlyArray<string> }
   | undefined
 
 // Build tool support — always uses native tool calling.
@@ -230,9 +230,9 @@ export type GetRoomActivation = (roomId: string) =>
 // after edits and tool refresh. Tool-authored prompts remain independent.
 //
 // `getRoomActivation`, when provided, enables the per-room tool-surface
-// filter (the bloat fix): the resolver reads the room's active packs and
-// the LLM only sees definitions owned by those packs. Without it, the
-// behavior is unchanged from pre-pack days.
+// filter (the bloat fix): the resolver reads the room's active plugins and
+// the LLM only sees definitions owned by those plugins. Without it, the
+// behavior is unchanged from pre-plugin days.
 export const buildToolSupport = async (
   toolNames: ReadonlyArray<string>,
   registry: ToolRegistry,
@@ -376,9 +376,9 @@ export interface SpawnOptions {
     | { systemDoc: string; dialogue: ReadonlyArray<{ speaker: string; content: string }> }
     | undefined
   readonly onEvalEvent?: import('../core/types/agent-eval.ts').OnEvalEvent
-  // Per-room pack-activation resolver. When provided, the LLM tool surface
-  // is filtered per eval to tools owned by packs active in the trigger
-  // room. Built-in and authored tools have no Pack owner. This is the structural
+  // Per-room plugin-activation resolver. When provided, the LLM tool surface
+  // is filtered per eval to tools owned by plugins active in the trigger
+  // room. Built-in and authored tools have no plugin owner. This is the structural
   // fix for tool-context bloat — without it, every agent sees every tool
   // the registry has registered.
   readonly getRoomActivation?: GetRoomActivation

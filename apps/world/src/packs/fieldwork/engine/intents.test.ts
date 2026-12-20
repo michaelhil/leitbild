@@ -40,7 +40,7 @@ describe('Fieldwork same-side linkage', () => {
   test('canonical objects that commit a unit across sides are refused as a whole', async () => {
     const state = await run(await sidedState(), send(['n1'], { taskId: 'nt' }))
     const objects = engineObjects(state, () => ({ at: new Date(start).toISOString() as IsoTimestamp, provenance: { source: 'simulator' } }))
-    const tampered = objects.map(object => object.id === 'nt' ? { ...object, packData: { ...(object.packData as object), side: 'south' } } : object)
+    const tampered = objects.map(object => object.id === 'nt' ? { ...object, pluginData: { ...(object.pluginData as object), side: 'south' } } : object)
     expect(() => readEngineState({ config, sides: ['north', 'south'], objects: tampered, runtime: runtimeStateOf(state) })).toThrow('cannot be committed')
     expect(readEngineState({ config, sides: ['north', 'south'], objects, runtime: runtimeStateOf(state) }).units.get('n1')?.taskId).toBe('nt')
   })

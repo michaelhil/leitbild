@@ -9,15 +9,15 @@ import { join } from 'node:path'
 import type { SceneId } from '../src/core/model/index.ts'
 import { sceneDigest, givenSceneOf, isSceneFormRefusal, scenePaths } from '../src/core/scenes/stored.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { fixtureCommandIds, fixturePackId } from './fixtures/fixture-pack.ts'
+import type { PluginRuntimeAdapter } from '../src/simulation/protocol.ts'
+import { fixtureCommandIds, fixturePluginId } from './fixtures/fixture-plugin.ts'
 import { testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const folders: string[] = []
 afterEach(async () => { for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true }) })
 
-const registryIn = (dataDir: string, workspaceId: WorkspaceId, runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = createTestPackRuntimeAdapters()) =>
+const registryIn = (dataDir: string, workspaceId: WorkspaceId, runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter> = createTestPluginRuntimeAdapters()) =>
   createSceneRegistry({ dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters })
 const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenes-stored-'))
@@ -99,7 +99,7 @@ test('arranging over a record written since it was read is refused, and so is an
 
 test('events of one second play in the order they are written: swapped, they are another scene; the order of other words says nothing', async () => {
   const { registry } = await setup()
-  const said = (text: string) => ({ at: 1, do: [{ tell: 'announce', by: fixturePackId, with: { text } }] })
+  const said = (text: string) => ({ at: 1, do: [{ tell: 'announce', by: fixturePluginId, with: { text } }] })
   const events = { b: said('b'), a: said('a') }, at = (order: object) => ({ told: {}, arranged: { ...own.arranged, events: order } }) as typeof own
   try {
     const made = await registry.create({ scene: at(events), paused: true }), stored = (await registry.storedScene(made.id))!
@@ -163,7 +163,7 @@ test('a now saved by an engine of another version begins again from its beginnin
   await advanced(registry, made.id, 1)
   await registry.shutdown()
   // The next release ships the fixture's engine at another version.
-  const later = registryIn(dataDir, workspaceId, createTestPackRuntimeAdapters().map(adapter => adapter.packId === fixturePackId ? { ...adapter, version: '9.9.9' } : adapter))
+  const later = registryIn(dataDir, workspaceId, createTestPluginRuntimeAdapters().map(adapter => adapter.pluginId === fixturePluginId ? { ...adapter, version: '9.9.9' } : adapter))
   try {
     const now = await later.load(made.id)
     expect(Date.parse(now.snapshot().clock!.currentTime) - Date.parse(response.conditions.date!)).toBeLessThan(1_000)

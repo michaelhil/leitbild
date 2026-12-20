@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { SHARED_SCREENS } from '../src/core/scenes/shared-screens.ts'
 import { sceneIdSchema, type SimulationClockState, type SceneId } from '../src/core/model/index.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // Each playing demo scene's step held World's one thread 72-127 ms a second, and a scene played as long as any page held
 // its socket, a tab nobody looked at included. A shared-screens scene none of whose screens is in sight now holds its
@@ -29,7 +29,7 @@ const withRegistry = async (work: (registry: SceneRegistry) => Promise<void>): P
   const registry = createSceneRegistry({
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     idleRuntimeCloseDelayMs: -1,
     sharedScreens: { ...SHARED_SCREENS, unwatchedHoldDelayMs: HOLD_MS },
   })

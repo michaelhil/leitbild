@@ -1,4 +1,4 @@
-import type {PhysicalSceneBounds} from '../../../src/core/packs/scene.ts'
+import type {PhysicalSceneBounds} from '../../../src/core/plugins/scene.ts'
 import type {PhysicalSpatialIndex} from '../../../src/ui/map/physical-scene/spatial-index.ts'
 
 /** Test-only standard centroid-midpoint prototype. Atomic leaves express the

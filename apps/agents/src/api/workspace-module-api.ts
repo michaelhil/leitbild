@@ -31,7 +31,7 @@ import type { WorkspaceRuntimeRegistry } from '../core/workspaces/runtime-regist
 import { agentsActivity } from '../core/workspaces/workspace-activity.ts'
 import { workspaceModulePaths } from '../core/paths.ts'
 import { loadWorkspaceModuleSnapshots } from '../core/storage/module-snapshots.ts'
-import { roomPacksInputSchema } from '../packs/activation.ts'
+import { roomPluginsInputSchema } from '../plugins/activation.ts'
 import { isPeopleCapabilityId } from '../core/people/people-capability-ids.ts'
 import { invokePeopleCapability, peopleCapabilityDescriptors } from './people-capabilities.ts'
 
@@ -279,7 +279,7 @@ const roomDefinitionSections = (definition: RoomDefinition) => [{
     assistance: definition.assistance ?? null,
     prompt: definition.room.prompt ?? null,
     deliveryMode: definition.room.deliveryMode,
-    packs: definition.room.packs,
+    plugins: definition.room.plugins,
   },
 }, {
   id: 'configured-agents',
@@ -316,35 +316,35 @@ const parseRoomDefinitionWrite = (runtime: AgentsWorkspaceRuntime, raw: unknown)
 const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorkspaceRuntime; library: RoomDefinitionLibrary; flush: () => Promise<void> }, Response>(AGENTS_MODULE_ID, [
   {
     descriptor: {
-      id: 'agents.packs.list', moduleId: AGENTS_MODULE_ID,
-      kind: 'query', scope: { kind: 'workspace' }, title: 'List installed Agent Packs',
-      description: 'Lists exact installed and bundled Pack IDs available for agents.room.packs.set. Installation and per-Room activation are separate; this does not activate anything.',
+      id: 'agents.plugins.list', moduleId: AGENTS_MODULE_ID,
+      kind: 'query', scope: { kind: 'workspace' }, title: 'List installed Agent plugins',
+      description: 'Lists exact installed and bundled plugin IDs available for agents.room.plugins.set. Installation and per-Room activation are separate; this does not activate anything.',
       risk: 'read', idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema), outputSchema: { type: 'object' },
     },
     invoke: async ({ runtime }, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      return json({ result: { packs: runtime.packCatalog.list().map(pack => ({
-        id: pack.id, title: pack.descriptor.name, description: pack.descriptor.description, deployment: pack.deployment,
+      return json({ result: { plugins: runtime.pluginCatalog.list().map(plugin => ({
+        id: plugin.id, title: plugin.descriptor.name, description: plugin.descriptor.description, deployment: plugin.deployment,
       })) } })
     },
   },
   {
     descriptor: {
-      id: 'agents.room.packs.set', moduleId: AGENTS_MODULE_ID,
+      id: 'agents.room.plugins.set', moduleId: AGENTS_MODULE_ID,
       kind: 'command', scope: { kind: 'resource', resourceType: 'agents.room' },
-      title: 'Set Room Packs',
-      description: 'Replaces the installed Packs active in this Room. Read the current list with agents.room.read. Activation does not install Packs or select tools for an Agent. New tool invocations use the current activation; already admitted work may finish.',
+      title: 'Set Room plugins',
+      description: 'Replaces the installed plugins active in this Room. Read the current list with agents.room.read. Activation does not install plugins or select tools for an Agent. New tool invocations use the current activation; already admitted work may finish.',
       risk: 'write', idempotent: true,
-      inputSchema: z.toJSONSchema(roomPacksInputSchema),
-      outputSchema: z.toJSONSchema(roomPacksInputSchema),
+      inputSchema: z.toJSONSchema(roomPluginsInputSchema),
+      outputSchema: z.toJSONSchema(roomPluginsInputSchema),
     },
     invoke: async ({ runtime, flush }, invocation) => {
-      const input = roomPacksInputSchema.parse(invocation.input)
-      const result = runtime.setRoomPacks(requireResourceId(invocation, 'agents.room'), input.activePacks)
+      const input = roomPluginsInputSchema.parse(invocation.input)
+      const result = runtime.setRoomPlugins(requireResourceId(invocation, 'agents.room'), input.activePlugins)
       if (!result.ok) return apiError(result.code === 'room_not_found' ? 404 : 400, result.code, result.message)
       await flush()
-      return json({ result: { activePacks: result.activePacks } })
+      return json({ result: { activePlugins: result.activePlugins } })
     },
   },
   {
@@ -701,7 +701,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
       kind: 'query',
       scope: { kind: 'definition', definitionType: ROOM_DEFINITION_TYPE },
       title: 'Inspect Room Definition',
-      description: 'Shows the exact Room Definition configuration, agent personas, Packs, tools, and Prompt Deck.',
+      description: 'Shows the exact Room Definition configuration, agent personas, plugins, tools, and Prompt Deck.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema),
@@ -875,7 +875,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
   {
     descriptor: {
       id: 'agents.agent.configuration.update', moduleId: AGENTS_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'agents.agent' },
-      title: 'Update Agent configuration', description: 'Validates and saves exact Profile changes against expectedRevision from configuration.read. Null clears optional reasoning, history-token budget or tool check-in. Changes apply next turn; every new tool dispatch still obeys live ownership, Room Pack and scope restrictions. This does not administer Room scope, credentials or codegen policy.',
+      title: 'Update Agent configuration', description: 'Validates and saves exact Profile changes against expectedRevision from configuration.read. Null clears optional reasoning, history-token budget or tool check-in. Changes apply next turn; every new tool dispatch still obeys live ownership, Room plugin and scope restrictions. This does not administer Room scope, credentials or codegen policy.',
       risk: 'write', idempotent: false, inputSchema: z.toJSONSchema(agentConfigurationUpdateSchema), outputSchema: { type: 'object' },
     },
     invoke: async ({ runtime }, invocation) => {

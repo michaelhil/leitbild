@@ -86,7 +86,7 @@ export interface AIAgentOptions {
   readonly toolExecutor?: ToolExecutor
   readonly toolDefinitions?: ReadonlyArray<ToolDefinition>
   // Per-eval tool-surface resolver — when provided, the agent calls this
-  // before each LLM request and the model sees only pack-filtered tools for
+  // before each LLM request and the model sees only plugin-filtered tools for
   // the trigger room. Returns null when the room is unknown (agent falls
   // back to the static toolDefinitions). See spawn.ts AgentToolSupport.
   readonly resolveToolDefinitions?: (roomId: string) => ReadonlyArray<ToolDefinition> | null
@@ -102,7 +102,7 @@ export interface AIAgentOptions {
   readonly getSkills?: (skillNames: ReadonlyArray<string>, roomId: string) => string
   // Structured access to the same skill set getSkills() formats, so the
   // pre-LLM coherence check can compare declared tools against the actual
-  // surface. Returns selected skills after the Room Pack availability gate,
+  // surface. Returns selected skills after the Room plugin availability gate,
   // with their `allowed-tools` frontmatter declarations.
   readonly getActiveSkillsDeclarations?: (skillNames: ReadonlyArray<string>, roomId: string) => ReadonlyArray<{
     readonly name: string
@@ -371,7 +371,7 @@ export const createAIAgent = (
         if (effectiveToolDefs === undefined) continue // Disabled tools do not invalidate documentary dependencies.
         const missing = skill.declaredTools.filter(tool => !surfaceNames.has(tool))
         if (missing.length > 0) emit({ kind: 'warning',
-          message: `Skill "${skill.name}" declares tools not in the LLM surface: ${missing.join(', ')}. Check pack activation in this room.` })
+          message: `Skill "${skill.name}" declares tools not in the LLM surface: ${missing.join(', ')}. Check plugin activation in this room.` })
       }
     }
     if (!cm.isEpochCurrent(epoch) || signal.aborted) return undefined

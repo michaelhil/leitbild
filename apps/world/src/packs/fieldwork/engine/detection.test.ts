@@ -125,7 +125,7 @@ describe('Fieldwork detection', () => {
       expect(Object.keys(track).sort()).toEqual(['fix', 'id', 'label', 'side', 'subjectId', 'tier', 'type', ...(track.identity === undefined ? [] : ['identity'])].sort())
       const subject = state.units.get(track.subjectId)!
       const object = trackObject(track, state.combat.sightings.get(track.id)!, stamp)
-      expect(Object.keys(object).sort()).toEqual(['alerts', 'audience', 'id', 'kind', 'label', 'lifecycle', 'operational', 'packData', 'packId', 'provenance', 'revision', 'spatial', 'timestamps'])
+      expect(Object.keys(object).sort()).toEqual(['alerts', 'audience', 'id', 'kind', 'label', 'lifecycle', 'operational', 'pluginData', 'pluginId', 'provenance', 'revision', 'spatial', 'timestamps'])
       expect(object.audience).toEqual([blue])
       expect(object.kind).toBe('observation')
       expect(Object.keys(object.spatial).sort()).toEqual(['frame', 'position'])
@@ -135,8 +135,8 @@ describe('Fieldwork detection', () => {
       expect(object.tasking).toBeUndefined()
       expect(object.telemetry).toBeUndefined()
       expect(object.context).toBeUndefined()
-      const data = trackDataSchema.parse(object.packData)
-      expect(Object.keys(object.packData as object).sort()).toEqual(['fix', 'tier', 'type', ...(data.identity === undefined ? [] : ['identity'])].sort())
+      const data = trackDataSchema.parse(object.pluginData)
+      expect(Object.keys(object.pluginData as object).sort()).toEqual(['fix', 'tier', 'type', ...(data.identity === undefined ? [] : ['identity'])].sort())
       if (data.tier === 'contact') expect(data.identity).toBeUndefined()
       else expect(Object.keys(data.identity!).sort()).toEqual(['icon', 'rangeM', 'side', 'typeLabel'])
       // Nothing of the unit's own id, label, phase, integrity or values reaches the track.

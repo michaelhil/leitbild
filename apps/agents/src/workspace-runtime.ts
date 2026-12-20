@@ -25,7 +25,7 @@ import { createWorkspaceSettings, type WorkspaceSettings } from './core/workspac
 import { createBookmarkStore, type BookmarkStore, type OnBookmarksChanged } from './core/workspaces/bookmark-store.ts'
 import type { SummaryScheduler, SummaryTarget } from './core/summaries/summary-scheduler.ts'
 import { createSummaryEngine } from './core/summaries/summary-engine.ts'
-import { effectiveActivePackSet, type RoomPacksResult } from './packs/activation.ts'
+import { effectiveActivePluginSet, type RoomPluginsResult } from './plugins/activation.ts'
 import { createSummaryScheduler } from './core/summaries/summary-scheduler.ts'
 import { createTriggerScheduler, type TriggerScheduler } from './core/triggers/scheduler.ts'
 import type { OnEvalEvent } from './core/types/agent-eval.ts'
@@ -54,7 +54,7 @@ import { createRoomOperations } from './core/room-operations.ts'
 import {
   // RoomDirectory-bound built-ins (registered into the per-Workspace overlay).
   // Process-wide built-ins (createPassTool, createGetTimeTool, createWebTools,
-  // createTestToolTool, createListSkillsTool and Pack Manager adapters) live in deployment.sharedToolRegistry —
+  // createTestToolTool, createListSkillsTool and plugin Manager adapters) live in deployment.sharedToolRegistry —
   // see bootstrap.ts.
   createListRoomsTool,
   createCreateRoomTool, createDeleteRoomTool, createAddToRoomTool, createRemoveFromRoomTool,
@@ -91,7 +91,7 @@ import { createWriteScriptTool } from './tools/built-in/script-codegen.ts'
 import { sharedPaths } from './core/paths.ts'
 import { sharedChangesOpen } from './core/shared-changes.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
-import type { AgentPackCatalog } from './packs/agent-pack-catalog.ts'
+import type { AgentPluginCatalog } from './plugins/agent-plugin-catalog.ts'
 
 import { createOllamaUrlRegistry, type OllamaUrlRegistry } from './core/ollama-urls.ts'
 import { createEngineering, type EngineeringService } from './agents/engineering.ts'
@@ -155,7 +155,7 @@ export interface AgentsWorkspaceRuntime {
   // it coexists with the wire-workspace-runtime-events broadcaster.
   readonly evalBuffer: import('./diagnostics/eval-buffer.ts').EvalBuffer
   readonly toolRegistry: ToolRegistry
-  readonly packCatalog: AgentPackCatalog
+  readonly pluginCatalog: AgentPluginCatalog
   // Refresh every AI agent's ToolExecutor / ToolDefinitions to reflect the
   // current registry. Called by the tool-rescan endpoint and by write_tool.
   readonly refreshAllAgentTools: () => Promise<void>
@@ -179,8 +179,8 @@ export interface AgentsWorkspaceRuntime {
   readonly ollamaUrls: OllamaUrlRegistry
   readonly removeAgent: (id: string) => boolean
   readonly removeRoom: (roomId: string) => boolean
-  readonly setRoomPacks: (roomId: string, packIds: ReadonlyArray<string>) => RoomPacksResult
-  readonly setOnRoomPacksChanged: (callback: (roomId: string, activePacks: ReadonlyArray<string>) => void) => void
+  readonly setRoomPlugins: (roomId: string, pluginIds: ReadonlyArray<string>) => RoomPluginsResult
+  readonly setOnRoomPluginsChanged: (callback: (roomId: string, activePlugins: ReadonlyArray<string>) => void) => void
   readonly addAgentToRoom: (agentId: string, roomId: string, invitedBy?: string) => Promise<void>
   readonly removeAgentFromRoom: (agentId: string, roomId: string, removedBy?: string, options?: RemoveAgentFromRoomOptions) => void
   readonly spawnAIAgent: (config: AIAgentConfig, options?: SpawnOptions) => Promise<Agent>
@@ -382,7 +382,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     const turnChanged = lateBinding<OnTurnChanged>('turnChanged')
     const deliveryModeChanged = lateBinding<OnDeliveryModeChanged>('deliveryModeChanged')
     const roomCreated = lateBinding<OnRoomCreated>('roomCreated')
-    const roomPacksChanged = lateBinding<(roomId: string, activePacks: ReadonlyArray<string>) => void>('roomPacksChanged')
+    const roomPluginsChanged = lateBinding<(roomId: string, activePlugins: ReadonlyArray<string>) => void>('roomPluginsChanged')
     const roomDeleted = lateBinding<OnRoomDeleted>('roomDeleted')
     const membershipChanged = lateBinding<OnMembershipChanged>('membershipChanged')
     const bookmarksChanged = lateBinding<OnBookmarksChanged>('bookmarksChanged')
@@ -464,7 +464,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     const settings = createWorkspaceSettings()
     const bookmarks = createBookmarkStore(bookmarksChanged.proxy)
     const routeMessage = createMessageRouter({ rooms, limitMetrics: deployment.limitMetrics })
-    // Per-Workspace overlay over the process-shared tool registry. Pack tools,
+    // Per-Workspace overlay over the process-shared tool registry. Plugin tools,
     // skill-bundled tools, external tools, MCP tools and the codegen suite
     // live in shared (registered once at boot). Only rooms-bound built-ins
     // (room ops, post_to_room, write_script) register into the overlay below.
@@ -624,8 +624,8 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
 
     // Register Room/Team-bound built-in tools into the per-Workspace overlay.
     // Process-wide tools (pass, get_time, web *, test_tool, list_skills,
-    // write_skill / write_tool, install_pack et al, MCP tools, external tools,
-    // skill-bundled tools, pack-owned tools) live in deployment.sharedToolRegistry
+    // write_skill / write_tool, install_plugin et al, MCP tools, external tools,
+    // skill-bundled tools, plugin-owned tools) live in deployment.sharedToolRegistry
     // and are registered once at boot — see bootstrap.ts.
     toolRegistry.registerAll([
       // Room management — bound to per-Workspace rooms
@@ -648,9 +648,9 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       createWikiLookupTool({ getSources: roomId => {
         const room = rooms.getRoom(roomId)
         if (!room) return undefined
-        const active = effectiveActivePackSet(room)
-        return deployment.packCatalog.list().filter(pack => active.has(pack.id))
-          .flatMap(pack => pack.wikis.map(wiki => ({ packId: pack.id, wiki })))
+        const active = effectiveActivePluginSet(room)
+        return deployment.pluginCatalog.list().filter(plugin => active.has(plugin.id))
+          .flatMap(plugin => plugin.wikis.map(wiki => ({ pluginId: plugin.id, wiki })))
       } }),
       createPostToRoomTool(rooms),
       // RAG: recall tool — only registered when this Workspace has a vector
@@ -677,23 +677,23 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       toolRegistry.registerAll(engineering.tools)
     }
 
-    // Skill and script catalogs are deployment-scoped Pack contributions.
-    // Agent selection and Room Pack activation determine which Skills are effective.
+    // Skill and script catalogs are deployment-scoped plugin contributions.
+    // Agent selection and Room plugin activation determine which Skills are effective.
     const skillsDir = sharedPaths.skills()
     const scriptsDir = sharedPaths.scripts()
     const skillStore = deployment.sharedSkillStore
     const scriptStore = deployment.sharedScriptStore
     const skillAuthoring = createSkillAuthoring({ store: skillStore, root: skillsDir, registry: deployment.sharedToolRegistry, refresh: () => refreshAllAgentTools() })
 
-    // Agent Skill Selection is exact. Room Pack activation is an independent
-    // availability gate for Pack-owned skills, just as it is for Pack tools.
+    // Agent Skill Selection is exact. Room plugin activation is an independent
+    // availability gate for plugin-owned skills, just as it is for plugin tools.
     const selectedSkillsForRoom = (skillNames: ReadonlyArray<string>, roomId: string) => {
       const room = rooms.getRoom(roomId)
       if (!room) return []
-      const active = effectiveActivePackSet(room)
+      const active = effectiveActivePluginSet(room)
       return skillNames.flatMap(name => {
         const skill = skillStore.get(name)
-        return skill !== undefined && (skill.pack === undefined || active.has(skill.pack)) ? [skill] : []
+        return skill !== undefined && (skill.plugin === undefined || active.has(skill.plugin)) ? [skill] : []
       })
     }
     const getSkillsForRoom = (skillNames: ReadonlyArray<string>, roomId: string): string => {
@@ -733,8 +733,8 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
             presentationRecipient: (roomId, turnId) => ai.getPresentationRecipient?.(roomId, turnId),
           },
           llm,
-          // Pack-aware filter must survive a hot reload — without re-passing
-          // it here, refreshing tools (e.g. after install_pack) would silently
+          // Plugin-aware filter must survive a hot reload — without re-passing
+          // it here, refreshing tools (e.g. after install_plugin) would silently
           // erase the resolver and revert the agent to seeing every tool.
           (roomId: string) => rooms.getRoom(roomId),
           executionStore,
@@ -868,9 +868,9 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
         getSkills: getSkillsForRoom,
         getActiveSkillsDeclarations: getActiveSkillsDeclarationsForRoom,
         getScriptContext: (roomId, agentName) => scriptRunner.getScriptContextForAgent(roomId, agentName),
-        // Pack-aware tool surface filter — the LLM only sees tools owned by
-        // packs active in the trigger room. Returns the Room directly; the
-        // resolver only needs getActivePacks().
+        // Plugin-aware tool surface filter — the LLM only sees tools owned by
+        // plugins active in the trigger room. Returns the Room directly; the
+        // resolver only needs getActivePlugins().
         getRoomActivation: (roomId: string) => rooms.getRoom(roomId),
         onEvalEvent: evalEvent.proxy,
         resolveEffectiveModel,
@@ -1026,7 +1026,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       providerPolicy: deployment.providerPolicy,
       refreshAvailableModels,
       isProviderDiscoveryEnabled: providerSetup.isDiscoveryEnabled,
-      packCatalog: deployment.packCatalog,
+      pluginCatalog: deployment.pluginCatalog,
       evalBuffer,
       toolRegistry, refreshAllAgentTools, skillStore, skillsDir, skillAuthoring, agentConfiguration,
       scriptStore, scriptsDir,
@@ -1038,18 +1038,18 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       ollamaUrls,
       removeAgent,
       removeRoom: systemRemoveRoom,
-      setRoomPacks: (roomId, packIds) => {
+      setRoomPlugins: (roomId, pluginIds) => {
         const room = rooms.getRoom(roomId)
         if (!room) return { ok: false, code: 'room_not_found', message: 'Room not found' }
-        const requested = [...new Set(packIds)]
-        const known = new Set(deployment.packCatalog.list().map(pack => pack.id))
+        const requested = [...new Set(pluginIds)]
+        const known = new Set(deployment.pluginCatalog.list().map(plugin => plugin.id))
         const unknown = requested.filter(id => !known.has(id))
-        if (unknown.length > 0) return { ok: false, code: 'unknown_pack', message: `Unknown Pack ids: ${unknown.join(', ')}` }
-        room.setActivePacks(requested)
-        roomPacksChanged.proxy(room.profile.id, room.getActivePacks())
-        return { ok: true, activePacks: room.getActivePacks() }
+        if (unknown.length > 0) return { ok: false, code: 'unknown_plugin', message: `Unknown plugin ids: ${unknown.join(', ')}` }
+        room.setActivePlugins(requested)
+        roomPluginsChanged.proxy(room.profile.id, room.getActivePlugins())
+        return { ok: true, activePlugins: room.getActivePlugins() }
       },
-      setOnRoomPacksChanged: roomPacksChanged.set,
+      setOnRoomPluginsChanged: roomPluginsChanged.set,
       addAgentToRoom: systemAddAgentToRoom,
       removeAgentFromRoom: systemRemoveAgentFromRoom,
       spawnAIAgent: boundSpawnAIAgent,

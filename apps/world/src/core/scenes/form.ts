@@ -7,7 +7,7 @@ import { guideDefinitionSchema } from '../guides/model.ts'
 import { idSchema } from '../model/ids.ts'
 import { sceneRecordingSelectionSchema } from '../model/recording.ts'
 import { sceneGuidanceSchema } from '../model/compiled-scene.ts'
-import type { WorldPack } from '../packs/protocol.ts'
+import type { WorldPlugin } from '../plugins/protocol.ts'
 import type { Players } from './components.ts'
 
 type Raw = Record<string, any>
@@ -35,7 +35,7 @@ export const textsSchema = z.strictObject({
     event: idSchema, at: z.number().finite().nonnegative(), label: z.string().min(1).optional(),
     place: z.number().int().nonnegative().default(0), guidance: sceneGuidanceSchema,
   })).optional(),
-  records: z.record(idSchema, sceneRecordingSelectionSchema.omit({ packId: true })).optional(),
+  records: z.record(idSchema, sceneRecordingSelectionSchema.omit({ pluginId: true })).optional(),
   wording: z.record(idSchema, z.unknown()).optional(),
 }) as unknown as z.ZodType<Texts>
 
@@ -66,12 +66,13 @@ export const sceneFormWords = [
  */
 export interface FormGiven {
   readonly library: Library
-  readonly plugins: ReadonlyArray<Plugin>
+  /** The plugins as the form asks them. */
+  readonly formPlugins: ReadonlyArray<Plugin>
   readonly answers: Answers
   /** Who plays a thing of each component. */
   readonly players: Players
-  /** The Packs the plugins are: what makes, configures and tells a scene's things (compile.ts). */
-  readonly packs: ReadonlyArray<WorldPack>
+  /** The plugins themselves: what makes, configures and tells a scene's things (compile.ts). */
+  readonly plugins: ReadonlyArray<WorldPlugin>
 }
 
 const same = (a: unknown, b: unknown) => Bun.deepEquals(a, b)

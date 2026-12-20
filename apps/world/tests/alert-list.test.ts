@@ -6,7 +6,7 @@ import { ageText, firstOutMark, fitLines, listLines, listOrder, listPart, passes
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 
 // The alerts organisation (plan v5 W2.4–W2.6) over the alert rows a sample
-// carries, generic for every Pack: the list's order and aggregates and what
+// carries, generic for every plugin: the list's order and aggregates and what
 // fits its room; the trip line; the full view's filters and categories. OLD's
 // banner test (composed-display-panel-presenters.test.ts at 724ae2ac8) is
 // re-expressed here over the alert slot.
@@ -14,7 +14,7 @@ import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 const t0 = Date.parse('2026-07-12T04:00:00.000Z')
 const iso = (seconds: number) => new Date(t0 + seconds * 1000).toISOString()
 const row = (id: string, seconds: number, extra: Partial<AlertState> = {}, rowExtra: Partial<AlertRow> = {}): AlertRow => ({
-  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
+  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', pluginId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
   alert: { id, kind: 'alarm', severity: 'critical', message: id, raisedAt: iso(seconds) as never, acknowledged: false, priority: 'alarm', clock: 'simulation', ...extra },
   priority: (extra.priority ?? 'alarm') as AlertRow['priority'], state: 'active-unack', raised: { at: iso(seconds) as never, clock: 'simulation' }, ...rowExtra,
 })
@@ -85,7 +85,7 @@ describe('the trip line (W2.4)', () => {
     const quiet = rows.filter(entry => !['rx-trip', 'rx-trip-rcp', 'p4', 'turb-trip'].includes(entry.alert.id))
     expect(tripLine(quiet, 'unit').leads).toEqual([])
     expect(tripLine(quiet.map(entry => entry.alert.id === 'fwi' ? { ...entry, state: 'returned-unack' as const } : entry), 'unit').actuated.map(entry => entry.label)).toEqual(['AFW START'])
-    // A Pack that names no groups: its first-outs lead as they came in.
+    // A plugin that names no groups: its first-outs lead as they came in.
     expect(tripLine([row('b', 5, { firstOut: { group: 'g2', rank: 1 } }), row('a', 4, { firstOut: { group: 'g1', rank: 1 } }), row('c', 3)], 'unit').leads.map(lead => lead.row.alert.id)).toEqual(['a', 'b'])
   })
 

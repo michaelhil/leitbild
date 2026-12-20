@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridPackView } from '../src/packs/electric-grid/ui-pack.ts'
+import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
 import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
 import { createReferenceDataController } from '../src/ui/map/reference-data-controller.ts'
 import { createReferenceLayerController } from '../src/ui/map-runtime/reference-layer-controller.ts'
@@ -63,7 +63,7 @@ const registerGrid = async (...responses: ReadonlyArray<() => Response>) => {
 }
 
 describe('reference build recovery after a promotion', () => {
-  test('swaps the source to the published build in place, keeping the Pack layers, their order and visibility', async () => {
+  test('swaps the source to the published build in place, keeping the plugin layers, their order and visibility', async () => {
     const grid = await registerGrid(() => capabilities(gridNorwaySlimReferenceTileset))
     expect(grid.controller.registered[0]?.buildId).toBe(oldBuild)
     grid.map.setLayoutProperty('reference:grid-norway:substations:point', 'visibility', 'none')
@@ -194,7 +194,7 @@ describe('reference layer controller and build recovery', () => {
         sceneId: 'scene-1',
         styles: [gridNorwayStyle],
         appearance: { theme: 'light' },
-        layerGroups: electricGridPackView.presentation.mapLayerGroups ?? [],
+        layerGroups: electricGridPluginView.presentation.mapLayerGroups ?? [],
         visibility: {},
       })
       await settled()

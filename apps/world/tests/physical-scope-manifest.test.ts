@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { packPhysicalSceneSchema } from '../src/core/packs/scene.ts'
+import { pluginPhysicalSceneSchema } from '../src/core/plugins/scene.ts'
 import { physicalScopeManifest, type PhysicalScopeSource } from '../src/packs/physical-layout/scope-manifest.ts'
 
 const source: PhysicalScopeSource = {
@@ -27,9 +27,9 @@ test('housed spanning subject retains one occurrence across floor views and decl
 test('scene admission refuses invented membership and cyclic scope ancestry', () => {
   const data = physicalScopeManifest(source, [physical('vessel', 'ground')])
   const scene = { id: 'layout', revision: 'revision', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [-5, 0, 0], max: [5, 10, 20] }, levels: source.levels.map(level => ({ ...level, label: level.id, cutHeight: level.elevation + 3 })), ...data }
-  expect(packPhysicalSceneSchema.safeParse(scene).success).toBe(true)
-  expect(packPhysicalSceneSchema.safeParse({ ...scene, objects: [{ ...data.objects[0], scopeIds: ['invented'] }] }).success).toBe(false)
-  expect(packPhysicalSceneSchema.safeParse({ ...scene, scopes: data.scopes.map(scope => scope.id === 'unit' ? { ...scope, parentId: 'room' } : scope) }).success).toBe(false)
+  expect(pluginPhysicalSceneSchema.safeParse(scene).success).toBe(true)
+  expect(pluginPhysicalSceneSchema.safeParse({ ...scene, objects: [{ ...data.objects[0], scopeIds: ['invented'] }] }).success).toBe(false)
+  expect(pluginPhysicalSceneSchema.safeParse({ ...scene, scopes: data.scopes.map(scope => scope.id === 'unit' ? { ...scope, parentId: 'room' } : scope) }).success).toBe(false)
 })
 
 test('touching a floor datum does not invent volume on that floor; a planar feature keeps its declared floor', () => {

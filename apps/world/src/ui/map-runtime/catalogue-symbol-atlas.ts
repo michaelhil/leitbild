@@ -28,7 +28,7 @@ export interface CatalogueAtlasCell<Image> {
 export interface CatalogueSymbolAtlasPorts<Image> {
   readonly loadArtwork: (ids: ReadonlyArray<string>) => Promise<ReadonlyMap<string, string>>
   readonly rasterize: (svg: string) => Promise<Image>
-  /** Packs rasterized artwork into one image of the given size; returns its URL. */
+  /** Plugins rasterized artwork into one image of the given size; returns its URL. */
   readonly compose: (cells: ReadonlyArray<CatalogueAtlasCell<Image>>, size: { readonly width: number; readonly height: number }) => string
   readonly onChange: (state: CatalogueSymbolAtlasState) => void
   readonly onError: (message: string) => void

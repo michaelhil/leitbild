@@ -8,7 +8,7 @@ import { fieldworkConfigSchema } from '../config-validation.ts'
 import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine.ts'
 import { unitTypeOf, type EngineState, type Transition, type UnitRecord } from '../engine/model.ts'
 import { readEngineState } from '../engine/objects.ts'
-import { fieldworkPackId, groupRoleId } from '../ids.ts'
+import { fieldworkPluginId, groupRoleId } from '../ids.ts'
 import { openViewer, type FieldworkViewer } from '../viewer.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import { compiledScene, thingsMade } from './scene-harness.ts'
@@ -29,7 +29,7 @@ export const borderDefinitions = {
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }
 
 /** A compiled scene's dispatch configuration. */
-export const borderConfig = (scene: CompiledScene = borderDefinitions.scripted) => fieldworkConfigSchema.parse(scene.packConfigs[fieldworkPackId])
+export const borderConfig = (scene: CompiledScene = borderDefinitions.scripted) => fieldworkConfigSchema.parse(scene.pluginConfigs[fieldworkPluginId])
 
 /** The engine state a compiled scene starts from: the units and tasks it made, at its start time, as a scene reads them. */
 export const borderStart = (scene: CompiledScene = borderDefinitions.scripted): EngineState => readEngineState({

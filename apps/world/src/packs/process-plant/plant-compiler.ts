@@ -61,7 +61,7 @@ const compiledGraphFor = (graph: PlantGraphSpec, digest: string): CompiledPlantG
 }
 
 /**
- * Resolved model input used by Pack-owned model definitions and engineering tools.
+ * Resolved model input used by plugin-owned model definitions and engineering tools.
  * Scene authors never supply this shape; authored Plants select catalogued refs.
  */
 export interface ResolvedProcessPlantDefinition {

@@ -105,9 +105,9 @@ export interface CompiledScene {
   readonly rolePresets?: ReadonlyArray<SceneRolePreset>
   /** Visibility keys for the roles' pictures; absent when the scene declares none. */
   readonly sides?: ReadonlyArray<SceneSide>
-  readonly packs: ReadonlyArray<string>
-  readonly packRuntimes: Record<string, string>
-  readonly packConfigs: Record<string, unknown>
+  readonly plugins: ReadonlyArray<string>
+  readonly pluginRuntimes: Record<string, string>
+  readonly pluginConfigs: Record<string, unknown>
   readonly connections: ReadonlyArray<ElectricalConnectionDefinition>
   readonly world: SceneWorldDefinition
   readonly initialObjects: ReadonlyArray<OperationalObject>
@@ -227,7 +227,7 @@ const sceneTimelineSchema = z.object({
  */
 const sidedSceneIssues = (
   sides: ReadonlyArray<SceneSide>,
-  initialObjects: ReadonlyArray<{ readonly id: string; readonly packId: string; readonly audience?: ObjectAudience | undefined }>,
+  initialObjects: ReadonlyArray<{ readonly id: string; readonly pluginId: string; readonly audience?: ObjectAudience | undefined }>,
   timeline: { readonly cues: ReadonlyArray<{ readonly actions: ReadonlyArray<{ readonly type: string; readonly guidance?: { readonly id: string; readonly objectIds: ReadonlyArray<string> } }> }> } | undefined,
 ): ReadonlyArray<RoleDeclarationIssue> => {
   const issues: RoleDeclarationIssue[] = initialObjects.flatMap((object, index) => {
@@ -260,9 +260,9 @@ export const compiledSceneSchema = z.object({
   roles: z.array(sceneRoleSchema).min(1).optional(),
   rolePresets: z.array(sceneRolePresetSchema).min(1).optional(),
   sides: z.array(sceneSideSchema).min(1).optional(),
-  packs: z.array(idSchema).default([]),
-  packRuntimes: z.record(z.string(), idSchema).default({}),
-  packConfigs: z.record(z.string(), z.unknown()).default({}),
+  plugins: z.array(idSchema).default([]),
+  pluginRuntimes: z.record(z.string(), idSchema).default({}),
+  pluginConfigs: z.record(z.string(), z.unknown()).default({}),
   connections: z.array(electricalConnectionDefinitionSchema).default([]),
   world: sceneWorldDefinitionSchema,
   initialObjects: z.array(operationalObjectSchema),
@@ -314,11 +314,11 @@ export const compiledSceneSchema = z.object({
       connectedPorts.add(key)
     }
   })
-  const packIds = new Set<string>()
+  const pluginIds = new Set<string>()
   scene.recording.forEach((selection, index) => {
-    if (packIds.has(selection.packId)) {
-      ctx.addIssue({ code: 'custom', path: ['recording', index, 'packId'], message: `duplicate recording selection for Pack: ${selection.packId}` })
+    if (pluginIds.has(selection.pluginId)) {
+      ctx.addIssue({ code: 'custom', path: ['recording', index, 'pluginId'], message: `duplicate recording selection for plugin: ${selection.pluginId}` })
     }
-    packIds.add(selection.packId)
+    pluginIds.add(selection.pluginId)
   })
 })

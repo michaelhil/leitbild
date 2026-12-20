@@ -1,4 +1,4 @@
-import type { PackRuntimeStateStore } from './protocol.ts'
+import type { PluginRuntimeStateStore } from './protocol.ts'
 
 export interface RuntimeStateWriter {
   readonly saveNow: () => Promise<void>
@@ -7,7 +7,7 @@ export interface RuntimeStateWriter {
 }
 
 export const createRuntimeStateWriter = <T>(config: {
-  readonly store?: PackRuntimeStateStore
+  readonly store?: PluginRuntimeStateStore
   readonly readState: () => T
   readonly delayMs: number
   readonly label: string

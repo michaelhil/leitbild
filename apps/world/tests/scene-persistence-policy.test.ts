@@ -3,9 +3,9 @@ import { appendFile, mkdtemp, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'
-import type { ActorId, AdapterId, CommandEnvelope, SceneId, SceneEvent, PackId, ObjectId, OperationalObject } from '../src/core/model/index.ts'
+import type { ActorId, AdapterId, CommandEnvelope, SceneId, SceneEvent, PluginId, ObjectId, OperationalObject } from '../src/core/model/index.ts'
 import { commandResultSchema, geoPointFromLonLat, meters, nowIso } from '../src/core/model/index.ts'
-import type { PackRuntimeConnection, PackRuntimeEmission, PackRuntimeEventHandler, PackRuntimeEventHistory } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeConnection, PluginRuntimeEmission, PluginRuntimeEventHandler, PluginRuntimeEventHistory } from '../src/simulation/protocol.ts'
 import { createJsonlEventLog } from '../src/core/scenes/event-log.ts'
 import { createSceneSnapshotStore, type SceneSnapshotStore } from '../src/core/scenes/snapshot-store.ts'
 import { createSceneRuntime } from '../src/core/scenes/runtime.ts'
@@ -21,13 +21,13 @@ const makeObject = (config?: {
   readonly point?: ReturnType<typeof geoPointFromLonLat>
   readonly status?: string
   readonly revision?: number
-  readonly packData?: unknown
+  readonly pluginData?: unknown
 }): OperationalObject => {
   const at = nowIso()
   return {
     id: objectId,
     kind: 'mobile_entity',
-    packId: 'packId:test' as PackId,
+    pluginId: 'pluginId:test' as PluginId,
     label: 'Test Mobile',
     lifecycle: 'active',
     revision: config?.revision ?? 0,
@@ -46,7 +46,7 @@ const makeObject = (config?: {
       priority: 'normal',
       mode: 'simulated',
     },
-    ...(config?.packData === undefined ? {} : { packData: config.packData }),
+    ...(config?.pluginData === undefined ? {} : { pluginData: config.pluginData }),
     alerts: [],
     provenance: {
       source: 'simulator',
@@ -63,14 +63,14 @@ const makeObject = (config?: {
 const createControlledRuntimeConnection = (
   initialObject: OperationalObject,
   config: {
-    readonly commandEventHistory?: (command: CommandEnvelope) => PackRuntimeEventHistory
-    readonly sendCommand?: PackRuntimeConnection['sendCommand']
+    readonly commandEventHistory?: (command: CommandEnvelope) => PluginRuntimeEventHistory
+    readonly sendCommand?: PluginRuntimeConnection['sendCommand']
   } = {},
 ): {
-  readonly connection: PackRuntimeConnection
-  readonly emit: (events: ReadonlyArray<Parameters<PackRuntimeEventHandler>[0]['events'][number]>) => void
+  readonly connection: PluginRuntimeConnection
+  readonly emit: (events: ReadonlyArray<Parameters<PluginRuntimeEventHandler>[0]['events'][number]>) => void
 } => {
-  const handlers = new Set<PackRuntimeEventHandler>()
+  const handlers = new Set<PluginRuntimeEventHandler>()
   return {
     connection: {
       getSnapshot: async () => ({
@@ -78,7 +78,7 @@ const createControlledRuntimeConnection = (
         objects: [initialObject],
         capturedAt: nowIso(),
       }),
-      subscribe: (handler: PackRuntimeEventHandler) => {
+      subscribe: (handler: PluginRuntimeEventHandler) => {
         handlers.add(handler)
         return () => {
           handlers.delete(handler)
@@ -99,7 +99,7 @@ const createControlledRuntimeConnection = (
       },
     },
     emit: (events) => {
-      const emission: PackRuntimeEmission = {
+      const emission: PluginRuntimeEmission = {
         type: 'event.emission',
         events,
         emittedAt: nowIso(),
@@ -148,7 +148,7 @@ describe('scene persistence policy', () => {
       const controlled = createControlledRuntimeConnection(makeObject())
       const runtime = await createSceneRuntime({
         id: sceneId, scene: testScene, runtimeConnection: controlled.connection,
-        runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
+        runtimeCapabilities: worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability })),
         eventLog: { ...journal, appendMany: async events => {
           if (!events.some(event => event.type === 'object.deleted')) return await journal.appendMany(events)
           if (failure === 'snapshot') return await journal.appendMany(events)
@@ -199,10 +199,10 @@ describe('scene persistence policy', () => {
       return Promise.resolve()
     } }
     const runtimeConnection = throughHub ? await createRuntimeHub([{
-      id: 'test-runtime', packId: 'packId:test', version: '1', clock: 'none', capabilities: [], connect: async () => observer,
+      id: 'test-runtime', pluginId: 'pluginId:test', version: '1', clock: 'none', capabilities: [], connect: async () => observer,
     }]).connect({ sceneId, scene: { preparedId: testScene.id, runtimeIds: ['test-runtime'], connections: [], initialObjects: [makeObject()], world: { startsAt: testScene.startsAt }, runtimeConfig: {} } }) : observer
     const runtime = await createSceneRuntime({ id: sceneId, scene: testScene, runtimeConnection,
-      runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
+      runtimeCapabilities: worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability })),
       eventLog: journal, snapshotStore: snapshots,
     })
     const errors = spyOn(console, 'error').mockImplementation(() => {})
@@ -238,7 +238,7 @@ describe('scene persistence policy', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'scene-subscriber-failure-'))
     const runtime = await createSceneRuntime({
       id: sceneId, scene: testScene, runtimeConnection: createControlledRuntimeConnection(makeObject()).connection,
-      runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
+      runtimeCapabilities: worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability })),
       eventLog: createJsonlEventLog(join(dataDir, 'events.jsonl')),
       snapshotStore: createSceneSnapshotStore({ sceneId, path: join(dataDir, 'snapshot.json') }),
     })
@@ -310,11 +310,11 @@ describe('scene persistence policy', () => {
     await runtime.close()
   })
 
-  test('uses explicit runtime history policy instead of interpreting Pack data fields', async () => {
+  test('uses explicit runtime history policy instead of interpreting plugin data fields', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-test-'))
     const eventLogPath = join(dataDir, 'events.jsonl')
     const initialObject = makeObject({
-      packData: {
+      pluginData: {
         type: 'test-unit',
         schemaVersion: 1,
         plantId: 'system-a',
@@ -338,7 +338,7 @@ describe('scene persistence policy', () => {
 
     const projectionUpdate = makeObject({
       revision: 1,
-      packData: {
+      pluginData: {
         type: 'test-unit',
         schemaVersion: 1,
         plantId: 'system-a',
@@ -363,9 +363,9 @@ describe('scene persistence policy', () => {
     expect(runtime.events()).toHaveLength(0)
     expect(await readEventLog(eventLogPath)).toHaveLength(0)
 
-    const packTruthUpdate = makeObject({
+    const pluginTruthUpdate = makeObject({
       revision: 2,
-      packData: {
+      pluginData: {
         type: 'test-unit',
         schemaVersion: 1,
         plantId: 'system-b',
@@ -377,14 +377,14 @@ describe('scene persistence policy', () => {
     })
     runtimeConnection.emit([{
       type: 'object.upserted',
-      object: packTruthUpdate,
+      object: pluginTruthUpdate,
       at: nowIso(),
-      provenance: packTruthUpdate.provenance,
+      provenance: pluginTruthUpdate.provenance,
       history: 'record',
     }])
     await waitFor(
       async () => (await readEventLog(eventLogPath)).length === 1,
-      'durable non-projection pack data update',
+      'durable non-projection plugin data update',
     )
 
     expect(runtime.events().map(event => event.type)).toEqual(['object.upserted'])
@@ -396,7 +396,7 @@ describe('scene persistence policy', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-test-'))
     const eventLogPath = join(dataDir, 'events.jsonl')
     const initialObject = makeObject({
-      packData: {
+      pluginData: {
         type: 'test-system',
         schemaVersion: 1,
         frequencyHz: 50,
@@ -417,7 +417,7 @@ describe('scene persistence policy', () => {
     const projectedObject = makeObject({
       status: 'constrained',
       revision: 1,
-      packData: {
+      pluginData: {
         type: 'test-system',
         schemaVersion: 1,
         frequencyHz: 49.82,
@@ -463,7 +463,7 @@ describe('scene persistence policy', () => {
         path: join(dataDir, 'snapshot.json'),
       }),
       runtimeCapabilities: [{
-        packId: 'packId:test',
+        pluginId: 'pluginId:test',
         runtimeId: 'runtime:test',
         capability: defineSimulationCommandCapability({
           id: 'world.test.fast-control',

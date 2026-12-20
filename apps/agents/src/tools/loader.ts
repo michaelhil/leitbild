@@ -40,9 +40,9 @@ export const isTool = (value: unknown): value is Tool => {
 }
 
 export interface LoadSource {
-  readonly kind: 'external' | 'skill-bundled' | 'pack-owned'
+  readonly kind: 'external' | 'skill-bundled' | 'plugin-owned'
   readonly skill?: string          // owning skill name when kind is skill-bundled
-  readonly pack?: string           // owning pack namespace when kind is pack-owned
+  readonly plugin?: string           // owning plugin namespace when kind is plugin-owned
   readonly namespacePrefix?: string // registry key becomes `${prefix}_${toolName}` when set
 }
 
@@ -51,7 +51,7 @@ export interface LoadSource {
 // Source metadata is attached to each registered tool so the detail endpoint
 // and hot-reload path can locate the originating file.
 //
-// When `source.namespacePrefix` is set (pack-owned), the registered key is
+// When `source.namespacePrefix` is set (plugin-owned), the registered key is
 // `${prefix}_${candidate.name}` and the original name is preserved on
 // `source.displayName`. The tool's own `name` field is left untouched — the
 // registry key is the only thing that changes.
@@ -87,7 +87,7 @@ export const loadToolDirectory = async (
 
     try {
       // Resolve against the actual directory before importing. Bun's direct
-      // dynamic import can retain a stale directory listing after a Pack adds
+      // dynamic import can retain a stale directory listing after a plugin adds
       // a tool; explicit resolution refreshes that listing on a missing entry.
       mod = await import(Bun.resolveSync(filePath, directory))
     } catch (err) {
@@ -137,7 +137,7 @@ export const loadToolDirectory = async (
         kind: source.kind,
         path: filePath,
         ...(source.skill ? { skill: source.skill } : {}),
-        ...(source.pack ? { pack: source.pack } : {}),
+        ...(source.plugin ? { plugin: source.plugin } : {}),
         ...(source.namespacePrefix ? { displayName } : {}),
       })
       loaded.push(registryKey)

@@ -6,13 +6,13 @@ import {compilePhysicalScene} from '../src/packs/physical-layout/native/drafting
 import {compilePlanDrawing} from '../src/packs/physical-layout/native/drafting/architecture-plan.ts'
 import {compilePhysicalScene as compileDraftingScene} from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import {drawEquipmentPlan} from '../src/packs/physical-layout/native/drafting/family-plan.ts'
-import type {PhysicalPlanPrimitive} from '../src/core/packs/plan-drawing.ts'
+import type {PhysicalPlanPrimitive} from '../src/core/plugins/plan-drawing.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import {processPlantPack} from '../src/packs/process-plant/pack.ts'
-import {electricGridPack} from '../src/packs/electric-grid/pack.ts'
-import {weatherPack} from '../src/packs/weather/pack.ts'
-import {physicalLayoutPack} from '../src/packs/physical-layout/pack.ts'
+import {processPlantPlugin} from '../src/packs/process-plant/plugin.ts'
+import {electricGridPlugin} from '../src/packs/electric-grid/plugin.ts'
+import {weatherPlugin} from '../src/packs/weather/plugin.ts'
+import {physicalLayoutPlugin} from '../src/packs/physical-layout/plugin.ts'
 import {createDirectRoutingAdapter} from '../src/routing/direct-adapter.ts'
 import {physicalLayoutDataSchema} from '../src/packs/physical-layout/model.ts'
 import {pwrShutdownCoolingUnitPhysicalDesignRef,pwrShutdownCoolingCampusPhysicalDesignRef} from '../src/packs/physical-layout/design.ts'
@@ -21,7 +21,7 @@ const artifacts={source:physicalSourceSchema.parse(draftingSource),bindings:draf
 const scene=(source=artifacts.source)=>compilePhysicalScene('test',{...artifacts,source,design:{digest:'test'},owner:{objectId:'plant-test'},placement:{anchor:[0,0],bearing:0},bounds:{min:[-1000,-1000,-1000],max:[1000,1000,1000]}})
 const physical=scene(),drawing=compilePlanDrawing(artifacts.source,physical)
 describe('Native source-derived architectural drafting',()=>{
- test('current scene admits exact shutdown-cooling drafting unit/campus while retained source keeps its vector delivery',async()=>{const compiled=await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()});const layouts=compiled.initialObjects.filter(o=>o.packId==='physical-layout').map(o=>physicalLayoutDataSchema.parse(o.packData));expect(layouts).toHaveLength(5);for(const layout of layouts)expect(layout.design).toEqual(layout.design.id==='pwr-campus'?pwrShutdownCoolingCampusPhysicalDesignRef:pwrShutdownCoolingUnitPhysicalDesignRef);for(const id of['pwr-full-unit','pwr-campus']){const delivered=await compileRetainedPhysicalSource(layouts.find(l=>l.design.id===id)!);expect(delivered.planDrawing!.views.length).toBeGreaterThan(0)}},30_000)
+ test('current scene admits exact shutdown-cooling drafting unit/campus while retained source keeps its vector delivery',async()=>{const compiled=await compileScene(builtinScene('halden-normal-operation'),[processPlantPlugin,electricGridPlugin,weatherPlugin,physicalLayoutPlugin],{routing:createDirectRoutingAdapter()});const layouts=compiled.initialObjects.filter(o=>o.pluginId==='physical-layout').map(o=>physicalLayoutDataSchema.parse(o.pluginData));expect(layouts).toHaveLength(5);for(const layout of layouts)expect(layout.design).toEqual(layout.design.id==='pwr-campus'?pwrShutdownCoolingCampusPhysicalDesignRef:pwrShutdownCoolingUnitPhysicalDesignRef);for(const id of['pwr-full-unit','pwr-campus']){const delivered=await compileRetainedPhysicalSource(layouts.find(l=>l.design.id===id)!);expect(delivered.planDrawing!.views.length).toBeGreaterThan(0)}},30_000)
  test('full delivered drawing passes the strict core scene boundary',()=>{const value=compileDraftingScene('draft',{...artifacts,design:{digest:'draft'},owner:{objectId:'plant-test'},placement:{anchor:[0,0],bearing:0},bounds:physical.bounds});expect(value.planDrawing!.views.map(v=>v.levelId)).toEqual(artifacts.source.levels.map(l=>l.id));expect(value.objects).toEqual(physical.objects)})
  test('separates drafting intent from physical changes',()=>{
   const changed=structuredClone(artifacts.source)

@@ -9,7 +9,7 @@ import { aimLinks } from './answer-links.ts'
 // its post-render processor at module-load (see ../mermaid/index.ts and
 // ../map/index.ts). Adding a new built-in inline-block type = create a new
 // module that calls addPostRenderProcessor() at top-level and import it
-// here. Pack-gated extensions register/unregister via the extension mount
+// here. Plugin-gated extensions register/unregister via the extension mount
 // layer (../extensions/registry.ts), not via static import.
 import '../mermaid/index.ts'
 import '../map/index.ts'

@@ -4,7 +4,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // A fast-forward commits its terminal state before its job releases the scene.
 // Acting on that terminal state at once (pausing, closing, resetting) must wait
@@ -14,7 +14,7 @@ test('a fast-forward that has reached its target can be paused, closed and reset
   const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
   })
   const atTerminalState = async (id: Parameters<typeof registry.executionStatus>[0]) => {
     while ((await registry.executionStatus(id)).acceleration?.status === 'running') await new Promise(resolve => setImmediate(resolve))

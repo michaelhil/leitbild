@@ -5,7 +5,7 @@ import type { FieldworkConfig } from '../config-schema.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
 import type { TaskData, UnitData } from '../engine/model.ts'
 import type { SituationCall, UnitOptions } from '../situation/schema.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { isUnserved, slowedRouting } from './border-demo.ts'
 import { openCardScreen, type CardScreen } from './card-harness.ts'
 import { openScene, type OpenScene } from './scene-harness.ts'
@@ -93,7 +93,7 @@ const isTask = (data: unknown): data is TaskData => (data as { readonly type?: u
 const isUnit = (data: unknown): data is UnitData => (data as { readonly type?: unknown }).type === 'unit'
 
 /** The Fieldwork configuration of a compiled scene. */
-export const configOf = (compiled: CompiledScene): FieldworkConfig => fieldworkConfigSchema.parse(compiled.packConfigs[fieldworkPackId])
+export const configOf = (compiled: CompiledScene): FieldworkConfig => fieldworkConfigSchema.parse(compiled.pluginConfigs[fieldworkPluginId])
 
 /** Metres between two points, flat at their mean latitude: enough to compare short distances in a town. */
 export const metresBetween = (a: readonly [number, number], b: readonly [number, number]): number => {
@@ -134,7 +134,7 @@ export const playDemo = async (options: {
   const orders: OrderLog[] = []
   const beatsDone = new Set<string>()
   const nowS = () => Math.round((scene.nowMs() - startMs) / 1_000)
-  const objects = () => scene.scene.snapshot().objects.filter(object => object.packId === fieldworkPackId)
+  const objects = () => scene.scene.snapshot().objects.filter(object => object.pluginId === fieldworkPluginId)
   const secondsOf = (ms: number) => Math.round((ms - startMs) / 1_000)
 
   /** Logs the orders a move of the dispatcher gave since it began, each with the move's clicks. */
@@ -161,7 +161,7 @@ export const playDemo = async (options: {
     const rankOf = (taskId: string | undefined): number => situation.calls.find(entry => entry.id === taskId)?.priority.rank ?? -1
     const callObject = scene.object(call.id)
     if (callObject === undefined) return null
-    const candidates = objects().filter(object => isUnit(object.packData) && (object.packData.phase === 'en-route' || object.packData.phase === 'mobilizing') && rankOf(object.packData.taskId) > call.priority.rank)
+    const candidates = objects().filter(object => isUnit(object.pluginData) && (object.pluginData.phase === 'en-route' || object.pluginData.phase === 'mobilizing') && rankOf(object.pluginData.taskId) > call.priority.rank)
       .sort((a, b) => metresBetween(lonLatOf(a), lonLatOf(callObject)) - metresBetween(lonLatOf(b), lonLatOf(callObject)))
     for (const unit of candidates) {
       const options = await scene.query<UnitOptions>('world.fieldwork.unit.options', { unitId: unit.id }, screen.actor)
@@ -202,11 +202,11 @@ export const playDemo = async (options: {
   const observe = (): void => {
     const all = objects()
     for (const object of all) {
-      const data = object.packData
+      const data = object.pluginData
       if (!isTask(data)) continue
       const call = calls.get(object.id) ?? { id: object.id, label: object.label, template: data.template, priority: data.priority, createdS: secondsOf(data.createdAtMs), onScene: new Set<string>() }
       calls.set(object.id, call)
-      const here = all.filter(entry => isUnit(entry.packData) && entry.packData.taskId === object.id && entry.packData.phase === 'on-task')
+      const here = all.filter(entry => isUnit(entry.pluginData) && entry.pluginData.taskId === object.id && entry.pluginData.phase === 'on-task')
       for (const unit of here) call.onScene.add(unit.id)
       if (call.firstOnSceneS === undefined && (here.length > 0 || Object.keys(data.pickedUp).length > 0 || Object.keys(data.served).length > 0)) call.firstOnSceneS = nowS()
       if (call.closedS === undefined && data.closedAtMs !== undefined) call.closedS = secondsOf(data.closedAtMs)
@@ -220,8 +220,8 @@ export const playDemo = async (options: {
       nowS: nowS(),
       scene,
       screen,
-      callsCreatedAt: atS => objects().filter(object => isTask(object.packData) && secondsOf(object.packData.createdAtMs) === atS),
-      units: () => objects().filter(object => isUnit(object.packData)),
+      callsCreatedAt: atS => objects().filter(object => isTask(object.pluginData) && secondsOf(object.pluginData.createdAtMs) === atS),
+      units: () => objects().filter(object => isUnit(object.pluginData)),
     }
     for (const beat of policy.beats) {
       if (beatsDone.has(beat.name) || beat.atS + reactS > nowS()) continue
@@ -258,7 +258,7 @@ export const afterNearestBusy = (name: string, atS: number): Beat => ({
     if (call === undefined) throw new Error(`${name}: no call arrived at ${atS} s`)
     const answer = await scene.query<{ readonly whyNot: ReadonlyArray<{ readonly unitId: string }> }>('world.fieldwork.recommend', { taskId: call.id }, screen.actor)
     const able = new Set(answer.whyNot.map(entry => entry.unitId))
-    const nearest = units().filter(unit => able.has(unit.id) && isUnit(unit.packData) && unit.packData.phase === 'on-task')
+    const nearest = units().filter(unit => able.has(unit.id) && isUnit(unit.pluginData) && unit.pluginData.phase === 'on-task')
       .sort((a, b) => metresBetween(lonLatOf(a), lonLatOf(call)) - metresBetween(lonLatOf(b), lonLatOf(call)))[0]
     if (nearest === undefined) throw new Error(`${name}: no busy unit on scene could serve ${call.label}`)
     await screen.mapTap(nearest.id)

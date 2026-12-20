@@ -1,7 +1,7 @@
 import type { AdapterId } from '../../core/model/index.ts'
 
-/** The Pack id every Fieldwork object carries, the local runtime's id and the adapter id its objects' provenance names. */
-export const fieldworkPackId = 'fieldwork'
+/** The plugin id every Fieldwork object carries, the local runtime's id and the adapter id its objects' provenance names. */
+export const fieldworkPluginId = 'fieldwork'
 export const fieldworkRuntimeId = 'fieldwork.local'
 export const fieldworkAdapterId = 'adapter:fieldwork.local' as AdapterId
 

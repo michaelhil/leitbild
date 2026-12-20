@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { worldPacks, createWorldApplicationAssembly } from '../src/app-assembly.ts'
+import { worldPlugins, createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -17,11 +17,11 @@ import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
 test('all bundled guides compile with exact owner targets and perspective-compatible human paths', async () => {
   expect(builtinScenes).toHaveLength(12)
-  const panelIds = new Set(worldPacks.flatMap(pack => pack.ui?.surfacePanels.map(panel => panel.id) ?? []))
+  const panelIds = new Set(worldPlugins.flatMap(plugin => plugin.ui?.surfacePanels.map(panel => panel.id) ?? []))
   const startsRunning = new Set(['norway-situation-monitor'])
   let stateTasks = 0, promptTasks = 0
   for (const scene of builtinScenes) {
-    const { id } = scene.arranged, compiled = await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })
+    const { id } = scene.arranged, compiled = await compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })
     const guide = compiled.guide!
     expect(guide, id).toBeDefined()
     expect(guide.steps.at(-1)?.id, id).toBe('explore')
@@ -64,8 +64,8 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
   const dataDir = await mkdtemp(join(tmpdir(), 'builtin-guide-arrival-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, worldPacks, { routing }),
-    runtimeAdapters: assembly.runtimeAdapters, sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
+    compileScene: stored => compileScene(stored, worldPlugins, { routing }),
+    runtimeAdapters: assembly.runtimeAdapters, sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldPlugins }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
     for (const [preparedId, unitId, taskId, roles] of [
       ['supply-run', 'truck-3', 'field-kitchen', []],

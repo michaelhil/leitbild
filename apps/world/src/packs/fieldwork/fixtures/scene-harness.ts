@@ -11,15 +11,15 @@ import { createSceneStateStore, type SceneStateSnapshot } from '../../../core/sc
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { worldCoreCapabilities } from '../../../simulation/core-capabilities.ts'
-import type { PackRuntimeConnection } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeConnection } from '../../../simulation/protocol.ts'
 import { createRuntimeHub } from '../../../simulation/runtime-hub.ts'
-import { weatherPack } from '../../weather/pack.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../../weather/sim/adapter.ts'
+import { weatherPlugin } from '../../weather/plugin.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../../weather/sim/adapter.ts'
 import { fieldworkDataSchema, type TaskData, type TaskRecord, type UnitData, type UnitRecord } from '../engine/model.ts'
-import { fieldworkPackId, fieldworkRuntimeId } from '../ids.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
 import { refusalCode, type FieldworkRefusalCode } from '../refusal.ts'
-import { createFieldworkPackRuntimeAdapter } from '../runtime/adapter.ts'
-import { dispatchPacks, engineScene } from './engine-harness.ts'
+import { createFieldworkPluginRuntimeAdapter } from '../runtime/adapter.ts'
+import { dispatchPlugins, engineScene } from './engine-harness.ts'
 
 /**
  * Test-only harness for Fieldwork on a real scene: a scene with
@@ -50,14 +50,14 @@ export const engineSceneWith = (parts: Readonly<Record<string, Thing>>, arranged
   ({ arranged: { ...engineScene.arranged, parts: { ...parts }, ...arranged }, told: engineScene.told })
 
 /** A scene compiled as a dispatch test plays it: with the dispatch plugin and the weather beside it, on the direct router. */
-export const compiledScene = (scene: StoredScene): Promise<CompiledScene> => compileScene(scene, dispatchPacks, { routing: createDirectRoutingAdapter() })
+export const compiledScene = (scene: StoredScene): Promise<CompiledScene> => compileScene(scene, dispatchPlugins, { routing: createDirectRoutingAdapter() })
 
 /** A dispatch unit or call a compiled scene made, as the engine records it, and where it stands as the scene starts. */
 export type MadeThing = (UnitRecord | TaskRecord) & { readonly position: readonly [number, number] }
 /** The dispatch units and calls a compiled scene made, each where it stands as the scene starts: a call at its point. */
 export const thingsMade = (scene: CompiledScene): ReadonlyArray<MadeThing> => scene.initialObjects.flatMap(object => {
-  if (object.packId !== fieldworkPackId) return []
-  const data = fieldworkDataSchema.parse(object.packData)
+  if (object.pluginId !== fieldworkPluginId) return []
+  const data = fieldworkDataSchema.parse(object.pluginData)
   const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
   return [{ ...data, id: String(object.id), label: object.label, position }]
 })
@@ -91,7 +91,7 @@ export interface OpenScene {
   /** The scene as it compiled. */
   readonly compiled: CompiledScene
   readonly scene: SceneRuntime
-  readonly connection: PackRuntimeConnection
+  readonly connection: PluginRuntimeConnection
   readonly journal: ReadonlyArray<SceneEvent>
   /** Moves the running scene clock forward by this many simulated milliseconds. */
   readonly forward: (ms: number) => void
@@ -120,10 +120,10 @@ export const openScene = async (options: {
   readonly restore?: RestorePoint
 }): Promise<OpenScene> => {
   const direct = createDirectRoutingAdapter()
-  const compiled = await compileScene(options.scene, dispatchPacks, { routing: direct })
+  const compiled = await compileScene(options.scene, dispatchPlugins, { routing: direct })
   const sceneRoles = sceneRolesOf(compiled)
-  const adapter = createFieldworkPackRuntimeAdapter({ routing: options.routing ?? direct })
-  const weather = compiled.packConfigs.weather === undefined ? null : createLocalWeatherPackRuntimeAdapter()
+  const adapter = createFieldworkPluginRuntimeAdapter({ routing: options.routing ?? direct })
+  const weather = compiled.pluginConfigs.weather === undefined ? null : createLocalWeatherPluginRuntimeAdapter()
   const adapters = weather === null ? [adapter] : [weather, adapter]
   let monotonicMs = 0
   const sceneClock = createSimulationClock(
@@ -145,8 +145,8 @@ export const openScene = async (options: {
       initialObjects: compiled.initialObjects,
       connections: [],
       runtimeConfigByRuntimeId: {
-        [fieldworkRuntimeId]: compiled.packConfigs[fieldworkPackId],
-        ...(weather === null ? {} : { [weather.id]: compiled.packConfigs.weather }),
+        [fieldworkRuntimeId]: compiled.pluginConfigs[fieldworkPluginId],
+        ...(weather === null ? {} : { [weather.id]: compiled.pluginConfigs.weather }),
       },
       runtimeConfig: {},
       ...(compiled.roles === undefined ? {} : { roles: compiled.roles }),
@@ -170,11 +170,11 @@ export const openScene = async (options: {
       ...(sceneRoles === null ? {} : { roles: sceneRoles }),
       ...(compiled.timeline === undefined ? {} : { timeline: compiled.timeline }),
     },
-    roleAwarePackIds: [fieldworkPackId],
+    roleAwarePluginIds: [fieldworkPluginId],
     runtimeCapabilities: [
-      ...adapter.capabilities.map(capability => ({ packId: fieldworkPackId, runtimeId: fieldworkRuntimeId, capability })),
-      ...(weather === null ? [] : weather.capabilities.map(capability => ({ packId: weatherPack.descriptor.id, runtimeId: weather.id, capability }))),
-      ...worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
+      ...adapter.capabilities.map(capability => ({ pluginId: fieldworkPluginId, runtimeId: fieldworkRuntimeId, capability })),
+      ...(weather === null ? [] : weather.capabilities.map(capability => ({ pluginId: weatherPlugin.descriptor.id, runtimeId: weather.id, capability }))),
+      ...worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability })),
     ],
     runtimeStateLoaders: { [fieldworkRuntimeId]: async () => saved },
     ...(options.restore === undefined ? {} : { restoredSnapshot: options.restore.snapshot }),
@@ -185,7 +185,7 @@ export const openScene = async (options: {
   const dataOf = (id: string) => {
     const found = object(id)
     if (found === undefined) throw new Error(`${id} is not in the scene`)
-    return fieldworkDataSchema.parse(found.packData)
+    return fieldworkDataSchema.parse(found.pluginData)
   }
   const invoke = async (capabilityId: string, input: unknown, actor: Actor = operator): Promise<CommandResult> => {
     const outcome = await scene.invokeCapability(actor, { capabilityId, input })

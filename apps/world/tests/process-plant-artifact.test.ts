@@ -43,7 +43,7 @@ describe('selective Plant artifact evidence', () => {
     expect(full.components.length).toBeGreaterThan(PROCESS_PLANT_SEARCH_DEFAULT_LIMIT)
     expect(index).toMatchObject({ mode: 'index', total: full.components.length, returned: PROCESS_PLANT_SEARCH_DEFAULT_LIMIT, hasMore: true })
     expect(index).not.toHaveProperty('content')
-    expect(index.coverage).toContain('not the complete Pack')
+    expect(index.coverage).toContain('not the complete plugin')
     expect(index.coverage).toContain('Absence from this bundle does not establish absence')
     const rest = read({ offset: index.returned }) as ArtifactIndex
     expect(rest).toMatchObject({ total: full.components.length, returned: full.components.length - index.returned, hasMore: false })

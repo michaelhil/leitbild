@@ -1,6 +1,6 @@
 // Source b313507ea, math.ts SHA-256 fae79036b79cf003b40fcae44c09a44bef3dff7be6ffce0ba3df368227a3d10c.
 // Frozen pre-scalar ray predicates; test-only numerical oracle.
-import type { PhysicalSceneBounds } from '../../../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../src/core/plugins/scene.ts'
 import type { Vector3 } from '../../../src/ui/map/physical-scene/math.ts'
 export { inverse, normalize, subtract, transform } from '../../../src/ui/map/physical-scene/math.ts'
 const subtract = (a: Vector3, b: Vector3): Vector3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]

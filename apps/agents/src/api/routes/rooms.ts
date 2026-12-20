@@ -5,7 +5,7 @@ import { validateSummaryConfig } from '../../core/types/summary.ts'
 import type { RouteEntry } from './types.ts'
 import { asAIAgent } from '../../agents/shared.ts'
 import { exportRoomConversation } from '../../core/rooms/room-export.ts'
-import { roomPacksInputSchema } from '../../packs/activation.ts'
+import { roomPluginsInputSchema } from '../../plugins/activation.ts'
 import { storedTurnCards } from '../../agents/answer-cards.ts'
 
 export const roomRoutes: RouteEntry[] = [
@@ -202,31 +202,31 @@ export const roomRoutes: RouteEntry[] = [
     },
   },
   {
-    // List the exact Packs activated in this Room.
+    // List the exact plugins activated in this Room.
     method: 'GET',
-    pattern: /^\/rooms\/([^/]+)\/packs$/,
+    pattern: /^\/rooms\/([^/]+)\/plugins$/,
     handler: async (_req, match, { system }) => {
       const name = decodeURIComponent(match[1]!)
       const room = system.rooms.getRoom(name)
       if (!room) return errorResponse(`Room "${name}" not found`, 404)
-      return json({ activePacks: room.getActivePacks() })
+      return json({ activePlugins: room.getActivePlugins() })
     },
   },
   {
-    // Replace activation list. Validates each entry against the known-pack
+    // Replace activation list. Validates each entry against the known-plugin
     // set (bundled + filesystem-installed). The request is atomic: any
-    // unknown Pack id aborts the whole replacement.
+    // unknown plugin id aborts the whole replacement.
     method: 'PUT',
-    pattern: /^\/rooms\/([^/]+)\/packs$/,
+    pattern: /^\/rooms\/([^/]+)\/plugins$/,
     handler: async (req, match, { system }) => {
       const name = decodeURIComponent(match[1]!)
       const room = system.rooms.getRoom(name)
       if (!room) return errorResponse(`Room "${name}" not found`, 404)
-      const parsed = roomPacksInputSchema.safeParse(await parseBody(req))
+      const parsed = roomPluginsInputSchema.safeParse(await parseBody(req))
       if (!parsed.success) return errorResponse(parsed.error.message, 400)
-      const result = system.setRoomPacks(room.profile.id, parsed.data.activePacks)
+      const result = system.setRoomPlugins(room.profile.id, parsed.data.activePlugins)
       if (!result.ok) return errorResponse(result.message, result.code === 'room_not_found' ? 404 : 400)
-      return json({ activePacks: result.activePacks })
+      return json({ activePlugins: result.activePlugins })
     },
   },
   {

@@ -8,7 +8,7 @@ import { fieldworkConfigSchema, validateFieldworkConfig } from './config-validat
 import combinations from './fixtures/combinations.config.json'
 import refused from './fixtures/refused-configs.json'
 import { compiledScene } from './fixtures/scene-harness.ts'
-import { fieldworkPackId } from './ids.ts'
+import { fieldworkPluginId } from './ids.ts'
 import { neutralLexicon, wordFor } from './lexicon.ts'
 import { configurationRefusalCodes, refusal, refusalCode } from './refusal.ts'
 import { capabilities, capabilityOf, hasCapability } from './unit-capabilities.ts'
@@ -26,7 +26,7 @@ const issuesOf = (raw: unknown): ExpectedIssue[] => {
 }
 const sorted = (issues: ReadonlyArray<ExpectedIssue>): string[] => issues.map(issue => JSON.stringify([issue.code, issue.path])).sort()
 /** The configuration the shipped supply-run scene compiles to. */
-const supplyRun = (await compiledScene(builtinScene('supply-run'))).packConfigs[fieldworkPackId]
+const supplyRun = (await compiledScene(builtinScene('supply-run'))).pluginConfigs[fieldworkPluginId]
 
 describe('Fieldwork configuration', () => {
   test('an empty configuration declares nothing and has a JSON Schema for authoring', () => {

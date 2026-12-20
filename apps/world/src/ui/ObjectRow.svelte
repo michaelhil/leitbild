@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { ClipboardList, MonitorCog, X } from 'lucide-svelte'
   import type { OperationalObject } from '../core/model/index.ts'
-  import type { PackObjectField, PackObjectPresentation, PackObjectStatusPresentation } from '../core/packs/protocol.ts'
+  import type { PluginObjectField, PluginObjectPresentation, PluginObjectStatusPresentation } from '../core/plugins/protocol.ts'
   import IconButton from './components/IconButton.svelte'
   import InlineConfirmation from './components/InlineConfirmation.svelte'
   import StatusIndicator from './components/StatusIndicator.svelte'
@@ -14,16 +14,16 @@
 
   interface Props {
     readonly object: OperationalObject
-    readonly presentation: PackObjectPresentation
-    readonly statusPresentation: PackObjectStatusPresentation
+    readonly presentation: PluginObjectPresentation
+    readonly statusPresentation: PluginObjectStatusPresentation
     readonly selected: boolean
     readonly hasNewInfo: boolean
-    readonly visibleFields: ReadonlyArray<PackObjectField>
+    readonly visibleFields: ReadonlyArray<PluginObjectField>
     readonly markSeen: (object: OperationalObject) => void
     readonly selectObject: (object: OperationalObject) => void
     /** Absent where this screen may not delete: a role scene's operator-class role sets. */
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
-    readonly detailPresentationFor?: ((object: OperationalObject) => PackObjectPresentation | Promise<PackObjectPresentation>) | undefined
+    readonly detailPresentationFor?: ((object: OperationalObject) => PluginObjectPresentation | Promise<PluginObjectPresentation>) | undefined
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined
@@ -52,7 +52,7 @@
   let newInfoBadge: HTMLButtonElement | null = $state(null)
   let newInfoTooltipVisible = $state(false)
   let newInfoTooltipPosition = $state({ left: 0, top: 0, width: 250 })
-  let detailPresentation: PackObjectPresentation | null = $state(null)
+  let detailPresentation: PluginObjectPresentation | null = $state(null)
   let detailPresentationKey: string | null = $state(null)
   let detailObjectId: string | null = $state(null)
   let detailHovered = $state(false)
@@ -121,10 +121,10 @@
     markSeen(object)
   }
 
-  const processDisplayAvailable = $derived(object.packId === 'process-plant' && openProcessDisplay !== undefined)
+  const processDisplayAvailable = $derived(object.pluginId === 'process-plant' && openProcessDisplay !== undefined)
   const processSystemIdAvailable = $derived(processPlantIdForObject(object) !== null)
   const procedureSystemAvailable = $derived(
-    object.packId === 'process-plant'
+    object.pluginId === 'process-plant'
       && openProcedureSystem !== undefined
       && processSystemIdAvailable,
   )

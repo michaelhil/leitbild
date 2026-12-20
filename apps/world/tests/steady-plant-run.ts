@@ -9,7 +9,7 @@ import { createSceneRegistry, type IdleRuntimeCloseTimer } from '../src/core/sce
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // One four-loop Plant at full power that holds there: the persistence
 // fixture (test-plant) without its operating-point overrides, which trip it
@@ -47,7 +47,7 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
   const authoring = testSceneAuthoring()
   const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
-    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
   })
   // The fixture borrows the runtime for runTo, unit and invoke, not just one
@@ -65,7 +65,7 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
     const scene = await registry.create({ preparedId: steady.arranged.id })
     releaseLease = registry.acquireLease(scene.id, 'api')
     await scene.setClock({ paused: true })
-    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const plantId = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id
     // Times count from the scene's start, so a reach is exact however long construction took.
     const start = Date.parse(steady.arranged.conditions.date!)
     return {

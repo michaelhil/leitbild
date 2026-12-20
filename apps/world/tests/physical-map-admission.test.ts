@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PackPhysicalSceneDescriptor } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PluginPhysicalSceneDescriptor } from '../src/core/plugins/scene.ts'
 import { createPhysicalSceneControllerForViewport } from '../src/ui/map/physical-scene/scene-controller.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import type { PhysicalViewport } from '../src/ui/map/physical-scene/viewport.ts'
 
-const source = (id: string): PackPhysicalScene => ({
+const source = (id: string): PluginPhysicalScene => ({
   id, targetObjectId: `owner:${id}`, revision: 'retained', anchor: [0, 0], bearing: 0,
   bounds: { min: [0, 0, 0], max: [1, 1, 1] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 2 }],
   objects: [{ id: 'equipment', label: 'Equipment', kind: 'equipment', levelId: 'ground', subjectIds: ['pump'], positions: [0, 0, 0, 1, 0, 0, 0, 1, 1] }],
 })
-const descriptor = (scene: PackPhysicalScene): PackPhysicalSceneDescriptor => ({ ...scene, locationValid: true, subjectIds: ['pump'], targetsDigest: 'exact', inspectionFeatureMetres: 1, overviewGeometricErrorMetres: 1 })
+const descriptor = (scene: PluginPhysicalScene): PluginPhysicalSceneDescriptor => ({ ...scene, locationValid: true, subjectIds: ['pump'], targetsDigest: 'exact', inspectionFeatureMetres: 1, overviewGeometricErrorMetres: 1 })
 /** Lifecycle-only viewport double. Real painting is qualified in the browser. */
 const viewport = (visible = true): PhysicalViewport => ({
   surface: { element: new EventTarget() as HTMLElement, getSize: () => ({ width: 1000, height: 700 }), getPadding: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), on: () => () => {} },

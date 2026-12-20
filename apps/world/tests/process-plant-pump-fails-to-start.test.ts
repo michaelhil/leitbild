@@ -142,9 +142,9 @@ describe('the needle in the haystack (plan v5 §5.2) on a scene like C', () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-needle-'))
     registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
     })
   })
   afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

@@ -94,7 +94,7 @@ charge-voltage = { value = "230 V", label = "Charged from", class = "decided", e
 outlet-power = { value = "3 kW", label = "Gives to tools and pumps, at 230 V", class = "decided", evidence = "Others 0.8 kW at 120 V [3] and 1.5 kW at 24 V [6]." }
 # working with it
 load-time = { value = "8 min", range = 4, label = "Two people load 600 kg by hand in", evidence = "Own estimate. A pallet by fork-lift 2 minutes, straps 3 more." }
-pack-change-time = { value = "10 min", range = 4, label = "Two people change the three packs in", evidence = "Own estimate: 65 kg each, slid from rail to rail." }
+plugin-change-time = { value = "10 min", range = 4, label = "Two people change the three plugins in", evidence = "Own estimate: 65 kg each, slid from rail to rail." }
 unloading = { value = "By hand, by fork-lift or by crane. Somebody has to be at the far end", label = "How the load comes off", class = "decided", evidence = "No sheet we read shows a carrier that unloads itself." }
 lamps = { value = "White in front, red behind, one amber on top of the mast that flashes when it is about to move by itself", label = "Lamps", class = "decided", evidence = "The same rule for both ground vehicles." }
 before-running = { value = ["Load low, middle on the deck, strapped", "Side boards up, mast up and latched", "Four stop buttons out, tried once", "Cameras clean, all pictures live", "Battery enough for the way there and back, for this ground and this load", "Nobody within 5 metres, horn sounded"], label = "Before it drives off, in this order", evidence = "Own list; no maker's was read." }
@@ -222,13 +222,13 @@ removable = false
 is = "machine-part"
 label = "Battery pack"
 [types.battery-pack.properties]
-function = { value = "Three of 10 kWh side by side in the stern. A hatch folds down, and each slides out to the rear on rollers. Two people to a pack." }
+function = { value = "Three of 10 kWh side by side in the stern. A hatch folds down, and each slides out to the rear on rollers. Two people to a plugin." }
 material = "Lithium cells in an aluminium box"
 count = "3 count"
 mass = { value = "65 kg", range = 8, class = "computed", evidence = "10 kWh at 6.5 kg for each; real ones 6.2 [6] and 6.8 kg [2]." }
 density = { value = "1380 kg/m3", class = "computed", evidence = "65 kg over the 47.0 l its closed shape holds as drawn." }
 removable = true
-before-lifting = { value = ["Main switch off", "Rear hatch down, plug out, two people at the pack"] }
+before-lifting = { value = ["Main switch off", "Rear hatch down, plug out, two people at the plugin"] }
 
 [types.drive-motor]
 is = "machine-part"

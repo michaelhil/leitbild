@@ -1,14 +1,14 @@
 import type { GeoJsonPoint, GeoJsonPolygon } from '../core/model/index.ts'
-import type { PackCreateObjectType, PackCreationGeometry } from '../core/packs/protocol.ts'
+import type { PluginCreateObjectType, PluginCreationGeometry } from '../core/plugins/protocol.ts'
 import { isIconName } from './icons.ts'
 import type { CreateDraft, CreateParameterValue } from './types.ts'
 import { placementInstruction } from './placement-instruction.ts'
 
 export interface PlacementState {
-  readonly mode: PackCreateObjectType | null
+  readonly mode: PluginCreateObjectType | null
   readonly draft: CreateDraft | null
   readonly points: ReadonlyArray<GeoJsonPoint>
-  readonly begin: (type: PackCreateObjectType) => void
+  readonly begin: (type: PluginCreateObjectType) => void
   readonly placePoint: (point: GeoJsonPoint) => void
   readonly finishPolygon: () => void
   readonly cancel: () => void
@@ -17,14 +17,14 @@ export interface PlacementState {
 }
 
 export const createPlacementState = (config: {
-  readonly packId: string
-  readonly defaultName: (type: PackCreateObjectType) => string
+  readonly pluginId: string
+  readonly defaultName: (type: PluginCreateObjectType) => string
 }): PlacementState => {
-  let mode = $state<PackCreateObjectType | null>(null)
+  let mode = $state<PluginCreateObjectType | null>(null)
   let draft = $state<CreateDraft | null>(null)
   let points = $state<GeoJsonPoint[]>([])
 
-  const defaultParameterValues = (type: PackCreateObjectType): Record<string, CreateParameterValue> =>
+  const defaultParameterValues = (type: PluginCreateObjectType): Record<string, CreateParameterValue> =>
     Object.fromEntries((type.parameters ?? []).map(parameter => [parameter.key, parameter.defaultValue]))
 
   const closePolygon = (polygonPoints: ReadonlyArray<GeoJsonPoint>): GeoJsonPolygon => {
@@ -39,7 +39,7 @@ export const createPlacementState = (config: {
     return { type: 'Polygon', coordinates: [closed] }
   }
 
-  const createDraftFor = (type: PackCreateObjectType, geometry: PackCreationGeometry): void => {
+  const createDraftFor = (type: PluginCreateObjectType, geometry: PluginCreationGeometry): void => {
     draft = {
       objectType: type,
       geometry,
@@ -50,8 +50,8 @@ export const createPlacementState = (config: {
     points = []
   }
 
-  const begin = (type: PackCreateObjectType): void => {
-    if (!isIconName(type.icon)) throw new Error(`pack ${config.packId} requested unknown create cursor icon: ${type.icon}`)
+  const begin = (type: PluginCreateObjectType): void => {
+    if (!isIconName(type.icon)) throw new Error(`plugin ${config.pluginId} requested unknown create cursor icon: ${type.icon}`)
     mode = type
     draft = null
     points = []

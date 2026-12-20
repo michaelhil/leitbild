@@ -66,7 +66,7 @@ const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
   return made
 }
 
-/** A chip with no frozen card: its title and one line under it (preparing, refused, a Pack's own display). */
+/** A chip with no frozen card: its title and one line under it (preparing, refused, a plugin's own display). */
 const lines = (title: string, subtitle: string, options: { readonly titleTooltip: boolean; readonly wrapSubtitle: boolean }): HTMLElement => {
   const text = element('span', 'flex-1 min-w-0 flex flex-col leading-tight')
   const first = element('span', 'block truncate text-[13px] font-semibold text-text-strong', title)

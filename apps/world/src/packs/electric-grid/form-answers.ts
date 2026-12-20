@@ -3,21 +3,21 @@
 // the shapes describe gives are read from (core/scenes/words.ts), and what a grid can be told. All of it is read from its
 // catalog, its scene support and its commands; nothing is written down twice.
 import { z } from 'zod'
-import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
+import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { commandsOf } from '../../core/scenes/words.ts'
 import { electricGridCommandCapabilities } from './commands/index.ts'
 import { gridStartOverridesSchema } from './config.ts'
 import { electricGridDefinitionCatalog } from './definition-refs.ts'
-import { electricGridPackId } from './model.ts'
+import { electricGridPluginId } from './model.ts'
 
 /** The role of a grid. */
 export const GRID = 'power-grid'
 
 /** A catalog entry as a scene names it, without the plugin's name. */
-const named = (entries: ReadonlyArray<{ readonly id: string }>) => z.enum(entries.map(entry => entry.id.slice(electricGridPackId.length + 1)))
+const named = (entries: ReadonlyArray<{ readonly id: string }>) => z.enum(entries.map(entry => entry.id.slice(electricGridPluginId.length + 1)))
 
 /** The role it plays, with the schema it checks a grid with. */
-export const electricGridPlays: Readonly<Record<string, PackRole>> = {
+export const electricGridPlays: Readonly<Record<string, PluginRole>> = {
   [GRID]: {
     as: 'grid', at: true,
     settings: z.object({
@@ -27,9 +27,9 @@ export const electricGridPlays: Readonly<Record<string, PackRole>> = {
     }).strict(),
   },
 }
-const gridTells = commandsOf(electricGridCommandCapabilities, electricGridPackId).filter(c => c.input.includes('gridId')).map(c => c.name)
+const gridTells = commandsOf(electricGridCommandCapabilities, electricGridPluginId).filter(c => c.input.includes('gridId')).map(c => c.name)
 
-/** The grid plugin's other answers (WorldPack.answers). */
-export const electricGridAnswers: PackAnswers = {
+/** The grid plugin's other answers (WorldPlugin.answers). */
+export const electricGridAnswers: PluginAnswers = {
   tells: (_, roles) => roles.includes(GRID) ? gridTells : undefined,
 }

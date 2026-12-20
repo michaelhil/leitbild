@@ -15,7 +15,7 @@ export const recordingProfileDescriptorSchema = z.object({
 export type RecordingProfileDescriptor = z.infer<typeof recordingProfileDescriptorSchema>
 
 export const sceneRecordingSelectionSchema = z.object({
-  packId: idSchema,
+  pluginId: idSchema,
   profileId: idSchema,
   intervalMs: z.number().int().positive().optional(),
 }).strict()
@@ -42,11 +42,11 @@ export const recordingSampleSchema = z.object({
 }).strict()
 export type RecordingSample = z.infer<typeof recordingSampleSchema>
 
-export const packRuntimeRecordingBatchSchema = z.object({
+export const pluginRuntimeRecordingBatchSchema = z.object({
   descriptors: z.array(recordingSeriesDescriptorSchema).default([]),
   samples: z.array(recordingSampleSchema),
 }).strict()
-export type PackRuntimeRecordingBatch = z.infer<typeof packRuntimeRecordingBatchSchema>
+export type PluginRuntimeRecordingBatch = z.infer<typeof pluginRuntimeRecordingBatchSchema>
 
 export const recordingSeriesQuerySchema = z.object({
   mode: z.enum(['summary', 'raw']).default('summary').describe('Summary returns retained-window statistics without raw rows. Raw adds a sequence-paginated sample page.'),

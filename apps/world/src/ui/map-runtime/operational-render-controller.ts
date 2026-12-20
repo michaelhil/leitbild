@@ -1,5 +1,5 @@
 import type { GeoJsonPoint, OperationalObject } from '../../core/model/index.ts'
-import type { PackMapFeature, PackObjectPresentation } from '../../core/packs/protocol.ts'
+import type { PluginMapFeature, PluginObjectPresentation } from '../../core/plugins/protocol.ts'
 import type { Palette } from '../displays/severity.ts'
 import {
   createDisplayMotionState,
@@ -34,7 +34,7 @@ export interface OperationalRenderControllerState {
   readonly alertPalette: Palette
   readonly hiddenObjectCategoryIds: ReadonlyArray<string>
   readonly placementPoints: ReadonlyArray<GeoJsonPoint>
-  readonly packFeatures: ReadonlyArray<PackMapFeature>
+  readonly pluginFeatures: ReadonlyArray<PluginMapFeature>
   readonly visibleFamilies: ReadonlySet<string>
   readonly placementCursorActive: boolean
   /** The armed order's line to a mouse pointer. */
@@ -55,7 +55,7 @@ export interface OperationalRenderControllerConfig {
   readonly getRuntime: () => MapRuntimeHandle | null
   readonly getState: () => OperationalRenderControllerState
   readonly hasNewInfo: (object: OperationalObject) => boolean
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   readonly onObjectSelected: (object: OperationalObject) => void
   readonly onObjectSeen: (object: OperationalObject) => void
   readonly onObjectHover: (object: OperationalObject | null) => void
@@ -112,10 +112,10 @@ const renderFamiliesForAreaFeatures: ReadonlyArray<RenderFamily> = [
  * screen sees changed) presents every object again, revision or not.
  */
 export const createRenderPresentationFor = (
-  presentationFor: (object: OperationalObject) => PackObjectPresentation,
+  presentationFor: (object: OperationalObject) => PluginObjectPresentation,
   presentationKey: () => string,
-): ((object: OperationalObject) => PackObjectPresentation) => {
-  const cache = new Map<string, PackObjectPresentation>()
+): ((object: OperationalObject) => PluginObjectPresentation) => {
+  const cache = new Map<string, PluginObjectPresentation>()
   let cachedKey: string | null = null
   return (object) => {
     const current = presentationKey()
@@ -245,13 +245,13 @@ export const createOperationalRenderController = (
           alertPalette: state.alertPalette,
           hiddenObjectCategoryIds: state.hiddenObjectCategoryIds,
           placementPoints: state.placementPoints,
-          packFeatures: state.packFeatures,
+          pluginFeatures: state.pluginFeatures,
           hasNewInfo: renderHasNewInfo,
           presentationFor: renderPresentationFor,
         }, families),
         {
           objects: displayObjects.length,
-          packFeatures: state.packFeatures.length,
+          pluginFeatures: state.pluginFeatures.length,
           families: [...families].sort().join(','),
         },
       )

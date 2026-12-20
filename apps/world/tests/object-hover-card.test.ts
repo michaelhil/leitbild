@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { objectHoverCardHtml } from '../src/ui/map/object-hover-card.ts'
 import { scenes } from './fixtures/scenes.ts'
 
-const unit = scenes.find(scene => scene.id === 'test-plant')?.initialObjects.find(object => object.packId === 'process-plant')
+const unit = scenes.find(scene => scene.id === 'test-plant')?.initialObjects.find(object => object.pluginId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant fixture has no Plant')
 
 describe('the map\'s hover card', () => {

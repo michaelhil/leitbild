@@ -3,7 +3,7 @@
 // this agent actually see when invoked in this room, and why."
 //
 // No side effects, no caching, no LLM call. Computes the same surface
-// the eval would compute, plus per-tool pack attribution and a per-pack
+// the eval would compute, plus per-tool plugin attribution and a per-plugin
 // rollup. Lives in src/diagnostics/ so the tool-surface module stays a
 // leaf (no diagnostic-shaped state seeping in).
 
@@ -11,15 +11,15 @@ import type { ToolDefinition } from '../core/types/tool.ts'
 import type { AgentsWorkspaceRuntime } from '../workspace-runtime.ts'
 import { asAIAgent } from '../agents/shared.ts'
 import { createToolSurface, inferProviderFromModelRef, type GetRoomActivation } from '../tool-surface/index.ts'
-import { contributionSourceFor } from '../core/types/tool-pack.ts'
-import { effectiveActivePackSet } from '../packs/activation.ts'
+import { contributionSourceFor } from '../core/types/tool-plugin.ts'
+import { effectiveActivePluginSet } from '../plugins/activation.ts'
 import { estimateTokens } from '../agents/context-builder.ts'
 import { CURATED_MODELS } from '../llm/models/catalog.ts'
 import { effectiveAgentToolSelection } from '../agents/spawn.ts'
 
 export interface ToolSurfaceTool {
   readonly name: string
-  readonly source: string                      // Pack id, built-in, or local
+  readonly source: string                      // plugin id, built-in, or local
   readonly tokens: number                      // estimated definition tokens
 }
 
@@ -44,7 +44,7 @@ export interface AgentSurface {
   readonly activeProvider: string | null
   readonly roomId: string
   readonly roomName: string
-  readonly activePacks: ReadonlyArray<string>
+  readonly activePlugins: ReadonlyArray<string>
   readonly registeredCount: number
   readonly requestedCount: number
   readonly afterActivationCount: number
@@ -69,7 +69,7 @@ export const introspectAgentSurface = (
   const config = ai.getConfig()
   const model = ai.getModel()
   const configuredProvider = inferProviderFromModelRef(model, CURATED_MODELS) ?? null
-  const activePacks = effectiveActivePackSet(room)
+  const activePlugins = effectiveActivePluginSet(room)
 
   const registry = system.toolRegistry
   const requestedTools = effectiveAgentToolSelection(config)
@@ -91,14 +91,14 @@ export const introspectAgentSurface = (
     tokens: estimateTokens(JSON.stringify(d)),
   }))
 
-  const packBuckets = new Map<string, { tools: number; tokens: number }>()
+  const pluginBuckets = new Map<string, { tools: number; tokens: number }>()
   for (const t of tools) {
-    const b = packBuckets.get(t.source) ?? { tools: 0, tokens: 0 }
+    const b = pluginBuckets.get(t.source) ?? { tools: 0, tokens: 0 }
     b.tools += 1
     b.tokens += t.tokens
-    packBuckets.set(t.source, b)
+    pluginBuckets.set(t.source, b)
   }
-  const sources: SourceRollup[] = [...packBuckets].map(([source, b]) => ({ source, ...b }))
+  const sources: SourceRollup[] = [...pluginBuckets].map(([source, b]) => ({ source, ...b }))
     .sort((a, b) => b.tokens - a.tokens)
 
   // Activation count comes from the same projection used by evaluation.
@@ -121,7 +121,7 @@ export const introspectAgentSurface = (
     activeProvider,
     roomId: room.profile.id,
     roomName: room.profile.name,
-    activePacks: [...activePacks].sort(),
+    activePlugins: [...activePlugins].sort(),
     registeredCount: registry.list().length,
     requestedCount: requestedTools.length,
     afterActivationCount: afterActivation,

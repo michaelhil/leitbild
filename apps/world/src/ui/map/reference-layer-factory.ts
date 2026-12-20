@@ -1,12 +1,12 @@
 import type {
-  PackMapAppearance,
-  PackReferenceDatasetStyle,
-  PackReferenceLayerType,
-} from '../../core/packs/reference-style.ts'
+  PluginMapAppearance,
+  PluginReferenceDatasetStyle,
+  PluginReferenceLayerType,
+} from '../../core/plugins/reference-style.ts'
 import { composeAttributionFromManifest } from './reference-attribution.ts'
 
 // Manifest-driven MapLibre source + layers for a reference dataset. Pure: no
-// MapLibre instance. The Pack style owns every filter and paint; this module
+// MapLibre instance. The plugin style owns every filter and paint; this module
 // adds the vector source, published layer ids and `source-layer`, and checks
 // that the style matches the published artifact.
 
@@ -38,7 +38,7 @@ export interface DatasetManifestForLayers {
 
 export interface ReferenceLayerSpec {
   readonly id: string
-  readonly type: PackReferenceLayerType
+  readonly type: PluginReferenceLayerType
   readonly source: string
   readonly 'source-layer': string
   readonly minzoom?: number
@@ -85,7 +85,7 @@ const assertPublishesFeatures = (manifest: DatasetManifestForLayers): void => {
   }
 }
 
-const assertStyleMatchesManifest = (manifest: DatasetManifestForLayers, style: PackReferenceDatasetStyle): void => {
+const assertStyleMatchesManifest = (manifest: DatasetManifestForLayers, style: PluginReferenceDatasetStyle): void => {
   if (style.datasetId !== manifest.datasetId) {
     throw new Error(`reference style for ${style.datasetId} cannot draw dataset ${manifest.datasetId}`)
   }
@@ -102,8 +102,8 @@ const assertStyleMatchesManifest = (manifest: DatasetManifestForLayers, style: P
 
 export const buildReferenceDatasetLayers = (
   manifest: DatasetManifestForLayers,
-  style: PackReferenceDatasetStyle,
-  appearance: PackMapAppearance,
+  style: PluginReferenceDatasetStyle,
+  appearance: PluginMapAppearance,
 ): ReferenceDatasetLayers => {
   assertStyleMatchesManifest(manifest, style)
   assertPublishesFeatures(manifest)

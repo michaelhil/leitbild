@@ -28,7 +28,7 @@ export const readProcessPlantPlanningSource = (config: {
       choices.set(locator(plantId, component.id), { plantId, componentId: component.id, system })
     }
   }
-  // A locator this Pack does not hold is left out; World core names it as unknown.
+  // A locator this plugin does not hold is left out; World core names it as unknown.
   const selected = (input.subjects ?? [...choices.keys()]).filter(id => choices.has(id))
   if (config.simulationTime === undefined) throw new Error('Plant planning source requires a simulation-time frame')
   const at = config.simulationTime

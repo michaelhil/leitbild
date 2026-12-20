@@ -7,11 +7,11 @@
     "Capture dated thermal readings and test a calculation.",
     "Compare a baseline and an explicitly chosen control alternative without changing the source scene."
   ],
-  "packs": [
+  "plugins": [
     "process-plant"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "process-plant": {}
   },
   "connections": [],
@@ -74,7 +74,7 @@
   "initialObjects": [
     [
       "engineering-thermal",
-      "2e5a66be5ad15c92c7b6e053d302d1e3fb268719a5d491bc7426f91d95032f3c"
+      "490496f0dd5bed01760998bd7bb0338027e0c7ce2ed13145ece36c0b6ccc4085"
     ]
   ]
 }

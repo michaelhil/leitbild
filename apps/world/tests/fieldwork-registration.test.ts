@@ -9,14 +9,14 @@ import { fieldworkCommandIds, fieldworkQueryIds } from '../src/packs/fieldwork/c
 import { low, templates, types } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
 import { groupScene, groups } from '../src/packs/fieldwork/fixtures/groups-scene.ts'
 import { engineSceneWith, lonLat, taskItem, unitItem } from '../src/packs/fieldwork/fixtures/scene-harness.ts'
-import { fieldworkPackId, fieldworkRuntimeId } from '../src/packs/fieldwork/ids.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../src/packs/fieldwork/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
-import { createRoleSceneWorkspaces, roleScenePacks } from './fixtures/role-scenes.ts'
+import { createRoleSceneWorkspaces, roleScenePlugins } from './fixtures/role-scenes.ts'
 import { sceneWith } from './fixtures/scene.ts'
 
 /**
  * Fieldwork as production registers it: the application
- * assembly hands it the same routing every road Pack gets, a routing outage
+ * assembly hands it the same routing every road plugin gets, a routing outage
  * reaches the caller as a refusal and never as a straight line, and a scene
  * whose Definition declares only a Controller and groups publishes its roles
  * in the scene's catalog summary, which the Host reads to leave the scene
@@ -45,10 +45,10 @@ const groupsOnlyScene = sceneWith(groupScene, { id: 'fieldwork-groups-only', rol
 
 const setup = async (routing: RoutingAdapter): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
   const assembly = createWorldApplicationAssembly({ routing })
-  const fieldwork = assembly.packs.find(pack => pack.descriptor.id === fieldworkPackId)
+  const fieldwork = assembly.plugins.find(plugin => plugin.descriptor.id === fieldworkPluginId)
   const adapter = assembly.runtimeAdapters.find(candidate => candidate.id === fieldworkRuntimeId)
   if (fieldwork === undefined || adapter === undefined) throw new Error('The World application assembly does not register Fieldwork')
-  const { workspaces, dataDir } = await createRoleSceneWorkspaces([...roleScenePacks, fieldwork], [openScene, groupsOnlyScene], [adapter])
+  const { workspaces, dataDir } = await createRoleSceneWorkspaces([...roleScenePlugins, fieldwork], [openScene, groupsOnlyScene], [adapter])
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)
@@ -81,7 +81,7 @@ const createScene = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceI
 describe('Fieldwork registered in the World application assembly', () => {
   test('it is registered with its runtime adapter', () => {
     const assembly = createWorldApplicationAssembly({ routing: offlineRouting().routing })
-    expect(assembly.packs.map(pack => pack.descriptor.id)).toContain(fieldworkPackId)
+    expect(assembly.plugins.map(plugin => plugin.descriptor.id)).toContain(fieldworkPluginId)
     expect(assembly.runtimeAdapters.map(adapter => String(adapter.id))).toContain(fieldworkRuntimeId)
   })
 

@@ -1,16 +1,16 @@
 import{test,expect}from'bun:test'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import{processPlantPack}from'../src/packs/process-plant/pack.ts'
-import{electricGridPack}from'../src/packs/electric-grid/pack.ts'
-import{weatherPack}from'../src/packs/weather/pack.ts'
-import{physicalLayoutPack}from'../src/packs/physical-layout/pack.ts'
+import{processPlantPlugin}from'../src/packs/process-plant/plugin.ts'
+import{electricGridPlugin}from'../src/packs/electric-grid/plugin.ts'
+import{weatherPlugin}from'../src/packs/weather/plugin.ts'
+import{physicalLayoutPlugin}from'../src/packs/physical-layout/plugin.ts'
 import{createDirectRoutingAdapter}from'../src/routing/direct-adapter.ts'
 import{physicalLayoutDataSchema}from'../src/packs/physical-layout/model.ts'
 import{physicalSceneShapeHash}from'../src/packs/physical-layout/source-validation.ts'
 import{compileRetainedPhysicalSource}from'../src/packs/physical-layout/source-compile.ts'
-const run=await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
-const data=()=>physicalLayoutDataSchema.parse(structuredClone(run.initialObjects.find(object=>object.id==='layout-halden-1')!.packData))
+const run=await compileScene(builtinScene('halden-normal-operation'),[processPlantPlugin,electricGridPlugin,weatherPlugin,physicalLayoutPlugin],{routing:createDirectRoutingAdapter()})
+const data=()=>physicalLayoutDataSchema.parse(structuredClone(run.initialObjects.find(object=>object.id==='layout-halden-1')!.pluginData))
 test('the once-validated source path preserves current geometry identity and refuses wrong shape or revision',async()=>{
  const value=data(),scene=await compileRetainedPhysicalSource(value);expect(await physicalSceneShapeHash(scene.objects)).toBe(value.physicalApplicability.geometryDigest)
  const wrong=data();wrong.physicalApplicability.geometryDigest='f'.repeat(64);await expect(compileRetainedPhysicalSource(wrong)).rejects.toThrow('retained Design digest mismatch')

@@ -1,17 +1,17 @@
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { geoPointFromLonLat } from '../../../core/model/index.ts'
-import { packField } from '../../../core/packs/presentation.ts'
+import { pluginField } from '../../../core/plugins/presentation.ts'
 import type {
-  PackLiveFeatureState,
-  PackLiveMapFeature,
-  PackLiveMapGeometry,
-  PackLiveMapHoverCard,
-  PackLiveMapLayer,
-  PackLiveMapLayerSpec,
-  PackLiveMapState,
-  PackMapFeatureSelection,
-} from '../../../core/packs/protocol.ts'
-import type { PackMapAppearance, PackMapLegend, PackMapTheme, PackMapThemedColor } from '../../../core/packs/reference-style.ts'
+  PluginLiveFeatureState,
+  PluginLiveMapFeature,
+  PluginLiveMapGeometry,
+  PluginLiveMapHoverCard,
+  PluginLiveMapLayer,
+  PluginLiveMapLayerSpec,
+  PluginLiveMapState,
+  PluginMapFeatureSelection,
+} from '../../../core/plugins/protocol.ts'
+import type { PluginMapAppearance, PluginMapLegend, PluginMapTheme, PluginMapThemedColor } from '../../../core/plugins/reference-style.ts'
 import { gridModelAttribution, parseElectricGridObjectData } from '../model.ts'
 import {
   gridMapGeometryResultSchema,
@@ -100,9 +100,9 @@ const themed = {
   deenergized: { light: '#c3c8cf', dark: '#4b5563' },
   shed: { light: '#d62828', dark: '#f87171' },
   generation: { light: '#2e8540', dark: '#6fd36f' },
-} as const satisfies Record<string, PackMapThemedColor>
+} as const satisfies Record<string, PluginMapThemedColor>
 
-const livePalette = (theme: PackMapTheme): LivePalette => {
+const livePalette = (theme: PluginMapTheme): LivePalette => {
   const reference = gridMapPalette(theme)
   const light = theme === 'light'
   return {
@@ -192,7 +192,7 @@ const hvdcDash = [3, 1.5]
 const hvdcWidth = (extra: number): ReadonlyArray<unknown> => ['interpolate', ['exponential', 1.4], ['zoom'],
   4, ['+', 1.6 + extra, ['case', emphasised, 2, 0]], 8, ['+', 2.8 + extra, ['case', emphasised, 3, 0]], 12, ['+', 4.8 + extra, ['case', emphasised, 4, 0]], 16, ['+', 8 + extra, ['case', emphasised, 6, 0]]]
 
-const flowArrows = (direction: 1 | -1): PackLiveMapLayerSpec => ({
+const flowArrows = (direction: 1 | -1): PluginLiveMapLayerSpec => ({
   id: direction === 1 ? 'flow-forward' : 'flow-reverse',
   source: 'features',
   type: 'symbol',
@@ -216,7 +216,7 @@ const pointRadius = (stops: ReadonlyArray<readonly [number, ReadonlyArray<unknow
 
 const sqrtCapacity: ReadonlyArray<unknown> = ['sqrt', ['get', 'capacityMw']]
 
-const layersFor = (appearance: PackMapAppearance): ReadonlyArray<PackLiveMapLayerSpec> => {
+const layersFor = (appearance: PluginMapAppearance): ReadonlyArray<PluginLiveMapLayerSpec> => {
   const palette = livePalette(appearance.theme)
   const line = { 'line-join': 'round', 'line-cap': 'round' }
   return [{
@@ -385,7 +385,7 @@ const layersFor = (appearance: PackMapAppearance): ReadonlyArray<PackLiveMapLaye
   }]
 }
 
-const imagesFor = (appearance: PackMapAppearance) => {
+const imagesFor = (appearance: PluginMapAppearance) => {
   const palette = livePalette(appearance.theme)
   const chevron = 'M8 5l8 7-8 7'
   return [{
@@ -407,7 +407,7 @@ const hexChannels = (color: string): readonly [number, number, number] => {
 const contextNeutralWeight = 0.7
 
 /** The reference grid recoloured toward its own "voltage not tagged" grey; text and halo stay legible. */
-export const gridReferenceContextColor = (color: string, appearance: PackMapAppearance): string => {
+export const gridReferenceContextColor = (color: string, appearance: PluginMapAppearance): string => {
   const palette = gridMapPalette(appearance.theme)
   if (color === palette.text || color === palette.halo) return color
   const own = hexChannels(color)
@@ -461,13 +461,13 @@ const requireAligned = (geometry: GridMapGeometryResult, result: GridMapStateRes
   if (mismatched.length > 0) throw new Error(`Grid map state arrays do not match the geometry: ${mismatched.map(([name]) => name).join(', ')}`)
 }
 
-const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState: unknown): PackLiveMapState => {
+const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState: unknown): PluginLiveMapState => {
   const result = gridMapStateResultSchema.parse(rawState)
   if (result.gridId !== gridId) throw new Error(`Grid map state is for ${result.gridId}, not ${gridId}`)
   if (result.geometryDigest !== geometry.geometryDigest) throw new Error(`Grid map state ${result.geometryDigest} does not align with geometry ${geometry.geometryDigest}`)
   requireAligned(geometry, result)
   const refs = refsFor(geometry)
-  const featureStates = new Map<number, PackLiveFeatureState>()
+  const featureStates = new Map<number, PluginLiveFeatureState>()
   // The largest energised island is the main grid and keeps the plain stroke; every other
   // island takes a categorical stroke colour, repeating after eight.
   const busesPerIsland = result.islands.map(() => 0)
@@ -556,13 +556,13 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
     const text = linkState !== 'deblocked' ? `${link.label} ${linkState}` : `${link.label} ${mw(Math.abs(transfer))} ${transfer >= 0 ? 'export' : 'import'}`
     return { path: link.path, text, tone: linkState === 'tripped' ? 'alarm' as const : 'normal' as const }
   })
-  const labels: PackLiveMapFeature[] = [...[...tripped, ...loaded].slice(0, constraintLabelLimit), ...links].map((label, rank) => ({
+  const labels: PluginLiveMapFeature[] = [...[...tripped, ...loaded].slice(0, constraintLabelLimit), ...links].map((label, rank) => ({
     fid: rank,
     geometry: { type: 'LineString', coordinates: label.path },
     properties: { text: label.text, tone: label.tone, rank },
   }))
 
-  const hoverCard = (fid: number): PackLiveMapHoverCard | null => {
+  const hoverCard = (fid: number): PluginLiveMapHoverCard | null => {
     if (fid < refs.branchStart || fid >= refs.end) return null
     if (fid < refs.busStart) {
       const position = fid - refs.branchStart
@@ -576,17 +576,17 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
       return {
         title: branch.label,
         fields: [
-          packField('loading', 'Loading', `${percent(result.branches.loadingPercent[position]!)} of ${mw(branch.ratingMw * availability)}`),
-          packField('flow', 'Flow', flow === 0 ? '0 MW' : `${mw(Math.abs(flow))}, ${flow > 0 ? from.label : to.label} → ${flow > 0 ? to.label : from.label}`),
-          packField('flow-model', 'Flow model', result.branches.flowModel[position] === 'ac' ? 'AC load flow' : result.branches.flowModel[position] === 'dc' ? 'DC estimate (AC load flow not converged)' : 'No flow'),
-          packField('switching', 'Switching', closed
+          pluginField('loading', 'Loading', `${percent(result.branches.loadingPercent[position]!)} of ${mw(branch.ratingMw * availability)}`),
+          pluginField('flow', 'Flow', flow === 0 ? '0 MW' : `${mw(Math.abs(flow))}, ${flow > 0 ? from.label : to.label} → ${flow > 0 ? to.label : from.label}`),
+          pluginField('flow-model', 'Flow model', result.branches.flowModel[position] === 'ac' ? 'AC load flow' : result.branches.flowModel[position] === 'dc' ? 'DC estimate (AC load flow not converged)' : 'No flow'),
+          pluginField('switching', 'Switching', closed
             ? (availability < 1 ? `Closed, derated to ${Math.round(availability * 100)} %` : 'Closed')
             : branchTripped ? 'Tripped by its protection: reset it, then close' : 'Open'),
-          packField('energized', 'Energised', busEnergized(branch.fromBus) && busEnergized(branch.toBus) ? 'Yes' : 'No'),
-          packField('voltage', 'Voltage', branch.pathSource === 'network-equivalent'
+          pluginField('energized', 'Energised', busEnergized(branch.fromBus) && busEnergized(branch.toBus) ? 'Yes' : 'No'),
+          pluginField('voltage', 'Voltage', branch.pathSource === 'network-equivalent'
             ? `${from.kv} kV – ${to.kv} kV, equivalent of the sub-transmission between them`
             : `${branch.kv} kV ${branch.kind.replaceAll('_', ' ')}`),
-          packField('path', 'Drawn as', drawnAs[branch.pathSource]),
+          pluginField('path', 'Drawn as', drawnAs[branch.pathSource]),
         ],
       }
     }
@@ -594,15 +594,15 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
       const position = fid - refs.busStart
       const bus = geometry.buses[position]!
       const islandPosition = result.buses.island[position]!
-      const drawnAt = bus.external?.station === undefined ? [] : [packField('drawn', 'Drawn at', bus.external.station)]
+      const drawnAt = bus.external?.station === undefined ? [] : [pluginField('drawn', 'Drawn at', bus.external.station)]
       if (islandPosition === null && bus.external?.synchronous === true) {
         return {
           title: bus.label,
           fields: [
-            packField('external', 'External system', `${bus.external.label}, behind AC ties`),
+            pluginField('external', 'External system', `${bus.external.label}, behind AC ties`),
             ...drawnAt,
-            packField('voltage', 'Voltage level', `${bus.kv} kV`),
-            packField('role', 'Connection', 'Separated from Norway: every tie to this boundary bus is open. The external system holds it energised; closing a tie is checked on frequency difference.'),
+            pluginField('voltage', 'Voltage level', `${bus.kv} kV`),
+            pluginField('role', 'Connection', 'Separated from Norway: every tie to this boundary bus is open. The external system holds it energised; closing a tie is checked on frequency difference.'),
           ],
         }
       }
@@ -611,13 +611,13 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
         return {
           title: bus.label,
           fields: [
-            ...(bus.external === undefined ? [] : [packField('external', 'External system', bus.external.label)]),
+            ...(bus.external === undefined ? [] : [pluginField('external', 'External system', bus.external.label)]),
             ...drawnAt,
-            packField('role', 'Connection', 'HVDC terminal outside the modelled AC network and every island; the external system supplies or absorbs its links\' transfer'),
+            pluginField('role', 'Connection', 'HVDC terminal outside the modelled AC network and every island; the external system supplies or absorbs its links\' transfer'),
             ...links.map(({ link, linkPosition }) => {
               const linkState = result.hvdcLinks.state[linkPosition]!
               const transfer = result.hvdcLinks.transferMw[linkPosition]!
-              return packField(`link-${linkPosition}`, link.label, linkState !== 'deblocked'
+              return pluginField(`link-${linkPosition}`, link.label, linkState !== 'deblocked'
                 ? hvdcStateText[linkState]
                 : transfer === 0 ? '0 MW' : `${mw(Math.abs(transfer))} ${transfer > 0 ? 'export' : 'import'}`)
             }),
@@ -628,11 +628,11 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
       return {
         title: bus.label,
         fields: [
-          ...(bus.external === undefined ? [] : [packField('external', 'External system', `${bus.external.label}, behind AC ties`)]),
+          ...(bus.external === undefined ? [] : [pluginField('external', 'External system', `${bus.external.label}, behind AC ties`)]),
           ...drawnAt,
-          packField('voltage', 'Voltage level', `${bus.kv} kV`),
-          packField('island', 'Island', `${island.id} (${result.islands.length} in the Grid)`),
-          packField('energized', 'Energised', island.energized
+          pluginField('voltage', 'Voltage level', `${bus.kv} kV`),
+          pluginField('island', 'Island', `${island.id} (${result.islands.length} in the Grid)`),
+          pluginField('energized', 'Energised', island.energized
             ? `Yes${island.frequencyHz === null ? '' : `, ${island.frequencyHz.toFixed(3)} Hz`}`
             : 'No'),
         ],
@@ -644,9 +644,9 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
       return {
         title: generator.label,
         fields: [
-          packField('kind', 'Kind', generator.kind),
-          packField('state', 'State', result.generators.state[position]!),
-          packField('dispatch', 'Dispatch', `${mw(result.generators.dispatchMw[position]!)} of ${mw(generator.capacityMw)}`),
+          pluginField('kind', 'Kind', generator.kind),
+          pluginField('state', 'State', result.generators.state[position]!),
+          pluginField('dispatch', 'Dispatch', `${mw(result.generators.dispatchMw[position]!)} of ${mw(generator.capacityMw)}`),
         ],
       }
     }
@@ -656,9 +656,9 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
       return {
         title: load.label,
         fields: [
-          packField('kind', 'Kind', load.kinds.map(kind => kind.replaceAll('_', ' ')).join(', ')),
-          packField('served', 'Served', `${mw(result.loads.servedMw[position]!)} of ${mw(result.loads.demandMw[position]!)}`),
-          packField('shed', 'Shed', mw(result.loads.shedMw[position]!)),
+          pluginField('kind', 'Kind', load.kinds.map(kind => kind.replaceAll('_', ' ')).join(', ')),
+          pluginField('served', 'Served', `${mw(result.loads.servedMw[position]!)} of ${mw(result.loads.demandMw[position]!)}`),
+          pluginField('shed', 'Shed', mw(result.loads.shedMw[position]!)),
         ],
       }
     }
@@ -672,11 +672,11 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
     return {
       title: link.label,
       fields: [
-        packField('state', 'State', hvdcStateText[linkState]),
-        packField('transfer', 'Transfer', transfer === 0 ? '0 MW' : `${mw(Math.abs(transfer))}, ${transfer > 0 ? `${end(from)} → ${end(to)} (export)` : `${end(to)} → ${end(from)} (import)`}`),
-        packField('setpoint', 'Set-point', `${mw(result.hvdcLinks.setpointMw[position]!)} (positive exports from Norway)`),
-        packField('rating', 'Rating', `±${mw(link.ratingMw)}`),
-        packField('path', 'Drawn as', link.pathSource === 'mapped-route' ? 'Mapped cable route' : 'Straight line between its converters (no mapped route)'),
+        pluginField('state', 'State', hvdcStateText[linkState]),
+        pluginField('transfer', 'Transfer', transfer === 0 ? '0 MW' : `${mw(Math.abs(transfer))}, ${transfer > 0 ? `${end(from)} → ${end(to)} (export)` : `${end(to)} → ${end(from)} (import)`}`),
+        pluginField('setpoint', 'Set-point', `${mw(result.hvdcLinks.setpointMw[position]!)} (positive exports from Norway)`),
+        pluginField('rating', 'Rating', `±${mw(link.ratingMw)}`),
+        pluginField('path', 'Drawn as', link.pathSource === 'mapped-route' ? 'Mapped cable route' : 'Straight line between its converters (no mapped route)'),
       ],
     }
   }
@@ -684,7 +684,7 @@ const presentState = (gridId: string, geometry: GridMapGeometryResult, rawState:
   return { revision: result.revision, featureStates, labels, hoverCard }
 }
 
-const loadGeometry = (rawGeometry: unknown): PackLiveMapGeometry => {
+const loadGeometry = (rawGeometry: unknown): PluginLiveMapGeometry => {
   const geometry = gridMapGeometryResultSchema.parse(rawGeometry)
   const refs = refsFor(geometry)
   // A bus's load marker selects its first load; any of its loads selected elsewhere highlights it.
@@ -700,7 +700,7 @@ const loadGeometry = (rawGeometry: unknown): PackLiveMapGeometry => {
     ...geometry.loads.flatMap((load, position) => load.loadIds.map(loadId => [loadId, refs.loadStart + position] as const)),
     ...geometry.hvdcLinks.map((link, position) => [link.id, refs.hvdcStart + position] as const),
   ])
-  const features: PackLiveMapFeature[] = [
+  const features: PluginLiveMapFeature[] = [
     ...geometry.branches.map((branch, position) => ({
       fid: refs.branchStart + position,
       geometry: { type: 'LineString' as const, coordinates: branch.path },
@@ -730,11 +730,11 @@ const loadGeometry = (rawGeometry: unknown): PackLiveMapGeometry => {
   return {
     key: geometry.geometryDigest,
     features,
-    selectionFor: (fid: number): PackMapFeatureSelection | null => {
+    selectionFor: (fid: number): PluginMapFeatureSelection | null => {
       const assetId = assetIds[fid]
       return assetId === undefined ? null : { panelId: gridOverviewPanelId, itemId: gridAssetItemId(geometry.gridId, assetId) }
     },
-    fidForSelection: (selection: PackMapFeatureSelection): number | null => {
+    fidForSelection: (selection: PluginMapFeatureSelection): number | null => {
       if (selection.panelId !== gridOverviewPanelId) return null
       const item = parseGridAssetItemId(selection.itemId)
       return item.gridId === geometry.gridId ? fidByAssetId.get(item.assetId) ?? null : null
@@ -749,7 +749,7 @@ const stateGeometryKey = (rawState: unknown): string => {
   return digest
 }
 
-export const gridLiveMapLayer: PackLiveMapLayer = {
+export const gridLiveMapLayer: PluginLiveMapLayer = {
   id: liveLayerId,
   layerGroupId: gridLiveLayerGroupId,
   sourceObjects: (objects: ReadonlyArray<OperationalObject>) => objects.filter(object => parseElectricGridObjectData(object) !== null),
@@ -763,7 +763,7 @@ export const gridLiveMapLayer: PackLiveMapLayer = {
   attribution: gridModelAttribution,
 }
 
-export const gridLiveStateLegend: PackMapLegend = {
+export const gridLiveStateLegend: PluginMapLegend = {
   id: 'electric-grid:live-state',
   title: 'Live grid state',
   entries: [

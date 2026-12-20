@@ -21,7 +21,7 @@ export interface ProcessPlantRuntimeInstance {
   readonly runtime: ProcessPlantRuntime
   readonly ramps: ProcessPlantRampRunner
   readonly protection?: ProcessPlantProtectionRunner
-  /** What people and AI agents did to it and propose (operations/plant-operations.ts); the Pack runtime keeps one per Plant. */
+  /** What people and AI agents did to it and propose (operations/plant-operations.ts); the plugin runtime keeps one per Plant. */
   readonly operations?: PlantOperations
   readonly performance: ProcessPlantRuntimePerformance
 }

@@ -1,5 +1,5 @@
 import type { SceneRecordingSelection } from '../../../core/model/index.ts'
-import type { PackRuntimeQuery, SimulationCapability } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery, SimulationCapability } from '../../../simulation/protocol.ts'
 import { gridAlarmsQuery } from './alarms.ts'
 import { gridAssetGetQuery, gridAssetSearchQuery } from './assets.ts'
 import { gridCatalogQuery } from './catalog.ts'
@@ -48,7 +48,7 @@ const clonedWhenSettled = async (answer: Promise<unknown>): Promise<unknown> => 
  * query answers synchronously.
  */
 export const answerElectricGridQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly grids: GridRuntimes
   readonly recording?: SceneRecordingSelection | undefined
 }): unknown => {

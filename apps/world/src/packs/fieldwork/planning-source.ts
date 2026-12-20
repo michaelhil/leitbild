@@ -14,7 +14,7 @@ const locator = (kind: 'unit' | 'task', id: string): string => `fieldwork/${kind
 
 /**
  * Bases: unit-type component values are design; typed unit properties are configured (set by the scene or
- * unit.adjust); phases, loads and acceptance are observed; eligibility, arrivals and transfers are this Pack's
+ * unit.adjust); phases, loads and acceptance are observed; eligibility, arrivals and transfers are this plugin's
  * estimates. `index` lists every subject without routing; `facts` adds the estimates between the units and tasks
  * read in the same request.
  */
@@ -29,7 +29,7 @@ export const readFieldworkPlanningSource = async (config: {
     ...[...state.units.values()].map(unit => [locator('unit', unit.id), { kind: 'unit' as const, id: unit.id }] as const),
     ...[...state.tasks.values()].map(task => [locator('task', task.id), { kind: 'task' as const, id: task.id }] as const),
   ])
-  // A locator this Pack does not hold is left out; World core names it as unknown.
+  // A locator this plugin does not hold is left out; World core names it as unknown.
   const selected = (input.subjects ?? [...available.keys()]).filter(id => available.has(id))
   const at = new Date(state.timeMs).toISOString()
   const fact = (id: string, label: string, quantity: string, value: PlanningFact['value'], basis: PlanningFactBasis, unit?: string): PlanningFact =>

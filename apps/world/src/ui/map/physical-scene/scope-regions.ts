@@ -1,8 +1,8 @@
-import type { PackPhysicalScene, PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 
 /** Inspection areas retain their members' spatial union. Filling the enclosing
  * AABB would silently include neighbouring rooms between disjoint members. */
-export const physicalScopeRegions = (scene: Pick<PackPhysicalScene, 'scopes'>, scopeId?: string): ReadonlyArray<PhysicalSceneBounds> => {
+export const physicalScopeRegions = (scene: Pick<PluginPhysicalScene, 'scopes'>, scopeId?: string): ReadonlyArray<PhysicalSceneBounds> => {
   if (!scopeId) return []
   const scopes = new Map((scene.scopes ?? []).map(scope => [scope.id, scope])), selected = scopes.get(scopeId)
   if (!selected) throw Error(`Unknown physical inspection scope: ${scopeId}`)

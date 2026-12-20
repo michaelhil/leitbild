@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
@@ -18,7 +18,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
   const authoring = testSceneAuthoring()
   const moduleState = createWorldModuleState({ dataDir })
   const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState, ...authoring,
-    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     compileScene: async stored => { entered.resolve(); await gate.promise; return authoring.compileScene(stored) },
   })
   try {
@@ -45,7 +45,7 @@ test('capacity reclamation preserves requests and stays bounded across concurren
   const dataDir = await mkdtemp(join(tmpdir(), 'world-capacity-work-'))
   const state = createWorldModuleState({ dataDir })
   const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: state, ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), maxLoadedWorkspaces: 1 })
+    runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), maxLoadedWorkspaces: 1 })
   const ids = [newWorkspaceId(), newWorkspaceId(), newWorkspaceId()]
   const entered = deferred(), gate = deferred()
   try {

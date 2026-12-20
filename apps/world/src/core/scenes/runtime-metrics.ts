@@ -4,7 +4,7 @@ export interface SceneRuntimeMetricsSnapshot {
   readonly sceneId: SceneId
   readonly createdAt: IsoTimestamp
   readonly closedAt?: IsoTimestamp
-  readonly packEmissions: {
+  readonly pluginEmissions: {
     readonly count: number
     readonly totalEvents: number
     readonly maxEventsPerEmission: number
@@ -32,7 +32,7 @@ export interface SceneRuntimeMetricsSnapshot {
 }
 
 export interface SceneRuntimeMetricsRecorder {
-  readonly recordPackEmission: (runtimeId: string, eventCount: number, emittedAt: IsoTimestamp) => void
+  readonly recordPluginEmission: (runtimeId: string, eventCount: number, emittedAt: IsoTimestamp) => void
   readonly recordPublishedEvents: (config: {
     readonly eventCount: number
     readonly durableEventCount: number
@@ -55,12 +55,12 @@ export const createSceneRuntimeMetricsRecorder = (config: {
   readonly createdAt: IsoTimestamp
 }): SceneRuntimeMetricsRecorder => {
   let closedAt: IsoTimestamp | undefined
-  let packEmissionCount = 0
-  let packEmissionTotalEvents = 0
-  let packEmissionMaxEvents = 0
-  let packEmissionLastRuntimeId: string | undefined
-  let packEmissionLastEventCount = 0
-  let packEmissionLastEmittedAt: IsoTimestamp | undefined
+  let pluginEmissionCount = 0
+  let pluginEmissionTotalEvents = 0
+  let pluginEmissionMaxEvents = 0
+  let pluginEmissionLastRuntimeId: string | undefined
+  let pluginEmissionLastEventCount = 0
+  let pluginEmissionLastEmittedAt: IsoTimestamp | undefined
   let publishedBatchCount = 0
   let publishedTotalEvents = 0
   let publishedDurableEvents = 0
@@ -76,13 +76,13 @@ export const createSceneRuntimeMetricsRecorder = (config: {
   let projectedSnapshotFlushCount = 0
 
   return {
-    recordPackEmission: (runtimeId, eventCount, emittedAt): void => {
-      packEmissionCount += 1
-      packEmissionTotalEvents += eventCount
-      packEmissionMaxEvents = Math.max(packEmissionMaxEvents, eventCount)
-      packEmissionLastRuntimeId = runtimeId
-      packEmissionLastEventCount = eventCount
-      packEmissionLastEmittedAt = emittedAt
+    recordPluginEmission: (runtimeId, eventCount, emittedAt): void => {
+      pluginEmissionCount += 1
+      pluginEmissionTotalEvents += eventCount
+      pluginEmissionMaxEvents = Math.max(pluginEmissionMaxEvents, eventCount)
+      pluginEmissionLastRuntimeId = runtimeId
+      pluginEmissionLastEventCount = eventCount
+      pluginEmissionLastEmittedAt = emittedAt
     },
     recordPublishedEvents: ({ eventCount, durableEventCount, projectedEventCount }): void => {
       publishedBatchCount += 1
@@ -116,13 +116,13 @@ export const createSceneRuntimeMetricsRecorder = (config: {
       sceneId: config.sceneId,
       createdAt: config.createdAt,
       ...(closedAt === undefined ? {} : { closedAt }),
-      packEmissions: {
-        count: packEmissionCount,
-        totalEvents: packEmissionTotalEvents,
-        maxEventsPerEmission: packEmissionMaxEvents,
-        ...(packEmissionLastRuntimeId === undefined ? {} : { lastRuntimeId: packEmissionLastRuntimeId }),
-        lastEventCount: packEmissionLastEventCount,
-        ...(packEmissionLastEmittedAt === undefined ? {} : { lastEmittedAt: packEmissionLastEmittedAt }),
+      pluginEmissions: {
+        count: pluginEmissionCount,
+        totalEvents: pluginEmissionTotalEvents,
+        maxEventsPerEmission: pluginEmissionMaxEvents,
+        ...(pluginEmissionLastRuntimeId === undefined ? {} : { lastRuntimeId: pluginEmissionLastRuntimeId }),
+        lastEventCount: pluginEmissionLastEventCount,
+        ...(pluginEmissionLastEmittedAt === undefined ? {} : { lastEmittedAt: pluginEmissionLastEmittedAt }),
       },
       publishedEvents: {
         batchCount: publishedBatchCount,

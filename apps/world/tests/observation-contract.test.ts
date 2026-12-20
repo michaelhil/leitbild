@@ -253,7 +253,7 @@ describe('observation Capabilities', () => {
     expect(() => inspected('read', { refs: ['no-object'] })).toThrow()
   })
 
-  test('a Pack builds its Capability with the system audience and the core shape', () => {
+  test('a plugin builds its Capability with the system audience and the core shape', () => {
     const capability = defineObservationCapability('read', { id: 'world.fixture.observation.read', title: 'Read observations', description: 'Reads values.' })
     expect(capability).toMatchObject({ kind: 'query', risk: 'read', idempotent: true, audience: 'system' })
     expect(capability.input).toBe(observationShapes.read.input)

@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { workspaceResourceReferenceSchema } from './resources.ts'
 
-/** A World item, as `<owning Pack id>/<Pack-local path>`. Planning stores it and never parses the rest. */
+/** A World item, as `<owning plugin id>/<plugin-local path>`. Planning stores it and never parses the rest. */
 export const planningLocatorSchema = z.string().min(3).max(512)
-  .regex(/^[a-z][a-z0-9-]*\//, 'A locator starts with its owning Pack id and a slash')
+  .regex(/^[a-z][a-z0-9-]*\//, 'A locator starts with its owning plugin id and a slash')
 
 /**
  * How a value is known. design: a declared model or type value. configured: set by the scene or an
  * operator and changeable during a scene (Fieldwork typed properties). observed: a reading at `at`.
- * owner-estimate: the owning Pack's prediction.
+ * owner-estimate: the owning plugin's prediction.
  */
 export const planningFactBasisSchema = z.enum(['design', 'configured', 'observed', 'owner-estimate'])
 export type PlanningFactBasis = z.infer<typeof planningFactBasisSchema>
@@ -36,7 +36,7 @@ export const planningSubjectSchema = z.object({
 }).strict()
 export type PlanningSubject = z.infer<typeof planningSubjectSchema>
 
-/** World core to a Pack's planning projection. `facts` reads every requested subject in this one request. */
+/** World core to a plugin's planning projection. `facts` reads every requested subject in this one request. */
 export const planningProjectionInputSchema = z.object({
   subjects: z.array(planningLocatorSchema).min(1).max(32).optional(),
   detail: z.enum(['index', 'facts']),

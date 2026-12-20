@@ -1,6 +1,6 @@
 // The wire oracle on a sided fixture scene: Red, Blue and Controller screens,
 // each driven by the real World client modules, play one scripted sided scene
-// over a real server: the fixture Pack's objects and Fieldwork units, tasks and
+// over a real server: the fixture plugin's objects and Fieldwork units, tasks and
 // a public site side by side. Every id and label carries a per-run nonce.
 // After each step the oracle deep-scans every HTTP body and WebSocket message
 // a side screen received, and every store it built, for any id or label of an
@@ -15,13 +15,13 @@ import { createFieldworkSidedRuntimeAdapter, fieldworkCrossSideEvent, fieldworkS
 import { fieldworkConfigSchema } from '../src/packs/fieldwork/config-validation.ts'
 import { config as engineConfig, types as engineTypes } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
 import { groupRoleId } from '../src/packs/fieldwork/ids.ts'
-import { fieldworkPack } from '../src/packs/fieldwork/pack.ts'
+import { fieldworkPlugin } from '../src/packs/fieldwork/plugin.ts'
 import { sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 import { storedSceneSchema, textsOf } from '../src/core/scenes/stored.ts'
-import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { fixtureRuntimeId } from './fixtures/fixture-plugin.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { roleAwareFixturePack, sidedNames, sidedRoles, sidedScene, sides } from './fixtures/role-scenes.ts'
+import { roleAwareFixturePlugin, sidedNames, sidedRoles, sidedScene, sides } from './fixtures/role-scenes.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
@@ -46,7 +46,7 @@ const written = (() => {
     },
   }
 })()
-const leakPacks = [roleAwareFixturePack, fieldworkPack]
+const leakPlugins = [roleAwareFixturePlugin, fieldworkPlugin]
 /** The declared roles and, after them, the Fieldwork crew groups' roles, as compile merges them. */
 const crewRoles = (['blue', 'red'] as const).map(side => ({ id: groupRoleId(fieldworkCrews[side].crew), label: `Crew ${side}`, class: 'operator' as const, category: 'Crews', sees: [side] }))
 const declaration: SceneRoles = { roles: [...sidedRoles, ...crewRoles], presets: [], sides: [...sides] }
@@ -64,7 +64,7 @@ let controller: Screen
 
 beforeAll(async () => {
   await oracle.open({
-    packs: leakPacks,
+    plugins: leakPlugins,
     scenes: [written, sidedScene(nonce, { sided: false })],
     runtimeAdapters: [createFieldworkSidedRuntimeAdapter()],
     preparedId: 'sided-scene',
@@ -94,7 +94,7 @@ describe('the wire oracle on a sided fixture scene', () => {
     await expectNoLeak(blue, 'blue')
   })
 
-  test('case 7: a Pack write without an audience is refused whole and reaches no one, Blue\'s later commands are answered without it, and a public site reaches both sides', async () => {
+  test('case 7: a plugin write without an audience is refused whole and reaches no one, Blue\'s later commands are answered without it, and a public site reaches both sides', async () => {
     const marks = { red: red.ws.length, blue: blue.ws.length, blueHttp: blue.http.length }
     const loose = attempt({ type: 'unit', id: `loose-${nonce}`, label: `loose ${nonce}`, position: [10.74, 59.92], speedMps: 10 } as const)
     const job = attempt({ type: 'task', id: `loosejob-${nonce}`, label: `loosejob ${nonce}`, position: [10.74, 59.92], priority: 'low', audience: [] } as const)
@@ -102,22 +102,22 @@ describe('the wire oracle on a sided fixture scene', () => {
     const faults = () => scene.health().find(entry => entry.runtimeId === fixtureRuntimeId)?.failureCount ?? 0
     const logged = spyOn(console, 'error').mockImplementation(() => {})
     try {
-      // The fixture Pack accepts the unit without an audience and keeps it;
-      // the scene refuses each emission that writes it, as the Pack's fault.
+      // The fixture plugin accepts the unit without an audience and keeps it;
+      // the scene refuses each emission that writes it, as the plugin's fault.
       expect(await command(controller, fixtureCommandIds.createItem, { item: loose })).toMatchObject({ result: { ok: true } })
       expect(await command(controller, fixtureCommandIds.createItem, { item: job })).toMatchObject({ result: { ok: true } })
       expect(await command(controller, fixtureCommandIds.assign, { unitId: loose.id, taskId: job.id })).toMatchObject({ result: { ok: true } })
-      // On the scene's clock the Pack moves the unit it kept: a refused write no
+      // On the scene's clock the plugin moves the unit it kept: a refused write no
       // caller made, which a later caller's command must not be handed.
       const before = faults()
       await (await registry()).setExecution(oracle.runId(), { playback: 'playing' })
-      await waitForCondition('the Pack writes the refused unit on its own', () => faults() > before)
+      await waitForCondition('the plugin writes the refused unit on its own', () => faults() > before)
       await (await registry()).setExecution(oracle.runId(), { playback: 'paused' })
       expect(await command(blue, fixtureCommandIds.setPriority, { taskId: names.blueTask.id, priority: 'high' })).toMatchObject({ result: { ok: true } })
       expect(await command(blue, fixtureCommandIds.setPriority, { taskId: names.blueTask.id, priority: 'low' })).toMatchObject({ result: { ok: true } })
       await expect(command(blue, 'world.object.delete', { objectId: names.redUnit.id })).rejects.toThrow()
       expect(blue.http.slice(marks.blueHttp).some(entry => entry.body.includes('role_controller_only'))).toBe(true)
-      // Blue asks the Pack for a Red object by id: the Pack answers as if it did not exist.
+      // Blue asks the plugin for a Red object by id: the plugin answers as if it did not exist.
       expect(await asScreen(blue, async () => await querySceneCapability<{ readonly object: unknown }>(oracle.runId(), fixtureQueryIds.object, { objectId: names.redUnit.id }))).toEqual({ object: null })
     } finally { logged.mockRestore() }
     await barrier(red, blue, controller)
@@ -125,7 +125,7 @@ describe('the wire oracle on a sided fixture scene', () => {
     expect(objectIds(controller)).toContain(job.id)
     expect(eventsReceived(red, marks.red).filter(event => event.type === 'object.upserted')).toEqual([])
     expect(eventsReceived(blue, marks.blue).filter(event => event.type === 'object.upserted').map(event => event.object?.id)).toEqual([names.blueTask.id, names.blueTask.id])
-    // The fault is the Pack's: on its runtime's health, naming no object, and the scene itself has not failed.
+    // The fault is the plugin's: on its runtime's health, naming no object, and the scene itself has not failed.
     expect(scene.health().find(entry => entry.runtimeId === fixtureRuntimeId)).toMatchObject({ state: 'degraded', lastFailure: { operation: 'emission', message: expect.stringMatching(/^audience_required: /) } })
     expect(JSON.stringify(scene.health())).not.toContain(nonce)
     expect(scene.health().some(entry => entry.runtimeId === 'world.core')).toBe(false)
@@ -206,7 +206,7 @@ describe('the wire oracle on a sided fixture scene', () => {
       if (outcome.kind !== 'command' || !outcome.result.ok) throw new Error(`The Controller could not set the public site: ${JSON.stringify(outcome)}`)
       await barrier(red, blue, controller)
       for (const side of [red, blue]) {
-        expect(side.stores?.objects.find(object => object.id === fieldwork.site.id)?.packData).toMatchObject({ accepting, lastAction: { verb: 'set', by: 'Controller' } })
+        expect(side.stores?.objects.find(object => object.id === fieldwork.site.id)?.pluginData).toMatchObject({ accepting, lastAction: { verb: 'set', by: 'Controller' } })
       }
     }
     // No Fieldwork object a side holds names the other side's role as the one that gave its last order.
@@ -232,8 +232,8 @@ describe('the wire oracle on a sided fixture scene', () => {
     const result = events.find(event => event.type === 'command.result' && event.result.commandId === cued.command.id)
     expect(result?.type === 'command.result' && !result.result.ok ? result.result.reason : null).toMatch(/^cross_side_reference: /)
     await barrier(red, blue, controller)
-    expect(red.stores?.objects.find(object => object.id === fieldwork.redCarrier.id)?.packData).toMatchObject({ phase: 'available' })
-    expect(controller.stores?.objects.find(object => object.id === fieldwork.blueTask.id)?.packData).toMatchObject({ coverage: { loads: [expect.objectContaining({ covered: 0 })] } })
+    expect(red.stores?.objects.find(object => object.id === fieldwork.redCarrier.id)?.pluginData).toMatchObject({ phase: 'available' })
+    expect(controller.stores?.objects.find(object => object.id === fieldwork.blueTask.id)?.pluginData).toMatchObject({ coverage: { loads: [expect.objectContaining({ covered: 0 })] } })
     await expectNoLeak(red, 'red')
     await expectNoLeak(blue, 'blue')
   })
@@ -275,7 +275,7 @@ describe('the wire oracle on a sided fixture scene', () => {
     expect(lossTasks(blue).length).toBeGreaterThan(0)
     expect(lossTasks(controller)).toEqual(lossTasks(blue))
     expect(lossTasks(red)).toEqual([])
-    expect(red.stores?.objects.find(object => object.id === farGun)?.packData).toMatchObject({ roe: 'hold', lastAction: { by: 'Red lead and Crew red' } })
+    expect(red.stores?.objects.find(object => object.id === farGun)?.pluginData).toMatchObject({ roe: 'hold', lastAction: { by: 'Red lead and Crew red' } })
     expect(fieldworkIds(blue)).not.toContain(farGun)
     // Each side's dispatch surface shows the step-loss work to Blue alone, and Red's shooter, with Red's order, to Red alone.
     const boards = { red: await surfaceText(red), blue: await surfaceText(blue) }
@@ -285,7 +285,7 @@ describe('the wire oracle on a sided fixture scene', () => {
     expect(shooterOf(boards.blue)).toBeUndefined()
     expect(boards.blue).not.toContain(roeWords.hold)
     // Each side's carrier holds its queued step on its side's screen alone.
-    const queuedTask = (screen: Screen, carrier: string) => (screen.stores?.objects.find(object => object.id === carrier)?.packData as { readonly orders?: ReadonlyArray<{ readonly target: unknown; readonly state: string }> } | undefined)?.orders?.find(step => step.state === 'queued')?.target
+    const queuedTask = (screen: Screen, carrier: string) => (screen.stores?.objects.find(object => object.id === carrier)?.pluginData as { readonly orders?: ReadonlyArray<{ readonly target: unknown; readonly state: string }> } | undefined)?.orders?.find(step => step.state === 'queued')?.target
     expect(queuedTask(red, fieldwork.redCarrier.id)).toEqual({ taskId: fieldwork.redTask.id })
     expect(queuedTask(blue, fieldwork.blueCarrier.id)).toEqual({ taskId: fieldwork.blueTask.id })
     await expectNoLeak(red, 'red', {}, [boards.red])
@@ -302,12 +302,12 @@ describe('the wire oracle on a sided fixture scene', () => {
       const received = tracksOf(screen, since)
       expect(received.length).toBeGreaterThan(0)
       for (const track of received) {
-        const data = track.packData as { readonly tier: string; readonly identity?: unknown }
+        const data = track.pluginData as { readonly tier: string; readonly identity?: unknown }
         tiers.add(`${side}:${data.tier}`)
         expect({ id: track.id, audience: track.audience, provenance: track.provenance, alerts: track.alerts }).toEqual({ id: track.id, audience: [side], provenance: { source: 'simulator' }, alerts: [] })
         expect([track.id, Object.keys(track.spatial).sort(), Object.keys(track.spatial.position ?? {}).sort()]).toEqual([track.id, ['frame', 'position'], ['observedAt', 'point']])
         expect([track.id, ['tasking', 'telemetry', 'context'].filter(key => key in track)]).toEqual([track.id, []])
-        expect([track.id, Object.keys(track.packData as object).filter(key => !['type', 'tier', 'fix', 'identity'].includes(key))]).toEqual([track.id, []])
+        expect([track.id, Object.keys(track.pluginData as object).filter(key => !['type', 'tier', 'fix', 'identity'].includes(key))]).toEqual([track.id, []])
         // A contact names no type, side or colour of what it follows.
         if (data.tier === 'contact') expect([track.id, data.identity, JSON.stringify(track).includes(side === 'blue' ? '"red"' : '"blue"')]).toEqual([track.id, undefined, false])
       }
@@ -448,7 +448,7 @@ describe('the wire oracle itself', () => {
   })
 
   test('its scene keeps the engine scene\'s unit types as the fixture plugin\'s scene reads them, the road carrier tagged as a crew\'s, and the scout and shooter a fight creates', () => {
-    const { unitTypes } = fieldworkConfigSchema.parse(sceneConfigs(written.arranged, textsOf(written), formGiven(leakPacks)).packConfigs.fieldwork)
+    const { unitTypes } = fieldworkConfigSchema.parse(sceneConfigs(written.arranged, textsOf(written), formGiven(leakPlugins)).pluginConfigs.fieldwork)
     const { scout, nearGun } = fieldworkSidedCombat(nonce, fieldworkCrews.blue, fieldworkCrews.red)
     expect(unitTypes.slice(0, engineConfig.unitTypes.length)).toEqual(engineConfig.unitTypes.map(type => type.id === engineTypes.roadCarrier ? { ...type, tags: ['crew'] } : type))
     expect(unitTypes.slice(engineConfig.unitTypes.length).map(type => [type.id, type.tags])).toEqual([[scout.type, ['crew', 'scout']], [nearGun.type, ['crew']]])

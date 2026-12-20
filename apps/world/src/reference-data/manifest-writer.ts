@@ -26,7 +26,7 @@ export const datasetManifestSchema = z.object({
     pmtilesPath: z.string().min(1),
     sidecarGeoJsonPath: z.string().min(1),
     outputLayer: z.string().min(1),
-    /** The Pack's tile projection of the sidecar; tippecanoe's only input. */
+    /** The plugin's tile projection of the sidecar; tippecanoe's only input. */
     tileInputGeoJsonPath: z.string().min(1),
     /** Numeric tile feature id (`fid`) to sidecar external id. */
     featureIndexPath: z.string().min(1),

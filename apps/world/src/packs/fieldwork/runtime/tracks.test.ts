@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import type { Kept, Thing } from '@shared/components'
 import { geoPointFromLonLat, type ObjectAudience, type OperationalObject, type SceneEvent } from '../../../core/model/index.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
-import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
 import { fieldworkCommandIds as ids } from '../capabilities.ts'
 import { borderConfig, borderDefinitions, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
 import { blue, red } from '../fixtures/combat-harness.ts'
 import { builtinScene } from '../../../scenes/definitions.ts'
 import { openScene, screenOf, type OpenScene } from '../fixtures/scene-harness.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 
 /**
  * Tracks as the Fieldwork runtime publishes them in a sided scene (§7.1, §7.2),
@@ -43,16 +43,16 @@ const borderOver = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Rec
 const blueCommander = screenOf(scripted, scoutOf(blue).roleId)
 const controller = screenOf(scripted, (compiled.roles ?? []).find(role => role.class === 'controller')!.id)
 
-type Upserted = Extract<PackRuntimeEvent, { readonly type: 'object.upserted' }>
+type Upserted = Extract<PluginRuntimeEvent, { readonly type: 'object.upserted' }>
 const isTrackData = (object: OperationalObject): boolean => {
-  const type = (object.packData as { readonly type?: unknown }).type
-  return object.packId === fieldworkPackId && (type === 'track' || type === 'track-index')
+  const type = (object.pluginData as { readonly type?: unknown }).type
+  return object.pluginId === fieldworkPluginId && (type === 'track' || type === 'track-index')
 }
 
 /** Every emission of the Fieldwork runtime, one per commit, with the history each event asks for. */
 const emissionsOf = (scene: OpenScene) => {
-  const batches: PackRuntimeEvent[][] = []
-  const events: PackRuntimeEvent[] = []
+  const batches: PluginRuntimeEvent[][] = []
+  const events: PluginRuntimeEvent[] = []
   const unsubscribe = scene.connection.subscribe(message => {
     if (message.type !== 'event.emission') return
     batches.push([...message.events])
@@ -66,7 +66,7 @@ const emissionsOf = (scene: OpenScene) => {
   }
 }
 const observingAudience = (object: OperationalObject): ObjectAudience =>
-  (object.packData as { readonly type: string }).type === 'track-index' ? [] : [object.id.split(':')[1]!]
+  (object.pluginData as { readonly type: string }).type === 'track-index' ? [] : [object.id.split(':')[1]!]
 
 const journalUpserts = (journal: ReadonlyArray<SceneEvent>) =>
   journal.flatMap(event => event.type === 'object.upserted' && isTrackData(event.object) ? [event.object] : [])

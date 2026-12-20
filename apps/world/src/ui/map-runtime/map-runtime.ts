@@ -42,7 +42,7 @@ export interface CreateMapRuntimeConfig {
   readonly styleUrl: string
   readonly center: GeoJsonPoint
   readonly zoom: number
-  /** Camera gestures on or off; only an active Pack switches one off. */
+  /** Camera gestures on or off; only an active plugin switches one off. */
   readonly cameraInteraction: CameraInteraction
   readonly placementActive: () => boolean
   readonly onPlacementPoint: (point: GeoJsonPoint) => void

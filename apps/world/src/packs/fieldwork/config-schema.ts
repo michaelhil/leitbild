@@ -3,7 +3,7 @@ import { idSchema } from '../../core/model/ids.ts'
 import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
 
 /**
- * The structure of a Fieldwork Pack Selection config. It names no asset type:
+ * The structure of a Fieldwork plugin Selection config. It names no asset type:
  * unit types, task templates, load classes, properties and all wording are
  * data. This module holds structure only and imports no map catalogue, so UI
  * code may read the types; `fieldworkConfigSchema` in `config-validation.ts` is

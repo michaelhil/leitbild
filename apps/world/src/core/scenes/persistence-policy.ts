@@ -19,13 +19,13 @@ const communicationMeaningChanged = (previous: OperationalObject, next: Operatio
 const isMeaningfulObjectUpsert = (previous: OperationalObject | undefined, next: OperationalObject): boolean => {
   if (!previous) return true
   if (previous.kind !== next.kind) return true
-  if (previous.packId !== next.packId) return true
+  if (previous.pluginId !== next.pluginId) return true
   if (previous.label !== next.label) return true
   if (previous.lifecycle !== next.lifecycle) return true
   if (stableJson(previous.operational) !== stableJson(next.operational)) return true
   if (stableJson(previous.tasking) !== stableJson(next.tasking)) return true
   if (stableJson(previous.alerts) !== stableJson(next.alerts)) return true
-  if (stableJson(previous.packData) !== stableJson(next.packData)) return true
+  if (stableJson(previous.pluginData) !== stableJson(next.pluginData)) return true
   if (routeMeaningChanged(previous, next)) return true
   if (communicationMeaningChanged(previous, next)) return true
   return false

@@ -75,7 +75,7 @@ const targetAllowed = (call: GuidanceCall, recipient: PresentationRecipient, tar
   const roles = call.registry.presentation.roleIds(recipient)
   const receiver = runtime.inspectionPolicy({ id: call.actor.id, label: 'Presentation recipient', role: 'operator', ...(roles.length === 0 ? {} : { roleIds: roles }) })
   if (target.type === 'world.object') return runtime.snapshot().objects.some(object => String(object.id) === target.id) && issuer.canInspect(target.id) && receiver.canInspect(target.id)
-  if (target.type === 'world.panel') return runtime.packs().some(pack => pack.ui?.surfacePanels.some(panel => panel.id === target.id))
+  if (target.type === 'world.panel') return runtime.plugins().some(plugin => plugin.ui?.surfacePanels.some(panel => panel.id === target.id))
   if (target.type === 'world.composer') return target.id === 'assistant'
   return target.type === 'world.control' && (supportedControls as readonly string[]).includes(target.id)
 }
@@ -107,7 +107,7 @@ export const runPresentationOperation = async (kind: keyof typeof presentationIn
       }
     }
     if (input.objectId === undefined) {
-      for (const pack of runtime.packs()) for (const panel of pack.ui?.surfacePanels ?? []) targets.push({ target: { subject: subjectOf(call), type: 'world.panel', id: panel.id }, label: panel.label, actions: ['reveal', 'highlight'] })
+      for (const plugin of runtime.plugins()) for (const panel of plugin.ui?.surfacePanels ?? []) targets.push({ target: { subject: subjectOf(call), type: 'world.panel', id: panel.id }, label: panel.label, actions: ['reveal', 'highlight'] })
       for (const control of guideControlTargets) targets.push({ target: { subject: subjectOf(call), type: 'world.control', id: control.id }, label: control.label, actions: [...control.actions] })
       targets.push({ target: { subject: subjectOf(call), type: 'world.composer', id: 'assistant' }, label: 'Assistant prompt suggestion', actions: ['draft'] })
     }

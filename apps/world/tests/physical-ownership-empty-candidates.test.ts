@@ -59,7 +59,7 @@ test('empty-candidate append preserves holes, material/normal/line bytes, degene
   const result = preparePhysicalSurfaceOwnership([degenerate]); expect(result.meshes[0]!.vertices.length).toBe(0); expect(result.meshes[0]!.lines).toBe(degenerate.lines)
 })
 
-// The scene names each drawing by id; the pack takes the library's current release of it.
+// The scene names each drawing by id; the plugin takes the library's current release of it.
 const admittedDesigns = [...new Set(drawingsOf(builtinScene('halden-normal-operation')).map(drawing => drawing.is))].map(currentPhysicalDesignRef)
 
 describe('actual admitted all-layer geometry retains the frozen ownership, rendering and picking result', () => {

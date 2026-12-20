@@ -15,32 +15,32 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
-import { electricGridPackDataSchema } from '../src/packs/electric-grid/model.ts'
-import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
+import { electricGridPluginDataSchema } from '../src/packs/electric-grid/model.ts'
+import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
 import { createGridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { processPlantActionInvokeCommandKind } from '../src/packs/process-plant/commands.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { weatherSampleSchema } from '../src/packs/weather/model.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 
 const sceneId = 'run:halden-four-unit-integration' as SceneId
-const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
-const compile = (scene: StoredScene) => compileScene(scene, packs, { routing: createDirectRoutingAdapter() })
+const plugins = [processPlantPlugin, physicalLayoutPlugin, electricGridPlugin, weatherPlugin]
+const compile = (scene: StoredScene) => compileScene(scene, plugins, { routing: createDirectRoutingAdapter() })
 const connectScene = (compiled: CompiledScene) => {
-  const resolved = createSceneRuntimeResolver({ packs }).resolve(compiled)
+  const resolved = createSceneRuntimeResolver({ plugins }).resolve(compiled)
   return createRuntimeHub([
-    createLocalProcessPlantPackRuntimeAdapter(),
-    createLocalElectricGridPackRuntimeAdapter(),
-    createLocalWeatherPackRuntimeAdapter(),
+    createLocalProcessPlantPluginRuntimeAdapter(),
+    createLocalElectricGridPluginRuntimeAdapter(),
+    createLocalWeatherPluginRuntimeAdapter(),
   ]).connect({
     sceneId,
     scene: {
@@ -55,7 +55,7 @@ const connectScene = (compiled: CompiledScene) => {
   })
 }
 
-describe('electrical Pack connection', () => {
+describe('electrical plugin connection', () => {
   test('Weather composes without modifying Plant/Grid definitions or their electrical connections', async () => {
     // The connection comparison intentionally removes Weather, all a scene says of it, and the tutorial that points at it.
     const { arranged, told: { guide: _guide, records: { weather: _records, ...records } = {}, ...told } } = builtinScene('halden-normal-operation')
@@ -63,11 +63,11 @@ describe('electrical Pack connection', () => {
       arranged: { ...arranged, conditions: { date: arranged.conditions.date! }, parts: Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => !thing.is.startsWith('weather-'))) },
       told: { ...told, records },
     })
-    expect(standalone.packs).not.toContain('weather')
+    expect(standalone.plugins).not.toContain('weather')
     const combined = scenes.find(candidate => candidate.id === arranged.id)!
-    expect(combined.initialObjects.filter(object => object.packId !== 'weather')).toEqual([...standalone.initialObjects])
+    expect(combined.initialObjects.filter(object => object.pluginId !== 'weather')).toEqual([...standalone.initialObjects])
     expect(combined.connections).toEqual(standalone.connections)
-    expect(combined.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
+    expect(combined.initialObjects.filter(object => object.pluginId === 'weather')).toHaveLength(2)
     expect(combined.view.rail.sections.map(section => section.categoryId)).toContain('weather')
     const connection = await connectScene(standalone)
     try {
@@ -97,7 +97,7 @@ describe('electrical Pack connection', () => {
     // The Grid runtime refuses the same pair if it is ever handed one, instead of keeping the last.
     const halden = scenes.find(candidate => candidate.id === source.arranged.id)!
     const gridObject = halden.initialObjects.find(object => object.id === 'halden-four-unit' as ObjectId)!
-    const gridData = electricGridPackDataSchema.parse(gridObject.packData)
+    const gridData = electricGridPluginDataSchema.parse(gridObject.pluginData)
     const gridDefinition = compileGridDefinition({ id: gridObject.id, model: gridData.model, operatingPoint: gridData.operatingPoint, automation: gridData.automation })
     const pair = [halden.connections[0]!, { ...halden.connections[1]!, network: halden.connections[0]!.network }]
     expect(() => createGridRuntimeInstance({ definition: gridDefinition, at: halden.world.startsAt, connections: pair }))
@@ -140,7 +140,7 @@ describe('electrical Pack connection', () => {
       }))
       expect(weather.activeInfluenceIds).toContain('halden-shower')
       expect(weather.state.atmosphere.precipitation.intensityMmPerHour).toBeGreaterThan(0)
-      expect(before.objects.filter(object => object.packId === 'weather')).toHaveLength(2)
+      expect(before.objects.filter(object => object.pluginId === 'weather')).toHaveLength(2)
       const plantPortBefore = electricalPortFromObject(plantBefore, 'grid-420kv')
       const gridPortBefore = electricalPortFromObject(gridBefore, 'unit-1-420kv')
       expect(plantPortBefore?.state?.connected).toBe(true)

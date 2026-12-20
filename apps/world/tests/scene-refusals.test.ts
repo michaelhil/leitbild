@@ -3,7 +3,7 @@
 import type { Thing } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
-import { worldPacks } from '../src/app-assembly.ts'
+import { worldPlugins } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
@@ -11,7 +11,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, worldForm } from '../src/scenes/definitions.ts'
 import { plantAt, refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
 
-const refusal = (scene: unknown) => refusalOf(scene, worldPacks)
+const refusal = (scene: unknown) => refusalOf(scene, worldPlugins)
 
 const monitor = builtinScene('norway-situation-monitor'), border = builtinScene('halden-border'), emergency = builtinScene('halden-emergency')
 
@@ -26,7 +26,7 @@ describe('the texts told about a scene', () => {
     ['a word a text said does not have', { says: [{ event: 'e', at: 0, guidance, loud: true }] }, 'told.says.0: "loud" is not a word here'],
     ['a guide without steps', { guide: { id: 'g', title: 'G' } }, 'told.guide.steps: '],
     ['texts said that are no list', { says: { event: 'e' } }, 'told.says: '],
-    ['a record that names its own plugin', { records: { 'situation-monitor': { profileId: 'p', packId: 'weather' } } }, 'told.records.situation-monitor: "packId" is not a word here'],
+    ['a record that names its own plugin', { records: { 'situation-monitor': { profileId: 'p', pluginId: 'weather' } } }, 'told.records.situation-monitor: "pluginId" is not a word here'],
   ] as const) test(`${name}: refused as the record is read`, async () => expect(await refusal({ ...monitor, told: { ...monitor.told, ...texts } })).toStartWith(why))
 
   test('a text said at an event at another second, or under another label, is refused', async () => {
@@ -86,7 +86,7 @@ describe('what a thing is told cannot name another thing', () => {
   for (const [id, event, word] of [['supply-run', 'lighter-truck-upgraded', 'unitId'], ['nordic-frequency-event', 'kvilldal-trip', 'gridId']] as const) test(id, async () => {
     const scene = builtinScene(id), happening = scene.arranged.events![event]!
     const told = happening.do.map(act => 'tell' in act ? { ...act, with: { ...act.with, [word]: 'another' } } : act), [act] = told
-    const compiled = await compileScene(storedSceneSchema.parse(sceneWith(scene, { events: { ...scene.arranged.events, [event]: { ...happening, do: told } } })), worldPacks, { routing: createDirectRoutingAdapter() })
+    const compiled = await compileScene(storedSceneSchema.parse(sceneWith(scene, { events: { ...scene.arranged.events, [event]: { ...happening, do: told } } })), worldPlugins, { routing: createDirectRoutingAdapter() })
     const inputs = compiled.timeline!.cues.find(cue => cue.id === event)!.actions.flatMap(action => action.type === 'invoke_capability' ? [action.input] : [])
     expect(inputs).toHaveLength(1)
     expect(inputs[0]).toMatchObject({ [word]: 'tell' in act! ? act.to : undefined })

@@ -1,4 +1,4 @@
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import type { ProcessPlantIcLifecycleState } from '../runtime/index.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
 import { failure, requirePlant, plantQuerySchema } from './common.ts'
@@ -79,7 +79,7 @@ export const processPlantRuntimeQueryKinds = [
 ] as const
 
 export const answerProcessPlantRuntimeQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
 }): unknown | undefined => {
   if (!processPlantRuntimeQueryKinds.some(kind => kind === config.request.capabilityId)) return undefined

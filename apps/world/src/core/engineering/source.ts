@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { engineeringCaptureInputSchema, engineeringInputBasisSchema, engineeringQualifyInputSchema, type EngineeringInputBasis, type EngineeringProfile } from '@leitbild/contracts'
 import { engineeringOwnerBasisSchema, engineeringOwnerOutputSchema } from '../../simulation/engineering-inputs.ts'
-import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
 import { builtinScenes } from '../../scenes/definitions.ts'
 import type { SceneRegistry } from '../scenes/registry.ts'
 import type { SceneId } from '../model/ids.ts'
@@ -56,7 +56,7 @@ export const engineeringSourceContext = async (registry: SceneRegistry, id: Scen
   const compiled = registry.loadedCompiledScene(id)
   if (snapshot.objects.length !== compiled.initialObjects.length || snapshot.objects.some(object => !compiled.initialObjects.some(original => original.id === object.id))) return engineeringRefusal()
   const compiledDigest = compiledSceneDigest(compiled)
-  const query = (purpose: 'capture' | 'qualify'): PackRuntimeQuery => ({ capabilityId: selected.capabilityId, input: { profile, subjectId, purpose } })
+  const query = (purpose: 'capture' | 'qualify'): PluginRuntimeQuery => ({ capabilityId: selected.capabilityId, input: { profile, subjectId, purpose } })
   return { runtime, epoch, compiledDigest, query, snapshot, compiled }
 }
 

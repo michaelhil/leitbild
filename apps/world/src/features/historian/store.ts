@@ -3,9 +3,9 @@ import { dirname } from 'node:path'
 import { Database } from 'bun:sqlite'
 import { relativeDeadband, resolveHistorianLimits, sampleHoldMs, walHeadroomBytes, type HistorianLimitOverrides, type SceneHistorianStatus } from './policy.ts'
 import {
-  packRuntimeRecordingBatchSchema,
+  pluginRuntimeRecordingBatchSchema,
   recordingSeriesQuerySchema,
-  type PackRuntimeRecordingBatch,
+  type PluginRuntimeRecordingBatch,
   type RecordedSample,
   type RecordingSeriesDescriptor,
   type RecordingSeriesQuery,
@@ -87,7 +87,7 @@ export interface SeriesWindowQuery {
 }
 
 export interface SceneHistorian {
-  readonly record: (runtimeId: string, batch: PackRuntimeRecordingBatch) => void
+  readonly record: (runtimeId: string, batch: PluginRuntimeRecordingBatch) => void
   readonly listSeries: () => ReadonlyArray<RecordingSeriesDescriptor & { readonly runtimeId: string }>
   readonly query: (query: RecordingSeriesQuery) => RecordingPage
   /** One runtime's series between two simulation times, the newest up to the limit (and the oldest, `withOldest`): raw rows only, without the window summary a query computes. */
@@ -103,8 +103,8 @@ export interface SceneHistorian {
 
 /**
  * One runtime's own series read back by simulation time, newest first up to
- * the limit, and its oldest where asked: what a Pack runtime reads of what it
- * recorded (the PackRuntimeRecordedHistory port).
+ * the limit, and its oldest where asked: what a plugin runtime reads of what it
+ * recorded (the PluginRuntimeRecordedHistory port).
  */
 export const recordedHistoryOf = (historian: Pick<SceneHistorian, 'seriesWindow'>, runtimeId: string) => ({
   read: (query: Omit<SeriesWindowQuery, 'runtimeId'>): ReadonlyArray<RecordedSample> => historian.seriesWindow({ ...query, runtimeId }),
@@ -368,7 +368,7 @@ export const createSceneHistorian = (path: string, options: { readonly limits?: 
       value_type, value_number, value_text, value_boolean, quality
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `)
-  const writeBatch = database.transaction((runtimeId: string, descriptors: PackRuntimeRecordingBatch['descriptors'], samples: PackRuntimeRecordingBatch['samples']): void => {
+  const writeBatch = database.transaction((runtimeId: string, descriptors: PluginRuntimeRecordingBatch['descriptors'], samples: PluginRuntimeRecordingBatch['samples']): void => {
     for (const descriptor of descriptors) {
       insertSeries.run(
         runtimeId,
@@ -400,7 +400,7 @@ export const createSceneHistorian = (path: string, options: { readonly limits?: 
 
   return {
     record: (runtimeId, input): void => {
-      const batch = packRuntimeRecordingBatchSchema.parse(input) as PackRuntimeRecordingBatch
+      const batch = pluginRuntimeRecordingBatchSchema.parse(input) as PluginRuntimeRecordingBatch
       if (batch.samples.length === 0 && batch.descriptors.length === 0) return
       if (batch.samples.length > 20_000 || described.size + batch.descriptors.filter(item => !described.has(keyFor(runtimeId, item.id))).length > 20_000) throw new Error('Historian batch/series limit exceeded (20,000)')
       const pending = new Map<string, RecordingSeriesDescriptor>()
@@ -433,7 +433,7 @@ export const createSceneHistorian = (path: string, options: { readonly limits?: 
           return
         }
         if (kept.length > 0 || batch.descriptors.length > 0) {
-          const samples = kept.map(sample => ({ ...sample, observedAt: new Date(sample.observedAt).toISOString(), ...(sample.simulationTime === undefined ? {} : { simulationTime: new Date(sample.simulationTime).toISOString() }) })) as PackRuntimeRecordingBatch['samples']
+          const samples = kept.map(sample => ({ ...sample, observedAt: new Date(sample.observedAt).toISOString(), ...(sample.simulationTime === undefined ? {} : { simulationTime: new Date(sample.simulationTime).toISOString() }) })) as PluginRuntimeRecordingBatch['samples']
           writeBatch(runtimeId, batch.descriptors, samples)
           written = true
           for (const descriptor of batch.descriptors) described.set(keyFor(runtimeId, descriptor.id), descriptor)

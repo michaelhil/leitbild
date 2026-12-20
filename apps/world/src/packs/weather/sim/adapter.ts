@@ -3,7 +3,7 @@ import type {
   CommandResult,
   IsoTimestamp,
   OperationalObject,
-  PackRuntimeRecordingBatch,
+  PluginRuntimeRecordingBatch,
   SimulationClockState,
 } from '../../../core/model/index.ts'
 import { commandResultSchema,geoPointFromLonLat,nowIso,recordingSeriesIdFor } from '../../../core/model/index.ts'
@@ -11,11 +11,11 @@ import { createSimulationClock } from '../../../core/model/time.ts'
 import { hexCellsForPolygon,hexResolution } from '../../../core/spatial/index.ts'
 import { defineSimulationCommandCapability } from '../../../simulation/capabilities.ts'
 import type {
-  PackRuntimeAdapter,
-  PackRuntimeConnection,
-  PackRuntimeEvent,
-  PackRuntimeEventHandler,
-  PackRuntimeHealth,
+  PluginRuntimeAdapter,
+  PluginRuntimeConnection,
+  PluginRuntimeEvent,
+  PluginRuntimeEventHandler,
+  PluginRuntimeHealth,
 } from '../../../simulation/protocol.ts'
 import {
   advanceWeather,
@@ -29,7 +29,7 @@ import {
 import { weatherCommandSchemas, weatherEventCommands } from '../commands.ts'
 import { weatherAdvisories } from '../conditions.ts'
 import { frameAt } from '../influence.ts'
-import { weatherItemSchema,weatherPackConfigSchema,weatherPackDataSchema } from '../model.ts'
+import { weatherItemSchema,weatherPluginConfigSchema,weatherPluginDataSchema } from '../model.ts'
 import { weatherQuantities,weatherRecordingProfiles } from '../quantities.ts'
 import { answerWeatherQuery,weatherQueryCapabilities } from '../query.ts'
 import { weatherObservationDeclarations } from '../observation/declarations.ts'
@@ -55,10 +55,10 @@ const descriptions: Record<keyof typeof weatherCommandSchemas, [string, string]>
     'One-shot explicit ground intervention at the configured H3 resolution. Excludes holes and rejects unresolvable or excessive coverage.',
   ],
 }
-export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
+export const createLocalWeatherPluginRuntimeAdapter = (): PluginRuntimeAdapter => ({
   id: weatherSimRuntimeId,
   version: '1.0.0',
-  packId: 'weather',
+  pluginId: 'weather',
   clock: 'simulation',
   capabilities: [
     ...Object.entries(weatherCommandSchemas).map(([id, input]) =>
@@ -82,11 +82,11 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     weatherObservationRead.capability,
   ],
   connect: async (config) => {
-    const settings = weatherPackConfigSchema.parse(config.scene.runtimeConfig)
+    const settings = weatherPluginConfigSchema.parse(config.scene.runtimeConfig)
     const objects = new Map<string, OperationalObject>()
     for (const object of config.initialObjects ?? config.scene.initialObjects) {
-      if (object.packId !== 'weather') continue
-      weatherPackDataSchema.parse(object.packData)
+      if (object.pluginId !== 'weather') continue
+      weatherPluginDataSchema.parse(object.pluginData)
       objects.set(object.id, object)
     }
     const restored = await config.runtimeStateStore?.load()
@@ -97,7 +97,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
     let field = createWeatherField(settings, config.scene.world.startsAt, restored)
     setWeatherObjects(field, [...objects.values()])
-    const handlers = new Set<PackRuntimeEventHandler>()
+    const handlers = new Set<PluginRuntimeEventHandler>()
     let clock: SimulationClockState = { currentTime: field.at, updatedAt: nowIso(), paused: false }
     clock = config.sceneClock?.read() ?? clock
     const localClock = config.sceneClock ? null : createSimulationClock(clock)
@@ -113,7 +113,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     )
       throw new Error('Invalid Weather recording selection')
     let saving: Promise<void> = Promise.resolve()
-    let health: PackRuntimeHealth = {
+    let health: PluginRuntimeHealth = {
       runtimeId: weatherSimRuntimeId,
       state: 'ready',
       failureCount: 0,
@@ -134,7 +134,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
       await saving
       lastSaved = Date.now()
     }
-    const recording = (): PackRuntimeRecordingBatch | undefined => {
+    const recording = (): PluginRuntimeRecordingBatch | undefined => {
       if (!config.recording) return
       const profile = weatherRecordingProfiles.find((p) => p.id === config.recording!.profileId)
       if (!profile) throw new Error('Unknown Weather recording profile')
@@ -143,8 +143,8 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
       const time = Date.parse(field.at)
       if (time - lastRecorded < interval) return
       lastRecorded = time
-      const descriptors: PackRuntimeRecordingBatch['descriptors'] = []
-      const samples: PackRuntimeRecordingBatch['samples'] = []
+      const descriptors: PluginRuntimeRecordingBatch['descriptors'] = []
+      const samples: PluginRuntimeRecordingBatch['samples'] = []
       for (const [signalId, value] of [
         ['cell-count', field.cells.size],
         ['influence-count', field.influences.length],
@@ -161,7 +161,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         samples.push({ seriesId: id, value, quality: 'good', observedAt: nowIso(), simulationTime: field.at })
       }
       for (const object of objects.values()) {
-        const data = weatherPackDataSchema.parse(object.packData)
+        const data = weatherPluginDataSchema.parse(object.pluginData)
         if (data.definition.type !== 'weather_probe') continue
         for (const quantity of weatherQuantities) {
           const value = quantity.value(data.sample.state)
@@ -187,9 +187,9 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
       return { descriptors, samples }
     }
     const project = (recordIds = new Set<string>(), emit = true): void => {
-      const events: PackRuntimeEvent[] = []
+      const events: PluginRuntimeEvent[] = []
       for (const object of objects.values()) {
-        const data = weatherPackDataSchema.parse(object.packData)
+        const data = weatherPluginDataSchema.parse(object.pluginData)
         const coordinates =
           data.definition.type === 'weather_probe'
             ? data.definition.point
@@ -207,7 +207,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
           revision: object.revision + 1,
           spatial: { ...object.spatial, position: { point, observedAt: nowIso(), staleAfterMs: 600000 } },
           timestamps: { ...object.timestamps, updatedAt: nowIso() },
-          packData: { ...data, sample },
+          pluginData: { ...data, sample },
         }
         objects.set(object.id, updated)
         events.push({
@@ -282,7 +282,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
           if (!object) throw new Error('Weather object not found: ' + id)
           if ('item' in payload && object.revision !== payload.expectedRevision)
             throw new Error('Weather revision conflict; inspect the object and retry')
-          const data = weatherPackDataSchema.parse(object.packData)
+          const data = weatherPluginDataSchema.parse(object.pluginData)
           if (!('item' in payload) && data.definition.type !== 'weather_area')
             throw new Error('Only weather areas can be enabled')
           const definition = 'item' in payload ? payload.item : { ...data.definition, enabled: payload.enabled }
@@ -290,7 +290,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
           candidates.set(id, {
             ...object,
             label: definition.label,
-            packData: { ...data, definition: weatherItemSchema.parse(definition) },
+            pluginData: { ...data, definition: weatherItemSchema.parse(definition) },
           })
           recordIds.add(id)
         }
@@ -310,7 +310,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         }
       }
     }
-    const connection: PackRuntimeConnection = {
+    const connection: PluginRuntimeConnection = {
       getSnapshot: async () => ({
         sceneId: config.sceneId,
         objects: [...objects.values()],
@@ -335,11 +335,11 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         let changed = false
         for (const event of events) {
           if (event.type === 'object.deleted') changed = objects.delete(event.objectId) || changed
-          if (event.type === 'object.upserted' && event.object.packId === 'weather') {
+          if (event.type === 'object.upserted' && event.object.pluginId === 'weather') {
             const previous = objects.get(event.object.id)
             // Ignore echoes of our own projections and stale events.
             if (previous && previous.revision >= event.object.revision) continue
-            weatherPackDataSchema.parse(event.object.packData)
+            weatherPluginDataSchema.parse(event.object.pluginData)
             objects.set(event.object.id, event.object)
             changed = true
           }

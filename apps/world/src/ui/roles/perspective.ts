@@ -61,8 +61,8 @@ export interface SceneScopedStores {
   readonly clock: SimulationClockState | undefined
   readonly selectedControllerId: ObjectId | null
   readonly seenRevisions: ReadonlyMap<string, number>
-  readonly packDataRevisions: Readonly<Record<string, number>>
-  readonly packPanelSelections: Readonly<Record<string, string | null>>
+  readonly pluginDataRevisions: Readonly<Record<string, number>>
+  readonly pluginPanelSelections: Readonly<Record<string, string | null>>
   readonly commandFeedback: CommandFeedback
 }
 
@@ -96,8 +96,8 @@ export const storesForPerspective = (
     clock: snapshot.clock,
     selectedControllerId: snapshot.objects.find(startsSelected)?.id ?? null,
     seenRevisions: new Map(snapshot.objects.map(object => [object.id, object.revision])),
-    packDataRevisions: {},
-    packPanelSelections: {},
+    pluginDataRevisions: {},
+    pluginPanelSelections: {},
     commandFeedback: perspective.epoch === screen.epoch
       ? screen.feedback
       : noteAction(screen.feedback, sameRoleSet(screen.roleIds, perspective.roleIds) ? `Playing ${played}` : `Switched to ${played}`),

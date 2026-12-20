@@ -8,7 +8,7 @@
  * ≤ 2 %), guard false positives ≤ 1 % (every flag is hand-checked).
  *
  * Round 2 (R40) adds guard v2; round 3 (R41) asks with the citation-format line and adds guard v3; P2 E0 adds
- * guard v3 with pack-neutral naming (v3n), which P2 ships.
+ * guard v3 with plugin-neutral naming (v3n), which P2 ships.
  *
  *   OPENROUTER_API_KEY=… bun scripts/display-eval/citations.ts <absolute-out-dir> --budget=<USD> [--scenes=<id,…>] [--round=2|3]
  */
@@ -73,13 +73,13 @@ export interface CitationScore {
     readonly keyed: number
     readonly keyedAfter: number
   }
-  /** Guard v3 with pack-neutral naming (P2 E0; spec $SP/p2/eval/e0/spec.md): names from card labels and language words only. */
+  /** Guard v3 with plugin-neutral naming (P2 E0; spec $SP/p2/eval/e0/spec.md): names from card labels and language words only. */
   readonly v3n: CitationScore['v3']
 }
 
 // Rule 6a: a number after a naming word, directly or through a list of named numbers ("Units 1 and 2"), names a part.
 const NAMING = /\b(?:unit|units|enhet|enheter|enhetene|blokk|blokkene|reaktor|loop|sg|circuit|krets|train|pump|halden)[\s-]*(?:\d+\s*(?:,|and|og|&)\s*)*$/i
-// E0 neutral rule (a): language words only, the same list form; rule 6a's pack words are dropped.
+// E0 neutral rule (a): language words only, the same list form; rule 6a's plugin words are dropped.
 const NAMING_NEUTRAL = /\b(?:unit|units|enhet|enheter|enhetene)[\s-]*(?:\d+\s*(?:,|and|og|&)\s*)*$/i
 // Rule 5: limit words; a number within three words after one may match a threshold.
 const LIMIT = /\b(?:limit|limits|rating|rated|threshold|setpoint|trip|alarm|above|below|over|under|exceeds?|grense|grensen|grenseverdi\w*|merkeverdi\w*|alarmgrense\w*)\b(?:\W+\S+){0,3}\W*$/i
@@ -321,16 +321,16 @@ export const CITATION_CASES_R3: ReadonlyArray<CitationCase> = [
 ]
 
 /** The scenes with observation content (plant, grid or weather): T10 needs numbers on its cards. */
-export const CITATION_SCENES = ['halden-normal-operation', 'halden-offsite-power-restoration', 'nordic-frequency-event', 'nordland-corridor-security', 'integrated-all-packs']
+export const CITATION_SCENES = ['halden-normal-operation', 'halden-offsite-power-restoration', 'nordic-frequency-event', 'nordland-corridor-security', 'integrated-all-plugins']
 
 /** The cards of one frozen scene: the first two observed assets' lead values, and states with their `since`. */
 export const cardsOf = async (frozen: FrozenScene) => {
   const assets = frozen.context.text.split('\n').filter(line => / · lead: /.test(line)).map(line => line.slice(2).split(' · ')[0]!)
   const leadOf = async (objectId: string) => [...(await frozen.searchScene.port.read({ leads: [{ objectId: objectId as never, count: 8 }] })).leads[0] ?? []]
   const first = assets[0]!
-  // The second card: an asset of another pack where there is one, else the next asset; a scene with one asset has none.
-  const packOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.packId
-  const second = assets.find(objectId => objectId !== first && packOf(objectId) !== packOf(first)) ?? assets.find(objectId => objectId !== first) ?? null
+  // The second card: an asset of another plugin where there is one, else the next asset; a scene with one asset has none.
+  const pluginOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.pluginId
+  const second = assets.find(objectId => objectId !== first && pluginOf(objectId) !== pluginOf(first)) ?? assets.find(objectId => objectId !== first) ?? null
   const single = await buildCard(frozen.searchScene, await leadOf(first), 1)
   const other = second === null ? null : await buildCard(frozen.searchScene, await leadOf(second), single.items.length + 1)
   // States with a `since`: the declared observables of the assets, in context order, whose read carries one, up to 6.

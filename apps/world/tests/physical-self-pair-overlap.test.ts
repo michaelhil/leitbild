@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 import { createPhysicalSpatialIndex, visitPhysicalSpatialBounds, visitPhysicalAtomicOverlapPairs } from '../src/ui/map/physical-scene/spatial-index.ts'
 
 const box = (x: number, y: number, z: number, dx: number, dy: number, dz: number): PhysicalSceneBounds => ({ min: [x, y, z], max: [x + dx, y + dy, z + dz] })

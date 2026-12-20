@@ -7,8 +7,8 @@ import { actorIdSchema, deleteObjectCommandKind, type SceneEvent } from '../src/
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 import { createSceneRealtimeManager, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
-import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { deferred, procedureTestCatalog, procedureTestDocument, procedureTestSource } from './procedure-fixtures.ts'
 import type { ProcedureSourceService } from '../src/features/procedures/source.ts'
@@ -23,8 +23,8 @@ describe('procedure commands through the real publish queue and realtime project
     const registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: [
-        createFixturePackRuntimeAdapter(),
-        createLocalWeatherPackRuntimeAdapter(),
+        createFixturePluginRuntimeAdapter(),
+        createLocalWeatherPluginRuntimeAdapter(),
       ],
       procedureSourceService: { listSources: () => [], readCatalog: async () => procedureTestCatalog(), readDocument: async input => await readDocument(input), readEvidence: async () => { throw new Error('No retained evidence in this concurrency fixture') } },
     })

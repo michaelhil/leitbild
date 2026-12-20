@@ -20,7 +20,7 @@ import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredO
 import type { RetrievalPair } from './retrieval.ts'
 
 interface MinedPair {
-  readonly pack: 'process-plant'
+  readonly plugin: 'process-plant'
   readonly query: string
   readonly expect: { readonly path: string; readonly tagId?: string; readonly component: string }
   readonly source: string
@@ -93,7 +93,7 @@ if (import.meta.main) {
     for (const { tag, phrase } of procedurePhrases(document.content)) {
       const signal = resolve(tag)
       if (signal === undefined) { missing.set(tag, (missing.get(tag) ?? 0) + 1); continue }
-      add({ pack: 'process-plant', query: phrase, expect: signal, source: `wiki@${snapshot.revision.slice(0, 7)}:${document.path}`, kind: 'procedure-phrase', review: 'AI-mined, pending review' })
+      add({ plugin: 'process-plant', query: phrase, expect: signal, source: `wiki@${snapshot.revision.slice(0, 7)}:${document.path}`, kind: 'procedure-phrase', review: 'AI-mined, pending review' })
     }
   }
   // Agent searches in recorded stages: the probe saved each turn's compose records; the stage's own search calls come
@@ -108,14 +108,14 @@ if (import.meta.main) {
       for (const search of turn.searches) {
         for (const name of turn.composed.filter(composed => search.returned.includes(composed))) {
           const signal = resolve(name)
-          if (signal !== undefined && search.query.trim().length >= 3) add({ pack: 'process-plant', query: search.query.trim(), expect: signal, source: `${stage}:${turn.case}`, kind: 'agent-search', review: 'AI-mined, pending review' })
+          if (signal !== undefined && search.query.trim().length >= 3) add({ plugin: 'process-plant', query: search.query.trim(), expect: signal, source: `${stage}:${turn.case}`, kind: 'agent-search', review: 'AI-mined, pending review' })
         }
       }
     }
   }
   const list = [...pairs.values()]
   const shaped = list.map((pair): RetrievalPair => ({
-    pack: 'process-plant', query: { text: pair.query, objectId: 'halden-2' },
+    plugin: 'process-plant', query: { text: pair.query, objectId: 'halden-2' },
     expect: [{ kind: 'ref' as const, ref: `halden-2#${pair.expect.path}` }, ...(pair.expect.tagId === undefined ? [] : [{ kind: 'tag' as const, objectId: 'halden-2', tag: pair.expect.tagId }])],
     form: pair.kind, source: pair.source, review: pair.review,
   }))

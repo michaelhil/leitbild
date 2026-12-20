@@ -1,10 +1,10 @@
-import type { WorldPack } from '../core/packs/protocol.ts'
+import type { WorldPlugin } from '../core/plugins/protocol.ts'
 import type { DatasetConfig, DatasetId } from './types.ts'
 
 // Reference-data dataset registry.
-// Datasets are pack-owned (ADR 0019). The CLI and pipeline collect dataset
-// contributions from all active Leitbild packs at runtime via
-// `collectRegisteredDatasets`. Packs that need external API keys read them
+// Datasets are plugin-owned (ADR 0019). The CLI and pipeline collect dataset
+// contributions from all active Leitbild plugins at runtime via
+// `collectRegisteredDatasets`. Plugins that need external API keys read them
 // from the supplied environment when the CLI calls `build()` — missing env
 // throws at that point, not at module load.
 
@@ -21,15 +21,15 @@ export interface RegisteredDataset {
   readonly build: (env: RegistryEnvironment) => DatasetConfig
 }
 
-const buildPackBuilders = (pack: WorldPack): ReadonlyArray<RegisteredDataset> => {
-  if (!pack.referenceData || pack.referenceData.builders.length === 0) return []
-  return pack.referenceData.builders.map((builder): RegisteredDataset => ({
+const buildPluginBuilders = (plugin: WorldPlugin): ReadonlyArray<RegisteredDataset> => {
+  if (!plugin.referenceData || plugin.referenceData.builders.length === 0) return []
+  return plugin.referenceData.builders.map((builder): RegisteredDataset => ({
     id: builder.id,
     build: (env) => {
       const cfg = builder.build(env)
       if (cfg.id !== builder.id) {
         throw new Error(
-          `reference-data registry: pack "${pack.descriptor.id}" declared builder id "${String(builder.id)}" but build() returned dataset id "${String(cfg.id)}"`,
+          `reference-data registry: plugin "${plugin.descriptor.id}" declared builder id "${String(builder.id)}" but build() returned dataset id "${String(cfg.id)}"`,
         )
       }
       return cfg
@@ -38,20 +38,20 @@ const buildPackBuilders = (pack: WorldPack): ReadonlyArray<RegisteredDataset> =>
 }
 
 /**
- * Walk the supplied pack list and collect every reference-dataset contribution.
- * Pack builders declare their id upfront so the CLI can list / filter without
+ * Walk the supplied plugin list and collect every reference-dataset contribution.
+ * Plugin builders declare their id upfront so the CLI can list / filter without
  * triggering env reads.
  */
 export const collectRegisteredDatasets = (
-  packs: ReadonlyArray<WorldPack>,
+  plugins: ReadonlyArray<WorldPlugin>,
 ): ReadonlyArray<RegisteredDataset> => {
   const seen = new Set<string>()
   const out: RegisteredDataset[] = []
-  for (const pack of packs) {
-    for (const descriptor of buildPackBuilders(pack)) {
+  for (const plugin of plugins) {
+    for (const descriptor of buildPluginBuilders(plugin)) {
       const id = String(descriptor.id)
       if (seen.has(id)) {
-        throw new Error(`reference-data registry: duplicate dataset id "${id}" contributed by multiple packs`)
+        throw new Error(`reference-data registry: duplicate dataset id "${id}" contributed by multiple plugins`)
       }
       seen.add(id)
       out.push(descriptor)
@@ -62,9 +62,9 @@ export const collectRegisteredDatasets = (
 
 export const findRegisteredDataset = (
   datasetId: string,
-  packs: ReadonlyArray<WorldPack>,
+  plugins: ReadonlyArray<WorldPlugin>,
 ): RegisteredDataset | null => {
-  for (const d of collectRegisteredDatasets(packs)) {
+  for (const d of collectRegisteredDatasets(plugins)) {
     if (String(d.id) === datasetId) return d
   }
   return null

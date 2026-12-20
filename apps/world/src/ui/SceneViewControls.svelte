@@ -110,7 +110,7 @@
           else navigationLeft = Math.max(navigationLeft, rect.right - bounds.left)
         } else bottom = Math.max(bottom, bounds.bottom - rect.top)
       }
-      // Preserve the zoom controls. Fit optional Pack clearance in the space
+      // Preserve the zoom controls. Fit optional plugin clearance in the space
       // left after reserving room to read the sheet on a narrow pane.
       const extraLeft = Math.max(0, clear.left - navigationLeft)
       const extraRight = Math.max(0, clear.right - navigationRight)

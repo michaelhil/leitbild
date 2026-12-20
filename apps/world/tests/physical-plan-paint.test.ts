@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PhysicalPlanPrimitive, PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PhysicalPlanPrimitive, PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { compilePhysicalPlanPaint } from '../src/ui/physical-layout/plan-paint-stream.ts'
 import { physicalPlanContinuations } from '../src/ui/physical-layout/plan-continuations.ts'
 

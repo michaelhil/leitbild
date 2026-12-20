@@ -199,10 +199,10 @@ describe('store — stats', () => {
     expect(stats.total).toBe(0)
   })
 
-  test('local + pack counts are split out', async () => {
+  test('local + plugin counts are split out', async () => {
     await upsertFeature(makeFeature({ name: 'Bergen', lat: 60.39, lng: 5.32, verified: true }))
     const stats = await categoryStats('city')
     expect(stats.local).toBe(1)
-    expect(stats.pack).toBe(0)
+    expect(stats.plugin).toBe(0)
   })
 })

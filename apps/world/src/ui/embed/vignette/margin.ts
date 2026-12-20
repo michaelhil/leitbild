@@ -4,7 +4,7 @@
 // margin to a limit in force it is near or past says which way it goes and
 // how that changes, and, only where a rate is stated (the trend is
 // established), the time to the limit or back across it. A limit in force
-// is one the Pack says the value is past (`past`), or one it declares with no
+// is one the plugin says the value is past (`past`), or one it declares with no
 // condition (`when`): World never reads a condition's words.
 import { numberShown, numberText, unitSymbol, type Observable, type Quantity } from '../../../core/observation/model.ts'
 import type { SeriesPoint } from '../../../features/displays/compose/model.ts'
@@ -100,7 +100,7 @@ const timeText = (minutes: number): string => (minutes < 2 ? `≈${Math.max(5, M
 
 /**
  * A reading's margin to the limit in force it is past, or else the nearest it is near on the way it goes (either side
- * where it holds); null where none is near. `past`: the id of the limit the Pack says it is past now.
+ * where it holds); null where none is near. `past`: the id of the limit the plugin says it is past now.
  */
 export const marginOf = (value: number, thresholds: ReadonlyArray<Threshold>, past: string | undefined, tendency: Tendency, written: Written & { readonly span?: { readonly min: number; readonly max: number } }): Margin | null => {
   const change = changeOf(tendency, written)

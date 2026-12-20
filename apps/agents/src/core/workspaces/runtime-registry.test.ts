@@ -91,7 +91,7 @@ describe('WorkspaceRuntimeRegistry', () => {
       schemaVersion: 3, savedAt: '2026-11-03T00:00:00.000Z', rooms: [{
         profile: { id: 'retired-room', name: 'Retired', createdBy: 'fixture', createdAt: 1, scopeRevision: 0,
           scope: { kind: 'resource', resource: { workspaceId: id, moduleId: 'world', type: 'world.perspective', id: 'retired-perspective' } } },
-        messages: [], members: ['retired-runtime'], deliveryMode: 'manual', paused: true, muted: [], activePacks: [],
+        messages: [], members: ['retired-runtime'], deliveryMode: 'manual', paused: true, muted: [], activePlugins: [],
       }], humanActors: [], bookmarks: [],
     }))
     const files = async () => {

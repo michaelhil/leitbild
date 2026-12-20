@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { isoTimestampSchema } from '../src/core/model/index.ts'
-import { parseProcedureTagValue } from '../src/features/procedures/pack-observations.ts'
+import { parseProcedureTagValue } from '../src/features/procedures/plugin-observations.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
 import { processSignalTagIdSchema, variablePathSchema } from '../src/packs/process-plant/graph/index.ts'

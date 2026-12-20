@@ -4,7 +4,7 @@ import { isoTimestampSchema, actorIdSchema, type CommandEnvelope, type EventId, 
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { prepareProcedureCommand, type ProcedureCommitContext } from '../src/features/procedures/run-state.ts'
-import { parseProcedureTagValue, type ProcedureObservationPort, type ProcedureTagRead } from '../src/features/procedures/pack-observations.ts'
+import { parseProcedureTagValue, type ProcedureObservationPort, type ProcedureTagRead } from '../src/features/procedures/plugin-observations.ts'
 import { deferred, procedureTestRun, procedureTestSource } from './procedure-fixtures.ts'
 
 const time = isoTimestampSchema.parse('2026-10-29T08:00:00.000Z')
@@ -103,7 +103,7 @@ test('a comparison still needs the authored model, and no longer the authored I&
   expect(assess({ modelDigest: 'c'.repeat(64) })).toBe('unknown')
 })
 
-test('a Pack cannot relabel a mismatched variable identity, native unit or writable demand as feedback', () => {
+test('a plugin cannot relabel a mismatched variable identity, native unit or writable demand as feedback', () => {
   const tag = { id: 'PT-455' }
   const row = { signal: { tagId: tag.id, path: 'pressure.value', unit: 'MPa', writable: false }, variable: { path: 'pressure.value', value: 10, unit: 'MPa', writable: false } }
   for (const altered of [

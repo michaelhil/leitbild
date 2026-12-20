@@ -5,8 +5,8 @@ import { annunciationSchema, type Annunciation } from '../src/core/observation/a
 import { annunciatedRows, expectedAfterFirstOut } from '../src/features/displays/alerts/annunciated.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 
-// Alert rows as their Pack annunciates them (plan v5 W2.3), per sample from
-// the alert slot's facets and the Pack's static annunciation: expected after a
+// Alert rows as their plugin annunciates them (plan v5 W2.3), per sample from
+// the alert slot's facets and the plugin's static annunciation: expected after a
 // first-out inside its declared window, its tag, group label, category and
 // own state. OLD's expectedAfter test (process-plant-composed-display.test.ts
 // at 724ae2ac8) is re-expressed here over the alert slot.
@@ -14,7 +14,7 @@ import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 const t0 = Date.parse('2026-07-12T04:00:00.000Z')
 const iso = (seconds: number) => new Date(t0 + seconds * 1000).toISOString()
 const row = (id: string, seconds: number, extra: Partial<AlertState> = {}, rowExtra: Partial<AlertRow> = {}): AlertRow => ({
-  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
+  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', pluginId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
   alert: { id, kind: 'alarm', severity: 'critical', message: id, raisedAt: iso(seconds) as never, acknowledged: false, priority: 'alarm', clock: 'simulation', ...extra },
   priority: (extra.priority ?? 'alarm') as AlertRow['priority'], state: 'active-unack', raised: { at: iso(seconds) as never, clock: 'simulation' }, ...rowExtra,
 })
@@ -42,7 +42,7 @@ describe('expected after a first-out, inside its declared window (W2.3)', () => 
     expect(expected(afwA, 93 + 301)).toBe(false)
   })
 
-  test('a sample marks each row as its Pack annunciates it: tag, group label, category, expected and own state; rows without a declaration stay as they were', () => {
+  test('a sample marks each row as its plugin annunciates it: tag, group label, category, expected and own state; rows without a declaration stay as they were', () => {
     const annunciation: Annunciation = annunciationSchema.parse({
       groups: [{ id: 'reactor-trip', label: 'RX TRIP', ends: ['core'] }, { id: 'auxiliary-feedwater', label: 'AFW START' }],
       categories: [{ id: 'rps', label: 'Reactor protection' }, { id: 'sg', label: 'Steam generators' }],
@@ -59,14 +59,14 @@ describe('expected after a first-out, inside its declared window (W2.3)', () => 
       [undefined, undefined, undefined, undefined, true],
       [undefined, undefined, undefined, undefined, undefined],
     ])
-    // On a wall clock nothing is placed after a first-out; without a Pack declaration a row is as it came.
+    // On a wall clock nothing is placed after a first-out; without a plugin declaration a row is as it came.
     expect(annunciatedRows(rows, { annunciation: () => annunciation, objectRows: () => rows, ownStates: () => new Set(), nowMs: null })[1]!.expected).toBeUndefined()
     expect(annunciatedRows(rows, { annunciation: () => undefined, objectRows: () => rows, ownStates: () => new Set(), nowMs: t0 })).toEqual(rows)
     // An annunciation naming a group or category it does not declare is refused.
     expect(() => annunciationSchema.parse({ groups: [], categories: [], alerts: [{ id: 'a', group: 'nowhere' }] })).toThrow()
   })
 
-  test('an unacknowledged alert its Pack declares carries the command a person acknowledges it by (W2.7, D-E); an acknowledged one, or one it does not declare, none', () => {
+  test('an unacknowledged alert its plugin declares carries the command a person acknowledges it by (W2.7, D-E); an acknowledged one, or one it does not declare, none', () => {
     const annunciation: Annunciation = annunciationSchema.parse({
       groups: [], categories: [], alerts: [{ id: 'alarm:rcp-a' }, { id: 'alarm:afw-a' }],
       acknowledge: { capabilityId: 'world.fixture.lifecycle', input: { action: 'acknowledge' }, objectField: 'plantId', alertField: 'lifecycleId' },

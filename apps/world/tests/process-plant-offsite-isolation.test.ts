@@ -9,7 +9,7 @@ import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
 import { coupledBoundaryEffect, coupledBoundaryRampRefusal } from '../src/packs/process-plant/sim/offsite-isolation.ts'
 import { processPlantRuntimeStateSchema, restoredOffsiteIsolationsFor, type ProcessPlantRuntimeState } from '../src/packs/process-plant/sim/runtime-state.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // A plant-side loss of offsite power on a Plant connected to a Grid holds against the Grid port:
 // the coupling would otherwise rewrite the offsite source from the live port on every update.
@@ -60,7 +60,7 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       dataDir,
       workspaceId: newWorkspaceId(),
       ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       idleRuntimeCloseTimer: createManualIdleTimer().arm,
     })

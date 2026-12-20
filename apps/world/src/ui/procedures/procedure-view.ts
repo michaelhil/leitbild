@@ -222,7 +222,7 @@ export const procedureLightRows = (operands: ReturnType<typeof procedureLineChec
   })
 
 /**
- * What a line-light sample depends on. A paused plant changes only by what is done to it, so any accepted command or Pack change ends the sample.
+ * What a line-light sample depends on. A paused plant changes only by what is done to it, so any accepted command or plugin change ends the sample.
  * On a running clock a sample ends by its own age, and the next read replaces it: dropping it on every command turned all lights grey until that read returned.
  */
 export const procedureCheckVersion = (perspective: number, evidenceRevision: string, clock: { readonly paused: boolean; readonly currentTime: string } | undefined): string =>

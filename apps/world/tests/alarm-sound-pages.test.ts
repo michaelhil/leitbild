@@ -4,7 +4,7 @@ import { createSceneAlarmSound } from '../src/ui/alarm-sound/scene-alarm-sound.t
 import { ANNUNCIATION_WAIT_MS, type AnnunciatedFact } from '../src/features/displays/alerts/audible.ts'
 import { alertStateSchema, type AlertState } from '../src/core/model/alerts.ts'
 import { alertRows } from '../src/features/displays/alerts/rows.ts'
-import type { ObjectId, PackId } from '../src/core/model/ids.ts'
+import type { ObjectId, PluginId } from '../src/core/model/ids.ts'
 
 // One scene's alarm sound in one browser (ui/alarm-sound/alarm-sound.ts): one page sounds it, every page shows it, the
 // person's mute holds it back on all of them, and a page the browser does not let sound yet asks for a press.
@@ -159,7 +159,7 @@ describe('a scene page from its alert rows', () => {
     id, kind: 'test', severity: 'critical', priority: 'alarm', message: id, raisedAt: at(0), acknowledged: false, clock: 'simulation', ...facets,
   })
   const rowsOf = (...alerts: ReadonlyArray<AlertState>) =>
-    alertRows([{ id: 'plant-1' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active' as const, alerts }], () => ({ label: 'Unit 1', categoryId: 'unit' }))
+    alertRows([{ id: 'plant-1' as ObjectId, pluginId: 'plant' as PluginId, lifecycle: 'active' as const, alerts }], () => ({ label: 'Unit 1', categoryId: 'unit' }))
 
   const harness = () => {
     const due: Array<{ readonly tone: string | null; readonly ringBack: boolean }> = []

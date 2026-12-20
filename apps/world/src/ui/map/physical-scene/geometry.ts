@@ -1,4 +1,4 @@
-import type { PackPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject } from '../../../core/plugins/scene.ts'
 import earcut from 'earcut'
 import { cross, dot, normalize, subtract, type Vector3 } from './math.ts'
 import type { PhysicalSceneView } from './types.ts'
@@ -151,7 +151,7 @@ export const meshBounds = (vertices: ArrayLike<number>, stride = 7): PhysicalSce
   return { min, max }
 }
 
-export const buildVisibleMeshes = (scene: PackPhysicalScene, view: PhysicalSceneView): PhysicalMesh[] => {
+export const buildVisibleMeshes = (scene: PluginPhysicalScene, view: PhysicalSceneView): PhysicalMesh[] => {
   const levels = [...scene.levels].sort((a, b) => a.elevation - b.elevation)
   const selected = view.levelId === 'all' ? null : levels.find(level => level.id === view.levelId)
   if (view.levelId !== 'all' && !selected) throw new Error(`Physical scene ${scene.id} has no level ${view.levelId}`)

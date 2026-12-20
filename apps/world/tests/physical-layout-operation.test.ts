@@ -23,7 +23,7 @@ test('layout status uses actual owner conduction before a false degraded flag, p
   const degradation = value('bus.degraded', { quantity: 'state', unit: '', valueType: 'boolean', states: [{ value: 'true', label: 'Voltage degraded' }, { value: 'false', label: 'Voltage normal' }] })
   const conducting = value('bus.state', { quantity: 'state', unit: '', valueType: 'enum', states: [{ value: 'on', label: 'LIVE', active: true }, { value: 'off', label: 'DEAD' }] })
   const bus = subject([binding('conducting', conducting)], [conducting], true)
-  const owner = { packId: 'process-plant', objectId: 'plant-one', elementId: bus.elementId, label: bus.label }
+  const owner = { pluginId: 'process-plant', objectId: 'plant-one', elementId: bus.elementId, label: bus.label }
   for (const [raw, word] of [['on', 'LIVE'], ['off', 'DEAD']] as const) {
     const observations = [observation(degradation, false), observation(conducting, raw)]
     const operation = resolvePhysicalSubjectOperation(bus, observations, false)
@@ -123,7 +123,7 @@ test('separate independent flows are retained and never silently collapsed into 
 
 test('client boundary refuses cross-owner, unacquired and undeclared semantic bindings', () => {
   const flow = value('flow'), s = subject([binding('flow', flow)], [flow]), response = {
-    scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
+    scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', pluginId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
     sample: { at: { at, clock: 'simulation', paused: true }, observations: [observation(flow, 10)], alerts: [], entities: {}, slots: {}, maps: {} }, subjects: [{ ...s, values: [], word: null, devices: [] }],
   }
   expect(layoutLiveResponseSchema.safeParse(response).success).toBe(true)
@@ -161,7 +161,7 @@ test('component-level context distinguishes omitted topology connectivity from a
 test('client rejects duplicate/nonincident node connectivity and retains exact current-owner acquisition scope', () => {
   const node = subject([], [], true), topology = node.topology!; if (topology.kind !== 'node') throw Error('Expected node')
   const connection = { id: 'pump-to-valve', from: { elementId: 'pump', label: 'Pump', port: 'out' }, to: { elementId: 'valve', label: 'Valve', port: 'in' }, medium: { id: 'water', label: 'Water', kind: 'fluid' }, directed: true }
-  const response = { scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
+  const response = { scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', pluginId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
     sample: { at: { at, clock: 'simulation', paused: true }, observations: [], alerts: [], entities: {}, slots: {}, maps: {} }, subjects: [{ ...node, values: [], word: null, devices: [], topology: { ...topology, connections: [connection] } }] }
   expect(layoutLiveResponseSchema.safeParse(response).success).toBe(true)
   for (const connections of [[connection, connection], [{ ...connection, from: { ...connection.from, elementId: 'foreign-node' } }], [{ ...connection, objectId: 'plant-other' }]]) {

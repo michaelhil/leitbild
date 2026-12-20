@@ -13,7 +13,7 @@ const scene = `scene-ext-${'k3m9q2w7x5'.replace(/[0-9]/g, 'a')}${'b'.repeat(16)}
 describe('the curated list of external screens', () => {
   test('every item names a bundled scene, and every view a surface it has', () => {
     expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
-    // That scenes start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
+    // That scenes start from the revision every Workspace stores is checked with the installed plugins in featured.test.ts.
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant-nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant-nowhere')
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, preparedId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
   })

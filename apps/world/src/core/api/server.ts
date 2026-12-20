@@ -513,7 +513,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     stop: () => {
       stopping ??= (async () => {
         // Stop admitting work and detach viewers before draining operations and
-        // checkpointing Pack mechanics together with the final scene clock.
+        // checkpointing plugin mechanics together with the final scene clock.
         const stopped = server.stop(true)
         for (const { realtime } of realtimeByWorkspace.values()) realtime.stop()
         realtimeByWorkspace.clear()

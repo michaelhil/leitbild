@@ -203,9 +203,9 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
     expect((await harness.call('planning.sources.refresh', { input: { plan: created.id }, expectedRevision: 2 })).body.result.target).toEqual(target)
   })
 
-  test('a refresh reads at most 32 subjects per request, per Pack, and refuses more than 32 Fieldwork items in words', async () => {
-    const many = (pack: string, count: number) => Array.from({ length: count }, (_, index) => ({ edit: 'equipment', key: `E${pack}${index}`, label: `${pack} item ${index}`, locator: `${pack}/item/${index}` }))
-    const subjects = (pack: string, count: number): PlanningSubject[] => Array.from({ length: count }, (_, index) => ({ locator: `${pack}/item/${index}`, label: `${pack} item ${index}`, kind: 'item', facts: [{ id: `${pack}/${index}/state`, label: 'State', quantity: 'state', value: 'on', basis: 'observed', at: '2026-11-12T09:00:00Z' }] }))
+  test('a refresh reads at most 32 subjects per request, per plugin, and refuses more than 32 Fieldwork items in words', async () => {
+    const many = (plugin: string, count: number) => Array.from({ length: count }, (_, index) => ({ edit: 'equipment', key: `E${plugin}${index}`, label: `${plugin} item ${index}`, locator: `${plugin}/item/${index}` }))
+    const subjects = (plugin: string, count: number): PlanningSubject[] => Array.from({ length: count }, (_, index) => ({ locator: `${plugin}/item/${index}`, label: `${plugin} item ${index}`, kind: 'item', facts: [{ id: `${plugin}/${index}/state`, label: 'State', quantity: 'state', value: 'on', basis: 'observed', at: '2026-11-12T09:00:00Z' }] }))
     world = [...subjects('process-plant', 40), ...subjects('fieldwork', 33)]
     const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {

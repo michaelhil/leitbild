@@ -16,7 +16,7 @@ const text = z.string().min(1).max(300)
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
 
 export const layoutLiveExpectedSchema = z.object({
-  sceneId: sceneIdSchema, layoutObjectId: objectIdSchema, revision: z.string().min(1).max(200), objectId: objectIdSchema, packId: z.string().min(1).max(128), targetsDigest: digest,
+  sceneId: sceneIdSchema, layoutObjectId: objectIdSchema, revision: z.string().min(1).max(200), objectId: objectIdSchema, pluginId: z.string().min(1).max(128), targetsDigest: digest,
 }).strict()
 export type LayoutLiveExpected = z.output<typeof layoutLiveExpectedSchema>
 
@@ -47,7 +47,7 @@ const subjectTopologySchema = z.discriminatedUnion('kind', [
 ])
 
 const alertRowSchema = z.object({
-  key: text, objectId: objectIdSchema, objectLabel: text, packId: text, categoryId: text,
+  key: text, objectId: objectIdSchema, objectLabel: text, pluginId: text, categoryId: text,
   group: z.object({ objectId: objectIdSchema, subjectGroup: text.optional(), label: text.optional() }).strict(),
   alert: alertStateSchema, priority: prioritySchema.nullable(), state: z.enum(['active-unack', 'active-ack', 'returned-unack']),
   raised: stampSchema.nullable(), expected: z.object({ after: text }).strict().optional(), tag: text.optional(),
@@ -77,7 +77,7 @@ const responseSchema = z.object({
   if (new Set(refs).size !== refs.length) context.addIssue({ code: 'custom', message: 'Duplicate layout live observation' })
   if (response.subjects.some(subject => [...subject.values, ...(subject.topology?.values ?? [])].some(value => !value.ref.startsWith(`${response.scope.objectId}#`)))
     || refs.some(ref => !ref.startsWith(`${response.scope.objectId}#`))
-    || response.sample.alerts.some(row => row.objectId !== response.scope.objectId || row.packId !== response.scope.packId)) context.addIssue({ code: 'custom', message: 'Layout live content belongs to another owner' })
+    || response.sample.alerts.some(row => row.objectId !== response.scope.objectId || row.pluginId !== response.scope.pluginId)) context.addIssue({ code: 'custom', message: 'Layout live content belongs to another owner' })
   for (const subject of response.subjects) if (subject.topology) {
     const values = new Set(subject.topology.values.map(value => value.ref)), acquired = new Set(refs)
     if (values.size !== subject.topology.values.length || [...values].some(ref => !acquired.has(ref))) context.addIssue({ code: 'custom', message: 'Layout semantic readings must be unique and acquired' })

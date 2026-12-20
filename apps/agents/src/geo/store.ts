@@ -17,7 +17,7 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { sharedPaths } from '../core/paths.ts'
 import { canonical } from './canonical.ts'
-import { getPackFeatures, getAllPackFeatures } from './pack-source.ts'
+import { getPluginFeatures, getAllPluginFeatures } from './plugin-source.ts'
 import { extractCategoryMetaFromFeatures } from './projection.ts'
 import type { CategoryMeta, GeoCategory, GeoFeature, GeoFeatureCollection, GeoSource } from './types.ts'
 
@@ -99,23 +99,23 @@ const buildIndex = (features: ReadonlyArray<GeoFeature>): GeoIndex => {
 }
 
 // ============================================================================
-// Merge — local + pack. Collision wins by precedence: pack > local.
-// Pack-owned features are author-curated; user paste-imports yield to
+// Merge — local + plugin. Collision wins by precedence: plugin > local.
+// Plugin-owned features are author-curated; user paste-imports yield to
 // them. Each layer keeps its `properties.source` so callers can attribute.
-// The `pack` field is preserved so the room-aware filter can gate by
+// The `plugin` field is preserved so the room-aware filter can gate by
 // activation. (The historical 'discovered' layer was removed in commit Q
 // when leitbild-geodata GitHub discovery was retired.)
 // ============================================================================
 
 const mergeFeatures = (
   local: ReadonlyArray<GeoFeature>,
-  pack: ReadonlyArray<GeoFeature>,
+  plugin: ReadonlyArray<GeoFeature>,
 ): ReadonlyArray<GeoFeature> => {
   const byKey = new Map<string, GeoFeature>()
-  // Insertion order = precedence: pack overwrites local on (category,
+  // Insertion order = precedence: plugin overwrites local on (category,
   // canonical name) collision.
   for (const f of local) byKey.set(`${f.properties.category}:${canonical(f.properties.name)}`, f)
-  for (const f of pack) byKey.set(`${f.properties.category}:${canonical(f.properties.name)}`, f)
+  for (const f of plugin) byKey.set(`${f.properties.category}:${canonical(f.properties.name)}`, f)
   return [...byKey.values()]
 }
 
@@ -123,8 +123,8 @@ const mergeFeatures = (
 // Public API — feature reads
 // ============================================================================
 
-// All features (local + pack, merged) in a category. Does NOT filter by
-// room.activePacks — that gate lives in the room-aware variant
+// All features (local + plugin, merged) in a category. Does NOT filter by
+// room.activePlugins — that gate lives in the room-aware variant
 // `listCategoryForRoom`. The unfiltered form is still useful for admin
 // surfaces (categoryStats, removeCategory, etc.) that want the global view.
 export const listCategory = async (category: GeoCategory): Promise<ReadonlyArray<GeoFeature>> => {
@@ -133,26 +133,26 @@ export const listCategory = async (category: GeoCategory): Promise<ReadonlyArray
     const fc = await readFile_()
     local = fc.features.filter((f) => f.properties.category === category)
   } catch {
-    // Missing or corrupt file — fall through to pack-only.
+    // Missing or corrupt file — fall through to plugin-only.
   }
-  const pack = getPackFeatures(category)
-  return mergeFeatures(local, pack)
+  const plugin = getPluginFeatures(category)
+  return mergeFeatures(local, plugin)
 }
 
-// Room-aware variant: filters pack-sourced features by `activePacks`.
+// Room-aware variant: filters plugin-sourced features by `activePlugins`.
 // Local features (user paste-imports) are always included since they have
-// no pack origin to gate on. Use this from the agent surface (geo_lookup,
-// etc.) so an agent in a room with a geodata Pack deactivated doesn't see
-// that Pack's locations.
+// no plugin origin to gate on. Use this from the agent surface (geo_lookup,
+// etc.) so an agent in a room with a geodata plugin deactivated doesn't see
+// that plugin's locations.
 export const listCategoryForRoom = async (
   category: GeoCategory,
-  activePacks: ReadonlySet<string>,
+  activePlugins: ReadonlySet<string>,
 ): Promise<ReadonlyArray<GeoFeature>> => {
   const all = await listCategory(category)
   return all.filter(f => {
-    if (f.properties.source !== 'pack') return true
-    const ns = f.properties.pack
-    return !!ns && activePacks.has(ns)
+    if (f.properties.source !== 'plugin') return true
+    const ns = f.properties.plugin
+    return !!ns && activePlugins.has(ns)
   })
 }
 
@@ -171,18 +171,18 @@ export const listAllFeatures = async (): Promise<ReadonlyArray<GeoFeature>> => {
   } catch {
     // ignore
   }
-  const pack = getAllPackFeatures()
+  const plugin = getAllPluginFeatures()
   // Merge per-category to keep collision semantics consistent.
-  const byCategory = new Map<string, { local: GeoFeature[]; pack: GeoFeature[] }>()
+  const byCategory = new Map<string, { local: GeoFeature[]; plugin: GeoFeature[] }>()
   const slot = (cat: string) => {
     let s = byCategory.get(cat)
-    if (!s) { s = { local: [], pack: [] }; byCategory.set(cat, s) }
+    if (!s) { s = { local: [], plugin: [] }; byCategory.set(cat, s) }
     return s
   }
   for (const f of local) slot(f.properties.category).local.push(f)
-  for (const f of pack)  slot(f.properties.category).pack.push(f)
+  for (const f of plugin)  slot(f.properties.category).plugin.push(f)
   const out: GeoFeature[] = []
-  for (const { local: l, pack: p } of byCategory.values()) {
+  for (const { local: l, plugin: p } of byCategory.values()) {
     out.push(...mergeFeatures(l, p))
   }
   return out
@@ -222,24 +222,24 @@ export const getCategory = async (id: string): Promise<CategoryMeta | null> => {
 }
 
 // Counts surface for the UI panel + geo_list_categories tool. Breaks down
-// by source: local (user paste-imports) and pack (pack-owned). The
+// by source: local (user paste-imports) and plugin (plugin-owned). The
 // historical 'discovered' field was removed in commit Q.
 export const categoryStats = async (category: GeoCategory): Promise<{
   total: number
   verified: number
   unverified: number
   local: number
-  pack: number
+  plugin: number
 }> => {
   const merged = await listCategory(category)
-  let verified = 0, unverified = 0, local = 0, pack = 0
+  let verified = 0, unverified = 0, local = 0, plugin = 0
   for (const f of merged) {
     if (f.properties.verified) verified++
     else unverified++
-    if (f.properties.source === 'pack') pack++
+    if (f.properties.source === 'plugin') plugin++
     else if (f.properties.source === 'local') local++
   }
-  return { total: merged.length, verified, unverified, local, pack }
+  return { total: merged.length, verified, unverified, local, plugin }
 }
 
 // ============================================================================

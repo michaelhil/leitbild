@@ -44,9 +44,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-parity-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
@@ -169,7 +169,7 @@ describe('P9: an equipment default carries what the detail display carries', () 
     console.log(`SG A default: rows ${state.views.map(entry => `${entry.kind} ${entry.rows}`).join(', ')}; ${drawing.layout.width} x ${drawing.layout.height}, ${drawing.layout.crossings} crossings; card ${card.items.length} items + ${card.more}; ${card.adjusted.map(entry => entry.text).join('; ')}`)
   })
 
-  test('a detail trends what it measures: its own measured values first, then other elements\', counts, and states last, in its Pack\'s order within each (W5.2)', async () => {
+  test('a detail trends what it measures: its own measured values first, then other elements\', counts, and states last, in its plugin\'s order within each (W5.2)', async () => {
     const trendOf = async (element: string) => {
       const { state, card } = await opened(`${plantId}#${element}`)
       const trend = state.views.find(entry => entry.kind === 'trend')

@@ -6,7 +6,7 @@ import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSc
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
 import { makeStubGateway, makeStubSetup, stubProviderConfig } from '../../../apps/agents/src/api/__fixtures__/stub-gateway.ts'
 import { createDeploymentRuntime } from '../../../apps/agents/src/core/deployment-runtime.ts'
@@ -67,7 +67,7 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
       moduleState: createWorldModuleState({ dataDir }),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(),
     })
     const worldServer = createWorldServer({ workspaces: worldRegistry, featuredDefinitions: { definitions: [], listed: [] }, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') } })
     cleanup.push(() => worldServer.stop())

@@ -4,7 +4,7 @@
 // it ends while its last value still holds now. It stands in for
 // obc-graph-mini, which cannot break its line where nothing was recorded.
 // One geometry for every site: a vignette's values rows (embed,
-// ui/embed/vignette/Sparkline.svelte) and a Pack's cards in the main app,
+// ui/embed/vignette/Sparkline.svelte) and a plugin's cards in the main app,
 // which call it. It stands outside the vignette renderer and imports none of
 // it, so the main app reaches no vignette module and no OpenBridge (T28).
 

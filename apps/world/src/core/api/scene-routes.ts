@@ -7,7 +7,7 @@ import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSigna
 import type { Actor } from '../scenes/actors.ts'
 import { actorForPerspective, assertControllerRole, assertHoldsRole, isRoleGateRefusal, parseRoleSetParameter, resolveScenePerspective, roleSetParameter, roleViewNotSupportedRefusal, seesOfPerspective, type ScenePerspective } from '../scenes/role-gates.ts'
 import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../scenes/side-view.ts'
-import { pageObjectsOf } from '../packs/page-objects.ts'
+import { pageObjectsOf } from '../plugins/page-objects.ts'
 import { CommandIdempotencyConflictError } from '../scenes/command-idempotency.ts'
 import type { SceneRegistry } from '../scenes/registry.ts'
 import type { SceneRuntime } from '../scenes/runtime.ts'
@@ -44,7 +44,7 @@ const isOpenSceneRoute = (method: string, suffix: string): boolean =>
 /**
  * The scene routes that build a side view's picture: the scene read, its
  * snapshot, presence and scene-scoped Capability invocation (where the scene
- * admits only role-aware Pack Capabilities). A side view reaches no other.
+ * admits only role-aware plugin Capabilities). A side view reaches no other.
  */
 const isSideViewSceneRoute = (method: string, suffix: string): boolean =>
   (method === 'GET' && (suffix === '' || suffix === '/snapshot' || suffix === '/presence'))
@@ -161,7 +161,7 @@ const buildSignal = (sceneId: SceneId, raw: unknown, defaultActorId: Actor['id']
  * `?scene=declarations` asks for the scene read with the Compiled scene's
  * declarations only: its initial objects are left out (an empty list). A scene
  * page works from the snapshot's objects and never reads them; they repeat
- * every object's Pack data and are half of a plant's read.
+ * every object's plugin data and are half of a plant's read.
  */
 export const sceneReadParameter = 'scene'
 export const sceneDeclarationsOnly = 'declarations'
@@ -193,7 +193,7 @@ const sceneResponse = async (
   const view = isSideView(sees) ? sideViewOfSnapshot(snapshot, sees) : snapshot
   return {
     id: runtime.id,
-    snapshot: { ...view, objects: pageObjectsOf(runtime.packs(), view.objects) },
+    snapshot: { ...view, objects: pageObjectsOf(runtime.plugins(), view.objects) },
     scene: isSideView(sees) ? sideViewOfCompiledScene(compiled, sees) : declarations ? { ...compiled, initialObjects: [] } : compiled,
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { packMapFeatureSchema } from '../../core/packs/protocol.ts'
+import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
 import type { IsoTimestamp } from '../../core/model/index.ts'
 import { plannedPaths, queuedPlanRoutesInputSchema, waypointFeatureId } from './chain-path.ts'
 import type { Intent } from './engine/intents.ts'
@@ -9,7 +9,7 @@ import { advance, at, emptyState, low, newTask, newUnit, ports, runAll, send, st
 import { createQueuedRouteReader } from './runtime/queued-routes.ts'
 import type { StepTarget } from './steps.ts'
 import { resolveViewer } from './viewer.ts'
-import { fieldworkPackView } from './ui-pack.ts'
+import { fieldworkPluginView } from './ui-plugin.ts'
 
 const queue = (unitId: string, to: StepTarget): Intent => ({ kind: 'order', units: [unitId], stops: [to], when: 'after' })
 const objectsOf = (state: EngineState) => engineObjects(state, () => ({ at: new Date(state.timeMs).toISOString() as IsoTimestamp, provenance: { source: 'simulator' } }))
@@ -46,7 +46,7 @@ describe('Fieldwork job chain paths', () => {
       queue('c1', { point: at(0.02) }),
     ])
     const objects = objectsOf(state)
-    const presentation = fieldworkPackView.presentation
+    const presentation = fieldworkPluginView.presentation
     expect(presentation.mapFeatureLayers).toEqual(['routes'])
     expect(presentation.mapFeatureQueries!({ objects })).toEqual([])
     expect(presentation.mapFeatureQueries!({ objects, selectedObjectId: 'far' })).toEqual([])
@@ -65,7 +65,7 @@ describe('Fieldwork job chain paths', () => {
       },
     })
     const result = await read(state, visible, viewer, input)
-    expect(result.features.map(feature => packMapFeatureSchema.parse(feature))).toMatchObject([
+    expect(result.features.map(feature => pluginMapFeatureSchema.parse(feature))).toMatchObject([
       { id: 'fieldwork-plan:c1:step-2', lineDashed: true, geometry: { coordinates: [at(0.005).coordinates, bend, at(-0.01).coordinates] } },
       { id: 'fieldwork-plan:c1:step-3', lineDashed: true, geometry: { coordinates: [at(-0.01).coordinates, bend, at(0.02).coordinates] } },
     ])
@@ -86,11 +86,11 @@ describe('Fieldwork job chain paths', () => {
       queue('c1', { point: at(0.02) }),
     ])
     const objects = objectsOf(state)
-    const points = (selectedObjectId?: string) => fieldworkPackView.presentation.mapFeatures!({
+    const points = (selectedObjectId?: string) => fieldworkPluginView.presentation.mapFeatures!({
       objects, ...(selectedObjectId === undefined ? {} : { selectedObjectId }),
     }).filter(feature => feature.geometry.type === 'Point')
     expect(points()).toEqual([])
-    expect(points('c1').map(feature => packMapFeatureSchema.parse(feature))).toMatchObject([
+    expect(points('c1').map(feature => pluginMapFeatureSchema.parse(feature))).toMatchObject([
       { id: waypointFeatureId('c1', 'step-1'), geometry: at(0.01), color: '#a83f4d' },
       { id: waypointFeatureId('c1', 'step-2'), geometry: at(0.02), color: '#a83f4d' },
     ])

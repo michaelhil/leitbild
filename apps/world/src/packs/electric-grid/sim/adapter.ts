@@ -5,7 +5,7 @@ import type {
   IsoTimestamp,
   ObjectId,
   OperationalObject,
-  PackRuntimeRecordingBatch,
+  PluginRuntimeRecordingBatch,
   Provenance,
   SignalId,
   SimulationClockState,
@@ -14,19 +14,19 @@ import type {
 import { electricalPortFromObject,nowIso } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import type {
-  PackRuntimeAdapter,
-  PackRuntimeConnection,
-  PackRuntimeConnectionConfig,
-  PackRuntimeEvent,
-  PackRuntimeEventHandler,
-  PackRuntimeEventHistory,
-  PackRuntimeQuery,
+  PluginRuntimeAdapter,
+  PluginRuntimeConnection,
+  PluginRuntimeConnectionConfig,
+  PluginRuntimeEvent,
+  PluginRuntimeEventHandler,
+  PluginRuntimeEventHistory,
+  PluginRuntimeQuery,
 } from '../../../simulation/protocol.ts'
 import { electricGridCommandCapabilities,electricGridCommandKinds } from '../commands/index.ts'
 import { gridDefinitionSchema } from '../config.ts'
 import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { electricGridPackDataSchema,electricGridPackId } from '../model.ts'
+import { electricGridPluginDataSchema,electricGridPluginId } from '../model.ts'
 import { answerElectricGridQuery,electricGridQueryCapabilities } from '../queries/index.ts'
 import { createGridRecordingPlan } from '../recording.ts'
 import { dispatchGridFromLiveIslands } from '../runtime/dispatch.ts'
@@ -48,9 +48,9 @@ const networkConnectionsFor = (
   connections.filter(connection => connection.network.objectId === gridId)
 
 const emit = (config: {
-  readonly handlers: ReadonlySet<PackRuntimeEventHandler>
-  readonly events: ReadonlyArray<PackRuntimeEvent>
-  readonly recording?: PackRuntimeRecordingBatch
+  readonly handlers: ReadonlySet<PluginRuntimeEventHandler>
+  readonly events: ReadonlyArray<PluginRuntimeEvent>
+  readonly recording?: PluginRuntimeRecordingBatch
 }): void => {
   if (config.events.length === 0 && config.recording === undefined) return
   const emittedAt = nowIso()
@@ -71,8 +71,8 @@ const commandRejected = (command: CommandEnvelope, reason: string): CommandResul
 })
 
 const gridObjectDefinitions = (objects: ReadonlyArray<OperationalObject>) => objects.flatMap(object => {
-  if (object.packId !== electricGridPackId) return []
-  const data = electricGridPackDataSchema.parse(object.packData)
+  if (object.pluginId !== electricGridPluginId) return []
+  const data = electricGridPluginDataSchema.parse(object.pluginData)
   return [{
     object,
     definition: gridDefinitionSchema.parse({
@@ -92,16 +92,16 @@ const requireGrid = (grids: ReadonlyMap<string, GridRuntimeInstance>, command: C
   return grid
 }
 
-export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter => ({
+export const createLocalElectricGridPluginRuntimeAdapter = (): PluginRuntimeAdapter => ({
   id: electricGridRuntimeId,
   version: '1.0.0',
-  packId: electricGridPackId,
+  pluginId: electricGridPluginId,
   clock: 'simulation',
   capabilities: [...electricGridCommandCapabilities, ...electricGridQueryCapabilities],
-  connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
+  connect: async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
     const { compileGridDefinition } = await import('../definitions.ts')
     const sceneId = config.sceneId
-    const initialObjects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.packId === electricGridPackId)
+    const initialObjects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.pluginId === electricGridPluginId)
     const rawState = await config.runtimeStateStore?.load()
     const runtimeState = rawState === undefined || rawState === null ? null : parseElectricGridRuntimeState(rawState)
     const initialAt = config.scene.world.startsAt
@@ -124,7 +124,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
     for (const grid of grids.values()) advanceGrid(grid, 0, initialAt)
     const objectsById = new Map<ObjectId, OperationalObject>(projectedInitialGridObjects({ objects: initialObjects, grids, at: initialAt }).map(object => [object.id, object]))
     const projectionKeys = new Map<string, string>()
-    const handlers = new Set<PackRuntimeEventHandler>()
+    const handlers = new Set<PluginRuntimeEventHandler>()
     const persistence = createRuntimeStateWriter({
       ...(config.runtimeStateStore === undefined ? {} : { store: config.runtimeStateStore }),
       readState: () => runtimeStateForElectricGrids(grids),
@@ -138,7 +138,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
         }
       },
     })
-    if (config.recording?.packId !== undefined && config.recording.packId !== electricGridPackId) throw new Error(`electric-grid runtime received recording selection for Pack ${config.recording.packId}`)
+    if (config.recording?.pluginId !== undefined && config.recording.pluginId !== electricGridPluginId) throw new Error(`electric-grid runtime received recording selection for plugin ${config.recording.pluginId}`)
     const recordingSelection = config.recording
     let recordingPlan = recordingSelection === undefined || grids.size === 0 ? null : createGridRecordingPlan({ selection: recordingSelection, grids })
     let recordingDescriptorsPending = recordingPlan !== null
@@ -249,7 +249,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
       nextRecordingElapsedMs = recordingPlan?.intervalMs ?? Number.POSITIVE_INFINITY
     }
 
-    const advanceAndEmit = (history: PackRuntimeEventHistory, targetTime = currentSimulationTime(), forced = false): void => {
+    const advanceAndEmit = (history: PluginRuntimeEventHistory, targetTime = currentSimulationTime(), forced = false): void => {
       if (closed || (!forced && clock.paused) || failure !== null) return
       const at = targetTime
       const simulationMs = Date.parse(at)
@@ -366,7 +366,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
           return commandRejected(command, error instanceof Error ? error.message : String(error))
         }
       },
-      invokeQuery: async (request: PackRuntimeQuery): Promise<unknown> => {
+      invokeQuery: async (request: PluginRuntimeQuery): Promise<unknown> => {
         if (failure !== null) throw new Error(`Electric Grid runtime stopped after a failure: ${failure}`)
         const startedAtMs = performance.now()
         const response = await answerElectricGridQuery({ request, grids, recording: recordingSelection })
@@ -398,9 +398,9 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
             if (affectedGridIds.size > 0) latestCause = event
             continue
           }
-          if (event.type !== 'object.upserted' || event.object.packId !== electricGridPackId) continue
+          if (event.type !== 'object.upserted' || event.object.pluginId !== electricGridPluginId) continue
           objectsById.set(event.object.id, event.object)
-          const data = electricGridPackDataSchema.parse(event.object.packData)
+          const data = electricGridPluginDataSchema.parse(event.object.pluginData)
           const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: event.object.id, model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
           const current = grids.get(event.object.id)
           if (!current || current.definition.definitionDigest !== definition.definitionDigest) {

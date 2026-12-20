@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { nowIso, type PackId, type ObjectId, type OperationalObject } from '../src/core/model/index.ts'
-import type { PackObjectPresentation } from '../src/core/packs/protocol.ts'
+import { nowIso, type PluginId, type ObjectId, type OperationalObject } from '../src/core/model/index.ts'
+import type { PluginObjectPresentation } from '../src/core/plugins/protocol.ts'
 import { buildPresentedCategoryRows } from '../src/ui/control-rail-presenter.ts'
 import type { CategoryRow } from '../src/ui/types.ts'
 
@@ -8,7 +8,7 @@ const object = {
   id: 'object:test' as ObjectId,
   label: 'Test Object',
   kind: 'facility',
-  packId: 'test' as PackId,
+  pluginId: 'test' as PluginId,
   lifecycle: 'active',
   revision: 1,
   spatial: { frame: { kind: 'wgs84' } },
@@ -28,7 +28,7 @@ const row: CategoryRow = {
   objects: [object],
 }
 
-const presentation: PackObjectPresentation = {
+const presentation: PluginObjectPresentation = {
   categoryId: 'facilities',
   icon: 'hospital',
   color: '#245b9f',

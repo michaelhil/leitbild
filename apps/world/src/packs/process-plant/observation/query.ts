@@ -2,14 +2,14 @@ import { refObjectId, type IsoTimestamp, type ObjectId } from '../../../core/mod
 import { observationShapes } from '../../../core/observation/capabilities.ts'
 import type { Observation } from '../../../core/observation/model.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
-import type { PackRuntimeQuery, PackRuntimeRecordedHistory } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery, PluginRuntimeRecordedHistory } from '../../../simulation/protocol.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
 import { declarationRevision, plantDeclaration, type PlantRecording } from './declarations.ts'
 import { leadPaths, readPlant } from './read.ts'
 import { plantNowOf } from '../ic/key-values.ts'
 import { servedPlantTopology } from './topology.ts'
 
-/** The Plant's observation Capabilities (WorldPack.observation): World core defines their shapes. */
+/** The Plant's observation Capabilities (WorldPlugin.observation): World core defines their shapes. */
 export const processPlantObservationCapabilityIds = {
   declarations: 'world.process-plant.observation.declarations',
   read: 'world.process-plant.observation.read',
@@ -17,11 +17,11 @@ export const processPlantObservationCapabilityIds = {
 } as const
 
 export const answerProcessPlantObservationQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   readonly simulationTime?: IsoTimestamp
   readonly recording: PlantRecording
-  readonly recordedHistory?: PackRuntimeRecordedHistory
+  readonly recordedHistory?: PluginRuntimeRecordedHistory
 }): unknown | undefined => {
   const plantOf = (objectId: string): ProcessPlantRuntimeInstance => config.plants.get(objectId) ?? rejectCapabilityTarget(`No Process Plant ${objectId} in this scene`)
   if (config.request.capabilityId === processPlantObservationCapabilityIds.declarations) {

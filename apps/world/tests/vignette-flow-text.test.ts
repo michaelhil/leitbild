@@ -36,7 +36,7 @@ const samples: ReadonlyArray<readonly [FlowTextStyle, string]> = [
 ]
 
 describe('the drawing\'s text widths, measured against Noto Sans (W6.5)', () => {
-  test('difference names are generic, preserve explicit Pack words, and participate in measured reading room', () => {
+  test('difference names are generic, preserve explicit plugin words, and participate in measured reading room', () => {
     const difference = { quantity: 'temperature-difference' as const, shortLabel: 'Subcooling', unit: 'degC' as const }
     expect(readingPrefix(difference, undefined)).toBe('Subcooling')
     expect(readingPrefix({ quantity: 'temperature-difference' }, undefined)).toBe('Temperature difference')

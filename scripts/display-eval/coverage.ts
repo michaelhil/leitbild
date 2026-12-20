@@ -1,6 +1,6 @@
 /** Alert coverage on a scene (plan v5 §5.2, risk 3; for the R2 and R3 alerts organisation): of the alerts each unit
  * shows, how many resolve one of the annunciator systems the plant declares (the projection drops the system
- * today, projection.ts), how many count as expected after a first-out group's actuation (the Pack's own rule,
+ * today, projection.ts), how many count as expected after a first-out group's actuation (the plugin's own rule,
  * ic/alarm-philosophy.ts expectedAfterGroup), and how many name no observable.
  *
  *   bun scripts/display-eval/coverage.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene id> [--out=<file.json>]
@@ -20,7 +20,7 @@ if (workspaceId === undefined || sceneId === undefined) throw new Error('usage: 
 const api = createStackApi(origin, workspaceId)
 await api.load(sceneId)
 const at = (await api.presence(sceneId)).execution.currentSimulationTime
-const plants = (await api.objects(sceneId)).filter(object => object.packId === 'process-plant')
+const plants = (await api.objects(sceneId)).filter(object => object.pluginId === 'process-plant')
 
 const share = (part: number, whole: number) => whole === 0 ? null : Math.round((part / whole) * 1000) / 10
 const units: Array<Record<string, unknown>> = []

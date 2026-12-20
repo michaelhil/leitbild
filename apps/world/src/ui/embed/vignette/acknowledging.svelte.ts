@@ -2,7 +2,7 @@ import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
 import type { VignetteOpening } from './opening.svelte.ts'
 
 // A person acknowledging alerts in a list (plan v5 W2.7): each press sends the rows' acknowledgements through their
-// Packs' commands (opening.acknowledge, the display window only), and keeps them as on their way, for the occurrence
+// plugins' commands (opening.acknowledge, the display window only), and keeps them as on their way, for the occurrence
 // pressed, until a sample shows them acknowledged; a refusal says why (`failed`) and lets them be pressed again.
 
 export const acknowledging = (opening: () => VignetteOpening | undefined, failed: (reason: string | null) => void) => {

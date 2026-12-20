@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import {createPhysicalSceneStyleCache} from './subject-styles.ts'
 import { createPhysicalBackend, type PhysicalDraw } from './backend.ts'
 import { createPhysicalPreparedResidency } from './prepared-residency.ts'

@@ -1,9 +1,9 @@
 import { publishKnowledge } from '../packages/knowledge/src/publish.ts'
 import { createKnowledge, type KnowledgeSnapshot } from '../packages/knowledge/src/index.ts'
 import { isProcedureMarkdown, parseProcedure } from '../packages/procmd/src/index.ts'
-import { worldPacks } from '../apps/world/src/app-assembly.ts'
+import { worldPlugins } from '../apps/world/src/app-assembly.ts'
 
-/** Build-time composition only: validate the links contributed by installed Packs
+/** Build-time composition only: validate the links contributed by installed plugins
  * against the exact publication, without a second list of canonical wiki paths. */
 export const validateContributedKnowledgeLinks = (
   snapshot: KnowledgeSnapshot,
@@ -45,8 +45,8 @@ export const procedurePins = (content: string): ReadonlyArray<{ readonly ref: st
   return pins
 }
 
-/** Refuses a publication whose procedures pin an identity that is not current: a ref the Packs name with another
- *  digest, or a ref no Pack names. Each stale pin is listed once, with the documents that hold it. */
+/** Refuses a publication whose procedures pin an identity that is not current: a ref the plugins name with another
+ *  digest, or a ref no plugin names. Each stale pin is listed once, with the documents that hold it. */
 export const validateProcedurePins = (snapshot: KnowledgeSnapshot, current: ReadonlyArray<{ readonly ref: string; readonly digest: string }>): void => {
   const digests = new Map<string, Set<string>>()
   for (const { ref, digest } of current) digests.set(ref, new Set([...(digests.get(ref) ?? []), digest]))
@@ -55,7 +55,7 @@ export const validateProcedurePins = (snapshot: KnowledgeSnapshot, current: Read
     if (!isProcedureMarkdown(document.content)) continue
     for (const { ref, digest } of procedurePins(document.content)) {
       if (digests.get(ref)?.has(digest) === true) continue
-      const key = `${ref} ${digest.slice(0, 12)}${digests.has(ref) ? ` (current ${[...digests.get(ref)!].map(value => value.slice(0, 12)).join(', ')})` : ' (no Pack names this ref)'}`
+      const key = `${ref} ${digest.slice(0, 12)}${digests.has(ref) ? ` (current ${[...digests.get(ref)!].map(value => value.slice(0, 12)).join(', ')})` : ' (no plugin names this ref)'}`
       stale.set(key, new Set([...(stale.get(key) ?? []), document.path]))
     }
   }
@@ -64,8 +64,8 @@ export const validateProcedurePins = (snapshot: KnowledgeSnapshot, current: Read
 
 export const publishPlatformKnowledge = async (root: string, sourceRoot: string): Promise<KnowledgeSnapshot> => {
   const snapshot = await publishKnowledge(root, sourceRoot)
-  validateContributedKnowledgeLinks(snapshot, worldPacks.flatMap(pack =>
-    (pack.knowledge?.wikiRefs ?? []).map(ref => ({ owner: pack.descriptor.id, url: ref.url }))))
-  validateProcedurePins(snapshot, worldPacks.flatMap(pack => pack.knowledge?.pinnedIdentities?.() ?? []))
+  validateContributedKnowledgeLinks(snapshot, worldPlugins.flatMap(plugin =>
+    (plugin.knowledge?.wikiRefs ?? []).map(ref => ({ owner: plugin.descriptor.id, url: ref.url }))))
+  validateProcedurePins(snapshot, worldPlugins.flatMap(plugin => plugin.knowledge?.pinnedIdentities?.() ?? []))
   return snapshot
 }

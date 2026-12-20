@@ -9,14 +9,14 @@ import type { PhysicalSubjectOperation, PhysicalStateOperation } from './operati
 
 /** The physical occurrence never substitutes its own id for an owner's element. */
 export interface PhysicalLayoutSubject {
-  readonly packId: string
+  readonly pluginId: string
   readonly objectId: string
   readonly elementId: string
   readonly label: string
 }
 
-export const physicalSubjectKey = (subject: Pick<PhysicalLayoutSubject, 'packId' | 'objectId' | 'elementId'>): string =>
-  JSON.stringify([subject.packId, subject.objectId, subject.elementId])
+export const physicalSubjectKey = (subject: Pick<PhysicalLayoutSubject, 'pluginId' | 'objectId' | 'elementId'>): string =>
+  JSON.stringify([subject.pluginId, subject.objectId, subject.elementId])
 
 export interface PhysicalSubjectReading {
   readonly subject: PhysicalLayoutSubject
@@ -39,8 +39,8 @@ export interface PhysicalSubjectStatus {
   readonly frozen: boolean
 }
 
-const ownerKey = (target: Pick<PhysicalLayoutSubject, 'packId' | 'objectId'>): string => JSON.stringify([target.packId, target.objectId])
-const alertKey = (row: AlertRow): string => JSON.stringify([row.packId, row.objectId, row.alert.id])
+const ownerKey = (target: Pick<PhysicalLayoutSubject, 'pluginId' | 'objectId'>): string => JSON.stringify([target.pluginId, target.objectId])
+const alertKey = (row: AlertRow): string => JSON.stringify([row.pluginId, row.objectId, row.alert.id])
 
 /** One owner lifecycle counts once, even when several physical casings carry it. */
 export const uniqueLayoutAlerts = (rows: ReadonlyArray<AlertRow>): ReadonlyArray<AlertRow> => {
@@ -56,7 +56,7 @@ export const uniqueLayoutAlerts = (rows: ReadonlyArray<AlertRow>): ReadonlyArray
 
 /** Alerts retain their actual owner subject; an actuation's ends are not invented fault locations. */
 export const subjectLayoutAlerts = (rows: ReadonlyArray<AlertRow>, subject: PhysicalLayoutSubject): ReadonlyArray<AlertRow> =>
-  uniqueLayoutAlerts(rows.filter(row => row.packId === subject.packId && row.objectId === subject.objectId && subjectOf(row) === subject.elementId))
+  uniqueLayoutAlerts(rows.filter(row => row.pluginId === subject.pluginId && row.objectId === subject.objectId && subjectOf(row) === subject.elementId))
 
 interface IndexedObservation { readonly observation: Observation; readonly ordinal: number }
 // One index belongs to an immutable acquired sample, not a source ID or visited
@@ -144,7 +144,7 @@ export interface PhysicalLayoutStatusSummary {
 
 /** The plant total is independent of selected floor, loaded chunks and status-layer visibility. */
 export const physicalLayoutStatusSummary = (input: {
-  readonly owners: ReadonlyArray<Pick<PhysicalLayoutSubject, 'packId' | 'objectId'>>
+  readonly owners: ReadonlyArray<Pick<PhysicalLayoutSubject, 'pluginId' | 'objectId'>>
   readonly alerts: ReadonlyArray<AlertRow>
   readonly occurrences: ReadonlyArray<PhysicalOccurrenceLocation>
   readonly visibleOccurrenceIds: ReadonlySet<string>
@@ -153,7 +153,7 @@ export const physicalLayoutStatusSummary = (input: {
   const rows = uniqueLayoutAlerts(input.alerts.filter(row => owners.has(ownerKey(row))))
   const affected = new Set(rows.flatMap(row => {
     const elementId = subjectOf(row)
-    return elementId === undefined ? [] : [physicalSubjectKey({ packId: row.packId, objectId: row.objectId, elementId })]
+    return elementId === undefined ? [] : [physicalSubjectKey({ pluginId: row.pluginId, objectId: row.objectId, elementId })]
   }))
   const installed = input.occurrences.filter(occurrence => occurrence.disposition === 'installed')
   const located = new Set(installed.flatMap(occurrence => occurrence.subjects.map(physicalSubjectKey)))
@@ -163,7 +163,7 @@ export const physicalLayoutStatusSummary = (input: {
     hiddenLocations: affectedLocations.filter(occurrence => !input.visibleOccurrenceIds.has(occurrence.id)).length,
     unlocatedAlerts: rows.filter(row => {
       const elementId = subjectOf(row)
-      return elementId === undefined || !located.has(physicalSubjectKey({ packId: row.packId, objectId: row.objectId, elementId }))
+      return elementId === undefined || !located.has(physicalSubjectKey({ pluginId: row.pluginId, objectId: row.objectId, elementId }))
     }).length,
     unlocatedSubjects: [...affected].filter(key => !located.has(key)).length,
   }
@@ -175,7 +175,7 @@ export interface PhysicalLiveScope {
   readonly layoutObjectId: string
   readonly revision: string
   readonly objectId: string
-  readonly packId: string
+  readonly pluginId: string
   readonly targetsDigest: string
 }
 

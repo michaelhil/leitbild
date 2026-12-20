@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { physicalSceneBoundsSchema, physicalSceneScopeSchema } from '../../core/packs/scene.ts'
+import { physicalSceneBoundsSchema, physicalSceneScopeSchema } from '../../core/plugins/scene.ts'
 import { physicalSourceSchema } from './native/drafting/source.ts'
 import { draftingPhysicalCompilerRef } from './compiler-identity.ts'
 import { physicalCoverageEvidenceSchema, physicalCoverageIssues } from './coverage.ts'
@@ -8,7 +8,7 @@ import { physicalDesignRequirementsSchema, physicalResolvedMemberSchema } from '
 import { design as currentUnitDesign } from './pwr-full-unit-shutdown-cooling.design.json'
 import { design as currentCampusDesign } from './pwr-campus-shutdown-cooling.design.json'
 
-export const physicalLayoutPackId = 'physical-layout' as const
+export const physicalLayoutPluginId = 'physical-layout' as const
 const id = z.string().min(1).max(200)
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
 export const physicalDesignRefSchema = z.object({ id, revision: id, digest }).strict()
@@ -22,7 +22,7 @@ const layoutShape = {
   sourceDigest: digest,
   bindingDigest: digest,
   bindings: z.array(physicalCorrespondenceSchema).max(10_000),
-  owner: z.object({ objectId: id, packId: id, modelRef: id, targetsDigest: digest }).strict(),
+  owner: z.object({ objectId: id, pluginId: id, modelRef: id, targetsDigest: digest }).strict(),
   placement: z.object({ anchor: z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-85).max(85)]), bearing: z.number().finite().min(-360).max(360) }).strict(),
   bounds: physicalSceneBoundsSchema,
   coverage: z.object({ representedSubjectIds: z.array(id).max(10_000), unplacedSubjectIds: z.array(id).max(10_000), totalSubjects: z.number().int().nonnegative() }).strict(),
@@ -61,7 +61,7 @@ export const physicalLayoutDataSchema = physicalLayoutDataShape.superRefine((dat
   if (!isCurrentPhysicalDesign(data.design)) {
     issue(`Unsupported physical Design Revision: ${data.design.id}/${data.design.revision}`)
   }
-  if (data.owner.packId !== data.requirements.ownerPackId) issue('The retained owner Pack differs from the Design requirement')
+  if (data.owner.pluginId !== data.requirements.ownerPluginId) issue('The retained owner plugin differs from the Design requirement')
   if (data.coverageEvidence.modelRequirement.modelRef !== data.owner.modelRef || data.coverageEvidence.modelRequirement.targetsDigest !== data.owner.targetsDigest) issue('Coverage evidence names a different owner model')
   for (const message of physicalCoverageIssues({ evidence: data.coverageEvidence, physicalIds: [...data.source.elements.map(element => element.id), ...additionalPhysicalIds], ownerSubjectIds: [...data.coverage.representedSubjectIds, ...data.coverage.unplacedSubjectIds], bindings: data.bindings })) issue(message)
   const required = data.requirements.relatedMembers

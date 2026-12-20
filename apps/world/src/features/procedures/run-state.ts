@@ -13,7 +13,7 @@ import {
   procedureDriver, sameProcedureDriver, type ProcedureActorKind,
 } from './driver-rules.ts'
 import { assessProcedureBranches, readProcedureBranchEvidence } from './branch-assessment.ts'
-import { procedureEvidenceReadingText, type ProcedureObservationPort } from './pack-observations.ts'
+import { procedureEvidenceReadingText, type ProcedureObservationPort } from './plugin-observations.ts'
 
 export interface ProcedureCommitContext {
   readonly sceneId: SceneId

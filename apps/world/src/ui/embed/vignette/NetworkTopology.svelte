@@ -87,7 +87,7 @@
     return { destroy: () => { if (buttons.get(id) === node) buttons.delete(id) } }
   }
   let notice = $state<string | null>(null)
-  const ownerIdentity = $derived(JSON.stringify([sceneId, section.objectId, section.packId]))
+  const ownerIdentity = $derived(JSON.stringify([sceneId, section.objectId, section.pluginId]))
   let selected = $state<{ readonly owner: string; readonly element: string; readonly name: string; readonly origin: string } | null>(null)
   const inspected = $derived(selected?.owner === ownerIdentity ? selected : null)
   const room = $derived(visibleRoom(presentation, viewport))
@@ -186,7 +186,7 @@
   {/if}
   {#if inspected !== null}
     {#key JSON.stringify([ownerIdentity, inspected.element])}
-      <ElementFaceplate {sceneId} objectId={section.objectId} packId={section.packId} elementId={inspected.element} name={inspected.name} title={from.title} {alerts} {frozen} opening={opening?.where ?? null} {zoom} {room} {anchor}
+      <ElementFaceplate {sceneId} objectId={section.objectId} pluginId={section.pluginId} elementId={inspected.element} name={inspected.name} title={from.title} {alerts} {frozen} opening={opening?.where ?? null} {zoom} {room} {anchor}
         item={() => inspected === null || buttons.get(inspected.origin) === undefined ? [] : [buttons.get(inspected.origin)!]} onclose={closeInspection} ondetail={element => { void detail(element) }} oninspect={(element, name) => { if (inspected !== null) open(element, name, inspected.origin) }} />
     {/key}
   {/if}

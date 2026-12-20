@@ -31,7 +31,7 @@ import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/pack
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { topologyPlanForGrid } from '../src/packs/electric-grid/runtime/topology.ts'
 import { generatorMinimumStableMw, generatorStartupSeconds } from '../src/packs/electric-grid/runtime/unit-commitment.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import {
   electricGridRuntimeStateSchema,
@@ -39,7 +39,7 @@ import {
   runtimeStateForElectricGrids,
 } from '../src/packs/electric-grid/sim/runtime-state.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
-import type { PackRuntimeEvent } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../src/simulation/protocol.ts'
 import { balanceSeparablePart, separableBranch } from './fixtures/grid-split.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { flatDemandProfile, syntheticHydroUnit, testLoad } from './fixtures/synthetic-grid.ts'
@@ -375,7 +375,7 @@ describe('electric grid command state persistence', () => {
 
 const connectAdapter = async () => {
   const scene = scenes.find(candidate => candidate.id === 'test-grid')!
-  return await createLocalElectricGridPackRuntimeAdapter().connect({
+  return await createLocalElectricGridPluginRuntimeAdapter().connect({
     sceneId: 'run:grid-commands' as SceneId,
     scene: {
       preparedId: scene.id,
@@ -396,7 +396,7 @@ describe('electric grid command Capabilities', () => {
       try {
         await connection.setClock({ currentTime: isoAt(0), updatedAt: isoAt(0), paused })
         const before = (await connection.getSnapshot()).objects.find(object => object.id === 'norway')!
-        const emitted: PackRuntimeEvent[] = []
+        const emitted: PluginRuntimeEvent[] = []
         const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
         const result = await connection.sendCommand({
           id: `command:${crypto.randomUUID()}` as CommandId, sceneId: 'run:grid-commands' as SceneId,
@@ -416,7 +416,7 @@ describe('electric grid command Capabilities', () => {
     }
   })
   test('publish absolute, idempotent commands with consequence risk and bilingual search terms', () => {
-    const commands = createLocalElectricGridPackRuntimeAdapter().capabilities.filter(capability => capability.kind === 'command')
+    const commands = createLocalElectricGridPluginRuntimeAdapter().capabilities.filter(capability => capability.kind === 'command')
     expect(commands.map(capability => capability.id)).not.toContain('world.electric-grid.return-generator-to-service')
     expect(commands.map(capability => capability.id)).toEqual(expect.arrayContaining([
       gridResetGeneratorTripCommandKind, gridStartGeneratorCommandKind, gridStopGeneratorCommandKind,
@@ -433,7 +433,7 @@ describe('electric grid command Capabilities', () => {
   test('labels the Grid change a command causes with the provenance of its actor', async () => {
     const connection = await connectAdapter()
     try {
-      const emitted: PackRuntimeEvent[] = []
+      const emitted: PluginRuntimeEvent[] = []
       const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
       const sourceAfter = async (actorId: string, kind: string, payload: Readonly<Record<string, unknown>>) => {
         emitted.length = 0
@@ -465,7 +465,7 @@ describe('electric grid command Capabilities', () => {
 
 const queryCapability = (id: string) => electricGridQueryCapabilities.find(capability => capability.id === id)!
 
-/** Answers a query the way the Host does: the Pack answer, then the published output schema. */
+/** Answers a query the way the Host does: the plugin answer, then the published output schema. */
 const queryGrid = (grid: GridRuntimeInstance, capabilityId: string, input: Readonly<Record<string, unknown>> = {}) => {
   const scoped = capabilityId === 'world.electric-grid.catalog.list' ? input : { gridId: grid.definition.gridId, ...input }
   const raw = answerElectricGridQuery({ request: { capabilityId, input: scoped }, grids: new Map([[grid.definition.gridId, grid]]) })

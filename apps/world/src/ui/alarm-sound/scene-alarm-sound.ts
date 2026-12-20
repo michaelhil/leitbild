@@ -1,5 +1,5 @@
 // A scene page's alarm sound from its alerts (features/displays/alerts/audible.ts): the page passes the alert rows of
-// the Packs that annunciate audibly each time its objects change; this keeps when it first read each occurrence,
+// the plugins that annunciate audibly each time its objects change; this keeps when it first read each occurrence,
 // reads the annunciated sample (which alarms are expected after a first-out) while its word on anything that may
 // sound is still open, looks again when an alarm's wait for that word runs out, and passes what is due to the page's
 // sound (alarm-sound.ts).

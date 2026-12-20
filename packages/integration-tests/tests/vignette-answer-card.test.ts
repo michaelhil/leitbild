@@ -1,4 +1,4 @@
-// End to end with real Modules, on the fixture Pack (the stand-in for a Pack World knows nothing about): an
+// End to end with real Modules, on the fixture plugin (the stand-in for a plugin World knows nothing about): an
 // Assistant turn composes two vignettes through World's display.compose, reads their cards as lines keyed for
 // the whole turn, cites a number its line contradicts and is corrected once, and the chat reads the same keys
 // back from the turn's evidence for the frozen card and the key chips.
@@ -11,7 +11,7 @@ import { embeddedViewPath } from '@leitbild/contracts/embedded-view-route'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
 import { roomRoutes } from '../../../apps/agents/src/api/routes/rooms.ts'
 import type { RouteContext } from '../../../apps/agents/src/api/routes/types.ts'
@@ -66,7 +66,7 @@ const startChain = async () => {
   })
   const worldRegistry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
-    ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
+    ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(),
   })
   const worldServer = createWorldServer({ workspaces: worldRegistry, featuredDefinitions: { definitions: [], listed: [] }, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') } })
   cleanup.push(() => worldServer.stop())

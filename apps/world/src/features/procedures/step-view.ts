@@ -6,7 +6,7 @@ import {
 } from '../../core/model/index.ts'
 import { procedureBranchAssessmentSchema, type ProcedureBranchAssessment } from '../../core/model/procedure-criteria.ts'
 import { assessProcedureBranches, readProcedureBranchEvidence } from './branch-assessment.ts'
-import { type ProcedureObservationPort, type ProcedureTagRead } from './pack-observations.ts'
+import { type ProcedureObservationPort, type ProcedureTagRead } from './plugin-observations.ts'
 import { procedureStepDecisionViewSchema, projectProcedureStepDecision } from './step-decision-view.ts'
 
 // One step of a live procedure run, compact enough to work through step by
@@ -38,7 +38,7 @@ const tagReadingSchema = z.object({
   /** The model variable read, where its value means nothing without it: an on/off state, or a unit the tag asks for that the model does not give. */
   signal: z.string().optional(),
   quality: z.string().optional(),
-  /** The Pack's caveat on this value (such as a requested unit it could not convert to), unless a binding warning says it. */
+  /** The plugin's caveat on this value (such as a requested unit it could not convert to), unless a binding warning says it. */
   note: z.string().optional(),
 }).strict()
 
@@ -129,7 +129,7 @@ const procedureStepCurrentViewSchema = procedureStepViewSchema.omit({ step: true
 export const procedureStepReadViewSchema = z.union([procedureStepViewSchema, procedureStepCurrentViewSchema])
 export type ProcedureStepReadView = z.infer<typeof procedureStepReadViewSchema>
 
-/** Canonical procedure control state; no Pack observations are acquired. */
+/** Canonical procedure control state; no plugin observations are acquired. */
 export const procedureRunReadViewSchema = procedureStepViewSchema.omit({ step: true, tags: true, csfs: true }).extend({
   paused: z.boolean(),
   observationsAcquired: z.literal(false),
@@ -141,7 +141,7 @@ export type ProcedureRunReadView = z.infer<typeof procedureRunReadViewSchema>
 
 /**
  * Guidance is static source data, discoverable through step.definition. This
- * projection never removes current Pack facts, tag caveats, current comments or authority.
+ * projection never removes current plugin facts, tag caveats, current comments or authority.
  */
 export const projectProcedureStepGuidance = (view: ProcedureStepView, includeGuidance = true): ProcedureStepReadView => {
   if (includeGuidance) return view
@@ -265,7 +265,7 @@ export const composeProcedureRunView = (config: {
   })
 }
 
-/** A single coherent caller-supplied snapshot, without opening a Pack observation port. */
+/** A single coherent caller-supplied snapshot, without opening a plugin observation port. */
 export const composeProcedureRunReadView = (config: {
   readonly run: ProcedureRunState
   readonly document: ProcedureDocument

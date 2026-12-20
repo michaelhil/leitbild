@@ -18,35 +18,35 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-// T12, core half (plan v3.1 §2.2, Appendix F; rulings R25, R26): every declaring Pack names its observables with the
+// T12, core half (plan v3.1 §2.2, Appendix F; rulings R25, R26): every declaring plugin names its observables with the
 // core quantities and unit codes; labels are unique within each object, "<object label> · <label>" is unique per scene,
 // and so are object labels; plant `power` and grid `active-power` meet as `electric-power`. Measured on the two
 // four-unit Halden scenes, the power complex (with weather) and the loss of offsite power, and on the integrated
-// fixture of every Pack.
+// fixture of every plugin.
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = testScene('integrated-all-packs')
+const integrated = testScene('integrated-all-plugins')
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 describe('T12: observation coverage on the four-unit Halden', () => {
-  for (const [preparedId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${preparedId}: core quantities and codes, unique labels, one electric power`, async () => {
+  for (const [preparedId, plugins] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${preparedId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const scene = await registry.create({ preparedId })
     await scene.setClock({ paused: true })
     const port = scene.observations({ id: 'actor:human:coverage' as ActorId, label: 'Coverage', role: 'operator' })
     const objects = scene.snapshot().objects
-    const observed = objects.filter(object => observationProviderFor(scene.packs())(object) !== undefined)
-    expect(new Set<string>(observed.map(object => object.packId))).toEqual(new Set(packs))
-    expect(observed.filter(object => object.packId === 'process-plant')).toHaveLength(4)
+    const observed = objects.filter(object => observationProviderFor(scene.plugins())(object) !== undefined)
+    expect(new Set<string>(observed.map(object => object.pluginId))).toEqual(new Set(plugins))
+    expect(observed.filter(object => object.pluginId === 'process-plant')).toHaveLength(4)
 
     // Every declaration, with a grid's per-element observables read in element batches.
     const declarations: ObservationDeclaration[] = []
@@ -60,7 +60,7 @@ describe('T12: observation coverage on the four-unit Halden', () => {
         declarations.push({ ...batch, elements: [] })
       }
     }
-    // One entry per ref: a Pack whose declaration is not element-scoped answers every batch with all it declares.
+    // One entry per ref: a plugin whose declaration is not element-scoped answers every batch with all it declares.
     const observables = [...new Map(declarations.flatMap(declaration => declaration.observables.map(observable => [observable.ref, { objectId: declaration.objectId, observable }] as const))).values()]
     expect(observables.length).toBeGreaterThan(4 * 1_000)
     for (const { observable } of observables) {
@@ -78,8 +78,8 @@ describe('T12: observation coverage on the four-unit Halden', () => {
     const objectLabels = objects.map(object => object.label)
     expect(objectLabels.filter((label, at) => objectLabels.indexOf(label) !== at)).toEqual([])
 
-    const electric = (packId: string) => observables.filter(({ objectId, observable }) =>
-      objects.find(object => object.id === objectId)?.packId === packId && observable.quantity === 'electric-power')
+    const electric = (pluginId: string) => observables.filter(({ objectId, observable }) =>
+      objects.find(object => object.id === objectId)?.pluginId === pluginId && observable.quantity === 'electric-power')
     expect(electric('process-plant').length).toBeGreaterThan(0)
     expect(electric('electric-grid').length).toBeGreaterThan(0)
   })

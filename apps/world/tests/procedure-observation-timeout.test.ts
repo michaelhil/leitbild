@@ -5,8 +5,8 @@ import type { EventLog } from '../src/core/scenes/event-log.ts'
 import { createSceneRuntime } from '../src/core/scenes/runtime.ts'
 import { createSceneStateStore, type SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
-import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { processPlantPluginView } from '../src/packs/process-plant/ui-plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { worldCoreCapabilities } from '../src/simulation/core-capabilities.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { scenes } from './fixtures/scenes.ts'
@@ -33,7 +33,7 @@ const setup = async (options: { readonly steps?: number; readonly restored?: Sce
   const clock = createSimulationClock({ currentTime: scene.world.startsAt, updatedAt: nowIso(), paused: true })
   const initial = options.restored ?? { objects: scene.initialObjects, seq: 0, clock: clock.read() }
   stateStore.hydrate(initial)
-  const adapter = createLocalProcessPlantPackRuntimeAdapter()
+  const adapter = createLocalProcessPlantPluginRuntimeAdapter()
   const actual = await createRuntimeHub([adapter]).connect({ sceneId: id, scene,
     initialObjects: initial.objects, sceneClock: clock, objectById: stateStore.getObject })
   const plants = await actual.invokeQuery({ capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: Array<{ id: string; modelRef: string; modelDigest: string }> }
@@ -79,11 +79,11 @@ ${JSON.stringify({ capabilityId: conditionCapabilityId, continuous: true, input:
       if (mode === 'hang') await queryGate.promise
       return response
     } }, eventLog, snapshotStore: { load: async () => saved, save: async snapshot => { saved = snapshot }, quarantine: async () => {} },
-    procedureProvider: object => object.packId === 'process-plant' ? processPlantPackView.procedures : undefined,
+    procedureProvider: object => object.pluginId === 'process-plant' ? processPlantPluginView.procedures : undefined,
     observationAcquisitionTimeoutMs: options.timeoutMs ?? acquisitionBudgetMs,
     scene: { id: scene.preparedId, startsAt: scene.world.startsAt },
-    runtimeCapabilities: [...adapter.capabilities.map(capability => ({ packId: adapter.packId, runtimeId: adapter.id, capability: options.foreignScope && capability.id === conditionCapabilityId ? { ...capability, inspectObjectIds: () => ['unrelated' as never] } : capability })),
-      ...worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability }))],
+    runtimeCapabilities: [...adapter.capabilities.map(capability => ({ pluginId: adapter.pluginId, runtimeId: adapter.id, capability: options.foreignScope && capability.id === conditionCapabilityId ? { ...capability, inspectObjectIds: () => ['unrelated' as never] } : capability })),
+      ...worldCoreCapabilities.map(capability => ({ pluginId: 'world', runtimeId: 'world.core', capability }))],
     procedureSourceService: { listSources: () => [], readCatalog: async () => { throw new Error('Not needed') },
       readEvidence: async () => { throw new Error('Not needed') }, readDocument: async () => {
         sourceCalls++
@@ -112,7 +112,7 @@ const within = async <T>(promise: Promise<T>, wallMs = 10 * acquisitionBudgetMs)
 }
 
 describe('bounded read-only procedure acquisition', () => {
-  test('a healthy scoped branch query qualifies from the actual Pack frame and retains its complete evidence', async () => {
+  test('a healthy scoped branch query qualifies from the actual plugin frame and retains its complete evidence', async () => {
     const fixture = await setup({ decision: true })
     const ai = { id: actorIdSchema.parse('actor:ai:healthy-query'), label: 'Query agent', role: 'ai_agent' as const }
     try {

@@ -1,7 +1,7 @@
 import { relativeUiPathSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, objectIdSchema, type CompiledScene } from '../model/index.ts'
-import type { WorldPack } from '../packs/protocol.ts'
+import type { WorldPlugin } from '../plugins/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
 /** A scene made (world.scene.create): the scene, its name, its page and the digest its next arrange names. */
@@ -15,7 +15,7 @@ export const sceneMadeSchema = z.object({
 export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean() }).strict()
 export const scenePreviewSchema = z.object({
   preparedId: z.string().min(1),
-  packs: z.array(z.string()),
+  plugins: z.array(z.string()),
   objectives: z.array(z.string()),
   view: z.object({
     center: z.tuple([z.number().finite(), z.number().finite()]),
@@ -23,11 +23,11 @@ export const scenePreviewSchema = z.object({
     layers: z.array(z.string()),
   }).strict(),
   assets: z.array(z.object({
-    id: objectIdSchema, label: z.string(), kind: z.string(), packId: z.string(),
+    id: objectIdSchema, label: z.string(), kind: z.string(), pluginId: z.string(),
     electricalPorts: z.array(electricalPortDefinitionSchema),
   }).strict()),
   initialInventory: z.array(z.object({
-    packId: z.string(), kind: z.string(), count: z.number().int().nonnegative(),
+    pluginId: z.string(), kind: z.string(), count: z.number().int().nonnegative(),
   }).strict()),
   connections: z.array(electricalConnectionDefinitionSchema),
   timeline: z.object({
@@ -46,7 +46,7 @@ export const scenePreviewSchema = z.object({
     }).strict()),
   }).strict(),
   recording: z.object({
-    selections: z.array(z.object({ packId: z.string(), profileId: z.string(), intervalMs: z.number(), initialSeriesCount: z.number().int().nonnegative().nullable(), samplesPerSimulationSecond: z.number().nonnegative().nullable() }).strict()),
+    selections: z.array(z.object({ pluginId: z.string(), profileId: z.string(), intervalMs: z.number(), initialSeriesCount: z.number().int().nonnegative().nullable(), samplesPerSimulationSecond: z.number().nonnegative().nullable() }).strict()),
     sampleBudget: z.number(), ageLimitSeconds: z.number(), byteBudget: z.number(),
     sampleWindowSimulationSeconds: z.number().nonnegative().nullable(),
   }).strict(),
@@ -71,24 +71,24 @@ const inputOutline = (input: unknown): { inputKeys: string[]; identifiers: Recor
   return { inputKeys: Object.keys(root).slice(0, 32), identifiers }
 }
 
-export const scenePreviewFor = (compiled: CompiledScene, packs: ReadonlyArray<WorldPack>): ScenePreview => {
+export const scenePreviewFor = (compiled: CompiledScene, plugins: ReadonlyArray<WorldPlugin>): ScenePreview => {
   const selections = compiled.recording.map(selection => {
-    const pack = packs.find(pack => pack.descriptor.id === selection.packId)!
-    const profile = pack.recording!.profiles.find(profile => profile.id === selection.profileId)!
+    const plugin = plugins.find(plugin => plugin.descriptor.id === selection.pluginId)!
+    const profile = plugin.recording!.profiles.find(profile => profile.id === selection.profileId)!
     const intervalMs = selection.intervalMs ?? profile.defaultIntervalMs
-    const initialSeriesCount = pack.recording?.estimateSeries?.(compiled.initialObjects.filter(object => object.packId === selection.packId), selection.profileId) ?? null
-    return { packId: selection.packId, profileId: selection.profileId, intervalMs, initialSeriesCount, samplesPerSimulationSecond: initialSeriesCount === null ? null : initialSeriesCount * 1000 / intervalMs }
+    const initialSeriesCount = plugin.recording?.estimateSeries?.(compiled.initialObjects.filter(object => object.pluginId === selection.pluginId), selection.profileId) ?? null
+    return { pluginId: selection.pluginId, profileId: selection.profileId, intervalMs, initialSeriesCount, samplesPerSimulationSecond: initialSeriesCount === null ? null : initialSeriesCount * 1000 / intervalMs }
   })
   const rate = selections.reduce((sum, selection) => sum + (selection.samplesPerSimulationSecond ?? 0), 0)
-  const inventory = new Map<string, { packId: string; kind: string; count: number }>()
+  const inventory = new Map<string, { pluginId: string; kind: string; count: number }>()
   for (const object of compiled.initialObjects) {
-    const key = `${object.packId}\u0000${object.kind}`
+    const key = `${object.pluginId}\u0000${object.kind}`
     const current = inventory.get(key)
-    inventory.set(key, { packId: object.packId, kind: object.kind, count: (current?.count ?? 0) + 1 })
+    inventory.set(key, { pluginId: object.pluginId, kind: object.kind, count: (current?.count ?? 0) + 1 })
   }
   return scenePreviewSchema.parse({
     preparedId: compiled.id,
-    packs: compiled.packs,
+    plugins: compiled.plugins,
     objectives: compiled.objectives ?? [],
     view: {
       center: compiled.view.map.center.coordinates,
@@ -96,10 +96,10 @@ export const scenePreviewFor = (compiled: CompiledScene, packs: ReadonlyArray<Wo
       layers: compiled.view.map.layers,
     },
     assets: compiled.initialObjects.map(object => ({
-      id: object.id, label: object.label, kind: object.kind, packId: object.packId,
+      id: object.id, label: object.label, kind: object.kind, pluginId: object.pluginId,
       electricalPorts: electricalPortsFromObject(object),
     })),
-    initialInventory: [...inventory.values()].sort((left, right) => left.packId.localeCompare(right.packId) || left.kind.localeCompare(right.kind)),
+    initialInventory: [...inventory.values()].sort((left, right) => left.pluginId.localeCompare(right.pluginId) || left.kind.localeCompare(right.kind)),
     connections: compiled.connections,
     timeline: {
       cueCount: compiled.timeline?.cues.length ?? 0,

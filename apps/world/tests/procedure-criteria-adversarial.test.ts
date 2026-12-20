@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import type { ProcedureAssessmentCondition } from '@leitbild/procmd'
 import { isoTimestampSchema, objectIdSchema } from '../src/core/model/index.ts'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
-import { createProcedureObservationPort, readProcedureTags, type ProcedureTagRead } from '../src/features/procedures/pack-observations.ts'
+import { createProcedureObservationPort, readProcedureTags, type ProcedureTagRead } from '../src/features/procedures/plugin-observations.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
+import { processPlantPluginView } from '../src/packs/process-plant/ui-plugin.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -44,7 +44,7 @@ const documentFor = (condition: ProcedureAssessmentCondition) => {
 const setup = () => {
   const runtime = createProcessPlantRuntime({ system: compiled })
   const plant: ProcessPlantRuntimeInstance = { plant: compiled, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }
-  const port = createProcedureObservationPort({ scopeId: plantId, provider: processPlantPackView.procedures, query: async request =>
+  const port = createProcedureObservationPort({ scopeId: plantId, provider: processPlantPluginView.procedures, query: async request =>
     answerProcessPlantQuery({ request, plants: new Map([[plantId, plant]]), objects: new Map(), simulationTime: at }),
   })
   const read = async (condition: ProcedureAssessmentCondition) => {

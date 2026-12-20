@@ -207,41 +207,41 @@ describe('ScriptStore.upsert size cap', () => {
     }
   })
 
-  test('packDirs tag scripts with their owning pack namespace', async () => {
+  test('pluginDirs tag scripts with their owning plugin namespace', async () => {
     const baseDir = await mkdtemp(join(tmpdir(), 'leitbild-scripts-'))
-    const surveyDir = await mkdtemp(join(tmpdir(), 'leitbild-pack-site-survey-'))
+    const surveyDir = await mkdtemp(join(tmpdir(), 'leitbild-plugin-site-survey-'))
     try {
       await writeFile(join(baseDir, 'standalone.md'), VALID, 'utf-8')
-      await writeFile(join(surveyDir, 'pack-script.md'), VALID, 'utf-8')
+      await writeFile(join(surveyDir, 'plugin-script.md'), VALID, 'utf-8')
       const store = createScriptStore({
         baseDir,
-        resolvePackDirs: async () => [{ pack: 'site-survey', dir: surveyDir }],
+        resolvePluginDirs: async () => [{ plugin: 'site-survey', dir: surveyDir }],
       })
       await store.reload()
       const standalone = store.get('standalone')
-      const packed = store.get('pack-script')
-      expect(standalone?.pack).toBeUndefined()
-      expect(packed?.pack).toBe('site-survey')
+      const packed = store.get('plugin-script')
+      expect(standalone?.plugin).toBeUndefined()
+      expect(packed?.plugin).toBe('site-survey')
     } finally {
       await rm(baseDir, { recursive: true, force: true })
       await rm(surveyDir, { recursive: true, force: true })
     }
   })
 
-  test('packDirs collide with baseDir → throws', async () => {
+  test('pluginDirs collide with baseDir → throws', async () => {
     const baseDir = await mkdtemp(join(tmpdir(), 'leitbild-scripts-'))
-    const packDir = await mkdtemp(join(tmpdir(), 'leitbild-pack-'))
+    const pluginDir = await mkdtemp(join(tmpdir(), 'leitbild-plugin-'))
     try {
       await writeFile(join(baseDir, 'shared-name.md'), VALID, 'utf-8')
-      await writeFile(join(packDir, 'shared-name.md'), VALID, 'utf-8')
+      await writeFile(join(pluginDir, 'shared-name.md'), VALID, 'utf-8')
       const store = createScriptStore({
         baseDir,
-        resolvePackDirs: async () => [{ pack: 'site-survey', dir: packDir }],
+        resolvePluginDirs: async () => [{ plugin: 'site-survey', dir: pluginDir }],
       })
       await expect(store.reload()).rejects.toThrow(/name collision for "shared-name"/)
     } finally {
       await rm(baseDir, { recursive: true, force: true })
-      await rm(packDir, { recursive: true, force: true })
+      await rm(pluginDir, { recursive: true, force: true })
     }
   })
 

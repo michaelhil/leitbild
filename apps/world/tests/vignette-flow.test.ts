@@ -125,7 +125,7 @@ const observation = (ref: string, value: Observation['value'], quality: Observat
 const runWords = [{ value: 'on', label: 'RUN', active: true as const }, { value: 'off', label: 'STOP' }]
 // A tank feeding two alike movers into a valve and a header: the layout as the engine would give it, in grid units.
 const section: Topology = {
-  kind: 'topology', rows: 8, objectId: 'unit-x', packId: 'fixture', family: 'flow',
+  kind: 'topology', rows: 8, objectId: 'unit-x', pluginId: 'fixture', family: 'flow',
   layout: {
     family: 'flow', unit: 'grid', width: 20, height: 6, crossings: 0, hash: 'h',
     nodes: [
@@ -202,7 +202,7 @@ describe('flow symbols', () => {
     expect(glyphOf('valve', { kind: 'unknown' }, false)).toEqual({ tag: 'obi-twoway-digital-static' })
   })
 
-  test('bindings drive the drawing: a level fills the tank and is written with its Pack\'s word (LVL), a group counts its running members, a position opens the valve, a flow fills its pipe', () => {
+  test('bindings drive the drawing: a level fills the tank and is written with its plugin\'s word (LVL), a group counts its running members, a position opens the valve, a flow fills its pipe', () => {
     const drawing = flowDrawing(section, live, [], false)
     expect(drawing.vessels).toMatchObject([{ id: 'tank', kind: 'tank', level: 62, unknown: false }])
     expect(drawing.devices.map(device => [device.id, device.on, device.unknown, device.glyph])).toEqual([
@@ -245,7 +245,7 @@ describe('flow symbols', () => {
     expect(stopped.lines.map(line => `${line.kind}:${line.text}`)).toEqual([`name:${groupName(['Mover A', 'Mover B'])}`, 'word:STOP 2/2', 'command:CMD RUN'])
     expect(stopped.outline).toBe('abnormal')
     // An alarm frames it instead: the frame says more, so no outline.
-    const row = { key: 'unit-x|a', objectId: 'unit-x', objectLabel: 'Unit', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit-x' }, priority: 'alarm', state: 'active-unack', raised: null,
+    const row = { key: 'unit-x|a', objectId: 'unit-x', objectLabel: 'Unit', pluginId: 'fixture', categoryId: 'unit', group: { objectId: 'unit-x' }, priority: 'alarm', state: 'active-unack', raised: null,
       alert: { id: 'a', kind: 'alarm', severity: 'critical', message: 'm', raisedAt: at, acknowledged: false, priority: 'alarm', subject: { element: 'mover' } } } as never
     expect(flowDrawing(section, [{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }, observation('unit-x#runB', 'off')], [row], false).texts.find(text => text.id === 'mover')!.outline).toBeNull()
   })
@@ -260,7 +260,7 @@ describe('flow symbols', () => {
 
   test('an active alert on an item\'s element frames it at its priority; a returned one, or one on another object, does not', () => {
     const row = (objectId: string, element: string, priority: 'alarm' | 'caution', state: 'active-unack' | 'returned-unack') => ({
-      key: `${objectId}|a`, objectId, objectLabel: 'Unit', packId: 'fixture', categoryId: 'unit', group: { objectId }, priority, state, raised: null,
+      key: `${objectId}|a`, objectId, objectLabel: 'Unit', pluginId: 'fixture', categoryId: 'unit', group: { objectId }, priority, state, raised: null,
       alert: { id: 'a', kind: 'alarm', severity: priority === 'alarm' ? 'critical' : 'warning', message: 'm', raisedAt: at, acknowledged: false, priority, subject: { element } },
     }) as never
     const drawing = flowDrawing(section, live, [row('unit-x', 'valve', 'alarm', 'active-unack'), row('unit-x', 'tank', 'caution', 'returned-unack'), row('unit-y', 'mover', 'alarm', 'active-unack')], false)

@@ -7,14 +7,14 @@ import type { ActorId, CommandEnvelope, CommandId, CommandResult, IsoTimestamp, 
 import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import type { CommandOrigin, PackRuntimeConnection } from '../src/simulation/protocol.ts'
+import type { CommandOrigin, PluginRuntimeConnection } from '../src/simulation/protocol.ts'
 import {
-  createLocalProcessPlantPackRuntimeAdapter,
+  createLocalProcessPlantPluginRuntimeAdapter,
   processPlantActionInvokeCommandKind,
   processPlantControlWriteCommandKind,
 } from '../src/packs/process-plant/index.ts'
 import { scenes } from './fixtures/scenes.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -38,13 +38,13 @@ const withScene = async (body: (scene: SceneRuntime, plantId: string) => Promise
     dataDir,
     workspaceId: newWorkspaceId(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
     const scene = await registry.create({ preparedId: 'test-plant' })
     await scene.setClock({ paused: true })
-    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const plantId = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id
     await body(scene, plantId)
   } finally {
     await registry.shutdown()
@@ -58,12 +58,12 @@ const commandResult = async (scene: SceneRuntime, actor: Actor, capabilityId: st
   return outcome.result
 }
 
-/** The test Plant on its own Pack connection, retaining its authored AI operation policy. */
-const withPlantConnection = async (policy: 'direct' | 'propose' | undefined, body: (connection: PackRuntimeConnection, plantId: string) => Promise<void>): Promise<void> => {
+/** The test Plant on its own plugin connection, retaining its authored AI operation policy. */
+const withPlantConnection = async (policy: 'direct' | 'propose' | undefined, body: (connection: PluginRuntimeConnection, plantId: string) => Promise<void>): Promise<void> => {
   const builtIn = scenes.find(candidate => candidate.id === 'test-plant')!
-  const plant = builtIn.initialObjects.find(object => object.packId === 'process-plant')!
-  const object: OperationalObject = policy === undefined ? plant : { ...plant, packData: { ...(plant.packData as Record<string, unknown>), aiOperation: policy } }
-  const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
+  const plant = builtIn.initialObjects.find(object => object.pluginId === 'process-plant')!
+  const object: OperationalObject = policy === undefined ? plant : { ...plant, pluginData: { ...(plant.pluginData as Record<string, unknown>), aiOperation: policy } }
+  const connection = await createLocalProcessPlantPluginRuntimeAdapter().connect({
     sceneId: 'run:command-origin' as SceneId,
     scene: { preparedId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [object], runtimeConfig: {} },
   })
@@ -74,7 +74,7 @@ const withPlantConnection = async (policy: 'direct' | 'propose' | undefined, bod
   }
 }
 
-const send = async (connection: PackRuntimeConnection, kind: string, payload: unknown, origin: CommandOrigin, procedureDriven?: ReadonlySet<string>): Promise<CommandResult> =>
+const send = async (connection: PluginRuntimeConnection, kind: string, payload: unknown, origin: CommandOrigin, procedureDriven?: ReadonlySet<string>): Promise<CommandResult> =>
   await connection.sendCommand({
     id: `command:${crypto.randomUUID()}` as CommandId,
     sceneId: 'run:command-origin' as SceneId,

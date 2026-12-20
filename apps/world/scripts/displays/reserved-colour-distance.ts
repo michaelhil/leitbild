@@ -1,6 +1,6 @@
 /**
  * Reserved-colour distance (plan v3.1 §2.7, tests T04a and T04b): how far
- * each colour a Pack or a World-drawn view supplies sits from the five
+ * each colour a plugin or a World-drawn view supplies sits from the five
  * colours OpenBridge 2.1.0 reserves for alerts — alarm, warning, caution,
  * critical magenta and notification blue — in the day, dusk and night
  * palettes, as CIEDE2000 ΔE. T04b's bar is ΔE ≥ 15 from all five.
@@ -14,7 +14,7 @@
  *
  *   bun scripts/displays/reserved-colour-distance.ts [--below <ΔE>] [--json] [path …]
  *
- * Paths are relative to apps/world; without them the scan covers every Pack,
+ * Paths are relative to apps/world; without them the scan covers every plugin,
  * the scenes and the World-drawn map and display code.
  */
 import { readFileSync } from 'node:fs'
@@ -38,7 +38,7 @@ export const reservedAlertTypes: Readonly<Record<ReservedColour, AlertType>> = {
   notification: AlertType.LevelDiagnostic,
 }
 
-/** T04b's bar: every Pack-reachable colour at least this far from all five reserved colours. */
+/** T04b's bar: every plugin-reachable colour at least this far from all five reserved colours. */
 export const reservedDistanceFloor = 15
 
 const worldRoot = join(import.meta.dir, '../..')
@@ -188,8 +188,8 @@ export const colourLiterals = (path: string, text: string): ReadonlyArray<Colour
 
 /** Where a scanned path belongs, for the report. */
 export const areaOf = (path: string): string => {
-  const pack = path.match(/^src\/packs\/([^/]+)\//)
-  if (pack !== null) return `pack ${pack[1]}`
+  const plugin = path.match(/^src\/packs\/([^/]+)\//)
+  if (plugin !== null) return `plugin ${plugin[1]}`
   if (path.startsWith('src/scenes/')) return 'scenes'
   if (path.startsWith('src/ui/map-runtime/')) return 'World map'
   if (path.startsWith('src/ui/grid/')) return 'grid work surface'

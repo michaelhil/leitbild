@@ -80,7 +80,7 @@ const presentationSchema = z.object({ icon: z.string().min(1).max(100), typeLabe
 export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 
 /**
- * A unit's `packData`. It changes only on transitions (phase, task, load,
+ * A unit's `pluginData`. It changes only on transitions (phase, task, load,
  * leg, integrity, values, alerts, last order, rules of engagement,
  * targets, posture, chain); its position, leg progress and fire received are
  * per-cycle runtime state. A site is a unit whose type has
@@ -145,7 +145,7 @@ export const loadCoverageSchema = z.object({ classId: configIdSchema, waiting: t
 export const coverageSchema = z.object({ requirements: z.array(requirementCoverageSchema), loads: z.array(loadCoverageSchema) }).strict()
 export type TaskCoverage = z.output<typeof coverageSchema>
 
-/** A task's `packData`: located, counted demand on a side, of a declared priority, with the coverage the engine derives on each transition. */
+/** A task's `pluginData`: located, counted demand on a side, of a declared priority, with the coverage the engine derives on each transition. */
 export const taskDataSchema = z.object({
   type: z.literal('task'),
   template: configIdSchema,
@@ -217,7 +217,7 @@ export interface EngineState {
 }
 
 /**
- * A record's `packData` changed at `atMs`. A unit transition also carries
+ * A record's `pluginData` changed at `atMs`. A unit transition also carries
  * where the unit was then, a track transition its sighting. A dropped track
  * is deleted.
  */

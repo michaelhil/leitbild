@@ -2,17 +2,17 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { IsoTimestamp, OperationalObject, ProcedureId } from '../src/core/model/index.ts'
-import { processPlantUnitPackDataSchema, type ProcessPlantUnitProjection, type ProcessPlantUnitSafetyFunction } from '../src/packs/process-plant/model.ts'
+import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection, type ProcessPlantUnitSafetyFunction } from '../src/packs/process-plant/model.ts'
 import { windowUnit } from '../src/packs/process-plant/ui/displays/window/window-unit.ts'
 import { appendPoint, HOLD_GAP_MS } from '../src/packs/process-plant/ui/recorded-sparkline.ts'
 import { scenes } from './fixtures/scenes.ts'
 
 // A press on a Plant's map icon or rail row opens its overview display (owner, 23 Oct): the small Plant card it
 // opened before is gone, and what the card offered stands in the display window, in the Plant's window tools
-// (PackUiContribution.windowTools) where the display does not say it itself.
+// (PluginUiContribution.windowTools) where the display does not say it itself.
 
 const at = '2026-10-14T09:00:00.000Z' as IsoTimestamp
-const unit = scenes.find(scene => scene.id === 'test-plant')?.initialObjects.find(object => object.packId === 'process-plant')
+const unit = scenes.find(scene => scene.id === 'test-plant')?.initialObjects.find(object => object.pluginId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant fixture has no Plant')
 
 const running: ProcessPlantUnitProjection = {
@@ -37,9 +37,9 @@ const heatSink = (status: ProcessPlantUnitSafetyFunction['status'], procedure?: 
 })
 
 const plantWith = (projection: ProcessPlantUnitProjection | undefined): OperationalObject => {
-  const data = processPlantUnitPackDataSchema.parse(unit.packData)
+  const data = processPlantUnitPluginDataSchema.parse(unit.pluginData)
   const { projection: _stored, ...rest } = data
-  return { ...unit, packData: projection === undefined ? rest : { ...rest, projection } }
+  return { ...unit, pluginData: projection === undefined ? rest : { ...rest, projection } }
 }
 
 const operator = { running: [] as ReadonlyArray<ProcedureId>, controller: false }
@@ -76,7 +76,7 @@ describe('what the window\'s Plant tools read from the unit', () => {
   })
 
   test('an object that is no Plant has no unit to read, and so no engineering views or Instructor', () => {
-    expect(windowUnit({ ...unit, packData: { type: 'weather_probe' } }, controller)).toBeNull()
+    expect(windowUnit({ ...unit, pluginData: { type: 'weather_probe' } }, controller)).toBeNull()
   })
 })
 
@@ -121,7 +121,7 @@ describe('the Plant\'s window tools offer what the card offered, each by the car
 
   test('the window passes them the screen\'s controller role, the Host\'s Assistant, the active procedures and its narrow widths, and lists their items in its More menu', () => {
     const window = source('ui/process-display/DisplayWindow.svelte')
-    expect(window).toMatch(/const toolsRoom = \$derived<PackWindowToolsProps\['room'\]>\(tier === 'wide' \? 'wide' : tier === 'medium' \? 'short' : 'folded'\)/)
+    expect(window).toMatch(/const toolsRoom = \$derived<PluginWindowToolsProps\['room'\]>\(tier === 'wide' \? 'wide' : tier === 'medium' \? 'short' : 'folded'\)/)
     for (const prop of ['{controller}', '{openAssistant}', 'runningProcedures={procedureSummaries.active.map(summary => summary.procedureId)}', 'openProcedure={openProcedures}', 'room={toolsRoom}']) expect(window).toContain(prop)
     const more = window.slice(window.indexOf("{:else if popover === 'more'}"))
     expect(more).toMatch(/\{#if toolsMenu !== null\}\s*\{@render toolsMenu\(\(\) => closePopover\(true\)\)\}/)
@@ -135,8 +135,8 @@ describe('the Plant\'s window tools offer what the card offered, each by the car
 describe('a press on a Plant opens its overview display', () => {
   const route = source('ui/routes/ControlSurfaceRoute.svelte')
 
-  test('a press its Pack opens a display for opens it, unless a placement has the map; the map\'s disk takes the same presses', () => {
-    expect(route).toMatch(/const opensDisplay = \(object: OperationalObject\): boolean => activePack\?\.packForObject\(object\)\.ui\?\.displayOnPress === true/)
+  test('a press its plugin opens a display for opens it, unless a placement has the map; the map\'s disk takes the same presses', () => {
+    expect(route).toMatch(/const opensDisplay = \(object: OperationalObject\): boolean => activePlugin\?\.pluginForObject\(object\)\.ui\?\.displayOnPress === true/)
     expect(route).toMatch(/if \(route\.kind === 'display'\) \{[^}]*if \(placementMode === null\) openDisplayFromPress\(route\.objectId\)/)
     expect(route).toContain('takesDiskClicks={object => opensDisplay(object) || ')
     expect(route).toMatch(/opensDisplay \}\)/)

@@ -17,7 +17,7 @@ import {
 } from './protocol.ts'
 import { bindLd01TagMap, convertLd01Channel, ld01ChannelSchema, ld01ChannelValueOf, type Ld01Binding, type Ld01Command, type Ld01TagMap } from './tag-map.ts'
 
-// The LD-01 Plant's engine: one `ld01-unit` child per Plant (shell design §2). It serves the Pack's
+// The LD-01 Plant's engine: one `ld01-unit` child per Plant (shell design §2). It serves the plugin's
 // synchronous runtime reads from the last observation frame, sends queued commands and one ADVANCE per
 // exchange, and checkpoints by SNAPSHOT at an exchange boundary. A child that dies, a unit that refuses
 // an exchange, or an ADVANCE past the owner's limit (child.ts) fails the engine "at t": every later read
@@ -108,7 +108,7 @@ export interface NativeAdvanceReceipt {
 
 export interface NativeProcessPlantEngine {
   readonly kind: 'native'
-  /** The Pack's synchronous view: reads from the last frame, writes queue kernel commands for the next exchange. */
+  /** The plugin's synchronous view: reads from the last frame, writes queue kernel commands for the next exchange. */
   readonly runtime: ProcessPlantRuntime
   /** Sends the queued commands at the unit's time, then ADVANCE by `elapsedMs`; resolves with the new frame. */
   readonly advance: (elapsedMs: number) => Promise<NativeAdvanceReceipt>

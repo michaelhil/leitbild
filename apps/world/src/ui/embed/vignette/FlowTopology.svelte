@@ -5,9 +5,9 @@
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
   import type { VignetteSection } from '../../../features/displays/compose/model.ts'
   import type { Palette } from '../../displays/severity.ts'
-  import type { PackElementMarks } from '../../../core/packs/protocol.ts'
+  import type { PluginElementMarks } from '../../../core/plugins/protocol.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
-  import { loadEmbedPack } from '../pack-embed-loader.ts'
+  import { loadEmbedPlugin } from '../plugin-embed-loader.ts'
   import { embeddedDisplayFrame, UNFRAMED_PRESENTATION, visibleRoom, type DisplayOpening, type DisplayPresentation } from '../view-host.ts'
   import Chooser from './Chooser.svelte'
   import Faceplate from './Faceplate.svelte'
@@ -118,7 +118,7 @@
   /** Where a faceplate may stand: the part of the frame the window shows, else the page. */
   const room = $derived(visibleRoom(presentation, viewport))
 
-  /** How often the drawing asks its Pack what waits on its items. */
+  /** How often the drawing asks its plugin what waits on its items. */
   const MARKS_EVERY_MS = 2_000
   /** A device symbol's two grid cells. */
   const SYMBOL_PX = 2 * VIGNETTE_ROW_PX
@@ -358,8 +358,8 @@
     openFaceplate(`#${entry.element}`, was === null ? null : { x: was.box.x, y: was.box.y }, was?.id ?? null)
   }
 
-  // --- What the Pack marks on the items: pending proposals (W3.6) ----------------------------------------------------
-  let marks = $state.raw<PackElementMarks>({ pending: [] })
+  // --- What the plugin marks on the items: pending proposals (W3.6) ----------------------------------------------------
+  let marks = $state.raw<PluginElementMarks>({ pending: [] })
   const pendingBy = $derived(new Map(marks.pending.map(entry => [entry.element, entry])))
   /** The elements an item stands for: a group's members, else its own. */
   const elementsOf = (key: string): ReadonlyArray<string> => key.startsWith('#') ? [key.slice(1)] : membersOf(key).map(member => member.element)
@@ -382,7 +382,7 @@
     const place = faceplatePlacement(box, { width: FACEPLATE_WIDTH, height: heights[id] ?? 300 }, room, zoom, overlays.map(entry => ({ x: entry.x, y: entry.y, width: entry.width / zoom, height: (heights[entry.item] ?? 160) / zoom })))
     show({ overlays: togglePinned(overlays, { item: id, ...place, width: FACEPLATE_WIDTH, rows: null }), ...(faceplate.kind === 'open' && faceplate.item === id ? { faceplate: FACEPLATE_CLOSED } : {}) })
   }
-  let markReader: ((sceneId: SceneId, objectId: never) => Promise<PackElementMarks>) | null | undefined
+  let markReader: ((sceneId: SceneId, objectId: never) => Promise<PluginElementMarks>) | null | undefined
   let marking = false
   /** Why the last read of the marks failed, until one succeeds. */
   let marksFailure = $state<string | null>(null)
@@ -390,7 +390,7 @@
     if (marking || opening !== 'window' || !presentation.shown) return
     marking = true
     try {
-      markReader ??= (await (await loadEmbedPack(section.packId))?.elementMarks?.())?.read as typeof markReader ?? null
+      markReader ??= (await (await loadEmbedPlugin(section.pluginId))?.elementMarks?.())?.read as typeof markReader ?? null
       if (markReader === null || markReader === undefined) return
       // The same marks as before keep their object: nothing drawn from them is drawn again.
       marks = kept(marks, await markReader(sceneId, section.objectId as never))
@@ -503,8 +503,8 @@
 {#snippet card(key: string, overlay: PinnedOverlay | null)}
   {@const element = elementOf(key)}
   {@const group = groupKey(key)}
-  {#key JSON.stringify([sceneId, section.objectId, section.packId, key])}
-  <Faceplate {sceneId} objectId={section.objectId} packId={section.packId} elementId={element} name={faceplateName(key)} word={wordOf(key)} title={from.title}
+  {#key JSON.stringify([sceneId, section.objectId, section.pluginId, key])}
+  <Faceplate {sceneId} objectId={section.objectId} pluginId={section.pluginId} elementId={element} name={faceplateName(key)} word={wordOf(key)} title={from.title}
     readings={group ? null : readings.get(element) ?? null} {alerts} alertElements={group ? membersOf(key).map(member => member.element) : [element]} {group} related={relatedOf(key)}
     anchor={overlay === null ? (key.startsWith('#') ? null : anchor) : null} at={overlay === null ? openedAt : null} avoid={overlay === null ? overlays.map(entry => ({ x: entry.x, y: entry.y, width: entry.width / zoom, height: (heights[entry.item] ?? 160) / zoom })) : []} {zoom} {room} {frozen} {opening} pending={pendingOf(key) !== undefined} pinned={overlay}
     onclose={closeFaceplate} onpin={place => pin(key, place)} onoverlay={(change, height) => changeOverlay(key, change, height)} ontouched={() => { if (overlay !== null) show({ overlays: raisedOverlay(overlays, key) }) }}

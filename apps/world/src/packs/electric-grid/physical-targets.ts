@@ -1,13 +1,13 @@
 import type { OperationalObject } from '../../core/model/index.ts'
-import type { PackPhysicalTargetDescription } from '../../core/packs/protocol.ts'
-import { electricGridPackDataSchema, electricGridPackId } from './model.ts'
+import type { PluginPhysicalTargetDescription } from '../../core/plugins/protocol.ts'
+import { electricGridPluginDataSchema, electricGridPluginId } from './model.ts'
 
-const descriptions = new Map<string, Omit<PackPhysicalTargetDescription, 'objectId'>>()
+const descriptions = new Map<string, Omit<PluginPhysicalTargetDescription, 'objectId'>>()
 
 /** Exact structural graph only; no operating point, runtime, observation or state advancement. */
-export const describeElectricGridPhysicalTargets = async (object: OperationalObject): Promise<PackPhysicalTargetDescription> => {
-  if (object.packId !== electricGridPackId) throw new Error(`Not an Electric Grid owner: ${object.id}`)
-  const { model: selection } = electricGridPackDataSchema.parse(object.packData)
+export const describeElectricGridPhysicalTargets = async (object: OperationalObject): Promise<PluginPhysicalTargetDescription> => {
+  if (object.pluginId !== electricGridPluginId) throw new Error(`Not an Electric Grid owner: ${object.id}`)
+  const { model: selection } = electricGridPluginDataSchema.parse(object.pluginData)
   let description = descriptions.get(selection.ref)
   if (description === undefined) {
     // Keep model files/compiler out of World startup. Description is an explicit,

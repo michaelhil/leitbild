@@ -74,7 +74,7 @@
     row: group.rows[0]!, heading: group.label, firstOut: group.firstOut !== null, moreFirstOuts: otherFirstOuts(group).length,
     detail: `${group.counts.unack} unack${group.counts.standing > 0 ? ` · ${group.counts.standing} standing` : ''}${group.counts.advisory > 0 ? ` · ${group.counts.advisory} advisory` : ''}`,
   })
-  const rule = 'Read-only: acknowledge, shelve and suppress where each alarm is raised. The Assistant may acknowledge alarms where a Pack lets it; a row says "acknowledged by Assistant" where its Pack records who acknowledged.'
+  const rule = 'Read-only: acknowledge, shelve and suppress where each alarm is raised. The Assistant may acknowledge alarms where a plugin lets it; a row says "acknowledged by Assistant" where its plugin records who acknowledged.'
   const key = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || !onClose || event.defaultPrevented) return
     event.preventDefault()

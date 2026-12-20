@@ -38,7 +38,7 @@
   // faceplate), each row. The full view itself is AlertsView.
   let { rows, categories, section, room, frame = false }: {
     rows: ReadonlyArray<AlertRow>
-    /** By object: the categories its Pack declares (the sample's), its tiles. */
+    /** By object: the categories its plugin declares (the sample's), its tiles. */
     categories?: Readonly<Record<string, ReadonlyArray<DeclaredCategory>>> | undefined
     /** Its objects (or the whole scene), and the elements or observables it narrows to; `all`: the full alerts view. */
     section: Pick<Extract<VignetteSection, { kind: 'alerts' }>, 'objectIds' | 'elements' | 'refs' | 'all'>

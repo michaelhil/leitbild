@@ -21,7 +21,7 @@ import type { MarkerIcon } from '../core/render-validators/map-schema.ts'
 // map-schema.ts; consumers (geodata-import-modal) import from there directly.
 export { isMarkerIcon, type MarkerIcon } from '../core/render-validators/map-schema.ts'
 
-export type GeoSource = 'local' | 'overpass' | 'nominatim' | 'pack'
+export type GeoSource = 'local' | 'overpass' | 'nominatim' | 'plugin'
 
 // Open category type. Validation is registry-driven at runtime — see
 // src/geo/categories.ts.
@@ -40,10 +40,10 @@ export interface GeoProperties {
   readonly tags?: ReadonlyArray<string>
   readonly verified: boolean
   readonly source: GeoSource
-  // When `source === 'pack'`, names the owning pack namespace. The room-
-  // aware filter gates Pack-owned geodata against the Room's exact Pack set.
-  // features per room. Undefined for non-pack sources.
-  readonly pack?: string
+  // When `source === 'plugin'`, names the owning plugin namespace. The room-
+  // aware filter gates plugin-owned geodata against the Room's exact plugin set.
+  // features per room. Undefined for non-plugin sources.
+  readonly plugin?: string
   readonly added_by?: 'user' | 'agent'
   readonly added_at?: string        // ISO 8601
   // === Embedded category metadata (optional) ===

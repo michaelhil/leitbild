@@ -1,5 +1,5 @@
 import type { OperationalObject } from '../../core/model/index.ts'
-import { processPlantPackId, processPlantUnitPackDataSchema } from './model.ts'
+import { processPlantPluginId, processPlantUnitPluginDataSchema } from './model.ts'
 import { pwrReferenceParametersSchema } from './assembly/pwr-reference-assembly.ts'
 import { processPlantLd01ModelRef, processPlantPwrReferenceModelRef, processPlantPwrFullPowerOperatingPointRef, processPlantPwrReferenceAutomationRef } from './plant-definitions.ts'
 import { compileProcessPlant } from './plant-compiler.ts'
@@ -13,16 +13,16 @@ export const pwrReferenceProcedureSelection = {
   automation: { ref: processPlantPwrReferenceAutomationRef },
 } as const
 
-/** The model and automation identities of that Plant as the Pack compiles it now: what the published procedures pin. */
+/** The model and automation identities of that Plant as the plugin compiles it now: what the published procedures pin. */
 export const pwrReferenceProcedureIdentities = (): ReadonlyArray<{ readonly ref: string; readonly digest: string }> => {
   const plant = compileProcessPlant({ id: 'published-procedures', ...pwrReferenceProcedureSelection })
   return [{ ref: plant.modelRef, digest: plant.modelDigest }, { ref: plant.automationRef, digest: processPlantAutomationDigest(plant.automation) }]
 }
 
 /** Admission to annotated reference guidance, never proof of qualified criteria. */
-export const assertPwrReferenceProcedureTarget = (object: Pick<OperationalObject, 'packId' | 'packData'>): void => {
-  const data = processPlantUnitPackDataSchema.safeParse(object.packData)
-  if (object.packId !== processPlantPackId || !data.success) throw new Error('PWR reference procedures require an actual Process Plant target')
+export const assertPwrReferenceProcedureTarget = (object: Pick<OperationalObject, 'pluginId' | 'pluginData'>): void => {
+  const data = processPlantUnitPluginDataSchema.safeParse(object.pluginData)
+  if (object.pluginId !== processPlantPluginId || !data.success) throw new Error('PWR reference procedures require an actual Process Plant target')
   const selection = data.data
   const parameters = pwrReferenceParametersSchema.safeParse(selection.model.parameters)
   const required = pwrReferenceProcedureSelection
@@ -37,9 +37,9 @@ export const assertPwrReferenceProcedureTarget = (object: Pick<OperationalObject
 
 /** An LD-01 procedure applies only to an LD-01 Plant, whose Plant Model is the compiled LD-01 unit graph; every other
  * target is refused, with no fallback to another graph (PHYS's applicability rule for LD01-E0). */
-export const assertLd01ProcedureTarget = (object: Pick<OperationalObject, 'packId' | 'packData'>): void => {
-  const data = processPlantUnitPackDataSchema.safeParse(object.packData)
-  if (object.packId !== processPlantPackId || !data.success || data.data.model.ref !== processPlantLd01ModelRef) {
+export const assertLd01ProcedureTarget = (object: Pick<OperationalObject, 'pluginId' | 'pluginData'>): void => {
+  const data = processPlantUnitPluginDataSchema.safeParse(object.pluginData)
+  if (object.pluginId !== processPlantPluginId || !data.success || data.data.model.ref !== processPlantLd01ModelRef) {
     throw new Error('LD-01 procedures apply only to an LD-01 Plant (the compiled LD-01 unit graph); no other target is admitted')
   }
 }

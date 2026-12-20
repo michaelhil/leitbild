@@ -609,7 +609,7 @@ const t9 = async (ctx: Ctx): Promise<TaskResult> => {
 
 const t10 = async (ctx: Ctx, t8Result: TaskResult | undefined, t6Result: TaskResult | undefined): Promise<TaskResult> => {
   // The plant side: every drawn item and alert row a person presses opens content (the E-0 sweep counts them all;
-  // here the overview's items and rows once each), then the other Packs (grid: T6; Fieldwork tables: no such scene here).
+  // here the overview's items and rows once each), then the other plugins (grid: T6; Fieldwork tables: no such scene here).
   const { home, reopen } = await session(ctx, 'T10', sizeSpec('1920x1080'))
   const targets = (await targetsOf(ctx.page)).filter(target => ['item', 'label', 'row', 'more'].includes(target.kind) && !OPERATES.test(target.name))
   let opened = 0, dead = 0

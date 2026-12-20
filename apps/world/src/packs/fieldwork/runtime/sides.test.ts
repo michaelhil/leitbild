@@ -118,7 +118,7 @@ describe('Fieldwork sides', () => {
       expect((await scene.refusal(ids.unitCreate, { ...create, side: 'east' }, screens.control)).reason).toBe('side_not_declared: Side "east" is not declared')
       expect((await scene.refusal(ids.taskCreate, { template: templates.load, at: create.at, loads: { [low]: 1 }, label: 'Late' }, screens.control)).code).toBe('side_required')
       expect(await scene.invoke(ids.unitCreate, { ...create, side: 'south', group: 'south-ground' }, screens.control)).toMatchObject({ ok: true })
-      expect(scene.object('unit-1')).toMatchObject({ label: 'Reserve', audience: ['south'], packData: { side: 'south', lastAction: { verb: 'create', by: 'Control' } } })
+      expect(scene.object('unit-1')).toMatchObject({ label: 'Reserve', audience: ['south'], pluginData: { side: 'south', lastAction: { verb: 'create', by: 'Control' } } })
     })
   })
 
@@ -243,7 +243,7 @@ describe('Fieldwork configuration against the scene', () => {
   /** The engine scene with these roles and sides: with sides, its ungrouped things; without, none. */
   const withRoles = (compiled: { readonly roles: Readonly<Record<string, Role>>; readonly sides?: Readonly<Record<string, Side>> } = { roles, sides }) =>
     engineSceneWith(compiled.sides === undefined ? {} : ungrouped, { roles: compiled.roles, ...(compiled.sides === undefined ? {} : { sides: compiled.sides }) })
-  const config = 'packs.fieldwork.config'
+  const config = 'plugins.fieldwork.config'
 
   test('the labels of every declared role, held at once, fit lastAction.by, so a scene never writes an order it cannot read back', async () => {
     const labelled = (count: number): Readonly<Record<string, Role>> => Object.fromEntries(Array.from({ length: count }, (_, index) =>

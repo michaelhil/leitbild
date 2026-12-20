@@ -7,18 +7,18 @@ import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { displayRuntimeIdentity } from '../src/core/api/display-provenance.ts'
 import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
-import { fixturePack } from './fixtures/fixture-pack.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { fixturePlugin } from './fixtures/fixture-plugin.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
 import { waitForCondition } from './helpers.ts'
 import {
-  compileWithRolePacks,
+  compileWithRolePlugins,
   createRoleSceneRegistry,
   declaredPresets,
   declaredRoles,
   openScene,
-  roleAwareFixturePack,
-  roleScenePacks,
+  roleAwareFixturePlugin,
+  roleScenePlugins,
   roleScene,
   weatherOverTheScene,
 } from './fixtures/role-scenes.ts'
@@ -69,7 +69,7 @@ const issueOf = (error: unknown): { readonly message: string; readonly params?: 
 describe('Scene roles', () => {
   test('a scene declares its roles and the presets that play them strictly', async () => {
     const roles = roleScene.arranged.roles!, dispatch = roles.dispatch!
-    const refused = (changed: object) => refusalOf({ ...roleScene, arranged: { ...roleScene.arranged, roles: { ...roles, ...changed } } }, roleScenePacks)
+    const refused = (changed: object) => refusalOf({ ...roleScene, arranged: { ...roleScene.arranged, roles: { ...roles, ...changed } } }, roleScenePlugins)
     expect(await refused({})).toBeUndefined()
     expect(await refused({ dispatch: { ...dispatch, loud: true } })).toBe('roles.dispatch: "loud" is not a word here; the words are label, class, sees, plays')
     expect(await refused({ dispatch: { label: 'Dispatcher' } })).toBe('roles.dispatch: a role says what it sees, or which roles it plays')
@@ -79,23 +79,23 @@ describe('Scene roles', () => {
     expect(await refused({ p: { label: 'P', plays: ['solo'] } })).toBe('rolePresets.1.roles.0: role preset names an undeclared role: solo')
   })
 
-  test('compiling a role scene refuses every Pack that is not role-aware', async () => {
-    for (const packs of [[fixturePack], [roleAwareFixturePack, weatherPack]]) {
-      const scene = packs.length === 1 ? roleScene : { ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } } }
+  test('compiling a role scene refuses every plugin that is not role-aware', async () => {
+    for (const plugins of [[fixturePlugin], [roleAwareFixturePlugin, weatherPlugin]]) {
+      const scene = plugins.length === 1 ? roleScene : { ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } } }
       let error: unknown
-      try { await compileWithRolePacks(scene, packs) } catch (caught) { error = caught }
+      try { await compileWithRolePlugins(scene, plugins) } catch (caught) { error = caught }
       const issue = issueOf(error)
-      expect(issue.params?.code).toBe('role_scene_pack_not_role_aware')
-      expect(issue.message).toStartWith('role_scene_pack_not_role_aware: Pack ')
+      expect(issue.params?.code).toBe('role_scene_plugin_not_role_aware')
+      expect(issue.message).toStartWith('role_scene_plugin_not_role_aware: plugin ')
     }
     // The same scene without roles is open mode and needs no opt-in.
-    await expect(compileWithRolePacks(openScene, [fixturePack])).resolves.toMatchObject({ id: 'open-scene' })
+    await expect(compileWithRolePlugins(openScene, [fixturePlugin])).resolves.toMatchObject({ id: 'open-scene' })
   })
 
   test('roles compile into durable scene state that scene copies keep', async () => {
     const registry = await createRoleSceneRegistry()
     try {
-      const compiled = await compileWithRolePacks(roleScene)
+      const compiled = await compileWithRolePlugins(roleScene)
       expect(compiled.roles).toEqual([...declaredRoles])
       expect(compiled.rolePresets).toEqual([...declaredPresets])
       const declaration = { roles: [...declaredRoles], presets: [...declaredPresets] }

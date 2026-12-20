@@ -10,11 +10,11 @@
   import type { Component } from 'svelte'
   import { componentPageHref } from '../../../core/external-screens.ts'
   import { objectIdSchema, type SceneId } from '../../../core/model/index.ts'
-  import type { PackElementActionsProps } from '../../../core/packs/protocol.ts'
+  import type { PluginElementActionsProps } from '../../../core/plugins/protocol.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
   import { severityStyle, severityTable } from '../../displays/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
-  import { loadEmbedPack } from '../pack-embed-loader.ts'
+  import { loadEmbedPlugin } from '../plugin-embed-loader.ts'
   import type { DisplayOpening } from '../view-host.ts'
   import AlertsSection from './AlertsSection.svelte'
   import { worstChip } from './alerts.ts'
@@ -29,7 +29,7 @@
   // element with its state word and its worst own alert, opens its detail
   // ("Open detail ›", or the way to the display window from a chat answer or
   // a tag's dialog) and pins it; under it, in the display window only, its
-  // Pack's proposal and controls (a monitoring overlay folds them); then at
+  // plugin's proposal and controls (a monitoring overlay folds them); then at
   // most six of its readings, its lead values each sample (while the display
   // is FROZEN the last ones, in OpenBridge's low-integrity style); at most three of
   // its own alerts; and the devices it bundles or, for a group symbol, its
@@ -40,10 +40,10 @@
   // handle: dragged, or moved by the arrow keys 8 px (Shift 24 px); the corner
   // resizes it, 280 to 520 px wide and by whole rows of readings, or
   // Shift+Alt and the arrows; Esc with focus in it unpins it.
-  let { sceneId, objectId, packId, elementId, name, word, title, context = [], readings, alerts, alertElements, group, related, anchor, at, avoid, zoom, room, frozen, opening, pending, pinned = null, canPin = true, maxWidth = FACEPLATE_WIDTH, showHistory = true, onclose, onpin, onoverlay, ontouched, onsize, ondetail, onfaceplate }: {
+  let { sceneId, objectId, pluginId, elementId, name, word, title, context = [], readings, alerts, alertElements, group, related, anchor, at, avoid, zoom, room, frozen, opening, pending, pinned = null, canPin = true, maxWidth = FACEPLATE_WIDTH, showHistory = true, onclose, onpin, onoverlay, ontouched, onsize, ondetail, onfaceplate }: {
     sceneId: SceneId
     objectId: string
-    packId: string
+    pluginId: string
     elementId: string
     /** The element's short name and its state word as the drawing writes them; null where it has none. FROZEN, the
      *  drawing writes "?" for a state it no longer knows: the header then says no word, its readings keep theirs. */
@@ -100,7 +100,7 @@
   const offer = $derived(elementOffer(opening))
   /** The header's state word: none while FROZEN, where the drawing's word is no longer known. */
   const stateWord = $derived(frozen ? null : word)
-  let Actions = $state.raw<Component<PackElementActionsProps> | null>(null)
+  let Actions = $state.raw<Component<PluginElementActionsProps> | null>(null)
   let card: HTMLElement | undefined = $state()
   let height = $state(160)
   let failure = $state<string | null>(null)
@@ -127,9 +127,9 @@
 
   runOnMount(() => {
     let closed = false
-    // The Pack's actions load only where a display window presents the display: nowhere else is the element operated.
+    // The plugin's actions load only where a display window presents the display: nowhere else is the element operated.
     if (offer === 'actions' && !group) {
-      loadEmbedPack(packId).then(contribution => contribution?.elementActions?.()).then(
+      loadEmbedPlugin(pluginId).then(contribution => contribution?.elementActions?.()).then(
         module => { if (!closed && module !== undefined) Actions = module.default },
         (error: unknown) => { failure = `Its controls cannot be loaded: ${error instanceof Error ? error.message : String(error)}` },
       )

@@ -24,7 +24,7 @@ import { byId, patch, sameValue } from './values.ts'
  * `2 × fire-rate` fire-seconds to its target's unit; a unit is damaged at
  * its step-fire-time and destroyed at twice that. There is no randomness.
  *
- * `packData` changes only on transitions; fire-seconds received, when a unit
+ * `pluginData` changes only on transitions; fire-seconds received, when a unit
  * last fired or was hit, and each track's position, last detection and fix
  * time are per-cycle values.
  */

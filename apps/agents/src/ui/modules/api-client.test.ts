@@ -25,9 +25,9 @@ describe('Agents browser API paths', () => {
     expect(apiPath('/system/info')).toBe('/api/system/info')
   })
 
-  test('routes the Pack catalog through the current Workspace', () => {
-    expect(apiPath('/packs')).toBe(`/api/workspaces/${workspaceId}/agents/packs`)
-    expect(apiPath('/packs/registry')).toBe(`/api/workspaces/${workspaceId}/agents/packs/registry`)
+  test('routes the plugin catalog through the current Workspace', () => {
+    expect(apiPath('/plugins')).toBe(`/api/workspaces/${workspaceId}/agents/plugins`)
+    expect(apiPath('/plugins/registry')).toBe(`/api/workspaces/${workspaceId}/agents/plugins/registry`)
   })
   test('only focused Rooms bind the socket to the exact Room', () => {
     const path = `/workspaces/${workspaceId}/agents`

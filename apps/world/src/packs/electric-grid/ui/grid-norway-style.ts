@@ -1,8 +1,8 @@
 import type {
-  PackMapAppearance,
-  PackReferenceDatasetStyle,
-  PackReferenceLayerSpec,
-} from '../../../core/packs/reference-style.ts'
+  PluginMapAppearance,
+  PluginReferenceDatasetStyle,
+  PluginReferenceLayerSpec,
+} from '../../../core/plugins/reference-style.ts'
 import {
   gridMapPalette,
   gridVoltageStops,
@@ -141,8 +141,8 @@ const font = ['Noto Sans Regular']
 const serviceColor = (palette: GridMapPalette, inService: ReadonlyArray<unknown> | string): ReadonlyArray<unknown> =>
   ['case', isNotInService, palette.voltage.unknown, inService]
 
-const lineLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSpec> => {
-  const line = (id: string, categoryId: string, inServiceDash: ReadonlyArray<unknown>): PackReferenceLayerSpec => ({
+const lineLayers = (palette: GridMapPalette): ReadonlyArray<PluginReferenceLayerSpec> => {
+  const line = (id: string, categoryId: string, inServiceDash: ReadonlyArray<unknown>): PluginReferenceLayerSpec => ({
     id,
     type: 'line',
     minzoom: gridLineMinZoom.kv420,
@@ -161,7 +161,7 @@ const lineLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSp
   ]
 }
 
-const siteLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSpec> => {
+const siteLayers = (palette: GridMapPalette): ReadonlyArray<PluginReferenceLayerSpec> => {
   const color = serviceColor(palette, byVoltage(palette.voltage))
   const sites = isAnyCategory(['substation', 'transformer'])
   return [{
@@ -192,7 +192,7 @@ const siteLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSp
   }]
 }
 
-const generationLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSpec> => [{
+const generationLayers = (palette: GridMapPalette): ReadonlyArray<PluginReferenceLayerSpec> => [{
   id: 'generation:outline',
   type: 'line',
   minzoom: gridFootprintMinZoom,
@@ -229,7 +229,7 @@ const siteLabelLayout = (sortKey: ReadonlyArray<unknown>): Readonly<Record<strin
   'symbol-sort-key': sortKey,
 })
 
-const labelLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerSpec> => [{
+const labelLayers = (palette: GridMapPalette): ReadonlyArray<PluginReferenceLayerSpec> => [{
   id: 'lines:label',
   type: 'symbol',
   minzoom: 8,
@@ -262,7 +262,7 @@ const labelLayers = (palette: GridMapPalette): ReadonlyArray<PackReferenceLayerS
   paint: labelPaint(palette),
 }]
 
-const layersFor = (appearance: PackMapAppearance): ReadonlyArray<PackReferenceLayerSpec> => {
+const layersFor = (appearance: PluginMapAppearance): ReadonlyArray<PluginReferenceLayerSpec> => {
   const palette = gridMapPalette(appearance.theme)
   const sites = siteLayers(palette)
   // Site footprints sit under the lines that terminate in them; markers and labels sit above.
@@ -275,7 +275,7 @@ const layersFor = (appearance: PackMapAppearance): ReadonlyArray<PackReferenceLa
   ]
 }
 
-export const gridNorwayStyle: PackReferenceDatasetStyle = {
+export const gridNorwayStyle: PluginReferenceDatasetStyle = {
   datasetId: 'grid-norway',
   outputLayer: 'grid',
   categories: ['line', 'cable', 'busbar', 'substation', 'transformer', 'plant', 'generator'],

@@ -4,7 +4,7 @@ import { boundsCorners, cross, dot, normalize, subtract, localMercatorMatrix, tr
 import { createPhysicalSceneControllerForViewport } from '../src/ui/map/physical-scene/scene-controller.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import type { PhysicalViewport, PhysicalViewportRenderer } from '../src/ui/map/physical-scene/viewport.ts'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 
 /** Independent camera projection from returned eye/target, not fit inequalities. */
@@ -30,7 +30,7 @@ test('rejects unusable viewport and invalid host projection facts',()=>{
 })
 test('authored area Home composes members and transforms one camera intent for both ports',async()=>{
  const bounds={min:[0,0,0] as [number,number,number],max:[6,6,3] as [number,number,number]},scope=(id:string)=>({id,label:id,kind:'building' as const,bounds,levelIds:['lower']})
- const scene:PackPhysicalScene={id:'s',revision:'r',targetObjectId:'p',anchor:[11.47,59.087],bearing:35,bounds,levels:[{id:'lower',label:'Lower',elevation:0,cutHeight:1.2}],scopes:[scope('one'),scope('two'),scope('other'),{id:'area',label:'Area',kind:'area',members:['one','two'],bounds,levelIds:['lower'],inspectionView:{bearing:90,pitch:60,target:[2,3,1]},levelInspectionViews:[{levelId:'lower',view:{bearing:45,pitch:55,target:[2,3,2]}}]}],objects:['one','two','other'].map((id,index)=>({id,label:id,kind:'equipment',levelId:'lower',scopeIds:[id],subjectIds:[],positions:[index,0,0,index+1,0,0,index,1,0]}))}
+ const scene:PluginPhysicalScene={id:'s',revision:'r',targetObjectId:'p',anchor:[11.47,59.087],bearing:35,bounds,levels:[{id:'lower',label:'Lower',elevation:0,cutHeight:1.2}],scopes:[scope('one'),scope('two'),scope('other'),{id:'area',label:'Area',kind:'area',members:['one','two'],bounds,levelIds:['lower'],inspectionView:{bearing:90,pitch:60,target:[2,3,1]},levelInspectionViews:[{levelId:'lower',view:{bearing:45,pitch:55,target:[2,3,2]}}]}],objects:['one','two','other'].map((id,index)=>({id,label:id,kind:'equipment',levelId:'lower',scopeIds:[id],subjectIds:[],positions:[index,0,0,index+1,0,0,index,1,0]}))}
  const descriptor={...scene,locationValid:true,targetsDigest:'a'.repeat(64),subjectIds:[]},fits:Array<{bounds:unknown;options:Parameters<PhysicalViewport['fitWorld']>[1]}>=[]
  let camera:import('../src/ui/map/physical-scene/types.ts').PhysicalCameraPose={center:[0,0] as [number,number],bearing:17,pitch:31,zoom:19,revision:0},installed:PhysicalViewportRenderer|null=null,getEntries:()=>ReadonlyArray<any>=()=>[]
  const renderer={setPalette(){},setHighlight(){},visitOccurrencePoints(){},retainGeometryIdentities(){},dispose(){},invalidatePicks(){},metrics:()=>null,pick:()=>null,cheapProject:()=>null,visibleAt:()=>false,project:()=>null}

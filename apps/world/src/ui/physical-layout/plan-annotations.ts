@@ -1,4 +1,4 @@
-import type { PackPhysicalScene, PhysicalPlanAnnotation, PhysicalSceneBounds } from '../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalPlanAnnotation, PhysicalSceneBounds } from '../../core/plugins/scene.ts'
 import type { PhysicalSceneView } from '../map/physical-scene/types.ts'
 import type { ExplorerViewportRect } from './explorer-viewport.ts'
 import { physicalScopeMembers } from '../map/physical-scene/scopes.ts'
@@ -14,7 +14,7 @@ export const physicalPlanUprightAngle = (angle: number): number => {
 export const physicalPlanDimensionText = (annotation: Extract<PhysicalPlanAnnotation, { kind: 'dimension' }>): string =>
   `${metric.format(Math.hypot(...annotation.to.map((value, axis) => value - annotation.from[axis]!)))} m`
 
-export const visiblePhysicalPlanAnnotations = (scene: PackPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanAnnotation> => {
+export const visiblePhysicalPlanAnnotations = (scene: PluginPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanAnnotation> => {
   if (view.mode !== '2d') return []
   const hidden = new Set(view.hiddenLayerIds ?? scene.layers?.filter(layer => !layer.defaultVisible).map(layer => layer.id) ?? [])
   const members = scopeId === null ? null : physicalScopeMembers(scene.scopes ?? [], scopeId)
@@ -29,8 +29,8 @@ const box = (points: ReadonlyArray<Point>): ExplorerViewportRect => {
 }
 const overlaps = (a: ExplorerViewportRect, b: ExplorerViewportRect): boolean => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 const corners = (bounds: PhysicalSceneBounds): Position[] => [[bounds.min[0], bounds.min[1], 0], [bounds.max[0], bounds.min[1], 0], [bounds.max[0], bounds.max[1], 0], [bounds.min[0], bounds.max[1], 0]]
-const lookup = new WeakMap<PackPhysicalScene, { objects: Map<string, PackPhysicalScene['objects'][number]>; envelopes: Map<string, PhysicalSceneBounds> }>()
-const draftingLookup = (scene: PackPhysicalScene) => {
+const lookup = new WeakMap<PluginPhysicalScene, { objects: Map<string, PluginPhysicalScene['objects'][number]>; envelopes: Map<string, PhysicalSceneBounds> }>()
+const draftingLookup = (scene: PluginPhysicalScene) => {
   const previous = lookup.get(scene); if (previous) return previous
   const scopes = new Map(scene.scopes?.map(scope => [scope.id, scope])), objects = new Map(scene.objects.map(object => [object.id, object]))
   const depth = (id: string): number => { const parent = scopes.get(id)?.parentId; return parent === undefined ? 0 : depth(parent) + 1 }
@@ -46,7 +46,7 @@ const draftingLookup = (scene: PackPhysicalScene) => {
 /** Screen drafting over the actual Plan, shared by map and dedicated hosts.
  * Text/line widths are typography; measured fit/overlap replaces label-count caps. */
 export const drawPhysicalPlanAnnotations = (context: CanvasRenderingContext2D, input: {
-  readonly scene: PackPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
+  readonly scene: PluginPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
   readonly project: (points: ReadonlyArray<Position>) => ReadonlyArray<Point>
   readonly width: number; readonly height: number; readonly covers: ReadonlyArray<ExplorerViewportRect>
   readonly line: string; readonly allowance: string; readonly access: string

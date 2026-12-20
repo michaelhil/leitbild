@@ -21,7 +21,7 @@ const statedByModel: Readonly<Record<string, ReadonlyArray<StatedSource>>> = {
   [processPlantPwrReferenceModelRef]: [{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts', component: referenceCoolantPumpComponent }],
 }
 
-/** The values a model states, with the file, under the Pack, that states them; none for a model that states none. */
+/** The values a model states, with the file, under the plugin, that states them; none for a model that states none. */
 export const statedValuesFor = (modelRef: string): ReadonlyArray<StatedSource> => statedByModel[modelRef] ?? []
 
 /** The shared component that describes a component of a Plant of this model, if one does. */

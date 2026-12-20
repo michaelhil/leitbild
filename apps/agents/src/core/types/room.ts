@@ -44,10 +44,10 @@ export interface RoomState {
   readonly members: ReadonlyArray<string>
   readonly summaryConfig?: SummaryConfig
   readonly latestSummary?: string
-  // Pack ids activated in this Room — the complete truth.
-  // No implicit augmentation at read time. Empty means that no Pack-owned
+  // Plugin ids activated in this Room — the complete truth.
+  // No implicit augmentation at read time. Empty means that no plugin-owned
   // contributions are active; built-in and authored contributions are separate.
-  readonly activePacks: ReadonlyArray<string>
+  readonly activePlugins: ReadonlyArray<string>
 }
 
 // === Room — self-contained component: stores messages and delivers to members ===
@@ -109,10 +109,10 @@ export interface Room {
   // Current `room_summary` at top of stream, if any.
   readonly getCurrentCompressionMessage: () => Message | undefined
 
-  // Active Packs — the complete Pack-id list whose contributions are
-  // available in this Room. Built-in and authored contributions are not Packs.
-  readonly getActivePacks: () => ReadonlyArray<string>
-  readonly setActivePacks: (packIds: ReadonlyArray<string>) => void
+  // Active plugins — the complete plugin-id list whose contributions are
+  // available in this Room. Built-in and authored contributions are not plugins.
+  readonly getActivePlugins: () => ReadonlyArray<string>
+  readonly setActivePlugins: (pluginIds: ReadonlyArray<string>) => void
 
   // Snapshot restore — bypass delivery, populate state directly
   readonly injectMessages: (msgs: ReadonlyArray<Message>) => void
@@ -133,7 +133,7 @@ export interface RoomRestoreParams {
   readonly compressedIds?: ReadonlyArray<string>
   readonly summaryConfig?: SummaryConfig
   readonly latestSummary?: string
-  readonly activePacks: ReadonlyArray<string>
+  readonly activePlugins: ReadonlyArray<string>
 }
 
 // === CreateResult — returned when name uniqueness is enforced ===

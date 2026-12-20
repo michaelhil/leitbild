@@ -59,10 +59,10 @@ export const compiledSceneSideViewRules: SideViewRules<CompiledScene> = {
   roles: 'pass',
   rolePresets: 'pass',
   sides: 'pass',
-  packs: 'pass',
-  packRuntimes: 'pass',
-  // Pack configuration is authoring material: every side reads it whole.
-  packConfigs: 'pass',
+  plugins: 'pass',
+  pluginRuntimes: 'pass',
+  // Plugin configuration is authoring material: every side reads it whole.
+  pluginConfigs: 'pass',
   // Connections name initial objects, which a side view does not receive.
   connections: { empty: () => [] },
   world: 'pass',

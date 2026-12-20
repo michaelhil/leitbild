@@ -9,7 +9,7 @@
     "./ids": "./src/ids.ts",
     "./access": "./src/access.ts",
     "./errors": "./src/errors.ts",
-    "./packs": "./src/packs.ts",
+    "./plugins": "./src/plugins.ts",
     "./workspaces": "./src/workspaces.ts",
     "./modules": "./src/modules.ts",
     "./resources": "./src/resources.ts",

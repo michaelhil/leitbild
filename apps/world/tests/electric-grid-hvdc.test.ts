@@ -82,7 +82,7 @@ const reasonOf = (result: { readonly ok: boolean; readonly reason?: string }): s
 const hvdcTransitions = (run: SteppedGrid) => run.signals.filter(signal => signal.type.startsWith('electric-grid.hvdc.')).map(signal => signal.type)
 
 const queryCapability = (id: string) => electricGridQueryCapabilities.find(capability => capability.id === id)!
-/** Answers a query the way the Host does: the Pack answer, then the published output schema. */
+/** Answers a query the way the Host does: the plugin answer, then the published output schema. */
 const query = (grid: GridRuntimeInstance, capabilityId: string, input: Readonly<Record<string, unknown>> = {}) =>
   queryCapability(capabilityId).output.parse(answerElectricGridQuery({
     request: { capabilityId, input: { gridId: grid.definition.gridId, ...input } },
@@ -506,7 +506,7 @@ describe('HVDC terminals of asynchronous external systems', () => {
     // The map's island state, in the Model's bus order, places the terminal in no island.
     const mapIslands = gridMapIslandState(run.grid)
     expect(mapIslands.busIsland).toEqual(model.buses.map(bus => bus.id === terminal ? null : 0))
-    const recording = createGridRecordingPlan({ selection: { packId: 'electric-grid', profileId: 'engineering' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
+    const recording = createGridRecordingPlan({ selection: { pluginId: 'electric-grid', profileId: 'engineering' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
     expect(recording.descriptors.filter(descriptor => descriptor.signalId.startsWith(terminal))).toEqual([])
     expect(recording.descriptors.filter(descriptor => descriptor.signalId.startsWith('bus:west.'))).toHaveLength(2)
 

@@ -13,11 +13,11 @@ import { answerElectricGridQuery } from '../src/packs/electric-grid/queries/inde
 import { gridAlarmId, noteGridAcSolution, type GridAlarmRecord, type GridAlarmScope } from '../src/packs/electric-grid/runtime/alarms.ts'
 import { createGridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import { projectGridObject } from '../src/packs/electric-grid/sim/object-projection.ts'
 import { parseElectricGridRuntimeState, restoredGridRuntimeStateFor, runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
-import type { PackRuntimeEvent } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../src/simulation/protocol.ts'
 import { corridorDefinition, isoAt, steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
 import { scenes } from './fixtures/scenes.ts'
 
@@ -183,13 +183,13 @@ describe('electric grid alarms', () => {
     for (const island of run.grid.projection.islands) {
       expect(island.alarmCount).toBe(active.filter(record => record.scope === 'island' && record.assetId === island.id).length)
     }
-    const object = { id: 'test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) } }
-    const packData = { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection }
-    const projected = projectGridObject({ object: { ...object, packData } as never, grid: run.grid, at: isoAt(30_000) })
+    const object = { id: 'test-corridor', pluginId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) } }
+    const pluginData = { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection }
+    const projected = projectGridObject({ object: { ...object, pluginData } as never, grid: run.grid, at: isoAt(30_000) })
     // One alert per active record (grid-alert-slot.test.ts covers their facets and lifecycle).
     expect(projected.alerts.map(alert => [alert.id, alert.raisedAt, alert.acknowledged])).toEqual(active.map(record => [record.id, record.raisedAt, false]))
     lifecycle(run, { alarmIds: active.map(record => record.id), action: 'acknowledge' })
-    expect(projectGridObject({ object: { ...object, packData } as never, grid: run.grid, at: isoAt(30_000) }).alerts.every(alert => alert.acknowledged)).toBe(true)
+    expect(projectGridObject({ object: { ...object, pluginData } as never, grid: run.grid, at: isoAt(30_000) }).alerts.every(alert => alert.acknowledged)).toBe(true)
 
     // Every network solution notes its AC load flow, replacing an earlier note (electric-grid-ac-runtime.test.ts
     // raises and clears the alarm on a real non-convergence); the overloaded corridor's converges.
@@ -224,12 +224,12 @@ describe('electric grid alarms', () => {
 
   test('the adapter emits alarm transitions and protection trips as journalled interaction signals', async () => {
     const scene = scenes.find(candidate => candidate.id === 'test-grid')!
-    const connection = await createLocalElectricGridPackRuntimeAdapter().connect({
+    const connection = await createLocalElectricGridPluginRuntimeAdapter().connect({
       sceneId: 'scene-grid-alarms' as SceneId,
       scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
     })
     try {
-      const emitted: PackRuntimeEvent[] = []
+      const emitted: PluginRuntimeEvent[] = []
       const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
       const send = (kind: string, payload: Readonly<Record<string, unknown>>) => connection.sendCommand({
         id: `command:${crypto.randomUUID()}` as CommandId,

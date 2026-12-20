@@ -7,7 +7,7 @@ import {
   gridOperatingPointSelectionSchema,
 } from './config.ts'
 
-export const electricGridPackId = 'electric-grid' as const
+export const electricGridPluginId = 'electric-grid' as const
 /** Credits for the Grid Model's licensed sources (NOTICE.md and each asset's provenance give the detail): the live map and topology views carry it. */
 export const gridModelAttribution = 'Grid model: © OpenStreetMap contributors (ODbL) · NVE (NLOD 2.0) · Elhub, Kartverket, SSB, Svenska kraftnät, ENTSO-E via Energy-Charts (CC BY 4.0)'
 
@@ -100,7 +100,7 @@ export const gridProjectionSchema = z.object({
 }).strict()
 export type GridProjection = z.infer<typeof gridProjectionSchema>
 
-export const electricGridPackDataSchema = z.object({
+export const electricGridPluginDataSchema = z.object({
   type: z.literal('electric-grid'),
   schemaVersion: z.literal(1),
   model: gridModelSelectionSchema,
@@ -109,7 +109,7 @@ export const electricGridPackDataSchema = z.object({
   electricalPorts: z.array(electricalPortDefinitionSchema),
   projection: gridProjectionSchema,
 }).strict()
-export type ElectricGridPackData = z.infer<typeof electricGridPackDataSchema>
+export type ElectricGridPluginData = z.infer<typeof electricGridPluginDataSchema>
 
 export const emptyGridProjection = (at: string, nominalFrequencyHz: number): GridProjection => ({
   statusTone: 'idle',
@@ -143,13 +143,13 @@ export const emptyGridProjection = (at: string, nominalFrequencyHz: number): Gri
 })
 
 export const parseElectricGridObjectData = (
-  object: Pick<OperationalObject, 'packId' | 'packData'>,
-): ElectricGridPackData | null => {
-  if (object.packId !== electricGridPackId) return null
-  const parsed = electricGridPackDataSchema.safeParse(object.packData)
+  object: Pick<OperationalObject, 'pluginId' | 'pluginData'>,
+): ElectricGridPluginData | null => {
+  if (object.pluginId !== electricGridPluginId) return null
+  const parsed = electricGridPluginDataSchema.safeParse(object.pluginData)
   return parsed.success ? parsed.data : null
 }
 
 export const gridIdForObject = (
-  object: Pick<OperationalObject, 'id' | 'packId' | 'packData'>,
+  object: Pick<OperationalObject, 'id' | 'pluginId' | 'pluginData'>,
 ): string | null => parseElectricGridObjectData(object) === null ? null : object.id

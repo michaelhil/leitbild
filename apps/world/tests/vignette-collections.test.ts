@@ -84,7 +84,7 @@ describe('network drawing', () => {
       node('sw-1', 'switch', 18), node('s0', 'stop', 24),
     ]
     const section: Extract<VignetteSection, { kind: 'topology' }> = {
-      kind: 'topology', rows: 4, objectId: 'g', packId: 'p', family: 'network', nodes: parts.map(part => part.node), edges: [],
+      kind: 'topology', rows: 4, objectId: 'g', pluginId: 'p', family: 'network', nodes: parts.map(part => part.node), edges: [],
       layout: { family: 'network', unit: 'grid', width: 28, height: 3, crossings: 0, hash: 'h', nodes: parts.map(part => part.box),
         edges: [{ id: 'e1', points: [[4, 1], [6, 1]], gaps: [] }, { id: 'e2', points: [[10, 1], [12, 1]], gaps: [] }, { id: 'e3', points: [[16, 1], [24, 1]], gaps: [[20, 1]] }] },
     }
@@ -124,7 +124,7 @@ describe('network drawing', () => {
       const layout = await networkLayout(scoped.scoped, networkSizing(graph, ref => (roles.get(ref) === 'flow' ? { unit: 'MW' } : roles.get(ref) === 'loading' ? { unit: '%' } : undefined)))
       const nodes = new Map(graph.nodes.map(node => [node.id, node]))
       const section: Extract<VignetteSection, { kind: 'topology' }> = {
-        kind: 'topology', rows: layout.height + 1, objectId: graph.objectId, packId: 'electric-grid', family: 'network', layout,
+        kind: 'topology', rows: layout.height + 1, objectId: graph.objectId, pluginId: 'electric-grid', family: 'network', layout,
         nodes: [
           ...scoped.scoped.nodes.map(id => { const node = nodes.get(id)!; return { id, class: node.class, label: node.label, ...(node.shortLabel === undefined ? {} : { shortLabel: node.shortLabel }), bindings: node.bindings.map(binding => ({ ...binding, ...(binding.role === 'flow' ? { quantity: 'electric-power' as const, unit: 'MW' } : binding.role === 'loading' ? { quantity: 'loading' as const, unit: '%' } : { quantity: 'state' as const, unit: '' }) })) } }),
           ...scoped.scoped.stubs.map((stop, at) => ({ id: `s${at}`, class: 'stop' as const, label: networkStopLabel(graph, stop.others), bindings: [] })),

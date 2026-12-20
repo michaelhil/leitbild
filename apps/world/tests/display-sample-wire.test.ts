@@ -29,7 +29,7 @@ guardPlantTests()
 const at = '2026-07-12T04:02:02.000Z'
 const value = (ref: string): VignetteValue => ({ ref, label: ref, quantity: 'pressure', unit: 'MPa', valueType: 'number', thresholds: [], series: { seriesId: `s.${ref}`, intervalMs: 1_000 } })
 const row = (objectId: string, id: string, extra: Partial<AlertRow> = {}): AlertRow => ({
-  key: `${objectId}|${id}`, objectId: objectId as ObjectId, objectLabel: `${objectId} label`, packId: 'process-plant', categoryId: 'process-plants',
+  key: `${objectId}|${id}`, objectId: objectId as ObjectId, objectLabel: `${objectId} label`, pluginId: 'process-plant', categoryId: 'process-plants',
   group: { objectId: objectId as ObjectId },
   alert: { id, kind: 'alarm', severity: 'critical', message: `${id} message`, raisedAt: at as IsoTimestamp, acknowledged: false, priority: 'alarm', clock: 'simulation' },
   priority: 'alarm', state: 'active-unack', raised: { at: at as IsoTimestamp, clock: 'simulation' },
@@ -69,7 +69,7 @@ describe('a sample on the wire', () => {
     const sample = sampleOf([
       row('plant-a', 'alarm:one', { category: { id: 'electrical', label: 'Electrical', order: 5 }, tag: 'LO-LO · ALM' }),
       row('plant-a', 'alarm:two', { category: { id: 'reactor', label: 'Reactor', order: 0 }, expected: { after: 'RX TRIP' }, action: { label: 'RX TRIP', ends: ['core'] } }),
-      // A subject group its Pack names, acknowledged, and a raise time and priority other than its alert's: sent as they are.
+      // A subject group its plugin names, acknowledged, and a raise time and priority other than its alert's: sent as they are.
       row('plant-a', 'alarm:three', {
         group: { objectId: 'plant-a' as ObjectId, subjectGroup: 'loop-a', label: 'Loop A' }, raised: null, priority: null, state: 'active-ack',
         alert: { id: 'alarm:three', kind: 'alarm', severity: 'warning', message: 'three', raisedAt: at as IsoTimestamp, acknowledged: true, subject: { group: 'loop-a' }, priority: 'warning', clock: 'simulation' },
@@ -94,8 +94,8 @@ describe('a sample on the wire', () => {
     expect(five).toEqual({ objectId: plantA, alert: sample.alerts[3]!.alert, state: 'active-unack', acknowledge: true })
     expect([other!.category, other!.objectLabel]).toEqual(['electrical', undefined])
     expect(wire.objects).toEqual({
-      'plant-a': { label: 'plant-a label', packId: 'process-plant', categoryId: 'process-plants', acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-a' }, alertField: 'lifecycleId' } },
-      'plant-b': { label: 'Unit B', packId: 'process-plant', categoryId: 'process-plants', categories: { electrical: { label: 'Electrical', order: 5 } }, acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-b' }, alertField: 'lifecycleId' } },
+      'plant-a': { label: 'plant-a label', pluginId: 'process-plant', categoryId: 'process-plants', acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-a' }, alertField: 'lifecycleId' } },
+      'plant-b': { label: 'Unit B', pluginId: 'process-plant', categoryId: 'process-plants', categories: { electrical: { label: 'Electrical', order: 5 } }, acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-b' }, alertField: 'lifecycleId' } },
     })
   })
 
@@ -124,9 +124,9 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-sample-wire-'))
     registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
     })
     runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
     await runtime.setClock({ paused: true })

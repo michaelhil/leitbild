@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import type { ProcedureRunState, SceneEvent, ProcedureStep } from '../src/core/model/index.ts'
 import { sceneEventSchema } from '../src/core/model/index.ts'
 import { readProcedureBranchObservation } from '../src/features/procedures/branch-assessment.ts'
-import type { ProcedureObservationPort } from '../src/features/procedures/pack-observations.ts'
+import type { ProcedureObservationPort } from '../src/features/procedures/plugin-observations.ts'
 import { procedureTestRun } from './procedure-fixtures.ts'
 
 const at = '2026-11-07T12:00:00.000Z'

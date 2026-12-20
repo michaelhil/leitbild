@@ -372,7 +372,7 @@ export const flowDrawing = (section: Topology, observations: ReadonlyArray<Obser
           if (binding === null) return { text: '?', kind: 'reading' as const, style: readingStyle }
           const look = readingOf(binding, 'number')
           const value = look.unit === '' ? look.text : `${look.text} ${look.unit}`
-          // Use the same semantic prefix the sizing measured: a Pack's word
+          // Use the same semantic prefix the sizing measured: a plugin's word
           // (LVL/PWR), or the name distinguishing a temperature difference.
           const prefix = readingPrefix(binding, binding.word)
           return { text: prefix === undefined ? value : `${prefix} ${value}`, kind: 'reading' as const, style: readingStyle }

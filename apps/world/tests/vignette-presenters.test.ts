@@ -333,7 +333,7 @@ describe('trend strip', () => {
 
 describe('alerts', () => {
   const row = (id: string, objectId: string, priority: AlertRow['priority'], extra: Partial<AlertState> = {}): AlertRow => ({
-    key: `${objectId}|${id}`, objectId: objectId as ObjectId, objectLabel: objectId, packId: 'fixture', categoryId: 'thing', group: { objectId: objectId as ObjectId },
+    key: `${objectId}|${id}`, objectId: objectId as ObjectId, objectLabel: objectId, pluginId: 'fixture', categoryId: 'thing', group: { objectId: objectId as ObjectId },
     alert: { id, kind: 'alarm', severity: priority === 'alarm' ? 'critical' : 'warning', message: id, raisedAt: at as never, acknowledged: false, ...(priority === null ? {} : { priority }), ...extra },
     priority, state: 'active-unack', raised: { at: at as never, clock: 'simulation' },
   })

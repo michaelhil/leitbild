@@ -27,13 +27,13 @@ import type { CategoryMeta, GeoFeature, GeoSource, MapEnvelopeFromGeo, MarkerIco
 import type { Tool } from '../../core/types/tool.ts'
 
 // Room-aware activation resolver. When wired (always in production via
-// bootstrap), geo_lookup applies the same effectiveActivePacks gate the
-// rest of the pack subsystem uses: pack-sourced features are visible
-// only when the owning pack is active in the trigger room. Without it
+// bootstrap), geo_lookup applies the same effectiveActivePlugins gate the
+// rest of the plugin subsystem uses: plugin-sourced features are visible
+// only when the owning plugin is active in the trigger room. Without it
 // (tests / MCP-only), filtering is skipped and behavior matches the
-// pre-pack-scoping cascade.
+// pre-plugin-scoping cascade.
 export interface GeoToolsDeps {
-  readonly getActivePacks?: (roomId: string) => ReadonlyArray<string> | undefined
+  readonly getActivePlugins?: (roomId: string) => ReadonlyArray<string> | undefined
 }
 
 export const createPlaceResolveTool = (
@@ -69,14 +69,14 @@ export const createPlaceResolveTool = (
   },
 })
 
-// room.activePacks is the complete Pack allowlist; local geodata is authored
-// content and does not pretend to be a Pack.
+// room.activePlugins is the complete plugin allowlist; local geodata is authored
+// content and does not pretend to be a plugin.
 const buildActiveSet = (
   deps: GeoToolsDeps | undefined,
   roomId: string | undefined,
 ): ReadonlySet<string> | undefined => {
-  if (!deps?.getActivePacks || !roomId) return undefined
-  const explicit = deps.getActivePacks(roomId)
+  if (!deps?.getActivePlugins || !roomId) return undefined
+  const explicit = deps.getActivePlugins(roomId)
   if (!explicit) return undefined
   return new Set(explicit)
 }
@@ -146,13 +146,13 @@ export const createGeoLookupTool = (deps?: GeoToolsDeps): Tool => ({
     const meta = await getCategory(category)
     if (!meta) return unknownCategoryError(category)
     try {
-      // Pack-aware filter: derive the active set from the trigger room
+      // Plugin-aware filter: derive the active set from the trigger room
       // (when both deps and ctx.roomId are wired) and pass it to the
-      // resolver. Pack features for inactive packs are filtered out of
+      // resolver. Plugin features for inactive plugins are filtered out of
       // the local cascade step, matching the per-room scoping for tools/
       // skills/scripts.
-      const activePacks = buildActiveSet(deps, ctx.roomId)
-      const result = await resolveLocation(query, category, activePacks ? { activePacks } : {})
+      const activePlugins = buildActiveSet(deps, ctx.roomId)
+      const result = await resolveLocation(query, category, activePlugins ? { activePlugins } : {})
       if (!result) {
         return { success: true, data: { features: [], source: null } }
       }

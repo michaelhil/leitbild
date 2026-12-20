@@ -1,4 +1,4 @@
-import type { PackPhysicalScene, PhysicalPlanPrimitive, PhysicalSceneBounds } from '../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalPlanPrimitive, PhysicalSceneBounds } from '../../core/plugins/scene.ts'
 import type { PhysicalSceneHighlight, PhysicalScenePalette, PhysicalSceneView, PhysicalSubjectStyle } from '../map/physical-scene/types.ts'
 import { physicalScopeMembers } from '../map/physical-scene/scopes.ts'
 import { physicalScopeRegions } from '../map/physical-scene/scope-regions.ts'
@@ -6,18 +6,18 @@ import { physicalPlanContinuations } from './plan-continuations.ts'
 import { compilePhysicalPlanPaint, type PhysicalPlanPaint } from './plan-paint-stream.ts'
 
 type Point = { readonly x: number; readonly y: number }
-const selections = new WeakMap<PackPhysicalScene, { readonly key: string; readonly primitives: ReadonlyArray<PhysicalPlanPrimitive> }>()
-const sceneObjects = new WeakMap<PackPhysicalScene, ReadonlyMap<string, PackPhysicalScene['objects'][number]>>()
+const selections = new WeakMap<PluginPhysicalScene, { readonly key: string; readonly primitives: ReadonlyArray<PhysicalPlanPrimitive> }>()
+const sceneObjects = new WeakMap<PluginPhysicalScene, ReadonlyMap<string, PluginPhysicalScene['objects'][number]>>()
 const paletteInks = new WeakMap<PhysicalScenePalette, ReadonlyMap<string, string>>()
 const paintStreams = new WeakMap<ReadonlyArray<PhysicalPlanPrimitive>, ReadonlyArray<PhysicalPlanPaint>>()
-const objectRoster = (scene: PackPhysicalScene) => {
+const objectRoster = (scene: PluginPhysicalScene) => {
   let objects = sceneObjects.get(scene)
   if (!objects) { objects = new Map(scene.objects.map(object => [object.id, object])); sceneObjects.set(scene, objects) }
   return objects
 }
-const scopePaths = new WeakMap<PackPhysicalScene, { readonly scopeId: string | null; readonly regions: ReadonlyArray<PhysicalSceneBounds>; readonly path: Path2D }>()
+const scopePaths = new WeakMap<PluginPhysicalScene, { readonly scopeId: string | null; readonly regions: ReadonlyArray<PhysicalSceneBounds>; readonly path: Path2D }>()
 /** Selection and compilation live exactly as long as the immutable delivery. */
-export const visiblePhysicalPlanDrawing = (scene: PackPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanPrimitive> => {
+export const visiblePhysicalPlanDrawing = (scene: PluginPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanPrimitive> => {
   if (view.mode !== '2d') return []
   const floor = scene.planDrawing?.views.find(floor => floor.levelId === view.levelId)
   if (!floor) return []
@@ -29,7 +29,7 @@ export const visiblePhysicalPlanDrawing = (scene: PackPhysicalScene, view: Physi
   const result = floor.primitives.filter(primitive => (!primitive.layerId || !hiddenSet.has(primitive.layerId)) && (members === null || (primitive.occurrenceId && objects.get(primitive.occurrenceId)?.clipToScope ? regions.some(region => primitive.bounds.min[0] <= region.max[0] && primitive.bounds.max[0] >= region.min[0] && primitive.bounds.min[1] <= region.max[1] && primitive.bounds.max[1] >= region.min[1]) : primitive.scopeIds.some(id => members.has(id)))))
   selections.set(scene, { key, primitives: result }); return result
 }
-export const physicalPlanDrawingBounds = (scene: PackPhysicalScene, view: PhysicalSceneView, scopeId: string | null, occurrenceId?: string): PhysicalSceneBounds | null => {
+export const physicalPlanDrawingBounds = (scene: PluginPhysicalScene, view: PhysicalSceneView, scopeId: string | null, occurrenceId?: string): PhysicalSceneBounds | null => {
   const primitives = visiblePhysicalPlanDrawing(scene, view, scopeId).filter(primitive => occurrenceId === undefined || primitive.occurrenceId === occurrenceId)
   if (!primitives.length) return null
   const min: [number, number, number] = [Infinity, Infinity, 0], max: [number, number, number] = [-Infinity, -Infinity, 0]
@@ -74,7 +74,7 @@ export const physicalPlanPath = (primitive: Exclude<PhysicalPlanPrimitive, { kin
 }
 const rgb = (color: readonly number[]) => `rgb(${color.map(channel => channel * 255).join(' ')})`
 /** Painting and native ink picking share one exact retained command stream. */
-export const physicalPlanPaintCommands = (scene: PackPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanPaint> => {
+export const physicalPlanPaintCommands = (scene: PluginPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<PhysicalPlanPaint> => {
   const primitives = visiblePhysicalPlanDrawing(scene, view, scopeId)
   let stream = paintStreams.get(primitives)
   if (!stream) { stream = compilePhysicalPlanPaint(primitives, objectRoster(scene), physicalPlanPath); paintStreams.set(primitives, stream) }
@@ -84,7 +84,7 @@ export const physicalPlanPaintCommands = (scene: PackPhysicalScene, view: Physic
  * Each source path keeps its original submission and antialiasing. Canvas state
  * changes only when its value changes; no per-primitive save/restore cycle. */
 const continuationPaths = new WeakMap<ReadonlyArray<PhysicalPlanPrimitive>, ReadonlyArray<{ path: Path2D; material: string; occurrenceId: string; bounds: PhysicalSceneBounds }>>()
-export const physicalPlanContinuationPaths = (scene: PackPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<{ path: Path2D; material: string; occurrenceId: string; bounds: PhysicalSceneBounds }> => {
+export const physicalPlanContinuationPaths = (scene: PluginPhysicalScene, view: PhysicalSceneView, scopeId: string | null): ReadonlyArray<{ path: Path2D; material: string; occurrenceId: string; bounds: PhysicalSceneBounds }> => {
   const primitives = visiblePhysicalPlanDrawing(scene, view, scopeId)
   const previous = continuationPaths.get(primitives); if (previous) return previous
   const built: Array<{ path: Path2D; material: string; occurrenceId: string; bounds: PhysicalSceneBounds }> = []
@@ -106,7 +106,7 @@ export const physicalPlanContinuationPaths = (scene: PackPhysicalScene, view: Ph
   continuationPaths.set(primitives, built); return built
 }
 export const drawPhysicalPlanDrawing = (context: CanvasRenderingContext2D, input: {
-  readonly scene: PackPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
+  readonly scene: PluginPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
   readonly project: (points: ReadonlyArray<readonly [number, number, number]>) => ReadonlyArray<Point>
   readonly width: number; readonly height: number; readonly ratio: number
   readonly palette: PhysicalScenePalette; readonly fontFamily: string

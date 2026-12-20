@@ -32,7 +32,7 @@ const sectionOf = (request: TopologyRequest | 'overview'): Topology => {
 }
 const at = '2026-10-22T12:00:00.000Z'
 const row = (element: string, priority: 'alarm' | 'warning', expected: boolean): AlertRow => ({
-  key: `${objectId}|${element}|${priority}`, objectId, objectLabel: 'Unit', packId: 'process-plant', categoryId: 'unit', group: { objectId }, priority, state: 'active-unack', raised: null,
+  key: `${objectId}|${element}|${priority}`, objectId, objectLabel: 'Unit', pluginId: 'process-plant', categoryId: 'unit', group: { objectId }, priority, state: 'active-unack', raised: null,
   alert: { id: `${element}-${priority}`, kind: 'alarm', severity: priority === 'alarm' ? 'critical' : 'warning', message: 'm', raisedAt: at, acknowledged: false, priority, subject: { element } },
   ...(expected ? { expected: { after: 'RX TRIP' } } : {}),
 }) as never

@@ -3,7 +3,7 @@ import { mkdtemp, rm, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringInputBasis } from '@leitbild/contracts'
-import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { plantAt, sceneWith } from './fixtures/scene.ts'
@@ -38,8 +38,8 @@ const setup = async (changed?: StoredScene) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing }), workspaceId = newWorkspaceId()
   const config = { dataDir, workspaceId, preparedScenes: preparedWith(changed),
-    compileScene: (stored: StoredScene) => compileScene(stored, assembly.packs, { routing }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    compileScene: (stored: StoredScene) => compileScene(stored, assembly.plugins, { routing }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {} }
   const registry = createSceneRegistry(config)
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

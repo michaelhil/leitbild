@@ -9,7 +9,7 @@ const items: ReadonlyArray<CitedItem> = [
 ]
 const flagged = (answer: string, cited: ReadonlyArray<CitedItem> = items) => citationIssues(answer, cited).contradictions.map(entry => entry.number)
 
-describe('citation check (guard v3, pack-neutral naming)', () => {
+describe('citation check (guard v3, plugin-neutral naming)', () => {
   test('a number matches its item at the decimals it is written with; fewer decimals that round to it hold', () => {
     expect(citationIssues('Pressure is 15.5 MPa ⟦k1⟧ and loading 112.6 % ⟦k2⟧.', items)).toEqual({ unknownKeys: [], contradictions: [] })
   })
@@ -100,11 +100,11 @@ describe('citation check (guard v3, pack-neutral naming)', () => {
     expect(flagged('Sylling–Tegneby (1) at 130.9 % ⟦k7⟧ is 39.6 points ⟦k7⟧ above Hasle–Rød (1) at 91.3 % ⟦k8⟧.', lines)).toEqual([])
   })
 
-  test('names: unit and display words and the card\'s own labels name numbers; pack words do not', () => {
+  test('names: unit and display words and the card\'s own labels name numbers; plugin words do not', () => {
     expect(flagged('Units 1 and 2 read 15.50 MPa ⟦k1⟧.')).toEqual([])
     expect(flagged('Unit 2 ⟦k1⟧ reads 15.50 MPa ⟦k1⟧.')).toEqual([])
     expect(flagged('Display 2 shows loading at 112.6 % ⟦k2⟧.')).toEqual([])
-    // "Loop" is a pack word: 3 with a key right after it is read as a value and flagged against k1 ...
+    // "Loop" is a plugin word: 3 with a key right after it is read as a value and flagged against k1 ...
     expect(flagged('Loop 3 ⟦k1⟧ pressure is 15.50 MPa ⟦k1⟧.')).toEqual(['3'])
     // ... unless the card's label names it as written.
     const loop: ReadonlyArray<CitedItem> = [{ ...items[0]!, label: 'Loop 3 pressure' }]

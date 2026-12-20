@@ -1,7 +1,7 @@
 // A vignette's link to its scene (architecture B): the view compiled once, then
 // one sample a second while the vignette can be seen, none while it cannot.
 // A values section that holds a lead request takes its values from each
-// sample, in the rows it reserved, so the lead follows its Pack's mode and
+// sample, in the rows it reserved, so the lead follows its plugin's mode and
 // nothing else in the view moves.
 // The records it draws (trend pens, values rows' sparklines: kept-series.ts)
 // are read on open, and again after a gap (hidden, slow, or the scene reset), so

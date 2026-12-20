@@ -4,8 +4,8 @@ import { z } from 'zod'
 import type { Texts } from '../../src/core/scenes/form.ts'
 import { compileScene, sceneCast } from '../../src/core/scenes/compile.ts'
 import { storedSceneSchema, type StoredScene } from '../../src/core/scenes/stored.ts'
-import type { WorldPack } from '../../src/core/packs/protocol.ts'
-import { physicalLayoutPackId } from '../../src/packs/physical-layout/model.ts'
+import type { WorldPlugin } from '../../src/core/plugins/protocol.ts'
+import { physicalLayoutPluginId } from '../../src/packs/physical-layout/model.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import { discoverScenes, worldForm } from '../../src/scenes/definitions.ts'
 
@@ -26,7 +26,7 @@ export const sceneWith = ({ arranged, told }: StoredScene, changed: Partial<Stor
 /** The drawings of a scene World ships, each by its own name and the component it is: the things the physical-layout
  *  plugin plays, those that stand in their plant and those that join things. */
 export const drawingsOf = ({ arranged }: StoredScene): ReadonlyArray<{ readonly id: string; readonly is: string }> =>
-  sceneCast(arranged, worldForm).things.flatMap(({ pack, thing }) => pack.descriptor.id === physicalLayoutPackId ? [{ id: thing.id, is: thing.is }] : [])
+  sceneCast(arranged, worldForm).things.flatMap(({ plugin, thing }) => plugin.descriptor.id === physicalLayoutPluginId ? [{ id: thing.id, is: thing.is }] : [])
 
 /** A four-loop plant at full power, with the drawings that stand in it, each by its name and label. */
 export const plantAt = (label: string, lon: number, lat: number, drawings: Readonly<Record<string, string>> = {}): Thing => ({
@@ -35,11 +35,11 @@ export const plantAt = (label: string, lon: number, lat: number, drawings: Reado
 })
 
 /** Why World refuses this scene, read and compiled on its own way in, naming where; undefined when it begins. */
-export const refusalOf = async (scene: unknown, packs: ReadonlyArray<WorldPack>): Promise<string | undefined> => {
+export const refusalOf = async (scene: unknown, plugins: ReadonlyArray<WorldPlugin>): Promise<string | undefined> => {
   const said = (issues: ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>) => issues.map(({ path, message }) => [...(path.length > 0 ? [path.map(String).join('.')] : []), message].join(': ')).join('; ')
   const read = storedSceneSchema.safeParse(scene)
   if (!read.success) return said(read.error.issues)
-  try { await compileScene(read.data, packs, { routing: createDirectRoutingAdapter() }); return undefined }
+  try { await compileScene(read.data, plugins, { routing: createDirectRoutingAdapter() }); return undefined }
   catch (error) { return error instanceof z.ZodError ? said(error.issues) : (error as Error).message }
 }
 

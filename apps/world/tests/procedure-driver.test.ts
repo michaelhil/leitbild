@@ -3,7 +3,7 @@ import type { ActorId, CommandEnvelope, EventId, IsoTimestamp, ProcedureDocument
 import { nowIso, sceneEventSchema, procedureRunStateSchema } from '../src/core/model/index.ts'
 import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 import { assertAiStatesBasis, assertAiWorksCurrentStep, type ProcedureActorKind } from '../src/features/procedures/driver-rules.ts'
-import type { ProcedureObservationPort, ProcedureTagValue } from '../src/features/procedures/pack-observations.ts'
+import type { ProcedureObservationPort, ProcedureTagValue } from '../src/features/procedures/plugin-observations.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { prepareProcedureCommand } from '../src/features/procedures/run-state.ts'
 
@@ -77,7 +77,7 @@ const operator = { id: 'actor:operator' as ActorId, kind: 'person' as const }
 type Reading = ProcedureTagValue | Error | 'missing'
 const reading = (tagId: string, formatted: string, value: unknown, quality = 'good'): ProcedureTagValue => ({ tagId, signalTagId: tagId, scopeId: plantId, writable: false, unit: typeof value === 'boolean' ? 'bool' : 'percent', label: tagId, value, formatted, quality, evidence: { kind: 'engineering-diagnostic', sampledAt: '2026-10-13T08:00:30.000Z' as IsoTimestamp, provenance: 'test-only-port' } })
 
-// Test-only Pack port: the plant's current answers per tag.
+// Test-only plugin port: the plant's current answers per tag.
 const fakePort = (values: Readonly<Record<string, Reading>>, reads: string[]): ProcedureObservationPort => ({
   validateTags: async tags => new Map(tags.map(tag => [tag.id, { id: tag.id, status: values[tag.id] === 'missing' || values[tag.id] === undefined ? 'missing' as const : 'resolved' as const, warnings: [] }])),
   readObservation: async () => { throw new Error('No declared query in this test port') },

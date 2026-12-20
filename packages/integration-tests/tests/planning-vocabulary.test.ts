@@ -78,7 +78,7 @@ const others: ReadonlyArray<readonly [string, string]> = [
   ['trip the turbine', 'world.process-plant.action.invoke'],
   ['search plant signals for pressurizer level', 'world.process-plant.signals.search'],
   ['copy this scene', 'world.scene.copy'],
-  ['list installed agent packs', 'agents.packs.list'],
+  ['list installed agent plugins', 'agents.plugins.list'],
   ['propose a control operation', 'world.process-plant.control.propose'],
   ['next procedure step', 'world.procedure.run.step.read'],
   ['write a new scene', 'world.scene.create'],

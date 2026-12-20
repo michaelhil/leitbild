@@ -141,7 +141,7 @@ export const renderSkillDetailInto = (
           btnRow.hidden = true
           const notice = document.createElement('p')
           notice.className = 'text-xs text-text-muted mb-3'
-          notice.textContent = data.owner?.kind === 'pack' ? `Owned by Pack ${data.owner.id}; update through the Pack owner or create an authored copy.` : 'Bundled guidance; create an authored copy to edit.'
+          notice.textContent = data.owner?.kind === 'plugin' ? `Owned by plugin ${data.owner.id}; update through the plugin owner or create an authored copy.` : 'Bundled guidance; create an authored copy to edit.'
           body.prepend(notice)
         }
         descInput.value = data.description ?? ''

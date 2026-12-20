@@ -1,5 +1,5 @@
 // Some things are one for the whole Deployment: AI providers and their keys,
-// Skills, Scripts, places, Packs, logging. There is no login, so anybody who
+// Skills, Scripts, places, plugins, logging. There is no login, so anybody who
 // opens the site could change them for everybody. They are therefore closed,
 // on every installation, until its operator opens them in the environment.
 export const sharedChangesOpen = (): boolean => process.env.LEITBILD_SHARED_CHANGES === '1'

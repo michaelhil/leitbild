@@ -1,5 +1,5 @@
 import earcut from 'earcut'
-import type { PackPhysicalScene } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../../../core/plugins/scene.ts'
 import { meshBounds, type PhysicalMesh } from './geometry.ts'
 import type { PhysicalSceneView } from './types.ts'
 
@@ -28,7 +28,7 @@ const clip = (polygon: ReadonlyArray<Point>, triangle: ReadonlyArray<Point>): Po
  * planes. Clip them to real upward floor faces and give the existing coplanar
  * ownership partition both alternatives. Hiding a layer restores the exact
  * retained floor; equipment and slab openings still occlude the illustration. */
-export const physicalSurfaceAnnotations = (scene: PackPhysicalScene, view: PhysicalSceneView, meshes: ReadonlyArray<PhysicalMesh>): ReadonlyArray<PhysicalMesh> => {
+export const physicalSurfaceAnnotations = (scene: PluginPhysicalScene, view: PhysicalSceneView, meshes: ReadonlyArray<PhysicalMesh>): ReadonlyArray<PhysicalMesh> => {
   if (view.mode !== '3d' || !scene.planAnnotations?.some(annotation => annotation.kind === 'hatch')) return meshes
   const decorations: PhysicalMesh[] = []
   for (const annotation of scene.planAnnotations) {

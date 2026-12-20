@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 import { projectPhysicalPlan } from '../src/ui/map/physical-scene/plan-projection.ts'
@@ -7,7 +7,7 @@ import { inverse, localMercatorMatrix, multiply, transform } from '../src/ui/map
 import { pickPhysicalMesh } from '../src/ui/map/physical-scene/picking.ts'
 
 const plate = (id: string, z: number, kind = 'context', x = -.8, y = -.8, size = 1.6): PhysicalSceneObject => ({ id, label: id, kind, levelId: 'site', subjectIds: [], edgePolicy: 'none', positions: [x, y, z, x + size, y, z, x + size, y + size, z, x, y, z, x + size, y + size, z, x, y + size, z] })
-const source = (height: number): PackPhysicalScene => ({ id: 'layout', targetObjectId: 'owner', revision: 'r', anchor: [0, 0], bearing: 0, bounds: { min: [-.8, -.8, 0], max: [.8, .8, height] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 2 }], objects: [plate('base', 0), plate('raised-detail', .012), plate('true-coplanar-second', .012), plate('remote-height', height, 'context', .6, .6, .2)] })
+const source = (height: number): PluginPhysicalScene => ({ id: 'layout', targetObjectId: 'owner', revision: 'r', anchor: [0, 0], bearing: 0, bounds: { min: [-.8, -.8, 0], max: [.8, .8, height] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 2 }], objects: [plate('base', 0), plate('raised-detail', .012), plate('true-coplanar-second', .012), plate('remote-height', height, 'context', .6, .6, .2)] })
 const frame = (height: number, distance: number, zoom: number) => {
   const scene = source(height), view = defaultPhysicalSceneView(scene.levels), asset = preparePhysicalGeometry(scene, view, 'plan')
   const desired = new Float64Array([distance * zoom, 0, 0, 0, 0, distance * zoom, 0, 0, 0, 0, 1, 0, 0, 0, 0, distance])

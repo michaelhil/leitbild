@@ -13,7 +13,7 @@
  *
  * Checks (R2 gate unless marked):
  *   set-up         the injection was accepted and the element is demanded to run but does not (from the plant)
- *   needle-alert   the plant raises an alert on the element (the Pack must declare one; else nothing can frame it)
+ *   needle-alert   the plant raises an alert on the element (the plugin must declare one; else nothing can frame it)
  *   needle-frame   within one sample of that alert, the element's drawn item is framed (an alert frame, not the
  *                  neutral dashed "expected" outline). Where the overview does not draw it (R2, lead ruling), a press
  *                  on its alert row opens its own detail, and there it is framed at the first read: one press from
@@ -74,7 +74,7 @@ if (import.meta.main) {
     const day = String((await api.presence(copy)).execution.currentSimulationTime).slice(0, 10)
     const ref = { workspaceId, moduleId: 'world', type: 'world.scene', id: copy }
     // ---- set the needle (before the fault) ----
-    let setUp: { readonly how: string; readonly accepted: boolean; readonly reply: string } = { how: 'none', accepted: false, reply: 'no --inject given: the Pack offers no Instructor action that fails MD AFW A to start (see the report)' }
+    let setUp: { readonly how: string; readonly accepted: boolean; readonly reply: string } = { how: 'none', accepted: false, reply: 'no --inject given: the plugin offers no Instructor action that fails MD AFW A to start (see the report)' }
     if (inject !== undefined) {
       const [kind, rest] = [inject.slice(0, inject.indexOf(':')), inject.slice(inject.indexOf(':') + 1)]
       const reply = kind === 'action'
@@ -210,7 +210,7 @@ if (import.meta.main) {
     const gatheredBy = [...new Set(polls.map(poll => expectedGathering(poll.screen)?.how).filter(how => how !== undefined))].join(' and ') || 'nothing'
     const checks = [
       { id: 'set-up', release: 'R2', pass: setUp.accepted, detail: `${setUp.how}: ${setUp.accepted ? 'accepted' : setUp.reply.slice(0, 240)}; ${element} at the end: ${JSON.stringify(elementState).slice(0, 200)}` },
-      { id: 'needle-alert', release: 'R2', pass: needleAlert !== null, detail: needleAlert === null ? `no alert on ${element} in the scene (the Pack declares none for a pump that does not start)` : `"${needleAlert.message}" raised ${new Date(needleAlert.raisedMs).toISOString().slice(11, 19)}` },
+      { id: 'needle-alert', release: 'R2', pass: needleAlert !== null, detail: needleAlert === null ? `no alert on ${element} in the scene (the plugin declares none for a pump that does not start)` : `"${needleAlert.message}" raised ${new Date(needleAlert.raisedMs).toISOString().slice(11, 19)}` },
       {
         id: 'needle-frame', release: 'R2',
         pass: needleAlert === null ? false : drawn ? frameLag !== null && frameLag <= ONE_SAMPLE_S : detail !== null && detail.title !== null && detail.tone !== null,
@@ -225,7 +225,7 @@ if (import.meta.main) {
           : `its category ${needleCategory === null ? '(none in the sample)' : `"${needleCategory}"`}: ${tileLag === null ? 'its tile never lit' : `tile lit ${tileLag} s after its alert ("${litTile(after(needleAlert.raisedMs).find(poll => litTile(poll) !== undefined)!)!.title}")`}`,
       },
       { id: 'expiry', release: 'R2', pass: sawAggregate && expiryLag !== null && expiryLag <= ONE_SAMPLE_S, detail: !sawAggregate ? 'no expected aggregate row or band count was ever shown' : `window ends ${new Date(expiryAt).toISOString().slice(11, 19)}; expected ${countBefore ?? '?'} before (gathered by ${gatheredBy}); an SG low-low ${expiryLag === null ? 'never left it' : `left it ${expiryLag} s after`}` },
-      { id: 'coverage', release: 'R2', pass: null, detail: unitCoverage === null ? `coverage.ts failed: ${coverage.stderr.toString().slice(0, 200)}` : `${unitCoverage.alerts} alerts on ${plantId}: ${unitCoverage.expected.count} (${unitCoverage.expected.share} %) expected after a first-out by the Pack's rule, ${unitCoverage.noObservable.count} (${unitCoverage.noObservable.share} %) name no observable; the display's sample marks ${marked.length} of ${sampleRows.length} rows expected` },
+      { id: 'coverage', release: 'R2', pass: null, detail: unitCoverage === null ? `coverage.ts failed: ${coverage.stderr.toString().slice(0, 200)}` : `${unitCoverage.alerts} alerts on ${plantId}: ${unitCoverage.expected.count} (${unitCoverage.expected.share} %) expected after a first-out by the plugin's rule, ${unitCoverage.noObservable.count} (${unitCoverage.noObservable.share} %) name no observable; the display's sample marks ${marked.length} of ${sampleRows.length} rows expected` },
     ]
     const result = {
       label, origin, from, copy, size, inject: inject ?? null, events: { playSim: new Date(playSim).toISOString(), upset: upsetMs && new Date(upsetMs).toISOString(), firstOut: firstOutMs && new Date(firstOutMs).toISOString(), needleAlert, expiryAt: new Date(expiryAt).toISOString() },

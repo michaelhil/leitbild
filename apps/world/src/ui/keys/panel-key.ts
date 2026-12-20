@@ -1,6 +1,6 @@
 /**
  * A key as the World key router hands it to the open surface panel. It names
- * no browser type, so Pack code that answers keys can be typechecked and run
+ * no browser type, so plugin code that answers keys can be typechecked and run
  * without a DOM.
  */
 export interface PanelKey {

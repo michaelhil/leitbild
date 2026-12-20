@@ -1,5 +1,5 @@
-// A paused fixture-Pack scene as the composer reads it (architecture A2–A6 tests): the fixture Pack is the stand-in for
-// a Pack World knows nothing about; its units declare speed and status on an engine fed from a tank.
+// A paused fixture-plugin scene as the composer reads it (architecture A2–A6 tests): the fixture plugin is the stand-in for
+// a plugin World knows nothing about; its units declare speed and status on an engine fed from a tank.
 import { displaySceneOf } from '../../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../../src/core/model/index.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'

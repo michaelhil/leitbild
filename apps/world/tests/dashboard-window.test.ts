@@ -28,8 +28,8 @@ const read = (path: string): string => readFileSync(join(src, path), 'utf8')
 const workspaceId = '61ae04b5-ce61-40d6-b7d3-44c0bdf30753'
 const sceneId = 'scene-1'
 const assets: ReadonlyArray<DeckAsset> = [
-  { objectId: 'plant-u1' as ObjectId, packId: 'process-plant', label: 'Unit 1' },
-  { objectId: 'plant-u2' as ObjectId, packId: 'process-plant', label: 'Unit 2' },
+  { objectId: 'plant-u1' as ObjectId, pluginId: 'process-plant', label: 'Unit 1' },
+  { objectId: 'plant-u2' as ObjectId, pluginId: 'process-plant', label: 'Unit 2' },
 ]
 const collections = [{ category: 'units', label: 'Units', count: 2 }]
 const dashboard = (): EmbeddedViewEnvelope => dashboardEnvelope({ workspaceId, sceneId: sceneId, title: 'Dashboard', state: { scope: 'scene', collections } })
@@ -100,7 +100,7 @@ describe('the run frame: W2\'s counts and tiles, sampled live, within 30 % of th
   test('under its tiles the frame\'s list may keep one line: it says "+N more" alone, no row cut beside it', () => {
     const at = '2026-07-12T04:00:00.000Z'
     const row = (id: string, expected: boolean): AlertRow => ({
-      key: `u|${id}`, objectId: 'u' as ObjectId, objectLabel: 'U', packId: 'p', categoryId: 'c', group: { objectId: 'u' as ObjectId }, priority: 'alarm', state: 'active-unack', raised: { at: at as never, clock: 'simulation' },
+      key: `u|${id}`, objectId: 'u' as ObjectId, objectLabel: 'U', pluginId: 'p', categoryId: 'c', group: { objectId: 'u' as ObjectId }, priority: 'alarm', state: 'active-unack', raised: { at: at as never, clock: 'simulation' },
       alert: alertStateSchema.parse({ id, kind: 'test', severity: 'critical', message: id, raisedAt: at, acknowledged: false, clock: 'simulation', priority: 'alarm' }),
       ...(expected ? { expected: { after: 'TRIP' } } : {}),
     })

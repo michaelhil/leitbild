@@ -3,7 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
 import { idSchema, nowIso } from '../model/index.ts'
-import type { PackRuntimeStateStore } from '../../simulation/protocol.ts'
+import type { PluginRuntimeStateStore } from '../../simulation/protocol.ts'
 
 const persistedRuntimeStateSchema = z.object({
   schemaVersion: z.literal(1),
@@ -22,7 +22,7 @@ interface PersistedRuntimeState {
 export const createJsonRuntimeStateStore = (config: {
   readonly runtimeId: string
   readonly path: string
-}): PackRuntimeStateStore => {
+}): PluginRuntimeStateStore => {
   const load = async (): Promise<unknown | null> => {
     let raw: string
     try {

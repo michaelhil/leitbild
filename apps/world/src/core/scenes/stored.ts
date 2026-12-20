@@ -43,9 +43,9 @@ const beganShape = z.object({
   at: z.string().datetime({ offset: true }),
   compiled: compiledSceneSchema,
   digest: z.string().regex(/^[a-f0-9]{64}$/),
-  packs: z.array(z.object({ id: z.string().min(1), version: semanticVersionSchema }).strict()),
+  plugins: z.array(z.object({ id: z.string().min(1), version: semanticVersionSchema }).strict()),
   engines: z.array(z.object({
-    id: z.string().min(1), version: semanticVersionSchema, packId: z.string().min(1), clock: z.enum(['simulation', 'live', 'none']),
+    id: z.string().min(1), version: semanticVersionSchema, pluginId: z.string().min(1), clock: z.enum(['simulation', 'live', 'none']),
   }).strict()),
   epoch: z.string().uuid(),
 }).strict()

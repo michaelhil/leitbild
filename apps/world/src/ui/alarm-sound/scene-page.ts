@@ -18,7 +18,7 @@ export const ALARM_MUTE_STORAGE_KEY = 'leitbild.alarm-sound.muted'
 const SAMPLE_EVERY_MS = 1_000
 
 export interface PageAlarmSound {
-  /** The alert rows of the Packs that annunciate audibly, and whether the scene has any object of such a Pack at all. */
+  /** The alert rows of the plugins that annunciate audibly, and whether the scene has any object of such a plugin at all. */
   readonly update: (rows: ReadonlyArray<AlertRow>, annunciates: boolean) => void
   readonly rest: (resting: boolean) => void
   readonly press: () => void
@@ -94,7 +94,7 @@ export const startPageAlarmSound = (config: { readonly workspaceId: string; read
     later: (callback, ms) => { const id = window.setTimeout(callback, ms); return () => window.clearTimeout(id) },
   })
   // Any press or key on the page of a scene that annunciates lets a browser that waits for one (Safari, a framed screen)
-  // start the page's sound; a scene whose Packs sound nothing makes none.
+  // start the page's sound; a scene whose plugins sound nothing makes none.
   let annunciates = false
   const gesture = (): void => { if (annunciates) sound.gesture() }
   window.addEventListener('pointerdown', gesture, { capture: true })

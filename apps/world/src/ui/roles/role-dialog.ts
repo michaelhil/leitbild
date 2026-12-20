@@ -4,13 +4,13 @@ import { sameRoleSet } from './role-session.ts'
 
 /**
  * The role dialog's interaction logic, free of the DOM: the Groups dialog of
- * owner amendment A9, generic over any Pack's roles. It opens when a screen
+ * owner amendment A9, generic over any plugin's roles. It opens when a screen
  * joins a scene that declares roles and from the role bar.
  *
  * - A tree lists the roles that carry a category under their category, each
  *   with two boxes. **Control** holds the role: the screen's role set, which
  *   the scene enforces with union semantics. **See** is this tab's display
- *   filter, which no server reads; a Pack may hide its own objects of unseen
+ *   filter, which no server reads; a plugin may hide its own objects of unseen
  *   roles. Control implies See: ticking Control ticks See, and unticking See
  *   unticks Control. See is per role: an unseen role's objects stay hidden
  *   even when another held role commands them.
@@ -112,9 +112,9 @@ export const hiddenOnceHeld = (hidden: ReadonlyArray<string>, held: ReadonlyArra
   hidden.filter(roleId => !held.includes(roleId))
 
 /**
- * The roles a screen shows, for Pack views: every declared role but the
+ * The roles a screen shows, for plugin views: every declared role but the
  * unseen ones, and always the roles it holds, since Control implies See.
- * Seeing is per role, not per object: a Pack hides the objects of an unseen
+ * Seeing is per role, not per object: a plugin hides the objects of an unseen
  * role even when another held role commands them.
  */
 export const seenRoleIdsFor = (declaration: SceneRoles, held: ReadonlyArray<string>, hidden: ReadonlyArray<string>): ReadonlyArray<string> =>

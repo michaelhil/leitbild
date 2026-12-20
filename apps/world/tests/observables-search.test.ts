@@ -6,14 +6,14 @@ import { type ActorId } from '../src/core/model/index.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { resolveName, searchObservables } from '../src/features/displays/observation/search.ts'
 import type { ObservationDeclaration } from '../src/core/observation/capabilities.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
-import { createFixtureObject } from './fixtures/fixture-pack.ts'
+import { createFixtureObject } from './fixtures/fixture-plugin.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createRoleSceneWorkspaces, roleScenePacks } from './fixtures/role-scenes.ts'
+import { createRoleSceneWorkspaces, roleScenePlugins } from './fixtures/role-scenes.ts'
 import { sceneOf } from './fixtures/scene.ts'
 
-// world.scene.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
+// world.scene.observables.search (architecture A4, R23): every plugin's observables, elements and objects,
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
 
 const written = sceneOf({ id: 'search-run', label: 'Search scene', parts: {
@@ -41,7 +41,7 @@ const search = async (queries: ReadonlyArray<Record<string, string>>, kind: 'ai'
 const top = async (text: string, extra: Record<string, string> = {}) => (await search([{ text, ...extra }])).result.results[0]
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePacks, [written]))
+  ({ workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePlugins, [written]))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   scene = await workspaces.getLoaded(workspaceId)!.scenes.create({ preparedId: 'search-run' })
 })
@@ -62,7 +62,7 @@ describe('observables search', () => {
   test('every match names its ref, tag, element and object as declared (R23)', async () => {
     const [match] = (await top('Kjølberg speed')).matches
     expect(match).toMatchObject({ kind: 'observable', ref: 'kjolberg#speed', objectId: 'kjolberg', tag: 'SPD', element: { id: 'engine', class: 'mover' },
-      label: 'Kjølberg · Kjølberg speed', pack: 'fixture', category: 'units', quantity: 'speed', unit: 'm/s', recorded: false })
+      label: 'Kjølberg · Kjølberg speed', plugin: 'fixture', category: 'units', quantity: 'speed', unit: 'm/s', recorded: false })
     const engine = (await top('Kjølberg engine')).matches
     expect(engine[0]).toMatchObject({ kind: 'element', objectId: 'kjolberg', element: { id: 'engine', class: 'mover' } })
     expect(engine.some((entry: { ref?: string }) => entry.ref === 'kjolberg#speed')).toBe(true)
@@ -85,7 +85,7 @@ describe('observables search', () => {
     expect(partial[0].score).toBeLessThan(1)
   })
 
-  test('a bare object id lists the object, then its values in the Pack\'s lead order', async () => {
+  test('a bare object id lists the object, then its values in the plugin\'s lead order', async () => {
     const matches = (await top('asgard')).matches
     expect(matches.slice(0, 3).map((entry: { kind: string; ref?: string }) => entry.ref ?? entry.kind)).toEqual(['object', 'asgard#speed', 'asgard#status'])
   })
@@ -95,20 +95,20 @@ describe('observables search', () => {
     expect((await top('pickup', { category: 'units' })).matches).toEqual([])
   })
 
-  test('suggests each Pack\'s nearest names when nothing matches fully', async () => {
+  test('suggests each plugin\'s nearest names when nothing matches fully', async () => {
     const result = await top('Kjalberg spead')
-    expect(result.didYouMean).toEqual([{ pack: 'fixture', suggestions: expect.arrayContaining(['Kjølberg speed']) }])
+    expect(result.didYouMean).toEqual([{ plugin: 'fixture', suggestions: expect.arrayContaining(['Kjølberg speed']) }])
     expect((await top('Kjølberg speed')).didYouMean).toBeUndefined()
   })
 
-  test('refuses a Pack id as an object with its categories, and an unknown object', async () => {
-    expect((await top('speed', { objectId: 'fixture' })).refused).toMatchObject({ code: 'pack_is_not_an_object', categories: ['units', 'tasks', 'sites'] })
+  test('refuses a plugin id as an object with its categories, and an unknown object', async () => {
+    expect((await top('speed', { objectId: 'fixture' })).refused).toMatchObject({ code: 'plugin_is_not_an_object', categories: ['units', 'tasks', 'sites'] })
     expect((await top('speed', { objectId: 'unit-nowhere' })).refused).toMatchObject({ code: 'unknown_object' })
   })
 
   test('resolveName gives compose one ref for a qualified name and the lead for a bare object id, within its subjects', async () => {
     const person = { id: 'actor:human:resolve' as ActorId, label: 'Resolve', role: 'operator' as const }
-    const searchScene = { objects: scene.snapshot().objects, packs: scene.packs(), port: scene.observations(person) }
+    const searchScene = { objects: scene.snapshot().objects, plugins: scene.plugins(), port: scene.observations(person) }
     expect(await resolveName(searchScene, 'kjolberg#SPD')).toEqual(['kjolberg#speed'])
     expect(await resolveName(searchScene, 'Åsgård#status')).toEqual(['asgard#status'])
     expect(await resolveName(searchScene, 'aeroy')).toEqual(['aeroy#speed', 'aeroy#status'])
@@ -121,11 +121,11 @@ describe('observables search', () => {
 // abbreviation ("Søa" for "Skogssäter", "SG" for "Skagerrak"), and an entry's object label inflated its share.
 describe('ranking against a grid and a plant', () => {
   const at = '2026-01-01T08:00:00.000Z' as never
-  const object = (id: string, label: string, packId: string) => ({ ...createFixtureObject({ type: 'site', id: id as never, label, position: [10, 59] }, { at, objectById: () => undefined }), packId: packId as never })
-  const pack = (id: string) => ({ descriptor: { id, name: id }, presentation: {
+  const object = (id: string, label: string, pluginId: string) => ({ ...createFixtureObject({ type: 'site', id: id as never, label, position: [10, 59] }, { at, objectById: () => undefined }), pluginId: pluginId as never })
+  const plugin = (id: string) => ({ descriptor: { id, name: id }, presentation: {
     categories: [{ id: `${id}-objects`, label: `${id} objects`, emptyLabel: 'none', matches: () => true }],
     presentObject: () => ({ categoryId: `${id}-objects`, icon: 'i', color: '#000', summary: '', fields: [] }),
-  } }) as unknown as WorldPack
+  } }) as unknown as WorldPlugin
   const observable = (ref: string, label: string, quantity: string, unit: string, element?: string, tag?: string) =>
     ({ ref, label, quantity, unit, valueType: 'number', thresholds: [], series: null, ...(element ? { element } : {}), ...(tag ? { tag } : {}) })
   const declarations: Record<string, ObservationDeclaration> = {
@@ -151,7 +151,7 @@ describe('ranking against a grid and a plant', () => {
     read: async () => ({ observations: [], unknown: [], refused: [], leads: [] }),
     topology: async objectId => ({ objectId, refused: { code: 'not_observed', message: 'none' } }),
   }
-  const searchScene = { objects: [object('unit-4', 'Halden Unit 4', 'plant'), object('grid-test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
+  const searchScene = { objects: [object('unit-4', 'Halden Unit 4', 'plant'), object('grid-test', 'Grid', 'grid')], plugins: [plugin('plant'), plugin('grid')], port }
   const first = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches[0]
   // What matched every query word: the false matches the T11 run found were full matches.
   const full = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches.filter(match => match.score >= 2).map(match => match.ref ?? match.element?.id ?? match.objectId)

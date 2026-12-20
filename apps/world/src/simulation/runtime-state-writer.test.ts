@@ -8,7 +8,7 @@ test('runtime state writer drains once on close and cannot recreate state later'
     store: { load: async () => null, save: async state => { saved.push(state as number) } },
     readState: () => value,
     delayMs: 10,
-    label: 'test-pack',
+    label: 'test-plugin',
   })
   writer.scheduleSave()
   value = 2

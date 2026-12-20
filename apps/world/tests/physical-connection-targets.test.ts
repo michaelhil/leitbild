@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
 import { describeProcessPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
 import { physicalDesignTargets } from '../src/packs/physical-layout/targets.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 
 test('physical Designs opt into exact owner graph connections without changing retained component-only coverage', async () => {
-  const compiled = await compileScene(sceneOf({ id: 'targets-test', parts: { 'targets': plantAt('Targets', 11.47, 59.087) } }), [processPlantPack], { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScene(sceneOf({ id: 'targets-test', parts: { 'targets': plantAt('Targets', 11.47, 59.087) } }), [processPlantPlugin], { routing: createDirectRoutingAdapter() })
   const owner = compiled.initialObjects.find(object => object.id === 'targets')!, description = describeProcessPlantPhysicalTargets(owner)
   expect(physicalDesignTargets(description, false)).toBe(description.subjects)
   const all = physicalDesignTargets(description, true)

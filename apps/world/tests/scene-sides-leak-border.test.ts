@@ -17,13 +17,13 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { fieldworkCommandIds } from '../src/packs/fieldwork/capabilities.ts'
 import { createFieldworkSidedRuntimeAdapter } from '../src/packs/fieldwork/fixtures/sided-scene.ts'
-import { fieldworkPack } from '../src/packs/fieldwork/pack.ts'
+import { fieldworkPlugin } from '../src/packs/fieldwork/plugin.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
-const borderPacks = [fieldworkPack]
+const borderPlugins = [fieldworkPlugin]
 
 /** A group is configuration in the engine's words: it keeps its id. */
 const isGroup = (thing: Thing): boolean => thing.is === 'group'
@@ -77,7 +77,7 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
   const nonce = crypto.randomUUID().slice(0, 8)
   const scene = withNonce(source, nonce)
   /** The scene's roles: the declared Controller and the role each group derives, as compile merges them. */
-  const compiled = await compileScene(scene, borderPacks, { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScene(scene, borderPlugins, { routing: createDirectRoutingAdapter() })
   const roles = compiled.roles ?? []
   const declaration: SceneRoles = { roles, presets: compiled.rolePresets ?? [], sides: compiled.sides ?? [] }
   const [blueSide, redSide] = (compiled.sides ?? []).map(side => side.id) as [string, string]
@@ -119,7 +119,7 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
     const sent = await dispatchAs(red)
     await barrier(red, blue, controller)
     const busy = new Set((red.stores?.objects ?? []).flatMap(object => {
-      const data = object.packData as { readonly type?: string; readonly taskId?: string }
+      const data = object.pluginData as { readonly type?: string; readonly taskId?: string }
       return fieldworkType(object) === 'unit' && data.taskId !== undefined ? [object.id] : []
     }))
     const shooter = (red.stores?.objects ?? []).find(object => fieldworkType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('red-tank'))
@@ -132,7 +132,7 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
 
   describe(`the wire oracle on ${source.arranged.id}`, () => {
     beforeAll(async () => {
-      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createFieldworkSidedRuntimeAdapter()], preparedId: scene.arranged.id })
+      await oracle.open({ plugins: borderPlugins, scenes: [scene], runtimeAdapters: [createFieldworkSidedRuntimeAdapter()], preparedId: scene.arranged.id })
     })
 
     afterAll(async () => { await oracle.close() })
@@ -219,7 +219,7 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
         expect(tracks.length).toBeGreaterThan(0)
         for (const track of tracks) {
           expect({ id: track.id, audience: track.audience, provenance: track.provenance, alerts: track.alerts }).toEqual({ id: track.id, audience: [side], provenance: { source: 'simulator' }, alerts: [] })
-          expect([track.id, Object.keys(track.packData as object).filter(key => !['type', 'tier', 'fix', 'identity'].includes(key))]).toEqual([track.id, []])
+          expect([track.id, Object.keys(track.pluginData as object).filter(key => !['type', 'tier', 'fix', 'identity'].includes(key))]).toEqual([track.id, []])
           expect([track.id, ['tasking', 'telemetry', 'context'].filter(key => key in track)]).toEqual([track.id, []])
         }
         expect((screen.stores?.objects ?? []).filter(object => fieldworkType(object) === 'track-index')).toEqual([])

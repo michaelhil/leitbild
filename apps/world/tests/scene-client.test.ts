@@ -73,7 +73,7 @@ describe('scene client', () => {
     })
   })
 
-  test('returns the direct result of a query Capability without rebuilding a Pack envelope', async () => {
+  test('returns the direct result of a query Capability without rebuilding a plugin envelope', async () => {
     let recordedBody = ''
     installFetch((input, init) => {
       expect(String(input)).toBe(`${apiPrefix}/scenes/scene-test/capabilities/world.weather.map-features/invoke`)
@@ -110,9 +110,9 @@ describe('scene client', () => {
   })
 
   test('reads one object as the scene holds it through the read-object Capability, validated', async () => {
-    const object = { id: 'layout-one', label: 'Layout', kind: 'facility', packId: 'physical-layout', lifecycle: 'active', revision: 0, spatial: { frame: { kind: 'wgs84' } },
+    const object = { id: 'layout-one', label: 'Layout', kind: 'facility', pluginId: 'physical-layout', lifecycle: 'active', revision: 0, spatial: { frame: { kind: 'wgs84' } },
       operational: { status: 'available', priority: 'normal', mode: 'simulated' }, alerts: [], provenance: { source: 'import' },
-      timestamps: { createdAt: '2026-01-01T10:00:00.000Z', updatedAt: '2026-01-01T10:00:00.000Z' }, packData: { retained: true } }
+      timestamps: { createdAt: '2026-01-01T10:00:00.000Z', updatedAt: '2026-01-01T10:00:00.000Z' }, pluginData: { retained: true } }
     let answer: unknown = object
     const calls: Array<{ readonly path: string; readonly body: unknown }> = []
     installFetch((input, init) => {

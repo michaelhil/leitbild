@@ -21,7 +21,7 @@ import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * The Fieldwork engine API: pure functions from an engine state to the next
- * state plus the transitions that changed `packData`. Routing is the only
+ * state plus the transitions that changed `pluginData`. Routing is the only
  * port; it is asked before a change is committed. A commit validates the
  * intent again against the state it applies to and accepts only legs routed
  * from that state's positions. Callers serialize calls.
@@ -198,7 +198,7 @@ export const executeIntent = async (state: EngineState, intent: Intent, actor: E
 
 /**
  * Replaces the canonical route impacts on a unit. They set its pace from now
- * on; they are route meaning, not `packData`, so this is no transition.
+ * on; they are route meaning, not `pluginData`, so this is no transition.
  */
 export const setRouteImpacts = (state: EngineState, unitId: string, impacts: ReadonlyArray<RouteImpact>): EngineState => {
   const motion = motionOf(state, unitId)

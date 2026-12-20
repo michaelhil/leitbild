@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { parseGridData } from './data-issues.ts'
 import { gridIdPatterns } from './grid-ids.ts'
 
-// Grid Geometry v1: the Pack-owned map paths of one Grid Model build, generated beside the
+// Grid Geometry v1: the plugin-owned map paths of one Grid Model build, generated beside the
 // model as models/<model-id>.geometry.json, or beside a Model Addition for its own branches.
 // Every path runs from the asset's fromBus to its toBus. Geometry is presentation only: it never
 // enters the model or its digest.

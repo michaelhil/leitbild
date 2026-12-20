@@ -5,7 +5,7 @@ import {
   type OperationalObject,
 } from '../../core/model/index.ts'
 import {
-  weatherPackDataSchema,
+  weatherPluginDataSchema,
   type WeatherArea,
   type WeatherAtmosphere,
   type WeatherAtmospherePatch,
@@ -26,9 +26,9 @@ export interface WeatherInfluenceEntry {
 }
 export const weatherInfluences = (objects: ReadonlyArray<OperationalObject>): ReadonlyArray<WeatherInfluenceEntry> =>
   objects
-    .filter((o) => o.packId === 'weather')
+    .filter((o) => o.pluginId === 'weather')
     .flatMap((object) => {
-      const data = weatherPackDataSchema.parse(object.packData)
+      const data = weatherPluginDataSchema.parse(object.pluginData)
       return data.definition.type === 'weather_area' && data.definition.enabled
         ? [{ objectId: object.id, label: object.label, area: data.definition, startsAt: data.startsAt }]
         : []

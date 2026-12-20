@@ -1,5 +1,5 @@
 // Test-only frozen e61b932b8 native picker before per-entry bounds rejection.
-import type { PackPhysicalScene, PhysicalPlanPrimitive, PhysicalSceneBounds, PhysicalSceneObject } from '../../../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalPlanPrimitive, PhysicalSceneBounds, PhysicalSceneObject } from '../../../src/core/plugins/scene.ts'
 import { physicalPlanPaintCommands, physicalPlanContinuationPaths, physicalPlanTextFrame } from '../../../src/ui/physical-layout/plan-drawing.ts'
 import type { PhysicalPlanPaint } from '../../../src/ui/physical-layout/plan-paint-stream.ts'
 import { physicalScopeRegions } from '../../../src/ui/map/physical-scene/scope-regions.ts'
@@ -8,7 +8,7 @@ import type { PhysicalSceneView } from '../../../src/ui/map/physical-scene/types
 
 export interface PhysicalPlanPickFrame { readonly a: number; readonly b: number; readonly c: number; readonly d: number; readonly e: number; readonly f: number }
 export interface PhysicalPlanPickInput {
-  readonly scene: PackPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
+  readonly scene: PluginPhysicalScene; readonly view: PhysicalSceneView; readonly scopeId: string | null
   readonly frame: PhysicalPlanPickFrame; readonly width: number; readonly height: number; readonly ratio: number; readonly fontFamily: string
 }
 export interface PhysicalPlanInkHit {

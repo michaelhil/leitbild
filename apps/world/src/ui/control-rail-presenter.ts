@@ -1,5 +1,5 @@
 import type { OperationalObject } from '../core/model/index.ts'
-import type { PackObjectField, PackObjectPresentation, PackObjectStatusPresentation } from '../core/packs/protocol.ts'
+import type { PluginObjectField, PluginObjectPresentation, PluginObjectStatusPresentation } from '../core/plugins/protocol.ts'
 import { isIconName, type IconName } from './icons.ts'
 import type { CategoryRow } from './types.ts'
 
@@ -12,9 +12,9 @@ export type FieldVisibilityState = Record<string, ReadonlyArray<string>>
 
 export interface PresentedObjectRow {
   readonly object: OperationalObject
-  readonly presentation: PackObjectPresentation
-  readonly status: PackObjectStatusPresentation
-  readonly visibleFields: ReadonlyArray<PackObjectField>
+  readonly presentation: PluginObjectPresentation
+  readonly status: PluginObjectStatusPresentation
+  readonly visibleFields: ReadonlyArray<PluginObjectField>
   readonly hasNewInfo: boolean
 }
 
@@ -30,8 +30,8 @@ export interface PresentedCategoryRow {
 
 const objectStatus = (
   object: OperationalObject,
-  presentation: PackObjectPresentation,
-): PackObjectStatusPresentation =>
+  presentation: PluginObjectPresentation,
+): PluginObjectStatusPresentation =>
   presentation.status ?? { tone: 'idle', label: object.operational.status, indicator: { shape: 'dot' } }
 
 const categoryIcon = (row: CategoryRow): IconName | null => {
@@ -49,8 +49,8 @@ const visibleFieldsFor = (
 
 const visibleFieldsForObject = (
   selectedFieldKeys: ReadonlyArray<string>,
-  presentation: PackObjectPresentation,
-): ReadonlyArray<PackObjectField> => {
+  presentation: PluginObjectPresentation,
+): ReadonlyArray<PluginObjectField> => {
   if (selectedFieldKeys.length === 0) return []
   const selected = new Set(selectedFieldKeys)
   return presentation.fields.filter(field => selected.has(field.key))
@@ -73,7 +73,7 @@ const fieldOptionsFor = (
 const presentedRowsFor = (config: {
   readonly row: CategoryRow
   readonly visibleFields: ReadonlyArray<string>
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   readonly hasNewInfo: (object: OperationalObject) => boolean
 }): ReadonlyArray<PresentedObjectRow> =>
   config.row.objects.map(object => {
@@ -93,7 +93,7 @@ export const buildPresentedCategoryRows = (config: {
   readonly openFieldCategoryId: string | null
   readonly visibleFieldsByCategory: FieldVisibilityState
   readonly includeRows?: boolean
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   readonly hasNewInfo: (object: OperationalObject) => boolean
   readonly additionalFieldOptionsForCategory?: (row: CategoryRow) => ReadonlyArray<FieldVisibilityOption>
 }): ReadonlyArray<PresentedCategoryRow> =>

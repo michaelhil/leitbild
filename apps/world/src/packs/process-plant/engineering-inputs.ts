@@ -33,7 +33,7 @@ export const readProcessPlantEngineeringInputs = (config: {
     const value = runtime.readVariableSnapshot(binding.path)
     if (typeof value.value !== 'number' || !Number.isFinite(value.value)) return refuse()
     // The pump snapshot's broad flowRate label is refined here by this
-    // profile's exact kg/s measurements; the Pack owns their physical meaning.
+    // profile's exact kg/s measurements; the plugin owns their physical meaning.
     return { id, label: binding.label, quantity: input.profile === 'plant-maintenance' ? 'mass-flow' : value.quantity, unit: binding.unit, value: value.value,
       quality: processPlantSignalQuality(value, { system: plant, runtime }).status === 'good' ? 'good' : 'unknown' }
   })

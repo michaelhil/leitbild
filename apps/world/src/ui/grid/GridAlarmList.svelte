@@ -17,7 +17,7 @@
   interface Props {
     readonly sceneId: SceneId
     readonly gridId: string
-    /** Current Grid object and Pack data revisions; refreshes are event-driven. */
+    /** Current Grid object and plugin data revisions; refreshes are event-driven. */
     readonly refreshRevision: string
     /** Time zone alarm times are shown in. */
     readonly timeZone: string

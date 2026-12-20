@@ -9,11 +9,11 @@ import {
   operationalObjectSchema,
   type ObjectId,
 } from '../src/core/model/index.ts'
-import { fixturePackId } from './fixtures/fixture-pack.ts'
+import { fixturePluginId } from './fixtures/fixture-plugin.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 const fixtureObjects = () =>
-  structuredClone(responseScene.initialObjects.filter(object => object.packId === fixturePackId))
+  structuredClone(responseScene.initialObjects.filter(object => object.pluginId === fixturePluginId))
 
 const unitWithContext = () => {
   const at = nowIso()
@@ -128,9 +128,9 @@ describe('object context, scene, and mission model', () => {
       id: 'scene:oslo-context-basic',
       schemaVersion: 1,
       title: 'Oslo context basic',
-      packs: [fixturePackId],
-      packRuntimes: {},
-      packConfigs: { [fixturePackId]: { adapter: 'fixture.local' } },
+      plugins: [fixturePluginId],
+      pluginRuntimes: {},
+      pluginConfigs: { [fixturePluginId]: { adapter: 'fixture.local' } },
       world: {
         startsAt: nowIso(),
       },

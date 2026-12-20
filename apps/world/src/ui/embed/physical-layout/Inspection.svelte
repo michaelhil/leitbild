@@ -48,7 +48,7 @@
     series: new Map(), now: Date.parse(snapshot.latest.sample.at.at),
   })
   const word = $derived(subject === undefined || parsed === null || snapshot.latest === null ? null : physicalSubjectStatus({
-    subject: { packId: parsed.state.packId, objectId: parsed.state.objectId, elementId: subject.elementId, label: subject.label },
+    subject: { pluginId: parsed.state.pluginId, objectId: parsed.state.objectId, elementId: subject.elementId, label: subject.label },
     values: subject.values, observations: snapshot.latest.sample.observations,
     operation: resolvePhysicalSubjectOperation(subject, snapshot.latest.sample.observations, frozen),
   }, snapshot.latest.sample.alerts, frozen).word)
@@ -134,11 +134,11 @@
   {#if snapshot.phase === 'failed' && snapshot.latest === null}
     <p bind:this={failureElement} class="failure" role="alert">No current owner sample is available. This quick look will retry while visible.</p>
   {:else if parsed.state.delivery !== 'host' || hostAvailableHeight !== null}
-  {#key JSON.stringify([sceneId, parsed.state.objectId, parsed.state.packId, activeElement])}
+  {#key JSON.stringify([sceneId, parsed.state.objectId, parsed.state.pluginId, activeElement])}
   {#if subject === undefined && activeElement !== parsed.state.elementId}
     <!-- A related device is a new exact owner subject, not the housing's
          forwarded readings. One visible on-demand card reads it directly. -->
-    <ElementFaceplate {sceneId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
+    <ElementFaceplate {sceneId} objectId={parsed.state.objectId} pluginId={parsed.state.pluginId} elementId={activeElement}
       name={activeName} title={activeName}
       alerts={snapshot.latest?.sample.alerts ?? []} {frozen} opening={where}
       zoom={1} room={layoutInspectionContentRoom(viewport.width, hostAvailableHeight ?? viewport.height)} anchor={null} item={() => []}
@@ -146,7 +146,7 @@
       onclose={close} ondetail={detail} oninspect={inspect}
       onsize={height => hostMessage({ type: 'world:layout-inspection-size', height: Math.ceil(height + 44 + 2 * FACEPLATE_MARGIN) })} />
   {:else}
-  <Faceplate {sceneId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
+  <Faceplate {sceneId} objectId={parsed.state.objectId} pluginId={parsed.state.pluginId} elementId={activeElement}
     name={subject?.label ?? parsed.state.label} {word} title={subject?.label ?? envelope.title} {readings} {context}
     alerts={snapshot.latest?.sample.alerts ?? []} alertElements={[activeElement]} group={false}
     related={subject === undefined || subject.devices.length === 0 ? null : { heading: 'Devices', entries: subject.devices.map(device => ({ element: device.id, name: device.label })) }}

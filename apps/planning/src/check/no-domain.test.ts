@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 
 // Acceptance row 4: the Supply run is solved by the same core with no domain branch. The core folders may
-// not name a Pack, a flagship item or a Supply-run item in code. Comments and the planner-facing field
+// not name a plugin, a flagship item or a Supply-run item in code. Comments and the planner-facing field
 // descriptions of the published schemas (`.describe(...)`, examples for people) are not code and are left out.
 const root = new URL('..', import.meta.url).pathname
 const folders = ['solve', 'check', 'plan', 'time']
 const domain: ReadonlyArray<readonly [string, RegExp]> = [
-  ['a Pack id', /process-plant|fieldwork/i],
+  ['a plugin id', /process-plant|fieldwork/i],
   ['a flagship item', /\bpwr\b|train-?a\b|\bpumps?\b|\bSW[AB]\b|\bCCW|\bRHR|\bHHSI|\bAFW|cooling|crane|eddy|\bECT\b|contractor|reactor|\bplant\b|feedwater|heat exchanger/i],
   ['a Supply-run item', /\btrucks?\b|payload|depot|sports-hall|field-kitchen|supply-run|\bvehicle/i],
 ]
@@ -31,7 +31,7 @@ describe('no domain code in the core', () => {
       .toBe(true)
     expect(domain.some(([, pattern]) => pattern.test(codeOnly("// the SW A pump\nconst limit = 1\nz.string().describe('tool: crane, truck')")))).toBe(false)
   })
-  test('solve/, check/, plan/ and time/ name no Pack, flagship or Supply-run item in code', async () => {
+  test('solve/, check/, plan/ and time/ name no plugin, flagship or Supply-run item in code', async () => {
     const found: string[] = []
     for (const path of coreFiles()) {
       const code = codeOnly(await Bun.file(`${root}${path}`).text())

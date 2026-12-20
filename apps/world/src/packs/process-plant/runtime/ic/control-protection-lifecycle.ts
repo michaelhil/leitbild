@@ -1,6 +1,6 @@
 import type { AdapterId, SceneId, InteractionSignal, SignalId } from '../../../../core/model/index.ts'
 import { nowIso } from '../../../../core/model/index.ts'
-import type { PackRuntimeEvent } from '../../../../simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../../../../simulation/protocol.ts'
 import type {
   ProcessPlantIcEffect,
   ProcessPlantIcLifecyclePhase,
@@ -105,7 +105,7 @@ export const eventForProcessPlantIcLifecycleTransition = (config: {
   readonly actorId?: string
   readonly clientId?: string
   readonly reason?: string
-}): PackRuntimeEvent => {
+}): PluginRuntimeEvent => {
   const at = nowIso()
   const signal: InteractionSignal = {
     id: signalIdFor(config.plantId, config.rule.id, config.lifecycle.effectId, config.transition, config.elapsedMs),

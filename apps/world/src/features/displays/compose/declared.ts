@@ -1,7 +1,7 @@
 /**
  * What the caller may know of refs and objects (architecture A2): every read
  * goes through the observation port as the caller, so a ref it may not read
- * has no declaration and no value. A Pack that declares an element's
+ * has no declaration and no value. A plugin that declares an element's
  * observables only when asked (a grid's) is asked for the elements whose id
  * the ref carries; its answer confirms the exact ref, never a guess.
  */

@@ -12,7 +12,7 @@ export const sameResource = (left: WorkspaceResourceReference, right: WorkspaceR
 
 /**
  * Whether a scene has roles, as its catalog summary publishes them:
- * those its Definition declares and those a Pack derives at compile, such as
+ * those its Definition declares and those a plugin derives at compile, such as
  * one per group of units, so a Definition declaring only a Controller and
  * groups counts too. Such a scene offers no scene Assistant: every screen of a
  * scene shares one Room, which would carry one side's picture to another, and

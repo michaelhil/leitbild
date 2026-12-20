@@ -1,7 +1,7 @@
 import { recordingSeriesIdFor } from '../../core/model/index.ts'
 import type {
   IsoTimestamp,
-  PackRuntimeRecordingBatch,
+  PluginRuntimeRecordingBatch,
   RecordingProfileDescriptor,
   RecordingSeriesDescriptor,
   SceneRecordingSelection,
@@ -35,7 +35,7 @@ export interface GridRecordingPlan {
   readonly intervalMs: number
   /** Every series described so far; islands that form later add their series when first sampled. */
   readonly descriptors: ReadonlyArray<RecordingSeriesDescriptor>
-  readonly sample: (config: { readonly observedAt: IsoTimestamp; readonly simulationTime: IsoTimestamp }) => PackRuntimeRecordingBatch
+  readonly sample: (config: { readonly observedAt: IsoTimestamp; readonly simulationTime: IsoTimestamp }) => PluginRuntimeRecordingBatch
 }
 
 const profileFor = (profileId: string): RecordingProfileDescriptor => {
@@ -189,7 +189,7 @@ export const createGridRecordingPlan = (config: {
     },
     sample: ({ observedAt, simulationTime }) => {
       const descriptors = addIslandSeries()
-      const samples: PackRuntimeRecordingBatch['samples'][number][] = []
+      const samples: PluginRuntimeRecordingBatch['samples'][number][] = []
       for (const item of plans) {
         const value = item.value()
         if (value === null) continue

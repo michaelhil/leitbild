@@ -12,7 +12,7 @@ import { asksAttention, priorityRank, type AlertRow } from './rows.ts'
 //   priority, is silent (R1: nothing derives a priority from its severity).
 // - One pattern at a time, the worst priority's, so tones never mask each
 //   other (4.2.6.3-7); acknowledging the last sounding alert ends it.
-// - An alarm its Pack declares expected after a first-out, inside its window,
+// - An alarm its plugin declares expected after a first-out, inside its window,
 //   is silent, as it is steady, never flashing, on every display: the sound
 //   follows the flash. Past its window an alarm still standing is news again
 //   and sounds. Whether a row is expected is the annunciated sample's word
@@ -35,7 +35,7 @@ export interface AnnunciatedFact {
 }
 
 export interface AudibleInput {
-  /** The alert rows of the Packs that annunciate audibly, as this page reads them now. */
+  /** The alert rows of the plugins that annunciate audibly, as this page reads them now. */
   readonly rows: ReadonlyArray<AlertRow>
   /** By row key, from the latest annunciated sample; empty before the first. */
   readonly annunciated: ReadonlyMap<string, AnnunciatedFact>

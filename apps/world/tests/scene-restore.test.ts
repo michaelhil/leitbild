@@ -30,9 +30,9 @@ const registryFor = (dataDir: string, workspaceId: WorkspaceId): SceneRegistry =
     dataDir,
     workspaceId,
     preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
   })
 
 // Each object's identity, lifecycle and status as the scene shows it: what a restored scene must give back unchanged.
@@ -91,7 +91,7 @@ describe('T03: saved scenes restore', () => {
     release = registry.acquireLease(sceneId, 'api')
     const snapshot = scene.snapshot()
     expect(states(snapshot.objects)).toEqual(states(saved.snapshot.snapshot.objects))
-    expect(snapshot.objects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
+    expect(snapshot.objects.filter(object => object.pluginId === 'process-plant')).toHaveLength(4)
     expect(snapshot.clock!.currentTime).toBe(saved.execution.execution.currentSimulationTime)
     expect(scene.events().length).toBeGreaterThanOrEqual(saved.events.length)
     expect(snapshot.objects).toEqual(before.objects)

@@ -40,6 +40,6 @@ export const isCapabilityRejection = (error: unknown): error is CapabilityReject
   && capabilityRejectionCodes.includes((error as { code: CapabilityRejectionCode }).code)
 
 /** Caller mistakes are valid runtime interactions. They must be returned to the
- * caller without falsely degrading an otherwise healthy Pack Runtime. */
+ * caller without falsely degrading an otherwise healthy plugin Runtime. */
 export const isExpectedCapabilityRejection = (error: unknown): boolean =>
   error instanceof z.ZodError || isCapabilityRejection(error) || (error instanceof Error && 'code' in error && error.code === 'query_read_scope_unavailable')

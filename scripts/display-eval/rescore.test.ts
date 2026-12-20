@@ -36,7 +36,7 @@ describe('re-scoring a recorded stage with corrected keys', () => {
     expect(rescoreRow(recorded, { ...evalCase, prompt: 'Unit 2: SG B level now?' })).toBeNull()
     expect(rescoreRow(recorded, { ...evalCase, scene: { ...evalCase.scene, advanceMinutes: 4 } })).toBeNull()
     expect(rescoreRow(recorded, { ...evalCase, scene: { ...evalCase.scene, setup: [plantAction('halden-3', 'steam-generator-b-feedwater-runback', { positionPercent: 35 })] } })).toBeNull()
-    expect(rescoreRow(recorded, { ...evalCase, scene: { ...evalCase.scene, scene: 'fixture:integrated-all-packs' } })).toBeNull()
+    expect(rescoreRow(recorded, { ...evalCase, scene: { ...evalCase.scene, scene: 'fixture:integrated-all-plugins' } })).toBeNull()
   })
 
   test('old artifacts without direct receipts or task intent never become successful operation evidence', () => {

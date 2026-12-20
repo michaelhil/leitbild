@@ -116,7 +116,7 @@ describe('a separated boundary bus of a synchronous external system', () => {
     expect(-tieFlowMw).toBeGreaterThan(remainder(run).importMw - 2)
     expect(-tieFlowMw).toBeLessThanOrEqual(remainder(run).importMw)
     expect(largestIslandInjectionSumMw(run.grid)).toBeLessThan(1e-6)
-    const recording = createGridRecordingPlan({ selection: { packId: 'electric-grid', profileId: 'engineering' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
+    const recording = createGridRecordingPlan({ selection: { pluginId: 'electric-grid', profileId: 'engineering' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
     expect(recording.descriptors.filter(descriptor => descriptor.signalId.startsWith('island.')).map(descriptor => descriptor.signalId))
       .toEqual(['frequency', 'energized', 'ac-flow'].map(quantity => `island.${before.islands[0].id}.${quantity}`))
 

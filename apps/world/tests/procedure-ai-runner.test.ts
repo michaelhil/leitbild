@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { procedureRunReadViewSchema, procedureStepReadViewSchema, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const registries: WorldWorkspaceRuntimeRegistry[] = []
 const directories: string[] = []
@@ -87,7 +87,7 @@ const setup = async (sourceCount = 1, preparedId = 'test-plant', secondarySource
   })
   const registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(), procedureSourceService,
+    runtimeAdapters: createTestPluginRuntimeAdapters(), procedureSourceService,
   })
   registries.push(registry)
   const workspaceId = newWorkspaceId()
@@ -95,7 +95,7 @@ const setup = async (sourceCount = 1, preparedId = 'test-plant', secondarySource
   await handleWorldModuleApi(provision, new URL(provision.url), registry)
   const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId })
   await scene.setClock({ paused: true })
-  const plant = scene.snapshot().objects.find(object => object.packId === 'process-plant')!
+  const plant = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!
   return { registry, workspaceId, scene, plantId: plant.id, procedureSourceService }
 }
 
@@ -145,7 +145,7 @@ describe('the AI procedure runner through the World Module API', () => {
       procedures: before.procedures, objects: before.objects })
   })
 
-  test('state-only transition acknowledgement leaves admission, canonical proof and command payload unchanged without post-commit Pack reads', async () => {
+  test('state-only transition acknowledgement leaves admission, canonical proof and command payload unchanged without post-commit plugin reads', async () => {
     const { registry, workspaceId, scene, plantId } = await setup(), invoke = invoker(registry, workspaceId, scene.id)
     const ai = access(workspaceId, { kind: 'ai', id: 'assistant' })
     const started = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId } }, ai)
@@ -233,12 +233,12 @@ describe('the AI procedure runner through the World Module API', () => {
     }
   })
 
-  test('current procedure state reads notes, authority and exact source/proof references without Pack acquisition', async () => {
+  test('current procedure state reads notes, authority and exact source/proof references without plugin acquisition', async () => {
     const { registry, workspaceId, scene, plantId } = await setup(), invoke = invoker(registry, workspaceId, scene.id)
     const ai = access(workspaceId, { kind: 'ai', id: 'assistant' }), human = access(workspaceId, { kind: 'human' })
     const started = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId } }, ai)
     const runId = started.body.result.pinned.runId
-    const packReads = spyOn(scene, 'procedureObservations')
+    const pluginReads = spyOn(scene, 'procedureObservations')
     try {
       const initial = await invoke('world.procedure.run.read', {}, ai)
       expect(initial.status).toBe(200)
@@ -250,7 +250,7 @@ describe('the AI procedure runner through the World Module API', () => {
       expect(humanNote.body.result.step.state).toEqual(snapshot.procedures!.runs.find(row => row.runId === runId)!.stepStates[0])
       expect(humanNote.body.result.run.driver.actorId).toBe('actor:ai:assistant')
       expect(humanNote.body.result.sequence).toBe(snapshot.seq)
-      expect(packReads).not.toHaveBeenCalled()
+      expect(pluginReads).not.toHaveBeenCalled()
       expect(scene.snapshot().procedures).toEqual(snapshot.procedures)
       expect((await invoke('world.procedure.run.drive', { runId, action: 'claim' }, human)).status).toBe(200)
       expect((await invoke('world.procedure.run.read', { runId }, ai)).body.result.run.driver.kind).toBe('person')
@@ -259,20 +259,20 @@ describe('the AI procedure runner through the World Module API', () => {
       expect((await invoke('world.procedure.run.read', { runId }, ai)).body.result.run.driver).toBeUndefined()
       expect((await invoke('world.procedure.run.drive', { runId, action: 'claim' }, ai)).status).toBe(200)
       await invoke('world.procedure.run.transition', { runId, stepId: 'verify-reactor-trip', branchIndex: 0, basis: 'Current positive framework pressure.' }, ai)
-      packReads.mockClear()
+      pluginReads.mockClear()
       const moved = (await invoke('world.procedure.run.read', { runId }, ai)).body.result
       expect(moved.step.definition.input.stepId).toBe('verify-turbine-trip')
       const transferred = (await invoke('world.procedure.run.transition', { runId, stepId: 'verify-turbine-trip', branchIndex: 0, basis: 'Current positive framework pressure.' }, ai)).body.result
-      packReads.mockClear()
+      pluginReads.mockClear()
       const destination = (await invoke('world.procedure.run.read', {}, ai)).body.result
       expect(destination.run.runId).toBe(transferred.next.run.runId)
       expect(destination.step.definition.input).toMatchObject({ sourcePath: 'procedures/ES-0.1.md', stepId: 'monitor' })
       const retained = (await invoke('world.procedure.run.read', { runId }, ai)).body.result
       expect(retained.run.status).toBe('transferred')
       expect(retained.step.state.decision.proof.input).toEqual(JSON.parse(transferred.view.state))
-      expect(packReads).not.toHaveBeenCalled()
+      expect(pluginReads).not.toHaveBeenCalled()
       expect((await invoke('world.procedure.run.read', { runId: 'procedure-run:missing' }, ai)).status).toBe(404)
-    } finally { packReads.mockRestore() }
+    } finally { pluginReads.mockRestore() }
   })
 
   test('current-state snapshot is acquired after source lookup, so concurrent human notes and removals cannot be mislabeled', async () => {
@@ -703,7 +703,7 @@ describe('the AI procedure runner through the World Module API', () => {
       expect(refused.status).toBe(409)
       expect(refused.body.error.message).toContain('A person drives E-0')
     }
-    const otherPlant = scene.snapshot().objects.find(object => object.packId === 'process-plant' && object.id !== plantId)!
+    const otherPlant = scene.snapshot().objects.find(object => object.pluginId === 'process-plant' && object.id !== plantId)!
     expect((await invoke('world.process-plant.control.write', { plantId: otherPlant.id, tagId: 'RX-TRIP-MAN', value: true }, ai)).status).toBe(200)
     expect((await invoke('world.process-plant.control.write', { ...write, value: false }, human)).status).toBe(200)
     const transition = await invoke('world.procedure.run.transition', { runId, stepId: 'verify-reactor-trip', branchIndex: 0,

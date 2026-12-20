@@ -23,14 +23,14 @@ import type { LLMService } from '../../llm/llm-service.ts'
 import { classifyWhisper } from './script-whisper.ts'
 import { renderLivingScript } from './script-render.ts'
 import { SYSTEM_SENDER_ID } from '../types/constants.ts'
-import { effectiveActivePackSet } from '../../packs/activation.ts'
+import { effectiveActivePluginSet } from '../../plugins/activation.ts'
 import { asAIAgent } from '../../agents/shared.ts'
 
 // === Public surface ===
 
 export interface ScriptRunner {
   readonly start: (roomId: string, scriptName: string) => Promise<{ ok: boolean; reason?: string }>
-  // Start with an already-parsed Script object, bypassing the store + pack-
+  // Start with an already-parsed Script object, bypassing the store + plugin-
   // activation gate. The Script must already be parsed (caller's responsibility).
   readonly startWith: (roomId: string, script: Script) => Promise<{ ok: boolean; reason?: string }>
   readonly stop: (roomId: string) => Promise<{ ok: boolean; reason?: string }>
@@ -203,21 +203,21 @@ export const createScriptRunner = (deps: ScriptRunnerDeps): ScriptRunner => {
     const script = system.scriptStore.get(scriptName)
     if (!script) return { ok: false, reason: `script "${scriptName}" not found` }
 
-    // Pack-owned scripts require their owning Pack. Standalone scripts
-    // are authored content and are available without Pack activation.
-    const owningPack = script.pack
-    const active = effectiveActivePackSet(room)
-    if (owningPack !== undefined && !active.has(owningPack)) {
+    // Plugin-owned scripts require their owning plugin. Standalone scripts
+    // are authored content and are available without plugin activation.
+    const owningPlugin = script.plugin
+    const active = effectiveActivePluginSet(room)
+    if (owningPlugin !== undefined && !active.has(owningPlugin)) {
       return {
         ok: false,
-        reason: `script "${scriptName}" belongs to pack "${owningPack}" which is not active in this room`,
+        reason: `script "${scriptName}" belongs to plugin "${owningPlugin}" which is not active in this room`,
       }
     }
 
     return startScriptInternal(roomId, script)
   }
 
-  // Skip-the-store / skip-the-pack-gate variant. The caller already has a
+  // Skip-the-store / skip-the-plugin-gate variant. The caller already has a
   // parsed Script. The room + already-running checks still apply; everything
   // else is the shared internal flow.
   const startWith = async (roomId: string, script: Script): Promise<{ ok: boolean; reason?: string }> => {
@@ -232,7 +232,7 @@ export const createScriptRunner = (deps: ScriptRunnerDeps): ScriptRunner => {
   // Shared body of start / startWith. Caller has already validated:
   //   - room exists
   //   - no run already in this room
-  //   - (start only) script came from store + pack is active
+  //   - (start only) script came from store + plugin is active
   // This function:
   //   - validates cast names not taken
   //   - spawns cast

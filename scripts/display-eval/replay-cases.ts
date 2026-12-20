@@ -2,7 +2,7 @@
  * C): up to five questions per frozen scene (frozen-runs.ts), decided before any
  * replay. Classes and the calls their path takes, the context costing none:
  * - K, vignette, subject known from the scene context: compose → answer (2);
- * - U, names unknown or cross-pack: search → compose → answer (3);
+ * - U, names unknown or cross-plugin: search → compose → answer (3);
  * - N, a sentence answers: answer (1), no display.
  * `views` are the view kinds that answer the question; a composed display
  * matches when one of its views is one of them. */
@@ -53,7 +53,7 @@ export const REPLAY_CASES: ReadonlyArray<ReplayCase> = [
   c('supply-run', 'clinic', 'U', ['values', 'map'], 'Which truck is nearest to the clinic request?'),
   c('supply-run', 'events', 'K', ['events'], 'What has happened in the last ten minutes?'),
 
-  c('integrated-all-packs', 'unit3', 'K', ['values', 'trend'], 'Show me Unit 3 after its loss of offsite power.'),
-  c('integrated-all-packs', 'cross', 'U', ['values', 'trend'], 'Show the Hasle 420/300 kV transformer loading next to the four units\' output.'),
-  c('integrated-all-packs', 'alarms', 'K', ['alerts'], 'Which alarms are active across the scene?'),
+  c('integrated-all-plugins', 'unit3', 'K', ['values', 'trend'], 'Show me Unit 3 after its loss of offsite power.'),
+  c('integrated-all-plugins', 'cross', 'U', ['values', 'trend'], 'Show the Hasle 420/300 kV transformer loading next to the four units\' output.'),
+  c('integrated-all-plugins', 'alarms', 'K', ['alerts'], 'Which alarms are active across the scene?'),
 ]

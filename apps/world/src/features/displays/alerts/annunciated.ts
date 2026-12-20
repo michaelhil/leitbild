@@ -1,19 +1,19 @@
 import type { Annunciation } from '../../../core/observation/annunciation.ts'
 import { simulationMs, type AlertRow } from './rows.ts'
 
-// Alert rows as their Pack annunciates them (plan v5 W2.3–W2.7), per sample from
-// the alert slot's facets and the Pack's static annunciation, nothing stored:
+// Alert rows as their plugin annunciates them (plan v5 W2.3–W2.7), per sample from
+// the alert slot's facets and the plugin's static annunciation, nothing stored:
 // each row's tag, the first-out group it is annunciated in by its label, its
 // category, whether it is on one of its object's own states, whether it is
 // expected after a first-out, and, while unacknowledged, the command a person
-// acknowledges it by, where its Pack declares one for it. An alarm is expected
-// after a first-out group where its Pack declares that group's actuation
+// acknowledges it by, where its plugin declares one for it. An alarm is expected
+// after a first-out group where its plugin declares that group's actuation
 // brings it in (expectedAfter):
 // it is not first out itself, it came in after the group's first-out, or with
 // it on other equipment, within the declared time, and that time has not run
 // out since the first-out, past which one still standing is news again (the
-// Pack's own rule, ic/alarm-philosophy.ts expectedAfterGroup, read there for a
-// value's colour). Words are the Pack's.
+// plugin's own rule, ic/alarm-philosophy.ts expectedAfterGroup, read there for a
+// value's colour). Words are the plugin's.
 
 type Indexed = { readonly alerts: ReadonlyMap<string, Annunciation['alerts'][number]>; readonly groups: ReadonlyMap<string, Annunciation['groups'][number]>; readonly categories: ReadonlyMap<string, { readonly label: string; readonly order: number }> }
 const indexes = new WeakMap<Annunciation, Indexed>()
@@ -44,7 +44,7 @@ export const expectedAfterFirstOut = (row: AlertRow, rows: ReadonlyArray<AlertRo
 }
 
 export interface AnnunciationContext {
-  /** Its object's Pack annunciation; undefined where its Pack declares none. */
+  /** Its object's plugin annunciation; undefined where its plugin declares none. */
   readonly annunciation: (objectId: string) => Annunciation | undefined
   /** Every alert row of the object, where its first-outs are. */
   readonly objectRows: (objectId: string) => ReadonlyArray<AlertRow>
@@ -54,7 +54,7 @@ export interface AnnunciationContext {
   readonly nowMs: number | null
 }
 
-/** The rows as their Pack annunciates them now. */
+/** The rows as their plugin annunciates them now. */
 export const annunciatedRows = (rows: ReadonlyArray<AlertRow>, context: AnnunciationContext): ReadonlyArray<AlertRow> => rows.map(row => {
   const declared = context.annunciation(row.objectId)
   const index = declared === undefined ? undefined : indexOf(declared)

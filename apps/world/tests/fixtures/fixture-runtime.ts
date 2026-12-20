@@ -1,4 +1,4 @@
-// The fixture Pack's local runtime: real commands, queries, motion and
+// The fixture plugin's local runtime: real commands, queries, motion and
 // recording on the scene clock, kept small enough to read in one sitting.
 import { z } from 'zod'
 import {
@@ -16,7 +16,7 @@ import {
   type IsoTimestamp,
   type ObjectId,
   type OperationalObject,
-  type PackRuntimeRecordingBatch,
+  type PluginRuntimeRecordingBatch,
   type RecordingSeriesDescriptor,
   type SceneViewer,
   type SceneRecordingSelection,
@@ -26,11 +26,11 @@ import type { Observation } from '../../src/core/observation/model.ts'
 import type { TopologyGraph } from '../../src/core/observation/topology.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../../src/simulation/capabilities.ts'
 import type {
-  PackRuntimeAdapter,
-  PackRuntimeEvent,
-  PackRuntimeEventHandler,
-  PackRuntimeEventHistory,
-  PackRuntimeRealtimeMessage,
+  PluginRuntimeAdapter,
+  PluginRuntimeEvent,
+  PluginRuntimeEventHandler,
+  PluginRuntimeEventHistory,
+  PluginRuntimeRealtimeMessage,
 } from '../../src/simulation/protocol.ts'
 import {
   createFixtureObject,
@@ -39,12 +39,12 @@ import {
   fixtureDataOf,
   fixtureItemSchema,
   fixtureObservationIds,
-  fixturePackId,
+  fixturePluginId,
   fixtureRecordingProfiles,
   fixtureRuntimeId,
   prioritySchema,
   type FixtureData,
-} from './fixture-pack.ts'
+} from './fixture-plugin.ts'
 
 export { fixtureCommandIds }
 export const fixtureQueryIds = { state: 'world.fixture.state', object: 'world.fixture.object', viewer: 'world.fixture.viewer' } as const
@@ -164,7 +164,7 @@ const checkpointSchema = z.object({ nextRecordingAt: isoTimestampSchema.nullable
 
 interface Change {
   readonly object: OperationalObject
-  readonly history: PackRuntimeEventHistory
+  readonly history: PluginRuntimeEventHistory
 }
 
 const pointOf = (object: OperationalObject): GeoJsonPoint => {
@@ -174,7 +174,7 @@ const pointOf = (object: OperationalObject): GeoJsonPoint => {
 }
 
 const validated = (object: OperationalObject): OperationalObject => {
-  if (object.packId !== fixturePackId) throw new Error(`${object.id} is not a fixture object`)
+  if (object.pluginId !== fixturePluginId) throw new Error(`${object.id} is not a fixture object`)
   fixtureDataOf(object)
   pointOf(object)
   return object
@@ -184,7 +184,7 @@ const revise = (object: OperationalObject, patch: {
   readonly status?: string
   readonly point?: GeoJsonPoint
   readonly speedMps?: number
-  readonly packData?: FixtureData
+  readonly pluginData?: FixtureData
 }): OperationalObject => {
   const at = nowIso()
   const position = object.spatial.position!
@@ -197,7 +197,7 @@ const revise = (object: OperationalObject, patch: {
       ...object.spatial,
       position: { ...position, point: patch.point ?? position.point, ...(patch.speedMps === undefined ? {} : { speedMps: patch.speedMps }), observedAt: at },
     } : object.spatial,
-    packData: patch.packData ?? object.packData,
+    pluginData: patch.pluginData ?? object.pluginData,
     timestamps: { ...object.timestamps, updatedAt: at },
   }
 }
@@ -215,7 +215,7 @@ const stateOf = (objects: ReadonlyArray<OperationalObject>): z.infer<typeof stat
 /** The refusal convention: `<code>: <message>`, never naming what the viewer cannot see. */
 const refusal = (code: string, message: string): Error => new Error(`${code}: ${message}`)
 
-/** A role-aware Pack answers only within the stamped viewer's picture; without a viewer it sees everything. */
+/** A role-aware plugin answers only within the stamped viewer's picture; without a viewer it sees everything. */
 const inPicture = (object: { readonly audience?: OperationalObject['audience'] }, viewer: SceneViewer | undefined): boolean =>
   viewer === undefined || audienceVisibleTo(object.audience, viewer.sees)
 
@@ -225,7 +225,7 @@ const createRecorder = (selection: SceneRecordingSelection, startsAtMs: number) 
   const described = new Set<string>()
   return {
     intervalMs: selection.intervalMs ?? profile.defaultIntervalMs,
-    sample: (objects: ReadonlyArray<OperationalObject>, simulationMs: number): PackRuntimeRecordingBatch => {
+    sample: (objects: ReadonlyArray<OperationalObject>, simulationMs: number): PluginRuntimeRecordingBatch => {
       const descriptors: RecordingSeriesDescriptor[] = []
       const observedAt = nowIso()
       const simulationTime = new Date(simulationMs).toISOString() as IsoTimestamp
@@ -242,10 +242,10 @@ const createRecorder = (selection: SceneRecordingSelection, startsAtMs: number) 
   }
 }
 
-export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
+export const createFixturePluginRuntimeAdapter = (): PluginRuntimeAdapter => ({
   id: fixtureRuntimeId,
   version: '1.0.0',
-  packId: fixturePackId,
+  pluginId: fixturePluginId,
   clock: 'simulation',
   capabilities,
   requiredQueries: runtimeConfig => fixtureConfigSchema.parse(runtimeConfig).requiredQueries,
@@ -253,10 +253,10 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
     const sceneClock = config.sceneClock
     if (!sceneClock) throw new Error('The fixture runtime runs only on its scene clock')
     const objects = new Map((config.initialObjects ?? config.scene.initialObjects)
-      .filter(object => object.packId === fixturePackId)
+      .filter(object => object.pluginId === fixturePluginId)
       .map(object => [object.id, validated(object)]))
     const objectById = (id: ObjectId): OperationalObject | undefined => objects.get(id) ?? config.objectById?.(id)
-    const handlers = new Set<PackRuntimeEventHandler>()
+    const handlers = new Set<PluginRuntimeEventHandler>()
     const recorder = config.recording ? createRecorder(config.recording, Date.parse(config.scene.world.startsAt)) : null
     const authority = fixtureConfigSchema.parse(config.scene.runtimeConfig).authority
     const store = config.runtimeStateStore
@@ -277,10 +277,10 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
     const commit = (changes: ReadonlyArray<Change>): void => {
       for (const { object } of changes) objects.set(object.id, object)
     }
-    const emit = (changes: ReadonlyArray<Change>, recording?: PackRuntimeRecordingBatch, realtimeMessages?: ReadonlyArray<PackRuntimeRealtimeMessage>): void => {
+    const emit = (changes: ReadonlyArray<Change>, recording?: PluginRuntimeRecordingBatch, realtimeMessages?: ReadonlyArray<PluginRuntimeRealtimeMessage>): void => {
       if (changes.length === 0 && recording === undefined && realtimeMessages === undefined) return
       const at = nowIso()
-      const events: PackRuntimeEvent[] = changes.map(({ object, history }) =>
+      const events: PluginRuntimeEvent[] = changes.map(({ object, history }) =>
         ({ type: 'object.upserted', object, history, at, provenance: object.provenance }))
       for (const handler of handlers) {
         handler({ type: 'event.emission', runtimeId: fixtureRuntimeId, emittedAt: at, events, ...(recording ? { recording } : {}), ...(realtimeMessages ? { realtimeMessages } : {}) })
@@ -327,7 +327,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       const changes = [...objects.values()].flatMap(object => step(object, seconds))
       simulationMs = targetMs
       commit(changes)
-      let recording: PackRuntimeRecordingBatch | undefined
+      let recording: PluginRuntimeRecordingBatch | undefined
       if (recorder && simulationMs >= nextRecordingMs) {
         recording = recorder.sample([...objects.values()], simulationMs)
         nextRecordingMs = simulationMs + recorder.intervalMs
@@ -357,14 +357,14 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
         if (unit.data.taskId !== undefined) throw new Error(`${unitId} is already assigned to ${unit.data.taskId}`)
         if (task.data.unitId !== undefined) throw new Error(`${taskId} already has unit ${task.data.unitId}`)
         return [
-          { object: revise(unit.object, { status: 'en_route', speedMps: unit.data.speedMps, packData: { ...unit.data, taskId } }), history: 'record' },
-          { object: revise(task.object, { status: 'assigned', packData: { ...task.data, unitId } }), history: 'record' },
+          { object: revise(unit.object, { status: 'en_route', speedMps: unit.data.speedMps, pluginData: { ...unit.data, taskId } }), history: 'record' },
+          { object: revise(task.object, { status: 'assigned', pluginData: { ...task.data, unitId } }), history: 'record' },
         ]
       }
       if (command.kind === fixtureCommandIds.setPriority) {
         const { taskId, priority } = setPriorityInput.parse(command.payload)
         const task = typed(taskId, 'task', viewer)
-        return [{ object: revise(task.object, { packData: { ...task.data, priority } }), history: 'record' }]
+        return [{ object: revise(task.object, { pluginData: { ...task.data, priority } }), history: 'record' }]
       }
       throw new Error(`Unsupported fixture command: ${command.kind}`)
     }
@@ -444,7 +444,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       },
       validateObjectDeletion: (objectId, candidates) => {
         for (const object of candidates) {
-          if (object.packId !== fixturePackId) continue
+          if (object.pluginId !== fixturePluginId) continue
           const data = fixtureDataOf(object)
           if (data.type === 'unit' && data.taskId !== undefined && (object.id === objectId || data.taskId === objectId)) {
             throw new Error(`Cannot delete ${objectId}: ${object.label} is assigned to ${data.taskId}`)
@@ -454,7 +454,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       observeCommittedEvents: async events => {
         for (const event of events) {
           if (event.type === 'object.deleted') objects.delete(event.objectId)
-          if (event.type === 'object.upserted' && event.object.packId === fixturePackId) {
+          if (event.type === 'object.upserted' && event.object.pluginId === fixturePluginId) {
             const current = objects.get(event.object.id)
             if (!current || current.revision < event.object.revision) objects.set(event.object.id, validated(event.object))
           }

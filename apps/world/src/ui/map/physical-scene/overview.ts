@@ -1,5 +1,5 @@
 import { MercatorCoordinate, type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl'
-import { physicalOverviewFootprintSchema } from '../../../core/packs/scene.ts'
+import { physicalOverviewFootprintSchema } from '../../../core/plugins/scene.ts'
 import { localMercatorMatrix, transform } from './math.ts'
 import { physicalSceneLayerId, physicalSceneOverviewLayerId, physicalSceneOverviewSourceId } from './order.ts'
 import type { PhysicalScenePalette, PhysicalScenePresentation } from './types.ts'

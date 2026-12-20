@@ -1,7 +1,7 @@
 import { nowIso, type CommandEnvelope, type CommandResult, type GeoJsonPoint, type IsoTimestamp, type ObjectAudience, type ObjectId, type OperationalObject, type Provenance, type RoleSees } from '../../../core/model/index.ts'
 import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
-import type { PackCommandContext, PackRuntimeAdapter, PackRuntimeConnection, PackRuntimeConnectionConfig, PackRuntimeEvent, PackRuntimeEventHandler, PackRuntimeHealth, PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginCommandContext, PluginRuntimeAdapter, PluginRuntimeConnection, PluginRuntimeConnectionConfig, PluginRuntimeEvent, PluginRuntimeEventHandler, PluginRuntimeHealth, PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
 import { fieldworkCapabilities, fieldworkQueryIds, isFieldworkCommand, recommendInputSchema } from '../capabilities.ts'
 import { queuedPlanRoutesInputSchema } from '../chain-path.ts'
@@ -23,11 +23,11 @@ import { withRoadWeather } from '../interactions/road-weather.ts'
 import { actorFor, attributionOf, resolveViewer } from '../viewer.ts'
 import { removeRecords } from './removal.ts'
 import { createQueuedRouteReader } from './queued-routes.ts'
-import { fieldworkAdapterId, fieldworkPackId, fieldworkRuntimeId } from '../ids.ts'
+import { fieldworkAdapterId, fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
 import { savedStateSchema, type SavedState } from './saved-state.ts'
 
 /**
- * The Fieldwork Pack runtime. One queue serializes commands, clock changes and
+ * The Fieldwork plugin runtime. One queue serializes commands, clock changes and
  * ticks, so the engine state changes in one place at a time; queries read
  * the current engine state outside it. Canonical objects change only on
  * transitions (`record`); positions and route progress between them are
@@ -73,7 +73,7 @@ export const causedBy = (commander: Commander | undefined, audience: ObjectAudie
   return audience.length > 0 && audience.every(side => sees.includes(side)) ? commander.id : undefined
 }
 
-const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: RoutingAdapter): Promise<PackRuntimeConnection> => {
+const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: RoutingAdapter): Promise<PluginRuntimeConnection> => {
   const sceneClock = config.sceneClock
   if (sceneClock === undefined) throw new Error('The Fieldwork runtime runs only on its scene clock')
   const clockMs = (): number => Date.parse(sceneClock.read().currentTime)
@@ -88,7 +88,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const revision = saved?.revision ?? 0
   const engineConfig = saved?.config ?? fieldworkConfigSchema.parse(config.scene.runtimeConfig)
   let serials = saved?.serials ?? { unit: 1, task: 1 }
-  const objects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.packId === fieldworkPackId)
+  const objects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.pluginId === fieldworkPluginId)
   /** The scene's declared roles and sides; none of either in open mode. */
   const roles = config.scene.roles ?? []
   const readState = (): EngineState => readEngineState({
@@ -117,9 +117,9 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const heldByScene = new Set<string>()
   const deletedByScene = new Set<string>()
 
-  const handlers = new Set<PackRuntimeEventHandler>()
+  const handlers = new Set<PluginRuntimeEventHandler>()
   let closed = false
-  let health: PackRuntimeHealth = { runtimeId: fieldworkRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
+  let health: PluginRuntimeHealth = { runtimeId: fieldworkRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
   const unavailable = (): boolean => closed || health.state === 'failed'
   const fault = (operation: string, error: unknown, state: 'degraded' | 'failed'): void => {
     if (closed || health.state === 'failed') return
@@ -164,7 +164,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
    */
   const publish = (state: EngineState, transitions: ReadonlyArray<Transition>, commander?: Commander): void => {
     const at = nowIso()
-    const events: PackRuntimeEvent[] = []
+    const events: PluginRuntimeEvent[] = []
     const upsert = (object: OperationalObject, history: 'record' | 'snapshot-only'): void => {
       published.set(object.id, object)
       events.push({ type: 'object.upserted', object, at, history, provenance: object.provenance })
@@ -238,7 +238,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
 
   /**
    * The state with each road unit's road weather read now, when the scene has
-   * the Weather Pack. A failed Weather read is no engine fault: the units
+   * the Weather plugin. A failed Weather read is no engine fault: the units
    * keep the pace last read, and runtime health stays degraded until a
    * Weather read succeeds again.
    */
@@ -292,7 +292,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const unavailableReason = refusal('runtime_unavailable', 'The Fieldwork runtime is unavailable; inspect runtime health')
 
   /** Each query by its Capability id; every one reads the current state without what the scene deleted. */
-  const queries: Readonly<Record<QueryId, (query: PackRuntimeQuery, viewer: ReturnType<typeof resolveViewer>) => Promise<unknown>>> = {
+  const queries: Readonly<Record<QueryId, (query: PluginRuntimeQuery, viewer: ReturnType<typeof resolveViewer>) => Promise<unknown>>> = {
     [fieldworkQueryIds.planningBasis]: async query =>
       await readFieldworkPlanningSource({ state: withoutDeleted(current).state, input: query.input, routing }),
     [fieldworkQueryIds.situation]: async (query, viewer) =>
@@ -314,7 +314,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
    * engine or runtime, never the caller's: it fails the runtime, and the
    * command is refused as unavailable.
    */
-  const runCommand = async (command: CommandEnvelope, context: PackCommandContext): Promise<CommandResult> => {
+  const runCommand = async (command: CommandEnvelope, context: PluginCommandContext): Promise<CommandResult> => {
     const stamped = context.viewer
     const refused = (reason: string): CommandResult => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason, code: refusalCode(reason) })
     if (unavailable()) return refused(unavailableReason)
@@ -404,7 +404,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
     observeCommittedEvents: async events => {
       for (const event of events) {
         if (event.type === 'object.deleted' && (current.units.has(event.objectId) || current.tasks.has(event.objectId))) deletedByScene.add(event.objectId)
-        if (event.type === 'object.upserted' && event.object.packId === fieldworkPackId) heldByScene.add(event.object.id)
+        if (event.type === 'object.upserted' && event.object.pluginId === fieldworkPluginId) heldByScene.add(event.object.id)
       }
     },
     setClock: () => serialize(() => advance(clockMs())),
@@ -422,10 +422,10 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
 }
 
 /** The local Fieldwork runtime. Road units route through `routing`; recommendations take their ETAs from its table. */
-export const createFieldworkPackRuntimeAdapter = (adapterConfig: { readonly routing: RoutingAdapter }): PackRuntimeAdapter => ({
+export const createFieldworkPluginRuntimeAdapter = (adapterConfig: { readonly routing: RoutingAdapter }): PluginRuntimeAdapter => ({
   id: fieldworkRuntimeId,
   version: '1.0.0',
-  packId: fieldworkPackId,
+  pluginId: fieldworkPluginId,
   clock: 'simulation',
   capabilities: fieldworkCapabilities,
   connect: async config => await connectFieldwork(config, adapterConfig.routing),

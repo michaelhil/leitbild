@@ -82,15 +82,15 @@ describe('procedure system', () => {
       actorId: 'operator:test' as ActorId, kind: 'world.procedure.run.start', targetObjectIds: [], issuedAt: nowIso(),
       payload: { sourceId: source.sourceId, sourceRevision: source.revision, procedureId: 'E-0', scope: unitAScope } }
     // Test-only minimal target isolates the owner boundary from physical mechanics.
-    const target = { id: 'halden-unit-a', packId: 'process-plant', packData: { model: 'expected' } } as unknown as OperationalObject
+    const target = { id: 'halden-unit-a', pluginId: 'process-plant', pluginData: { model: 'expected' } } as unknown as OperationalObject
     const commit = await prepareProcedureCommand({ command, procedures: undefined, readDocument: async () => parseFixture(),
       assertTargetApplicable: (_document, object) => {
-        if ((object.packData as { model: string }).model !== 'expected') throw new Error('owner rejected changed model')
+        if ((object.pluginData as { model: string }).model !== 'expected') throw new Error('owner rejected changed model')
       } })
     let seq = 0
     const context = { sceneId: command.sceneId, at: command.issuedAt, procedures: undefined, actorKind: 'person' as const,
       objectIds: new Set([target.id]), factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } }
-    expect(() => commit!({ ...context, objects: new Map([[target.id, { ...target, packData: { model: 'changed' } }]]) })).toThrow('changed model')
+    expect(() => commit!({ ...context, objects: new Map([[target.id, { ...target, pluginData: { model: 'changed' } }]]) })).toThrow('changed model')
     expect(seq).toBe(0)
     expect(() => commit!({ ...context, objects: new Map() })).toThrow('target unavailable')
     expect(commit!({ ...context, objects: new Map([[target.id, target]]) })).toHaveLength(1)

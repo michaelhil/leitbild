@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { objectIdSchema, packIdSchema } from '../src/core/model/index.ts'
+import { objectIdSchema, pluginIdSchema } from '../src/core/model/index.ts'
 import { processPlantIdForObject } from '../src/packs/process-plant/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -7,8 +7,8 @@ guardPlantTests()
 
 const unit = {
   id: objectIdSchema.parse('halden-a1'),
-  packId: packIdSchema.parse('process-plant'),
-  packData: {
+  pluginId: pluginIdSchema.parse('process-plant'),
+  pluginData: {
     type: 'process-plant',
     schemaVersion: 1,
     model: { ref: 'process-plant.pwr-reference', parameters: {} },
@@ -24,7 +24,7 @@ describe('Process Plant object identity', () => {
   })
 
   test('rejects objects that are not valid Process Plant units', () => {
-    expect(processPlantIdForObject({ ...unit, packId: packIdSchema.parse('weather') })).toBeNull()
-    expect(processPlantIdForObject({ ...unit, packData: { type: 'process-plant' } })).toBeNull()
+    expect(processPlantIdForObject({ ...unit, pluginId: pluginIdSchema.parse('weather') })).toBeNull()
+    expect(processPlantIdForObject({ ...unit, pluginData: { type: 'process-plant' } })).toBeNull()
   })
 })

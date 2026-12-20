@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import type { SceneId } from '../../../core/model/index.ts'
-import { physicalTargetsDigest } from '../../../core/packs/physical-targets.ts'
-import type { PackPhysicalSceneDescriptor } from '../../../core/packs/scene.ts'
-import { pageObjectsOf } from '../../../core/packs/page-objects.ts'
+import { physicalTargetsDigest } from '../../../core/plugins/physical-targets.ts'
+import type { PluginPhysicalSceneDescriptor } from '../../../core/plugins/scene.ts'
+import { pageObjectsOf } from '../../../core/plugins/page-objects.ts'
 import { declarationOf, declaredRefs, valueOf, visibleObject } from '../compose/declared.ts'
 import { planElementLeads, readLeads } from '../compose/defaults.ts'
 import type { VignetteElement, VignetteSample, VignetteValue } from '../compose/model.ts'
@@ -29,7 +29,7 @@ export interface LayoutReading {
     readonly layoutObjectId: string
     readonly revision: string
     readonly objectId: string
-    readonly packId: string
+    readonly pluginId: string
     readonly targetsDigest: string
     readonly epoch: string
     readonly sequence: number
@@ -42,25 +42,25 @@ export interface LayoutReading {
 const refuse = (code: string, message: string): never => { throw Object.assign(new Error(message), { code }) }
 
 /** Resolve the retained layout as the caller; never compile geometry or start a simulator. */
-export const layoutDescriptorOf = async (scene: ViewScene, input: z.infer<typeof layoutReadInputSchema>): Promise<PackPhysicalSceneDescriptor> => {
+export const layoutDescriptorOf = async (scene: ViewScene, input: z.infer<typeof layoutReadInputSchema>): Promise<PluginPhysicalSceneDescriptor> => {
   const object = visibleObject(scene, input.layoutObjectId)
   if (object === undefined) return refuse('layout_unavailable', 'This layout is not available in the current scene view')
-  const scenes = scene.packs.find(candidate => candidate.descriptor.id === object.packId)?.physicalScenes
+  const scenes = scene.plugins.find(candidate => candidate.descriptor.id === object.pluginId)?.physicalScenes
   // The same description a scene page makes, from the same page forms.
-  const descriptor = scenes?.describe(scenes.pageObject(object), pageObjectsOf(scene.packs, scene.objects))
+  const descriptor = scenes?.describe(scenes.pageObject(object), pageObjectsOf(scene.plugins, scene.objects))
   if (descriptor === null || descriptor === undefined) return refuse('layout_unavailable', 'This object supplies no physical layout')
   if (descriptor.revision !== input.expectedRevision) return refuse('layout_revision_mismatch', 'The layout read names a different retained revision')
   if (!descriptor.locationValid) return refuse('layout_location_mismatch', descriptor.reason ?? 'The layout no longer agrees with its owner location')
   const owner = visibleObject(scene, descriptor.targetObjectId)
   if (owner === undefined) return refuse('layout_owner_unavailable', 'The layout owner is not available in the current scene view')
-  const targets = await scene.packs.find(candidate => candidate.descriptor.id === owner.packId)?.physicalTargets?.(owner)
+  const targets = await scene.plugins.find(candidate => candidate.descriptor.id === owner.pluginId)?.physicalTargets?.(owner)
   if (targets === undefined || targets.objectId !== owner.id || physicalTargetsDigest(targets) !== descriptor.targetsDigest) return refuse('layout_model_mismatch', 'The retained layout does not match what it reads of the current owner model')
   const related = descriptor.relatedTargets ?? []
   if (related.length > 64 || new Set(related.map(target => target.objectId)).size !== related.length) return refuse('layout_member_mismatch', 'The layout has an invalid related owner set')
   await Promise.all(related.map(async target => {
     const member = visibleObject(scene, target.objectId)
-    if (member === undefined || member.packId !== target.packId) return refuse('layout_member_unavailable', 'A related layout member is unavailable in the current scene view')
-    const description = await scene.packs.find(pack => pack.descriptor.id === member.packId)?.physicalTargets?.(member)
+    if (member === undefined || member.pluginId !== target.pluginId) return refuse('layout_member_unavailable', 'A related layout member is unavailable in the current scene view')
+    const description = await scene.plugins.find(plugin => plugin.descriptor.id === member.pluginId)?.physicalTargets?.(member)
     if (description === undefined || description.objectId !== member.id || physicalTargetsDigest(description) !== target.targetsDigest) return refuse('layout_member_mismatch', 'A related layout member no longer satisfies the retained model requirement')
   }))
   const requiredConnections = descriptor.requiredConnections ?? []
@@ -72,7 +72,7 @@ export const layoutDescriptorOf = async (scene: ViewScene, input: z.infer<typeof
 }
 
 /** One bounded owner read supplies every subject; alerts use the same annunciation as process displays. */
-export const readLayout = async (scene: ViewScene, descriptor: PackPhysicalSceneDescriptor): Promise<Pick<LayoutReading, 'sample' | 'subjects'>> => {
+export const readLayout = async (scene: ViewScene, descriptor: PluginPhysicalSceneDescriptor): Promise<Pick<LayoutReading, 'sample' | 'subjects'>> => {
   const port = scene.port
   scene = { ...scene, port: { ...port, read: async request => {
     const result = await port.read(request)

@@ -41,7 +41,7 @@ export interface WorkspaceCapabilityToolsDeps {
 export const WORKSPACE_CAPABILITY_TOOL_NAMES = ['workspace_explore', 'workspace_call'] as const
 
 // Transport and context safeguards, not a behavioral quota. Agents decide how
-// much evidence a task needs; Pack-owned operations own domain pagination.
+// much evidence a task needs; plugin-owned operations own domain pagination.
 const HOST_REQUEST_TIMEOUT_MS = 30_000
 const DEFAULT_PAGE_SIZE = 30
 // A page carrying schemas holds about 2 KB per operation (World's operations
@@ -397,7 +397,7 @@ const operationTerms = (operation: ModuleCapabilityDescriptor): OperationTerms =
 /**
  * An operation id passed as a query names that operation, exactly as
  * `operationIds` does. Read as words it would split into its namespace
- * ("world", "process", "plant", …), which every operation of its Pack shares,
+ * ("world", "process", "plant", …), which every operation of its plugin shares,
  * and match them all: five ids as queries returned 30 operations with their
  * schemas, 52 KB re-sent on every later model call of the turn.
  */
@@ -418,7 +418,7 @@ interface QueryMatch {
 /**
  * How well a query's words match an operation, by Okapi BM25 over the
  * operations being searched: a rare word says a lot about which operation is
- * meant, a word every candidate shares ("world", a Pack's own name) almost
+ * meant, a word every candidate shares ("world", a plugin's own name) almost
  * nothing, and a match in a large vocabulary (an operation listing every
  * action it invokes) less than one in a short description. Each word the
  * operation holds adds its rarity times the weight of the best field holding

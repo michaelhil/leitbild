@@ -1,15 +1,15 @@
 import type { OperationalObject } from '../../core/model/index.ts'
-import type { PackPhysicalTargetDescription } from '../../core/packs/protocol.ts'
-import { processPlantPackId, processPlantUnitPackDataSchema } from './model.ts'
+import type { PluginPhysicalTargetDescription } from '../../core/plugins/protocol.ts'
+import { processPlantPluginId, processPlantUnitPluginDataSchema } from './model.ts'
 import { compileProcessPlant, type CompiledProcessPlant } from './plant-compiler.ts'
 import { createHash } from 'node:crypto'
 
-const descriptions = new Map<string, Omit<PackPhysicalTargetDescription, 'objectId'>>()
+const descriptions = new Map<string, Omit<PluginPhysicalTargetDescription, 'objectId'>>()
 
 /** Model description only. No simulator construction, observation or state advancement. */
-export const describeProcessPlantPhysicalTargets = (object: OperationalObject): PackPhysicalTargetDescription => {
-  if (object.packId !== processPlantPackId) throw new Error(`Not a Process Plant owner: ${object.id}`)
-  const data = processPlantUnitPackDataSchema.parse(object.packData)
+export const describeProcessPlantPhysicalTargets = (object: OperationalObject): PluginPhysicalTargetDescription => {
+  if (object.pluginId !== processPlantPluginId) throw new Error(`Not a Process Plant owner: ${object.id}`)
+  const data = processPlantUnitPluginDataSchema.parse(object.pluginData)
   // Exact immutable selections, including inline graphs/parameters where used.
   // Runtime projection changes do not rebuild a model description each second.
   const key = createHash('sha256').update(JSON.stringify([data.model, data.operatingPoint, data.automation])).digest('hex')
@@ -22,7 +22,7 @@ export const describeProcessPlantPhysicalTargets = (object: OperationalObject): 
 }
 
 /** A compiled Plant's components and graph connections as physical targets: ids, labels, kinds and ends, no number. */
-export const processPlantPhysicalTargets = (plant: CompiledProcessPlant): Omit<PackPhysicalTargetDescription, 'objectId'> => Object.freeze({
+export const processPlantPhysicalTargets = (plant: CompiledProcessPlant): Omit<PluginPhysicalTargetDescription, 'objectId'> => Object.freeze({
   modelRef: plant.modelRef,
   subjects: Object.freeze(plant.sourceGraph.components.map(component => Object.freeze({ id: component.id, label: component.label ?? component.id, kind: String(component.kind) }))),
   connections: Object.freeze(plant.graph.links.map(link => {

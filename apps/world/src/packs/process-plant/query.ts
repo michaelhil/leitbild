@@ -1,4 +1,4 @@
-import type { PackRuntimeQuery, PackRuntimeRecordedHistory } from '../../simulation/protocol.ts'
+import type { PluginRuntimeQuery, PluginRuntimeRecordedHistory } from '../../simulation/protocol.ts'
 import type { IsoTimestamp, ObjectId, OperationalObject } from '../../core/model/index.ts'
 import { answerProcessPlantIcQuery, processPlantIcQueryKinds } from './ic-query.ts'
 import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
@@ -30,7 +30,7 @@ export const processPlantQueryKinds = [
 ] as const
 
 export const answerProcessPlantQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   readonly objects: ReadonlyMap<ObjectId, Pick<OperationalObject, 'id' | 'label'>>
   /** Scene time the Plants have been advanced to; required by time-stamped views. */
@@ -40,7 +40,7 @@ export const answerProcessPlantQuery = (config: {
   /** The interval the scene samples them at; absent where it records none. */
   readonly recordingIntervalMs?: number
   /** What the scene's historian holds of them, which observations read their history from. */
-  readonly recordedHistory?: PackRuntimeRecordedHistory
+  readonly recordedHistory?: PluginRuntimeRecordedHistory
 }): unknown => {
   if (config.request.capabilityId === 'world.process-plant.engineering-basis') return readProcessPlantEngineeringInputs({ plants: config.plants, input: config.request.input })
   if (config.request.capabilityId === 'world.process-plant.planning-basis') return readProcessPlantPlanningSource({

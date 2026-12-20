@@ -4,7 +4,7 @@ import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantProtect
 import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { createProcedureObservationPort, parseProcedureTagValue, parseProcedureTagValidations, readProcedureTags } from '../src/features/procedures/pack-observations.ts'
+import { createProcedureObservationPort, parseProcedureTagValue, parseProcedureTagValidations, readProcedureTags } from '../src/features/procedures/plugin-observations.ts'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { procedureTestSource } from './procedure-fixtures.ts'

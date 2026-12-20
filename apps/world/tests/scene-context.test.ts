@@ -1,16 +1,16 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import type { ActorId, AlertState, IsoTimestamp, OperationalObject } from '../src/core/model/index.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
 import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { assembleSceneContext } from '../src/features/displays/context/scene-context.ts'
-import { createFixtureObject, fixturePack } from './fixtures/fixture-pack.ts'
+import { createFixtureObject, fixturePlugin } from './fixtures/fixture-plugin.ts'
 import { createRoleSceneRegistry } from './fixtures/role-scenes.ts'
 import { sceneOf } from './fixtures/scene.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/packs/weather/model.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
 import { createWeatherObject } from '../src/packs/weather/scene.ts'
 
 // The scene context (plan v3.1 §2.4, architecture A4): its line rules and caps, and
@@ -35,11 +35,11 @@ beforeAll(async () => {
 })
 afterAll(async () => { await registry.shutdown() })
 
-const contextFor = async (change: { objects?: (objects: ReadonlyArray<OperationalObject>) => ReadonlyArray<OperationalObject>; packs?: ReadonlyArray<WorldPack>; dashboards?: ReadonlyArray<{ scope: string; pins: number }> } = {}) => {
+const contextFor = async (change: { objects?: (objects: ReadonlyArray<OperationalObject>) => ReadonlyArray<OperationalObject>; plugins?: ReadonlyArray<WorldPlugin>; dashboards?: ReadonlyArray<{ scope: string; pins: number }> } = {}) => {
   const objects = scene.snapshot().objects
   return await assembleSceneContext({
     title: 'Context drill', objects: change.objects?.(objects) ?? objects,
-    clock: scene.snapshot().clock, packs: change.packs ?? scene.packs(), port: scene.observations(person), dashboards: change.dashboards ?? [],
+    clock: scene.snapshot().clock, plugins: change.plugins ?? scene.plugins(), port: scene.observations(person), dashboards: change.dashboards ?? [],
   })
 }
 
@@ -78,25 +78,25 @@ describe('Scene context', () => {
     expect(text).not.toContain('m/s')
   })
 
-  test('adds one fenced guidance line per Pack and a line per record-only Pack', async () => {
-    const records = { ...fixturePack, descriptor: { ...fixturePack.descriptor, id: 'records', name: 'Records' }, presentation: { ...fixturePack.presentation, categories: [] } } as WorldPack
-    const guided = { ...fixturePack, knowledge: { wikiRefs: [], guidance: 'Read the unit\'s status before its speed.' } }
-    const lines = (await contextFor({ packs: [guided, records] })).text.split('\n')
+  test('adds one fenced guidance line per plugin and a line per record-only plugin', async () => {
+    const records = { ...fixturePlugin, descriptor: { ...fixturePlugin.descriptor, id: 'records', name: 'Records' }, presentation: { ...fixturePlugin.presentation, categories: [] } } as WorldPlugin
+    const guided = { ...fixturePlugin, knowledge: { wikiRefs: [], guidance: 'Read the unit\'s status before its speed.' } }
+    const lines = (await contextFor({ plugins: [guided, records] })).text.split('\n')
     expect(lines).toContain('- Records (records): records, no operational objects')
     expect(lines).toContain('```guidance fixture: Read the unit\'s status before its speed.```')
   })
 
   test('holds 40 lines and 8,000 characters: categories give way first, named by count', async () => {
-    const many: WorldPack = {
-      ...fixturePack,
-      descriptor: { ...fixturePack.descriptor, id: 'many' },
+    const many: WorldPlugin = {
+      ...fixturePlugin,
+      descriptor: { ...fixturePlugin.descriptor, id: 'many' },
       presentation: {
         categories: Array.from({ length: 60 }, (_, index) => ({ id: `c${index}`, label: `Category ${index} ${'x'.repeat(150)}`, emptyLabel: 'none', matches: () => false })),
         presentObject: object => ({ categoryId: `c${Number(object.id.split('-')[1])}`, icon: 'i', color: '#000', summary: 'unused', fields: [] }),
       },
     }
-    const objects = Array.from({ length: 60 }, (_, index) => ({ ...createFixtureObject({ type: 'site', id: `site-${index}` as never, label: `Site ${index}`, position: [10, 59] }, { at, objectById: () => undefined }), packId: 'many' as never }))
-    const { text } = await assembleSceneContext({ title: 'Many', objects, clock: scene.snapshot().clock, packs: [many], port: scene.observations(person), dashboards: [] })
+    const objects = Array.from({ length: 60 }, (_, index) => ({ ...createFixtureObject({ type: 'site', id: `site-${index}` as never, label: `Site ${index}`, position: [10, 59] }, { at, objectById: () => undefined }), pluginId: 'many' as never }))
+    const { text } = await assembleSceneContext({ title: 'Many', objects, clock: scene.snapshot().clock, plugins: [many], port: scene.observations(person), dashboards: [] })
     const lines = text.split('\n')
     expect(lines.length).toBeLessThanOrEqual(40)
     expect(text.length).toBeLessThanOrEqual(8_000)
@@ -105,14 +105,14 @@ describe('Scene context', () => {
   })
 
   test('a weather advisory counts apart as in force with its worst message, never as unacknowledged, yet ranks its probe first (R42a, R43, G1)', async () => {
-    const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'weather-probe-halden', label: 'Halden probe', point: geoPointFromLonLat(11.39, 59.12).coordinates }), at, weatherPackConfigSchema.parse({}), at)
-    const state = weatherPackDataSchema.parse(probe.packData).sample.state
+    const probe = createWeatherObject(weatherItemSchema.parse({ plugin: 'weather', type: 'weather_probe', id: 'weather-probe-halden', label: 'Halden probe', point: geoPointFromLonLat(11.39, 59.12).coordinates }), at, weatherPluginConfigSchema.parse({}), at)
+    const state = weatherPluginDataSchema.parse(probe.pluginData).sample.state
     // A hazard: visibility under the hazard rung, so one hazard and one adverse advisory hold.
     const advisories = weatherAdvisories(probe, { ...state, atmosphere: { ...state.atmosphere, visibilityM: 500 } }, at)
     expect(advisories.map(alert => [alert.advisory, alert.acknowledged, alert.priority])).toEqual([[true, false, 'warning'], [true, false, 'caution']])
     const calm = { ...probe, id: 'calm' as never, label: 'Calm probe' }
     const port = { declarations: async () => [], read: async () => ({ observations: [], unknown: [], refused: [], leads: [[]] }), topology: async () => { throw new Error('unused') } }
-    const { text } = await assembleSceneContext({ title: 'Fog', objects: [calm, { ...probe, alerts: advisories }], clock: scene.snapshot().clock, packs: [weatherPack], port: port as never, dashboards: [] })
+    const { text } = await assembleSceneContext({ title: 'Fog', objects: [calm, { ...probe, alerts: advisories }], clock: scene.snapshot().clock, plugins: [weatherPlugin], port: port as never, dashboards: [] })
     const assets = text.split('\n').filter(line => /^- (weather-probe-halden|calm) /.test(line))
     expect(assets[0]).toStartWith('- weather-probe-halden · Halden probe · ')
     expect(assets[0]).toContain(`· 2 advisories in force (worst warning): ${advisories[0]!.message} ·`)

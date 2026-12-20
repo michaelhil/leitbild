@@ -22,9 +22,9 @@ test('planning facts are one published scene query: lazy, read-only, paged withi
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     preparedScenes: [...builtinScenes, { arranged: { ...supplyRun.arranged, id: 'planning-facts-roles', roles: { control: { label: 'Controller', class: 'controller', sees: 'all' } } }, told: supplyRunTextsWithoutGuide }],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
   })
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -56,7 +56,7 @@ test('planning facts are one published scene query: lazy, read-only, paged withi
   expect(descriptor.description.length).toBeLessThanOrEqual(700)
   expect(descriptor.description).not.toMatch(/study|qualif|digest|epoch|profile|production ready/i)
   expect(Buffer.byteLength(JSON.stringify(descriptor.inputSchema), 'utf8')).toBeLessThanOrEqual(4_096)
-  // The per-Pack planning reads and qualification are gone; the Pack projections stay World's own.
+  // The per-plugin planning reads and qualification are gone; the plugin projections stay World's own.
   expect(listed.map(capability => String(capability.id)).filter(id => id.includes('planning'))).toEqual(['world.scene.planning-facts'])
 
   const scene = await registry.create({ preparedId: 'supply-run' })

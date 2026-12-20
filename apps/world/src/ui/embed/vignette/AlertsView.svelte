@@ -16,7 +16,7 @@
   // display by its "+N more" or its worst chip, with Back: every alert of its
   // objects under its counts and tiles (each narrowing the list), filtered in
   // the grid alarm list's words (Active, Unacknowledged, Standing, All), and
-  // grouped as its tiles are (its Pack's annunciator systems in their declared
+  // grouped as its tiles are (its plugin's annunciator systems in their declared
   // order; else by object) under headings that stay in view, each group in
   // list order (first-outs, own states, new, returned, then those expected
   // after a first-out, faded and saying so, and the standing ones). It

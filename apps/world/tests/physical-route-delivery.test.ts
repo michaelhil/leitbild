@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { compilePhysicalRoutes, physicalRouteTube, solvePhysicalRoutingNetwork } from '../src/packs/physical-layout/native/routing/compile.ts'
 import type { Source } from '../src/packs/physical-layout/native/architecture/source.ts'
 import type { PhysicalRouting } from '../src/packs/physical-layout/native/routing/source.ts'

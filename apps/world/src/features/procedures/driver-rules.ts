@@ -2,7 +2,7 @@ import { limitMaxAgeSeconds } from '@leitbild/procmd'
 import type { ActorId, IsoTimestamp, ProcedureDocument, ProcedureRunDriver, ProcedureRunState, ProcedureStep } from '../../core/model/index.ts'
 import type { ProcedureBranchAssessment } from '../../core/model/procedure-criteria.ts'
 import { procedureCheckedTagIds, procedureReadingProblem, procedureStepAsksPerson } from './branch-assessment.ts'
-import type { ProcedureTagRead } from './pack-observations.ts'
+import type { ProcedureTagRead } from './plugin-observations.ts'
 
 // Who may work a procedure run, and how an AI agent decides on it. An AI
 // agent that drives a run works its current step as the procedure says: it

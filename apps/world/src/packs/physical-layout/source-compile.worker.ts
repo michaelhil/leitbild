@@ -1,5 +1,5 @@
 import { compileRetainedPhysicalSource } from './source-compile.ts'
-import { copyPhysicalSceneForTransfer } from '../../core/packs/scene-transfer.ts'
+import { copyPhysicalSceneForTransfer } from '../../core/plugins/scene-transfer.ts'
 
 const scope = globalThis as unknown as { onmessage: ((event: MessageEvent<unknown>) => void) | null; postMessage: (message: unknown, transfers?: ArrayBuffer[]) => void }
 scope.onmessage = async event => {

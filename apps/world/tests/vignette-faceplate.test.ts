@@ -39,7 +39,7 @@ const valve = defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view: { vi
 const from = { key: '{"subjects":["plant-a"]}', title: 'Pressurizer' }
 
 describe('an element\'s faceplate by where its display is shown', () => {
-  test('in the display window it offers the element\'s Pack actions', () => {
+  test('in the display window it offers the element\'s plugin actions', () => {
     const page = framed()
     page.fromParent({ type: 'world:display-frame', shown: true, zoom: 1 })
     expect(page.offer()).toBe('actions')
@@ -68,12 +68,12 @@ describe('an element\'s faceplate by where its display is shown', () => {
     expect(page.posted).toEqual([])
   })
 
-  test('it loads its Pack\'s actions only under the display window\'s offer, and hands them the FROZEN state, its pin and whether it is short of room', () => {
+  test('it loads its plugin\'s actions only under the display window\'s offer, and hands them the FROZEN state, its pin and whether it is short of room', () => {
     const source = readFileSync(join(import.meta.dir, '../src/ui/embed/vignette/Faceplate.svelte'), 'utf8')
-    expect(source.match(/loadEmbedPack\(/g)).toHaveLength(1)
+    expect(source.match(/loadEmbedPlugin\(/g)).toHaveLength(1)
     const guard = source.indexOf("if (offer === 'actions' && !group) {")
     expect(guard).toBeGreaterThan(0)
-    expect(source.indexOf('loadEmbedPack(packId)')).toBeGreaterThan(guard)
+    expect(source.indexOf('loadEmbedPlugin(pluginId)')).toBeGreaterThan(guard)
     expect(source).toContain('<Actions {sceneId} objectId={objectIdSchema.parse(objectId)} {elementId} {frozen} pinned={pinned !== null} {short} />')
   })
 })
@@ -251,7 +251,7 @@ describe('what a faceplate reads', () => {
 
   test('a host\'s own readings and its lines\' lead before those of the devices it bundles, which it lists as links', () => {
     const value = (ref: string, element: { id: string; parent?: string }) => ({ ref, label: ref, quantity: 'pressure', unit: 'MPa', valueType: 'number', thresholds: [], series: null, element: { class: 'x', label: element.id, ...element } }) as VignetteValue
-    // The pressurizer's lead as its Pack ranks it: pressure, then readings on the PORV and the safety valves among its own.
+    // The pressurizer's lead as its plugin ranks it: pressure, then readings on the PORV and the safety valves among its own.
     const lead = [
       value('pressure', { id: 'pressurizer' }), value('porv acoustic', { id: 'pressurizer.reliefValve', parent: 'pressurizer' }),
       value('tailpipe', { id: 'pressurizer-relief-to-tank' }), value('safety valves open', { id: 'pressurizer.safetyValves', parent: 'pressurizer' }),

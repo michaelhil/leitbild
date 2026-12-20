@@ -4,7 +4,7 @@
 // Every partition has the same pitch, and a partition's drawing depends only on its own
 // content and the bands before partition 0: adding partitions after it moves nothing in
 // it. In a partition, the first symbol of every layer sits on the partition's main axis
-// (partitions run straight); further symbols pack after it, and a long edge's
+// (partitions run straight); further symbols plugin after it, and a long edge's
 // dummies share one column. Layers without partition content (pumps under a
 // header) place items at the median of their neighbours.
 //
@@ -88,8 +88,8 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
     full: Math.max(start.full, ...run.map(item => c[item]! + right[item]!)),
     solid: Math.max(start.solid, ...run.map(item => c[item]! + rightSolid[item]!)),
   })
-  /** Packs items after `start`; returns where they end. */
-  const pack = (run: ReadonlyArray<number>, start: Edge): Edge => {
+  /** Plugins items after `start`; returns where they end. */
+  const plugin = (run: ReadonlyArray<number>, start: Edge): Edge => {
     let previous = -1
     for (const item of run) {
       c[item] = previous < 0 ? ceilTo(need(start.full, start.solid, left[item]!, leftSolid[item]!), grid) : c[previous]! + separation(previous, item)
@@ -103,9 +103,9 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
   const hasPartitionContent = (layer: ReadonlyArray<number>): boolean => layer.some(item => ordering.block[item]! >= partitionBlock(0) && ordering.block[item]! < STUB_BLOCK)
 
   const commons = ordering.layers.flatMap(layer => inBlock(layer, COMMON_BLOCK)).sort((a, b) => items[a]!.node! - items[b]!.node!)
-  const commonBandEnd = high ? origin : pack(commons, origin)
+  const commonBandEnd = high ? origin : plugin(commons, origin)
   const partitionLayers = ordering.layers.filter(hasPartitionContent)
-  // Shared items of partition layers pack after the common node band; then each shared
+  // Shared items of partition layers plugin after the common node band; then each shared
   // strand (a long partition-less edge's dummies) takes one column through all its
   // layers, after what each of them already holds, so it runs straight. A
   // strand between two symbols lines up with the first of them already placed
@@ -258,7 +258,7 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
   }
   if (refine) placeSharedInOrder()
   else {
-    sharedRuns.forEach(run => pack(run, commonBandEnd))
+    sharedRuns.forEach(run => plugin(run, commonBandEnd))
     for (const edge of [...sharedStrands.keys()].sort((a, b) => a - b)) {
       const strand = sharedStrands.get(edge)!
       const inPartitionLayers = strand.filter(item => hasPartitionContent(ordering.layers[items[item]!.layer]!))
@@ -368,7 +368,7 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
   const bandLow = Math.min(0, ...model.partitions.map((_, partition) => reach(partition, 'low')))
   const lastAxis = firstAxis + (partitionCount - 1) * pitch
   const partitionsEnd: Edge = partitionCount === 0 ? sharedEnd : { full: lastAxis + reach(partitionCount - 1, 'high'), solid: lastAxis + reach(partitionCount - 1, 'highSolid') }
-  for (const layer of partitionLayers) pack(inBlock(layer, STUB_BLOCK), partitionsEnd)
+  for (const layer of partitionLayers) plugin(inBlock(layer, STUB_BLOCK), partitionsEnd)
 
   // Layers without partition content: medians of neighbours, order kept. A long
   // edge's dummies there form a strand that runs in one column. Between two
@@ -378,7 +378,7 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
   const free = ordering.layers.map(layer => (hasPartitionContent(layer) ? [] : layer.filter(item => ordering.block[item] !== COMMON_BLOCK && !isBar(item))))
     .filter(run => run.length > 0)
   const lowerBound = commons.length > 0 && !high ? commonBandEnd : null
-  for (const run of free) pack(run, lowerBound ?? origin)
+  for (const run of free) plugin(run, lowerBound ?? origin)
   for (const [item, at] of fixedColumn) c[item] = at
   const neighbours = items.map(() => [] as number[])
   for (const chain of layering.chains) {
@@ -539,7 +539,7 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
     const others = items.map((_, index) => index).filter(index => ordering.block[index] !== COMMON_BLOCK && !isBar(index) && !satellites.includes(index) && Number.isFinite(c[index]!))
     // Outside the last partition's band too.
     const partitionsBand = partitionCount === 0 ? -Infinity : firstAxis + bandLow + partitionCount * pitch
-    pack(commons, {
+    plugin(commons, {
       full: Math.max(0, partitionsBand, ...others.map(index => c[index]! + right[index]!)),
       solid: Math.max(-Infinity, ...others.map(index => c[index]! + rightSolid[index]!)),
     })

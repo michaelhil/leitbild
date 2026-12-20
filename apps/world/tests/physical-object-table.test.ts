@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView, type Color, type PhysicalSubjectStyle } from '../src/ui/map/physical-scene/types.ts'
 import type { PhysicalDraw } from '../src/ui/map/physical-scene/backend.ts'
 import { createPhysicalObjectTableRows } from '../src/ui/map/physical-scene/object-table.ts'
 import { createPhysicalSceneStyleCache, physicalAgreedSubjectStyle } from '../src/ui/map/physical-scene/subject-styles.ts'
-const scene:PackPhysicalScene={id:'rows',revision:'r',targetObjectId:'owner',anchor:[0,0],bearing:0,bounds:{min:[0,0,0],max:[8,2,2]},levels:[{id:'floor',label:'Floor',elevation:0,cutHeight:2}],objects:['slab','wall','equipment'].map((kind,i)=>({id:String(i),label:String(i),kind,levelId:'floor',positions:[i*3,0,0,i*3+1,0,0,i*3,1,0],edgePolicy:'none' as const,subjectIds:i===0?[]:i===1?['a','b']:['a']}))}
+const scene:PluginPhysicalScene={id:'rows',revision:'r',targetObjectId:'owner',anchor:[0,0],bearing:0,bounds:{min:[0,0,0],max:[8,2,2]},levels:[{id:'floor',label:'Floor',elevation:0,cutHeight:2}],objects:['slab','wall','equipment'].map((kind,i)=>({id:String(i),label:String(i),kind,levelId:'floor',positions:[i*3,0,0,i*3+1,0,0,i*3,1,0],edgePolicy:'none' as const,subjectIds:i===0?[]:i===1?['a','b']:['a']}))}
 const asset=preparePhysicalGeometry(scene,{...defaultPhysicalSceneView(scene.levels),mode:'3d',levelId:'all'},'rows'),fallback:Color=[.7,.6,.5],styles:ReadonlyArray<PhysicalSubjectStyle|null>=[null,{color:null,emphasis:0},{color:[.1,.2,.3],emphasis:.8}],matrix=new Float32Array(16)
 const draw=(extra:Partial<PhysicalDraw>={}):PhysicalDraw=>({asset,matrix,flat:false,meshes:asset.meshes,styles,...extra})
 /** Frozen pre-cache table construction oracle. */

@@ -1,6 +1,6 @@
-import type { IsoTimestamp, ObjectId, OperationalObject, PackId } from '../../../core/model/index.ts'
+import type { IsoTimestamp, ObjectId, OperationalObject, PluginId } from '../../../core/model/index.ts'
 import type { Lexicon } from '../lexicon.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { refusal } from '../refusal.ts'
 import {
   trackDataSchema, trackIndexDataSchema, trackIndexId, trackIndexOf, trackingSides,
@@ -27,7 +27,7 @@ const isoOf = (ms: number): IsoTimestamp => new Date(ms).toISOString() as IsoTim
 
 const envelope = (id: string, label: string, stamp: TrackStamp) => ({
   id: id as ObjectId,
-  packId: fieldworkPackId as PackId,
+  pluginId: fieldworkPluginId as PluginId,
   label,
   revision: stamp.previous === undefined ? 0 : stamp.previous.revision + 1,
   provenance: { source: 'simulator' as const },
@@ -43,7 +43,7 @@ export const trackObject = (record: TrackRecord, sighting: Sighting, stamp: Trac
     spatial: { frame: { kind: 'wgs84' }, position: { point: sighting.point, observedAt: isoOf(sighting.observedAtMs) } },
     operational: { status: record.tier, mode: 'simulated' },
     alerts: [],
-    packData: data,
+    pluginData: data,
     audience: [side],
   }
 }
@@ -57,7 +57,7 @@ export const trackIndexObject = (record: TrackIndexRecord, stamp: TrackStamp): O
     spatial: { frame: { kind: 'wgs84' } },
     operational: { status: 'index', mode: 'simulated' },
     alerts: [],
-    packData: data,
+    pluginData: data,
     audience: [],
   }
 }
@@ -92,10 +92,10 @@ export const trackDeletionRefusal = (combat: Pick<CombatState, 'tracks' | 'seria
   return side === undefined ? undefined : refusal('track_not_deletable', `${objectId} is the runtime's index of the tracks of ${side}`)
 }
 
-const packDataType = (object: OperationalObject): unknown => (object.packData as { readonly type?: unknown } | undefined)?.type
+const pluginDataType = (object: OperationalObject): unknown => (object.pluginData as { readonly type?: unknown } | undefined)?.type
 
 /** Whether a Fieldwork object is a track or a track index rather than a unit or task. */
-export const isTrackObject = (object: OperationalObject): boolean => packDataType(object) === 'track' || packDataType(object) === 'track-index'
+export const isTrackObject = (object: OperationalObject): boolean => pluginDataType(object) === 'track' || pluginDataType(object) === 'track-index'
 
 const fail = (id: string, message: string): never => { throw new Error(`${id}: ${message}`) }
 
@@ -103,8 +103,8 @@ const fail = (id: string, message: string): never => { throw new Error(`${id}: $
 export const readCombatState = (objects: ReadonlyArray<OperationalObject>, runtime: CombatRuntime): CombatState => {
   const owners = new Map<string, { readonly side: string; readonly subjectId: string }>()
   const serials = new Map<string, number>()
-  for (const object of objects.filter(entry => packDataType(entry) === 'track-index')) {
-    const index = trackIndexDataSchema.parse(object.packData)
+  for (const object of objects.filter(entry => pluginDataType(entry) === 'track-index')) {
+    const index = trackIndexDataSchema.parse(object.pluginData)
     if (serials.has(index.side)) fail(object.id, `a second track index for side ${index.side}`)
     serials.set(index.side, index.next)
     for (const [trackId, subjectId] of Object.entries(index.subjects)) {
@@ -114,8 +114,8 @@ export const readCombatState = (objects: ReadonlyArray<OperationalObject>, runti
   }
   const tracks = new Map<string, TrackRecord>()
   const sightings = new Map<string, Sighting>()
-  for (const object of objects.filter(entry => packDataType(entry) === 'track')) {
-    const data = trackDataSchema.parse(object.packData)
+  for (const object of objects.filter(entry => pluginDataType(entry) === 'track')) {
+    const data = trackDataSchema.parse(object.pluginData)
     const owner = owners.get(object.id) ?? fail(object.id, 'no track index names this track')
     const position = object.spatial.position ?? fail(object.id, 'a track needs the point of its last detection')
     const fixAtMs = runtime.tracks[object.id]?.fixAtMs

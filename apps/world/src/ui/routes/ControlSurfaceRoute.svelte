@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { packDataChangedSchema } from '../../core/packs/protocol.ts'
+  import { pluginDataChangedSchema } from '../../core/plugins/protocol.ts'
   import type { MapFocusTarget, MapView } from '../map-view.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
   import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
@@ -28,12 +28,12 @@
     SimulationClockState,
   } from '../../core/model/index.ts'
   import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, sceneRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
-  import { createPackPresentationComposer } from '../../core/packs/presentation-composer.ts'
-  import type { PackCreateObjectType, PackMapFeatureQuery, PackObjectPresentation, PackObjectPresentationTier, PackObjectStatusPresentation, PackPresentationContribution, PackProcedureContribution, PackSurfacePanelContribution, PackTargetContext, PackTargetPreview } from '../../core/packs/protocol.ts'
-  import type { PackLiveMapLayerBinding } from '../map-runtime/pack-live-layer.ts'
+  import { createPluginPresentationComposer } from '../../core/plugins/presentation-composer.ts'
+  import type { PluginCreateObjectType, PluginMapFeatureQuery, PluginObjectPresentation, PluginObjectPresentationTier, PluginObjectStatusPresentation, PluginPresentationContribution, PluginProcedureContribution, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview } from '../../core/plugins/protocol.ts'
+  import type { PluginLiveMapLayerBinding } from '../map-runtime/plugin-live-layer.ts'
   import type { PhysicalLayoutBinding } from '../physical-layout/sources.ts'
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
-  import type { ActivePackViews } from '../../core/packs/active-views.ts'
+  import type { ActivePluginViews } from '../../core/plugins/active-views.ts'
   import {
     fetchPreparedScene,
     joinScene as joinSceneClient,
@@ -75,9 +75,9 @@
   import { createSharedPoll } from '../app/shared-scene-poll.ts'
   import { completeControlSurfaceStartupFromSnapshot } from '../app/control-surface-session.ts'
   import { startupSceneSource } from '../app/startup-scene.ts'
-  import { loadActivePackViews } from '../pack-loader.ts'
+  import { loadActivePluginViews } from '../plugin-loader.ts'
   import { groundClicksWanted, mapAloneClicks, previewObjectTarget, routeGroundClick, routeObjectClick, targetPickingWanted, targetPreviewsWanted, type ClosedMapTargetPanel, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../map-target-routing.ts'
-  import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, armedPanelStays, mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelIsOpen, surfacePanelPackId, surfacePanelsOffered, type MapPrompt, type MapTargeting, type SurfacePanelInteraction, type SurfacePanelProps } from '../surface-panel-interaction.ts'
+  import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, armedPanelStays, mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelIsOpen, surfacePanelPluginId, surfacePanelsOffered, type MapPrompt, type MapTargeting, type SurfacePanelInteraction, type SurfacePanelProps } from '../surface-panel-interaction.ts'
   import type { MapCover } from '../surface-panel-contract.ts'
   import PanelKeyRouter from '../keys/PanelKeyRouter.svelte'
   import type { PanelKey } from '../keys/panel-key.ts'
@@ -99,7 +99,7 @@
   import type { AlarmSoundView } from '../alarm-sound/alarm-sound.ts'
   import { startPageAlarmSound, type PageAlarmSound } from '../alarm-sound/scene-page.ts'
   import StartupModal from '../StartupModal.svelte'
-  import { observedAssetsOf, packObserves, type DeckSceneJoin, type DisplayWindowRequest, type DisplayWindowTarget } from '../process-display/display-deck.ts'
+  import { observedAssetsOf, pluginObserves, type DeckSceneJoin, type DisplayWindowRequest, type DisplayWindowTarget } from '../process-display/display-deck.ts'
   import { displayWindowReadyMessage, readDisplayWindowHostMessage } from '../process-display/display-window-messages.ts'
   import { readSceneAssistantOffer, requestSceneAssistant } from '../scene-assistant-messages.ts'
   import { presentSurface, procedureWindowSurface, readSurfaceRoute, requestSurfacePlace, routeForSurface, surfaceRouteQuery, type SurfaceRoute, type TitledSurface } from '../surface-route.ts'
@@ -155,20 +155,20 @@
 
   const appVersion = __LEITBILD_VERSION__
   const emptyStringArray: ReadonlyArray<string> = []
-  const emptyMapLayerGroups: NonNullable<PackPresentationContribution['mapLayerGroups']> = []
-  const emptyMapFeatureLayers: NonNullable<PackPresentationContribution['mapFeatureLayers']> = []
-  const emptyReferenceStyles: NonNullable<PackPresentationContribution['referenceStyles']> = []
-  const emptyMapLegends: NonNullable<PackPresentationContribution['mapLegends']> = []
-  const emptyLiveMapLayers: ReadonlyArray<PackLiveMapLayerBinding> = []
+  const emptyMapLayerGroups: NonNullable<PluginPresentationContribution['mapLayerGroups']> = []
+  const emptyMapFeatureLayers: NonNullable<PluginPresentationContribution['mapFeatureLayers']> = []
+  const emptyReferenceStyles: NonNullable<PluginPresentationContribution['referenceStyles']> = []
+  const emptyMapLegends: NonNullable<PluginPresentationContribution['mapLegends']> = []
+  const emptyLiveMapLayers: ReadonlyArray<PluginLiveMapLayerBinding> = []
   const emptyProcedureRunSummaries: ProcedureRunSummaryGroup = { active: [], inactive: [] }
 
   interface ProcedureSystemWindowModel extends ProcedureSystemWindowEntry {
     readonly object: OperationalObject
     readonly plantId: string
-    readonly provider: PackProcedureContribution
+    readonly provider: PluginProcedureContribution
     readonly index: number
   }
-  let activePack = $state<ActivePackViews | null>(null)
+  let activePlugin = $state<ActivePluginViews | null>(null)
   let sceneId = $state<SceneId | null>(null)
   let objects = $state<OperationalObject[]>([])
   let sceneState = $state<SceneExecutionState | undefined>(undefined)
@@ -189,8 +189,8 @@
   let routeRevision = $state(0)
   let procedureRevision = $state(0)
   let procedureEvidenceRevision = $state(0)
-  let packDataRevisions = $state<Record<string, number>>({})
-  let packPanelSelections = $state<Record<string, string | null>>({})
+  let pluginDataRevisions = $state<Record<string, number>>({})
+  let pluginPanelSelections = $state<Record<string, string | null>>({})
   // Role scenes only: the role set this screen plays, a switch awaiting its fresh
   // snapshot, the connection's perspective epoch, and the picker shown to a
   // screen that holds no role. A scene without roles leaves all of them empty.
@@ -282,10 +282,10 @@
   /** The screen is out of sight (the framing site said `rate 0`): displays and the clock poll stop, the page draws nothing and its scene's channel rests. */
   let screenPaused = $state(false)
   const screenChromeless = $derived(externalScreen !== null && !screenUsing)
-  // The map surface is the scene's map alone. It leaves out the rail and the Pack panels too, waits for the map at
+  // The map surface is the scene's map alone. It leaves out the rail and the plugin panels too, waits for the map at
   // startup, and its clicks order and select nothing (`mapAloneClicks`).
   const mapSurface = surfaceRoute.kind === 'surface' && surfaceRoute.surface.kind === 'map'
-  // One exception: on an external screen, while a person operates it, a click on a Pack's map feature (a power line,
+  // One exception: on an external screen, while a person operates it, a click on a plugin's map feature (a power line,
   // a generator) opens that feature's panel over the map, and the panels go again when the person stops
   // (`surfacePanelsOffered`). Without it the framing site could show such a feature and never operate it.
   const routeFocus = surfaceMode ? null : objectIdSchema.safeParse(new URLSearchParams(location.search).get('focus')).data ?? null
@@ -347,24 +347,24 @@
     return () => observer.disconnect()
   })
   const placement = createPlacementState({
-    packId: 'leitbild-control',
+    pluginId: 'leitbild-control',
     defaultName: (type) => defaultName(type),
   })
   const placementMode = $derived(placement.mode)
   const placementPoints = $derived(placement.points)
   const createDraft = $derived(placement.draft)
   // Targeting acts as the screen's role view, from the role set its connection holds.
-  const targetContextFor = (list: ReadonlyArray<OperationalObject>): PackTargetContext => {
+  const targetContextFor = (list: ReadonlyArray<OperationalObject>): PluginTargetContext => {
     const declaration = sceneDefinition ? sceneRolesOf(sceneDefinition) : null
     return declaration !== null && heldRoleIds !== null ? { objects: list, viewer: viewerForRoleSet(declaration, heldRoleIds) } : { objects: list }
   }
   const targetContext = $derived(targetContextFor(objects))
-  // A panel lending its handlers may change which objects its Pack makes controllers, so the selected controller follows them.
+  // A panel lending its handlers may change which objects its plugin makes controllers, so the selected controller follows them.
   const selectedControllerObject = $derived.by(() => {
     void panelInteractions
-    return activePack ? selectedControllerObjectFor(objects, selectedControllerId, activePack, targetContext) : null
+    return activePlugin ? selectedControllerObjectFor(objects, selectedControllerId, activePlugin, targetContext) : null
   })
-  const allCategoryRows = $derived<ReadonlyArray<CategoryRow>>(activePack ? categoryRowsFor(objects, activePack) : [])
+  const allCategoryRows = $derived<ReadonlyArray<CategoryRow>>(activePlugin ? categoryRowsFor(objects, activePlugin) : [])
   const startingView = $derived(sceneDefinition?.view ?? null)
   const railConfig = $derived(startingView?.rail ?? null)
   const mapConfig = $derived(startingView?.map ?? null)
@@ -377,35 +377,35 @@
           : mapConfig.layers.filter(layer => layer !== 'weather'),
       })
   const mapVisible = $derived(mapConfig !== null)
-  /** A press on an object's map icon or rail row that orders nothing opens its display where its Pack asks so (`map-target-routing.ts`). */
-  const opensDisplay = (object: OperationalObject): boolean => activePack?.packForObject(object).ui?.displayOnPress === true
+  /** A press on an object's map icon or rail row that orders nothing opens its display where its plugin asks so (`map-target-routing.ts`). */
+  const opensDisplay = (object: OperationalObject): boolean => activePlugin?.pluginForObject(object).ui?.displayOnPress === true
   const railVisible = $derived(railConfig !== null && !mapSurface)
   const footerVisible = true
   // The briefing card's bottom edge, as it last measured itself: the alarm strip starts below it while it shows.
   let guidanceBottom = $state(0)
   // Only the eyes this tab switched, restored with the scene view record; every reader shows a category absent here.
   let categoryMapVisibility = $state<Record<string, boolean>>({})
-  const surfacePanels = $derived(surfacePanelsOffered(activePack?.surfacePanels ?? [], { mapAlone: mapSurface, operatedScreen: screenView !== null && screenUsing }))
+  const surfacePanels = $derived(surfacePanelsOffered(activePlugin?.surfacePanels ?? [], { mapAlone: mapSurface, operatedScreen: screenView !== null && screenUsing }))
   const surfacePanelLaunchers = $derived(surfacePanels.map(panel => ({ id: panel.id, label: panel.label, open: surfacePanelIsOpen(panel, surfacePanelOpen) })))
   // Handlers the mounted panels lend the surface; only panels whose contribution declares a hook connect one.
   let panelInteractions = $state.raw<Readonly<Record<string, SurfacePanelInteraction>>>({})
   let panelKeysActive = $state(true)
   // How far each panel last reported reaching over the map; only open panels' reports pad the camera.
   let panelMapCovers = $state.raw<Readonly<Record<string, MapCover>>>({})
-  const isSurfacePanelOpen = (panel: PackSurfacePanelContribution): boolean => surfacePanelIsOpen(panel, surfacePanelOpen)
+  const isSurfacePanelOpen = (panel: PluginSurfacePanelContribution): boolean => surfacePanelIsOpen(panel, surfacePanelOpen)
   const mapTargetPanelContribution = $derived(openPanelDeclaring(surfacePanels, isSurfacePanelOpen, 'mapTargets'))
-  const mapTargetPanel = $derived<MapTargetPanel | null>(mapTargetPanelContribution && activePack
+  const mapTargetPanel = $derived<MapTargetPanel | null>(mapTargetPanelContribution && activePlugin
     ? {
         label: mapTargetPanelContribution.label,
-        packId: surfacePanelPackId(activePack.packs, mapTargetPanelContribution),
+        pluginId: surfacePanelPluginId(activePlugin.plugins, mapTargetPanelContribution),
         onMapTarget: panelInteractions[mapTargetPanelContribution.id]?.onMapTarget ?? null,
         previewMapTarget: panelInteractions[mapTargetPanelContribution.id]?.previewMapTarget ?? null,
       }
     : null)
-  // A click on an object of a Pack whose map-target panel is closed opens that panel (`map-target-routing.ts`).
+  // A click on an object of a plugin whose map-target panel is closed opens that panel (`map-target-routing.ts`).
   const closedMapTargetPanels = $derived.by<ReadonlyArray<ClosedMapTargetPanel>>(() => {
-    const packs = activePack?.packs ?? []
-    return surfacePanels.filter(panel => panel.mapTargets === true && !isSurfacePanelOpen(panel)).map(panel => ({ panelId: panel.id, packId: surfacePanelPackId(packs, panel) }))
+    const plugins = activePlugin?.plugins ?? []
+    return surfacePanels.filter(panel => panel.mapTargets === true && !isSurfacePanelOpen(panel)).map(panel => ({ panelId: panel.id, pluginId: surfacePanelPluginId(plugins, panel) }))
   })
   const keymapPanel = $derived(openPanelDeclaring(surfacePanels, isSurfacePanelOpen, 'keymap'))
   const mapCameraPadding = $derived(cameraPaddingFor(surfacePanels.filter(isSurfacePanelOpen).flatMap(panel => panelMapCovers[panel.id] ?? [])))
@@ -422,19 +422,19 @@
   // Each panel's latest armed order; only the open map-target panel's is drawn.
   let panelMapTargetings = $state.raw<Readonly<Record<string, MapTargeting | null>>>({})
   const mapTargeting = $derived(mapTargetPanelContribution ? panelMapTargetings[mapTargetPanelContribution.id] ?? null : null)
-  // A panel lending its handlers may change which objects its Pack lets this screen order, so the muted set follows them.
+  // A panel lending its handlers may change which objects its plugin lets this screen order, so the muted set follows them.
   const mapMutedObjectIds = $derived.by(() => {
     void panelInteractions
-    const mutedOnMap = activePack?.targeting?.mutedOnMap
+    const mutedOnMap = activePlugin?.targeting?.mutedOnMap
     return mutedOnMap ? objects.filter(object => mutedOnMap(object, targetContext)).map(object => object.id) : emptyStringArray
   })
-  const mapCameraInteraction = $derived(mapCameraInteractionFor(activePack?.packs ?? []))
+  const mapCameraInteraction = $derived(mapCameraInteractionFor(activePlugin?.plugins ?? []))
   const mapClickContext = $derived<MapClickContext>(mapSurface
     ? mapAloneClicks({ context: targetContext, opensDisplay })
-    : { controller: selectedControllerObject, selectedObjectId: selectedControllerId, targeting: activePack?.targeting, context: targetContext, panel: mapTargetPanel, closedMapTargetPanels, opensDisplay })
+    : { controller: selectedControllerObject, selectedObjectId: selectedControllerId, targeting: activePlugin?.targeting, context: targetContext, panel: mapTargetPanel, closedMapTargetPanels, opensDisplay })
   // The controller a screen starts with selected, at join and after a role switch; the map alone starts with none.
-  const startingSelection = (list: ReadonlyArray<OperationalObject>, context: PackTargetContext): ObjectId | null =>
-    mapSurface || !activePack ? null : startingControllerId(list, activePack, context, isSurfacePanelOpen)
+  const startingSelection = (list: ReadonlyArray<OperationalObject>, context: PluginTargetContext): ObjectId | null =>
+    mapSurface || !activePlugin ? null : startingControllerId(list, activePlugin, context, isSurfacePanelOpen)
   const physicalOperationalCapture = $derived(physicalExplorerOperationalCapture({ placement: placementMode !== null, targetPicking: targetPickingWanted(mapClickContext), controllerSelected: selectedControllerId !== null }))
   const mapStartupFailed = $derived(startupSteps.find(step => step.id === 'map')?.status === 'failed')
   const displaySceneJoin = $derived.by<DeckSceneJoin>(() => {
@@ -456,7 +456,7 @@
   const hiddenObjectCategoryIds = $derived(
     Object.entries(categoryMapVisibility).flatMap(([categoryId, visible]) => visible ? [] : [categoryId]),
   )
-  const placementCursor = $derived(activePack ? placementCursorFor(placementMode, activePack) : null)
+  const placementCursor = $derived(activePlugin ? placementCursorFor(placementMode, activePlugin) : null)
   const systemStatusTone = $derived<StatusTone>(
     startupHasFailed(startupSteps) ? 'error' : startupIsReady(startupSteps) ? 'ready' : 'working',
   )
@@ -475,20 +475,20 @@
   const panelRoleSet = $derived(sceneRoles !== null && heldRoleIds !== null ? { declaration: sceneRoles, roleIds: heldRoleIds } : null)
   const describeRoleCommands = $derived.by<RoleCommandsDescriber | undefined>(() => {
     const compiled = sceneDefinition
-    const views = activePack?.packs.flatMap(view => view.roles ? [{ packId: view.descriptor.id, roles: view.roles }] : []) ?? []
+    const views = activePlugin?.plugins.flatMap(view => view.roles ? [{ pluginId: view.descriptor.id, roles: view.roles }] : []) ?? []
     if (!compiled || views.length === 0) return undefined
-    return roleId => views.flatMap(({ packId, roles }) => roles.commandsLine(roleId, compiled.packConfigs[packId]) ?? []).join(' · ') || null
+    return roleId => views.flatMap(({ pluginId, roles }) => roles.commandsLine(roleId, compiled.pluginConfigs[pluginId]) ?? []).join(' · ') || null
   })
-  // The roles this screen shows Packs: every declared role but the unseen ones, and always the held ones.
+  // The roles this screen shows plugins: every declared role but the unseen ones, and always the held ones.
   const seenRoleIds = $derived(sceneRoles !== null && heldRoleIds !== null ? seenRoleIdsFor(sceneRoles, heldRoleIds, hiddenRoleIds) : null)
   // Reset, signal and delete are controller acts in a role scene; open mode offers them to everyone.
   const controllerControls = $derived(sceneRoles === null || (heldRoleIds !== null && roleClassForRoleSet(sceneRoles, heldRoleIds) === 'controller'))
-  // Pack map features belong to one perspective, like every scene store, and are drawn for the roles this tab sees.
+  // Plugin map features belong to one perspective, like every scene store, and are drawn for the roles this tab sees.
   // The map presents objects again when the roles the screen sees change; constant in open mode.
   const mapPresentationKey = $derived(JSON.stringify(seenRoleIds))
-  const mapFeatureDataKey = $derived(JSON.stringify([perspectiveEpoch, packDataRevisions, seenRoleIds]))
-  // Only while an active Pack draws the selected object differently does a selection change redraw Pack map features.
-  const mapFeaturesFollowSelection = $derived(activePack?.presentation.mapFeaturesFollowSelection === true)
+  const mapFeatureDataKey = $derived(JSON.stringify([perspectiveEpoch, pluginDataRevisions, seenRoleIds]))
+  // Only while an active plugin draws the selected object differently does a selection change redraw plugin map features.
+  const mapFeaturesFollowSelection = $derived(activePlugin?.presentation.mapFeaturesFollowSelection === true)
   const mapFeatureRevisionKey = $derived(mapFeaturesFollowSelection ? JSON.stringify([mapFeatureDataKey, selectedControllerId]) : mapFeatureDataKey)
 
   // The theme this page's address names: an external screen's. A choice made on such a screen is the screens' own (theme.ts).
@@ -537,7 +537,7 @@
   }
 
   $effect(() => {
-    if (routeFocus === null || mapFocusRequested || !startupDismissed || !mapReady || !mapVisible || !activePack) return
+    if (routeFocus === null || mapFocusRequested || !startupDismissed || !mapReady || !mapVisible || !activePlugin) return
     const object = objectById.get(routeFocus)
     mapFocusRequested = true
     untrack(() => {
@@ -568,22 +568,22 @@
     void viewControls.revealGuide(false)
   })
 
-  // Pack-rail layer-group visibility. Active pack contributes mapLayerGroups
+  // Plugin-rail layer-group visibility. Active plugin contributes mapLayerGroups
   // (e.g. electric grid: lines, cables, substations); the rail renders
   // toggles and writes here; OperationalMap re-applies on change.
-  const activeMapLayerGroups = $derived(activePack?.presentation.mapLayerGroups ?? emptyMapLayerGroups)
-  const activePackFeatureLayers = $derived(activePack?.presentation.mapFeatureLayers ?? emptyMapFeatureLayers)
-  const activePackFeatureSourcePackIds = $derived(activePack?.mapFeatureSourcePackIds ?? emptyStringArray)
-  const activeReferenceDatasetIds = $derived(activePack?.referenceDatasetIds?.map(String) ?? emptyStringArray)
-  const activeReferenceStyles = $derived(activePack?.referenceStyles ?? emptyReferenceStyles)
-  const activeMapLegends = $derived(activePack?.presentation.mapLegends ?? emptyMapLegends)
-  const activeLiveMapLayers = $derived(activePack
-    ? activePack.packs.flatMap(pack => (pack.presentation.liveMapLayers ?? []).map(layer => ({ packId: pack.descriptor.id, layer })))
+  const activeMapLayerGroups = $derived(activePlugin?.presentation.mapLayerGroups ?? emptyMapLayerGroups)
+  const activePluginFeatureLayers = $derived(activePlugin?.presentation.mapFeatureLayers ?? emptyMapFeatureLayers)
+  const activePluginFeatureSourcePluginIds = $derived(activePlugin?.mapFeatureSourcePluginIds ?? emptyStringArray)
+  const activeReferenceDatasetIds = $derived(activePlugin?.referenceDatasetIds?.map(String) ?? emptyStringArray)
+  const activeReferenceStyles = $derived(activePlugin?.referenceStyles ?? emptyReferenceStyles)
+  const activeMapLegends = $derived(activePlugin?.presentation.mapLegends ?? emptyMapLegends)
+  const activeLiveMapLayers = $derived(activePlugin
+    ? activePlugin.plugins.flatMap(plugin => (plugin.presentation.liveMapLayers ?? []).map(layer => ({ pluginId: plugin.descriptor.id, layer })))
     : emptyLiveMapLayers)
-  const activePhysicalLayoutBindings = $derived<ReadonlyArray<PhysicalLayoutBinding>>(activePack?.packs.flatMap(pack => pack.physicalScenes === undefined ? [] : [{ packId: pack.descriptor.id, contribution: pack.physicalScenes }]) ?? [])
+  const activePhysicalLayoutBindings = $derived<ReadonlyArray<PhysicalLayoutBinding>>(activePlugin?.plugins.flatMap(plugin => plugin.physicalScenes === undefined ? [] : [{ pluginId: plugin.descriptor.id, contribution: plugin.physicalScenes }]) ?? [])
   let alarmStripBottom = $state(0)
   const setAlarmStripBounds = (box: { readonly bottom: number } | null): void => { alarmStripBottom = box?.bottom ?? 0 }
-  const queryLiveMapLayer = async (request: PackMapFeatureQuery, signal: AbortSignal): Promise<unknown> => {
+  const queryLiveMapLayer = async (request: PluginMapFeatureQuery, signal: AbortSignal): Promise<unknown> => {
     const openSceneId = sceneId
     if (!openSceneId) throw new Error('live map layers query a scene, and none is joined')
     return await querySceneCapability(openSceneId, request.capabilityId, request.input, { signal })
@@ -597,19 +597,19 @@
     }
   }
 
-  const currentPackTime = (): IsoTimestamp | undefined =>
+  const currentPluginTime = (): IsoTimestamp | undefined =>
     simulationTimeAt(clock)
 
-  const requireActivePack = (): ActivePackViews => {
-    if (!activePack) throw new Error('scene packs are not loaded')
-    return activePack
+  const requireActivePlugin = (): ActivePluginViews => {
+    if (!activePlugin) throw new Error('scene plugins are not loaded')
+    return activePlugin
   }
 
-  const presentationComposer = createPackPresentationComposer({
+  const presentationComposer = createPluginPresentationComposer({
     getContext: () => {
-      const currentTime = currentPackTime()
+      const currentTime = currentPluginTime()
       return {
-        pack: activePack,
+        plugin: activePlugin,
         objects,
         ...(currentTime === undefined ? {} : { currentTime }),
         ...(seenRoleIds === null ? {} : { seenRoleIds }),
@@ -619,8 +619,8 @@
 
   const presentationFor = (
     object: OperationalObject,
-    options: { readonly tier?: PackObjectPresentationTier } = {},
-  ): PackObjectPresentation => {
+    options: { readonly tier?: PluginObjectPresentationTier } = {},
+  ): PluginObjectPresentation => {
     return presentationComposer.present(object, options)
   }
 
@@ -629,13 +629,13 @@
   const selectionOnMap = $derived(fitSelectedTarget !== null)
   const cameraButtons = $derived(sceneViewButtons({ theme, selectionOnMap }))
   const viewAlarmCount = $derived(alertRows(objects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })).filter(row => row.priority !== 'none' && unacknowledged(row)).length)
-  // The scene's alarm sound (alarm-sound/scene-page.ts), from the alerts of the Packs that annunciate audibly. Its toggle
+  // The scene's alarm sound (alarm-sound/scene-page.ts), from the alerts of the plugins that annunciate audibly. Its toggle
   // stands in the map's lower-right control stack where the map's corner is in sight, else alone in the screen's
   // lower-right corner: on a display, dashboard or procedure screen, and under a display window that fills the page.
   let alarmSoundView = $state.raw<AlarmSoundView>({ kind: 'quiet' })
   let pageAlarmSound = $state.raw<PageAlarmSound | null>(null)
   let displayWindowFills = $state(false)
-  const audibleObjects = $derived(objects.filter(object => activePack?.packForObject(object).ui?.audibleAlarms === true))
+  const audibleObjects = $derived(objects.filter(object => activePlugin?.pluginForObject(object).ui?.audibleAlarms === true))
   const audibleAlertRows = $derived(alertRows(audibleObjects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })))
   $effect(() => { pageAlarmSound?.update(audibleAlertRows, audibleObjects.length > 0) })
   $effect(() => { pageAlarmSound?.rest(screenPaused) })
@@ -734,7 +734,7 @@
     }
     if (target.type === 'world.panel') {
       const panel = surfacePanels.find(panel => panel.id === target.id)
-      if (!panel || !richOperationalUiReady) throw new Error('This declared Pack panel is unavailable')
+      if (!panel || !richOperationalUiReady) throw new Error('This declared plugin panel is unavailable')
       if (action.kind !== 'reveal' && action.kind !== 'highlight') throw new Error('This panel supports reveal or highlight')
       await loadSurfacePanel(panel.id)
       current()
@@ -742,7 +742,7 @@
       await tick()
       current()
       const element = document.getElementById(`world-panel-${panel.id}`)?.firstElementChild
-      if (!(element instanceof HTMLElement)) throw new Error('The Pack panel did not mount')
+      if (!(element instanceof HTMLElement)) throw new Error('The plugin panel did not mount')
       if (action.kind === 'highlight') markPresentation(request, element)
       return { status: 'applied' }
     }
@@ -769,7 +769,7 @@
     throw new Error('This object action is unsupported')
   }
   $effect(() => {
-    const openSceneId = sceneId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePack !== null && sceneDefinition !== null
+    const openSceneId = sceneId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePlugin !== null && sceneDefinition !== null
     void epoch
     // An external screen has no Leitbild Host above it: no guidance session registers, polls or posts to its parent.
     if (!openSceneId || !ready || externalScreen !== null) return
@@ -797,11 +797,11 @@
     previousPresentationFilter = key
   })
 
-  const detailPresentationFor = async (object: OperationalObject): Promise<PackObjectPresentation> => {
+  const detailPresentationFor = async (object: OperationalObject): Promise<PluginObjectPresentation> => {
     const presentation = presentationFor(object, { tier: 'detail' })
     const openSceneId = sceneId
     if (!openSceneId) return presentation
-    const requests = activePack?.presentation.contextualFieldQueries?.(object) ?? []
+    const requests = activePlugin?.presentation.contextualFieldQueries?.(object) ?? []
     const fields = await Promise.all(requests.map(async request => {
       const result = await invokeSceneCapability(openSceneId, { capabilityId: request.capabilityId, input: request.input })
       return request.toFields(result.result)
@@ -809,10 +809,10 @@
     return { ...presentation, fields: [...presentation.fields, ...fields.flat()] }
   }
 
-  const mapPresentationFor = (object: OperationalObject): PackObjectPresentation =>
+  const mapPresentationFor = (object: OperationalObject): PluginObjectPresentation =>
     presentationFor(object, { tier: 'map' })
 
-  const statusPresentationFor = (object: OperationalObject): PackObjectStatusPresentation =>
+  const statusPresentationFor = (object: OperationalObject): PluginObjectStatusPresentation =>
     presentationFor(object).status ?? {
       tone: 'idle',
       label: object.operational.status,
@@ -820,10 +820,10 @@
     }
 
   const mapFeaturesFor = createMapFeatureLoader({
-    pack: () => activePack,
+    plugin: () => activePlugin,
     objects: () => objects,
     sceneId: () => sceneId,
-    currentTime: currentPackTime,
+    currentTime: currentPluginTime,
     seenRoleIds: () => seenRoleIds,
     selectedObjectId: () => selectedControllerId,
     dataRevision: () => mapFeatureDataKey,
@@ -831,7 +831,7 @@
   })
 
   const hasNewInfo = (object: OperationalObject): boolean => {
-    if (!activePack) return false
+    if (!activePlugin) return false
     const presentation = presentationFor(object)
     if (presentation.noteworthyUpdates !== true) return false
     return (seenRevisions.get(object.id) ?? object.revision) < object.revision
@@ -941,7 +941,7 @@
     if (postReadyPreloadStarted) return
     if (mapVisible && !mapReady) return
     const compiled = sceneDefinition
-    if (!compiled?.packs.includes('process-plant')) return
+    if (!compiled?.plugins.includes('process-plant')) return
     postReadyPreloadStarted = true
     runWhenIdle(() => {
       void (async (): Promise<void> => {
@@ -1027,7 +1027,7 @@
   const loadSurfacePanel = async (panelId: string): Promise<void> => {
     if (surfacePanelComponents[panelId]) return
     const panel = surfacePanels.find(candidate => candidate.id === panelId)
-    if (!panel) throw new Error(`unknown Pack surface panel: ${panelId}`)
+    if (!panel) throw new Error(`unknown plugin surface panel: ${panelId}`)
     let loading = surfacePanelLoadPromises.get(panelId)
     if (!loading) {
       loading = panel.load().then(module => module.default)
@@ -1126,7 +1126,7 @@
     const generation = ++surfaceLoadGeneration
     const compiled = sceneDefinition?.id === preparedId
       ? sceneDefinition
-      : await loadSceneDefinitionAndPack(preparedId)
+      : await loadSceneDefinitionAndPlugin(preparedId)
     if (compiled.view.map && surfaceWantsMap) {
       mapReady = false
       startStep('map')
@@ -1225,7 +1225,7 @@
     requestDisplayWindow({ kind: 'asset', objectId: object.id }, true)
   }
 
-  // The scene's Assistant room, which the display window's Pack tools offer where the Host offers it on this page.
+  // The scene's Assistant room, which the display window's plugin tools offer where the Host offers it on this page.
   const openSceneAssistant = (): void => {
     if (sceneId === null) throw new Error('the scene\'s Assistant was offered before the scene was joined')
     requestSceneAssistant({ workspaceId: activeWorkspaceId(), sceneId }, { parent: window.parent, origin: location.origin })
@@ -1238,7 +1238,7 @@
       : undefined
 
   const procedureUnitContexts = $derived(objects.flatMap(object => {
-    const provider = activePack?.packForObject(object).procedures
+    const provider = activePlugin?.pluginForObject(object).procedures
     const plantId = provider?.scopeIdForObject(object) ?? null
     return provider === undefined || plantId === null
       ? []
@@ -1251,12 +1251,12 @@
         }]
   }))
 
-  // The window steps through the defaults of the assets the scene observes (their Pack declares observations), in
+  // The window steps through the defaults of the assets the scene observes (their plugin declares observations), in
   // rail order; those the rail does not list follow.
   const observedAssetObjects = $derived.by<ReadonlyArray<OperationalObject>>(() => {
-    const pack = activePack
-    if (pack === null) return []
-    return observedAssetsOf(categoryRows.flatMap(row => row.objects), objects, object => packObserves(pack.packForObject(object).descriptor))
+    const plugin = activePlugin
+    if (plugin === null) return []
+    return observedAssetsOf(categoryRows.flatMap(row => row.objects), objects, object => pluginObserves(plugin.pluginForObject(object).descriptor))
   })
 
   // The rail's categories holding several observed assets: the scene's dashboard offers to compare each side by side (R4 B4).
@@ -1269,7 +1269,7 @@
     procedureSystemWindows.flatMap((entry, index) => {
       const object = objectById.get(entry.objectId)
       if (object === undefined) return []
-      const provider = activePack?.packForObject(object).procedures
+      const provider = activePlugin?.pluginForObject(object).procedures
       const plantId = provider?.scopeIdForObject(object) ?? null
       return plantId === null || provider === undefined ? [] : [{ ...entry, object, plantId, provider, index }]
     }),
@@ -1306,7 +1306,7 @@
   })
 
   const procedureScopeForObject = (object: OperationalObject): ProcedureRunScope | null => {
-    const plantId = activePack?.packForObject(object).procedures?.scopeIdForObject(object) ?? null
+    const plantId = activePlugin?.pluginForObject(object).procedures?.scopeIdForObject(object) ?? null
     return plantId === null
       ? null
       : { plantId, targetObjectId: object.id, label: object.label }
@@ -1346,7 +1346,7 @@
 
   // The surface's window opens once the scene is joined, and again after a reset or a role change closed it; a surface
   // this scene cannot show is said in the pane instead (surface-route.ts decides which).
-  const surfacePresentation = $derived(surfaceRoute.kind === 'scene' || !startupDismissed || !snapshotReady || activePack === null || sceneId === null
+  const surfacePresentation = $derived(surfaceRoute.kind === 'scene' || !startupDismissed || !snapshotReady || activePlugin === null || sceneId === null
     ? null
     : presentSurface(surfaceRoute, objectId => {
         const object = objectById.get(objectId)
@@ -1485,7 +1485,7 @@
     snapshotReady = false
     mapReady = false
     sceneDefinition = null
-    activePack = null
+    activePlugin = null
     status = nextStatus
     startStep('scene')
   }
@@ -1497,36 +1497,36 @@
     return route.workspaceId
   }
 
-  const loadSceneDefinitionAndPack = async (preparedId: string): Promise<CompiledScene> => {
+  const loadSceneDefinitionAndPlugin = async (preparedId: string): Promise<CompiledScene> => {
     markStartup('scene-fetch:start')
     const body = await fetchPreparedScene(preparedId)
     markStartup('scene-fetch:done')
-    return await loadSceneDefinitionAndPackFromDefinition(body.scene)
+    return await loadSceneDefinitionAndPluginFromDefinition(body.scene)
   }
 
-  // A Pack's start-state layout hint applies once per set of active Packs. The key outlives a scene
-  // reset, which reinstalls the same Packs, so the operator's own rail choice stays.
+  // A plugin's start-state layout hint applies once per set of active plugins. The key outlives a scene
+  // reset, which reinstalls the same plugins, so the operator's own rail choice stays.
   let appliedSurfaceLayoutKey = ''
-  const applySurfaceLayoutHint = (pack: ActivePackViews): void => {
-    const key = pack.packs.map(view => view.descriptor.id).join('|')
+  const applySurfaceLayoutHint = (plugin: ActivePluginViews): void => {
+    const key = plugin.plugins.map(view => view.descriptor.id).join('|')
     if (key === appliedSurfaceLayoutKey) return
     appliedSurfaceLayoutKey = key
-    if (railStartsCollapsed(pack.packs)) railLayout.collapse()
+    if (railStartsCollapsed(plugin.plugins)) railLayout.collapse()
   }
 
-  const loadSceneDefinitionAndPackFromDefinition = async (compiled: CompiledScene): Promise<CompiledScene> => {
-    markStartup('pack-load:start')
-    const nextPack = await loadActivePackViews(compiled.packs)
-    markStartup('pack-load:done')
+  const loadSceneDefinitionAndPluginFromDefinition = async (compiled: CompiledScene): Promise<CompiledScene> => {
+    markStartup('plugin-load:start')
+    const nextPlugin = await loadActivePluginViews(compiled.plugins)
+    markStartup('plugin-load:done')
     sceneDefinition = compiled
-    activePack = nextPack
-    applySurfaceLayoutHint(nextPack)
+    activePlugin = nextPlugin
+    applySurfaceLayoutHint(nextPlugin)
     return compiled
   }
 
-  const defaultName = (type: PackCreateObjectType): string => {
-    const creation = requireActivePack().creation
-    if (!creation) throw new Error(`no active Pack can create ${type.id}`)
+  const defaultName = (type: PluginCreateObjectType): string => {
+    const creation = requireActivePlugin().creation
+    if (!creation) throw new Error(`no active plugin can create ${type.id}`)
     return creation.defaultObjectLabel(type.id, { objects })
   }
 
@@ -1586,9 +1586,9 @@
 
   const createObject = async (draft: CreateDraft): Promise<void> => {
     placement.clearDraft()
-    const pack = requireActivePack()
-    if (!pack.creation) throw new Error('active Packs do not support object creation')
-    const command = pack.creation.buildCreateObjectCommand(
+    const plugin = requireActivePlugin()
+    if (!plugin.creation) throw new Error('active plugins do not support object creation')
+    const command = plugin.creation.buildCreateObjectCommand(
       draft.objectType.id,
       draft.label.trim() || defaultName(draft.objectType),
       draft.geometry,
@@ -1597,7 +1597,7 @@
     await sendCommand(command.kind, command.payload, `Creating ${draft.objectType.label}`)
   }
 
-  /** One path for map clicks: a map-target panel takes every target click; otherwise the Pack's targeting sends. */
+  /** One path for map clicks: a map-target panel takes every target click; otherwise the plugin's targeting sends. */
   const followMapClick = (route: MapClickRoute): void => {
     if (route.kind === 'display') {
       // A placement takes the map over; a unit chosen or an open map-target panel never routes a display.
@@ -1647,7 +1647,7 @@
   const selectObject = (object: OperationalObject): void => {
     focusedMapObjectId = null
     markSeen(object)
-    requireActivePack()
+    requireActivePlugin()
     followMapClick(routeObjectClick(object, mapClickContext))
   }
 
@@ -1655,7 +1655,7 @@
     followMapClick(routeGroundClick(point, mapClickContext))
   }
 
-  const previewTarget = (object: OperationalObject): PackTargetPreview | null =>
+  const previewTarget = (object: OperationalObject): PluginTargetPreview | null =>
     previewObjectTarget(object, mapClickContext)
 
   /** A panel's selection, shared with the map; null clears it. */
@@ -1670,7 +1670,7 @@
     selectedControllerId = object.id
   }
 
-  const connectPanelInteraction = (panel: PackSurfacePanelContribution, interaction: SurfacePanelInteraction): (() => void) => {
+  const connectPanelInteraction = (panel: PluginSurfacePanelContribution, interaction: SurfacePanelInteraction): (() => void) => {
     assertPanelInteraction(panel, interaction)
     panelInteractions = { ...panelInteractions, [panel.id]: interaction }
     return () => {
@@ -1754,9 +1754,9 @@
         if (parsed.sceneId !== id) return
         if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) return
         if (!realtimeAttached) return
-        for (const message of parsed.messages) if (message.type === 'pack.data.changed') {
-          const payload = packDataChangedSchema.safeParse(message.payload)
-          if (payload.success) packDataRevisions = { ...packDataRevisions, [payload.data.packId]: payload.data.revision }
+        for (const message of parsed.messages) if (message.type === 'plugin.data.changed') {
+          const payload = pluginDataChangedSchema.safeParse(message.payload)
+          if (payload.success) pluginDataRevisions = { ...pluginDataRevisions, [payload.data.pluginId]: payload.data.revision }
         }
       },
     }, currentActiveRoleSet())
@@ -1797,7 +1797,7 @@
     if (applied.routesChanged) {
       routeRevision += 1
     }
-    // Some commands update a Pack's I&C state while paused without
+    // Some commands update a plugin's I&C state while paused without
     // upserting its object or moving the simulation clock.
     if (parsed.events.some(event => event.type === 'command.result' && event.result?.ok === true)) procedureEvidenceRevision += 1
     if (parsed.events.some(event => event.type.startsWith('procedure.') || event.type === 'object.deleted')) {
@@ -1823,7 +1823,7 @@
       status = 'The exercise role changed. Private windows were closed.'
     }
     const declaration = sceneRolesOf(perspective.compiledScene)
-    const perspectiveContext: PackTargetContext = declaration !== null
+    const perspectiveContext: PluginTargetContext = declaration !== null
       ? { objects: perspective.snapshot.objects, viewer: viewerForRoleSet(declaration, perspective.roleIds) }
       : { objects: perspective.snapshot.objects }
     const startingId = startingSelection(perspective.snapshot.objects, perspectiveContext)
@@ -1832,7 +1832,7 @@
       { epoch: perspectiveEpoch, roleIds: heldRoleIds, feedback: commandFeedback },
       object => object.id === startingId,
     )
-    // A join or reset still installing the compiled scene and Packs installs
+    // A join or reset still installing the compiled scene and plugins installs
     // this same perspective's Compiled scene itself: no switch can be asked
     // for (or under way) while it runs.
     if (sceneDefinition !== null) sceneDefinition = stores.compiledScene
@@ -1841,8 +1841,8 @@
     clock = clockOrder.published(stores.clock)
     selectedControllerId = stores.selectedControllerId
     seenRevisions = new Map(stores.seenRevisions)
-    packDataRevisions = { ...stores.packDataRevisions }
-    packPanelSelections = { ...stores.packPanelSelections }
+    pluginDataRevisions = { ...stores.pluginDataRevisions }
+    pluginPanelSelections = { ...stores.pluginPanelSelections }
     commandFeedback = stores.commandFeedback
     placement.cancel()
     routeRevision += 1
@@ -1967,12 +1967,12 @@
   ): Promise<void> => {
     const source = startupSceneSource(response, sceneDefinition, currentActiveRoleSet() !== null)
     const preparedId = source.kind === 'scene-fetch' ? source.preparedId : source.scene.id
-    const packScene = source.kind === 'installed'
+    const pluginScene = source.kind === 'installed'
       ? source.scene
       : source.kind === 'scene-read'
-        ? await loadSceneDefinitionAndPackFromDefinition(source.scene)
-        : await loadSceneDefinitionAndPack(source.preparedId)
-    if (packScene.id !== preparedId || !activePack) throw new Error(`scene packs failed to load for ${preparedId}`)
+        ? await loadSceneDefinitionAndPluginFromDefinition(source.scene)
+        : await loadSceneDefinitionAndPlugin(source.preparedId)
+    if (pluginScene.id !== preparedId || !activePlugin) throw new Error(`scene plugins failed to load for ${preparedId}`)
     await completeControlSurfaceStartupFromSnapshot({
       response,
       startStep,
@@ -2363,7 +2363,7 @@
   $effect(() => {
     const session = procedureSession
     const revision = procedureRevision
-    const hasProcessPlant = sceneDefinition?.packs.includes('process-plant') === true
+    const hasProcessPlant = sceneDefinition?.plugins.includes('process-plant') === true
     if (!session || !hasProcessPlant) return
     let active = true
     untrack(() => {
@@ -2479,10 +2479,10 @@
           onMapError={handleMapError}
           onMapDiagnostic={handleMapDiagnostic}
           {sceneId}
-          packDataRevisionKey={mapFeatureRevisionKey}
+          pluginDataRevisionKey={mapFeatureRevisionKey}
           paused={screenPaused}
           {perspectiveEpoch}
-          onPackFeatureSelected={selection => { if (surfacePanels.some(panel => panel.id === selection.panelId)) { packPanelSelections = { ...packPanelSelections, [selection.panelId]: selection.itemId }; setSurfacePanelOpen(selection.panelId, true) } }}
+          onPluginFeatureSelected={selection => { if (surfacePanels.some(panel => panel.id === selection.panelId)) { pluginPanelSelections = { ...pluginPanelSelections, [selection.panelId]: selection.itemId }; setSurfacePanelOpen(selection.panelId, true) } }}
           mapLayerGroups={activeMapLayerGroups}
           {mapLayerGroupVisibility}
           referenceStyles={activeReferenceStyles}
@@ -2495,9 +2495,9 @@
           onPhysicalDisplay={listing => requestDisplayWindow({ kind: 'listing', listing }, true)}
           physicalLayoutSuspended={physicalOperationalCapture}
           {queryLiveMapLayer}
-          packSelections={packPanelSelections}
-          packFeatureLayers={activePackFeatureLayers}
-          packFeatureSourcePackIds={activePackFeatureSourcePackIds}
+          pluginSelections={pluginPanelSelections}
+          pluginFeatureLayers={activePluginFeatureLayers}
+          pluginFeatureSourcePluginIds={activePluginFeatureSourcePluginIds}
           focusRequest={mapFocusRequest}
           cancelFocusRevision={cancelledMapFocusRevision}
           cameraInteraction={mapCameraInteraction}
@@ -2508,14 +2508,14 @@
           targetPicking={targetPickingWanted(mapClickContext)}
           onGroundSelected={groundClicksWanted(mapClickContext) ? selectGround : undefined}
           targetPreviewFor={targetPreviewsWanted(mapClickContext) ? previewTarget : undefined}
-          takesDiskClicks={object => opensDisplay(object) || closedMapTargetPanels.some(panel => panel.packId === object.packId)}
+          takesDiskClicks={object => opensDisplay(object) || closedMapTargetPanels.some(panel => panel.pluginId === object.pluginId)}
         />
       {:else if mapVisible}
         <div class="map-loading">Starting map...</div>
       {:else}
         <div class="surface-empty"></div>
       {/if}
-      {#if activePack && alarmStripVisible && !foregroundProcedure}
+      {#if activePlugin && alarmStripVisible && !foregroundProcedure}
         <AlertStrip onClose={() => { alarmStripVisible = false; document.getElementById('scene-alarms-trigger')?.focus({ preventScroll: true }) }} {objects} categoryOf={object => presentationFor(object).categoryId} openDisplay={openStripDisplay} {theme} raised={displayWindowOpen} onBounds={setAlarmStripBounds} belowRoles={Boolean(sceneRoles && heldRoleIds)} railWidth={railVisible ? railLayout.width : 0} clear={{ left: mapCameraPadding.left, right: mapCameraPadding.right, top: visibleGuidanceBottom }} />
       {/if}
       {#if !surfaceMode}
@@ -2548,7 +2548,7 @@
         {#each surfacePanels as panel (panel.id)}
           {@const Panel = surfacePanelComponents[panel.id]}
           {#if surfacePanelIsOpen(panel, surfacePanelOpen) && Panel}
-            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={packDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={packPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { packPanelSelections = { ...packPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPackTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
+            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={pluginDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={pluginPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { pluginPanelSelections = { ...pluginPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPluginTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
           {/if}
         {/each}
         {/key}
@@ -2626,7 +2626,7 @@
       {clock}
       {realtimeAttached}
       checkPerspective={perspectiveEpoch}
-      checkEvidenceRevision={`${procedureEvidenceRevision}:${packDataRevisions[windowEntry.object.packId] ?? 0}`}
+      checkEvidenceRevision={`${procedureEvidenceRevision}:${pluginDataRevisions[windowEntry.object.pluginId] ?? 0}`}
       checkEvidenceObject={windowEntry.object}
       initialProcedureId={windowEntry.initialProcedureId}
       windowOffsetIndex={windowEntry.index}
@@ -2700,7 +2700,7 @@
 <style>
   .timeline-outcome { position: absolute; inset: 8px 12px auto auto; z-index: 21; display: flex; align-items: start; gap: 8px; max-width: min(440px, 80%); padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 12px; pointer-events: none; }
   .timeline-outcome button { pointer-events: auto; }
-  /* Pack panels measure their immediate surface. Keep its real geometry while lending pointer input only to the panel. */
+  /* Plugin panels measure their immediate surface. Keep its real geometry while lending pointer input only to the panel. */
   .presentation-panel-host { position: absolute; inset: 0; pointer-events: none; }
   :global(:where(.presentation-panel-host) > :where(*)) { pointer-events: auto; }
   :global(.world-presentation-target) { outline: 3px solid var(--accent) !important; outline-offset: 3px; }

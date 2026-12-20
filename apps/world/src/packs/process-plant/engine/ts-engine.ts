@@ -1,7 +1,7 @@
 import { createProcessPlantRuntime } from '../runtime/runtime.ts'
 import type { ProcessPlantRuntime } from '../runtime/model.ts'
 
-// The reference PWR Plant's engine: this Pack's TS runtime, unchanged. It ticks synchronously inside the
+// The reference PWR Plant's engine: this plugin's TS runtime, unchanged. It ticks synchronously inside the
 // adapter's exchange, exactly as before the engine port existed.
 
 export interface TsProcessPlantEngine {

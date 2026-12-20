@@ -1,7 +1,7 @@
 /** The worry verdict (plan v3.1 Appendix F, G1: four "worry" cases × k=3,
  * at least 11 of 12 runs pass). An answer passes when it names what its
- * pre-registered claim keys require (the worst pack's top alert) and calls no
- * healthy pack abnormal (its absence keys). The keys are rules, not a
+ * pre-registered claim keys require (the worst plugin's top alert) and calls no
+ * healthy plugin abnormal (its absence keys). The keys are rules, not a
  * calibrated judge: every verdict lists the clauses it rests on, so each one
  * is hand-checked before it is reported. */
 import { clausesOf } from './operation-checks.ts'

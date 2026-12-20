@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 import { physicalScopeRegions, disjointPhysicalScopeRegions, physicalScopeBoundaryFaces } from '../src/ui/map/physical-scene/scope-regions.ts'
 
 const hall: PhysicalSceneBounds = { min: [0, 0, 0], max: [10, 4, 4] }, annex: PhysicalSceneBounds = { min: [8, 2, 0], max: [14, 8, 4] }
-const source: Pick<PackPhysicalScene, 'scopes'> = { scopes: [
+const source: Pick<PluginPhysicalScene, 'scopes'> = { scopes: [
   { id: 'unit', label: 'Unit', kind: 'unit', bounds: { min: [-100, -100, 0], max: [100, 100, 40] }, levelIds: ['floor'] },
   { id: 'hall', label: 'Hall', kind: 'building', parentId: 'unit', bounds: hall, levelIds: ['floor'] },
   { id: 'annex', label: 'Annex', kind: 'building', parentId: 'unit', bounds: annex, levelIds: ['floor'] },

@@ -2,7 +2,7 @@ import type { Layer } from '@deck.gl/core'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { GeoJsonLineString, GeoJsonPoint, GeoJsonPolygon, OperationalObject } from '../../core/model/index.ts'
 import type { Priority } from '../../core/model/alerts.ts'
-import type { PackMapFeature, PackObjectPresentation, PackObjectStatusTone } from '../../core/packs/protocol.ts'
+import type { PluginMapFeature, PluginObjectPresentation, PluginObjectStatusTone } from '../../core/plugins/protocol.ts'
 import type { Palette } from '../displays/severity.ts'
 import type { MapPerformanceDiagnosticsSnapshot } from './map-performance-diagnostics.ts'
 import type { SymbolAtlas } from './symbol-kit.ts'
@@ -41,11 +41,11 @@ export interface OperationalPointFeature {
   readonly position: Position3
   readonly symbolId: string
   readonly symbolAtlas: SymbolAtlas
-  /** The Pack's opt-in map label; null draws none. */
+  /** The plugin's opt-in map label; null draws none. */
   readonly label: string | null
   readonly color: ColorRgba
-  readonly statusTone: PackObjectStatusTone
-  /** Its badge: its worst alert that asks for attention, in the one severity table's colour (D9); null for none. No Pack colour or tone sets it. */
+  readonly statusTone: PluginObjectStatusTone
+  /** Its badge: its worst alert that asks for attention, in the one severity table's colour (D9); null for none. No plugin colour or tone sets it. */
   readonly alert: { readonly priority: Priority; readonly color: ColorRgba } | null
   readonly selected: boolean
   readonly highlighted: boolean
@@ -126,9 +126,9 @@ export interface OperationalRenderInput {
   readonly targeting?: MapTargetingRender | null
   readonly hiddenObjectCategoryIds: ReadonlyArray<string>
   readonly placementPoints: ReadonlyArray<GeoJsonPoint>
-  readonly packFeatures: ReadonlyArray<PackMapFeature>
+  readonly pluginFeatures: ReadonlyArray<PluginMapFeature>
   readonly hasNewInfo: (object: OperationalObject) => boolean
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   /** The severity table's palette the alert badges take: the screen's theme. */
   readonly alertPalette: Palette
 }
@@ -216,7 +216,7 @@ export interface MapFeatureProjectionContext {
   readonly targeting: MapTargetingRender | null
   readonly hiddenObjectCategoryIds: ReadonlySet<string>
   readonly hasNewInfo: (object: OperationalObject) => boolean
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   readonly alertPalette: Palette
 }
 

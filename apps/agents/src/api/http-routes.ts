@@ -26,7 +26,7 @@ import { providersListRoutes } from './routes/providers-list.ts'
 import { providersConfigRoutes } from './routes/providers-config.ts'
 import { providersTestRoutes } from './routes/providers-test.ts'
 import { triggerRoutes } from './routes/triggers.ts'
-import { packsRoutes } from './routes/packs.ts'
+import { pluginsRoutes } from './routes/plugins.ts'
 import { authResponse, systemInfoResponse, systemRoutes } from './routes/system.ts'
 import { json, errorResponse } from './routes/helpers.ts'
 import { SHARED_CHANGES_CLOSED, sharedChangesOpen } from '../core/shared-changes.ts'
@@ -63,7 +63,7 @@ export const allRoutes: ReadonlyArray<RouteEntry> = [
   ...providersTestRoutes,
   // Trigger routes BEFORE agentRoutes so /agents/:name/triggers matches first.
   ...triggerRoutes,
-  ...packsRoutes,
+  ...pluginsRoutes,
   ...systemRoutes,
   ...bugRoutes,
   ...loggingRoutes,
@@ -104,7 +104,7 @@ export interface RouteDeps {
   readonly unsubscribeAgentState?: (agentId: string) => void
   readonly remoteAddress?: string
   readonly broadcastToWorkspace: RouteContext['broadcastToWorkspace']
-  readonly packManager: RouteContext['packManager']
+  readonly pluginManager: RouteContext['pluginManager']
   readonly roomDefinitions: RouteContext['roomDefinitions']
   readonly diagnostics?: RouteContext['diagnostics']
 }

@@ -8,12 +8,12 @@
     "Get a fire engine to the guest harbour car fire within 4 minutes of the call.",
     "Get a unit on scene at every P2 call within 12 minutes of the call."
   ],
-  "packs": [
+  "plugins": [
     "fieldwork",
     "weather"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "fieldwork": {
       "hostility": {},
       "lexicon": {
@@ -961,63 +961,63 @@
   "initialObjects": [
     [
       "halden-clinic",
-      "46572c6c9b10257a6bb77e01a4b0db8b6277a083c5b38f0eee40decd5c1933d9"
+      "0b9adff25c077cfa1f6ee31df65ed03ccd59cf31bbc8711ce56188b2d1fbe863"
     ],
     [
       "remmen-triage",
-      "f15a44322b5c249532a1d580d1a1863d68e260c341db808552f9090bfbc9dbb4"
+      "705affb5cfc24e6c3fb0ac7cb6ad421b9758f70fa62e2c41d5106f36f56ffee9"
     ],
     [
       "amb-1",
-      "ef0e2cd71193bf9554eb486b937941a2d9e5294f40dac4c19bd76aa6fe59d37c"
+      "57c1d8297a2f7cb427b96916f40e745b4ebcf206ccd962ed16cfed30c6873896"
     ],
     [
       "amb-2",
-      "4d19189a79f2ffd3711cb7a4f07d8c87c5c8e8fc0358d393c5da27a7a5f23bae"
+      "f60c1508145e8d129e7cb2550471dc17a8692623c8a92e4460c5205bd6561a39"
     ],
     [
       "amb-3",
-      "bd1cbdb0080ca7d809df865bc8e89bf28fa91d026f400d6560985d164f8b2d48"
+      "6230be6c32b50de4ff55dbb7ceed8f23fe735918678bfbd66a6fb78f2acc4157"
     ],
     [
       "amb-4",
-      "b1100495818e33162200a1e0ae778b108e9896df2842f18e6f20e201b5c0c269"
+      "6ebcbfaeeb42a4e61b12604824e4f8184b96974170d9c2ddc2a693d5a0674da3"
     ],
     [
       "air-1",
-      "5a8d8937589bdae04dfed1de29096ff025f87882e3f7a494aee8b5c9eb5e63e2"
+      "8ae67567d0377df46c2810cf424f397025dd32dc810635ebc8e141868bcb1355"
     ],
     [
       "patrol-1",
-      "2035205b2be89934ceca36b0143da46206a43a0dba57c0852d0d47499551b19d"
+      "ec021096a2ef9f1f57377bee62eb484f73ba310509d3a137d281e8edcc46703b"
     ],
     [
       "patrol-2",
-      "5f99c781a459d2d4a8fece44834e88cbee5f9b90fdaa601bad25be4da507edf4"
+      "dbd31dfe8f787c59966b854241a0aae2e40893a25a8d9cd41686266e7bc9b962"
     ],
     [
       "patrol-3",
-      "041ceb0a7f0f0800eb45164a65112e2c46dd6821a52169ab3a29642fd8721a8d"
+      "e33f1aea64edb3c91e1133b2c41975b1c8c442e8ab4c2145a9126dc87159c131"
     ],
     [
       "engine-1",
-      "9aea253784da7aca0a291266585adc8516624e1b1e76a0cad9610fb4d27c9351"
+      "dba556429e47f0d68302220bf085365d80211f90b7c50e1b384e2a4ecb5842c9"
     ],
     [
       "engine-2",
-      "86188d534d95f0eb0a7582b204fbe69bbb6c84d4ec025620ef6c9cd5736a6d0b"
+      "6a437ca02c87a8fb54a7b68273bd5edcb51b68de20824387ba17e5028986bffb"
     ],
     [
       "tistedal-fall",
-      "90eef70bd7035de207d3ba095d7b189872c721fc2a2098a9521a70dab1fe345a"
+      "c4fbc51351927c917e765e9beee908f94b7e57e3a0025f8031ca3b3f88917a7e"
     ],
     [
       "halden-dispatch-shower",
-      "77b408d2d3e418ea28759296937448ecbb8d6c50796d1972307274746e203569"
+      "bd207b5b7c77480d017430aedd0050706fec95c7cfc98384917b38fec731c002"
     ],
     [
       "tistedal",
-      "77b8990741c31c90e138af6f364f6173f86558b3562d6ecc9a7429a9f5c8bd3d"
+      "f26f94ae3d3db51e639ecf2549cb3455628eef34bc20c63cf5da4a1ba2e2d213"
     ]
   ]
 }

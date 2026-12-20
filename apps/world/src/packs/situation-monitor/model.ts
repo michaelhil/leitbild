@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const situationPackId = 'situation-monitor'
+export const situationPluginId = 'situation-monitor'
 export const situationRuntimeId = 'situation-monitor-local'
 export const sourceIdSchema = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/)
 export const coordinateSchema = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)])

@@ -19,7 +19,7 @@ import { createOpenAccessContext } from '../core/workspaces/request-context.ts'
 import { resolveApplicationApiPath } from './api-path.ts'
 import { handleAgentsModuleApi } from './workspace-module-api.ts'
 import { CAPABILITY_INVOKE_IDLE_SECONDS, isCapabilityInvokeRequest } from './capability-invoke-timeout.ts'
-import type { PackManager } from '../packs/manager.ts'
+import type { PluginManager } from '../plugins/manager.ts'
 import { serveAgentsUiAsset } from './ui-assets.ts'
 
 interface ServerConfig {
@@ -31,7 +31,7 @@ interface ServerConfig {
   readonly uiPath?: string
   readonly workspaceHostUrl?: string
   readonly diagnostics: import('./routes/types.ts').DiagnosticsCapability
-  readonly packManager: PackManager
+  readonly pluginManager: PluginManager
 }
 
 const workspaceIdFromPagePath = (pathname: string): WorkspaceId | null => {
@@ -185,7 +185,7 @@ export const createServer = (config: ServerConfig) => {
           unsubscribeAgentState: wsManager.unsubscribeAgentState,
           remoteAddress: bunServer.requestIP(request)?.address,
           broadcastToWorkspace: wsManager.broadcastToWorkspace,
-          packManager: config.packManager,
+          pluginManager: config.pluginManager,
           roomDefinitions: registry.definitionsFor(workspaceId),
           diagnostics: config.diagnostics,
         },

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { alertStateSchema, priorityLevels, type Priority } from '../src/core/model/alerts.ts'
 import { sceneEventSchema } from '../src/core/model/events.ts'
 import type { IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
-import { createFixtureObject } from './fixtures/fixture-pack.ts'
+import { createFixtureObject } from './fixtures/fixture-plugin.ts'
 
 // Alert facets (plan v3.1 §2.2, architecture A2, R11): optional beside today's record, which every saved scene's
 // alerts parse through; a facet only survives a save and restore if alerts.ts declares it.

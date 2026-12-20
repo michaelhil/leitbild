@@ -43,7 +43,7 @@ export type PromptDeckEntry = z.infer<typeof promptDeckEntrySchema>
 const roomSetupSchema = z.object({
   prompt: z.string().max(16_384).optional(),
   deliveryMode: z.enum(['broadcast', 'manual']),
-  packs: z.array(z.string().min(1)),
+  plugins: z.array(z.string().min(1)),
   agents: z.array(agentDefinitionSchema),
 }).strict()
 

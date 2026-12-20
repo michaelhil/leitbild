@@ -7,7 +7,7 @@ import { defineObservationCapability, observationShapes, type ObservationDeclara
 import type { Observable } from '../../../core/observation/model.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
 import { weatherLevelPriority, weatherSeverityLadder } from '../conditions.ts'
-import { precipitationTypeSchema, weatherPackDataSchema, type WeatherPackData } from '../model.ts'
+import { precipitationTypeSchema, weatherPluginDataSchema, type WeatherPluginData } from '../model.ts'
 import { weatherQuantities, weatherRecordingProfiles } from '../quantities.ts'
 
 export type WeatherObjects = ReadonlyMap<string, OperationalObject>
@@ -16,12 +16,12 @@ export type WeatherObjects = ReadonlyMap<string, OperationalObject>
 const SEVERITY_STEPS = ['notice', 'adverse', 'hazard'] as const
 
 /** A weather object's data, or a refusal naming where object ids come from. */
-export const weatherObjectData = (objects: WeatherObjects, objectId: string): WeatherPackData => {
+export const weatherObjectData = (objects: WeatherObjects, objectId: string): WeatherPluginData => {
   const object = objects.get(objectId)
-  return object === undefined ? rejectCapabilityTarget(`No weather probe or area ${objectId}; weather object ids are this scene's objects of the weather category.`) : weatherPackDataSchema.parse(object.packData)
+  return object === undefined ? rejectCapabilityTarget(`No weather probe or area ${objectId}; weather object ids are this scene's objects of the weather category.`) : weatherPluginDataSchema.parse(object.pluginData)
 }
 
-export const declareWeather = (objectId: string, data: WeatherPackData, recording: SceneRecordingSelection | undefined): ObservationDeclaration => {
+export const declareWeather = (objectId: string, data: WeatherPluginData, recording: SceneRecordingSelection | undefined): ObservationDeclaration => {
   const intervalMs = recording?.intervalMs ?? weatherRecordingProfiles.find(profile => profile.id === recording?.profileId)?.defaultIntervalMs
   const observables = weatherQuantities.map((quantity): Observable => ({
     ref: `${objectId}#${quantity.id}`, label: quantity.title, quantity: quantity.quantity, unit: quantity.unit, basis: 'model',

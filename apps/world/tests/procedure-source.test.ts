@@ -8,8 +8,8 @@ import { procedureSourceUrlSchema } from '../src/core/model/procedures.ts'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { actorIdSchema } from '../src/core/model/index.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
-import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
 
@@ -295,7 +295,7 @@ describe('native local procedure publication', () => {
     let offline = false
     const createRegistry = () => createSceneRegistry({
       dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-      runtimeAdapters: [createFixturePackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
+      runtimeAdapters: [createFixturePluginRuntimeAdapter(), createLocalWeatherPluginRuntimeAdapter()],
       procedureSourceService: createProcedureSourceService({ sources: [localSource], retentionDirectory: join(dataDir, 'procedure-publications'),
         loadKnowledge: async () => { if (offline) throw new Error('Latest publication offline'); return current }, }),
     })

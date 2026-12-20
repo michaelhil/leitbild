@@ -18,7 +18,7 @@ export const physicalLayoutDependencyFailure = (data: PhysicalLayoutDependencyFa
   for (const member of data.relatedMembers) {
     const expected = member.physicalLayout
     if (expected === undefined) continue
-    const matches = layouts.filter(layout => layout.object.lifecycle === 'active' && layout.data.owner.objectId === member.objectId && layout.data.owner.packId === member.packId
+    const matches = layouts.filter(layout => layout.object.lifecycle === 'active' && layout.data.owner.objectId === member.objectId && layout.data.owner.pluginId === member.pluginId
       && layout.data.owner.modelRef === member.modelRef && layout.data.owner.targetsDigest === member.targetsDigest
       && layout.data.design.id === expected.physical.id && layout.data.physicalApplicability.digest === expected.physical.digest
       && layout.data.placement.bearing === expected.bearing && canonicalPhysicalJson(layout.data.placement.anchor) === canonicalPhysicalJson(member.anchor))

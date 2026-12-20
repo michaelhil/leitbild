@@ -1,6 +1,6 @@
 // Source b313507ea, spatial-index.ts SHA-256 f32c7c3c793a3f3e78cec0de4da2cd53c4f652c16730cb4954c74abd0e7e52b5.
 // Frozen pre-scalar picking oracle, never a runtime fallback.
-import type { PhysicalSceneBounds } from '../../../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../src/core/plugins/scene.ts'
 import { rayBox } from './ray-math-before-scalar.ts'
 import type { Vector3 } from '../../../src/ui/map/physical-scene/math.ts'
 

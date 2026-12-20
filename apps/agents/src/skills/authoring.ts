@@ -26,7 +26,7 @@ const rootPath = async (root: string): Promise<string> => {
 const render = (skill: Pick<Skill, 'name' | 'description' | 'body' | 'allowedToolNames'>): string =>
   `---\nname: ${skill.name}\ndescription: ${JSON.stringify(skill.description)}\n${skill.allowedToolNames.length ? `allowed-tools: [${skill.allowedToolNames.join(', ')}]\n` : ''}---\n\n${skill.body}\n`
 const editablePath = async (root: string, skill: Skill): Promise<string> => {
-  if (skill.pack || !nameSchema.safeParse(skill.name).success) refused('skill_owner_read_only', 'Pack skills are changed through their Pack owner; create an authored copy to edit')
+  if (skill.plugin || !nameSchema.safeParse(skill.name).success) refused('skill_owner_read_only', 'Plugin skills are changed through their plugin owner; create an authored copy to edit')
   const canonicalRoot = await rootPath(root)
   const directory = join(canonicalRoot, skill.name)
   if (await realpath(skill.dirPath) !== directory || (await lstat(directory)).isSymbolicLink() || await realpath(directory) !== directory) {
@@ -40,7 +40,7 @@ const writeExclusive = async (path: string, content: string): Promise<void> => {
   try { await file.writeFile(content, 'utf8'); await file.sync() } finally { await file.close() }
 }
 
-/** Deployment-owned authored skills. Pack/bundled source is never edited here.
+/** Deployment-owned authored skills. Plugin/bundled source is never edited here.
  * Retirement leaves content and admitted closures in place; the marker prevents
  * re-admission on restart. Selecting/deselecting guidance is unrelated authority.
  */
@@ -61,7 +61,7 @@ export const createAuthoredSkill = (store: SkillStore, root: string, raw: unknow
 export const createSkillAuthoring = (deps: { store: SkillStore; root: string; registry: ToolRegistry; refresh: () => Promise<void> }) => ({
   create: (input: unknown) => createAuthoredSkill(deps.store, deps.root, input),
   editable: (skill: Skill): boolean => {
-    if (skill.pack || !nameSchema.safeParse(skill.name).success) return false
+    if (skill.plugin || !nameSchema.safeParse(skill.name).success) return false
     try { return realpathSync(skill.dirPath) === join(realpathSync(deps.root), skill.name) } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false // Unavailable source is never editable.
       throw error

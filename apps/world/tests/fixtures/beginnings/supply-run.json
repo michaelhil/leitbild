@@ -7,11 +7,11 @@
     "Get a heavy truck to every urgent bulk request within 4 minutes of the request.",
     "Let no request wait more than 10 minutes for a truck."
   ],
-  "packs": [
+  "plugins": [
     "fieldwork"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "fieldwork": {
       "hostility": {},
       "lexicon": {
@@ -760,31 +760,31 @@
   "initialObjects": [
     [
       "brekke-depot",
-      "57afde807c90c9cb44d4bf0c3e2b1f209cedb5594fdcae57796bc8c3efb819e7"
+      "b3bd5841037bc1d347d1e229c7072bd48fa3d0af912b0c64041071846cdbc96a"
     ],
     [
       "tosterod-depot",
-      "0584423c5392464f7425067e99eb63399ffc20bff36bd2a564217ce93ffda399"
+      "82a1a5d77615a0b6053dbf4b7dc60f26017a1bca18a3ac1ba140bdbaeaccaec9"
     ],
     [
       "truck-1",
-      "9a4f81879baa0280e2ae86ed9250fb269356b90faf0a6deee21112ba2503e5bf"
+      "41600d4d27564f43582c6d5fcccc3d4e7b880fdec4220bcb7288bbed73315b04"
     ],
     [
       "truck-3",
-      "c46844c72b6c40fcf77ae602bcb0130168d4224ea75acd111db571bb250ca8e5"
+      "977c6428bac6212f2d8b90b19b7755a3923da04d162dbb0302494a8f8d0626b9"
     ],
     [
       "truck-4",
-      "fa68e8a01a0ab9f89ae00d8b343ddcc8422f9744fb9181f997bdbb7c88ecf163"
+      "8a0de4ac3a1d8c2a414fdfd3e75d55f6070b5e7cdbc72a372cf5f09208e0afde"
     ],
     [
       "field-kitchen",
-      "555b0ef9a9cfdd43ed5d06f44aca959be3221322f0f1527d9210ff4e60840e8e"
+      "8db8b6815fa9e182651c07c60cd8d0f0769871417c5f831ba2295f674502c19f"
     ],
     [
       "sports-hall-tank",
-      "929246202ba8b55bea90afa6055f605d842b728f589132432efb8335edf571e2"
+      "8462d352866a7d30bc7dbb6d5865ee43581c76a30255085698ada9f4cb96870c"
     ]
   ]
 }

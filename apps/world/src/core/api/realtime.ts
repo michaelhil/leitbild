@@ -2,10 +2,10 @@ import type { SceneRegistry } from '../scenes/registry.ts'
 import type { SceneEventNotification } from '../scenes/runtime.ts'
 import type { SceneStateSnapshot } from '../scenes/state-store.ts'
 import { eventVisibleTo } from '../scenes/event-audience.ts'
-import { pageEventsOf, pageObjectsOf } from '../packs/page-objects.ts'
+import { pageEventsOf, pageObjectsOf } from '../plugins/page-objects.ts'
 import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../scenes/side-view.ts'
 import { isSideView, seesForRoleSet, type CompiledScene, type ObjectAudience, type ObjectId, type RoleSees, type SceneRoles, type SceneId, type SimulationClockState } from '../model/index.ts'
-import type { PackRuntimeRealtimeMessage } from '../../simulation/protocol.ts'
+import type { PluginRuntimeRealtimeMessage } from '../../simulation/protocol.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 
 type RealtimeMessageContext = Omit<RealtimeReadyMessage, 'type' | 'clock' | 'epoch' | 'roleIds' | 'snapshot' | 'compiledScene'>
@@ -74,7 +74,7 @@ export interface RealtimeRuntimeMessageBatch {
   readonly sceneId: SceneId
   readonly preparedId?: string
   readonly snapshotSeq: number
-  readonly messages: ReadonlyArray<PackRuntimeRealtimeMessage>
+  readonly messages: ReadonlyArray<PluginRuntimeRealtimeMessage>
   readonly epoch?: number
 }
 
@@ -123,12 +123,12 @@ export const REST_FOLD_MAX = 2_000
 /**
  * What a resting connection missed, in the order it would have heard it, folded: an object's last upsert or its
  * deletion stands for every change of it before (each upsert carries the whole object), the last clock for every
- * clock before, and a runtime message for every earlier one of its type and Pack; every other event is kept.
+ * clock before, and a runtime message for every earlier one of its type and plugin; every other event is kept.
  */
 export const createRestFold = () => {
   type Event = SceneEventNotification['events'][number]
   const events = new Map<string, Event>()
-  const messages = new Map<string, PackRuntimeRealtimeMessage>()
+  const messages = new Map<string, PluginRuntimeRealtimeMessage>()
   let kept = 0
   const put = <Value>(map: Map<string, Value>, key: string, value: Value): void => {
     map.delete(key)
@@ -141,16 +141,16 @@ export const createRestFold = () => {
     kept += 1
     return `event:${kept}`
   }
-  const messageKey = (message: PackRuntimeRealtimeMessage): string => {
-    const payload = message.payload as { readonly packId?: unknown } | null
-    return `${message.type}:${typeof payload === 'object' && payload !== null && typeof payload.packId === 'string' ? payload.packId : ''}`
+  const messageKey = (message: PluginRuntimeRealtimeMessage): string => {
+    const payload = message.payload as { readonly pluginId?: unknown } | null
+    return `${message.type}:${typeof payload === 'object' && payload !== null && typeof payload.pluginId === 'string' ? payload.pluginId : ''}`
   }
   return {
     addEvents: (batch: ReadonlyArray<Event>): void => { for (const event of batch) put(events, eventKey(event), event) },
-    addMessages: (batch: ReadonlyArray<PackRuntimeRealtimeMessage>): void => { for (const message of batch) put(messages, messageKey(message), message) },
+    addMessages: (batch: ReadonlyArray<PluginRuntimeRealtimeMessage>): void => { for (const message of batch) put(messages, messageKey(message), message) },
     size: (): number => events.size + messages.size,
     events: (): ReadonlyArray<Event> => [...events.values()],
-    messages: (): ReadonlyArray<PackRuntimeRealtimeMessage> => [...messages.values()],
+    messages: (): ReadonlyArray<PluginRuntimeRealtimeMessage> => [...messages.values()],
   }
 }
 
@@ -344,7 +344,7 @@ export const createSceneRealtimeManager = <Client>(config: {
     // A scene with roles tells only who holds one.
     const clients = declaration === null ? connected : new Set([...connected].filter(client => perspectiveIn(declaration, client) !== null))
     // Pages receive each upserted object in its page form, as their scene read carries it.
-    const notification = { ...sceneNotification, events: pageEventsOf(runtime.packs(), sceneNotification.events) }
+    const notification = { ...sceneNotification, events: pageEventsOf(runtime.plugins(), sceneNotification.events) }
     const messageContext = notification.events.length > 0
       ? messageContextForRuntime(sceneId, runtime)
       : subscription.context
@@ -374,7 +374,7 @@ export const createSceneRealtimeManager = <Client>(config: {
   }
 
   const pageSnapshot = (runtime: NonNullable<ReturnType<SceneRegistry['get']>>, view: SceneStateSnapshot): SceneStateSnapshot =>
-    ({ ...view, objects: pageObjectsOf(runtime.packs(), view.objects) })
+    ({ ...view, objects: pageObjectsOf(runtime.plugins(), view.objects) })
 
   const readyMessageForRuntime = (
     sceneId: SceneId,

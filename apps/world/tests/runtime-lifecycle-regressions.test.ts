@@ -2,11 +2,11 @@ import { expect, test, spyOn } from 'bun:test'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { mkdirSync, renameSync } from 'node:fs'
 import { Database } from 'bun:sqlite'
-import type { PackRuntimeConnectionConfig } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeConnectionConfig } from '../src/simulation/protocol.ts'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { electricalPortsFromObject } from '../src/core/model/electrical.ts'
 import { testScene } from './fixtures/scene.ts'
@@ -20,7 +20,7 @@ test('Grid private-save then journal failure quarantines restore before reconnec
   let failEmission = false
   let connectCount = 0
   let sceneDir = ''
-  const adapters = createTestPackRuntimeAdapters().map(adapter => ({ ...adapter, connect: async (config: PackRuntimeConnectionConfig) => {
+  const adapters = createTestPluginRuntimeAdapters().map(adapter => ({ ...adapter, connect: async (config: PluginRuntimeConnectionConfig) => {
     connectCount++
     const connection = await adapter.connect(config)
     return { ...connection, subscribe: (handler: Parameters<typeof connection.subscribe>[0]) => connection.subscribe(emission => {
@@ -67,7 +67,7 @@ test('Grid private-save then journal failure quarantines restore before reconnec
 
 test('shutdown waits for healthy sibling checkpoints before reporting a failed scene close', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-shutdown-drain-'))
-  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   const first = await registry.create({ preparedId: 'test-response' })
   const second = await registry.create({ preparedId: 'test-response' })
   const gate = deferred(), entered = deferred()
@@ -94,7 +94,7 @@ test('shutdown waits for healthy sibling checkpoints before reporting a failed s
 
 test('damaged optional history does not prevent checkpoint restore or masquerade as empty history', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scene-unavailable-history-'))
-  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   try {
     const scene = await registry.create({ preparedId: 'test-response' })
     const objectIds = scene.snapshot().objects.map(object => object.id)
@@ -118,7 +118,7 @@ test('regression: deleting during cold load does not resurrect a deleted scene',
   const dataDir = await mkdtemp(join(tmpdir(), 'audit-run-race-'))
   const entered = deferred(), gate = deferred()
   let delay = false
-  const adapters = createTestPackRuntimeAdapters().map(adapter => ({ ...adapter, connect: async (config: PackRuntimeConnectionConfig) => {
+  const adapters = createTestPluginRuntimeAdapters().map(adapter => ({ ...adapter, connect: async (config: PluginRuntimeConnectionConfig) => {
     const connection = await adapter.connect(config)
     if (delay) { entered.resolve(); await gate.promise }
     return connection
@@ -140,23 +140,23 @@ test('regression: deleting during cold load does not resurrect a deleted scene',
   } finally { gate.resolve(); for(const scene of registry.list()) await registry.close(scene.id); await rm(dataDir,{recursive:true,force:true}) }
 })
 
-test('regression: failed initial snapshot closes successful Pack connections', async () => {
+test('regression: failed initial snapshot closes successful plugin connections', async () => {
   let closes = 0
-  const hub = createRuntimeHub([{ id:'audit',version:'1.0.0',packId:'audit',clock:'simulation',capabilities:[],connect:async()=>({getSnapshot:async()=>{throw new Error('snapshot failure')},close:async()=>{closes++}} as never) }])
+  const hub = createRuntimeHub([{ id:'audit',version:'1.0.0',pluginId:'audit',clock:'simulation',capabilities:[],connect:async()=>({getSnapshot:async()=>{throw new Error('snapshot failure')},close:async()=>{closes++}} as never) }])
   await expect(hub.connect({ sceneId:'scene-audit' as never,scene:{preparedId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
   expect(closes).toBe(1)
 })
 
 test('regression: pause longer than peer TTL preserves electrical connection on resume', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'audit-paused-grid-'))
-  const registry = createSceneRegistry({ dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
+  const registry = createSceneRegistry({ dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPluginRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
   try {
     const scene = await registry.create({preparedId:'halden-normal-operation'})
     await scene.setClock({paused:false}) // The guided Definition deliberately starts paused; this regression needs advancing peers.
-    // Each Pack tick commits events and exchanges connection states; a loaded machine delays ticks, so wait for them.
+    // Each plugin tick commits events and exchanges connection states; a loaded machine delays ticks, so wait for them.
     const ticked = (label: string, afterSeq: number) => waitForCondition(label, () => scene.snapshot().seq > afterSeq, { timeoutMs: 20_000 })
     await Bun.sleep(2100)
-    await ticked('Packs observe one another before the pause', 0)
+    await ticked('Plugins observe one another before the pause', 0)
     await scene.setClock({paused:true})
     const states = () => scene.snapshot().objects.flatMap(o=>electricalPortsFromObject(o).map(p=>({object:o.id,port:p.id,state:p.state})))
     const before = states()
@@ -164,7 +164,7 @@ test('regression: pause longer than peer TTL preserves electrical connection on 
     await scene.setClock({paused:false})
     const resumedSeq = scene.snapshot().seq
     await Bun.sleep(2200)
-    await ticked('Packs tick after resuming', resumedSeq)
+    await ticked('Plugins tick after resuming', resumedSeq)
     await scene.setClock({paused:true})
     expect(before).toHaveLength(8)
     expect(before.every(p => p.state?.connected === true)).toBe(true)
@@ -175,7 +175,7 @@ test('regression: pause longer than peer TTL preserves electrical connection on 
 test('regression: API-only run lifetime honors idle policy and recent access', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'audit-run-leases-'))
   const idle = createManualIdleTimer()
-  const registry = createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
+  const registry = createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPluginRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
   try {
     const scene=await registry.create({preparedId:'test-response'})
     await idle.advance(80)
@@ -193,7 +193,7 @@ test('regression: API-only run lifetime honors idle policy and recent access', a
 })
 
 test('regression: unrelated observation does not clear health during a persistent runtime fault', async () => {
-  const adapter = { id:'audit.health',version:'1.0.0',packId:'audit',clock:'none',capabilities:[{id:'world.audit.status',kind:'query'}],connect:async(config:any)=>({
+  const adapter = { id:'audit.health',version:'1.0.0',pluginId:'audit',clock:'none',capabilities:[{id:'world.audit.status',kind:'query'}],connect:async(config:any)=>({
     getSnapshot:async()=>({sceneId:config.sceneId,objects:[],capturedAt:'2026-09-02T00:00:00.000Z'}),
     subscribe:()=>()=>{},close:async()=>{},observeCommittedEvents:async()=>{},setClock:async()=>{},invokeQuery:async()=>{throw new Error('solver permanently stopped')},
   })}
@@ -209,7 +209,7 @@ test('regression: unrelated observation does not clear health during a persisten
 
 test('boundary: Save still rejects a separate unfinished event after another event is fixed',async()=>{
   const dataDir=await mkdtemp(join(tmpdir(),'audit-editor-'))
-  const registry=createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
+  const registry=createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPluginRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
   try {
     const {arranged,told}=givenSceneOf(testScene('test-response'))
     const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'bravo',priority:'high'}}]}
@@ -222,7 +222,7 @@ test('boundary: Save still rejects a separate unfinished event after another eve
 test('request and explicit background ownership protect a scene until released', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scene-ownership-'))
   const idle = createManualIdleTimer()
-  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
   try {
     const scene = await registry.create({ preparedId: 'test-response' })
     const release = registry.acquireLease(scene.id, 'api')

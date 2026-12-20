@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 import { createPhysicalPreparedResidency } from '../src/ui/map/physical-scene/prepared-residency.ts'
 import { preparePhysicalGeometry, type PhysicalPreparedGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
-const scene: PackPhysicalScene = { id: 's', revision: 'r', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [0, 0, 0] }, levels: [{ id: 'l', label: 'L', elevation: 0, cutHeight: 1 }], objects: [] }
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
+const scene: PluginPhysicalScene = { id: 's', revision: 'r', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [0, 0, 0] }, levels: [{ id: 'l', label: 'L', elevation: 0, cutHeight: 1 }], objects: [] }
 const make = (key: string, bytes: number, identity = 'source', vertices = new Float32Array(bytes / 4)): PhysicalPreparedGeometry => {
   const empty = preparePhysicalGeometry(scene, defaultPhysicalSceneView(scene.levels), key, identity)
   return { ...empty, buffers: { ...empty.buffers, vertices } }

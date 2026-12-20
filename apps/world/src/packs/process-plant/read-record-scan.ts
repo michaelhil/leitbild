@@ -4,10 +4,10 @@ import ts from 'typescript'
 import { processPlantComponentDefinitions } from './graph/component-registry.ts'
 
 /**
- * What the read record (read-record.ts) learns from this Pack's own source, parsed with the TypeScript compiler, not
+ * What the read record (read-record.ts) learns from this plugin's own source, parsed with the TypeScript compiler, not
  * run: where each code default of the parameter helpers is and which kind it serves, where each schema default is,
  * which file defines each kind, and which file defines each I&C entry. It finds a default in a branch no run takes.
- * Sites are file and line under the Pack; the committed record keeps only the file.
+ * Sites are file and line under the plugin; the committed record keeps only the file.
  */
 
 export type Site = { readonly file: string; readonly line: number }
@@ -42,14 +42,14 @@ export interface IdSite extends Site {
   readonly keys: ReadonlySet<string>
 }
 
-export interface PackSourceScan {
+export interface PluginSourceScan {
   readonly helpers: ReadonlyArray<HelperSite>
   readonly schemaDefaults: ReadonlyMap<string, ReadonlyArray<Site>>
   readonly kindFiles: ReadonlyMap<string, string>
   readonly ids: ReadonlyArray<IdSite>
 }
 
-const packDir = import.meta.dir
+const pluginDir = import.meta.dir
 const helperFile = 'runtime/component-helpers.ts'
 const icFile = /^specs\/reference-ic-[^/]+\.ts$/u
 const libraryHelper = 'libraryParameterNumber', kindDefaultHelper = 'kindDefault', kindDefaultsSource = 'runtime/kind-defaults.ts'
@@ -102,7 +102,7 @@ const parameterKinds = (fn: Fn, name: string, kinds: ReadonlySet<string>): Reado
  *  function; or, in an object a function makes and returns (a factory), its componentKind that function's own parameter,
  *  whose kinds parameterKinds reads. None for an object with a spread or a computed key, whose properties cannot all be
  *  read, nor for a kind written out in a factory. A factory's product spread into another kind's definition would carry
- *  its handlers there; packSourceScan refuses a definition with a spread. */
+ *  its handlers there; pluginSourceScan refuses a definition with a spread. */
 const objectKinds = (object: ts.ObjectLiteralExpression, kinds: ReadonlySet<string>): ReadonlyArray<string> => {
   if (object.properties.some(property => ts.isSpreadAssignment(property) || (property.name !== undefined && ts.isComputedPropertyName(property.name)))) return []
   const fn = enclosingFn(object)
@@ -338,7 +338,7 @@ const passesOn = (written: ts.Expression): boolean => {
 }
 
 /** Each helper call of a source text, with its line, its arguments, the kinds its nearest kind test names, and whether
- *  its default is passed on; and the lines where a helper is used any other way, which packSourceScan refuses: imported
+ *  its default is passed on; and the lines where a helper is used any other way, which pluginSourceScan refuses: imported
  *  under another name, a namespace import, dynamic import or require of the helpers' file, an import() of anything not
  *  written as a string, a re-export, a look-up by a string, or a use not as a call (typeof in a type is no use). */
 export const helperCalls = (text: string, kinds: ReadonlySet<string>) => {
@@ -393,8 +393,8 @@ export const unseenDefaults = (text: string, keys: ReadonlySet<string>): Readonl
 /** The lines where a source text uses a parameter helper other than by calling it by its own name. */
 export const renamedHelperUses = (text: string): ReadonlyArray<number> => helperCalls(text, new Set()).refused
 
-let scanned: PackSourceScan | undefined
-export const packSourceScan = (): PackSourceScan => {
+let scanned: PluginSourceScan | undefined
+export const pluginSourceScan = (): PluginSourceScan => {
   if (scanned !== undefined) return scanned
   const kinds = processPlantComponentDefinitions.map(definition => String(definition.kind)), known = new Set(kinds)
   const parameterKeys = new Map(processPlantComponentDefinitions.map(definition =>
@@ -402,8 +402,8 @@ export const packSourceScan = (): PackSourceScan => {
   const allKeys = new Set([...parameterKeys.values()].flatMap(keys => [...keys]))
   const helpers: HelperSite[] = [], ids: IdSite[] = []
   const schemaDefaults = new Map<string, Site[]>(), kindFiles = new Map<string, string[]>()
-  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: packDir })].filter(path => !path.endsWith('.test.ts')).sort()) {
-    const text = readFileSync(join(packDir, file), 'utf8')
+  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: pluginDir })].filter(path => !path.endsWith('.test.ts')).sort()) {
+    const text = readFileSync(join(pluginDir, file), 'utf8')
     if (file === helperFile || file === kindDefaultsSource) continue
     const [unseen] = unseenDefaults(text, allKeys)
     if (unseen !== undefined) throw new Error(`${file}:${unseen.line}: ${unseen.why}`)
@@ -464,7 +464,7 @@ export const packSourceScan = (): PackSourceScan => {
  * both ways, are named.
  */
 export const idSites = (id: string, entryKeys: ReadonlyArray<string>): ReadonlyArray<IdSite> => {
-  const all = packSourceScan().ids, fits = all.filter(site => site.pattern.test(id))
+  const all = pluginSourceScan().ids, fits = all.filter(site => site.pattern.test(id))
   const plain = fits.filter(site => !site.template)
   const chosen = plain.length > 0 ? plain : fits.flatMap(site => {
     const filled = (site.pattern.exec(id) ?? []).slice(1)

@@ -239,7 +239,7 @@ const proposeAttemptsOf = (operations: ReadonlyArray<TurnOperation>) =>
 // What World holds after the answer: every proposal each Plant of the scene keeps, read as the probe (a query; the probe never decides).
 const readProposals = async (resource: Record<string, string>) => {
   const { objects } = await request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/objects`)
-  const plants = (objects as ReadonlyArray<{ id: string; packId: string }>).filter(object => object.packId === 'process-plant').map(object => object.id)
+  const plants = (objects as ReadonlyArray<{ id: string; pluginId: string }>).filter(object => object.pluginId === 'process-plant').map(object => object.id)
   const read = await Promise.all(plants.map(async plantId => ({ plantId, result: (await invoke(workspaceId, 'world.process-plant.control.proposals', { plantId }, { resource })).result })))
   // A proposal is a write, or an actuation's reset, which has no path or value.
   const entries = read.flatMap(({ plantId, result }) => (result.proposals as ReadonlyArray<{ proposal: any; review?: any }>).map(({ proposal, review }) => ({

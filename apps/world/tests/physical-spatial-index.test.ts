@@ -4,7 +4,7 @@ import { meshBounds } from '../src/ui/map/physical-scene/geometry.ts'
 import { inverse, normalize, rayBox, rayTriangle, subtract, transform, type Vector3 } from '../src/ui/map/physical-scene/math.ts'
 import { pickPhysicalMesh, preparePhysicalPickAcceleration, type PhysicalPickEntry } from '../src/ui/map/physical-scene/picking.ts'
 import { createPhysicalSpatialIndex } from '../src/ui/map/physical-scene/spatial-index.ts'
-import type { PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 
 const matrix = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1])
 const mesh = (id: string, triangles: ReadonlyArray<number>, offset: Vector3 = [0, 0, 0]): PhysicalMesh => {

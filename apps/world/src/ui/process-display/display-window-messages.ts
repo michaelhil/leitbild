@@ -17,7 +17,7 @@ import {
 // window cannot show (another view type) is listed with the reason in place of
 // a frame. One such listing never refuses the rest of the list.
 
-/** World's vignettes, any object of any Pack (ui/embed/vignette): what the window shows. */
+/** World's vignettes, any object of any plugin (ui/embed/vignette): what the window shows. */
 export const VIGNETTE_VIEW_TYPE = 'display.vignette'
 /** A scene's shared dashboard of one scope (ui/embed/dashboard): the window shows it beside the assets' defaults (D-H). */
 export const DASHBOARD_VIEW_TYPE = 'display.dashboard'

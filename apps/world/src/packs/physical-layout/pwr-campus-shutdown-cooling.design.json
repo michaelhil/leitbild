@@ -1,8 +1,8 @@
 {
   "design": {
     "id": "pwr-campus",
-    "revision": "pwr-campus-20261210-r15",
-    "digest": "647d5da8e2134257563239108016ecfb189ecc854247ce453a64fe7e9c2d574e"
+    "revision": "pwr-campus-20261220-r16",
+    "digest": "581c53a0d0d2c9c832012910a1e6035f7f025c8d15971bc79300f91118fe26f2"
   },
   "sourceDigest": "d5716939432a41da347abb61c0fb8d303ce014852c8adbf65d9cc02662e09c57",
   "bindingDigest": "c5033d344a00722a4cbb6b44d858b13ef64f0a5511a39fdbb49ecb80a812364b",
@@ -25,12 +25,12 @@
   "profile": "drafting",
   "compiler": {
     "id": "physical-layout-native-drafting",
-    "digest": "100b03566f63a5ae9d26a4e3404177471ac30636a41a3ad5a7a495c506e54337"
+    "digest": "2b68580480cc98f446410f4962cdf29c6a6fb9612d0636f08f2a8095960f00ea"
   },
   "coverageDigest": "694ff475c048958276943b2091b5c81f54dbb6a0fc5ad0b1f5c861aac0b66e6b",
   "requirements": {
     "ownerRole": "grid",
-    "ownerPackId": "electric-grid",
+    "ownerPluginId": "electric-grid",
     "placement": {
       "anchor": [
         11.48,
@@ -42,7 +42,7 @@
     "relatedMembers": [
       {
         "role": "unit-1",
-        "packId": "process-plant",
+        "pluginId": "process-plant",
         "modelRef": "process-plant.pwr.reference",
         "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
         "anchor": [
@@ -52,14 +52,14 @@
         "physicalLayout": {
           "physical": {
             "id": "pwr-full-unit",
-            "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+            "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
           },
           "bearing": 0
         }
       },
       {
         "role": "unit-2",
-        "packId": "process-plant",
+        "pluginId": "process-plant",
         "modelRef": "process-plant.pwr.reference",
         "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
         "anchor": [
@@ -69,14 +69,14 @@
         "physicalLayout": {
           "physical": {
             "id": "pwr-full-unit",
-            "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+            "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
           },
           "bearing": 0
         }
       },
       {
         "role": "unit-3",
-        "packId": "process-plant",
+        "pluginId": "process-plant",
         "modelRef": "process-plant.pwr.reference",
         "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
         "anchor": [
@@ -86,14 +86,14 @@
         "physicalLayout": {
           "physical": {
             "id": "pwr-full-unit",
-            "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+            "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
           },
           "bearing": 0
         }
       },
       {
         "role": "unit-4",
-        "packId": "process-plant",
+        "pluginId": "process-plant",
         "modelRef": "process-plant.pwr.reference",
         "targetsDigest": "3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5",
         "anchor": [
@@ -103,7 +103,7 @@
         "physicalLayout": {
           "physical": {
             "id": "pwr-full-unit",
-            "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+            "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
           },
           "bearing": 0
         }
@@ -155,7 +155,7 @@
   "physicalApplicability": {
     "sourceDigest": "c9b6a168e279cc424eb0ce4861a631e0fc01d5145fb6ec5321cc0c8470680353",
     "geometryDigest": "9e01b57bc882de0e6b483c3ddc1bc81c639fa56424e1f56b9e1a503381f61c87",
-    "digest": "b3970e22372a5b8cce6a1c68735f2e996b5cefc1d5c044c10c60b68de1928eab"
+    "digest": "ad0cdb70506b0297a607b0ca5fc9a9a8e7974f657b660a8865ff0e5f0ee977b6"
   },
   "presentation": {
     "scopes": [

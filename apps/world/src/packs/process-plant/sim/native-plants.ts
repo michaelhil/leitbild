@@ -26,7 +26,7 @@ export interface ConnectedProcessPlants {
  * A restored scene whose TS Plant was saved under another model identity (component library programme, step 8: the
  * digest's sorted keys, or any changed model or library default) is refused whole, before any engine starts or any
  * slot is read: the saved values belong to another variable table, and there is no migration (AGENTS.md). The
- * adapter's refuseRestore asks it before any Pack of the scene connects, so no file of the scene is written, and the
+ * adapter's refuseRestore asks it before any plugin of the scene connects, so no file of the scene is written, and the
  * scene begins again from its beginning and says why (registry.ts, checkSaved); connect asks again.
  */
 export const refuseCheckpointsOfAnotherModel = (compiled: ReadonlyArray<CompiledProcessPlant>, runtimeState: ProcessPlantRuntimeState | null): void => {

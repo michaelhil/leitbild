@@ -139,7 +139,7 @@ export interface DemoOutcome {
 }
 
 const records = (objects: ReadonlyArray<OperationalObject>) => objects.flatMap(object => {
-  const data = fieldworkDataSchema.safeParse(object.packData)
+  const data = fieldworkDataSchema.safeParse(object.pluginData)
   return data.success ? [{ ...data.data, id: object.id as string, label: object.label }] : []
 })
 
@@ -271,7 +271,7 @@ export const playDemo = async (options: {
     const reachOf = async (task: TaskData): Promise<number> => {
       const to = task.point as GeoJsonPoint
       const seconds = await Promise.all(objects().flatMap(object => {
-        const data = fieldworkDataSchema.safeParse(object.packData)
+        const data = fieldworkDataSchema.safeParse(object.pluginData)
         const from = object.spatial.position?.point
         if (!data.success || data.data.type !== 'unit' || data.data.side !== task.side || data.data.integrity === 'destroyed' || from === undefined) return []
         if (!servesTask(compiled, data.data.unitType, task)) return []
@@ -293,7 +293,7 @@ export const playDemo = async (options: {
         if (task.closedAtMs !== undefined && !closedAtS.has(task.label)) closedAtS.set(task.label, (task.closedAtMs - startMs) / 1_000)
       }
       for (const object of objects()) {
-        const track = trackDataSchema.safeParse(object.packData)
+        const track = trackDataSchema.safeParse(object.pluginData)
         if (!track.success || object.audience === 'public' || object.audience?.includes(blue) !== true) continue
         firstTrackS ??= nowS()
         if (track.data.identity !== undefined && shooters.has(track.data.identity.typeLabel)) firstShooterIdentifiedS ??= nowS()

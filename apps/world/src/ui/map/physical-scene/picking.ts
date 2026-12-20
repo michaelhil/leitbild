@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import type { PhysicalMesh } from './geometry.ts'
 import { inverse, normalize, rayBox, rayTrianglePacked, subtract, transform, type Vector3 } from './math.ts'
 import { createPhysicalSpatialIndex, visitPhysicalSpatialRay, type PhysicalSpatialIndex } from './spatial-index.ts'

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { objectIdSchema, recordingSeriesIdFor, type IsoTimestamp, type RecordedSample } from '../../core/model/index.ts'
 import { recordedHoldMs, relativeDeadband } from '../../features/historian/policy.ts'
-import type { PackRuntimeRecordedHistory } from '../../simulation/protocol.ts'
+import type { PluginRuntimeRecordedHistory } from '../../simulation/protocol.ts'
 import { processUnitSchema } from './graph/index.ts'
 import { processPlantEvidenceFrame } from './evidence-frame.ts'
 import { evaluateProcessPlantProcedureCondition, processPlantProcedureBasisSchema, processPlantProcedureConditionSchema } from './condition-evidence.ts'
@@ -51,7 +51,7 @@ export const evaluateProcessPlantResponse = (config: {
   readonly simulationTime?: IsoTimestamp
   readonly recordingIntervalMs?: number
   readonly recordedSeriesIds?: ReadonlySet<string>
-  readonly recordedHistory?: PackRuntimeRecordedHistory
+  readonly recordedHistory?: PluginRuntimeRecordedHistory
 }) => {
   const { plant, input } = config
   const identity = { targetObjectId: input.targetObjectId, ...processPlantEvidenceFrame(plant, config.simulationTime), simTimeMs: plant.runtime.elapsedMs(),

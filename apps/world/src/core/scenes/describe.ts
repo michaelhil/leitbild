@@ -2,7 +2,7 @@
 // own words (form.ts, sceneFormWords), and of each plugin what it plays and what it answers, all read from the form a scene
 // is checked with (formGiven): for each role it plays, the components of that role in the library, the words each offers
 // (the library's and the plugin's, each with its description and, where it holds a table, its shape, read from the schema
-// the plugin checks a thing of the role with: WorldPack.plays), what each holds, which words a thing of it must set (the
+// the plugin checks a thing of the role with: WorldPlugin.plays), what each holds, which words a thing of it must set (the
 // schema needs them and the component gives none), what the plugin would refuse in a thing that sets no more (its own rule,
 // whole) and what it can be told; whether the role's things have a place; the
 // conditions it owns; what the plugin itself can be told; and its guide. It describes words, never a scene: no scene's
@@ -10,7 +10,7 @@
 import type { Offered, Value } from '@shared/components'
 import { z } from 'zod'
 import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
-import type { WorldPack } from '../packs/protocol.ts'
+import type { WorldPlugin } from '../plugins/protocol.ts'
 import type { ActiveSimulationCapability } from '../scenes/runtime.ts'
 import { sceneFormWords, type FormGiven } from './form.ts'
 import { fieldsOf, lacking, type Json } from './words.ts'
@@ -43,10 +43,10 @@ const differs = <T>(own: Readonly<Record<string, T>>, base: Readonly<Record<stri
 const some = <T extends object>(table: T | undefined): table is T => table !== undefined && Object.keys(table).length > 0
 
 /** One plugin as describe gives it, at a detail. */
-const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDetail): Readonly<Record<string, unknown>> => {
-  const { library, answers, players, plugins } = form, id = pack.descriptor.id, authoring = detail === 'authoring'
+const pluginOf = (form: FormGiven, plugin: WorldPlugin, detail: SceneDescriptionDetail): Readonly<Record<string, unknown>> => {
+  const { library, answers, players, formPlugins } = form, id = plugin.descriptor.id, authoring = detail === 'authoring'
   // The components of each of its roles: those it plays.
-  const plays = Object.fromEntries(Object.entries(pack.plays ?? {}).map(([role, { as, settings, at }]) => {
+  const plays = Object.fromEntries(Object.entries(plugin.plays ?? {}).map(([role, { as, settings, at }]) => {
     const fields = authoring && settings !== undefined ? fieldsOf(settings) : {}
     const ours = (is: string | undefined): is is string => is !== undefined && players[is]?.plugin === id && players[is].role === role
     const components = [...library.comps.values()].filter(c => ours(c.id)).map(c => {
@@ -68,13 +68,13 @@ const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDeta
     }).sort((a, b) => a.name.localeCompare(b.name))
     return [role, { as, ...(authoring && at !== undefined && { at }), components }]
   }))
-  const conditions = plugins.find(plugin => plugin.id === id)?.conditions
+  const conditions = formPlugins.find(asked => asked.id === id)?.conditions
   const tells = answers.pluginTells?.(id) ?? []
-  const guide = pack.guide, records = pack.recording?.profiles ?? []
+  const guide = plugin.guide, records = plugin.recording?.profiles ?? []
   return {
-    id, title: pack.descriptor.name, description: pack.descriptor.description,
+    id, title: plugin.descriptor.name, description: plugin.descriptor.description,
     ...(some(plays) && { plays }),
-    ...(some(conditions) && { conditions: authoring && pack.conditions !== undefined ? described(conditions, fieldsOf(pack.conditions)) : Object.keys(conditions) }),
+    ...(some(conditions) && { conditions: authoring && plugin.conditions !== undefined ? described(conditions, fieldsOf(plugin.conditions)) : Object.keys(conditions) }),
     ...(tells.length > 0 && { tells }),
     ...(authoring && guide !== undefined && { guide }),
     ...(authoring && records.length > 0 && { records: records.map(({ id: record, title, description }) => ({ id: record, title, description })) }),
@@ -86,9 +86,9 @@ const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDeta
 export const describeScenes = (form: FormGiven, detail: SceneDescriptionDetail, plugins: ReadonlySet<string> | undefined, installed: ReadonlyArray<ActiveSimulationCapability>): SceneDescription => ({
   detail,
   form: sceneFormWords,
-  plugins: form.packs.filter(pack => plugins === undefined || plugins.has(pack.descriptor.id))
-    .sort((a, b) => a.descriptor.name.localeCompare(b.descriptor.name)).map(pack => pluginOf(form, pack, detail)),
-  commands: installed.filter(({ packId, capability }) => capability.kind === 'command' && capability.schedulable === true && (plugins === undefined || plugins.has(packId)))
-    .map(({ packId, runtimeId, capability: { id, title, description, input } }) =>
-      ({ id, title, description, packId, runtimeId, ...(detail === 'authoring' && { inputSchema: capabilityJsonSchema(input) }) })),
+  plugins: form.plugins.filter(plugin => plugins === undefined || plugins.has(plugin.descriptor.id))
+    .sort((a, b) => a.descriptor.name.localeCompare(b.descriptor.name)).map(plugin => pluginOf(form, plugin, detail)),
+  commands: installed.filter(({ pluginId, capability }) => capability.kind === 'command' && capability.schedulable === true && (plugins === undefined || plugins.has(pluginId)))
+    .map(({ pluginId, runtimeId, capability: { id, title, description, input } }) =>
+      ({ id, title, description, pluginId, runtimeId, ...(detail === 'authoring' && { inputSchema: capabilityJsonSchema(input) }) })),
 })

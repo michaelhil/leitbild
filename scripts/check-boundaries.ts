@@ -44,15 +44,15 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-const browserPackBuild = await Bun.build({
-  entrypoints: [resolve(repositoryRoot, 'apps/world/src/ui/pack-loader.ts')],
+const browserPluginBuild = await Bun.build({
+  entrypoints: [resolve(repositoryRoot, 'apps/world/src/ui/plugin-loader.ts')],
   target: 'browser',
   splitting: true,
   write: false,
 })
-if (!browserPackBuild.success) {
-  console.error('World browser Pack boundary violations:')
-  for (const log of browserPackBuild.logs) console.error(log)
+if (!browserPluginBuild.success) {
+  console.error('World browser plugin boundary violations:')
+  for (const log of browserPluginBuild.logs) console.error(log)
   process.exit(1)
 }
 console.log('Application boundaries are intact.')

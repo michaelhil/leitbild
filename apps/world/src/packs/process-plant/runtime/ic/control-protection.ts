@@ -1,5 +1,5 @@
 import type { SceneId } from '../../../../core/model/index.ts'
-import type { PackRuntimeEvent } from '../../../../simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../../../../simulation/protocol.ts'
 import type { VariablePath } from '../../graph/index.ts'
 import type { CompiledProcessPlant } from '../../plant-compiler.ts'
 import type { ProcessPlantSignalReference } from '../../signals.ts'
@@ -56,7 +56,7 @@ export interface ProcessPlantProtectionRunner {
     readonly elapsedMs: number
     readonly sceneId: SceneId
     readonly sourceRuntimeId: string
-  }) => ReadonlyArray<PackRuntimeEvent>
+  }) => ReadonlyArray<PluginRuntimeEvent>
   readonly snapshot: () => ProcessPlantIcSnapshot
   readonly catalog: () => ProcessPlantIcCatalog
   readonly applyLifecycleAction: (config: {
@@ -69,7 +69,7 @@ export interface ProcessPlantProtectionRunner {
     readonly clientId?: string
     readonly reason?: string
     readonly shelveDurationMs?: number
-  }) => ReadonlyArray<PackRuntimeEvent>
+  }) => ReadonlyArray<PluginRuntimeEvent>
   readonly evaluateWrite: (config: {
     readonly runtime: ProcessPlantRuntime
     readonly signal: ProcessPlantSignalReference
@@ -89,7 +89,7 @@ export interface ProcessPlantProtectionRunner {
     readonly actorId?: string
     readonly clientId?: string
     readonly reason?: string
-  }) => ReadonlyArray<PackRuntimeEvent>
+  }) => ReadonlyArray<PluginRuntimeEvent>
 }
 
 const shouldResetLatchedState = (config: {
@@ -261,7 +261,7 @@ export const createProcessPlantProtectionRunner = (config: {
     readonly elapsedMs: number
     readonly sceneId: SceneId
     readonly sourceRuntimeId: string
-  }): ReadonlyArray<PackRuntimeEvent> => {
+  }): ReadonlyArray<PluginRuntimeEvent> => {
     const kind = input.effect.type === 'alarm.enter' ? 'alarm' : 'trip'
     const lifecycle = lifecycles.get(processPlantIcLifecycleIdFor(kind, input.rule.id, input.effect.id))
     if (!lifecycle) throw new Error(`process plant I&C lifecycle state missing for effect: ${input.rule.id}/${input.effect.id}`)
@@ -308,8 +308,8 @@ export const createProcessPlantProtectionRunner = (config: {
     readonly elapsedMs: number
     readonly sceneId: SceneId
     readonly sourceRuntimeId: string
-  }): ReadonlyArray<PackRuntimeEvent> => {
-    const events: PackRuntimeEvent[] = []
+  }): ReadonlyArray<PluginRuntimeEvent> => {
+    const events: PluginRuntimeEvent[] = []
     for (const lifecycle of lifecycles.values()) {
       if (!lifecycle.shelved || lifecycle.shelvedUntilElapsedMs === undefined || lifecycle.shelvedUntilElapsedMs > input.elapsedMs) continue
       const rule = rules.find(candidate => candidate.id === lifecycle.ruleId)
@@ -343,8 +343,8 @@ export const createProcessPlantProtectionRunner = (config: {
     readonly elapsedMs: number
     readonly sceneId: SceneId
     readonly sourceRuntimeId: string
-  }): ReadonlyArray<PackRuntimeEvent> => {
-    const events: PackRuntimeEvent[] = []
+  }): ReadonlyArray<PluginRuntimeEvent> => {
+    const events: PluginRuntimeEvent[] = []
     for (const effect of input.rule.effects) {
       if (effect.type === 'writeSignal') continue
       const kind = effect.type === 'alarm.enter' ? 'alarm' : 'trip'
@@ -387,7 +387,7 @@ export const createProcessPlantProtectionRunner = (config: {
     if (!lifecycle) throw new Error(`unknown process plant I&C lifecycle id: ${input.id}`)
     const rule = rules.find(candidate => candidate.id === lifecycle.ruleId)
     if (!rule) throw new Error(`process plant I&C rule missing for lifecycle: ${lifecycle.ruleId}`)
-    const events: PackRuntimeEvent[] = []
+    const events: PluginRuntimeEvent[] = []
     const transition = (() => {
       if (input.action === 'acknowledge') return 'acknowledged'
       if (input.action === 'suppress') return 'suppressed'
@@ -467,8 +467,8 @@ export const createProcessPlantProtectionRunner = (config: {
   }
 
   return {
-    evaluate: ({ runtime, elapsedMs, sceneId, sourceRuntimeId }): ReadonlyArray<PackRuntimeEvent> => {
-      const events: PackRuntimeEvent[] = [
+    evaluate: ({ runtime, elapsedMs, sceneId, sourceRuntimeId }): ReadonlyArray<PluginRuntimeEvent> => {
+      const events: PluginRuntimeEvent[] = [
         ...expireShelvedLifecycles({ elapsedMs, sceneId, sourceRuntimeId }),
       ]
       // The operating mode is read once per pass, when a rule first needs it.

@@ -8,9 +8,9 @@ import { createSimulationClock, type SimulationClock } from '../src/core/model/t
 import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import type { PackRuntimeConnection, PackRuntimeEmission, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeConnection, PluginRuntimeEmission, PluginRuntimeStateStore } from '../src/simulation/protocol.ts'
 import {
-  createLocalProcessPlantPackRuntimeAdapter,
+  createLocalProcessPlantPluginRuntimeAdapter,
   processPlantControlProposeCommandKind,
 } from '../src/packs/process-plant/index.ts'
 import type { ListedItem } from '../src/packs/process-plant/operations/instance-ports.ts'
@@ -18,7 +18,7 @@ import type { ProcessPlantControlProposeResult } from '../src/packs/process-plan
 import type { ProcessPlantProposal, ProposalReview } from '../src/packs/process-plant/operations/proposals.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { scenes } from './fixtures/scenes.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -36,13 +36,13 @@ const withScene = async (body: (scene: SceneRuntime, plantId: string) => Promise
     dataDir,
     workspaceId: newWorkspaceId(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
     const scene = await registry.create({ preparedId: 'test-plant' })
     await scene.setClock({ paused: true })
-    await body(scene, scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id)
+    await body(scene, scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id)
   } finally {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })
@@ -267,14 +267,14 @@ describe('an actuation reset', () => {
 
 describe('a pending proposal across a restore', () => {
   const builtIn = scenes.find(scene => scene.id === 'test-plant')!
-  const plant = builtIn.initialObjects.find(object => object.packId === 'process-plant')!
+  const plant = builtIn.initialObjects.find(object => object.pluginId === 'process-plant')!
   const scene = { preparedId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [plant], runtimeConfig: {} }
   const clockAt = (currentTime: string): SimulationClock => createSimulationClock({ currentTime: currentTime as IsoTimestamp, updatedAt: '2026-01-01T09:00:00.000Z' as IsoTimestamp, paused: true })
 
   test('restores pending and lapses at its plant time once its minute of wall time has passed', async () => {
     let state: unknown | null = null
-    const store: PackRuntimeStateStore = { load: async () => state, save: async next => { state = structuredClone(next) } }
-    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ sceneId: 'run:proposal-restore' as SceneId, scene, runtimeStateStore: store, sceneClock: clockAt(builtIn.world.startsAt) })
+    const store: PluginRuntimeStateStore = { load: async () => state, save: async next => { state = structuredClone(next) } }
+    const first = await createLocalProcessPlantPluginRuntimeAdapter().connect({ sceneId: 'run:proposal-restore' as SceneId, scene, runtimeStateStore: store, sceneClock: clockAt(builtIn.world.startsAt) })
     try {
       const proposed = await first.sendCommand({
         id: 'command:proposal-restore' as CommandId,
@@ -295,9 +295,9 @@ describe('a pending proposal across a restore', () => {
     expect(book.map(proposal => proposal.status)).toEqual(['pending'])
     state = { ...saved, plants: saved.plants.map(entry => ({ ...entry, operations: { ...entry.operations!, proposals: book.map(proposal => ({ ...proposal, proposedAtWallMs: 0 })) } })) }
     const clock = clockAt(builtIn.world.startsAt)
-    const restored: PackRuntimeConnection = await createLocalProcessPlantPackRuntimeAdapter().connect({ sceneId: 'run:proposal-restore' as SceneId, scene, runtimeStateStore: store, sceneClock: clock })
+    const restored: PluginRuntimeConnection = await createLocalProcessPlantPluginRuntimeAdapter().connect({ sceneId: 'run:proposal-restore' as SceneId, scene, runtimeStateStore: store, sceneClock: clock })
     const emitted: string[] = []
-    restored.subscribe((emission: PackRuntimeEmission) => {
+    restored.subscribe((emission: PluginRuntimeEmission) => {
       if (emission.type === 'event.emission') for (const event of emission.events) if (event.type === 'interaction.signal') emitted.push(event.signal.type)
     })
     try {

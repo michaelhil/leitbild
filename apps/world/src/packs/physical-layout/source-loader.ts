@@ -1,36 +1,36 @@
-import type { PackPhysicalScene } from '../../core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../../core/plugins/scene.ts'
 import type { RetainedPhysicalLayoutData } from './model.ts'
 import { validateRetainedPhysicalSource } from './source-validation.ts'
 
 /** A browser cannot silently fall back to synchronous family construction. */
-export const compilePhysicalSourceInWorker = (data: RetainedPhysicalLayoutData): Promise<PackPhysicalScene> => new Promise((resolve, reject) => {
+export const compilePhysicalSourceInWorker = (data: RetainedPhysicalLayoutData): Promise<PluginPhysicalScene> => new Promise((resolve, reject) => {
   if (typeof Worker === 'undefined') { reject(new Error('Physical source compilation requires module worker support')); return }
   const worker = new Worker(new URL('./source-compile.worker.ts', import.meta.url), { type: 'module' })
   const fail = (error: Error): void => { worker.terminate(); reject(error) }
   worker.addEventListener('error', event => fail(new Error(event.message || 'Physical source worker failed')), { once: true })
   worker.addEventListener('message', (event: MessageEvent<unknown>) => {
-    const response = event.data as { ok?: unknown; scene?: PackPhysicalScene; message?: unknown } | null
+    const response = event.data as { ok?: unknown; scene?: PluginPhysicalScene; message?: unknown } | null
     if (response?.ok !== true || response.scene?.revision !== data.design.digest || response.scene.objects === undefined) { fail(new Error(typeof response?.message === 'string' ? response.message : 'Physical source worker returned a different artifact')); return }
     worker.terminate(); resolve(response.scene)
   }, { once: true })
   worker.postMessage(data)
 })
 
-const pending = new Map<string, Promise<PackPhysicalScene>>()
+const pending = new Map<string, Promise<PluginPhysicalScene>>()
 // Weak ownership: the renderer/scene instances retain used assets. This cache
 // shares content across hosts without keeping closed scenes' geometry alive.
-const assets = new Map<string, WeakRef<PackPhysicalScene['objects']>>()
-type IntrinsicScene = Omit<PackPhysicalScene,'id'|'revision'|'targetObjectId'|'anchor'|'bearing'|'group'>
+const assets = new Map<string, WeakRef<PluginPhysicalScene['objects']>>()
+type IntrinsicScene = Omit<PluginPhysicalScene,'id'|'revision'|'targetObjectId'|'anchor'|'bearing'|'group'>
 // The objects array is retained by delivered placement wrappers. Its ephemeron
 // owns the entire intrinsic delivery, including drafting and future facets;
 // neither cache independently keeps a closed scene's objects alive.
-const intrinsic = new WeakMap<PackPhysicalScene['objects'],IntrinsicScene>()
-const retainIntrinsic = (scene: PackPhysicalScene): void => {
+const intrinsic = new WeakMap<PluginPhysicalScene['objects'],IntrinsicScene>()
+const retainIntrinsic = (scene: PluginPhysicalScene): void => {
   const {id:_id,revision:_revision,targetObjectId:_owner,anchor:_anchor,bearing:_bearing,group:_group,...body}=scene
   intrinsic.set(scene.objects,body)
 }
 
-export const loadPhysicalSourceAsset = async (data: RetainedPhysicalLayoutData): Promise<PackPhysicalScene> => {
+export const loadPhysicalSourceAsset = async (data: RetainedPhysicalLayoutData): Promise<PluginPhysicalScene> => {
   const key = `${data.compiler.id}/${data.compiler.digest}/${data.design.digest}`
   const objects = assets.get(key)?.deref()
   let loading = pending.get(key)

@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { geoPointFromLonLat, type CommandId, type GeoJsonPoint } from '../../../core/model/index.ts'
-import type { WorldPack } from '../../../core/packs/protocol.ts'
+import type { WorldPlugin } from '../../../core/plugins/protocol.ts'
 import { sceneConfigs } from '../../../core/scenes/compile.ts'
 import { formGiven } from '../../../core/scenes/components.ts'
 import { storedSceneSchema, textsOf, type StoredScene } from '../../../core/scenes/stored.ts'
-import { weatherPack } from '../../weather/pack.ts'
+import { weatherPlugin } from '../../weather/plugin.ts'
 import type { StepTarget } from '../steps.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { FieldworkConfig, TaskTemplate, UnitType } from '../config-schema.ts'
@@ -14,8 +14,8 @@ import { taskIn, unitIn } from '../engine/draft.ts'
 import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent, type IntentOf } from '../engine/intents.ts'
 import { emptyEngineState, motionOf, type EngineState, type TaskRecord, type UnitRecord } from '../engine/model.ts'
-import { fieldworkPackId } from '../ids.ts'
-import { fieldworkPack } from '../pack.ts'
+import { fieldworkPluginId } from '../ids.ts'
+import { fieldworkPlugin } from '../plugin.ts'
 import { refusalCode, type FieldworkRefusalCode } from '../refusal.ts'
 import { capabilities, capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
@@ -29,7 +29,7 @@ import { capabilities, capabilityOf, hasCapability } from '../unit-capabilities.
 
 /** The plugins a dispatch test reads and plays its scenes with: the dispatch plugin and the weather beside it. One list,
  *  so that a scene's form is read once for it (formGiven). */
-export const dispatchPacks: ReadonlyArray<WorldPack> = [fieldworkPack, weatherPack]
+export const dispatchPlugins: ReadonlyArray<WorldPlugin> = [fieldworkPlugin, weatherPlugin]
 
 /** The neutral engine fixture as a scene: its unit types, calls, load classes, priorities and words, and no things. Read by
  *  the one reader, as a shipped scene is. */
@@ -37,7 +37,7 @@ export const engineScene: StoredScene = storedSceneSchema.parse(JSON.parse(readF
 
 /** A scene's dispatch configuration, as World reads it from the scene (sceneConfigs). */
 export const configOf = (scene: StoredScene): FieldworkConfig =>
-  fieldworkConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(dispatchPacks)).packConfigs[fieldworkPackId])
+  fieldworkConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(dispatchPlugins)).pluginConfigs[fieldworkPluginId])
 
 export const start = Date.parse(engineScene.arranged.conditions.date as string)
 export const config = configOf(engineScene)

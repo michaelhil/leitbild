@@ -14,7 +14,7 @@ import {
   observedAssetsOf,
   openedAfter,
   openingAcknowledgement,
-  packObserves,
+  pluginObserves,
   assetDeckKey,
   requestedDeckEntry,
   shownDeckEntry,
@@ -53,8 +53,8 @@ const listing = (key: string, config: { readonly objectIds?: ReadonlyArray<strin
   })
 
 const assets: ReadonlyArray<DeckAsset> = [
-  { objectId: 'unit-a' as ObjectId, packId: 'process-plant', label: 'Unit A' },
-  { objectId: 'unit-b' as ObjectId, packId: 'process-plant', label: 'Unit B' },
+  { objectId: 'unit-a' as ObjectId, pluginId: 'process-plant', label: 'Unit A' },
+  { objectId: 'unit-b' as ObjectId, pluginId: 'process-plant', label: 'Unit B' },
 ]
 
 const keys = (deck: ReadonlyArray<DeckEntry>): ReadonlyArray<string> => deck.map(entry => entry.key)
@@ -116,11 +116,11 @@ describe('display deck', () => {
     expect(deckEntryAsset(deck[2]!, assets, joined)).toEqual({ ok: true, asset: assets[1]!, among: 2 })
   })
 
-  test('an answer\'s refs name their asset by the object before the #, with its Pack (E2 item 3)', () => {
+  test('an answer\'s refs name their asset by the object before the #, with its plugin (E2 item 3)', () => {
     const halden = listing('halden', { objectIds: ['unit-b'] })
     expect(halden.envelope.state).toContain('"unit-b#pressurizer.pressureMPa"')
     const deck = buildDisplayDeck({ sceneId: sceneId, assets, listings: [halden], shown: null })
-    expect(deckEntryAsset(deck[2]!, assets, joined)).toEqual({ ok: true, asset: { objectId: 'unit-b' as ObjectId, packId: 'process-plant', label: 'Unit B' } })
+    expect(deckEntryAsset(deck[2]!, assets, joined)).toEqual({ ok: true, asset: { objectId: 'unit-b' as ObjectId, pluginId: 'process-plant', label: 'Unit B' } })
   })
 
   test('steps without wrapping and jumps to the ends', () => {
@@ -134,15 +134,15 @@ describe('display deck', () => {
 })
 
 describe('the scene\'s observed assets (E2 item 1)', () => {
-  test('a Pack observes where its descriptor declares the observation contribution: the plant, the grid and the weather do, dispatch does not', async () => {
-    const { processPlantPackView } = await import('../src/packs/process-plant/ui-pack.ts')
-    const { electricGridPackView } = await import('../src/packs/electric-grid/ui-pack.ts')
-    const { weatherPackView } = await import('../src/packs/weather/ui-pack.ts')
-    const { fieldworkPackView } = await import('../src/packs/fieldwork/ui-pack.ts')
-    expect([processPlantPackView, electricGridPackView, weatherPackView, fieldworkPackView].map(pack => packObserves(pack.descriptor))).toEqual([true, true, true, false])
+  test('a plugin observes where its descriptor declares the observation contribution: the plant, the grid and the weather do, dispatch does not', async () => {
+    const { processPlantPluginView } = await import('../src/packs/process-plant/ui-plugin.ts')
+    const { electricGridPluginView } = await import('../src/packs/electric-grid/ui-plugin.ts')
+    const { weatherPluginView } = await import('../src/packs/weather/ui-plugin.ts')
+    const { fieldworkPluginView } = await import('../src/packs/fieldwork/ui-plugin.ts')
+    expect([processPlantPluginView, electricGridPluginView, weatherPluginView, fieldworkPluginView].map(plugin => pluginObserves(plugin.descriptor))).toEqual([true, true, true, false])
   })
 
-  test('are listed in rail order, then those the rail does not list, never one whose Pack does not observe', () => {
+  test('are listed in rail order, then those the rail does not list, never one whose plugin does not observe', () => {
     const object = (id: string, observes: boolean) => ({ id, observes })
     const all = [object('unit-1', false), object('unit-b', true), object('unit-a', true), object('grid', true)]
     expect(observedAssetsOf([all[2]!, all[0]!, all[1]!], all, entry => entry.observes).map(entry => entry.id)).toEqual(['unit-a', 'unit-b', 'grid'])

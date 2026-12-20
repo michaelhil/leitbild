@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import type { PackReferenceDatasetStyle } from '../src/core/packs/reference-style.ts'
+import type { PluginReferenceDatasetStyle } from '../src/core/plugins/reference-style.ts'
 import {
   buildReferenceDatasetLayers,
   __internals,
   type DatasetManifestForLayers,
 } from '../src/ui/map/reference-layer-factory.ts'
 
-const testStyle: PackReferenceDatasetStyle = {
+const testStyle: PluginReferenceDatasetStyle = {
   datasetId: 'reference-areas',
   outputLayer: 'areas',
   categories: ['area', 'landmark'],
@@ -53,7 +53,7 @@ const baseManifest: DatasetManifestForLayers = {
 }
 
 describe('buildReferenceDatasetLayers', () => {
-  test('publishes the Pack layers in paint order under dataset-scoped ids', () => {
+  test('publishes the plugin layers in paint order under dataset-scoped ids', () => {
     const built = buildReferenceDatasetLayers(baseManifest, testStyle, { theme: 'light' })
     expect(built.layers.map(layer => layer.id)).toEqual([
       'reference:reference-areas:areas:fill',
@@ -68,14 +68,14 @@ describe('buildReferenceDatasetLayers', () => {
     expect(built.layers[2]!.layout['text-field']).toEqual(['get', 'name'])
   })
 
-  test('passes the map appearance to the Pack style', () => {
+  test('passes the map appearance to the plugin style', () => {
     const light = buildReferenceDatasetLayers(baseManifest, testStyle, { theme: 'light' })
     const dark = buildReferenceDatasetLayers(baseManifest, testStyle, { theme: 'dark' })
     expect(light.layers[0]!.paint['fill-color']).toBe('#ccddee')
     expect(dark.layers[0]!.paint['fill-color']).toBe('#223344')
   })
 
-  test('keeps Pack minzoom and never limits layers with maxzoom', () => {
+  test('keeps plugin minzoom and never limits layers with maxzoom', () => {
     const built = buildReferenceDatasetLayers(baseManifest, testStyle, { theme: 'light' })
     expect(built.layers.map(layer => layer.minzoom)).toEqual([undefined, 8, 10])
     for (const layer of built.layers) expect('maxzoom' in layer).toBe(false)
@@ -112,13 +112,13 @@ describe('buildReferenceDatasetLayers', () => {
   test('rejects a dataset without features and duplicate layer ids', () => {
     const empty: DatasetManifestForLayers = { ...baseManifest, categories: [{ category: 'area', minZoom: 4, maxZoom: 14, featureCount: 0 }] }
     expect(() => buildReferenceDatasetLayers(empty, testStyle, { theme: 'light' })).toThrow('publishes no features')
-    const duplicated: PackReferenceDatasetStyle = { ...testStyle, layersFor: appearance => [...testStyle.layersFor(appearance), testStyle.layersFor(appearance)[0]!] }
+    const duplicated: PluginReferenceDatasetStyle = { ...testStyle, layersFor: appearance => [...testStyle.layersFor(appearance), testStyle.layersFor(appearance)[0]!] }
     expect(() => buildReferenceDatasetLayers(baseManifest, duplicated, { theme: 'light' })).toThrow('declares layer reference:reference-areas:areas:fill twice')
   })
 })
 
 describe('reference-layer-factory internals', () => {
-  test('layer ids are dataset-scoped Pack layer ids', () => {
+  test('layer ids are dataset-scoped plugin layer ids', () => {
     expect(__internals.layerIdFor('reference-areas', 'areas:fill')).toBe('reference:reference-areas:areas:fill')
     expect(__internals.sourceIdFor('reference-areas')).toBe('reference:reference-areas')
   })

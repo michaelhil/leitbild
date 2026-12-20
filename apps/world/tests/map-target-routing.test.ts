@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId } from '../src/core/model/index.ts'
-import { createActivePackViews } from '../src/core/packs/active-views.ts'
-import { createWorldPackDescriptor, type PackMapTarget, type PackTargetContext, type PackTargetingContribution, type WorldPackView } from '../src/core/packs/protocol.ts'
+import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId } from '../src/core/model/index.ts'
+import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
+import { createWorldPluginDescriptor, type PluginMapTarget, type PluginTargetContext, type PluginTargetingContribution, type WorldPluginView } from '../src/core/plugins/protocol.ts'
 import { groundClicksWanted, mapAloneClicks, previewObjectTarget, routeGroundClick, routeObjectClick, targetPickingWanted, targetPreviewsWanted, type ClosedMapTargetPanel, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../src/ui/map-target-routing.ts'
 
 const at = '2026-10-12T08:00:00.000Z' as IsoTimestamp
 const ground = geoPointFromLonLat(11.38, 59.12)
 
-const objectOf = (id: string, packId: string, role: 'unit' | 'site' | 'other'): OperationalObject => ({
+const objectOf = (id: string, pluginId: string, role: 'unit' | 'site' | 'other'): OperationalObject => ({
   id: id as ObjectId,
   kind: role === 'unit' ? 'mobile_entity' : 'facility',
-  packId: packId as PackId,
+  pluginId: pluginId as PluginId,
   label: id.toUpperCase(),
   lifecycle: 'active',
   revision: 1,
@@ -19,21 +19,21 @@ const objectOf = (id: string, packId: string, role: 'unit' | 'site' | 'other'): 
   alerts: [],
   provenance: { source: 'simulator' },
   timestamps: { createdAt: at, updatedAt: at },
-  packData: { role },
+  pluginData: { role },
 })
 
-const roleOf = (object: OperationalObject): string => (object.packData as { readonly role?: string } | undefined)?.role ?? 'none'
+const roleOf = (object: OperationalObject): string => (object.pluginData as { readonly role?: string } | undefined)?.role ?? 'none'
 
-const viewOf = (id: string, targeting?: PackTargetingContribution): WorldPackView => ({
-  descriptor: createWorldPackDescriptor({ id, version: '1.0.0', name: id, description: `Fixture ${id}`, contributions: ['presentation'] }),
+const viewOf = (id: string, targeting?: PluginTargetingContribution): WorldPluginView => ({
+  descriptor: createWorldPluginDescriptor({ id, version: '1.0.0', name: id, description: `Fixture ${id}`, contributions: ['presentation'] }),
   presentation: {
-    categories: [{ id: `${id}-all`, label: id, emptyLabel: 'None', matches: object => object.packId === id }],
+    categories: [{ id: `${id}-all`, label: id, emptyLabel: 'None', matches: object => object.pluginId === id }],
     presentObject: () => ({ categoryId: `${id}-all`, icon: 'square', color: '#334155', summary: '', fields: [] }),
   },
   ...(targeting ? { targeting } : {}),
 })
 
-const sendTargeting: PackTargetingContribution = {
+const sendTargeting: PluginTargetingContribution = {
   isController: object => roleOf(object) === 'unit',
   isTarget: (_controller, candidate) => roleOf(candidate) === 'site',
   buildSetTargetCommand: (controller, target) => ({ kind: 'fixture.send', targetObjectIds: [controller.id], payload: { to: target.id } }),
@@ -45,15 +45,15 @@ const otherUnit = objectOf('u2', 'fixture', 'unit')
 const site = objectOf('s1', 'fixture', 'site')
 const other = objectOf('o1', 'fixture', 'other')
 const objects = [unit, otherUnit, site, other]
-const context: PackTargetContext = { objects }
+const context: PluginTargetContext = { objects }
 
 // The selection is the controller unless a case says otherwise.
-const clickContext = (targeting: PackTargetingContribution, patch: Partial<MapClickContext> = {}): MapClickContext => {
+const clickContext = (targeting: PluginTargetingContribution, patch: Partial<MapClickContext> = {}): MapClickContext => {
   const controller = patch.controller === undefined ? unit : patch.controller
   return {
     controller,
     selectedObjectId: controller?.id ?? null,
-    targeting: createActivePackViews([viewOf('fixture', targeting)]).targeting,
+    targeting: createActivePluginViews([viewOf('fixture', targeting)]).targeting,
     context,
     panel: null,
     closedMapTargetPanels: [],
@@ -63,7 +63,7 @@ const clickContext = (targeting: PackTargetingContribution, patch: Partial<MapCl
 }
 
 describe('map clicks without a map-target panel', () => {
-  test('select controllers and send the Pack command to targets, as the generic surface always did', () => {
+  test('select controllers and send the plugin command to targets, as the generic surface always did', () => {
     const click = clickContext(sendTargeting)
     expect(routeObjectClick(otherUnit, click)).toEqual({ kind: 'select', objectId: otherUnit.id, note: 'Selected U2; click a valid target' })
     expect(routeObjectClick(site, click)).toEqual({ kind: 'send', command: { kind: 'fixture.send', targetObjectIds: [unit.id], payload: { to: site.id } }, subject: 'Sending U1 to S1' })
@@ -71,7 +71,7 @@ describe('map clicks without a map-target panel', () => {
     expect(routeObjectClick(site, { ...click, controller: null })).toEqual({ kind: 'none' })
   })
 
-  test('ignore open ground and show no preview unless a Pack opts in', () => {
+  test('ignore open ground and show no preview unless a plugin opts in', () => {
     const click = clickContext(sendTargeting)
     expect(groundClicksWanted(click)).toBe(false)
     // Nor do they pick targets exactly: the map picks glyphs and the top object, as it always has.
@@ -81,7 +81,7 @@ describe('map clicks without a map-target panel', () => {
   })
 
   test('word the send and show a refusal through an opted-in target description', () => {
-    const describing: PackTargetingContribution = {
+    const describing: PluginTargetingContribution = {
       ...sendTargeting,
       describeTarget: (controller, target) => target.kind === 'object' && target.objectId === site.id
         ? { text: `Send ${controller.label} → S1 · 4:20`, refused: false }
@@ -96,8 +96,8 @@ describe('map clicks without a map-target panel', () => {
     expect(previewObjectTarget(site, { ...click, controller: null })).toBeNull()
   })
 
-  test('send a point target only for a Pack that takes points', () => {
-    const pointing: PackTargetingContribution = {
+  test('send a point target only for a plugin that takes points', () => {
+    const pointing: PluginTargetingContribution = {
       ...sendTargeting,
       pointTargets: {
         isTarget: controller => controller.id === unit.id,
@@ -114,8 +114,8 @@ describe('map clicks without a map-target panel', () => {
   })
 
   test('hand the screen role view to every targeting decision', () => {
-    const seen: Array<PackTargetContext['viewer']> = []
-    const roleTargeting: PackTargetingContribution = { ...sendTargeting, isController: (object, given) => { seen.push(given.viewer); return roleOf(object) === 'unit' && given.viewer?.roleIds.includes('ops') === true } }
+    const seen: Array<PluginTargetContext['viewer']> = []
+    const roleTargeting: PluginTargetingContribution = { ...sendTargeting, isController: (object, given) => { seen.push(given.viewer); return roleOf(object) === 'unit' && given.viewer?.roleIds.includes('ops') === true } }
     const viewer = { roleIds: ['ops'], class: 'operator' as const, sees: 'all' as const }
     expect(routeObjectClick(otherUnit, clickContext(roleTargeting, { context: { objects, viewer } })).kind).toBe('select')
     expect(routeObjectClick(otherUnit, clickContext(roleTargeting, { controller: null, context: { objects, viewer: { ...viewer, roleIds: ['watch'] } } })).kind).toBe('none')
@@ -124,15 +124,15 @@ describe('map clicks without a map-target panel', () => {
 })
 
 describe('map clicks with a map-target panel', () => {
-  const received: Array<{ readonly controllerId: ObjectId; readonly target: PackMapTarget }> = []
-  const panel: MapTargetPanel = { label: 'Board', packId: 'fixture', onMapTarget: (controllerId, target) => { received.push({ controllerId, target }) }, previewMapTarget: null }
-  const describingPoints: PackTargetingContribution = {
+  const received: Array<{ readonly controllerId: ObjectId; readonly target: PluginMapTarget }> = []
+  const panel: MapTargetPanel = { label: 'Board', pluginId: 'fixture', onMapTarget: (controllerId, target) => { received.push({ controllerId, target }) }, previewMapTarget: null }
+  const describingPoints: PluginTargetingContribution = {
     ...sendTargeting,
     describeTarget: () => ({ text: 'refused', refused: true }),
     pointTargets: { isTarget: () => true, buildSetTargetCommand: controller => ({ kind: 'fixture.move', targetObjectIds: [controller.id], payload: {} }) },
   }
 
-  test('every target click for the panel Pack\'s controllers goes to the panel and the surface never sends', () => {
+  test('every target click for the panel plugin\'s controllers goes to the panel and the surface never sends', () => {
     for (const targeting of [sendTargeting, describingPoints]) {
       for (const controller of [unit, otherUnit, null]) {
         const click = clickContext(targeting, { controller, panel })
@@ -171,25 +171,25 @@ describe('map clicks with a map-target panel', () => {
   })
 
   test('says so while the panel has not connected, instead of sending on its behalf', () => {
-    const click = clickContext(sendTargeting, { panel: { label: 'Board', packId: 'fixture', onMapTarget: null, previewMapTarget: null } })
+    const click = clickContext(sendTargeting, { panel: { label: 'Board', pluginId: 'fixture', onMapTarget: null, previewMapTarget: null } })
     expect(routeObjectClick(site, click)).toEqual({ kind: 'note', text: 'Board is still loading; map orders wait for it' })
     expect(routeGroundClick(ground, click)).toEqual({ kind: 'note', text: 'Board is still loading; map orders wait for it' })
   })
 
-  test('a controller of another Pack keeps its own generic targeting and never reaches the panel', () => {
+  test('a controller of another plugin keeps its own generic targeting and never reaches the panel', () => {
     const foreignUnit = objectOf('f1', 'foreign', 'unit')
-    const foreignTargeting: PackTargetingContribution = {
+    const foreignTargeting: PluginTargetingContribution = {
       ...sendTargeting,
       describeTarget: (controller, target) => ({ text: `${controller.label} flies to ${target.kind === 'object' ? target.objectId : 'a point'}`, refused: false }),
     }
-    const views = createActivePackViews([viewOf('fixture', sendTargeting), viewOf('foreign', foreignTargeting)])
+    const views = createActivePluginViews([viewOf('fixture', sendTargeting), viewOf('foreign', foreignTargeting)])
     const panelPreviews: ObjectId[] = []
     const previewingPanel: MapTargetPanel = { ...panel, previewMapTarget: controllerId => { panelPreviews.push(controllerId); return { text: 'from the Board', refused: false } } }
     const click: MapClickContext = { controller: foreignUnit, selectedObjectId: foreignUnit.id, targeting: views.targeting, context: { objects: [...objects, foreignUnit] }, panel: previewingPanel, closedMapTargetPanels: [], opensDisplay: () => false }
     const before = received.length
     expect(routeObjectClick(foreignUnit, { ...click, controller: null, selectedObjectId: null })).toEqual({ kind: 'select', objectId: foreignUnit.id, note: 'Selected F1; click a valid target' })
     expect(routeObjectClick(site, click)).toEqual({ kind: 'send', command: { kind: 'fixture.send', targetObjectIds: [foreignUnit.id], payload: { to: site.id } }, subject: 'F1 flies to s1' })
-    // An object of the panel's Pack that the foreign controller does not target becomes the panel's selection, never nothing.
+    // An object of the panel's plugin that the foreign controller does not target becomes the panel's selection, never nothing.
     expect(routeObjectClick(other, click)).toEqual({ kind: 'select', objectId: other.id, note: null })
     expect(routeGroundClick(ground, click)).toEqual({ kind: 'none' })
     expect(previewObjectTarget(site, click)).toEqual({ text: 'F1 flies to s1', refused: false })
@@ -199,14 +199,14 @@ describe('map clicks with a map-target panel', () => {
   })
 })
 
-describe('a Pack that declares a map-target panel', () => {
-  const closed: ClosedMapTargetPanel = { panelId: 'fixture.dispatch', packId: 'fixture' }
+describe('a plugin that declares a map-target panel', () => {
+  const closed: ClosedMapTargetPanel = { panelId: 'fixture.dispatch', pluginId: 'fixture' }
   const openPanel = (object: OperationalObject): MapClickRoute => ({ kind: 'openPanel', panelId: closed.panelId, objectId: object.id })
-  const panel: MapTargetPanel = { label: 'Dispatch', packId: 'fixture', onMapTarget: () => undefined, previewMapTarget: null }
+  const panel: MapTargetPanel = { label: 'Dispatch', pluginId: 'fixture', onMapTarget: () => undefined, previewMapTarget: null }
   const foreignUnit = objectOf('f1', 'foreign', 'unit')
   const foreignObject = objectOf('f2', 'foreign', 'other')
-  const foreignTargeting: PackTargetingContribution = { ...sendTargeting, isTarget: (_controller, candidate) => candidate.id === site.id }
-  const views = createActivePackViews([viewOf('fixture', sendTargeting), viewOf('foreign', foreignTargeting)])
+  const foreignTargeting: PluginTargetingContribution = { ...sendTargeting, isTarget: (_controller, candidate) => candidate.id === site.id }
+  const views = createActivePluginViews([viewOf('fixture', sendTargeting), viewOf('foreign', foreignTargeting)])
   const everything = [...objects, foreignUnit, foreignObject]
   const contextWith = (patch: Partial<MapClickContext>): MapClickContext => ({ controller: null, selectedObjectId: patch.controller?.id ?? null, targeting: views.targeting, context: { objects: everything }, panel: null, closedMapTargetPanels: [], opensDisplay: () => false, ...patch })
 
@@ -217,11 +217,11 @@ describe('a Pack that declares a map-target panel', () => {
     }
   })
 
-  test('while its panel is closed, a controller of another Pack still sends to an object it targets and opens the panel for any other', () => {
+  test('while its panel is closed, a controller of another plugin still sends to an object it targets and opens the panel for any other', () => {
     const click = contextWith({ controller: foreignUnit, closedMapTargetPanels: [closed] })
     expect(routeObjectClick(site, click)).toEqual({ kind: 'send', command: { kind: 'fixture.send', targetObjectIds: [foreignUnit.id], payload: { to: site.id } }, subject: 'Sending F1 to S1' })
     for (const object of [unit, otherUnit, other]) expect(routeObjectClick(object, click)).toEqual(openPanel(object))
-    // Objects of a Pack without a map-target panel route as before.
+    // Objects of a plugin without a map-target panel route as before.
     expect(routeObjectClick(foreignObject, click)).toEqual({ kind: 'none' })
     expect(routeObjectClick(foreignUnit, { ...click, controller: null })).toEqual({ kind: 'select', objectId: foreignUnit.id, note: 'Selected F1; click a valid target' })
   })
@@ -239,9 +239,9 @@ describe('a Pack that declares a map-target panel', () => {
 
 describe('a click that orders nothing opens the object\'s display', () => {
   const opensDisplay = (object: OperationalObject): boolean => roleOf(object) === 'other'
-  const boardPanel: MapTargetPanel = { label: 'Board', packId: 'fixture', onMapTarget: () => undefined, previewMapTarget: null }
+  const boardPanel: MapTargetPanel = { label: 'Board', pluginId: 'fixture', onMapTarget: () => undefined, previewMapTarget: null }
 
-  test('with no unit chosen and no map-target panel, a click on an object whose Pack opens its display opens it, and on any other object does nothing', () => {
+  test('with no unit chosen and no map-target panel, a click on an object whose plugin opens its display opens it, and on any other object does nothing', () => {
     const click = clickContext(sendTargeting, { controller: null, opensDisplay })
     expect(routeObjectClick(other, click)).toEqual({ kind: 'display', objectId: other.id })
     expect(routeObjectClick(site, click)).toEqual({ kind: 'none' })
@@ -257,14 +257,14 @@ describe('a click that orders nothing opens the object\'s display', () => {
 
 describe('a map shown alone, with no rail or panel to show an order or cancel it', () => {
   const opensDisplay = (object: OperationalObject): boolean => roleOf(object) === 'other'
-  const pointing: PackTargetingContribution = {
+  const pointing: PluginTargetingContribution = {
     ...sendTargeting,
     describeTarget: () => ({ text: 'To the site', refused: false }),
     pointTargets: { isTarget: () => true, buildSetTargetCommand: controller => ({ kind: 'fixture.move', targetObjectIds: [controller.id], payload: {} }) },
   }
-  const closed: ClosedMapTargetPanel = { panelId: 'fixture.dispatch', packId: 'fixture' }
-  const panel: MapTargetPanel = { label: 'Dispatch', packId: 'fixture', onMapTarget: () => undefined, previewMapTarget: () => ({ text: 'To the site', refused: false }) }
-  // Whatever the scene page's clicks would be: a unit chosen, a Pack that takes objects and points, a panel open or closed.
+  const closed: ClosedMapTargetPanel = { panelId: 'fixture.dispatch', pluginId: 'fixture' }
+  const panel: MapTargetPanel = { label: 'Dispatch', pluginId: 'fixture', onMapTarget: () => undefined, previewMapTarget: () => ({ text: 'To the site', refused: false }) }
+  // Whatever the scene page's clicks would be: a unit chosen, a plugin that takes objects and points, a panel open or closed.
   const pages = [
     clickContext(sendTargeting, { opensDisplay }),
     clickContext(pointing, { opensDisplay }),
@@ -272,7 +272,7 @@ describe('a map shown alone, with no rail or panel to show an order or cancel it
     clickContext(pointing, { controller: null, opensDisplay, closedMapTargetPanels: [closed] }),
   ]
 
-  test('a click never selects an object and never sends an order: it opens the object\'s display where its Pack opens one, and otherwise does nothing', () => {
+  test('a click never selects an object and never sends an order: it opens the object\'s display where its plugin opens one, and otherwise does nothing', () => {
     for (const page of pages) {
       const click = mapAloneClicks(page)
       expect(routeObjectClick(other, click)).toEqual({ kind: 'display', objectId: other.id })
@@ -290,7 +290,7 @@ describe('a map shown alone, with no rail or panel to show an order or cancel it
       for (const object of objects) expect(previewObjectTarget(object, click)).toBeNull()
       expect(click.targeting).toBeUndefined()
       expect([click.controller, click.selectedObjectId, click.panel, click.closedMapTargetPanels]).toEqual([null, null, null, []])
-      // The screen's role view and the Pack's display rule are the page's own.
+      // The screen's role view and the plugin's display rule are the page's own.
       expect(click.context).toBe(page.context)
       expect(click.opensDisplay).toBe(page.opensDisplay)
     }
@@ -298,22 +298,22 @@ describe('a map shown alone, with no rail or panel to show an order or cancel it
 })
 
 describe('objects the screen may not order', () => {
-  test('a Pack that mutes objects answers for its own objects only; without one the targeting mutes nothing', () => {
-    const muting: PackTargetingContribution = { ...sendTargeting, mutedOnMap: object => roleOf(object) === 'unit' && object.id !== unit.id }
+  test('a plugin that mutes objects answers for its own objects only; without one the targeting mutes nothing', () => {
+    const muting: PluginTargetingContribution = { ...sendTargeting, mutedOnMap: object => roleOf(object) === 'unit' && object.id !== unit.id }
     const foreignUnit = objectOf('f1', 'foreign', 'unit')
-    const views = createActivePackViews([viewOf('fixture', muting), viewOf('foreign', sendTargeting)])
+    const views = createActivePluginViews([viewOf('fixture', muting), viewOf('foreign', sendTargeting)])
     const all = [...objects, foreignUnit]
     expect(all.filter(object => views.targeting?.mutedOnMap?.(object, { objects: all }) === true).map(object => object.id)).toEqual([otherUnit.id])
-    expect(createActivePackViews([viewOf('fixture', sendTargeting)]).targeting?.mutedOnMap).toBeUndefined()
+    expect(createActivePluginViews([viewOf('fixture', sendTargeting)]).targeting?.mutedOnMap).toBeUndefined()
   })
 })
 
 describe('map target previews', () => {
-  const describing: PackTargetingContribution = { ...sendTargeting, describeTarget: () => ({ text: 'Send U1 → S1', refused: false }) }
-  const asked: Array<{ readonly controllerId: ObjectId; readonly target: PackMapTarget }> = []
+  const describing: PluginTargetingContribution = { ...sendTargeting, describeTarget: () => ({ text: 'Send U1 → S1', refused: false }) }
+  const asked: Array<{ readonly controllerId: ObjectId; readonly target: PluginMapTarget }> = []
   const previewingPanel: MapTargetPanel = {
     label: 'Board',
-    packId: 'fixture',
+    pluginId: 'fixture',
     onMapTarget: () => undefined,
     previewMapTarget: (controllerId, target) => {
       asked.push({ controllerId, target })
@@ -333,7 +333,7 @@ describe('map target previews', () => {
     expect(asked.length).toBe(2)
   })
 
-  test('without a panel preview the Pack\'s describeTarget answers, and with neither no preview is wanted', () => {
+  test('without a panel preview the plugin\'s describeTarget answers, and with neither no preview is wanted', () => {
     const silentPanel: MapTargetPanel = { ...previewingPanel, previewMapTarget: null }
     expect(targetPreviewsWanted(clickContext(describing, { panel: silentPanel }))).toBe(true)
     expect(previewObjectTarget(site, clickContext(describing, { panel: silentPanel }))).toEqual({ text: 'Send U1 → S1', refused: false })

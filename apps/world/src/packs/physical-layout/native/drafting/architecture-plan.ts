@@ -1,5 +1,5 @@
-import type { PackPhysicalScene } from '../../../../core/packs/scene.ts'
-import type { PhysicalPlanDrawing, PhysicalPlanPrimitive } from '../../../../core/packs/plan-drawing.ts'
+import type { PluginPhysicalScene } from '../../../../core/plugins/scene.ts'
+import type { PhysicalPlanDrawing, PhysicalPlanPrimitive } from '../../../../core/plugins/plan-drawing.ts'
 import { compilePlanAnnotations } from '../architecture/compile-scene.ts'
 import { elementWorld, parameters, type Source, type Element } from './source.ts'
 import { createPlanWriter, planStyles as S, unionBounds, type V2, type Command, type Paint, type Membership } from './primitives.ts'
@@ -11,7 +11,7 @@ const dims=(value:number,unit:'m'|'mm')=>unit==='mm'?`${new Intl.NumberFormat('e
 
 /** A complete explicit floor drawing. Every primitive retains its occurrence,
  * level, scope, purpose and source-derived envelope; 3D triangles are not ink. */
-export const compilePlanDrawing=(source:Source,scene:PackPhysicalScene):PhysicalPlanDrawing=>{
+export const compilePlanDrawing=(source:Source,scene:PluginPhysicalScene):PhysicalPlanDrawing=>{
  const elements=new Map(source.elements.map(e=>[e.id,e])),objects=new Map(scene.objects.map(o=>[o.id,o])),unit=source.planIntent?.dimensionUnit??'m'
  const place=(element:Element)=>(p:V2):V2=>{const pose=elementWorld(source,element),c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);return[pose.position[0]+c*p[0]-s*p[1]-source.origin[0],pose.position[1]+s*p[0]+c*p[1]-source.origin[1]]}
  const membership=(element:Element,depiction:Membership['depiction']='projection',suffix=''):Membership=>({id:`draft/${element.id}${suffix}`,...(objects.has(element.id)?{occurrenceId:element.id}:{}),scopeIds:objects.get(element.id)?.scopeIds??[source.rootScope.id,element.buildingId,...(['building','space','assembly'].includes(element.kind)?[element.id]:[])].filter((v):v is string=>v!==undefined),depiction,...(element.layerId?{layerId:element.layerId}:{})})

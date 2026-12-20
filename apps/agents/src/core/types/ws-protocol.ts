@@ -80,13 +80,13 @@ export type WSOutbound =
   // Fired after the providers admin endpoint applies a live key change. UI
   // listeners refresh their model-list dropdowns without a reload.
   | { readonly type: 'providers_changed'; readonly providers: ReadonlyArray<string> }
-  // Fired after a pack is installed / updated / uninstalled. UI panels refresh.
-  | { readonly type: 'packs_changed' }
-  // Fired after a room's activePacks list is replaced. UI updates the
-  // active-packs panel for that room without a full refetch.
-  | { readonly type: 'pack_activation_changed'; readonly roomId: string; readonly activePacks: ReadonlyArray<string> }
+  // Fired after a plugin is installed / updated / uninstalled. UI panels refresh.
+  | { readonly type: 'plugins_changed' }
+  // Fired after a room's activePlugins list is replaced. UI updates the
+  // active-plugins panel for that room without a full refetch.
+  | { readonly type: 'plugin_activation_changed'; readonly roomId: string; readonly activePlugins: ReadonlyArray<string> }
   // (`wiki_changed` removed in commit M — wiki lifecycle now rides on
-  // `packs_changed` since wikis are pack-owned.)
+  // `plugins_changed` since wikis are plugin-owned.)
   // Fired after an agent's trigger is created/updated/deleted. UI re-fetches
   // the trigger list. The scheduler itself doesn't broadcast on fire — fired
   // triggers post to the room and surface as a normal `message.posted` event.

@@ -10,7 +10,7 @@ import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDem
 import { compiledScene, openScene, thingsMade, type OpenScene } from './fixtures/scene-harness.ts'
 import type { RecommendAnswer } from './recommendation-schema.ts'
 import type { Situation, UnitOptions } from './situation/schema.ts'
-import { fieldworkPackView } from './ui-pack.ts'
+import { fieldworkPluginView } from './ui-plugin.ts'
 import { dispatchMapCover, panelBottomClearancePx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
 import { dispatchWords } from './ui/dispatch-words.ts'
 import { fieldworkRecordsKey, receiptUndoMs } from './ui/presenters.ts'
@@ -502,7 +502,7 @@ describe('Dispatch panel click counts', () => {
 
   test('landing → a screen that can dispatch: the panel opens with the World surface, so the Host\'s two clicks (Try the dispatch demo, Start demo) are all it takes', () => {
     // The Host's two clicks are the Playwright smoke test's (plan F.1 V.6); inside World the panel is open by default and takes map targets.
-    expect(fieldworkPackView.ui.surfacePanels.map(panel => [panel.defaultOpen, panel.mapTargets])).toEqual([[true, true]])
+    expect(fieldworkPluginView.ui.surfacePanels.map(panel => [panel.defaultOpen, panel.mapTargets])).toEqual([[true, true]])
   })
 
   test('see what is running: 0 clicks, the Overview lists every call and unit as the panel opens', async () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { processPlantCatalog } from '../catalog-contributions.ts'
 import { processPlantActionCatalog } from '../actions.ts'
 import { processPlantAssessmentCatalog } from '../assessments.ts'
@@ -40,7 +40,7 @@ const catalogView = (): Record<string, unknown> => ({
 })
 
 export const answerProcessPlantCatalogQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
 }): unknown | undefined => {
   if (config.request.capabilityId === 'world.process-plant.catalog.list') {
     processPlantCatalogInputSchema.parse(config.request.input)

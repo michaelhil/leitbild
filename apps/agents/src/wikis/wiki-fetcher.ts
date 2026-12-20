@@ -1,4 +1,4 @@
-// Shared manifest-backed wiki reader for Agent Packs. The manifest is the
+// Shared manifest-backed wiki reader for Agent plugins. The manifest is the
 // only discovery contract; document paths are never guessed from ids.
 
 import {
@@ -9,7 +9,7 @@ import {
   type WikiManifestPageEntry,
   type ProcedureManifestEntry,
 } from '@leitbild/contracts'
-import type { WikiSourceBinding } from '../packs/types.ts'
+import type { WikiSourceBinding } from '../plugins/types.ts'
 import { fetchWithTimeout } from '../core/fetch-utils.ts'
 
 export type { WikiManifest, WikiManifestPageEntry, ProcedureManifestEntry }

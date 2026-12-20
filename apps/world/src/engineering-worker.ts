@@ -4,12 +4,12 @@ import { engineeringContinuationReceiptSchema, type EngineeringContinuationCase 
 import { continuationWorkerInputSchema } from './core/engineering/worker-protocol.ts'
 import { engineeringCodeDigest } from './core/engineering/fingerprint.ts'
 import { engineeringOwnerBasisSchema } from './simulation/engineering-inputs.ts'
-import { processPlantPack } from './packs/process-plant/pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
-import { electricGridPack } from './packs/electric-grid/pack.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
-import { weatherPack } from './packs/weather/pack.ts'
-import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
+import { processPlantPlugin } from './packs/process-plant/plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
+import { electricGridPlugin } from './packs/electric-grid/plugin.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
+import { weatherPlugin } from './packs/weather/plugin.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from './packs/weather/sim/adapter.ts'
 import { createSceneRegistry } from './core/scenes/registry.ts'
 import { createSceneRuntimeResolver } from './core/scenes/runtime-resolver.ts'
 import { compileScene } from './core/scenes/compile.ts'
@@ -31,7 +31,7 @@ const deadline = setTimeout(() => process.exit(1), receipt.limits.wallSeconds * 
 deadline.unref()
 const memoryGuard = setInterval(() => { if (process.memoryUsage.rss() > 512 * 1024 * 1024) process.exit(1) }, 100)
 memoryGuard.unref()
-const packs = [processPlantPack, electricGridPack, weatherPack]
+const plugins = [processPlantPlugin, electricGridPlugin, weatherPlugin]
 const save = async () => {
   const started = performance.now()
   receipt.updatedAt = new Date().toISOString()
@@ -47,9 +47,9 @@ for (const caseId of ['baseline', 'variant'] as const) {
     status: 'running', reachedSeconds: 0, modelElapsedMs: 0, interventions: [], sampleCount: 0, samples: [] }
   receipt.cases.push(result)
   const registry = createSceneRegistry({ dataDir: join(scratch, caseId), workspaceId: receipt.source.workspaceId,
-    preparedScenes: [], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
-    compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
+    preparedScenes: [], sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
+    compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }),
+    runtimeAdapters: [createLocalProcessPlantPluginRuntimeAdapter(), createLocalElectricGridPluginRuntimeAdapter(), createLocalWeatherPluginRuntimeAdapter()],
   })
   let releaseCase: (() => void) | undefined
   try {

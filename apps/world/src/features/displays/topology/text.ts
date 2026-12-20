@@ -79,7 +79,7 @@ export const textFigures = (figures: number, style: FlowTextStyle): number => Ma
 export const DECADES_TEXT = '8.8×10⁻¹¹'
 
 /**
- * A Pack's explicit reading word, else the declared name of a temperature
+ * A plugin's explicit reading word, else the declared name of a temperature
  * difference. Its Celsius unit alone also names an absolute temperature, so
  * a bare margin would look like coolant temperature. Layout and drawing use
  * this same prefix; other quantities keep their existing unit-led readings.

@@ -44,9 +44,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-lead-request-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
@@ -88,7 +88,7 @@ test('whole-plant lead planning batches declarations without changing readings, 
   expect(childAfter.refs).toEqual(childBefore.refs)
   expect(childAfter.reading).toEqual(childBefore.reading)
   expect(childAfter.calls.some(ids => ids?.includes(child.parent!))).toBe(true)
-  const grid = current.objects.find(object => object.packId === 'electric-grid')!
+  const grid = current.objects.find(object => object.pluginId === 'electric-grid')!
   const gridDeclaration = (await current.port.declarations([grid.id]))[0]!
   if ('refused' in gridDeclaration) throw new Error(gridDeclaration.refused.message)
   const gridElements = gridDeclaration.elements.map(element => element.id)
@@ -181,7 +181,7 @@ describe('a display opened at power and left open through a trip (W0.5)', () => 
     expect([value('core.rodsOnBottom'), value('reactorTripBreakerA.closedState'), value('reactorTripBreakerB.closedState')]).toEqual([true, false, false])
   }, 240_000)
 
-  // R1 perf: each Pack query pays a fixed cost, so a sample asks the Plant once for values: its views' refs, its
+  // R1 perf: each plugin query pays a fixed cost, so a sample asks the Plant once for values: its views' refs, its
   // drawing's bindings and its lead request's (the unit's lead; an element's values and its stop's commands) in one read.
   test('each sample reads the Plant once: its views\' values and its lead request\'s in one call', async () => {
     const scene = await runNow()

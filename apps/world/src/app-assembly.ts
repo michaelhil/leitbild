@@ -1,54 +1,54 @@
-import type { WorldPack } from './core/packs/protocol.ts'
-import { fieldworkPack } from './packs/fieldwork/pack.ts'
-import { electricGridPack } from './packs/electric-grid/pack.ts'
+import type { WorldPlugin } from './core/plugins/protocol.ts'
+import { fieldworkPlugin } from './packs/fieldwork/plugin.ts'
+import { electricGridPlugin } from './packs/electric-grid/plugin.ts'
 import { electricGridReferenceDatasetBuilders } from './packs/electric-grid/reference-datasets.ts'
-import { processPlantPack } from './packs/process-plant/pack.ts'
-import { physicalLayoutPack } from './packs/physical-layout/pack.ts'
-import { weatherPack } from './packs/weather/pack.ts'
-import { situationMonitorPack } from './packs/situation-monitor/pack.ts'
+import { processPlantPlugin } from './packs/process-plant/plugin.ts'
+import { physicalLayoutPlugin } from './packs/physical-layout/plugin.ts'
+import { weatherPlugin } from './packs/weather/plugin.ts'
+import { situationMonitorPlugin } from './packs/situation-monitor/plugin.ts'
 import { createSituationMonitorRuntimeAdapter } from './packs/situation-monitor/runtime.ts'
 import type { RoutingAdapter } from './routing/protocol.ts'
-import type { PackRuntimeAdapter } from './simulation/protocol.ts'
-import { validateWorldAssembly } from './core/packs/assembly.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
-import { createFieldworkPackRuntimeAdapter } from './packs/fieldwork/runtime/adapter.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
-import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
+import type { PluginRuntimeAdapter } from './simulation/protocol.ts'
+import { validateWorldAssembly } from './core/plugins/assembly.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
+import { createFieldworkPluginRuntimeAdapter } from './packs/fieldwork/runtime/adapter.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from './packs/weather/sim/adapter.ts'
 
 const withReferenceDatasetBuilders = (
-  pack: WorldPack,
-  referenceDatasetBuilders: NonNullable<WorldPack['referenceData']>['builders'],
-): WorldPack => ({
-  ...pack,
+  plugin: WorldPlugin,
+  referenceDatasetBuilders: NonNullable<WorldPlugin['referenceData']>['builders'],
+): WorldPlugin => ({
+  ...plugin,
   referenceData: {
     builders: referenceDatasetBuilders,
-    datasetIds: pack.referenceData?.datasetIds ?? referenceDatasetBuilders.map(builder => builder.id),
+    datasetIds: plugin.referenceData?.datasetIds ?? referenceDatasetBuilders.map(builder => builder.id),
   },
 })
 
-export const worldPacks: ReadonlyArray<WorldPack> = [
-  fieldworkPack,
-  weatherPack,
-  situationMonitorPack,
-  processPlantPack,
-  physicalLayoutPack,
-  withReferenceDatasetBuilders(electricGridPack, electricGridReferenceDatasetBuilders),
+export const worldPlugins: ReadonlyArray<WorldPlugin> = [
+  fieldworkPlugin,
+  weatherPlugin,
+  situationMonitorPlugin,
+  processPlantPlugin,
+  physicalLayoutPlugin,
+  withReferenceDatasetBuilders(electricGridPlugin, electricGridReferenceDatasetBuilders),
 ]
 
 export interface WorldApplicationAssembly {
-  readonly packs: ReadonlyArray<WorldPack>
-  readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
+  readonly plugins: ReadonlyArray<WorldPlugin>
+  readonly runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter>
 }
 
 export const createWorldApplicationAssembly = (config: {
   readonly routing: RoutingAdapter
 }): WorldApplicationAssembly => {
-  const runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = [
-      createFieldworkPackRuntimeAdapter({ routing: config.routing }),
-      createLocalWeatherPackRuntimeAdapter(),
+  const runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter> = [
+      createFieldworkPluginRuntimeAdapter({ routing: config.routing }),
+      createLocalWeatherPluginRuntimeAdapter(),
       createSituationMonitorRuntimeAdapter(),
-      createLocalProcessPlantPackRuntimeAdapter(),
-      createLocalElectricGridPackRuntimeAdapter(),
+      createLocalProcessPlantPluginRuntimeAdapter(),
+      createLocalElectricGridPluginRuntimeAdapter(),
     ]
-  return validateWorldAssembly({ packs: worldPacks, runtimeAdapters })
+  return validateWorldAssembly({ plugins: worldPlugins, runtimeAdapters })
 }

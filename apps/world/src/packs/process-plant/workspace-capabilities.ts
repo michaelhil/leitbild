@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PackWorkspaceCapability } from '../../simulation/protocol.ts'
+import type { PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
 import { processPlantDefinitionCatalog } from './plant-definitions.ts'
 
@@ -12,9 +12,9 @@ const output = z.object({
   application: z.literal('new-scene-revision'), liveModelReplacement: z.literal(false),
 }).strict()
 
-export const processPlantWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
+export const processPlantWorkspaceCapabilities: ReadonlyArray<PluginWorkspaceCapability> = [{
   id: 'world.process-plant.models.describe', title: 'Describe Process Plant model choices',
-  description: 'Pre-run model parameters, units, required values and compatible operating points/automation. Optional modelRef selects one exact supported model. Reads owning definitions only; starts no scene or solver. Author selections in the plant item, not Pack configuration. Model/topology replacement is a change to the scene\'s arrangement and takes effect when it begins again; runtime control actions are separate capabilities.',
+  description: 'Pre-run model parameters, units, required values and compatible operating points/automation. Optional modelRef selects one exact supported model. Reads owning definitions only; starts no scene or solver. Author selections in the plant item, not plugin configuration. Model/topology replacement is a change to the scene\'s arrangement and takes effect when it begins again; runtime control actions are separate capabilities.',
   kind: 'query', risk: 'read', idempotent: true, input, output,
   invoke: async raw => {
     const { modelRef } = input.parse(raw), catalog = processPlantDefinitionCatalog()

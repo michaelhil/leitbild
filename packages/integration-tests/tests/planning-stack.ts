@@ -13,7 +13,7 @@ import { createServer as createWorldServer } from '../../../apps/world/src/core/
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { sceneIdSchema } from '../../../apps/world/src/core/model/ids.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -36,7 +36,7 @@ import { createRealSolver } from '../../../apps/planning/src/api/wiring.ts'
 import { createSolverPool } from '../../../apps/planning/src/solve/pool.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)
 
 const temporary = async (cleanup: Array<() => Promise<void> | void>, name: string) => {
   const dir = await mkdtemp(join(tmpdir(), `planning-stack-${name}-`))
@@ -55,9 +55,9 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
     // Scenes stay loaded for the whole test, so sceneEvents reads the journal a long journey started with: an idle
     // Scene is otherwise closed after its delay, and a journey of several Generates outlasts it.
     idleRuntimeCloseDelayMs: -1,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
   })
   const server = createWorldServer({ workspaces, featuredDefinitions: builtinFeaturedSceneDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') } })

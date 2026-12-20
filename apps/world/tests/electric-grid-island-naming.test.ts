@@ -97,7 +97,7 @@ describe('island naming', () => {
     // Alarms, the map's island state and recordings carry the same ids.
     expect(run.grid.alarms.records.get(gridAlarmId('island', westId, 'formed'))).toMatchObject({ active: true, islandId: westId })
     expect(gridMapIslandState(run.grid).islands.map(island => island.id)).toEqual(islandIds(run))
-    const recording = createGridRecordingPlan({ selection: { packId: 'electric-grid', profileId: 'operations' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
+    const recording = createGridRecordingPlan({ selection: { pluginId: 'electric-grid', profileId: 'operations' }, grids: new Map([[run.grid.definition.gridId, run.grid]]) })
     expect(recording.descriptors.map(descriptor => descriptor.signalId).filter(id => id.startsWith('island.'))).toEqual([
       `island.${hubId}.frequency`, `island.${hubId}.energized`, `island.${hubId}.ac-flow`,
       `island.${westId}.frequency`, `island.${westId}.energized`, `island.${westId}.ac-flow`,

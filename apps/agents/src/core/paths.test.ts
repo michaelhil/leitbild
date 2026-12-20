@@ -30,7 +30,7 @@ describe('Leitbild path policy', () => {
   it('keeps deployment and Workspace roots separate', () => {
     process.env.LEITBILD_HOME = '/tmp/x'
     expect(sharedPaths.providers()).toBe('/tmp/x/providers.json')
-    expect(sharedPaths.packs()).toBe('/tmp/x/packs')
+    expect(sharedPaths.plugins()).toBe('/tmp/x/plugins')
     expect(sharedPaths.tools()).toBe('/tmp/x/authoring/tools')
     expect(sharedPaths.skills()).toBe('/tmp/x/authoring/skills')
     expect(sharedPaths.scripts()).toBe('/tmp/x/authoring/scripts')

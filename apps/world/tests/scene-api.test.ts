@@ -21,9 +21,9 @@ import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import type { ProcedureSourceService } from '../src/features/procedures/source.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
-import { fixturePackId, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { fixturePluginId, fixtureRuntimeId } from './fixtures/fixture-plugin.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring, waitForCondition } from './helpers.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { responseScene } from './fixtures/scenes.ts'
 import { drawingsOf } from './fixtures/scene.ts'
@@ -121,7 +121,7 @@ const createTestRegistry = async (config: {
     workspaceId: newWorkspaceId(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     ...(config.procedureSourceService === undefined
       ? {}
       : { procedureSourceService: config.procedureSourceService }),
@@ -150,7 +150,7 @@ const callRoute = async <T>(
 
 interface CreatedSceneResponse {
   readonly id: SceneId
-  readonly scene?: { readonly id: string; readonly packs: readonly string[] }
+  readonly scene?: { readonly id: string; readonly plugins: readonly string[] }
   readonly snapshot: {
     readonly seq: number
     readonly scene?: { readonly preparedId: string }
@@ -329,28 +329,28 @@ describe('Scene API', () => {
       const fetched = await callRoute<{
         readonly scene: {
           readonly id: string
-          readonly packs: readonly string[]
+          readonly plugins: readonly string[]
           readonly initialObjects: ReadonlyArray<OperationalObject>
         }
       }>(registry, '/prepared-scenes/halden-normal-operation')
       expect(fetched.status).toBe(200)
       // A prepared scene keeps no order of its plugins: they are a set.
-      expect([...fetched.body.scene.packs].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
-      expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
-      expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
-      const layouts = fetched.body.scene.initialObjects.filter(object => object.packId === 'physical-layout')
+      expect([...fetched.body.scene.plugins].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
+      expect(fetched.body.scene.initialObjects.filter(object => object.pluginId === 'weather')).toHaveLength(2)
+      expect(fetched.body.scene.initialObjects.filter(object => object.pluginId === 'process-plant')).toHaveLength(4)
+      const layouts = fetched.body.scene.initialObjects.filter(object => object.pluginId === 'physical-layout')
       expect(layouts.map(object => String(object.id)).sort()).toEqual(['halden-campus', 'layout-halden-1', 'layout-halden-2', 'layout-halden-3', 'layout-halden-4'])
-      const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'halden-campus')!.packData)
+      const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'halden-campus')!.pluginData)
       expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
       expect(campus.source.planAnnotations!.length).toBeGreaterThan(0)
-      expect(campus.owner).toMatchObject({ objectId: 'halden-four-unit', packId: 'electric-grid' })
+      expect(campus.owner).toMatchObject({ objectId: 'halden-four-unit', pluginId: 'electric-grid' })
       expect(campus.coverage.representedSubjectIds).toHaveLength(11)
       expect(campus.relatedMembers).toHaveLength(4)
       // The scene names each drawing and what the shared one joins; the scene holds the release it began with.
       const { arranged } = builtinScene('halden-normal-operation')
       expect(drawingsOf({ arranged, told: { version: 0 } }).map(drawing => drawing.id).sort()).toEqual(layouts.map(object => String(object.id)).sort())
       expect(arranged.parts['halden-campus']!.set!.joins).toEqual({ [campus.requirements.ownerRole]: { to: campus.owner.objectId }, ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, { to: member.objectId }])) })
-      expect(layouts.filter(object => object.id !== 'halden-campus').every(object => physicalLayoutDataSchema.parse(object.packData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
+      expect(layouts.filter(object => object.id !== 'halden-campus').every(object => physicalLayoutDataSchema.parse(object.pluginData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
     } finally { await registry.shutdown() }
   })
 
@@ -409,16 +409,16 @@ describe('Scene API', () => {
       const capabilities = await callRoute<{
         readonly sceneId: SceneId
         readonly preparedId: string
-        readonly activePackIds: readonly string[]
-        readonly runtimes: ReadonlyArray<{ readonly id: string; readonly packId: string; readonly clock: string }>
+        readonly activePluginIds: readonly string[]
+        readonly runtimes: ReadonlyArray<{ readonly id: string; readonly pluginId: string; readonly clock: string }>
         readonly capabilities: ReadonlyArray<{ readonly id: string; readonly kind: string }>
       }>(registry, scenePath(created.id, '/capabilities'))
       expect(capabilities.body).toMatchObject({
         sceneId: created.id,
         preparedId: 'test-response',
-        activePackIds: [fixturePackId, 'weather'],
+        activePluginIds: [fixturePluginId, 'weather'],
       })
-      expect(capabilities.body.runtimes).toContainEqual({ id: fixtureRuntimeId, packId: fixturePackId, clock: 'simulation' })
+      expect(capabilities.body.runtimes).toContainEqual({ id: fixtureRuntimeId, pluginId: fixturePluginId, clock: 'simulation' })
       expect(capabilities.body.capabilities.some(capability => capability.kind === 'command' && capability.id === fixtureCommandIds.assign)).toBe(true)
 
       const missing = await callRoute<{ readonly error: { readonly code: string } }>(
@@ -472,7 +472,7 @@ describe('Scene API', () => {
     }
   })
 
-  test('records selected Pack observations in the scene Historian and exposes bounded history', async () => {
+  test('records selected plugin observations in the scene Historian and exposes bounded history', async () => {
     const registry = await createTestRegistry()
     try {
       const created = await createScene(registry, 'test-plant')

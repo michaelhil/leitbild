@@ -31,7 +31,7 @@ export interface Prepared {
   readonly flipped: ReadonlyArray<boolean>
   /**
    * A refined arrangement: long edges run before the symbols they are ordered
-   * before (across.ts), and a channel's tracks pack at half a grid except
+   * before (across.ts), and a channel's tracks plugin at half a grid except
    * between nets that cross there (channels.ts).
    */
   readonly refine: boolean

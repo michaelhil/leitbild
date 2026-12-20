@@ -1,7 +1,7 @@
 import { recordingSeriesIdFor } from '../../core/model/index.ts'
 import type {
   IsoTimestamp,
-  PackRuntimeRecordingBatch,
+  PluginRuntimeRecordingBatch,
   RecordingProfileDescriptor,
   RecordingSeriesDescriptor,
   SceneRecordingSelection,
@@ -44,7 +44,7 @@ export interface ProcessPlantRecordingPlan {
   readonly sample: (config: {
     readonly observedAt: IsoTimestamp
     readonly simulationTime: IsoTimestamp
-  }) => PackRuntimeRecordingBatch
+  }) => PluginRuntimeRecordingBatch
 }
 
 /**

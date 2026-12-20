@@ -1,4 +1,4 @@
-import type { PhysicalPlanPrimitive } from '../../../../core/packs/plan-drawing.ts'
+import type { PhysicalPlanPrimitive } from '../../../../core/plugins/plan-drawing.ts'
 
 export type V2 = [number, number]
 export type Command = ['M', number, number] | ['L', number, number] | ['Q', number, number, number, number] | ['C', number, number, number, number, number, number] | ['Z']

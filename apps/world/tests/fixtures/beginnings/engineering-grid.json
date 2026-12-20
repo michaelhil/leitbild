@@ -7,11 +7,11 @@
     "Read owner-qualified power quantities with their original frame.",
     "Compare Grid remedial alternatives and the energy consequences of assumed durations."
   ],
-  "packs": [
+  "plugins": [
     "electric-grid"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "electric-grid": {}
   },
   "connections": [],
@@ -74,7 +74,7 @@
   "initialObjects": [
     [
       "engineering",
-      "12fbe17659fb1db68bb133c3bdff13e47a3862c49066a43306d72742665c3dd1"
+      "35f49ea8073eee477eaf0ef2fcdc7fa9edcf86e880885561e1bd6c29132098ed"
     ]
   ]
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 import { createPhysicalSceneControllerForViewport } from '../src/ui/map/physical-scene/scene-controller.ts'
 import { preparePhysicalGeometry, type PhysicalPreparationView } from '../src/ui/map/physical-scene/preparation.ts'
 import { pickPhysicalMesh } from '../src/ui/map/physical-scene/picking.ts'
@@ -12,7 +12,7 @@ import { visiblePhysicalBounds } from '../src/ui/map/physical-scene/renderer.ts'
 import { visiblePhysicalSurfaceOwners } from '../src/ui/map/physical-scene/surface-ownership.ts'
 import { localMercatorMatrix, transform } from '../src/ui/map/physical-scene/math.ts'
 
-const scene = (id: string): PackPhysicalScene => ({ id, revision: 'r', targetObjectId: id, anchor: [0, 0], bearing: 0,
+const scene = (id: string): PluginPhysicalScene => ({ id, revision: 'r', targetObjectId: id, anchor: [0, 0], bearing: 0,
   bounds: { min: [0, 0, 0], max: [10, 10, 8] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 2 }, { id: 'upper', label: 'Upper', elevation: 4, cutHeight: 6 }],
   scopes: [{ id: 'a', label: 'A', kind: 'building', bounds: { min: [0, 0, 0], max: [5, 10, 8] }, levelIds: ['lower', 'upper'] }, { id: 'b', label: 'B', kind: 'building', bounds: { min: [5, 0, 0], max: [10, 10, 8] }, levelIds: ['lower', 'upper'] }],
   layers: [{ id: 'utilities', label: 'Utilities', defaultVisible: true }],
@@ -41,7 +41,7 @@ const harness = (tagScopedTraces = false) => {
   const cache = new Map<string, ReturnType<typeof preparePhysicalGeometry>>(), requests: Array<{key:string;view:PhysicalPreparationView;sourceKey:string|undefined;signal:AbortSignal|undefined}> = []
   const controller = createPhysicalSceneControllerForViewport(viewport, {palette: { materials: {}, defaultMaterial: [.5, .5, .5], line: [0, 0, 0] }, onChange() {}, reportError(error) { errors.push(error) },
     prepare: async (value, view, key, identity, _sourceKey, signal) => { signals.push(signal); requests.push({key,view,sourceKey:_sourceKey,signal}); if (failPreparation) { failPreparation = false; throw Error('Preparation rejected') }; const prior = cache.get(key); if (prior) return prior; prepares++; if (waitForPreparation) await waitForPreparation; const { scopeId, ...unscopedView } = view; const base = preparePhysicalGeometry(value, tagScopedTraces ? unscopedView : view, key, identity), asset = tagScopedTraces && scopeId ? { ...base, meshes:base.meshes.map(mesh => mesh.object.clipToScope ? { ...mesh, inspectionScopeId:scopeId } : mesh) } : base; cache.set(key, asset); return asset } })
-  const source = (value: PackPhysicalScene) => { const { objects: _, ...metadata } = value; return { descriptor: { ...metadata, geometryKey: 'same-template', inspectionFeatureMetres: 1, locationValid: true, subjectIds: value.objects.flatMap(o => o.subjectIds), targetsDigest: 'm' }, load: async () => value } }
+  const source = (value: PluginPhysicalScene) => { const { objects: _, ...metadata } = value; return { descriptor: { ...metadata, geometryKey: 'same-template', inspectionFeatureMetres: 1, locationValid: true, subjectIds: value.objects.flatMap(o => o.subjectIds), targetsDigest: 'm' }, load: async () => value } }
   return { controller, source,visibility:(visible:boolean)=>{boundsVisible=visible},emit:(event:string)=>listeners.get(event)?.forEach(fn=>fn()),forgetDiscovered: () => cache.clear(), highlights, projectionCalls, renders: () => renders, fits, fitBounds, tools, poses, signals, requests, planarity, cameraEvents, hold, scale: (value: number) => { projectScale = value }, errors, failPreparation: () => { failPreparation = true }, failRenderer: () => rendererError?.(Error('Renderer rejected')), entries: () => getEntries(), prepares: () => prepares, paletteUpdates: () => paletteUpdates }
 }
 const settled = async () => { for (let i = 0; i < 8; i++) await Promise.resolve() }
@@ -274,7 +274,7 @@ test('a superseded scope preparation and camera intent cannot reappear after a n
 })
 
 const hiddenUtilityScene = (id = 'a') => { const value = scene(id); value.layers![0]!.defaultVisible = false; return value }
-const all3d = (value: PackPhysicalScene) => ({ ...defaultPhysicalSceneView(value.levels), mode: '3d' as const, levelId: 'all' })
+const all3d = (value: PluginPhysicalScene) => ({ ...defaultPhysicalSceneView(value.levels), mode: '3d' as const, levelId: 'all' })
 
 test('incremental layer loading keeps valid buffers picks and owner status ready until coverage-qualified replacement', async () => {
   const h = harness(), value = hiddenUtilityScene(), view = all3d(value)
@@ -423,7 +423,7 @@ test('active inspection reuses Plan and spatial assets independently of shared-c
 })
 
 test('explicit native Plan is ready and interactive without preparing solid geometry or losing spatial reuse', async () => {
-  const h = harness(), value: PackPhysicalScene = { ...scene('ink'), planDrawing: { views: ['lower', 'upper'].map(levelId => ({ levelId, bounds: { min: [0, 0] as [number, number], max: [10, 10] as [number, number] }, primitives: [{ id: `machine/${levelId}`, occurrenceId: 'machine', scopeIds: ['a'], depiction: 'projection' as const, kind: 'path' as const, fill: 'metal', commands: [['M', 0, 0], ['L', 5, 0], ['L', 0, 5], ['Z']], bounds: { min: [0, 0] as [number, number], max: [5, 5] as [number, number] } }] })) } }
+  const h = harness(), value: PluginPhysicalScene = { ...scene('ink'), planDrawing: { views: ['lower', 'upper'].map(levelId => ({ levelId, bounds: { min: [0, 0] as [number, number], max: [10, 10] as [number, number] }, primitives: [{ id: `machine/${levelId}`, occurrenceId: 'machine', scopeIds: ['a'], depiction: 'projection' as const, kind: 'path' as const, fill: 'metal', commands: [['M', 0, 0], ['L', 5, 0], ['L', 0, 5], ['Z']], bounds: { min: [0, 0] as [number, number], max: [5, 5] as [number, number] } }] })) } }
   h.controller.setSources([h.source(value)]); await settled()
   expect(h.prepares()).toBe(0); expect(h.controller.presentations()[0]!.status).toBe('ready')
   expect(h.entries()[0]!.asset).toBeUndefined(); expect(h.entries()[0]!.meshes).toEqual([]); expect(h.controller.scene('ink')).toBe(value)
@@ -438,7 +438,7 @@ test('explicit native Plan is ready and interactive without preparing solid geom
   h.controller.destroy()
 })
 
-test('Pack-owned default visible layers materialize only for a new view and preserve explicit user choices', async () => {
+test('Plugin-owned default visible layers materialize only for a new view and preserve explicit user choices', async () => {
   const h = harness(), value = scene('policy'), source = h.source(value), descriptor = { ...source.descriptor, layers: [{ id: 'utilities', label: 'Utilities', defaultVisible: false }], viewDefaults: { visibleLayerIds: ['utilities'] } }
   h.controller.setSources([{ ...source, descriptor }]); await settled()
   expect(h.controller.presentations()[0]!.view.hiddenLayerIds).toEqual([])

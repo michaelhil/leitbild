@@ -38,12 +38,12 @@ const horizons = { '2m': 120_000, '10m': 600_000, '30m': 1_800_000 } as const
 export const horizonMs = (horizon: keyof typeof horizons): number => horizons[horizon]
 
 export const collectionSchema = z.object({
-  packId: z.string().min(1).max(128), categoryId: z.string().min(1).max(128), status: z.array(z.string().min(1).max(80)).min(1).max(6).optional(),
+  pluginId: z.string().min(1).max(128), categoryId: z.string().min(1).max(128), status: z.array(z.string().min(1).max(80)).min(1).max(6).optional(),
   near: objectIdSchema.optional(), within: distanceBandSchema.optional(), closed: z.boolean(),
 }).strict()
 
 /**
- * A lead request: the values an object, or one of its elements, leads with as its Pack judges each sample (the Pack's
+ * A lead request: the values an object, or one of its elements, leads with as its plugin judges each sample (the plugin's
  * mode-aware lead read; an element's declared lead, its stop's first while it has been stopped). Never resolved refs:
  * each sample reads it again into the view's reserved rows, so a change of lead set never moves the layout.
  */
@@ -182,8 +182,8 @@ export type VignetteSection =
    * `s<n>.edge`; every drawn node, stops included, is in `nodes`.
    */
   | {
-    /** `packId` is the object's Pack: the pop-over loads that Pack's element actions. */
-    readonly kind: 'topology'; readonly rows: number; readonly objectId: string; readonly packId: string; readonly family: 'flow' | 'network'; readonly layout: TopologyLayout
+    /** `pluginId` is the object's plugin: the pop-over loads that plugin's element actions. */
+    readonly kind: 'topology'; readonly rows: number; readonly objectId: string; readonly pluginId: string; readonly family: 'flow' | 'network'; readonly layout: TopologyLayout
     /** Owner label above a drawing when a document contains several topologies; derived, never stored in the state. */
     readonly heading?: string
     readonly nodes: ReadonlyArray<TopologyNodeView>
@@ -218,7 +218,7 @@ export interface VignetteSample {
   readonly observations: ReadonlyArray<Observation>
   /** The rows of every alerts section, in each section's order (alertsOf), then those of each drawn topology's object (its frames), each row once. */
   readonly alerts: ReadonlyArray<AlertRow>
-  /** By object id: the categories its Pack declares its alerts under, for the tiles of each object an alerts section lists or a drawing draws (W2.2). */
+  /** By object id: the categories its plugin declares its alerts under, for the tiles of each object an alerts section lists or a drawing draws (W2.2). */
   readonly categories?: Readonly<Record<string, ReadonlyArray<DeclaredCategory>>>
   /** By section index: an entity section's rows, sorted and capped, and how many more there are. */
   readonly entities: Readonly<Record<number, { readonly rows: ReadonlyArray<EntityRow>; readonly more: number }>>
@@ -235,8 +235,8 @@ export interface VignetteSample {
   readonly leads?: Readonly<Record<number, ReadonlyArray<VignetteValue>>>
 }
 
-export type ComposeIssueCode = 'unknown_name' | 'pack_is_not_an_object' | 'not_observed' | 'not_fitted'
+export type ComposeIssueCode = 'unknown_name' | 'plugin_is_not_an_object' | 'not_observed' | 'not_fitted'
 export interface ComposeIssue {
   readonly path: string; readonly code: ComposeIssueCode; readonly message: string
-  readonly didYouMean?: ReadonlyArray<{ readonly pack: string; readonly suggestions: ReadonlyArray<string> }>
+  readonly didYouMean?: ReadonlyArray<{ readonly plugin: string; readonly suggestions: ReadonlyArray<string> }>
 }

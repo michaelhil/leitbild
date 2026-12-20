@@ -1,4 +1,4 @@
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalSceneBounds, type PhysicalPlanAnnotation } from '../../../../core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalSceneBounds, type PhysicalPlanAnnotation } from '../../../../core/plugins/scene.ts'
 import { compilePlanDrawing } from './architecture-plan.ts'
 import { normalizePhysicalDraftingScene, physicalDraftingAuthoringBounds } from './frame.ts'
 import type { Source } from './source.ts'
@@ -20,7 +20,7 @@ export interface PhysicalSceneInput extends PhysicalCompilerInput {
 }
 
 /** Preserve authored features; tessellation cells never become linework. */
-export const compilePhysicalObjects = (data: PhysicalCompilerInput): PackPhysicalScene['objects'] => data.source.elements.flatMap(element => {
+export const compilePhysicalObjects = (data: PhysicalCompilerInput): PluginPhysicalScene['objects'] => data.source.elements.flatMap(element => {
   const mesh = solid(data.source, element)
   if (!mesh) return []
   const origin = data.source.origin
@@ -56,7 +56,7 @@ export const compilePhysicalObjects = (data: PhysicalCompilerInput): PackPhysica
   }]
 })
 
-export const physicalObjectsBounds = (objects: PackPhysicalScene['objects']): PhysicalSceneBounds => {
+export const physicalObjectsBounds = (objects: PluginPhysicalScene['objects']): PhysicalSceneBounds => {
   const min: V3 = [Infinity, Infinity, Infinity], max: V3 = [-Infinity, -Infinity, -Infinity]
   for (const object of objects) for (let index = 0; index < object.positions.length; index++) {
     const axis = index % 3
@@ -126,10 +126,10 @@ const areaManifest = (source: Source, input: ReturnType<typeof physicalScopeMani
   })
   return { ...input, scopes: [...input.scopes, ...areas] }
 }
-export const compilePhysicalScene = (id: string, data: PhysicalSceneInput): PackPhysicalScene => {
+export const compilePhysicalScene = (id: string, data: PhysicalSceneInput): PluginPhysicalScene => {
  const scopeSource={...data.source,levels:data.source.levels.map(level=>({...level,elevation:level.elevation-data.source.origin[2]}))}
  const base=areaManifest(data.source,inspectionManifest(data.source,physicalScopeManifest(scopeSource,compilePhysicalObjects(data)))),routes=compilePhysicalRoutes(data.source,base.objects),objects=[...base.objects,...routes.map(route=>route.object)]
- const scene:PackPhysicalScene={
+ const scene:PluginPhysicalScene={
   id, revision: data.design.digest, targetObjectId: data.owner.objectId,
   anchor: data.placement.anchor, bearing: data.placement.bearing, bounds: physicalDraftingAuthoringBounds(data.bounds,data.source.northAxis),
   levels: data.source.levels.map(level => ({ ...level, elevation:level.elevation-data.source.origin[2], cutHeight: level.elevation + level.cutHeight-data.source.origin[2] })),
@@ -137,5 +137,5 @@ export const compilePhysicalScene = (id: string, data: PhysicalSceneInput): Pack
   planAnnotations: compilePlanAnnotations(data.source),
   ...base,objects,scopes:base.scopes.map(scope=>scope.id===data.source.rootScope.id?{...scope,bounds:physicalObjectsBounds(objects)}:scope),
 }
- return packPhysicalSceneSchema.parse(normalizePhysicalDraftingScene({...scene,planDrawing:appendPhysicalRouteDrawing(scene,compilePlanDrawing(data.source,scene),routes)},data.source.northAxis))
+ return pluginPhysicalSceneSchema.parse(normalizePhysicalDraftingScene({...scene,planDrawing:appendPhysicalRouteDrawing(scene,compilePlanDrawing(data.source,scene),routes)},data.source.northAxis))
 }

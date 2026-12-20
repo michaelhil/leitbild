@@ -150,7 +150,7 @@ describe('Workspace Module snapshots', () => {
         rooms: { schemaVersion: 3, savedAt: '2026-09-01T00:00:00.000Z', rooms: [{
           profile: { id: 'fixture-room', name: 'Fixture', createdBy: 'human', createdAt: 1, scope: { kind: 'workspace' }, scopeRevision: 0 },
           messages: [{ id: 'existing-answer', senderId: 'agent', content: '[pass] Draft prepared', timestamp: 2, type: 'pass', roomId: 'fixture-room', generationTraceId: 'existing-trace' }],
-          members: ['agent'], deliveryMode: 'manual', paused: false, muted: [], activePacks: [],
+          members: ['agent'], deliveryMode: 'manual', paused: false, muted: [], activePlugins: [],
         }], humanActors: [], bookmarks: [] },
         agents: { schemaVersion: 3, savedAt: '2026-09-01T00:00:00.000Z', agents: [] },
         inspections: { schemaVersion: 1, savedAt: '2026-09-01T00:00:00.000Z', rooms: [{ roomId: 'fixture-room', records: [{ messageId: 'existing-answer', traceId: 'existing-trace', query }] }] },
@@ -223,7 +223,7 @@ describe('Workspace Module snapshots', () => {
       muted: [],
       mode: 'broadcast',
       paused: false,
-      activePacks: ['core'],
+      activePlugins: ['core'],
     })
     source.team.addAgent(fakeAi('agent-1', {
       name: 'Analyst',
@@ -326,7 +326,7 @@ describe('Workspace Module snapshots', () => {
       muted: [],
       mode: 'broadcast',
       paused: false,
-      activePacks: ['core'],
+      activePlugins: ['core'],
     })
     source.team.addAgent(fakeAi('agent-1', {
       name: 'Analyst',
@@ -351,21 +351,21 @@ describe('Workspace Module snapshots', () => {
     expect(target.rooms.getRoom(room.profile.id)?.getParticipantIds()).toContain('agent-1')
   })
 
-  test('queues Pack scrubs only in Room state', async () => {
+  test('queues plugin scrubs only in Room state', async () => {
     temporaryRoot = await mkdtemp(join(tmpdir(), 'module-scrub-'))
     const priorHome = process.env.LEITBILD_HOME
     process.env.LEITBILD_HOME = temporaryRoot
     try {
       const paths = workspaceModulePaths(newWorkspaceId())
       const source = runtime()
-      source.rooms.createRoom({ name: 'Operations', createdBy: 'human-1' }).setActivePacks(['site-survey'])
+      source.rooms.createRoom({ name: 'Operations', createdBy: 'human-1' }).setActivePlugins(['site-survey'])
       await saveWorkspaceModuleSnapshots(serializeModuleSnapshots(source), paths)
       expect((await appendRoomsPendingScrub(paths.rooms.snapshot, {
-        packId: 'site-survey',
+        pluginId: 'site-survey',
         scheduledAt: '2026-08-29T18:00:00.000Z',
       })).applied).toBe(true)
       const loaded = await loadWorkspaceModuleSnapshots(paths)
-      expect(loaded.rooms?.pendingScrubs?.[0]?.packId).toBe('site-survey')
+      expect(loaded.rooms?.pendingScrubs?.[0]?.pluginId).toBe('site-survey')
     } finally {
       if (priorHome === undefined) delete process.env.LEITBILD_HOME
       else process.env.LEITBILD_HOME = priorHome

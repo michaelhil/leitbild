@@ -1,7 +1,7 @@
 import { preparePhysicalGeometry, type PhysicalPreparationRequest, type PhysicalPreparationResponse } from './preparation.ts'
-import type { PackPhysicalScene } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../../../core/plugins/scene.ts'
 const scope = self as unknown as { onmessage: (event: MessageEvent<PhysicalPreparationRequest>) => void; postMessage: (message: PhysicalPreparationResponse, transfers?: Transferable[]) => void }
-const sources = new Map<string, PackPhysicalScene>()
+const sources = new Map<string, PluginPhysicalScene>()
 scope.onmessage = (event: MessageEvent<PhysicalPreparationRequest>) => {
   const request = event.data
   if (request.kind === 'release') { sources.delete(request.sourceKey); return }
@@ -9,8 +9,8 @@ scope.onmessage = (event: MessageEvent<PhysicalPreparationRequest>) => {
     if (request.kind === 'register') {
       if (sources.has(request.sourceKey)) throw new Error('Physical source identity was already registered')
       // This private module worker receives only the pool's owned transferable
-      // copy of a Pack-admitted scene (or its locally derived overview). Source
-      // admission stays at the Pack boundary; reconstructing its full schema
+      // copy of a plugin-admitted scene (or its locally derived overview). Source
+      // admission stays at the plugin boundary; reconstructing its full schema
       // here repeats that work and loads validation modules into a render worker.
       sources.set(request.sourceKey, request.scene); scope.postMessage({ kind: 'registered', id: request.id, sourceKey: request.sourceKey }); return
     }

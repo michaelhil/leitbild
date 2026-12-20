@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { geoPointFromLonLat, idSchema, type GeoJsonLineString, type GeoJsonPoint, type OperationalObject } from '../../core/model/index.ts'
-import type { PackMapFeature, PackMapFeatureQuery } from '../../core/packs/protocol.ts'
-import { fieldworkPackId } from './ids.ts'
+import type { PluginMapFeature, PluginMapFeatureQuery } from '../../core/plugins/protocol.ts'
+import { fieldworkPluginId } from './ids.ts'
 import { planExpectationSchema } from './order-schema.ts'
 import { ordersSchema, type Step } from './steps.ts'
 
@@ -54,8 +54,8 @@ const stepEnd = (step: Step, byId: ReadonlyMap<string, OperationalObject>): { re
 export const plannedPaths = (objects: ReadonlyArray<OperationalObject>): PlannedPath[] => {
   const byId = new Map(objects.map(object => [object.id as string, object]))
   return objects.flatMap(object => {
-    if (object.packId !== fieldworkPackId || (object.packData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
-    const unit = unitSchema.parse(object.packData)
+    if (object.pluginId !== fieldworkPluginId || (object.pluginData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
+    const unit = unitSchema.parse(object.pluginData)
     if (unit.integrity === 'destroyed' || unit.orders.length === 0) return []
     const orders = unit.orders
     const head = orders[0]!
@@ -86,10 +86,10 @@ export const queuedPlanRoutesInputSchema = z.object({
   expectedPlan: planExpectationSchema,
 }).strict()
 
-export const queuedPlanRoutesQuery = (objects: ReadonlyArray<OperationalObject>, selectedId?: string): ReadonlyArray<PackMapFeatureQuery> => {
-  const object = objects.find(entry => entry.id === selectedId && entry.packId === fieldworkPackId)
-  if (object === undefined || (object.packData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
-  const unit = unitSchema.parse(object.packData)
+export const queuedPlanRoutesQuery = (objects: ReadonlyArray<OperationalObject>, selectedId?: string): ReadonlyArray<PluginMapFeatureQuery> => {
+  const object = objects.find(entry => entry.id === selectedId && entry.pluginId === fieldworkPluginId)
+  if (object === undefined || (object.pluginData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
+  const unit = unitSchema.parse(object.pluginData)
   if (unit.integrity === 'destroyed' || !unit.orders.some(step => step.state === 'queued' && !('trackId' in step.target))) return []
   return [{
     capabilityId: queuedPlanRoutesId,
@@ -98,7 +98,7 @@ export const queuedPlanRoutesQuery = (objects: ReadonlyArray<OperationalObject>,
 }
 
 /** A dotted queued route under the operational icons, separate from the active solid route. */
-export const queuedRouteFeature = (path: PlannedPath, segment: PlannedSegment, geometry: GeoJsonLineString): PackMapFeature => ({
+export const queuedRouteFeature = (path: PlannedPath, segment: PlannedSegment, geometry: GeoJsonLineString): PluginMapFeature => ({
   id: `fieldwork-plan:${path.unitId}:${segment.stepId}`,
   categoryId: 'fieldwork-units',
   geometry,
@@ -123,11 +123,11 @@ export const plannedWaypointFeatures = (
   objects: ReadonlyArray<OperationalObject>,
   categoryId: string,
   selectedId?: string,
-): PackMapFeature[] => {
+): PluginMapFeature[] => {
   if (selectedId === undefined) return []
-  const object = objects.find(entry => entry.id === selectedId && entry.packId === fieldworkPackId)
-  if (object === undefined || (object.packData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
-  const unit = unitSchema.parse(object.packData)
+  const object = objects.find(entry => entry.id === selectedId && entry.pluginId === fieldworkPluginId)
+  if (object === undefined || (object.pluginData as { readonly type?: unknown } | undefined)?.type !== 'unit') return []
+  const unit = unitSchema.parse(object.pluginData)
   if (unit.integrity === 'destroyed') return []
   return unit.orders.flatMap((step, index) => {
     if (!('point' in step.target)) return []

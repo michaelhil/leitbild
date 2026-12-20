@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { capabilityJsonSchema, isPublicCapability } from '../../simulation/capabilities.ts'
 import { fieldworkCapabilities, fieldworkGuidance } from './capabilities.ts'
-import { fieldworkPack } from './pack.ts'
+import { fieldworkPlugin } from './plugin.ts'
 
 /**
  * The Fieldwork Capability surface an agent reads: seventeen Capabilities, each
  * public one described in at most 600 characters with an example, every
- * input field described, search terms set, and one line of Pack guidance.
+ * input field described, search terms set, and one line of plugin guidance.
  * The planning projection is World core's system read, not an agent's.
  */
 
@@ -40,9 +40,9 @@ describe('Fieldwork Capability descriptions', () => {
     })
   }
 
-  test('the Pack guidance fits one line and names the three-call recipe', () => {
+  test('the plugin guidance fits one line and names the three-call recipe', () => {
     expect(fieldworkGuidance.length).toBeLessThanOrEqual(200)
-    expect(fieldworkPack.knowledge?.guidance).toBe(fieldworkGuidance)
+    expect(fieldworkPlugin.knowledge?.guidance).toBe(fieldworkGuidance)
     for (const id of ['world.fieldwork.situation', 'world.fieldwork.recommend', 'world.fieldwork.unit.order']) expect(fieldworkGuidance).toContain(id)
   })
 })

@@ -5,17 +5,17 @@ import {
   type IsoTimestamp,
   type ObjectId,
   type OperationalObject,
-  type PackId,
+  type PluginId,
 } from '../src/core/model/index.ts'
-import type { PackMapFeature, PackObjectPresentation } from '../src/core/packs/protocol.ts'
+import type { PluginMapFeature, PluginObjectPresentation } from '../src/core/plugins/protocol.ts'
 import { inspectBaseMapReadiness } from '../src/ui/map-runtime/base-map-readiness.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 
-const iconByPackId: Readonly<Record<string, string>> = { 'electric-grid': 'network', weather: 'cloud-rain', fixture: 'square' }
+const iconByPluginId: Readonly<Record<string, string>> = { 'electric-grid': 'network', weather: 'cloud-rain', fixture: 'square' }
 
-const presentationFor = (object: OperationalObject): PackObjectPresentation => ({
-  categoryId: object.packId === 'electric-grid' ? 'electric-grids' : object.packId,
-  icon: iconByPackId[object.packId] ?? object.packId,
+const presentationFor = (object: OperationalObject): PluginObjectPresentation => ({
+  categoryId: object.pluginId === 'electric-grid' ? 'electric-grids' : object.pluginId,
+  icon: iconByPluginId[object.pluginId] ?? object.pluginId,
   color: object.operational.status === 'constrained' ? '#b45309' : '#16834f',
   summary: object.label,
   fields: [],
@@ -34,7 +34,7 @@ const makeObject = (
 ): OperationalObject => ({
   id: id as ObjectId,
   kind: 'facility',
-  packId: 'fixture' as PackId,
+  pluginId: 'fixture' as PluginId,
   label: id,
   lifecycle: 'active',
   revision: 1,
@@ -53,7 +53,7 @@ const updateStore = (
     readonly highlightedObjectIds?: ReadonlyArray<string>
     readonly hiddenObjectCategoryIds?: ReadonlyArray<string>
     readonly placementPoints?: ReadonlyArray<ReturnType<typeof geoPointFromLonLat>>
-    readonly packFeatures?: ReadonlyArray<PackMapFeature>
+    readonly pluginFeatures?: ReadonlyArray<PluginMapFeature>
     readonly hasNewInfo?: (object: OperationalObject) => boolean
   } = {},
 ) => createMapFeatureStore().update({
@@ -63,7 +63,7 @@ const updateStore = (
   hiddenObjectCategoryIds: extras.hiddenObjectCategoryIds ?? [],
   alertPalette: 'day',
   placementPoints: extras.placementPoints ?? [],
-  packFeatures: extras.packFeatures ?? [],
+  pluginFeatures: extras.pluginFeatures ?? [],
   hasNewInfo: extras.hasNewInfo ?? (() => false),
   presentationFor,
 })
@@ -72,7 +72,7 @@ describe('map feature store', () => {
   test('projects positioned operational objects into semantic point features', () => {
     const unit = makeObject('unit-1', {
       kind: 'mobile_entity',
-      packId: 'fixture' as PackId,
+      pluginId: 'fixture' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         position: {
@@ -109,7 +109,7 @@ describe('map feature store', () => {
     }
     const unit = makeObject('route', {
       kind: 'mobile_entity',
-      packId: 'fixture' as PackId,
+      pluginId: 'fixture' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         position: {
@@ -138,7 +138,7 @@ describe('map feature store', () => {
   test('projects weather line objects while leaving grid reference geometry out of operational paths', () => {
     const weather = makeObject('line', {
       kind: 'zone',
-      packId: 'weather' as PackId,
+      pluginId: 'weather' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         geometry: {
@@ -152,7 +152,7 @@ describe('map feature store', () => {
     })
     const grid = makeObject('branch', {
       kind: 'zone',
-      packId: 'electric-grid' as PackId,
+      pluginId: 'electric-grid' as PluginId,
       spatial: weather.spatial,
       operational: { status: 'constrained', mode: 'simulated' },
     })
@@ -162,7 +162,7 @@ describe('map feature store', () => {
     expect(snapshot.paths.map(path => path.kind).sort()).toEqual(['object-line'])
   })
 
-  test('projects only anchored pack symbols; native polygons are not copied into Deck', () => {
+  test('projects only anchored plugin symbols; native polygons are not copied into Deck', () => {
     const polygon = {
       type: 'Polygon' as const,
       coordinates: [[
@@ -172,7 +172,7 @@ describe('map feature store', () => {
         geoPointFromLonLat(10.70, 59.90).coordinates,
       ]],
     }
-    const features: ReadonlyArray<PackMapFeature> = [
+    const features: ReadonlyArray<PluginMapFeature> = [
       {
         id: 'weather-grid:8:cell-1',
         categoryId: 'weather',
@@ -193,7 +193,7 @@ describe('map feature store', () => {
       },
     ]
 
-    const snapshot = updateStore([], { packFeatures: features })
+    const snapshot = updateStore([], { pluginFeatures: features })
 
     expect(snapshot.paths.map(path => path.kind)).toEqual([])
     expect('areas' in snapshot).toBe(false)
@@ -204,7 +204,7 @@ describe('map feature store', () => {
   test('keeps stable revisions when non-visual object revisions change', () => {
     const grid = makeObject('branch', {
       kind: 'zone',
-      packId: 'electric-grid' as PackId,
+      pluginId: 'electric-grid' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         geometry: {
@@ -223,7 +223,7 @@ describe('map feature store', () => {
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor,
     })
@@ -233,7 +233,7 @@ describe('map feature store', () => {
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor,
     })
@@ -246,7 +246,7 @@ describe('map feature store', () => {
     const store = createMapFeatureStore()
     const base = makeObject('smooth', {
       kind: 'mobile_entity',
-      packId: 'fixture' as PackId,
+      pluginId: 'fixture' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         position: {
@@ -262,7 +262,7 @@ describe('map feature store', () => {
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor,
     }
@@ -288,7 +288,7 @@ describe('map feature store', () => {
 
   test('filters hidden rail categories from operational map features only', () => {
     const generator = makeObject('generator', {
-      packId: 'electric-grid' as PackId,
+      pluginId: 'electric-grid' as PluginId,
       spatial: {
         frame: { kind: 'wgs84' },
         position: {
@@ -323,7 +323,7 @@ describe('map feature store', () => {
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: (nextObject: OperationalObject) => {
         presentationCallCount += 1

@@ -1,10 +1,10 @@
 import type { Tool, ToolDefinition, ToolRegistry } from '../core/types/tool.ts'
-import { owningPackFor } from '../core/types/tool-pack.ts'
+import { owningPluginFor } from '../core/types/tool-plugin.ts'
 import { toolsToDefinitions } from '../llm/tool-capability.ts'
-import { effectiveActivePackSet } from '../packs/activation.ts'
+import { effectiveActivePluginSet } from '../plugins/activation.ts'
 
 export interface RoomActivation {
-  readonly getActivePacks: () => ReadonlyArray<string>
+  readonly getActivePlugins: () => ReadonlyArray<string>
 }
 export type GetRoomActivation = (roomId: string) => RoomActivation | undefined
 
@@ -18,12 +18,12 @@ export const createToolSurface = (deps: {
   const buildCandidates = (roomId: string | undefined): ReadonlySet<string> => {
     const room = roomId === undefined ? undefined : deps.getRoomActivation?.(roomId)
     if (roomId !== undefined && deps.getRoomActivation !== undefined && room === undefined) return new Set()
-    const active = room ? effectiveActivePackSet(room) : undefined
+    const active = room ? effectiveActivePluginSet(room) : undefined
     return new Set(deps.requestedTools.filter(name => {
       const entry = deps.registry.getEntry(name)
       if (!entry) return false
-      const pack = owningPackFor(entry)
-      return pack === undefined || active === undefined || active.has(pack)
+      const plugin = owningPluginFor(entry)
+      return plugin === undefined || active === undefined || active.has(plugin)
     }))
   }
   return {

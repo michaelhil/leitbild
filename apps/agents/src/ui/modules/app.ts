@@ -854,13 +854,13 @@ void (async () => {
   settingsButton.disabled = false
   if (isFocusedRoomView && focusedRoomId === null) return
   // UI extension reconciliation runs BEFORE connect() so any post-render
-  // processors a pack-declared extension registers are in
+  // processors a plugin-declared extension registers are in
   // place when the WS snapshot arrives and historical messages render.
-  // Re-runs on every packs-changed event (install/uninstall/update) so the
-  // extension surface tracks pack lifecycle.
+  // Re-runs on every plugins-changed event (install/uninstall/update) so the
+  // extension surface tracks plugin lifecycle.
   const { refreshExtensions } = await import('./extensions/registry.ts')
   await refreshExtensions()
-  window.addEventListener('packs-changed', () => { void refreshExtensions() })
+  window.addEventListener('plugins-changed', () => { void refreshExtensions() })
   connect()
   initPromptDeck()
 })().catch((error: unknown) => {

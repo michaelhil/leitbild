@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ChevronDown, ChevronRight, ClipboardList, Ellipsis, FileText, GitBranch, History, Library, ShieldCheck, Sparkles, X, Zap } from 'lucide-svelte'
-  import type { PackWindowToolsProps } from '../../../../core/packs/protocol.ts'
+  import type { PluginWindowToolsProps } from '../../../../core/plugins/protocol.ts'
   import { invokeSceneCapability } from '../../../../ui/scene-client.ts'
   import { runOnMount } from '../../../../ui/svelte-lifecycle.svelte.ts'
   import { processPlantActionInvokeCommandKind } from '../../command-kinds.ts'
@@ -14,7 +14,7 @@
   import { windowUnit } from './window/window-unit.ts'
 
   // The Plant's tools in the display window's header, for the Plant whose
-  // display the window shows (PackUiContribution.windowTools). Its chips: the
+  // display the window shows (PluginUiContribution.windowTools). Its chips: the
   // runtime not started yet; its pending proposals with their count, read
   // every two seconds (QA-10), each opening its item's World default after the
   // shown display, where the item's pop-over carries the card; the procedure
@@ -27,7 +27,7 @@
   // the chips stay and the tools are items of the window's More menu. The
   // window keeps one of these per Plant it shows.
 
-  let { sceneId, object, openDisplay, controller, openAssistant, runningProcedures, openProcedure, room, menu, paused }: PackWindowToolsProps = $props()
+  let { sceneId, object, openDisplay, controller, openAssistant, runningProcedures, openProcedure, room, menu, paused }: PluginWindowToolsProps = $props()
 
   type Engineering =
     | { readonly kind: 'artifact'; readonly artifact: ProcessPlantArtifactKind }
@@ -62,7 +62,7 @@
   const objectId = $derived(object.id)
   const folded = $derived(room === 'folded')
   const unit = $derived(windowUnit(object, { running: runningProcedures, controller }))
-  // The engineering views and the Instructor's actions are a Plant's (the Pack's other objects have none).
+  // The engineering views and the Instructor's actions are a Plant's (the plugin's other objects have none).
   const isPlant = $derived(unit !== null)
   const instructorOffered = $derived(unit?.instructor === true)
 

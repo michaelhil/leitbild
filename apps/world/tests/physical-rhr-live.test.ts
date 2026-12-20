@@ -1,5 +1,5 @@
 import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
-import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
+import { physicalTargetsDigest } from '../src/core/plugins/physical-targets.ts'
 import { accessContextSchema, newRequestId, newWorkspaceId } from '@leitbild/contracts'
 import { expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -12,10 +12,10 @@ import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { layoutLiveResponseSchema, type LayoutLiveResponse } from '../src/ui/physical-layout/read-model.ts'
@@ -23,18 +23,18 @@ import { resolvePhysicalSubjectOperation } from '../src/ui/physical-layout/opera
 
 const plantId = objectIdSchema.parse('rhr-live'), layoutId = 'layout-rhr-live'
 const actor = { id: actorIdSchema.parse('actor:rhr-live'), label: 'RHR live inspection proof', role: 'operator' as const }
-const packs = [processPlantPack, physicalLayoutPack]
+const plugins = [processPlantPlugin, physicalLayoutPlugin]
 const written = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Current four-loop PWR', 11.477, 59.085, { [layoutId]: 'Current RHR unit' }) },
   events: { 'primary-release': { at: 10, label: 'Actual primary release', do: [{ alter: { [plantId]: { set: { 'rcp-a-to-core.leak.areaFraction': .5 } } } }] } } })
 
-// The actual World/Pack admission, numerical runtime, shared owner observation
+// The actual World/plugin admission, numerical runtime, shared owner observation
 // reader and people-facing map API are exercised together. Nothing supplies a
 // fabricated physical-target description, process observation or topology.
 test('current R10 live map retains fresh owner source-transfer machines, routes and physical feedback', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
   const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [written],
-    compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+    compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }), runtimeAdapters: [createLocalProcessPlantPluginRuntimeAdapter()] })
   try {
     const scene = await registry.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 })), design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
@@ -58,7 +58,7 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
       if (response.status !== 200) throw Error(`RHR layout API ${response.status}: ${JSON.stringify(body)}`)
       const result = layoutLiveResponseSchema.parse(body)
       expect(ownerReads - before).toBe(1)
-      expect(result.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: layoutId, revision: design.design.digest, objectId: plantId, packId: 'process-plant', targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)), sequence: scene.snapshot().seq })
+      expect(result.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: layoutId, revision: design.design.digest, objectId: plantId, pluginId: 'process-plant', targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)), sequence: scene.snapshot().seq })
       expect(result.sample.at).toEqual({ at: scene.snapshot().clock!.currentTime, clock: 'simulation', paused: true })
       const direct = await observations(actor).read({ refs: result.sample.observations.map(value => value.ref) })
       expect(direct.refused).toEqual([]); expect(direct.unknown).toEqual([])

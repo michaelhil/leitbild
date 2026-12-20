@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId } from '../src/core/model/index.ts'
-import type { PackMapFeature, PackObjectPresentation } from '../src/core/packs/protocol.ts'
+import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId } from '../src/core/model/index.ts'
+import type { PluginMapFeature, PluginObjectPresentation } from '../src/core/plugins/protocol.ts'
 import { createCatalogueSymbolAtlas, emptyCatalogueSymbolAtlas, type CatalogueAtlasCell, type CatalogueSymbolAtlasPorts, type CatalogueSymbolAtlasState } from '../src/ui/map-runtime/catalogue-symbol-atlas.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 import { createOperationalDeckLayers } from '../src/ui/map-runtime/operational-deck-layers.ts'
@@ -14,7 +14,7 @@ const at = '2026-10-12T08:00:00.000Z' as IsoTimestamp
 const objectOf = (id: string, lon: number): OperationalObject => ({
   id: id as ObjectId,
   kind: 'mobile_entity',
-  packId: 'fixture' as PackId,
+  pluginId: 'fixture' as PluginId,
   label: id,
   lifecycle: 'active',
   revision: 1,
@@ -26,7 +26,7 @@ const objectOf = (id: string, lon: number): OperationalObject => ({
 })
 
 const presentationWith = (icons: Readonly<Record<string, string>>, labels: Readonly<Record<string, string>> = {}) =>
-  (object: OperationalObject): PackObjectPresentation => ({
+  (object: OperationalObject): PluginObjectPresentation => ({
     categoryId: 'fixture',
     icon: icons[object.id] ?? 'square',
     color: '#334155',
@@ -37,15 +37,15 @@ const presentationWith = (icons: Readonly<Record<string, string>>, labels: Reado
 
 const snapshotOf = (
   objects: ReadonlyArray<OperationalObject>,
-  presentationFor: (object: OperationalObject) => PackObjectPresentation,
-  packFeatures: ReadonlyArray<PackMapFeature> = [],
+  presentationFor: (object: OperationalObject) => PluginObjectPresentation,
+  pluginFeatures: ReadonlyArray<PluginMapFeature> = [],
 ): OperationalRenderSnapshot => createMapFeatureStore().update({
   objects,
   selectedControllerId: null,
   highlightedObjectIds: [],
   hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
   placementPoints: [],
-  packFeatures,
+  pluginFeatures,
   hasNewInfo: () => false,
   presentationFor,
 })
@@ -113,8 +113,8 @@ describe('operational map icons', () => {
     expect(catalogue?.props.pickable).toBe(true)
   })
 
-  test('Pack area symbols with a catalogue icon draw from the catalogue atlas too', () => {
-    const feature: PackMapFeature = { id: 'area', categoryId: 'fixture', geometry: geoPointFromLonLat(11.3, 59.1), anchorPoint: geoPointFromLonLat(11.3, 59.1), symbol: { icon: 'package' }, color: '#334155', summary: 'Depot' }
+  test('Plugin area symbols with a catalogue icon draw from the catalogue atlas too', () => {
+    const feature: PluginMapFeature = { id: 'area', categoryId: 'fixture', geometry: geoPointFromLonLat(11.3, 59.1), anchorPoint: geoPointFromLonLat(11.3, 59.1), symbol: { icon: 'package' }, color: '#334155', summary: 'Depot' }
     const snapshot = snapshotOf([], presentationWith({}), [feature])
     expect([...catalogueSymbolIds(snapshot)]).toEqual(['package'])
     const layers = layersOf(snapshot, { revision: 1, url: 'data:image/png;base64,', mapping: { package: { x: 0, y: 0, width: 64, height: 64, anchorX: 32, anchorY: 32, mask: true } } })
@@ -130,7 +130,7 @@ describe('operational map icons', () => {
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: presentationWith({}),
     })
@@ -159,7 +159,7 @@ describe('operational map icons', () => {
       mutedObjectIds: ['b'],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: presentationWith({}),
     })
@@ -168,7 +168,7 @@ describe('operational map icons', () => {
 
   test('history dots are small and still pickable, and a faded asset regains emphasis when selected', () => {
     const objects = [objectOf('asset', 11.3), objectOf('history', 11.4)]
-    const presentationFor = (object: OperationalObject): PackObjectPresentation => ({
+    const presentationFor = (object: OperationalObject): PluginObjectPresentation => ({
       ...presentationWith({})(object),
       mapMarker: object.id === 'history' ? 'dot' : 'muted',
     })
@@ -178,7 +178,7 @@ describe('operational map icons', () => {
     expect(snapshot.points.find(point => point.id === 'asset')?.muted).toBe(true)
     const selected = createMapFeatureStore().update({
       objects, selectedControllerId: 'asset', highlightedObjectIds: [], hiddenObjectCategoryIds: [],
-      alertPalette: 'day', placementPoints: [], packFeatures: [], hasNewInfo: () => false, presentationFor,
+      alertPalette: 'day', placementPoints: [], pluginFeatures: [], hasNewInfo: () => false, presentationFor,
     })
     expect(selected.points.find(point => point.id === 'asset')?.muted).toBe(false)
 
@@ -212,7 +212,7 @@ describe('operational map icons', () => {
       targeting,
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: presentationWith({}),
     })
@@ -237,7 +237,7 @@ describe('operational map icons', () => {
     const objects = [objectOf('a', 11.3), objectOf('b', 11.4), objectOf('c', 11.5), objectOf('d', 11.6)]
     const input = (targeting: MapTargetingRender) => ({
       objects, selectedControllerId: 'a', highlightedObjectIds: [], targeting,
-      hiddenObjectCategoryIds: [], alertPalette: 'day' as const, placementPoints: [], packFeatures: [],
+      hiddenObjectCategoryIds: [], alertPalette: 'day' as const, placementPoints: [], pluginFeatures: [],
       hasNewInfo: () => false, presentationFor: presentationWith({}),
     })
     // b is a tagged valid target, c a valid one past the tagged few, d not a target (refused, or no stop at all).
@@ -260,7 +260,7 @@ describe('operational map icons', () => {
     const armed = store.update({
       objects, selectedControllerId: 'a', highlightedObjectIds: [],
       targeting: { fromId: 'a', complete: true, targets: new Map([['b', { tag: 'Needs fire suppression', anchor: 'start' as const, tone: 'refused' as const }], ['c', { tag: '4 min', anchor: 'end' as const, tone: 'valid' as const }], ['d', { tag: '6 min', anchor: 'middle' as const, tone: 'valid' as const }]]) },
-      hiddenObjectCategoryIds: [], alertPalette: 'day' as const, placementPoints: [], packFeatures: [],
+      hiddenObjectCategoryIds: [], alertPalette: 'day' as const, placementPoints: [], pluginFeatures: [],
       hasNewInfo: () => false, presentationFor: presentationWith({}),
     })
     const tags = layersOf(armed, emptyCatalogueSymbolAtlas).find(layer => layer.id === 'leitbild-target-tags')?.props as unknown as { readonly getTextAnchor: (point: unknown) => string; readonly getPixelOffset: (point: unknown) => ReadonlyArray<number> }
@@ -279,7 +279,7 @@ describe('operational map icons', () => {
       targeting: { fromId: 'a', complete: true, targets: new Map([['b', { tag: 'Needs fire suppression', anchor: 'middle' as const, tone: 'refused' as const }], ['c', { tag: '4 min', anchor: 'middle' as const, tone: 'valid' as const }]]) },
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: presentationWith({}),
     })
@@ -307,7 +307,7 @@ describe('operational map icons', () => {
       targeting: { fromId: 'a', complete: true, targets: new Map([['b', { tag: '4 min', anchor: 'middle' as const, tone: 'valid' as const }], ['c', { tag: '1', anchor: 'middle' as const, tone: 'assigned' as const }]]) },
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: presentationWith({}),
     })
@@ -343,7 +343,7 @@ describe('operational map icons', () => {
     expect(hovered).toEqual(['c', null])
   })
 
-  test('labels are drawn natively only for objects whose Pack presents one', () => {
+  test('labels are drawn natively only for objects whose plugin presents one', () => {
     const snapshot = snapshotOf([objectOf('a', 11.3), objectOf('b', 11.4)], presentationWith({}, { b: 'B2 · ENR' }))
     expect(snapshot.points.find(point => point.id === 'a')?.label).toBeNull()
     const labels = layersOf(snapshot, emptyCatalogueSymbolAtlas).find(layer => layer.id === 'leitbild-object-labels')
@@ -403,7 +403,7 @@ describe('catalogue symbol atlas', () => {
 
   const known = async (ids: ReadonlyArray<string>) => new Map(ids.filter(id => id !== 'nonsense').map(id => [id, `<svg>${id}</svg>`]))
 
-  test('loads artwork once per icon and packs it into 64 px cells, eight to a row', async () => {
+  test('loads artwork once per icon and sets it in 64 px cells, eight to a row', async () => {
     const run = harness(known)
     run.atlas.request(['anchor', 'package', 'anchor'])
     run.atlas.request(['anchor'])
@@ -474,7 +474,7 @@ describe('catalogue symbol atlas', () => {
     expect(run.atlas.current().url).toBeNull()
   })
 
-  test('while the surface picks targets, a mouse click on an icon\'s coloured disk between the glyph\'s strokes picks its object; otherwise the disks never pick, so every other Pack and a finger or pen pick as before', () => {
+  test('while the surface picks targets, a mouse click on an icon\'s coloured disk between the glyph\'s strokes picks its object; otherwise the disks never pick, so every other plugin and a finger or pen pick as before', () => {
     const snapshot = snapshotOf([objectOf('a', 11.3), objectOf('b', 11.4)], presentationWith({}, { b: 'B2 · ENR' }))
     type Pick = (info: { readonly object: unknown }) => void
     const layersFor = (disksPick: boolean, selected: string[], hovered: Array<string | null>) => createOperationalDeckLayers({
@@ -498,7 +498,7 @@ describe('catalogue symbol atlas', () => {
     ;(disks?.props.onHover as unknown as Pick)({ object: snapshot.points[0] })
     expect(selected).toEqual([snapshot.points[0]!.id])
     expect(hovered).toEqual([snapshot.points[0]!.id])
-    // A Pack whose surface takes no map targets, with any pointer, and a finger or pen on one that does.
+    // A plugin whose surface takes no map targets, with any pointer, and a finger or pen on one that does.
     const plain = [
       ...[null, 'mouse', 'touch', 'pen'].map(type => layersFor(disksPickFor(false, pickingRadiusFor(type, operationalIconPx)), [], [])),
       ...['touch', 'pen'].map(type => layersFor(disksPickFor(true, pickingRadiusFor(type, operationalIconPx)), [], [])),

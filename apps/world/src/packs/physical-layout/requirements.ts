@@ -5,12 +5,12 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/)
 const endpoint = z.object({ role: id, portId: id }).strict()
 export const physicalAnchorSchema = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-85).max(85)])
 const physicalRelatedMemberRequirementSchema = z.object({
-  /** targetsDigest: what the layout reads of the member's model (core/packs/physical-targets.ts). */
-  role: id, packId: id, modelRef: id, targetsDigest: digest, anchor: physicalAnchorSchema,
+  /** targetsDigest: what the layout reads of the member's model (core/plugins/physical-targets.ts). */
+  role: id, pluginId: id, modelRef: id, targetsDigest: digest, anchor: physicalAnchorSchema,
   physicalLayout: z.object({ physical: z.object({ id, digest }).strict(), bearing: z.number().finite().min(-360).max(360) }).strict().optional(),
 }).strict()
 export const physicalDesignRequirementsSchema = z.object({
-  ownerRole: id, ownerPackId: id,
+  ownerRole: id, ownerPluginId: id,
   /** Designs may cover graph links as well as owner components. */
   includeGraphConnections: z.literal(true).optional(),
   placement: z.object({ anchor: physicalAnchorSchema, bearing: z.number().finite().min(-360).max(360), subjectId: id }).strict().optional(),

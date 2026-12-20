@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
-import type { ProcedureTagRead } from '../src/features/procedures/pack-observations.ts'
+import type { ProcedureTagRead } from '../src/features/procedures/plugin-observations.ts'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
 
-// An unknown-outcome continuation may name tags the Plant does not acquire. Only the owning Pack's
+// An unknown-outcome continuation may name tags the Plant does not acquire. Only the owning plugin's
 // own unbound report supports it; an acquired reading contradicts it; an unchecked one stays unknown.
 const at = '2026-07-12T04:00:05.003Z' as IsoTimestamp
 const plantId = 'ld01'

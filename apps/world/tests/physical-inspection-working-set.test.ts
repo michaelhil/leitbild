@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 import { createPhysicalInspectionWorkingSet } from '../src/ui/map/physical-scene/inspection-working-set.ts'
 import { preparePhysicalGeometry, physicalPreparedGeometryBytes } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
-const source: PackPhysicalScene = { id: 'scene', revision: 'source', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [4, 4, 8] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 2 }, { id: 'upper', label: 'Upper', elevation: 4, cutHeight: 6 }], objects: [{ id: 'equipment', label: 'Equipment', kind: 'equipment', levelId: 'lower', subjectIds: ['equipment'], positions: [0, 0, 0, 3, 0, 7, 0, 3, 7] }] }
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
+const source: PluginPhysicalScene = { id: 'scene', revision: 'source', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [4, 4, 8] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 2 }, { id: 'upper', label: 'Upper', elevation: 4, cutHeight: 6 }], objects: [{ id: 'equipment', label: 'Equipment', kind: 'equipment', levelId: 'lower', subjectIds: ['equipment'], positions: [0, 0, 0, 3, 0, 7, 0, 3, 7] }] }
 const lower = { ...defaultPhysicalSceneView(source.levels), mode: '3d' as const }, plan = { ...lower, mode: '2d' as const }
 test('semantic Plan and spatial working sets share placement assets and count owned storage once', () => {
   const retained = createPhysicalInspectionWorkingSet(), spatial = preparePhysicalGeometry(source, lower, 'spatial'), drawing = preparePhysicalGeometry(source, plan, 'plan')

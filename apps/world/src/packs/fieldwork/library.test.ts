@@ -5,10 +5,10 @@ import { componentLibrary } from '../../core/scenes/components.ts'
 import { builtinScenes, worldForm } from '../../scenes/definitions.ts'
 import { unitTypeSchema } from './config-schema.ts'
 import { fieldworkConfigSchema } from './config-validation.ts'
-import { fieldworkPackId } from './ids.ts'
+import { fieldworkPluginId } from './ids.ts'
 import { dispatchLibraryRoot } from './library.ts'
 
-// World's dispatch library, as the Fieldwork Pack brings it.
+// World's dispatch library, as the Fieldwork plugin brings it.
 const dispatchLibrary = () => componentLibrary([dispatchLibraryRoot])
 /** The library's words a unit type states: each key of a unit type but its id and label, under the same name. */
 const unitTypeWords: ReadonlyArray<string> = Object.keys(unitTypeSchema.shape).filter(key => key !== 'id' && key !== 'label')
@@ -39,7 +39,7 @@ describe('Fieldwork library types', () => {
   test('each kind of unit in a prepared scene states every number its unit type has: no default of the dispatch schema decides one', () => {
     const tables = tableWords(dispatchLibrary(), 'dispatch-unit')
     const kinds = builtinScenes.flatMap(scene => { const cast = sceneCast(scene.arranged, worldForm); return [...cast.kept, ...cast.named] })
-      .filter(({ pack, kind }) => pack.descriptor.id === fieldworkPackId && kind.as === 'unit').map(({ kind }) => kind)
+      .filter(({ plugin, kind }) => plugin.descriptor.id === fieldworkPluginId && kind.as === 'unit').map(({ kind }) => kind)
     expect(kinds.length).toBeGreaterThan(0)
     for (const kind of kinds) {
       const stated: Record<string, unknown> = { id: kind.id, label: kind.label, ...kind.inForce }, parsed = unitTypeSchema.parse(stated) as Record<string, unknown>
@@ -55,8 +55,8 @@ describe('Fieldwork library types', () => {
       types: { u: { is: libraryType.id, set: { 'mobilize-time': 90, lexicon: { 'on-task': 'Busy' } } } },
       opens: { lon: 11.4, lat: 59.1, zoom: 12 },
     } as unknown as Scene
-    const stored = written(arranged, {}), { packConfigs } = sceneConfigs(stored.arranged, {}, worldForm)
-    const { unitTypes: [type] } = packConfigs[fieldworkPackId] as { unitTypes: [Record<string, unknown>] }
+    const stored = written(arranged, {}), { pluginConfigs } = sceneConfigs(stored.arranged, {}, worldForm)
+    const { unitTypes: [type] } = pluginConfigs[fieldworkPluginId] as { unitTypes: [Record<string, unknown>] }
     expect(type).toMatchObject({ id: 'u', label: libraryType.label, icon: stated('icon'), lexicon: { 'on-task': 'Busy' }, 'mobility-mode': stated('mobility-mode'), 'mobilize-time': 90 })
   })
 

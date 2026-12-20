@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { buildVisibleMeshes } from '../src/ui/map/physical-scene/geometry.ts'
 import { visiblePhysicalInspectionBoundaries } from '../src/ui/map/physical-scene/inspection-cutaway.ts'
 import { multiply } from '../src/ui/map/physical-scene/math.ts'
@@ -11,7 +11,7 @@ const wall: PhysicalSceneObject = {
   inspectionLevels: [{ levelId: 'ground', low: 0, high: 15 }, { levelId: 'operating', low: 15, high: 32 }],
   positions: [0, 0, 0, 10, 0, 0, 10, 0, 30, 0, 0, 0, 10, 0, 30, 0, 0, 30],
 }
-const scene: PackPhysicalScene = {
+const scene: PluginPhysicalScene = {
   id: 'unit', revision: 'authored', targetObjectId: 'plant', anchor: [0, 0], bearing: 0,
   bounds: { min: [0, 0, 0], max: [10, 10, 32] },
   levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1.2 }, { id: 'service', label: 'Service elsewhere', elevation: 8, cutHeight: 9.2 }, { id: 'operating', label: 'Operating', elevation: 15, cutHeight: 16.2 }, { id: 'refuelling', label: 'Refuelling elsewhere', elevation: 22, cutHeight: 23.2 }], objects: [wall],
@@ -67,7 +67,7 @@ test('new inspection volumes use exact floor boundaries and the full actual thic
   expect(meshes.filter(mesh => mesh.object.id === wall.id).every(mesh => mesh.bounds.min[2] === 15)).toBe(true)
   const lower = buildVisibleMeshes(scene, { ...view, levelId: 'ground' })
   expect(lower.every(mesh => mesh.bounds.min[2] === 0)).toBe(true)
-  expect(packPhysicalSceneSchema.safeParse({ ...scene, objects: [{ ...wall, inspectionLevels: [] }] }).success).toBe(false)
+  expect(pluginPhysicalSceneSchema.safeParse({ ...scene, objects: [{ ...wall, inspectionLevels: [] }] }).success).toBe(false)
 })
 test('authored structural Plan sections omit overhead framing while machinery projections keep their full silhouette', () => {
   const overhead: PhysicalSceneObject = { ...wall, id: 'roof-beam', kind: 'support', inspectionBoundary: undefined, planDisplay: 'section', positions: [0, 0, 28, 10, 0, 28, 10, .4, 29] }

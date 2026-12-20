@@ -37,5 +37,5 @@ export const gridDefinitionSchema = z.object({
 }).strict()
 export type GridDefinition = z.infer<typeof gridDefinitionSchema>
 
-/** Grids are authored as scene Items. Pack config is intentionally empty. */
-export const electricGridPackConfigSchema = z.object({}).strict()
+/** Grids are authored as scene Items. Plugin config is intentionally empty. */
+export const electricGridPluginConfigSchema = z.object({}).strict()

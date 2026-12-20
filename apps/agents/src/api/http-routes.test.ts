@@ -29,7 +29,7 @@ const noopDeliver: DeliverFn = () => {}
 const noopBroadcast = (_msg: WSOutbound): void => {}
 const noopWorkspaceBroadcast = (): void => {}
 const noopSubscribe = (): void => {}
-const packManager = {
+const pluginManager = {
   install: async () => ({ success: false, error: 'disabled in route test' }),
   update: async () => ({ success: false, error: 'disabled in route test' }),
   uninstall: async () => ({ success: false, error: 'disabled in route test' }),
@@ -113,7 +113,7 @@ const call = (system: AgentsWorkspaceRuntime, r: Request, path: string, opts: { 
   handleAPI(r, path, system, TEST_WORKSPACE_ID, TEST_ACCESS_CONTEXT, {
     broadcastAllWorkspaces: noopBroadcast,
     broadcastToWorkspace: noopWorkspaceBroadcast,
-    packManager,
+    pluginManager,
     roomDefinitions,
     subscribeAgentState: noopSubscribe,
     ...(opts.remoteAddress ? { remoteAddress: opts.remoteAddress } : {}),

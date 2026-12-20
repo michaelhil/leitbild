@@ -1,5 +1,5 @@
-import type {PackPhysicalScene,PhysicalSceneObject} from '../../../../core/packs/scene.ts'
-import type {PhysicalPlanPrimitive} from '../../../../core/packs/plan-drawing.ts'
+import type {PluginPhysicalScene,PhysicalSceneObject} from '../../../../core/plugins/scene.ts'
+import type {PhysicalPlanPrimitive} from '../../../../core/plugins/plan-drawing.ts'
 import type {Source} from './source.ts'
 import {createPlanWriter,type V2} from './primitives.ts'
 type Box={min:V2;max:V2}
@@ -10,7 +10,7 @@ const spanAt=(object:PhysicalSceneObject,axis:number,role:string,elevation:numbe
 /** Source-derived schematic section: distinct LP casings, exhaust necks,
  * condenser shells/tube banks, piers and true floor datums retain drawing roles.
  * This remains explicitly conceptual, not a qualified engineering section. */
-export const drawPhysicalPlanSections=(source:Source,scene:PackPhysicalScene,levelId:string,output:PhysicalPlanPrimitive[])=>{
+export const drawPhysicalPlanSections=(source:Source,scene:PluginPhysicalScene,levelId:string,output:PhysicalPlanPrimitive[])=>{
  const objects=new Map(scene.objects.map(object=>[object.id,object])),elements=new Map(source.elements.map(element=>[element.id,element]))
  for(const section of source.planIntent?.sections?.filter(section=>section.levelIds.includes(levelId))??[]){
   const selected=section.elementIds.map(id=>{const object=objects.get(id);if(!object)throw Error(`A section authority has no physical solid: ${section.id}/${id}`);return object})

@@ -45,7 +45,7 @@ export const vignetteHeight = (rows: number): number => Math.min(EMBEDDED_VIEW_M
 const composedSchema = z.object({ view: embeddedViewPublicationSchema, card: displayCardSchema }).strict()
 
 /**
- * A loaded scene as the composer reads it, as this caller, for one request: its objects, Packs and clock, the scene
+ * A loaded scene as the composer reads it, as this caller, for one request: its objects, plugins and clock, the scene
  * connections the scene was loaded with (checked once at load, never re-read per call), and a port that reads each value
  * once for the request (requestPort).
  */
@@ -54,7 +54,7 @@ export const displaySceneOf = async (registry: SceneRegistry, runtime: SceneRunt
   if (registry.get(runtime.id) !== runtime) throw Object.assign(new Error(`Scene ${runtime.id} was reloaded; ask again`), { code: 'scene_closed' })
   const snapshot = runtime.snapshot()
   return {
-    objects: snapshot.objects, packs: runtime.packs(), port: requestPort(runtime.observations(actor)), clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) },
+    objects: snapshot.objects, plugins: runtime.plugins(), port: requestPort(runtime.observations(actor)), clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) },
     connections: registry.loadedCompiledScene(runtime.id).connections,
     // The Historian's record, from one hold before `from`, so the value held into the window's start is drawn; with that
     // hold. Its rows only: a raw page's summaries would reach every retained sample of the series again (§5.8).
@@ -78,7 +78,7 @@ export const handleLayoutDisplay = async (registry: SceneRegistry, runtime: Scen
     return apiError(409, 'layout_read_superseded', 'The scene changed during the layout read; acquire a complete new sample')
   }
   return json({
-    scope: { sceneId: runtime.id, layoutObjectId: descriptor.id, revision: descriptor.revision, objectId: descriptor.targetObjectId, packId: visibleObject(scene, descriptor.targetObjectId)!.packId, targetsDigest: descriptor.targetsDigest, ...identity },
+    scope: { sceneId: runtime.id, layoutObjectId: descriptor.id, revision: descriptor.revision, objectId: descriptor.targetObjectId, pluginId: visibleObject(scene, descriptor.targetObjectId)!.pluginId, targetsDigest: descriptor.targetsDigest, ...identity },
     acquiredAt: new Date().toISOString(), ...reading,
   })
   } catch (error) {
@@ -159,7 +159,7 @@ const sectionOut = (section: DashboardSection, drawn: boolean) => ({
 /**
  * A scope's board as a view the window alone shows (R4 §2.6: receipts link to the board, nothing embeds it by
  * reference): its page's state names the scope as the page reads it, the scene, an object by id or a collection by its
- * category's label and Pack; none for a collection its page cannot name (one narrowed by status, distance or closure).
+ * category's label and plugin; none for a collection its page cannot name (one narrowed by status, distance or closure).
  */
 export const boardView = (scene: ViewScene, scope: DashboardScope): EmbeddedViewPublication | undefined => {
   const named = (title: string, board: unknown): EmbeddedViewPublication =>
@@ -169,10 +169,10 @@ export const boardView = (scene: ViewScene, scope: DashboardScope): EmbeddedView
     const object = visibleObject(scene, scope.objectId)
     return object === undefined ? undefined : named(object.label, { subject: scope.objectId })
   }
-  const { packId, categoryId, status, near, within, closed } = scope.of
-  const category = scene.packs.find(pack => pack.descriptor.id === packId)?.presentation.categories.find(entry => entry.id === categoryId)
+  const { pluginId, categoryId, status, near, within, closed } = scope.of
+  const category = scene.plugins.find(plugin => plugin.descriptor.id === pluginId)?.presentation.categories.find(entry => entry.id === categoryId)
   return category === undefined || status !== undefined || near !== undefined || within !== undefined || closed ? undefined
-    : named(category.label, { of: { category: `${category.label} (${packId})` } })
+    : named(category.label, { of: { category: `${category.label} (${pluginId})` } })
 }
 
 /** One dashboard call: the scene as its caller reads it, and who calls, a person or the Assistant. */
@@ -211,7 +211,7 @@ export const displayCapabilities = (ports: {
   descriptor: {
     id: 'world.scene.display.compose', moduleId: MODULE_ID, kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' },
     title: 'Compose a vignette',
-    description: 'Composes one live vignette for an answer from up to 6 subjects (exact refs from the scene context, objectId#tag-or-label, an object id for its lead values, a scene connection id, or {of: {category}} for things that come and go) and up to 4 views (trend, values, alerts, topology, map); no views gives each subject\'s World default. An alerts view with scope run shows every alert of the scene, each object\'s worst first as the scene context ranks them, and needs no subject. World draws it from what Packs declare; never pass numbers, limits, colours or coordinates. Returns the view and a card whose keyed items an answer cites as ⟦k1⟧. An unknown name is refused with the nearest names.',
+    description: 'Composes one live vignette for an answer from up to 6 subjects (exact refs from the scene context, objectId#tag-or-label, an object id for its lead values, a scene connection id, or {of: {category}} for things that come and go) and up to 4 views (trend, values, alerts, topology, map); no views gives each subject\'s World default. An alerts view with scope run shows every alert of the scene, each object\'s worst first as the scene context ranks them, and needs no subject. World draws it from what plugins declare; never pass numbers, limits, colours or coordinates. Returns the view and a card whose keyed items an answer cites as ⟦k1⟧. An unknown name is refused with the nearest names.',
     searchTerms: ['show display', 'vignette', 'compose display', 'show trend', 'show alarms', 'show on map'],
     risk: 'read', idempotent: true, publishes: ['embedded-view'],
     inputSchema: capabilityJsonSchema(displaySpecSchema), outputSchema: capabilityJsonSchema(composedSchema),

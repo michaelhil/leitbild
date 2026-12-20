@@ -1,0 +1,27 @@
+import { givenSceneOf, type GivenScene } from '../../src/core/scenes/stored.ts'
+import { areaDefault } from '../../src/packs/weather/ui-plugin.ts'
+import { builtinScene } from '../../src/scenes/definitions.ts'
+
+/**
+ * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The
+ * offsite-power scene's plants, drawings and grid without its events, the supply run's depots, trucks, calls and their
+ * kinds with its desk's words, a weather area and probe, and a feed the monitor does not read.
+ */
+export const allPluginAuthoringExample = (): GivenScene => {
+  const { arranged: { events: _events, ...power }, told: { says: _says, ...told } } = givenSceneOf(builtinScene('halden-offsite-power-restoration'))
+  const { arranged: supply, told: { wording } } = givenSceneOf(builtinScene('supply-run'))
+  return structuredClone({
+    arranged: {
+      ...power, id: 'all-plugin-authoring-example', label: 'All plugin authoring example',
+      conditions: { ...supply.conditions, ...power.conditions },
+      parts: {
+        ...power.parts, ...supply.parts,
+        'example-weather': { is: 'weather-area', label: 'Example weather area', at: { lon: 11.4, lat: 59.1 }, set: { ...areaDefault, keyframes: [{ atSeconds: 120 }, { atSeconds: 300, atmosphere: { windSpeedMps: 8 } }] } },
+        'example-probe': { is: 'weather-probe', label: 'Example weather probe', at: { lon: 11.4, lat: 59.1 } },
+        'example-disabled': { is: 'feed', label: 'Explicitly disabled source', set: { adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 } },
+      },
+      types: { ...power.types, ...supply.types },
+    },
+    told: { ...told, ...(wording !== undefined && { wording }) },
+  })
+}

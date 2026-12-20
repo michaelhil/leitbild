@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { resolvePhysicalDesign, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { compilePhysicalScene } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import { createPhysicalSceneController as createProductionPhysicalSceneController, detailEligible } from '../src/ui/map/physical-scene/controller.ts'
@@ -17,25 +17,25 @@ const box = (id: string, min: [number, number, number], max: [number, number, nu
   const faces = [0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5]
   return { id, label: id, kind, levelId: 'lower', positions: faces.flatMap(index => points[index]!), subjectIds }
 }
-const scene = (objects: PhysicalSceneObject[]): PackPhysicalScene => ({ id: 'layout-a', revision: 'revision:a', targetObjectId: 'plant-a', anchor: [11.47, 59.087], bearing: 0, bounds: { min: [-1, -1, -1], max: [11, 2, 20] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 1.2 }, { id: 'upper', label: 'Upper', elevation: 15, cutHeight: 16.2 }], objects })
+const scene = (objects: PhysicalSceneObject[]): PluginPhysicalScene => ({ id: 'layout-a', revision: 'revision:a', targetObjectId: 'plant-a', anchor: [11.47, 59.087], bearing: 0, bounds: { min: [-1, -1, -1], max: [11, 2, 20] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 1.2 }, { id: 'upper', label: 'Upper', elevation: 15, cutHeight: 16.2 }], objects })
 const identity = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1])
 const createPhysicalSceneController = (options: Parameters<typeof createProductionPhysicalSceneController>[0]) => createProductionPhysicalSceneController({ ...options, prepare: async (source, view, key) => preparePhysicalGeometry(source, view, key) })
 
 describe('Physical scene validation, projection and inspection fragments', () => {
   test('rejects invalid geometry, stale identity combinations and escaped bounds', () => {
     const valid = scene([box('wall', [0, 0, 0], [10, 0.5, 3])])
-    expect(packPhysicalSceneSchema.safeParse(valid).success).toBe(true)
-    expect(packPhysicalSceneSchema.safeParse({ ...valid, objects: [...valid.objects, valid.objects[0]] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse(valid).success).toBe(true)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...valid, objects: [...valid.objects, valid.objects[0]] }).success).toBe(false)
     const changed = structuredClone(valid)
     changed.objects[0]!.positions[0] = 100
-    expect(packPhysicalSceneSchema.safeParse(changed).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse(changed).success).toBe(false)
     changed.objects[0]!.positions[0] = 0
     changed.objects[0]!.indices = [0, 1, 1000]
-    expect(packPhysicalSceneSchema.safeParse(changed).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse(changed).success).toBe(false)
     changed.objects[0]!.indices = [0, 1, 2]
     changed.objects[0]!.materialIndices = [0]
-    expect(packPhysicalSceneSchema.safeParse(changed).success).toBe(false)
-    expect(packPhysicalSceneSchema.safeParse({ ...valid, levels: [{ ...valid.levels[0], cutHeight: -1 }] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse(changed).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...valid, levels: [{ ...valid.levels[0], cutHeight: -1 }] }).success).toBe(false)
   })
 
   test('uses explicit geographic orientation and high precision before GPU conversion', () => {
@@ -171,7 +171,7 @@ const lifecycleMap = () => {
   }
 }
 const flush = async () => { for (let index = 0; index < 8; index++) await Promise.resolve() }
-const descriptorFor = (value: PackPhysicalScene) => ({ ...value, locationValid: true, inspectionFeatureMetres: 1, subjectIds: ['pump'], targetsDigest: 'a'.repeat(64) })
+const descriptorFor = (value: PluginPhysicalScene) => ({ ...value, locationValid: true, inspectionFeatureMetres: 1, subjectIds: ['pump'], targetsDigest: 'a'.repeat(64) })
 const palette = { materials: {}, defaultMaterial: [0.5, 0.5, 0.5] as const, line: [0.2, 0.2, 0.2] as const }
 
 describe('Physical scene load and shared-map lifecycle boundaries', () => {
@@ -202,8 +202,8 @@ describe('Physical scene load and shared-map lifecycle boundaries', () => {
   })
   test('does not load distant/hidden geometry, coalesces pending detail and removes all listeners', async () => {
     const fake = lifecycleMap(), value = scene([box('wall', [0, 0, 0], [10, 0.5, 3])]), errors: Error[] = []
-    let resolve!: (value: PackPhysicalScene) => void, calls = 0
-    const loaded = new Promise<PackPhysicalScene>(done => { resolve = done })
+    let resolve!: (value: PluginPhysicalScene) => void, calls = 0
+    const loaded = new Promise<PluginPhysicalScene>(done => { resolve = done })
     const controller = createPhysicalSceneController({ map: fake.map, palette, beforeId: () => undefined, onChange() {}, reportError: error => errors.push(error) })
     fake.scale(100)
     const source = { descriptor: descriptorFor(value), load: () => { calls++; return loaded } }
@@ -226,8 +226,8 @@ describe('Physical scene load and shared-map lifecycle boundaries', () => {
 
   test('late delivery cannot replace a new revision or resurrect removed visibility', async () => {
     const fake = lifecycleMap(), a = scene([box('wall', [0, 0, 0], [10, 0.5, 3])]), b = { ...a, revision: 'revision:b' }, errors: Error[] = []
-    let finishA!: (value: PackPhysicalScene) => void
-    const pending = new Promise<PackPhysicalScene>(done => { finishA = done })
+    let finishA!: (value: PluginPhysicalScene) => void
+    const pending = new Promise<PluginPhysicalScene>(done => { finishA = done })
     const controller = createPhysicalSceneController({ map: fake.map, palette, beforeId: () => undefined, onChange() {}, reportError: error => errors.push(error) })
     controller.setSources([{ descriptor: descriptorFor(a), load: () => pending }])
     controller.setSources([{ descriptor: descriptorFor(b), load: async () => b }])

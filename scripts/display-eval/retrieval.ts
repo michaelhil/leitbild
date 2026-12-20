@@ -1,9 +1,9 @@
 /** T11 (plan v3.1 Appendix F): retrieval recall@8 of
  * world.scene.observables.search (architecture A4) on at least 150
- * pairs, at least 20 per pack, every pack of the integrated fixture. A pair is
+ * pairs, at least 20 per plugin, every plugin of the integrated fixture. A pair is
  * a person's or agent's words and what they mean, matched as the pair
  * declares (lead ruling R23): an observable by its ref `objectId#signalId`
- * (signalId as the pack declares it: the plant's variable path, the grid's
+ * (signalId as the plugin declares it: the plant's variable path, the grid's
  * `<assetId>.<quantity>` or `grid.<name>`, the weather's quantity id), by
  * objectId + its I&C tag, a grid element by its asset id (or an observable
  * measured on it), or an object. Pairs live in
@@ -22,7 +22,7 @@ import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
 import { fixtureScene } from './cases.ts'
 
 /** One search query as A4 takes it. */
-export interface SearchQuery { readonly text: string; readonly pack?: string; readonly category?: string; readonly objectId?: string }
+export interface SearchQuery { readonly text: string; readonly plugin?: string; readonly category?: string; readonly objectId?: string }
 
 /** What a pair means; any one expectation among the top 8 matches is a hit. */
 export type Expected =
@@ -35,7 +35,7 @@ export type Expected =
   | { readonly kind: 'element'; readonly objectId: string; readonly element: string }
 
 export interface RetrievalPair {
-  readonly pack: string
+  readonly plugin: string
   readonly query: SearchQuery
   readonly expect: ReadonlyArray<Expected>
   /** How the words name it: a label, part of one, a folded or Norwegian spelling, a qualified or id form, a category word, or mined words. */
@@ -54,7 +54,7 @@ export interface SearchMatch {
   readonly ref?: string
   readonly objectId: string
   readonly label: string
-  readonly pack: string
+  readonly plugin: string
   readonly element?: { readonly id: string; readonly class: string }
   readonly tag?: string
   readonly quantity?: string
@@ -62,10 +62,10 @@ export interface SearchMatch {
 }
 export interface SearchResult { readonly matches: ReadonlyArray<SearchMatch>; readonly refused?: { readonly code: string; readonly message: string } }
 
-export const PACKS = ['process-plant', 'electric-grid', 'weather', 'fieldwork'] as const
-export const pairFile = (pack: string): string => new URL(`../../apps/world/tests/fixtures/retrieval/${pack}-pairs.json`, import.meta.url).pathname
+export const PLUGINS = ['process-plant', 'electric-grid', 'weather', 'fieldwork'] as const
+export const pairFile = (plugin: string): string => new URL(`../../apps/world/tests/fixtures/retrieval/${plugin}-pairs.json`, import.meta.url).pathname
 export const loadPairs = async (): Promise<ReadonlyArray<RetrievalPair>> =>
-  (await Promise.all(PACKS.map(async pack => (await Bun.file(pairFile(pack)).json() as { pairs: ReadonlyArray<RetrievalPair> }).pairs))).flat()
+  (await Promise.all(PLUGINS.map(async plugin => (await Bun.file(pairFile(plugin)).json() as { pairs: ReadonlyArray<RetrievalPair> }).pairs))).flat()
 
 export const hits = (expected: Expected, match: SearchMatch): boolean => {
   if (expected.kind === 'ref') return match.kind === 'observable' && match.ref === expected.ref
@@ -76,7 +76,7 @@ export const hits = (expected: Expected, match: SearchMatch): boolean => {
 }
 
 /**
- * Recall@8 per pack and over the reviewed pairs (R34: the gate set, without removed pairs, with re-keyed expectations),
+ * Recall@8 per plugin and over the reviewed pairs (R34: the gate set, without removed pairs, with re-keyed expectations),
  * with every miss and what came back instead; raw recall scores every pair with its original expectations.
  */
 export const scoreRecall = (pairs: ReadonlyArray<RetrievalPair>, results: ReadonlyArray<SearchResult>) => {
@@ -87,16 +87,16 @@ export const scoreRecall = (pairs: ReadonlyArray<RetrievalPair>, results: Readon
   const raw = pairs.map((pair, index) => ({ pair, rank: rankOf(pair.rekeyed?.was ?? pair.expect, results[index]!), result: results[index]! }))
   const rows = pairs.flatMap((pair, index) => pair.removed === undefined ? [{ pair, rank: rankOf(pair.expect, results[index]!), result: results[index]! }] : [])
   const tally = (subset: typeof rows) => ({ pairs: subset.length, hits: subset.filter(row => row.rank !== null).length, recall: subset.length === 0 ? null : subset.filter(row => row.rank !== null).length / subset.length })
-  const byPack = Object.fromEntries(PACKS.map(pack => [pack, tally(rows.filter(row => row.pair.pack === pack))]))
+  const byPlugin = Object.fromEntries(PLUGINS.map(plugin => [plugin, tally(rows.filter(row => row.pair.plugin === plugin))]))
   const all = tally(rows)
   return {
     all,
-    byPack,
-    raw: { all: tally(raw), byPack: Object.fromEntries(PACKS.map(pack => [pack, tally(raw.filter(row => row.pair.pack === pack))])) },
-    // T11: recall@8 ≥ 0.95 on ≥ 150 pairs, ≥ 20 per pack.
-    pass: all.pairs >= 150 && (all.recall ?? 0) >= 0.95 && PACKS.every(pack => byPack[pack]!.pairs >= 20),
+    byPlugin,
+    raw: { all: tally(raw), byPlugin: Object.fromEntries(PLUGINS.map(plugin => [plugin, tally(raw.filter(row => row.pair.plugin === plugin))])) },
+    // T11: recall@8 ≥ 0.95 on ≥ 150 pairs, ≥ 20 per plugin.
+    pass: all.pairs >= 150 && (all.recall ?? 0) >= 0.95 && PLUGINS.every(plugin => byPlugin[plugin]!.pairs >= 20),
     misses: rows.filter(row => row.rank === null).map(({ pair, result }) => ({
-      pack: pair.pack, query: pair.query, form: pair.form,
+      plugin: pair.plugin, query: pair.query, form: pair.form,
       ...(result.refused === undefined ? {} : { refused: result.refused.code }),
       got: result.matches.slice(0, 3).map(match => `${match.kind} ${match.ref ?? match.element?.id ?? match.objectId} "${match.label}"`),
     })),
@@ -118,21 +118,21 @@ export const keyerHit = (accept: ReadonlyArray<string>, unit: string, match: Sea
   ? match.ref === entry
   : /^halden-\d+$/.test(entry) ? match.kind === 'object' && match.objectId === entry : match.objectId === unit && match.element?.id === entry)
 
-/** Reviewed recall with the keyer's sets standing in for the plant pairs' own expectations (other packs unchanged). */
+/** Reviewed recall with the keyer's sets standing in for the plant pairs' own expectations (other plugins unchanged). */
 export const scoreWithKeyer = (pairs: ReadonlyArray<RetrievalPair>, results: ReadonlyArray<SearchResult>, keys: KeyerSets) => {
   let plantIndex = -1
   const rows = pairs.flatMap((pair, index) => {
-    if (pair.pack === 'process-plant') plantIndex += 1
+    if (pair.plugin === 'process-plant') plantIndex += 1
     if (pair.removed !== undefined) return []
     const top = results[index]!.matches.slice(0, 8)
-    const keyed = pair.pack === 'process-plant' ? keys[String(plantIndex)] : undefined
-    if (pair.pack === 'process-plant' && keyed === undefined) throw new Error(`no keyer set for plant pair ${plantIndex} "${pair.query.text}"`)
+    const keyed = pair.plugin === 'process-plant' ? keys[String(plantIndex)] : undefined
+    if (pair.plugin === 'process-plant' && keyed === undefined) throw new Error(`no keyer set for plant pair ${plantIndex} "${pair.query.text}"`)
     const hit = keyed === undefined ? top.some(match => pair.expect.some(expected => hits(expected, match))) : top.some(match => keyerHit(keyed.accept, unitOf(pair), match))
-    return [{ pack: pair.pack, query: pair.query.text, hit }]
+    return [{ plugin: pair.plugin, query: pair.query.text, hit }]
   })
   const tally = (subset: typeof rows) => ({ pairs: subset.length, hits: subset.filter(row => row.hit).length, recall: subset.length === 0 ? null : subset.filter(row => row.hit).length / subset.length })
   const all = tally(rows)
-  return { all, byPack: Object.fromEntries(PACKS.map(pack => [pack, tally(rows.filter(row => row.pack === pack))])), pass: (all.recall ?? 0) >= 0.95, misses: rows.filter(row => !row.hit).map(row => `${row.pack}: ${row.query}`) }
+  return { all, byPlugin: Object.fromEntries(PLUGINS.map(plugin => [plugin, tally(rows.filter(row => row.plugin === plugin))])), pass: (all.recall ?? 0) >= 0.95, misses: rows.filter(row => !row.hit).map(row => `${row.plugin}: ${row.query}`) }
 }
 
 /** What exists in the scene the pairs are asked in, to find stale pairs before scoring. */
@@ -156,18 +156,18 @@ export const stalePairs = (pairs: ReadonlyArray<RetrievalPair>, known: Known) =>
 })
 
 /**
- * Signal ids as the packs declare them (R23): a plant's variable path (every Halden unit runs the reference plant), a
+ * Signal ids as the plugins declare them (R23): a plant's variable path (every Halden unit runs the reference plant), a
  * weather quantity id, a grid `<assetId>.<quantity>` on an existing asset or a grid-wide `grid.<name>`; and plant I&C tags.
  */
-export const signalCatalog = (packOf: (objectId: string) => string | undefined, weatherQuantityIds: ReadonlyArray<string>, gridAssetExists: (assetId: string) => boolean = () => true) => {
+export const signalCatalog = (pluginOf: (objectId: string) => string | undefined, weatherQuantityIds: ReadonlyArray<string>, gridAssetExists: (assetId: string) => boolean = () => true) => {
   const plant = referencePlantCatalog()
   const gridSignal = (signalId: string): boolean => /^grid\.[a-z-]+$/i.test(signalId)
     || (/^(.+)\.(loading|flow|voltage|energized|state|dispatch|served|exchange)$/.exec(signalId)?.slice(1, 2).every(gridAssetExists) ?? false)
   return {
-    signalExists: (objectId: string, signalId: string): boolean => packOf(objectId) === 'process-plant' ? plant.signal(signalId)?.path === signalId
-      : packOf(objectId) === 'weather' ? weatherQuantityIds.includes(signalId)
-        : packOf(objectId) === 'electric-grid' ? gridSignal(signalId) : false,
-    tagExists: (objectId: string, tag: string): boolean => packOf(objectId) === 'process-plant' && plant.signal(tag)?.tagId === tag,
+    signalExists: (objectId: string, signalId: string): boolean => pluginOf(objectId) === 'process-plant' ? plant.signal(signalId)?.path === signalId
+      : pluginOf(objectId) === 'weather' ? weatherQuantityIds.includes(signalId)
+        : pluginOf(objectId) === 'electric-grid' ? gridSignal(signalId) : false,
+    tagExists: (objectId: string, tag: string): boolean => pluginOf(objectId) === 'process-plant' && plant.signal(tag)?.tagId === tag,
   }
 }
 
@@ -187,7 +187,7 @@ if (import.meta.main) {
   const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
     request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
   await mkdir(directory, { recursive: true })
-  const scene = givenSceneOf((await fixtureScene('fixture:integrated-all-packs'))!)
+  const scene = givenSceneOf((await fixtureScene('fixture:integrated-all-plugins'))!)
   const { workspace } = await request('/api/workspaces', { name: 'Retrieval evaluation (local)' })
   // Making the fixture a scene is its launch: it waits at its beginning.
   const resource = (await invoke(workspace.id, 'world.scene.create', { scene })).result.scene
@@ -209,10 +209,10 @@ if (import.meta.main) {
     : expected.kind === 'ref' && expected.ref.startsWith('halden-four-unit#') ? [/#(.+)\.[a-z]+$/.exec(expected.ref)?.[1]].filter(id => id !== undefined && !id.startsWith('grid')) as string[] : [])))]
   const missing = new Set<string>()
   for (const assetId of assets) await invoke(workspace.id, 'world.electric-grid.asset.get', { gridId: 'halden-four-unit', assetId }, { resource }).catch(() => missing.add(assetId))
-  const packs = new Map((objects as ReadonlyArray<{ id: string; packId: string }>).map(object => [object.id, object.packId]))
+  const plugins = new Map((objects as ReadonlyArray<{ id: string; pluginId: string }>).map(object => [object.id, object.pluginId]))
   const known: Known = {
-    objects: new Set(packs.keys()),
-    ...signalCatalog(id => packs.get(id), weatherQuantities.map(quantity => quantity.id), assetId => !missing.has(assetId)),
+    objects: new Set(plugins.keys()),
+    ...signalCatalog(id => plugins.get(id), weatherQuantities.map(quantity => quantity.id), assetId => !missing.has(assetId)),
     elementExists: (_objectId, element) => !missing.has(element),
   }
   const stale = stalePairs(pairs, known)
@@ -234,5 +234,5 @@ if (import.meta.main) {
   const keyer = keysPath === undefined ? null : scoreWithKeyer(pairs, results, await Bun.file(keysPath).json() as KeyerSets)
   await Bun.write(join(directory, 'retrieval-results.json'), JSON.stringify({ origin, seconds, sceneId: resource.id, results }, null, 2))
   await Bun.write(join(directory, 'retrieval-summary.json'), JSON.stringify({ ...scored, ...(keyer === null ? {} : { keyer }) }, null, 2))
-  console.log(JSON.stringify({ all: scored.all, byPack: scored.byPack, pass: scored.pass, misses: scored.misses.length, raw: scored.raw, ...(keyer === null ? {} : { keyer: { ...keyer, misses: keyer.misses.length } }) }, null, 2))
+  console.log(JSON.stringify({ all: scored.all, byPlugin: scored.byPlugin, pass: scored.pass, misses: scored.misses.length, raw: scored.raw, ...(keyer === null ? {} : { keyer: { ...keyer, misses: keyer.misses.length } }) }, null, 2))
 }

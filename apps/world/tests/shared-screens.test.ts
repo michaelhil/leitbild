@@ -9,7 +9,7 @@ import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/regi
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { SHARED_SCREENS, type SharedScreensPolicy } from '../src/core/scenes/shared-screens.ts'
 import { sceneIdSchema, type SceneId } from '../src/core/model/index.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const base32 = 'abcdefghijklmnopqrstuvwxyz234567'
 let serial = 0
@@ -30,7 +30,7 @@ const withRegistry = async (
     ...(maxWorkspaceBytes === undefined ? {} : { storageBudget: createStorageBudget({ root: dataDir, maxWorkspaceBytes, minFreeBytes: 0, cacheMs: 0 }) }),
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     // Idle scenes stay loaded: the tests close them themselves.
     idleRuntimeCloseDelayMs: -1,
     sharedScreens: { ...SHARED_SCREENS, ...policy },

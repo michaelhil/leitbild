@@ -60,17 +60,17 @@ test('symlinks cannot redirect creation or an admitted skill edit', async () => 
   expect(env.store.get('personal')!.body).toBe('Original')
 })
 
-test('Pack and bundled skills remain owner-controlled, preserving raw identities across restart', async () => {
+test('Plugin and bundled skills remain owner-controlled, preserving raw identities across restart', async () => {
   const env = await setup()
-  const packSkills = join(env.directory, 'pack', 'skills')
-  await mkdir(join(packSkills, 'raw'), { recursive: true })
-  const file = join(packSkills, 'raw', 'SKILL.md')
+  const pluginSkills = join(env.directory, 'plugin', 'skills')
+  await mkdir(join(pluginSkills, 'raw'), { recursive: true })
+  const file = join(pluginSkills, 'raw', 'SKILL.md')
   await writeFile(file, '---\nname: raw\ndescription: Original\n---\nOriginal\n')
-  await loadSkills(packSkills, env.store, env.registry, { namespacePrefix: 'example', pack: 'example' })
+  await loadSkills(pluginSkills, env.store, env.registry, { namespacePrefix: 'example', plugin: 'example' })
   expect((await env.request('PUT', '/skills/example%2Fraw', { body: 'Changed' })).status).toBe(403)
   expect((await env.request('DELETE', '/skills/example%2Fraw')).status).toBe(403)
-  expect(await (await env.request('GET', '/skills/example%2Fraw')).json()).toMatchObject({ rawName: 'raw', editable: false, owner: { kind: 'pack', id: 'example' } })
-  const restored = createSkillStore(); await loadSkills(packSkills, restored, createToolRegistry(), { namespacePrefix: 'example', pack: 'example' })
+  expect(await (await env.request('GET', '/skills/example%2Fraw')).json()).toMatchObject({ rawName: 'raw', editable: false, owner: { kind: 'plugin', id: 'example' } })
+  const restored = createSkillStore(); await loadSkills(pluginSkills, restored, createToolRegistry(), { namespacePrefix: 'example', plugin: 'example' })
   expect(restored.get('example/raw')!.body).toBe('Original')
 })
 

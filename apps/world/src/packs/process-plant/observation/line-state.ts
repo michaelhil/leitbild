@@ -5,7 +5,7 @@ interface LineStateSignal { readonly role:'flow'|'conducting'; readonly signal:P
 interface LineStateSignals { readonly byLink:ReadonlyMap<string,ReadonlyArray<LineStateSignal>>; readonly paths:ReadonlySet<VariablePath> }
 const cached=new WeakMap<CompiledPlantGraph,LineStateSignals>()
 
-/** The Pack's solved primary line readings, independently from its compact
+/** The plugin's solved primary line readings, independently from its compact
  * push-telemetry list. A fluid line owns signed mass flow; an electrical line
  * owns energized state, which says nothing about signed power. Neither is
  * inferred from adjacent equipment or from an injected-fault truth variable.

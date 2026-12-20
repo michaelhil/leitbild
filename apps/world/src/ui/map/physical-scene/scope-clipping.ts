@@ -1,5 +1,5 @@
 import earcut from 'earcut'
-import type { PackPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject } from '../../../core/plugins/scene.ts'
 import { meshBounds, type PhysicalMesh } from './geometry.ts'
 import type { PhysicalPreparationView } from './preparation.ts'
 import { physicalScopeRegions, disjointPhysicalScopeRegions, physicalScopeBoundaryFaces, type PhysicalScopeFace } from './scope-regions.ts'
@@ -108,7 +108,7 @@ const section = (vertices: Float64Array, face: PhysicalScopeFace, material: numb
  * It changes only cached display geometry and keeps the physical occurrence,
  * graph correspondence and source path unchanged. No selected scope means the
  * full site; floor cuts still receive real closed continuation sections. */
-export const clipPhysicalMeshesToScope = (scene: PackPhysicalScene, view: PhysicalPreparationView, meshes: ReadonlyArray<PhysicalMesh>): ReadonlyArray<PhysicalMesh> => {
+export const clipPhysicalMeshesToScope = (scene: PluginPhysicalScene, view: PhysicalPreparationView, meshes: ReadonlyArray<PhysicalMesh>): ReadonlyArray<PhysicalMesh> => {
   if (view.mode !== '3d') return meshes
   const selected = physicalScopeRegions(scene, view.scopeId)
   if (!selected.length && view.levelId === 'all' && view.separation === 0) return meshes

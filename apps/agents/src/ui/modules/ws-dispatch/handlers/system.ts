@@ -1,4 +1,4 @@
-// System / orchestration events: Packs, triggers, provider configuration,
+// System / orchestration events: plugins, triggers, provider configuration,
 // summary configuration, and errors. These mostly fan out
 // via CustomEvents so independent panels can opt in without tight
 // coupling to this dispatcher.
@@ -21,21 +21,21 @@ export const systemHandlers: SystemHandlers = {
     window.dispatchEvent(new CustomEvent('providers-changed'))
   },
 
-  packs_changed(_msg) {
-    // A pack was installed / updated / uninstalled. The packs panel listens
-    // for this CustomEvent and re-fetches /api/packs. Tool/skill sections
+  plugins_changed(_msg) {
+    // A plugin was installed / updated / uninstalled. The plugins panel listens
+    // for this CustomEvent and re-fetches /api/plugins. Tool/skill sections
     // refresh lazily on next open (their `loaded` flag is reset here).
     // Also drives the UI extension reconciler in src/ui/modules/extensions/registry.ts
     // (subscribed in app.ts).
-    window.dispatchEvent(new CustomEvent('packs-changed'))
+    window.dispatchEvent(new CustomEvent('plugins-changed'))
   },
 
-  pack_activation_changed(msg) {
-    // A room's activePacks list was replaced. Packs panel re-renders the
+  plugin_activation_changed(msg) {
+    // A room's activePlugins list was replaced. Plugins panel re-renders the
     // per-room toggle column. Keyed by roomId so unrelated rooms don't
     // trigger a refetch.
-    window.dispatchEvent(new CustomEvent('pack-activation-changed', {
-      detail: { roomId: msg.roomId, activePacks: msg.activePacks },
+    window.dispatchEvent(new CustomEvent('plugin-activation-changed', {
+      detail: { roomId: msg.roomId, activePlugins: msg.activePlugins },
     }))
   },
 

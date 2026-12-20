@@ -129,7 +129,7 @@ describe('rate and margin (#47, #48)', () => {
     const margin = marginOf(value, pressure, undefined, tendencyOf(shifted, now, HOLD, 0.01), mpa)!
     expect(margin.text).toBe('0.66 above LO 14.80 MPa · ALM · falling · ≈2 min')
     expect(margin.past).toBe(false)
-    // The trip at power only is not named: World reads no condition, so a limit with one is in force only where the Pack says it is past it.
+    // The trip at power only is not named: World reads no condition, so a limit with one is in force only where the plugin says it is past it.
     expect(margin.text).not.toContain('RX TRIP')
     // Slowing: the last 30 s fall at half the 2 min rate or less.
     const slowing = [...every(1_000, now - 180_000, now - 30_000, t => 16.9 - (0.6 * (t - (now - 180_000))) / 60_000), ...every(1_000, now - 29_000, now, t => 15.4 - (0.1 * (t - (now - 30_000))) / 60_000)]
@@ -261,7 +261,7 @@ describe('kept series (W8.5)', () => {
     // Its values first, its records with the sample asked at once, then a sample a second.
     await tick()
     await tick()
-    // The trip: the Pack now leads with another value too.
+    // The trip: the plugin now leads with another value too.
     leads = ['u#a', 'u#b']
     await tick()
     await tick()

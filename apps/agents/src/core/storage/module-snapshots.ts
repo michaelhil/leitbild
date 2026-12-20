@@ -28,7 +28,7 @@ export interface RoomSnapshot {
   readonly compressedIds?: ReadonlyArray<string>
   readonly summaryConfig?: SummaryConfig
   readonly latestSummary?: string
-  readonly activePacks: ReadonlyArray<string>
+  readonly activePlugins: ReadonlyArray<string>
 }
 
 export interface HumanActorSnapshot {
@@ -38,7 +38,7 @@ export interface HumanActorSnapshot {
 }
 
 export interface PendingScrub {
-  readonly packId: string
+  readonly pluginId: string
   readonly scheduledAt: string
 }
 
@@ -282,7 +282,7 @@ const roomSnapshotSchema = z.object({
   compressedIds: z.array(z.string()).optional(),
   summaryConfig: summaryConfigSchema.optional(),
   latestSummary: z.string().optional(),
-  activePacks: z.array(z.string()),
+  activePlugins: z.array(z.string()),
 }).strict()
 
 const agentConfigSchema = z.object({
@@ -332,7 +332,7 @@ const roomsSnapshotSchema = z.object({
   }).strict()),
   bookmarks: z.array(bookmarkSchema),
   pendingScrubs: z.array(z.object({
-    packId: z.string(),
+    pluginId: z.string(),
     scheduledAt: z.iso.datetime({ offset: true }),
   }).strict()).optional(),
 }).strict()
@@ -377,7 +377,7 @@ export const serializeModuleSnapshots = (runtime: SerializableRuntime): {
       ...(room.getCompressedIds().size > 0 ? { compressedIds: [...room.getCompressedIds()] } : {}),
       ...(room.summaryConfig ? { summaryConfig: room.summaryConfig } : {}),
       ...(state.latestSummary ? { latestSummary: state.latestSummary } : {}),
-      activePacks: [...room.getActivePacks()],
+      activePlugins: [...room.getActivePlugins()],
     })
     const records = room.getGenerationQueries()
     if (records.length > 0) inspectionRooms.push({ roomId: room.profile.id, records })
@@ -562,7 +562,7 @@ export const restoreWorkspaceModuleSnapshots = async (
   const roomMap = new Map<string, Room>()
   const rooms = snapshots.rooms
   if (rooms) {
-    const scrubbed = new Set((rooms.pendingScrubs ?? []).map(scrub => scrub.packId))
+    const scrubbed = new Set((rooms.pendingScrubs ?? []).map(scrub => scrub.pluginId))
     for (const roomSnapshot of rooms.rooms) {
       const room = runtime.rooms.restoreRoom(roomSnapshot.profile)
       room.injectMessages(roomSnapshot.messages)
@@ -575,7 +575,7 @@ export const restoreWorkspaceModuleSnapshots = async (
         compressedIds: roomSnapshot.compressedIds,
         ...(roomSnapshot.summaryConfig ? { summaryConfig: roomSnapshot.summaryConfig } : {}),
         ...(roomSnapshot.latestSummary ? { latestSummary: roomSnapshot.latestSummary } : {}),
-        activePacks: roomSnapshot.activePacks.filter(packId => !scrubbed.has(packId)),
+        activePlugins: roomSnapshot.activePlugins.filter(pluginId => !scrubbed.has(pluginId)),
       })
       roomMap.set(room.profile.id, room)
     }
@@ -628,7 +628,7 @@ export const appendRoomsPendingScrub = (
   const current = await readSnapshots(paths)
   const snapshot = current.rooms
   if (!snapshot) return { applied: false, reason: 'no Rooms snapshot' }
-  if ((snapshot.pendingScrubs ?? []).some(item => item.packId === scrub.packId)) {
+  if ((snapshot.pendingScrubs ?? []).some(item => item.pluginId === scrub.pluginId)) {
     return { applied: false, reason: 'already queued' }
   }
   const next = roomsSnapshotSchema.parse({

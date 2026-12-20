@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import type { ActorId, ObjectId } from '../src/core/model/index.ts'
 import { recordingSeriesIdFor } from '../src/core/model/index.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
-// N2 and N5 end to end: the Grid and weather Packs declare and read through World's as-caller
+// N2 and N5 end to end: the Grid and weather plugins declare and read through World's as-caller
 // observation port on real scenes (assembly checks their Capabilities; the port validates
 // every answer against the core shapes), with series from each scene's recording selection.
 const operator = { id: 'actor:observation-port-test' as ActorId, label: 'Observation port test', role: 'operator' as const }
@@ -17,7 +17,7 @@ afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await
 const registry = async (): Promise<SceneRegistry> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-port-'))
   const created = createSceneRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
+    dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseTimer: createManualIdleTimer().arm,
   })
   cleanups.push(async () => { await created.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

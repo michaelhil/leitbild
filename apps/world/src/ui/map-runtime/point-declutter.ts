@@ -4,7 +4,7 @@ import type { OperationalPointFeature, Position3 } from './types.ts'
 
 /**
  * Map icons fanned out so that icons standing close together never stack
- * into one unreadable blob, whatever Pack draws them: plants a few hundred
+ * into one unreadable blob, whatever plugin draws them: plants a few hundred
  * metres apart, units parked on one depot, an alarm on a switchyard.
  *
  * Icons whose coloured disks would overlap at the map's zoom push each other

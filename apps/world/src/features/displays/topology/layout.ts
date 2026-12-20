@@ -28,7 +28,7 @@ type Bound = Pick<TopologyNode['bindings'][number], 'role' | 'ref' | 'word' | 'w
 /**
  * What a flow item writes under its name: its state (its running, conducting or stopped binding, in the words its
  * observable declares) and, where it may not follow a command (`commanded`: one it is given; a trip that stops it), a
- * line under it for that command; then its readings, in the order its Pack binds them. A reading is one binding, or
+ * line under it for that command; then its readings, in the order its plugin binds them. A reading is one binding, or
  * one quantity its instruments read in turn: the bindings that stand in for the one before them `while` a flag holds
  * (a core's flux: counted, then a current, then a percent), narrowest first.
  */

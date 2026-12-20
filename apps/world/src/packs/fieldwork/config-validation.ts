@@ -22,7 +22,7 @@ const checks: ReadonlyArray<ConfigCheck> = [
  */
 export const validateFieldworkConfig = (config: FieldworkConfig): ReadonlyArray<ConfigIssue> => checks.flatMap(check => check(config))
 
-/** The Fieldwork Pack Selection config parser: strict structure, then every semantic refusal as `<code>: <message>` at its path. */
+/** The Fieldwork plugin Selection config parser: strict structure, then every semantic refusal as `<code>: <message>` at its path. */
 export const fieldworkConfigSchema = fieldworkConfigShapeSchema.superRefine((config, context) => {
   for (const found of validateFieldworkConfig(config)) context.addIssue({ code: 'custom', path: [...found.path], message: refusal(found.code, found.message) })
 })

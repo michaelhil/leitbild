@@ -8,25 +8,25 @@ import type {
   IsoTimestamp,
   SimulationClockState,
   ObjectId,
-  PackId,
+  PluginId,
   OperationalObject,
   SceneEvent,
 } from '../src/core/model/index.ts'
 import { operationalObjectSchema, sceneEventSchema } from '../src/core/model/index.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import type {
-  PackRuntimeAdapter,
-  PackRuntimeConnection,
-  PackRuntimeConnectionConfig,
-  PackRuntimeEmission,
+  PluginRuntimeAdapter,
+  PluginRuntimeConnection,
+  PluginRuntimeConnectionConfig,
+  PluginRuntimeEmission,
 } from '../src/simulation/protocol.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../src/simulation/capabilities.ts'
 import { capabilityRejection } from '../src/simulation/capability-rejection.ts'
 
-interface StubAdapter extends PackRuntimeAdapter {
+interface StubAdapter extends PluginRuntimeAdapter {
   readonly connectCount: () => number
   readonly closeCount: () => number
-  readonly emit: (emission: PackRuntimeEmission) => void
+  readonly emit: (emission: PluginRuntimeEmission) => void
 }
 
 const rejectedCommand = (command: CommandEnvelope) => ({
@@ -38,18 +38,18 @@ const rejectedCommand = (command: CommandEnvelope) => ({
 
 const createStubAdapter = (
   id: string,
-  packId: string,
+  pluginId: string,
   commandKind: string,
   options: { readonly queryKind?: string; readonly queryFailures?: number; readonly queryError?: () => Error } = {},
 ): StubAdapter => {
   let connectCount = 0
   let closeCount = 0
   let queryFailures = options.queryFailures ?? 0
-  const handlers = new Set<(emission: PackRuntimeEmission) => void>()
-  const adapter: PackRuntimeAdapter = {
+  const handlers = new Set<(emission: PluginRuntimeEmission) => void>()
+  const adapter: PluginRuntimeAdapter = {
     id,
     version: '1.0.0',
-    packId,
+    pluginId,
     clock: 'none',
     capabilities: [
       defineSimulationCommandCapability({
@@ -69,7 +69,7 @@ const createStubAdapter = (
         output: z.object({ adapterId: z.string() }).strict(),
       })]),
     ],
-    connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
+    connect: async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
       connectCount += 1
       return {
         getSnapshot: async () => ({
@@ -117,7 +117,7 @@ const command = (kind: string): CommandEnvelope => ({
   issuedAt: '2026-01-01T00:00:00.000Z' as IsoTimestamp,
 })
 
-const connectionConfig = (runtimeIds: ReadonlyArray<string>): PackRuntimeConnectionConfig => ({
+const connectionConfig = (runtimeIds: ReadonlyArray<string>): PluginRuntimeConnectionConfig => ({
   sceneId: 'scene-test' as SceneId,
   scene: {
     preparedId: 'scene:test',
@@ -129,14 +129,14 @@ const connectionConfig = (runtimeIds: ReadonlyArray<string>): PackRuntimeConnect
   },
 })
 
-const withConnection = (adapter: StubAdapter, extend: (connection: PackRuntimeConnection, config: PackRuntimeConnectionConfig) => PackRuntimeConnection): StubAdapter => ({
+const withConnection = (adapter: StubAdapter, extend: (connection: PluginRuntimeConnection, config: PluginRuntimeConnectionConfig) => PluginRuntimeConnection): StubAdapter => ({
   ...adapter,
   connect: async config => extend(await adapter.connect(config), config),
 })
-const testObject = (packId: string, revision = 1): OperationalObject => operationalObjectSchema.parse({
-  id: `object:${packId}`, packId, kind: 'facility', label: packId, lifecycle: 'active', revision,
+const testObject = (pluginId: string, revision = 1): OperationalObject => operationalObjectSchema.parse({
+  id: `object:${pluginId}`, pluginId, kind: 'facility', label: pluginId, lifecycle: 'active', revision,
   spatial: { frame: { kind: 'wgs84' } }, operational: { status: 'ready', priority: 'normal', mode: 'simulated' },
-  alerts: [], provenance: { source: 'simulator' }, packData: {},
+  alerts: [], provenance: { source: 'simulator' }, pluginData: {},
   timestamps: { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
 }) as OperationalObject
 const committedUpsert = (object: OperationalObject, seq: number): SceneEvent => sceneEventSchema.parse({
@@ -145,10 +145,10 @@ const committedUpsert = (object: OperationalObject, seq: number): SceneEvent => 
 }) as SceneEvent
 
 describe('createRuntimeHub', () => {
-  test('retains static Pack canonical objects beside runtime objects, including restored updates and committed deletion', async () => {
-    const initial = testObject('static-layout', 1), restored = testObject('static-layout', 4), runtimeObject = testObject('active-pack', 8)
+  test('retains static plugin canonical objects beside runtime objects, including restored updates and committed deletion', async () => {
+    const initial = testObject('static-layout', 1), restored = testObject('static-layout', 4), runtimeObject = testObject('active-plugin', 8)
     let observed: ReadonlyArray<OperationalObject> = []
-    const adapter = withConnection(createStubAdapter('active.runtime', 'active-pack', 'world.active.command'), (connection, config) => ({
+    const adapter = withConnection(createStubAdapter('active.runtime', 'active-plugin', 'world.active.command'), (connection, config) => ({
       ...connection,
       getSnapshot: async () => ({ sceneId: config.sceneId, objects: [runtimeObject], capturedAt: '2026-01-01T00:00:00Z' as IsoTimestamp }),
       observeInitialSnapshot: async objects => { observed = objects },
@@ -168,8 +168,8 @@ describe('createRuntimeHub', () => {
   })
 
   test('connects only scene-declared runtimes', async () => {
-    const active = createStubAdapter('active.runtime', 'active-pack', 'world.active.command')
-    const inactive = createStubAdapter('inactive.runtime', 'inactive-pack', 'world.inactive.command')
+    const active = createStubAdapter('active.runtime', 'active-plugin', 'world.active.command')
+    const inactive = createStubAdapter('inactive.runtime', 'inactive-plugin', 'world.inactive.command')
     const hub = createRuntimeHub([active, inactive])
 
     const connection = await hub.connect({
@@ -190,14 +190,14 @@ describe('createRuntimeHub', () => {
 
     const inactiveCommand = await connection.sendCommand(command('inactive.command'), {})
     expect(inactiveCommand.ok).toBe(false)
-    if (!inactiveCommand.ok) expect(inactiveCommand.reason).toMatch(/no pack runtime accepts/)
+    if (!inactiveCommand.ok) expect(inactiveCommand.reason).toMatch(/no plugin runtime accepts/)
 
     await connection.close()
   })
 
   test('rejects ambiguous active command routes before connecting runtimes', async () => {
-    const first = createStubAdapter('first.runtime', 'first-pack', 'world.shared.command')
-    const second = createStubAdapter('second.runtime', 'second-pack', 'world.shared.command')
+    const first = createStubAdapter('first.runtime', 'first-plugin', 'world.shared.command')
+    const second = createStubAdapter('second.runtime', 'second-plugin', 'world.shared.command')
     const hub = createRuntimeHub([first, second])
 
     await expect(hub.connect(connectionConfig([first.id, second.id]))).rejects.toThrow('duplicate command route')
@@ -205,13 +205,13 @@ describe('createRuntimeHub', () => {
     expect(second.connectCount()).toBe(0)
   })
 
-  test('drops emissions that claim another runtime or Pack identity', async () => {
-    const adapter = createStubAdapter('trusted.runtime', 'trusted-pack', 'world.trusted.command')
+  test('drops emissions that claim another runtime or plugin identity', async () => {
+    const adapter = createStubAdapter('trusted.runtime', 'trusted-plugin', 'world.trusted.command')
     const connection = await createRuntimeHub([adapter]).connect(connectionConfig([adapter.id]))
-    const received: PackRuntimeEmission[] = []
+    const received: PluginRuntimeEmission[] = []
     connection.subscribe(emission => received.push(emission))
     const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
-    const baseEmission: PackRuntimeEmission = {
+    const baseEmission: PluginRuntimeEmission = {
       type: 'event.emission',
       emittedAt: at,
       runtimeId: 'other.runtime',
@@ -230,7 +230,7 @@ describe('createRuntimeHub', () => {
         object: {
           id: 'object:foreign' as ObjectId,
           kind: 'facility',
-          packId: 'foreign-pack' as PackId,
+          pluginId: 'foreign-plugin' as PluginId,
           label: 'Foreign',
           lifecycle: 'active',
           revision: 0,
@@ -239,7 +239,7 @@ describe('createRuntimeHub', () => {
           alerts: [],
           provenance: { source: 'simulator' },
           timestamps: { createdAt: at, updatedAt: at },
-          packData: {},
+          pluginData: {},
         },
       }],
     })
@@ -250,7 +250,7 @@ describe('createRuntimeHub', () => {
   })
 
   test('reports runtime failures and recovery without hiding the failure count', async () => {
-    const adapter = createStubAdapter('health.runtime', 'health-pack', 'world.health.command', {
+    const adapter = createStubAdapter('health.runtime', 'health-plugin', 'world.health.command', {
       queryKind: 'world.health.status',
       queryFailures: 1,
     })
@@ -275,7 +275,7 @@ describe('createRuntimeHub', () => {
   })
 
   test('returns expected query rejections without falsely degrading runtime health', async () => {
-    const adapter = createStubAdapter('healthy.runtime', 'healthy-pack', 'world.healthy.command', {
+    const adapter = createStubAdapter('healthy.runtime', 'healthy-plugin', 'world.healthy.command', {
       queryKind: 'world.healthy.status',
       queryFailures: 1,
       queryError: () => capabilityRejection('capability_target_not_found', 'Target not found'),
@@ -293,7 +293,7 @@ describe('createRuntimeHub', () => {
     await connection.close()
   })
 
-  test('a query between Packs reaches its provider without a viewer, so only core stamps one', async () => {
+  test('a query between plugins reaches its provider without a viewer, so only core stamps one', async () => {
     const received: unknown[] = []
     const provider = withConnection(createStubAdapter('provider.runtime', 'provider', 'world.provider.command', { queryKind: 'world.provider.status' }), base => ({
       ...base,
@@ -302,7 +302,7 @@ describe('createRuntimeHub', () => {
         return { adapterId: 'provider.runtime' }
       },
     }))
-    let peerConfig: PackRuntimeConnectionConfig | undefined
+    let peerConfig: PluginRuntimeConnectionConfig | undefined
     const peer = withConnection(createStubAdapter('peer.runtime', 'peer', 'world.peer.command'), (base, config) => { peerConfig = config; return base })
     const connection = await createRuntimeHub([provider, peer]).connect(connectionConfig([provider.id, peer.id]))
     try {
@@ -312,8 +312,8 @@ describe('createRuntimeHub', () => {
     } finally { await connection.close() }
   })
 
-  test('exact-advancement failures identify the Pack Runtime and underlying error', async () => {
-    const base = createStubAdapter('failing.runtime', 'failing-pack', 'world.failing.command')
+  test('exact-advancement failures identify the plugin Runtime and underlying error', async () => {
+    const base = createStubAdapter('failing.runtime', 'failing-plugin', 'world.failing.command')
     const adapter = withConnection({ ...base, clock: 'simulation' }, connection => ({
       ...connection,
       advanceTo: async () => { throw new Error('numerical transition stalled') },
@@ -321,7 +321,7 @@ describe('createRuntimeHub', () => {
     const connection = await createRuntimeHub([adapter]).connect(connectionConfig([adapter.id]))
     try {
       await expect(connection.advanceTo?.({ currentTime: '2026-01-01T00:00:01.000Z' as IsoTimestamp, paused: true, updatedAt: '2026-01-01T00:00:00.000Z' as IsoTimestamp }))
-        .rejects.toThrow('Pack Runtime exact advancement failed — failing.runtime: numerical transition stalled')
+        .rejects.toThrow('Plugin Runtime exact advancement failed — failing.runtime: numerical transition stalled')
       expect(connection.health?.()[0]).toMatchObject({
         runtimeId: 'failing.runtime',
         state: 'degraded',
@@ -330,14 +330,14 @@ describe('createRuntimeHub', () => {
     } finally { await connection.close() }
   })
 
-  test('all observers finish before any reconciliation and every Pack sees the committed object lookup', async () => {
+  test('all observers finish before any reconciliation and every plugin sees the committed object lookup', async () => {
     let release!: () => void
     let started!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
     const observing = new Promise<void>(resolve => { started = resolve })
     let providerReady = false
     const reconciled: string[] = []
-    const readers: PackRuntimeConnectionConfig['objectById'][] = []
+    const readers: PluginRuntimeConnectionConfig['objectById'][] = []
     const object = testObject('provider', 2)
     const consumer = withConnection(createStubAdapter('consumer.runtime', 'consumer', 'world.consumer.command'), (base, config) => {
       readers.push(config.objectById)
@@ -367,7 +367,7 @@ describe('createRuntimeHub', () => {
   test('observer failure quarantines stale state until reconnect, including peer reads', async () => {
     let failObserve = true
     let observed = testObject('failure')
-    let peerConfig: PackRuntimeConnectionConfig | undefined
+    let peerConfig: PluginRuntimeConnectionConfig | undefined
     let reconciliations = 0
     const adapter = withConnection(createStubAdapter('failure.runtime', 'failure', 'world.failure.command', { queryKind: 'world.failure.query' }), base => ({
       ...base,
@@ -412,16 +412,16 @@ describe('createRuntimeHub', () => {
     } finally { errors.mockRestore(); await connection.close() }
   })
 
-  test('validates every owned mutation target in order without blocking cross-Pack signals', async () => {
+  test('validates every owned mutation target in order without blocking cross-plugin signals', async () => {
     const adapter = createStubAdapter('owner.runtime', 'owner', 'world.owner.command')
     const connection = await createRuntimeHub([adapter]).connect(connectionConfig([adapter.id]))
-    const received: PackRuntimeEmission[] = []
+    const received: PluginRuntimeEmission[] = []
     connection.subscribe(emission => received.push(emission))
     const foreign = testObject('foreign')
     const own = testObject('owner')
     const at = '2026-01-01T00:00:00Z' as IsoTimestamp
     const base = { at, provenance: { source: 'simulator' as const }, history: 'snapshot-only' as const }
-    const emit = (events: PackRuntimeEmission['events']) => adapter.emit({ type: 'event.emission', runtimeId: adapter.id, emittedAt: at, events })
+    const emit = (events: PluginRuntimeEmission['events']) => adapter.emit({ type: 'event.emission', runtimeId: adapter.id, emittedAt: at, events })
     const errors = spyOn(console, 'error').mockImplementation(() => undefined)
     try {
       await connection.observeCommittedEvents([committedUpsert(foreign, 1)])
@@ -450,7 +450,7 @@ describe('createRuntimeHub', () => {
     let emissions = 0
     const consumer = withConnection(baseConsumer, base => ({ ...base, afterCommittedEvents: async events => {
       afterCalls++
-      if (!events.some(event => event.type === 'object.upserted' && event.object.packId === 'source')) return
+      if (!events.some(event => event.type === 'object.upserted' && event.object.pluginId === 'source')) return
       baseConsumer.emit({ type: 'event.emission', runtimeId: baseConsumer.id, emittedAt: '2026-01-01T00:00:00Z' as IsoTimestamp,
         events: [{ type: 'object.upserted', object: testObject('derived'), at: '2026-01-01T00:00:00Z' as IsoTimestamp, history: 'snapshot-only', provenance: { source: 'simulator' } }] })
     } }))

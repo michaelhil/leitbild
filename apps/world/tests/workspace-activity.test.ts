@@ -9,7 +9,7 @@ import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 
 const directories: string[] = []
 const cleanups: Array<() => Promise<void>> = []
@@ -23,7 +23,7 @@ const createWorkspaces = async (idleRuntimeCloseDelayMs = -1): Promise<{ readonl
   const dataDir = await mkdtemp(join(tmpdir(), 'world-activity-'))
   directories.push(dataDir)
   const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(),
     idleRuntimeCloseDelayMs })
   cleanups.push(() => workspaces.shutdown())
   return { dataDir, workspaces }
@@ -117,7 +117,7 @@ describe('World Workspace activity', () => {
     directories.push(dataDir)
     const timer = createManualIdleTimer()
     const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       idleRuntimeCloseDelayMs: 1_000, idleRuntimeCloseTimer: timer.arm })
     cleanups.push(() => registry.shutdown())
     const scene = await registry.create({ preparedId: 'test-response' })

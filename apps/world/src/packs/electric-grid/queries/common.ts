@@ -11,7 +11,7 @@ export type GridRuntimes = ReadonlyMap<string, GridRuntimeInstance>
 /** One read-only Electric Grid query Capability and the handler answering it. */
 export interface ElectricGridQuery {
   readonly capability: SimulationCapability
-  /** The answer, or a Promise of it from a query that finishes on worker threads; `recording` is the scene's selection for this Pack. */
+  /** The answer, or a Promise of it from a query that finishes on worker threads; `recording` is the scene's selection for this plugin. */
   readonly answer: (rawInput: unknown, grids: GridRuntimes, recording: SceneRecordingSelection | undefined) => unknown
 }
 

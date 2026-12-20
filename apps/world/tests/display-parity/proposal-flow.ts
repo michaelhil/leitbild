@@ -26,7 +26,7 @@ import type { ActorId, CommandResult, IsoTimestamp } from '../../src/core/model/
 import type { Actor } from '../../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../../src/core/scenes/runtime.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../helpers.ts'
 import { citedMargin } from '../../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 
 const operator: Actor = { id: 'actor:human:characterization-operator' as ActorId, label: 'Characterization operator', role: 'operator' }
@@ -63,12 +63,12 @@ export const observeProposalFlow = async (): Promise<Record<string, unknown>> =>
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-display-characterization-'))
   const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
     const scene = await registry.create({ preparedId: 'test-plant' })
     await scene.setClock({ paused: true })
-    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const plantId = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id
     const sampleProposals = async () => ((await query(scene, operator, 'world.process-plant.control.proposals', { plantId })).proposals as ReadonlyArray<any>).map(entry => shown(entry.proposal))
     const propose = (input: Record<string, unknown>) => command(scene, agent, 'world.process-plant.control.propose', { plantId, ...input })
 

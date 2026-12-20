@@ -34,7 +34,7 @@
     /** Screens holding each role, when already known; the dialog reads the presence again while open. */
     readonly initialHolders: Readonly<Record<string, number>> | null
     readonly loadHolders: () => Promise<Readonly<Record<string, number>>>
-    /** A role-aware Pack's line saying what a role commands, once its Pack is loaded. */
+    /** A role-aware plugin's line saying what a role commands, once its plugin is loaded. */
     readonly describeCommands: RoleCommandsDescriber | undefined
     readonly apply: (result: RoleDialogResult) => void
     /** Closes without a change; absent when joining, where a role must be chosen. */

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
 import { expression, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec'
 import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
-import { layerIdsMatching } from '../src/core/packs/layer-id-glob.ts'
-import type { PackLiveFeatureState, PackLiveMapLayerSpec } from '../src/core/packs/protocol.ts'
-import type { PackMapTheme } from '../src/core/packs/reference-style.ts'
+import { layerIdsMatching } from '../src/core/plugins/layer-id-glob.ts'
+import type { PluginLiveFeatureState, PluginLiveMapLayerSpec } from '../src/core/plugins/protocol.ts'
+import type { PluginMapTheme } from '../src/core/plugins/reference-style.ts'
 import { gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { gridTripGeneratorCommandKind } from '../src/packs/electric-grid/commands/generator.ts'
 import { gridTripHvdcCommandKind } from '../src/packs/electric-grid/commands/hvdc.ts'
@@ -18,7 +18,7 @@ import { createGridMapStateQuery } from '../src/packs/electric-grid/queries/map-
 import { applyGridCommand } from '../src/packs/electric-grid/runtime/apply-command.ts'
 import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { electricGridPackView } from '../src/packs/electric-grid/ui-pack.ts'
+import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
 import {
   gridAssetItemId,
   gridLiveLayerGroupId,
@@ -31,19 +31,19 @@ import {
 } from '../src/packs/electric-grid/ui/grid-live-layer.ts'
 import { gridMapPalette } from '../src/packs/electric-grid/ui/grid-map-palette.ts'
 import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
-import { featureStateChanges, liveFeatureTileBufferPx, recolorPaintValue } from '../src/ui/map-runtime/pack-live-layer.ts'
+import { featureStateChanges, liveFeatureTileBufferPx, recolorPaintValue } from '../src/ui/map-runtime/plugin-live-layer.ts'
 import { corridorDefinition, corridorModel, steppedGrid } from './fixtures/grid-corridor.ts'
 
-const themes: ReadonlyArray<PackMapTheme> = ['light', 'dark']
+const themes: ReadonlyArray<PluginMapTheme> = ['light', 'dark']
 const at = '2026-01-01T10:00:00.000Z' as IsoTimestamp
-const specs = (theme: PackMapTheme): ReadonlyArray<PackLiveMapLayerSpec> => gridLiveMapLayer.layersFor({ theme })
-const spec = (id: string, theme: PackMapTheme = 'light'): PackLiveMapLayerSpec => specs(theme).find(candidate => candidate.id === id)!
+const specs = (theme: PluginMapTheme): ReadonlyArray<PluginLiveMapLayerSpec> => gridLiveMapLayer.layersFor({ theme })
+const spec = (id: string, theme: PluginMapTheme = 'light'): PluginLiveMapLayerSpec => specs(theme).find(candidate => candidate.id === id)!
 
 const containsToken = (value: unknown, token: string): boolean =>
   value === token || (Array.isArray(value) && value.some(item => containsToken(item, token)))
 
 /** Evaluates one paint property the way MapLibre does, for a feature with properties and feature-state. */
-const paintAt = (layer: PackLiveMapLayerSpec, property: string, zoom: number, properties: Record<string, unknown>, featureState: PackLiveFeatureState): unknown => {
+const paintAt = (layer: PluginLiveMapLayerSpec, property: string, zoom: number, properties: Record<string, unknown>, featureState: PluginLiveFeatureState): unknown => {
   const specification = (latest as unknown as Record<string, Record<string, unknown>>)[`paint_${layer.type}`]![property]
   const compiled = expression.createPropertyExpression(layer.paint[property] as never, specification as never)
   if (compiled.result !== 'success') throw new Error(`${layer.id} ${property}: ${JSON.stringify(compiled.value)}`)
@@ -57,7 +57,7 @@ const isColor = (value: unknown, hex: string): boolean => {
   return Math.abs(color.r - r!) < 0.01 && Math.abs(color.g - g!) < 0.01 && Math.abs(color.b - b!) < 0.01
 }
 
-const branchState = (overrides: Partial<Record<string, number | boolean>> = {}): PackLiveFeatureState =>
+const branchState = (overrides: Partial<Record<string, number | boolean>> = {}): PluginLiveFeatureState =>
   ({ live: true, closed: true, energized: true, loadingBand: 0, flowDir: 1, alarm: false, ...overrides })
 
 describe('Grid live layer: MapLibre layers', () => {
@@ -94,7 +94,7 @@ describe('Grid live layer: MapLibre layers', () => {
         }
       }
     }
-    // Pack artwork is rasterised at 48 px for pixel ratio 2: 24 px at icon-size 1.
+    // Plugin artwork is rasterised at 48 px for pixel ratio 2: 24 px at icon-size 1.
     const iconSize = expression.createPropertyExpression(spec('flow-forward').layout!['icon-size'] as never, (latest as unknown as Record<string, Record<string, unknown>>).layout_symbol!['icon-size'] as never)
     if (iconSize.result !== 'success') throw new Error(JSON.stringify(iconSize.value))
     for (const zoom of [6, 12, 22]) expect((iconSize.value.evaluate({ zoom } as never) as number) * 24 / 2).toBeLessThan(liveFeatureTileBufferPx)
@@ -123,7 +123,7 @@ describe('Grid live layer: MapLibre layers', () => {
     expect([84.9, 85].map(loading => gridLoadingBand(raised, loading))).toEqual([1, 2])
     for (const theme of themes) {
       const line = spec('branch-line', theme)
-      const color = (state: PackLiveFeatureState) => paintAt(line, 'line-color', 8, { kind: 'branch', kv: 420 }, state)
+      const color = (state: PluginLiveFeatureState) => paintAt(line, 'line-color', 8, { kind: 'branch', kv: 420 }, state)
       const expected = theme === 'light'
         ? { normal: '#0f8b8d', watch: '#d99a00', high: '#ea580c', overload: '#d62828', open: '#6b7280', deenergized: '#c3c8cf' }
         : { normal: '#2dd4bf', watch: '#facc15', high: '#fb923c', overload: '#f87171', open: '#9ca3af', deenergized: '#4b5563' }
@@ -157,7 +157,7 @@ describe('Grid live layer: MapLibre layers', () => {
   test('draw HVDC links dashed in their own colour, grey while blocked and red when tripped, with flow arrows', () => {
     for (const theme of themes) {
       const line = spec('hvdc-line', theme)
-      const color = (state: PackLiveFeatureState) => paintAt(line, 'line-color', 6, { kind: 'hvdc' }, { live: true, ...state })
+      const color = (state: PluginLiveFeatureState) => paintAt(line, 'line-color', 6, { kind: 'hvdc' }, { live: true, ...state })
       const expected = theme === 'light' ? { hvdc: '#4338ca', open: '#6b7280', tripped: '#d62828' } : { hvdc: '#a5b4fc', open: '#9ca3af', tripped: '#f87171' }
       expect(isColor(color({}), expected.hvdc)).toBe(true)
       expect(isColor(color({ blocked: true }), expected.open)).toBe(true)
@@ -209,14 +209,14 @@ describe('Grid live layer: MapLibre layers', () => {
     expect(paintAt(loads, 'circle-opacity', 8, { kind: 'load' }, { live: true, shed: 0.4, energized: true })).toBeCloseTo(0.4, 6)
   })
 
-  test('insert as interactive layers whose ids the Pack layer group toggles', () => {
+  test('insert as interactive layers whose ids the plugin layer group toggles', () => {
     const ids = specs('light').map(layer => `live:${gridLiveMapLayer.id}:${encodeURIComponent('norway')}:${layer.id}`)
-    const group = electricGridPackView.presentation.mapLayerGroups!.find(candidate => candidate.id === gridLiveLayerGroupId)!
+    const group = electricGridPluginView.presentation.mapLayerGroups!.find(candidate => candidate.id === gridLiveLayerGroupId)!
     expect(gridLiveMapLayer.layerGroupId).toBe(gridLiveLayerGroupId)
     expect(layerIdsMatching(ids, group.layerIdPattern)).toEqual(ids)
     expect(specs('light').filter(layer => layer.interactive).map(layer => layer.id)).toEqual(['branch-casing', 'branch-line', 'hvdc-casing', 'hvdc-line', 'buses', 'loads', 'generators'])
-    expect(electricGridPackView.presentation.liveMapLayers).toEqual([gridLiveMapLayer])
-    expect(electricGridPackView.presentation.mapLegends).toContain(gridLiveStateLegend)
+    expect(electricGridPluginView.presentation.liveMapLayers).toEqual([gridLiveMapLayer])
+    expect(electricGridPluginView.presentation.mapLegends).toContain(gridLiveStateLegend)
   })
 })
 

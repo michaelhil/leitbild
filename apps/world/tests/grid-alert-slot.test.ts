@@ -63,8 +63,8 @@ describe('grid alerts in the core slot (N4)', () => {
 
   test('returned to normal and unacknowledged stays as `returned`; acknowledging removes it; shelved records leave the slot; each change emits an upsert', () => {
     const run = overloadedCorridor()
-    const object = { id: 'test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) },
-      packData: { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection } } as unknown as OperationalObject
+    const object = { id: 'test-corridor', pluginId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) },
+      pluginData: { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection } } as unknown as OperationalObject
     const objectsById = new Map<ObjectId, OperationalObject>([[object.id, object]])
     const previousKeys = new Map<string, string>()
     const upserts = () => gridProjectionEvents({ objectsById, grids: new Map([[run.grid.definition.gridId, run.grid]]), previousKeys, at: isoAt(run.nowMs()), provenance: { source: 'test' } as unknown as Provenance, history: 'snapshot-only' }).length

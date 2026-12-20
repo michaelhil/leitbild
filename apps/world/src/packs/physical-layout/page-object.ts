@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import type { OperationalObject } from '../../core/model/index.ts'
-import { physicalOverviewFootprintSchema, physicalSceneViewDefaultsSchema } from '../../core/packs/scene.ts'
+import { physicalOverviewFootprintSchema, physicalSceneViewDefaultsSchema } from '../../core/plugins/scene.ts'
 import { physicalSourceSchema } from './native/drafting/source.ts'
 import { explorerBuildingFootprints } from './explorer-footprints.ts'
 import { physicalInspectionFeatureMetres } from './inspection-feature.ts'
-import { physicalLayoutDataSchema, physicalLayoutDataShape, isCurrentPhysicalDesign, physicalLayoutPackId } from './model.ts'
+import { physicalLayoutDataSchema, physicalLayoutDataShape, isCurrentPhysicalDesign, physicalLayoutPluginId } from './model.ts'
 import { physicalLayoutViewDefaults } from './view-defaults.ts'
 
 /**
@@ -38,15 +38,15 @@ const pages = new WeakMap<OperationalObject, OperationalObject>()
 
 /** The page form of a retained layout object. The retained object is validated in full first. */
 export const physicalLayoutPageObject = (object: OperationalObject): OperationalObject => {
-  if (object.packId !== physicalLayoutPackId) throw new Error(`Not a physical layout object: ${object.id}`)
+  if (object.pluginId !== physicalLayoutPluginId) throw new Error(`Not a physical layout object: ${object.id}`)
   const cached = pages.get(object)
   if (cached !== undefined) return cached
-  const { source, bindings: _bindings, coverageEvidence: _evidence, coverage, ...retained } = physicalLayoutDataSchema.parse(object.packData)
+  const { source, bindings: _bindings, coverageEvidence: _evidence, coverage, ...retained } = physicalLayoutDataSchema.parse(object.pluginData)
   const authored = explorerBuildingFootprints(source)
   const footprints = source.northAxis === 'negative-y'
     ? authored.map(footprint => ({ ...footprint, ring: footprint.ring.map(([x, y]): [number, number] => [x, -y]) })) : authored
   const inspectionFeatureMetres = physicalInspectionFeatureMetres(source)
-  const packData = physicalLayoutPageDataSchema.parse({ ...retained, coverage: { representedSubjectIds: coverage.representedSubjectIds }, overview: {
+  const pluginData = physicalLayoutPageDataSchema.parse({ ...retained, coverage: { representedSubjectIds: coverage.representedSubjectIds }, overview: {
     sourceId: source.id,
     levels: source.levels,
     footprints,
@@ -54,11 +54,11 @@ export const physicalLayoutPageObject = (object: OperationalObject): Operational
     viewDefaults: physicalLayoutViewDefaults(source, retained.presentation.layers),
     sourceDependencies: source.sourceDependencies ?? [],
   } })
-  const page = { ...object, packData }
+  const page = { ...object, pluginData }
   pages.set(object, page)
   return page
 }
 
 /** Every layout among `objects` in its page form; other objects as they are. */
 export const physicalLayoutPageObjects = (objects: ReadonlyArray<OperationalObject>): ReadonlyArray<OperationalObject> =>
-  objects.map(object => object.packId === physicalLayoutPackId ? physicalLayoutPageObject(object) : object)
+  objects.map(object => object.pluginId === physicalLayoutPluginId ? physicalLayoutPageObject(object) : object)

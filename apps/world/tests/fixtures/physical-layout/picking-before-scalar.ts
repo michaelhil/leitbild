@@ -1,7 +1,7 @@
 // Source b313507ea, picking.ts SHA-256 6c8aa7685592b2c8feadae7ddf544bfc0111a777f8a3bfa1b62bda09bb48d41f.
 // Frozen pre-scalar picking oracle, never a runtime fallback.
 import type { Vector3 } from '../../../src/ui/map/physical-scene/math.ts'
-import type { PhysicalSceneBounds } from '../../../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../src/core/plugins/scene.ts'
 import type { PhysicalMesh } from '../../../src/ui/map/physical-scene/geometry.ts'
 import { inverse, normalize, rayBox, rayTriangle, subtract, transform } from './ray-math-before-scalar.ts'
 import { createPhysicalSpatialIndex, visitPhysicalSpatialRay, type PhysicalSpatialIndex } from './spatial-index-before-scalar.ts'

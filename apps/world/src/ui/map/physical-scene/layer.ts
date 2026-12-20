@@ -1,12 +1,12 @@
 import type { CustomLayerInterface, Map as MapLibreMap } from 'maplibre-gl'
-import type { PackPhysicalScene } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../../../core/plugins/scene.ts'
 import type { PhysicalMesh } from './geometry.ts'
 import { createPhysicalSceneRenderer } from './renderer.ts'
 import type { PhysicalProjectedPointVisitor, PhysicalSceneHighlight, PhysicalScenePalette, PhysicalSceneView, PhysicalSubjectStyle } from './types.ts'
 import type { Vector3 } from './math.ts'
 import type { PhysicalPreparedGeometry } from './preparation.ts'
 
-export interface PhysicalLayerEntry { readonly scene: PackPhysicalScene; readonly meshes: ReadonlyArray<PhysicalMesh>; readonly asset?: PhysicalPreparedGeometry; readonly view: PhysicalSceneView; readonly status: ReadonlyMap<string, PhysicalSubjectStyle>; readonly scopeId?: string }
+export interface PhysicalLayerEntry { readonly scene: PluginPhysicalScene; readonly meshes: ReadonlyArray<PhysicalMesh>; readonly asset?: PhysicalPreparedGeometry; readonly view: PhysicalSceneView; readonly status: ReadonlyMap<string, PhysicalSubjectStyle>; readonly scopeId?: string }
 export const createPhysicalSceneLayer = (id: string, entries: () => ReadonlyArray<PhysicalLayerEntry>, palette: PhysicalScenePalette, reportError: (error: Error) => void, planFontFamily?: () => string) => {
   let renderer: ReturnType<typeof createPhysicalSceneRenderer> | null = null, gl: WebGL2RenderingContext | null = null
   let mapCanvas: HTMLCanvasElement | null = null

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridPackView } from '../src/packs/electric-grid/ui-pack.ts'
+import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
 import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
 import { createMapLayerRegistry } from '../src/ui/map-runtime/map-layer-registry.ts'
 import { orderedMapStyle, referenceLayerAnchorId } from '../src/ui/map-runtime/reference-layer-order.ts'
@@ -35,10 +35,10 @@ describe('referenceLayerAnchorId', () => {
     const layers = [
       ...leitbildBaseLayers.slice(0, 5),
       { id: 'reference:grid-norway:lines:line', type: 'line', source: 'reference:grid-norway' },
-      { id: 'leitbild-pack-fills', type: 'fill', source: 'leitbild-pack-features' },
+      { id: 'leitbild-plugin-fills', type: 'fill', source: 'leitbild-plugin-features' },
       ...leitbildBaseLayers.slice(5),
     ]
-    expect(referenceLayerAnchorId({ layers, metadata: leitbildBaseMetadata })).toBe('leitbild-pack-fills')
+    expect(referenceLayerAnchorId({ layers, metadata: leitbildBaseMetadata })).toBe('leitbild-plugin-fills')
   })
 
   test('appends on top when nothing must stay above, and refuses a style without base metadata', () => {
@@ -48,15 +48,15 @@ describe('referenceLayerAnchorId', () => {
 })
 
 describe('map layer registry ordering', () => {
-  test('grid layers sit below the first base label and below Pack overlays, whatever the registration order', async () => {
+  test('grid layers sit below the first base label and below plugin overlays, whatever the registration order', async () => {
     const fake = createFakeMapStyle()
-    // A Pack feature overlay that registered before the reference data finished loading.
-    fake.map.addLayer({ id: 'leitbild-pack-fills', type: 'fill', source: 'leitbild-pack-features' } as never, 'poi-emergency')
+    // A plugin feature overlay that registered before the reference data finished loading.
+    fake.map.addLayer({ id: 'leitbild-plugin-fills', type: 'fill', source: 'leitbild-plugin-features' } as never, 'poi-emergency')
     const registration = await withCapabilities(async () => createMapLayerRegistry().registerReferenceLayers({
       map: fake.map,
       styles: [gridNorwayStyle],
       appearance: { theme: 'light' },
-      layerGroups: electricGridPackView.presentation.mapLayerGroups ?? [],
+      layerGroups: electricGridPluginView.presentation.mapLayerGroups ?? [],
       visibility: {},
       onError: message => { throw new Error(`unexpected reference failure: ${message}`) },
       claimErrors: routeMapErrors(fake.map).claimErrors,
@@ -64,7 +64,7 @@ describe('map layer registry ordering', () => {
     const order = layerOrder(fake.layers)
     const gridIndexes = registration.layerIds.map(id => order.indexOf(id))
     expect(gridIndexes.every(index => index >= 0)).toBe(true)
-    expect(Math.max(...gridIndexes)).toBeLessThan(order.indexOf('leitbild-pack-fills'))
+    expect(Math.max(...gridIndexes)).toBeLessThan(order.indexOf('leitbild-plugin-fills'))
     expect(Math.max(...gridIndexes)).toBeLessThan(order.indexOf('poi-emergency'))
     expect(Math.min(...gridIndexes)).toBeGreaterThan(order.indexOf('boundary'))
     expect(registration.layerIds).toEqual(gridNorwayStyle.layersFor({ theme: 'light' }).map(layer => `reference:grid-norway:${layer.id}`))
@@ -82,7 +82,7 @@ describe('map layer registry ordering', () => {
       map: fake.map,
       styles: [gridNorwayStyle],
       appearance: { theme: 'dark' },
-      layerGroups: electricGridPackView.presentation.mapLayerGroups ?? [],
+      layerGroups: electricGridPluginView.presentation.mapLayerGroups ?? [],
       visibility: { 'electric-grid:reference-substations': false },
       onError: message => { throw new Error(`unexpected reference failure: ${message}`) },
       claimErrors: routeMapErrors(fake.map).claimErrors,

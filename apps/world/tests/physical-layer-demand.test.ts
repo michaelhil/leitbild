@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
 import { physicalDesiredMeshLayers, physicalLayerUnion, physicalMeshDemandScene, physicalMeshLayers, physicalViewWithMeshCoverage } from '../src/ui/map/physical-scene/layer-demand.ts'
 import { createPhysicalPreparationPool } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
-const fixture = (): PackPhysicalScene => ({ id:'layer-layout',revision:'immutable',targetObjectId:'plant',anchor:[0,0],bearing:0,bounds:{min:[0,0,0],max:[10,10,4]},levels:[{id:'ground',label:'Ground',elevation:0,cutHeight:2}],
+const fixture = (): PluginPhysicalScene => ({ id:'layer-layout',revision:'immutable',targetObjectId:'plant',anchor:[0,0],bearing:0,bounds:{min:[0,0,0],max:[10,10,4]},levels:[{id:'ground',label:'Ground',elevation:0,cutHeight:2}],
  layers:[{id:'pipes',label:'Pipes',defaultVisible:false},{id:'power',label:'Power',defaultVisible:true},{id:'labels',label:'Labels',defaultVisible:true}],
  objects:['machine','hidden-pipe','visible-power'].map((id,index)=>({id,label:id,kind:'equipment',levelId:'ground',subjectIds:[`graph/${id}`],positions:[index*2,0,.2,index*2+1,0,.2,index*2,1,.2],edgePolicy:'none',...(index?{layerId:index===1?'pipes':'power'}:{})})) })
 

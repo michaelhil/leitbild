@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idSchema, objectIdSchema, type IsoTimestamp } from '../../../core/model/index.ts'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { evaluateProcessPlantAssessments } from '../assessments.ts'
 import { processPlantControlWritePayloadSchema } from '../commands.ts'
 import { rejectCapabilityInput, rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
@@ -61,7 +61,7 @@ export const controlsListQuerySchema = z.object({
 })
 
 export const answerProcessPlantControlQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   readonly simulationTime?: IsoTimestamp
 }): unknown | undefined => {

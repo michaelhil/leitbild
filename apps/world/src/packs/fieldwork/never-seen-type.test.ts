@@ -16,7 +16,7 @@ import { openViewer } from './viewer.ts'
 /**
  * A unit type, template, service, load class, priority and lexicon no code
  * has ever seen, from configuration alone, driven through every read model
- * and the order: nothing in the Pack names any of them.
+ * and the order: nothing in the plugin names any of them.
  */
 
 const config = fieldworkConfigSchema.parse(fixture)

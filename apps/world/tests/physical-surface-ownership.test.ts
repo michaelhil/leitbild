@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { visiblePhysicalSurfaceOwners } from '../src/ui/map/physical-scene/surface-ownership.ts'
 import { pickPhysicalMesh } from '../src/ui/map/physical-scene/picking.ts'
@@ -8,8 +8,8 @@ import { projectPhysicalPlan } from '../src/ui/map/physical-scene/plan-projectio
 import { inverse, localMercatorMatrix } from '../src/ui/map/physical-scene/math.ts'
 const identity = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 const quad = (id: string, x0: number, y0: number, x1: number, y1: number, z = 0, reverse = false): PhysicalSceneObject => ({ id, label: id, kind: 'context', levelId: 'site', subjectIds: [], edgePolicy: 'none', positions: reverse ? [x0,y0,z,x1,y0,z,x0,y1,z,x1,y0,z,x1,y1,z,x0,y1,z] : [x0,y0,z,x1,y0,z,x1,y1,z,x0,y0,z,x1,y1,z,x0,y1,z] })
-const source = (objects: PhysicalSceneObject[]): PackPhysicalScene => ({ id: 'surface', revision: 'r', targetObjectId: 'owner', anchor: [0,0], bearing: 0, bounds: { min: [-1,-1,-1], max: [1,1,1] }, levels: [{id:'ground',label:'Ground',elevation:0,cutHeight:1}], objects })
-const prepared = (value: PackPhysicalScene) => preparePhysicalGeometry(value,{...defaultPhysicalSceneView(value.levels),mode:'3d',levelId:'all'},'surface')
+const source = (objects: PhysicalSceneObject[]): PluginPhysicalScene => ({ id: 'surface', revision: 'r', targetObjectId: 'owner', anchor: [0,0], bearing: 0, bounds: { min: [-1,-1,-1], max: [1,1,1] }, levels: [{id:'ground',label:'Ground',elevation:0,cutHeight:1}], objects })
+const prepared = (value: PluginPhysicalScene) => preparePhysicalGeometry(value,{...defaultPhysicalSceneView(value.levels),mode:'3d',levelId:'all'},'surface')
 const pick = (meshes: ReturnType<typeof prepared>['meshes'], x: number, y: number) => pickPhysicalMesh([{drawingId:'surface',meshes,matrix:identity}],{x:(x+1)*100,y:(1-y)*100},200,200)?.mesh.object.id
 const area = (meshes: ReturnType<typeof prepared>['meshes'], id: string) => meshes.filter(mesh=>mesh.object.id===id).reduce((sum,mesh)=>{for(let at=0;at<mesh.vertices.length;at+=21){const v=mesh.vertices;sum+=Math.abs((v[at+7]!-v[at]!)*(v[at+15]!-v[at+1]!)-(v[at+14]!-v[at]!)*(v[at+8]!-v[at+1]!))/2}return sum},0)
 

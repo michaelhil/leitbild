@@ -4,7 +4,7 @@ import { canInspectProcedureBranchCheck, readProcedureChecks } from '../src/feat
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { composeProcedureStepView, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
 import { prepareProcedureCommand, type ProcedureCommitContext } from '../src/features/procedures/run-state.ts'
-import type { ProcedureObservationPort, ProcedureTagValue } from '../src/features/procedures/pack-observations.ts'
+import type { ProcedureObservationPort, ProcedureTagValue } from '../src/features/procedures/plugin-observations.ts'
 import { procedureTestRun, procedureTestSource } from './procedure-fixtures.ts'
 
 const time = isoTimestampSchema.parse('2026-11-08T08:00:10.000Z')

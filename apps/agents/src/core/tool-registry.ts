@@ -35,10 +35,10 @@ export const createToolRegistry = (): ToolRegistry => {
     },
     registerWithSource,
     unregister: (name: string): boolean => entries.delete(name),
-    unregisterByPack: (pack: string): ReadonlyArray<string> => {
+    unregisterByPlugin: (plugin: string): ReadonlyArray<string> => {
       const removed: string[] = []
       for (const [key, entry] of entries) {
-        if (entry.source.kind === 'pack-owned' && entry.source.pack === pack) {
+        if (entry.source.kind === 'plugin-owned' && entry.source.plugin === plugin) {
           entries.delete(key)
           removed.push(key)
         }
@@ -55,13 +55,13 @@ export const createToolRegistry = (): ToolRegistry => {
 
 // Overlay registry — used by per-Workspace runtimes to register Room/Team-bound
 // built-ins on top of the process-shared
-// registry that holds external tools, skills, packs, and MCP tools.
+// registry that holds external tools, skills, plugins, and MCP tools.
 //
 // Lookup falls through: own map → parent. Mutations stay in the overlay
 // (writes to parent are intentional admin paths via shared registration in
 // bootstrap, not via per-Workspace code). list() / listEntries() merge.
 //
-// `unregisterByPack` and `unregister` only touch the overlay; pack tools
+// `unregisterByPlugin` and `unregister` only touch the overlay; plugin tools
 // live in the shared parent and the install/uninstall flow mutates parent
 // directly via its own reference.
 export const createOverlayToolRegistry = (parent: ToolRegistry): ToolRegistry => {
@@ -72,7 +72,7 @@ export const createOverlayToolRegistry = (parent: ToolRegistry): ToolRegistry =>
     registerAll: own.registerAll,
     registerWithSource: own.registerWithSource,
     unregister: own.unregister,
-    unregisterByPack: own.unregisterByPack,
+    unregisterByPlugin: own.unregisterByPlugin,
     get: (name) => own.get(name) ?? parent.get(name),
     getEntry: (name) => own.getEntry(name) ?? parent.getEntry(name),
     has: (name) => own.has(name) || parent.has(name),

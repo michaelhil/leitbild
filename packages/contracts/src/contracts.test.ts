@@ -4,13 +4,13 @@ import {
   moduleDefinitionDescriptorSchema,
   moduleResourceDescriptorSchema,
   newWorkspaceId,
-  packDescriptorSchema,
+  pluginDescriptorSchema,
   workspaceSubjectFocusMessageSchema,
 } from './index.ts'
 
-describe('pack contracts', () => {
+describe('plugin contracts', () => {
   test('rejects self-dependencies and duplicate contributions', () => {
-    expect(() => packDescriptorSchema.parse({
+    expect(() => pluginDescriptorSchema.parse({
       schemaVersion: '1.0.0',
       id: 'weather',
       moduleId: 'world',
@@ -95,7 +95,7 @@ describe('Inspection View contracts', () => {
       },
       title: definition.title,
       observedAt: new Date().toISOString(),
-      sections: [{ id: 'configuration', title: 'Configuration', data: { packs: ['weather'] } }],
+      sections: [{ id: 'configuration', title: 'Configuration', data: { plugins: ['weather'] } }],
     }
     expect(inspectionViewSchema.parse(view).sections).toHaveLength(1)
     expect(() => inspectionViewSchema.parse({ ...view, sections: [...view.sections, view.sections[0]] }))

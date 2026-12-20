@@ -276,7 +276,7 @@ describe('Workspace progressive-discovery tools', () => {
     } })
   })
 
-  test('finds Pack-owned vocabulary without exposing search metadata as authority', async () => {
+  test('finds plugin-owned vocabulary without exposing search metadata as authority', async () => {
     const [explore] = makeTools({ kind: 'resource', resource: scene })
     const result = await explore!.execute({
       view: 'operations', target: sceneTarget, queries: ['trip unit 2 RCPs'],
@@ -335,12 +335,12 @@ describe('Workspace progressive-discovery tools', () => {
     expect(await explore!.execute({ view: 'all' }, context)).toMatchObject({ success: false, error: expect.stringContaining('invalid_tool_input') })
   })
 
-  // A Pack's many operations share the words of its namespace: World's
+  // A plugin's many operations share the words of its namespace: World's
   // process-plant ids all read world, process, plant.
-  const packCatalogTools = () => {
+  const pluginCatalogTools = () => {
     const nouns = ['plants', 'signals', 'alarms', 'controls', 'components', 'actions', 'credibility', 'catalog', 'graph', 'display', 'assessments', 'conditions']
     const verbs = ['list', 'search', 'read', 'evaluate', 'compose', 'view', 'propose']
-    const packOperations = nouns.flatMap(noun => verbs.map(verb => ({
+    const pluginOperations = nouns.flatMap(noun => verbs.map(verb => ({
       id: capabilityIdSchema.parse(`world.process-plant.${noun}.${verb}`), moduleId, kind: 'query' as const,
       scope: { kind: 'resource' as const, resourceType: scene.type },
       title: `${noun} · ${verb}`, description: `Process Plant ${noun}: ${verb} them for one Plant of the scene.`,
@@ -356,12 +356,12 @@ describe('Workspace progressive-discovery tools', () => {
         const path = new URL(String(input)).pathname
         if (path.endsWith('/capabilities')) {
           const body = await response.json() as { capabilities: unknown[] }
-          body.capabilities.push(...packOperations)
+          body.capabilities.push(...pluginOperations)
           return Response.json(body)
         }
         if (path.endsWith('/resources')) {
           const body = await response.json() as { resources: Array<{ ref: typeof scene; capabilityIds: string[] }> }
-          body.resources[0]!.capabilityIds.push(...packOperations.map(operation => operation.id))
+          body.resources[0]!.capabilityIds.push(...pluginOperations.map(operation => operation.id))
           return Response.json(body)
         }
         return response
@@ -372,7 +372,7 @@ describe('Workspace progressive-discovery tools', () => {
     (result.data as { operations: Array<{ operationId: string }> }).operations.map(operation => operation.operationId)
 
   test('an operation id passed as a query is that exact operation, never its namespace words matched against every operation', async () => {
-    const [explore] = packCatalogTools()
+    const [explore] = pluginCatalogTools()
     const ids = ['world.process-plant.plants.list', 'world.process-plant.signals.search', 'world.process-plant.signals.read', 'world.process-plant.display.compose', 'world.process-plant.assessments.evaluate']
     const result = await explore!.execute({ view: 'operations', queries: ids, includeInputSchema: true }, context)
     expect(result).toMatchObject({ success: true, data: { total: 5, returned: 5, hasMore: false } })
@@ -383,14 +383,14 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('an exact id this Room cannot reach is named, not answered with a word search', async () => {
-    const [explore] = packCatalogTools()
+    const [explore] = pluginCatalogTools()
     const result = await explore!.execute({ view: 'operations', queries: ['world.process-plant.plant.list', 'world.process-plant.signals.read'] }, context)
     expect(result).toMatchObject({ success: true, data: { total: 1, unavailableOperationIds: ['world.process-plant.plant.list'] } })
     expect(operationIdsOf(result)).toEqual(['world.process-plant.signals.read'])
   })
 
   test('each plain-language query gets its best match first, by the words that tell operations apart', async () => {
-    const [explore] = packCatalogTools()
+    const [explore] = pluginCatalogTools()
     // Namespace words every operation shares rank nothing; the page takes
     // every query's best match before any query's second best.
     const result = await explore!.execute({ view: 'operations', queries: ['world process plant plants list', 'world process plant signals search', 'process plant display compose'], limit: 3 }, context)
@@ -399,7 +399,7 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('a page carrying schemas holds a focused search by default, and always every exact id asked for', async () => {
-    const [explore] = packCatalogTools()
+    const [explore] = pluginCatalogTools()
     const focused = await explore!.execute({ view: 'operations', queries: ['process plant signals'], includeInputSchema: true }, context)
     expect(focused).toMatchObject({ success: true, data: { returned: 5, hasMore: true } })
     const compact = await explore!.execute({ view: 'operations', queries: ['process plant signals'] }, context)
@@ -836,7 +836,7 @@ describe('Workspace progressive-discovery tools', () => {
   test('never discovers or invokes the Agents People Capabilities, which serve humans through the Host UI', async () => {
     const agents = moduleIdSchema.parse('agents')
     const peopleSend = capabilityIdSchema.parse('agents.people.message.send')
-    const packsList = capabilityIdSchema.parse('agents.packs.list')
+    const pluginsList = capabilityIdSchema.parse('agents.plugins.list')
     const requests: Request[] = []
     const base = catalogFetch(requests)
     const [explore, call] = createWorkspaceCapabilityTools({
@@ -848,13 +848,13 @@ describe('Workspace progressive-discovery tools', () => {
         body.modules.push({ moduleId: agents, status: 'ready' })
         body.capabilities.push(
           { id: peopleSend, moduleId: agents, kind: 'command', scope: { kind: 'workspace' }, title: 'Send a direct message', description: 'Sends a text message to another Person.', risk: 'write', idempotent: false, acceptsIdempotencyKey: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
-          { id: packsList, moduleId: agents, kind: 'query', scope: { kind: 'workspace' }, title: 'List installed Agent Packs', description: 'Lists Packs.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+          { id: pluginsList, moduleId: agents, kind: 'query', scope: { kind: 'workspace' }, title: 'List installed Agent plugins', description: 'Lists plugins.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
         )
         return Response.json(body)
       }) as typeof fetch,
     })
     const browsed = await explore!.execute({ view: 'operations', moduleId: 'agents', limit: 100 }, context)
-    expect(browsed).toMatchObject({ success: true, data: { operations: [{ operationId: packsList }] } })
+    expect(browsed).toMatchObject({ success: true, data: { operations: [{ operationId: pluginsList }] } })
     expect(JSON.stringify(browsed)).not.toContain('agents.people.')
     expect(await explore!.execute({ view: 'operations', operationIds: [peopleSend], queries: ['send direct message person'] }, context))
       .toMatchObject({ success: true, data: { operations: [] } })

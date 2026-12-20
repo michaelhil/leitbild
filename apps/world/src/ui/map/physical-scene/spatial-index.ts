@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import { rayBoxCoordinates, type Vector3 } from './math.ts'
 
 /** Packed transferable hierarchy: ray SAH and atomic overlap leaves, without a feature/object admission cap. */

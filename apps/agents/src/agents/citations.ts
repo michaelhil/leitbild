@@ -4,8 +4,8 @@
 // World returns a card with every display it composes: lines of key, label and
 // reading, each with the numbers its reading shows at their typed precision
 // and the limits declared for it. The answer cites a line by its key (⟦k3⟧).
-// This is guard v3 (T10 round 3, R41) with pack-neutral naming (P2 E0): only
-// the card's own labels and language words name a part, never a pack's words.
+// This is guard v3 (T10 round 3, R41) with plugin-neutral naming (P2 E0): only
+// the card's own labels and language words name a part, never a plugin's words.
 //
 // A number answers to the nearer key group before or after it within its unit
 // (a table cell, else a clause), one key per number: a group of n keys answers

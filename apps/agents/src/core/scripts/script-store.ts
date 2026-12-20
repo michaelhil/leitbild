@@ -46,18 +46,18 @@ export interface ScriptStoreInit {
   // reload. Bundled examples live here. Collisions across any source
   // directory throw — operator-visible, not silently shadowed.
   readonly extraSourceDirs?: ReadonlyArray<string>
-  // Per-pack scripts/ directories. Each loaded Script is tagged with
-  // `pack: <namespace>` so the script-runner can gate firing by
-  // room.activePacks. Collisions follow the same rule (throw) — a pack
+  // Per-plugin scripts/ directories. Each loaded Script is tagged with
+  // `plugin: <namespace>` so the script-runner can gate firing by
+  // room.activePlugins. Collisions follow the same rule (throw) — a plugin
   // can't shadow a user script with a same-named one.
   //
-  // Resolved per reload (not init) so that install_pack / uninstall_pack
+  // Resolved per reload (not init) so that install_plugin / uninstall_plugin
   // followed by a reload picks up changes without rebuilding the store.
-  readonly resolvePackDirs?: () => Promise<ReadonlyArray<{ readonly pack: string; readonly dir: string }>>
+  readonly resolvePluginDirs?: () => Promise<ReadonlyArray<{ readonly plugin: string; readonly dir: string }>>
 }
 
 export const createScriptStore = (init: ScriptStoreInit): ScriptStore => {
-  const { baseDir, extraSourceDirs = [], resolvePackDirs } = init
+  const { baseDir, extraSourceDirs = [], resolvePluginDirs } = init
   const scripts = new Map<string, Script>()
   const listeners = new Set<() => void>()
 
@@ -82,7 +82,7 @@ export const createScriptStore = (init: ScriptStoreInit): ScriptStore => {
     const seenAt = new Map<string, string>()
     const merged = new Map<string, Script>()
 
-    const ingest = async (dir: string, pack?: string): Promise<void> => {
+    const ingest = async (dir: string, plugin?: string): Promise<void> => {
       const loaded = await scanScriptDir(dir)
       for (const { script, sourcePath } of loaded) {
         const prior = seenAt.get(script.name)
@@ -93,18 +93,18 @@ export const createScriptStore = (init: ScriptStoreInit): ScriptStore => {
           )
         }
         seenAt.set(script.name, sourcePath)
-        // Tag Pack-owned scripts. Authored and bundled-example scripts
+        // Tag plugin-owned scripts. Authored and bundled-example scripts
         // come from baseDir / extraSourceDirs
-        // and have undefined Pack ownership, so activation does not gate them.
-        merged.set(script.name, pack ? { ...script, pack } : script)
+        // and have undefined plugin ownership, so activation does not gate them.
+        merged.set(script.name, plugin ? { ...script, plugin } : script)
       }
     }
 
     await ingest(baseDir)
     for (const extra of extraSourceDirs) await ingest(extra)
-    if (resolvePackDirs) {
-      const packDirs = await resolvePackDirs()
-      for (const { pack, dir } of packDirs) await ingest(dir, pack)
+    if (resolvePluginDirs) {
+      const pluginDirs = await resolvePluginDirs()
+      for (const { plugin, dir } of pluginDirs) await ingest(dir, plugin)
     }
 
     scripts.clear()

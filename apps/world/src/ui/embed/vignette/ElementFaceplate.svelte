@@ -10,8 +10,8 @@
 
   /** One active inspection, with the same card/read model as flow and map hosts.
    * The parent keys this component by exact scene, owner and element identity. */
-  let { sceneId, objectId, packId, elementId, name, title, context = [], alerts, frozen, opening, zoom, room, anchor, item, onclose, ondetail, oninspect, onsize, maxWidth, showHistory = true }: {
-    sceneId: SceneId; objectId: string; packId: string; elementId: string; name: string; title: string
+  let { sceneId, objectId, pluginId, elementId, name, title, context = [], alerts, frozen, opening, zoom, room, anchor, item, onclose, ondetail, oninspect, onsize, maxWidth, showHistory = true }: {
+    sceneId: SceneId; objectId: string; pluginId: string; elementId: string; name: string; title: string
     /** Complete owner alert rows, as supplied by topology and layout owner reads. */
     alerts: ReadonlyArray<AlertRow>; frozen: boolean; opening: DisplayOpening | null; zoom: number; room: Box; anchor: Box | null
     context?: ReadonlyArray<{ readonly label: string; readonly value: string }>
@@ -51,7 +51,7 @@
 
 <div bind:this={root}>
   <!-- This host has one active inspection and no monitoring-overlay canvas. -->
-  <Faceplate {sceneId} {objectId} {packId} {elementId} {name} word={null} {title} context={reason === null ? context : [...context, { label: 'Data status', value: reason }]} {readings} {alerts} alertElements={[elementId]} group={false}
+  <Faceplate {sceneId} {objectId} {pluginId} {elementId} {name} word={null} {title} context={reason === null ? context : [...context, { label: 'Data status', value: reason }]} {readings} {alerts} alertElements={[elementId]} group={false}
     related={devices.length === 0 ? null : { heading: 'Devices', entries: devices.map(device => ({ element: device.id, name: device.shortLabel ?? device.label })) }}
     {anchor} at={null} avoid={[]} {zoom} {room} frozen={doubtful} {opening} pending={false} canPin={false} maxWidth={Math.min(maxWidth ?? Infinity, Math.max(0, room.width * zoom - 2 * FACEPLATE_MARGIN))} {showHistory}
     {onclose} {ondetail} onfaceplate={oninspect}

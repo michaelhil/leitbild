@@ -3,11 +3,11 @@
 // (core/scenes/words.ts); what is wrong with a plant's settings taken together; and what a plant can be told. All of it is
 // read from the plugin's catalog, its actions and the plants its reference model makes; nothing is written down twice.
 import { z } from 'zod'
-import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
+import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { pwrReferenceParametersSchema } from './assembly/pwr-reference-assembly.ts'
 import { processPlantActions } from './actions.ts'
 import { processPlantAiOperationSchema, processPlantCoolingWaterSchema, processPlantStartOverridesSchema } from './config.ts'
-import { processPlantPackId } from './model.ts'
+import { processPlantPluginId } from './model.ts'
 import { compileProcessPlant } from './plant-compiler.ts'
 import {
   processPlantDefinitionCatalog,
@@ -50,7 +50,7 @@ const readPlant = () => {
   const variables = new Map(Array.from({ length: high - low + 1 }, (_, i) => [low + i, writable(low + i)] as const))
   const catalog = processPlantDefinitionCatalog()
   const ofModel = (entries: ReadonlyArray<{ readonly id: string; readonly compatibleModelRefs: ReadonlyArray<string> }>) =>
-    z.enum(entries.filter(entry => entry.compatibleModelRefs.includes(processPlantPwrReferenceModelRef)).map(entry => entry.id.slice(processPlantPackId.length + 1)))
+    z.enum(entries.filter(entry => entry.compatibleModelRefs.includes(processPlantPwrReferenceModelRef)).map(entry => entry.id.slice(processPlantPluginId.length + 1)))
   const own = {
     loops: pwrReferenceParametersSchema.shape.loopCount.describe('Primary loops, a whole number; a plant of each count has variables of its own'),
     start: ofModel(catalog.operatingPoints).describe('Operating point it starts at'),
@@ -68,12 +68,12 @@ let read: ReturnType<typeof readPlant> | undefined
 const plant = () => read ??= readPlant()
 
 /** The role it plays, with the schema it checks a plant with, made when the form is first read. */
-export const processPlantPlays: Readonly<Record<string, PackRole>> = {
+export const processPlantPlays: Readonly<Record<string, PluginRole>> = {
   [PLANT]: { as: 'plant', at: true, get settings() { return plant().settings } },
 }
 
-/** The process-plant plugin's other answers (WorldPack.answers). */
-export const processPlantAnswers: PackAnswers = {
+/** The process-plant plugin's other answers (WorldPlugin.answers). */
+export const processPlantAnswers: PluginAnswers = {
   // Its loops (in force: the component's, unless the scene sets them) are a whole number, and each variable it sets is one
   // of a plant of its own loops.
   whole: (_, set, roles) => {

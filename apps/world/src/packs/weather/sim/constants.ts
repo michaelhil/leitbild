@@ -1,6 +1,6 @@
-import type { AdapterId, PackId } from '../../../core/model/index.ts'
-import { weatherPackId } from '../model.ts'
+import type { AdapterId, PluginId } from '../../../core/model/index.ts'
+import { weatherPluginId } from '../model.ts'
 
 export const weatherSimRuntimeId = 'weather.local'
 export const weatherSimAdapterId = 'adapter:weather.local' as AdapterId
-export const weatherSimPackId = weatherPackId as PackId
+export const weatherSimPluginId = weatherPluginId as PluginId

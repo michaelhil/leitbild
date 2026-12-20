@@ -1,10 +1,10 @@
 /**
- * Reads Pack observation content as the caller (architecture A1), the way
- * procedure observations do: every call runs the Pack's system-audience
+ * Reads plugin observation content as the caller (architecture A1), the way
+ * procedure observations do: every call runs the plugin's system-audience
  * Capability through the scene's gates, so the caller's role and viewer
  * apply. The scene's output parse is the core schema itself (assembly
  * accepts only those instances). Validated declarations and topology are
- * cached per scene by revision; a warm call still passes the gates and the Pack
+ * cached per scene by revision; a warm call still passes the gates and the plugin
  * answers `unchanged`.
  */
 import type { z } from 'zod'
@@ -13,7 +13,7 @@ import type { ObjectId, OperationalObject } from '../../../core/model/index.ts'
 import { OBSERVATION_READ_REFS, type ObservationDeclaration, type observationShapes } from '../../../core/observation/capabilities.ts'
 import type { Observation } from '../../../core/observation/model.ts'
 import type { TopologyGraph } from '../../../core/observation/topology.ts'
-import type { PackObservationContribution, WorldPack } from '../../../core/packs/protocol.ts'
+import type { PluginObservationContribution, WorldPlugin } from '../../../core/plugins/protocol.ts'
 import { isRoleGateRefusal } from '../../../core/scenes/role-gates.ts'
 
 /** `unknown_object`, `not_observed`, or the scene's role-gate code (e.g. `ai_role_scene_unsupported`, `role_view_not_supported`). */
@@ -21,7 +21,7 @@ export interface ObservationRefusal {
   readonly objectId: ObjectId
   readonly refused: { readonly code: string; readonly message: string }
 }
-/** An object's lead: the first `count` values it leads with now, as its Pack ranks them. */
+/** An object's lead: the first `count` values it leads with now, as its plugin ranks them. */
 export interface LeadAsk { readonly objectId: ObjectId; readonly count: number }
 /** Values by ref and objects' leads, read together: each object is asked once, its refs and its lead in one call. */
 export interface ObservationReadRequest {
@@ -44,12 +44,12 @@ export interface ObservationPort {
   readonly topology: (objectId: ObjectId) => Promise<TopologyGraph | ObservationRefusal>
 }
 
-/** The Pack's observation contribution for an object in one of its declared categories. */
-export const observationProviderFor = (packs: ReadonlyArray<WorldPack>) => (object: OperationalObject): PackObservationContribution | undefined => {
-  const pack = packs.find(candidate => candidate.descriptor.id === object.packId)
-  const observation = pack?.observation
+/** The plugin's observation contribution for an object in one of its declared categories. */
+export const observationProviderFor = (plugins: ReadonlyArray<WorldPlugin>) => (object: OperationalObject): PluginObservationContribution | undefined => {
+  const plugin = plugins.find(candidate => candidate.descriptor.id === object.pluginId)
+  const observation = plugin?.observation
   if (!observation) return undefined
-  return pack.presentation.categories.some(category => observation.categories.includes(category.id) && category.matches(object)) ? observation : undefined
+  return plugin.presentation.categories.some(category => observation.categories.includes(category.id) && category.matches(object)) ? observation : undefined
 }
 
 const cacheLimit = 256
@@ -70,13 +70,13 @@ const isRefusal = (value: unknown): value is ObservationRefusal => typeof value 
 
 export const createObservationPort = (config: {
   readonly object: (objectId: ObjectId) => OperationalObject | undefined
-  readonly provider: (object: OperationalObject) => PackObservationContribution | undefined
+  readonly provider: (object: OperationalObject) => PluginObservationContribution | undefined
   /** Invokes a system-audience Capability as the caller, through the scene's gates. */
   readonly query: (capabilityId: string, input: unknown) => Promise<unknown>
   readonly cache: ObservationCache
 }): ObservationPort => {
   const refusal = (objectId: ObjectId, code: string, message: string): ObservationRefusal => ({ objectId, refused: { code, message } })
-  const observed = (objectId: ObjectId): { readonly object: OperationalObject; readonly provider: PackObservationContribution } | ObservationRefusal => {
+  const observed = (objectId: ObjectId): { readonly object: OperationalObject; readonly provider: PluginObservationContribution } | ObservationRefusal => {
     const object = config.object(objectId)
     if (!object) return refusal(objectId, 'unknown_object', `No object ${objectId} in this scene`)
     const provider = config.provider(object)
@@ -171,16 +171,16 @@ export const createObservationPort = (config: {
         if (cached?.revision !== outcome.revision) throw new Error(`${topology.capability} answered unchanged for a revision World does not hold: ${objectId} ${outcome.revision}`)
         return cached
       }
-      if (outcome.family !== topology.family) throw new Error(`${topology.capability} drew a ${outcome.family} graph; the Pack declares ${topology.family}`)
+      if (outcome.family !== topology.family) throw new Error(`${topology.capability} drew a ${outcome.family} graph; the plugin declares ${topology.family}`)
       return remember(config.cache.topology, objectId, outcome)
     },
   }
 }
 
 /**
- * The port one request reads through (a sample, a compose, one Capability call): it asks the Packs for each
+ * The port one request reads through (a sample, a compose, one Capability call): it asks the plugins for each
  * declaration, topology, lead and value once, so every view of the request sees one answer, read at one instant, and
- * each Pack query, which reads the scene where it stands, is made once. A sample reads its views' values and its lead
+ * each plugin query, which reads the scene where it stands, is made once. A sample reads its views' values and its lead
  * requests' in one read (R1 perf), and whatever reads them again later in the request is answered from it.
  */
 export const requestPort = (port: ObservationPort): ObservationPort => {
@@ -205,7 +205,7 @@ export const requestPort = (port: ObservationPort): ObservationPort => {
       return answers
     },
     read: async request => {
-      // Only what the request has not read yet goes to the Packs, in one read; the answer keeps the order asked.
+      // Only what the request has not read yet goes to the plugins, in one read; the answer keeps the order asked.
       const asked = [...new Set(request.refs ?? [])]
       const fresh = asked.filter(ref => !readings.has(ref) && !unread.has(ref) && !refusals.has(refObjectId(ref)))
       const freshLeads = [...new Map((request.leads ?? []).filter(lead => !leads.has(leadKey(lead))).map(lead => [leadKey(lead), lead] as const)).values()]

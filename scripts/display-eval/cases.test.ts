@@ -69,12 +69,12 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
   })
 
   test('a realtime scene sends no advance: its minutes are played, not fast-forwarded', () => {
-    expect(sceneRequests({ scene: 'fixture:integrated-all-packs', setup: [], advanceMinutes: 2, pace: 'realtime' })).toEqual([])
+    expect(sceneRequests({ scene: 'fixture:integrated-all-plugins', setup: [], advanceMinutes: 2, pace: 'realtime' })).toEqual([])
     expect(sceneRequests({ scene: 'halden-normal-operation', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.scene.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
   })
 
   test('a fixture scene is read beside the World tests; a bundled id is not a fixture, and an unknown one is refused', async () => {
-    expect((await fixtureScene('fixture:integrated-all-packs'))?.arranged.id).toBe('integrated-all-packs')
+    expect((await fixtureScene('fixture:integrated-all-plugins'))?.arranged.id).toBe('integrated-all-plugins')
     expect(await fixtureScene('halden-normal-operation')).toBeNull()
     await expect(fixtureScene('fixture:no-such-scene')).rejects.toThrow('there is no such scene beside the World tests')
   })

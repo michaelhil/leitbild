@@ -17,7 +17,7 @@
 import { readStoredScene, type StoredScene } from '../../apps/world/src/core/scenes/stored.ts'
 import type { DashboardExpectation } from './dashboard-checks.ts'
 
-/** A pack-qualified invocation on the case's scene copy: a Capability of the scene and its input. */
+/** A plugin-qualified invocation on the case's scene copy: a Capability of the scene and its input. */
 export interface SetupStep {
   readonly operationId: string
   readonly input: Record<string, unknown>
@@ -95,7 +95,7 @@ export interface EvidenceKey {
   readonly kind: 'signal' | 'claim' | 'absence'
   readonly rationale: string
   readonly status: typeof KEY_STATUS
-  /** P1+ keys need the parameterised probe or cross-pack views and are not scored before them. */
+  /** P1+ keys need the parameterised probe or cross-plugin views and are not scored before them. */
   readonly use: 'P0' | 'P1+'
   /** A signal key's names (tags or paths). Without them the names are read from `key` (the hold-out writes them inline). */
   readonly signals?: ReadonlyArray<string>

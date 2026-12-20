@@ -64,7 +64,7 @@ export const historianSampleBudget = (maxBytes: number): number => Math.floor((m
  * trend readings call steady, and coarser than solver jitter (a median 1.2e-6
  * relative change per tick on Halden). Numbers that cross or sit at zero store
  * on any change. On Halden it stores 22 % of the samples offered (exact change
- * alone: 99 %; the Pack already drops exact repeats).
+ * alone: 99 %; the plugin already drops exact repeats).
  */
 export const sampleHoldMs = 30_000
 export const relativeDeadband = 1e-5

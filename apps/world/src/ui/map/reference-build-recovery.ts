@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { PackMapAppearance, PackReferenceDatasetStyle } from '../../core/packs/reference-style.ts'
+import type { PluginMapAppearance, PluginReferenceDatasetStyle } from '../../core/plugins/reference-style.ts'
 import type { MapErrorClaim } from '../map-runtime/types.ts'
 import {
   buildReferenceDatasetLayers,
@@ -10,7 +10,7 @@ import {
 // A reference tile answered 409 names a build the server no longer serves: the
 // release was promoted while this map was open. The map then re-reads the
 // published datasets once per superseded build and swaps the dataset's source to
-// the published build, re-adding the Pack's layers in place with their current
+// the published build, re-adding the plugin's layers in place with their current
 // visibility. When the datasets cannot be read, no longer publish the dataset, or
 // still publish the refused build, the dataset's layers and source are removed
 // and the failure reported, so tiles of a superseded build never stay on screen.
@@ -23,12 +23,12 @@ export interface RecoverableReferenceDataset {
   readonly sourceId: string
   readonly buildId: string
   readonly layerIds: ReadonlyArray<string>
-  readonly style: PackReferenceDatasetStyle
+  readonly style: PluginReferenceDatasetStyle
 }
 
 export interface ReferenceBuildRecoveryConfig {
   readonly map: MapLibreMap
-  readonly appearance: PackMapAppearance
+  readonly appearance: PluginMapAppearance
   readonly datasets: ReadonlyArray<RecoverableReferenceDataset>
   /** The map's error routing (`MapRuntimeHandle.claimErrors`). */
   readonly claimErrors: (claim: MapErrorClaim) => () => void
@@ -75,7 +75,7 @@ const replaceDatasetSource = (map: MapLibreMap, dataset: RecoverableReferenceDat
   for (const layer of built.layers) {
     const kept = visibility.get(layer.id)
     const spec = kept === 'none' || kept === 'visible' ? { ...layer, layout: { ...layer.layout, visibility: kept } } : layer
-    // Pack specs are validated MapLibre JSON; their loose records do not satisfy MapLibre's per-type unions statically.
+    // Plugin specs are validated MapLibre JSON; their loose records do not satisfy MapLibre's per-type unions statically.
     map.addLayer(spec as unknown as Parameters<MapLibreMap['addLayer']>[0], anchor)
   }
 }

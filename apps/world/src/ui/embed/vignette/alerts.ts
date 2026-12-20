@@ -123,7 +123,7 @@ type AlertsSection = Pick<Extract<VignetteSection, { kind: 'alerts' }>, 'objectI
 export const inSection = (section: AlertsSection) => (row: AlertRow): boolean => {
   if (section.objectIds !== 'scene' && !section.objectIds.includes(row.objectId)) return false
   if (section.elements === undefined && section.refs === undefined) return true
-  // A row on an element, or on a group its Pack declares as an element (a Grid island), is that element's.
+  // A row on an element, or on a group its plugin declares as an element (a Grid island), is that element's.
   return (subjectOf(row) !== undefined && (section.elements ?? []).includes(subjectOf(row)!)) || (row.alert.observable !== undefined && (section.refs ?? []).includes(row.alert.observable))
 }
 

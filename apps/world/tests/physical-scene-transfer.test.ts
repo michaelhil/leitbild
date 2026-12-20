@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { packPhysicalSceneSchema, type PackPhysicalScene } from '../src/core/packs/scene.ts'
-import { copyPhysicalSceneForTransfer } from '../src/core/packs/scene-transfer.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene } from '../src/core/plugins/scene.ts'
+import { copyPhysicalSceneForTransfer } from '../src/core/plugins/scene-transfer.ts'
 
-const fixture = (): PackPhysicalScene => ({
+const fixture = (): PluginPhysicalScene => ({
   id: 'layout/one', revision: 'exact/revision', targetObjectId: 'owner/one', anchor: [11.47, 59.087], bearing: 30,
   bounds: { min: [-1, -1, 0], max: [2, 2, 1] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 0.8 }],
   group: { id: 'site', label: 'Site' }, scopes: [{ id: 'building', kind: 'building', label: 'Building', bounds: { min: [-1, -1, 0], max: [2, 2, 1] }, levelIds: ['lower'] }],
@@ -15,7 +15,7 @@ const fixture = (): PackPhysicalScene => ({
   }],
 })
 
-const numericValues = (scene: PackPhysicalScene) => scene.objects.map(object => ({
+const numericValues = (scene: PluginPhysicalScene) => scene.objects.map(object => ({
   positions: Array.from(object.positions), normals: object.normals && Array.from(object.normals), indices: object.indices && Array.from(object.indices),
   materialIndices: object.materialIndices && Array.from(object.materialIndices),
   featureLines: object.featureLines?.map(line => Array.from(line.positions)), planLines: object.planLines?.map(line => Array.from(line.positions)),
@@ -23,9 +23,9 @@ const numericValues = (scene: PackPhysicalScene) => scene.objects.map(object => 
 
 describe('Physical scene transferable storage', () => {
   test('retained JSON geometry and typed delivery preserve exactly the same values and metadata', () => {
-    const original = packPhysicalSceneSchema.parse(fixture()), delivery = copyPhysicalSceneForTransfer(original)
+    const original = pluginPhysicalSceneSchema.parse(fixture()), delivery = copyPhysicalSceneForTransfer(original)
     expect(Array.isArray(original.objects[0]!.positions)).toBe(true)
-    const scene = packPhysicalSceneSchema.parse(delivery.scene), object = scene.objects[0]!
+    const scene = pluginPhysicalSceneSchema.parse(delivery.scene), object = scene.objects[0]!
     expect(object.positions).toBeInstanceOf(Float64Array)
     expect(object.normals).toBeInstanceOf(Float64Array)
     expect(object.indices).toBeInstanceOf(Uint32Array)
@@ -39,10 +39,10 @@ describe('Physical scene transferable storage', () => {
   })
 
   test('typed geometry retains finite, topology, normal, palette and stroke validation', () => {
-    const reject = (edit: (scene: PackPhysicalScene) => void): void => {
+    const reject = (edit: (scene: PluginPhysicalScene) => void): void => {
       const scene = copyPhysicalSceneForTransfer(fixture()).scene
       edit(scene)
-      expect(packPhysicalSceneSchema.safeParse(scene).success).toBe(false)
+      expect(pluginPhysicalSceneSchema.safeParse(scene).success).toBe(false)
     }
     reject(scene => { scene.objects[0]!.positions[0] = NaN })
     reject(scene => { scene.objects[0]!.positions[0] = Infinity })
@@ -56,9 +56,9 @@ describe('Physical scene transferable storage', () => {
     reject(scene => { scene.objects[0]!.featureLines![0]!.positions = new Float64Array([0, 0, 0]) })
     reject(scene => { scene.objects[0]!.planLines![0]!.positions[0] = NaN })
     reject(scene => { scene.objects[0]!.planLines![0]!.positions = new Float64Array([0, 0, 0]) })
-    expect(packPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], positions: new Float32Array(9) }] }).success).toBe(false)
-    expect(packPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], indices: [-1, 1, 2] }] }).success).toBe(false)
-    expect(packPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], indices: [0, 1.5, 2] }] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], positions: new Float32Array(9) }] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], indices: [-1, 1, 2] }] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...fixture(), objects: [{ ...fixture().objects[0], indices: [0, 1.5, 2] }] }).success).toBe(false)
   })
 
   test('owned copies deduplicate repeated arrays and transfer without detaching caller geometry', () => {
@@ -71,7 +71,7 @@ describe('Physical scene transferable storage', () => {
     expect(delivery.scene.objects[0]!.featureLines![0]!.positions).toBe(delivery.scene.objects[0]!.planLines![0]!.positions)
     expect(new Set(delivery.transfers).size).toBe(delivery.transfers.length)
     expect(delivery.transfers).toHaveLength(5)
-    const received = packPhysicalSceneSchema.parse(structuredClone(delivery.scene, { transfer: delivery.transfers }))
+    const received = pluginPhysicalSceneSchema.parse(structuredClone(delivery.scene, { transfer: delivery.transfers }))
     expect(delivery.transfers.every(buffer => buffer.byteLength === 0)).toBe(true)
     expect(numericValues(original)).toEqual(before)
     expect(numericValues(received)).toEqual(before)
@@ -83,13 +83,13 @@ describe('Physical scene transferable storage', () => {
     const input = copyPhysicalSceneForTransfer(fixture()).scene, before = numericValues(input)
     const worker = new Worker(new URL('./fixtures/physical-scene-transfer.worker.ts', import.meta.url), { type: 'module' })
     try {
-      const result = await new Promise<{ scene: PackPhysicalScene; detached: boolean; inputIntact: boolean }>((resolve, reject) => {
-        let scene: PackPhysicalScene | undefined
+      const result = await new Promise<{ scene: PluginPhysicalScene; detached: boolean; inputIntact: boolean }>((resolve, reject) => {
+        let scene: PluginPhysicalScene | undefined
         let receipt: { detached: boolean; inputIntact: boolean } | undefined
         worker.onerror = event => reject(new Error(event.message))
         worker.onmessage = event => {
           try {
-            if (event.data.scene) scene = packPhysicalSceneSchema.parse(event.data.scene)
+            if (event.data.scene) scene = pluginPhysicalSceneSchema.parse(event.data.scene)
             else receipt = event.data
             if (scene && receipt) resolve({ scene, ...receipt })
           } catch (error) { reject(error) }

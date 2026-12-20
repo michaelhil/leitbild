@@ -3,8 +3,8 @@ import type { ObjectId, OperationalObject } from '../src/core/model/index.ts'
 import { OBSERVATION_READ_REFS } from '../src/core/observation/capabilities.ts'
 import { createObservationCache, createObservationPort, requestPort } from '../src/features/displays/observation/port.ts'
 
-// R1 perf (plan v5 §5.8): each Pack query pays a fixed cost and reads the scene where it stands. A read asks each object
-// once, its refs and its lead in one call; a request reads through requestPort, which asks the Pack for each
+// R1 perf (plan v5 §5.8): each plugin query pays a fixed cost and reads the scene where it stands. A read asks each object
+// once, its refs and its lead in one call; a request reads through requestPort, which asks the plugin for each
 // declaration, topology, lead and value once, so every view of the request sees that one answer; the scene's own port
 // stays a plain reader, read again on every call.
 
@@ -45,7 +45,7 @@ describe('a request reads each answer once', () => {
     expect(asked.map(entry => entry.capabilityId)).toEqual(['fixture.declarations', 'fixture.declarations', 'fixture.topology'])
   })
 
-  test('refs and a lead are read in one call; a value already read, by the lead or by another view, is answered from that reading; only new refs go to the Pack', async () => {
+  test('refs and a lead are read in one call; a value already read, by the lead or by another view, is answered from that reading; only new refs go to the plugin', async () => {
     const { asked, port } = counted()
     const first = await port.read({ refs: ['unit-one#flow'], leads: [{ objectId: unit.id, count: 2 }] })
     // One call: the refs' values, then the lead's, and what the lead leads with, first first.
@@ -56,7 +56,7 @@ describe('a request reads each answer once', () => {
     expect(views.observations.map(observation => [observation.ref, observation.value])).toEqual([['unit-one#level', 1], ['unit-one#flow', 1], ['unit-one#speed', 1]])
     expect(views.unknown).toEqual(['unit-one#gone'])
     expect(asked.map(entry => entry.input)).toEqual([{ refs: ['unit-one#flow'], lead: { objectId: unit.id, count: 2 } }, { refs: ['unit-one#gone'] }])
-    // Asked again, nothing goes to the Pack.
+    // Asked again, nothing goes to the plugin.
     await port.read({ refs: ['unit-one#flow', 'unit-one#gone'] })
     expect((await port.read({ leads: [{ objectId: unit.id, count: 2 }] })).leads).toEqual([['unit-one#speed', 'unit-one#level']])
     expect(asked).toHaveLength(2)

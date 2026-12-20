@@ -8,12 +8,12 @@
     "Run ES-1.3 on Unit 2. Verify actual cooled delivery before closing either source stage, then use the same-train piggyback paths to supply both SI pumps.",
     "Compare ordinary wrong-order source closure, a stopped cooling train and an unavailable source with the accepted lineup; qualify actual delivery rather than valve commands alone."
   ],
-  "packs": [
+  "plugins": [
     "process-plant",
     "physical-layout"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "process-plant": {},
     "physical-layout": {}
   },
@@ -50,7 +50,7 @@
   },
   "recording": [
     {
-      "packId": "process-plant",
+      "pluginId": "process-plant",
       "profileId": "operations"
     }
   ],
@@ -217,11 +217,11 @@
   "initialObjects": [
     [
       "halden-2",
-      "a00e97f32788bfbd957a188592bd13c45b52356c735fc4d5a4dbe2dec2acb6b5"
+      "b4ce07a81a119ef22eae42833ee619c2791aff390b377941aee8745ee35f3394"
     ],
     [
       "layout-halden-2",
-      "a00f2ebf62cb8b2cc98ab2ea3415b90ea2d92358a8185cfc53157a45d98b31e2"
+      "e51af16b282185594d4cf0172a63bb0b01ab9245706aa23c06d51b1c79796a69"
     ]
   ]
 }

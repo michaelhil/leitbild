@@ -1,5 +1,5 @@
 import type { CommandResult,CompiledScene,OperationalObject,SceneExecutionState,SimulationClockState,SceneId } from '../core/model/index.ts'
-import type { PackCreateObjectType,PackCreationGeometry,PackObjectCategory } from '../core/packs/protocol.ts'
+import type { PluginCreateObjectType,PluginCreationGeometry,PluginObjectCategory } from '../core/plugins/protocol.ts'
 
 export interface SceneSnapshot {
   readonly objects: ReadonlyArray<OperationalObject>
@@ -49,14 +49,14 @@ export interface ScenePlaybackState {
 export type CreateParameterValue = string | number | boolean
 
 export interface CreateDraft {
-  readonly objectType: PackCreateObjectType
-  readonly geometry: PackCreationGeometry
+  readonly objectType: PluginCreateObjectType
+  readonly geometry: PluginCreationGeometry
   label: string
   parameters: Record<string, CreateParameterValue>
 }
 
 export interface CategoryRow {
-  readonly category: PackObjectCategory
+  readonly category: PluginObjectCategory
   readonly objects: ReadonlyArray<OperationalObject>
-  readonly createType?: PackCreateObjectType
+  readonly createType?: PluginCreateObjectType
 }

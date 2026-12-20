@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { processPlantEvidenceFrame } from '../evidence-frame.ts'
 import { idSchema, isoTimestampSchema, matchesLiteralSearch, type IsoTimestamp, type ObjectId } from '../../../core/model/index.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { processQuantitySchema, processSignalTagIdSchema, variableDisciplineSchema } from '../graph/index.ts'
 import {
   findProcessPlantSignalBinding,
@@ -179,7 +179,7 @@ const matchesSignalSearch = (
 }
 
 export const answerProcessPlantSignalQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   /** The scene time the Plants stand at; a read with its operations names it. */
   readonly simulationTime?: IsoTimestamp

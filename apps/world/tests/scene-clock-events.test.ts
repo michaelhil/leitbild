@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 test('playing timeline cues and command issues use simulation time, including a failed action', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scene-clock-domain-'))
-  const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
+  const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try {
     const { arranged, told: { says: _says, ...told } } = testScene('test-response')
     const prioritised = (at: number, taskId: string) => ({ at, do: [{ tell: 'set-priority', by: 'fixture', with: { taskId, priority: 'normal' } }] })

@@ -4,12 +4,12 @@ import { listOrder, listPart } from './list.ts'
 import { groupKey, priorityRank, unacknowledged, type AlertRow } from './rows.ts'
 
 // What an alert list counts and the tiles it sorts its alerts into (plan v5
-// W2.1, W2.2), over the rows a sample carries, generic for every Pack.
+// W2.1, W2.2), over the rows a sample carries, generic for every plugin.
 // The counts: the news (first-outs, own states, new and returned alarms) by
 // priority, and apart from them what came in as expected after a first-out,
 // the standing and the advisory ones; together every row once (the census).
 // Besides, the unacknowledged. Each count is a filter of the list.
-// The tiles: one per category (annunciator system) its object's Pack
+// The tiles: one per category (annunciator system) its object's plugin
 // declares, all of them in their declared order whether or not an alert is in
 // them, each lit by the worst of its news, never by what is expected; an alert
 // in none, or a list of several objects, takes its object's (or subject
@@ -44,14 +44,14 @@ export const alertCensus = (rows: ReadonlyArray<AlertRow>): AlertCensus => {
   return { total: rows.length, news: byPriority(rows), unacknowledged: rows.filter(unacknowledged).length, expected: apart('expected'), standing: apart('standing'), advisory: apart('advisory') }
 }
 
-/** A category its object's Pack declares. */
+/** A category its object's plugin declares. */
 export type DeclaredCategory = Annunciation['categories'][number]
 
 export interface AlertTile {
   /** `category:<id>`, or `group:<object|subject group>` where an alert is in no declared category. */
   readonly key: string
   readonly label: string
-  /** Its Pack's short label, written where its tile is too narrow for its label. */
+  /** Its plugin's short label, written where its tile is too narrow for its label. */
   readonly short?: string
   /** Its alerts, in list order. */
   readonly rows: ReadonlyArray<AlertRow>
@@ -60,9 +60,9 @@ export interface AlertTile {
 }
 
 /**
- * A list's tiles. A list of one object whose Pack declares categories (`declared`, else those its rows name) has one
+ * A list's tiles. A list of one object whose plugin declares categories (`declared`, else those its rows name) has one
  * per category, in their declared order, and after them one per object or named subject group of an alert in none; a
- * list of several objects one per object or named subject group, in the order they come (a subject group its Pack does
+ * list of several objects one per object or named subject group, in the order they come (a subject group its plugin does
  * not name stays with its object: no tile shows an id). Where every alert falls in one group and nothing is declared,
  * a tile would only repeat the list: there are none.
  */
@@ -72,7 +72,7 @@ export const alertTiles = (rows: ReadonlyArray<AlertRow>, declared?: ReadonlyArr
     .sort((left, right) => left.order - right.order).map(category => ({ id: category.id, label: category.label }))
   const categories = !single ? [] : declared !== undefined && declared.length > 0 ? declared : declaredByRows
   const known = new Set(categories.map(category => category.id))
-  // A subject group its Pack names (group.label) has its tile; one it does not name stays with its object, never shown by its id.
+  // A subject group its plugin names (group.label) has its tile; one it does not name stays with its object, never shown by its id.
   const named = (row: AlertRow): boolean => row.group.subjectGroup !== undefined && row.group.label !== undefined
   const keyOf = (row: AlertRow): string => row.category !== undefined && known.has(row.category.id) ? `category:${row.category.id}`
     : named(row) ? `group:${groupKey(row)}` : `group:${row.objectId}`

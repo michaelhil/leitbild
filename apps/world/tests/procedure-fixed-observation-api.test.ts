@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 
 const cleanup: Array<() => Promise<void>> = []
@@ -66,7 +66,7 @@ const setup = async () => {
     { path: 'basis.md', content: '# Basis\n## Protocol\nTest-only fixed observation, native acquisition and serialized admission.' },
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [written], runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [written], runtimeAdapters: createTestPluginRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Fixed observation fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'publications'), loadKnowledge: async () => knowledge }) })
   const workspaceId = newWorkspaceId()
@@ -74,7 +74,7 @@ const setup = async () => {
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
   const scenes = registry.getLoaded(workspaceId)!.scenes
   const scene = await scenes.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
-  const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+  const plantId = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id
   const actor = { kind: 'ai', id: 'fixed-observation-agent' }
   const invoke = async (capabilityId: string, input: unknown, human = false): Promise<{ status: number; body: Wire }> => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: human ? { kind: 'human', displayName: 'Protocol operator' } : actor })

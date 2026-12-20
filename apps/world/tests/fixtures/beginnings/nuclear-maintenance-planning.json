@@ -9,11 +9,11 @@
     "Ask the Assistant whether maintenance can finish by a chosen deadline and inspect its checked schedule or refusal.",
     "Preview an estimate change and optionally calculate heat transport from current pump flow and explicit assumptions."
   ],
-  "packs": [
+  "plugins": [
     "process-plant"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "process-plant": {}
   },
   "connections": [],
@@ -100,7 +100,7 @@
   "initialObjects": [
     [
       "maintenance",
-      "5f933df6a41191bb73c8eacc28fd66d024b3341ec8b18f2d22a639ef8ed7a9be"
+      "32b61cccea00cb4816c4ee960ceb8d067c989f33a7e621e1f8040e08d28163ce"
     ]
   ]
 }

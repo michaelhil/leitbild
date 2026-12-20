@@ -1,4 +1,4 @@
-import type { PhysicalSceneObject } from '../../src/core/packs/scene.ts'
+import type { PhysicalSceneObject } from '../../src/core/plugins/scene.ts'
 
 /** Closed controlled test geometry, never a production component recipe. */
 export const scopeRouteFixture = (): PhysicalSceneObject & { clipToScope: true; spatialPath: { points: [number, number, number][]; radius: number } } => {

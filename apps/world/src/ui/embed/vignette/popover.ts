@@ -216,7 +216,7 @@ export type OverlayChange =
 
 /**
  * What an element's faceplate offers by where its display is shown
- * (view-host.ts): its Pack's actions (its proposal and controls) only in the
+ * (view-host.ts): its plugin's actions (its proposal and controls) only in the
  * display window; framed by a page that opens displays for it (a chat
  * answer's, which relays to the Workspace's window, or a procedure tag
  * dialog's), the way there; in a frame no page hosts, nothing to act on.

@@ -7,7 +7,7 @@ import { processContingencyPool, processContingencyPoolStatus } from '../../src/
 import { createGridRuntimeInstance, type GridRuntimeInstance } from '../../src/packs/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../../src/packs/electric-grid/runtime/solver.ts'
 import { gridAutomationSchema } from '../../src/packs/electric-grid/schemas/grid-automation.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../../src/packs/electric-grid/sim/adapter.ts'
 import { corridorDefinition, steppedGrid } from './grid-corridor.ts'
 import { syntheticGridDefinition } from './synthetic-grid.ts'
 
@@ -22,7 +22,7 @@ const summaryPool = (grid: GridRuntimeInstance): unknown => (answerElectricGridQ
   grids: new Map([[grid.definition.gridId, grid]]),
 }) as { diagnostics: { contingencyWorkerPool: unknown } }).diagnostics.contingencyWorkerPool
 
-createLocalElectricGridPackRuntimeAdapter()
+createLocalElectricGridPluginRuntimeAdapter()
 const atStart = processContingencyPoolStatus()
 
 const corridor = steppedGrid(corridorDefinition())

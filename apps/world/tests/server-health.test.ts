@@ -13,9 +13,9 @@ import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runt
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createSceneRealtimeManager, type RealtimeEventBatchMessage, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createManualIdleTimer, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
-import { fixtureCommandIds, createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import { fixtureCommandIds, createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 interface CapturedRealtimeClient {
@@ -180,8 +180,8 @@ describe('server health', () => {
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
       runtimeAdapters: [
-        createFixturePackRuntimeAdapter(),
-        createLocalWeatherPackRuntimeAdapter(),
+        createFixturePluginRuntimeAdapter(),
+        createLocalWeatherPluginRuntimeAdapter(),
       ],
     })
     const runtime = await registry.create({ preparedId: 'test-response' })
@@ -219,8 +219,8 @@ describe('server health', () => {
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
       runtimeAdapters: [
-        createFixturePackRuntimeAdapter(),
-        createLocalWeatherPackRuntimeAdapter(),
+        createFixturePluginRuntimeAdapter(),
+        createLocalWeatherPluginRuntimeAdapter(),
       ],
     })
     const client: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
@@ -284,8 +284,8 @@ describe('server health', () => {
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
       runtimeAdapters: [
-        createFixturePackRuntimeAdapter(),
-        createLocalWeatherPackRuntimeAdapter(),
+        createFixturePluginRuntimeAdapter(),
+        createLocalWeatherPluginRuntimeAdapter(),
       ],
     })
     const firstClient: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
@@ -338,7 +338,7 @@ describe('server health', () => {
       },
       // A scene without roles: one batch for every connection.
       roles: () => null,
-      packs: () => [],
+      plugins: () => [],
       subscribe: (handler: Parameters<NonNullable<ReturnType<SceneRegistry['get']>>['subscribe']>[0]) => {
         handlers.add(handler)
         return () => handlers.delete(handler)
@@ -400,8 +400,8 @@ describe('server health', () => {
       idleRuntimeCloseDelayMs: 5,
       idleRuntimeCloseTimer: idle.arm,
       runtimeAdapters: [
-        createFixturePackRuntimeAdapter(),
-        createLocalWeatherPackRuntimeAdapter(),
+        createFixturePluginRuntimeAdapter(),
+        createLocalWeatherPluginRuntimeAdapter(),
       ],
     })
     const client: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }

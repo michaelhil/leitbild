@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { visiblePhysicalSurfaceOwners } from '../src/ui/map/physical-scene/surface-ownership.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
@@ -7,7 +7,7 @@ import { pickPhysicalMesh } from '../src/ui/map/physical-scene/picking.ts'
 import type { PhysicalMesh } from '../src/ui/map/physical-scene/geometry.ts'
 import { scopeRouteFixture as tube } from './fixtures/physical-scope-route.ts'
 
-const scene = (regions: PhysicalSceneBounds[]): PackPhysicalScene => ({ id: 'layout', revision: 'source', targetObjectId: 'plant', anchor: [0, 0], bearing: 0, bounds: { min: [-5, -5, -5], max: [5, 5, 5] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 1.2 }], objects: [tube()], scopes: [
+const scene = (regions: PhysicalSceneBounds[]): PluginPhysicalScene => ({ id: 'layout', revision: 'source', targetObjectId: 'plant', anchor: [0, 0], bearing: 0, bounds: { min: [-5, -5, -5], max: [5, 5, 5] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 1.2 }], objects: [tube()], scopes: [
   { id: 'unit', label: 'Unit', kind: 'unit', levelIds: ['floor'], bounds: { min: [-5, -5, -5], max: [5, 5, 5] } },
   ...regions.map((bounds, index) => ({ id: `room-${index}`, label: `Room ${index}`, kind: 'space' as const, parentId: 'unit', levelIds: ['floor'], bounds })),
   { id: 'area', label: 'Inspection area', kind: 'area', parentId: 'unit', levelIds: ['floor'], members: regions.map((_, index) => `room-${index}`), bounds: { min: [-5, -5, -5], max: [5, 5, 5] } },
@@ -22,7 +22,7 @@ const areaOnPlane = (meshes: ReadonlyArray<PhysicalMesh>, axis: number, coordina
   }
   return total
 }
-const prepare = (source: PackPhysicalScene, scopeId?: string) => {
+const prepare = (source: PluginPhysicalScene, scopeId?: string) => {
   const view = { ...defaultPhysicalSceneView(source.levels), mode: '3d' as const, levelId: 'all', ...(scopeId ? { scopeId } : {}) }
   const prepared = preparePhysicalGeometry(source, view, scopeId ?? 'whole')
   return visiblePhysicalSurfaceOwners(prepared.meshes)

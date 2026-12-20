@@ -1,10 +1,10 @@
 /**
- * scene-wide search over every Pack's observables, elements and objects
+ * scene-wide search over every plugin's observables, elements and objects
  * (architecture A4, ruling R23): read as the caller through the observation
  * port, so objects it may not inspect are absent. Ranking: an exact ref, tag
  * or id; then a qualified `objectId#tag-or-label`; then every word matched;
  * then some words. Ties keep the scene's object order. A match never selects
- * anything: when nothing matches fully, each Pack offers its nearest names.
+ * anything: when nothing matches fully, each plugin offers its nearest names.
  */
 import { z } from 'zod'
 import { observableRefSchema, refObjectId } from '../../../core/model/alerts.ts'
@@ -12,24 +12,24 @@ import type { ObjectId, OperationalObject } from '../../../core/model/index.ts'
 import { assignWords, editDistance, normalized, SUGGESTION_COUNT, type IndexedWord } from '../../../core/model/text-search.ts'
 import type { ObservationDeclaration } from '../../../core/observation/capabilities.ts'
 import { quantitySchema } from '../../../core/observation/model.ts'
-import type { WorldPack } from '../../../core/packs/protocol.ts'
+import type { WorldPlugin } from '../../../core/plugins/protocol.ts'
 import { fold, indexWords, queryWords } from './fold.ts'
 import type { ObservationPort } from './port.ts'
 
 const name = z.string().min(1).max(200)
 export const observablesSearchInputSchema = z.object({
-  queries: z.array(z.object({ text: z.string().trim().min(1).max(120), pack: name.optional(), category: name.optional(), objectId: name.optional() }).strict()).min(1).max(8),
+  queries: z.array(z.object({ text: z.string().trim().min(1).max(120), plugin: name.optional(), category: name.optional(), objectId: name.optional() }).strict()).min(1).max(8),
 }).strict()
 const matchSchema = z.object({
-  kind: z.enum(['observable', 'element', 'object']), ref: z.string().optional(), objectId: z.string(), label: z.string(), pack: z.string(),
+  kind: z.enum(['observable', 'element', 'object']), ref: z.string().optional(), objectId: z.string(), label: z.string(), plugin: z.string(),
   category: z.string().optional(), element: z.object({ id: z.string(), class: z.string().optional() }).strict().optional(), tag: z.string().optional(),
   quantity: quantitySchema.optional(), unit: z.string().optional(), recorded: z.boolean().optional(), score: z.number(),
 }).strict()
 export const observablesSearchOutputSchema = z.object({
   results: z.array(z.object({
     query: z.number().int(), matches: z.array(matchSchema).max(8),
-    didYouMean: z.array(z.object({ pack: z.string(), suggestions: z.array(z.string()).max(SUGGESTION_COUNT) }).strict()).optional(),
-    refused: z.object({ code: z.enum(['pack_is_not_an_object', 'unknown_object']), message: z.string(), categories: z.array(z.string()).optional() }).strict().optional(),
+    didYouMean: z.array(z.object({ plugin: z.string(), suggestions: z.array(z.string()).max(SUGGESTION_COUNT) }).strict()).optional(),
+    refused: z.object({ code: z.enum(['plugin_is_not_an_object', 'unknown_object']), message: z.string(), categories: z.array(z.string()).optional() }).strict().optional(),
   }).strict()),
 }).strict()
 export type SearchMatch = z.output<typeof matchSchema>
@@ -39,7 +39,7 @@ type Result = z.output<typeof observablesSearchOutputSchema>['results'][number]
 export interface SearchScene {
   /** The scene's objects in scene order. */
   readonly objects: ReadonlyArray<OperationalObject>
-  readonly packs: ReadonlyArray<WorldPack>
+  readonly plugins: ReadonlyArray<WorldPlugin>
   readonly port: ObservationPort
 }
 
@@ -63,20 +63,20 @@ const wordsOf = (text: string, kind: 'name' | 'alias' | 'tag' | 'shared'): Reado
 const joined = (...texts: ReadonlyArray<string | undefined>): ReadonlyArray<EntryWord> => texts.flatMap(text => text === undefined || indexWords(text).length < 2 ? []
   : [{ spellings: [...new Set(indexWords(text).reduce((all, word) => all.flatMap(prefix => word.map(spelling => prefix + spelling)), ['']))], own: true, name: false, abbreviates: false }])
 
-/** Each object's Pack, presentation category and status word: words only, never its summary or fields (one number, one source). */
-export const presentObjects = (packs: ReadonlyArray<WorldPack>, objects: ReadonlyArray<OperationalObject>) => {
-  const packById = new Map(packs.map(pack => [pack.descriptor.id, pack]))
-  return new Map<string, { readonly pack: WorldPack | undefined; readonly category: WorldPack['presentation']['categories'][number] | undefined; readonly status: string | undefined }>(objects.map(object => {
-    // A Pack without categories keeps records, not operational objects, and presents none.
-    const pack = packById.get(object.packId)
-    const presented = pack === undefined || pack.presentation.categories.length === 0 ? undefined : pack.presentation.presentObject(object, { objects, objectsForPack: id => objects.filter(candidate => candidate.packId === id), tier: 'summary' })
-    const category = pack?.presentation.categories.find(candidate => candidate.id === presented?.categoryId)
-    return [object.id, { pack, category, status: presented?.status?.label }] as const
+/** Each object's plugin, presentation category and status word: words only, never its summary or fields (one number, one source). */
+export const presentObjects = (plugins: ReadonlyArray<WorldPlugin>, objects: ReadonlyArray<OperationalObject>) => {
+  const pluginById = new Map(plugins.map(plugin => [plugin.descriptor.id, plugin]))
+  return new Map<string, { readonly plugin: WorldPlugin | undefined; readonly category: WorldPlugin['presentation']['categories'][number] | undefined; readonly status: string | undefined }>(objects.map(object => {
+    // A plugin without categories keeps records, not operational objects, and presents none.
+    const plugin = pluginById.get(object.pluginId)
+    const presented = plugin === undefined || plugin.presentation.categories.length === 0 ? undefined : plugin.presentation.presentObject(object, { objects, objectsForPlugin: id => objects.filter(candidate => candidate.pluginId === id), tier: 'summary' })
+    const category = plugin?.presentation.categories.find(candidate => candidate.id === presented?.categoryId)
+    return [object.id, { plugin, category, status: presented?.status?.label }] as const
   }))
 }
 
 const declarationEntries = new WeakMap<ObservationDeclaration, { readonly owner: string; readonly entries: ReadonlyArray<Entry> }>()
-const entriesOf = (declaration: ObservationDeclaration, object: OperationalObject, base: Pick<Entry, 'pack' | 'category'>, order: number): ReadonlyArray<Entry> => {
+const entriesOf = (declaration: ObservationDeclaration, object: OperationalObject, base: Pick<Entry, 'plugin' | 'category'>, order: number): ReadonlyArray<Entry> => {
   const owner = JSON.stringify([object.label, base.category, order])
   const known = declarationEntries.get(declaration)
   if (known?.owner === owner) return known.entries
@@ -90,7 +90,7 @@ const entriesOf = (declaration: ObservationDeclaration, object: OperationalObjec
       quantity: observable.quantity, unit: observable.unit, recorded: observable.series !== null,
       keys: [observable.ref, observable.ref.slice(observable.ref.indexOf('#') + 1), ...(observable.tag === undefined ? [] : [observable.tag])].map(key),
       // Its words: its own labels and its element's, its quantity and its tag (whose words may abbreviate a query word), then
-      // its object's, which equal matches claim last. Signal ids are keys only: their words are a Pack's naming, not names.
+      // its object's, which equal matches claim last. Signal ids are keys only: their words are a plugin's naming, not names.
       words: [...wordsOf(`${observable.label} ${observable.shortLabel ?? ''}`, 'name'),
         ...wordsOf(`${elements.get(observable.element ?? '')?.label ?? ''} ${elements.get(observable.element ?? '')?.shortLabel ?? ''}`, 'name'),
         ...wordsOf(observable.quantity, 'alias'), ...wordsOf(observable.tag ?? '', 'tag'),
@@ -160,22 +160,22 @@ const scored = (entry: Entry, text: string, words: ReadonlyArray<string>, claims
 }
 
 export const searchObservables = async (scene: SearchScene, queries: ReadonlyArray<Query>): Promise<ReadonlyArray<Result>> => {
-  const presented = presentObjects(scene.packs, scene.objects)
+  const presented = presentObjects(scene.plugins, scene.objects)
   const order = new Map<string, number>(scene.objects.map((object, index) => [object.id, index * 100_000]))
   const objectWords = new Map<string, ReadonlyArray<EntryWord>>(scene.objects.map(object => [object.id, wordsOf(object.label, 'name')]))
   const results: Result[] = []
   for (const [index, query] of queries.entries()) {
     const refusal = (code: NonNullable<Result['refused']>['code'], message: string, categories?: ReadonlyArray<string>): Result =>
       ({ query: index, matches: [], refused: { code, message, ...(categories ? { categories: [...categories] } : {}) } })
-    const pack = scene.packs.find(candidate => candidate.descriptor.id === query.objectId)
-    if (pack) { results.push(refusal('pack_is_not_an_object', `${query.objectId} is a Pack; name one of its objects, or a category with "category"`, pack.presentation.categories.map(category => category.id))); continue }
+    const plugin = scene.plugins.find(candidate => candidate.descriptor.id === query.objectId)
+    if (plugin) { results.push(refusal('plugin_is_not_an_object', `${query.objectId} is a plugin; name one of its objects, or a category with "category"`, plugin.presentation.categories.map(category => category.id))); continue }
     if (query.objectId !== undefined && !scene.objects.some(object => object.id === query.objectId)) { results.push(refusal('unknown_object', `No object ${query.objectId} in this scene`)); continue }
-    const candidates = scene.objects.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.pack === undefined || object.packId === query.pack)
+    const candidates = scene.objects.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.plugin === undefined || object.pluginId === query.plugin)
       && (query.category === undefined || presented.get(object.id)?.category?.id === query.category))
     const declared = await scene.port.declarations(candidates.map(object => object.id))
     const entries = candidates.flatMap((object, at): Entry[] => {
       const shown = presented.get(object.id)!
-      const base = { pack: object.packId, ...(shown.category ? { category: shown.category.id } : {}) }
+      const base = { plugin: object.pluginId, ...(shown.category ? { category: shown.category.id } : {}) }
       const declaration = declared[at]!
       return [
         { ...base, kind: 'object', objectId: object.id, label: object.label, order: order.get(object.id)!, keys: [key(object.id)],
@@ -210,11 +210,11 @@ export const searchObservables = async (scene: SearchScene, queries: ReadonlyArr
     for (const objectId of new Set(elements.map(hit => hit.entry.objectId))) {
       const [declaration] = await scene.port.declarations([objectId as ObjectId], elements.filter(hit => hit.entry.objectId === objectId).map(hit => hit.entry.element!.id))
       const object = candidates.find(candidate => candidate.id === objectId)!
-      const base = { pack: object.packId, ...(presented.get(objectId)?.category ? { category: presented.get(objectId)!.category!.id } : {}) }
+      const base = { plugin: object.pluginId, ...(presented.get(objectId)?.category ? { category: presented.get(objectId)!.category!.id } : {}) }
       if (declaration && !('refused' in declaration)) entries.push(...entriesOf(declaration, object, base, order.get(objectId)! + 50_000).filter(entry => entry.kind === 'observable' && !entries.some(known => known.ref === entry.ref)))
     }
     const { known, length, hits } = entries.length === before ? first : rank(entries)
-    // A bare object id expands to its lead: the observables the Pack ranks first now.
+    // A bare object id expands to its lead: the observables the plugin ranks first now.
     const named = candidates.find(object => key(object.id) === key(query.text))
     const lead = named === undefined ? [] : await resolveName(scene, named.id)
     const leadHits = lead.flatMap((ref, at) => entries.filter(entry => entry.ref === ref).map(entry => ({ entry, score: 4 - (at + 1) / 100 })))
@@ -229,23 +229,23 @@ export const searchObservables = async (scene: SearchScene, queries: ReadonlyArr
 
 const suggestionsFor = (entries: ReadonlyArray<Entry>, text: string) => {
   const wanted = key(text)
-  const byPack = new Map<string, Map<string, number>>()
+  const byPlugin = new Map<string, Map<string, number>>()
   for (const entry of entries) {
     for (const candidate of entry.names) {
       const distance = editDistance(wanted, key(candidate))
       if (distance > Math.max(2, Math.floor(wanted.length * 0.4))) continue
-      const names = byPack.get(entry.pack) ?? new Map<string, number>()
+      const names = byPlugin.get(entry.plugin) ?? new Map<string, number>()
       names.set(candidate, Math.min(distance, names.get(candidate) ?? distance))
-      byPack.set(entry.pack, names)
+      byPlugin.set(entry.plugin, names)
     }
   }
-  return [...byPack].map(([pack, names]) => ({ pack, suggestions: [...names].sort((left, right) => left[1] - right[1]).slice(0, SUGGESTION_COUNT).map(([candidate]) => candidate) }))
+  return [...byPlugin].map(([plugin, names]) => ({ plugin, suggestions: [...names].sort((left, right) => left[1] - right[1]).slice(0, SUGGESTION_COUNT).map(([candidate]) => candidate) }))
 }
 
 /**
- * A name as compose will resolve it (P2): an exact ref its Pack reads, or a
+ * A name as compose will resolve it (P2): an exact ref its plugin reads, or a
  * qualified `objectId#tag-or-label`, resolves to its ref; a bare object id to
- * its observables in the Pack's current lead order. Unknown or refused names
+ * its observables in the plugin's current lead order. Unknown or refused names
  * resolve to none.
  */
 export const resolveName = async (scene: SearchScene, text: string, within?: ReadonlyArray<string>): Promise<ReadonlyArray<string>> => {
@@ -255,7 +255,7 @@ export const resolveName = async (scene: SearchScene, text: string, within?: Rea
   }
   const objectId = text.includes('#') ? refObjectId(text) : undefined
   const reachable = objectId !== undefined && scene.objects.some(candidate => candidate.id === objectId) && (within === undefined || within.includes(objectId))
-  // An exact ref resolves to itself wherever its Pack reads it, values declared only on request (a grid element's) included.
+  // An exact ref resolves to itself wherever its plugin reads it, values declared only on request (a grid element's) included.
   if (reachable && observableRefSchema.safeParse(text).success && (await scene.port.read({ refs: [text] })).observations.some(observation => observation.ref === text)) return [text]
   const [result] = await searchObservables(scene, [{ text, ...(reachable ? { objectId } : {}) }])
   const exact = result?.matches.filter(match => match.ref !== undefined && match.score >= 3 && (within === undefined || within.includes(match.objectId))) ?? []

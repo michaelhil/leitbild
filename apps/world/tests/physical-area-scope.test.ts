@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalSceneScope } from '../src/core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalSceneScope } from '../src/core/plugins/scene.ts'
 import { physicalScopeMembers } from '../src/ui/map/physical-scene/scopes.ts'
 import { physicalOccurrenceInScope } from '../src/ui/physical-layout/explorer-model.ts'
 import { visiblePhysicalPlanAnnotations } from '../src/ui/physical-layout/plan-annotations.ts'
@@ -14,7 +14,7 @@ const scopes: PhysicalSceneScope[] = [
   { id: 'room', kind: 'space', label: 'Room', parentId: 'annex', bounds: box(10), levelIds: ['ground'] },
   { id: 'inspection', kind: 'area', label: 'Conventional island', parentId: 'unit', members: ['hall', 'annex'], bounds: { min: [0, 0, 0], max: [20, 10, 10] }, levelIds: ['ground', 'deck'], inspectionView: { bearing: 140, pitch: 58, target: [10, 5, 8] } },
 ]
-const scene = (): PackPhysicalScene => ({ id: 'site', revision: 'r', targetObjectId: 'plant', anchor: [0, 0], bearing: 0, bounds: scopes[0]!.bounds, scopes: structuredClone(scopes), levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1.2 }, { id: 'deck', label: 'Deck', elevation: 5, cutHeight: 6.2 }], objects: [], planAnnotations: [{ id: 'room-label', kind: 'label', role: 'space', text: 'Annex room', anchor: [15, 5, 0], rotation: 0, scopeIds: ['room'], levelIds: ['ground'] }] })
+const scene = (): PluginPhysicalScene => ({ id: 'site', revision: 'r', targetObjectId: 'plant', anchor: [0, 0], bearing: 0, bounds: scopes[0]!.bounds, scopes: structuredClone(scopes), levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1.2 }, { id: 'deck', label: 'Deck', elevation: 5, cutHeight: 6.2 }], objects: [], planAnnotations: [{ id: 'room-label', kind: 'label', role: 'space', text: 'Annex room', anchor: [15, 5, 0], rotation: 0, scopeIds: ['room'], levelIds: ['ground'] }] })
 test('composite inspection areas include descendants of both buildings without changing physical membership', () => {
   const before = JSON.stringify(scopes), members = physicalScopeMembers(scopes, 'inspection')
   expect([...members].sort()).toEqual(['annex', 'hall', 'inspection', 'room'])
@@ -24,7 +24,7 @@ test('composite inspection areas include descendants of both buildings without c
   const value = scene()
   expect(visiblePhysicalPlanAnnotations(value, defaultPhysicalSceneView(value.levels), 'inspection').map(annotation => annotation.id)).toEqual(['room-label'])
   expect(JSON.stringify(scopes)).toBe(before)
-  expect(packPhysicalSceneSchema.safeParse(value).success).toBe(true)
+  expect(pluginPhysicalSceneSchema.safeParse(value).success).toBe(true)
 })
 test('area references, derived bounds/levels and Home angles are validated at scene admission', () => {
   for (const change of [
@@ -34,6 +34,6 @@ test('area references, derived bounds/levels and Home angles are validated at sc
     (area: PhysicalSceneScope) => { area.bounds.max[0] = 40 },
     (area: PhysicalSceneScope) => { area.levelIds = ['ground'] },
     (area: PhysicalSceneScope) => { area.inspectionView!.pitch = 90 },
-  ]) { const value = scene(); change(value.scopes!.at(-1)!); expect(packPhysicalSceneSchema.safeParse(value).success).toBe(false) }
-  const value = scene(); value.scopes![1]!.members = ['annex']; expect(packPhysicalSceneSchema.safeParse(value).success).toBe(false)
+  ]) { const value = scene(); change(value.scopes!.at(-1)!); expect(pluginPhysicalSceneSchema.safeParse(value).success).toBe(false) }
+  const value = scene(); value.scopes![1]!.members = ['annex']; expect(pluginPhysicalSceneSchema.safeParse(value).success).toBe(false)
 })

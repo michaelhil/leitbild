@@ -1,6 +1,6 @@
 import {test,expect,describe,beforeAll,afterAll} from 'bun:test'
 import {createHash} from 'node:crypto'
-import type {PhysicalSceneBounds} from '../src/core/packs/scene.ts'
+import type {PhysicalSceneBounds} from '../src/core/plugins/scene.ts'
 import {createPhysicalSpatialIndex,visitPhysicalSpatialBounds,physicalSpatialBoundsOverlap} from '../src/ui/map/physical-scene/spatial-index.ts'
 import {preparePhysicalSurfaceOwnership as before} from './fixtures/physical-layout/surface-ownership-before-centroid.ts'
 import {preparePhysicalSurfaceOwnership as current} from '../src/ui/map/physical-scene/surface-ownership.ts'

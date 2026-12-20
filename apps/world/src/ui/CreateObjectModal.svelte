@@ -1,6 +1,6 @@
 <script lang="ts">
   import ModalShell from './components/ModalShell.svelte'
-  import type { PackCreateObjectParameter } from '../core/packs/protocol.ts'
+  import type { PluginCreateObjectParameter } from '../core/plugins/protocol.ts'
   import type { CreateDraft, CreateParameterValue } from './types.ts'
 
   interface Props {
@@ -24,7 +24,7 @@
     parameters = { ...parameters, [key]: value }
   }
 
-  const parameterValue = (parameter: PackCreateObjectParameter): CreateParameterValue =>
+  const parameterValue = (parameter: PluginCreateObjectParameter): CreateParameterValue =>
     parameters[parameter.key] ?? parameter.defaultValue
 
   const submitDraft = async (): Promise<void> => {

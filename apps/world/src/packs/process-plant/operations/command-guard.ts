@@ -1,5 +1,5 @@
 import type { ProcessSignalBinding, ProcessVariableValue, VariablePath } from '../graph/index.ts'
-import type { CommandOrigin, PackCommandContext } from '../../../simulation/protocol.ts'
+import type { CommandOrigin, PluginCommandContext } from '../../../simulation/protocol.ts'
 import {
   processPlantActionInvokeCommandKind,
   processPlantActuationResetCommandKind,
@@ -8,7 +8,7 @@ import {
   processPlantIcLifecycleCommandKind,
 } from '../command-kinds.ts'
 import type { ProcessPlantControlWritePayload } from '../commands.ts'
-import type { ProcessPlantUnitPackData } from '../model.ts'
+import type { ProcessPlantUnitPluginData } from '../model.ts'
 import { manualControllerPositionRefusal, validateProcessPlantControlWrite, type ProcessPlantControlWriteValidation } from '../control-write-validation.ts'
 import { formatQuantity } from '../quantity-text.ts'
 import { actionOf, icRuleKind } from '../ic/thresholds.ts'
@@ -54,10 +54,10 @@ export const aiDirectCommandKinds: ReadonlySet<string> = new Set([
 ])
 
 /** Whether the caller drives an active procedure run on this Plant, as core stamps it. */
-export const drivesProcedureOn = (context: PackCommandContext, plantId: string): boolean => context.procedureDriven?.has(plantId) === true
+export const drivesProcedureOn = (context: PluginCommandContext, plantId: string): boolean => context.procedureDriven?.has(plantId) === true
 
 /** Why an AI agent may not issue this command on this Plant itself; null where it may, or the origin is no AI agent's. */
-export const aiProposeOnlyRefusal = (kind: string, context: PackCommandContext, plantId: string, aiOperation: ProcessPlantUnitPackData['aiOperation']): string | null => {
+export const aiProposeOnlyRefusal = (kind: string, context: PluginCommandContext, plantId: string, aiOperation: ProcessPlantUnitPluginData['aiOperation']): string | null => {
   if (context.origin !== 'ai' || !aiDirectCommandKinds.has(kind)) return null
   const humanHold = context.procedureHolds?.get(plantId)
   if (humanHold !== undefined) return humanHold

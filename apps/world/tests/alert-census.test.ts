@@ -5,8 +5,8 @@ import { alertCensus, alertTiles, filtered, sameFilter } from '../src/features/d
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { tileBadge, tileLayout, tilesHeight, tileStrip, worstTiles } from '../src/ui/embed/vignette/tile-fit.ts'
 
-// An alert list's counts and tiles (plan v5 W2.1, W2.2), generic for every Pack: the counts are its census, each a
-// filter; the tiles are its Pack's declared categories, all of them, in their order, lit by the worst news only.
+// An alert list's counts and tiles (plan v5 W2.1, W2.2), generic for every plugin: the counts are its census, each a
+// filter; the tiles are its plugin's declared categories, all of them, in their order, lit by the worst news only.
 
 const t0 = Date.parse('2026-07-12T04:00:00.000Z')
 const iso = (seconds: number) => new Date(t0 + seconds * 1000).toISOString()
@@ -17,7 +17,7 @@ const SYSTEMS = [
 ]
 const category = (id: string) => ({ id, label: SYSTEMS.find(system => system.id === id)!.label, order: SYSTEMS.findIndex(system => system.id === id) })
 const row = (id: string, priority: AlertRow['priority'], extra: Partial<AlertState> = {}, rowExtra: Partial<AlertRow> = {}): AlertRow => ({
-  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
+  key: `unit|${id}`, objectId: 'unit' as ObjectId, objectLabel: 'Unit 1', pluginId: 'fixture', categoryId: 'unit', group: { objectId: 'unit' as ObjectId },
   alert: { id, kind: 'alarm', severity: priority === 'alarm' ? 'critical' : 'warning', message: id, raisedAt: iso(1) as never, acknowledged: false, ...(priority === null ? {} : { priority }), clock: 'simulation', subject: { element: `${id}-element` }, ...extra },
   priority, state: 'active-unack', raised: { at: iso(1) as never, clock: 'simulation' }, ...rowExtra,
 })
@@ -78,7 +78,7 @@ describe('the tiles (W2.2)', () => {
     expect(alertTiles(rows).map(tile => tile.key)).toEqual(['category:rps', 'category:rcs', 'category:sg', 'category:elec', 'category:fw', 'group:unit'])
     const grid = { ...row('line', 'alarm'), key: 'grid|line', objectId: 'grid' as ObjectId, objectLabel: 'Grid', group: { objectId: 'grid' as ObjectId, subjectGroup: 'island:bus:7@420', label: 'Island at Hasle 420 kV' } }
     expect(alertTiles([...rows, grid], SYSTEMS).map(tile => [tile.label, tile.rows.length])).toEqual([['Unit 1', rows.length], ['Island at Hasle 420 kV', 1]])
-    // One object's alerts: a tile per named subject group, and the object's own for the rest; a group its Pack does not
+    // One object's alerts: a tile per named subject group, and the object's own for the rest; a group its plugin does not
     // name stays with its object, so no tile shows an id (W9.3).
     const unnamed = { ...grid, key: 'grid|lfdd', group: { objectId: 'grid' as ObjectId, subjectGroup: 'island:bus:9@420' } }
     const branch = { ...grid, key: 'grid|branch', group: { objectId: 'grid' as ObjectId } }

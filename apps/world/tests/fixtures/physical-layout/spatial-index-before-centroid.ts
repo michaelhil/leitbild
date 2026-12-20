@@ -1,5 +1,5 @@
 // Frozen b748 overlap/ray hierarchy for exact equivalence tests.
-import type { PhysicalSceneBounds } from '../../../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../src/core/plugins/scene.ts'
 import { rayBoxCoordinates, type Vector3 } from '../../../src/ui/map/physical-scene/math.ts'
 
 /** Packed transferable hierarchy; SAH determines leaves, never a feature/object admission cap. */

@@ -13,7 +13,7 @@ import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
-import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -27,8 +27,8 @@ const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-guide-authority-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes, runtimeAdapters: assembly.runtimeAdapters,
-    compileScene: stored => compileScene(stored, worldPacks, { routing }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
+    compileScene: stored => compileScene(stored, worldPlugins, { routing }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldPlugins }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const scene = givenSceneOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
     roles: { blue: { label: 'Blue learner', class: 'operator', sees: 'all' }, red: { label: 'Red learner', class: 'operator', sees: 'all' } },

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
-/** Hash actual trusted execution sources, not a hand-maintained Pack version.
+/** Hash actual trusted execution sources, not a hand-maintained plugin version.
  * A saved origin refuses replay after solver or orchestration code changes. */
 export const engineeringCodeDigest = async (): Promise<string> => {
   const root = join(import.meta.dir, '../../../../..')

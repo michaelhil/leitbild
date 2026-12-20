@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Eye, EyeOff, Plus } from 'lucide-svelte'
   import type { OperationalObject } from '../core/model/index.ts'
-  import type { PackCreateObjectType, PackObjectPresentation } from '../core/packs/protocol.ts'
+  import type { PluginCreateObjectType, PluginObjectPresentation } from '../core/plugins/protocol.ts'
   import IconButton from './components/IconButton.svelte'
   import type { ProcedureRunSummary, ProcedureRunSummaryGroup } from './procedures/procedure-run-selectors.ts'
   import FieldVisibilityMenu from './FieldVisibilityMenu.svelte'
@@ -24,12 +24,12 @@
     readonly toggleFieldMenu: (categoryId: string) => void
     readonly toggleCategoryMapVisibility: (categoryId: string) => void
     readonly toggleCategory: (categoryId: string) => void
-    readonly beginPlacement: (type: PackCreateObjectType) => void
+    readonly beginPlacement: (type: PluginCreateObjectType) => void
     readonly markSeen: (object: OperationalObject) => void
     readonly selectObject: (object: OperationalObject) => void
     /** Absent where this screen may not delete: a role scene's operator-class role sets. */
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
-    readonly detailPresentationFor?: ((object: OperationalObject) => PackObjectPresentation | Promise<PackObjectPresentation>) | undefined
+    readonly detailPresentationFor?: ((object: OperationalObject) => PluginObjectPresentation | Promise<PluginObjectPresentation>) | undefined
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined

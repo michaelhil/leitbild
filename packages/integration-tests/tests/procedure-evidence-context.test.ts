@@ -20,7 +20,7 @@ import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../..
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
   type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/packs/process-plant/procedure-evidence-facts.ts'
 import { builtinScene } from '../../../apps/world/src/scenes/definitions.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const operation of cleanup.splice(0).reverse()) await operation() })
@@ -155,7 +155,7 @@ const setup = async (richGuidance = false) => {
   registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [written],
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Protocol fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge }),
   })

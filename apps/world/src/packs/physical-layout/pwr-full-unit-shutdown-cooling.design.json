@@ -1,8 +1,8 @@
 {
   "design": {
     "id": "pwr-full-unit",
-    "revision": "pwr-full-unit-20261210-r13",
-    "digest": "9d5b2a66f618e92330ec0d669e48421195511b19a77f4a5f155a4f12d3c98b73"
+    "revision": "pwr-full-unit-20261220-r14",
+    "digest": "11306dd0cacce726b38255ca80a8e35bb5daf16768773b86f334a38a88dc0bd7"
   },
   "sourceDigest": "ea5342503802596a622e3a93fe6c99ad867fc84e2ed10c5ed2289bccd190931e",
   "bindingDigest": "06a38e6a294c67de0394f1122c7193f4a762070aca6d889099b0dfa9a78cc8ea",
@@ -25,12 +25,12 @@
   "profile": "drafting",
   "compiler": {
     "id": "physical-layout-native-drafting",
-    "digest": "100b03566f63a5ae9d26a4e3404177471ac30636a41a3ad5a7a495c506e54337"
+    "digest": "2b68580480cc98f446410f4962cdf29c6a6fb9612d0636f08f2a8095960f00ea"
   },
   "coverageDigest": "fa19bb9622b02fe72b22805d3d3a7a6b7209971b1980ef6cee30099065b62160",
   "requirements": {
     "ownerRole": "unit",
-    "ownerPackId": "process-plant",
+    "ownerPluginId": "process-plant",
     "includeGraphConnections": true,
     "relatedMembers": [],
     "connections": []
@@ -38,7 +38,7 @@
   "physicalApplicability": {
     "sourceDigest": "69beb095f69ba5576e25bd1ccaee8d0f379d4d612a6a43f69a291a2f0883359e",
     "geometryDigest": "9666d7aaedfe6ca7bc2b2d0f86efb93696a9d777635aac4f61e523dd6f995cb8",
-    "digest": "015cacdca59ee3136b601887dede8c7b44bda10aa5f0cc71807ccd9349fa9c22"
+    "digest": "dc0c80543383e4937256f27f208884a06ca61dfd36856d7fa1039a554b3e6f7c"
   },
   "presentation": {
     "scopes": [

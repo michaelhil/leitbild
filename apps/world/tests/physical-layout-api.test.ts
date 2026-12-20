@@ -8,10 +8,10 @@ import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/regi
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { layoutLiveResponseSchema } from '../src/ui/physical-layout/read-model.ts'
 import { physicalSubjectStatus } from '../src/ui/physical-layout/status.ts'
@@ -20,7 +20,7 @@ import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createRoleSceneRegistry } from './fixtures/role-scenes.ts'
 import { actorIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
 
 const written = sceneOf({ id: 'layout-api-proof', parts: { 'proof': plantAt('Current PWR', 11.47, 59.087, { 'layout-proof': 'Current unit layout' }) } })
 const input = { layoutObjectId: 'layout-proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }
@@ -31,10 +31,10 @@ const route = async (registry: SceneRegistry, id: string, body: unknown = input,
   if (!response) throw new Error('Layout route was not handled')
   return { status: response.status, body: await response.json() as unknown }
 }
-const withScene = async (work: (registry: SceneRegistry, scene: SceneRuntime) => Promise<void>,source=written,ownerPack:WorldPack=processPlantPack): Promise<void> => {
-  const packs = [ownerPack, physicalLayoutPack]
+const withScene = async (work: (registry: SceneRegistry, scene: SceneRuntime) => Promise<void>,source=written,ownerPlugin:WorldPlugin=processPlantPlugin): Promise<void> => {
+  const plugins = [ownerPlugin, physicalLayoutPlugin]
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-api-'))
-  const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }), runtimeAdapters: [createLocalProcessPlantPluginRuntimeAdapter()] })
   try { const scene = await registry.create({ preparedId: source.arranged.id }); await scene.setClock({ paused: true }); await work(registry, scene) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
@@ -109,7 +109,7 @@ describe('Real PWR layout display boundary', () => {
       const response = await route(registry, scene.id)
       expect(response.status).toBe(200)
       const parsed = layoutLiveResponseSchema.parse(response.body)
-      expect(parsed.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: 'layout-proof', revision: pwrShutdownCoolingUnitPhysicalDesignRef.digest, objectId: 'proof', packId: 'process-plant', targetsDigest: '3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5', sequence: scene.snapshot().seq })
+      expect(parsed.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: 'layout-proof', revision: pwrShutdownCoolingUnitPhysicalDesignRef.digest, objectId: 'proof', pluginId: 'process-plant', targetsDigest: '3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5', sequence: scene.snapshot().seq })
       expect(parsed.subjects.length).toBeGreaterThan(7)
       expect(parsed.sample.observations.length).toBeGreaterThan(0)
       expect(parsed.sample.at).toMatchObject({ at: scene.snapshot().clock!.currentTime, clock: 'simulation', paused: true })
@@ -122,7 +122,7 @@ describe('Real PWR layout display boundary', () => {
       expect(semantic.every(topology => topology.values.every(value => acquired.has(value.ref)))).toBe(true)
       expect(semantic.flatMap(topology => topology.bindings).some(binding => binding.role === 'running' || binding.role === 'conducting')).toBe(true)
       const condenser = parsed.subjects.find(subject => subject.elementId === 'condenser')!
-      expect(physicalSubjectStatus({ subject: { objectId: parsed.scope.objectId, packId: parsed.scope.packId, elementId: condenser.elementId, label: condenser.label }, values: condenser.values, observations: parsed.sample.observations }, parsed.sample.alerts, false).quality).toBe('good')
+      expect(physicalSubjectStatus({ subject: { objectId: parsed.scope.objectId, pluginId: parsed.scope.pluginId, elementId: condenser.elementId, label: condenser.label }, values: condenser.values, observations: parsed.sample.observations }, parsed.sample.alerts, false).quality).toBe('good')
       const second = layoutLiveResponseSchema.parse((await route(registry, scene.id)).body)
       expect(second.scope.epoch).toBe(parsed.scope.epoch)
       expect(second.scope.sequence).toBe(parsed.scope.sequence)
@@ -168,9 +168,9 @@ describe('Real PWR layout display boundary', () => {
   })
 
   test('a changed subject of the owner model is refused before any live observation read', async () => withScene(async (registry, scene) => {
-    const original = scene.packs()
+    const original = scene.plugins()
     // One subject fewer: a change to what the layout reads (step 8).
-    const packsSpy = spyOn(scene, 'packs').mockImplementation(() => original.map(pack => pack.descriptor.id !== 'process-plant' ? pack : { ...pack, physicalTargets: async object => { const description = await processPlantPack.physicalTargets!(object); return { ...description, subjects: description.subjects.slice(1) } } }))
+    const pluginsSpy = spyOn(scene, 'plugins').mockImplementation(() => original.map(plugin => plugin.descriptor.id !== 'process-plant' ? plugin : { ...plugin, physicalTargets: async object => { const description = await processPlantPlugin.physicalTargets!(object); return { ...description, subjects: description.subjects.slice(1) } } }))
     let reads = 0
     const observations = wrapObservations(scene, original => ({ ...original, read: async request => { reads++; return original.read(request) } }))
     try {
@@ -178,7 +178,7 @@ describe('Real PWR layout display boundary', () => {
       expect(response.status).toBe(409)
       expect(errorCode(response.body)).toBe('layout_model_mismatch')
       expect(reads).toBe(0)
-    } finally { observations.mockRestore(); packsSpy.mockRestore() }
+    } finally { observations.mockRestore(); pluginsSpy.mockRestore() }
   }))
 
   test('owner stale quality reaches the real client status unchanged', async () => withScene(async (registry, scene) => {
@@ -188,7 +188,7 @@ describe('Real PWR layout display boundary', () => {
       expect(response.status).toBe(200)
       const parsed = layoutLiveResponseSchema.parse(response.body)
       const subject = parsed.subjects.find(subject => subject.values.length > 0)!
-      const status = physicalSubjectStatus({ subject: { objectId: parsed.scope.objectId, packId: parsed.scope.packId, elementId: subject.elementId, label: subject.label }, values: subject.values, observations: parsed.sample.observations }, parsed.sample.alerts, false)
+      const status = physicalSubjectStatus({ subject: { objectId: parsed.scope.objectId, pluginId: parsed.scope.pluginId, elementId: subject.elementId, label: subject.label }, values: subject.values, observations: parsed.sample.observations }, parsed.sample.alerts, false)
       expect(status.quality).toBe('stale')
       expect(status.word).toBeNull()
     } finally { observations.mockRestore() }

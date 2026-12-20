@@ -1,5 +1,5 @@
 import type { GeoJsonPoint, OperationalObject } from '../../../core/model/index.ts'
-import type { PackMapFeature } from '../../../core/packs/protocol.ts'
+import type { PluginMapFeature } from '../../../core/plugins/protocol.ts'
 import { plannedPaths, queuedRouteFeature } from '../chain-path.ts'
 import { changedPlan } from '../engine/chain.ts'
 import { unitTypeOf, type EngineState } from '../engine/model.ts'
@@ -42,7 +42,7 @@ export const createQueuedRouteReader = (routing: RoutePort) => {
     objects: ReadonlyMap<string, OperationalObject>,
     viewer: FieldworkViewer,
     input: { readonly unitId: string; readonly expectedPlan: PlanExpectation },
-  ): Promise<{ readonly features: ReadonlyArray<PackMapFeature> }> => {
+  ): Promise<{ readonly features: ReadonlyArray<PluginMapFeature> }> => {
     const unit = state.units.get(input.unitId)
     if (unit === undefined || !inPicture(state.catalog, viewer, unit) || changedPlan(unit, input.expectedPlan)) return { features: [] }
     const root = objects.get(unit.id)
@@ -60,7 +60,7 @@ export const createQueuedRouteReader = (routing: RoutePort) => {
     if (path === undefined || path.segments.length === 0) return { features: [] }
 
     const deadline = performance.now() + readBudgetMs
-    const features: PackMapFeature[] = []
+    const features: PluginMapFeature[] = []
     let from = path.segments[0]!.from
     for (const segment of path.segments) {
       if (performance.now() >= deadline) break

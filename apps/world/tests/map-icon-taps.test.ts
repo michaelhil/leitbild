@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { Layer } from '@deck.gl/core'
-import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId } from '../src/core/model/index.ts'
-import type { PackObjectPresentation } from '../src/core/packs/protocol.ts'
+import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId } from '../src/core/model/index.ts'
+import type { PluginObjectPresentation } from '../src/core/plugins/protocol.ts'
 import { emptyCatalogueSymbolAtlas } from '../src/ui/map-runtime/catalogue-symbol-atlas.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 import { createOperationalDeckLayers } from '../src/ui/map-runtime/operational-deck-layers.ts'
@@ -23,7 +23,7 @@ const disk = statusDiskRadiusPx(operationalIconPx)
 const objectOf = (id: string, eastPx: number, northPx: number, routePx?: ReadonlyArray<readonly [number, number]>): OperationalObject => ({
   id: id as ObjectId,
   kind: 'mobile_entity',
-  packId: 'fixture' as PackId,
+  pluginId: 'fixture' as PluginId,
   label: id,
   lifecycle: 'active',
   revision: 1,
@@ -38,7 +38,7 @@ const objectOf = (id: string, eastPx: number, northPx: number, routePx?: Readonl
   timestamps: { createdAt: at, updatedAt: at },
 })
 
-const presentationFor = (object: OperationalObject): PackObjectPresentation => ({
+const presentationFor = (object: OperationalObject): PluginObjectPresentation => ({
   categoryId: 'fixture',
   icon: 'square',
   color: '#334155',
@@ -55,7 +55,7 @@ const snapshotOf = (objects: ReadonlyArray<OperationalObject>, targeting: MapTar
   hiddenObjectCategoryIds: [],
   alertPalette: 'day',
   placementPoints: [],
-  packFeatures: [],
+  pluginFeatures: [],
   hasNewInfo: () => false,
   presentationFor,
 })

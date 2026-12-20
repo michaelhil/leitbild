@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
 import { nowIso, type CommandResult } from '../../core/model/index.ts'
-import type { PackRuntimeAdapter, PackRuntimeEventHandler, PackWorkspaceCapability } from '../../simulation/protocol.ts'
+import type { PluginRuntimeAdapter, PluginRuntimeEventHandler, PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import { describeSourceAdapters, recordForSource, roadDatasets } from './adapters/catalog.ts'
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { decodeSource } from './adapters/decode.ts'
@@ -20,7 +20,7 @@ const probeInput = z.object({ source: situationSourceSchema }).strict()
 const probeOutput = z.object({ records: z.array(externalRecordSchema), count: z.number().int(), observedAt: z.iso.datetime() }).strict()
 const probeTimes = new Map<string, number>()
 let activeProbes = 0
-export const situationWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
+export const situationWorkspaceCapabilities: ReadonlyArray<PluginWorkspaceCapability> = [{
   id: 'world.situation-monitor.source.probe', title: 'Test an external source', description: 'Make one bounded public-network source request and preview up to five records. Does not save a source, start a scene or retain records. Rate limited; authenticated sources must be configured in a scene.',
   kind: 'command', risk: 'write', idempotent: false, input: probeInput, output: probeOutput,
   invoke: async raw => {
@@ -68,11 +68,11 @@ export const situationWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapabili
   },
 }]
 
-export const createSituationMonitorRuntimeAdapter = (): PackRuntimeAdapter => ({
-  id: situationRuntimeId, version: '1.0.0', packId: 'situation-monitor', clock: 'live', capabilities: situationCapabilities,
+export const createSituationMonitorRuntimeAdapter = (): PluginRuntimeAdapter => ({
+  id: situationRuntimeId, version: '1.0.0', pluginId: 'situation-monitor', clock: 'live', capabilities: situationCapabilities,
   workspaceCapabilities: situationWorkspaceCapabilities,
   connect: async config => {
-    if (!config.workspace || !config.runtimeStateStore) throw new Error('Situation Monitor requires Workspace persistence and a Pack state store')
+    if (!config.workspace || !config.runtimeStateStore) throw new Error('Situation Monitor requires Workspace persistence and a plugin state store')
     const validateIcons = (value: z.infer<typeof situationConfigSchema>) => {
       for (const source of value.sources) if (source.map.icon && !isMapSymbol(source.map.icon)) throw new Error('Unknown source map icon: ' + source.map.icon + '; discover names with world.map.symbols')
       return value
@@ -96,14 +96,14 @@ export const createSituationMonitorRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
     shared.users++
     const service = shared
-    const handlers = new Set<PackRuntimeEventHandler>()
+    const handlers = new Set<PluginRuntimeEventHandler>()
     const leases = new Map<string, ReturnType<typeof service.collector.acquire>>()
     let closed = false, dataRevision = 0
     const changed = () => {
       if (closed) return
       const at = nowIso()
       dataRevision++
-      for (const handler of handlers) handler({ type: 'event.emission', runtimeId: situationRuntimeId, events: [], emittedAt: at, realtimeMessages: [{ type: 'pack.data.changed', at, payload: { packId: 'situation-monitor', revision: dataRevision } }] })
+      for (const handler of handlers) handler({ type: 'event.emission', runtimeId: situationRuntimeId, events: [], emittedAt: at, realtimeMessages: [{ type: 'plugin.data.changed', at, payload: { pluginId: 'situation-monitor', revision: dataRevision } }] })
     }
     const sync = async () => {
       const sources = closed ? [] : state.config.sources.filter(source => source.enabled)

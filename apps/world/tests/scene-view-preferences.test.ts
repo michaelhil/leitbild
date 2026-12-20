@@ -10,8 +10,8 @@ test('clean defaults are generic and explicit choices survive only their Workspa
   expect(initialSceneViewPreferences()).toEqual(defaults)
   expect(readSceneViewPreferences(storage, a)).toEqual(defaults)
   const chosen: SceneViewPreferences = {
-    guidance: { mode: 'paused', dismissedId: 'orientation', presentedId: 'orientation' }, alarms: true, layout: true, panels: { 'some-pack.panel': true },
-    layers: { 'some-pack.lines': false, 'some-pack.live': true }, weather: false, categories: { 'process-plants': false }, layoutMode: '3d',
+    guidance: { mode: 'paused', dismissedId: 'orientation', presentedId: 'orientation' }, alarms: true, layout: true, panels: { 'some-plugin.panel': true },
+    layers: { 'some-plugin.lines': false, 'some-plugin.live': true }, weather: false, categories: { 'process-plants': false }, layoutMode: '3d',
   }
   writeSceneViewPreferences(storage, a, chosen)
   expect(readSceneViewPreferences(storage, a)).toEqual(chosen); expect(readSceneViewPreferences(storage, b)).toEqual(defaults)
@@ -22,13 +22,13 @@ test('clean defaults are generic and explicit choices survive only their Workspa
 test('layer, Weather, category-eye and Plan or 3D choices are read back exactly; only choices made are stored', () => {
   const stored = { ...defaults, layers: { lines: false }, weather: false, categories: { units: false, sites: true }, layoutMode: '3d' as const }
   expect(reading(JSON.stringify(stored))).toEqual(stored)
-  // An untouched group or category has no entry: its reader gives it the Pack's default.
+  // An untouched group or category has no entry: its reader gives it the plugin's default.
   expect(reading(JSON.stringify(defaults)).layers).toEqual({})
   expect(reading(JSON.stringify(defaults)).categories).toEqual({})
 })
 
 test('a record of another shape, such as one written before a field existed, reads once as the defaults', () => {
-  const before = { guidance: defaults.guidance, alarms: true, layout: true, panels: { 'some-pack.panel': true } }
+  const before = { guidance: defaults.guidance, alarms: true, layout: true, panels: { 'some-plugin.panel': true } }
   expect(reading(JSON.stringify(before))).toEqual(defaults)
   for (const field of ['layers', 'weather', 'categories', 'layoutMode'] as const) {
     const { [field]: _missing, ...rest } = { ...defaults, alarms: true }

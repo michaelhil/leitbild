@@ -126,7 +126,7 @@ const validateGroup = (group: WorkingContextGroup): void => {
   })
 }
 
-/** This checks archive/protocol provenance, never Pack-specific physical criteria. */
+/** This checks archive/protocol provenance, never plugin-specific physical criteria. */
 export const prepareWorkingContextCheckpoint = (config: {
   readonly input: ContextCheckpointInput
   readonly groups: ReadonlyArray<WorkingContextGroup>

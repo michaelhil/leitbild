@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import type { EmbeddedViewEnvelope, EmbeddedViewListing } from '@leitbild/contracts'
   import type { ProcedureTag, SceneId } from '../../core/model/index.ts'
-  import type { PackProcedureContribution } from '../../core/packs/protocol.ts'
+  import type { PluginProcedureContribution } from '../../core/plugins/protocol.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import { activeWorkspaceId } from '../workspace-context.ts'
   import { readProcedureTagValue, type ProcedureTagValidation, type ProcedureTagValue } from './procedure-client.ts'
@@ -24,13 +24,13 @@
 
   interface Props {
     readonly sceneId: SceneId
-    /** The unit the procedure runs for: the Pack's scope id its tags are read in. */
+    /** The unit the procedure runs for: the plugin's scope id its tags are read in. */
     readonly plantId: string
     readonly unitLabel: string
     readonly tag: ProcedureTag
     /** The tag's validation against the unit's model; undefined while it has not been checked. */
     readonly validation: ProcedureTagValidation | undefined
-    readonly provider: PackProcedureContribution
+    readonly provider: PluginProcedureContribution
     readonly close: () => void
     /** Opens the shown display in the Workspace's display window, where one is offered. */
     readonly openInDisplayWindow?: ((envelope: EmbeddedViewEnvelope) => void) | undefined
@@ -191,7 +191,7 @@
       {:else if plan.kind === 'display'}
         <div class="procedure-tag-display-frame" bind:this={frameBox}>
           {#if drawn?.phase.kind === 'shown'}
-            <!-- No display window presents it, so it shows no Pack controls; this dialog relays what it opens (its pop-over's "Open detail") to the Workspace's display window. -->
+            <!-- No display window presents it, so it shows no plugin controls; this dialog relays what it opens (its pop-over's "Open detail") to the Workspace's display window. -->
             <iframe
               bind:this={frame}
               src={drawn.phase.source}

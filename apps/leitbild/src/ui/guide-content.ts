@@ -10,7 +10,7 @@ export type GuidePageId = typeof GUIDE_PAGE_IDS[number]
 /** Screenshot ids; `assets/guide/<id>-720.webp` and `<id>-1200.webp` exist for each. */
 export const GUIDE_SHOT_IDS = [
   'guide-what', 'guide-maps', 'guide-grid', 'guide-fieldwork', 'guide-time', 'guide-pwr', 'guide-graphs',
-  'guide-displays', 'guide-assistant', 'guide-agents', 'guide-proposals', 'guide-inspect', 'guide-packs', 'guide-wiki',
+  'guide-displays', 'guide-assistant', 'guide-agents', 'guide-proposals', 'guide-inspect', 'guide-plugins', 'guide-wiki',
 ] as const
 export type GuideShotId = typeof GUIDE_SHOT_IDS[number]
 export const GUIDE_SHOT_WIDTHS = [720, 1200] as const
@@ -135,7 +135,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       {
         id: 'maps', title: 'One map for every world',
         body: 'Every simulation is shown on the same map of Norway, with its assets, live overlays such as grid loading, and reference layers. Leitbild builds and hosts this base map itself from OpenStreetMap and other open data.',
-        why: 'Plant, grid and dispatch share one geographic picture, and a new Pack gets the same map.',
+        why: 'Plant, grid and dispatch share one geographic picture, and a new plugin gets the same map.',
         media: { kind: 'shot', shot: 'guide-maps', alt: 'The Oslofjord on the map, with transmission lines coloured by their live loading over the base map.' },
         wiki: [wiki('world/maps.md', 'Maps'), wiki('world/packs/electric-grid/map-overlay.md', 'Grid map overlay')],
       },
@@ -214,7 +214,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'agents', title: 'AI agents you configure',
-        body: 'For each agent you choose the model, persona, tools and skills; for each conversation, which Packs it uses and how much of the Workspace it may see. For each simulation you can block specific operations, and you can re-run a finished answer on another model to compare.',
+        body: 'For each agent you choose the model, persona, tools and skills; for each conversation, which plugins it uses and how much of the Workspace it may see. For each simulation you can block specific operations, and you can re-run a finished answer on another model to compare.',
         why: 'Control what an agent can see and do, and compare models on the same question.',
         media: { kind: 'shot', shot: 'guide-agents', alt: 'The Leitbild Assistant’s settings: its model, its persona, and which prompts, context, tools and skills go into each call, with token costs.' },
         wiki: [wiki('agents/index.md', 'Agents'), wiki('agents/model-comparisons.md', 'Comparing models on a task')],
@@ -222,7 +222,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       {
         id: 'discovery', title: 'Progressive discovery',
         body: 'The AI is not handed everything up front. It starts from your question, asks the Workspace what exists and what it may do, reads only what it needs, and stops when the evidence is enough. The Inspector shows each of these steps.',
-        why: 'Answers stay focused on current data, and new Packs work with the AI without AI-specific code.',
+        why: 'Answers stay focused on current data, and new plugins work with the AI without AI-specific code.',
         media: { kind: 'diagram', diagram: 'discovery', alt: 'From a question, the AI explores what exists, reads only what it needs, follows references, and answers with evidence.' },
         wiki: [wiki('agents/discovery.md', 'Discovering a simulation')],
       },
@@ -254,15 +254,15 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
         wiki: [wiki('index.md', 'Leitbild'), wiki('world/packs/electric-grid/model-and-data.md', 'Model and data'), wiki('data-credits.md', 'Map and data credits')],
       },
       {
-        id: 'packs', title: 'Packs and scenes',
-        body: 'Leitbild is modular. Each domain (process plant, electric grid, Fieldwork dispatch, weather) is a Pack that adds its own equipment, models and operations. A scene combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
+        id: 'plugins', title: 'Plugins and scenes',
+        body: 'Leitbild is modular. Each domain (process plant, electric grid, Fieldwork dispatch, weather) is a plugin that adds its own equipment, models and operations. A scene combines plugins into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
         why: 'New domains plug in without rebuilding the platform, and the AI discovers them as it works.',
-        media: { kind: 'shot', shot: 'guide-packs', alt: 'The side rail of a running simulation: its process plants and electric grid listed by Pack, with the map layers, beside the map.' },
-        wiki: [wiki('world/packs/index.md', 'World packs'), wiki('world/scenes.md', 'Composing scenes')],
+        media: { kind: 'shot', shot: 'guide-plugins', alt: 'The side rail of a running simulation: its process plants and electric grid listed by plugin, with the map layers, beside the map.' },
+        wiki: [wiki('world/packs/index.md', 'World plugins'), wiki('world/scenes.md', 'Composing scenes')],
       },
       {
         id: 'wiki', title: 'The wiki',
-        body: 'Leitbild is documented in one open wiki, which the Assistant reads too. Its sections: Leitbild (getting started, concepts, architecture), World (scenes, time and copies, roles, one area per Pack), Agents (how the AI finds information), User interface, and Archive (the PWR reference handbook and procedures).',
+        body: 'Leitbild is documented in one open wiki, which the Assistant reads too. Its sections: Leitbild (getting started, concepts, architecture), World (scenes, time and copies, roles, one area per plugin), Agents (how the AI finds information), User interface, and Archive (the PWR reference handbook and procedures).',
         why: 'One source of truth for people and AI, with search and a Feedback link on every page.',
         media: { kind: 'shot', shot: 'guide-wiki', alt: 'The documentation’s front page: its sections listed on the left, a search field and the page text.' },
         action: { kind: 'wiki', label: 'Open the wiki' },

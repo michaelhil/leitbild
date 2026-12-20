@@ -82,7 +82,7 @@ describe('Fieldwork group declarations', () => {
     expect(open).toBe('parts.a1.set: points at "all", which is not a thing of the scene')
     const plain = await compile(engineSceneWith({ ...groupThing('all', 'Everyone', 'Crews'), ...unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } }) }))
     expect(plain.roles).toBeUndefined()
-    expect(plain.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: 'all' })
+    expect(plain.initialObjects.find(object => object.id === 'a1')?.pluginData).toMatchObject({ group: 'all' })
   })
 
   test('without sides a group makes no role, so compile refuses a preset that names one: the form holds it, as a group is a thing a person may play', async () => {
@@ -200,7 +200,7 @@ describe('Fieldwork group roles in a role scene', () => {
       expect((await scene.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', at }, screens.control)).reason).toBe('group_required: Name a group: haul-a, haul-b, guards, raid')
       expect((await scene.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', group: 'raid', at }, screens.control)).code).toBe('group_side_mismatch')
       expect(await scene.invoke(ids.unitCreate, { type: types.roadCarrier, side: 'north', group: 'guards', at, label: 'Spare' }, screens.control)).toMatchObject({ ok: true })
-      expect(scene.object('unit-1')).toMatchObject({ label: 'Spare', packData: { group: 'guards', side: 'north' } })
+      expect(scene.object('unit-1')).toMatchObject({ label: 'Spare', pluginData: { group: 'guards', side: 'north' } })
       // Guards now hold a carrier too, so the carriage task is in their queue.
       expect((await recommendation(scene, 'load', screens.guards)).proposal?.units.map(entry => entry.unitId)).toEqual(['unit-1'])
       expect(await scene.invoke(ids.order, { units: ['unit-1'], stops: [{ point: at }] }, screens.guards)).toMatchObject({ ok: true })
@@ -215,7 +215,7 @@ describe('Fieldwork group roles in a role scene', () => {
     expect(derived.map(role => role.id)).toEqual(declared.map(group => groupRoleId(renamed.id('group', group.id))))
     expect(derived.map(role => [role.label, role.category, role.sees])).toEqual(declared.map(group => [renamed.text(group.label), renamed.text(group.category), [renamed.id('side', group.side)]]))
     expect(JSON.stringify(derived)).not.toMatch(/haul|guard|raid|Haulers|Guards|Raiders/)
-    expect(compiled.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: renamed.id('group', 'haul-a') })
+    expect(compiled.initialObjects.find(object => object.id === 'a1')?.pluginData).toMatchObject({ group: renamed.id('group', 'haul-a') })
   })
 
   test('without groups nothing changes: a sided Definition without groups compiles to exactly its declared roles and its units name no group', async () => {
@@ -225,6 +225,6 @@ describe('Fieldwork group roles in a role scene', () => {
     }))
     const compiled = await compile(sceneWith(written, { parts: ungrouped }))
     expect<unknown>(compiled.roles).toEqual(roles)
-    expect(compiled.initialObjects.filter(object => object.packId === 'fieldwork').some(object => 'group' in (object.packData as object))).toBe(false)
+    expect(compiled.initialObjects.filter(object => object.pluginId === 'fieldwork').some(object => 'group' in (object.pluginData as object))).toBe(false)
   })
 })

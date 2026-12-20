@@ -1,9 +1,9 @@
 import { MercatorCoordinate } from 'maplibre-gl'
-import type { PackPhysicalSceneDescriptor } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalSceneDescriptor } from '../../../core/plugins/scene.ts'
 import { localMercatorMatrix, transform, type Vector3 } from './math.ts'
 
 /** The smallest projected planar scale, independent of an access opening's orientation. */
-export const projectedInspectionFeature = (descriptor: PackPhysicalSceneDescriptor, project: (point: { lng: number; lat: number }) => { x: number; y: number }): number => {
+export const projectedInspectionFeature = (descriptor: PluginPhysicalSceneDescriptor, project: (point: { lng: number; lat: number }) => { x: number; y: number }): number => {
   const feature = descriptor.inspectionFeatureMetres
   if (feature === undefined) return 0
   if (!(feature > 0) || !Number.isFinite(feature)) throw new Error('Physical inspection feature must be a finite positive length')

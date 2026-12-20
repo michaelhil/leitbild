@@ -8,11 +8,11 @@
     "Inspect original evidence, measurement times, warning validity and provider advice. Missing coverage is not proof that nothing happened.",
     "Open the scene Assistant to discover sources and summarize retained evidence. Media references do not give the assistant video understanding."
   ],
-  "packs": [
+  "plugins": [
     "situation-monitor"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "situation-monitor": {
       "areas": [],
       "sources": [

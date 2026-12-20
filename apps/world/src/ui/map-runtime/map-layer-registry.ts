@@ -1,9 +1,9 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { PackMapLayerGroup } from '../../core/packs/protocol.ts'
-import type { PackMapAppearance, PackReferenceDatasetStyle } from '../../core/packs/reference-style.ts'
+import type { PluginMapLayerGroup } from '../../core/plugins/protocol.ts'
+import type { PluginMapAppearance, PluginReferenceDatasetStyle } from '../../core/plugins/reference-style.ts'
 import type { MapErrorClaim, RenderPhase } from './types.ts'
 import { createReferenceDataController, type ReferenceDatasetController } from '../map/reference-data-controller.ts'
-import { createPackLayerGroupControllerFromGroups, type PackLayerGroupController } from '../map/pack-layer-group-controller.ts'
+import { createPluginLayerGroupControllerFromGroups, type PluginLayerGroupController } from '../map/plugin-layer-group-controller.ts'
 import { orderedMapStyle, referenceLayerAnchorId } from './reference-layer-order.ts'
 
 export interface MapLayerRegistration {
@@ -21,9 +21,9 @@ export interface MapLayerRegistry {
 
 export interface ReferenceLayerRegistrationConfig {
   readonly map: MapLibreMap
-  readonly styles: ReadonlyArray<PackReferenceDatasetStyle>
-  readonly appearance: PackMapAppearance
-  readonly layerGroups: ReadonlyArray<PackMapLayerGroup>
+  readonly styles: ReadonlyArray<PluginReferenceDatasetStyle>
+  readonly appearance: PluginMapAppearance
+  readonly layerGroups: ReadonlyArray<PluginMapLayerGroup>
   readonly visibility: Readonly<Record<string, boolean>>
   readonly logger?: (message: string) => void
   /** A registered dataset failed after registration, e.g. when its promoted build could not be adopted. */
@@ -33,7 +33,7 @@ export interface ReferenceLayerRegistrationConfig {
 }
 
 export const createMapLayerRegistry = (): MapLayerRegistry => {
-  let layerGroupController: PackLayerGroupController | null = null
+  let layerGroupController: PluginLayerGroupController | null = null
   let referenceController: ReferenceDatasetController | null = null
   let generation = 0
 
@@ -61,7 +61,7 @@ export const createMapLayerRegistry = (): MapLayerRegistry => {
       if (registration !== generation) controller.dispose()
       else referenceController = controller
       if (config.layerGroups.length > 0) {
-        layerGroupController = createPackLayerGroupControllerFromGroups({
+        layerGroupController = createPluginLayerGroupControllerFromGroups({
           map: config.map,
           groups: config.layerGroups,
         })

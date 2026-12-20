@@ -1,6 +1,6 @@
 /**
  * The one topology contract for the `flow` and `network` families (plan v3.1
- * §2.9): a Pack returns a semantic graph, World scopes and lays it out. Nodes
+ * §2.9): a plugin returns a semantic graph, World scopes and lays it out. Nodes
  * are equipment with ports, edges pure connectivity between two ports that
  * carry the edge's medium; boundaries join other graphs only through scene
  * connections.
@@ -67,7 +67,7 @@ export const topologyGraphSchema = z.object({
   }).strict()).max(20_000),
   edges: z.array(z.object({ id, rank, from: end, to: end, medium: id, directed: z.boolean(), bindings, group: id.optional() }).strict()).max(40_000),
   boundaries: z.array(z.object({ node: id, port: id, externalPortId: id }).strict()).max(256),
-  /** What the object's overview draws, as its Pack judges its principal equipment: these nodes and the edges among them; World adds where the drawing stops. */
+  /** What the object's overview draws, as its plugin judges its principal equipment: these nodes and the edges among them; World adds where the drawing stops. */
   overview: z.object({ nodes: z.array(id).min(1).max(60), edges: z.array(id).max(240) }).strict().optional(),
 }).strict().superRefine((graph, context) => {
   const issue = (message: string): void => context.addIssue({ code: 'custom', message })

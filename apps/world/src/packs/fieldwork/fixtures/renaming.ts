@@ -1,8 +1,8 @@
 import { sceneCast } from '../../../core/scenes/compile.ts'
 import { formGiven } from '../../../core/scenes/components.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
-import { fieldworkPackId } from '../ids.ts'
-import { dispatchPacks } from './engine-harness.ts'
+import { fieldworkPluginId } from '../ids.ts'
+import { dispatchPlugins } from './engine-harness.ts'
 
 /**
  * Test-only renaming for the generality test: a copy of a scene in which
@@ -40,7 +40,7 @@ const kindNamespace: Readonly<Record<string, Namespace>> = { unit: 'type', task:
 export const renameScene = (original: StoredScene): Renaming => {
   const scene = structuredClone(original) as unknown as { arranged: JsonObject; told: JsonObject }
   const { arranged, told } = scene
-  const cast = sceneCast(original.arranged, formGiven(dispatchPacks))
+  const cast = sceneCast(original.arranged, formGiven(dispatchPlugins))
   const ids = new Map<string, string>()
   const words = new Map<string, string>()
   /** Lexicon words also appear with a lower-case first letter inside sentences. */
@@ -71,8 +71,8 @@ export const renameScene = (original: StoredScene): Renaming => {
   const enumTypes = new Map<string, boolean>()
 
   // The groups of the scene, things a person may play, and the dispatch kinds it plays, each written out in full.
-  const groups = new Set(cast.things.filter(({ pack, thing }) => pack.descriptor.id === fieldworkPackId && thing.as === 'group').map(({ thing }) => thing.id))
-  const kinds = [...cast.kept, ...cast.named].filter(({ pack, kind }) => pack.descriptor.id === fieldworkPackId && kindNamespace[kind.as] !== undefined).map(({ kind }) => kind)
+  const groups = new Set(cast.things.filter(({ plugin, thing }) => plugin.descriptor.id === fieldworkPluginId && thing.as === 'group').map(({ thing }) => thing.id))
+  const kinds = [...cast.kept, ...cast.named].filter(({ plugin, kind }) => plugin.descriptor.id === fieldworkPluginId && kindNamespace[kind.as] !== undefined).map(({ kind }) => kind)
   const kindKeys = new Map(kinds.map(kind => [kind.id, id(kindNamespace[kind.as]!, kind.id)]))
   // Another plugin's kept settings stay as they are.
   const kept: JsonObject = Object.fromEntries(Object.entries(isObject(arranged.types) ? arranged.types : {}).filter(([key]) => !kindKeys.has(key)))

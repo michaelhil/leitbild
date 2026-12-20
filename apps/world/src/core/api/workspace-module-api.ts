@@ -102,7 +102,7 @@ import {
 
 const WORLD_MODULE_ID = moduleIdSchema.parse('world')
 
-/** A refusal a validator named with its own code (e.g. a role scene's Pack check); otherwise invalid_request. */
+/** A refusal a validator named with its own code (e.g. a role scene's plugin check); otherwise invalid_request. */
 const zodErrorCode = (error: z.ZodError): string => {
   for (const issue of error.issues) {
     const code = issue.code === 'custom' ? (issue.params as { readonly code?: unknown } | undefined)?.code : undefined
@@ -181,7 +181,7 @@ export const handleWorldActivity = async (
 const lifecycleInputSchema = z.object({ workspaceId: workspaceIdSchema }).strict()
 const emptyInputSchema = z.object({}).strict()
 const sceneAuthoringDescribeInputSchema = z.object({
-  packIds: z.array(z.string().trim().min(1).max(128)).min(1).optional().describe('The plugins to describe; all when left out'),
+  pluginIds: z.array(z.string().trim().min(1).max(128)).min(1).optional().describe('The plugins to describe; all when left out'),
   detail: sceneDescriptionDetailSchema.default('catalog')
     .describe('catalog: what each plugin plays and owns; authoring: also every word with what it takes, what each component holds, and each plugin\'s guide'),
 }).strict()
@@ -199,7 +199,7 @@ const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
 }).strict()
 const searchObjectsInputSchema = z.object({
-  packId: z.string().trim().min(1).max(128).optional(),
+  pluginId: z.string().trim().min(1).max(128).optional(),
   kind: z.string().trim().min(1).max(128).optional(),
   status: z.string().trim().min(1).max(128).optional(),
   lifecycle: z.enum(['active', 'inactive', 'resolved', 'removed']).optional(),
@@ -224,13 +224,13 @@ const procedureStepReadInputSchema = z.object({
 const procedureRunReadInputSchema = procedureStepReadInputSchema.pick({ runId: true })
 // Response preference belongs to this API, never the canonical transition command.
 const procedureTransitionInputSchema = procedureRunTransitionPayloadSchema.extend({
-  nextDetail: z.enum(['full', 'state']).optional().describe('Default full. State returns the same canonical control-state view as procedure.run.read, with observationsAcquired:false and no post-commit Pack observation. Read full guidance on a new step/source and acquire physical evidence separately.'),
+  nextDetail: z.enum(['full', 'state']).optional().describe('Default full. State returns the same canonical control-state view as procedure.run.read, with observationsAcquired:false and no post-commit plugin observation. Read full guidance on a new step/source and acquire physical evidence separately.'),
 }).strict()
 const procedureTransitionAnswerSchema = z.discriminatedUnion('ok', [
   procedureTransitionResultSchema.options[0].extend({ next: z.union([procedureStepViewSchema, procedureRunReadViewSchema]).optional() }),
   procedureTransitionResultSchema.options[1],
 ])
-const procedureTransitionApiDescription = 'Input {runId, stepId, branchIndex, basis, evidenceTagIds?, nextDetail?}. Atomically follows an exact authored local-step, transfer, retry, END or ABORT branch from the pinned procedure. AI selects only its current step on a scene it drives; World reacquires the complete authored criterion at commit and refuses unknown, inapplicable or contradicted evidence. On a document marked ai-workable, a branch with limits needs them met; a branch with no limit that stays in the document is a judgement, taken on a stated basis unless a reading on the step\'s lines is unbound, bad or stale; a no-limit transfer, END and every answer to a no-limit step that can transfer are refused, so ask a person with world.procedure.run.request-input. Acquire fresh native criterion evidence through step.branchAssessments or its exact pinned declared query. Inspect the full step on deviation, unknown evidence or new step/source identity. Optional citations are recorded and never refused; World retains full criterion proof independently. A person selecting off the current step of an AI-driven scene takes over. Transfers preserve source placekeeping and hand the driver to the destination; they are not completed recovery. An accepted result has a compact exact decision/event receipt and view for world.procedure.decision.read to retrieve immutable full proof. For AI, next normally carries the full next step, or the scene after END. nextDetail:"state" instead returns the same canonical control-state view as world.procedure.run.read: source, driver, current step, complete current note and proof/definition references, with observationsAcquired:false and no second Pack acquisition. State is not current physical evidence. Read full guidance when step/source changes and acquire physical facts separately. The response preference changes neither admission nor the canonical command, decision or proof. An unavailable post-commit view is reported as nextUnavailable; the accepted decision still stands. A step is finished only when this call is accepted.'
+const procedureTransitionApiDescription = 'Input {runId, stepId, branchIndex, basis, evidenceTagIds?, nextDetail?}. Atomically follows an exact authored local-step, transfer, retry, END or ABORT branch from the pinned procedure. AI selects only its current step on a scene it drives; World reacquires the complete authored criterion at commit and refuses unknown, inapplicable or contradicted evidence. On a document marked ai-workable, a branch with limits needs them met; a branch with no limit that stays in the document is a judgement, taken on a stated basis unless a reading on the step\'s lines is unbound, bad or stale; a no-limit transfer, END and every answer to a no-limit step that can transfer are refused, so ask a person with world.procedure.run.request-input. Acquire fresh native criterion evidence through step.branchAssessments or its exact pinned declared query. Inspect the full step on deviation, unknown evidence or new step/source identity. Optional citations are recorded and never refused; World retains full criterion proof independently. A person selecting off the current step of an AI-driven scene takes over. Transfers preserve source placekeeping and hand the driver to the destination; they are not completed recovery. An accepted result has a compact exact decision/event receipt and view for world.procedure.decision.read to retrieve immutable full proof. For AI, next normally carries the full next step, or the scene after END. nextDetail:"state" instead returns the same canonical control-state view as world.procedure.run.read: source, driver, current step, complete current note and proof/definition references, with observationsAcquired:false and no second plugin acquisition. State is not current physical evidence. Read full guidance when step/source changes and acquire physical facts separately. The response preference changes neither admission nor the canonical command, decision or proof. An unavailable post-commit view is reported as nextUnavailable; the accepted decision still stands. A step is finished only when this call is accepted.'
 const procedureEvidenceInputSchema = z.object({
   sourceId: procedureSourceIdSchema.optional(),
   sourceRevision: sourceRevisionSchema,
@@ -317,7 +317,7 @@ const sceneSummarySchema = z.object({
 const operationalObjectSummarySchema = z.object({
   id: z.string().min(1),
   kind: z.string().min(1),
-  packId: z.string().min(1),
+  pluginId: z.string().min(1),
   label: z.string().min(1),
   lifecycle: z.string().min(1),
   revision: z.number().int().nonnegative(),
@@ -535,7 +535,7 @@ const countBy = (values: ReadonlyArray<string>): Readonly<Record<string, number>
 const summarizeOperationalObject = (object: OperationalObject) => ({
   id: object.id,
   kind: object.kind,
-  packId: object.packId,
+  pluginId: object.pluginId,
   label: object.label,
   lifecycle: object.lifecycle,
   revision: object.revision,
@@ -576,14 +576,14 @@ const runtimeCapabilityDescriptorsFor = (
     runtimeDescriptorCache.set(capability, descriptor)
     const existing = byId.get(descriptor.id)
     if (existing && JSON.stringify(existing) !== JSON.stringify(descriptor)) {
-      throw new Error(`alternative Pack Runtimes disagree on Capability ${descriptor.id}`)
+      throw new Error(`alternative plugin Runtimes disagree on Capability ${descriptor.id}`)
     }
     byId.set(descriptor.id, descriptor)
   }
   return [...byId.values()].sort((left, right) => left.id.localeCompare(right.id))
 }
 
-const workspacePackCapabilityDescriptorsFor = (registry: SceneRegistry): ReadonlyArray<ModuleCapabilityDescriptor> => moduleCapabilityCollectionSchema.parse({ capabilities: registry.workspaceCapabilities.map(capability => ({
+const workspacePluginCapabilityDescriptorsFor = (registry: SceneRegistry): ReadonlyArray<ModuleCapabilityDescriptor> => moduleCapabilityCollectionSchema.parse({ capabilities: registry.workspaceCapabilities.map(capability => ({
   id: capability.id, moduleId: WORLD_MODULE_ID, kind: capability.kind, scope: { kind: 'workspace' },
   title: capability.title, description: capability.description, risk: capability.risk, idempotent: capability.idempotent,
   ...(capability.searchTerms === undefined ? {} : { searchTerms: capability.searchTerms }),
@@ -592,16 +592,16 @@ const workspacePackCapabilityDescriptorsFor = (registry: SceneRegistry): Readonl
 
 const sceneSections = (definition: {
   readonly objectives?: ReadonlyArray<string>
-  readonly packs: ReadonlyArray<string>
-  readonly packRuntimes: Readonly<Record<string, unknown>>
-  readonly packConfigs: Readonly<Record<string, unknown>>
+  readonly plugins: ReadonlyArray<string>
+  readonly pluginRuntimes: Readonly<Record<string, unknown>>
+  readonly pluginConfigs: Readonly<Record<string, unknown>>
   readonly connections: ReadonlyArray<unknown>
   readonly recording: ReadonlyArray<unknown>
   readonly world: unknown
   readonly initialObjects: ReadonlyArray<{
     readonly id: string
     readonly kind: string
-    readonly packId: string
+    readonly pluginId: string
     readonly label: string
     readonly lifecycle: string
     readonly operational: { readonly status: string }
@@ -617,12 +617,12 @@ const sceneSections = (definition: {
     view: definition.view,
   },
 }, {
-  id: 'packs-and-runtimes',
-  title: 'Packs and runtime configuration',
+  id: 'plugins-and-runtimes',
+  title: 'Plugins and runtime configuration',
   data: {
-    packs: definition.packs,
-    packRuntimes: definition.packRuntimes,
-    packConfigs: definition.packConfigs,
+    plugins: definition.plugins,
+    pluginRuntimes: definition.pluginRuntimes,
+    pluginConfigs: definition.pluginConfigs,
     recording: definition.recording,
     connections: definition.connections,
   },
@@ -633,7 +633,7 @@ const sceneSections = (definition: {
   data: {
     summary: {
       operationalObjects: definition.initialObjects.length,
-      byPack: countBy(definition.initialObjects.map(object => object.packId)),
+      byPlugin: countBy(definition.initialObjects.map(object => object.pluginId)),
       byKind: countBy(definition.initialObjects.map(object => object.kind)),
     },
     operationalObjects: definition.initialObjects,
@@ -774,7 +774,7 @@ const startedProcedureRun = async (registry: SceneRegistry, runtime: ApiSceneRun
 
 /**
  * The commands an AI caller does not learn of (D-88, D13): those a Capability withholds from agents (an injected
- * fault, as its Pack judges the payload), by command id over the whole journal. None for people.
+ * fault, as its plugin judges the payload), by command id over the whole journal. None for people.
  */
 const withheldCommands = (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation): ReadonlySet<string> => {
   if (invocation.access.actor.kind !== 'ai') return new Set()
@@ -799,7 +799,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
   {
     descriptor: {
       id: 'world.map.symbols', moduleId: WORLD_MODULE_ID, kind: 'query', scope: { kind: 'workspace' },
-      title: 'Discover map icons', description: 'Search the locally installed Lucide catalogue by name or semantic tags. Return canonical icon IDs for Pack map symbols; optionally request SVG artwork for up to 32 specific IDs. No external network access.',
+      title: 'Discover map icons', description: 'Search the locally installed Lucide catalogue by name or semantic tags. Return canonical icon IDs for plugin map symbols; optionally request SVG artwork for up to 32 specific IDs. No external network access.',
       risk: 'read', idempotent: true, inputSchema: z.toJSONSchema(mapSymbolsInput, { io: 'input' }), outputSchema: z.toJSONSchema(mapSymbolsOutput),
     },
     invoke: async (_registry, invocation) => json({ result: searchMapSymbols(invocation.input) }),
@@ -818,11 +818,11 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       outputSchema: z.toJSONSchema(sceneDescriptionSchema),
     },
     invoke: async (registry, invocation) => {
-      const { packIds, detail } = sceneAuthoringDescribeInputSchema.parse(invocation.input)
-      const known = registry.form.packs.map(pack => pack.descriptor.id)
-      const missing = (packIds ?? []).filter(packId => !known.includes(packId))
-      if (missing.length > 0) return apiError(400, 'scene_authoring_pack_not_found', `Unknown scene authoring Pack${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`)
-      return json({ result: describeScenes(registry.form, detail, packIds === undefined ? undefined : new Set(packIds), registry.installedCapabilities) })
+      const { pluginIds, detail } = sceneAuthoringDescribeInputSchema.parse(invocation.input)
+      const known = registry.form.plugins.map(plugin => plugin.descriptor.id)
+      const missing = (pluginIds ?? []).filter(pluginId => !known.includes(pluginId))
+      if (missing.length > 0) return apiError(400, 'scene_authoring_plugin_not_found', `Unknown scene authoring plugin${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`)
+      return json({ result: describeScenes(registry.form, detail, pluginIds === undefined ? undefined : new Set(pluginIds), registry.installedCapabilities) })
     },
   },
   {
@@ -904,7 +904,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
       title: 'Inspect scene',
-      description: 'Shows this prepared scene\'s configuration, Packs, initial assets, Plants, and timeline, as a scene made from it now begins.',
+      description: 'Shows this prepared scene\'s configuration, plugins, initial assets, Plants, and timeline, as a scene made from it now begins.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
@@ -991,7 +991,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
         id: object.id,
         label: object.label,
         kind: object.kind,
-        packId: object.packId,
+        pluginId: object.pluginId,
         lifecycle: object.lifecycle,
         revision: object.revision,
         status: object.operational.status,
@@ -1029,7 +1029,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
           description: 'Compact live summaries; detailed object state remains available through Read Operational Object.',
           data: {
             total: assetSummaries.length,
-            byPack: countBy(assetSummaries.map(object => String(object.packId))),
+            byPlugin: countBy(assetSummaries.map(object => String(object.pluginId))),
             byKind: countBy(assetSummaries.map(object => String(object.kind))),
             objects: assetSummaries,
           },
@@ -1115,7 +1115,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
     descriptor: {
       id: 'world.scene.execution.set', moduleId: WORLD_MODULE_ID, kind: 'command',
       scope: { kind: 'resource', resourceType: 'world.scene' },
-      title: 'Set scene execution', description: 'Independently sets playback to playing or paused and pace to realtime or maximum. Omitted fields retain their current value; maximum pace uses exact shared Pack boundaries.',
+      title: 'Set scene execution', description: 'Independently sets playback to playing or paused and pace to realtime or maximum. Omitted fields retain their current value; maximum pace uses exact shared plugin boundaries.',
       risk: 'write', idempotent: true, inputSchema: capabilityJsonSchema(executionSetInputSchema), outputSchema: capabilityJsonSchema(scenePlaybackStateSchema),
     },
     invoke: async (registry, invocation) => {
@@ -1201,7 +1201,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read scene Context',
-      description: 'The scene as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only Packs; dashboards; and each Pack\'s guidance. Agents pre-fetch it each turn.',
+      description: 'The scene as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only plugins; dashboards; and each plugin\'s guidance. Agents pre-fetch it each turn.',
       risk: 'read',
       idempotent: true,
       publishes: ['context'],
@@ -1215,7 +1215,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       const snapshot = runtime.snapshot()
       const context = await assembleSceneContext({
         title: (await registry.summary(sceneId)).title, objects: snapshot.objects,
-        clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) }, packs: runtime.packs(), port: runtime.observations(buildSceneActorForAccess(invocation.access)),
+        clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) }, plugins: runtime.plugins(), port: runtime.observations(buildSceneActorForAccess(invocation.access)),
         dashboards: storedDashboards(await registry.dashboards(sceneId).read()),
       })
       return json({ result: publishedContextSchema.parse({ context }) })
@@ -1228,7 +1228,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Search Operational Objects',
-      description: 'Searches current operational-object summaries by Pack, kind, or text with bounded pagination.',
+      description: 'Searches current operational-object summaries by plugin, kind, or text with bounded pagination.',
       risk: 'read',
       idempotent: true,
       inputSchema: capabilityJsonSchema(searchObjectsInputSchema),
@@ -1238,12 +1238,12 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       const runtime = await registry.load(requireSceneResource(invocation))
       const input = searchObjectsInputSchema.parse(invocation.input)
       const objects = runtime.snapshot().objects
-        .filter(object => input.packId === undefined || object.packId === input.packId)
+        .filter(object => input.pluginId === undefined || object.pluginId === input.pluginId)
         .filter(object => input.kind === undefined || object.kind === input.kind)
         .filter(object => input.status === undefined || object.operational.status === input.status)
         .filter(object => input.lifecycle === undefined || object.lifecycle === input.lifecycle)
         .filter(object => input.priority === undefined || object.operational.priority === input.priority)
-        .filter(object => matchesLiteralSearch(input.text, [object.id, object.label, object.kind, object.packId, object.operational.status]))
+        .filter(object => matchesLiteralSearch(input.text, [object.id, object.label, object.kind, object.pluginId, object.operational.status]))
         .map(summarizeOperationalObject)
         .sort((left, right) => left.id.localeCompare(right.id))
       return json({ result: {
@@ -1261,7 +1261,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Search Observables',
-      description: 'Finds measured values (observables), equipment elements and objects of every Pack in this scene by name, tag or ref; up to 8 queries, 8 matches each. Folds æ, ø and å. Each match gives its exact ref (objectId#signalId), tag, element and objectId. A bare object id lists its lead values first; objectId#tag-or-label resolves a qualified name. When nothing matches fully, each Pack suggests its nearest names. Filter by pack, presentation category or objectId; a Pack id is not an objectId.',
+      description: 'Finds measured values (observables), equipment elements and objects of every plugin in this scene by name, tag or ref; up to 8 queries, 8 matches each. Folds æ, ø and å. Each match gives its exact ref (objectId#signalId), tag, element and objectId. A bare object id lists its lead values first; objectId#tag-or-label resolves a qualified name. When nothing matches fully, each plugin suggests its nearest names. Filter by plugin, presentation category or objectId; a plugin id is not an objectId.',
       searchTerms: ['find signal', 'find tag', 'find value', 'which observable', 'search measurements'],
       risk: 'read',
       idempotent: true,
@@ -1272,7 +1272,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       const runtime = await registry.load(requireSceneResource(invocation))
       const input = observablesSearchInputSchema.parse(invocation.input)
       const results = await searchObservables({
-        objects: runtime.snapshot().objects, packs: runtime.packs(),
+        objects: runtime.snapshot().objects, plugins: runtime.plugins(),
         port: runtime.observations(buildSceneActorForAccess(invocation.access)),
       }, input.queries)
       return json({ result: observablesSearchOutputSchema.parse({ results }) })
@@ -1411,7 +1411,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
     descriptor: {
       id: 'world.procedure.run.read', moduleId: WORLD_MODULE_ID, kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' }, title: 'Read current procedure control state',
-      description: 'Reads one coherent canonical procedure run snapshot: source pin, status, current step, driver, input request, journal sequence and clock, plus the complete current step comment/assessment and existing definition/historical-proof references. Omit runId for the one active run you drive, or name an exact scene from runs.list. observationsAcquired:false is explicit: no Pack observations, branch comparisons, live tag readings or CSFs are acquired. Recorded notes/decisions do not establish current physical conditions; use step.read or the owning Pack queries for those. This focused read is suitable for current authority/note checks and human-to-AI handback without re-reading other scenes or previous steps. It does not change placekeeping, authority, comments or stored proof.',
+      description: 'Reads one coherent canonical procedure run snapshot: source pin, status, current step, driver, input request, journal sequence and clock, plus the complete current step comment/assessment and existing definition/historical-proof references. Omit runId for the one active run you drive, or name an exact scene from runs.list. observationsAcquired:false is explicit: no plugin observations, branch comparisons, live tag readings or CSFs are acquired. Recorded notes/decisions do not establish current physical conditions; use step.read or the owning plugin queries for those. This focused read is suitable for current authority/note checks and human-to-AI handback without re-reading other scenes or previous steps. It does not change placekeeping, authority, comments or stored proof.',
       searchTerms: ['current procedure state', 'procedure driver', 'procedure note', 'procedure handback'],
       risk: 'read', idempotent: true,
       inputSchema: capabilityJsonSchema(procedureRunReadInputSchema), outputSchema: capabilityJsonSchema(procedureRunReadViewSchema),
@@ -1484,7 +1484,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read procedure run step',
-      description: 'Reads one operational procedure step with its pinned scene, driver, instructions, indexed branches, complete current branch facts and verdicts, tag values/quality, current CSFs and sequence. Omit runId for the one active run you drive; omit stepId for its current step. The current comment is complete. includeGuidance:false explicitly returns guidanceIncluded:false and omits only static instruction blocks, branch definitions (including authored assessment condition/applicability) and authored tag descriptions/notes; all current verdicts, reasons, acquired facts and runtime reading caveats remain. Use it only for a known exact step/source; read full guidance when either identity changes. Default true. Historical decision metadata includes proof: an exact immutable decision.read selector where its event/source start remain, otherwise an explicitly current run-state detail reference. Full historical criterion/cited proof is retrieved through that reference. step.definition reads the exact pinned authored step/query through world.procedure.document.read. Current Pack facts remain complete; static authored input is discovered through that reference. Start/transition next retain full guidance; scoped wait accepts the same includeGuidance option. Readings are model values, not instrument validation.',
+      description: 'Reads one operational procedure step with its pinned scene, driver, instructions, indexed branches, complete current branch facts and verdicts, tag values/quality, current CSFs and sequence. Omit runId for the one active run you drive; omit stepId for its current step. The current comment is complete. includeGuidance:false explicitly returns guidanceIncluded:false and omits only static instruction blocks, branch definitions (including authored assessment condition/applicability) and authored tag descriptions/notes; all current verdicts, reasons, acquired facts and runtime reading caveats remain. Use it only for a known exact step/source; read full guidance when either identity changes. Default true. Historical decision metadata includes proof: an exact immutable decision.read selector where its event/source start remain, otherwise an explicitly current run-state detail reference. Full historical criterion/cited proof is retrieved through that reference. step.definition reads the exact pinned authored step/query through world.procedure.document.read. Current plugin facts remain complete; static authored input is discovered through that reference. Start/transition next retain full guidance; scoped wait accepts the same includeGuidance option. Readings are model values, not instrument validation.',
       searchTerms: ['continue procedure', 'run procedure', 'step through procedure', 'work through procedure', 'next procedure step', 'procedure placekeeping'],
       risk: 'read',
       idempotent: true,
@@ -1587,7 +1587,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'List Simulation History Series',
-      description: 'Discovers recorded historian series selected by scene Recording Profiles. Filter by runtime, subject, signal, or literal text; every text term must match somewhere in the metadata, so use one signal concept per query and batch separate focused queries for different series. If user vocabulary does not match, resolve the canonical subject or signal through the active Pack instead of dumping an unfiltered catalog. Treat the returned runtimeId and opaque series id as one reference and pass both unchanged to the sample reader. A live signal path is not a historian series id.',
+      description: 'Discovers recorded historian series selected by scene Recording Profiles. Filter by runtime, subject, signal, or literal text; every text term must match somewhere in the metadata, so use one signal concept per query and batch separate focused queries for different series. If user vocabulary does not match, resolve the canonical subject or signal through the active plugin instead of dumping an unfiltered catalog. Treat the returned runtimeId and opaque series id as one reference and pass both unchanged to the sample reader. A live signal path is not a historian series id.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(listHistorySeriesInputSchema, { io: 'input' }),
@@ -1633,7 +1633,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       const series = availableSeries.find(item => item.runtimeId === input.runtimeId && item.id === input.seriesId)
       if (!series) {
         const matchingId = availableSeries.filter(item => item.id === input.seriesId)
-        if (matchingId.length > 0) return apiError(422, 'historian_runtime_mismatch', 'Historian series exists under a different Pack runtime', {
+        if (matchingId.length > 0) return apiError(422, 'historian_runtime_mismatch', 'Historian series exists under a different plugin runtime', {
           suppliedRuntimeId: input.runtimeId,
           matchingReferences: matchingId.slice(0, 20).map(item => ({
             runtimeId: item.runtimeId,
@@ -1720,7 +1720,7 @@ const invokeCapability = async (
     const workspaceCapability = registry.workspaceCapabilities.find(capability => capability.id === capabilityId)
     if (workspaceCapability) {
       if (invocation.idempotencyKey !== undefined) return apiError(400, 'idempotency_not_supported', 'This Workspace Capability does not support keyed retries')
-      if (invocation.resource || invocation.definition) return apiError(400, 'capability_scope_mismatch', 'This Pack operation requires Workspace scope')
+      if (invocation.resource || invocation.definition) return apiError(400, 'capability_scope_mismatch', 'This plugin operation requires Workspace scope')
       const result = await workspaceCapability.invoke(workspaceCapability.input.parse(invocation.input))
       return json({ result: workspaceCapability.output.parse(result) })
     }
@@ -1815,7 +1815,7 @@ export const handleWorldModuleApi = async (
     if (capabilitiesMatch && request.method === 'GET') {
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(capabilitiesMatch[1] ?? ''))
       return await workspaces.withRuntime(workspaceId, async runtime => json(moduleCapabilityCollectionSchema.parse({
-        capabilities: [...worldCapabilities.descriptors, ...workspacePackCapabilityDescriptorsFor(runtime.scenes), ...runtimeCapabilityDescriptorsFor(runtime.scenes)],
+        capabilities: [...worldCapabilities.descriptors, ...workspacePluginCapabilityDescriptorsFor(runtime.scenes), ...runtimeCapabilityDescriptorsFor(runtime.scenes)],
       })))
     }
 

@@ -1,6 +1,6 @@
 import type { IsoTimestamp, ObjectId, OperationalObject, Provenance } from '../../../core/model/index.ts'
-import type { PackRuntimeEvent, PackRuntimeEventHistory } from '../../../simulation/protocol.ts'
-import { electricGridPackDataSchema, gridIdForObject } from '../model.ts'
+import type { PluginRuntimeEvent, PluginRuntimeEventHistory } from '../../../simulation/protocol.ts'
+import { electricGridPluginDataSchema, gridIdForObject } from '../model.ts'
 import { gridAlarmCounts, gridAlarmShelved } from '../runtime/alarms.ts'
 import { gridElementName, gridPriority } from '../observation/declarations.ts'
 import { gridAlarmSignal } from '../observation/read.ts'
@@ -54,7 +54,7 @@ export const projectGridObject = (config: {
   readonly grid: GridRuntimeInstance
   readonly at: IsoTimestamp
 }): OperationalObject => {
-  const data = electricGridPackDataSchema.parse(config.object.packData)
+  const data = electricGridPluginDataSchema.parse(config.object.pluginData)
   const alarms = gridAlarmCounts(config.grid)
   const priority = alarms.active > 0 ? 'high' as const : 'normal' as const
   const status = alarms.active > 0 ? 'constrained' : 'normal'
@@ -64,7 +64,7 @@ export const projectGridObject = (config: {
     operational: { ...config.object.operational, status, priority },
     alerts: gridAlerts(config.grid),
     timestamps: { ...config.object.timestamps, updatedAt: config.at },
-    packData: { ...data, electricalPorts: [...gridElectricalPortsAt({ grid: config.grid, at: config.at })], projection: config.grid.projection },
+    pluginData: { ...data, electricalPorts: [...gridElectricalPortsAt({ grid: config.grid, at: config.at })], projection: config.grid.projection },
   }
 }
 
@@ -84,9 +84,9 @@ export const gridProjectionEvents = (config: {
   readonly previousKeys: Map<string, string>
   readonly at: IsoTimestamp
   readonly provenance: Provenance
-  readonly history: PackRuntimeEventHistory
-}): ReadonlyArray<PackRuntimeEvent> => {
-  const events: PackRuntimeEvent[] = []
+  readonly history: PluginRuntimeEventHistory
+}): ReadonlyArray<PluginRuntimeEvent> => {
+  const events: PluginRuntimeEvent[] = []
   for (const [gridId, grid] of config.grids) {
     const object = config.objectsById.get(gridId as ObjectId)
     if (!object) continue

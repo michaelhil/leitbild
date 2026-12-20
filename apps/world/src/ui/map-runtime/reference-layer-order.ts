@@ -3,7 +3,7 @@ import { physicalSceneLayerId } from '../map/physical-scene/order.ts'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 
 // Reference datasets are context drawn directly above the base map's ground
-// layers: below the first base-map label and below every runtime overlay (Pack
+// layers: below the first base-map label and below every runtime overlay (plugin
 // features, live layers), whatever order those were registered in. A runtime
 // overlay that later inserts itself before the first base-map symbol layer
 // therefore lands above the reference layers.

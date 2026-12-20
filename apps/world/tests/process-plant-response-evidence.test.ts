@@ -257,7 +257,7 @@ describe('explicitly sampled Plant response', () => {
     const live = instance()
     const history = createSceneHistorian(':memory:')
     try {
-      const plan = createProcessPlantRecordingPlan({ selection: { packId: 'process-plant', profileId: 'operations' }, plants: new Map([[compiled.id, live]]), unitLabels: new Map([[compiled.id, 'Recorded test unit']]) })
+      const plan = createProcessPlantRecordingPlan({ selection: { pluginId: 'process-plant', profileId: 'operations' }, plants: new Map([[compiled.id, live]]), unitLabels: new Map([[compiled.id, 'Recorded test unit']]) })
       history.record(processPlantSimRuntimeId, { descriptors: [...plan.descriptors], samples: [] })
       for (const seconds of [0, 60, 120]) {
         if (seconds > live.runtime.elapsedMs() / 1000) live.runtime.tick(seconds * 1000 - live.runtime.elapsedMs())

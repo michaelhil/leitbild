@@ -29,7 +29,7 @@ guardPlantTests()
 // Run in process. An AI agent proposes; the proposal's review subject (the
 // window's chip, the chat card's Review, both `<plant>#<item>`) composes the
 // item's World default, which draws the item as an element of the Plant's
-// flow; its pop-over's Pack actions read what ElementActions reads and show
+// flow; its pop-over's plugin actions read what ElementActions reads and show
 // the pending card with approve, beside select-check-execute; a person
 // approves through the same client, and the command executes and is logged.
 
@@ -64,9 +64,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-operation-flow-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   sceneId = runtime.id
@@ -95,13 +95,13 @@ describe('the operation flow: proposal → review → element default → pop-ov
     expect(subject).toBe(`${plantId}#${item}`)
 
     // 3. The window composes the subject's World default: it draws the item as an element of the Plant's flow, a node
-    //    whose pop-over carries the Plant's actions (the Pack's embed contribution).
+    //    whose pop-over carries the Plant's actions (the plugin's embed contribution).
     const composed = await composeDefault(scene, subject)
     if (!composed.ok) throw new Error(`the default was refused: ${JSON.stringify(composed.issues)}`)
     const view = await compileVignette(scene, composed.state)
     const flow = view.sections.find(section => section.kind === 'topology')
     if (flow?.kind !== 'topology') throw new Error('the default draws no flow')
-    expect([flow.packId, flow.objectId]).toEqual(['process-plant', plantId])
+    expect([flow.pluginId, flow.objectId]).toEqual(['process-plant', plantId])
     expect(flow.nodes.map(node => node.id)).toContain(item)
     expect(typeof processPlantEmbed.elementActions).toBe('function')
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Per-zoom report of a reference dataset's PMTiles archive, checked against the Pack style that draws it:
+// Per-zoom report of a reference dataset's PMTiles archive, checked against the plugin style that draws it:
 // tiles, stored and decoded bytes, the largest tile, features and vertices, features no style layer draws
 // at the tile's zoom, non-point features in circle-drawn categories below a given zoom, and the
 // geometry/attribute byte split. Exits non-zero when either check finds a feature.
@@ -8,8 +8,8 @@ import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
 import { VectorTile, type VectorTileFeature } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 import { Compression, bytesToHeader, tileIdToZxy, type Header } from 'pmtiles'
-import { worldPacks } from '../../src/app-assembly.ts'
-import type { PackReferenceDatasetStyle } from '../../src/core/packs/reference-style.ts'
+import { worldPlugins } from '../../src/app-assembly.ts'
+import type { PluginReferenceDatasetStyle } from '../../src/core/plugins/reference-style.ts'
 
 interface Args {
   readonly archive: string
@@ -36,9 +36,9 @@ const parseArgs = (argv: ReadonlyArray<string>): Args => {
   return { archive, dataset, pointsBelow: pointsBelow === undefined ? null : Number(pointsBelow), json: options.get('--json') ?? null }
 }
 
-const styleFor = (datasetId: string): PackReferenceDatasetStyle => {
-  const styles = worldPacks.flatMap(pack => pack.presentation.referenceStyles ?? []).filter(style => style.datasetId === datasetId)
-  if (styles.length !== 1) throw new Error(`expected one Pack style for dataset ${datasetId}, found ${styles.length}`)
+const styleFor = (datasetId: string): PluginReferenceDatasetStyle => {
+  const styles = worldPlugins.flatMap(plugin => plugin.presentation.referenceStyles ?? []).filter(style => style.datasetId === datasetId)
+  if (styles.length !== 1) throw new Error(`expected one plugin style for dataset ${datasetId}, found ${styles.length}`)
   return styles[0]!
 }
 

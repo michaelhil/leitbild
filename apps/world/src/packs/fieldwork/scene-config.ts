@@ -1,4 +1,4 @@
-import type { PackSceneConfigContext, PackSceneConfigIssue } from '../../core/packs/protocol.ts'
+import type { PluginSceneConfigContext, PluginSceneConfigIssue } from '../../core/plugins/protocol.ts'
 import { fieldworkConfigShapeSchema } from './config-schema.ts'
 import { lastActionByMaxLength } from './engine/model.ts'
 import { groupRoleId, isStandingOrderBy, standingOrderByPrefix } from './ids.ts'
@@ -25,9 +25,9 @@ import { rolesText } from './viewer.ts'
  * The roles checked include those the groups derive (`groups.ts`), which core
  * adds before this check runs.
  */
-export const validateFieldworkSceneConfig = (raw: unknown, context: PackSceneConfigContext): ReadonlyArray<PackSceneConfigIssue> => {
+export const validateFieldworkSceneConfig = (raw: unknown, context: PluginSceneConfigContext): ReadonlyArray<PluginSceneConfigIssue> => {
   const config = fieldworkConfigShapeSchema.parse(raw)
-  const issue = (path: ReadonlyArray<string | number>, code: SceneConfigRefusalCode, message: string): PackSceneConfigIssue =>
+  const issue = (path: ReadonlyArray<string | number>, code: SceneConfigRefusalCode, message: string): PluginSceneConfigIssue =>
     ({ path, code, message: refusal(code, message) })
   const sides = new Set(context.sides.map(side => side.id))
   const undeclaredSide = (side: string) => context.sides.length === 0

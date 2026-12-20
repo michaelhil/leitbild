@@ -1,4 +1,4 @@
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalSceneBounds, type PhysicalPlanAnnotation } from '../../../../core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalSceneBounds, type PhysicalPlanAnnotation } from '../../../../core/plugins/scene.ts'
 import type { Source } from './source.ts'
 import { architectureLayers, elementWorld, parameters, type V3 } from './source.ts'
 export { architectureLayers } from './source.ts'
@@ -17,7 +17,7 @@ export interface PhysicalSceneInput extends PhysicalCompilerInput {
 }
 
 /** Preserve authored features; tessellation cells never become linework. */
-export const compilePhysicalObjects = (data: PhysicalCompilerInput): PackPhysicalScene['objects'] => data.source.elements.flatMap(element => {
+export const compilePhysicalObjects = (data: PhysicalCompilerInput): PluginPhysicalScene['objects'] => data.source.elements.flatMap(element => {
   const mesh = solid(data.source, element)
   if (!mesh) return []
   const origin = data.source.origin
@@ -53,7 +53,7 @@ export const compilePhysicalObjects = (data: PhysicalCompilerInput): PackPhysica
   }]
 })
 
-export const physicalObjectsBounds = (objects: PackPhysicalScene['objects']): PhysicalSceneBounds => {
+export const physicalObjectsBounds = (objects: PluginPhysicalScene['objects']): PhysicalSceneBounds => {
   const min: V3 = [Infinity, Infinity, Infinity], max: V3 = [-Infinity, -Infinity, -Infinity]
   for (const object of objects) for (let index = 0; index < object.positions.length; index++) {
     const axis = index % 3
@@ -122,7 +122,7 @@ const areaManifest = (source: Source, input: ReturnType<typeof physicalScopeMani
   })
   return { ...input, scopes: [...input.scopes, ...areas] }
 }
-export const compilePhysicalScene = (id: string, data: PhysicalSceneInput): PackPhysicalScene => packPhysicalSceneSchema.parse({
+export const compilePhysicalScene = (id: string, data: PhysicalSceneInput): PluginPhysicalScene => pluginPhysicalSceneSchema.parse({
   id, revision: data.design.digest, targetObjectId: data.owner.objectId,
   anchor: data.placement.anchor, bearing: data.placement.bearing, bounds: data.bounds,
   levels: data.source.levels.map(level => ({ ...level, cutHeight: level.elevation + level.cutHeight })),

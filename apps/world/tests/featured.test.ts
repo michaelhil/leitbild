@@ -17,7 +17,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import { preparedRevisionId } from '../src/core/scenes/prepared.ts'
 import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { featuredSceneDefinitionsFor, scenePreviewPath } from '../src/scenes/featured.ts'
-import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
@@ -30,7 +30,7 @@ afterEach(async () => {
 })
 
 // What World starts with, as `src/index.ts` takes it.
-const startup = builtinWorldStartup(worldPacks)
+const startup = builtinWorldStartup(worldPlugins)
 const builtinFeaturedSceneDefinitions = startup.featuredDefinitions
 const { arranged: bundled } = builtinScene('halden-offsite-power-restoration')
 const entry = {
@@ -90,7 +90,7 @@ const bannedPhrases: ReadonlyArray<RegExp> = [
   /(?<!not a )qualified/i,
   /(?<!not )certified/i,
   /live Norway/i,
-  /Ambulance pack|halden-dispatch|halden-weather-response/i,
+  /Ambulance plugin|halden-dispatch|halden-weather-response/i,
   /LD-01|SM-01/i,
   /\d+(?:\.\d+)?\s*[x×](?![a-z0-9])/i,
   /people decide/i,
@@ -239,14 +239,14 @@ describe('World featured scenes', () => {
     }
   })
 
-  test('every featured, listed and live-screen revision is one a fresh Workspace stores, with the installed Packs', async () => {
+  test('every featured, listed and live-screen revision is one a fresh Workspace stores, with the installed plugins', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-featured-'))
     const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
     const registry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
-      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
       preparedScenes: startup.preparedScenes,
       runtimeAdapters: assembly.runtimeAdapters,
     })

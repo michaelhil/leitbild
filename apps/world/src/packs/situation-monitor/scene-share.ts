@@ -1,6 +1,6 @@
 // The situation monitor's share of a scene and its configuration, each made from the other: its feeds are its sources and
 // its watched areas its areas, a thing's name and label an entry's id and name, a thing's settings in force the rest of the
-// entry. Both ways are said here, once: the plugin reads a scene's things into its configuration (pack.ts), and the panel's
+// entry. Both ways are said here, once: the plugin reads a scene's things into its configuration (plugin.ts), and the panel's
 // "Save sources to this scene" writes a configuration back into the scene as things (ui/MonitorPanel.svelte). Pure, for the
 // panel runs in the browser, which has no library: which things are the monitor's it reads from who plays each component
 // and kept setting (core/scenes/components.ts, playersOf), never from a thing's name or component.
@@ -8,7 +8,7 @@ import type { Scene, Thing, Things } from '@shared/components'
 import type { Players } from '../../core/scenes/components.ts'
 import type { SituationConfig } from './model.ts'
 
-/** The roles of its things, and its words for them (WorldPack.plays). */
+/** The roles of its things, and its words for them (WorldPlugin.plays). */
 export const FEED = 'feed', WATCHED = 'watched-area'
 /** The list of its configuration that holds the things of each of its words. */
 const LISTS = { sources: FEED, areas: WATCHED } as const

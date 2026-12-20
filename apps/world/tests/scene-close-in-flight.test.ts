@@ -3,14 +3,14 @@ import { lstat, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
-import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { buildSceneActor } from '../src/core/api/scene-routes.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { fixtureRuntimeId } from './fixtures/fixture-plugin.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // A scene closes, for a delete, a Workspace removal or World stopping, while
 // commands it admitted are still preparing or committing. Those commands must
@@ -36,7 +36,7 @@ const deferred = () => {
 const gatedAdapters = () => {
   let gate: ReturnType<typeof deferred> | null = null
   let entered = deferred()
-  const adapters: ReadonlyArray<PackRuntimeAdapter> = createTestPackRuntimeAdapters().map(adapter => adapter.id !== fixtureRuntimeId ? adapter : {
+  const adapters: ReadonlyArray<PluginRuntimeAdapter> = createTestPluginRuntimeAdapters().map(adapter => adapter.id !== fixtureRuntimeId ? adapter : {
     ...adapter,
     connect: async connectConfig => {
       const connection = await adapter.connect(connectConfig)
@@ -122,7 +122,7 @@ for (const operation of ['reset', 'copy'] as const) {
   test(`removing a Workspace while a ${operation} is in flight leaves no live scene and no files`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), `world-remove-mid-${operation}-`))
     directories.push(dataDir)
-    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters() })
     const id = newWorkspaceId()
     try {
       const { runtime } = await workspaces.provision(id)
@@ -148,7 +148,7 @@ test('a copy racing the scene registry\'s shutdown never leaves a live scene beh
   const dataDir = await mkdtemp(join(tmpdir(), 'world-copy-shutdown-'))
   directories.push(dataDir)
   const workspaceId = newWorkspaceId() as WorkspaceId
-  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   const scene = await registry.create({ preparedId: 'test-response' })
   const copying = registry.copy(scene.id, {}).then(() => 'copied', (error: unknown) => String(error))
   await registry.shutdown()

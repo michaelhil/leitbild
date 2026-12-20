@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { geoPointFromLonLat, nowIso, sceneRolesOf, type ObjectId, type OperationalObject, type PackId, type SceneRoles, type SceneRole, type SceneRolePreset, type SceneSide } from '../src/core/model/index.ts'
-import { createActivePackViews } from '../src/core/packs/active-views.ts'
-import { createPackPresentationComposer } from '../src/core/packs/presentation-composer.ts'
-import { createWorldPackDescriptor, emptyPackSceneConfigSchema, type PackObjectPresentationContext, type WorldPack } from '../src/core/packs/protocol.ts'
+import { geoPointFromLonLat, nowIso, sceneRolesOf, type ObjectId, type OperationalObject, type PluginId, type SceneRoles, type SceneRole, type SceneRolePreset, type SceneSide } from '../src/core/model/index.ts'
+import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
+import { createPluginPresentationComposer } from '../src/core/plugins/presentation-composer.ts'
+import { createWorldPluginDescriptor, emptyPluginSceneConfigSchema, type PluginObjectPresentationContext, type WorldPlugin } from '../src/core/plugins/protocol.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 import { roleBarChipLimit, roleBarModel } from '../src/ui/roles/role-controller.ts'
 import {
@@ -24,7 +24,7 @@ import {
 import { hiddenRolesStorageKey, readStoredHiddenRoles, writeStoredHiddenRoles, type RoleSetStorage } from '../src/ui/roles/role-session.ts'
 
 /**
- * The role dialog (owner amendment A9, item 4, generic over any Pack's
+ * The role dialog (owner amendment A9, item 4, generic over any plugin's
  * roles): a tree of category, then role, with See and Control boxes; presets
  * and roles without a category as one-tap rows; the roles of one chosen side.
  */
@@ -162,7 +162,7 @@ describe('the role dialog', () => {
     expect([shown.sides, shown.presets.map(row => row.id), shown.categories.map(category => category.label)]).toEqual([[], ['desk', 'control'], ['Crews']])
   })
 
-  test('the roles a screen shows Packs: every declared role but the unseen, and always the held ones', () => {
+  test('the roles a screen shows plugins: every declared role but the unseen, and always the held ones', () => {
     expect(seenRoleIdsFor(unsided, ['crew-a'], ['crew-a', 'crew-b'])).toEqual(['desk', 'control', 'crew-a'])
     expect(seenRoleIds(unsided)).toEqual(['desk', 'control', 'crew-a', 'crew-b'])
     // Opening keeps no unseen role that is held or undeclared.
@@ -233,11 +233,11 @@ describe('the role dialog', () => {
 
 const seenRoleIds = (declaration: SceneRoles): ReadonlyArray<string> => seenRoleIdsFor(declaration, [], [])
 
-describe('the See hook for Packs', () => {
+describe('the See hook for plugins', () => {
   const object: OperationalObject = {
     id: 'unit-one' as ObjectId,
     kind: 'mobile_entity',
-    packId: 'seeing' as PackId,
+    pluginId: 'seeing' as PluginId,
     label: 'Unit one',
     lifecycle: 'active',
     revision: 1,
@@ -251,23 +251,23 @@ describe('the See hook for Packs', () => {
     provenance: { source: 'simulator' },
     timestamps: { createdAt: nowIso(), updatedAt: nowIso() },
   }
-  const packWith = (id: string, present: (context: PackObjectPresentationContext) => boolean): WorldPack => ({ inspectionReferences: () => [],
-    descriptor: createWorldPackDescriptor({ id, version: '1.0.0', name: id, description: 'Test Pack.', contributions: ['presentation'] }),
-    sceneConfigSchema: emptyPackSceneConfigSchema,
+  const pluginWith = (id: string, present: (context: PluginObjectPresentationContext) => boolean): WorldPlugin => ({ inspectionReferences: () => [],
+    descriptor: createWorldPluginDescriptor({ id, version: '1.0.0', name: id, description: 'Test plugin.', contributions: ['presentation'] }),
+    sceneConfigSchema: emptyPluginSceneConfigSchema,
     presentation: {
       categories: [{ id: 'units', label: 'Units', emptyLabel: 'No units', matches: () => true }],
       presentObject: (_candidate, context) => ({ categoryId: 'units', icon: 'square', color: '#16834f', summary: 'unit', fields: [], ...(present(context) ? {} : { mapIconVisible: false }) }),
     },
   })
 
-  test('reaches a Pack\'s presentation through the composer, which presents again when it changes; a Pack ignoring it is unaffected', () => {
+  test('reaches a plugin\'s presentation through the composer, which presents again when it changes; a plugin ignoring it is unaffected', () => {
     let seen: ReadonlyArray<string> | undefined
     const contexts: Array<ReadonlyArray<string> | undefined> = []
-    const pack = packWith('seeing', context => { contexts.push(context.seenRoleIds); return context.seenRoleIds?.includes('crew-a') ?? true })
-    const views = createActivePackViews([pack])
+    const plugin = pluginWith('seeing', context => { contexts.push(context.seenRoleIds); return context.seenRoleIds?.includes('crew-a') ?? true })
+    const views = createActivePluginViews([plugin])
     const objects = [object]
-    const composer = createPackPresentationComposer({
-      getContext: () => ({ pack: views, objects, ...(seen === undefined ? {} : { seenRoleIds: seen }) }),
+    const composer = createPluginPresentationComposer({
+      getContext: () => ({ plugin: views, objects, ...(seen === undefined ? {} : { seenRoleIds: seen }) }),
     })
     expect(composer.present(object).mapIconVisible).toBeUndefined()
     seen = ['crew-b']
@@ -276,18 +276,18 @@ describe('the See hook for Packs', () => {
     expect(composer.present(object).mapIconVisible).toBeUndefined()
     expect(composer.present(object).mapIconVisible).toBeUndefined()
     expect(contexts).toEqual([undefined, ['crew-b'], ['crew-a', 'crew-b']])
-    const ignoring = createPackPresentationComposer({ getContext: () => ({ pack: createActivePackViews([packWith('seeing', () => true)]), objects: [object], seenRoleIds: [] }) })
+    const ignoring = createPluginPresentationComposer({ getContext: () => ({ plugin: createActivePluginViews([pluginWith('seeing', () => true)]), objects: [object], seenRoleIds: [] }) })
     expect(ignoring.present(object).mapIconVisible).toBeUndefined()
   })
 
-  test('an object whose icon the Pack does not draw draws no route either', () => {
+  test('an object whose icon the plugin does not draw draws no route either', () => {
     const project = (visible: boolean) => createMapFeatureStore().update({
       objects: [object],
       selectedControllerId: null,
       highlightedObjectIds: [],
       hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
       placementPoints: [],
-      packFeatures: [],
+      pluginFeatures: [],
       hasNewInfo: () => false,
       presentationFor: () => ({ categoryId: 'units', icon: 'square', color: '#16834f', summary: 'unit', fields: [], ...(visible ? {} : { mapIconVisible: false }) }),
     })

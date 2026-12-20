@@ -97,18 +97,18 @@ export interface Tool {
 //   'built-in'      — compiled into the binary; no filesystem path, no source serving
 //   'external'      — loaded from ./tools, ~/.leitbild/tools, or $LEITBILD_TOOLS_DIR
 //   'skill-bundled' — loaded from <skillsDir>/<skill>/tools/ (also via write_tool)
-//   'pack-owned'  — loaded from ~/.leitbild/packs/<pack>/tools/; registry key
-//                     is namespaced as `<pack>_<displayName>` to prevent
-//                     cross-pack collisions while keeping the LLM-facing name
+//   'plugin-owned'  — loaded from ~/.leitbild/plugins/<plugin>/tools/; registry key
+//                     is namespaced as `<plugin>_<displayName>` to prevent
+//                     cross-plugin collisions while keeping the LLM-facing name
 //                     valid under the OpenAI/Anthropic tool-name regex.
-export type ToolSourceKind = 'built-in' | 'external' | 'skill-bundled' | 'pack-owned'
+export type ToolSourceKind = 'built-in' | 'external' | 'skill-bundled' | 'plugin-owned'
 
 export interface ToolSourceMeta {
   readonly kind: ToolSourceKind
   readonly path?: string         // absolute filesystem path (omitted for built-ins)
   readonly skill?: string        // owning skill name (skill-bundled only)
-  readonly pack?: string         // owning pack namespace (pack-owned only)
-  readonly displayName?: string  // unprefixed name (pack-owned only — registry key is `<pack>_<displayName>`)
+  readonly plugin?: string         // owning plugin namespace (plugin-owned only)
+  readonly displayName?: string  // unprefixed name (plugin-owned only — registry key is `<plugin>_<displayName>`)
 }
 
 export interface ToolRegistryEntry {
@@ -121,7 +121,7 @@ export interface ToolRegistry {
   readonly registerAll: (tools: ReadonlyArray<Tool>) => void
   readonly registerWithSource: (tool: Tool, source: ToolSourceMeta) => void
   readonly unregister: (name: string) => boolean
-  readonly unregisterByPack: (pack: string) => ReadonlyArray<string>
+  readonly unregisterByPlugin: (plugin: string) => ReadonlyArray<string>
   readonly get: (name: string) => Tool | undefined
   readonly getEntry: (name: string) => ToolRegistryEntry | undefined
   readonly has: (name: string) => boolean

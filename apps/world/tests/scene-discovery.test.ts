@@ -3,7 +3,7 @@ import { mkdtemp,rm,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sceneFileText } from '../src/core/scenes/form.ts'
-import { worldPacks } from '../src/app-assembly.ts'
+import { worldPlugins } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene,builtinScenes,discoverScenes } from '../src/scenes/definitions.ts'
@@ -26,7 +26,7 @@ describe('bundled scene discovery', () => {
       'supply-run',
     ])
     // A scene has no order of plugins: which it needs follows from its parts and rules.
-    const needed = new Map(await Promise.all(builtinScenes.map(async scene => [scene.arranged.id, [...(await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })).packs].sort()] as const)))
+    const needed = new Map(await Promise.all(builtinScenes.map(async scene => [scene.arranged.id, [...(await compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })).plugins].sort()] as const)))
     const plugins = (id: string) => needed.get(id)
     expect(plugins('halden-normal-operation')).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
     expect(plugins('halden-offsite-power-restoration')).toEqual(['electric-grid', 'physical-layout', 'process-plant'])

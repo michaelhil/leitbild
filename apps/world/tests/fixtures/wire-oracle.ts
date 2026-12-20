@@ -18,11 +18,11 @@ import {
   type SceneRoles,
   type SceneId,
 } from '../../src/core/model/index.ts'
-import type { WorldPack } from '../../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../../src/core/plugins/protocol.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
 import type { SceneRegistry } from '../../src/core/scenes/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
-import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
+import type { PluginRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { createRealtimeConnectionController, type RealtimeConnectionController } from '../../src/ui/app/realtime-connection.ts'
 import { startupSceneSource } from '../../src/ui/app/startup-scene.ts'
 import { emptyCommandFeedback } from '../../src/ui/command-feedback.ts'
@@ -70,11 +70,11 @@ interface Opened {
   readonly sceneId: SceneId
 }
 
-/** What a harness opens: the Packs its Workspace compiles with, its scenes, the runtimes they run on, and the scene its scene starts from. */
+/** What a harness opens: the plugins its Workspace compiles with, its scenes, the runtimes they run on, and the scene its scene starts from. */
 export interface WireOracleSetup {
-  readonly packs: ReadonlyArray<WorldPack>
+  readonly plugins: ReadonlyArray<WorldPlugin>
   readonly scenes: ReadonlyArray<StoredScene>
-  readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
+  readonly runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter>
   readonly preparedId: string
 }
 
@@ -194,16 +194,16 @@ export const createWireOracle = (declaration: SceneRoles) => {
     await waitForCondition(`${screen.name} ready`, () => screen.applied.some(entry => entry.kind === 'ready'))
   }
 
-  /** The ids of one Pack's objects a screen holds: the fixture Pack's unless named. */
-  const objectIds = (screen: Screen, packId = 'fixture'): ReadonlyArray<string> =>
-    (screen.stores?.objects ?? []).filter(object => object.packId === packId).map(object => object.id).sort()
+  /** The ids of one plugin's objects a screen holds: the fixture plugin's unless named. */
+  const objectIds = (screen: Screen, pluginId = 'fixture'): ReadonlyArray<string> =>
+    (screen.stores?.objects ?? []).filter(object => object.pluginId === pluginId).map(object => object.id).sort()
   const fieldworkIds = (screen: Screen): ReadonlyArray<string> => objectIds(screen, 'fieldwork')
 
   /** Whom the Fieldwork objects a screen holds name as giving their last order. */
   const attributions = (screen: Screen): ReadonlyArray<string> => [...new Set((screen.stores?.objects ?? [])
-    .filter(object => object.packId === 'fieldwork')
+    .filter(object => object.pluginId === 'fieldwork')
     .flatMap(object => {
-      const by = (object.packData as { readonly lastAction?: { readonly by?: unknown } } | undefined)?.lastAction?.by
+      const by = (object.pluginData as { readonly lastAction?: { readonly by?: unknown } } | undefined)?.lastAction?.by
       return typeof by === 'string' ? [by] : []
     }))].sort()
 
@@ -212,8 +212,8 @@ export const createWireOracle = (declaration: SceneRoles) => {
     JSON.stringify(stores, (_key, value: unknown) => value instanceof Map ? [...value.entries()] : value)
 
   /** A Fieldwork object's record type, or undefined for any other object. */
-  const fieldworkType = (object: { readonly packId: string; readonly packData?: unknown }): unknown =>
-    object.packId === 'fieldwork' ? (object.packData as { readonly type?: unknown } | undefined)?.type : undefined
+  const fieldworkType = (object: { readonly pluginId: string; readonly pluginData?: unknown }): unknown =>
+    object.pluginId === 'fieldwork' ? (object.pluginData as { readonly type?: unknown } | undefined)?.type : undefined
 
   /**
    * Every object the scene has held, with its audience: initial ones, every
@@ -327,7 +327,7 @@ export const createWireOracle = (declaration: SceneRoles) => {
    * modules reach that server only as one of the harness's screens.
    */
   const open = async (setup: WireOracleSetup): Promise<void> => {
-    const created = await createRoleSceneWorkspaces(setup.packs, setup.scenes, setup.runtimeAdapters)
+    const created = await createRoleSceneWorkspaces(setup.plugins, setup.scenes, setup.runtimeAdapters)
     const workspaceId = newWorkspaceId()
     await created.workspaces.provision(workspaceId)
     const server = createServer({ workspaces: created.workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })

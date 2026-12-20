@@ -1,7 +1,7 @@
-import type { PackCreateObjectType } from '../../core/packs/protocol.ts'
+import type { PluginCreateObjectType } from '../../core/plugins/protocol.ts'
 
 export interface PlacementGlobalEventConfig {
-  readonly placementMode: () => PackCreateObjectType | null
+  readonly placementMode: () => PluginCreateObjectType | null
   readonly cancel: () => void
   readonly finishPolygon: () => void
 }

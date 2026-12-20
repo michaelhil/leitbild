@@ -22,8 +22,8 @@ const halden = (() => {
   advanceGrid(grid, 0, '2026-01-15T17:00:00.000Z' as never)
   return grid
 })()
-const operations: SceneRecordingSelection = { packId: 'electric-grid', profileId: 'operations' }
-const engineering: SceneRecordingSelection = { packId: 'electric-grid', profileId: 'engineering' }
+const operations: SceneRecordingSelection = { pluginId: 'electric-grid', profileId: 'operations' }
+const engineering: SceneRecordingSelection = { pluginId: 'electric-grid', profileId: 'engineering' }
 const valid = (declaration: ObservationDeclaration) => observationShapes.declarations.output.parse({ declarations: [declaration] }).declarations[0] as ObservationDeclaration
 const byRef = (declaration: ObservationDeclaration, signalId: string) => declaration.observables.find(observable => observable.ref === `${declaration.objectId}#${signalId}`)
 /** The corridor with its direct line open: the A path runs above its emergency rating (electric-grid-alarms.test.ts). */

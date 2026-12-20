@@ -75,8 +75,8 @@ export const wireWorkspaceRuntimeEvents = (
     sched()
   })
 
-  system.setOnRoomPacksChanged((roomId, activePacks) => {
-    broadcast({ type: 'pack_activation_changed', roomId, activePacks })
+  system.setOnRoomPluginsChanged((roomId, activePlugins) => {
+    broadcast({ type: 'plugin_activation_changed', roomId, activePlugins })
     sched()
   })
 

@@ -10,14 +10,14 @@
 //     state, single URL list editable from any Workspace UI.
 //   - ProviderKeys + gateways — runtime key edits visible everywhere.
 //   - ProviderConfig — boot-time decision (order, single-Ollama mode, …).
-//   - sharedToolRegistry — external tools, skill-bundled tools, pack-owned
-//     tools, MCP tools, write_skill / write_tool / install_pack et al.
-//     Single FS scan at boot, no per-Workspace reload thrash. Pack installed
+//   - sharedToolRegistry — external tools, skill-bundled tools, plugin-owned
+//     tools, MCP tools, write_skill / write_tool / install_plugin et al.
+//     Single FS scan at boot, no per-Workspace reload thrash. Plugin installed
 //     in one Workspace is immediately available to another Workspace.
-//   - sharedSkillStore — every loaded skill (pack and free-standing). Each
+//   - sharedSkillStore — every loaded skill (plugin and free-standing). Each
 //     Workspace reads from the same store; install/uninstall mutate one place.
 //   - sharedScriptStore — one deployment catalog for authored, bundled, and
-//     Pack-owned script definitions. Script runs remain per Workspace.
+//     plugin-owned script definitions. Script runs remain per Workspace.
 //
 // What stays per-Workspace (built fresh by createAgentsWorkspaceRuntime):
 //   - RoomDirectory (rooms, agents, artifacts, messages, members, mute/pause)
@@ -45,8 +45,8 @@ import { createSkillStore } from '../skills/loader.ts'
 import { createLimitMetrics, type LimitMetrics } from './limit-metrics.ts'
 import { createScriptStore, type ScriptStore } from './scripts/script-store.ts'
 import { sharedPaths } from './paths.ts'
-import { scanPackSubdirs } from '../packs/scanner.ts'
-import { createAgentPackCatalog, type AgentPackCatalog } from '../packs/agent-pack-catalog.ts'
+import { scanPluginSubdirs } from '../plugins/scanner.ts'
+import { createAgentPluginCatalog, type AgentPluginCatalog } from '../plugins/agent-plugin-catalog.ts'
 import { join } from 'node:path'
 
 export interface DeploymentRuntime {
@@ -61,19 +61,19 @@ export interface DeploymentRuntime {
   // mutator is the inc() method on the metrics object itself.
   readonly limitMetrics: LimitMetrics
   // Shared tool registry — populated at boot by bootstrap.ts (external tools,
-  // skill-bundled tools, pack-owned tools, MCP tools) and subsequently
-  // mutated only by install/uninstall_pack and write_skill/write_tool. Per-
+  // skill-bundled tools, plugin-owned tools, MCP tools) and subsequently
+  // mutated only by install/uninstall_plugin and write_skill/write_tool. Per-
   // Workspace runtimes wrap this in an overlay (createOverlayToolRegistry).
   readonly sharedToolRegistry: ToolRegistry
   // Shared skill store — populated alongside sharedToolRegistry. Each
-  // Workspace reads from the same store, so installing a Pack makes its
+  // Workspace reads from the same store, so installing a plugin makes its
   // skills available to other Workspaces without reloading them.
   readonly sharedSkillStore: SkillStore
   // Scripts are authored/installed at Deployment scope. One shared catalog
   // prevents per-Workspace filesystem scans and stale cross-Workspace views;
   // Script runs themselves remain strictly per Workspace.
   readonly sharedScriptStore: ScriptStore
-  readonly packCatalog: AgentPackCatalog
+  readonly pluginCatalog: AgentPluginCatalog
   // Cross-provider behavior. Production injects the providers.json-backed
   // implementation; focused runtimes use an isolated in-memory store.
   readonly providerPolicy: ProviderPolicyStore
@@ -139,17 +139,17 @@ export const createDeploymentRuntime = (
 
   const limitMetrics = opts.limitMetrics ?? createLimitMetrics()
   // Empty at construction — bootstrap.ts populates with external tools,
-  // skills (which register their bundled tools), packs, MCP tools, and the
-  // codegen/pack admin tools. createAgentsWorkspaceRuntime then wraps this in an overlay.
+  // skills (which register their bundled tools), plugins, MCP tools, and the
+  // codegen/plugin admin tools. createAgentsWorkspaceRuntime then wraps this in an overlay.
   const sharedToolRegistry = createToolRegistry()
   const sharedSkillStore = createSkillStore()
   const sharedScriptStore = createScriptStore({
     baseDir: sharedPaths.scripts(),
     extraSourceDirs: [join(import.meta.dir, '../../examples/scripts')],
-    resolvePackDirs: () => scanPackSubdirs(sharedPaths.packs(), 'scripts'),
+    resolvePluginDirs: () => scanPluginSubdirs(sharedPaths.plugins(), 'scripts'),
   })
-  const packCatalog = createAgentPackCatalog({
-    packsDir: sharedPaths.packs(),
+  const pluginCatalog = createAgentPluginCatalog({
+    pluginsDir: sharedPaths.plugins(),
     toolRegistry: sharedToolRegistry,
     skillStore: sharedSkillStore,
   })
@@ -163,7 +163,7 @@ export const createDeploymentRuntime = (
     sharedToolRegistry,
     sharedSkillStore,
     sharedScriptStore,
-    packCatalog,
+    pluginCatalog,
     providerPolicy: opts.providerPolicy ?? {
       getModelFallback: () => modelFallback,
       setModelFallback: async (chain) => { modelFallback = chain ? [...chain] : [] },

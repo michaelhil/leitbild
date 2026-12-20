@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
-import type { PackCreateObjectType } from '../src/core/packs/protocol.ts'
+import type { PluginCreateObjectType } from '../src/core/plugins/protocol.ts'
 import { placementInstruction } from '../src/ui/placement-instruction.ts'
 
-const point = { id: 'weather/probe', label: 'Weather probe', icon: 'Cloud', placementKind: 'point' } as PackCreateObjectType
+const point = { id: 'weather/probe', label: 'Weather probe', icon: 'Cloud', placementKind: 'point' } as PluginCreateObjectType
 test('placement instructions exist only for the active lifecycle, so cancel and draft completion cannot leave a stale map hint', () => {
   const trace = [placementInstruction(null, 0), placementInstruction(point, 0), placementInstruction(null, 0)]
   expect(trace).toEqual(['', 'Click map to place new weather probe', ''])

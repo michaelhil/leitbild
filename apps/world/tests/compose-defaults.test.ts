@@ -27,12 +27,12 @@ import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 
 guardPlantTests()
 
-// Architecture A3: the World default of every subject kind, for each of the four Packs of the integrated fixture and the
-// fixture Pack, from what they declare: at most four views, each only where its data exists, every number from a read.
+// Architecture A3: the World default of every subject kind, for each of the four plugins of the integrated fixture and the
+// fixture plugin, from what they declare: at most four views, each only where its data exists, every number from a read.
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = testScene('integrated-all-packs')
+const integrated = testScene('integrated-all-plugins')
 const person = { id: 'actor:human:defaults' as ActorId, label: 'Defaults', role: 'operator' as const }
 let registry: SceneRegistry
 let dataDir: string
@@ -41,9 +41,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-defaults-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     // Scenes are read long after their last step while other scenes play: none may close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
@@ -199,8 +199,8 @@ describe('a scene-wide alerts view', () => {
     return { ...outcome, sample: await sampleVignette(viewScene, outcome.state) }
   }
 
-  test('draws the active alerts of every Pack the caller may see, each object\'s worst first as the scene context ranks them', async () => {
-    // Beside the scenes' own alarms (the grid's), an advisory in force and acknowledged alarms of three more Packs: the
+  test('draws the active alerts of every plugin the caller may see, each object\'s worst first as the scene context ranks them', async () => {
+    // Beside the scenes' own alarms (the grid's), an advisory in force and acknowledged alarms of three more plugins: the
     // worry answer's case (G1), where an advisory sorted last left weather out of view.
     const raised = (id: string, priority: 'caution' | 'warning' | 'alarm', facets: Partial<AlertState> = {}): AlertState => ({
       id, kind: 'test', severity: priority === 'alarm' ? 'critical' : 'warning', message: `${id} raised`, raisedAt: scene.clock!.currentTime as AlertState['raisedAt'], acknowledged: false, priority, clock: 'simulation', ...facets,
@@ -214,7 +214,7 @@ describe('a scene-wide alerts view', () => {
     for (const viewScene of [scene, await sceneOf('halden-normal-operation', 120), busy]) {
       const open = alertRows(viewScene.objects, object => ({ label: object.label, categoryId: '' }))
       const { sample, card } = await drawn(viewScene)
-      expect(new Set(sample.alerts.map(row => row.packId))).toEqual(new Set(open.map(row => row.packId)))
+      expect(new Set(sample.alerts.map(row => row.pluginId))).toEqual(new Set(open.map(row => row.pluginId)))
       expect(sample.alerts).toHaveLength(open.length)
       const objects = new Set(open.map(row => row.objectId)).size
       const heads = sample.alerts.slice(0, objects)
@@ -222,18 +222,18 @@ describe('a scene-wide alerts view', () => {
       expect(heads.map(row => priorityRank(row.priority))).toEqual(heads.map(row => priorityRank(row.priority)).sort((left, right) => right - left))
       for (const head of heads) expect(open.filter(row => row.objectId === head.objectId).every(row => priorityRank(row.priority) <= priorityRank(head.priority))).toBe(true)
       expect(card.items.map(item => item.subject)).toEqual(sample.alerts.slice(0, card.items.length).map(row => ({ objectId: row.objectId, alertId: row.alert.id })))
-      console.log(`scene-wide alerts: ${open.length} alerts of ${[...new Set(open.map(row => row.packId))].join(', ')}; heads ${heads.map(row => `${row.packId}:${row.priority}`).join(' ')}`)
+      console.log(`scene-wide alerts: ${open.length} alerts of ${[...new Set(open.map(row => row.pluginId))].join(', ')}; heads ${heads.map(row => `${row.pluginId}:${row.priority}`).join(' ')}`)
     }
     const { sample } = await drawn(busy)
     expect(sample.alerts.slice(0, 3).map(row => [row.objectId, row.alert.id])).toEqual([['halden-2', 'pzr-pressure'], ['weather-probe-halden-complex', 'fog'], ['truck-1', 'late']])
   })
 
-  test('W9.3 tiles on other Packs: a list of several objects has a tile per object, by its name; one object\'s own alerts in one group have none, its counts heading them', async () => {
+  test('W9.3 tiles on other plugins: a list of several objects has a tile per object, by its name; one object\'s own alerts in one group have none, its counts heading them', async () => {
     const raised = (id: string, priority: 'caution' | 'warning' | 'alarm', facets: Partial<AlertState> = {}): AlertState => ({
       id, kind: 'test', severity: priority === 'alarm' ? 'critical' : 'warning', message: `${id} raised`, raisedAt: scene.clock!.currentTime as AlertState['raisedAt'], acknowledged: false, priority, clock: 'simulation', ...facets,
     })
-    const weather = scene.objects.find(object => object.packId === 'weather')!
-    const fieldwork = scene.objects.find(object => object.packId === 'fieldwork')!
+    const weather = scene.objects.find(object => object.pluginId === 'weather')!
+    const fieldwork = scene.objects.find(object => object.pluginId === 'fieldwork')!
     const extra: Readonly<Record<string, ReadonlyArray<AlertState>>> = {
       [weather.id]: [raised('fog', 'warning', { advisory: true }), raised('ice', 'caution', { advisory: true })],
       [fieldwork.id]: [raised('late', 'caution')],
@@ -254,9 +254,9 @@ describe('a scene-wide alerts view', () => {
       const outcome = await composeDefault(busy, object.id)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
       const section = outcome.state.views.find(view => view.kind === 'alerts')
-      expect(section, object.packId).toBeDefined()
+      expect(section, object.pluginId).toBeDefined()
       const { own, tiles } = await tilesOf(outcome.state, section!.kind === 'alerts' ? section!.objectIds : [])
-      expect([object.packId, own.length, tiles.length]).toEqual([object.packId, extra[object.id]!.length + object.alerts.length, 0])
+      expect([object.pluginId, own.length, tiles.length]).toEqual([object.pluginId, extra[object.id]!.length + object.alerts.length, 0])
       expect(alertCensus(own).advisory).toBe(apart)
     }
   })
@@ -310,7 +310,7 @@ describe('no card drops a row silently (Q15)', () => {
 })
 
 describe('World defaults of every subject kind', () => {
-  test('declared objects lead with their own states, then their Pack\'s lead values (plant, grid, weather)', async () => {
+  test('declared objects lead with their own states, then their plugin\'s lead values (plant, grid, weather)', async () => {
     for (const objectId of ['halden-1', 'halden-four-unit', 'weather-probe-halden-complex']) {
       const { view, card, sample } = await opened(scene, objectId)
       expect(kinds(view.sections)[0]).toBe('values')
@@ -375,17 +375,17 @@ describe('World defaults of every subject kind', () => {
     expect(tie.state.title).toBe(`${scene.objects.find(object => object.id === 'halden-1')!.label} – ${scene.objects.find(object => object.id === 'halden-four-unit')!.label}`)
   })
 
-  test('every presentation category of every Pack opens as a table with its map', async () => {
-    for (const pack of scene.packs) {
-      for (const category of pack.presentation.categories) {
-        const { view, sample } = await opened(scene, { of: { category: `${category.label} (${pack.descriptor.id})`, closed: false } })
+  test('every presentation category of every plugin opens as a table with its map', async () => {
+    for (const plugin of scene.plugins) {
+      for (const category of plugin.presentation.categories) {
+        const { view, sample } = await opened(scene, { of: { category: `${category.label} (${plugin.descriptor.id})`, closed: false } })
         expect(kinds(view.sections)).toEqual(expect.arrayContaining(['entity', 'map']))
-        expect(sample.entities[0]?.rows.every(row => scene.objects.find(object => object.id === row.objectId)?.packId === pack.descriptor.id)).toBe(true)
+        expect(sample.entities[0]?.rows.every(row => scene.objects.find(object => object.id === row.objectId)?.pluginId === plugin.descriptor.id)).toBe(true)
       }
     }
   })
 
-  test('the fixture Pack, which World knows nothing of, has the same defaults', async () => {
+  test('the fixture plugin, which World knows nothing of, has the same defaults', async () => {
     const fixture = await fixtureComposeScene()
     try {
       const fixtureScene = await fixture.sceneOf()
@@ -470,7 +470,7 @@ describe('a default opened before an upset', () => {
   })
 })
 
-// Q22: an element's values lead with what its Pack declares its detail leads with (another element's among them),
+// Q22: an element's values lead with what its plugin declares its detail leads with (another element's among them),
 // then its own instrument readings and states by rank, then the rest; a demand or a simulator-only value only where a
 // request names it. A device carries its host element's values after its own.
 describe('an element default leads with its declared lead values (Q22)', () => {

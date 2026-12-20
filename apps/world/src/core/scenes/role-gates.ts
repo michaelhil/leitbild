@@ -98,7 +98,7 @@ export const seesOfPerspective = (declaration: SceneRoles | null, perspective: S
   declaration === null || perspective.kind !== 'roles' ? 'all' : seesForRoleSet(declaration, perspective.roleIds)
 
 /**
- * The viewer core stamps for Packs on an actor's queries and commands: the
+ * The viewer core stamps for plugins on an actor's queries and commands: the
  * role set the actor's connection holds. Open mode and the scene timeline
  * have none.
  */

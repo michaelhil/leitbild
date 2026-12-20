@@ -9,11 +9,11 @@
     "Apply the chosen action with its command and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
     "When Svartisen – Rana trips at ten minutes, verify that no branch trips and that all load is still served."
   ],
-  "packs": [
+  "plugins": [
     "electric-grid"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "electric-grid": {}
   },
   "connections": [],
@@ -49,7 +49,7 @@
   },
   "recording": [
     {
-      "packId": "electric-grid",
+      "pluginId": "electric-grid",
       "profileId": "operations"
     }
   ],
@@ -235,7 +235,7 @@
   "initialObjects": [
     [
       "norway",
-      "28d1d76ab8f8b3b6fe6b6683422e551de9f74a5924d48247c4eb28e43ee14308"
+      "294d731601457878145bc72ab7070c07d2255277a08641168509bf8e6289bbb6"
     ]
   ]
 }

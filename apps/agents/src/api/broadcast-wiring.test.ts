@@ -109,20 +109,20 @@ describe('lazy Workspace broadcast wiring (regression for 5d73a8e)', () => {
     expect(our.some(b => b.msg.type === 'message')).toBe(true)
     // Human HTTP activation uses the same owner operation as the capability,
     // including broadcast and scheduled persistence rather than route-only UI wiring.
-    const packsEndpoint = `/rooms/${room.profile.id}/packs`
-    const packsRoute = roomRoutes.find(route => route.method === 'PUT' && route.pattern.test(packsEndpoint))!
-    const knownPack = sys.packCatalog.list()[0]!.id
-    const packsResponse = await packsRoute.handler(new Request(`http://localhost${packsEndpoint}`, {
-      method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ activePacks: [knownPack, knownPack] }),
-    }), packsEndpoint.match(packsRoute.pattern)!, { system: sys } as RouteContext)
-    expect(packsResponse.status).toBe(200)
-    expect(await packsResponse.json()).toEqual({ activePacks: [knownPack] })
-    expect(broadcasts.filter(b => b.msg.type === 'pack_activation_changed')).toEqual([
-      { workspaceId: cookieId, msg: { type: 'pack_activation_changed', roomId: room.profile.id, activePacks: [knownPack] } },
+    const pluginsEndpoint = `/rooms/${room.profile.id}/plugins`
+    const pluginsRoute = roomRoutes.find(route => route.method === 'PUT' && route.pattern.test(pluginsEndpoint))!
+    const knownPlugin = sys.pluginCatalog.list()[0]!.id
+    const pluginsResponse = await pluginsRoute.handler(new Request(`http://localhost${pluginsEndpoint}`, {
+      method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ activePlugins: [knownPlugin, knownPlugin] }),
+    }), pluginsEndpoint.match(pluginsRoute.pattern)!, { system: sys } as RouteContext)
+    expect(pluginsResponse.status).toBe(200)
+    expect(await pluginsResponse.json()).toEqual({ activePlugins: [knownPlugin] })
+    expect(broadcasts.filter(b => b.msg.type === 'plugin_activation_changed')).toEqual([
+      { workspaceId: cookieId, msg: { type: 'plugin_activation_changed', roomId: room.profile.id, activePlugins: [knownPlugin] } },
     ])
     await registry.evictOne(cookieId)
     const restored = await registry.getOrLoad(cookieId)
-    expect(restored.rooms.getRoom(room.profile.id)!.getActivePacks()).toEqual([knownPack])
+    expect(restored.rooms.getRoom(room.profile.id)!.getActivePlugins()).toEqual([knownPlugin])
     await registry.shutdown()
   })
 

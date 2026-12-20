@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idSchema, matchesLiteralSearch } from '../../../core/model/index.ts'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import type { VariablePath } from '../graph/index.ts'
 import { processQuantitySchema, variableDisciplineSchema, variablePathSchema } from '../graph/index.ts'
 import type { ProcessPlantVariableSnapshot } from '../runtime/index.ts'
@@ -69,7 +69,7 @@ const matchesSearch = (
 }
 
 export const answerProcessPlantVariableQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
 }): unknown | undefined => {
   if (!processPlantVariableQueryKinds.some(kind => kind === config.request.capabilityId)) return undefined

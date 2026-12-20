@@ -85,11 +85,11 @@ const tracesOf = async (scene: ComposeScene, state: VignetteState): Promise<Read
 /**
  * A state read now in one read (R1 perf: a sample asks each object once): what its views name and its drawings bind,
  * and what its lead requests read (an object's lead; an element's values and its stop's commands), so a display
- * opened before an upset leads as its Pack does after it, within one sample. Each lead request's rows come from that
+ * opened before an upset leads as its plugin does after it, within one sample. Each lead request's rows come from that
  * one answer.
  */
 export const readNow = async (scene: ComposeScene, state: VignetteState): Promise<StateReading> => {
-  // The declarations and drawings its plans read, asked together: each Pack query waits for the scene's operations
+  // The declarations and drawings its plans read, asked together: each plugin query waits for the scene's operations
   // before it reads, and asked at once they wait once, as the one read after them does.
   await Promise.all(state.views.flatMap((view): ReadonlyArray<Promise<unknown>> => view.kind === 'topology' ? [topologyOf(scene, view.objectId)]
     : view.kind === 'values' && view.lead !== undefined ? [declarationOf(scene, view.lead.objectId), ...view.lead.element === undefined ? [] : [declarationOf(scene, view.lead.objectId, [view.lead.element])]] : []))
@@ -185,7 +185,7 @@ export const membersOf = (scene: ComposeScene, of: Collection): ReadonlyArray<Op
     return a === undefined || b === undefined ? Number(a === undefined) - Number(b === undefined) : worstFirst(a, b)
   }
   return scene.objects.filter(object => {
-    const presented = object.packId !== of.packId ? null : presentedOf(scene, object)
+    const presented = object.pluginId !== of.pluginId ? null : presentedOf(scene, object)
     if (presented?.categoryId !== of.categoryId) return false
     if (!of.closed && (object.lifecycle === 'resolved' || object.lifecycle === 'removed')) return false
     if (words !== undefined && !words.includes((presented.status?.label ?? object.operational.status).toLowerCase())) return false
@@ -213,7 +213,7 @@ export const framedBy = (scene: ComposeScene, view: Extract<ResolvedView, { kind
 
 /**
  * Whether a vignette keeps a row under its title for its trip line (W2.4): it is about one object (the one its drawing
- * draws, else the one its alerts list, as the trip line takes it) whose Pack declares first-out groups. The row stands
+ * draws, else the one its alerts list, as the trip line takes it) whose plugin declares first-out groups. The row stands
  * empty at rest, so nothing moves when one trips; the composer counts it and the view says so (`tripLine`).
  */
 export const keepsTripLine = async (scene: ComposeScene, views: ReadonlyArray<{ readonly kind: string; readonly objectId?: string | undefined; readonly objectIds?: 'scene' | ReadonlyArray<string> | undefined }>): Promise<boolean> => {
@@ -262,7 +262,7 @@ export const compileVignette = async (scene: ComposeScene, state: VignetteState)
       if (scoped?.ok === true && drawing !== null) {
         const units = await declaredRefs(scene, bindingRefs(scoped.scoped))
         const owner = visibleObject(scene, view.objectId)!
-        const section = topologySection(view.objectId, owner.packId, scoped.scoped, drawing, view.rows, ref => units.get(ref)?.observable)
+        const section = topologySection(view.objectId, owner.pluginId, scoped.scoped, drawing, view.rows, ref => units.get(ref)?.observable)
         sections.push({ ...section, ...(state.views.filter(view => view.kind === 'topology').length > 1 ? { heading: owner.label } : {}) })
       }
     } else sections.push({ kind: 'map', rows: view.rows })
@@ -286,9 +286,9 @@ export const compileVignette = async (scene: ComposeScene, state: VignetteState)
 
 /**
  * Alert rows as the scene context ranks and names them: first each object's worst (its highest priority, the first of
- * those in the Pack's own order, as its context line names it; advisories and acknowledged alarms count), objects by
+ * those in the plugin's own order, as its context line names it; advisories and acknowledged alarms count), objects by
  * that priority then scene order; then each object's first-out where that is another alert; then every other alert by
- * priority, scene order and the Pack's order. So no object's lead alert sorts behind another's second.
+ * priority, scene order and the plugin's order. So no object's lead alert sorts behind another's second.
  */
 export const contextOrder = (scene: Pick<ComposeScene, 'objects'>, rows: ReadonlyArray<AlertRow>): { readonly rows: ReadonlyArray<AlertRow>; readonly leading: number } => {
   const order = new Map(scene.objects.map((object, at) => [object.id, at]))
@@ -314,7 +314,7 @@ const alertList = (scene: ComposeScene, view: Extract<ResolvedView, { kind: 'ale
   const objects = view.objectIds === 'scene' ? scene.objects : view.objectIds.flatMap(id => visibleObject(scene, id) ?? [])
   const all = alertRows(objects, object => ({ label: object.label, categoryId: presentedOf(scene, object)?.categoryId ?? '' }))
   const filtered = view.elements !== undefined || view.refs !== undefined
-  // A row on an element, or on a group its Pack declares as an element (a Grid island), is that element's.
+  // A row on an element, or on a group its plugin declares as an element (a Grid island), is that element's.
   return contextOrder(scene, all.filter(row => !filtered
     || (subjectOf(row) !== undefined && view.elements?.includes(subjectOf(row)!) === true)
     || (row.alert.observable !== undefined && view.refs?.includes(row.alert.observable) === true)))
@@ -331,7 +331,7 @@ export const ALERT_LINES_AT_LEAST = 8
 
 /**
  * Everything a state's views read now, in one read (readNow), each lead request read again (its values now in `leads`,
- * so a display opened before an upset leads as its Pack does after it, within one sample); the records its trends and
+ * so a display opened before an upset leads as its plugin does after it, within one sample); the records its trends and
  * values rows draw (from `fromMs`, scene time) only when asked: on open, after a gap, and those of `refs` alone for a row
  * that appeared.
  */
@@ -339,7 +339,7 @@ export const sampleVignette = async (scene: ViewScene, state: VignetteState, his
   const { leads: led, observations: read } = await readNow(scene, state)
   const leadDeclared = led.size === 0 ? new Map<string, Declared>() : await declaredRefs(scene, [...led.values()].flat())
   // A lead row at an end of its span reads its wider range instead (W4.4): read only then, so a sample at rest asks its
-  // Pack once.
+  // plugin once.
   const value = (ref: string) => read.find(observation => observation.ref === ref)?.value
   const wider = [...leadDeclared.values()].flatMap(({ observable }) => {
     const reading = value(observable.ref)
@@ -401,13 +401,13 @@ export const sampleVignette = async (scene: ViewScene, state: VignetteState, his
 }
 
 /**
- * Alert rows as their Packs annunciate them now (annunciated.ts), and the categories the Packs of the `shown` objects
+ * Alert rows as their plugins annunciate them now (annunciated.ts), and the categories the plugins of the `shown` objects
  * declare (their tiles): from each object's declaration, read once per request.
  */
 const annunciate = async (scene: ComposeScene, rows: ReadonlyArray<AlertRow>, at: VignetteSample['at'], shown: ReadonlyArray<string>): Promise<{ readonly rows: ReadonlyArray<AlertRow>; readonly categories?: VignetteSample['categories'] }> => {
   const objectIds = [...new Set([...rows.map(row => row.objectId), ...shown])].filter(id => visibleObject(scene, id) !== undefined)
   const declared = new Map(await Promise.all(objectIds.map(async id => [id, { declaration: await declarationOf(scene, id), own: new Set(await ownStates(scene, id as ObjectId)) }] as const)))
-  // A row on a subject group its Pack declares as an element is named by that element (its tile's label, never its id).
+  // A row on a subject group its plugin declares as an element is named by that element (its tile's label, never its id).
   const named = rows.map(row => {
     const label = row.group.subjectGroup === undefined ? undefined : declared.get(row.objectId)?.declaration?.elements.find(element => element.id === row.group.subjectGroup)?.label
     return label === undefined ? row : { ...row, group: { ...row.group, label } }

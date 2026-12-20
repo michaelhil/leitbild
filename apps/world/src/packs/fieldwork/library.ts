@@ -10,5 +10,5 @@ import { join } from 'node:path'
  * configuration's own form, and the dispatch schema reads and checks it.
  */
 
-/** The folder of the dispatch library types this Pack brings: the base `dispatch-unit` and each library type. */
+/** The folder of the dispatch library types this plugin brings: the base `dispatch-unit` and each library type. */
 export const dispatchLibraryRoot = join(import.meta.dir, 'library')

@@ -15,17 +15,17 @@ import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { layoutLiveResponseSchema } from '../src/ui/physical-layout/read-model.ts'
 
-const at = isoTimestampSchema.parse('2026-10-27T21:50:00Z'), subject = { packId: 'process-plant', objectId: 'plant-one', elementId: 'pump', label: 'Pump' }
+const at = isoTimestampSchema.parse('2026-10-27T21:50:00Z'), subject = { pluginId: 'process-plant', objectId: 'plant-one', elementId: 'pump', label: 'Pump' }
 const value = (id: string, extra: Partial<VignetteValue> = {}): VignetteValue => ({ ref: `plant-one#${id}`, label: id, quantity: 'state', unit: '', valueType: 'boolean', thresholds: [], series: null, states: [{ value: 'true', label: 'RUN' }, { value: 'false', label: 'STOP' }], ...extra })
 const observation = (ref: string, raw: Observation['value'] = true, quality: Observation['quality'] = 'good', priority: Observation['priority'] = 'none'): Observation => ({ ref, at, clock: 'simulation', value: raw, quality, priority })
-const alert = (id: string, state: AlertRow['state']): AlertRow => ({ key: `plant-one|${id}`, objectId: objectIdSchema.parse('plant-one'), objectLabel: 'Plant', packId: 'process-plant', categoryId: 'plants', group: { objectId: objectIdSchema.parse('plant-one') }, priority: 'alarm', state, raised: { at, clock: 'simulation' }, alert: { id, kind: 'process-alarm', message: 'Pump alarm', severity: 'critical', priority: 'alarm', raisedAt: at, acknowledged: state === 'active-ack', subject: { element: 'pump' }, ...(state === 'returned-unack' ? { returned: true as const } : {}) } })
+const alert = (id: string, state: AlertRow['state']): AlertRow => ({ key: `plant-one|${id}`, objectId: objectIdSchema.parse('plant-one'), objectLabel: 'Plant', pluginId: 'process-plant', categoryId: 'plants', group: { objectId: objectIdSchema.parse('plant-one') }, priority: 'alarm', state, raised: { at, clock: 'simulation' }, alert: { id, kind: 'process-alarm', message: 'Pump alarm', severity: 'critical', priority: 'alarm', raisedAt: at, acknowledged: state === 'active-ack', subject: { element: 'pump' }, ...(state === 'returned-unack' ? { returned: true as const } : {}) } })
 const compare = (reading: PhysicalSubjectReading, rows: ReadonlyArray<AlertRow> = []): void => {
   for (const frozen of [false, true]) expect(physicalSubjectStatus(reading, rows, frozen)).toEqual(priorStatus(reading, rows, frozen))
 }
@@ -73,14 +73,14 @@ test('varied duplicate/missing/ref order, first state words and worst quality eq
 })
 
 test('actual acquired current source-transfer subjects retain all live/frozen statuses against the prior filter', async () => {
-  const packs = [processPlantPack, physicalLayoutPack], written = sceneOf({ id: 'status-index-proof', parts: { 'proof': plantAt('PWR', 11.47, 59.087, { 'layout-proof': 'Full unit' }) } })
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [written], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const plugins = [processPlantPlugin, physicalLayoutPlugin], written = sceneOf({ id: 'status-index-proof', parts: { 'proof': plantAt('PWR', 11.47, 59.087, { 'layout-proof': 'Full unit' }) } })
+  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [written], compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }), runtimeAdapters: [createLocalProcessPlantPluginRuntimeAdapter()] })
   try {
     const scene = await registry.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
     const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/scenes/${scene.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout-proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })
     const response = await handleSceneApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
     expect(response?.status).toBe(200); const acquired = layoutLiveResponseSchema.parse(await response!.json())
     expect(acquired.subjects.length).toBeGreaterThan(100)
-    for (const current of acquired.subjects) compare({ subject: { objectId: acquired.scope.objectId, packId: acquired.scope.packId, elementId: current.elementId, label: current.label }, values: current.values, observations: acquired.sample.observations }, acquired.sample.alerts)
+    for (const current of acquired.subjects) compare({ subject: { objectId: acquired.scope.objectId, pluginId: acquired.scope.pluginId, elementId: current.elementId, label: current.label }, values: current.values, observations: acquired.sample.observations }, acquired.sample.alerts)
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

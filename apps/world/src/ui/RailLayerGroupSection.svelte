@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { PackMapLayerGroup } from '../core/packs/protocol.ts'
-  import type { PackMapLegend, PackMapLegendSwatch } from '../core/packs/reference-style.ts'
+  import type { PluginMapLayerGroup } from '../core/plugins/protocol.ts'
+  import type { PluginMapLegend, PluginMapLegendSwatch } from '../core/plugins/reference-style.ts'
 
   interface Props {
-    readonly groups: ReadonlyArray<PackMapLayerGroup>
-    readonly legends?: ReadonlyArray<PackMapLegend>
+    readonly groups: ReadonlyArray<PluginMapLayerGroup>
+    readonly legends?: ReadonlyArray<PluginMapLegend>
     readonly visibility: Readonly<Record<string, boolean>>
     readonly onToggle: (groupId: string) => void
     /** Whether the weather layer is drawn; absent where the scene has no weather. */
@@ -14,11 +14,11 @@
 
   const { groups, legends = [], visibility, onToggle, weatherVisible, onWeatherToggle = () => undefined }: Props = $props()
 
-  const isVisible = (group: PackMapLayerGroup): boolean =>
+  const isVisible = (group: PluginMapLayerGroup): boolean =>
     visibility[group.id] ?? group.defaultVisible
 </script>
 
-{#snippet swatchIcon(swatch: PackMapLegendSwatch)}
+{#snippet swatchIcon(swatch: PluginMapLegendSwatch)}
   <svg
     class="swatch"
     style:--swatch-light={swatch.color.light}

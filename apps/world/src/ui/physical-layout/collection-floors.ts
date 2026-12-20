@@ -1,4 +1,4 @@
-import type { PhysicalSceneLevel } from '../../core/packs/scene.ts'
+import type { PhysicalSceneLevel } from '../../core/plugins/scene.ts'
 import type { PhysicalScenePresentation, PhysicalSceneView } from '../map/physical-scene/types.ts'
 
 export interface PhysicalCollectionFloorGroup {

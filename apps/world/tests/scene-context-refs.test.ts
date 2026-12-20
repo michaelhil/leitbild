@@ -20,12 +20,12 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // Refs the Assistant reads are whole and resolve (G1: T08 full refs; the resolver round trip). The scene context never
-// cuts a ref to fit a line, and every ref search returns resolves exactly, a grid element's included, which its Pack
+// cuts a ref to fit a line, and every ref search returns resolves exactly, a grid element's included, which its plugin
 // declares only on request.
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = testScene('integrated-all-packs')
+const integrated = testScene('integrated-all-plugins')
 const person = { id: 'actor:human:refs' as ActorId, label: 'Refs', role: 'operator' as const }
 let registry: SceneRegistry
 const cleanups: Array<() => Promise<void>> = []
@@ -36,9 +36,9 @@ const sceneOf = async (preparedId: string, seconds = 5): Promise<SceneRuntime> =
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
       // An unleased test scene is never closed as idle: under load a read came after the 30 s idle close.
       idleRuntimeCloseTimer: () => () => {},
     })
@@ -49,7 +49,7 @@ const sceneOf = async (preparedId: string, seconds = 5): Promise<SceneRuntime> =
   await scene.runMaximumPace(new Date(Date.parse(scene.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   return scene
 }
-const searchSceneOf = (scene: SceneRuntime): SearchScene => ({ objects: scene.snapshot().objects, packs: scene.packs(), port: scene.observations(person) })
+const searchSceneOf = (scene: SceneRuntime): SearchScene => ({ objects: scene.snapshot().objects, plugins: scene.plugins(), port: scene.observations(person) })
 
 describe('T08: the scene context never cuts a ref', () => {
   // The loss of offsite power after its switchyard fault (2 min), when trips and long lead refs fill the asset lines.
@@ -57,7 +57,7 @@ describe('T08: the scene context never cuts a ref', () => {
     test(`${preparedId}: every ref in the context is whole, and dropped refs are counted`, async () => {
       const scene = await sceneOf(preparedId, seconds)
       const snapshot = scene.snapshot()
-      const { text } = await assembleSceneContext({ title: preparedId, objects: snapshot.objects, clock: snapshot.clock, packs: scene.packs(), port: scene.observations(person), dashboards: [] })
+      const { text } = await assembleSceneContext({ title: preparedId, objects: snapshot.objects, clock: snapshot.clock, plugins: scene.plugins(), port: scene.observations(person), dashboards: [] })
       const leads = text.split('\n').flatMap(line => line.includes(' · lead: ') ? [line.slice(line.indexOf(' · lead: ') + ' · lead: '.length).split(', ')] : [])
       expect(leads.length).toBeGreaterThan(0)
       const refs = leads.flat().filter(entry => !/^\+\d+ refs$/.test(entry) && entry !== 'none declared')
@@ -74,16 +74,16 @@ describe('every ref search returns resolves exactly', () => {
   test('plant, grid (element-scoped values included) and weather refs from the integrated fixture', async () => {
     const scene = await sceneOf(integrated.arranged.id)
     const searchScene = searchSceneOf(scene)
-    const observed = scene.snapshot().objects.filter(object => observationProviderFor(scene.packs())(object) !== undefined)
-    // A grid generator by its label brings the values its Pack declares only for that element.
-    const grid = observed.find(object => object.packId === 'electric-grid')!
+    const observed = scene.snapshot().objects.filter(object => observationProviderFor(scene.plugins())(object) !== undefined)
+    // A grid generator by its label brings the values its plugin declares only for that element.
+    const grid = observed.find(object => object.pluginId === 'electric-grid')!
     const [declaration] = await searchScene.port.declarations([grid.id as ObjectId])
     if (!declaration || 'refused' in declaration) throw new Error('the grid declares nothing')
     const generator = declaration.elements.find(element => element.class === 'generator')!
-    const results = await searchObservables(searchScene, [{ text: 'SG pressure' }, { text: 'pressurizer pressure' }, { text: generator.label }, { text: 'frequency', pack: 'electric-grid' }, { text: 'air temperature' }, { text: 'wind speed' }])
+    const results = await searchObservables(searchScene, [{ text: 'SG pressure' }, { text: 'pressurizer pressure' }, { text: generator.label }, { text: 'frequency', plugin: 'electric-grid' }, { text: 'air temperature' }, { text: 'wind speed' }])
     const refs = [...new Set(results.flatMap(result => result.matches.flatMap(match => match.ref === undefined ? [] : [match.ref])))]
-    const packs = new Set<string | undefined>(refs.map(ref => scene.snapshot().objects.find(object => object.id === ref.slice(0, ref.indexOf('#')))?.packId))
-    expect(packs).toEqual(new Set<string | undefined>(['process-plant', 'electric-grid', 'weather']))
+    const plugins = new Set<string | undefined>(refs.map(ref => scene.snapshot().objects.find(object => object.id === ref.slice(0, ref.indexOf('#')))?.pluginId))
+    expect(plugins).toEqual(new Set<string | undefined>(['process-plant', 'electric-grid', 'weather']))
     expect(refs.some(ref => ref.startsWith(`${grid.id}#`) && declaration.observables.every(observable => observable.ref !== ref))).toBe(true)
     for (const ref of refs) expect({ ref, resolved: await resolveName(searchScene, ref) }).toEqual({ ref, resolved: [ref] })
   })

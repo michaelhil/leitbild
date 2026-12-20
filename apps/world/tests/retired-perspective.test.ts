@@ -21,9 +21,9 @@ const fixture = async () => {
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: directory, moduleState: createWorldModuleState({ dataDir: directory }),
-    runtimeAdapters: assembly.runtimeAdapters, workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    runtimeAdapters: assembly.runtimeAdapters, workspaceCapabilities: assembly.plugins.flatMap(plugin => plugin.workspaceCapabilities ?? []),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), preparedScenes: [],
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
   })
   await workspaces.provision(workspaceId)
   const registry = (await workspaces.getOrLoad(workspaceId)).scenes

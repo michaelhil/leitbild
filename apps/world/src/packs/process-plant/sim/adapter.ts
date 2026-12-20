@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import type { CommandEnvelope,CommandResult,ElectricalConnectionDefinition,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,SignalId,SimulationClockState,SceneEvent } from '../../../core/model/index.ts'
+import type { CommandEnvelope,CommandResult,ElectricalConnectionDefinition,IsoTimestamp,ObjectId,OperationalObject,PluginRuntimeRecordingBatch,SignalId,SimulationClockState,SceneEvent } from '../../../core/model/index.ts'
 import { electricalPortFromObject,nowIso } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import type {
-  PackCommandContext,
-  PackRuntimeAdapter,
-  PackRuntimeConnection,
-  PackRuntimeConnectionConfig,
-  PackRuntimeEvent,
-  PackRuntimeEventHandler,
-  PackRuntimeQuery,
+  PluginCommandContext,
+  PluginRuntimeAdapter,
+  PluginRuntimeConnection,
+  PluginRuntimeConnectionConfig,
+  PluginRuntimeEvent,
+  PluginRuntimeEventHandler,
+  PluginRuntimeQuery,
 } from '../../../simulation/protocol.ts'
 import { commandsForProcessPlantAction } from '../actions.ts'
 import { processPlantCapabilities } from '../capabilities.ts'
@@ -38,7 +38,7 @@ import { resetRefusal } from '../operations/actuation-reset.ts'
 import { decideProposal, proposeOperation } from '../operations/proposals.ts'
 import { resolveProcessPlantSignalBinding } from '../signals.ts'
 import { processPlantElectricalBoundaries } from '../electrical-ports.ts'
-import { processPlantIdForObject,processPlantPackId,processPlantUnitPackDataSchema,type ProcessPlantUnitPackData } from '../model.ts'
+import { processPlantIdForObject,processPlantPluginId,processPlantUnitPluginDataSchema,type ProcessPlantUnitPluginData } from '../model.ts'
 import { answerProcessPlantQuery } from '../query.ts'
 import { processPlantCatalogQueryKinds } from '../queries/catalog-query.ts'
 import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
@@ -86,8 +86,8 @@ const systemConnectionsFor = (
 const processPlantDefinitionsFor = (
   objects: ReadonlyArray<OperationalObject>,
 ): ReadonlyArray<ProcessPlantDefinition> => objects.flatMap(object => {
-  if (object.packId !== processPlantPackId) return []
-  const data = processPlantUnitPackDataSchema.parse(object.packData)
+  if (object.pluginId !== processPlantPluginId) return []
+  const data = processPlantUnitPluginDataSchema.parse(object.pluginData)
   return [processPlantDefinitionSchema.parse({
     id: object.id,
     model: data.model,
@@ -98,12 +98,12 @@ const processPlantDefinitionsFor = (
 
 /** Each Plant object's label: it names the unit in its recorded series' titles. */
 const unitLabelsOf = (objects: Iterable<OperationalObject>): ReadonlyMap<string, string> =>
-  new Map([...objects].flatMap(object => object.packId === processPlantPackId ? [[String(object.id), object.label] as const] : []))
+  new Map([...objects].flatMap(object => object.pluginId === processPlantPluginId ? [[String(object.id), object.label] as const] : []))
 
-const emitPackRuntimeEvents = (
-  handlers: ReadonlySet<PackRuntimeEventHandler>,
-  events: ReadonlyArray<PackRuntimeEvent>,
-  recording?: PackRuntimeRecordingBatch,
+const emitPluginRuntimeEvents = (
+  handlers: ReadonlySet<PluginRuntimeEventHandler>,
+  events: ReadonlyArray<PluginRuntimeEvent>,
+  recording?: PluginRuntimeRecordingBatch,
 ): void => {
   if (events.length === 0 && recording === undefined) return
   const emittedAt = nowIso()
@@ -119,12 +119,12 @@ const emitPackRuntimeEvents = (
 }
 
 const emitRuntimeFailure = (config: {
-  readonly handlers: ReadonlySet<PackRuntimeEventHandler>
-  readonly sceneId: PackRuntimeConnectionConfig['sceneId']
+  readonly handlers: ReadonlySet<PluginRuntimeEventHandler>
+  readonly sceneId: PluginRuntimeConnectionConfig['sceneId']
   readonly error: unknown
 }): void => {
   const at = nowIso()
-  emitPackRuntimeEvents(config.handlers, [{
+  emitPluginRuntimeEvents(config.handlers, [{
     type: 'interaction.signal',
     at,
     provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
@@ -145,15 +145,15 @@ const emitRuntimeFailure = (config: {
 }
 
 const emitOffsiteIsolationChange = (config: {
-  readonly handlers: ReadonlySet<PackRuntimeEventHandler>
-  readonly sceneId: PackRuntimeConnectionConfig['sceneId']
+  readonly handlers: ReadonlySet<PluginRuntimeEventHandler>
+  readonly sceneId: PluginRuntimeConnectionConfig['sceneId']
   readonly connection: ElectricalConnectionDefinition
   readonly isolated: boolean
   readonly cause: string
 }): void => {
   const at = nowIso()
   const plantId = String(config.connection.system.objectId)
-  emitPackRuntimeEvents(config.handlers, [{
+  emitPluginRuntimeEvents(config.handlers, [{
     type: 'interaction.signal',
     at,
     provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
@@ -187,10 +187,10 @@ type NetworkPortState =
   | { readonly connected: boolean; readonly energized: true; readonly voltagePu: number | null; readonly frequencyHz: number; readonly frequencyRateHzPerS?: number | undefined }
   | { readonly connected: boolean; readonly energized: false; readonly voltagePu: 0; readonly frequencyHz: null }
 
-export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter => ({
+export const createLocalProcessPlantPluginRuntimeAdapter = (): PluginRuntimeAdapter => ({
   id: processPlantSimRuntimeId,
   version: '1.0.0',
-  packId: processPlantPackId,
+  pluginId: processPlantPluginId,
   clock: 'simulation',
   capabilities: processPlantCapabilities,
   refuseRestore: ({ objects, runtimeState }) => {
@@ -199,8 +199,8 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     // Only TS Plants carry a model digest; an LD-01 Plant's artifact is checked when its engine restores.
     refuseCheckpointsOfAnotherModel(compileProcessPlants(processPlantDefinitionsFor(objects).filter(definition => !runsOnNativeEngine(definition.model.ref))), state)
   },
-  connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
-    const handlers = new Set<PackRuntimeEventHandler>()
+  connect: async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
+    const handlers = new Set<PluginRuntimeEventHandler>()
     const rawRuntimeState = await config.runtimeStateStore?.load()
     const runtimeState = rawRuntimeState === undefined || rawRuntimeState === null
       ? null
@@ -324,8 +324,8 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       delayMs: defaultSceneRuntimePolicy.runtimePrivateStateFlushIntervalMs,
       label: 'process-plant',
     })
-    if (config.recording?.packId !== undefined && config.recording.packId !== processPlantPackId) {
-      throw new Error(`process plant runtime received recording selection for Pack ${config.recording.packId}`)
+    if (config.recording?.pluginId !== undefined && config.recording.pluginId !== processPlantPluginId) {
+      throw new Error(`process plant runtime received recording selection for plugin ${config.recording.pluginId}`)
     }
     let recordingPlan = config.recording === undefined
       ? null
@@ -356,15 +356,15 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       }).map(object => [object.id, object]),
     )
 
-    // How AI agents operate each Plant, as its object declares it (ProcessPlantUnitPackData.aiOperation).
-    const aiOperationOf = (plantId: string): ProcessPlantUnitPackData['aiOperation'] =>
-      processPlantUnitPackDataSchema.parse(objectsById.get(plantId as ObjectId)?.packData).aiOperation
+    // How AI agents operate each Plant, as its object declares it (ProcessPlantUnitPluginData.aiOperation).
+    const aiOperationOf = (plantId: string): ProcessPlantUnitPluginData['aiOperation'] =>
+      processPlantUnitPluginDataSchema.parse(objectsById.get(plantId as ObjectId)?.pluginData).aiOperation
 
     // The operations log keeps what people and AI agents did; the scene's own writes are its scene's.
     const recordOperation = (
       plant: ProcessPlantRuntimeInstance,
       command: CommandEnvelope,
-      context: PackCommandContext,
+      context: PluginCommandContext,
       write: { readonly path: VariablePath; readonly value: ProcessVariableValue; readonly kind: 'write' | 'ramp' | 'approval'; readonly proposalId?: string },
     ): void => {
       if (plant.operations === undefined || (context.origin !== 'person' && context.origin !== 'ai')) return
@@ -375,7 +375,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         commandId: command.id, actorId: command.actorId, origin: context.origin, elapsedMs: at.elapsedMs, ...write,
         ...(under.length === 0 ? {} : { throttledUnder: [...under] }),
       }, at)
-      emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
+      emitPluginRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
     }
 
     /**
@@ -387,7 +387,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     const resetActuation = (
       plant: ProcessPlantRuntimeInstance,
       command: CommandEnvelope,
-      context: PackCommandContext,
+      context: PluginCommandContext,
       ruleId: string,
       reason: string | undefined,
       proposalId?: string,
@@ -408,7 +408,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         ...(command.clientId === undefined ? {} : { clientId: command.clientId }),
         ...(reason === undefined ? {} : { reason }),
       })
-      emitPackRuntimeEvents(handlers, events)
+      emitPluginRuntimeEvents(handlers, events)
       if (plant.operations !== undefined && (context.origin === 'person' || context.origin === 'ai')) {
         const at = { elapsedMs: plant.runtime.elapsedMs(), wallMs: Date.now() }
         const transitions = plant.operations.recordReset({
@@ -416,7 +416,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           origin: context.origin, actorId: command.actorId, elapsedMs: at.elapsedMs,
           ...(proposalId === undefined ? {} : { proposalId }),
         }, at)
-        emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
+        emitPluginRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
       }
       return null
     }
@@ -434,7 +434,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       recordedSeriesIds = recordedSeriesFor(recordingPlan)
     }
 
-    const engineSignal = (kind: 'failed' | 'ended', severity: 'critical' | 'warning', plantId: string, left: NativeEngineFailure, at: IsoTimestamp): PackRuntimeEvent => ({
+    const engineSignal = (kind: 'failed' | 'ended', severity: 'critical' | 'warning', plantId: string, left: NativeEngineFailure, at: IsoTimestamp): PluginRuntimeEvent => ({
       type: 'interaction.signal',
       at,
       provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
@@ -468,7 +468,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       networkAvailableByPlant.delete(plantId)
       rebuildRecordingPlan()
       const at = nowIso()
-      emitPackRuntimeEvents(handlers, [engineSignal('failed', 'critical', plantId, failure, at), ...processPlantProjectionEvents({
+      emitPluginRuntimeEvents(handlers, [engineSignal('failed', 'critical', plantId, failure, at), ...processPlantProjectionEvents({
         objectsById, plants, at, simulationTime: new Date(lastSimulationMs).toISOString() as IsoTimestamp, connectedPlantIds, unavailable,
         provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
       })])
@@ -508,7 +508,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         if (ended !== null && !endedPlants.has(plantId)) {
           endedPlants.add(plantId)
           await engine.checkpoint()
-          emitPackRuntimeEvents(handlers, [engineSignal('ended', 'warning', plantId, ended, nowIso())])
+          emitPluginRuntimeEvents(handlers, [engineSignal('ended', 'warning', plantId, ended, nowIso())])
           persistence.scheduleSave()
         }
       }))
@@ -531,7 +531,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           queueNetworkState(connection, { connected: false, energized: false, voltagePu: 0, frequencyHz: null })
         }
       }
-      const events: PackRuntimeEvent[] = []
+      const events: PluginRuntimeEvent[] = []
       // LD-01 Plants exchange with their units first; every other Plant ticks after, synchronously, as before.
       const exchanged = nativeEngines.size === 0 ? noExchanges : await exchangeNativePlants(elapsedMs)
       for (const { plant, runtime, ramps, protection, operations, performance: runtimePerformance } of plants.values()) {
@@ -577,7 +577,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
             return { ...sampled, descriptors: [...recordingPlan.descriptors] }
           })()
         : undefined
-      emitPackRuntimeEvents(handlers, events, recording)
+      emitPluginRuntimeEvents(handlers, events, recording)
       lastSuccessfulInteractionAt = nowIso()
       persistence.scheduleSave()
     }
@@ -610,13 +610,13 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         objects: [...objectsById.values()],
         capturedAt: nowIso(),
       }),
-      subscribe: (handler: PackRuntimeEventHandler): (() => void) => {
+      subscribe: (handler: PluginRuntimeEventHandler): (() => void) => {
         handlers.add(handler)
         return () => {
           handlers.delete(handler)
         }
       },
-      sendCommand: async (command: CommandEnvelope, context: PackCommandContext): Promise<CommandResult> => {
+      sendCommand: async (command: CommandEnvelope, context: PluginCommandContext): Promise<CommandResult> => {
         const acceptedAt = nowIso()
         if (runtimeFailureReason !== null) {
           return { ok: false, commandId: command.id, rejectedAt: acceptedAt, reason: `process plant runtime has stopped after a runtime failure: ${runtimeFailureReason}` }
@@ -693,7 +693,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
               objectsById, plants, at: nowIso(), simulationTime: new Date(lastSimulationMs).toISOString() as IsoTimestamp, connectedPlantIds, unavailable,
               provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
             })
-            emitPackRuntimeEvents(handlers, [...events, ...projected])
+            emitPluginRuntimeEvents(handlers, [...events, ...projected])
             await persistence.saveNow()
             return { ok: true, commandId: command.id, acceptedAt }
           } catch (err) {
@@ -731,7 +731,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
             }, proposalPortsFor(plant, context.origin))
             if (!step.ok) return { ok: false, commandId: command.id, rejectedAt: acceptedAt, reason: step.reason! }
             plant.operations.setBook(step.book)
-            emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
+            emitPluginRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
             await persistence.saveNow()
             // The proposer reads at once what it proposed: the control's word and what the operation takes away now.
             const recorded = step.book.proposals.find(proposal => proposal.id === command.id)!
@@ -770,7 +770,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
             at: { elapsedMs: plant.runtime.elapsedMs(), wallMs: Date.now() },
           }, proposalPortsFor(plant, context.origin))
           plant.operations.setBook(step.book)
-          emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
+          emitPluginRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
           // An approval executes the stored write, validated again under the approver's guards, as a control write does; or the stored reset.
           if (step.ok && step.execute !== undefined) {
             plant.runtime.writeCommand({ type: 'setVariable', path: step.execute.path, value: step.execute.value })
@@ -858,7 +858,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           }
         }
       },
-      invokeQuery: async (request: PackRuntimeQuery): Promise<unknown> => {
+      invokeQuery: async (request: PluginRuntimeQuery): Promise<unknown> => {
         if (runtimeFailureReason !== null) throw new Error(`Process Plant runtime has stopped after a runtime failure: ${runtimeFailureReason}`)
         const capability = processPlantCapabilities.find(capability => capability.id === request.capabilityId)
         const targets = capability?.kind === 'query' ? capability.inspectObjectIds?.(request.input) ?? [] : []

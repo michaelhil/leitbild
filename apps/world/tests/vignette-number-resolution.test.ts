@@ -12,7 +12,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // W0.7 (UX audit H9, #78): below the step its decimals show a value reads as a zero reads ("0 kg/s", never "-0"); a
-// power of ten only where the Pack declares the quantity read over decades (`decades`: the intermediate-range current,
+// power of ten only where the plugin declares the quantity read over decades (`decades`: the intermediate-range current,
 // whose span the Plant declares over eight decades). The card, the readout block and a drawing write it alike.
 
 const at = '2026-10-22T12:00:00.000Z'
@@ -50,7 +50,7 @@ describe('a value below its resolution reads 0; only a quantity read over decade
     // A drawn reading: the binding carries its observable's declaration.
     const drawn = (binding: { readonly quantity: 'flow' | 'current'; readonly unit: string; readonly decades?: true }, value: number) => {
       const section: Extract<VignetteSection, { kind: 'topology' }> = {
-        kind: 'topology', rows: 6, objectId: 'unit-x', packId: 'fixture', family: 'flow',
+        kind: 'topology', rows: 6, objectId: 'unit-x', pluginId: 'fixture', family: 'flow',
         layout: { family: 'flow', unit: 'grid', width: 6, height: 6, crossings: 0, hash: 'h', edges: [],
           nodes: [{ id: 'header', x: 0, y: 1, width: 2, height: 2, ports: {}, text: { x: 0, y: 3, width: 4, height: 1, lines: 2, side: 'bottom' } }] },
         nodes: [{ id: 'header', class: 'junction', label: 'Header', bindings: [{ role: 'value', ref: 'unit-x#v', ...binding }] }],

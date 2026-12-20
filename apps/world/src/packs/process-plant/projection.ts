@@ -1,6 +1,6 @@
 import type { AlertState, IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { processPlantElectricalPortsAt } from './electrical-ports.ts'
-import type { PackObjectStatusTone } from '../../core/packs/protocol.ts'
+import type { PluginObjectStatusTone } from '../../core/plugins/protocol.ts'
 import type { VariablePath } from './graph/index.ts'
 import { formatQuantity } from './quantity-text.ts'
 import { overviewKeyValues, plantNowOf } from './ic/key-values.ts'
@@ -10,9 +10,9 @@ import type { CompiledProcessPlant } from './plant-compiler.ts'
 import {
   emptyProcessPlantProjection,
   processPlantField,
-  processPlantUnitPackDataSchema,
+  processPlantUnitPluginDataSchema,
   type ProcessPlantUnitEnergyReading,
-  type ProcessPlantUnitPackData,
+  type ProcessPlantUnitPluginData,
   type ProcessPlantUnitProjection,
   type ProcessPlantUnitSafetyFunction,
 } from './model.ts'
@@ -239,7 +239,7 @@ export const safetyFunctionAlerts = (
 const statusFor = (
   lifecycles: ReadonlyArray<ProcessPlantIcLifecycleState>,
 ): {
-  readonly tone: PackObjectStatusTone
+  readonly tone: PluginObjectStatusTone
   readonly label: string
   readonly highestSeverity?: ProcessPlantIcLifecycleState['severity']
 } => {
@@ -263,7 +263,7 @@ export const projectedProcessPlantUnit = (config: {
   /** Why the Plant's engine does not run (an LD-01 Plant with no usable native engine, or one that failed). */
   readonly unavailable?: string
 }): OperationalObject => {
-  const parsed = processPlantUnitPackDataSchema.safeParse(config.object.packData)
+  const parsed = processPlantUnitPluginDataSchema.safeParse(config.object.pluginData)
   if (!parsed.success) return config.object
   if (!config.plant && config.unavailable !== undefined) {
     // Explicit unit failure state: the Plant shows why its engine does not run, and nothing runs in its place.
@@ -271,7 +271,7 @@ export const projectedProcessPlantUnit = (config: {
       ...config.object,
       revision: config.object.revision + 1,
       operational: { ...config.object.operational, status: 'critical', priority: 'critical' },
-      packData: {
+      pluginData: {
         ...parsed.data,
         projection: {
           schemaVersion: 1,
@@ -284,16 +284,16 @@ export const projectedProcessPlantUnit = (config: {
           fields: [processPlantField('runtime', 'Runtime', 'engine unavailable')],
           updatedAt: config.at,
         },
-      } satisfies ProcessPlantUnitPackData,
+      } satisfies ProcessPlantUnitPluginData,
     }
   }
   if (!config.plant) {
     return {
       ...config.object,
-      packData: {
+      pluginData: {
         ...parsed.data,
         projection: emptyProcessPlantProjection(config.at),
-      } satisfies ProcessPlantUnitPackData,
+      } satisfies ProcessPlantUnitPluginData,
     }
   }
   const plant = config.plant
@@ -338,11 +338,11 @@ export const projectedProcessPlantUnit = (config: {
       status: status.tone === 'ready' ? 'normal' : status.tone === 'error' ? 'critical' : 'degraded',
       priority: status.tone === 'error' ? 'critical' : status.tone === 'working' ? 'high' : 'normal',
     },
-    packData: {
+    pluginData: {
       ...parsed.data,
       electricalPorts: [...processPlantElectricalPortsAt({ plant, connected: config.connected ?? false, at: config.at })],
       projection,
-    } satisfies ProcessPlantUnitPackData,
+    } satisfies ProcessPlantUnitPluginData,
     timestamps: {
       ...config.object.timestamps,
       updatedAt: config.at,
@@ -353,7 +353,7 @@ export const projectedProcessPlantUnit = (config: {
 // What makes a projection new: everything but its wall time. Its energy
 // readings carry their scene time, so a running Plant's are new each step.
 export const processPlantProjectionKey = (object: OperationalObject): string => {
-  const parsed = processPlantUnitPackDataSchema.safeParse(object.packData)
+  const parsed = processPlantUnitPluginDataSchema.safeParse(object.pluginData)
   const projection = parsed.success ? parsed.data.projection : undefined
   return parsed.success
     ? JSON.stringify({

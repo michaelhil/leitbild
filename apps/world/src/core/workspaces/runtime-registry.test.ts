@@ -6,7 +6,7 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { createWorldModuleState } from './module-state.ts'
 import { worldWorkspacePaths } from './paths.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from './runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../tests/helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../tests/helpers.ts'
 
 const temporaryDirectories: string[] = []
 const registries: WorldWorkspaceRuntimeRegistry[] = []
@@ -24,7 +24,7 @@ const createRegistry = async () => {
     moduleState: createWorldModuleState({ dataDir }),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
   })
   registries.push(registry)
   return { dataDir, registry }

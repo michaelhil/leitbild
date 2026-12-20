@@ -308,7 +308,7 @@ describe('derived rules and the plain rules', () => {
 
 describe('resource rules: requirement at the start, jobs ahead, coverage of resources', () => {
   // 30 s grid, 08:00Z-08:30Z. A truck's payload is 300 kg until 08:03Z, then 600 kg.
-  const facts = (seconds: number) => [{ locator: 'pack/unit-1', id: 'unit-1/run-seconds', label: 'Run', quantity: 'time', unit: 's', value: seconds, basis: 'owner-estimate' as const, at: '2026-09-03T08:00:00Z' }]
+  const facts = (seconds: number) => [{ locator: 'plugin/unit-1', id: 'unit-1/run-seconds', label: 'Run', quantity: 'time', unit: 's', value: seconds, basis: 'owner-estimate' as const, at: '2026-09-03T08:00:00Z' }]
   const inputs = (fields: Partial<PlanInputs> = {}) => plan({
     settings: { title: 'Trucks', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }, dataDate: '2026-09-03T08:00:00Z', grid: '30s', currency: 'NOK', scene: null },
     calendars: [{ key: 'duty', label: 'On duty', weekly: [], periods: [{ start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }], except: [], source: planner }],
@@ -318,7 +318,7 @@ describe('resource rules: requirement at the start, jobs ahead, coverage of reso
     ],
     jobs: ['R1', 'R2'].map(key => ({
       key, title: `Serve ${key}`, kind: 'work' as const, equipment: [], isolation: 'none' as const,
-      duration: { value: null, unit: 's' as const, calendar: 'elapsed' as const, origin: { by: 'world' as const, refs: [{ locator: 'pack/unit-1', fact: 'unit-1/run-seconds' }] } },
+      duration: { value: null, unit: 's' as const, calendar: 'elapsed' as const, origin: { by: 'world' as const, refs: [{ locator: 'plugin/unit-1', fact: 'unit-1/run-seconds' }] } },
       durationWith: [], needs: [{ anyOf: ['truck-1', 'truck-2'], amount: 1, where: { attribute: 'payload', atLeast: 500, unit: 'kg' }, handover: false }], continuous: true, checks: [], tags: [],
     })),
     goals: [{ metric: 'lateness', tolerance: { value: 0, unit: 'min' } }],

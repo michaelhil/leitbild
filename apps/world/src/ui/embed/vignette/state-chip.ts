@@ -23,7 +23,7 @@ export interface StateChipLook {
   readonly mark: 'unknown' | 'outside' | null
   /** Stale, or its display frozen: OpenBridge's low-integrity style. */
   readonly doubtful: boolean
-  /** Its whole name and state, where it sends people, and why it stands so (the Pack's words). */
+  /** Its whole name and state, where it sends people, and why it stands so (the plugin's words). */
   readonly title: string
   /** What assistive technology reads. */
   readonly label: string

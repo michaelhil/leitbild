@@ -16,7 +16,7 @@ const tag = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { t
 
 const started = () => {
   const instance = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null }).get(plant.id)!
-  // As the Pack adapter advances a Plant: ramps, then the solver step, then the I&C.
+  // As the plugin adapter advances a Plant: ramps, then the solver step, then the I&C.
   const step = () => {
     instance.ramps.apply(instance.runtime.elapsedMs() + 1_000)
     instance.runtime.tick(1_000)

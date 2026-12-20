@@ -82,7 +82,7 @@ describe('powered delta-T indications and common evidence validity', () => {
 
   test('recording retains a quality transition even when the underlying numeric diagnostic is unchanged', () => {
     const { plant, instance, set, run } = create()
-    const plan = createProcessPlantRecordingPlan({ selection: { packId: 'process-plant', profileId: 'operations' }, plants: new Map([[plant.id, instance]]), unitLabels: new Map([[plant.id, 'Instrument test unit']]) })
+    const plan = createProcessPlantRecordingPlan({ selection: { pluginId: 'process-plant', profileId: 'operations' }, plants: new Map([[plant.id, instance]]), unitLabels: new Map([[plant.id, 'Instrument test unit']]) })
     const series = plan.descriptors.find(item => item.signalId === 'offsiteGrid.frequencyHz')!
     const sample = (seconds: number) => plan.sample({ observedAt: timestamp(seconds), simulationTime: timestamp(seconds) }).samples.find(item => item.seriesId === series.id)
     expect(sample(0)).toMatchObject({ value: 50, quality: 'good' })

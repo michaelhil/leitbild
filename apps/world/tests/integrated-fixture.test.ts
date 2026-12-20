@@ -18,8 +18,8 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-// The integrated all-pack evaluation fixture (plan v3.1 §6, V14): every World pack but situation-monitor in one Halden
-// scene, for the scene context (T08), the replay (T09) and the cross-pack worry scenes. It lives beside the tests and is
+// The integrated all-plugin evaluation fixture (plan v3.1 §6, V14): every World plugin but situation-monitor in one Halden
+// scene, for the scene context (T08), the replay (T09) and the cross-plugin worry scenes. It lives beside the tests and is
 // never in the product catalog; the display probe saves it in its own Workspace (scripts/display-eval, fixture:<name>).
 
 const routing = createDirectRoutingAdapter()
@@ -35,17 +35,17 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   workspaceId,
   idleRuntimeCloseTimer: createManualIdleTimer().arm,
   preparedScenes: [...builtinScenes, fixture],
-  compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+  compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
   runtimeAdapters: assembly.runtimeAdapters,
-  sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+  sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
 })
 
 // Each object's identity, lifecycle and status: what a restored scene must give back unchanged.
 const states = (objects: ReadonlyArray<any>) => objects.map(object => `${object.id} ${object.lifecycle} ${object.operational?.status ?? '-'}`).sort()
 
-describe('the integrated all-pack fixture', () => {
-  test('is no product scene, holds four packs in open mode, plays two simulated minutes with its source cues and restores', async () => {
-    const fixture = testScene('integrated-all-packs')
+describe('the integrated all-plugin fixture', () => {
+  test('is no product scene, holds four plugins in open mode, plays two simulated minutes with its source cues and restores', async () => {
+    const fixture = testScene('integrated-all-plugins')
     expect(builtinScenes.some(scene => scene.arranged.id === fixture.arranged.id)).toBe(false)
     // Fieldwork runs in open mode: the fixture declares no roles, so the Assistant is not refused.
     expect('roles' in fixture.arranged).toBe(false)
@@ -56,10 +56,10 @@ describe('the integrated all-pack fixture', () => {
     cleanups.push(async () => { await first.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const scene = await first.create({ preparedId: fixture.arranged.id })
     await scene.setClock({ paused: true })
-    expect([...first.loadedCompiledScene(scene.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
-    const packsPresent = new Set(scene.snapshot().objects.map(object => String(object.packId)))
-    expect([...packsPresent].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
-    // No live pack (situation-monitor is left out), so the scene fast-forwards: plan §6's realtime budget came from it (architecture E15).
+    expect([...first.loadedCompiledScene(scene.id).plugins].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
+    const pluginsPresent = new Set(scene.snapshot().objects.map(object => String(object.pluginId)))
+    expect([...pluginsPresent].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
+    // No live plugin (situation-monitor is left out), so the scene fast-forwards: plan §6's realtime budget came from it (architecture E15).
     expect((await first.executionStatus(scene.id)).maximumPace).toEqual({ available: true })
 
     const startedAt = Date.parse(scene.snapshot().clock!.currentTime)

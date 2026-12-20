@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, OperationalObject, SceneId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock } from '../src/core/model/time.ts'
-import type { PackRuntimeConnection, PackRuntimeEvent, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
-import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
-import { expandPlantItem } from '../src/packs/process-plant/pack.ts'
-import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
+import type { PluginRuntimeConnection, PluginRuntimeEvent, PluginRuntimeStateStore } from '../src/simulation/protocol.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
+import { expandPlantItem } from '../src/packs/process-plant/plugin.ts'
+import { processPlantUnitPluginDataSchema } from '../src/packs/process-plant/model.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.ts'
 import { ld01ChannelIdOf } from '../src/packs/process-plant/engine/tag-map.ts'
@@ -16,7 +16,7 @@ import { topologyGraphSchema } from '../src/core/observation/topology.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet, unitOf } from '../scripts/reference-design-operating-graph.fixture'
 
-// An LD-01 Plant through the Pack's own scene path: refused at creation without a native artifact, run on the
+// An LD-01 Plant through the plugin's own scene path: refused at creation without a native artifact, run on the
 // protocol double (tests/ld01-unit-double.ts) when an artifact names it, restored "engine unavailable" when the
 // artifact is gone, and failed at its time when its child dies. Never the TS PWR in its place.
 const cleanups: Array<() => Promise<void>> = []
@@ -90,7 +90,7 @@ const artifactWith = async (fixture: Record<string, unknown>, compiled: { readon
 }
 
 const ld01Item = {
-  pack: 'process-plant', type: 'plant', id: 'ld01', label: 'LD-01', location: [10.4, 59.9],
+  plugin: 'process-plant', type: 'plant', id: 'ld01', label: 'LD-01', location: [10.4, 59.9],
   model: { ref: 'process-plant.ld01', parameters: {} },
   operatingPoint: { ref: 'process-plant.ld01.s3-settled' },
   automation: { ref: 'process-plant.ld01.kernel' },
@@ -99,19 +99,19 @@ const expand = (id = ld01Item.id): OperationalObject => {
   return expandPlantItem({ ...ld01Item, id }, { at: world.startsAt as IsoTimestamp }).objects[0]!
 }
 
-const memoryStore = (): PackRuntimeStateStore & { readonly state: () => unknown } => {
+const memoryStore = (): PluginRuntimeStateStore & { readonly state: () => unknown } => {
   let state: unknown | null = null
   return { load: async () => state, save: async next => { state = structuredClone(next) }, state: () => state }
 }
 const pausedClock = (): SimulationClock => createSimulationClock({ currentTime: world.startsAt, updatedAt: '2026-01-01T09:00:00.000Z' as IsoTimestamp, paused: true })
-const advance = async (connection: PackRuntimeConnection, clock: SimulationClock, ms: number): Promise<void> => {
+const advance = async (connection: PluginRuntimeConnection, clock: SimulationClock, ms: number): Promise<void> => {
   const current = clock.read()
   const next = { ...current, currentTime: new Date(Date.parse(current.currentTime) + ms).toISOString() as IsoTimestamp }
   await connection.advanceTo!(next)
   clock.set(next)
 }
-const connect = async (object: OperationalObject, store: PackRuntimeStateStore, clock: SimulationClock, otherObjects: ReadonlyArray<OperationalObject> = []): Promise<PackRuntimeConnection> => {
-  const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
+const connect = async (object: OperationalObject, store: PluginRuntimeStateStore, clock: SimulationClock, otherObjects: ReadonlyArray<OperationalObject> = []): Promise<PluginRuntimeConnection> => {
+  const connection = await createLocalProcessPlantPluginRuntimeAdapter().connect({
     sceneId,
     scene: { preparedId: 'ld01-shell', runtimeIds: ['process-plant.local'], connections: [], world, initialObjects: [object, ...otherObjects], runtimeConfig: {} } as never,
     runtimeStateStore: store,
@@ -119,12 +119,12 @@ const connect = async (object: OperationalObject, store: PackRuntimeStateStore, 
   })
   return connection
 }
-const read = async (connection: PackRuntimeConnection, path: string): Promise<unknown> => {
+const read = async (connection: PluginRuntimeConnection, path: string): Promise<unknown> => {
   const served = await connection.invokeQuery({ capabilityId: 'world.process-plant.signals.read', input: { plantId: 'ld01', signals: [{ path }] } }) as { readonly signals: ReadonlyArray<{ readonly variable: { readonly value: unknown } }> }
   return served.signals[0]!.variable.value
 }
-const projectionOf = async (connection: PackRuntimeConnection) => {
-  const projection = processPlantUnitPackDataSchema.parse((await connection.getSnapshot()).objects.find(object => String(object.id) === 'ld01')!.packData).projection
+const projectionOf = async (connection: PluginRuntimeConnection) => {
+  const projection = processPlantUnitPluginDataSchema.parse((await connection.getSnapshot()).objects.find(object => String(object.id) === 'ld01')!.pluginData).projection
   if (projection === undefined) throw new Error('the LD-01 Plant object carries no projection')
   return projection
 }
@@ -252,7 +252,7 @@ describe('an LD-01 Plant in a scene', () => {
     const store = memoryStore()
     const clock = pausedClock()
     const connection = await connect(object, store, clock)
-    const events: PackRuntimeEvent[] = []
+    const events: PluginRuntimeEvent[] = []
     connection.subscribe(event => { if (event.type === 'event.emission') events.push(...event.events) })
     try {
       await advance(connection, clock, 2_000)
@@ -275,7 +275,7 @@ describe('an LD-01 Plant in a scene', () => {
     const store = memoryStore()
     const clock = pausedClock()
     const connection = await connect(object, store, clock)
-    const events: PackRuntimeEvent[] = []
+    const events: PluginRuntimeEvent[] = []
     connection.subscribe(event => { if (event.type === 'event.emission') events.push(...event.events) })
     try {
       await advance(connection, clock, 1_000)
@@ -300,7 +300,7 @@ describe('an LD-01 Plant in a scene', () => {
     process.env[ld01UnitArtifactEnv] = await artifactWith({ hangAdvanceAtS: 101.5, hangClaimPath: claim })
     const clock = pausedClock()
     const connection = await connect(expand(), memoryStore(), clock, [expand('ld01-b')])
-    const events: PackRuntimeEvent[] = []
+    const events: PluginRuntimeEvent[] = []
     connection.subscribe(event => { if (event.type === 'event.emission') events.push(...event.events) })
     const pressure = async (plantId: string): Promise<unknown> => (await connection.invokeQuery({ capabilityId: 'world.process-plant.signals.read', input: { plantId, signals: [{ path: 'PROTECTION.pressure' }] } }) as { readonly signals: ReadonlyArray<{ readonly variable: { readonly value: unknown } }> }).signals[0]!.variable.value
     try {

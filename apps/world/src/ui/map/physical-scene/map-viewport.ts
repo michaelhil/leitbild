@@ -1,6 +1,6 @@
 import { fitPhysicalPerspective } from './perspective-fit.ts'
 import { MercatorCoordinate, type Map as MapLibreMap, type MapMouseEvent } from 'maplibre-gl'
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import { physicalHeightFootprint, overlapsPhysicalFootprint } from './visibility.ts'
 import type { Vector3 } from './math.ts'
 import { createPhysicalSceneLayer } from './layer.ts'

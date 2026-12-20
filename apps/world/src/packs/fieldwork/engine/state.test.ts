@@ -20,7 +20,7 @@ const travelling = () => runAll(emptyState(), [
 ])
 
 describe('Fieldwork state discipline', () => {
-  test('motion changes position and route progress only: no transition, packData untouched, a projected upsert', async () => {
+  test('motion changes position and route progress only: no transition, pluginData untouched, a projected upsert', async () => {
     const moving = (await advanceEngine(await travelling(), start + 10_000, ports)).state
     const later = await advanceEngine(moving, start + 70_000, ports)
     expect(later.transitions).toEqual([])
@@ -28,7 +28,7 @@ describe('Fieldwork state discipline', () => {
     expect(pointOf(later.state, 'u1')).not.toEqual(pointOf(moving, 'u1'))
     const before = objectOf(moving, 'u1')
     const after = objectOf(later.state, 'u1', before)
-    expect(after.packData).toEqual(before.packData)
+    expect(after.pluginData).toEqual(before.pluginData)
     expect(after.spatial.route?.etaSeconds).toBeLessThan(before.spatial.route!.etaSeconds!)
     expect(persistenceDispositionFor(upserted(after), before)).toBe('projected')
   })
@@ -57,7 +57,7 @@ describe('Fieldwork state discipline', () => {
       provider: leg.provider, durationMs: leg.durationMs, distanceM: leg.distanceM, from: leg.geometry.coordinates[0]!, to: leg.geometry.coordinates.at(-1)!,
     } } }, combat: { units: {}, tracks: {} } })
     const objects = engineObjects(moving, () => ({ at: isoAt(moving.timeMs), provenance: { source: 'simulator' } }))
-    expect(objects.find(object => object.id === 'u1')?.packData).not.toHaveProperty('progressMs')
+    expect(objects.find(object => object.id === 'u1')?.pluginData).not.toHaveProperty('progressMs')
     expect(() => readEngineState({ config, sides: [], objects, runtime: { timeMs: runtime.timeMs, units: {}, combat: runtime.combat } })).toThrow('leg progress is missing')
     const restored = readEngineState({ config, sides: [], objects, runtime })
     expect(restored.motion.get('u1')).toEqual(moving.motion.get('u1')!)

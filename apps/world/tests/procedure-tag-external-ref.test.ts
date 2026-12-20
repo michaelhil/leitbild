@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { createProcedureObservationPort, readProcedureTags } from '../src/features/procedures/pack-observations.ts'
+import { createProcedureObservationPort, readProcedureTags } from '../src/features/procedures/plugin-observations.ts'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import type { IsoTimestamp } from '../src/core/model/index.ts'

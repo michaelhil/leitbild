@@ -6,10 +6,10 @@ import { join } from 'node:path'
 import { electricalPortFromObject, type ActorId, type IsoTimestamp, type ObjectId } from '../src/core/model/index.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import { electricGridPackDataSchema, type GridProjection } from '../src/packs/electric-grid/model.ts'
+import { electricGridPluginDataSchema, type GridProjection } from '../src/packs/electric-grid/model.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // Each bundled Electric Grid scene runs headless through the scene Library and a Simulation
 // Run at maximum pace (1 s scene slices), so its timeline cues execute as they do for an operator.
@@ -33,7 +33,7 @@ const startScene = async (preparedId: string, gridId: string) => {
     dataDir,
     workspaceId: newWorkspaceId(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     // The test drives the scene without a viewer's lease; idle close must not end it mid-scene.
     idleRuntimeCloseTimer: createManualIdleTimer().arm,
@@ -47,7 +47,7 @@ const startScene = async (preparedId: string, gridId: string) => {
     if (!found) throw new Error(`Scene has no object ${id}`)
     return found
   }
-  const projection = (): GridProjection => electricGridPackDataSchema.parse(object(gridId).packData).projection
+  const projection = (): GridProjection => electricGridPluginDataSchema.parse(object(gridId).pluginData).projection
   const samples: GridSample[] = []
   const advanceTo = async (seconds: number): Promise<void> => {
     await scene.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, {

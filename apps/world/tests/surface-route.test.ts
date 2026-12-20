@@ -139,7 +139,7 @@ describe('what a surface opens in the joined scene', () => {
     expect(present('display:front')).toEqual({ kind: 'refused', reason: 'Cold front has no overview display in this scene.' })
   })
 
-  test('an object no Pack runs procedures for is refused by its label', () => {
+  test('an object no plugin runs procedures for is refused by its label', () => {
     expect(present('procedures:front')).toEqual({ kind: 'refused', reason: 'Cold front has no procedures in this scene.' })
   })
 
@@ -155,7 +155,7 @@ describe('what a surface opens in the joined scene', () => {
 })
 
 describe('"Open on another screen…"', () => {
-  const asset: AssetDeckEntry = { source: 'asset', key: 'asset:scene-1:plant-u1', title: 'Unit 1', caption: 'Overview', kind: 'generated', asset: { objectId: unit1, packId: 'process-plant', label: 'Unit 1' }, inScene: true }
+  const asset: AssetDeckEntry = { source: 'asset', key: 'asset:scene-1:plant-u1', title: 'Unit 1', caption: 'Overview', kind: 'generated', asset: { objectId: unit1, pluginId: 'process-plant', label: 'Unit 1' }, inScene: true }
   const listing = (viewType: string) => embeddedViewListingSchema.parse({
     key: 'a1',
     caption: 'Answer',

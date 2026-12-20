@@ -8,7 +8,7 @@ import type { SceneId } from '../src/core/model/index.ts'
 import { givenSceneOf, type GivenScene } from '../src/core/scenes/stored.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -48,7 +48,7 @@ const definition = async (id: string) => {
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'world-hidden-faults-'))
   workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters() })
   await workspaces.provision(workspaceId)
   // A person scripts the same fault an hour in, in a scene of their own, and says something when it comes: the scene's
   // script holds a scripted fault.

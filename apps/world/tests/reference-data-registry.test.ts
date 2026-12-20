@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
+import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
 import { gridNorwayDatasetId } from '../src/packs/electric-grid/datasets/grid-norway.ts'
 import { electricGridReferenceDatasetBuilders } from '../src/packs/electric-grid/reference-datasets.ts'
 import {
@@ -7,30 +7,30 @@ import {
   findRegisteredDataset,
   type RegistryEnvironment,
 } from '../src/reference-data/registry.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
-import { createWorldPackDescriptor } from '../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
+import { createWorldPluginDescriptor } from '../src/core/plugins/protocol.ts'
 
 const emptyEnv: RegistryEnvironment = {}
 
-const electricGridPackWithReferenceDatasets: WorldPack = {
-  ...electricGridPack,
+const electricGridPluginWithReferenceDatasets: WorldPlugin = {
+  ...electricGridPlugin,
   referenceData: {
     builders: electricGridReferenceDatasetBuilders,
-    datasetIds: electricGridPack.referenceData?.datasetIds ?? [],
+    datasetIds: electricGridPlugin.referenceData?.datasetIds ?? [],
   },
 }
-const packs: ReadonlyArray<WorldPack> = [
-  electricGridPackWithReferenceDatasets,
+const plugins: ReadonlyArray<WorldPlugin> = [
+  electricGridPluginWithReferenceDatasets,
 ]
 
 describe('reference-data registry (collector)', () => {
-  test('lists pack-owned reference dataset contributions', () => {
-    const datasets = collectRegisteredDatasets(packs)
+  test('lists plugin-owned reference dataset contributions', () => {
+    const datasets = collectRegisteredDatasets(plugins)
     expect(datasets.map(d => String(d.id))).toContain(String(gridNorwayDatasetId))
   })
 
   test('grid-norway build() returns an OSM PBF dataset config for a pinned extract', () => {
-    const descriptor = findRegisteredDataset(String(gridNorwayDatasetId), packs)!
+    const descriptor = findRegisteredDataset(String(gridNorwayDatasetId), plugins)!
     const config = descriptor.build({
       GRID_NORWAY_OSM_PBF_PATH: '/opt/leitbild/maps/sources/norway-latest.osm.pbf',
       GRID_NORWAY_OSM_PBF_MAX_AGE_DAYS: '14',
@@ -41,7 +41,7 @@ describe('reference-data registry (collector)', () => {
   })
 
   test('grid-norway build() refuses an unpinned or ambiguously pinned extract', () => {
-    const descriptor = findRegisteredDataset(String(gridNorwayDatasetId), packs)!
+    const descriptor = findRegisteredDataset(String(gridNorwayDatasetId), plugins)!
     expect(() => descriptor.build(emptyEnv)).toThrow('GRID_NORWAY_OSM_PBF_PATH is required')
     expect(() => descriptor.build({ GRID_NORWAY_OSM_PBF_PATH: '/x.osm.pbf' })).toThrow('exactly one of')
     expect(() => descriptor.build({
@@ -54,24 +54,24 @@ describe('reference-data registry (collector)', () => {
   })
 
   test('findRegisteredDataset returns null for unknown id', () => {
-    expect(findRegisteredDataset('does-not-exist', packs)).toBeNull()
+    expect(findRegisteredDataset('does-not-exist', plugins)).toBeNull()
   })
 
-  test('empty pack list yields zero datasets without throwing', () => {
+  test('empty plugin list yields zero datasets without throwing', () => {
     expect(collectRegisteredDatasets([])).toEqual([])
   })
 
-  test('duplicate dataset id across packs throws', () => {
-    const dup: WorldPack = {
-      ...electricGridPackWithReferenceDatasets,
-      descriptor: createWorldPackDescriptor({
+  test('duplicate dataset id across plugins throws', () => {
+    const dup: WorldPlugin = {
+      ...electricGridPluginWithReferenceDatasets,
+      descriptor: createWorldPluginDescriptor({
         id: 'grid-clone',
-        version: electricGridPack.descriptor.version,
+        version: electricGridPlugin.descriptor.version,
         name: 'Grid Clone',
-        description: 'Test Pack.',
-        contributions: electricGridPack.descriptor.contributions.map(contribution => contribution.kind),
+        description: 'Test plugin.',
+        contributions: electricGridPlugin.descriptor.contributions.map(contribution => contribution.kind),
       }),
     }
-    expect(() => collectRegisteredDatasets([electricGridPackWithReferenceDatasets, dup])).toThrow(/duplicate dataset id/)
+    expect(() => collectRegisteredDatasets([electricGridPluginWithReferenceDatasets, dup])).toThrow(/duplicate dataset id/)
   })
 })

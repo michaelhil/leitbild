@@ -17,7 +17,7 @@ import { operationConsequenceSchema, type OperationConsequence } from './consequ
 // plant time, extended once only by a person's explicit command (plan QA-9),
 // never by a read; it never lapses within a minute of wall time, so a scene at
 // maximum pace leaves a person time to decide. These are pure transitions on
-// the Plant's proposal book; the Pack adapter persists the book and journals
+// the Plant's proposal book; the plugin adapter persists the book and journals
 // each transition as a durable scene event.
 
 /** Plant time a proposal stands for unless a person extends it (plan §4.4). */
@@ -32,7 +32,7 @@ export const PROPOSAL_EVIDENCE_MAX = 6
 /** Closed proposals the book keeps for the operations log; open ones are never dropped. */
 export const CLOSED_PROPOSALS_KEPT = 32
 
-/** Who a command comes from, as core tells the Pack from the caller's actor: a person, an AI agent, or the scene itself (scene, automation). */
+/** Who a command comes from, as core tells the plugin from the caller's actor: a person, an AI agent, or the scene itself (scene, automation). */
 export const operationOriginSchema = z.enum(['person', 'ai', 'system'])
 export type OperationOrigin = z.infer<typeof operationOriginSchema>
 

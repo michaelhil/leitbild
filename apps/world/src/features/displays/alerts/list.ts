@@ -1,7 +1,7 @@
 import { asksAttention, priorityRank, simulationMs, unacknowledged, type AlertRow } from './rows.ts'
 
 // An alert list as an operator reads it (plan v5 W2.4–W2.6), over the rows a
-// sample carries, generic for every Pack: first the first-outs, in the order
+// sample carries, generic for every plugin: first the first-outs, in the order
 // they came in; then what challenges an object's own states (a safety
 // function); then new alarms that ask attention, the worst first and the
 // newest of each priority first; then those returned to normal still
@@ -32,7 +32,7 @@ export const listOrder = (left: AlertRow, right: AlertRow): number => {
   return a === 'first-out' ? earliest(left, right) : a === 'returned' ? newest(left, right) : worst(left, right)
 }
 
-/** "1st RX TRIP" where its Pack names the first-out's group, else "FIRST OUT"; null for a row that is not first out. */
+/** "1st RX TRIP" where its plugin names the first-out's group, else "FIRST OUT"; null for a row that is not first out. */
 export const firstOutMark = (row: AlertRow): string | null =>
   row.alert.firstOut?.rank !== 1 ? null : row.action === undefined ? 'FIRST OUT' : `1st ${row.action.label}`
 
@@ -139,7 +139,7 @@ export interface TripLine {
 }
 
 /**
- * One object's trip line, in the strip's order. Where its Pack names its groups, each group whose actuations stop an
+ * One object's trip line, in the strip's order. Where its plugin names its groups, each group whose actuations stop an
  * energy end leads with its first-out (else its earliest held alert) and the others that hold are actuated; where it
  * names none, its first-outs lead in the order they came in.
  */

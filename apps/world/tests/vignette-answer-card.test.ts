@@ -47,9 +47,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-answer-card-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
   await runtime.setClock({ paused: true })
@@ -144,7 +144,7 @@ describe('an answer\'s view (W7.3, W7.4, W8.2)', () => {
     expect(one.subject).toEqual({ object: 'Halden Unit 1', element: 'AFW valve A' })
     const row = (one.sections[0] as Extract<VignetteSection, { kind: 'values' }>).values[0]!
     expect(underTitle(row.label, one.title, one.subject)).not.toContain('AFW valve A')
-    // A Pack's short label drops the subject element's short name too, as in the element's own detail.
+    // A plugin's short label drops the subject element's short name too, as in the element's own detail.
     const element = { id: 'auxFeedwaterValveA', class: 'valve', label: 'Auxiliary Feedwater Valve A', shortLabel: 'AFW valve A' }
     expect(ownLabel({ shortLabel: 'AFW valve A position', label: 'Halden Unit 1 · Process valve effective position · AFW valve A', element }, 'Unit 1 · AFW valve A', one.subject)).toBe('Position')
     expect(ownLabel({ shortLabel: 'AFW valve A position', label: 'Halden Unit 1 · Process valve effective position · AFW valve A', element }, 'Unit 1 · E-0 checks', { object: 'Halden Unit 1' })).toBe('AFW valve A position')

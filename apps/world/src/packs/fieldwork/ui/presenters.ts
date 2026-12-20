@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { objectIdSchema, type OperationalObject } from '../../../core/model/index.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { neutralLexicon, unitPhases } from '../lexicon.ts'
 import type { Stop, UnitOrderInput } from '../order-schema.ts'
 import type { Eta, RecommendAnswer } from '../recommendation-schema.ts'
@@ -81,8 +81,8 @@ const trackTiers = ['contact', 'identified', 'destroyed'] as const
 export type TrackTier = typeof trackTiers[number]
 
 /**
- * The record a Fieldwork object carries in its `packData`, as the browser
- * reads it: the one schema the map presentation (`ui-pack.ts`), the
+ * The record a Fieldwork object carries in its `pluginData`, as the browser
+ * reads it: the one schema the map presentation (`ui-plugin.ts`), the
  * selection table and the Contacts section parse it with. A unit's and a
  * task's record carry more than the browser reads; a track's and a track
  * index's carry exactly this.
@@ -111,17 +111,17 @@ export const fieldworkRecordSchema = z.discriminatedUnion('type', [
 export type FieldworkRecord = z.output<typeof fieldworkRecordSchema>
 
 /** The record of a Fieldwork object; one that does not match is refused loudly. */
-export const fieldworkRecordOf = (object: Pick<OperationalObject, 'packData'>): FieldworkRecord => fieldworkRecordSchema.parse(object.packData)
+export const fieldworkRecordOf = (object: Pick<OperationalObject, 'pluginData'>): FieldworkRecord => fieldworkRecordSchema.parse(object.pluginData)
 
 /**
  * What an object is to the panel, as `world.fieldwork.situation` lists it: a
  * unit whose type moves (a core `mobile_entity`) is a unit, any other unit
  * record a site, a place units go to whether it receives load or not (a
  * core `facility`); a task is a call, a track a track; a track index, and
- * another Pack's object, none of them.
+ * another plugin's object, none of them.
  */
-export const dispatchKindOf = (object: Pick<OperationalObject, 'packId' | 'packData' | 'kind'>): DispatchObjectKind | null => {
-  if (object.packId !== fieldworkPackId) return null
+export const dispatchKindOf = (object: Pick<OperationalObject, 'pluginId' | 'pluginData' | 'kind'>): DispatchObjectKind | null => {
+  if (object.pluginId !== fieldworkPluginId) return null
   const record = fieldworkRecordOf(object)
   switch (record.type) {
     case 'unit': return object.kind === 'facility' ? 'site' : 'unit'
@@ -151,13 +151,13 @@ export const trackAgeText = (object: Pick<OperationalObject, 'spatial'>, nowMs: 
  * screen's own projection holds, as a key that changes whenever the scene
  * commits a change to one (a call made, served or closed, an order, a phase,
  * a site opened or closed) and never for movement alone, which the panel's
- * clocks carry between reads. Fieldwork announces no Pack data revision (its
- * runtime emits no `pack.data.changed`, and a side view hears none), so
+ * clocks carry between reads. Fieldwork announces no plugin data revision (its
+ * runtime emits no `plugin.data.changed`, and a side view hears none), so
  * this is the panel's data revision; built from what the screen already
  * sees, it tells a side nothing it could not see.
  */
-export const fieldworkRecordsKey = (objects: ReadonlyArray<Pick<OperationalObject, 'id' | 'packId' | 'lifecycle' | 'packData'>>): string =>
-  JSON.stringify(objects.flatMap(object => object.packId === fieldworkPackId ? [[object.id, object.lifecycle, object.packData]] : []))
+export const fieldworkRecordsKey = (objects: ReadonlyArray<Pick<OperationalObject, 'id' | 'pluginId' | 'lifecycle' | 'pluginData'>>): string =>
+  JSON.stringify(objects.flatMap(object => object.pluginId === fieldworkPluginId ? [[object.id, object.lifecycle, object.pluginData]] : []))
 
 // ——— Unit card ———
 
@@ -887,7 +887,7 @@ const tierOrder: Readonly<Record<TrackTier, number>> = { identified: 0, contact:
 /** The tracks this screen sees, identified first, then contacts, then destroyed, with the age of the last detection. */
 export const contactRows = (objects: ReadonlyArray<OperationalObject>, nowMs: number | null, selectedId: string | null): ReadonlyArray<ContactRowView> =>
   objects.flatMap(object => {
-    if (object.packId !== fieldworkPackId) return []
+    if (object.pluginId !== fieldworkPluginId) return []
     const track = fieldworkRecordOf(object)
     if (track.type !== 'track') return []
     return [{

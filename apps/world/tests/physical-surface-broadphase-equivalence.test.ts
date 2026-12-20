@@ -5,7 +5,7 @@ import { preparePhysicalSurfaceOwnership as current, visiblePhysicalSurfaceOwner
 import { preparePhysicalSurfaceOwnership as before } from './fixtures/physical-layout/surface-ownership-before-two-level.ts'
 import { preparePhysicalPickAcceleration } from '../src/ui/map/physical-scene/picking.ts'
 import { preparePhysicalRenderBuffers } from '../src/ui/map/physical-scene/render-buffers.ts'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 
 const fingerprint = (owned: ReturnType<typeof current>): string => {
@@ -55,6 +55,6 @@ test('dense and spatially separated source meshes retain exact render and pickin
 test('source view output and semantic Plan bands retain source order', () => {
   const a = quad('floor', -1, -1, 2, 2), b = quad('machine', -.7, -.4, 1.4, .8)
   const objects = [a, b].map(({ object, vertices }, at) => ({ ...object, kind: at ? 'equipment' as const : 'slab' as const, positions: Array.from(vertices).flatMap((_, index) => index % 7 ? [] : [vertices[index]!, vertices[index+1]!, vertices[index+2]!]) }))
-  const scene: PackPhysicalScene = { id:'test',revision:'test',targetObjectId:'owner',anchor:[0,0],bearing:0,bounds:{min:[-1,-1,0],max:[1,1,0]},levels:[{id:'lower',label:'Lower',elevation:0,cutHeight:1}],objects }
+  const scene: PluginPhysicalScene = { id:'test',revision:'test',targetObjectId:'owner',anchor:[0,0],bearing:0,bounds:{min:[-1,-1,0],max:[1,1,0]},levels:[{id:'lower',label:'Lower',elevation:0,cutHeight:1}],objects }
   for (const mode of ['2d','3d'] as const) compare(buildVisibleMeshes(scene, { ...defaultPhysicalSceneView(scene.levels), mode, levelId:'all' }))
 })

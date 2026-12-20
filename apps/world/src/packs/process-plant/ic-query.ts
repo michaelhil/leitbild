@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
 import { processPlantIcRuleClassSchema, type ProcessPlantIcLifecycleState, type ProcessPlantIcRuleCatalogEntry, type ProcessPlantIcSnapshot } from './runtime/index.ts'
 import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
 import { failure, paginateProcessPlantSearch, plantQuerySchema, requirePlant } from './queries/common.ts'
@@ -88,7 +88,7 @@ const alarmSummaryFor = (snapshot: ProcessPlantIcSnapshot): unknown => {
 }
 
 export const answerProcessPlantIcQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
 }): unknown | undefined => {
   const supportedKinds = new Set<string>(processPlantIcQueryKinds)

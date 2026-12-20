@@ -4,21 +4,21 @@ import { dirname, join, relative, resolve } from 'node:path'
 
 // The display boundaries of plan v3.1 §2.10 (T29) beside the plant rule
 // (process-plant-display-boundary.test.ts):
-// 1. World's display feature (features/displays) imports no Pack;
-// 2. no World feature (features/**) imports a Pack;
-// 3. the display UI (ui/displays) imports no Pack;
+// 1. World's display feature (features/displays) imports no plugin;
+// 2. no World feature (features/**) imports a plugin;
+// 3. the display UI (ui/displays) imports no plugin;
 // 4. features/displays holds no pixel constants: the layout engine takes
 //    every size from the caller's DiagramProfile, measured by the client;
-// 5. the vignette renderer (ui/embed/vignette) imports no Pack and names
-//    none: no Pack id and no Pack's own words, in code or comments; the
-//    embed reaches Packs only through pack-embed-loader.ts (ruling Q19).
-// A Pack is reached through the Pack registry and protocols in core/packs,
-// which are no Pack import. Exceptions are dated: each says until when it
+// 5. the vignette renderer (ui/embed/vignette) imports no plugin and names
+//    none: no plugin id and no plugin's own words, in code or comments; the
+//    embed reaches plugins only through plugin-embed-loader.ts (ruling Q19).
+// A plugin is reached through the plugin registry and protocols in core/plugins,
+// which are no plugin import. Exceptions are dated: each says until when it
 // holds, and the swap deletes what they allow.
 
 const root = join(import.meta.dir, '..')
 const src = join(root, 'src')
-const packs = join(src, 'packs')
+const plugins = join(src, 'packs')
 
 const filesUnder = (dir: string): ReadonlyArray<string> => !existsSync(dir) ? [] : readdirSync(dir).flatMap(name => {
   const path = join(dir, name)
@@ -29,15 +29,15 @@ const sourcesUnder = (dir: string): ReadonlyArray<string> => filesUnder(join(src
 const importSpecifiers = (source: string): ReadonlyArray<string> =>
   [...source.matchAll(/(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1] ?? match[2]!)
 
-/** The Pack modules a file imports by path. */
-const packImports = (file: string): ReadonlyArray<string> => importSpecifiers(readFileSync(file, 'utf8'))
+/** The plugin modules a file imports by path. */
+const pluginImports = (file: string): ReadonlyArray<string> => importSpecifiers(readFileSync(file, 'utf8'))
   .filter(specifier => specifier.startsWith('.'))
   .map(specifier => resolve(dirname(file), specifier))
-  .filter(target => target.startsWith(`${packs}/`))
+  .filter(target => target.startsWith(`${plugins}/`))
   .map(target => relative(src, target))
 
-interface PackImportException {
-  /** The Pack modules the file may import, and nothing else of a Pack. */
+interface PluginImportException {
+  /** The plugin modules the file may import, and nothing else of a plugin. */
   readonly allows: ReadonlyArray<string>
   readonly until: string
   readonly why: string
@@ -45,21 +45,21 @@ interface PackImportException {
   readonly landsWith?: string
 }
 
-const packImportExceptions: Readonly<Record<string, PackImportException>> = {}
+const pluginImportExceptions: Readonly<Record<string, PluginImportException>> = {}
 
 const offendersIn = (files: ReadonlyArray<string>): ReadonlyArray<string> => files.flatMap(file => {
   const own = relative(src, file)
-  const allowed = packImportExceptions[own]?.allows ?? []
-  return packImports(file).filter(target => !allowed.includes(target)).map(target => `${own} -> ${target}`)
+  const allowed = pluginImportExceptions[own]?.allows ?? []
+  return pluginImports(file).filter(target => !allowed.includes(target)).map(target => `${own} -> ${target}`)
 })
 
-/** Pack ids and the words that belong to a Pack's own domain (plan v4: no pack ids or pack words in World display code). */
-const PACK_WORDS: ReadonlyArray<string> = [
-  ...readdirSync(packs).filter(name => statSync(join(packs, name)).isDirectory()),
+/** Plugin ids and the words that belong to a plugin's own domain (plan v4: no plugin ids or plugin words in World display code). */
+const PLUGIN_WORDS: ReadonlyArray<string> = [
+  ...readdirSync(plugins).filter(name => statSync(join(plugins, name)).isDirectory()),
   'plant', 'reactor', 'reaktor', 'loop', 'pump', 'turbine', 'feedwater', 'halden', 'sg',
 ]
-const packWords = (source: string): ReadonlyArray<string> =>
-  [...source.toLowerCase().matchAll(new RegExp(`(?<![\\w-])(${PACK_WORDS.join('|')})(?![\\w-])`, 'g'))].map(match => match[1]!)
+const pluginWords = (source: string): ReadonlyArray<string> =>
+  [...source.toLowerCase().matchAll(new RegExp(`(?<![\\w-])(${PLUGIN_WORDS.join('|')})(?![\\w-])`, 'g'))].map(match => match[1]!)
 
 /**
  * A pixel constant in features/displays, read narrowly from the code, comments
@@ -98,19 +98,19 @@ const pixelConstants = (file: string): ReadonlyArray<string> => readFileSync(fil
 describe('display boundaries (plan v3.1 §2.10)', () => {
   test('scan the trees the rules name; every exception names a file present, or one that lands later', () => {
     expect(sourcesUnder('features/displays').map(file => relative(src, file))).toContain('features/displays/diagram/channels.ts')
-    expect(sourcesUnder('features').map(file => relative(src, file))).toContain('features/procedures/pack-observations.ts')
-    expect(Object.entries(packImportExceptions).filter(([file, exception]) => exception.landsWith === undefined && !existsSync(join(src, file))).map(([file]) => file)).toEqual([])
+    expect(sourcesUnder('features').map(file => relative(src, file))).toContain('features/procedures/plugin-observations.ts')
+    expect(Object.entries(pluginImportExceptions).filter(([file, exception]) => exception.landsWith === undefined && !existsSync(join(src, file))).map(([file]) => file)).toEqual([])
   })
 
-  test('1. features/displays imports no Pack', () => {
+  test('1. features/displays imports no plugin', () => {
     expect(offendersIn(sourcesUnder('features/displays'))).toEqual([])
   })
 
-  test('2. no World feature imports a Pack, beyond its dated exceptions', () => {
+  test('2. no World feature imports a plugin, beyond its dated exceptions', () => {
     expect(offendersIn(sourcesUnder('features'))).toEqual([])
   })
 
-  test('3. ui/displays imports no Pack (it holds nothing yet: the rule waits for it)', () => {
+  test('3. ui/displays imports no plugin (it holds nothing yet: the rule waits for it)', () => {
     expect(offendersIn(sourcesUnder('ui/displays'))).toEqual([])
   })
 
@@ -118,30 +118,30 @@ describe('display boundaries (plan v3.1 §2.10)', () => {
     expect(sourcesUnder('features/displays').flatMap(pixelConstants)).toEqual([])
   })
 
-  test('5. ui/embed/vignette imports no Pack and names no Pack', () => {
+  test('5. ui/embed/vignette imports no plugin and names no plugin', () => {
     const files = sourcesUnder('ui/embed/vignette')
     expect(files.map(file => relative(src, file))).toContain('ui/embed/vignette/Vignette.svelte')
     expect(offendersIn(files)).toEqual([])
-    expect(files.flatMap(file => packWords(readFileSync(file, 'utf8')).map(word => `${relative(src, file)}: ${word}`))).toEqual([])
+    expect(files.flatMap(file => pluginWords(readFileSync(file, 'utf8')).map(word => `${relative(src, file)}: ${word}`))).toEqual([])
   })
 
-  test('5b. the embed reaches a Pack\'s embed contribution only through ui/embed/pack-embed-loader.ts (Q19)', () => {
+  test('5b. the embed reaches a plugin\'s embed contribution only through ui/embed/plugin-embed-loader.ts (Q19)', () => {
     const files = sourcesUnder('ui/embed')
-    const offenders = files.flatMap(file => packImports(file).map(target => `${relative(src, file)} -> ${target}`))
-    expect(offenders.filter(offender => !offender.startsWith('ui/embed/pack-embed-loader.ts -> '))).toEqual([])
-    expect(packImports(join(src, 'ui/embed/pack-embed-loader.ts')).every(target => /^packs\/[^/]+\/ui\/embed\.ts$/.test(target))).toBe(true)
+    const offenders = files.flatMap(file => pluginImports(file).map(target => `${relative(src, file)} -> ${target}`))
+    expect(offenders.filter(offender => !offender.startsWith('ui/embed/plugin-embed-loader.ts -> '))).toEqual([])
+    expect(pluginImports(join(src, 'ui/embed/plugin-embed-loader.ts')).every(target => /^packs\/[^/]+\/ui\/embed\.ts$/.test(target))).toBe(true)
   })
 
-  test('6. the composer and the display Capability import no Pack and name no Pack', () => {
+  test('6. the composer and the display Capability import no plugin and name no plugin', () => {
     const files = [...sourcesUnder('features/displays/compose'), join(src, 'features/displays/topology/flow-sizing.ts'), join(src, 'core/api/display-capabilities.ts')]
     expect(files.map(file => relative(src, file))).toContain('features/displays/compose/compose.ts')
     expect(offendersIn(files)).toEqual([])
-    expect(files.flatMap(file => packWords(readFileSync(file, 'utf8')).map(word => `${relative(src, file)}: ${word}`))).toEqual([])
+    expect(files.flatMap(file => pluginWords(readFileSync(file, 'utf8')).map(word => `${relative(src, file)}: ${word}`))).toEqual([])
   })
 
-  test('the Pack-word rule catches what it names', () => {
-    expect(packWords('const id = \'process-plant\' // the reactor loop')).toEqual(['process-plant', 'reactor', 'loop'])
-    expect(packWords('a unit of measure on a 24 px grid; electric-ac and steam media')).toEqual([])
+  test('the plugin-word rule catches what it names', () => {
+    expect(pluginWords('const id = \'process-plant\' // the reactor loop')).toEqual(['process-plant', 'reactor', 'loop'])
+    expect(pluginWords('a unit of measure on a 24 px grid; electric-ac and steam media')).toEqual([])
   })
 
   test('the pixel rule catches what it names', () => {

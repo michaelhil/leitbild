@@ -65,7 +65,7 @@ const resolveScope = async (scene: ComposeScene, input: ScopeInput): Promise<Das
 }
 
 /**
- * What an object's drawing writes on its parallel parts, which its Pack keeps on their symbols and out of its leads: the
+ * What an object's drawing writes on its parallel parts, which its plugin keeps on their symbols and out of its leads: the
  * parts its declared overview draws that stand in declared groups, but those whose symbol draws their state (a switch,
  * a mover). One list a class, the composer sets each as a table of a line a part; column by column (each part's first
  * reading, then each one's second), so a card that cannot hold the table keeps its first column whole.
@@ -90,7 +90,7 @@ const sectionOf = (title: string, outcome: ComposeOutcome): Built => outcome.ok
   ? { title: outcome.state.title, state: outcome.state, rows: outcome.rows, card: outcome.card }
   : { title: title.slice(0, 80), refused: { code: outcome.issues[0]!.code, message: outcome.issues.map(issue => issue.message).join('; ').slice(0, 300) } }
 
-/** An object's leads: what its Pack leads with each sample, and what its drawing writes on its parallel parts. */
+/** An object's leads: what its plugin leads with each sample, and what its drawing writes on its parallel parts. */
 const leadsOf = async (scene: ComposeScene, object: OperationalObject): Promise<Built> => sectionOf(object.label, await composeLeads(scene, object.id, await partsOf(scene, object.id)))
 
 /**
@@ -100,7 +100,7 @@ const leadsOf = async (scene: ComposeScene, object: OperationalObject): Promise<
  */
 const defaultsOf = async (scene: ComposeScene, scope: DashboardScope, input: ScopeInput): Promise<{ readonly sections: ReadonlyArray<Built>; readonly more: number }> => {
   if (scope !== 'scene' && 'objectId' in scope) return { sections: [sectionOf(visibleObject(scene, scope.objectId)!.label, await composeDefault(scene, scope.objectId))], more: 0 }
-  const observed = observationProviderFor(scene.packs)
+  const observed = observationProviderFor(scene.plugins)
   const members = scope === 'scene' ? null : new Set(membersOf(scene, scope.of).map(object => object.id))
   const objects = scene.objects.filter(object => members === null ? observed(object) !== undefined : members.has(object.id))
   const shown = objects.filter(object => observed(object) !== undefined)
@@ -112,7 +112,7 @@ const defaultsOf = async (scene: ComposeScene, scope: DashboardScope, input: Sco
 
 /**
  * Why a stored state no longer reads for this caller, or null: an object it names gone, a value
- * no longer declared, a category no Pack presents, a drawing that cannot be scoped.
+ * no longer declared, a category no plugin presents, a drawing that cannot be scoped.
  */
 export const unresolved = async (scene: ComposeScene, state: VignetteState): Promise<ComposeIssue | null> => {
   const { refs, objectIds } = readsOf(state)
@@ -123,8 +123,8 @@ export const unresolved = async (scene: ComposeScene, state: VignetteState): Pro
   if (undeclared !== undefined) return { path: 'spec', code: 'unknown_name', message: `${undeclared} is not declared in this scene` }
   for (const view of state.views) {
     const of = view.kind === 'collection' || view.kind === 'map' ? view.of : undefined
-    if (of !== undefined && !scene.packs.some(pack => pack.descriptor.id === of.packId && pack.presentation.categories.some(category => category.id === of.categoryId))) {
-      return { path: 'spec', code: 'unknown_name', message: `No Pack in this scene presents the category ${of.categoryId} (${of.packId})` }
+    if (of !== undefined && !scene.plugins.some(plugin => plugin.descriptor.id === of.pluginId && plugin.presentation.categories.some(category => category.id === of.categoryId))) {
+      return { path: 'spec', code: 'unknown_name', message: `No plugin in this scene presents the category ${of.categoryId} (${of.pluginId})` }
     }
     if (view.kind !== 'topology') continue
     const graph = await topologyOf(scene, view.objectId)
@@ -227,4 +227,4 @@ export const changeDashboard = async (scene: ComposeScene, file: DashboardFile, 
 /** The stored dashboards as the scene context names them: each scope holding pins, by id or category. */
 export const storedDashboards = (file: DashboardsFile): ReadonlyArray<{ readonly scope: string; readonly pins: number }> =>
   file.dashboards.flatMap(({ scope, pins }) => pins.length === 0 ? []
-    : [{ scope: scope === 'scene' ? 'scene' : 'objectId' in scope ? scope.objectId : `${scope.of.categoryId} (${scope.of.packId})`, pins: pins.length }])
+    : [{ scope: scope === 'scene' ? 'scene' : 'objectId' in scope ? scope.objectId : `${scope.of.categoryId} (${scope.of.pluginId})`, pins: pins.length }])

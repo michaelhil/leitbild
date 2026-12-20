@@ -4,7 +4,7 @@
  * quantity in one unit, alike read over decades or not, on scales within a factor of three, and draw the same limits
  * (a strip draws only the limits all its pens declare, so a pen whose limits differ gets its own and keeps them), at
  * most four to a strip; a state (on/off, a word) is never put on a numeric axis: states read as bands, after the
- * strips. A pen's scale is what its Pack declares, the largest of its limits, so a trend strips alike however its
+ * strips. A pen's scale is what its plugin declares, the largest of its limits, so a trend strips alike however its
  * values move.
  */
 import type { Observable } from '../../../core/observation/model.ts'
@@ -19,7 +19,7 @@ export const drawsAsLimit = (threshold: Pick<Threshold, 'effect'>): boolean => t
 /** A state (on/off, a word): drawn as a band over time, never on a numeric axis. */
 export const isState = (pen: Pick<VignetteValue, 'valueType'>): boolean => pen.valueType !== 'number' && pen.valueType !== 'duration'
 
-/** The scale a pen's Pack declares: the largest of its limits (its alarm and trip limits where it has any); none without limits. */
+/** The scale a pen's plugin declares: the largest of its limits (its alarm and trip limits where it has any); none without limits. */
 const scaleOf = (pen: Pen): number | undefined => {
   const limits = pen.thresholds.some(drawsAsLimit) ? pen.thresholds.filter(drawsAsLimit) : pen.thresholds
   const largest = Math.max(0, ...limits.map(limit => Math.abs(limit.value)))

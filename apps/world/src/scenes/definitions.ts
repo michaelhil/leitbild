@@ -1,12 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { worldPacks } from '../app-assembly.ts'
+import { worldPlugins } from '../app-assembly.ts'
 import { formGiven } from '../core/scenes/components.ts'
 import { storedSceneSchema, type StoredScene } from '../core/scenes/stored.ts'
 
-/** What World's prepared scenes are read with: its own Packs, their components and the roles they play. */
-export const worldForm = formGiven(worldPacks)
+/** What World's prepared scenes are read with: its own plugins, their components and the roles they play. */
+export const worldForm = formGiven(worldPlugins)
 
 const sceneDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenes')
 

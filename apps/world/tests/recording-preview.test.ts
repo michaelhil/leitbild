@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,13 +11,13 @@ import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 guardPlantTests()
 
-test('Halden recording preview uses Pack-owned series selection and sampling cadence', async () => {
+test('Halden recording preview uses plugin-owned series selection and sampling cadence', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'recording-preview-'))
-  const registry = createSceneRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
+  const registry = createSceneRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try {
     const scene = builtinScene('halden-normal-operation')
     const preview = await registry.preview(givenSceneOf(scene))
-    const plants = preview.recording.selections.find(selection => selection.packId === 'process-plant')!
+    const plants = preview.recording.selections.find(selection => selection.pluginId === 'process-plant')!
     // Four current Plants, each with 955 operations series including the
     // source-transfer, closed RHR, finite DC and SG energy readouts.
     // Fault-injection truth remains excluded by the profile.
@@ -35,7 +35,7 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
 
 test('Scene admission refuses low capacity without creating a partial scene', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scene-admission-'))
-  const registry = createSceneRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), storageBudget: createStorageBudget({ root: dataDir, maxBytes: 1024, minFreeBytes: 0 }) })
+  const registry = createSceneRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), storageBudget: createStorageBudget({ root: dataDir, maxBytes: 1024, minFreeBytes: 0 }) })
   try {
     await expect(registry.create({ preparedId: 'test-response' })).rejects.toThrow('budget reached')
     expect(await registry.listKnown()).toEqual([])

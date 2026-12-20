@@ -1,17 +1,17 @@
 import { z } from 'zod'
 import { geoJsonPointSchema, type IsoTimestamp, type RouteImpact } from '../../../core/model/index.ts'
-import type { PackRuntimeQueries } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQueries } from '../../../simulation/protocol.ts'
 import { setRouteImpacts } from '../engine/engine.ts'
 import { motionOf, unitTypeOf, type EngineState } from '../engine/model.ts'
 import { capabilityOf } from '../unit-capabilities.ts'
 import { sameValue } from '../engine/values.ts'
 
 /**
- * Road weather. In a scene whose scene also has the Weather Pack, each
+ * Road weather. In a scene whose scene also has the Weather plugin, each
  * road unit moves at the pace that the ground and the visibility at its
  * position allow. Fieldwork reads Weather only through its published
  * `world.weather.sample-points` query, with a schema owned here, and imports
- * nothing of the Weather Pack. The pace is a canonical route impact set with
+ * nothing of the Weather plugin. The pace is a canonical route impact set with
  * the engine's `setRouteImpacts`, so the engine's movement, every ETA and
  * `world.fieldwork.recommend` slow by it alike.
  *
@@ -73,10 +73,10 @@ const sameImpacts = (a: ReadonlyArray<RouteImpact>, b: ReadonlyArray<RouteImpact
 
 /**
  * The state with each road unit's road-weather impact read from Weather at
- * its position now. Without the Weather Pack in the scene it is the state
+ * its position now. Without the Weather plugin in the scene it is the state
  * itself. A Weather answer for other points than asked is an error.
  */
-export const withRoadWeather = async (state: EngineState, queries: PackRuntimeQueries | undefined): Promise<EngineState> => {
+export const withRoadWeather = async (state: EngineState, queries: PluginRuntimeQueries | undefined): Promise<EngineState> => {
   if (queries === undefined || !queries.has(roadWeatherQueryId)) return state
   const road = [...state.units.values()].filter(unit => capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')?.['mobility-mode'] === 'road')
   let next = state

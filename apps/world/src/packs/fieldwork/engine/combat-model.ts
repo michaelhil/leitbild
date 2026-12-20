@@ -28,7 +28,7 @@ export const trackIdentitySchema = z.object({
 }).strict()
 
 /**
- * A track's `packData`. A contact carries no identity; an identified track
+ * A track's `pluginData`. A contact carries no identity; an identified track
  * does; a destroyed track keeps what it had when the kill was observed.
  */
 export const trackDataSchema = z.object({
@@ -48,7 +48,7 @@ export const trackIndexDataSchema = z.object({
 }).strict()
 export type TrackIndexData = z.output<typeof trackIndexDataSchema>
 
-/** A track as the engine holds it: its `packData`, plus the observing side and the unit it follows, which no side-visible field carries. */
+/** A track as the engine holds it: its `pluginData`, plus the observing side and the unit it follows, which no side-visible field carries. */
 export type TrackRecord = TrackData & { readonly id: string; readonly label: string; readonly side: string; readonly subjectId: string }
 export type TrackIndexRecord = TrackIndexData & { readonly id: string; readonly label: string }
 

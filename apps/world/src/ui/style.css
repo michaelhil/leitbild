@@ -1210,7 +1210,7 @@ body.rail-resizing {
   user-select: none;
 }
 
-/* A dialog a Pack's window tools open from the header is the page's: its text selects and its buttons are its own. */
+/* A dialog a plugin's window tools open from the header is the page's: its text selects and its buttons are its own. */
 .display-window-header [role="dialog"] {
   user-select: text;
 }

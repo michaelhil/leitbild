@@ -38,7 +38,7 @@ const runningGrid = (): GridRuntimeInstance => {
 
 const capability = (id: string) => electricGridQueryCapabilities.find(candidate => candidate.id === id)!
 
-/** Answers like the Host: the Pack answer, then the published output schema. */
+/** Answers like the Host: the plugin answer, then the published output schema. */
 const ask = <Result>(grid: GridRuntimeInstance, id: string): Result => capability(id).output.parse(answerElectricGridQuery({
   request: { capabilityId: id, input: { gridId: grid.definition.gridId } },
   grids: new Map([[grid.definition.gridId, grid]]),
@@ -242,7 +242,7 @@ describe('Grid map query Capabilities', () => {
     // revision (37 KB, 7 KB gzip). Per load they were 1,248 KB and 62 KB.
     expect(geometryBytes).toBeLessThanOrEqual(1_200_000)
     expect(stateBytes).toBeLessThanOrEqual(60_000)
-    // Budget 3 quiet ms: the Pack answer plus the Host's output validation and serialisation. Alone it
+    // Budget 3 quiet ms: the plugin answer plus the Host's output validation and serialisation. Alone it
     // measured 0.10–0.12 references (1.3–1.5 quiet ms); late in the full suite's heap, 0.167 (2.0 ms).
     withinQuietBudget(() => JSON.stringify(ask(grid, stateId)), 3, 60)
   })

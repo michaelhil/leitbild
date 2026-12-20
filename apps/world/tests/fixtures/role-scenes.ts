@@ -1,4 +1,4 @@
-// Role-scene fixtures for World core tests: the test-only fixture Pack, opted
+// Role-scene fixtures for World core tests: the test-only fixture plugin, opted
 // into role scenes, two otherwise identical scenes, one that declares roles and
 // one that does not, and a sided scene whose ids and labels carry a per-run
 // nonce.
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import type { Settings, Thing } from '@shared/components'
 import type { SceneRole, SceneRolePreset, SceneSide } from '../../src/core/model/index.ts'
-import type { WorldPack } from '../../src/core/packs/protocol.ts'
+import type { WorldPlugin } from '../../src/core/plugins/protocol.ts'
 import { createSceneRuntimeResolver } from '../../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
@@ -16,14 +16,14 @@ import { createSceneRegistry, type SceneRegistry } from '../../src/core/scenes/r
 import { createWorldModuleState } from '../../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
-import { fixturePack, fixtureRuntimeId } from './fixture-pack.ts'
-import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
+import type { PluginRuntimeAdapter } from '../../src/simulation/protocol.ts'
+import { fixturePlugin, fixtureRuntimeId } from './fixture-plugin.ts'
+import { createFixturePluginRuntimeAdapter } from './fixture-runtime.ts'
 import { sceneOf, sceneWith } from './scene.ts'
 
-export const roleAwareFixturePack: WorldPack = { ...fixturePack, roleAware: true }
+export const roleAwareFixturePlugin: WorldPlugin = { ...fixturePlugin, roleAware: true }
 
-export const roleScenePacks: ReadonlyArray<WorldPack> = [roleAwareFixturePack]
+export const roleScenePlugins: ReadonlyArray<WorldPlugin> = [roleAwareFixturePlugin]
 
 export const declaredRoles: ReadonlyArray<SceneRole> = [
   { id: 'dispatch', label: 'Dispatcher', class: 'operator' },
@@ -116,36 +116,36 @@ export const sidedScene = (nonce: string, options: { readonly sided: boolean } =
   }, { says: [{ event: 'opening', at: 0, place: 0, guidance: { id: 'brief', title: 'Brief', message: 'Hold the depot.', objectIds: [names.depot.id] } }] })
 }
 
-export const compileWithRolePacks = async (stored: StoredScene, packs: ReadonlyArray<WorldPack> = roleScenePacks) =>
-  await compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
+export const compileWithRolePlugins = async (stored: StoredScene, plugins: ReadonlyArray<WorldPlugin> = roleScenePlugins) =>
+  await compileScene(stored, plugins, { routing: createDirectRoutingAdapter() })
 
-const authoring = (packs: ReadonlyArray<WorldPack>, extraScenes: ReadonlyArray<StoredScene> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
-  sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
+const authoring = (plugins: ReadonlyArray<WorldPlugin>, extraScenes: ReadonlyArray<StoredScene> = [], runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter> = []) => ({
+  sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
   // The fixture's own two scenes are prepared when their plugin is here; a test's own scenes always are.
-  preparedScenes: [...(packs.some(pack => pack.descriptor.id === fixturePack.descriptor.id) ? [roleScene, openScene] : []), ...extraScenes],
-  compileScene: (stored: StoredScene) => compileWithRolePacks(stored, packs),
+  preparedScenes: [...(plugins.some(plugin => plugin.descriptor.id === fixturePlugin.descriptor.id) ? [roleScene, openScene] : []), ...extraScenes],
+  compileScene: (stored: StoredScene) => compileWithRolePlugins(stored, plugins),
   // A test's own fixture runtime takes the place of the plain one.
-  runtimeAdapters: [...(runtimeAdapters.some(adapter => adapter.id === fixtureRuntimeId) ? [] : [createFixturePackRuntimeAdapter()]), ...runtimeAdapters],
+  runtimeAdapters: [...(runtimeAdapters.some(adapter => adapter.id === fixtureRuntimeId) ? [] : [createFixturePluginRuntimeAdapter()]), ...runtimeAdapters],
 })
 
 export const createRoleSceneRegistry = async (extraScenes: ReadonlyArray<StoredScene> = []): Promise<SceneRegistry> =>
   createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: await mkdtemp(join(tmpdir(), 'leitbild-role-runs-')),
     workspaceId: newWorkspaceId(),
-    ...authoring(roleScenePacks, extraScenes),
+    ...authoring(roleScenePlugins, extraScenes),
   })
 
-/** Workspaces whose Packs are the role-aware fixture Pack, plus any a test adds to compile against and the runtimes those run on
+/** Workspaces whose plugins are the role-aware fixture plugin, plus any a test adds to compile against and the runtimes those run on
  *  (a fixture runtime among them replaces the plain one). `left`: the data folder of Workspaces before these, as World reads it when it starts again. */
 export const createRoleSceneWorkspaces = async (
-  packs: ReadonlyArray<WorldPack> = roleScenePacks,
+  plugins: ReadonlyArray<WorldPlugin> = roleScenePlugins,
   extraScenes: ReadonlyArray<StoredScene> = [],
-  runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = [],
+  runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter> = [],
   left?: string,
 ): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly dataDir: string }> => {
   const dataDir = left ?? await mkdtemp(join(tmpdir(), 'leitbild-role-workspaces-'))
   return {
     dataDir,
-    workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraScenes, runtimeAdapters) }),
+    workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(plugins, extraScenes, runtimeAdapters) }),
   }
 }

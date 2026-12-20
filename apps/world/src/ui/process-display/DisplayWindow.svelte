@@ -17,14 +17,14 @@
   } from 'lucide-svelte'
   import type { EmbeddedViewEnvelope, EmbeddedViewListing } from '@leitbild/contracts'
   import type { OperationalObject, ProcedureId, SceneId } from '../../core/model/index.ts'
-  import type { PackObjectStatusPresentation, PackWindowToolsProps } from '../../core/packs/protocol.ts'
+  import type { PluginObjectStatusPresentation, PluginWindowToolsProps } from '../../core/plugins/protocol.ts'
   import StatusIndicator from '../components/StatusIndicator.svelte'
   import type { MapFocusTarget } from '../map-view.ts'
   import { DISPLAY_ZOOM_MAX, DISPLAY_ZOOM_MIN, type DisplayFrameOpen, type DisplayFrameZoomRequest } from '../embed/display-frame-protocol.ts'
   import { dashboardEnvelope, pinToSceneDashboard, type DashboardCollection } from '../embed/dashboard/dashboard.ts'
   import { openedListing } from '../embed/opened-display.ts'
   import { zoomStepOfKey } from '../embed/view-host.ts'
-  import { loadUiPack } from '../pack-loader.ts'
+  import { loadUiPlugin } from '../plugin-loader.ts'
   import ProcedureRunBadges from '../procedures/ProcedureRunBadges.svelte'
   import type { ProcedureRunSummaryGroup } from '../procedures/procedure-run-selectors.ts'
   import { deckEntrySurface, type TitledSurface } from '../surface-route.ts'
@@ -99,7 +99,7 @@
   // operator can bring up here: World's default display of each asset the scene
   // observes, in rail order, and every display the conversation's answers
   // composed. Each display is live when shown and has its own zoom. Its
-  // header carries the tools the shown asset's Pack gives the window
+  // header carries the tools the shown asset's plugin gives the window
   // (windowTools), and the asset's procedures and status. The window moves,
   // resizes and maximises; it never changes what it shows unless the operator
   // asks, and Esc never closes it (inside a display, Esc is the display's Back).
@@ -114,18 +114,18 @@
     /** The rail's categories holding several of them: the scene's dashboard offers to compare each. */
     readonly collections: ReadonlyArray<DashboardCollection>
     /** An asset's status as its rail row shows it: the window's status dot follows the rail's colour rule. */
-    readonly statusOf: (object: OperationalObject) => PackObjectStatusPresentation
+    readonly statusOf: (object: OperationalObject) => PluginObjectStatusPresentation
     /** The conversation's displays, oldest first, as the Host relays them. */
     readonly listings: ReadonlyArray<EmbeddedViewListing>
     readonly request: DisplayWindowRequest
-    /** Whether an asset runs computer-based procedures (its Pack scopes them to it). */
+    /** Whether an asset runs computer-based procedures (its plugin scopes them to it). */
     readonly runsProcedures: (object: OperationalObject) => boolean
     readonly procedureSummariesFor: (object: OperationalObject) => ProcedureRunSummaryGroup
     /** Opens an asset's procedure window, at one of its procedures where named. */
     readonly openProcedureWindowAt: (object: OperationalObject, procedureId?: ProcedureId) => void
-    /** This screen plays the scene's controller: the asset's Pack tools offer what orders the scene only then. */
+    /** This screen plays the scene's controller: the asset's plugin tools offer what orders the scene only then. */
     readonly controller: boolean
-    /** Opens the scene's Assistant room, which the asset's Pack tools offer; null where the Host offers none. */
+    /** Opens the scene's Assistant room, which the asset's plugin tools offer; null where the Host offers none. */
     readonly openAssistant: (() => void) | null
     /** Frames the page's live map (a vignette's "Show on map"). */
     readonly focusMap: (target: MapFocusTarget) => void
@@ -274,7 +274,7 @@
   const pendingZoomWrites = new Map<string, { readonly entry: DeckEntry; readonly state: DisplayZoomState }>()
   let zoomWriteTimer: ReturnType<typeof setTimeout> | null = null
 
-  const assets = $derived<ReadonlyArray<DeckAsset>>(assetObjects.map(object => ({ objectId: object.id, packId: object.packId, label: object.label })))
+  const assets = $derived<ReadonlyArray<DeckAsset>>(assetObjects.map(object => ({ objectId: object.id, pluginId: object.pluginId, label: object.label })))
   // The scene's dashboard, beside the defaults (D-H); its view changes only when the collections it offers do.
   const collectionsKey = $derived(JSON.stringify(collections))
   const dashboard = $derived(dashboardDeckEntry(openSceneId, dashboardEnvelope({ workspaceId: activeWorkspaceId(), sceneId: openSceneId, title: DASHBOARD_TITLE, state: collectionsKey === '[]' ? { scope: 'scene' } : { scope: 'scene', collections: JSON.parse(collectionsKey) as DashboardCollection[] } })))
@@ -285,7 +285,7 @@
   const hasNext = $derived(position > 0 && position < deck.length)
   const unseen = $derived(unseenListings(acknowledgement, listings))
   const announcement = $derived(newDisplayAnnouncement(unseen))
-  // The asset the shown display is about: its Pack's tools, its procedures and its status dot act on it.
+  // The asset the shown display is about: its plugin's tools, its procedures and its status dot act on it.
   const assetTarget = $derived(current === null
     ? { ok: false as const, reason: 'No display is shown' }
     : deckEntryAsset(current, assets, sceneJoin))
@@ -803,25 +803,25 @@
 
   // --- The asset's tools and procedures ---------------------------------------
 
-  // The tools the shown asset's Pack gives the window's header, loaded once per Pack; a Pack that gives none adds none.
-  let toolsByPack = $state.raw<ReadonlyMap<string, Component<PackWindowToolsProps> | null>>(new Map())
-  const toolsPack = $derived(assetTarget.ok ? assetTarget.asset.packId : null)
+  // The tools the shown asset's plugin gives the window's header, loaded once per plugin; a plugin that gives none adds none.
+  let toolsByPlugin = $state.raw<ReadonlyMap<string, Component<PluginWindowToolsProps> | null>>(new Map())
+  const toolsPlugin = $derived(assetTarget.ok ? assetTarget.asset.pluginId : null)
   $effect(() => {
-    const packId = toolsPack
-    if (packId === null || untrack(() => toolsByPack.has(packId))) return
+    const pluginId = toolsPlugin
+    if (pluginId === null || untrack(() => toolsByPlugin.has(pluginId))) return
     void (async (): Promise<void> => {
       try {
-        const load = (await loadUiPack(packId)).ui?.windowTools
+        const load = (await loadUiPlugin(pluginId)).ui?.windowTools
         const tools = load === undefined ? null : (await load()).default
-        if (!disposed) toolsByPack = withValue(toolsByPack, packId, tools)
+        if (!disposed) toolsByPlugin = withValue(toolsByPlugin, pluginId, tools)
       } catch (err) {
-        if (!disposed) notice = `The window tools of ${packId} cannot be loaded: ${errorText(err)}`
+        if (!disposed) notice = `The window tools of ${pluginId} cannot be loaded: ${errorText(err)}`
       }
     })()
   })
-  const Tools = $derived(toolsPack === null ? null : toolsByPack.get(toolsPack) ?? null)
+  const Tools = $derived(toolsPlugin === null ? null : toolsByPlugin.get(toolsPlugin) ?? null)
   // Short of room, the tools' labels give way; with none, they keep their chips in the header and list the rest in More.
-  const toolsRoom = $derived<PackWindowToolsProps['room']>(tier === 'wide' ? 'wide' : tier === 'medium' ? 'short' : 'folded')
+  const toolsRoom = $derived<PluginWindowToolsProps['room']>(tier === 'wide' ? 'wide' : tier === 'medium' ? 'short' : 'folded')
   let toolsMenu = $state.raw<Snippet<[done: () => void]> | null>(null)
 
   // A person pins what they see (R4 B4): the shown vignette of this scene, by its state, on the whole scene's dashboard.

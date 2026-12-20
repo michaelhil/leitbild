@@ -40,7 +40,7 @@ export const CITATION_CASES_E1: ReadonlyArray<CitationCase> = [
   { kind: 'since', language: 'nb', question: 'Hvor lenge har tilstandene på displayet vart?' },
 ]
 
-/** Every frozen scene but the live situation monitor: plant, grid, weather and the entity-floor packs. */
+/** Every frozen scene but the live situation monitor: plant, grid, weather and the entity-floor plugins. */
 export const PRODUCTION_SCENES = FROZEN_SPECS.map(spec => spec.id).filter(id => id !== 'norway-situation-monitor')
 
 /** The operator-displays skill exactly as Agents injects it ("[name] description" and body, workspace-runtime.ts). */
@@ -61,27 +61,27 @@ const defaultCard = async (frozen: FrozenScene, objectId: string): Promise<{ tit
   return outcome.ok ? { title: outcome.state.title, card: outcome.card } : null
 }
 
-/** The single, two-card and since cards of a scene: the first asset's default; it and the first asset of another pack.
- * A pack the context lists only by category (the entity floor) contributes its first object, in scene order, whose
+/** The single, two-card and since cards of a scene: the first asset's default; it and the first asset of another plugin.
+ * A plugin the context lists only by category (the entity floor) contributes its first object, in scene order, whose
  * default card shows a number. */
 export const productionCards = async (frozen: FrozenScene) => {
   const assets = assetsOf(frozen)
-  const packOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.packId
+  const pluginOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.pluginId
   const defaults: Array<{ objectId: string; title: string; card: DisplayCard }> = []
   for (const objectId of assets) {
     const composed = await defaultCard(frozen, objectId)
     if (composed !== null && composed.card.items.length > 0) defaults.push({ objectId, ...composed })
   }
-  const covered = new Set(assets.map(packOf))
+  const covered = new Set(assets.map(pluginOf))
   for (const object of frozen.searchScene.objects) {
-    if (covered.has(object.packId)) continue
+    if (covered.has(object.pluginId)) continue
     const composed = await defaultCard(frozen, object.id)
     if (composed === null || !composed.card.items.some(item => item.numbers.length > 0)) continue
     defaults.push({ objectId: object.id, ...composed })
-    covered.add(object.packId)
+    covered.add(object.pluginId)
   }
   const first = defaults[0] ?? null
-  const second = first === null ? null : defaults.find(entry => packOf(entry.objectId) !== packOf(first.objectId)) ?? null
+  const second = first === null ? null : defaults.find(entry => pluginOf(entry.objectId) !== pluginOf(first.objectId)) ?? null
   const since = defaults.find(entry => entry.card.items.some(item => / · since |since \d/.test(item.reading))) ?? null
   return { assets, defaults, single: first === null ? null : [first], multi: first === null || second === null ? null : [first, second], since: since === null ? null : [since] }
 }

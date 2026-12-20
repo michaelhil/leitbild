@@ -1,23 +1,23 @@
 import { apiFetch } from "../api-client.ts"
 // UI extension mount layer (Path C).
 //
-// A Pack declares `uiExtensions: ["<id>"]` in its pack.json. The server
-// surfaces this verbatim in /packs (list_packs tool response). The browser
-// unions the declared names across installed packs and reconciles them against
+// A plugin declares `uiExtensions: ["<id>"]` in its plugin.json. The server
+// surfaces this verbatim in /plugins (list_plugins tool response). The browser
+// unions the declared names across installed plugins and reconciles them against
 // KNOWN_UI_EXTENSIONS — mounting / unmounting as the union changes.
 //
 // Path C invariants:
-//   - The pack contributes only the *declaration*. The implementation lives
+//   - The plugin contributes only the *declaration*. The implementation lives
 //     in core, gated on the declaration.
 //   - Unknown declarations are reported loudly: reviewed browser code must
-//     exist before a Pack can activate a UI extension.
+//     exist before a plugin can activate a UI extension.
 //   - mount() is async because v1 lazy-imports heavy modules (widget + panel)
 //     so the user pays nothing for unused extensions.
 //   - unmount() must release every resource the extension acquired —
 //     post-render processors, settings panels, in-flight captures, etc.
 //
 // Adding a new extension to KNOWN_UI_EXTENSIONS is the only change required
-// in this file when a new module ships. The corresponding pack just declares
+// in this file when a new module ships. The corresponding plugin just declares
 // the matching name.
 
 import {
@@ -99,7 +99,7 @@ export const reconcileExtensions = async (declared: ReadonlySet<string>): Promis
     if (mounted.has(name)) continue
     const thunk = KNOWN_UI_EXTENSIONS[name]
     if (!thunk) {
-      console.error(`[extensions] ${name}: declared by a Pack but no reviewed browser implementation exists`)
+      console.error(`[extensions] ${name}: declared by a plugin but no reviewed browser implementation exists`)
       continue
     }
     try {
@@ -112,11 +112,11 @@ export const reconcileExtensions = async (declared: ReadonlySet<string>): Promis
   }
 }
 
-// Pull the declared set from the /packs response. Reads Pack entries'
-// uiExtensions arrays and unions them. Only actual Packs participate.
+// Pull the declared set from the /plugins response. Reads plugin entries'
+// uiExtensions arrays and unions them. Only actual plugins participate.
 export const fetchDeclaredExtensions = async (): Promise<ReadonlySet<string>> => {
-  const res = await apiFetch('/packs')
-  if (!res.ok) throw new Error(`Pack catalog fetch failed (${res.status})`)
+  const res = await apiFetch('/plugins')
+  if (!res.ok) throw new Error(`Plugin catalog fetch failed (${res.status})`)
   const body = await res.json() as Array<{ uiExtensions?: ReadonlyArray<string> }>
   const set = new Set<string>()
   for (const p of body) {
@@ -126,7 +126,7 @@ export const fetchDeclaredExtensions = async (): Promise<ReadonlySet<string>> =>
 }
 
 // Convenience: fetch + reconcile in one call. Used at boot and on every
-// `packs_changed` WS event.
+// `plugins_changed` WS event.
 export const refreshExtensions = async (): Promise<void> => {
   try {
     await reconcileExtensions(await fetchDeclaredExtensions())

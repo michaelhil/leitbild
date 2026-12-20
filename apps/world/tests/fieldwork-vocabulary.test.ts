@@ -72,7 +72,7 @@ describe('Fieldwork vocabulary', () => {
     for (const text of ['fireRate', 'firedFactor', 'fire', 'items', 'systems', 'XMLParser', 'tanker']) expect(demoWordsIn(text)).toEqual([])
   })
 
-  test('the scope holds the Pack code and its tests, never its JSON fixtures or walkthrough observations', async () => {
+  test('the scope holds the plugin code and its tests, never its JSON fixtures or walkthrough observations', async () => {
     const files = await filesInScope()
     expect(files.some(path => path.endsWith('.test.ts'))).toBe(true)
     expect(files.some(path => path.endsWith('.ts') && !path.endsWith('.test.ts'))).toBe(true)

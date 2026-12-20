@@ -24,7 +24,7 @@ export type DashboardScope = z.output<typeof dashboardScopeSchema>
 
 /** One key per scope: a collection's status words in any order and case are one scope. */
 export const scopeKey = (scope: DashboardScope): string => scope === 'scene' ? 'scene' : 'objectId' in scope ? `object:${scope.objectId}`
-  : `collection:${JSON.stringify([scope.of.packId, scope.of.categoryId, scope.of.closed, [...scope.of.status ?? []].map(word => word.toLowerCase()).sort(), scope.of.near ?? null, scope.of.within ?? null])}`
+  : `collection:${JSON.stringify([scope.of.pluginId, scope.of.categoryId, scope.of.closed, [...scope.of.status ?? []].map(word => word.toLowerCase()).sort(), scope.of.near ?? null, scope.of.within ?? null])}`
 
 export const pinIdSchema = z.string().regex(/^pin-[0-9a-f]{8}$/)
 export const pinSchema = z.object({ id: pinIdSchema, by: z.enum(['agent', 'person']), spec: vignetteStateSchema }).strict()

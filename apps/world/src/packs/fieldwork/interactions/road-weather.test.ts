@@ -2,24 +2,24 @@ import { describe, expect, test } from 'bun:test'
 import { nowIso, type IsoTimestamp, type SceneId } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import type { PackRuntimeAdapter, PackRuntimeQueries } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeAdapter, PluginRuntimeQueries } from '../../../simulation/protocol.ts'
 import { createRuntimeHub } from '../../../simulation/runtime-hub.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../../weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../../weather/sim/adapter.ts'
 import { weatherSimRuntimeId } from '../../weather/sim/constants.ts'
 import { fieldworkQueryIds } from '../capabilities.ts'
 import { motionOf, type EngineState } from '../engine/model.ts'
-import { foggyWeather } from '../fixtures/cross-pack.ts'
+import { foggyWeather } from '../fixtures/cross-plugin.ts'
 import { at, config, emptyState, engineScene, low, newTask, newUnit, runAll, start, templates, types } from '../fixtures/engine-harness.ts'
 import { compiledScene, engineSceneWith, lonLat, taskItem, unitItem } from '../fixtures/scene-harness.ts'
-import { fieldworkPackId, fieldworkRuntimeId } from '../ids.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
 import { recommend } from '../recommend.ts'
 import type { RecommendAnswer } from '../recommendation-schema.ts'
-import { createFieldworkPackRuntimeAdapter } from '../runtime/adapter.ts'
+import { createFieldworkPluginRuntimeAdapter } from '../runtime/adapter.ts'
 import { openViewer } from '../viewer.ts'
 import { roadWeatherImpact, roadWeatherQueryId, withRoadWeather, type RoadWeatherSample } from './road-weather.ts'
 
 /**
- * Decision 3 (plan D.5): with the Weather Pack in the scene, Weather's ground
+ * Decision 3 (plan D.5): with the Weather plugin in the scene, Weather's ground
  * and visibility at a road unit's position become its route impact through
  * the engine's `setRouteImpacts`, so ETAs and `world.fieldwork.recommend`
  * reflect the weather. Units that fly straight lines are not slowed.
@@ -32,13 +32,13 @@ const sample = (conditions: { readonly wetness?: number; readonly ice?: number; 
 })
 
 /** A Weather provider answering the same conditions at every point asked. */
-const weatherEverywhere = (answer: RoadWeatherSample): PackRuntimeQueries => ({
+const weatherEverywhere = (answer: RoadWeatherSample): PluginRuntimeQueries => ({
   has: capabilityId => capabilityId === roadWeatherQueryId,
   invoke: async query => (query.input as { readonly points: ReadonlyArray<unknown> }).points.map(point => ({ point, sample: answer })),
 })
 
 /** The Weather runtime with every road-weather read failing. */
-const withFailingSamples = (adapter: PackRuntimeAdapter): PackRuntimeAdapter => ({
+const withFailingSamples = (adapter: PluginRuntimeAdapter): PluginRuntimeAdapter => ({
   ...adapter,
   connect: async config => {
     const connection = await adapter.connect(config)
@@ -108,10 +108,10 @@ describe('Fieldwork road weather', () => {
     expect(etaOf(fog, 'd1')).toBe(etaOf(clear, 'd1'))
   })
 
-  test('in a scene with the Weather Pack, the runtime reads Weather as it advances: the road unit\'s object carries the impact and recommend slows by it', async () => {
+  test('in a scene with the Weather plugin, the runtime reads Weather as it advances: the road unit\'s object carries the impact and recommend slows by it', async () => {
     const things = { ...unitItem('c1', types.roadCarrier, lonLat(0)), ...unitItem('d1', types.directCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.02), { [low]: 1 }) }
     const compiled = await compiledScene(engineSceneWith({ ...foggyWeather.parts, ...things }, { conditions: { ...engineScene.arranged.conditions, ...foggyWeather.conditions } }))
-    const recommendIn = async (adapters: ReadonlyArray<PackRuntimeAdapter>, advanceS = 0) => {
+    const recommendIn = async (adapters: ReadonlyArray<PluginRuntimeAdapter>, advanceS = 0) => {
       const clock = createSimulationClock({ currentTime: compiled.world.startsAt, updatedAt: nowIso(), paused: true })
       const connection = await createRuntimeHub(adapters).connect({
         sceneId: 'scene-fieldwork-road-weather' as SceneId,
@@ -122,7 +122,7 @@ describe('Fieldwork road weather', () => {
           world: compiled.world,
           initialObjects: compiled.initialObjects,
           connections: [],
-          runtimeConfigByRuntimeId: { [weatherSimRuntimeId]: compiled.packConfigs.weather, [fieldworkRuntimeId]: compiled.packConfigs[fieldworkPackId] },
+          runtimeConfigByRuntimeId: { [weatherSimRuntimeId]: compiled.pluginConfigs.weather, [fieldworkRuntimeId]: compiled.pluginConfigs[fieldworkPluginId] },
           runtimeConfig: {},
         },
       })
@@ -136,8 +136,8 @@ describe('Fieldwork road weather', () => {
         await connection.close()
       }
     }
-    const withWeather = await recommendIn([createLocalWeatherPackRuntimeAdapter(), createFieldworkPackRuntimeAdapter({ routing })])
-    const without = await recommendIn([createFieldworkPackRuntimeAdapter({ routing })])
+    const withWeather = await recommendIn([createLocalWeatherPluginRuntimeAdapter(), createFieldworkPluginRuntimeAdapter({ routing })])
+    const without = await recommendIn([createFieldworkPluginRuntimeAdapter({ routing })])
     expect(withWeather.health).toEqual(['ready', 'ready'])
     const road = withWeather.objects.find(object => object.id === 'c1')!
     expect(road.spatial.route?.impacts).toMatchObject([{ source: { kind: 'runtime', id: 'fieldwork.road-weather' }, speedFactor: 0.5 }])
@@ -146,7 +146,7 @@ describe('Fieldwork road weather', () => {
     expect(etaOf(withWeather.answer, 'c1') - turnoutS).toBeCloseTo((etaOf(without.answer, 'c1') - turnoutS) / 0.5, 6)
     expect(etaOf(withWeather.answer, 'd1')).toBe(etaOf(without.answer, 'd1'))
     // A Weather read that keeps failing leaves the runtime degraded, though the advance itself succeeds.
-    const failing = await recommendIn([withFailingSamples(createLocalWeatherPackRuntimeAdapter()), createFieldworkPackRuntimeAdapter({ routing })], 60)
+    const failing = await recommendIn([withFailingSamples(createLocalWeatherPluginRuntimeAdapter()), createFieldworkPluginRuntimeAdapter({ routing })], 60)
     expect(failing.health).toEqual(['degraded', 'ready'])
   })
 })

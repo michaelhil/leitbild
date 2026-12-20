@@ -7,7 +7,7 @@ import { moduleRegistrationSchema, workspaceIdSchema, workspaceSchema } from '@l
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -24,7 +24,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)
 
 interface Person { readonly id: string; readonly name: string }
 interface Message { readonly seq: number; readonly id: string; readonly from: string; readonly to: string; readonly text: string; readonly sentAt: string }
@@ -67,9 +67,9 @@ const startPlatform = async () => {
   const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir,
     moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldAssembly.plugins }),
     preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }),
     runtimeAdapters: worldAssembly.runtimeAdapters,
   })
   cleanup.push(() => worldRegistry.shutdown())

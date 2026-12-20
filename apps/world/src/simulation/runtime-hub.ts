@@ -2,7 +2,7 @@ import type { CommandEnvelope,CommandResult,OperationalObject,SceneEvent } from 
 import { nowIso } from '../core/model/index.ts'
 import { capabilityIds } from './capabilities.ts'
 import { isExpectedCapabilityRejection } from './capability-rejection.ts'
-import type { PackCommandContext,PackRuntimeAdapter,PackRuntimeConnection,PackRuntimeConnectionConfig,PackRuntimeEmission,PackRuntimeEventHandler,PackRuntimeHealth,PackRuntimeQuery,PackRuntimeRealtimeInput,PackRuntimeSnapshot,PackSceneRuntimeConfig } from './protocol.ts'
+import type { PluginCommandContext,PluginRuntimeAdapter,PluginRuntimeConnection,PluginRuntimeConnectionConfig,PluginRuntimeEmission,PluginRuntimeEventHandler,PluginRuntimeHealth,PluginRuntimeQuery,PluginRuntimeRealtimeInput,PluginRuntimeSnapshot,PluginSceneRuntimeConfig } from './protocol.ts'
 
 const duplicateObjectIds = (objects: ReadonlyArray<OperationalObject>): ReadonlyArray<string> => {
   const seen = new Set<string>()
@@ -15,8 +15,8 @@ const duplicateObjectIds = (objects: ReadonlyArray<OperationalObject>): Readonly
 }
 
 const assertUniqueRoutes = (
-  adapters: ReadonlyArray<PackRuntimeAdapter>,
-  routesFor: (adapter: PackRuntimeAdapter) => ReadonlyArray<string>,
+  adapters: ReadonlyArray<PluginRuntimeAdapter>,
+  routesFor: (adapter: PluginRuntimeAdapter) => ReadonlyArray<string>,
   routeType: string,
 ): void => {
   const owners = new Map<string, string>()
@@ -30,22 +30,22 @@ const assertUniqueRoutes = (
 }
 
 const restoredObjectsFor = (
-  adapter: PackRuntimeAdapter,
+  adapter: PluginRuntimeAdapter,
   objects: ReadonlyArray<OperationalObject> | undefined,
 ): ReadonlyArray<OperationalObject> | undefined => {
   if (!objects) return undefined
-  return objects.filter(object => object.packId === adapter.packId)
+  return objects.filter(object => object.pluginId === adapter.pluginId)
 }
 
 const sceneFor = (
-  adapter: PackRuntimeAdapter,
-  scene: PackRuntimeConnectionConfig['scene'],
-): PackSceneRuntimeConfig => {
+  adapter: PluginRuntimeAdapter,
+  scene: PluginRuntimeConnectionConfig['scene'],
+): PluginSceneRuntimeConfig => {
   return {
     preparedId: scene.preparedId,
     runtimeIds: scene.runtimeIds,
     world: scene.world,
-    initialObjects: scene.initialObjects.filter(object => object.packId === adapter.packId),
+    initialObjects: scene.initialObjects.filter(object => object.pluginId === adapter.pluginId),
     connections: scene.connections,
     runtimeConfig: scene.runtimeConfigByRuntimeId?.[adapter.id] ?? scene.runtimeConfig,
     ...(scene.roles === undefined ? {} : { roles: scene.roles }),
@@ -53,41 +53,41 @@ const sceneFor = (
   }
 }
 
-export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): PackRuntimeAdapter => {
-  if (adapters.length === 0) throw new Error('RuntimeHub requires at least one pack runtime adapter')
+export const createRuntimeHub = (adapters: ReadonlyArray<PluginRuntimeAdapter>): PluginRuntimeAdapter => {
+  if (adapters.length === 0) throw new Error('RuntimeHub requires at least one plugin runtime adapter')
   const adapterIds = new Set<string>()
   for (const adapter of adapters) {
-    if (adapterIds.has(adapter.id)) throw new Error(`duplicate pack runtime adapter id: ${adapter.id}`)
+    if (adapterIds.has(adapter.id)) throw new Error(`duplicate plugin runtime adapter id: ${adapter.id}`)
     adapterIds.add(adapter.id)
   }
 
   return {
     id: 'runtime-hub',
     version: '1.0.0',
-    packId: 'runtime-hub',
+    pluginId: 'runtime-hub',
     clock: adapters.some(adapter => adapter.clock === 'live')
       ? 'live'
       : adapters.some(adapter => adapter.clock === 'simulation') ? 'simulation' : 'none',
     capabilities: adapters.flatMap(adapter => adapter.capabilities),
     realtimeInputTypes: adapters.flatMap(adapter => adapter.realtimeInputTypes ?? []),
-    connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
+    connect: async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
       const missingRuntimeIds = config.scene.runtimeIds.filter(runtimeId => !adapterIds.has(runtimeId))
-      if (missingRuntimeIds.length > 0) throw new Error(`missing pack runtimes: ${missingRuntimeIds.join(', ')}`)
+      if (missingRuntimeIds.length > 0) throw new Error(`missing plugin runtimes: ${missingRuntimeIds.join(', ')}`)
       const activeRuntimeIds = new Set(config.scene.runtimeIds)
       const activeAdapters = adapters.filter(adapter => activeRuntimeIds.has(adapter.id))
       const committedObjects = new Map((config.initialObjects ?? config.scene.initialObjects).map(object => [object.id, object]))
-      // A static Pack owns admitted objects without inventing a simulator. On
+      // A static plugin owns admitted objects without inventing a simulator. On
       // restore this is canonical retained state, never a fresh scene seed.
-      const runtimePackIds = new Set(activeAdapters.map(adapter => adapter.packId))
-      const staticObjects = (): ReadonlyArray<OperationalObject> => [...committedObjects.values()].filter(object => !runtimePackIds.has(object.packId))
+      const runtimePluginIds = new Set(activeAdapters.map(adapter => adapter.pluginId))
+      const staticObjects = (): ReadonlyArray<OperationalObject> => [...committedObjects.values()].filter(object => !runtimePluginIds.has(object.pluginId))
       const pendingUpserts = new Map<string, OperationalObject>()
       const providerAvailable = new Map<string, () => boolean>()
       // An observation may have partially applied. Retrying a later batch cannot
-      // prove catch-up; reconnect from canonical state before serving this Pack.
+      // prove catch-up; reconnect from canonical state before serving this plugin.
       const unavailableObservers = new Set<string>()
       const assertAvailable = (runtimeId: string): void => {
         if (unavailableObservers.has(runtimeId)) throw Object.assign(
-          new Error(`Pack Runtime ${runtimeId} missed committed state; recover the scene state before using it`),
+          new Error(`Plugin Runtime ${runtimeId} missed committed state; recover the scene state before using it`),
           { code: 'runtime_observer_unavailable' },
         )
       }
@@ -96,19 +96,19 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
       assertUniqueRoutes(activeAdapters, adapter => capabilityIds(adapter.capabilities, 'query'), 'query')
       const readers = new Map<
         string,
-        { runtimeId: string; connection: PackRuntimeConnection; capability: PackRuntimeAdapter['capabilities'][number] }
+        { runtimeId: string; connection: PluginRuntimeConnection; capability: PluginRuntimeAdapter['capabilities'][number] }
       >()
       const availableQueries = new Set(
         activeAdapters.flatMap((adapter) => capabilityIds(adapter.capabilities, 'query')),
       )
       const queries = {
         has: (id: string) => availableQueries.has(id),
-        invoke: async (query: Omit<PackRuntimeQuery, 'viewer'>): Promise<unknown> => {
+        invoke: async (query: Omit<PluginRuntimeQuery, 'viewer'>): Promise<unknown> => {
           const reader = readers.get(query.capabilityId)
           if (!reader) throw new Error('Active query provider is not ready: ' + query.capabilityId)
           assertAvailable(reader.runtimeId)
           const input = reader.capability.input.parse(query.input)
-          // Forward exactly the Capability and its input, so a Pack cannot pass a viewer of its own.
+          // Forward exactly the Capability and its input, so a plugin cannot pass a viewer of its own.
           return reader.capability.output.parse(await reader.connection.invokeQuery({ capabilityId: query.capabilityId, input }))
         },
       }
@@ -120,7 +120,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
             adapter,
             connection: await adapter.connect({
               isObjectProviderAvailable: objectId => {
-                const owner = committedObjects.get(objectId)?.packId
+                const owner = committedObjects.get(objectId)?.pluginId
                 if (!owner) return false
                 // During connect the peer has not yet installed its health reader.
                 return providerAvailable.get(owner)?.() ?? true
@@ -158,13 +158,13 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
       })
       const unsubscribes: Array<() => void> = []
       try {
-      for (const { adapter, connection } of connections) providerAvailable.set(adapter.packId,
+      for (const { adapter, connection } of connections) providerAvailable.set(adapter.pluginId,
         () => !unavailableObservers.has(adapter.id) && !connection.health?.().some(health => health.state === 'failed'))
       for (const target of connections)
         for (const capability of target.adapter.capabilities) {
           if (capability.kind === 'query') readers.set(capability.id, { runtimeId: target.adapter.id, connection: target.connection, capability })
         }
-      const healthByRuntime = new Map<string, PackRuntimeHealth>(connections.map(({ adapter }) => [adapter.id, {
+      const healthByRuntime = new Map<string, PluginRuntimeHealth>(connections.map(({ adapter }) => [adapter.id, {
         runtimeId: adapter.id,
         state: 'ready',
         failureCount: 0,
@@ -186,7 +186,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         if (!current) return
         // Guard rejections are consequences of the same missed observation,
         // not a replacement cause. Keep the recovery requirement stable while
-        // another Pack finishes reconciling this batch.
+        // another plugin finishes reconciling this batch.
         if (unavailableObservers.has(runtimeId) && current.state === 'failed') return
         const operations = failedOperations.get(runtimeId) ?? new Set<string>()
         operations.add(operation)
@@ -218,21 +218,21 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         (target.adapter.realtimeInputTypes ?? []).map(route => [route, target] as const)))
       const queryTargets = new Map(connections.flatMap(target =>
         capabilityIds(target.adapter.capabilities, 'query').map(route => [route, target] as const)))
-      const handlers = new Set<PackRuntimeEventHandler>()
-      for (const { adapter, connection } of connections) unsubscribes.push(connection.subscribe((emission: PackRuntimeEmission) => {
+      const handlers = new Set<PluginRuntimeEventHandler>()
+      for (const { adapter, connection } of connections) unsubscribes.push(connection.subscribe((emission: PluginRuntimeEmission) => {
         try {
           assertAvailable(adapter.id)
           if (emission.runtimeId !== adapter.id) throw new Error(`claimed runtime ${emission.runtimeId}`)
           const candidates = new Map<string, string | undefined>()
           for (const event of emission.events) {
-            // Cross-Pack interactions are validated by the scene's interaction path.
+            // Cross-plugin interactions are validated by the scene's interaction path.
             if (event.type === 'interaction.signal') continue
             const id = event.type === 'object.upserted' ? event.object.id : event.objectId
-            const owner = candidates.has(id) ? candidates.get(id) : committedObjects.get(id)?.packId ?? pendingUpserts.get(id)?.packId
-            if (owner !== undefined && owner !== adapter.packId) throw new Error(`object ${id} belongs to Pack ${owner}`)
+            const owner = candidates.has(id) ? candidates.get(id) : committedObjects.get(id)?.pluginId ?? pendingUpserts.get(id)?.pluginId
+            if (owner !== undefined && owner !== adapter.pluginId) throw new Error(`object ${id} belongs to plugin ${owner}`)
             if (event.type === 'object.upserted') {
-              if (event.object.packId !== adapter.packId) throw new Error(`object ${id} claims Pack ${event.object.packId}`)
-              candidates.set(id, adapter.packId)
+              if (event.object.pluginId !== adapter.pluginId) throw new Error(`object ${id} claims plugin ${event.object.pluginId}`)
+              candidates.set(id, adapter.pluginId)
             } else {
               if (owner === undefined) throw new Error(`unknown object target ${id}`)
               if (event.type === 'object.deleted') candidates.set(id, undefined)
@@ -240,7 +240,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
           }
         } catch (error) {
           markFailure(adapter.id, 'emission', error)
-          console.error(`dropped Pack Runtime emission from ${adapter.id}:`, error)
+          console.error(`dropped plugin Runtime emission from ${adapter.id}:`, error)
           return
         }
         for (const event of emission.events) if (event.type === 'object.upserted') pendingUpserts.set(event.object.id, event.object)
@@ -248,7 +248,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         for (const handler of handlers) handler(emission)
       }))
 
-      const getSnapshot = async (): Promise<PackRuntimeSnapshot> => {
+      const getSnapshot = async (): Promise<PluginRuntimeSnapshot> => {
         for (const { adapter } of connections) assertAvailable(adapter.id)
         const results = await Promise.allSettled(connections.map(({ connection }) => connection.getSnapshot()))
         results.forEach((result, index) => {
@@ -273,14 +273,14 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         }
       }
 
-      const sendCommand = async (command: CommandEnvelope, context: PackCommandContext): Promise<CommandResult> => {
+      const sendCommand = async (command: CommandEnvelope, context: PluginCommandContext): Promise<CommandResult> => {
         const target = commandTargets.get(command.kind)
         if (!target) {
           return {
             ok: false,
             commandId: command.id,
             rejectedAt: nowIso(),
-            reason: `no pack runtime accepts command kind: ${command.kind}`,
+            reason: `no plugin runtime accepts command kind: ${command.kind}`,
           }
         }
         try {
@@ -294,10 +294,10 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         }
       }
 
-      const receiveRealtimeInput = async (input: PackRuntimeRealtimeInput): Promise<void> => {
+      const receiveRealtimeInput = async (input: PluginRuntimeRealtimeInput): Promise<void> => {
         const target = realtimeInputTargets.get(input.type)
-        if (!target) throw new Error(`no pack runtime accepts realtime input type: ${input.type}`)
-        if (!target.connection.receiveRealtimeInput) throw new Error(`pack runtime cannot receive realtime input type: ${input.type}`)
+        if (!target) throw new Error(`no plugin runtime accepts realtime input type: ${input.type}`)
+        if (!target.connection.receiveRealtimeInput) throw new Error(`plugin runtime cannot receive realtime input type: ${input.type}`)
         try {
           assertAvailable(target.adapter.id)
           await target.connection.receiveRealtimeInput(input)
@@ -313,10 +313,10 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         return target?.adapter.commandEventHistory?.[command.kind] ?? 'record'
       }
 
-      const invokeQuery = async (query: PackRuntimeQuery): Promise<unknown> => {
+      const invokeQuery = async (query: PluginRuntimeQuery): Promise<unknown> => {
         const target = queryTargets.get(query.capabilityId)
         if (!target) {
-          throw new Error(`no active Pack Runtime declares query Capability: ${query.capabilityId}`)
+          throw new Error(`no active plugin Runtime declares query Capability: ${query.capabilityId}`)
         }
         try {
           assertAvailable(target.adapter.id)
@@ -331,7 +331,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
 
       return {
         getSnapshot,
-        subscribe: (handler: PackRuntimeEventHandler): (() => void) => {
+        subscribe: (handler: PluginRuntimeEventHandler): (() => void) => {
           handlers.add(handler)
           return () => {
             handlers.delete(handler)
@@ -358,7 +358,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
             if (result.status === 'rejected') {
               unavailableObservers.add(observers[index]!.adapter.id)
               markFailure(observers[index]!.adapter.id, 'observe-committed-events', result.reason)
-              console.error(`pack runtime ${observers[index]!.adapter.id} failed to observe committed events:`, result.reason)
+              console.error(`plugin runtime ${observers[index]!.adapter.id} failed to observe committed events:`, result.reason)
             } else {
               markHealthy(observers[index]!.adapter.id, 'observe-committed-events')
             }
@@ -369,7 +369,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
             if (result.status === 'rejected') {
               unavailableObservers.add(reconcilers[index]!.adapter.id)
               markFailure(reconcilers[index]!.adapter.id, 'after-committed-events', result.reason)
-              console.error(`pack runtime ${reconcilers[index]!.adapter.id} failed to reconcile committed events:`, result.reason)
+              console.error(`plugin runtime ${reconcilers[index]!.adapter.id} failed to reconcile committed events:`, result.reason)
             } else markHealthy(reconcilers[index]!.adapter.id, 'after-committed-events')
           })
         },
@@ -386,15 +386,15 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
             else markHealthy(connections[index]!.adapter.id, 'set-clock')
           })
           const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-          if (failures.length > 0) throw new AggregateError(failures.map(failure => failure.reason), 'one or more Pack Runtimes rejected the simulation clock')
+          if (failures.length > 0) throw new AggregateError(failures.map(failure => failure.reason), 'one or more plugin Runtimes rejected the simulation clock')
         },
         advanceTo: async (clock): Promise<void> => {
           for (const { adapter } of connections) assertAvailable(adapter.id)
           const simulated = connections.filter(({ adapter }) => adapter.clock === 'simulation')
           const unsupported = simulated.filter(({ connection }) => connection.advanceTo === undefined)
-          if (unsupported.length > 0) throw new Error(`Pack Runtimes do not support exact advancement: ${unsupported.map(({ adapter }) => adapter.id).join(', ')}`)
+          if (unsupported.length > 0) throw new Error(`Plugin Runtimes do not support exact advancement: ${unsupported.map(({ adapter }) => adapter.id).join(', ')}`)
           await Promise.all(connections.map(({ connection }) => connection.validateClock?.(clock)))
-          // One boundary is presented to every Pack before consequences are
+          // One boundary is presented to every plugin before consequences are
           // committed by the scene. This preserves symmetric peer coupling.
           const results = await Promise.allSettled(simulated.map(({ connection }) => connection.advanceTo!(clock)))
           results.forEach((result, index) => {
@@ -406,17 +406,17 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
             : [])
           if (failures.length > 0) {
             const detail = failures.map(({ runtimeId, reason }) => `${runtimeId}: ${reason instanceof Error ? reason.message : String(reason)}`).join('; ')
-            throw new AggregateError(failures.map(failure => failure.reason), `Pack Runtime exact advancement failed — ${detail}`)
+            throw new AggregateError(failures.map(failure => failure.reason), `Plugin Runtime exact advancement failed — ${detail}`)
           }
         },
         checkpoint: async (): Promise<void> => {
           for (const { adapter } of connections) assertAvailable(adapter.id)
           const simulated = connections.filter(({ adapter }) => adapter.clock === 'simulation')
           const unsupported = simulated.filter(({ connection }) => connection.checkpoint === undefined)
-          if (unsupported.length > 0) throw new Error(`Pack Runtimes do not support checkpoints: ${unsupported.map(({ adapter }) => adapter.id).join(', ')}`)
+          if (unsupported.length > 0) throw new Error(`Plugin Runtimes do not support checkpoints: ${unsupported.map(({ adapter }) => adapter.id).join(', ')}`)
           await Promise.all(simulated.map(({ connection }) => connection.checkpoint!()))
         },
-        health: (): ReadonlyArray<PackRuntimeHealth> =>
+        health: (): ReadonlyArray<PluginRuntimeHealth> =>
           [...healthByRuntime.values()]
             .map((health) => {
               const local = connections
@@ -431,7 +431,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
           handlers.clear()
           const results = await Promise.allSettled(connections.map(({ connection }) => connection.close()))
           const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
-          if (failures.length > 0) throw new AggregateError(failures.map(failure => failure.reason), 'one or more Pack Runtimes failed to close')
+          if (failures.length > 0) throw new AggregateError(failures.map(failure => failure.reason), 'one or more plugin Runtimes failed to close')
         },
       }
       } catch (error) {

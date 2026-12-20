@@ -15,9 +15,9 @@ import { valueRows } from '../src/ui/embed/vignette/value-rows.ts'
 import { faceplateHeight } from '../src/ui/embed/vignette/popover.ts'
 import { physicalExplorerFitPadding } from '../src/ui/physical-layout/explorer-viewport.ts'
 
-const expected = layoutLiveExpectedSchema.parse({ sceneId: 'scene-layout', layoutObjectId: 'layout-one', objectId: 'plant-one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), revision: 'physical-two-room-r1' })
+const expected = layoutLiveExpectedSchema.parse({ sceneId: 'scene-layout', layoutObjectId: 'layout-one', objectId: 'plant-one', pluginId: 'process-plant', targetsDigest: 'a'.repeat(64), revision: 'physical-two-room-r1' })
 const at = isoTimestampSchema.parse('2026-10-24T12:00:00.000Z')
-const subject: PhysicalLayoutSubject = { packId: expected.packId, objectId: expected.objectId, elementId: 'pump', label: 'Feed pump' }
+const subject: PhysicalLayoutSubject = { pluginId: expected.pluginId, objectId: expected.objectId, elementId: 'pump', label: 'Feed pump' }
 const value: VignetteValue = { ref: 'plant-one#running', label: 'PWR · Feed pump · Running', quantity: 'state', unit: '', valueType: 'boolean', thresholds: [], series: null, states: [{ value: 'true', label: 'Running', active: true }, { value: 'false', label: 'Stopped' }] }
 const observation: Observation = { ref: value.ref, at, clock: 'simulation', value: true, quality: 'good', priority: 'none' }
 const reading = (patch: Partial<LayoutLiveResponse['scope']> = {}): LayoutLiveResponse => ({
@@ -26,7 +26,7 @@ const reading = (patch: Partial<LayoutLiveResponse['scope']> = {}): LayoutLiveRe
   subjects: [{ elementId: subject.elementId, label: subject.label, values: [value], word: null, devices: [] }],
 })
 const alert = (id: string, element = 'pump', state: AlertRow['state'] = 'active-unack'): AlertRow => ({
-  key: `plant-one|${id}`, objectId: objectIdSchema.parse('plant-one'), objectLabel: 'PWR', packId: 'process-plant', categoryId: 'plants',
+  key: `plant-one|${id}`, objectId: objectIdSchema.parse('plant-one'), objectLabel: 'PWR', pluginId: 'process-plant', categoryId: 'plants',
   group: { objectId: objectIdSchema.parse('plant-one') }, priority: 'alarm', state, raised: { at, clock: 'simulation' },
   alert: { id, kind: 'process-alarm', message: 'Pump fault', severity: 'critical', priority: 'alarm', raisedAt: at, acknowledged: state === 'active-ack', subject: { element }, ...(state === 'returned-unack' ? { returned: true as const } : {}) },
 })
@@ -78,8 +78,8 @@ describe('layout acquisition stays inside the real owner scope', () => {
     run.session.close()
   })
 
-  test('rejects wrong scene/model/plant/Pack/revision replies and out-of-order sequences', async () => {
-    for (const patch of [{ sceneId: 'scene-another' as typeof expected.sceneId }, { targetsDigest: 'b'.repeat(64) }, { objectId: objectIdSchema.parse('plant-two') }, { packId: 'another-pack' }, { revision: 'another-revision' }]) {
+  test('rejects wrong scene/model/plant/plugin/revision replies and out-of-order sequences', async () => {
+    for (const patch of [{ sceneId: 'scene-another' as typeof expected.sceneId }, { targetsDigest: 'b'.repeat(64) }, { objectId: objectIdSchema.parse('plant-two') }, { pluginId: 'another-plugin' }, { revision: 'another-revision' }]) {
       const run = harness(); run.setReading(reading(patch)); run.session.start(); await settle()
       expect(run.last().phase).toBe('failed')
       expect(run.last().latest).toBeNull()
@@ -121,7 +121,7 @@ describe('layout acquisition stays inside the real owner scope', () => {
     expect(layoutLiveResponseSchema.parse(reading()).subjects[0]?.values[0]?.states?.[0]?.label).toBe('Running')
     const response = reading()
     expect(() => layoutLiveResponseSchema.parse({ ...response, subjects: [...response.subjects, ...response.subjects] })).toThrow('Duplicate layout live subject')
-    expect(() => layoutLiveResponseSchema.parse({ ...response, sample: { ...response.sample, alerts: [{ ...alert('x'), packId: 'foreign-pack' }] } })).toThrow('another owner')
+    expect(() => layoutLiveResponseSchema.parse({ ...response, sample: { ...response.sample, alerts: [{ ...alert('x'), pluginId: 'foreign-plugin' }] } })).toThrow('another owner')
     expect(() => layoutLiveResponseSchema.parse({ ...response, sample: { ...response.sample, alerts: [{ ...alert('x'), state: 'active-ack' }] } })).toThrow('owner lifecycle')
     expect(() => layoutLiveResponseSchema.parse({ ...response, extraHiddenPlant: { private: true } })).toThrow()
   })

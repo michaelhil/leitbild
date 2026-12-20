@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { alertRowTarget } from '../src/ui/embed/vignette/row-target.ts'
 
-// W9.2 (plan v5 §3, UX T10, F29): one grammar for alert rows and entity rows on every Pack.
+// W9.2 (plan v5 §3, UX T10, F29): one grammar for alert rows and entity rows on every plugin.
 const row = (alert: Record<string, unknown>, objectId = 'o:1'): AlertRow => ({ objectId, alert: { id: 'a', message: 'm', ...alert } }) as unknown as AlertRow
 
 describe('what a press on an alert row opens', () => {
@@ -73,7 +73,7 @@ describe('what a press on an alert row opens', () => {
   })
 })
 
-describe('an alert on a subject group its Pack declares as an element (a grid island)', () => {
+describe('an alert on a subject group its plugin declares as an element (a grid island)', () => {
   const island = (id: string, label?: string) => ({ ...row({ subject: { group: id }, priority: 'alarm' }, 'grid-1'), group: { objectId: 'grid-1', subjectGroup: id, ...(label === undefined ? {} : { label }) } }) as unknown as AlertRow
 
   test('its tile is named by the element, never by the group id', async () => {

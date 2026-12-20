@@ -71,8 +71,8 @@ export interface SceneContinuationSeed {
   readonly checkpoint: SceneCopyCheckpoint
 }
 
-// Pack-internal solvers retain their own fixed timesteps. A one-second scene
-// boundary avoids repeating projection and cross-Pack reconciliation four times
+// Plugin-internal solvers retain their own fixed timesteps. A one-second scene
+// boundary avoids repeating projection and cross-plugin reconciliation four times
 // per simulated second while keeping commands, pauses, and coupled state
 // observable at the platform's normal update cadence.
 export const maximumPaceStepMs = 1_000

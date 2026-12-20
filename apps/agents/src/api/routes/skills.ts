@@ -7,7 +7,7 @@ const detail = (skill: Skill, authoring: SkillAuthoring) => ({
   name: skill.name, rawName: skill.displayName ?? skill.name,
   description: skill.description, body: skill.body, tools: skill.tools,
   allowedToolNames: skill.allowedToolNames,
-  owner: skill.pack ? { kind: 'pack', id: skill.pack } : { kind: authoring.editable(skill) ? 'authored' : 'bundled' },
+  owner: skill.plugin ? { kind: 'plugin', id: skill.plugin } : { kind: authoring.editable(skill) ? 'authored' : 'bundled' },
   editable: authoring.editable(skill),
 })
 const failure = (error: unknown): Response => {

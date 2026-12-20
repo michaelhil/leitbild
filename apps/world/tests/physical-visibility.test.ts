@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { overlapsPhysicalFootprint, physicalHeightFootprint } from '../src/ui/map/physical-scene/visibility.ts'
-import type { PhysicalSceneBounds } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../src/core/plugins/scene.ts'
 const bounds = (min: [number, number, number], max: [number, number, number]): PhysicalSceneBounds => ({ min, max })
 
 test('height-aware exclusion retains a visible tower top whose ground base is offscreen', () => {

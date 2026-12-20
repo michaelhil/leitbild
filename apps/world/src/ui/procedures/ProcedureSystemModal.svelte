@@ -28,7 +28,7 @@
     ProcedureTagId,
   } from '../../core/model/index.ts'
   import { sameProcedureScope } from '../../core/model/index.ts'
-  import type { PackObjectStatusPresentation, PackProcedureContribution } from '../../core/packs/protocol.ts'
+  import type { PluginObjectStatusPresentation, PluginProcedureContribution } from '../../core/plugins/protocol.ts'
   import StatusIndicator from '../components/StatusIndicator.svelte'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import ProcedureRunBadges from './ProcedureRunBadges.svelte'
@@ -97,9 +97,9 @@
   interface Props {
     readonly sceneId: SceneId
     readonly plantId: string
-    readonly provider: PackProcedureContribution
+    readonly provider: PluginProcedureContribution
     readonly unitName?: string
-    readonly unitStatus?: PackObjectStatusPresentation
+    readonly unitStatus?: PluginObjectStatusPresentation
     readonly unitContexts?: ReadonlyArray<ProcedureUnitContext>
     readonly session: ProcedureSession
     readonly clock?: SimulationClockState | undefined
@@ -128,10 +128,10 @@
 
   interface ProcedureUnitContext {
     readonly plantId: string
-    readonly provider?: PackProcedureContribution
+    readonly provider?: PluginProcedureContribution
     readonly targetObjectId?: ObjectId
     readonly label: string
-    readonly status?: PackObjectStatusPresentation
+    readonly status?: PluginObjectStatusPresentation
   }
 
   type LoadStageId = 'source' | 'runs' | 'document' | 'tags' | 'csfs'
@@ -467,7 +467,7 @@
     tone: 'idle',
     label: 'Unit status unavailable',
     indicator: { shape: 'dot' },
-  } satisfies PackObjectStatusPresentation)
+  } satisfies PluginObjectStatusPresentation)
   let dismissedCsf = $state<string | null>(null)
   const dismissCsf = (shell: HTMLElement, csf: string): void => {
     shell.querySelector<HTMLButtonElement>('.procedure-csf')?.focus()
@@ -648,7 +648,7 @@
   const unitProcedureSummariesFor = (unit: ProcedureUnitContext): ProcedureRunSummaryGroup =>
     procedureRunSummariesForScope(runs, procedureScopeFor(unit), runDocuments)
 
-  const statusForUnit = (unit: ProcedureUnitContext): PackObjectStatusPresentation =>
+  const statusForUnit = (unit: ProcedureUnitContext): PluginObjectStatusPresentation =>
     unit.status ?? (unit.plantId === plantId ? displayUnitStatus : {
       tone: 'idle',
       label: 'Unit status unavailable',

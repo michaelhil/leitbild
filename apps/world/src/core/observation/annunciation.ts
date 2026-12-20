@@ -3,7 +3,7 @@
  * by the declaration's revision, so nothing is stored per scene. World reads each alert slot's facets with it per sample:
  * a row's tag, the first-out group it is annunciated in and that group's label ("RX TRIP"), its category, whether
  * it came in as the expected consequence of a first-out, inside the declared window, and how a person acknowledges it.
- * Words are the Pack's; World adds none.
+ * Words are the plugin's; World adds none.
  */
 import { z } from 'zod'
 

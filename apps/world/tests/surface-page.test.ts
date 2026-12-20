@@ -31,13 +31,13 @@ describe('the scene page as a screen\'s surface', () => {
     expect(route).toContain('viewPreferencesKey = key')
     // The record holds the panel choices and, with them, the layer groups, Weather, the category eyes and Plan or 3D.
     expect(route).toContain('{ guidance: guidancePreferences, alarms: alarmStripVisible, layout: layoutControlsVisible, panels: surfacePanelOpen, layers: mapLayerGroupVisibility, weather: weatherLayerVisible, categories: categoryMapVisibility, layoutMode }')
-    // Nothing seeds or prunes the restored choices from the Pack's lists, which are still empty when the record is read.
+    // Nothing seeds or prunes the restored choices from the plugin's lists, which are still empty when the record is read.
     expect(route.match(/\bmapLayerGroupVisibility = /g)).toHaveLength(3)
     expect(route.match(/\bcategoryMapVisibility = /g)).toHaveLength(3)
   })
 
   test('the surface\'s window opens only once the scene is joined, and what the scene cannot show is said in the pane', () => {
-    expect(route).toMatch(/const surfacePresentation = \$derived\(surfaceRoute\.kind === 'scene' \|\| !startupDismissed \|\| !snapshotReady \|\| activePack === null \|\| sceneId === null\s*\? null\s*: presentSurface\(surfaceRoute,/)
+    expect(route).toMatch(/const surfacePresentation = \$derived\(surfaceRoute\.kind === 'scene' \|\| !startupDismissed \|\| !snapshotReady \|\| activePlugin === null \|\| sceneId === null\s*\? null\s*: presentSurface\(surfaceRoute,/)
     expect(route).toContain('requestDisplayWindow(presentation.target, false)')
     expect(markup).toMatch(/\{#if surfaceRefusal !== null\}\s*<div class="surface-refusal" role="alert"><p>\{surfaceRefusal\}<\/p><\/div>/)
     // The page asks surface-route.ts and decides nothing about surface strings itself.
@@ -56,7 +56,7 @@ describe('the scene page as a screen\'s surface', () => {
     // A failed map step does not bring the startup dialog back over the surface; the dialog still lists every step.
     expect(route).toMatch(/startupModalShouldShow\(\{\s*routeMode,\s*dismissed: startupDismissed,\s*steps: awaitedStartupSteps,\s*\}\)/)
     expect(markup).toMatch(/<StartupModal\s+steps=\{startupSteps\}/)
-    // What a surface shows waits for the join, the snapshot and the Packs. Of the map it asks only whether the scene has one, never whether it is ready.
+    // What a surface shows waits for the join, the snapshot and the plugins. Of the map it asks only whether the scene has one, never whether it is ready.
     const presentation = route.slice(route.indexOf('const surfacePresentation = $derived('), route.indexOf('const surfaceRefusal'))
     expect(presentation).not.toContain('mapReady')
     expect(presentation.match(/\bmap[A-Z]\w*/g)).toEqual(['mapVisible'])
@@ -129,7 +129,7 @@ describe('the scene page as a screen\'s surface', () => {
     expect(modal).toMatch(/\{#if placeOnScreen\}\s*<button type="button" title="Open on another screen…"[^>]*onclick=\{placeOnScreen\}/)
   })
 
-  test('the map surface is the scene\'s map alone: no rail and no Pack panel, and the map, its status line and the role bar stay', () => {
+  test('the map surface is the scene\'s map alone: no rail and no plugin panel, and the map, its status line and the role bar stay', () => {
     expect(route).toContain("const mapSurface = surfaceRoute.kind === 'surface' && surfaceRoute.surface.kind === 'map'")
     // It opens no window: the map is the surface.
     expect(route).toContain("if (presentation === null || presentation.kind === 'refused' || presentation.kind === 'map') return")
@@ -140,10 +140,10 @@ describe('the scene page as a screen\'s surface', () => {
     expect(markup.match(/<ControlRail\b/g)).toHaveLength(1)
     expect(route).toContain('const railConfig = $derived(startingView?.rail ?? null)')
     expect(route).toContain('categoryRowsForStartingView(allCategoryRows, railConfig)')
-    // No Pack panel exists there: the one list every panel use reads is empty, so none is drawn, loaded or given keys, map targets or camera padding.
+    // No plugin panel exists there: the one list every panel use reads is empty, so none is drawn, loaded or given keys, map targets or camera padding.
     // The one exception is another site's screen while a person operates it (surface-panel-open.test.ts).
-    expect(route).toContain('const surfacePanels = $derived(surfacePanelsOffered(activePack?.surfacePanels ?? [], { mapAlone: mapSurface, operatedScreen: screenView !== null && screenUsing }))')
-    expect(route.match(/activePack(\?)?\.surfacePanels/g)).toHaveLength(1)
+    expect(route).toContain('const surfacePanels = $derived(surfacePanelsOffered(activePlugin?.surfacePanels ?? [], { mapAlone: mapSurface, operatedScreen: screenView !== null && screenUsing }))')
+    expect(route.match(/activePlugin(\?)?\.surfacePanels/g)).toHaveLength(1)
     expect(markup).toContain('{#each surfacePanels as panel (panel.id)}')
     expect(markup.match(/class="presentation-panel-host"/g)).toHaveLength(1)
     // What stays is drawn for every page: the map with its own controls, the status line with the clock, and the role bar.
@@ -164,7 +164,7 @@ describe('the scene page as a screen\'s surface', () => {
     expect(markup).toContain('targetPreviewFor={targetPreviewsWanted(mapClickContext) ? previewTarget : undefined}')
     expect(markup).toContain('isController={object => mapClickContext.targeting?.isController(object, targetContext) === true}')
     // No unit starts selected there either, at join or after a role switch: both ask the one rule.
-    expect(route).toContain('mapSurface || !activePack ? null : startingControllerId(list, activePack, context, isSurfacePanelOpen)')
+    expect(route).toContain('mapSurface || !activePlugin ? null : startingControllerId(list, activePlugin, context, isSurfacePanelOpen)')
     expect(route.match(/\bstartingControllerId\(/g)).toHaveLength(1)
     expect(route).toContain('const startingId = startingSelection(perspective.snapshot.objects, perspectiveContext)')
     expect(route).toContain('startingControllerId: list => startingSelection(list, targetContextFor(list)),')

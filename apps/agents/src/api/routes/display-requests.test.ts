@@ -44,7 +44,7 @@ const setup = (result: RequestedTurnResult, publishes = true) => {
       broadcastAllWorkspaces: () => {},
       broadcastToWorkspace: () => {},
       subscribeAgentState: () => {},
-      packManager: {} as RouteContext['packManager'],
+      pluginManager: {} as RouteContext['pluginManager'],
       roomDefinitions: {} as RoomDefinitionLibrary,
     },
   )

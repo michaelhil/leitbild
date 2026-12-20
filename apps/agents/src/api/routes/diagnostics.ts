@@ -3,7 +3,7 @@
 //
 // GET /agents/:name/surface?roomId=:id
 //   Pure, no eval triggered. Answers "what does this agent actually see
-//   when invoked in this room, and why" with per-tool pack attribution.
+//   when invoked in this room, and why" with per-tool plugin attribution.
 //
 // GET /diagnostics/evals/recent?limit=20&agent=:name
 //   per-Workspace ring buffer of the last N agent evals, newest first.

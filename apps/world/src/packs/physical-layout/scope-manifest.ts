@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds, PhysicalSceneObject, PhysicalSceneScope } from '../../core/packs/scene.ts'
+import type { PhysicalSceneBounds, PhysicalSceneObject, PhysicalSceneScope } from '../../core/plugins/scene.ts'
 
 type V3 = readonly [number, number, number]
 type Dimensions = { readonly length: number; readonly width: number; readonly height: number }

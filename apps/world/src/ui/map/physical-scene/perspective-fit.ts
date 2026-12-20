@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import { boundsCorners, dot, type Vector3 } from './math.ts'
 
 export interface PhysicalFitPadding { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number }

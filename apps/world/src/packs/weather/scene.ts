@@ -1,14 +1,14 @@
 import { geoPointFromLonLat,type IsoTimestamp,type OperationalObject } from '../../core/model/index.ts'
-import type { PackSceneThing, PackSceneSupport } from '../../core/packs/protocol.ts'
+import type { PluginSceneThing, PluginSceneSupport } from '../../core/plugins/protocol.ts'
 import { createWeatherField,sampleWeather,setWeatherObjects } from './cell-field.ts'
 import {
   weatherItemSchema,
-  weatherPackConfigSchema,
+  weatherPluginConfigSchema,
   type WeatherConfig,
   type WeatherItem,
 } from './model.ts'
-import { weatherSimAdapterId,weatherSimPackId } from './sim/constants.ts'
-export { weatherPackConfigSchema } from './model.ts'
+import { weatherSimAdapterId,weatherSimPluginId } from './sim/constants.ts'
+export { weatherPluginConfigSchema } from './model.ts'
 
 export const createWeatherObject = (item: WeatherItem, at: IsoTimestamp, config: WeatherConfig, observedAt: IsoTimestamp): OperationalObject => {
   const definition = weatherItemSchema.parse(item)
@@ -18,7 +18,7 @@ export const createWeatherObject = (item: WeatherItem, at: IsoTimestamp, config:
   return {
     id: definition.id,
     kind: definition.type === 'weather_area' ? 'zone' : 'observation',
-    packId: weatherSimPackId,
+    pluginId: weatherSimPluginId,
     label: definition.label,
     lifecycle: 'active',
     revision: 0,
@@ -27,22 +27,22 @@ export const createWeatherObject = (item: WeatherItem, at: IsoTimestamp, config:
     alerts: [],
     provenance: { source: 'simulator', adapterId: weatherSimAdapterId, externalId: definition.id },
     timestamps: { createdAt: observedAt, updatedAt: observedAt },
-    packData: { definition, startsAt: at, sample: sampleWeather(field, point) },
+    pluginData: { definition, startsAt: at, sample: sampleWeather(field, point) },
   }
 }
 /** A weather thing as an item: an area is where its weather is centred, a probe where it samples. */
-const weatherItem = (thing: PackSceneThing): Record<string, unknown> =>
+const weatherItem = (thing: PluginSceneThing): Record<string, unknown> =>
   ({ type: thing.as, ...(thing.as === 'weather_area' ? { center: thing.at } : { point: thing.at }), ...thing.inForce, id: thing.id, label: thing.label })
 
-export const weatherSceneSupport: PackSceneSupport = {
+export const weatherSceneSupport: PluginSceneSupport = {
   validateInitialObjects: (objects, config, at) =>
-    setWeatherObjects(createWeatherField(weatherPackConfigSchema.parse(config), at), objects),
+    setWeatherObjects(createWeatherField(weatherPluginConfigSchema.parse(config), at), objects),
   make: (thing, context) => ({
     objects: [
       createWeatherObject(
-        weatherItemSchema.parse({ ...weatherItem(thing), pack: weatherSimPackId }),
+        weatherItemSchema.parse({ ...weatherItem(thing), plugin: weatherSimPluginId }),
         context.at,
-        weatherPackConfigSchema.parse(context.packConfigs[weatherSimPackId]),
+        weatherPluginConfigSchema.parse(context.pluginConfigs[weatherSimPluginId]),
         context.at,
       ),
     ],

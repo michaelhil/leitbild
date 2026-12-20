@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { commandResultSchema, idSchema, objectIdSchema, type ObjectId } from '../../core/model/index.ts'
-import { packMapFeatureSchema } from '../../core/packs/protocol.ts'
+import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
 import { queuedPlanRoutesId, queuedPlanRoutesInputSchema } from './chain-path.ts'
@@ -68,7 +68,7 @@ export const isFieldworkCommand = (kind: string): kind is FieldworkCommandId => 
 
 export const recommendInputSchema = z.object({ taskId: idSchema.describe('The task to recommend units for, as world.fieldwork.situation lists it.') }).strict()
 
-/** How an agent searching the Workspace finds the dispatch surface: Pack-owned words, never a domain's. */
+/** How an agent searching the Workspace finds the dispatch surface: plugin-owned words, never a domain's. */
 const dispatchTerms = ['dispatch', 'send', 'assign', 'respond', 'transport', 'deliver', 'status', 'what is running'] as const
 
 const objectIds = (...ids: ReadonlyArray<string>): ReadonlyArray<ObjectId> => ids.map(id => objectIdSchema.parse(id))
@@ -135,7 +135,7 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     description: 'Routes the selected unit’s queued destinations for map display while its observed plan still holds. Example: `{unitId:"a4",expectedPlan:[{id:"step-1",state:"active"},{id:"step-2",state:"queued"}]}`.',
     searchTerms: ['queued route', 'map', 'next stop'],
     input: queuedPlanRoutesInputSchema,
-    output: z.object({ features: z.array(packMapFeatureSchema) }).strict(),
+    output: z.object({ features: z.array(pluginMapFeatureSchema) }).strict(),
   }),
   command({
     id: fieldworkCommandIds.order,
@@ -227,5 +227,5 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
   }),
 ]
 
-/** The Pack's one line of guidance for agents (≤ 200 characters), fenced in the scene context. */
+/** The plugin's one line of guidance for agents (≤ 200 characters), fenced in the scene context. */
 export const fieldworkGuidance = 'Dispatch: read world.fieldwork.situation, then world.fieldwork.recommend {taskId} for a ready order; send it with world.fieldwork.unit.order. Re-read situation after each order.'

@@ -13,14 +13,14 @@ import type {
 import { deleteObjectCommandKind,nowIso,sceneIdSchema } from '../src/core/model/index.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
+import { fixtureDataOf, fixturePluginId } from './fixtures/fixture-plugin.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
 import { responseScene } from './fixtures/scenes.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 
 /** The response fixture as a scene written in this Workspace, not a prepared scene. */
 const ownResponse = sceneWith(testScene('test-response'), { id: 'own-response' })
-import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>
@@ -29,7 +29,7 @@ const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspace
     workspaceId,
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
   })
 
 const sceneDir = (
@@ -43,7 +43,7 @@ const issueDispatchCommand = async (runtime: SceneRuntime): Promise<void> => {
   const unit = snapshot.objects.find(object =>
     object.kind === 'mobile_entity' && object.operational.status === 'available')
   const task = snapshot.objects.find(object => {
-    if (object.packId !== fixturePackId) return false
+    if (object.pluginId !== fixturePluginId) return false
     const data = fixtureDataOf(object)
     return data.type === 'task' && data.unitId === undefined
   })
@@ -270,7 +270,7 @@ describe('Scene registry', () => {
       }
       expect(await registry.executionStatus(copy.id)).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
       const snapshot = copy.snapshot()
-      expect(snapshot.objects.filter(object => object.packId === 'process-plant' && object.kind === 'facility')).toHaveLength(4)
+      expect(snapshot.objects.filter(object => object.pluginId === 'process-plant' && object.kind === 'facility')).toHaveLength(4)
       expect(snapshot.objects.some(object => object.id === 'halden-four-unit')).toBe(true)
       expect(snapshot.objects.some(object => object.id === 'halden-shower')).toBe(true)
     } finally { await registry.shutdown() }
@@ -343,13 +343,13 @@ describe('Scene registry', () => {
         readonly compiled: { readonly id: string }
         readonly digest: string
         readonly epoch: string
-        readonly packs: ReadonlyArray<{ readonly id: string; readonly version: string }>
+        readonly plugins: ReadonlyArray<{ readonly id: string; readonly version: string }>
         readonly engines: ReadonlyArray<{ readonly id: string; readonly version: string; readonly clock: string }>
       }
       expect(began.compiled.id).toBe('test-response')
       expect(began.digest).toBe((await registry.summary(runtime.id)).digest!)
       expect(began.epoch).toBe((await registry.sourceEpoch(runtime.id))!)
-      expect(began.packs.every(pack => pack.version.length > 0)).toBe(true)
+      expect(began.plugins.every(plugin => plugin.version.length > 0)).toBe(true)
       expect(began.engines.every(engine => engine.version.length > 0)).toBe(true)
       expect(began.engines.map(engine => engine.clock).sort()).toEqual(['simulation', 'simulation'])
       expect((await readdir(folder)).sort()).toEqual(['now', 'scene.json'])
@@ -365,9 +365,9 @@ describe('Scene registry', () => {
     const untouched = await registry.create({ preparedId: 'test-response' })
     try {
       await issueDispatchCommand(changed)
-      // The core deletion veto asks the Pack runtime before an assigned task goes.
+      // The core deletion veto asks the plugin runtime before an assigned task goes.
       const assignedTask = changed.snapshot().objects.find(object => {
-        if (object.packId !== fixturePackId) return false
+        if (object.pluginId !== fixturePluginId) return false
         const data = fixtureDataOf(object)
         return data.type === 'task' && data.unitId !== undefined
       })
@@ -516,7 +516,7 @@ describe('Scene registry', () => {
     })])
   })
 
-  test('a now begun with other Pack versions begins again', async () => {
+  test('a now begun with other plugin versions begins again', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
@@ -525,11 +525,11 @@ describe('Scene registry', () => {
     await firstRegistry.close(id)
     const beganPath = join(sceneDir(dataDir, workspaceId, id), 'now', 'began.json')
     const began = JSON.parse(await readFile(beganPath, 'utf8')) as {
-      packs: Array<{ id: string; version: string }>
+      plugins: Array<{ id: string; version: string }>
       [key: string]: unknown
     }
-    if (!began.packs[0]) throw new Error('expected resolved Pack')
-    began.packs[0].version = '99.0.0'
+    if (!began.plugins[0]) throw new Error('expected resolved plugin')
+    began.plugins[0].version = '99.0.0'
     await writeFile(beganPath, `${JSON.stringify(began, null, 2)}\n`, 'utf8')
 
     begunAgain(await createRegistry(dataDir, workspaceId).load(id))

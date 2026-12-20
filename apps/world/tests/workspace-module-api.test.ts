@@ -22,7 +22,7 @@ import {
 } from '../src/core/workspaces/runtime-registry.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
 import { actorIdSchema, sceneIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
@@ -42,7 +42,7 @@ const createRegistry = async (procedureSourceService?: ProcedureSourceService): 
     moduleState: createWorldModuleState({ dataDir }),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...testSceneAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(),
     ...(procedureSourceService ? { procedureSourceService } : {}),
   })
   registries.push(registry)
@@ -463,7 +463,7 @@ Action: Inspect «OTHER-STEP».
     temporaryDirectories.push(dataDir)
     const moduleState = createWorldModuleState({ dataDir })
     const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState, maxLoadedWorkspaces: 1,
-      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters() })
     registries.push(registry)
     const a = newWorkspaceId(), b = newWorkspaceId()
     await moduleState.provision(a); await moduleState.provision(b)
@@ -493,7 +493,7 @@ Action: Inspect «OTHER-STEP».
     expect(await registry.list()).toEqual([])
   })
 
-  test('discovers Pack authoring and saves an editable scene Definition', async () => {
+  test('discovers plugin authoring and saves an editable scene Definition', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
@@ -505,7 +505,7 @@ Action: Inspect «OTHER-STEP».
     const describeId = capabilityIdSchema.parse('world.scene-authoring.describe')
     type Word = { readonly description?: string; readonly shape?: { readonly items?: { readonly properties: Readonly<Record<string, { readonly description: string }>> } } }
     type Described = { result: {
-      detail: string; form: string; commands: Array<{ packId: string; inputSchema?: unknown }>
+      detail: string; form: string; commands: Array<{ pluginId: string; inputSchema?: unknown }>
       plugins: Array<{ id: string; guide?: unknown; plays?: Record<string, { as: string; components: Array<{ name: string; settings?: Record<string, Word> }> }> }>
     } }
     const described = await call<Described>(
@@ -530,13 +530,13 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: describeId, input: { packIds: ['fixture', 'weather'], detail: 'authoring' }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: describeId, input: { pluginIds: ['fixture', 'weather'], detail: 'authoring' }, access }),
       },
     )
     expect(focused.status).toBe(200)
     expect(focused.body?.result.plugins.map(plugin => plugin.id)).toEqual(['fixture', 'weather'])
     expect(focused.body?.result.commands.length).toBeGreaterThan(0)
-    expect(focused.body?.result.commands.every(command => ['fixture', 'weather'].includes(command.packId) && command.inputSchema !== undefined)).toBe(true)
+    expect(focused.body?.result.commands.every(command => ['fixture', 'weather'].includes(command.pluginId) && command.inputSchema !== undefined)).toBe(true)
 
     // A weather area's keyframes: what the schema the plugin checks an area with says of them, and of each endpoint.
     const area = focused.body?.result.plugins.find(plugin => plugin.id === 'weather')?.plays?.['weather-area']?.components.find(component => component.name === 'weather-area')
@@ -547,17 +547,17 @@ Action: Inspect «OTHER-STEP».
     expect(endpoint.atSeconds!.description).toContain('{atSeconds:120}')
     expect(endpoint.atmosphere!.description).toContain('Omitted quantities retain')
 
-    const unknownPack = await call<{ error: { code: string } }>(
+    const unknownPlugin = await call<{ error: { code: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${describeId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: describeId, input: { packIds: ['missing-pack'] }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: describeId, input: { pluginIds: ['missing-plugin'] }, access }),
       },
     )
-    expect(unknownPack.status).toBe(400)
-    expect(unknownPack.body?.error.code).toBe('scene_authoring_pack_not_found')
+    expect(unknownPlugin.status).toBe(400)
+    expect(unknownPlugin.body?.error.code).toBe('scene_authoring_plugin_not_found')
 
     const halden = builtinScene('halden-normal-operation')
     const previewId = capabilityIdSchema.parse('world.scene.preview')
@@ -758,7 +758,7 @@ Action: Inspect «OTHER-STEP».
     expect(JSON.stringify(context.body)).not.toContain('timeline')
 
     const searchObjectsCapabilityId = capabilityIdSchema.parse('world.scene.objects.search')
-    const searchedObjects = await call<{ result: { total: number; objects: Array<{ id: string; packId: string }> } }>(
+    const searchedObjects = await call<{ result: { total: number; objects: Array<{ id: string; pluginId: string }> } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${searchObjectsCapabilityId}/invoke`,
       {
@@ -768,22 +768,22 @@ Action: Inspect «OTHER-STEP».
           workspaceId,
           capabilityId: searchObjectsCapabilityId,
           resource: scene!.ref,
-          input: { packId: 'fixture', limit: 2 },
+          input: { pluginId: 'fixture', limit: 2 },
           access,
         }),
       },
     )
     expect(searchedObjects.status).toBe(200)
     expect(searchedObjects.body?.result.objects.length).toBeLessThanOrEqual(2)
-    expect(searchedObjects.body?.result.objects.every(object => object.packId === 'fixture')).toBe(true)
+    expect(searchedObjects.body?.result.objects.every(object => object.pluginId === 'fixture')).toBe(true)
 
-    const packCapabilityId = capabilityIdSchema.parse('world.fixture.state')
+    const pluginCapabilityId = capabilityIdSchema.parse('world.fixture.state')
     const publishedCapabilities = moduleCapabilityCollectionSchema.parse(capabilities.body)
     const contextDescriptor = publishedCapabilities.capabilities.find(capability => capability.id === contextCapabilityId)
     expect(contextDescriptor).toMatchObject({ publishes: ['context'], outputSchema: { type: 'object', required: ['context'], properties: { context: { type: 'object' } } } })
-    const packCapability = publishedCapabilities.capabilities.find(capability => capability.id === packCapabilityId)
-    expect(packCapability).toMatchObject({ kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' } })
-    expect(packCapability?.outputSchema).toMatchObject({
+    const pluginCapability = publishedCapabilities.capabilities.find(capability => capability.id === pluginCapabilityId)
+    expect(pluginCapability).toMatchObject({ kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' } })
+    expect(pluginCapability?.outputSchema).toMatchObject({
       type: 'object',
       properties: {
         units: { type: 'array' },
@@ -793,13 +793,13 @@ Action: Inspect «OTHER-STEP».
     })
     const fixtureState = await call<{ result: { units: unknown[]; tasks: unknown[]; sites: unknown[] } }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${packCapabilityId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${pluginCapabilityId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           workspaceId,
-          capabilityId: packCapabilityId,
+          capabilityId: pluginCapabilityId,
           resource: scene!.ref,
           input: {},
           access,

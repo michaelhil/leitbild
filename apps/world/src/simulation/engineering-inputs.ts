@@ -10,7 +10,7 @@ export const engineeringOwnerBasisSchema = z.object({
 export const engineeringOwnerOutputSchema = z.union([engineeringOwnerBasisSchema, engineeringQualificationResultSchema])
 export const engineeringProjectionCapability = (id: string) => defineSimulationQueryCapability({
   id, title: 'Read engineering research basis',
-  description: 'World-internal bounded shared research projection. The Pack owns quantity meaning and profile admission.',
+  description: 'World-internal bounded shared research projection. The plugin owns quantity meaning and profile admission.',
   audience: 'system',
   input: engineeringOwnerInputSchema, output: engineeringOwnerOutputSchema,
 })

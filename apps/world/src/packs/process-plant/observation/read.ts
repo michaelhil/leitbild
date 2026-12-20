@@ -1,6 +1,6 @@
 import type { IsoTimestamp, ObjectId, Priority } from '../../../core/model/index.ts'
 import type { Observable, Observation } from '../../../core/observation/model.ts'
-import type { PackRuntimeRecordedHistory } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeRecordedHistory } from '../../../simulation/protocol.ts'
 import { energyEnds, type VariablePath } from '../graph/index.ts'
 import { annunciating, colours, expectedAfterGroup, pendingActions, plantAlarmPriority, priorityOrder } from '../ic/alarm-philosophy.ts'
 import { overviewCandidates, overviewKeyValues, plantNowOf, type PlantNow } from '../ic/key-values.ts'
@@ -36,7 +36,7 @@ export interface PlantReadContext {
   readonly recording: PlantRecording
   /** The scene time the Plant stands at. */
   readonly simulationTime: IsoTimestamp
-  readonly history: PackRuntimeRecordedHistory | undefined
+  readonly history: PluginRuntimeRecordedHistory | undefined
 }
 
 /** Since when a discrete value holds, as the scene recorded it: the first sample with its value after the last that differs; unknown beyond the window. */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId } from '../src/core/model/index.ts'
+import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId } from '../src/core/model/index.ts'
 import { emptyCatalogueSymbolAtlas } from '../src/ui/map-runtime/catalogue-symbol-atlas.ts'
 import { mercatorPixels } from '../src/ui/map-runtime/label-placement.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
@@ -126,7 +126,7 @@ describe('operational points as the map draws them', () => {
   const objectOf = (id: string, lon: number, lat: number): OperationalObject => ({
     id: id as ObjectId,
     kind: 'facility',
-    packId: 'fixture' as PackId,
+    pluginId: 'fixture' as PluginId,
     label: id,
     lifecycle: 'active',
     revision: 1,
@@ -144,7 +144,7 @@ describe('operational points as the map draws them', () => {
     highlightedObjectIds: [],
     hiddenObjectCategoryIds: [], alertPalette: 'day' as const,
     placementPoints: [],
-    packFeatures: [],
+    pluginFeatures: [],
     hasNewInfo: object => object.id === 'grid',
     presentationFor: object => ({ categoryId: 'fixture', icon: 'square', color: '#334155', summary: object.label, fields: [], mapLabel: object.label, noteworthyUpdates: true }),
   })

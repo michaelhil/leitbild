@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { PackMapAppearance, PackReferenceDatasetStyle } from '../../core/packs/reference-style.ts'
+import type { PluginMapAppearance, PluginReferenceDatasetStyle } from '../../core/plugins/reference-style.ts'
 import type { MapErrorClaim } from '../map-runtime/types.ts'
 import { watchReferenceBuilds } from './reference-build-recovery.ts'
 import {
@@ -7,10 +7,10 @@ import {
   type DatasetManifestForLayers,
 } from './reference-layer-factory.ts'
 
-// Imperative registration of Pack-styled reference datasets: fetches
-// /map/capabilities.json and adds one vector source plus the Pack's layers for
+// Imperative registration of plugin-styled reference datasets: fetches
+// /map/capabilities.json and adds one vector source plus the plugin's layers for
 // every active style whose dataset the server publishes. Visibility belongs to
-// the Pack layer-group controller; stacking to the caller's `beforeLayerId`.
+// the plugin layer-group controller; stacking to the caller's `beforeLayerId`.
 // Once registered, a dataset follows promotions of its build on the server
 // (`reference-build-recovery.ts`) until the controller is disposed.
 
@@ -57,8 +57,8 @@ const manifestEntryForLayers = (tileset: ReferenceTilesetForController): Dataset
 
 export interface ReferenceDatasetControllerConfig {
   readonly map: MapLibreMap
-  readonly styles: ReadonlyArray<PackReferenceDatasetStyle>
-  readonly appearance: PackMapAppearance
+  readonly styles: ReadonlyArray<PluginReferenceDatasetStyle>
+  readonly appearance: PluginMapAppearance
   /** Evaluated just before the layers are added; null appends them on top. */
   readonly beforeLayerId: () => string | null
   readonly fetchFn?: (input: string) => Promise<Response>
@@ -113,8 +113,8 @@ const referenceTilesetsOf = (manifest: ManifestForController): Map<string, Refer
 const registerOne = (
   map: MapLibreMap,
   tileset: ReferenceTilesetForController,
-  style: PackReferenceDatasetStyle,
-  appearance: PackMapAppearance,
+  style: PluginReferenceDatasetStyle,
+  appearance: PluginMapAppearance,
   beforeLayerId: string | null,
 ): RegisteredReferenceDataset => {
   const built = buildReferenceDatasetLayers(manifestEntryForLayers(tileset), style, appearance)
@@ -133,7 +133,7 @@ const registerOne = (
   }
   for (const layer of built.layers) {
     if (map.getLayer(layer.id)) continue
-    // Pack specs are validated MapLibre JSON; their loose records do not satisfy
+    // Plugin specs are validated MapLibre JSON; their loose records do not satisfy
     // MapLibre's per-type paint unions statically.
     map.addLayer(layer as unknown as Parameters<MapLibreMap['addLayer']>[0], beforeLayerId ?? undefined)
   }
@@ -157,7 +157,7 @@ export const createReferenceDataController = async (
   if (!manifest) return nothingRegistered
 
   const tilesets = referenceTilesetsOf(manifest)
-  const registered: Array<RegisteredReferenceDataset & { readonly style: PackReferenceDatasetStyle }> = []
+  const registered: Array<RegisteredReferenceDataset & { readonly style: PluginReferenceDatasetStyle }> = []
   for (const style of config.styles) {
     const tileset = tilesets.get(style.datasetId)
     if (!tileset) {

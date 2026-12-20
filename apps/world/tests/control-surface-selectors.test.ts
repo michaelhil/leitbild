@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test'
 import { objectIdSchema } from '../src/core/model/index.ts'
-import type { PackCreateObjectType } from '../src/core/packs/protocol.ts'
+import type { PluginCreateObjectType } from '../src/core/plugins/protocol.ts'
 import {
   categoryRowsFor,
   placementCursorFor,
   selectedControllerObjectFor,
 } from '../src/ui/control-surface-selectors.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
-import { createActivePackViews } from '../src/core/packs/active-views.ts'
-import { fixturePack, fixturePackId } from './fixtures/fixture-pack.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
+import { fixturePlugin, fixturePluginId } from './fixtures/fixture-plugin.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
-const fixtureViews = createActivePackViews([fixturePack])
+const fixtureViews = createActivePluginViews([fixturePlugin])
 
 const sceneObjects = () => structuredClone(responseScene.initialObjects)
 
-const fixtureObjects = () => sceneObjects().filter(object => object.packId === fixturePackId)
+const fixtureObjects = () => sceneObjects().filter(object => object.pluginId === fixturePluginId)
 
 describe('control surface selectors', () => {
-  test('builds category rows through the active pack vocabulary', () => {
+  test('builds category rows through the active plugin vocabulary', () => {
     const rows = categoryRowsFor(fixtureObjects(), fixtureViews)
 
     expect(rows.map(row => [row.category.id, row.objects.length, row.createType?.id])).toEqual([
@@ -60,20 +60,20 @@ describe('control surface selectors', () => {
     ])
   })
 
-  test('does not expose unvalidated point-and-click control on assets of a Pack without targeting', () => {
+  test('does not expose unvalidated point-and-click control on assets of a plugin without targeting', () => {
     const objects = sceneObjects()
     const unit = objects.find(object => object.kind === 'mobile_entity')
     const site = objects.find(object => object.id === 'site-north')
     if (!unit || !site) throw new Error('scene fixture missing expected objects')
 
-    expect(fixturePack.targeting).toBeUndefined()
+    expect(fixturePlugin.targeting).toBeUndefined()
     expect(selectedControllerObjectFor(objects, unit.id, fixtureViews, { objects })).toBeNull()
     expect(selectedControllerObjectFor(objects, site.id, fixtureViews, { objects })).toBeNull()
     expect(selectedControllerObjectFor(objects, objectIdSchema.parse('object:missing'), fixtureViews, { objects })).toBeNull()
   })
 
-  test('creates placement cursor data and rejects unknown pack icons visibly', () => {
-    const weatherCreateType = weatherPack.creation?.createObjectTypes.find(type => type.id === 'weather_probe')
+  test('creates placement cursor data and rejects unknown plugin icons visibly', () => {
+    const weatherCreateType = weatherPlugin.creation?.createObjectTypes.find(type => type.id === 'weather_probe')
     if (!weatherCreateType) throw new Error('weather create type missing')
 
     expect(placementCursorFor(weatherCreateType, fixtureViews)).toEqual({
@@ -82,7 +82,7 @@ describe('control surface selectors', () => {
     })
     expect(placementCursorFor(null, fixtureViews)).toBeNull()
 
-    const invalidCreateType: PackCreateObjectType = {
+    const invalidCreateType: PluginCreateObjectType = {
       ...weatherCreateType,
       icon: 'not-a-real-icon',
     }

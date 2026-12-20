@@ -9,13 +9,13 @@ import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.
 import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../src/packs/process-plant/library.ts'
 import { kindDefaultsFile, libraryName, processPlantLibraryRoot } from '../src/packs/process-plant/runtime/kind-defaults.ts'
 import { processPlantReadRecord, readRecordFullText, readRecordText } from '../src/packs/process-plant/read-record.ts'
-import { helperCalls, packSourceScan, renamedHelperUses, unseenDefaults } from '../src/packs/process-plant/read-record-scan.ts'
+import { helperCalls, pluginSourceScan, renamedHelperUses, unseenDefaults } from '../src/packs/process-plant/read-record-scan.ts'
 import { kindDefault, kindDefaultsOf } from '../src/packs/process-plant/runtime/kind-defaults.ts'
 import { compileResolvedProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
 import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
 import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/packs/process-plant/runtime/behaviors/index.ts'
 import { componentInitialValueDefinitions } from '../src/packs/process-plant/runtime/component-initial-values.ts'
-import { worldPacks } from '../src/app-assembly.ts'
+import { worldPlugins } from '../src/app-assembly.ts'
 import type { CompiledScene } from '../src/core/model/compiled-scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { processPlantIdForObject } from '../src/packs/process-plant/model.ts'
@@ -24,19 +24,19 @@ import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fixture'
 
-// The process-plant Pack's generated plant components and read records (src/packs/process-plant/library.ts): the
+// The process-plant plugin's generated plant components and read records (src/packs/process-plant/library.ts): the
 // committed files are a fresh generation, the shared package checks them clean, every number has a source and a
 // class, an LD-01 Plant is described from its artifact and takes nothing from outside it, and a second root of hand
 // parts adds to a generated kind.
 
-const pack = join(import.meta.dir, '../src/packs/process-plant')
+const plugin = join(import.meta.dir, '../src/packs/process-plant')
 /** World's shipped scenes, compiled: the plants they play. */
-const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })))
+const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })))
 /** The shipped scenes with each plant's operating point changed. */
 const withPoint = (change: (point: Record<string, unknown>) => Record<string, unknown>): CompiledScene[] => shipped.map(compiled => ({
   ...compiled,
   initialObjects: compiled.initialObjects.map(object => processPlantIdForObject(object) === null ? object
-    : { ...object, packData: { ...object.packData as object, operatingPoint: change((object.packData as { operatingPoint: Record<string, unknown> }).operatingPoint) } }),
+    : { ...object, pluginData: { ...object.pluginData as object, operatingPoint: change((object.pluginData as { operatingPoint: Record<string, unknown> }).operatingPoint) } }),
 }))
 const cleanups: Array<() => Promise<void>> = []
 const savedArtifact = process.env[ld01UnitArtifactEnv]
@@ -63,9 +63,9 @@ const reference = (loopCount: number, operatingPoint: Record<string, unknown> = 
 describe('the plant library', () => {
   test('the committed files are a fresh generation', () => {
     const files = plantLibraryFiles(shipped)
-    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: pack, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
+    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
     expect(committed).toEqual([...files.keys()])
-    for (const [path, text] of files) expect(readFileSync(join(pack, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
+    for (const [path, text] of files) expect(readFileSync(join(plugin, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
   }, 120_000)
 
   test('it holds one component per registry kind and checks clean in the shared package', () => {
@@ -111,7 +111,7 @@ describe('the plant library', () => {
   test('code defaults come from the source scan, read or not at full power', () => {
     const record = processPlantReadRecord(reference(4))
     const defaults = record.rows.filter(row => row.source === 'code default' || row.source === 'library default')
-    for (const row of defaults) expect(row.sites.filter(site => !site.file.startsWith('library/')).every(site => packSourceScan().helpers.some(found => found.file === site.file && found.line === site.line && found.key === row.key && (found.library === true) === (row.source === 'library default')))).toBe(true)
+    for (const row of defaults) expect(row.sites.filter(site => !site.file.startsWith('library/')).every(site => pluginSourceScan().helpers.some(found => found.file === site.file && found.line === site.line && found.key === row.key && (found.library === true) === (row.source === 'library default')))).toBe(true)
     expect(defaults.some(row => row.read === 'read')).toBe(true)
     // A default in a branch one step at full power does not take is listed, and marked so.
     expect(defaults.find(row => row.key === 'primaryReleaseRadiationLeakingMSvPerH' && row.value === '4')?.read).toBe('not read')
@@ -131,7 +131,7 @@ describe('the plant library', () => {
     const returned = (JSON.parse(run.stdout.toString()) as Array<{ file: string; line: number; kind: string; key: string; value: unknown }>)
       .map(entry => ({ ...entry, value: entry.value !== null && typeof entry.value === 'object' ? Number((entry.value as { number: string }).number) : entry.value }))
     expect(new Set(returned.map(entry => `${entry.file}:${entry.line}`)).size).toBeGreaterThan(40)
-    const scan = packSourceScan()
+    const scan = pluginSourceScan()
     for (const entry of returned) {
       const at = `${entry.file}:${entry.line} ${entry.key} for ${entry.kind}`
       const sites = scan.helpers.filter(site => site.file === entry.file && site.line === entry.line && site.key === entry.key)
@@ -325,9 +325,9 @@ describe('the plant library', () => {
     for (const [handler, held] of shared) expect(held.keys.has((handler as { name: string }).name) ? `${[...held.kinds]} share an inline handler` : 'named').toBe('named')
   })
 
-  test('the Pack\'s helper calls: 146 get their kind from a kind test, guard or handler, 18 by registration, 2 by name, 28 as the only kind with the key, 1 none', () => {
+  test('the plugin\'s helper calls: 146 get their kind from a kind test, guard or handler, 18 by registration, 2 by name, 28 as the only kind with the key, 1 none', () => {
     // A guard on how kinds are found: a change in the tests cannot hide behind the sole-key fallback.
-    const helpers = packSourceScan().helpers
+    const helpers = pluginSourceScan().helpers
     expect((['test', 'registration', 'name', 'sole key', undefined] as const).map(by => helpers.filter(site => site.by === by).length)).toEqual([146, 18, 2, 28, 1])
     for (const site of helpers.filter(found => found.file === 'runtime/behaviors/heat-exchanger-behaviors.ts')) expect(site.by).toBe('test')
   })
@@ -426,7 +426,7 @@ describe('an LD-01 Plant in the plant library', () => {
       expect(row.read).toBe('-')
     }
     expect(record.rows.some(row => row.source === 'code default' || row.source === 'decided in code' || row.source.startsWith('operating point'))).toBe(false)
-    // Its automation is its artifact's: no entry of it is taken for one of the Pack's code.
+    // Its automation is its artifact's: no entry of it is taken for one of the plugin's code.
     const automation = record.rows.filter(row => ['rules', 'operatingModes', 'safetyFunctions'].includes(row.owner))
     expect(automation.length).toBeGreaterThan(0)
     for (const row of automation) expect(row.source).toBe(`automation ${ld01.automation.ref}`)

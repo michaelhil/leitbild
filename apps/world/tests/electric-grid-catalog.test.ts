@@ -86,7 +86,7 @@ describe('Electric Grid definition catalog', () => {
   test('importing the World assembly loads no Grid model data and compiles no model', async () => {
     const loaded = await gridModulesLoadedBy('./src/app-assembly.ts')
     expect(loaded).toContain('definition-refs.ts')
-    expect(loaded).toContain('pack.ts')
+    expect(loaded).toContain('plugin.ts')
     expect(loaded.filter(module => module === 'definitions.ts' || module.startsWith('models/'))).toEqual([])
   })
 

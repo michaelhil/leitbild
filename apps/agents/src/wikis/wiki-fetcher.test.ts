@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { createWikiSource } from './wiki-fetcher.ts'
-import type { WikiSourceBinding } from '../packs/types.ts'
+import type { WikiSourceBinding } from '../plugins/types.ts'
 
 const REVISION = 'a'.repeat(40)
 const BINDING: WikiSourceBinding = {

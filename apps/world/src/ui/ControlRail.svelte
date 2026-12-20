@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { OperationalObject } from '../core/model/index.ts'
   import type { StartingRailView } from '../core/model/index.ts'
-  import type { PackCreateObjectType, PackMapLayerGroup, PackObjectPresentation } from '../core/packs/protocol.ts'
-  import type { PackMapLegend } from '../core/packs/reference-style.ts'
+  import type { PluginCreateObjectType, PluginMapLayerGroup, PluginObjectPresentation } from '../core/plugins/protocol.ts'
+  import type { PluginMapLegend } from '../core/plugins/reference-style.ts'
   import RailLayerGroupSection from './RailLayerGroupSection.svelte'
   import { PanelRightOpen, X } from 'lucide-svelte'
   import CategorySection from './CategorySection.svelte'
@@ -35,12 +35,12 @@
     readonly collapsed: boolean
     readonly categoryRows: ReadonlyArray<CategoryRow>
     readonly railConfig: StartingRailView
-    readonly placementMode: PackCreateObjectType | null
+    readonly placementMode: PluginCreateObjectType | null
     readonly selectedControllerId: string | null
     readonly categoryMapVisibility?: Readonly<Record<string, boolean>>
     readonly deferObjectRows?: boolean
-    readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
-    readonly detailPresentationFor?: (object: OperationalObject) => PackObjectPresentation | Promise<PackObjectPresentation>
+    readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
+    readonly detailPresentationFor?: (object: OperationalObject) => PluginObjectPresentation | Promise<PluginObjectPresentation>
     readonly hasNewInfo: (object: OperationalObject) => boolean
     readonly markSeen: (object: OperationalObject) => void
     readonly selectObject: (object: OperationalObject) => void
@@ -50,13 +50,13 @@
     readonly openProcedureSystem?: (object: OperationalObject) => void
     readonly openProcedureSystemAt?: (object: OperationalObject, summary?: ProcedureRunSummary) => void
     readonly procedureSummariesForObject?: (object: OperationalObject) => ProcedureRunSummaryGroup
-    readonly beginPlacement: (type: PackCreateObjectType) => void
+    readonly beginPlacement: (type: PluginCreateObjectType) => void
     readonly cancelPlacement: () => void
     readonly openStatusModal: () => void
     readonly openSettings: () => void
     readonly toggleCategoryMapVisibility?: (categoryId: string) => void
-    readonly mapLayerGroups?: ReadonlyArray<PackMapLayerGroup>
-    readonly mapLegends?: ReadonlyArray<PackMapLegend>
+    readonly mapLayerGroups?: ReadonlyArray<PluginMapLayerGroup>
+    readonly mapLegends?: ReadonlyArray<PluginMapLegend>
     readonly mapLayerGroupVisibility?: Readonly<Record<string, boolean>>
     readonly onMapLayerGroupToggle?: (groupId: string) => void
     readonly weatherLayerVisible?: boolean | undefined
@@ -214,9 +214,9 @@
   {/each}
 
   {#if surfacePanels.length > 0 || layoutControlsOpen !== undefined}
-    <!-- The one home of the panel toggles: each Pack panel and, in a scene with physical layouts, the layout toolbar.
+    <!-- The one home of the panel toggles: each plugin panel and, in a scene with physical layouts, the layout toolbar.
          It comes before the map layers, whose legends can be long, so the toggles stay within reach. -->
-    <section class="pack-tools">
+    <section class="plugin-tools">
       <h2>Tools</h2>
       {#if layoutControlsOpen !== undefined}
         <button type="button" class:active={layoutControlsOpen} aria-pressed={layoutControlsOpen} onclick={toggleLayoutControls}>
@@ -254,9 +254,9 @@
 </aside>
 
 <style>
-  .pack-tools { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, .25)); }
-  .pack-tools h2 { margin: 0 0 2px; color: var(--text-muted, #64748b); text-transform: uppercase; font-size: 10px; letter-spacing: .06em; }
-  .pack-tools button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 8px; color: inherit; text-align: left; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
-  .pack-tools button:hover { background: rgba(148, 163, 184, .1); }
-  .pack-tools button.active { border-color: rgba(59, 130, 246, .45); background: rgba(59, 130, 246, .1); }
+  .plugin-tools { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, .25)); }
+  .plugin-tools h2 { margin: 0 0 2px; color: var(--text-muted, #64748b); text-transform: uppercase; font-size: 10px; letter-spacing: .06em; }
+  .plugin-tools button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 8px; color: inherit; text-align: left; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
+  .plugin-tools button:hover { background: rgba(148, 163, 184, .1); }
+  .plugin-tools button.active { border-color: rgba(59, 130, 246, .45); background: rgba(59, 130, 246, .1); }
 </style>

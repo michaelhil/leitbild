@@ -4,7 +4,7 @@ import type { RowFont } from './alerts.ts'
 
 // How an alert list's tiles stand (plan v5 W2.2, §2 rule 2: a label is never cut): in the fewest rows of tiles, each
 // tile as wide as that allows, every tile with its label where all fit whole beside their badges, else every one
-// with its Pack's short label.
+// with its plugin's short label.
 // obc-alert-subsystem-counter would cut a label that does not fit with an ellipsis; no layout here lets it.
 
 /** A tile's frame and the gaps inside it (obc-alert-subsystem-counter: 8 px padding, 1 px border, 8 px gap, 4 px label inset), in px. */
@@ -71,7 +71,7 @@ export const worstTiles = (tiles: ReadonlyArray<AlertTile>): ReadonlyArray<Alert
     .map(entry => entry.tile)
 }
 
-/** The chips one row of `width` px holds, the worst first, each by its short label where its Pack declares one; the rest counted. */
+/** The chips one row of `width` px holds, the worst first, each by its short label where its plugin declares one; the rest counted. */
 export const tileStrip = (tiles: ReadonlyArray<AlertTile>, width: number, measure: (text: string, font: RowFont) => number): {
   readonly shown: ReadonlyArray<{ readonly tile: AlertTile; readonly label: string }>; readonly more: ReadonlyArray<AlertTile>
 } => {

@@ -2,14 +2,14 @@ import { z } from 'zod'
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
 import { geoPointFromLonLat, idSchema, type IsoTimestamp, type OperationalObject, type SceneSide } from '../../core/model/index.ts'
 import type { Ref, Settings } from '@shared/components'
-import type { PackSceneKind, PackSceneThing, PackSceneSupport } from '../../core/packs/protocol.ts'
+import type { PluginSceneKind, PluginSceneThing, PluginSceneSupport } from '../../core/plugins/protocol.ts'
 import { configIdSchema, sideIdSchema } from './config-schema.ts'
 import { fieldworkConfigSchema } from './config-validation.ts'
 import { commitIntent } from './engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent } from './engine/intents.ts'
 import { propertyValueSchema } from './engine/model.ts'
 import { audienceOf, readEngineState, transitionObject, type ObjectStamp } from './engine/objects.ts'
-import { fieldworkAdapterId, fieldworkPackId, groupRoleId } from './ids.ts'
+import { fieldworkAdapterId, fieldworkPluginId, groupRoleId } from './ids.ts'
 
 /**
  * The Fieldwork scene codec. A scene's units and calls are made from two
@@ -22,7 +22,7 @@ import { fieldworkAdapterId, fieldworkPackId, groupRoleId } from './ids.ts'
  */
 
 const lonLatSchema = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-90).max(90)])
-const itemBase = { pack: z.literal(fieldworkPackId), id: idSchema, label: z.string().trim().min(1).max(120), side: sideIdSchema.optional(), position: lonLatSchema }
+const itemBase = { plugin: z.literal(fieldworkPluginId), id: idSchema, label: z.string().trim().min(1).max(120), side: sideIdSchema.optional(), position: lonLatSchema }
 
 export const unitItemSchema = z.object({
   ...itemBase,
@@ -71,7 +71,7 @@ const itemWords = ({ group, ...set }: Settings): Record<string, unknown> =>
 /** A unit or a call of a scene as the item the engine creates it from: its own settings, and its kind as its type or
  *  template. Its kind's settings are its type's or its template's (config), not its own. A group is part of the
  *  configuration. */
-const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
+const itemOf = (thing: PluginSceneThing): Record<string, unknown> | undefined => {
   const own = { id: thing.id, label: thing.label, position: thing.at }
   if (thing.as === 'unit') return { type: 'unit', unitType: thing.is, ...own, ...itemWords(thing.set) }
   if (thing.as === 'task') return { type: 'task', template: thing.is, ...own, ...thing.set }
@@ -79,9 +79,9 @@ const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
 }
 
 /** A kind of thing in the configuration's words: its name in the scene, its label, its settings in force. */
-const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.id, label: kind.label, ...kind.inForce }))
+const listed = (kinds: ReadonlyArray<PluginSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.id, label: kind.label, ...kind.inForce }))
 
-export const fieldworkSceneSupport: PackSceneSupport = {
+export const fieldworkSceneSupport: PluginSceneSupport = {
   takes: ['hostility', 'wording'],
   // Its groups are things a role plays; its kinds of unit, call and load are its unit types, task templates and load
   // classes; which sides fight which, and its desk's words, are the scene's.
@@ -119,8 +119,8 @@ export const fieldworkSceneSupport: PackSceneSupport = {
   make: (thing, context) => {
     const raw = itemOf(thing)
     if (raw === undefined) return { objects: [] }
-    const item = itemSchema.parse({ ...raw, pack: fieldworkPackId })
-    const state = authoredState(context.packConfigs[fieldworkPackId], context.objects, context.at, context.sides)
+    const item = itemSchema.parse({ ...raw, plugin: fieldworkPluginId })
+    const state = authoredState(context.pluginConfigs[fieldworkPluginId], context.objects, context.at, context.sides)
     const outcome = commitIntent(state, intentOf(item), authored, [])
     if (!outcome.ok) return rejectCapabilityInput(outcome.reason)
     const transition = outcome.transitions.filter(entry => entry.record.id === item.id).at(-1)

@@ -7,9 +7,9 @@ import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 
 // W0.5 (UX audit H1, H2): a default's values view holds a lead request, never refs fixed as it opened. Each sample reads
-// the Pack's lead again (an object's mode-aware lead read; an element's declared lead, and once it has been stopped
+// the plugin's lead again (an object's mode-aware lead read; an element's declared lead, and once it has been stopped
 // what verifies the stop first, D-E) into the rows the view reserved, so a display opened at power leads with the
-// trip's readings within one sample and nothing else in it moves. The fixture Pack, which World knows nothing of,
+// trip's readings within one sample and nothing else in it moves. The fixture plugin, which World knows nothing of,
 // stands in for a Plant: a "trip" changes its lead read and sets the command its engine's stop is declared by.
 
 const ref = (signal: string) => `unit-one#${signal}`
@@ -69,7 +69,7 @@ const shown = (view: VignetteView): ReadonlyArray<string> => {
 const rowsOf = (view: VignetteView) => view.sections.map(section => `${section.kind} ${section.rows}`)
 
 describe('a default holds a lead request, read again each sample (W0.5)', () => {
-  test('an object default: its state names the request and the rows it reserves, never refs; each sample leads as the Pack does now', async () => {
+  test('an object default: its state names the request and the rows it reserves, never refs; each sample leads as the plugin does now', async () => {
     const { state, view } = await opened('unit-one')
     // Its own state (status) is a chip, so its lead is the engine's two and its speed: three rows reserved.
     expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit-one' }, zones: true, rows: 3 + zoneRows({ zones: true }) })

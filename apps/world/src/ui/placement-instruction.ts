@@ -1,7 +1,7 @@
-import type { PackCreateObjectType } from '../core/packs/protocol.ts'
+import type { PluginCreateObjectType } from '../core/plugins/protocol.ts'
 
 /** Transient guidance belongs to the active placement, never to command history. */
-export const placementInstruction = (mode: PackCreateObjectType | null, pointCount: number): string => {
+export const placementInstruction = (mode: PluginCreateObjectType | null, pointCount: number): string => {
   if (mode === null) return ''
   const label = mode.label.toLowerCase(), kind = mode.placementKind ?? 'point'
   if (kind === 'route') return `Click ${pointCount === 0 ? 'start' : 'end'} point for new ${label}`

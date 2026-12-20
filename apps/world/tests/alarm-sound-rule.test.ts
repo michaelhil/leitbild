@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema, type AlertState, type Priority } from '../src/core/model/alerts.ts'
-import type { ObjectId, PackId } from '../src/core/model/ids.ts'
+import type { ObjectId, PluginId } from '../src/core/model/ids.ts'
 import type { IsoTimestamp } from '../src/core/model/time.ts'
 import { ANNUNCIATION_WAIT_MS, audible, mayBeAudible, occurrenceKey, returnedOccurrences, ringingBack, type AnnunciatedFact } from '../src/features/displays/alerts/audible.ts'
 import { alertRows, type AlertObject, type AlertRow } from '../src/features/displays/alerts/rows.ts'
@@ -17,7 +17,7 @@ const alert = (id: string, priority: Priority | null, facets: Partial<AlertState
   raisedAt: at(0), acknowledged: false, clock: 'simulation', ...(priority === null ? {} : { priority }), ...facets,
 })
 const rowsOf = (...alerts: ReadonlyArray<AlertState>): ReadonlyArray<AlertRow> =>
-  alertRows([{ id: 'unit-1' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active', alerts } satisfies AlertObject], () => ({ label: 'Unit 1', categoryId: 'unit' }))
+  alertRows([{ id: 'unit-1' as ObjectId, pluginId: 'plant' as PluginId, lifecycle: 'active', alerts } satisfies AlertObject], () => ({ label: 'Unit 1', categoryId: 'unit' }))
 /** The sample's word on every row: none expected unless named. */
 const facts = (rows: ReadonlyArray<AlertRow>, expected: ReadonlyArray<string> = []): ReadonlyMap<string, AnnunciatedFact> =>
   new Map(rows.map(row => [row.key, { raisedAt: row.alert.raisedAt, expected: expected.includes(row.alert.id) }]))

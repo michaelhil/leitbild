@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { procedureDocumentSchema, type ActorId, type CommandId, type IsoTimestamp, type ProcedureDocument, type ProcedureRunState } from '../src/core/model/index.ts'
 import type { ProcedureCriterionStatus } from '../src/core/model/procedure-criteria.ts'
-import { parseProcedureTagValue, type ProcedureCsfEvaluation, type ProcedureObservationPort, type ProcedureTagValue } from '../src/features/procedures/pack-observations.ts'
+import { parseProcedureTagValue, type ProcedureCsfEvaluation, type ProcedureObservationPort, type ProcedureTagValue } from '../src/features/procedures/plugin-observations.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { composeProcedureRunView, composeProcedureRunReadView, composeProcedureStepView, projectProcedureStepGuidance, procedureStepReadViewSchema, procedureRunReadViewSchema, procedureStepNotFoundCode, type ProcedureStepViewPorts } from '../src/features/procedures/step-view.ts'
 import { readProcedureChecks } from '../src/features/procedures/checks-view.ts'
@@ -65,7 +65,7 @@ const value = (tagId: string, formatted: string, extra: Partial<ProcedureTagValu
 const csf = (id: string, status: ProcedureCsfEvaluation['status'], extra: Partial<ProcedureCsfEvaluation> = {}): ProcedureCsfEvaluation =>
   ({ id, label: id, status, signalCount: 0, signals: [], qualification: 'reference-model-criteria', ...extra })
 
-// Test-only ports: a plant clock and Pack answers per tag.
+// Test-only ports: a plant clock and plugin answers per tag.
 const ports = (config: {
   readonly reads?: Readonly<Record<string, ProcedureTagValue | Error | 'missing'>>
   readonly csfs?: ReadonlyMap<string, ProcedureCsfEvaluation> | Error
@@ -161,7 +161,7 @@ describe('current procedure checks', () => {
     ])
   })
 
-  test('uses the exact declared Pack observation and ages its own evidence timestamp', async () => {
+  test('uses the exact declared plugin observation and ages its own evidence timestamp', async () => {
     const observation = { capabilityId: 'world.test.check.evaluate', input: { condition: 'exact' }, source: 'owner.md#check', maxAgeSeconds: 2 }
     const observed = { ...doc, steps: [{ ...doc.steps[0]!, decisions: [{ branchIndex: 0, observation }] }] }
     const calls: unknown[] = []
@@ -214,7 +214,7 @@ describe('current procedure checks', () => {
 })
 
 describe('procedure step view', () => {
-  test('a canonical current-state read includes the complete stored current step without acquiring Pack observations', () => {
+  test('a canonical current-state read includes the complete stored current step without acquiring plugin observations', () => {
     const calls: string[] = [], comment = 'Current human note — keep every word. '.repeat(30)
     const state = { stepId: 'verify-reactor-trip', assessment: 'unknown' as const, favorite: true, comment,
       updatedAt: plantTime, updatedBy: 'actor:person:operator' as ActorId }
@@ -313,7 +313,7 @@ describe('procedure step view', () => {
     expect(view.tags![0]!.reading).toMatchObject({ note: 'Writable command or demand; use response feedback to confirm equipment state.' })
   })
 
-  test('current Pack facts remain complete while the static query definition is focused and discoverable', async () => {
+  test('current plugin facts remain complete while the static query definition is focused and discoverable', async () => {
     const doc = document('csfs-monitored: []')
     const authored = { capabilityId: 'world.test.observe', input: { condition: { exact: 'authored-query-tree' } }, source: 'owner.md#criteria', maxAgeSeconds: 2 }
     const nativeFacts = { status: 'challenged', targetObjectId: 'unit-2', simulationTime: plantTime,

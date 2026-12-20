@@ -1,11 +1,11 @@
 import type { CompiledScene, IsoTimestamp, SimulationClockState } from '../core/model/index.ts'
-import type { WorldPackView } from '../core/packs/protocol.ts'
+import type { WorldPluginView } from '../core/plugins/protocol.ts'
 import { simulationTimeAt as interpolate } from '../core/model/time.ts'
 
-export const sceneUsesSimulationTime = (scene: CompiledScene | null, packs: ReadonlyArray<WorldPackView>): boolean =>
-  !!scene && ((scene.timeline?.cues.length ?? 0) > 0 || packs.some(pack => {
-    const runtimeId = scene.packRuntimes[pack.descriptor.id] ?? pack.runtime?.defaultRuntimeId
-    return pack.runtime?.runtimes.some(runtime => runtime.id === runtimeId && runtime.clock === 'simulation') ?? false
+export const sceneUsesSimulationTime = (scene: CompiledScene | null, plugins: ReadonlyArray<WorldPluginView>): boolean =>
+  !!scene && ((scene.timeline?.cues.length ?? 0) > 0 || plugins.some(plugin => {
+    const runtimeId = scene.pluginRuntimes[plugin.descriptor.id] ?? plugin.runtime?.defaultRuntimeId
+    return plugin.runtime?.runtimes.some(runtime => runtime.id === runtimeId && runtime.clock === 'simulation') ?? false
   }))
 
 export const simulationTimeAt = (

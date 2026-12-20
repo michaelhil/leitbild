@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { isoTimestampSchema, type SceneId } from '../src/core/model/index.ts'
 import { evaluateProcedureCsfs, readProcedureCatalog, readProcedureDocument, readProcedureRuns, readProcedureTagValue, readProcedureSourceEvidence, validateProcedureTags } from '../src/ui/procedures/procedure-client.ts'
 import { driveProcedureRun } from '../src/ui/procedures/procedure-client.ts'
-import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
-import type { PackProcedureContribution } from '../src/core/packs/protocol.ts'
+import { processPlantPluginView } from '../src/packs/process-plant/ui-plugin.ts'
+import type { PluginProcedureContribution } from '../src/core/plugins/protocol.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { createProcessPlantRuntimePerformance } from '../src/packs/process-plant/runtime-instance.ts'
@@ -17,7 +17,7 @@ const originalFetch = globalThis.fetch
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
 
 configureActiveWorkspace(workspaceId)
-const provider = processPlantPackView.procedures
+const provider = processPlantPluginView.procedures
 
 afterEach(() => {
   globalThis.fetch = originalFetch
@@ -51,7 +51,7 @@ describe('procedure client', () => {
 
   test('uses a non-process provider and shows a CSF colour only by declared criteria', async () => {
     const queries: string[] = []
-    const independent: PackProcedureContribution = {
+    const independent: PluginProcedureContribution = {
       scopeIdForObject: object => String(object.id),
       signalReadQuery: (resource, tags) => ({ capabilityId: 'world.example.observations.read', input: { resource, measurements: tags.map(tag => tag.id) } }),
       tagValidationQuery: (resource, tags) => ({ capabilityId: 'world.example.references.validate', input: { resource, references: tags.map(tag => tag.id) } }),
@@ -169,7 +169,7 @@ describe('procedure client', () => {
     }
   })
 
-  test('real parsed E-0 document tags cross the client and strict Pack boundary without document metadata', async () => {
+  test('real parsed E-0 document tags cross the client and strict plugin boundary without document metadata', async () => {
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'parsed-procedure' }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const plants = new Map([[plant.id, { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }]])
@@ -181,7 +181,7 @@ describe('procedure client', () => {
         sourceUrl: 'https://example.test/frozen/E-0.md', rawMarkdown })
       const original = JSON.stringify(parsed)
       const requests: Array<{ plantId: string; tags: Record<string, unknown>[] }> = []
-      // Test-only HTTP transport uses the actual document decoder and Pack
+      // Test-only HTTP transport uses the actual document decoder and plugin
       // query handler, including its strict input schema and real signal model.
       globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
         const url = String(input)
@@ -207,7 +207,7 @@ describe('procedure client', () => {
       expect([...validation.values()].some(row => row.warnings.some(warning => warning.startsWith('Declared procedure range')))).toBe(true)
       expect(JSON.stringify(document)).toBe(original)
       expect(JSON.stringify(parsed)).toBe(original)
-      // Directly forwarding an AST still fails: do not weaken the Pack schema.
+      // Directly forwarding an AST still fails: do not weaken the plugin schema.
       expect(() => answerProcessPlantQuery({ request: { capabilityId: 'world.process-plant.procedure-tags.validate',
         input: { plantId: plant.id, tags: document.tags } }, plants, objects: new Map() })).toThrow('annotations')
     }
@@ -221,7 +221,7 @@ describe('procedure client', () => {
     const requests: unknown[] = []
     const responses: SignalRow[] = []
     const acquiredAt = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')
-    // Test-only transport delegates to the real Pack query; the browser receives
+    // Test-only transport delegates to the real plugin query; the browser receives
     // exactly the serialized result exposed through the Capability to Agents.
     globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       const body = JSON.parse(String(init?.body)) as { input: unknown }

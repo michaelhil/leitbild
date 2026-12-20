@@ -79,7 +79,7 @@ describe('T06: the view and the sample read only what the state names', () => {
     const queries: Array<Record<string, unknown>> = []
     const at = (time: string) => ({ simulationTime: `2026-01-01T${time}.000Z`, observedAt: `2026-01-01T${time}.000Z` })
     const runtime = {
-      id: 'scene-stub', snapshot: () => ({ objects: [], clock: undefined }), packs: () => [], observations: () => scene.port,
+      id: 'scene-stub', snapshot: () => ({ objects: [], clock: undefined }), plugins: () => [], observations: () => scene.port,
       recordedSeriesSamples: (query: Record<string, unknown>) => { queries.push(query); return [{ ...at('00:11:00'), value: 2 }, { ...at('00:09:20'), value: 1 }] },
     }
     const stubbed = await displaySceneOf({ get: () => runtime, loadedCompiledScene: () => ({ connections: [] }) } as never, runtime as never, person)
@@ -152,7 +152,7 @@ describe('the person routes and the Assistant\'s Capability', () => {
     expect((await route('view', { state: '{"refs":["unit-one#speed"]}' })).status).toBe(400)
     expect((await route('sample', { refs: ['unit-one#speed'] })).status).toBe(400)
     expect((await route('default', { subject: 'unit-one' }, 'ai')).body.error.code).toBe('display_route_for_people')
-    expect((await route('default', { subject: 'fixture' })).body.error.code).toBe('pack_is_not_an_object')
+    expect((await route('default', { subject: 'fixture' })).body.error.code).toBe('plugin_is_not_an_object')
   })
 
   test('a display reads the scene its scene was loaded with, never the stored file again, and not a reloaded scene\'s', async () => {

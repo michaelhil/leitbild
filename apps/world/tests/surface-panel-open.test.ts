@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { objectIdSchema } from '../src/core/model/index.ts'
-import type { PackSurfacePanelContribution } from '../src/core/packs/protocol.ts'
-import { loadUiPack } from '../src/ui/pack-loader.ts'
+import type { PluginSurfacePanelContribution } from '../src/core/plugins/protocol.ts'
+import { loadUiPlugin } from '../src/ui/plugin-loader.ts'
 import { armedPanelStays, openPanelDeclaring, surfacePanelIsOpen, surfacePanelsOffered, type MapTargeting } from '../src/ui/surface-panel-interaction.ts'
 
-const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PackSurfacePanelContribution, 'mapTargets'> = {}): PackSurfacePanelContribution => ({
+const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PluginSurfacePanelContribution, 'mapTargets'> = {}): PluginSurfacePanelContribution => ({
   id,
   label: id,
   defaultOpen,
@@ -13,7 +13,7 @@ const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PackSurfacePanelC
   ...hooks,
 })
 
-describe('the Pack panels a page offers', () => {
+describe('the plugin panels a page offers', () => {
   const panels = [panelOf('grid.operations', true), panelOf('orders.targets', true, { mapTargets: true }), panelOf('notes.list', false)]
   test('the scene page offers every panel, the map alone none', () => {
     expect(surfacePanelsOffered(panels, { mapAlone: false, operatedScreen: false })).toBe(panels)
@@ -55,9 +55,9 @@ describe('surface panel open state', () => {
     expect(openPanelDeclaring(panels, panel => surfacePanelIsOpen(panel, { 'a.board': false }), 'mapTargets')).toBeNull()
   })
 
-  test('the Packs whose panel is their working surface open it by default', async () => {
-    for (const packId of ['fieldwork', 'situation-monitor', 'electric-grid']) {
-      const view = await loadUiPack(packId)
+  test('the plugins whose panel is their working surface open it by default', async () => {
+    for (const pluginId of ['fieldwork', 'situation-monitor', 'electric-grid']) {
+      const view = await loadUiPlugin(pluginId)
       const panels = view.ui?.surfacePanels ?? []
       expect(panels.length).toBeGreaterThan(0)
       for (const panel of panels) expect(surfacePanelIsOpen(panel, {})).toBe(panel.defaultOpen)

@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import type { PhysicalLayerEntry } from './layer.ts'
 import type { PhysicalCameraPose, PhysicalProjectedPoint, PhysicalProjectedPointVisitor, PhysicalSceneHit, PhysicalSceneHighlight, PhysicalScenePalette, PhysicalSceneSurface, PhysicalViewportFitOptions } from './types.ts'
 import type { Vector3 } from './math.ts'

@@ -1,5 +1,5 @@
 import type { IsoTimestamp, ObjectId, OperationalObject, Provenance } from '../../../core/model/index.ts'
-import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
 import { processPlantIdForObject } from '../model.ts'
 import { processPlantProjectionKey, projectedProcessPlantUnit } from '../projection.ts'
@@ -45,8 +45,8 @@ export const processPlantProjectionEvents = (config: {
   readonly provenance: Provenance
   readonly connectedPlantIds?: ReadonlySet<string>
   readonly unavailable?: ReadonlyMap<string, { readonly reason: string }>
-}): ReadonlyArray<PackRuntimeEvent> => {
-  const events: PackRuntimeEvent[] = []
+}): ReadonlyArray<PluginRuntimeEvent> => {
+  const events: PluginRuntimeEvent[] = []
   for (const object of config.objectsById.values()) {
     const plantId = processPlantIdForObject(object)
     if (plantId === null) continue

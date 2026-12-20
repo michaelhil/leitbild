@@ -9,11 +9,11 @@ const render = (content: string) =>
   })
 test('wiki renders safe source links, relative navigation and exact heading anchors', () => {
   const html = render(
-    '# Packs\n\n[World](../index.md) [Code](source:apps/world/src/packs/process-plant/pack.ts#L10)\n\n## More\nText',
+    '# Plugins\n\n[World](../index.md) [Code](source:apps/world/src/packs/process-plant/plugin.ts#L10)\n\n## More\nText',
   )
   expect(html).toContain('path=world%2Findex.md')
   expect(html).toContain(
-    'data-source="apps/world/src/packs/process-plant/pack.ts#L10"',
+    'data-source="apps/world/src/packs/process-plant/plugin.ts#L10"',
   )
   expect(html).toContain('id="more"')
 })

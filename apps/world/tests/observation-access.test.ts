@@ -10,12 +10,12 @@ import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { fixtureObservationIds, fixturePack } from './fixtures/fixture-pack.ts'
+import { fixtureObservationIds, fixturePlugin } from './fixtures/fixture-plugin.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { compileWithRolePacks, createRoleSceneRegistry, createRoleSceneWorkspaces, sidedNames, sidedScene } from './fixtures/role-scenes.ts'
+import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import { compileWithRolePlugins, createRoleSceneRegistry, createRoleSceneWorkspaces, sidedNames, sidedScene } from './fixtures/role-scenes.ts'
 
-// T25 (public half) and T06 for the observation port (plan v3.1 Appendix F, R10): a Pack's observation
+// T25 (public half) and T06 for the observation port (plan v3.1 Appendix F, R10): a plugin's observation
 // Capabilities are World's own, never in a catalog or on the public path, and World reads them only as the
 // original caller, so that caller's role and picture apply.
 
@@ -65,7 +65,7 @@ describe('T25: observation Capabilities are World\'s own', () => {
 })
 
 describe('the observation port', () => {
-  test('reads declarations, values and topology as the caller; warm calls come back unchanged from the Pack', async () => {
+  test('reads declarations, values and topology as the caller; warm calls come back unchanged from the plugin', async () => {
     const scene = await (await roleRegistry()).create({ preparedId: 'open-scene' })
     const port = scene.observations(person)
     const [declared, task, missing] = await port.declarations([unitOne, objectIdSchema.parse('task-one'), objectIdSchema.parse('none')])
@@ -99,7 +99,7 @@ describe('T06: the port reads only what its caller may', () => {
     expect(codeOf(await scene.observations(ai).topology(unitOne))).toBe('ai_role_scene_unsupported')
   })
 
-  test('a side view reads observations only of role-aware Packs, and those answer within its picture', async () => {
+  test('a side view reads observations only of role-aware plugins, and those answer within its picture', async () => {
     const nonce = crypto.randomUUID().slice(0, 8)
     const names = sidedNames(nonce)
     const red: Actor = { id: 'actor:human:red' as ActorId, label: 'Red lead', role: 'operator', roleIds: ['red-lead'] }
@@ -107,14 +107,14 @@ describe('T06: the port reads only what its caller may', () => {
     // Role-aware: the red lead reads its own unit.
     const aware = await (await roleRegistry([sidedScene(nonce)])).create({ preparedId: 'sided-scene' })
     expect((await aware.observations(red).declarations([redUnit]))[0]).toMatchObject({ objectId: redUnit })
-    // The same scene on a Pack that never accepted the role obligations: refused before it reaches the Pack.
+    // The same scene on a plugin that never accepted the role obligations: refused before it reaches the plugin.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-side-'))
     const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: [fixturePack] }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: [fixturePlugin] }),
       preparedScenes: [sidedScene(nonce)],
-      compileScene: stored => compileWithRolePacks(stored),
-      runtimeAdapters: [createFixturePackRuntimeAdapter()],
+      compileScene: stored => compileWithRolePlugins(stored),
+      runtimeAdapters: [createFixturePluginRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const unaware: SceneRuntime = await registry.create({ preparedId: 'sided-scene' })

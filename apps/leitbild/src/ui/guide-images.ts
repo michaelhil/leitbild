@@ -28,8 +28,8 @@ import guideProposals720 from './assets/guide/guide-proposals-720.webp'
 import guideProposals1200 from './assets/guide/guide-proposals-1200.webp'
 import guideInspect720 from './assets/guide/guide-inspect-720.webp'
 import guideInspect1200 from './assets/guide/guide-inspect-1200.webp'
-import guidePacks720 from './assets/guide/guide-packs-720.webp'
-import guidePacks1200 from './assets/guide/guide-packs-1200.webp'
+import guidePlugins720 from './assets/guide/guide-plugins-720.webp'
+import guidePlugins1200 from './assets/guide/guide-plugins-1200.webp'
 import guideWiki720 from './assets/guide/guide-wiki-720.webp'
 import guideWiki1200 from './assets/guide/guide-wiki-1200.webp'
 import discovery from './assets/guide/discovery.svg'
@@ -55,7 +55,7 @@ export const GUIDE_SHOTS: Readonly<Record<GuideShotId, GuideShotSources>> = {
   'guide-agents': { small: guideAgents720, large: guideAgents1200 },
   'guide-proposals': { small: guideProposals720, large: guideProposals1200 },
   'guide-inspect': { small: guideInspect720, large: guideInspect1200 },
-  'guide-packs': { small: guidePacks720, large: guidePacks1200 },
+  'guide-plugins': { small: guidePlugins720, large: guidePlugins1200 },
   'guide-wiki': { small: guideWiki720, large: guideWiki1200 },
 }
 

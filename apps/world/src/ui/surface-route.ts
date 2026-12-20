@@ -14,7 +14,7 @@ import { ASSET_CAPTION, DASHBOARD_CAPTION, DASHBOARD_TITLE, type DeckEntry } fro
 // offers `map:scene` itself as a screen's "Map" and knows that string and
 // `display:dashboard` as the two that name no object. There are four:
 //
-//   map:scene                 the scene's map alone: no rail, dock or Pack panels
+//   map:scene                 the scene's map alone: no rail, dock or plugin panels
 //   display:<objectId>      that observed asset's overview display
 //   display:dashboard       the scene's dashboard
 //   procedures:<objectId>   that unit's procedure window
@@ -78,9 +78,9 @@ export const surfaceRouteQuery = (route: SurfaceRoute): Readonly<Record<string, 
 /** What the joined scene offers for one object. */
 export interface SurfaceSubject {
   readonly label: string
-  /** World opens an overview display of it: its Pack declares observations. */
+  /** World opens an overview display of it: its plugin declares observations. */
   readonly hasOverview: boolean
-  /** A Pack runs procedures for it. */
+  /** A plugin runs procedures for it. */
   readonly runsProcedures: boolean
 }
 

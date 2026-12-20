@@ -1,5 +1,5 @@
-import type { PackPhysicalScene, PhysicalSceneObject } from '../../../../core/packs/scene.ts'
-import type { PhysicalPlanDrawing, PhysicalPlanPrimitive } from '../../../../core/packs/plan-drawing.ts'
+import type { PluginPhysicalScene, PhysicalSceneObject } from '../../../../core/plugins/scene.ts'
+import type { PhysicalPlanDrawing, PhysicalPlanPrimitive } from '../../../../core/plugins/plan-drawing.ts'
 import { elementWorld, type Source as ArchitectureSource, type V3 } from '../architecture/source.ts'
 import { routePhysicalConnection, validatePhysicalConnectionRoute, type PhysicalRoutedPath, type PhysicalRouteRequest } from './route.ts'
 import { roundedPhysicalRouteSamples } from './round.ts'
@@ -114,7 +114,7 @@ export const compilePhysicalRoutes = (source: Source, objects: ReadonlyArray<Phy
   })
 }
 
-export const appendPhysicalRouteDrawing = (scene: PackPhysicalScene, drawing: PhysicalPlanDrawing, routes: ReadonlyArray<CompiledPhysicalRoute>): PhysicalPlanDrawing => ({ views: drawing.views.map(view => {
+export const appendPhysicalRouteDrawing = (scene: PluginPhysicalScene, drawing: PhysicalPlanDrawing, routes: ReadonlyArray<CompiledPhysicalRoute>): PhysicalPlanDrawing => ({ views: drawing.views.map(view => {
   const floor = scene.levels.find(floor => floor.id === view.levelId)!, primitives: PhysicalPlanPrimitive[] = []
   for (const route of routes) {
     const volume = route.object.levelId === 'site' ? { low: -Infinity, high: Infinity } : route.object.inspectionLevels!.find(volume => volume.levelId === view.levelId); if (!volume) continue

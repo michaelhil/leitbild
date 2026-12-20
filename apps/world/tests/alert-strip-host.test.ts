@@ -53,7 +53,7 @@ describe('the main-app alarm strip', () => {
     }
     // "open ›" opens the unit's display with the group's first-out selected, through the page that opens displays.
     expect(strip[0]).toContain('onclick={() => opens(firstOut)}>open ›</button>')
-    // D7 default (D-21): the Assistant may acknowledge where a Pack lets it; only a Pack that records the actor says so.
-    expect(strip[0]).toContain('The Assistant may acknowledge alarms where a Pack lets it; a row says "acknowledged by Assistant" where its Pack records who acknowledged.')
+    // D7 default (D-21): the Assistant may acknowledge where a plugin lets it; only a plugin that records the actor says so.
+    expect(strip[0]).toContain('The Assistant may acknowledge alarms where a plugin lets it; a row says "acknowledged by Assistant" where its plugin records who acknowledged.')
   })
 })

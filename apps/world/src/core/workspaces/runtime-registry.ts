@@ -2,7 +2,7 @@ import { RESERVED_WORKSPACE, type WorkspaceId } from '@leitbild/contracts'
 import type { GuidePromptEvidenceReader } from '../guides/prompt-evidence.ts'
 import { createOperationScope, createStorageBudget } from '@leitbild/module-runtime'
 import type { ProcedureSourceService } from '../../features/procedures/source.ts'
-import type { PackRuntimeAdapter, PackWorkspaceCapability } from '../../simulation/protocol.ts'
+import type { PluginRuntimeAdapter, PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import type { CompiledScene } from '../model/index.ts'
 import type { SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { createSceneRegistry,type SceneRegistry } from '../scenes/registry.ts'
@@ -54,8 +54,8 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   /** The prepared scenes (src/scenes), as stored. */
   readonly preparedScenes: ReadonlyArray<StoredScene>
   readonly compileScene: (stored: StoredScene) => Promise<CompiledScene>
-  readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
-  readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
+  readonly runtimeAdapters: ReadonlyArray<PluginRuntimeAdapter>
+  readonly workspaceCapabilities?: ReadonlyArray<PluginWorkspaceCapability>
   readonly idleRuntimeCloseDelayMs?: number
   readonly procedureSourceService?: ProcedureSourceService
   readonly maxLoadedWorkspaces?: number

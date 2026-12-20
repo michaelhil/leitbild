@@ -1,6 +1,6 @@
 import type { AgentsWorkspaceRuntime } from '../../workspace-runtime.ts'
 import { SYSTEM_SENDER_ID } from '../types/constants.ts'
-import { owningPackFor } from '../types/tool-pack.ts'
+import { owningPluginFor } from '../types/tool-plugin.ts'
 import { resolveWorkspaceDefaultModel } from '../workspaces/seed-workspace.ts'
 import { DEFAULT_MODEL_ID, DEFAULT_REASONING_EFFORT } from '../../llm/models/catalog.ts'
 import type { RoomDefinition, PromptDeckEntry } from './room-definition-catalog.ts'
@@ -15,13 +15,13 @@ export interface StartedRoomDefinition {
   readonly agents: ReadonlyArray<{ readonly id: string; readonly name: string }>
 }
 
-const requireKnownPacks = (
+const requireKnownPlugins = (
   system: AgentsWorkspaceRuntime,
   requested: ReadonlyArray<string>,
 ): ReadonlyArray<string> => {
-  const known = new Set(system.packCatalog.list().map(pack => pack.id))
+  const known = new Set(system.pluginCatalog.list().map(plugin => plugin.id))
   const missing = requested.filter(id => !known.has(id))
-  if (missing.length > 0) throw new Error(`Required Packs are unavailable: ${missing.join(', ')}`)
+  if (missing.length > 0) throw new Error(`Required plugins are unavailable: ${missing.join(', ')}`)
   return [...new Set(requested)]
 }
 
@@ -35,15 +35,15 @@ const uniqueAgentName = (system: AgentsWorkspaceRuntime, requested: string): str
 const validateAgentTools = (
   system: AgentsWorkspaceRuntime,
   definition: RoomDefinition,
-  activePacks: ReadonlySet<string>,
+  activePlugins: ReadonlySet<string>,
 ): void => {
   for (const agent of definition.room.agents) {
     for (const toolName of agent.tools) {
       const entry = system.toolRegistry.getEntry(toolName)
       if (entry === undefined) throw new Error(`Agent "${agent.name}" selects unavailable tool "${toolName}"`)
-      const owningPack = owningPackFor(entry)
-      if (owningPack !== undefined && !activePacks.has(owningPack)) {
-        throw new Error(`Agent "${agent.name}" selects tool "${toolName}" from inactive Pack "${owningPack}"`)
+      const owningPlugin = owningPluginFor(entry)
+      if (owningPlugin !== undefined && !activePlugins.has(owningPlugin)) {
+        throw new Error(`Agent "${agent.name}" selects tool "${toolName}" from inactive plugin "${owningPlugin}"`)
       }
     }
   }
@@ -52,14 +52,14 @@ const validateAgentTools = (
 const validateAgentSkills = (
   system: AgentsWorkspaceRuntime,
   definition: RoomDefinition,
-  activePacks: ReadonlySet<string>,
+  activePlugins: ReadonlySet<string>,
 ): void => {
   for (const agent of definition.room.agents) {
     for (const skillName of agent.skills) {
       const skill = system.skillStore.get(skillName)
       if (skill === undefined) throw new Error(`Agent "${agent.name}" selects unavailable Skill "${skillName}"`)
-      if (skill.pack !== undefined && !activePacks.has(skill.pack)) {
-        throw new Error(`Agent "${agent.name}" selects Skill "${skillName}" from inactive Pack "${skill.pack}"`)
+      if (skill.plugin !== undefined && !activePlugins.has(skill.plugin)) {
+        throw new Error(`Agent "${agent.name}" selects Skill "${skillName}" from inactive plugin "${skill.plugin}"`)
       }
     }
   }
@@ -76,7 +76,7 @@ export const startRoomDefinition = async (
   if (!revision || revision.definitionId !== definitionId) throw new Error(`Unknown Room Definition Revision "${revisionId}"`)
   const definition = revision.document
   validateRoomDefinition(system, definition)
-  const activePacks = definition.room.packs
+  const activePlugins = definition.room.plugins
   const human = system.team.listByKind('human').find(agent => agent.name === 'You')
     ?? system.team.listByKind('human')[0]
   if (!human) throw new Error('This Workspace has no human agent')
@@ -90,7 +90,7 @@ export const startRoomDefinition = async (
   })).value
   const createdAgents: Array<{ id: string; name: string }> = []
   try {
-    room.setActivePacks(activePacks)
+    room.setActivePlugins(activePlugins)
     room.setDeliveryMode(definition.room.deliveryMode)
     await system.addAgentToRoom(human.id, room.profile.id, 'demo')
     const defaultModel = resolveWorkspaceDefaultModel(system)
@@ -133,9 +133,9 @@ export const startRoomDefinition = async (
 }
 
 export const validateRoomDefinition = (system: AgentsWorkspaceRuntime, definition: RoomDefinition): void => {
-  const activePacks = requireKnownPacks(system, definition.room.packs)
-  validateAgentTools(system, definition, new Set(activePacks))
-  validateAgentSkills(system, definition, new Set(activePacks))
+  const activePlugins = requireKnownPlugins(system, definition.room.plugins)
+  validateAgentTools(system, definition, new Set(activePlugins))
+  validateAgentSkills(system, definition, new Set(activePlugins))
   for (const entry of definition.deck.entries) {
     if (entry.action.kind === 'start-script' && !system.scriptStore.get(entry.action.scriptName)) {
       throw new Error(`Prompt Deck entry ${entry.id} selects unavailable script ${entry.action.scriptName}`)

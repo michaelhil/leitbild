@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
-import type { PackProcedureTagValidation } from '../src/core/packs/protocol.ts'
+import type { PluginProcedureTagValidation } from '../src/core/plugins/protocol.ts'
 import {
   answerProcessPlantQuery,
   compileProcessPlant,
@@ -62,8 +62,8 @@ describe('procedure tags validated against a Plant', () => {
   const validated = ask('world.process-plant.procedure-tags.validate', {
     plantId: system.plant.id,
     tags: [{ id: 'PT-455' }, { id: 'NIS-PR-AVG' }, { id: 'TRIP-BKR-A' }, { id: 'DG-A' }, { id: 'SI-SIG' }, { id: 'PORV-456A' }],
-  }) as { readonly tags: ReadonlyArray<PackProcedureTagValidation> }
-  const row = (id: string): PackProcedureTagValidation => validated.tags.find(tag => tag.id === id)!
+  }) as { readonly tags: ReadonlyArray<PluginProcedureTagValidation> }
+  const row = (id: string): PluginProcedureTagValidation => validated.tags.find(tag => tag.id === id)!
 
   test('name the component each resolved tag is measured on, and none for a tag the model lacks', () => {
     expect(validated.tags.map(tag => [tag.id, tag.measuredOn])).toEqual([

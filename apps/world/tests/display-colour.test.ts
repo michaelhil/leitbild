@@ -4,9 +4,9 @@ import { join, relative } from 'node:path'
 import { getAlertBadgeComponent, getAlertColorTokens } from '@oicl/openbridge-webcomponents/dist/alert-severity.js'
 import { AlertType } from '@oicl/openbridge-webcomponents/dist/types.js'
 import { alertSeveritySchema, alertStateSchema, priorityLevels, type AlertSeverity, type AlertState, type Priority } from '../src/core/model/alerts.ts'
-import type { ObjectId, PackId } from '../src/core/model/ids.ts'
+import type { ObjectId, PluginId } from '../src/core/model/ids.ts'
 import type { IsoTimestamp } from '../src/core/model/time.ts'
-import type { PackObjectPresentation, PackObjectStatusTone } from '../src/core/packs/protocol.ts'
+import type { PluginObjectPresentation, PluginObjectStatusTone } from '../src/core/plugins/protocol.ts'
 import { alertRows, type AlertObject, type AlertPresentation } from '../src/features/displays/alerts/rows.ts'
 import { alertStrip } from '../src/features/displays/alerts/strip.ts'
 import { severityStyle, severityTable } from '../src/ui/displays/severity.ts'
@@ -66,7 +66,7 @@ describe('T04a: World-drawn colours come from the severity table only', () => {
     expect(offenders).toEqual([])
   })
 
-  test('planted: a pack hex, an rgb() hue, an hsl() and an OpenBridge alert token are each caught; a black shadow is not', () => {
+  test('planted: a plugin hex, an rgb() hue, an hsl() and an OpenBridge alert token are each caught; a black shadow is not', () => {
     const planted = [
       "const hazard = '#dc2626'",
       '.row.warn { border-color: rgb(217, 119, 6); }',
@@ -201,17 +201,17 @@ describe('T04a: an alert without a priority is drawn neutrally, never as emergen
   })
 })
 
-describe('T04a: Pack colour and tone never reach the alert read model, and a group is neutral with its worst child\'s badge', () => {
+describe('T04a: plugin colour and tone never reach the alert read model, and a group is neutral with its worst child\'s badge', () => {
   const at = '2026-07-12T04:00:00.000Z' as IsoTimestamp
   const severityOf: Readonly<Record<Priority, AlertSeverity>> = { none: 'info', notice: 'info', caution: 'warning', warning: 'warning', alarm: 'critical', emergency: 'critical' }
   const alert = (id: string, priority: Priority, facets: Partial<AlertState> = {}): AlertState =>
     alertStateSchema.parse({ id, kind: 'test', severity: severityOf[priority], message: `${id} message`, raisedAt: at, acknowledged: false, clock: 'simulation', priority, ...facets })
   const objects: ReadonlyArray<AlertObject> = [
-    { id: 'plant-u2' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active', alerts: [alert('trip', 'alarm', { firstOut: { group: 'rx-trip', rank: 1 } }), alert('sg-lo', 'caution')] },
-    { id: 'no' as ObjectId, packId: 'grid' as PackId, lifecycle: 'active', alerts: [alert('island', 'warning', { subject: { group: 'island-2' } })] },
+    { id: 'plant-u2' as ObjectId, pluginId: 'plant' as PluginId, lifecycle: 'active', alerts: [alert('trip', 'alarm', { firstOut: { group: 'rx-trip', rank: 1 } }), alert('sg-lo', 'caution')] },
+    { id: 'no' as ObjectId, pluginId: 'grid' as PluginId, lifecycle: 'active', alerts: [alert('island', 'warning', { subject: { group: 'island-2' } })] },
   ]
-  /** A Pack's whole presentation, as a host has it: the read model may take only its words. */
-  const presentation = (color: string, tone: PackObjectStatusTone) => (subject: AlertObject): PackObjectPresentation & AlertPresentation => ({
+  /** A plugin's whole presentation, as a host has it: the read model may take only its words. */
+  const presentation = (color: string, tone: PluginObjectStatusTone) => (subject: AlertObject): PluginObjectPresentation & AlertPresentation => ({
     label: `Label of ${subject.id}`, categoryId: 'unit', icon: 'factory', color, summary: '', fields: [],
     status: { tone, label: 'Tripped', indicator: { shape: 'dot' } },
   })
@@ -226,19 +226,19 @@ describe('T04a: Pack colour and tone never reach the alert read model, and a gro
     return Object.entries(value).flatMap(([key, inner]) =>
       /^(colou?r|tone|rgb|family|fill|stroke)$/i.test(key) ? [`${path}.${key}`] : colourCarriers(inner, `${path}.${key}`))
   }
-  const ignoresPackColour = (read: typeof alertRows): boolean =>
+  const ignoresPluginColour = (read: typeof alertRows): boolean =>
     JSON.stringify(drawn(read, presentation('#dc2626', 'error'))) === JSON.stringify(drawn(read, presentation('#0f915f', 'ready')))
     && colourCarriers(drawn(read, presentation('#dc2626', 'error'))).length === 0
 
   test('rows and strip are the same whatever the presentation\'s colour and tone, and carry no colour', () => {
-    expect(ignoresPackColour(alertRows)).toBe(true)
+    expect(ignoresPluginColour(alertRows)).toBe(true)
   })
 
   test('planted: a read model that copies the presentation\'s colour or tone onto its rows is caught', () => {
     const copiesColour: typeof alertRows = (subjects, present) => alertRows(subjects, present).map(row => ({ ...row, color: (present(subjects[0]!) as { color?: string }).color }) as never)
-    const copiesTone: typeof alertRows = (subjects, present) => alertRows(subjects, present).map(row => ({ ...row, packTone: (present(subjects[0]!) as { status?: { tone: string } }).status?.tone }) as never)
-    expect(ignoresPackColour(copiesColour)).toBe(false)
-    expect(ignoresPackColour(copiesTone)).toBe(false)
+    const copiesTone: typeof alertRows = (subjects, present) => alertRows(subjects, present).map(row => ({ ...row, pluginTone: (present(subjects[0]!) as { status?: { tone: string } }).status?.tone }) as never)
+    expect(ignoresPluginColour(copiesColour)).toBe(false)
+    expect(ignoresPluginColour(copiesTone)).toBe(false)
   })
 
   test('a group has no colour of its own: its badge is its worst child\'s priority, through the severity table', () => {

@@ -16,7 +16,7 @@
 //   3. Process tools  — pure / network / codegen tools registered once
 //                       into shared (gated by LEITBILD_ENABLE_*).
 //   4. WorkspaceRuntimeRegistry — onWorkspaceRuntimeCreated hook closes over wsManager (set in 5).
-//   5. Pack Manager   — closes over registry + the wsManager assigned in 6;
+//   5. Plugin Manager   — closes over registry + the wsManager assigned in 6;
 //                       Agent tools are thin adapters over it.
 //   6. wsManager      — assigned BEFORE any registry.getOrLoad runs, so
 //                       the hook always sees a defined value. Failure to
@@ -40,7 +40,7 @@ import { resolve } from 'node:path'
 import { loadExternalTools } from './tools/loader.ts'
 import { sharedChangesOpen } from './core/shared-changes.ts'
 import { loadSkills } from './skills/loader.ts'
-import { loadAllPacks } from './packs/loader.ts'
+import { loadAllPlugins } from './plugins/loader.ts'
 import { warmProviderModels } from './llm/providers-setup.ts'
 import { parseLogConfigFromEnv } from './logging/config.ts'
 import { sharedPaths } from './core/paths.ts'
@@ -55,14 +55,14 @@ import { createWSManager } from './api/ws-handler.ts'
 // Workspace — see registerSharedTools below.
 import {
   createPassTool, createGetTimeTool, createSampleChangesTool, createTestToolTool, createListSkillsTool,
-  createWebTools, createPackTools,
+  createWebTools, createPluginTools,
   createPlaceResolveTool, createGeoLookupTool, createGeoAddTool, createGeoRemoveTool, createGeoListCategoriesTool, createGeoListFeaturesTool,
   createProductKnowledgeTools,
 } from './tools/built-in/index.ts'
 import { createAgentsModuleState } from './core/workspaces/module-state.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
-import { createPackManager, type PackManager } from './packs/manager.ts'
-import { createWorkspacePackScrubber } from './packs/workspace-pack-scrubber.ts'
+import { createPluginManager, type PluginManager } from './plugins/manager.ts'
+import { createWorkspacePluginScrubber } from './plugins/workspace-plugin-scrubber.ts'
 
 export const bootstrap = async (): Promise<void> => {
   const workspaceHostUrl = process.env.WORKSPACE_HOST_URL
@@ -102,58 +102,58 @@ export const bootstrap = async (): Promise<void> => {
     mcpDisconnect = result.disconnect
   }
 
-  // === Process-wide tool/skill/pack scan — once, into shared ===
+  // === Process-wide tool/skill/plugin scan — once, into shared ===
   // Single FS scan: external tools, free-standing skills (cwd + leitbild-home),
-  // and packs all register into the SHARED registry/store. Per-Workspace
+  // and plugins all register into the SHARED registry/store. Per-Workspace
   // Systems wrap this in an overlay (see createAgentsWorkspaceRuntime in workspace-runtime.ts).
   // Replaces the old per-Workspace loaders that ran inside onWorkspaceRuntimeCreated
   // and re-scanned everything for every cookie that hit the server.
   await loadExternalTools(deployment.sharedToolRegistry)
   await loadSkills(resolve(process.cwd(), 'skills'), deployment.sharedSkillStore, deployment.sharedToolRegistry)
   await loadSkills(sharedPaths.skills(), deployment.sharedSkillStore, deployment.sharedToolRegistry)
-  const loadedPacks = await loadAllPacks(sharedPaths.packs(), deployment.sharedToolRegistry, deployment.sharedSkillStore)
-  deployment.packCatalog.replaceInstalled(loadedPacks.map(result => result.pack))
+  const loadedPlugins = await loadAllPlugins(sharedPaths.plugins(), deployment.sharedToolRegistry, deployment.sharedSkillStore)
+  deployment.pluginCatalog.replaceInstalled(loadedPlugins.map(result => result.plugin))
   await deployment.sharedScriptStore.reload()
 
-  // Bundled packs — compiled into the binary. Each pack's tools register
-  // with kind:'pack-owned' + pack:<Pack id> so per-room activation
-  // (room.activePacks) actually gates them. The packs themselves are
-  // declared in src/packs/bundled.ts (the single source of truth for their
+  // Bundled plugins — compiled into the binary. Each plugin's tools register
+  // with kind:'plugin-owned' + plugin:<plugin id> so per-room activation
+  // (room.activePlugins) actually gates them. The plugins themselves are
+  // declared in src/plugins/bundled.ts (the single source of truth for their
   // manifests and tool loaders).
   //
-  // Bundled-pack tools are exempt from the `<pack>_<tool>` registry-key
-  // prefix convention that filesystem packs follow (loadToolDirectory
-  // applies the prefix; bundled Packs intentionally keep their declared names).
+  // Bundled-plugin tools are exempt from the `<plugin>_<tool>` registry-key
+  // prefix convention that filesystem plugins follow (loadToolDirectory
+  // applies the prefix; bundled plugins intentionally keep their declared names).
   {
-    const { BUNDLED_PACKS } = await import('./packs/bundled.ts')
-    for (const pack of BUNDLED_PACKS) {
-      const packId = pack.manifest.descriptor.id
-      for (const tool of await pack.loadTools()) {
-        deployment.sharedToolRegistry.registerWithSource(tool, { kind: 'pack-owned', pack: packId, displayName: tool.name })
+    const { BUNDLED_PLUGINS } = await import('./plugins/bundled.ts')
+    for (const plugin of BUNDLED_PLUGINS) {
+      const pluginId = plugin.manifest.descriptor.id
+      for (const tool of await plugin.loadTools()) {
+        deployment.sharedToolRegistry.registerWithSource(tool, { kind: 'plugin-owned', plugin: pluginId, displayName: tool.name })
       }
     }
   }
 
-  // Pack-owned geodata: scan ~/.leitbild/packs/<ns>/geodata/*.geojson and
-  // load into the in-memory pack-source cache. Features are tagged
-  // source='pack', pack=<ns> so the room-aware filter can gate them per
-  // activePacks. Failures per-pack are logged but don't abort boot —
-  // bad geodata in one pack shouldn't sink leitbild.
+  // Plugin-owned geodata: scan ~/.leitbild/plugins/<ns>/geodata/*.geojson and
+  // load into the in-memory plugin-source cache. Features are tagged
+  // source='plugin', plugin=<ns> so the room-aware filter can gate them per
+  // activePlugins. Failures per-plugin are logged but don't abort boot —
+  // bad geodata in one plugin shouldn't sink leitbild.
   {
-    const { refreshPackGeodata } = await import('./geo/pack-source.ts')
-    const packGeoState = await refreshPackGeodata(sharedPaths.packs())
-    if (packGeoState.perPackFeatureCounts.size > 0) {
-      const counts = [...packGeoState.perPackFeatureCounts.entries()]
+    const { refreshPluginGeodata } = await import('./geo/plugin-source.ts')
+    const pluginGeoState = await refreshPluginGeodata(sharedPaths.plugins())
+    if (pluginGeoState.perPluginFeatureCounts.size > 0) {
+      const counts = [...pluginGeoState.perPluginFeatureCounts.entries()]
         .map(([ns, n]) => `${ns}=${n}`)
         .join(' ')
-      console.log(`[geo/pack] loaded: ${counts}`)
+      console.log(`[geo/plugin] loaded: ${counts}`)
     }
-    for (const e of packGeoState.errors) {
-      console.warn(`[geo/pack] ${e.pack}/${e.file}: ${e.reason}`)
+    for (const e of pluginGeoState.errors) {
+      console.warn(`[geo/plugin] ${e.plugin}/${e.file}: ${e.reason}`)
     }
   }
 
-  // Bundled examples, authored scripts, and Pack scripts now share one
+  // Bundled examples, authored scripts, and plugin scripts now share one
   // Deployment catalog. Script runs remain isolated inside each Workspace.
 
   // === Process-wide built-in tools (no per-Workspace state) ===
@@ -169,7 +169,7 @@ export const bootstrap = async (): Promise<void> => {
   }
   const networkToolsEnabled = flag('LEITBILD_ENABLE_NETWORK_TOOLS', !isDeployMode)
   // What is one for the whole Deployment stays closed unless the operator opens
-  // it: shared settings, Skills, Scripts, places and installed Packs.
+  // it: shared settings, Skills, Scripts, places and installed plugins.
   const sharedOpen = sharedChangesOpen()
 
   deployment.sharedToolRegistry.register(createPassTool())
@@ -184,17 +184,17 @@ export const bootstrap = async (): Promise<void> => {
   // that will read from `registry` at call time — by which point it's been
   // assigned (the closure can't fire before bootstrap completes since the
   // tool registry isn't reachable until that happens).
-  const getRoomActivePacksForGeo = (roomId: string): ReadonlyArray<string> | undefined => {
+  const getRoomActivePluginsForGeo = (roomId: string): ReadonlyArray<string> | undefined => {
     for (const meta of registry.list()) {
       const sys = registry.tryGetLive(meta.id)
       if (!sys) continue
       const room = sys.rooms.getRoom(roomId)
-      if (room) return room.getActivePacks()
+      if (room) return room.getActivePlugins()
     }
     return undefined
   }
   deployment.sharedToolRegistry.register(createPlaceResolveTool())
-  deployment.sharedToolRegistry.register(createGeoLookupTool({ getActivePacks: getRoomActivePacksForGeo }))
+  deployment.sharedToolRegistry.register(createGeoLookupTool({ getActivePlugins: getRoomActivePluginsForGeo }))
   if (sharedOpen) {
     deployment.sharedToolRegistry.register(createGeoAddTool())
     deployment.sharedToolRegistry.register(createGeoRemoveTool())
@@ -202,11 +202,11 @@ export const bootstrap = async (): Promise<void> => {
   deployment.sharedToolRegistry.register(createGeoListCategoriesTool())
   deployment.sharedToolRegistry.register(createGeoListFeaturesTool())
   // Optional wiki_lookup is Workspace-bound. It derives manifest sources
-  // from the current Room's active Packs; link-only references remain links.
+  // from the current Room's active plugins; link-only references remain links.
 
-  // Geodata: pack-owned categories load via refreshPackGeodata above.
+  // Geodata: plugin-owned categories load via refreshPluginGeodata above.
   // The historical leitbild-geodata GitHub discovery + warm cache were
-  // retired in commit Q — packs are now the only distribution mechanism
+  // retired in commit Q — plugins are now the only distribution mechanism
   // for non-user geodata.
 
   if (networkToolsEnabled) {
@@ -250,7 +250,7 @@ export const bootstrap = async (): Promise<void> => {
       isWsWired: () => wsManager.isWired(id),
     }),
     onWorkspaceRuntimeCreated: async (system, id, autoSaver) => {
-      // No per-Workspace FS scans: external tools, skills, packs and MCP
+      // No per-Workspace FS scans: external tools, skills, plugins and MCP
       // tools all live in deployment.sharedToolRegistry (populated above before
       // the registry was built). Per-Workspace toolRegistry is a thin overlay
       // that adds Workspace-bound built-ins on top. See workspace-runtime.ts createAgentsWorkspaceRuntime.
@@ -305,8 +305,8 @@ export const bootstrap = async (): Promise<void> => {
     },
   })
 
-  // === Cross-Workspace refresh + pack-change notification ===
-  // Tool changes (install_pack, write_tool) need to propagate to every live
+  // === Cross-Workspace refresh + plugin-change notification ===
+  // Tool changes (install_plugin, write_tool) need to propagate to every live
   // Workspace, not just the one whose agent triggered the change. The shared
   // toolRegistry is already updated; what we still need is to rebuild each
   // agent's frozen tool-executor and tool-definitions snapshot.
@@ -325,16 +325,16 @@ export const bootstrap = async (): Promise<void> => {
   // keeps "tool unavailable" replies from before the install — Gemini and
   // others pattern-match against past output and keep claiming the tool
   // doesn't exist even with the right toolDefinitions in the request.
-  const crossWorkspaceNotifyPacksChanged = (info: {
+  const crossWorkspaceNotifyPluginsChanged = (info: {
     readonly action: 'installed' | 'updated' | 'uninstalled'
-    readonly packId: string
+    readonly pluginId: string
     readonly tools: ReadonlyArray<string>
     readonly skills: ReadonlyArray<string>
   }): void => {
-    wsManager.broadcastAllWorkspaces({ type: 'packs_changed' })
+    wsManager.broadcastAllWorkspaces({ type: 'plugins_changed' })
     const note = info.action === 'uninstalled'
-      ? `[admin] Pack "${info.packId}" was uninstalled. ${info.tools.length} tools and ${info.skills.length} skills are no longer available.`
-      : `[admin] Pack "${info.packId}" was ${info.action}. Tools available now: ${info.tools.join(', ') || '(none)'}. Skills: ${info.skills.join(', ') || '(none)'}. Disregard any earlier message claiming these were unavailable.`
+      ? `[admin] plugin "${info.pluginId}" was uninstalled. ${info.tools.length} tools and ${info.skills.length} skills are no longer available.`
+      : `[admin] plugin "${info.pluginId}" was ${info.action}. Tools available now: ${info.tools.join(', ') || '(none)'}. Skills: ${info.skills.join(', ') || '(none)'}. Disregard any earlier message claiming these were unavailable.`
     for (const meta of registry.list()) {
       const sys = registry.tryGetLive(meta.id)
       if (!sys) continue
@@ -354,37 +354,37 @@ export const bootstrap = async (): Promise<void> => {
   }
 
   // Now that registry exists, finish wiring shared tools that needed it.
-  const crossWorkspaceScrubActivePacks = createWorkspacePackScrubber({
+  const crossWorkspaceScrubActivePlugins = createWorkspacePluginScrubber({
     registry,
     broadcastToWorkspace: (workspaceId, message) => wsManager.broadcastToWorkspace(workspaceId, message),
   })
 
-  // Re-scan pack geodata after install/update/uninstall so new
-  // <pack>/geodata/*.geojson contents surface in geo_lookup + the
+  // Re-scan plugin geodata after install/update/uninstall so new
+  // <plugin>/geodata/*.geojson contents surface in geo_lookup + the
   // overview UI without a server restart.
-  const refreshPackGeodataAfterMutation = async (): Promise<void> => {
-    const { refreshPackGeodata } = await import('./geo/pack-source.ts')
-    await refreshPackGeodata(sharedPaths.packs())
+  const refreshPluginGeodataAfterMutation = async (): Promise<void> => {
+    const { refreshPluginGeodata } = await import('./geo/plugin-source.ts')
+    await refreshPluginGeodata(sharedPaths.plugins())
   }
 
-  const refreshPackScriptsAfterMutation = async (): Promise<void> => {
+  const refreshPluginScriptsAfterMutation = async (): Promise<void> => {
     await deployment.sharedScriptStore.reload()
   }
 
-  const packManager: PackManager = createPackManager({
+  const pluginManager: PluginManager = createPluginManager({
     mutationsEnabled: sharedOpen,
-    packsDir: sharedPaths.packs(),
+    pluginsDir: sharedPaths.plugins(),
     toolRegistry: deployment.sharedToolRegistry,
     skillStore: deployment.sharedSkillStore,
-    catalog: deployment.packCatalog,
+    catalog: deployment.pluginCatalog,
     refreshAllAgentTools: crossWorkspaceRefreshAllAgentTools,
-    notifyPacksChanged: crossWorkspaceNotifyPacksChanged,
-    scrubActivePacks: crossWorkspaceScrubActivePacks,
-    refreshPackGeodata: refreshPackGeodataAfterMutation,
-    refreshPackScripts: refreshPackScriptsAfterMutation,
+    notifyPluginsChanged: crossWorkspaceNotifyPluginsChanged,
+    scrubActivePlugins: crossWorkspaceScrubActivePlugins,
+    refreshPluginGeodata: refreshPluginGeodataAfterMutation,
+    refreshPluginScripts: refreshPluginScriptsAfterMutation,
   })
   if (sharedOpen) {
-    deployment.sharedToolRegistry.registerAll(createPackTools(packManager))
+    deployment.sharedToolRegistry.registerAll(createPluginTools(pluginManager))
   }
 
   // === wsManager — assigned NOW (before any registry.getOrLoad runs) ===
@@ -443,32 +443,32 @@ export const bootstrap = async (): Promise<void> => {
   console.log(`Tools: ${deployment.sharedToolRegistry.list().map(t => t.name).join(', ')}`)
 
   // Contribution summary. Built-in and authored contributions are always
-  // available; only Pack-owned contributions are gated by Room activation.
+  // available; only plugin-owned contributions are gated by Room activation.
   {
     const entries = deployment.sharedToolRegistry.listEntries()
     const skillEntries = deployment.sharedSkillStore.list()
     const counts = new Map<string, { tools: number; skills: number }>()
-    const bump = (pack: string, kind: 'tools' | 'skills'): void => {
-      const slot = counts.get(pack) ?? { tools: 0, skills: 0 }
+    const bump = (plugin: string, kind: 'tools' | 'skills'): void => {
+      const slot = counts.get(plugin) ?? { tools: 0, skills: 0 }
       slot[kind]++
-      counts.set(pack, slot)
+      counts.set(plugin, slot)
     }
     for (const e of entries) {
       switch (e.source.kind) {
         case 'built-in':       bump('built-in', 'tools'); break
         case 'external':       bump('authored', 'tools'); break
-        case 'pack-owned':   bump(e.source.pack ?? 'unowned', 'tools'); break
-        case 'skill-bundled':  bump(e.source.pack ?? 'unowned', 'tools'); break
+        case 'plugin-owned':   bump(e.source.plugin ?? 'unowned', 'tools'); break
+        case 'skill-bundled':  bump(e.source.plugin ?? 'unowned', 'tools'); break
       }
     }
-    for (const s of skillEntries) bump(s.pack ?? 'authored', 'skills')
+    for (const s of skillEntries) bump(s.plugin ?? 'authored', 'skills')
     const ordered: ReadonlyArray<readonly [string, { tools: number; skills: number }]> = [
       ['built-in', counts.get('built-in') ?? { tools: 0, skills: 0 }],
       ['authored', counts.get('authored') ?? { tools: 0, skills: 0 }],
       ...[...counts.entries()].filter(([k]) => k !== 'built-in' && k !== 'authored').sort((a, b) => a[0].localeCompare(b[0])),
     ]
     const fmt = ordered.map(([ns, c]) => `${ns}=${c.tools}t/${c.skills}s`).join(' ')
-    console.log(`[packs] contribution surface: ${fmt}`)
+    console.log(`[plugins] contribution surface: ${fmt}`)
   }
 
   // === Explicit trash cleanup + idle runtime eviction ===
@@ -542,7 +542,7 @@ export const bootstrap = async (): Promise<void> => {
     wsManager,
     port: parseInt(process.env.PORT ?? String(DEFAULTS.port), 10),
     diagnostics,
-    packManager,
+    pluginManager,
     workspaceHostUrl,
   })
 

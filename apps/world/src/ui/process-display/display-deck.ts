@@ -1,6 +1,6 @@
 import type { EmbeddedViewEnvelope, EmbeddedViewListing } from '@leitbild/contracts'
 import type { ObjectId } from '../../core/model/index.ts'
-import type { WorldPackDescriptor } from '../../core/packs/protocol.ts'
+import type { WorldPluginDescriptor } from '../../core/plugins/protocol.ts'
 import { DASHBOARD_VIEW_TYPE, listingRefusal } from './display-window-messages.ts'
 import type { DisplayKind } from './display-zoom.ts'
 
@@ -17,8 +17,8 @@ import type { DisplayKind } from './display-zoom.ts'
 /** Mounted display frames: the shown one and the three most recently shown. */
 export const DISPLAY_DECK_MOUNTED_LIMIT = 4
 
-/** Whether a Pack's objects are assets the window opens a default of: the Pack declares observations. */
-export const packObserves = (descriptor: Pick<WorldPackDescriptor, 'contributions'>): boolean =>
+/** Whether a plugin's objects are assets the window opens a default of: the plugin declares observations. */
+export const pluginObserves = (descriptor: Pick<WorldPluginDescriptor, 'contributions'>): boolean =>
   descriptor.contributions.some(contribution => contribution.kind === 'observation')
 
 /** The scene's observed assets in rail order, then those the rail does not list. */
@@ -31,7 +31,7 @@ export const observedAssetsOf = <O extends { readonly id: string }>(rail: Readon
 /** An observed asset of the scene, as the rail lists it. */
 export interface DeckAsset {
   readonly objectId: ObjectId
-  readonly packId: string
+  readonly pluginId: string
   readonly label: string
 }
 
@@ -344,7 +344,7 @@ export const mountedDeckEntries = (
 ): ReadonlyArray<DeckEntry> => frames.map(frame => deck.find(entry => entry.key === frame.key) ?? frame.entry)
 
 /**
- * The asset its Pack's window tools, procedures and the status dot act on for an entry, or why there is none. An
+ * The asset its plugin's window tools, procedures and the status dot act on for an entry, or why there is none. An
  * answer's display about several assets acts on the first it names, its lead subject, and says how many it names.
  */
 export type DeckAssetTarget =

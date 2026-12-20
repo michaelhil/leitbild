@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
-import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
+import { physicalTargetsDigest } from '../src/core/plugins/physical-targets.ts'
 import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { drawingsOf } from './fixtures/scene.ts'

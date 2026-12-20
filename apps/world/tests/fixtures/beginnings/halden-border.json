@@ -122,11 +122,11 @@
       "colour": "#dc2626"
     }
   ],
-  "packs": [
+  "plugins": [
     "fieldwork"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "fieldwork": {
       "hostility": {
         "blue": [
@@ -2249,103 +2249,103 @@
   "initialObjects": [
     [
       "halden-clinic",
-      "4d61d286718c1607b8a6bfd64868d4ddfca18382fb1211fcdaa7f02fe521231a"
+      "826c7bc9035045a2846c0593c2a7f1618046fd26bb9271e88d5a2704520b6c5c"
     ],
     [
       "ystehede",
-      "0efdf1b2e5fe94e735b7d2795ca5b8a7c901c96e8fce7f376e04cae6df672081"
+      "98fb71e3ece4f7164e40d15e89fa3e9a775902e8dc65941fbac4c48071a8e7f9"
     ],
     [
       "knut",
-      "b7feb5185114df33f6ab7a31bb4d5f424d04976a5f0e737a846e43ad42e6fa48"
+      "67662c430e1bbbda7e88cba691eb2f07c5635feaf434463f142f5082f8cbee85"
     ],
     [
       "amb-1",
-      "9be013329ea51af0685b215f406d99ae2ad47cd4d0e67ac255fedc39dc04f803"
+      "3db47d73f3970961005e34fe5072d1e70013ac4d671f17dd3241432668dd4b04"
     ],
     [
       "amb-2",
-      "e354452eca564ad023bdef61decc42fc364fae592f1e9a68564b1aa2bb7dad66"
+      "1013e11b3f7b1b625d67d629f8e312c9212341b78d5b5ff536a3e85f3be13e9d"
     ],
     [
       "amb-3",
-      "7772cde4cfbb82c3dbae9132ff4fda046349fd3a76fc18ea2cbefc03ea70d888"
+      "0c84abfedcd06b0c366ebfdaaf6e8ce3a0fdff4625883c63166575176c79c96d"
     ],
     [
       "amb-4",
-      "8f65666e8487e1e74943ed5b37276b2b963e40aa37dc125dd6c5619e9d0d78cb"
+      "b213a26f03a951c65d6d4f381c49ddc22806db9d254fd580610faee0c6933a1d"
     ],
     [
       "amb-5",
-      "9df8140c10cde19b01cf9a042a3a5dc42e767da43073b43500ca096b8c9f9ab7"
+      "51edef2bb2da99952980e03acb83181f95016d74133528631cbfbe8089e66702"
     ],
     [
       "helo-1",
-      "34eda94c1b3b8acd67866a9b6f0730522f0e6e49caabfd6836ced7279da196d3"
+      "b7e08b66b953fc647ef39217318ccde4d1bd5a573283d85f7640c172e2ad7461"
     ],
     [
       "pol-1",
-      "faa18bcc63efbefd86ed2b95daed91440cc8b28c8755806d2dbe047db594d193"
+      "fa354d84f4dde235e96639c4db7db402cb77d65cec5c9c638e6b56fde31d5c1f"
     ],
     [
       "pol-2",
-      "f571e187287629d8d14d4b273d7f939d629c24982cf44b6af2cf6df4fd530aac"
+      "5b2ed357abc94b5d94e6c3496c5c41fc54cba72013637c0a1143dbe8385b21de"
     ],
     [
       "fire-1",
-      "9f24aeda548335613092a7b13b0ac8bda18a2bcd40fe2a0a58964f4156bb9cfd"
+      "031211781ee41201d007cc276995f14921a9ce26e033a00a710d4515275e8a33"
     ],
     [
       "blue-op-1",
-      "bfb16e50baabd2c3f8580b43a92f5f1659e8a7004469a564b0a5237e506dcf25"
+      "bfb8786a6334e7e77601a3c164ac62fcbe1681fb67de70eaa54f7efae0483fb3"
     ],
     [
       "blue-recce-1",
-      "53027d7355f367ed113971971b110fc83f85415a6631da25f6e61b7951ea63ef"
+      "67e0c50cc1db2a65e7a2ff6fc59657d593b45f11595bc7cb2ac6515bff7f9430"
     ],
     [
       "blue-recce-2",
-      "0547a74c1e71e298c3d5898211fb17427350d5bc76c78b286700f6299205eb71"
+      "16231f912cef14a8b4d119fc68934184e7a68a4e8217e187e93e44bbc1293d89"
     ],
     [
       "blue-tank-1",
-      "98dfd00829111f8ed4e154c5f52e1ebf20ce3243032eaf7d3a0a79f1d680e5d1"
+      "1bd162a681e11960bb838bb6b53ae6ee21d51cec44353215495c567b6fc3356e"
     ],
     [
       "blue-tank-2",
-      "9986c2d8992cca4eda7c48334ee78e8073ad0798c2e36d1116c4cfae8effa500"
+      "e03770f0e2014a9b8e350ae549a7029a90ef3c657f65ec693d344d37249f4dc8"
     ],
     [
       "blue-tank-3",
-      "eb94d0fddaaf741aaa0039d1aa32cdf74b753b149e3c897845e9964f31c10562"
+      "7bc821b4a91772f135658eea0379e4491e41f5fb1112e991dd4cba14face0a65"
     ],
     [
       "red-recce-1",
-      "41fd360f3f65d14ef8f6be8f32c2fbd11e8f333dbe107901923113a0c3d91e94"
+      "9bc3c998ad85735cd3903563df0b6fd51ebdd47a4823beb4f319c415a1d44f8a"
     ],
     [
       "red-tank-1",
-      "b9d3941a88b77626eb2a2adb0092df56ff23078a7026cc46aca310feab587b84"
+      "8eab380bfa638d58eadf35b482cb964f7f572b7cfbc58ea79af9b75d27627391"
     ],
     [
       "red-tank-2",
-      "9e44b24eeb3f7d02d18da791e949454bb51a8170bb8cb40072ce106ea75ffe0b"
+      "2959866b92dda255923e23d55b0c7ae864e2738d7c7fd71436c94e2ad38365b3"
     ],
     [
       "red-tank-3",
-      "c9eccbb0e41ecd6cd31077958ae915ca9a81d5b787664da4212befcd667d050e"
+      "5b3af345da675fd95ba80157d985237ffb1f37ad08f1d9c232c49d89d1d8a716"
     ],
     [
       "red-tank-4",
-      "b4774b922ebc4a8b2852ff55a68efea51bd1d336d6ceb5208164e773bcaa67e3"
+      "fc1ab6aa80bef50e290d2935ae238bcd11f52da73c60c879b77a8661d35573b4"
     ],
     [
       "blue-screen",
-      "bba41cec0f58bd4ba270370eeebb9a415b48529dc344cdb1730ba857249052ba"
+      "b60ca8670b015d644712ee2e95178109e4f0f011113703ec27d7f52bd68a3d78"
     ],
     [
       "blue-overwatch",
-      "706eb95fd4e9e7a52f2c958bfe26d7a642c2533bb31e3c117525818a22e83181"
+      "19b333bb90b8dca3216a7191eff74ee21252093a705bb778e9d10b6d7a8ce02c"
     ]
   ]
 }

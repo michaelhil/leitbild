@@ -42,7 +42,7 @@ export interface OperationalDeckLayerConfig {
    * Objects whose whole disk takes a mouse click and hover on every surface,
    * not only while it picks targets: those a click opens a display for
    * (`OperationalMap.svelte`, `takesDiskClicks`). Every other disk picks only
-   * as `disksPick` says, so it never takes a ground, placement or Pack feature
+   * as `disksPick` says, so it never takes a ground, placement or plugin feature
    * click that used to pass between a glyph's strokes. Null for a finger or
    * a pen, which pick within a radius around the strokes that the disk would
    * widen (`map/map-pointer.ts`).
@@ -65,7 +65,7 @@ export interface OperationalDeckLayerData {
   readonly leaders: ReadonlyArray<PointLeader>
   readonly newInfoPoints: ReadonlyArray<OperationalPointFeature>
   readonly placementPoints: ReadonlyArray<{ readonly id: string; readonly position: Position3 }>
-  /** Points the compiled atlas draws: every point while no Pack uses another catalogue icon. */
+  /** Points the compiled atlas draws: every point while no plugin uses another catalogue icon. */
   readonly compiledPoints: ReadonlyArray<OperationalPointFeature>
   /** Points with another catalogue icon whose artwork has arrived. */
   readonly cataloguePoints: ReadonlyArray<OperationalPointFeature>

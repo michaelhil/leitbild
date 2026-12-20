@@ -2,7 +2,7 @@ import type { AgentsWorkspaceRuntime } from '../../workspace-runtime.ts'
 import type { Agent } from '../../core/types/agent.ts'
 import type { WSOutbound } from '../../core/types/ws-protocol.ts'
 import type { AccessContext, WorkspaceId } from '@leitbild/contracts'
-import type { PackManager } from '../../packs/manager.ts'
+import type { PluginManager } from '../../plugins/manager.ts'
 import type { RoomDefinitionLibrary } from '../../core/definitions/room-definition-library.ts'
 import type { PeopleStatus } from '../../core/workspaces/runtime-registry.ts'
 
@@ -32,10 +32,10 @@ export interface RouteContext {
   readonly accessContext: AccessContext
   // Workspace bound to this request by the application URL.
   readonly workspaceId: WorkspaceId
-  // Deployment-wide catalogs only (Packs, Scripts, Providers).
+  // Deployment-wide catalogs only (plugins, Scripts, Providers).
   readonly broadcastAllWorkspaces: (msg: WSOutbound) => void
   readonly broadcastToWorkspace: (workspaceId: WorkspaceId, msg: WSOutbound) => void
-  readonly packManager: PackManager
+  readonly pluginManager: PluginManager
   readonly roomDefinitions: RoomDefinitionLibrary
   readonly subscribeAgentState: (agent: Agent, workspaceId: WorkspaceId) => void
   readonly unsubscribeAgentState?: (agentId: string) => void

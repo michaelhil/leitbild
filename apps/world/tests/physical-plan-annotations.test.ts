@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
-import { packPhysicalSceneSchema, type PackPhysicalScene, type PhysicalPlanAnnotation } from '../src/core/packs/scene.ts'
+import { pluginPhysicalSceneSchema, type PluginPhysicalScene, type PhysicalPlanAnnotation } from '../src/core/plugins/scene.ts'
 import { visiblePhysicalPlanAnnotations, physicalPlanDimensionText, physicalPlanUprightAngle } from '../src/ui/physical-layout/plan-annotations.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 
 const annotation: PhysicalPlanAnnotation = { id: 'room-name', kind: 'label', role: 'space', text: 'Turbine hall', anchor: [5, 4, 0], rotation: 0, levelIds: ['ground'], scopeIds: ['hall'], layerId: 'drafting' }
-const scene: PackPhysicalScene = {
+const scene: PluginPhysicalScene = {
   id: 'layout', revision: 'exact', targetObjectId: 'plant', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [10, 10, 10] },
   levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 2 }, { id: 'upper', label: 'Upper', elevation: 5, cutHeight: 7 }],
   scopes: [{ id: 'building', kind: 'building', label: 'Building', bounds: { min: [0, 0, 0], max: [10, 10, 10] }, levelIds: ['ground', 'upper'] }, { id: 'hall', kind: 'space', label: 'Hall', parentId: 'building', bounds: { min: [0, 0, 0], max: [10, 10, 10] }, levelIds: ['ground'] }],
@@ -33,9 +33,9 @@ test('rotated drafting remains upright while retaining its intended baseline', (
   }
 })
 test('the scene boundary rejects drafting with unknown authority or invalid illustrative geometry', () => {
-  expect(packPhysicalSceneSchema.safeParse(scene).success).toBe(true)
+  expect(pluginPhysicalSceneSchema.safeParse(scene).success).toBe(true)
   for (const invalid of [{ ...annotation, levelIds: ['missing'] }, { ...annotation, scopeIds: ['missing'] }, { ...annotation, occurrenceId: 'missing' }, { ...annotation, layerId: 'missing' }]) {
-    expect(packPhysicalSceneSchema.safeParse({ ...scene, planAnnotations: [invalid] }).success).toBe(false)
+    expect(pluginPhysicalSceneSchema.safeParse({ ...scene, planAnnotations: [invalid] }).success).toBe(false)
   }
-  expect(packPhysicalSceneSchema.safeParse({ ...scene, planAnnotations: [{ id: 'allowance', levelIds: ['ground'], scopeIds: ['hall'], kind: 'hatch', role: 'laydown', outline: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], label: 'Illustrative allowance', basis: 'illustrative' }] }).success).toBe(false)
+  expect(pluginPhysicalSceneSchema.safeParse({ ...scene, planAnnotations: [{ id: 'allowance', levelIds: ['ground'], scopeIds: ['hall'], kind: 'hatch', role: 'laydown', outline: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], label: 'Illustrative allowance', basis: 'illustrative' }] }).success).toBe(false)
 })

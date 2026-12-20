@@ -49,7 +49,7 @@ test('publication is loaded from the application release, not the shared package
 })
 const fixture = () => createKnowledge({ revision, documents: [
   { path: 'index.md', content: '# Leitbild\n\nReference knowledge.\n## Behavior\nLive state is separate.\n### Detail\nActual observations.\n## Behavior\nSecond section.' },
-  { path: 'packs/example.md', content: '# Cooling\n\nA recirculation loop moves coolant.' },
+  { path: 'plugins/example.md', content: '# Cooling\n\nA recirculation loop moves coolant.' },
   { path: 'quality/evaluation.md', content: '# Cooling answers\n\nPrivate-like test examples are not default reference.' },
 ] })
 
@@ -59,11 +59,11 @@ describe('published knowledge', () => {
       { path: 'index.md', content: '# Leitbild\n\nHome.' },
       { path: 'world/index.md', content: '# World\n\nExplore [runs](runs.md)\nand **assets**.' },
       { path: 'world/scenes.md', content: '# Scenes\n\nRunning a simulation.' },
-      { path: 'world/packs/index.md', content: '# Packs\n\nExtensions.' },
+      { path: 'world/packs/index.md', content: '# Plugins\n\nExtensions.' },
       { path: 'world/packs/plant/index.md', content: '# Plant\n\nPlant models.' },
     ] })
     expect(knowledge.read('index.md').children.map(child => child.path)).toEqual(['world/index.md'])
-    expect(knowledge.read('world/index.md').children.map(child => child.title)).toEqual(['Scenes', 'Packs'])
+    expect(knowledge.read('world/index.md').children.map(child => child.title)).toEqual(['Scenes', 'Plugins'])
     expect(knowledge.read('index.md').children.find(entry => entry.path === 'world/index.md')?.summary).toBe('Explore runs and assets.')
     expect(knowledge.read('world/packs/plant/index.md').parent).toBe('world/packs/index.md')
     expect(knowledge.read('world/index.md').content).toContain('**assets**')
@@ -105,7 +105,7 @@ describe('published knowledge', () => {
     expect(() => knowledge.read('index.md', { section: 'long', startLine: 103 })).toThrow('outside the selected section')
   })
   test('body search and pagination do not require metadata keywords', () => {
-    expect(fixture().search('recirculation').matches[0]?.path).toBe('packs/example.md')
+    expect(fixture().search('recirculation').matches[0]?.path).toBe('plugins/example.md')
     expect(fixture().search('cooling').total).toBe(1)
     expect(fixture().search('cooling', { includeQuality: true }).total).toBe(2)
     expect(fixture().search('', { limit: 1 }).nextOffset).toBe(1)

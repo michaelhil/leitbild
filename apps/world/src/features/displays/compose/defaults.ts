@@ -1,11 +1,11 @@
 /**
- * The World default of each subject kind (architecture A3), from what Packs
+ * The World default of each subject kind (architecture A3), from what plugins
  * declare and objects carry: at most four views, each only where its data
- * exists. A declared object leads with its Pack's lead values; an
+ * exists. A declared object leads with its plugin's lead values; an
  * entity-floor object with its core slots; an element, observable or
  * connection with what is measured on it; a collection with its table. An
  * object's or an element's lead values are a lead request, read again each
- * sample (H1/H2: a display opened before an upset leads with what its Pack
+ * sample (H1/H2: a display opened before an upset leads with what its plugin
  * leads with after it).
  */
 import { priorityLevels, refObjectId, type AlertState } from '../../../core/model/alerts.ts'
@@ -27,7 +27,7 @@ export type DraftView = Distributive<ResolvedView>
 export const LEAD_ROWS = 8
 
 /** The most values one lead read gives: what a lead request may lead with, its own states aside. */
-const PACK_LEAD = 16
+const PLUGIN_LEAD = 16
 
 /** A read's answer as lead requests take it: each value by ref, and what each object's lead read leads with. */
 export interface LeadReading {
@@ -40,7 +40,7 @@ export interface LeadReading {
  */
 export interface Led { readonly refs: ReadonlyArray<string>; readonly pool: ReadonlyArray<string>; readonly criteria: ReadonlyArray<string> }
 /**
- * A lead request planned from what its Pack declares: the refs it reads (an element's criteria, the values it may lead
+ * A lead request planned from what its plugin declares: the refs it reads (an element's criteria, the values it may lead
  * with in its rows and its stop's commands), the object whose lead it reads, its element's declared table, and what it
  * leads with once that read answers (`now`).
  */
@@ -52,28 +52,28 @@ export interface LeadPlan {
 }
 
 /**
- * These refs and every plan's in one read, each object asked once with its lead (R1 perf: one Pack read a sample), and
+ * These refs and every plan's in one read, each object asked once with its lead (R1 perf: one plugin read a sample), and
  * what each plan leads with now from that one answer.
  */
 export const readLeads = async (scene: ComposeScene, plans: ReadonlyArray<LeadPlan>, refs: ReadonlyArray<string> = []): Promise<{ readonly observations: ReadonlyArray<Observation>; readonly led: ReadonlyArray<Led> }> => {
   const objects = [...new Set(plans.flatMap(plan => plan.lead ?? []))]
   const asked = [...new Set([...refs, ...plans.flatMap(plan => plan.refs)])].filter(ref => visibleObject(scene, refObjectId(ref)) !== undefined)
-  const read = await scene.port.read({ refs: asked, leads: objects.map(objectId => ({ objectId, count: PACK_LEAD })) })
+  const read = await scene.port.read({ refs: asked, leads: objects.map(objectId => ({ objectId, count: PLUGIN_LEAD })) })
   const values = new Map(read.observations.map(observation => [observation.ref, observation] as const))
   const reading: LeadReading = { value: ref => values.get(ref), led: objectId => read.leads[objects.indexOf(objectId)] ?? [] }
   return { observations: read.observations, led: await Promise.all(plans.map(plan => plan.now(reading))) }
 }
 
-/** A lead read's values the caller may read (declared), in its Pack's order. */
+/** A lead read's values the caller may read (declared), in its plugin's order. */
 const declaredOf = async (scene: ComposeScene, refs: ReadonlyArray<string>): Promise<ReadonlyArray<string>> => {
   const declared = await declaredRefs(scene, refs)
   return refs.filter(ref => declared.has(ref))
 }
 
-/** An object's lead values now: its Pack's mode-aware lead read, in its order, as many as it gives (at most 16). */
+/** An object's lead values now: its plugin's mode-aware lead read, in its order, as many as it gives (at most 16). */
 export const leadRefs = async (scene: ComposeScene, objectId: ObjectId, count = LEAD_ROWS): Promise<ReadonlyArray<string>> => {
   if (visibleObject(scene, objectId) === undefined) return []
-  const read = await scene.port.read({ leads: [{ objectId, count: PACK_LEAD }] })
+  const read = await scene.port.read({ leads: [{ objectId, count: PLUGIN_LEAD }] })
   return (await declaredOf(scene, read.leads[0] ?? [])).slice(0, count)
 }
 
@@ -89,11 +89,11 @@ const stoppedNow = (stopped: StoppedLead, reading: LeadReading): boolean =>
   stopped.when.some(set => set.every(entry => reading.value(entry.ref)?.value === entry.value))
 
 /**
- * An element's values (Q22), each sample: first the criteria its Pack judges it by while one of their checks applies
+ * An element's values (Q22), each sample: first the criteria its plugin judges it by while one of their checks applies
  * (D-E: the checks a procedure verifies on it); once it has been stopped (D-E), what verifies the stop as its
- * Pack declares (`stopped`: what says an energy source has stopped making energy); then what its detail leads with, as
- * its Pack declares (`lead`, other elements' values among them); then its own instrument readings and states by its
- * Pack's declared rank; then its other own values by that rank. Never a demand or a simulator-only value (readable),
+ * Plugin declares (`stopped`: what says an energy source has stopped making energy); then what its detail leads with, as
+ * its plugin declares (`lead`, other elements' values among them); then its own instrument readings and states by its
+ * Plugin's declared rank; then its other own values by that rank. Never a demand or a simulator-only value (readable),
  * which a request names to show. A device only its topology node stands for: what its node binds. All of it is
  * declared, so it is planned before the read: the read brings the values its first `rows` may show, stopped or not,
  * and its stop's commands, which say whether it has been stopped now.
@@ -129,7 +129,7 @@ export const elementRefs = async (scene: ComposeScene, objectId: ObjectId, eleme
   (await readLeads(scene, [await elementPlan(scene, objectId, elementId, count)])).led[0]!.refs.slice(0, count)
 
 /**
- * A lead request planned (LeadPlan) for the `rows` it shows. An object: its Pack's lead (leadRefs) but its own states,
+ * A lead request planned (LeadPlan) for the `rows` it shows. An object: its plugin's lead (leadRefs) but its own states,
  * which a whole-object default shows as chips. An element: its values (elementPlan); where it is part of another
  * element (a valve inside a vessel), its first four, then that element's not already listed (the vessel's pressure and
  * level), then its own others.
@@ -204,7 +204,7 @@ export const ownStates = async (scene: ComposeScene, objectId: ObjectId): Promis
 
 /**
  * The recorded among refs a trend draws, at most `count`: measured quantities first (an element's own before other
- * elements' where it is about `element`), then counts (a staircase of steps or units), then states (bands); the Pack's
+ * elements' where it is about `element`), then counts (a staircase of steps or units), then states (bands); the plugin's
  * order within each kind, so a detail trends what it measures, not what its rows already say in words.
  */
 export const recordedOf = async (scene: ComposeScene, refs: ReadonlyArray<string>, count: number, element?: string): Promise<ReadonlyArray<string>> => {
@@ -249,7 +249,7 @@ const electricQuantities: ReadonlySet<Quantity> = new Set(['electric-power', 'fr
 export const defaultViews = async (scene: ComposeScene, subject: Subject): Promise<ReadonlyArray<DraftView>> => {
   if (subject.kind === 'object' && subject.observed) {
     const object = visibleObject(scene, subject.objectId)!
-    // Its lead values as its Pack judges them each sample (a lead request, never refs fixed now), each with its 10-min
+    // Its lead values as its plugin judges them each sample (a lead request, never refs fixed now), each with its 10-min
     // sparkline, rate and margin, so no trend stands under them (W4.2); the element its drawing centres on is chosen
     // from those it leads with as it opens.
     const lead = (await leadNow(scene, { objectId: object.id })).refs.slice(0, LEAD_ROWS)
@@ -273,7 +273,7 @@ export const defaultViews = async (scene: ComposeScene, subject: Subject): Promi
   }
   if (subject.kind === 'element') {
     // Its values as a lead request (leadNow), read each sample: once stopped, it leads with what verifies the stop;
-    // then the table its Pack declares of its parallel parts.
+    // then the table its plugin declares of its parallel parts.
     const lead = { objectId: subject.objectId, element: subject.elementId }
     const graph = await topologyOf(scene, subject.objectId)
     const plan = await planLead(scene, lead)
@@ -319,7 +319,7 @@ export const defaultViews = async (scene: ComposeScene, subject: Subject): Promi
       ...(seen.length > 0 ? [alertsView(seen)] : []),
     ]
   }
-  const members = scene.objects.filter(object => object.packId === subject.of.packId && presentedOf(scene, object)?.categoryId === subject.of.categoryId
+  const members = scene.objects.filter(object => object.pluginId === subject.of.pluginId && presentedOf(scene, object)?.categoryId === subject.of.categoryId
     && (subject.of.closed || (object.lifecycle !== 'resolved' && object.lifecycle !== 'removed'))).map(object => object.id)
   return [
     { kind: 'collection', of: subject.of },

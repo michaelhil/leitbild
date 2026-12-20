@@ -16,7 +16,7 @@ import { sceneIdSchema } from '../../../apps/world/src/core/model/index.ts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -42,7 +42,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -83,9 +83,9 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldAssembly.plugins }),
       preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     const worldServer = createWorldServer({
@@ -318,7 +318,7 @@ describe('Workspace Host with real Modules', () => {
       'workspace_explore',
       'workspace_call',
     ]))
-    const reusedAssistantResponse = await openAssistant('What Packs are active?')
+    const reusedAssistantResponse = await openAssistant('What plugins are active?')
     expect(reusedAssistantResponse.status).toBe(200)
     expect((await reusedAssistantResponse.json() as { result: { resource: { workspaceId: string; moduleId: string; type: string; id: string }; uiPath: string; reused: boolean } }).result).toEqual({
       resource: { workspaceId: workspace.id, moduleId: 'agents', type: 'agents.room', id: assistantRoomId },
@@ -407,7 +407,7 @@ describe('Workspace Host with real Modules', () => {
     // Scene: the open-mode supply-run, where every caller plays everything.
     // The Workspace-scoped Assistant discovers its tasks, asks for a
     // recommendation, sends it, sees the task served, and a second send of the
-    // same unit is refused with the Pack's code and words.
+    // same unit is refused with the plugin's code and words.
     const fieldworkCatalog = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`)
     expect(fieldworkCatalog.status).toBe(200)
     const supplyScene = (await fieldworkCatalog.json() as {
@@ -431,7 +431,7 @@ describe('Workspace Host with real Modules', () => {
     const fieldworkConfiguration = await onSupplyRun('world.fieldwork.configuration', {})
     expect(fieldworkConfiguration).toMatchObject({ success: true, data: { revision: 0 } })
     expect((fieldworkConfiguration.data as { config: { taskTemplates: unknown[] } }).config.taskTemplates.length).toBeGreaterThan(0)
-    const searchedTasks = await onSupplyRun('world.scene.objects.search', { packId: 'fieldwork', kind: 'incident' })
+    const searchedTasks = await onSupplyRun('world.scene.objects.search', { pluginId: 'fieldwork', kind: 'incident' })
     expect(searchedTasks.success).toBe(true)
     const [taskId, otherTaskId] = (searchedTasks.data as { objects: Array<{ id: string }> }).objects.map(object => object.id)
     expect(taskId).toBeDefined()
@@ -443,7 +443,7 @@ describe('Workspace Host with real Modules', () => {
     expect(proposal.length).toBeGreaterThan(0)
     expect(await onSupplyRun('world.fieldwork.unit.order', order)).toMatchObject({ success: true, data: { ok: true } })
     expect(await onSupplyRun('world.fieldwork.recommend', { taskId })).toMatchObject({ success: true, data: { taskId, proposal: null } })
-    const sentUnit = (await onSupplyRun('world.scene.objects.search', { packId: 'fieldwork', text: proposal[0] })).data as { objects: Array<{ id: string; status: string }> }
+    const sentUnit = (await onSupplyRun('world.scene.objects.search', { pluginId: 'fieldwork', text: proposal[0] })).data as { objects: Array<{ id: string; status: string }> }
     const committedUnit = sentUnit.objects.find(object => object.id === proposal[0])
     expect(committedUnit).toBeDefined()
     expect(['mobilizing', 'en-route']).toContain(committedUnit!.status)
@@ -520,9 +520,9 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldAssembly.plugins }),
       preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     // Stop the started demos before their data directory goes.
@@ -638,9 +638,9 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldAssembly.plugins }),
       preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     cleanup.push(() => worldRegistry.shutdown())

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { PackReferenceDatasetStyle } from '../src/core/packs/reference-style.ts'
+import type { PluginReferenceDatasetStyle } from '../src/core/plugins/reference-style.ts'
 import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
 import { createReferenceDataController } from '../src/ui/map/reference-data-controller.ts'
 import type { MapErrorClaim } from '../src/ui/map-runtime/types.ts'
@@ -21,7 +21,7 @@ const fakeFetch = (status: number, body: unknown) => async (_input: string): Pro
     headers: { 'content-type': 'application/json' },
   })
 
-const otherStyle: PackReferenceDatasetStyle = {
+const otherStyle: PluginReferenceDatasetStyle = {
   datasetId: 'other-dataset',
   outputLayer: 'grid',
   categories: ['line', 'cable', 'substation', 'transformer', 'plant', 'generator'],
@@ -29,7 +29,7 @@ const otherStyle: PackReferenceDatasetStyle = {
 }
 
 describe('createReferenceDataController', () => {
-  test('registers the grid-norway source and Pack layers below the first base label', async () => {
+  test('registers the grid-norway source and plugin layers below the first base label', async () => {
     const { map, layers, sources } = createFakeMapStyle()
     const controller = await createReferenceDataController({
       map,

@@ -5,7 +5,7 @@ import type { IsoTimestamp } from '../../../core/model/time.ts'
 
 // The alert read model (plan v3.1 §2.2, §2.7; architecture A6): pure over the
 // core alert slot, so the main app, the server and later the embed read alerts
-// alike. It imports no Pack. Words for objects come from presentation; a
+// alike. It imports no plugin. Words for objects come from presentation; a
 // group's heading is its object's label, never a raw id (R21, R32: group
 // words come in P2).
 
@@ -16,9 +16,9 @@ export interface AlertRow {
   readonly key: string
   readonly objectId: ObjectId
   readonly objectLabel: string
-  readonly packId: string
+  readonly pluginId: string
   readonly categoryId: string
-  /** `label`: the subject group's name where its Pack declares the group as one of its object's elements (a sample adds it). */
+  /** `label`: the subject group's name where its plugin declares the group as one of its object's elements (a sample adds it). */
   readonly group: { readonly objectId: ObjectId; readonly subjectGroup?: string; readonly label?: string }
   /** Unmodified, facets included. */
   readonly alert: AlertState
@@ -32,27 +32,27 @@ export interface AlertRow {
    * A drawn item whose every active alert is expected takes a neutral dashed outline, not a frame.
    */
   readonly expected?: { readonly after: string }
-  // What a sample adds from its Pack's annunciation (annunciated.ts), read with the alert slot, never stored.
+  // What a sample adds from its plugin's annunciation (annunciated.ts), read with the alert slot, never stored.
   /** Its limit and what it does, as a chip names them ("LO-LO · RX TRIP"), or what it watches ("NOT RUN · ALM"). */
   readonly tag?: string
   /** The first-out group it is annunciated in, by its label ("RX TRIP"), and the elements the group's actuations stop. */
   readonly action?: { readonly label: string; readonly ends?: ReadonlyArray<string> }
-  /** Its category (its Pack's annunciator system) and the place its Pack declares it in. */
+  /** Its category (its plugin's annunciator system) and the place its plugin declares it in. */
   readonly category?: { readonly id: string; readonly label: string; readonly order: number }
   /** On one of its object's own states (a safety function's status, its mode): a challenge to the object as a whole. */
   readonly ownState?: true
-  /** Unacknowledged and its Pack lets a person acknowledge it: the command that does (W2.7). */
+  /** Unacknowledged and its plugin lets a person acknowledge it: the command that does (W2.7). */
   readonly acknowledge?: { readonly capabilityId: string; readonly input: Readonly<Record<string, string | number | boolean>> }
 }
 
-export type AlertObject = Pick<OperationalObject, 'id' | 'packId' | 'lifecycle' | 'alerts'>
+export type AlertObject = Pick<OperationalObject, 'id' | 'pluginId' | 'lifecycle' | 'alerts'>
 
 export interface AlertPresentation {
   readonly label: string
   readonly categoryId: string
 }
 
-/** Returned to normal and acknowledged is no longer an alert; a Pack removes such a record. */
+/** Returned to normal and acknowledged is no longer an alert; a plugin removes such a record. */
 const rowState = (alert: AlertState): AlertRowState | null =>
   alert.returned === true ? (alert.acknowledged ? null : 'returned-unack') : alert.acknowledged ? 'active-ack' : 'active-unack'
 
@@ -68,7 +68,7 @@ export const alertRows = <T extends AlertObject>(objects: ReadonlyArray<T>, pres
         key: `${object.id}|${alert.id}`,
         objectId: object.id,
         objectLabel: presented.label,
-        packId: object.packId,
+        pluginId: object.pluginId,
         categoryId: presented.categoryId,
         group: subjectGroup === undefined ? { objectId: object.id } : { objectId: object.id, subjectGroup },
         alert,

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
-import { packPhysicalSceneSchema } from '../src/core/packs/scene.ts'
-import { copyPhysicalSceneForTransfer } from '../src/core/packs/scene-transfer.ts'
+import { pluginPhysicalSceneSchema } from '../src/core/plugins/scene.ts'
+import { copyPhysicalSceneForTransfer } from '../src/core/plugins/scene-transfer.ts'
 import { createPhysicalPreparationPool, preparePhysicalGeometry, type PhysicalPreparationRequest, type PhysicalPreparationResponse } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 
 test('the private preparation worker consumes an admitted owned scene without changing geometry, picks or source lifecycle', async () => {
-  const scene = packPhysicalSceneSchema.parse({
+  const scene = pluginPhysicalSceneSchema.parse({
     id: 'layout', revision: 'source', targetObjectId: 'owner', anchor: [10, 60], bearing: 0,
     bounds: { min: [0, 0, 0], max: [2, 2, 1] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1 }],
     objects: [{ id: 'equipment', label: 'Equipment', kind: 'equipment', levelId: 'ground', subjectIds: ['subject'], materials: ['steel'],
@@ -42,7 +42,7 @@ test('the private preparation worker consumes an admitted owned scene without ch
 })
 
 test('host ink remains complete while actual worker preparation preserves both mesh modes and every floor', async () => {
-  const scene = packPhysicalSceneSchema.parse({
+  const scene = pluginPhysicalSceneSchema.parse({
     id: 'ink-layout', revision: 'ink-source', targetObjectId: 'owner', anchor: [10, 60], bearing: 0,
     bounds: { min: [0, 0, 0], max: [2, 2, 4] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1 }, { id: 'upper', label: 'Upper', elevation: 3, cutHeight: 4 }],
     scopes: [{ id: 'room', label: 'Room', kind: 'space', bounds: { min: [0, 0, 0], max: [2, 2, 4] }, levelIds: ['ground', 'upper'] }],

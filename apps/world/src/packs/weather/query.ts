@@ -9,10 +9,10 @@ import {
   type GeoJsonPoint,
 } from '../../core/model/index.ts'
 import { hexCellsForPolygon, hexCellCenter, hexResolution } from '../../core/spatial/index.ts'
-import { packMapFeatureSchema } from '../../core/packs/protocol.ts'
+import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
 import { defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
-import type { PackRuntimeQuery, SimulationCapability } from '../../simulation/protocol.ts'
-import { weatherSampleSchema, weatherPackConfigSchema } from './model.ts'
+import type { PluginRuntimeQuery, SimulationCapability } from '../../simulation/protocol.ts'
+import { weatherSampleSchema, weatherPluginConfigSchema } from './model.ts'
 import { sampleWeather, weatherLimits, type WeatherField } from './cell-field.ts'
 import { projectWeatherFieldForMap } from './projection.ts'
 import { weatherQuantities } from './quantities.ts'
@@ -89,7 +89,7 @@ export const weatherQueryCapabilities: ReadonlyArray<SimulationCapability> = [
     description:
       'Bounded presentation of current conditions. Zoom changes display resolution, never physics. No historical or forecast truth is synthesized.',
     input: mapSchema,
-    output: z.object({ features: z.array(packMapFeatureSchema), metadata: statsSchema }).strict(),
+    output: z.object({ features: z.array(pluginMapFeatureSchema), metadata: statsSchema }).strict(),
   }),
   defineSimulationQueryCapability({
     id: 'world.weather.field-stats',
@@ -106,7 +106,7 @@ export const weatherQueryCapabilities: ReadonlyArray<SimulationCapability> = [
     input: z.object({}).strict(),
     output: z
       .object({
-        config: weatherPackConfigSchema,
+        config: weatherPluginConfigSchema,
         limits: z.record(z.string(), z.number()),
         units: z.record(z.string(), z.string()),
         groundCoverage: z.string(),
@@ -132,7 +132,7 @@ const summarize = (samples: ReadonlyArray<ReturnType<typeof sampleWeather>>) => 
     worstSeverity: ['hazard', 'adverse', 'notice', 'normal'].find((s) => severityCounts[s]! > 0) ?? 'normal',
   }
 }
-export const answerWeatherQuery = (field: WeatherField, request: PackRuntimeQuery): unknown => {
+export const answerWeatherQuery = (field: WeatherField, request: PluginRuntimeQuery): unknown => {
   const input = weatherQueryCapabilities.find((c) => c.id === request.capabilityId)?.input.parse(request.input)
   if (!input) throw new Error('Unknown Weather query: ' + request.capabilityId)
   if (request.capabilityId === 'world.weather.sample-at-point')

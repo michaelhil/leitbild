@@ -3,7 +3,7 @@ import { normalize } from 'node:path/posix'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { idSchema } from '../../../core/model/index.ts'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import {
   processPlantCatalog,
   type ProcessPlantCatalog,
@@ -94,7 +94,7 @@ const requireArtifact = (
 }
 
 export const answerProcessPlantCredibilityQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
 }): unknown | undefined => {
   if (!processPlantCredibilityQueryKinds.some(kind => kind === config.request.capabilityId)) return undefined

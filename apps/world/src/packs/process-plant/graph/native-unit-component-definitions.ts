@@ -5,7 +5,7 @@ import { defineComponent, variable } from './component-definition-helpers.ts'
 import { aspect, fixedSemantics, ratioMeasurandSchema } from './semantics.ts'
 
 // Equipment of a Plant whose physics runs in a native unit (the LD-01 `ld01-unit` child), not in this
-// Pack's TS solver. No other kind fits such equipment: every TS kind declares the variables its own
+// plugin's TS solver. No other kind fits such equipment: every TS kind declares the variables its own
 // behaviour solves, which a native unit's channels do not deliver, and a variable no channel answers would
 // need a stand-in value. These kinds declare only what their Plant's channels deliver: each instance lists its
 // readings and its commands (scripts/reference-design-operating-graph.ts compiles them from the packets, with

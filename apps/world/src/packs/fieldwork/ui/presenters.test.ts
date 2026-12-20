@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../../../core/model/index.ts'
 import { assertMapTargeting, mapTargetingMaxTags } from '../../../ui/surface-panel-interaction.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
 import { situationSchema, unitOptionsSchema, type Situation, type UnitOptions } from '../situation/schema.ts'
 import {
@@ -498,8 +498,8 @@ describe('Map targeting and feedback', () => {
 })
 
 describe('Contacts', () => {
-  const trackObject = (id: string, packData: object, observedAt?: string) => ({
-    id, label: id.toUpperCase(), packId: fieldworkPackId, packData,
+  const trackObject = (id: string, pluginData: object, observedAt?: string) => ({
+    id, label: id.toUpperCase(), pluginId: fieldworkPluginId, pluginData,
     spatial: observedAt === undefined ? {} : { position: { observedAt } },
   }) as unknown as OperationalObject
   test('identified first, then contacts, then destroyed; a contact shows the neutral icon and no type; with the age of the last detection', () => {
@@ -519,10 +519,10 @@ describe('Contacts', () => {
   test('Fieldwork objects are classified as the situation lists them: a unit record that does not move is a site, receiving or not; a record that does not match is refused', () => {
     const presentation = { icon: 'cog', typeLabel: 'Rover' }
     const unitRecord = { type: 'unit', presentation, phase: 'available', integrity: 'healthy', load: {} }
-    const of = (packData: unknown, packId: string = fieldworkPackId, kind: OperationalObject['kind'] = 'mobile_entity') => dispatchKindOf({ packId: packId as never, packData: packData as never, kind })
-    expect(of({ ...unitRecord, accepting: true }, fieldworkPackId, 'facility')).toBe('site')
+    const of = (pluginData: unknown, pluginId: string = fieldworkPluginId, kind: OperationalObject['kind'] = 'mobile_entity') => dispatchKindOf({ pluginId: pluginId as never, pluginData: pluginData as never, kind })
+    expect(of({ ...unitRecord, accepting: true }, fieldworkPluginId, 'facility')).toBe('site')
     // A place that receives no load (a depot, an objective) is a site too.
-    expect(of(unitRecord, fieldworkPackId, 'facility')).toBe('site')
+    expect(of(unitRecord, fieldworkPluginId, 'facility')).toBe('site')
     expect(of(unitRecord)).toBe('unit')
     expect(of({ type: 'task', presentation })).toBe('call')
     expect(of({ type: 'track', tier: 'contact', fix: false })).toBe('track')
@@ -530,12 +530,12 @@ describe('Contacts', () => {
     expect(of({ type: 'unit' }, 'other')).toBeNull()
     expect(() => of({ type: 'unit' })).toThrow()
   })
-  test('the panel reads again when a Fieldwork record or its lifecycle changes; another Pack\'s objects and an object\'s movement leave the key alone', () => {
-    const record = { id: 'u1', packId: fieldworkPackId, lifecycle: 'active', packData: { type: 'unit', phase: 'available' } } as unknown as OperationalObject
+  test('the panel reads again when a Fieldwork record or its lifecycle changes; another plugin\'s objects and an object\'s movement leave the key alone', () => {
+    const record = { id: 'u1', pluginId: fieldworkPluginId, lifecycle: 'active', pluginData: { type: 'unit', phase: 'available' } } as unknown as OperationalObject
     const key = fieldworkRecordsKey([record])
     expect(fieldworkRecordsKey([{ ...record, spatial: { frame: { kind: 'wgs84' } } } as OperationalObject])).toBe(key)
-    expect(fieldworkRecordsKey([record, { ...record, id: 'w1', packId: 'weather' } as unknown as OperationalObject])).toBe(key)
-    expect(fieldworkRecordsKey([{ ...record, packData: { type: 'unit', phase: 'en-route' } } as unknown as OperationalObject])).not.toBe(key)
+    expect(fieldworkRecordsKey([record, { ...record, id: 'w1', pluginId: 'weather' } as unknown as OperationalObject])).toBe(key)
+    expect(fieldworkRecordsKey([{ ...record, pluginData: { type: 'unit', phase: 'en-route' } } as unknown as OperationalObject])).not.toBe(key)
     expect(fieldworkRecordsKey([{ ...record, lifecycle: 'inactive' } as OperationalObject])).not.toBe(key)
   })
 })

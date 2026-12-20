@@ -53,9 +53,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-network-text-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
@@ -90,7 +90,7 @@ describe('the Grid\'s names (§2 rule 2)', () => {
     expect(wholeWordsWithin('Hungeren - Charlottenlund - Kvaløya - Tromsø - Skaidi - Hammerfest', 52)).toBe('Hungeren - Charlottenlund - Kvaløya - Tromsø…')
     expect(wholeWordsWithin('Sylling trafostasjon 420/300 kV', 52)).toBe('Sylling trafostasjon 420/300 kV')
     expect(wholeWordsWithin('Supercalifragilistic', 8)).toBe('Superca…')
-    // Every name the drawings write that the Pack shortened ends on a whole word of what it names.
+    // Every name the drawings write that the plugin shortened ends on a whole word of what it names.
     for (const [, { section }] of drawn) for (const node of section.nodes) {
       const name = node.shortLabel ?? node.label
       if (name.endsWith('…') && node.class !== 'stop') expect({ id: node.id, whole: /[\p{L}\p{N})]…$/u.test(name) }).toEqual({ id: node.id, whole: true })

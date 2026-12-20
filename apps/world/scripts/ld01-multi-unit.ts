@@ -1,7 +1,7 @@
 /** TEST-ONLY multi-unit driver `ld01-multi-unit` (plan r4, X5, lanes MULTI and SOAK): N real ld01-unit children
  * through the World host, exchanged the way the scene adapter exchanges them (sim/adapter.ts
  * exchangeNativePlantsOnce): one tick, every unit's ADVANCE at once, the tick done when the last settles.
- * Nothing here is registered in a Pack, the Runtime Hub or the deployer; it needs an artifact named on its
+ * Nothing here is registered in a plugin, the Runtime Hub or the deployer; it needs an artifact named on its
  * command line and changes no plant, solver, pin or criterion. Contention evidence only on macOS.
  *
  * Usage:
@@ -16,12 +16,12 @@
  *          max: no waiting (maximum pace). Lag is measured against real time in both.
  * --via    engine (default): connectNativeProcessPlantEngine for each unit, the exchange in this file.
  *          adapter: the Halden four-unit scene (src/scenes/halden-normal-operation) with its Plants made LD-01,
- *          compiled by the World's scene compiler and run through the World's runtime hub: the real Pack adapters,
- *          each tick an exact advancement followed by the scene's commit of every emission to every Pack (the
+ *          compiled by the World's scene compiler and run through the World's runtime hub: the real plugin adapters,
+ *          each tick an exact advancement followed by the scene's commit of every emission to every plugin (the
  *          maximum-pace slice of core/scenes/runtime.ts), paced here. No per-unit reply header: a unit's
  *          ADVANCE wall is its CPU plus runnable time over the tick (proc_pid_rusage), the tick's wall bounds it.
  * --grid   on (adapter only): the scene's Electric Grid and its Electrical Connections, so each unit takes the
- *          World Grid's boundary at its exchanges as the live Pack does (R4-GRID). Off (default): no Grid.
+ *          World Grid's boundary at its exchanges as the live plugin does (R4-GRID). Off (default): no Grid.
  * --pin-cores  one core per unit on Linux (taskset, -c N). macOS has no core affinity: refused here.
  *
  * Soak recording (plan-x5 soak rule r2), with --rollup-s, --via adapter only (macOS: its counters and machine
@@ -55,10 +55,10 @@ import { ld01UnitArtifactEnv, loadLd01UnitArtifact, type Ld01UnitArtifact } from
 import { connectNativeProcessPlantEngine, type NativeAdvanceReceipt, type NativeProcessPlantEngine } from '../src/packs/process-plant/engine/native-engine.ts'
 import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
 import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
-import { expandPlantItem, processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
+import { expandPlantItem, processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, SceneEvent, SceneId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock, type SimulationClockState } from '../src/core/model/time.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
@@ -66,8 +66,8 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { playersOf } from '../src/core/scenes/components.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, worldForm } from '../src/scenes/definitions.ts'
-import type { PackRuntimeConnection } from '../src/simulation/protocol.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
+import type { PluginRuntimeConnection } from '../src/simulation/protocol.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { configurationBlock } from './reference-design-source-laws.ts'
 
@@ -654,7 +654,7 @@ interface Stop {
   readonly atK: number
   readonly atIso: string
 }
-/** The signals a Pack emits when a unit or a runtime stops: each stops the run (a named end only a soak's). */
+/** The signals a plugin emits when a unit or a runtime stops: each stops the run (a named end only a soak's). */
 const stoppingSignals: ReadonlySet<string> = new Set(['process-plant.engine.failed', 'process-plant.engine.ended', 'process-plant.runtime.failed', 'electric-grid.runtime.failed'])
 const exitCodeOf = (stop: Stop): number => (stop.kind === 'span end' || stop.kind === 'stop file' ? 0 : stop.kind === 'machine protection' ? 3 : 1)
 
@@ -717,7 +717,7 @@ const createSoakFiles = (config: Config, records: ReadonlyArray<UnitRecord>, loa
     'instructions_worst_frame', 'instructions_total', 'cpu_s', 'resident_bytes', 'footprint_bytes', 'adm_pos_worst', 'opening_worst', 'tavg_min', 'tavg_max', 'rod_error_worst_k', 'rod_frames_outside_band', 'rod_frames_not_correcting', 'bank_min', 'bank_max', 'core_busy_mean', 'load1'] as const
   const rollups = join(config.out, 'rollups.ndjson')
   const channels = join(config.out, 'channels.ndjson')
-  writeFileSync(rollups, `${JSON.stringify({ columns: rollupColumns, rollup_s: config.rollupS, unit_wall_basis: 'the unit\'s CPU plus runnable time over the tick (proc_pid_rusage); the exchange wall bounds it', exchange_wall_basis: 'the tick: every unit\'s exchange at once, then the commit to every Pack' })}\n`)
+  writeFileSync(rollups, `${JSON.stringify({ columns: rollupColumns, rollup_s: config.rollupS, unit_wall_basis: 'the unit\'s CPU plus runnable time over the tick (proc_pid_rusage); the exchange wall bounds it', exchange_wall_basis: 'the tick: every unit\'s exchange at once, then the commit to every plugin' })}\n`)
   let interval = 0
   const writeRollups = (k: number): void => {
     const machineInterval = load.interval()
@@ -889,10 +889,10 @@ const runEngines = async (config: Config, artifact: Ld01UnitArtifact, records: R
 
 /** The plant plugin as this run plays it: each plant of a scene is made LD-01, where it stands and with its cooling water,
  *  for a scene says no LD-01 plant. What the scene checks and connects is then the plant that runs. */
-const ld01PlantPack: WorldPack = {
-  ...processPlantPack,
+const ld01PlantPlugin: WorldPlugin = {
+  ...processPlantPlugin,
   scene: {
-    ...processPlantPack.scene!,
+    ...processPlantPlugin.scene!,
     make: (thing, context) => {
       const coolingWater = thing.inForce['cooling-water']
       return expandPlantItem({ type: 'plant', label: thing.label, location: thing.at, ...(coolingWater !== undefined && { coolingWater }), ...plantDefinition(thing.id) }, context)
@@ -902,13 +902,13 @@ const ld01PlantPack: WorldPack = {
 
 /**
  * The adapter path's scene: Halden's first N bays and, with the Grid, the grid the bays are wired to and their
- * Electrical Connections, compiled as World compiles a scene, with LD-01 plants (ld01PlantPack).
+ * Electrical Connections, compiled as World compiles a scene, with LD-01 plants (ld01PlantPlugin).
  */
 const ld01Halden = async (units: number, grid: boolean) => {
   const { arranged } = builtinScene(haldenPreparedId), date = arranged.conditions?.date
   // Its bays are the things the plant plugin plays.
   const all = arranged.parts ?? {}, players = playersOf(arranged, worldForm)
-  const bays = Object.keys(all).filter(id => players[all[id]!.is]?.plugin === processPlantPack.descriptor.id)
+  const bays = Object.keys(all).filter(id => players[all[id]!.is]?.plugin === processPlantPlugin.descriptor.id)
   if (units > bays.length) throw new Error(`--units: ${haldenPreparedId} has ${bays.length} bays, not ${units}`)
   const kept = new Set(bays.slice(0, units))
   const wires = grid ? Object.entries(arranged.connections ?? {}).filter(([, link]) => link.by === 'electrical' && (kept.has(link.a.part) || kept.has(link.b.part))) : []
@@ -917,12 +917,12 @@ const ld01Halden = async (units: number, grid: boolean) => {
   // and guides nothing.
   const parts = Object.fromEntries(Object.entries(all).flatMap(([id, { parts: _drawing, ...part }]) => kept.has(id) || wired.has(id) ? [[id, part]] : []))
   const label = `LD-01 multi-unit: ${units} Halden bays${grid ? ' on the Grid' : ''}`
-  const packs = [ld01PlantPack, electricGridPack]
-  const scene = await compileScene({ arranged: { format: arranged.format, id: 'ld01-multi-halden', label, conditions: date === undefined ? {} : { date }, ...(arranged.opens !== undefined && { opens: arranged.opens }), parts, connections: Object.fromEntries(wires) }, told: { version: 0 } }, packs, { routing: createDirectRoutingAdapter() })
-  return { scene, resolved: createSceneRuntimeResolver({ packs }).resolve(scene) }
+  const plugins = [ld01PlantPlugin, electricGridPlugin]
+  const scene = await compileScene({ arranged: { format: arranged.format, id: 'ld01-multi-halden', label, conditions: date === undefined ? {} : { date }, ...(arranged.opens !== undefined && { opens: arranged.opens }), parts, connections: Object.fromEntries(wires) }, told: { version: 0 } }, plugins, { routing: createDirectRoutingAdapter() })
+  return { scene, resolved: createSceneRuntimeResolver({ plugins }).resolve(scene) }
 }
 
-// The real Pack adapters through the World's runtime hub: per-unit rusage and the tick wall, no reply header.
+// The real plugin adapters through the World's runtime hub: per-unit rusage and the tick wall, no reply header.
 const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: ReadonlyArray<UnitRecord>, onConnected: OnConnected): Promise<Record<string, unknown>> => {
   process.env[ld01UnitArtifactEnv] = config.artifact
   const { scene, resolved } = await ld01Halden(records.length, config.grid)
@@ -930,7 +930,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   const sceneId = 'run:ld01-multi' as SceneId
   const clock: SimulationClock = createSimulationClock({ currentTime: startsAt, updatedAt: startsAt, paused: true })
   const before = new Set(childPids())
-  const hub: PackRuntimeConnection = await createRuntimeHub([createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter()]).connect({
+  const hub: PluginRuntimeConnection = await createRuntimeHub([createLocalProcessPlantPluginRuntimeAdapter(), createLocalElectricGridPluginRuntimeAdapter()]).connect({
     sceneId,
     sceneClock: clock,
     scene: { preparedId: scene.id, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId), connections: scene.connections, world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} },
@@ -945,7 +945,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   let stop: Stop | null = null
   let k = 0
   let lastK = 0
-  // The scene's commit: every object an emission upserts or deletes is committed and observed by every Pack, in order.
+  // The scene's commit: every object an emission upserts or deletes is committed and observed by every plugin, in order.
   let sequence = 0
   let committed: Promise<void> = Promise.resolve()
   const signals: Array<{ readonly type: string; readonly payload: unknown }> = []

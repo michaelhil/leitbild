@@ -1,12 +1,12 @@
 import { Popup, type Map as MapLibreMap } from 'maplibre-gl'
 import type { OperationalObject } from '../../core/model/index.ts'
-import type { PackObjectField, PackObjectPresentation, PackTargetPreview } from '../../core/packs/protocol.ts'
+import type { PluginObjectField, PluginObjectPresentation, PluginTargetPreview } from '../../core/plugins/protocol.ts'
 import { featureHoverCardHtml, objectHoverCardHtml } from './object-hover-card.ts'
 
 export interface MapPopupController {
   readonly show: (object: OperationalObject) => void
   /** Shows a card for a map feature that is not an operational object. */
-  readonly showCard: (card: { readonly lngLat: readonly [number, number]; readonly title: string; readonly fields: ReadonlyArray<PackObjectField> }) => void
+  readonly showCard: (card: { readonly lngLat: readonly [number, number]; readonly title: string; readonly fields: ReadonlyArray<PluginObjectField> }) => void
   readonly hide: () => void
   readonly dismiss: () => boolean
   readonly refresh: (sourceObjects: ReadonlyArray<OperationalObject>) => void
@@ -15,9 +15,9 @@ export interface MapPopupController {
 
 export const createMapPopupController = (config: {
   readonly getMap: () => MapLibreMap | null
-  readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+  readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
   readonly hasNewInfo: (object: OperationalObject) => boolean
-  readonly targetPreviewFor: (object: OperationalObject) => PackTargetPreview | null
+  readonly targetPreviewFor: (object: OperationalObject) => PluginTargetPreview | null
   /** Where the map draws the object's icon, which a fan of icons may move from its true position; null while it draws none. */
   readonly drawnAt: (object: OperationalObject) => readonly [number, number] | null
 }): MapPopupController => {

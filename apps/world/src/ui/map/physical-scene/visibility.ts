@@ -1,4 +1,4 @@
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 import type { Vector3 } from './math.ts'
 
 export const overlapsPhysicalFootprint = (bounds: PhysicalSceneBounds, footprint: PhysicalSceneBounds | null): boolean => footprint === null || bounds.max[0] >= footprint.min[0] && bounds.min[0] <= footprint.max[0] && bounds.max[1] >= footprint.min[1] && bounds.min[1] <= footprint.max[1]

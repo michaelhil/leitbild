@@ -2,11 +2,11 @@ import { join } from 'node:path'
 import type { z } from 'zod'
 import type { CompiledScene } from '../../core/model/compiled-scene.ts'
 import { processPlantDefinitionSchema, type ProcessPlantDefinition } from './config.ts'
-import { processPlantIdForObject, processPlantUnitPackDataSchema } from './model.ts'
+import { processPlantIdForObject, processPlantUnitPluginDataSchema } from './model.ts'
 import type { ComponentDefinition } from './graph/index.ts'
 import { processPlantComponentDefinitions } from './graph/component-registry.ts'
 import { processPlantReadRecord, readRecordText, type ReadRecord } from './read-record.ts'
-import { packSourceScan } from './read-record-scan.ts'
+import { pluginSourceScan } from './read-record-scan.ts'
 import { statedValuesFor, valuesAt } from './stated-values.ts'
 import { kindDefaultsFile, libraryName } from './runtime/kind-defaults.ts'
 import { runsOnNativeEngine } from './engine/port.ts'
@@ -15,7 +15,7 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
 
 
 /**
- * The Pack's plant components (component library programme, step 7), generated from the code and committed:
+ * The plugin's plant components (component library programme, step 7), generated from the code and committed:
  * one component per kind in the code registry, one composite per compiled Plant of the bundled scenes, and each
  * composite's read record (read-record.ts). They describe the code, which stays the authority: nothing in a scene reads
  * them, and a test fails when they differ from a fresh generation (scripts/process-plant/plant-library.ts writes them).
@@ -59,7 +59,7 @@ const parameterShape = (definition: ComponentDefinition): Record<string, z.ZodTy
 }
 
 const kindComponent = (definition: ComponentDefinition): Table => {
-  const kind = String(definition.kind), file = packSourceScan().kindFiles.get(kind)
+  const kind = String(definition.kind), file = pluginSourceScan().kindFiles.get(kind)
   const solvedIn = processPlantComponentBehaviorSourcePathByKind.get(definition.kind)
   return {
     label: definition.label,
@@ -114,7 +114,7 @@ const statedProperties = (record: ReadRecord, definition: ProcessPlantDefinition
   }))
 }
 
-/** The orders the model states between the stated properties, for the process-plant Pack (stated-values.ts); where
+/** The orders the model states between the stated properties, for the process-plant plugin (stated-values.ts); where
  *  each is read, and each order's verdict, are in the read record. */
 const statedCarried = (properties: Table, definition: ProcessPlantDefinition): Table => {
   const ordered = statedValuesFor(definition.model.ref).flatMap(({ stated }) => stated.ordered)
@@ -136,7 +136,7 @@ const nativeIdentity = (definition: ProcessPlantDefinition): Table => {
 }
 
 /** A Plant's composite: each component a part of its kind, each connection, its selections and model digest, and the
- *  values its model states, with the orders the Pack checks between them. */
+ *  values its model states, with the orders the plugin checks between them. */
 const plantComposite = (record: ReadRecord, definition: ProcessPlantDefinition, folder: string): Table => {
   const { plant } = record
   const properties = statedProperties(record, definition)
@@ -145,7 +145,7 @@ const plantComposite = (record: ReadRecord, definition: ProcessPlantDefinition, 
   const overrides = overridesDigest(definition)
   return {
     label: plant.graph.title,
-    origin: { made: 'generated', evidence: `Compiled by the process-plant Pack from the model, operating point and automation it carries. Its numbers, with their sources and classes, are in read-records/${folder}.tsv. Generated; edit the code, not this file.` },
+    origin: { made: 'generated', evidence: `Compiled by the process-plant plugin from the model, operating point and automation it carries. Its numbers, with their sources and classes, are in read-records/${folder}.tsv. Generated; edit the code, not this file.` },
     ...(Object.keys(properties).length === 0 ? {} : { properties }),
     parts: Object.fromEntries(plant.graph.components.map(component => {
       const own = Object.entries(component.ports).filter(([name]) => kinds.get(component.kind)?.ports[name] === undefined)
@@ -176,14 +176,14 @@ export const builtinPlantDefinitions = (scenes: ReadonlyArray<CompiledScene>): R
   const found = new Map<string, ProcessPlantDefinition>()
   for (const scene of scenes) for (const object of scene.initialObjects) {
     if (processPlantIdForObject(object) === null) continue
-    const { model, operatingPoint, automation } = processPlantUnitPackDataSchema.parse(object.packData)
+    const { model, operatingPoint, automation } = processPlantUnitPluginDataSchema.parse(object.pluginData)
     const definition = processPlantDefinitionSchema.parse({ id: 'plant', model, operatingPoint: withoutEmptyOverrides(operatingPoint), automation })
     found.set(JSON.stringify(sorted([definition.model, definition.operatingPoint, definition.automation])), definition)
   }
   return [...found.values()]
 }
 
-/** The files of one Plant, by path under the Pack: its composite and its committed read record. */
+/** The files of one Plant, by path under the plugin: its composite and its committed read record. */
 export const plantFiles = (definition: ProcessPlantDefinition, record: ReadRecord = processPlantReadRecord(definition)): ReadonlyMap<string, string> => {
   const folder = plantFolder(record, definition)
   return new Map([
@@ -192,7 +192,7 @@ export const plantFiles = (definition: ProcessPlantDefinition, record: ReadRecor
   ])
 }
 
-/** Every generated file, by path under the Pack: the kinds, and the composite and read record of each Plant of the scenes. */
+/** Every generated file, by path under the plugin: the kinds, and the composite and read record of each Plant of the scenes. */
 export const plantLibraryFiles = (scenes: ReadonlyArray<CompiledScene>): ReadonlyMap<string, string> => {
   const files = new Map<string, string>()
   const add = (path: string, text: string): void => {

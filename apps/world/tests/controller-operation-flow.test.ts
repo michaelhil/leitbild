@@ -25,9 +25,9 @@ test('real scene controller discovery, shared faceplate, stale proposal and fres
   const assembly = createWorldApplicationAssembly({ routing })
   const makeRegistry = () => createSceneRegistry({ dataDir: directory, workspaceId,
     preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   let registry = makeRegistry()
   const person: Actor = { id: 'actor:human:controller-test' as ActorId, role: 'operator', label: 'Controller operator' }

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PhysicalSceneScope } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneScope } from '../src/core/plugins/scene.ts'
 import { levelForPhysicalFocus, levelForScopeFocus, physicalOccurrenceInScope, physicalOccurrenceOnLevel } from '../src/ui/physical-layout/explorer-model.ts'
 import { initialPhysicalLayoutView } from '../src/ui/physical-layout/view.ts'
 

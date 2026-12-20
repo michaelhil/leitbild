@@ -8,7 +8,7 @@ import {
 import { procedureBranchAssessmentSchema, procedureCriterionReadingSchema } from '../../core/model/procedure-criteria.ts'
 import type { SceneStateSnapshot } from '../../core/scenes/state-store.ts'
 import { assessProcedureBranch, procedureCheckedTagIds, readProcedureBranchObservation } from './branch-assessment.ts'
-import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead } from './pack-observations.ts'
+import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead } from './plugin-observations.ts'
 
 export const procedureChecksReadInputSchema = z.object({
   runId: procedureRunIdSchema,

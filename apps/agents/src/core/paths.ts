@@ -6,7 +6,7 @@
 // Layout:
 //   $LEITBILD_HOME/                              ← global / shared
 //     providers.json                            ← provider keys + order
-//     packs/<namespace>/                        ← installed Packs
+//     plugins/<namespace>/                        ← installed plugins
 //     authoring/                                ← deployment-authored content
 //       tools/                                  ← drop-in TS tools
 //       skills/<name>/                          ← drop-in skills
@@ -36,15 +36,15 @@ export const leitbildHome = (): string =>
     ? process.env.LEITBILD_HOME
     : join(homedir(), '.leitbild')
 
-// Shared (global) paths — registries, configs, packs dirs.
+// Shared (global) paths — registries, configs, plugins dirs.
 //
-// Authored content is not a Pack and is never governed by Room Pack activation.
+// Authored content is not a plugin and is never governed by Room plugin activation.
 const authoringRoot = (): string => join(leitbildHome(), 'authoring')
 
 export const sharedPaths = {
   root: (): string => leitbildHome(),
   providers: (): string => join(leitbildHome(), 'providers.json'),
-  packs: (): string => join(leitbildHome(), 'packs'),
+  plugins: (): string => join(leitbildHome(), 'plugins'),
   skills: (): string => join(authoringRoot(), 'skills'),
   scripts: (): string => join(authoringRoot(), 'scripts'),
   tools: (): string => join(authoringRoot(), 'tools'),

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
 import { buildVisibleMeshes, type PhysicalMesh } from '../src/ui/map/physical-scene/geometry.ts'
 import { physicalSurfaceAnnotations } from '../src/ui/map/physical-scene/surface-annotations.ts'
@@ -9,7 +9,7 @@ import { physicalMaterialColor } from '../src/ui/map/physical-scene/backend.ts'
 import { pickPhysicalMesh } from '../src/ui/map/physical-scene/picking.ts'
 
 const plate = (id: string, minX: number, maxX: number): PhysicalSceneObject => ({ id, label: id, kind: 'slab', levelId: 'floor', positions: [minX, -2, 0, maxX, -2, 0, maxX, 2, 0, minX, -2, 0, maxX, 2, 0, minX, 2, 0], material: 'floor', subjectIds: [], scopeIds: ['site', 'building'], edgePolicy: 'none' })
-const source = (): PackPhysicalScene => ({ id: 'layout', revision: 'exact-source', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [-3, -2, 0], max: [3, 2, 0] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 1 }], layers: [{ id: 'allowances', label: 'Illustrative work areas', defaultVisible: true }], objects: [plate('left-floor', -2, -.5), plate('right-floor', .5, 2)], planAnnotations: [{ id: 'work-area', kind: 'hatch', role: 'laydown', levelIds: ['floor'], scopeIds: ['site', 'building'], layerId: 'allowances', basis: 'illustrative', label: 'Unqualified work area', outline: [[-3, -1, 0], [3, -1, 0], [3, 1, 0], [-3, 1, 0], [-3, -1, 0]] }] })
+const source = (): PluginPhysicalScene => ({ id: 'layout', revision: 'exact-source', targetObjectId: 'owner', anchor: [0, 0], bearing: 0, bounds: { min: [-3, -2, 0], max: [3, 2, 0] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 1 }], layers: [{ id: 'allowances', label: 'Illustrative work areas', defaultVisible: true }], objects: [plate('left-floor', -2, -.5), plate('right-floor', .5, 2)], planAnnotations: [{ id: 'work-area', kind: 'hatch', role: 'laydown', levelIds: ['floor'], scopeIds: ['site', 'building'], layerId: 'allowances', basis: 'illustrative', label: 'Unqualified work area', outline: [[-3, -1, 0], [3, -1, 0], [3, 1, 0], [-3, 1, 0], [-3, -1, 0]] }] })
 const surfaceArea = (meshes: ReadonlyArray<PhysicalMesh>): number => meshes.reduce((total, mesh) => {
   for (let at = 0; at < mesh.vertices.length; at += 21) { const v = mesh.vertices; total += Math.abs((v[at + 7]! - v[at]!) * (v[at + 15]! - v[at + 1]!) - (v[at + 8]! - v[at + 1]!) * (v[at + 14]! - v[at]!)) / 2 }
   return total

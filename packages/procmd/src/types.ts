@@ -52,7 +52,7 @@ export interface ProcedureStep {
   readonly assessment?: ProcedureAssessment
   /** Explicit eligibility for source-ordered branches; absent branches are unestablished. */
   readonly decisions?: ReadonlyArray<ProcedureDecision>
-  /** A read-only owning-Pack query; this document never executes equipment commands. */
+  /** A read-only owning-plugin query; this document never executes equipment commands. */
   readonly observation?: {
     readonly capabilityId: string
     readonly input: Readonly<Record<string, unknown>>

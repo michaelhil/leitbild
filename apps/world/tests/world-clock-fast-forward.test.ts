@@ -12,7 +12,7 @@ import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 import { applySceneEventBatchMessage, parseSceneWebSocketMessage } from '../src/ui/scene-events.ts'
 import { simulationTimeAt } from '../src/ui/simulation-clock.ts'
 import { createWorldClockOrder, executionClockReading, type ClockReadTicket, worldClockView } from '../src/ui/world-clock.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 /**
  * The World view's scene stores, fed as its route feeds them: the joined
@@ -72,7 +72,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(),
     })
     const realtime = createSceneRealtimeManager<WorldView>({
       registry,
@@ -109,7 +109,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
         expect(final).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
         expect(final.currentSimulationTime).toBe(final.acceleration!.targetSimulationTime!)
         expect(view.clock()).toMatchObject({ currentTime: final.currentSimulationTime, paused: true })
-        // Pack panels age their objects from this time; it stands still while the scene is paused.
+        // Plugin panels age their objects from this time; it stands still while the scene is paused.
         expect(simulationTimeAt(view.clock(), Date.now() + 60_000)).toBe(final.currentSimulationTime)
         expect(view.shown(Date.now() + 60_000)).toEqual({
           time: `${final.currentSimulationTime.slice(11, 19)} UTC`,
@@ -129,7 +129,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(),
+      runtimeAdapters: createTestPluginRuntimeAdapters(),
     })
     const realtime = createSceneRealtimeManager<WorldView>({
       registry,

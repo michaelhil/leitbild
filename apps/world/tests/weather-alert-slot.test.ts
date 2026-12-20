@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { alertStateSchema } from '../src/core/model/alerts.ts'
 import { geoPointFromLonLat, nowIso, type IsoTimestamp, type OperationalObject, type SceneId } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema, type WeatherState } from '../src/packs/weather/model.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema, type WeatherState } from '../src/packs/weather/model.ts'
 import { createWeatherObject } from '../src/packs/weather/scene.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { testRuntimeConnectionConfig } from './helpers.ts'
 
 // R42(a), R43: a probe or area raises one advisory alert per adverse or hazard ladder condition that holds, with
@@ -12,9 +12,9 @@ import { testRuntimeConnectionConfig } from './helpers.ts'
 const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
 const later = (seconds: number) => new Date(Date.parse(at) + seconds * 1000).toISOString() as IsoTimestamp
 const point = geoPointFromLonLat(10.7522, 59.9139).coordinates
-const settings = weatherPackConfigSchema.parse({})
-const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
-const state = weatherPackDataSchema.parse(probe.packData).sample.state
+const settings = weatherPluginConfigSchema.parse({})
+const probe = createWeatherObject(weatherItemSchema.parse({ plugin: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
+const state = weatherPluginDataSchema.parse(probe.pluginData).sample.state
 const withState = (patch: { readonly visibilityM?: number; readonly ice?: number; readonly wetness?: number }): WeatherState => ({
   ...state,
   atmosphere: { ...state.atmosphere, ...(patch.visibilityM === undefined ? {} : { visibilityM: patch.visibilityM }) },
@@ -50,10 +50,10 @@ describe('weather advisories in the core alert slot', () => {
 
   test('the runtime projects them onto its objects: a probe in a fog area carries its advisories from the start, unchanged while the fog holds', async () => {
     const fog = createWeatherObject(weatherItemSchema.parse({
-      pack: 'weather', type: 'weather_area', id: 'fog', label: 'Fog bank', center: point, semiMajorAxisM: 3000, semiMinorAxisM: 3000, falloff: 'uniform', atmosphere: { visibilityM: 400 },
+      plugin: 'weather', type: 'weather_area', id: 'fog', label: 'Fog bank', center: point, semiMajorAxisM: 3000, semiMinorAxisM: 3000, falloff: 'uniform', atmosphere: { visibilityM: 400 },
     }), at, settings, at)
     const config = testRuntimeConnectionConfig({ sceneId: 'scene-weather-advisories' as SceneId, runtimeIds: ['weather.local'] })
-    const connection = await createLocalWeatherPackRuntimeAdapter().connect({ ...config, scene: { ...config.scene, initialObjects: [probe, fog] } })
+    const connection = await createLocalWeatherPluginRuntimeAdapter().connect({ ...config, scene: { ...config.scene, initialObjects: [probe, fog] } })
     try {
       await connection.setClock({ currentTime: at, updatedAt: nowIso(), paused: true })
       const alertsOf = async (id: string) => (await connection.getSnapshot()).objects.find(object => object.id === id)!.alerts

@@ -31,9 +31,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'fieldwork-ai-authoring-'))
   workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
-    workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    workspaceCapabilities: assembly.plugins.flatMap(plugin => plugin.workspaceCapabilities ?? []),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), preparedScenes: [],
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
   })
   await workspaces.provision(workspaceId)
 })
@@ -75,7 +75,7 @@ const harbourRescue = {
 
 describe('an AI agent adds an asset type by configuration and dispatches it', () => {
   test('describe, make the scene, then situation, recommend and unit.order', async () => {
-    const described = await ai('world.scene-authoring.describe', { detail: 'authoring', packIds: ['fieldwork'] })
+    const described = await ai('world.scene-authoring.describe', { detail: 'authoring', pluginIds: ['fieldwork'] })
     expect(described.status).toBe(200)
     const fieldwork = described.body.result.plugins[0]
     expect(fieldwork.conditions.priorities).toMatchObject({ holds: 'table', list: true, shape: { type: 'array' } })

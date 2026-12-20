@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { weatherQuantities } from '../../apps/world/src/packs/weather/quantities.ts'
 import { fixtureScene } from './cases.ts'
-import { hits, keyerHit, loadPairs, PACKS, scoreRecall, signalCatalog, stalePairs, type RetrievalPair, type SearchMatch } from './retrieval.ts'
+import { hits, keyerHit, loadPairs, PLUGINS, scoreRecall, signalCatalog, stalePairs, type RetrievalPair, type SearchMatch } from './retrieval.ts'
 
-const match = (fields: Partial<SearchMatch> & Pick<SearchMatch, 'kind' | 'objectId'>): SearchMatch => ({ label: 'x', pack: 'p', score: 1, ...fields })
+const match = (fields: Partial<SearchMatch> & Pick<SearchMatch, 'kind' | 'objectId'>): SearchMatch => ({ label: 'x', plugin: 'p', score: 1, ...fields })
 
 describe('T11 hit rules (architecture A4 matches)', () => {
   test('an observable by its ref or by objectId + tag, as the pair declares (R23); never the same signal on another unit', () => {
@@ -30,7 +30,7 @@ describe('T11 hit rules (architecture A4 matches)', () => {
   })
 
   test('reviewed recall leaves removed pairs out and scores re-keyed ones by their new expectations; raw scores every pair as mined', () => {
-    const base = { pack: 'weather', form: 'id', source: 's', review: 'AI-drafted, pending review' } as const
+    const base = { plugin: 'weather', form: 'id', source: 's', review: 'AI-drafted, pending review' } as const
     const pairs: ReadonlyArray<RetrievalPair> = [
       { ...base, query: { text: 'a' }, expect: [{ kind: 'object', objectId: 'weather-a' }], removed: 'names a condition' },
       { ...base, query: { text: 'b' }, expect: [{ kind: 'object', objectId: 'weather-b' }], rekeyed: { reason: 'names b', was: [{ kind: 'object', objectId: 'weather-x' }] } },
@@ -39,14 +39,14 @@ describe('T11 hit rules (architecture A4 matches)', () => {
     expect([scored.all, scored.raw.all]).toEqual([{ pairs: 1, hits: 1, recall: 1 }, { pairs: 2, hits: 1, recall: 0.5 }])
   })
 
-  test('recall counts a hit within the top 8 only, per pack and overall, and lists every miss', () => {
-    const pair = (pack: string, objectId: string): RetrievalPair => ({ pack, query: { text: objectId }, expect: [{ kind: 'object', objectId }], form: 'id', source: 's', review: 'AI-drafted, pending review' })
+  test('recall counts a hit within the top 8 only, per plugin and overall, and lists every miss', () => {
+    const pair = (plugin: string, objectId: string): RetrievalPair => ({ plugin, query: { text: objectId }, expect: [{ kind: 'object', objectId }], form: 'id', source: 's', review: 'AI-drafted, pending review' })
     const filler = Array.from({ length: 8 }, (_, index) => match({ kind: 'object', objectId: `other:${index}` }))
     const scored = scoreRecall([pair('weather', 'weather-a'), pair('weather', 'weather-b')], [
       { matches: [match({ kind: 'object', objectId: 'weather-a' })] },
       { matches: [...filler, match({ kind: 'object', objectId: 'weather-b' })] },
     ])
-    expect(scored.byPack.weather).toEqual({ pairs: 2, hits: 1, recall: 0.5 })
+    expect(scored.byPlugin.weather).toEqual({ pairs: 2, hits: 1, recall: 0.5 })
     expect(scored.misses).toHaveLength(1)
     expect(scored.pass).toBe(false)
   })
@@ -61,14 +61,14 @@ describe('T11 with the keyer\'s sets (R37b)', () => {
 })
 
 describe('the T11 corpus', () => {
-  test('the reviewed set (R34) keeps at least 150 pairs and at least 20 for every pack, each with an expectation', async () => {
+  test('the reviewed set (R34) keeps at least 150 pairs and at least 20 for every plugin, each with an expectation', async () => {
     const all = await loadPairs()
     // Removed pairs give their reason; re-keyed ones keep the mined expectations that raw recall scores.
     for (const pair of all) if (pair.removed !== undefined) expect(pair.removed.length).toBeGreaterThan(10)
     for (const pair of all) if (pair.rekeyed !== undefined) expect([pair.rekeyed.reason.length > 10, pair.rekeyed.was.length > 0]).toEqual([true, true])
     const pairs = all.filter(pair => pair.removed === undefined)
     expect(pairs.length).toBeGreaterThanOrEqual(150)
-    for (const pack of PACKS) expect({ pack, enough: pairs.filter(pair => pair.pack === pack).length >= 20 }).toEqual({ pack, enough: true })
+    for (const plugin of PLUGINS) expect({ plugin, enough: pairs.filter(pair => pair.plugin === plugin).length >= 20 }).toEqual({ plugin, enough: true })
     for (const pair of pairs) expect(pair.expect.length).toBeGreaterThan(0)
     // Norwegian names and qualified objectId# forms are in it (V14).
     expect(pairs.filter(pair => /[æøåÆØÅ]/.test(pair.query.text)).length).toBeGreaterThanOrEqual(10)
@@ -76,12 +76,12 @@ describe('the T11 corpus', () => {
   })
 
   test('every plant ref names a variable path and every tag an I&C tag, every weather ref a quantity id, and every object is one of the fixture\'s or one its cues create by 240 s', async () => {
-    const fixture = (await fixtureScene('fixture:integrated-all-packs'))!
+    const fixture = (await fixtureScene('fixture:integrated-all-plugins'))!
     // The Fieldwork cues create Truck 2 (120 s), R-2 Shelter (150 s) and U-2 Pumping station fuel (180 s) with these ids;
     // retrieval.ts checks them, and the grid elements, in the scene it asks.
     const objects = new Set([...Object.keys(fixture.arranged.parts), 'unit-1', 'task-1', 'task-2'])
-    const packs: Record<string, string> = { pwr: 'process-plant', 'halden-four-unit-grid': 'electric-grid', 'weather-area': 'weather', 'weather-probe': 'weather' }
-    const catalog = signalCatalog(id => packs[fixture.arranged.parts[id]?.is ?? ''], weatherQuantities.map(quantity => quantity.id))
+    const plugins: Record<string, string> = { pwr: 'process-plant', 'halden-four-unit-grid': 'electric-grid', 'weather-area': 'weather', 'weather-probe': 'weather' }
+    const catalog = signalCatalog(id => plugins[fixture.arranged.parts[id]?.is ?? ''], weatherQuantities.map(quantity => quantity.id))
     expect(stalePairs(await loadPairs(), { objects, ...catalog, elementExists: () => true })).toEqual([])
     // A plant ref names a variable path, never a tag (R23).
     expect([catalog.signalExists('halden-2', 'pressurizer.pressureMPa'), catalog.signalExists('halden-2', 'PT-455'), catalog.tagExists('halden-2', 'PT-455')]).toEqual([true, false, true])

@@ -28,14 +28,14 @@ import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/regi
 import { compiledSceneSideViewRules, executionStateSideViewRules, snapshotSideViewRules } from '../src/core/scenes/side-view.ts'
 import { sceneStateSnapshotSchema } from '../src/core/scenes/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { fixturePlugin, fixtureRuntimeId } from './fixtures/fixture-plugin.ts'
 import { refusalOf, sceneWith } from './fixtures/scene.ts'
-import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
+import { createFixturePluginRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
-  compileWithRolePacks,
+  compileWithRolePlugins,
   createRoleSceneRegistry,
   createRoleSceneWorkspaces,
-  roleScenePacks,
+  roleScenePlugins,
   sidedNames,
   sidedScene,
   sidedRoles,
@@ -82,7 +82,7 @@ const issues = (error: unknown): ReadonlyArray<{ readonly path: string; readonly
 }
 
 const compileError = async (arranged: Partial<StoredScene['arranged']>, scene = openedSided): Promise<unknown> => {
-  try { await compileWithRolePacks({ ...scene, arranged: { ...scene.arranged, ...arranged } }) } catch (error) { return error }
+  try { await compileWithRolePlugins({ ...scene, arranged: { ...scene.arranged, ...arranged } }) } catch (error) { return error }
   throw new Error('expected compilation to be refused')
 }
 
@@ -100,7 +100,7 @@ const unit = (id: string, label: string, audience?: ObjectAudience) =>
 describe('Scene sides and what each role sees', () => {
   test('a scene declares its sides and what each role sees, and refuses what cannot be played', async () => {
     const roles = openedSided.arranged.roles!, { 'red-lead': red, control } = roles as Record<string, Role>
-    const refused = (arranged: object, scene = openedSided) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, roleScenePacks)
+    const refused = (arranged: object, scene = openedSided) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, roleScenePlugins)
     expect(await refused({})).toBeUndefined()
     expect(await refused({ roles: { ...roles, 'red-lead': { label: red!.label, class: 'operator' } } })).toBe('roles.red-lead: a role says what it sees, or which roles it plays')
     expect(await refused({ roles: { ...roles, 'red-lead': { ...red, sees: ['green'] } } })).toBe('roles.red-lead: sees is "all" or a list of sides of this scene')
@@ -121,8 +121,8 @@ describe('Scene sides and what each role sees', () => {
     expect(viewerForRoleSet(declaration, ['red-lead'])).toEqual({ roleIds: ['red-lead'], class: 'operator', sees: ['red'] })
   })
 
-  test('compiling a sided scene refuses objects without a valid audience, guidance naming sided objects, and Pack configuration its roles cannot honour', async () => {
-    const compiled = await compileWithRolePacks(openedSided)
+  test('compiling a sided scene refuses objects without a valid audience, guidance naming sided objects, and plugin configuration its roles cannot honour', async () => {
+    const compiled = await compileWithRolePlugins(openedSided)
     expect(compiled.sides).toEqual([...sides])
     const audiences: ReadonlyArray<unknown> = compiled.initialObjects.map(object => [object.id, object.audience])
     expect(audiences).toEqual([
@@ -138,7 +138,7 @@ describe('Scene sides and what each role sees', () => {
     const guidance = await compileError({ events: {} }, { ...openedSided, told: { ...openedSided.told, says: [{ event: 'leak', at: 0, place: 0, guidance: { id: 'g', title: 'G', message: 'M', objectIds: [names.depot.id, names.redUnit.id] } }] } })
     expect(issues(guidance)).toEqual([expect.objectContaining({ path: 'timeline.cues.0.actions.0.guidance.objectIds.1', code: 'guidance_references_sided_object' })])
     expect(issues(guidance)[0]!.message).not.toContain(names.redUnit.id)
-    // The Pack checks its own configuration against the roles, and is heard at the scene's condition.
+    // The plugin checks its own configuration against the roles, and is heard at the scene's condition.
     const authority = await compileError({ conditions: { ...openedSided.arranged.conditions, authority: [{ roleId: 'ghost', crews: ['alpha'] }, { roleId: 'control', crews: ['alpha'] }] } })
     expect(issues(authority)).toEqual([
       expect.objectContaining({ path: 'conditions.authority.0.roleId', code: 'unknown_authority_role' }),
@@ -165,14 +165,14 @@ describe('Scene sides and what each role sees', () => {
 })
 
 describe('object and event audience in a sided scene', () => {
-  test('a Pack write without a valid audience is refused whole, before anything commits, as that Pack\'s fault; an audience never changes', async () => {
+  test('a plugin write without a valid audience is refused whole, before anything commits, as that plugin\'s fault; an audience never changes', async () => {
     const registry = await registryWithSidedScenes()
     const scene = await registry.create({ preparedId: 'sided-scene' })
     const seqBefore = scene.snapshot().seq
     const logged = spyOn(console, 'error').mockImplementation(() => {})
     try {
-      // The fixture Pack accepts both commands; the scene refuses what it then
-      // writes. The refusal is the Pack's fault, so no caller is handed it.
+      // The fixture plugin accepts both commands; the scene refuses what it then
+      // writes. The refusal is the plugin's fault, so no caller is handed it.
       for (const item of [unit(`loose-${nonce}`, 'Loose'), unit(`green-${nonce}`, 'Green', ['green'])]) {
         const accepted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.createItem, 'control'), post({ input: item }))
         expect(accepted).toMatchObject({ status: 200, body: { result: { ok: true } } })
@@ -190,10 +190,10 @@ describe('object and event audience in a sided scene', () => {
     // A later command of the scene is answered as usual.
     const assigned = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign, 'blue-lead'), post({ input: { unitId: names.blueUnit.id, taskId: names.blueTask.id } }))
     expect(assigned).toMatchObject({ status: 200, body: { result: { ok: true } } })
-    const changed = sidedObjectAudienceIssue({ id: 'secret', packId: 'fixture', audience: ['blue'] }, { audience: ['red'] }, sides)
+    const changed = sidedObjectAudienceIssue({ id: 'secret', pluginId: 'fixture', audience: ['blue'] }, { audience: ['red'] }, sides)
     expect(changed?.code).toBe('audience_changed')
     expect(changed?.message).not.toContain('secret')
-    expect(sidedObjectAudienceIssue({ id: 'secret', packId: 'fixture', audience: ['blue', 'red'] }, { audience: ['red', 'blue'] }, sides)).toBeNull()
+    expect(sidedObjectAudienceIssue({ id: 'secret', pluginId: 'fixture', audience: ['blue', 'red'] }, { audience: ['red', 'blue'] }, sides)).toBeNull()
   })
 
   test('a deletion carries its object\'s audience from the commit on', async () => {
@@ -309,17 +309,17 @@ describe('side views on World-direct routes', () => {
     expect(deleteRefused.body.error.code).toBe('role_controller_only')
   })
 
-  test('a side view reaches only Capabilities of Packs the scene knows to be role-aware', async () => {
-    // Compilation admits the role-aware fixture Pack, but this scene resolves it
+  test('a side view reaches only Capabilities of plugins the scene knows to be role-aware', async () => {
+    // Compilation admits the role-aware fixture plugin, but this scene resolves it
     // without the opt-in: the invariant compile enforces has failed here.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-role-unaware-'))
     const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       workspaceId: newWorkspaceId(),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: [fixturePack] }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: [fixturePlugin] }),
       preparedScenes: [openedSided],
-      compileScene: stored => compileWithRolePacks(stored),
-      runtimeAdapters: [createFixturePackRuntimeAdapter()],
+      compileScene: stored => compileWithRolePlugins(stored),
+      runtimeAdapters: [createFixturePluginRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const scene = await registry.create({ preparedId: 'sided-scene' })
@@ -343,7 +343,7 @@ describe('side views on World-direct routes', () => {
     const timeline: Actor = { id: actorIdSchema.parse('actor:scene-timeline'), label: 'Scene timeline', role: 'system' }
     expect(await scene.invokeCapability(timeline, { capabilityId: fixtureQueryIds.viewer, input: {} })).toEqual({ kind: 'query', result: { viewer: null } })
 
-    // A role-aware Pack answers within the stamped picture.
+    // A role-aware plugin answers within the stamped picture.
     const state = await callRoute<{ result: { units: Array<{ id: string }>; tasks: Array<{ id: string }>; sites: Array<{ id: string }> } }>(registry, invokePath(scene.id, fixtureQueryIds.state, 'blue-lead'), post({ input: {} }))
     expect(ids([...state.body.result.units, ...state.body.result.tasks, ...state.body.result.sites])).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id].sort())
     const assign = (roles: string, unitId: string, taskId: string) =>
@@ -400,7 +400,7 @@ describe('the Host broker on a sided scene', () => {
     }))
 
   test('AI is refused on every scene-scoped Capability and can still read a sided prepared scene and make one; the scene lists no object count', async () => {
-    const { workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePacks, [openedSided, unsidedScene])
+    const { workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePlugins, [openedSided, unsidedScene])
     cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const workspaceId = newWorkspaceId()
     await workspaces.provision(workspaceId)

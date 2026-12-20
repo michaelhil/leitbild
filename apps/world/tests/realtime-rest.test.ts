@@ -3,7 +3,7 @@ import { createRestFold, createSceneRealtimeManager, REST_FOLD_MAX, type Realtim
 import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneEventNotification } from '../src/core/scenes/runtime.ts'
 import type { SceneId } from '../src/core/model/index.ts'
-import type { PackRuntimeRealtimeMessage } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeRealtimeMessage } from '../src/simulation/protocol.ts'
 
 // Six screens of one scene out of sight still received its every event batch (60 kB/s for the off-site power item:
 // four plant objects upserted whole every second). A connection whose screens are all out of sight rests: the scene
@@ -15,7 +15,7 @@ const deleted = (id: string): Event => ({ type: 'object.deleted', objectId: id }
 const clock = (at: string): Event => ({ type: 'clock.updated', clock: { at } }) as unknown as Event
 const signal = (n: number): Event => ({ type: 'interaction.signal.received', signal: { n } }) as unknown as Event
 const sceneId = 'scene-rest' as SceneId
-const packChanged = (revision: number): PackRuntimeRealtimeMessage => ({ type: 'pack.data.changed', at: 't2', payload: { packId: 'p', revision } }) as unknown as PackRuntimeRealtimeMessage
+const pluginChanged = (revision: number): PluginRuntimeRealtimeMessage => ({ type: 'plugin.data.changed', at: 't2', payload: { pluginId: 'p', revision } }) as unknown as PluginRuntimeRealtimeMessage
 
 const run = () => {
   let handler: ((notification: SceneEventNotification) => void) | null = null
@@ -26,7 +26,7 @@ const run = () => {
     subscribe: (next: typeof handler) => { handler = next; return () => { handler = null } },
     snapshot: () => ({ seq, scene: { preparedId: 'scene-rest' }, objects: [] }),
     roles: () => null,
-    packs: () => [],
+    plugins: () => [],
   }
   const registry = {
     workspaceId: 'workspace-rest',
@@ -58,13 +58,13 @@ describe('a resting connection hears what it missed, folded, when it wakes', () 
     realtime.rest(sceneId, 'resting', true)
     emit([upsert('plant-a', 1), upsert('plant-b', 1), clock('t1')])
     emit([signal(1), upsert('plant-a', 2), clock('t2')])
-    emit([deleted('plant-b'), upsert('plant-c', 1)], [packChanged(1), packChanged(2)])
+    emit([deleted('plant-b'), upsert('plant-c', 1)], [pluginChanged(1), pluginChanged(2)])
     expect(sent('resting')).toEqual([])
     expect(sent('awake')).toHaveLength(4)
     realtime.rest(sceneId, 'resting', false)
     const [events, messages] = sent('resting')
     expect(events).toMatchObject({ type: 'events', sceneId: sceneId, snapshotSeq: seq(), events: [signal(1), upsert('plant-a', 2), clock('t2'), deleted('plant-b'), upsert('plant-c', 1)] })
-    expect(messages).toMatchObject({ type: 'runtime.realtime', messages: [{ type: 'pack.data.changed', payload: { packId: 'p', revision: 2 } }] })
+    expect(messages).toMatchObject({ type: 'runtime.realtime', messages: [{ type: 'plugin.data.changed', payload: { pluginId: 'p', revision: 2 } }] })
     // awake again, it hears every batch as it comes
     emit([upsert('plant-a', 3)])
     expect(sent('resting')).toHaveLength(3)

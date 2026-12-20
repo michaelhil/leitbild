@@ -1,6 +1,6 @@
 // A scene compiled into what a scene begins from (FORM-NATIVE plan 1, step 3). It is checked with the library
 // and the plugins first (faults), so a scene with a fault never begins. Each thing is made by the plugin that plays it
-// (PackSceneSupport.make) from its settings in force, after the things it points at and stands in; each plugin's
+// (PluginSceneSupport.make) from its settings in force, after the things it points at and stands in; each plugin's
 // configuration is the conditions it owns with what its share of the scene says (config); and each event becomes the
 // capabilities World's timeline invokes, through the plugin whose thing it is (act).
 import { behind, faults, inForce, player, refs, type Act, type Scene, type Thing, type Things } from '@shared/components'
@@ -28,7 +28,7 @@ import {
   type StartingView,
 } from '../model/index.ts'
 import { issueParams } from '../model/compiled-scene.ts'
-import type { PackRole, PackSceneAction, PackSceneKind, PackSceneShare, PackSceneThing, WorldPack } from '../packs/protocol.ts'
+import type { PluginRole, PluginSceneAction, PluginSceneKind, PluginSceneShare, PluginSceneThing, WorldPlugin } from '../plugins/protocol.ts'
 import { createSceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { formGiven } from './components.ts'
 import type { FormGiven, Texts } from './form.ts'
@@ -66,45 +66,45 @@ const compileElectricalConnections = (
 })
 
 /** A refusal of what a plugin derived or holds, at that plugin's configuration. */
-const configIssue = (pack: WorldPack, code: string, message: string): Issue =>
-  ({ code: 'custom', path: ['packs', pack.descriptor.id, 'config'], message: `${code}: Pack ${pack.descriptor.id} ${message}`, params: { code } })
+const configIssue = (plugin: WorldPlugin, code: string, message: string): Issue =>
+  ({ code: 'custom', path: ['plugins', plugin.descriptor.id, 'config'], message: `${code}: plugin ${plugin.descriptor.id} ${message}`, params: { code } })
 
-/** A scene that declares roles admits only plugins that accept the role obligations (WorldPack.roleAware). */
-const assertRolePacks = (roles: ReadonlyArray<SceneRole> | undefined, packs: ReadonlyArray<WorldPack>): void => {
+/** A scene that declares roles admits only plugins that accept the role obligations (WorldPlugin.roleAware). */
+const assertRolePlugins = (roles: ReadonlyArray<SceneRole> | undefined, plugins: ReadonlyArray<WorldPlugin>): void => {
   if (roles === undefined) return
-  refused(packs.filter(pack => pack.roleAware !== true).map(pack => ({
+  refused(plugins.filter(plugin => plugin.roleAware !== true).map(plugin => ({
     code: 'custom' as const,
-    path: ['packs', pack.descriptor.id, 'id'],
-    message: `role_scene_pack_not_role_aware: Pack ${pack.descriptor.id} is not role-aware, so it cannot run in a scene that declares roles`,
-    params: { code: 'role_scene_pack_not_role_aware' },
+    path: ['plugins', plugin.descriptor.id, 'id'],
+    message: `role_scene_plugin_not_role_aware: plugin ${plugin.descriptor.id} is not role-aware, so it cannot run in a scene that declares roles`,
+    params: { code: 'role_scene_plugin_not_role_aware' },
   })))
 }
 
 /** A role a plugin derived, and the plugin. */
-interface DerivedRole { readonly pack: WorldPack; readonly role: SceneRole }
+interface DerivedRole { readonly plugin: WorldPlugin; readonly role: SceneRole }
 
 /**
  * The scene's roles: those the scene declares, then the operator roles each plugin derives from its parsed configuration
- * (WorldPack.sceneRoles), in the scene's plugin order. A scene without roles is open mode and gets none. A derived
+ * (WorldPlugin.sceneRoles), in the scene's plugin order. A scene without roles is open mode and gets none. A derived
  * role must be a valid role (`derived_role_invalid`), an operator role (`derived_role_not_operator`) and have an id no
  * other role has (`duplicate_role`); each is refused at its plugin's configuration. What it sees is checked after the
  * plugin's own configuration check (`assertDerivedRoles`), which says more precisely what is wrong.
  */
-const sceneRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>, packs: ReadonlyArray<WorldPack>, packConfigs: Raw): { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
+const sceneRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>, plugins: ReadonlyArray<WorldPlugin>, pluginConfigs: Raw): { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
   if (declared === undefined) return undefined
   const roles: SceneRole[] = [...declared], derived: DerivedRole[] = [], issues: Issue[] = []
-  for (const pack of packs) {
-    for (const candidate of pack.sceneRoles?.(packConfigs[pack.descriptor.id], { sides }) ?? []) {
+  for (const plugin of plugins) {
+    for (const candidate of plugin.sceneRoles?.(pluginConfigs[plugin.descriptor.id], { sides }) ?? []) {
       const parsed = sceneRoleSchema.safeParse(candidate)
       if (!parsed.success) {
         const named = typeof (candidate as { readonly id?: unknown }).id === 'string' ? ` ${(candidate as { readonly id: string }).id}` : ''
-        issues.push(configIssue(pack, 'derived_role_invalid', `derives the role${named}, which is not a valid role: ${parsed.error.issues.map(issue => `${issue.path.join('.') || 'role'} ${issue.message}`).join('; ')}`))
+        issues.push(configIssue(plugin, 'derived_role_invalid', `derives the role${named}, which is not a valid role: ${parsed.error.issues.map(issue => `${issue.path.join('.') || 'role'} ${issue.message}`).join('; ')}`))
         continue
       }
       const role = parsed.data
-      if (role.class !== 'operator') issues.push(configIssue(pack, 'derived_role_not_operator', `derives the ${role.class} role ${role.id}; a Pack derives operator roles only, and controller roles stay declared`))
-      else if (roles.some(known => known.id === role.id)) issues.push(configIssue(pack, 'duplicate_role', `derives the role ${role.id}, which the scene declares or another Pack derives already`))
-      else { roles.push(role); derived.push({ pack, role }) }
+      if (role.class !== 'operator') issues.push(configIssue(plugin, 'derived_role_not_operator', `derives the ${role.class} role ${role.id}; a plugin derives operator roles only, and controller roles stay declared`))
+      else if (roles.some(known => known.id === role.id)) issues.push(configIssue(plugin, 'duplicate_role', `derives the role ${role.id}, which the scene declares or another plugin derives already`))
+      else { roles.push(role); derived.push({ plugin, role }) }
     }
   }
   refused(issues)
@@ -116,25 +116,25 @@ const sceneRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: Re
  * (`derived_role_invalid`, at its plugin's configuration), and every role a preset names is a declared or a derived role.
  */
 const assertDerivedRoles = (sceneRoles: { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> }, presets: ReadonlyArray<SceneRolePreset> | undefined, sides: ReadonlyArray<SceneSide> | undefined): void => {
-  refused(sceneRoles.derived.flatMap(({ pack, role }) => roleSeesIssues(role, sides).map(issue =>
-    configIssue(pack, 'derived_role_invalid', `derives the role ${role.id}, which breaks a role rule: ${issue.message}`))))
+  refused(sceneRoles.derived.flatMap(({ plugin, role }) => roleSeesIssues(role, sides).map(issue =>
+    configIssue(plugin, 'derived_role_invalid', `derives the role ${role.id}, which breaks a role rule: ${issue.message}`))))
   refused(roleDeclarationIssues(sceneRoles.roles, presets, sides, 'complete').map(issue => ({ code: 'custom' as const, path: [...issue.path], message: issue.message, ...issueParams(issue) })))
 }
 
 /** Each plugin's own check of its parsed configuration against the scene's roles, derived ones included, and sides. */
-const assertPackConfigs = (packs: ReadonlyArray<WorldPack>, cast: SceneCast, packConfigs: Raw, roles: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>): void => {
+const assertPluginConfigs = (plugins: ReadonlyArray<WorldPlugin>, cast: SceneCast, pluginConfigs: Raw, roles: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>): void => {
   const context = { roles: roles ?? [], sides }
-  refused(packs.flatMap(pack => (pack.validateSceneConfig?.(packConfigs[pack.descriptor.id], context) ?? []).map(issue => ({
+  refused(plugins.flatMap(plugin => (plugin.validateSceneConfig?.(pluginConfigs[plugin.descriptor.id], context) ?? []).map(issue => ({
     code: 'custom' as const,
-    path: saidAt(cast, pack, packConfigs[pack.descriptor.id], issue.path),
+    path: saidAt(cast, plugin, pluginConfigs[plugin.descriptor.id], issue.path),
     message: issue.message,
     ...(issue.code === undefined ? {} : { params: { code: issue.code } }),
   }))))
 }
 
-const startingView = (center: readonly [number, number], zoom: number, packs: ReadonlyArray<WorldPack>): StartingView => {
-  const layers = [...new Set(['objects', 'routes', 'highlights', ...packs.flatMap(pack => pack.presentation.mapFeatureLayers ?? [])])]
-  const categories = packs.flatMap(pack => pack.presentation.categories)
+const startingView = (center: readonly [number, number], zoom: number, plugins: ReadonlyArray<WorldPlugin>): StartingView => {
+  const layers = [...new Set(['objects', 'routes', 'highlights', ...plugins.flatMap(plugin => plugin.presentation.mapFeatureLayers ?? [])])]
+  const categories = plugins.flatMap(plugin => plugin.presentation.categories)
   return {
     map: { center: geoPointFromLonLat(center[0], center[1]), zoom, layers },
     rail: {
@@ -150,9 +150,9 @@ const lonLatOf = (at: Thing['at']): readonly [number, number] | undefined =>
   at !== undefined && 'lon' in at && typeof at.lon === 'number' && typeof at.lat === 'number' ? [at.lon, at.lat] : undefined
 
 /** A thing of a scene with the plugin that plays it, as what, and where the scene says it. */
-export interface Played { readonly pack: WorldPack; readonly role: PackRole; readonly where: string; readonly thing: PackSceneThing }
+export interface Played { readonly plugin: WorldPlugin; readonly role: PluginRole; readonly where: string; readonly thing: PluginSceneThing }
 /** A kind of thing of a scene with the plugin that plays it. */
-export interface PlayedKind { readonly pack: WorldPack; readonly kind: PackSceneKind }
+export interface PlayedKind { readonly plugin: WorldPlugin; readonly kind: PluginSceneKind }
 
 /** A scene's things and kinds of thing, each as the plugin that plays it is given it. */
 export interface SceneCast {
@@ -165,28 +165,28 @@ export interface SceneCast {
   /** The components its things name without a kept setting, in the order first named, and its things' own kinds. */
   readonly named: ReadonlyArray<PlayedKind>
   /** The plugin of this id; none here: refused, at `where`. */
-  readonly plugin: (id: string, where: string) => WorldPack
+  readonly pluginNamed: (id: string, where: string) => WorldPlugin
 }
 
 /** Who plays what in a scene, read with `form`: each thing with its settings in force. One no plugin plays is refused. */
 export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
-  const byId = new Map(form.packs.map(pack => [pack.descriptor.id, pack]))
-  const plugin = (id: string, where: string): WorldPack => {
-    const pack = byId.get(id)
-    if (pack === undefined) throw sceneFormRefusal(`${where}: there is no plugin ${id} here`)
-    return pack
+  const byId = new Map(form.plugins.map(plugin => [plugin.descriptor.id, plugin]))
+  const pluginNamed = (id: string, where: string): WorldPlugin => {
+    const plugin = byId.get(id)
+    if (plugin === undefined) throw sceneFormRefusal(`${where}: there is no plugin ${id} here`)
+    return plugin
   }
-  const playedAs = (is: string, where: string): { readonly pack: WorldPack; readonly role: PackRole } => {
-    const component = behind(scene, { is }).is, found = player(form.library, component, form.plugins)
+  const playedAs = (is: string, where: string): { readonly plugin: WorldPlugin; readonly role: PluginRole } => {
+    const component = behind(scene, { is }).is, found = player(form.library, component, form.formPlugins)
     if (found === undefined) throw sceneFormRefusal(`${where}: no plugin here plays ${component}`)
     if ('finding' in found) throw sceneFormRefusal(`${where}: ${found.finding.text}`)
-    const pack = plugin(found.player.id, where)
-    return { pack, role: pack.plays![found.role]! }
+    const plugin = pluginNamed(found.player.id, where)
+    return { plugin, role: plugin.plays![found.role]! }
   }
   // A kind holds what `of` holds in force. Its label is its kept setting's, else its component's.
-  const kindOf = (id: string, of: Pick<Thing, 'is' | 'set'>, pack: WorldPack, as: string, set: Thing['set'], own?: string): PlayedKind => {
+  const kindOf = (id: string, of: Pick<Thing, 'is' | 'set'>, plugin: WorldPlugin, as: string, set: Thing['set'], own?: string): PlayedKind => {
     const held = inForce(scene, of, form.answers), label = own ?? scene.types?.[of.is]?.label ?? form.library.comps.get(held.is)?.label
-    return { pack, kind: { id, is: held.is, ...(label !== undefined && { label }), as, set: set ?? {}, inForce: held.set } }
+    return { plugin, kind: { id, is: held.is, ...(label !== undefined && { label }), as, set: set ?? {}, inForce: held.set } }
   }
   const named = new Map<string, PlayedKind>(), taken = new Set([...form.library.comps.keys(), ...Object.keys(scene.types ?? {})])
   // The name of a thing's own kind: what it is made from, with a number after it, so that the kind of a thing an event
@@ -198,13 +198,13 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
     return name
   }
   const thingOf = (id: string, t: Thing, where: string, within?: string): Played => {
-    const { pack, role } = playedAs(t.is, where), at = lonLatOf(t.at), own = role.own?.shape
+    const { plugin, role } = playedAs(t.is, where), at = lonLatOf(t.at), own = role.own?.shape
     const words = (its: boolean) => Object.fromEntries(Object.entries(t.set ?? {}).filter(([word]) => (own === undefined || Object.hasOwn(own, word)) === its))
     const ofKind = words(false), isKind = own !== undefined && Object.keys(own).length === 0
     const is = isKind ? ownKind(id) : Object.keys(ofKind).length === 0 ? t.is : ownKind(t.is)
-    if (is !== t.is) named.set(is, kindOf(is, { is: t.is, set: ofKind }, pack, role.as, ofKind, isKind ? t.label : undefined))
+    if (is !== t.is) named.set(is, kindOf(is, { is: t.is, set: ofKind }, plugin, role.as, ofKind, isKind ? t.label : undefined))
     return {
-      pack, role, where,
+      plugin, role, where,
       thing: {
         id, is, ...(t.label !== undefined && { label: t.label }), ...(at !== undefined && { at }), as: role.as,
         set: words(true), inForce: inForce(scene, t, form.answers).set, ...(within !== undefined && { in: within }),
@@ -228,28 +228,28 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
       }
     })
   }
-  const kept = Object.entries(scene.types ?? {}).map(([id, k]) => { const { pack, role } = playedAs(id, `types.${id}`); return kindOf(id, { is: id }, pack, role.as, k.set) })
-  for (const { pack, thing } of [...things, ...added.values()]) {
-    if (scene.types?.[thing.is] === undefined && !named.has(thing.is)) named.set(thing.is, kindOf(thing.is, { is: thing.is }, pack, thing.as, undefined))
+  const kept = Object.entries(scene.types ?? {}).map(([id, k]) => { const { plugin, role } = playedAs(id, `types.${id}`); return kindOf(id, { is: id }, plugin, role.as, k.set) })
+  for (const { plugin, thing } of [...things, ...added.values()]) {
+    if (scene.types?.[thing.is] === undefined && !named.has(thing.is)) named.set(thing.is, kindOf(thing.is, { is: thing.is }, plugin, thing.as, undefined))
   }
-  return { things, added, kept, named: [...named.values()], plugin }
+  return { things, added, kept, named: [...named.values()], pluginNamed }
 }
 
 /** Where a scene says what is wrong at `path` of a plugin's configuration: a condition the plugin owns is the scene's; an
- *  entry of a list that is called as one of the plugin's kinds (PackRole.own), or as one of its other things, is that kind
+ *  entry of a list that is called as one of the plugin's kinds (PluginRole.own), or as one of its other things, is that kind
  *  or thing; the rest is the configuration's. */
-const saidAt = ({ things, added, kept }: SceneCast, pack: WorldPack, config: unknown, path: ReadonlyArray<PropertyKey>): Array<string | number> => {
-  if (pack.conditions !== undefined && Object.hasOwn(fieldsOf(pack.conditions), path[0] ?? '')) return ['conditions', ...path as ReadonlyArray<string | number>]
+const saidAt = ({ things, added, kept }: SceneCast, plugin: WorldPlugin, config: unknown, path: ReadonlyArray<PropertyKey>): Array<string | number> => {
+  if (plugin.conditions !== undefined && Object.hasOwn(fieldsOf(plugin.conditions), path[0] ?? '')) return ['conditions', ...path as ReadonlyArray<string | number>]
   const [list, index, word, ...rest] = path as ReadonlyArray<string | number>, id = (config as Record<string, Array<{ readonly id?: unknown }>> | undefined)?.[list!]?.[index as number]?.id
-  const ours = [...things, ...added.values()].filter(x => x.pack === pack)
-  const kind = kept.some(x => x.pack === pack && x.kind.id === id) ? `types.${id}` : ours.find(x => x.role.own !== undefined && x.thing.is === id)?.where
+  const ours = [...things, ...added.values()].filter(x => x.plugin === plugin)
+  const kind = kept.some(x => x.plugin === plugin && x.kind.id === id) ? `types.${id}` : ours.find(x => x.role.own !== undefined && x.thing.is === id)?.where
   const thing = ours.find(x => x.role.own === undefined && x.thing.id === id)?.where
-  if ((kind === undefined) === (thing === undefined)) return ['packs', pack.descriptor.id, 'config', ...path as ReadonlyArray<string | number>]
+  if ((kind === undefined) === (thing === undefined)) return ['plugins', plugin.descriptor.id, 'config', ...path as ReadonlyArray<string | number>]
   return [(kind ?? thing)!, ...word === undefined ? [] : word === 'label' ? [word] : ['set', word], ...rest]
 }
 
 /** What each thing, placed or added, lacks or has that its plugin cannot read, by what the plugin declares of its role
- *  (PackRole): a word it needs and nothing gives, a value its schema refuses, its place. Refused together, each where the
+ *  (PluginRole): a word it needs and nothing gives, a value its schema refuses, its place. Refused together, each where the
  *  scene says it, before anything is made of them. */
 const refuseUnfit = ({ things, added }: SceneCast): void => {
   const unfit = [...things, ...added.values()].flatMap(({ role, thing, where }) => {
@@ -269,32 +269,32 @@ interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_s
 
 /**
  * A scene's events as the cues of World's timeline, in the order they come: each act through the plugin whose thing it
- * is (PackSceneSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
+ * is (PluginSceneSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
  * itself that it has no act for invokes its capability of that name with what the tell gives. `made` is what stands at the
  * beginning: of the things placed, only that can be removed.
  */
 const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySet<string>): ReadonlyArray<SceneCue> => {
-  const via = (pack: WorldPack, act: Act, thing: PackSceneThing | undefined, where: string): Raw[] => {
-    const action: PackSceneAction | ReadonlyArray<PackSceneAction> | string | undefined = pack.scene?.act?.(act, thing)
-      ?? ('tell' in act && thing === undefined ? { capabilityId: `world.${pack.descriptor.id}.${act.tell}`, input: { ...act.with } } : undefined)
-    if (action === undefined || typeof action === 'string') throw sceneFormRefusal(`${where}: ${action ?? `${pack.descriptor.id} has no capability that does this`}`)
-    return (Array.isArray(action) ? action : [action]).map(({ capabilityId, input }: PackSceneAction) => ({ type: 'invoke_capability', capabilityId, input }))
+  const via = (plugin: WorldPlugin, act: Act, thing: PluginSceneThing | undefined, where: string): Raw[] => {
+    const action: PluginSceneAction | ReadonlyArray<PluginSceneAction> | string | undefined = plugin.scene?.act?.(act, thing)
+      ?? ('tell' in act && thing === undefined ? { capabilityId: `world.${plugin.descriptor.id}.${act.tell}`, input: { ...act.with } } : undefined)
+    if (action === undefined || typeof action === 'string') throw sceneFormRefusal(`${where}: ${action ?? `${plugin.descriptor.id} has no capability that does this`}`)
+    return (Array.isArray(action) ? action : [action]).map(({ capabilityId, input }: PluginSceneAction) => ({ type: 'invoke_capability', capabilityId, input }))
   }
   // What there is when an event comes, by name: the shared form has seen to it that an act speaks of nothing else.
   const there = new Map(cast.things.map(x => [x.thing.id, x]))
   const actions = (act: Act, where: string): Raw[] => {
     if ('remove' in act) return act.remove.map(id => {
-      const { pack, thing } = there.get(id)!, why = pack.scene?.act?.({ remove: [id] }, thing)
+      const { plugin, thing } = there.get(id)!, why = plugin.scene?.act?.({ remove: [id] }, thing)
       if (typeof why === 'string') throw sceneFormRefusal(`${where}: ${why}`)
       if (thing.added !== true && !made.has(id)) throw sceneFormRefusal(`${where}: ${id} is part of how the scene is set up; no event can take it away`)
       return { type: 'invoke_capability', capabilityId: deleteObjectCommandKind, input: { objectId: id } }
     })
-    if ('add' in act) return Object.keys(act.add).flatMap(id => { const x = cast.added.get(`${where}.add.${id}`)!; there.set(id, x); return via(x.pack, act, x.thing, where) })
-    if ('alter' in act) return Object.entries(act.alter).flatMap(([id, alteration]) => { const x = there.get(id)!; return via(x.pack, { alter: { [id]: alteration } }, x.thing, where) })
+    if ('add' in act) return Object.keys(act.add).flatMap(id => { const x = cast.added.get(`${where}.add.${id}`)!; there.set(id, x); return via(x.plugin, act, x.thing, where) })
+    if ('alter' in act) return Object.entries(act.alter).flatMap(([id, alteration]) => { const x = there.get(id)!; return via(x.plugin, { alter: { [id]: alteration } }, x.thing, where) })
     if ('tell' in act) {
-      if (act.to === undefined) return via(cast.plugin(act.by!, where), act, undefined, where)
+      if (act.to === undefined) return via(cast.pluginNamed(act.by!, where), act, undefined, where)
       const x = there.get(act.to)!
-      return via(x.pack, act, x.thing, where)
+      return via(x.plugin, act, x.thing, where)
     }
     throw sceneFormRefusal(`${where}: no capability does this yet`)
   }
@@ -351,75 +351,75 @@ const refuseUnread = (scene: Scene): void => {
 /**
  * The plugins of a scene in the order they first take part, by its things, the conditions they own, their kept settings,
  * what they take of the scene, their records and what its events tell them; and each one's configuration, parsed: the
- * conditions it owns, as they are, and what its share of the scene says (PackSceneSupport.config).
+ * conditions it owns, as they are, and what its share of the scene says (PluginSceneSupport.config).
  */
-export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: SceneCast = sceneCast(scene, form)): { readonly order: ReadonlyArray<WorldPack>; readonly packConfigs: Record<string, unknown> } => {
-  const { things, kept, named } = cast, packs = form.packs
-  const order: WorldPack[] = [], include = (pack: WorldPack) => { if (!order.includes(pack)) order.push(pack) }
-  for (const { pack } of things) include(pack)
-  const owner = new Map<string, WorldPack>()
+export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: SceneCast = sceneCast(scene, form)): { readonly order: ReadonlyArray<WorldPlugin>; readonly pluginConfigs: Record<string, unknown> } => {
+  const { things, kept, named } = cast, plugins = form.plugins
+  const order: WorldPlugin[] = [], include = (plugin: WorldPlugin) => { if (!order.includes(plugin)) order.push(plugin) }
+  for (const { plugin } of things) include(plugin)
+  const owner = new Map<string, WorldPlugin>()
   for (const word of Object.keys(scene.conditions)) {
     if (word === 'date') continue
-    const owning = form.plugins.find(candidate => candidate.conditions !== undefined && Object.hasOwn(candidate.conditions, word))
+    const owning = form.formPlugins.find(candidate => candidate.conditions !== undefined && Object.hasOwn(candidate.conditions, word))
     if (owning === undefined) throw sceneFormRefusal(`conditions.${word}: no plugin here owns it`)
-    const pack = cast.plugin(owning.id, `conditions.${word}`)
-    owner.set(word, pack); include(pack)
+    const plugin = cast.pluginNamed(owning.id, `conditions.${word}`)
+    owner.set(word, plugin); include(plugin)
   }
-  for (const { pack } of kept) include(pack)
-  const takers = (what: 'hostility' | 'wording') => packs.filter(pack => pack.scene?.takes?.includes(what) === true)
+  for (const { plugin } of kept) include(plugin)
+  const takers = (what: 'hostility' | 'wording') => plugins.filter(plugin => plugin.scene?.takes?.includes(what) === true)
   const hostility = Object.fromEntries(Object.entries(scene.sides ?? {}).flatMap(([id, side]) => side.hostile === undefined ? [] : [[id, side.hostile]]))
   if (Object.keys(hostility).length > 0) {
     if (takers('hostility').length === 0) throw sceneFormRefusal(`sides.${Object.keys(hostility)[0]}.hostile: no plugin here fights`)
     takers('hostility').forEach(include)
   }
   for (const id of Object.keys(texts.wording ?? {})) {
-    const pack = cast.plugin(id, `told.wording.${id}`)
-    if (!takers('wording').includes(pack)) throw sceneFormRefusal(`told.wording.${id}: no plugin here has page words`)
-    include(pack)
+    const plugin = cast.pluginNamed(id, `told.wording.${id}`)
+    if (!takers('wording').includes(plugin)) throw sceneFormRefusal(`told.wording.${id}: no plugin here has page words`)
+    include(plugin)
   }
-  for (const id of Object.keys(texts.records ?? {})) include(cast.plugin(id, `told.records.${id}`))
+  for (const id of Object.keys(texts.records ?? {})) include(cast.pluginNamed(id, `told.records.${id}`))
   for (const [event, happening] of Object.entries(scene.events ?? {})) {
-    for (const act of happening.do) if ('tell' in act && act.by !== undefined) include(cast.plugin(act.by, `events.${event}`))
+    for (const act of happening.do) if ('tell' in act && act.by !== undefined) include(cast.pluginNamed(act.by, `events.${event}`))
   }
 
   // Each plugin's configuration: the conditions it owns, as they are, and what its share of the scene says.
-  const shareOf = (pack: WorldPack): PackSceneShare => {
-    const wording = pack.scene?.takes?.includes('wording') === true ? texts.wording?.[pack.descriptor.id] : undefined
+  const shareOf = (plugin: WorldPlugin): PluginSceneShare => {
+    const wording = plugin.scene?.takes?.includes('wording') === true ? texts.wording?.[plugin.descriptor.id] : undefined
     return {
-      things: things.filter(x => x.pack === pack).map(x => x.thing),
-      kept: kept.filter(x => x.pack === pack).map(x => x.kind),
-      named: named.filter(x => x.pack === pack).map(x => x.kind),
-      hostility: pack.scene?.takes?.includes('hostility') === true ? hostility : {},
+      things: things.filter(x => x.plugin === plugin).map(x => x.thing),
+      kept: kept.filter(x => x.plugin === plugin).map(x => x.kind),
+      named: named.filter(x => x.plugin === plugin).map(x => x.kind),
+      hostility: plugin.scene?.takes?.includes('hostility') === true ? hostility : {},
       ...(wording !== undefined && { wording }),
     }
   }
-  const packConfigs: Raw = {}
-  for (const pack of order) {
-    const owned = Object.fromEntries(Object.entries(scene.conditions).filter(([word]) => owner.get(word) === pack))
-    const config = { ...owned, ...pack.scene?.config?.(shareOf(pack)) }, parsed = pack.sceneConfigSchema.safeParse(config)
-    if (!parsed.success) throw new z.ZodError(parsed.error.issues.map(issue => ({ ...issue, path: saidAt(cast, pack, config, issue.path) })))
-    packConfigs[pack.descriptor.id] = parsed.data
+  const pluginConfigs: Raw = {}
+  for (const plugin of order) {
+    const owned = Object.fromEntries(Object.entries(scene.conditions).filter(([word]) => owner.get(word) === plugin))
+    const config = { ...owned, ...plugin.scene?.config?.(shareOf(plugin)) }, parsed = plugin.sceneConfigSchema.safeParse(config)
+    if (!parsed.success) throw new z.ZodError(parsed.error.issues.map(issue => ({ ...issue, path: saidAt(cast, plugin, config, issue.path) })))
+    pluginConfigs[plugin.descriptor.id] = parsed.data
   }
-  return { order, packConfigs }
+  return { order, pluginConfigs }
 }
 
 /** Compiles a stored scene with these plugins, read with their library (formGiven). */
 export const compileScene = async (
   stored: StoredScene,
-  packs: ReadonlyArray<WorldPack>,
+  plugins: ReadonlyArray<WorldPlugin>,
   options: { readonly routing: RoutingAdapter },
 ): Promise<CompiledScene> => {
-  const form = formGiven(packs), scene = stored.arranged, texts = textsOf(stored)
+  const form = formGiven(plugins), scene = stored.arranged, texts = textsOf(stored)
   refuseFaults(scene, form)
   refuseUnread(scene)
   const cast = sceneCast(scene, form), { things } = cast
   refuseUnfit(cast)
-  const { order, packConfigs } = sceneConfigs(scene, texts, form, cast)
+  const { order, pluginConfigs } = sceneConfigs(scene, texts, form, cast)
 
   // Its roles and sides, as World's scenes hold them. A role that plays things takes on each thing's own role; a name that is
   // both a role and such a thing is refused, for which of the two is played decides what a person sees.
   const roleOf = (id: string): string => {
-    const x = things.find(candidate => candidate.thing.id === id), own = x?.pack.scene?.role?.(x.thing)
+    const x = things.find(candidate => candidate.thing.id === id), own = x?.plugin.scene?.role?.(x.thing)
     if (own !== undefined && scene.roles?.[id] !== undefined) throw sceneFormRefusal(`roles.${id}: it is a role and a thing a person may play; give one of them another name`)
     return own ?? id
   }
@@ -437,9 +437,9 @@ export const compileScene = async (
   const presetList = Object.entries(scene.roles ?? {}).flatMap(([id, { plays, ...role }]) => plays === undefined ? []
     : [parsedAt(sceneRolePresetSchema, { id, ...role, roles: plays.map(roleOf) }, ['roles', id])])
   const presets = presetList.length > 0 ? presetList : undefined
-  assertRolePacks(declared, order)
-  const sceneRoles = sceneRolesFor(declared, sides ?? [], order, packConfigs)
-  assertPackConfigs(order, cast, packConfigs, sceneRoles?.roles, sides ?? [])
+  assertRolePlugins(declared, order)
+  const sceneRoles = sceneRolesFor(declared, sides ?? [], order, pluginConfigs)
+  assertPluginConfigs(order, cast, pluginConfigs, sceneRoles?.roles, sides ?? [])
   if (sceneRoles !== undefined) assertDerivedRoles(sceneRoles, presets, sides)
 
   // Its things made, each after the things it points at and stands in, plugin by plugin in the scene's order.
@@ -447,7 +447,7 @@ export const compileScene = async (
   if (startsAt === undefined) throw sceneFormRefusal('conditions.date: a scene World plays says when it begins')
   const objectMap = new Map<ObjectId, OperationalObject>(), initialObjects: OperationalObject[] = []
   const placed = new Set(things.map(x => x.thing.id)), done = new Set<string>()
-  const pending = order.flatMap(pack => things.filter(x => x.pack === pack))
+  const pending = order.flatMap(plugin => things.filter(x => x.plugin === plugin))
   const waitsFor = ({ thing }: Played) => [...(thing.in === undefined ? [] : [thing.in]), ...refs(thing.set).map(ref => ref.to)].filter(id => placed.has(id) && !done.has(id))
   const context = {
     at: startsAt,
@@ -456,20 +456,20 @@ export const compileScene = async (
     physicalTargetsFor: (id: ObjectId) => {
       const object = objectMap.get(id)
       if (!object) throw new Error(`Unknown physical-layout owner: ${id}`)
-      const provider = packs.find(pack => pack.descriptor.id === object.packId)?.physicalTargets
-      if (!provider) throw new Error(`Pack ${object.packId} does not describe physical targets`)
+      const provider = plugins.find(plugin => plugin.descriptor.id === object.pluginId)?.physicalTargets
+      if (!provider) throw new Error(`Plugin ${object.pluginId} does not describe physical targets`)
       return provider(object)
     },
     routing: options.routing,
-    packConfigs,
+    pluginConfigs,
     sides: sides ?? [],
   }
   while (pending.length > 0) {
     const ready = pending.findIndex(x => waitsFor(x).length === 0)
     if (ready < 0) refused(pending.map(x => ({ code: 'custom', path: ['parts', x.thing.id], message: `parts.${x.thing.id}: it points at, or stands in, what cannot be made before it: ${waitsFor(x).join(', ')}` })))
-    const { pack, thing, where } = pending.splice(ready, 1)[0]!
-    const make = pack.scene?.make
-    if (make === undefined) throw sceneFormRefusal(`${where}: ${pack.descriptor.id} makes nothing of the things it plays`)
+    const { plugin, thing, where } = pending.splice(ready, 1)[0]!
+    const make = plugin.scene?.make
+    if (make === undefined) throw sceneFormRefusal(`${where}: ${plugin.descriptor.id} makes nothing of the things it plays`)
     let made: ReadonlyArray<OperationalObject>
     try { made = (await make(thing, context)).objects }
     catch (error) {
@@ -487,7 +487,7 @@ export const compileScene = async (
   const specs = Object.entries(scene.connections ?? {}).map(([id, link]) =>
     parsedAt(electricalConnectionSpecSchema, { id, type: link.by, system: { objectId: link.a.part, portId: link.a.port }, network: { objectId: link.b.part, portId: link.b.port } }, ['connections', id]))
   const connections = compileElectricalConnections(specs, objectMap)
-  for (const pack of order) pack.scene?.validateInitialObjects?.(initialObjects, packConfigs[pack.descriptor.id], startsAt, sides ?? [], connections)
+  for (const plugin of order) plugin.scene?.validateInitialObjects?.(initialObjects, pluginConfigs[plugin.descriptor.id], startsAt, sides ?? [], connections)
 
   if (scene.opens === undefined) throw sceneFormRefusal('opens: a scene World plays says where its map first looks')
   const cues = sceneCues(scene, texts, cast, new Set([...objectMap.keys()].map(String)))
@@ -500,17 +500,17 @@ export const compileScene = async (
     ...(sceneRoles === undefined ? {} : { roles: sceneRoles.roles }),
     ...(presets === undefined ? {} : { rolePresets: presets }),
     ...(sides === undefined ? {} : { sides }),
-    packs: order.map(pack => pack.descriptor.id),
-    packRuntimes: {},
-    packConfigs,
+    plugins: order.map(plugin => plugin.descriptor.id),
+    pluginRuntimes: {},
+    pluginConfigs,
     connections,
     world: { startsAt },
     initialObjects,
     view: startingView([scene.opens.lon, scene.opens.lat], scene.opens.zoom, order),
-    recording: order.flatMap(pack => { const recording = texts.records?.[pack.descriptor.id]; return recording === undefined ? [] : [{ packId: pack.descriptor.id, ...recording as Raw }] }),
+    recording: order.flatMap(plugin => { const recording = texts.records?.[plugin.descriptor.id]; return recording === undefined ? [] : [{ pluginId: plugin.descriptor.id, ...recording as Raw }] }),
     ...(cues.length === 0 ? {} : { timeline: { cues } }),
     ...(texts.guide === undefined ? {} : { guide: texts.guide }),
   }) as CompiledScene
-  createSceneRuntimeResolver({ packs }).resolve(compiled)
+  createSceneRuntimeResolver({ plugins }).resolve(compiled)
   return compiled
 }

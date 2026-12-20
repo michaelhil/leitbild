@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
-import type { PackSceneExpansionContext, PackSceneItemSpec } from '../src/core/packs/protocol.ts'
+import type { PluginSceneExpansionContext, PluginSceneItemSpec } from '../src/core/plugins/protocol.ts'
 import { gridOperatingPointOverridesSchema } from '../src/packs/electric-grid/config.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
 import { expandGridItem } from '../src/packs/electric-grid/scene.ts'
 
-const gridItem = (overrides: unknown): PackSceneItemSpec => ({
-  pack: 'electric-grid',
+const gridItem = (overrides: unknown): PluginSceneItemSpec => ({
+  plugin: 'electric-grid',
   type: 'grid',
   id: 'overrides',
   label: 'Override test grid',
@@ -15,8 +15,8 @@ const gridItem = (overrides: unknown): PackSceneItemSpec => ({
   model: { ref: 'electric-grid.norway.transmission' },
   operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak', overrides },
   automation: { ref: 'electric-grid.frequency.nordic-2025' },
-}) as PackSceneItemSpec
-const context = { at: '2026-01-15T16:00:00.000Z' as IsoTimestamp } as PackSceneExpansionContext
+}) as PluginSceneItemSpec
+const context = { at: '2026-01-15T16:00:00.000Z' as IsoTimestamp } as PluginSceneExpansionContext
 
 const issuesOf = async (overrides: unknown): Promise<ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>> => {
   try {

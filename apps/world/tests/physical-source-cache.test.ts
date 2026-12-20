@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { loadPhysicalSourceAsset } from '../src/packs/physical-layout/source-loader.ts'
 import { loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
 
-const scene = await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
-const data = (id: string) => physicalLayoutDataSchema.parse(scene.initialObjects.find(object=>object.id===id)!.packData)
+const scene = await compileScene(builtinScene('halden-normal-operation'),[processPlantPlugin,electricGridPlugin,weatherPlugin,physicalLayoutPlugin],{routing:createDirectRoutingAdapter()})
+const data = (id: string) => physicalLayoutDataSchema.parse(scene.initialObjects.find(object=>object.id===id)!.pluginData)
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 test('cold pending placements share the complete intrinsic delivery and retain distinct headers', async () => {
   const firstData=data('layout-halden-1'),secondData=data('layout-halden-2')
@@ -42,7 +42,7 @@ test('warm placements preserve the complete intrinsic current delivery after onl
   expect(warm.id).toBe(secondData.design.id);expect(warm.revision).toBe(secondData.design.digest)
   expect(warm.targetObjectId).toBe(secondData.owner.objectId);expect(warm.targetObjectId).not.toBe(firstData.owner.objectId)
   expect(warm.anchor).toEqual(secondData.placement.anchor);expect(warm.bearing).toBe(90)
-  const secondObject=scene.initialObjects.find(object=>object.id==='layout-halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
+  const secondObject=scene.initialObjects.find(object=>object.id==='layout-halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,pluginData:placement})
   expect(host.id).toBe(secondObject.id);expect(host.targetObjectId).toBe(placement.owner.objectId);expect(host.objects).toBe(retained.objects);expect(hash(host.planAnnotations)).toBe(retained.annotationHash)
   const corrupt=structuredClone(placement);corrupt.source.elements[0]!.label='unadmitted edit'
   await expect(loadPhysicalSourceAsset(corrupt)).rejects.toThrow('source/binding digest mismatch')

@@ -1,8 +1,8 @@
 /**
- * World-internal observation contract (plan v3.1 Appendix A). Packs declare
+ * World-internal observation contract (plan v3.1 Appendix A). Plugins declare
  * observables and read values through the exact Capabilities in
  * capabilities.ts; the apps/world/AGENTS.md rule says why it is not a
- * universal Pack runtime.
+ * universal plugin runtime.
  */
 import { z } from 'zod'
 import { observableRefSchema, prioritySchema } from '../model/alerts.ts'
@@ -16,7 +16,7 @@ export const stampSchema = z.object({ at: z.string().datetime({ offset: true }),
  * codes, never display symbols (World renders `degC` as °C); '' is a state or
  * boolean without a unit. Plant `power` and grid `active-power` both are
  * `electric-power` here; a signed delta keeps its quantity (a flow change is
- * a flow). A Pack adds a quantity or code through the core lane.
+ * a flow). A plugin adds a quantity or code through the core lane.
  */
 export const quantityUnits = {
   level: ['%', '1'],
@@ -85,12 +85,12 @@ export const decadeParts = (value: number): { readonly text: string; readonly va
   const [mantissa, exponent] = value.toExponential(1).split('e') as [string, string]
   return { text: `${mantissa}×10${[...String(Number(exponent))].map(character => SUPERSCRIPTS[character] ?? character).join('')}`, value: Number(value.toExponential(1)), decimals: Math.max(0, 1 - Number(exponent)) }
 }
-/** Whether a value is written as a power of ten: read over decades (its Pack declares it) and below the step its decimals show. */
+/** Whether a value is written as a power of ten: read over decades (its plugin declares it) and below the step its decimals show. */
 const overDecades = (value: number, decimals: number, decades: boolean): boolean => decades && value !== 0 && Math.abs(value) < 10 ** -decimals
 /**
  * The number numberText writes, and the decimals it is written to. Below the step its decimals show, a value reads as
  * a zero reads, never "-0" (a leak rate of 2.3×10⁻¹² kg/s reads 0 kg/s, a deviation of -0.04 % reads 0.0 %); only a
- * quantity its Pack declares read over decades (`decades`: an intermediate-range current) is written there as its
+ * quantity its plugin declares read over decades (`decades`: an intermediate-range current) is written there as its
  * power of ten, at its mantissa's decimals (4.4×10⁻⁷ A).
  */
 export const numberShown = (value: number, unit: string, quantity?: Quantity, decades = false): { readonly value: number; readonly decimals: number } => {
@@ -138,7 +138,7 @@ const comparisonOperators = ['<', '<=', '>', '>='] as const
 export type ComparisonOperator = (typeof comparisonOperators)[number]
 
 /**
- * A check a criterion counts (valueType `criterion`), as its Pack names it: `shortLabel` where a row names those not
+ * A check a criterion counts (valueType `criterion`), as its plugin names it: `shortLabel` where a row names those not
  * yet met, `compares` where it compares one measured value with a limit (a total of several flows with its minimum).
  */
 export const criterionCheckSchema = z.object({
@@ -154,7 +154,7 @@ export const observableSchema = z.object({
   shortLabel: z.string().min(1).max(24).optional(),
   quantity: quantitySchema,
   unit: z.string().max(16),
-  /** `criterion`: a count of its checks met (quantity count), each judged by its Pack per sample; `checks` declares them. */
+  /** `criterion`: a count of its checks met (quantity count), each judged by its plugin per sample; `checks` declares them. */
   valueType: z.enum(['number', 'boolean', 'enum', 'text', 'duration', 'instant', 'criterion']),
   /** `active` marks the state(s) a `running` or `conducting` binding reads as on, running or closed; a boolean observable is on when true. */
   states: z.array(z.object({ value: z.string().min(1), label: z.string().min(1), active: z.literal(true).optional() }).strict()).optional(),
@@ -171,11 +171,11 @@ export const observableSchema = z.object({
   travel: z.object({ below: z.number().finite(), above: z.number().finite(), low: z.string().min(1).max(12), high: z.string().min(1).max(12) }).strict().optional(),
   /** Null: observable but not recorded, so no trend is promised. */
   series: z.object({ seriesId: z.string().min(1), intervalMs: z.number().int().positive() }).strict().nullable(),
-  /** The Pack's tag, so `objectId#tag` resolves. */
+  /** The plugin's tag, so `objectId#tag` resolves. */
   tag: z.string().min(1).max(64).optional(),
   /** The declared element it is measured on (topology bindings, element classes, alert subjects). */
   element: z.string().min(1).max(200).optional(),
-  /** The Pack's declared lead rank, 1 first: how an element's values rank (an object's lead read comes in its Pack's own order). */
+  /** The plugin's declared lead rank, 1 first: how an element's values rank (an object's lead read comes in its plugin's own order). */
   lead: z.number().int().positive().optional(),
   /** Read over decades (an intermediate-range current): below the step its decimals show, written as a power of ten, never as 0. */
   decades: z.literal(true).optional(),
@@ -193,7 +193,7 @@ export const observationSchema = stampSchema.extend({
   ref: observableRefSchema,
   value: z.union([z.number().finite(), z.boolean(), z.string(), z.null()]),
   quality: z.enum(['good', 'uncertain', 'bad', 'stale', 'not-applicable']),
-  /** Pack-evaluated, mode- and demand-aware: the value's colour. */
+  /** Plugin-evaluated, mode- and demand-aware: the value's colour. */
   priority: prioritySchema,
   expected: z.object({ after: z.string().min(1) }).strict().optional(),
   since: stampSchema.optional(),
@@ -250,7 +250,7 @@ export const criterionWords = (checks: ReadonlyArray<CriterionCheck>, observatio
   if (only !== undefined && compares !== undefined && only.measured !== undefined && only.met !== 'unknown') {
     const operator = only.met === 'yes' ? compares.operator : NEGATED[compares.operator]
     const measured = numberShown(only.measured, compares.unit, compares.quantity)
-    // A limit reads as its Pack declares it (27.8 kg/s, 440 gpm), never rounded to its unit's step.
+    // A limit reads as its plugin declares it (27.8 kg/s, 440 gpm), never rounded to its unit's step.
     const limit = { value: compares.value, decimals: Math.max(decimalsFor(compares.unit, compares.value, compares.quantity), Math.min(6, (String(compares.value).split('.')[1] ?? '').length)) }
     const symbol = unitSymbol(compares.unit)
     return {

@@ -1,8 +1,8 @@
 /**
- * The exact query Capabilities a Pack declares observation content through
- * (WorldPack.observation). World core defines their input and output schemas
- * and which objects each call inspects; assembly refuses a Pack whose
- * Capability differs, so no Pack writes access code.
+ * The exact query Capabilities a plugin declares observation content through
+ * (WorldPlugin.observation). World core defines their input and output schemas
+ * and which objects each call inspects; assembly refuses a plugin whose
+ * Capability differs, so no plugin writes access code.
  */
 import { z } from 'zod'
 import { defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
@@ -48,7 +48,7 @@ export const observationElementSchema = z.object({
   component: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u).max(80).optional(),
   /**
    * What the element's detail leads with, in order, other elements' values among them (a steam generator's feed lines'
-   * flows), as its Pack judges now (Q22): where that changes (an operating mode), the declaration's revision changes.
+   * flows), as its plugin judges now (Q22): where that changes (an operating mode), the declaration's revision changes.
    */
   lead: z.array(observableRefSchema).min(1).max(16).optional(),
   stopped: stoppedLeadSchema.optional(),
@@ -68,7 +68,7 @@ export const observationDeclarationSchema = z.object({
   // packet. Validate every member and its ownership without truncating models.
   observables: z.array(observableSchema),
   elements: z.array(observationElementSchema).default([]),
-  /** How its alerts are annunciated (annunciation.ts); absent where its Pack declares none. */
+  /** How its alerts are annunciated (annunciation.ts); absent where its plugin declares none. */
   annunciation: annunciationSchema.optional(),
 }).strict().superRefine((declaration, context) => {
   const refs = declaration.observables.map(observable => observable.ref)
@@ -97,14 +97,14 @@ export const observationShapes = {
       // A whole admitted model can contain any number of elements. The owner
       // validates their identities; the HTTP boundary bounds request bytes.
       elementIds: z.array(z.string().min(1).max(200)).optional(),
-      /** objectId → the revision the caller holds; the Pack answers `unchanged` for it. */
+      /** objectId → the revision the caller holds; the plugin answers `unchanged` for it. */
       known: z.record(idSchema, revisionSchema).optional(),
     }).strict(),
     z.object({ declarations: z.array(z.union([observationDeclarationSchema, unchangedSchema])) }).strict(),
     input => input.objectIds,
   ),
   /**
-   * Values by ref and, in the same call, an object's lead: what it leads with now, as its Pack ranks it (mode-aware), so
+   * Values by ref and, in the same call, an object's lead: what it leads with now, as its plugin ranks it (mode-aware), so
    * a sample asks each object once. `lead` answers those refs first first; each one's observation is in `observations`
    * with the refs' own, once.
    */
@@ -127,7 +127,7 @@ export type ObservationCapabilityKind = keyof typeof observationShapes
 export type ObservationDeclaration = z.output<typeof observationDeclarationSchema>
 export type StoppedLead = z.output<typeof stoppedLeadSchema>
 
-/** A Pack's observation Capability: system audience, the core shape, the core inspect rule. */
+/** A plugin's observation Capability: system audience, the core shape, the core inspect rule. */
 export const defineObservationCapability = (
   kind: ObservationCapabilityKind,
   meta: { readonly id: string; readonly title: string; readonly description: string },

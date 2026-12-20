@@ -10,8 +10,8 @@ import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { citedMargin } from '../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 import { operationNow, proposalCard, type ProposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from './helpers.ts'
-import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
+import { processPlantUnitPluginDataSchema } from '../src/packs/process-plant/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -71,20 +71,20 @@ const observe = async (): Promise<Facts> => {
   const authoring = testSceneAuthoring()
   const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
-    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    runtimeAdapters: createTestPluginRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   const wallAt = (offsetMs: number): void => { setSystemTime(new Date(WALL_START + offsetMs)) }
   wallAt(0)
   try {
     const scene: SceneRuntime = await registry.create({ preparedId: steady.arranged.id })
     await scene.setClock({ paused: true })
-    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const plantId = scene.snapshot().objects.find(object => object.pluginId === 'process-plant')!.id
     const start = Date.parse(scene.snapshot().clock!.currentTime)
     const runTo = (offsetMs: number) => scene.runMaximumPace(new Date(start + offsetMs).toISOString() as IsoTimestamp, { shouldStop: () => false })
     const invoke = async (actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<any> => (await scene.invokeCapability(actor, { capabilityId, input: { plantId, ...input } })).result
     const outcome = (result: CommandResult) => result.ok ? 'accepted' : result.reason
     // The unit's operating mode, as its object's projection names it.
-    const modeNow = (): string | null => processPlantUnitPackDataSchema.parse(scene.snapshot().objects.find(object => object.id === plantId)!.packData).projection?.modeLabel ?? null
+    const modeNow = (): string | null => processPlantUnitPluginDataSchema.parse(scene.snapshot().objects.find(object => object.id === plantId)!.pluginData).projection?.modeLabel ?? null
     const propose = (tagId: string, value: number | boolean, reason: string, evidence: string) =>
       invoke(agent, 'world.process-plant.control.propose', { tagId, value, reason, evidence: [evidence] }) as Promise<CommandResult & { readonly commandId: string }>
     const decide = async (actor: Actor, proposalId: string, decision: string, reason?: string) =>

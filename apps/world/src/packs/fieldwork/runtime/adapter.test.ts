@@ -5,9 +5,9 @@ import { formGiven } from '../../../core/scenes/components.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from '../capabilities.ts'
-import { config, dispatchPacks, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
+import { config, dispatchPlugins, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
 import { compiledScene, engineSceneWith, isoAt, lonLat, openScene, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
-import { fieldworkPackId, fieldworkRuntimeId } from '../ids.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import { refusalCode } from '../refusal.ts'
 
@@ -54,7 +54,7 @@ describe('Fieldwork scene codec', () => {
   const compile = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = engineScene.arranged.types ?? {}) =>
     compiledScene(engineSceneWith(things, { types: kinds }))
 
-  test('a Definition with a Fieldwork Pack Selection compiles its items into units, sites and tasks of declared types, the same way every time', async () => {
+  test('a Definition with a Fieldwork plugin Selection compiles its items into units, sites and tasks of declared types, the same way every time', async () => {
     const things = {
       ...unitItem('c1', types.roadCarrier, lonLat(0), { values: { liftKg: 600 }, base: lonLat(0.001) }),
       ...unitItem('s1', types.publicSite, lonLat(0.02)),
@@ -67,7 +67,7 @@ describe('Fieldwork scene codec', () => {
       crane: { is: 'dispatch-unit', label: 'Crane', set: { icon: 'forklift', tags: ['lift'], public: false, 'mobility-mode': 'road', 'speed-factor': 0.5, 'mobilize-time': 0, provides: ['lift'], 'on-scene-time': 5, 'return-after-idle': 30 } },
       hoist: { is: 'call', label: 'Hoist', set: { icon: 'package', requires: [{ provides: 'lift', count: 1, label: { one: 'crane', other: 'cranes' } }] } },
     } }, told: { version: 0 } })
-    expect(kinds.packConfigs[fieldworkPackId]).toEqual({
+    expect(kinds.pluginConfigs[fieldworkPluginId]).toEqual({
       hostility: {}, lexicon: {}, loadClasses: [], groups: [],
       priorities: [{ id: 'Q1', label: 'First', code: 'Q1' }, { id: 'Q2', label: 'Second', code: 'Q2' }, { id: 'Q3', label: 'Third', code: 'Q3' }],
       unitTypes: [{
@@ -78,12 +78,12 @@ describe('Fieldwork scene codec', () => {
     })
     const [unit, site, task] = compiled.initialObjects
     const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
-    expect(unit).toMatchObject({ id: 'c1', kind: 'mobile_entity', packId: fieldworkPackId, packData: {
+    expect(unit).toMatchObject({ id: 'c1', kind: 'mobile_entity', pluginId: fieldworkPluginId, pluginData: {
       type: 'unit', unitType: types.roadCarrier, phase: 'available', integrity: 'healthy', atBase: false, values: { liftKg: 600 },
       presentation: { icon: carrier.icon, typeLabel: carrier.label }, lastAction: { verb: 'create', by: 'scene' },
     } })
-    expect(site).toMatchObject({ kind: 'facility', packData: { accepting: true, received: {} } })
-    expect(task).toMatchObject({ kind: 'incident', packData: { type: 'task', priority: config.priorities.at(-1)!.id, loads: { [top]: 1, [low]: 2 }, coverage: { loads: [{ classId: top, waiting: 1, covered: 0 }, { classId: low, waiting: 2, covered: 0 }] } } })
+    expect(site).toMatchObject({ kind: 'facility', pluginData: { accepting: true, received: {} } })
+    expect(task).toMatchObject({ kind: 'incident', pluginData: { type: 'task', priority: config.priorities.at(-1)!.id, loads: { [top]: 1, [low]: 2 }, coverage: { loads: [{ classId: top, waiting: 1, covered: 0 }, { classId: low, waiting: 2, covered: 0 }] } } })
   })
 
   test('an item is refused for the reason the matching create command would give, and so is a configuration that cannot run', async () => {
@@ -97,7 +97,7 @@ describe('Fieldwork scene codec', () => {
 
   test('a kind has one name, the scene\'s own, and the engine takes any a scene may give: one like a component beside a thing of that component, one with a hyphen and a dot', async () => {
     // A component that is a whole unit as it is and names no kind of load, found by its role and its values.
-    const { players, answers } = formGiven(dispatchPacks), kept = engineScene.arranged.types!
+    const { players, answers } = formGiven(dispatchPlugins), kept = engineScene.arranged.types!
     const component = Object.keys(players).find(is => {
       const { set } = answers.values!(is)
       return players[is]!.as === 'unit' && answers.whole!(is, set) === undefined && set['carry-classes'] === undefined && set.accepts === undefined
@@ -112,7 +112,7 @@ describe('Fieldwork scene codec', () => {
       events: { night: { at: 1, do: [{ add: { 'task-1': { is: task, label: 'T1', at: { lon: 11.01, lat: 59 }, set: { loads: { [load]: 1 } } } } }] } },
     })
     await withScene({ scene: written }, async scene => {
-      const { unitTypes, taskTemplates, loadClasses } = scene.compiled.packConfigs[fieldworkPackId] as Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string }>>
+      const { unitTypes, taskTemplates, loadClasses } = scene.compiled.pluginConfigs[fieldworkPluginId] as Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string }>>
       expect([...unitTypes, ...taskTemplates, ...loadClasses].map(kind => kind.id)).toEqual(expect.arrayContaining([component, own, unit, task, load]))
       expect(['w1', 'w2', unit].map(id => scene.unit(id).unitType)).toEqual([component, own, unit])
       scene.forward(2_000)
@@ -128,7 +128,7 @@ describe('Fieldwork scene codec', () => {
 
 describe('a thing that sets words of its kind is a kind of its own', () => {
   type Kinds = Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string; readonly label: string } & Readonly<Record<string, unknown>>>>
-  const kindsOf = (scene: OpenScene) => scene.compiled.packConfigs[fieldworkPackId] as Kinds
+  const kindsOf = (scene: OpenScene) => scene.compiled.pluginConfigs[fieldworkPluginId] as Kinds
   const kindIn = (scene: OpenScene, list: keyof Kinds, id: string) => kindsOf(scene)[list].find(kind => kind.id === id)
   const kept = engineScene.arranged.types!, crate = { is: 'load-class', label: 'Crate', set: { code: 'K', noun: { one: 'crate', other: 'crates' } } }
 
@@ -190,7 +190,7 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
     const compiled = await compiledScene(engineSceneWith(unitItem('usual', types.roadCarrier, lonLat(0)), { events: { late: { at: 600, do: [{ add: {
       ...unitItem('hostage-taker', types.roadCarrier, lonLat(0), { 'speed-factor': 2 }), ...taskItem('bomb-threat', templates.load, lonLat(0.01), undefined, { icon: 'flag' }),
     } }] } } }))
-    expect(JSON.stringify(compiled.packConfigs)).not.toMatch(/hostage-taker|bomb-threat/)
+    expect(JSON.stringify(compiled.pluginConfigs)).not.toMatch(/hostage-taker|bomb-threat/)
   })
 
   test('a name is free again once its thing is gone: each thing that has it is made of its own kind', async () => {
@@ -528,7 +528,7 @@ describe('Fieldwork checkpoint and restore', () => {
       await withScene({ scene: written, restore: { snapshot: checkpoint.snapshot, runtimeState } }, async restored => {
         for (const scene of [original, restored]) await scene.scene.runMaximumPace(isoAt(start + 140_000), { shouldStop: () => false })
         for (const id of ['c1', 's1', 't1']) {
-          expect(restored.object(id)?.packData).toEqual(original.object(id)?.packData)
+          expect(restored.object(id)?.pluginData).toEqual(original.object(id)?.pluginData)
           expect(restored.object(id)?.spatial.position?.point).toEqual(original.object(id)?.spatial.position?.point)
         }
         expect(restored.unit('c1')).toMatchObject({ phase: 'transporting', siteId: 's1', load: { [top]: 1 } })

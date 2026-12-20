@@ -1,7 +1,7 @@
 import type { PanelKey } from './panel-key.ts'
 
 /**
- * The Pack-agnostic World key router. It owns no keymap: it decides only
+ * The plugin-agnostic World key router. It owns no keymap: it decides only
  * whether a key may reach the open surface panel that declares one, and the
  * panel says whether it handled the key. A handled key has its default action
  * prevented, so a focused button never also activates natively; repeats of a

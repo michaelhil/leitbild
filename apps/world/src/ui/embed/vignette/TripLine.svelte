@@ -12,7 +12,7 @@
   // object the vignette draws or lists, each first-out whose group stops an
   // energy end (the trip), in the order they came in, as the alarm strip
   // orders them: its group's label, its message and its age ("<GROUP>
-  // <message> 2:59 · <GROUP> <message> 2:58", in the Pack's words); then
+  // <message> 2:59 · <GROUP> <message> 2:58", in the plugin's words); then
   // "ACTUATED:" and the other groups that hold, by their labels. Every
   // label opens what it names: a trip's label the energy end it
   // stops, a message and an actuation the element its alert is on (a drawing
@@ -23,7 +23,7 @@
   // what they hold in the title and for assistive technology; a label or an
   // age is never cut, and the first lead always stands. Nothing shows while
   // nothing has tripped or actuated; where the composer keeps the row
-  // (`reserve`: a view about one object whose Pack declares first-out groups, keepsTripLine), the row stays, empty, so
+  // (`reserve`: a view about one object whose plugin declares first-out groups, keepsTripLine), the row stays, empty, so
   // nothing below it moves when a trip comes in.
   let { view, rows, reserve = false }: { view: VignetteView; rows: ReadonlyArray<AlertRow>; reserve?: boolean } = $props()
 

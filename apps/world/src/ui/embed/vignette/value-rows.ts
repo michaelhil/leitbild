@@ -1,5 +1,5 @@
 // A values section's rows as they read in a sample (plan v5 W4.2): each its
-// short label (the Pack's; else its label under the title, which gives way
+// short label (the plugin's; else its label under the title, which gives way
 // by whole words), its look, its 10-min record for the registered sparkline
 // where it has a series, its rate where the 30 s and 2 min slopes agree, and
 // its margin to a limit in force it is near or past. A frozen display's rows
@@ -16,7 +16,7 @@ export interface ValueRow {
   readonly ref: string
   /** What the row names it by: its short label, else its label under the vignette's title. */
   readonly label: string
-  /** Its label is a short label its Pack declares (never given way to less than whole, as a margin's name). */
+  /** Its label is a short label its plugin declares (never given way to less than whole, as a margin's name). */
   readonly named: boolean
   /** Its whole label, for the title and assistive technology. */
   readonly full: string
@@ -30,7 +30,7 @@ export interface ValueRow {
   readonly margin: Margin | null
   /**
    * Where it has no record to draw (W4.2, W9.3: no sparkline without history), a level, a loading or a position whose
-   * Pack declares its instrument's span: a span bar, its ends the span's, a tick at each alarm and trip limit in it.
+   * Plugin declares its instrument's span: a span bar, its ends the span's, a tick at each alarm and trip limit in it.
    */
   readonly bar: SpanBar | null
 }

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
-import { physicalSceneInitialVisibleLayers } from '../src/core/packs/scene.ts'
+import { physicalSceneInitialVisibleLayers } from '../src/core/plugins/scene.ts'
 import { physicalLayoutViewDefaults } from '../src/packs/physical-layout/view-defaults.ts'
 
-test('Pack defaults follow declared arbitrary conduit references without changing retained defaults', () => {
+test('Plugin defaults follow declared arbitrary conduit references without changing retained defaults', () => {
   const layers = [{ id: 'pipe-network-v7', label: 'Water', defaultVisible: false }, { id: 'power-routing', label: 'Water', defaultVisible: false }, { id: 'enclosure', label: 'Walls', defaultVisible: false }]
   const source = { elements: [{ kind: 'pipe', layerId: 'pipe-network-v7' }, { kind: 'conductor', layerId: 'power-routing' }, { kind: 'wall', layerId: 'enclosure' }], routing: { connections: [{ layerId: 'pipe-network-v7' }] } }
   const before = JSON.stringify({ source, layers }), result = physicalLayoutViewDefaults(source, layers)

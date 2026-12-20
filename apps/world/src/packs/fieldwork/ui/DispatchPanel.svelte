@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { objectIdSchema, type ObjectId } from '../../../core/model/index.ts'
-  import type { PackMapTarget } from '../../../core/packs/protocol.ts'
+  import type { PluginMapTarget } from '../../../core/plugins/protocol.ts'
   import { loadMapSymbols } from '../../../ui/map-runtime/map-symbols.ts'
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
@@ -342,11 +342,11 @@
   }
 
   /**
-   * A map click while one of the Pack's units is selected: the surface hands every one to the panel and never sends.
+   * A map click while one of the plugin's units is selected: the surface hands every one to the panel and never sends.
    * One within the double-click interval of a row tap or a command is that double-click's second half: the lists
    * folded under the pointer, so it lands on the map, and it does nothing.
    */
-  const onMapTarget = (selectedId: ObjectId, target: PackMapTarget): void => {
+  const onMapTarget = (selectedId: ObjectId, target: PluginMapTarget): void => {
     const shown = selection.selection
     if (shown.kind !== 'unit' || shown.unitId !== selectedId) return
     if (!activationActs(quietFromMs, Date.now())) return
@@ -355,7 +355,7 @@
       return
     }
     const kind = kindOfObject(target.objectId)
-    // Another Pack's object is nothing the panel orders to.
+    // Another plugin's object is nothing the panel orders to.
     if (kind === null) return
     send({ kind: 'click', on: { id: target.objectId, kind }, atMs: Date.now() })
   }

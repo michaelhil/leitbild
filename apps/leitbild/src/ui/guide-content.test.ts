@@ -53,7 +53,7 @@ describe('guide structure (plan v2 §4.1)', () => {
   })
 
   test('every chapter with a map screenshot, and only those, carries the map credit', () => {
-    const mapShots = new Set(['guide-what', 'guide-maps', 'guide-grid', 'guide-fieldwork', 'guide-packs'])
+    const mapShots = new Set(['guide-what', 'guide-maps', 'guide-grid', 'guide-fieldwork', 'guide-plugins'])
     const withMaps = chapters.filter(page => page.cards.some(card => card.media?.kind === 'shot' && mapShots.has(card.media.shot)))
     expect(withMaps.map(page => page.id)).toEqual(['start', 'world', 'more'])
     expect(chapters.filter(page => page.mapCredit).map(page => page.id)).toEqual(withMaps.map(page => page.id))
@@ -107,7 +107,7 @@ describe('copy rules (plan v2 §4.4, §4.5, C16)', () => {
   test('no banned phrases', () => {
     const banned: ReadonlyArray<RegExp> = [
       /any question/i, /anything about/i, /realistic/i, /(?<!not a )qualified/i, /(?<!not )certified/i, /live Norway/i,
-      /Ambulance pack/i, /halden-dispatch/, /halden-weather-response/, /LD-01/, /SM-01/, /\d+(\.\d+)?\s*[x×]\b/,
+      /Ambulance plugin/i, /halden-dispatch/, /halden-weather-response/, /LD-01/, /SM-01/, /\d+(\.\d+)?\s*[x×]\b/,
       /people decide/i, /stays under human control/i,
     ]
     for (const text of allText()) for (const pattern of banned) expect(text, `${pattern} in “${text}”`).not.toMatch(pattern)
@@ -120,8 +120,8 @@ describe('copy rules (plan v2 §4.4, §4.5, C16)', () => {
     }
   })
 
-  test('Workspace, scene and Pack are capitalised as defined terms', () => {
-    for (const text of allText()) expect(text).not.toMatch(/\b(workspaces?|packs?)\b/)
+  test('Workspace is capitalised as a defined term', () => {
+    for (const text of allText()) expect(text).not.toMatch(/\bworkspaces?\b/)
   })
 })
 

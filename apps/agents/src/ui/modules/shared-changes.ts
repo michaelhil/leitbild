@@ -1,4 +1,4 @@
-// What is the same for everybody on this site (AI providers and keys, skills, scripts, places, packs, logging)
+// What is the same for everybody on this site (AI providers and keys, skills, scripts, places, plugins, logging)
 // changes only where the operator has opened shared changes (core/shared-changes.ts). The server says which in
 // /system/info. A Settings page asks once; when closed it shows what is there, with this one notice in place of
 // the controls the server would refuse.

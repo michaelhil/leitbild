@@ -1,6 +1,6 @@
 <script lang="ts">
   import { recordingSeriesIdFor } from '../../../../../core/model/index.ts'
-  import type { PackElementActionsProps } from '../../../../../core/packs/protocol.ts'
+  import type { PluginElementActionsProps } from '../../../../../core/plugins/protocol.ts'
   import { appendPoint, HOLD_GAP_MS, readHistory, sparkline, sparklineText, type TrendPoint } from '../../recorded-sparkline.ts'
   import type { ProcessVariableValue, VariablePath } from '../../../graph/index.ts'
   import type { ProcessPlantProposal, ProposalReview } from '../../../operations/proposals.ts'
@@ -28,7 +28,7 @@
   // cite. A read that fails, or the display's samples FROZEN, disables every
   // control and says so, until it reads again.
 
-  let { sceneId, objectId, elementId, frozen, pinned, short }: PackElementActionsProps = $props()
+  let { sceneId, objectId, elementId, frozen, pinned, short }: PluginElementActionsProps = $props()
 
   type Write = { readonly path: VariablePath; readonly value: ProcessVariableValue }
   const READ_EVERY_MS = 1_000

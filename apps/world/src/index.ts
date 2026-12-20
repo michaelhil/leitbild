@@ -12,10 +12,10 @@ import { startExternalSceneSweep } from './core/workspaces/external-scene-sweep.
 
 const routing = createRoutingAdapterFromEnv()
 const assembly = createWorldApplicationAssembly({ routing })
-const worldPacks = assembly.packs
-const sceneRuntimeResolver = createSceneRuntimeResolver({ packs: worldPacks })
+const worldPlugins = assembly.plugins
+const sceneRuntimeResolver = createSceneRuntimeResolver({ plugins: worldPlugins })
 // The bundled scenes as every Workspace stores them; the featured list and the screens name these revisions.
-const { preparedScenes, featuredDefinitions, externalScreens } = builtinWorldStartup(worldPacks)
+const { preparedScenes, featuredDefinitions, externalScreens } = builtinWorldStartup(worldPlugins)
 
 const dataDir = process.env.LEITBILD_DATA_DIR ?? 'data'
 const workspaceHostUrl = process.env.WORKSPACE_HOST_URL
@@ -29,9 +29,9 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
   moduleState,
   sceneRuntimeResolver,
   preparedScenes,
-  compileScene: stored => compileScene(stored, worldPacks, { routing }),
+  compileScene: stored => compileScene(stored, worldPlugins, { routing }),
   runtimeAdapters: assembly.runtimeAdapters,
-  workspaceCapabilities: worldPacks.flatMap(pack => pack.workspaceCapabilities ?? []),
+  workspaceCapabilities: worldPlugins.flatMap(plugin => plugin.workspaceCapabilities ?? []),
   procedureSourceService: createConfiguredProcedureSourceService({ dataDir }),
 })
 

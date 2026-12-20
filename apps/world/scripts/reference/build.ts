@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { worldPacks } from '../../src/app-assembly.ts'
+import { worldPlugins } from '../../src/app-assembly.ts'
 import { buildDataset } from '../../src/reference-data/pipeline.ts'
 import { collectRegisteredDatasets } from '../../src/reference-data/registry.ts'
 import { buildEnv, exitFailure, parseFlags } from './config.ts'
@@ -7,7 +7,7 @@ import { buildEnv, exitFailure, parseFlags } from './config.ts'
 const flags = parseFlags(process.argv.slice(2))
 const env = buildEnv()
 
-const datasets = collectRegisteredDatasets(worldPacks).filter(
+const datasets = collectRegisteredDatasets(worldPlugins).filter(
   d => flags.dataset === null || String(d.id) === flags.dataset,
 )
 

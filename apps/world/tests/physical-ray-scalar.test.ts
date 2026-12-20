@@ -7,10 +7,10 @@ import { pickPhysicalMesh, type PhysicalPickEntry } from '../src/ui/map/physical
 import { pickPhysicalMesh as priorPick } from './fixtures/physical-layout/picking-before-scalar.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
-import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
+import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
 import { preparePhysicalGeometry } from '../src/ui/map/physical-scene/preparation.ts'
@@ -79,7 +79,7 @@ const camera = (bounds: { min: Vector3; max: Vector3 }, bearing: number, pitch: 
 }
 
 test('current floor/camera/offset cases retain exact source winners and world hit positions', async () => {
-  const compiled = await compileScene(builtinScene('halden-normal-operation'), [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() }), seen = new Set<string>()
+  const compiled = await compileScene(builtinScene('halden-normal-operation'), [processPlantPlugin, electricGridPlugin, weatherPlugin, physicalLayoutPlugin], { routing: createDirectRoutingAdapter() }), seen = new Set<string>()
   let hits = 0
   for (const object of compiled.initialObjects) {
     const descriptor = describePhysicalLayoutScene(object, compiled.initialObjects)

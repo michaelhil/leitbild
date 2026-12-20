@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { createActivePackViews } from '../src/core/packs/active-views.ts'
+import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
 import type { Component } from 'svelte'
-import { createWorldPackDescriptor, type PackSurfacePanelContribution, type PackUiContribution, type PackWindowToolsProps, type WorldPackView } from '../src/core/packs/protocol.ts'
+import { createWorldPluginDescriptor, type PluginSurfacePanelContribution, type PluginUiContribution, type PluginWindowToolsProps, type WorldPluginView } from '../src/core/plugins/protocol.ts'
 import { assertCameraInteractionContract } from '../src/ui/map/map-camera.ts'
 import { createMapPromptController, mapPromptOffsets } from '../src/ui/map/map-prompt.ts'
-import { knownUiPackIds, loadUiPack } from '../src/ui/pack-loader.ts'
-import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId, type SceneId } from '../src/core/model/index.ts'
+import { knownUiPluginIds, loadUiPlugin } from '../src/ui/plugin-loader.ts'
+import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId, type SceneId } from '../src/core/model/index.ts'
 import { groundClicksWanted, targetPreviewsWanted } from '../src/ui/map-target-routing.ts'
-import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, mapCameraInteractionFor, noMapCover, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelPackId } from '../src/ui/surface-panel-interaction.ts'
+import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, mapCameraInteractionFor, noMapCover, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelPluginId } from '../src/ui/surface-panel-interaction.ts'
 
-const panelOf = (id: string, hooks: Pick<PackSurfacePanelContribution, 'mapTargets' | 'keymap'> = {}): PackSurfacePanelContribution => ({
+const panelOf = (id: string, hooks: Pick<PluginSurfacePanelContribution, 'mapTargets' | 'keymap'> = {}): PluginSurfacePanelContribution => ({
   id,
   label: id,
   defaultOpen: true,
@@ -18,25 +18,25 @@ const panelOf = (id: string, hooks: Pick<PackSurfacePanelContribution, 'mapTarge
   ...hooks,
 })
 
-const viewOf = (id: string, ui?: PackUiContribution): WorldPackView => ({
-  descriptor: createWorldPackDescriptor({ id, version: '1.0.0', name: id, description: `Fixture ${id}`, contributions: ['presentation'] }),
-  presentation: { categories: [], presentObject: () => { throw new Error('fixture Packs present no objects') } },
+const viewOf = (id: string, ui?: PluginUiContribution): WorldPluginView => ({
+  descriptor: createWorldPluginDescriptor({ id, version: '1.0.0', name: id, description: `Fixture ${id}`, contributions: ['presentation'] }),
+  presentation: { categories: [], presentObject: () => { throw new Error('fixture plugins present no objects') } },
   ...(ui ? { ui } : {}),
 })
 
 const allOn = { doubleClickZoom: true, keyboard: true, boxZoom: true }
 
 describe('display-window tools', () => {
-  test('a Pack\'s window tools load lazily, mounted with the scene and the object whose display the window shows', async () => {
-    const mounted: Array<PackWindowToolsProps> = []
-    const tools = ((_anchor: unknown, props: PackWindowToolsProps) => { mounted.push(props) }) as unknown as Component<PackWindowToolsProps>
-    const ui: PackUiContribution = { surfacePanels: [], windowTools: async () => ({ default: tools }) }
+  test('a plugin\'s window tools load lazily, mounted with the scene and the object whose display the window shows', async () => {
+    const mounted: Array<PluginWindowToolsProps> = []
+    const tools = ((_anchor: unknown, props: PluginWindowToolsProps) => { mounted.push(props) }) as unknown as Component<PluginWindowToolsProps>
+    const ui: PluginUiContribution = { surfacePanels: [], windowTools: async () => ({ default: tools }) }
     const view = viewOf('tooled', ui)
     const loaded = await view.ui?.windowTools?.()
     expect(loaded?.default).toBe(tools)
     const opened: string[] = []
     const object = { id: 'unit-one' as ObjectId } as OperationalObject
-    ;(loaded!.default as unknown as (anchor: unknown, props: PackWindowToolsProps) => void)(null, {
+    ;(loaded!.default as unknown as (anchor: unknown, props: PluginWindowToolsProps) => void)(null, {
       sceneId: 'scene-1' as SceneId, object, openDisplay: subject => opened.push(subject), controller: false, openAssistant: null,
       runningProcedures: [], openProcedure: () => undefined, room: 'wide', menu: () => undefined, paused: false,
     })
@@ -46,22 +46,22 @@ describe('display-window tools', () => {
     expect(viewOf('plain', { surfacePanels: [] }).ui?.windowTools).toBeUndefined()
   })
 
-  test('among the built-in Packs only the process plant opens a display on a press of its map icon or rail row, and it gives the window its tools', async () => {
-    const views = await Promise.all(knownUiPackIds.map(loadUiPack))
+  test('among the built-in plugins only the process plant opens a display on a press of its map icon or rail row, and it gives the window its tools', async () => {
+    const views = await Promise.all(knownUiPluginIds.map(loadUiPlugin))
     expect(views.filter(view => view.ui?.displayOnPress === true).map(view => view.descriptor.id)).toEqual(['process-plant'])
-    expect((await loadUiPack('process-plant')).ui?.windowTools).toBeDefined()
+    expect((await loadUiPlugin('process-plant')).ui?.windowTools).toBeDefined()
   })
 })
 
-describe('World surface hooks among the built-in Packs', () => {
-  test('no built-in Pack but Fieldwork declares a map-target panel, a keymap, map gestures, a layout hint or opt-in targeting, and the others leave camera, rail and targeting as they were', async () => {
-    expect(knownUiPackIds).toContain('fieldwork')
-    const views = await Promise.all(knownUiPackIds.map(loadUiPack))
+describe('World surface hooks among the built-in plugins', () => {
+  test('no built-in plugin but Fieldwork declares a map-target panel, a keymap, map gestures, a layout hint or opt-in targeting, and the others leave camera, rail and targeting as they were', async () => {
+    expect(knownUiPluginIds).toContain('fieldwork')
+    const views = await Promise.all(knownUiPluginIds.map(loadUiPlugin))
     const declaring = views.filter(view => (view.ui?.surfacePanels ?? []).some(panel => panel.mapTargets !== undefined || panel.keymap !== undefined)
       || view.ui?.mapInteraction !== undefined || view.ui?.surfaceLayout !== undefined
       || view.targeting?.describeTarget !== undefined || view.targeting?.pointTargets !== undefined || view.targeting?.mutedOnMap !== undefined)
     expect(declaring.map(view => view.descriptor.id)).toEqual(['fieldwork'])
-    // Without Fieldwork active, every other Pack's view set is as inert as before the hooks existed.
+    // Without Fieldwork active, every other plugin's view set is as inert as before the hooks existed.
     const others = views.filter(view => view.descriptor.id !== 'fieldwork')
     expect(others.length).toBeGreaterThan(0)
     const panels = others.flatMap(view => view.ui?.surfacePanels ?? [])
@@ -69,7 +69,7 @@ describe('World surface hooks among the built-in Packs', () => {
     expect(openPanelDeclaring(panels, () => true, 'keymap')).toBeNull()
     expect(mapCameraInteractionFor(others)).toEqual(allOn)
     expect(railStartsCollapsed(others)).toBe(false)
-    const active = createActivePackViews(others)
+    const active = createActivePluginViews(others)
     expect(active.targeting?.describeTarget).toBeUndefined()
     expect(active.targeting?.pointTargets).toBeUndefined()
     expect(active.targeting?.mutedOnMap).toBeUndefined()
@@ -99,11 +99,11 @@ describe('surface panel hooks', () => {
     expect(() => assertPanelInteraction(panelOf('keys', { keymap: true }), { onKey: () => true, previewMapTarget })).toThrow('connects previewMapTarget without declaring map targets')
   })
 
-  test('a panel belongs to the Pack that contributes it', () => {
+  test('a panel belongs to the plugin that contributes it', () => {
     const board = panelOf('first.board', { mapTargets: true })
-    const packs = [viewOf('first', { surfacePanels: [board] }), viewOf('second', { surfacePanels: [panelOf('second.records')] })]
-    expect(surfacePanelPackId(packs, board)).toBe('first')
-    expect(() => surfacePanelPackId(packs, panelOf('stray'))).toThrow('Surface panel stray belongs to no active Pack')
+    const plugins = [viewOf('first', { surfacePanels: [board] }), viewOf('second', { surfacePanels: [panelOf('second.records')] })]
+    expect(surfacePanelPluginId(plugins, board)).toBe('first')
+    expect(() => surfacePanelPluginId(plugins, panelOf('stray'))).toThrow('Surface panel stray belongs to no active plugin')
   })
 
   test('the surface selects the first controller at join and after a role switch only while no open panel takes map targets', () => {
@@ -111,7 +111,7 @@ describe('surface panel hooks', () => {
     const objectOf = (id: string, unit: boolean): OperationalObject => ({
       id: id as ObjectId,
       kind: 'mobile_entity',
-      packId: 'first' as PackId,
+      pluginId: 'first' as PluginId,
       label: id,
       lifecycle: 'active',
       revision: 1,
@@ -120,18 +120,18 @@ describe('surface panel hooks', () => {
       alerts: [],
       provenance: { source: 'simulator' },
       timestamps: { createdAt: at, updatedAt: at },
-      packData: { unit },
+      pluginData: { unit },
     })
     const objects = [objectOf('task', false), objectOf('unit-1', true), objectOf('unit-2', true)]
     const targeting = {
-      isController: (object: OperationalObject) => (object.packData as { readonly unit: boolean }).unit,
+      isController: (object: OperationalObject) => (object.pluginData as { readonly unit: boolean }).unit,
       isTarget: () => false,
       buildSetTargetCommand: () => { throw new Error('never sent') },
       buildCancelTargetCommand: () => { throw new Error('never sent') },
     }
     const board = panelOf('first.board', { mapTargets: true })
     const records = panelOf('first.records')
-    const views = (panels: ReadonlyArray<PackSurfacePanelContribution>) => createActivePackViews([{ ...viewOf('first', { surfacePanels: panels }), targeting }])
+    const views = (panels: ReadonlyArray<PluginSurfacePanelContribution>) => createActivePluginViews([{ ...viewOf('first', { surfacePanels: panels }), targeting }])
     expect(startingControllerId(objects, views([records]), { objects }, () => true)).toBe('unit-1' as ObjectId)
     expect(startingControllerId(objects, views([records, board]), { objects }, () => true)).toBeNull()
     expect(startingControllerId(objects, views([records, board]), { objects }, panel => panel.id !== board.id)).toBe('unit-1' as ObjectId)
@@ -145,25 +145,25 @@ describe('surface panel hooks', () => {
     expect(openPanelDeclaring(panels, panel => panel.id !== 'board', 'keymap')).toBeNull()
   })
 
-  test('active Packs admit one map-target panel and one keymap panel', () => {
-    expect(() => createActivePackViews([
+  test('active plugins admit one map-target panel and one keymap panel', () => {
+    expect(() => createActivePluginViews([
       viewOf('first', { surfacePanels: [panelOf('first.board', { keymap: true })] }),
       viewOf('second', { surfacePanels: [panelOf('second.board', { keymap: true })] }),
-    ])).toThrow('active Packs declare keymap on more than one surface panel: first.board, second.board')
-    expect(() => createActivePackViews([
+    ])).toThrow('active plugins declare keymap on more than one surface panel: first.board, second.board')
+    expect(() => createActivePluginViews([
       viewOf('first', { surfacePanels: [panelOf('first.board', { mapTargets: true })] }),
       viewOf('second', { surfacePanels: [panelOf('second.board', { mapTargets: true })] }),
-    ])).toThrow('active Packs declare mapTargets on more than one surface panel')
+    ])).toThrow('active plugins declare mapTargets on more than one surface panel')
   })
 
-  test('map gestures go off only where a Pack switches them off, and the rail starts collapsed only on a hint', () => {
-    const keyboardPack = viewOf('keys', { surfacePanels: [], mapInteraction: { keyboard: false, doubleClickZoom: false } })
-    const boxPack = viewOf('box', { surfacePanels: [], mapInteraction: { boxZoom: false }, surfaceLayout: { railCollapsed: true } })
+  test('map gestures go off only where a plugin switches them off, and the rail starts collapsed only on a hint', () => {
+    const keyboardPlugin = viewOf('keys', { surfacePanels: [], mapInteraction: { keyboard: false, doubleClickZoom: false } })
+    const boxPlugin = viewOf('box', { surfacePanels: [], mapInteraction: { boxZoom: false }, surfaceLayout: { railCollapsed: true } })
     expect(mapCameraInteractionFor([viewOf('plain')])).toEqual(allOn)
-    expect(mapCameraInteractionFor([viewOf('plain'), keyboardPack])).toEqual({ doubleClickZoom: false, keyboard: false, boxZoom: true })
-    expect(mapCameraInteractionFor([keyboardPack, boxPack])).toEqual({ doubleClickZoom: false, keyboard: false, boxZoom: false })
-    expect(railStartsCollapsed([keyboardPack])).toBe(false)
-    expect(railStartsCollapsed([keyboardPack, boxPack])).toBe(true)
+    expect(mapCameraInteractionFor([viewOf('plain'), keyboardPlugin])).toEqual({ doubleClickZoom: false, keyboard: false, boxZoom: true })
+    expect(mapCameraInteractionFor([keyboardPlugin, boxPlugin])).toEqual({ doubleClickZoom: false, keyboard: false, boxZoom: false })
+    expect(railStartsCollapsed([keyboardPlugin])).toBe(false)
+    expect(railStartsCollapsed([keyboardPlugin, boxPlugin])).toBe(true)
   })
 })
 
@@ -285,7 +285,7 @@ describe('map camera contract', () => {
   }
   const states = (map: ReturnType<typeof fakeMap>) => Object.fromEntries(Object.entries(map).map(([name, handler]) => [name, handler.isEnabled()]))
 
-  test('keeps every gesture on unless the Packs switch it off, and turns it back on when they no longer do', () => {
+  test('keeps every gesture on unless the plugins switch it off, and turns it back on when they no longer do', () => {
     const map = fakeMap()
     assertCameraInteractionContract(map as unknown as MapLibreMap, allOn)
     expect(states(map)).toEqual({ cooperativeGestures: false, dragPan: true, scrollZoom: true, boxZoom: true, doubleClickZoom: true, touchZoomRotate: true, keyboard: true })

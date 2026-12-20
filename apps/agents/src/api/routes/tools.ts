@@ -85,7 +85,7 @@ export const toolRoutes: RouteEntry[] = [
           kind: source.kind,
           path: source.path,
           skill: source.skill,
-          pack: source.pack,
+          plugin: source.plugin,
           displayName: source.displayName,
           ...(code !== undefined ? { code } : {}),
         },

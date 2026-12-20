@@ -4,7 +4,7 @@ import { fieldworkCommandIds as ids } from '../capabilities.ts'
 import { configOf, low, templates, types } from '../fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, screenOf, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
 import { crewRoleId, fieldworkSided } from '../fixtures/sided-scene.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { hasCapability } from '../unit-capabilities.ts'
 
 /**
@@ -70,8 +70,8 @@ const healthy = (scene: OpenScene) => expect(scene.connection.health?.().map(ent
 
 /** The one track a side holds, by its object: its id and the label its side knows it by. */
 const trackOf = (scene: OpenScene, side: string): { readonly id: string; readonly label: string } => {
-  const tracks = scene.scene.snapshot().objects.filter(object => object.packId === fieldworkPackId
-    && (object.packData as { readonly type?: unknown } | undefined)?.type === 'track'
+  const tracks = scene.scene.snapshot().objects.filter(object => object.pluginId === fieldworkPluginId
+    && (object.pluginData as { readonly type?: unknown } | undefined)?.type === 'track'
     && Array.isArray(object.audience) && object.audience.length === 1 && object.audience[0] === side)
   if (tracks.length !== 1) throw new Error(`${side} holds ${tracks.length} tracks; expected one`)
   return { id: tracks[0]!.id, label: tracks[0]!.label }

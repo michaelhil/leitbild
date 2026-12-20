@@ -27,7 +27,7 @@ interface CategoryRow {
   readonly verified: number
   readonly unverified: number
   readonly local: number
-  readonly pack: number
+  readonly plugin: number
 }
 
 interface OverviewResp { readonly categories: ReadonlyArray<CategoryRow> }
@@ -124,7 +124,7 @@ const renderOverview = async (container: HTMLElement): Promise<void> => {
   }
 
   const sections: string[] = []
-  sections.push('<table class="w-full text-xs"><thead><tr class="text-left text-text-muted border-b border-border"><th class="px-6 py-2">Category</th><th class="px-3 py-2">Icon</th><th class="px-3 py-2 text-right">Total</th><th class="px-3 py-2 text-right">Local</th><th class="px-3 py-2 text-right">Pack</th><th class="px-3 py-2 text-right">Verified</th><th class="px-3 py-2 text-right"></th></tr></thead><tbody>')
+  sections.push('<table class="w-full text-xs"><thead><tr class="text-left text-text-muted border-b border-border"><th class="px-6 py-2">Category</th><th class="px-3 py-2">Icon</th><th class="px-3 py-2 text-right">Total</th><th class="px-3 py-2 text-right">Local</th><th class="px-3 py-2 text-right">Plugin</th><th class="px-3 py-2 text-right">Verified</th><th class="px-3 py-2 text-right"></th></tr></thead><tbody>')
   for (const row of resp.categories) {
     const overpassTag = row.osmQuery ? '<span class="ml-2 text-[10px] text-text-muted">[osm]</span>' : ''
     sections.push(`
@@ -133,7 +133,7 @@ const renderOverview = async (container: HTMLElement): Promise<void> => {
         <td class="px-3 py-2 text-text-muted text-[11px]">${escapeHtml(row.icon)}</td>
         <td class="px-3 py-2 text-right">${row.total}</td>
         <td class="px-3 py-2 text-right">${row.local}</td>
-        <td class="px-3 py-2 text-right">${row.pack}</td>
+        <td class="px-3 py-2 text-right">${row.plugin}</td>
         <td class="px-3 py-2 text-right">${row.verified}</td>
         <td class="px-3 py-2 text-right whitespace-nowrap">
           <button data-cat="${escapeHtml(row.id)}" class="cat-list-btn text-blue-400 hover:underline">view</button>

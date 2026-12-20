@@ -1,7 +1,7 @@
 /**
  * A sample as it travels from the display route to the vignette (§5.8): each part said once. An alert row leaves out
  * what the vignette derives the same from the row itself or from what the sample says once for its object (its key,
- * its object's label, Pack and category, its group, priority and raise time, its category's label and place, the
+ * its object's label, plugin and category, its group, priority and raise time, its category's label and place, the
  * command acknowledging it); an observation shares the sample's exact timestamp/clock where equal; a lead row is
  * named by its ref where the caller holds its declaration (`held`), whole otherwise. The encoder leaves a field out
  * only where decoding gives it back equal, field by field, so the vignette
@@ -17,7 +17,7 @@ type Category = NonNullable<AlertRow['category']>
 /** What every alert row of one object shares, said once. */
 export interface WireObject {
   readonly label: string
-  readonly packId: string
+  readonly pluginId: string
   readonly categoryId: string
   /** Its rows' categories by id, where the sample's `categories` does not declare them for the object. */
   readonly categories?: Readonly<Record<string, { readonly label: string; readonly order: number }>>
@@ -29,7 +29,7 @@ export interface WireObject {
 export type WireAlertRow = Pick<AlertRow, 'objectId' | 'alert' | 'state' | 'expected' | 'tag' | 'action' | 'ownState'> & {
   readonly key?: string
   readonly objectLabel?: string
-  readonly packId?: string
+  readonly pluginId?: string
   readonly categoryId?: string
   readonly group?: AlertRow['group']
   readonly priority?: AlertRow['priority']
@@ -93,9 +93,9 @@ const alertFieldOf = (row: AlertRow & { readonly acknowledge: Acknowledge }): st
 
 /** The sample for the wire; `held`: the lead values whose declarations the caller holds, by ref. */
 export const encodeSample = (sample: VignetteSample, held: ReadonlySet<string> = new Set()): WireSample => {
-  const objects = new Map<string, { label: string; packId: string; categoryId: string; categories: Record<string, { label: string; order: number }>; acknowledge?: NonNullable<WireObject['acknowledge']> }>()
+  const objects = new Map<string, { label: string; pluginId: string; categoryId: string; categories: Record<string, { label: string; order: number }>; acknowledge?: NonNullable<WireObject['acknowledge']> }>()
   for (const row of sample.alerts) {
-    if (!objects.has(row.objectId)) objects.set(row.objectId, { label: row.objectLabel, packId: row.packId, categoryId: row.categoryId, categories: {} })
+    if (!objects.has(row.objectId)) objects.set(row.objectId, { label: row.objectLabel, pluginId: row.pluginId, categoryId: row.categoryId, categories: {} })
     const object = objects.get(row.objectId)!
     if (object.acknowledge === undefined && row.acknowledge !== undefined) {
       const alertField = alertFieldOf(row as AlertRow & { readonly acknowledge: Acknowledge })
@@ -113,12 +113,12 @@ export const encodeSample = (sample: VignetteSample, held: ReadonlySet<string> =
   const alerts = sample.alerts.map((row): WireAlertRow => {
     const object = said.get(row.objectId)!
     const from = derived(row)
-    const { key, objectLabel, packId, categoryId, group, priority, raised, category, acknowledge, ...kept } = row
+    const { key, objectLabel, pluginId, categoryId, group, priority, raised, category, acknowledge, ...kept } = row
     return {
       ...kept,
       ...(key === from.key ? {} : { key }),
       ...(objectLabel === object.label ? {} : { objectLabel }),
-      ...(packId === object.packId ? {} : { packId }),
+      ...(pluginId === object.pluginId ? {} : { pluginId }),
       ...(categoryId === object.categoryId ? {} : { categoryId }),
       ...(same(group, from.group) ? {} : { group }),
       ...(priority === from.priority ? {} : { priority }),
@@ -149,7 +149,7 @@ export const decodeSample = (wire: WireSample, held: ReadonlyMap<string, Vignett
   const alerts = rows.map((row): AlertRow => {
     const object = objects[row.objectId]
     const from = derived(row)
-    const { key, objectLabel, packId, categoryId, group, priority, raised, category, acknowledge, ...kept } = row
+    const { key, objectLabel, pluginId, categoryId, group, priority, raised, category, acknowledge, ...kept } = row
     const said = (field: string, value: string | undefined): string => {
       if (value === undefined) throw new Error(`sample: alert ${row.alert.id} names no ${field} and its object ${row.objectId} says none`)
       return value
@@ -161,7 +161,7 @@ export const decodeSample = (wire: WireSample, held: ReadonlyMap<string, Vignett
       ...kept,
       key: key ?? from.key,
       objectLabel: said('label', objectLabel ?? object?.label),
-      packId: said('Pack', packId ?? object?.packId),
+      pluginId: said('Plugin', pluginId ?? object?.pluginId),
       categoryId: said('category id', categoryId ?? object?.categoryId),
       group: group ?? from.group,
       priority: priority === undefined ? from.priority : priority,

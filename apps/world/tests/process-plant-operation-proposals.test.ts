@@ -92,7 +92,7 @@ describe('proposing an operation', () => {
       extended: false,
       status: 'pending',
     })
-    // The book is the Pack's persisted shape.
+    // The book is the plugin's persisted shape.
     expect(processPlantProposalBookSchema.parse(step.book)).toEqual(step.book)
     expect(proposalEvent(step.transitions[0]!).type).toBe('process-plant.proposal.recorded')
   })

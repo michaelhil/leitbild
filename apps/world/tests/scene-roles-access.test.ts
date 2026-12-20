@@ -13,12 +13,12 @@ import { createServer } from '../src/core/api/server.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { actorIdSchema, type SceneId } from '../src/core/model/index.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import type { WorldPack } from '../src/core/packs/protocol.ts'
-import { weatherPack } from '../src/packs/weather/pack.ts'
+import type { WorldPlugin } from '../src/core/plugins/protocol.ts'
+import { weatherPlugin } from '../src/packs/weather/plugin.ts'
 import { rejectCapabilityTarget } from '../src/simulation/capability-rejection.ts'
-import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { createRoleSceneWorkspaces, declaredRoles, openScene, roleAwareFixturePack, roleScene, weatherOverTheScene } from './fixtures/role-scenes.ts'
+import type { PluginRuntimeAdapter } from '../src/simulation/protocol.ts'
+import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import { createRoleSceneWorkspaces, declaredRoles, openScene, roleAwareFixturePlugin, roleScene, weatherOverTheScene } from './fixtures/role-scenes.ts'
 import { sceneWith } from './fixtures/scene.ts'
 import { waitForCondition } from './helpers.ts'
 import { givenSceneOf, type GivenScene } from '../src/core/scenes/stored.ts'
@@ -26,8 +26,8 @@ import { givenSceneOf, type GivenScene } from '../src/core/scenes/stored.ts'
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-const setup = async (packs?: ReadonlyArray<WorldPack>): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
-  const { workspaces, dataDir } = await createRoleSceneWorkspaces(packs)
+const setup = async (plugins?: ReadonlyArray<WorldPlugin>): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
+  const { workspaces, dataDir } = await createRoleSceneWorkspaces(plugins)
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)
@@ -121,11 +121,11 @@ describe('Role scenes through the Host broker', () => {
     expect(role.capabilityIds).toEqual(open.capabilityIds.filter(id => id !== 'world.scene.inspect'))
   })
 
-  test('saving a role scene names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
-    const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
+  test('saving a role scene names the refusal code of a non-role-aware plugin; AI restrictions have no place in a scene', async () => {
+    const { workspaces, workspaceId } = await setup([roleAwareFixturePlugin, weatherPlugin])
     const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } }))
     const notRoleAware = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'human', input: { scene: withWeather } })
-    expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_scene_pack_not_role_aware' } } })
+    expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_scene_plugin_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
     for (const { arranged, told } of [sceneWith(roleScene, { id: 'role-restricted' }), sceneWith(openScene, { id: 'open-restricted' })].map(givenSceneOf))
       expect(await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
@@ -253,8 +253,8 @@ test('live input reaches its runtime with server identity and receipt time, in s
   const delays = new Map([['queued', queued], ['closed while queued', closing]])
   // The fixture runtime with a live input of its own: like any runtime it ignores an input whose connection is no longer
   // current, keeps what reaches it and refuses a target it does not know.
-  const fixture = createFixturePackRuntimeAdapter()
-  const steered: PackRuntimeAdapter = { ...fixture, realtimeInputTypes: [steerType], connect: async config => ({
+  const fixture = createFixturePluginRuntimeAdapter()
+  const steered: PluginRuntimeAdapter = { ...fixture, realtimeInputTypes: [steerType], connect: async config => ({
     ...await fixture.connect(config),
     receiveRealtimeInput: async input => {
       const { label, target } = input.payload as { label: string; target: string }

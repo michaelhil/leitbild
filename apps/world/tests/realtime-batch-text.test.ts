@@ -3,7 +3,7 @@ import { createSceneRealtimeManager, type ClientPerspective } from '../src/core/
 import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneEventNotification } from '../src/core/scenes/runtime.ts'
 import type { SceneRoles, SceneId } from '../src/core/model/index.ts'
-import type { PackRuntimeRealtimeMessage } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeRealtimeMessage } from '../src/simulation/protocol.ts'
 
 // Every batch of a scene was encoded once per connection (JSON.stringify of about 70 kB per socket per step), though
 // connections that see the same receive the same text. A batch is now encoded once for each view and epoch, and its
@@ -13,7 +13,7 @@ type Event = SceneEventNotification['events'][number]
 const sceneId = 'scene-batch-text' as SceneId
 const upsert = (id: string, audience?: ReadonlyArray<string> | 'public'): Event =>
   ({ type: 'object.upserted', object: { id, revision: 1, ...(audience === undefined ? {} : { audience }) } }) as unknown as Event
-const motion: PackRuntimeRealtimeMessage = { type: 'test.motion', at: 't1', payload: { packId: 'p', x: 1 } } as unknown as PackRuntimeRealtimeMessage
+const motion: PluginRuntimeRealtimeMessage = { type: 'test.motion', at: 't1', payload: { pluginId: 'p', x: 1 } } as unknown as PluginRuntimeRealtimeMessage
 
 const sidedRoles: SceneRoles = {
   roles: [
@@ -36,7 +36,7 @@ const run = (roles: SceneRoles | null) => {
     subscribe: (next: typeof handler) => { handler = next; return () => { handler = null } },
     snapshot: () => ({ seq: 4, scene: { preparedId: 'scene-batch-text' }, objects: [] }),
     roles: () => roles,
-    packs: () => [],
+    plugins: () => [],
   }
   const registry = {
     workspaceId: 'workspace-batch-text',
@@ -53,7 +53,7 @@ const run = (roles: SceneRoles | null) => {
     sendReady: () => {},
     perspectiveOf: client => client.perspective,
   })
-  const emit = (events: Event[], realtimeMessages?: ReadonlyArray<PackRuntimeRealtimeMessage>): void => {
+  const emit = (events: Event[], realtimeMessages?: ReadonlyArray<PluginRuntimeRealtimeMessage>): void => {
     handler!({ type: 'event.notification', events, ...(realtimeMessages === undefined ? {} : { realtimeMessages }) })
   }
   return { realtime, emit, sent: (name: string) => sent.get(name) ?? [] }

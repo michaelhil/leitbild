@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 import { validateContributedKnowledgeLinks, validateProcedurePins } from '../../../scripts/publish-platform-knowledge.ts'
 
-test('Pack wiki contributions resolve exact published paths and sections; no obsolete aliases', () => {
+test('Plugin wiki contributions resolve exact published paths and sections; no obsolete aliases', () => {
   const snapshot = { revision: 'a'.repeat(40), documents: [{ path: 'world/packs/example/index.md', content: '# Example\n\n## Operation\n\nUseful information.' }] }
   const link = (url: string) => [{ owner: 'example', url }]
   expect(() => validateContributedKnowledgeLinks(snapshot, link('/wiki?path=world%2Fpacks%2Fexample%2Findex.md#operation'))).not.toThrow()
   expect(() => validateContributedKnowledgeLinks(snapshot, link('https://elsewhere.invalid/wiki?path=example.md'))).not.toThrow()
-  for (const url of ['/wiki?path=packs%2Fexample%2Findex.md', '/wiki?path=world%2Fpacks%2Fexample%2Findex.md#absent', '/wiki', 'javascript:alert(1)']) {
+  for (const url of ['/wiki?path=plugins%2Fexample%2Findex.md', '/wiki?path=world%2Fpacks%2Fexample%2Findex.md#absent', '/wiki', 'javascript:alert(1)']) {
     expect(() => validateContributedKnowledgeLinks(snapshot, link(url))).toThrow()
   }
 })
@@ -19,5 +19,5 @@ test('published procedures pin only current identities: a stale digest or an unn
   const snapshot = (content: string) => ({ revision: 'a'.repeat(40), documents: [{ path: 'world/packs/plant/procedures/P-1.md', content }, { path: 'notes.md', content: '# Notes\n\nNo procedure.' }] })
   expect(() => validateProcedurePins(snapshot(procedure('a'.repeat(64), 'b'.repeat(64))), current)).not.toThrow()
   expect(() => validateProcedurePins(snapshot(procedure('c'.repeat(64), 'b'.repeat(64))), current)).toThrow('plant.model cccccccccccc (current aaaaaaaaaaaa) in world/packs/plant/procedures/P-1.md')
-  expect(() => validateProcedurePins(snapshot(procedure('a'.repeat(64), 'b'.repeat(64))), current.slice(0, 1))).toThrow('plant.automation bbbbbbbbbbbb (no Pack names this ref)')
+  expect(() => validateProcedurePins(snapshot(procedure('a'.repeat(64), 'b'.repeat(64))), current.slice(0, 1))).toThrow('plant.automation bbbbbbbbbbbb (no plugin names this ref)')
 })

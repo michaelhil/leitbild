@@ -1,6 +1,6 @@
 // What a plugin answers about its things (packages/components, Plugin), read from what the plugin declares already: for
-// each role it plays, the schema it checks a thing's settings with, and the schema of the conditions it owns (WorldPack.plays,
-// WorldPack.conditions). The words are that schema's fields (fieldsOf), from which describe also reads what each says of
+// each role it plays, the schema it checks a thing's settings with, and the schema of the conditions it owns (WorldPlugin.plays,
+// WorldPlugin.conditions). The words are that schema's fields (fieldsOf), from which describe also reads what each says of
 // itself and the shape of a table; what a thing can be told are the plugin's commands that name it. Nothing is written down
 // twice.
 import type { Offered } from '@shared/components'

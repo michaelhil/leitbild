@@ -32,7 +32,7 @@ export interface FrozenSpec {
   /** Invocations as a person, in order; an advance step plays at maximum pace. */
   readonly setup: ReadonlyArray<SetupStep>
   readonly peakSeconds: number
-  /** A live Pack cannot fast-forward: played in realtime. */
+  /** A live plugin cannot fast-forward: played in realtime. */
   readonly live?: true
   readonly why: string
 }
@@ -48,9 +48,9 @@ export const FROZEN_SPECS: ReadonlyArray<FrozenSpec> = [
   { id: 'nordland-corridor-security', scene: 'nordland-corridor-security', setup: [], peakSeconds: 660, why: 'a minute after Svartisen – Rana trips (600 s): the Helgeland split' },
   { id: 'norway-situation-monitor', scene: 'norway-situation-monitor', setup: [], peakSeconds: 60, live: true, why: 'live feeds: one realtime minute after start' },
   { id: 'supply-run', scene: 'supply-run', setup: [], peakSeconds: 1_320, why: 'most requests open before the exercise ends at 30 min' },
-  { id: 'integrated-all-packs', scene: 'fixture:integrated-all-packs', peakSeconds: 960,
+  { id: 'integrated-all-plugins', scene: 'fixture:integrated-all-plugins', peakSeconds: 960,
     setup: [openBranch('branch:osm-1022cbf125eebbb4'), openBranch('branch:osm-50a77b48767677b0'), { operationId: 'world.scene.execution.advance', input: { minutes: 2 } }, plantAction('halden-3', 'loss-offsite-power')],
-    why: 'every pack busy at 16 min, two Tegneby circuits out, Unit 3 in LOOP since 2 min' },
+    why: 'every plugin busy at 16 min, two Tegneby circuits out, Unit 3 in LOOP since 2 min' },
 ]
 
 export const replayAgent: Actor = { id: 'actor:ai:replay-agent' as ActorId, label: 'Replay agent', role: 'ai_agent' }
@@ -73,14 +73,14 @@ export interface FrozenScene {
 export const freezeScene = async (spec: FrozenSpec, dataRoot: string): Promise<FrozenScene> => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const fixture = await fixtureScene(spec.scene), packs = assembly.packs
+  const fixture = await fixtureScene(spec.scene), plugins = assembly.plugins
   const dataDir = await mkdtemp(join(dataRoot, `${spec.id}-`))
   const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(),
     preparedScenes: [...builtinScenes, ...(fixture === null ? [] : [fixture])],
-    compileScene: stored => compileScene(stored, packs, { routing }),
+    compileScene: stored => compileScene(stored, plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
     // A frozen scene is asked for minutes after its last step: it must not close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
@@ -102,8 +102,8 @@ export const freezeScene = async (spec: FrozenSpec, dataRoot: string): Promise<F
   await playTo(spec.peakSeconds)
   const snapshot = scene.snapshot()
   const port = scene.observations(replayAgent)
-  const searchScene: SearchScene = { objects: snapshot.objects, packs: scene.packs(), port }
-  const context = await assembleSceneContext({ title: (await registry.summary(scene.id)).title, objects: snapshot.objects, clock: snapshot.clock, packs: scene.packs(), port, dashboards: storedDashboards(await registry.dashboards(scene.id).read()) })
+  const searchScene: SearchScene = { objects: snapshot.objects, plugins: scene.plugins(), port }
+  const context = await assembleSceneContext({ title: (await registry.summary(scene.id)).title, objects: snapshot.objects, clock: snapshot.clock, plugins: scene.plugins(), port, dashboards: storedDashboards(await registry.dashboards(scene.id).read()) })
   const displayScene = await displaySceneOf(registry, scene, replayAgent)
   return {
     spec, sceneId: scene.id, at: snapshot.clock!.currentTime, context, searchScene, displayScene,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { geoJsonPosition2DSchema, idSchema, meters, type AlertState, type IsoTimestamp, type ObjectAudience, type ObjectId, type OperationalObject, type PackId, type Provenance } from '../../../core/model/index.ts'
+import { geoJsonPosition2DSchema, idSchema, meters, type AlertState, type IsoTimestamp, type ObjectAudience, type ObjectId, type OperationalObject, type PluginId, type Provenance } from '../../../core/model/index.ts'
 import type { FieldworkConfig } from '../config-schema.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import { combatRuntimeSchema } from './combat-model.ts'
 import { fieldworkDataSchema, emptyEngineState, motionOf, templateOf, unitTypeOf, type EngineState, type Leg, type RecordAlert, type TaskRecord, type Transition, type UnitMotion, type UnitRecord } from './model.ts'
 import { legPosition, speedFactor } from './movement.ts'
@@ -12,7 +12,7 @@ import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 /**
  * Canonical objects and the engine state. Units and tasks are
- * `OperationalObject`s whose truth is `packData`; position, route progress
+ * `OperationalObject`s whose truth is `pluginData`; position, route progress
  * and ETA are snapshot-only. Leg progress, failed reflex attempts and the
  * engagement values (fire received, fire and hit times, track fix times) are
  * per-cycle values kept in the runtime state store, never journaled.
@@ -133,12 +133,12 @@ export const readEngineState = (input: {
   const motion = new Map<string, UnitMotion>()
   const tracked: OperationalObject[] = []
   for (const object of input.objects) {
-    if (object.packId !== fieldworkPackId) continue
+    if (object.pluginId !== fieldworkPluginId) continue
     if (isTrackObject(object)) {
       tracked.push(object)
       continue
     }
-    const data = fieldworkDataSchema.parse(object.packData)
+    const data = fieldworkDataSchema.parse(object.pluginData)
     if (data.type === 'task') {
       tasks.set(object.id, { ...data, id: object.id, label: object.label })
       continue
@@ -194,7 +194,7 @@ export const audienceOf = (state: Pick<EngineState, 'catalog' | 'sides'>, record
 
 const envelope = (id: string, label: string, stamp: ObjectStamp) => ({
   id: id as ObjectId,
-  packId: fieldworkPackId as PackId,
+  pluginId: fieldworkPluginId as PluginId,
   label,
   revision: stamp.previous === undefined ? 0 : stamp.previous.revision + 1,
   provenance: stamp.provenance,
@@ -202,7 +202,7 @@ const envelope = (id: string, label: string, stamp: ObjectStamp) => ({
   ...(stamp.audience === undefined ? {} : { audience: stamp.audience }),
 })
 
-/** A unit as an object: its record is `packData`; position, route progress and ETA come from its motion. */
+/** A unit as an object: its record is `pluginData`; position, route progress and ETA come from its motion. */
 export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<UnitMotion, 'point' | 'progressMs' | 'impacts'>, stamp: ObjectStamp): OperationalObject => {
   const { id, label, ...data } = record
   const type = unitTypeOf(state.catalog, record)
@@ -235,7 +235,7 @@ export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<
     operational: { status: record.phase, mode: 'simulated' },
     ...(record.taskId === undefined ? {} : { tasking: { currentTaskId: record.taskId as ObjectId } }),
     alerts: alertsOf(id, record.alerts),
-    packData: data,
+    pluginData: data,
   }
 }
 
@@ -250,7 +250,7 @@ export const taskObject = (record: TaskRecord, stamp: ObjectStamp): OperationalO
     spatial: { frame: { kind: 'wgs84' }, position: { point: record.point, observedAt: stamp.at } },
     operational: { status: closed ? 'closed' : 'open', mode: 'simulated' },
     alerts: alertsOf(id, record.alerts),
-    packData: data,
+    pluginData: data,
   }
 }
 

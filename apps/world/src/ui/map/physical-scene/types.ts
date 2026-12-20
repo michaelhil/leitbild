@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { PhysicalGeometryPreparer } from './preparation.ts'
-import type { PackPhysicalScene, PackPhysicalSceneDescriptor, PhysicalSceneBounds, PhysicalSceneLevel } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PluginPhysicalSceneDescriptor, PhysicalSceneBounds, PhysicalSceneLevel } from '../../../core/plugins/scene.ts'
 
 export type Color = readonly [number, number, number]
 export interface PhysicalScenePalette {
@@ -27,8 +27,8 @@ export interface PhysicalSceneView {
 export interface PhysicalSceneHighlight { readonly drawingId: string; readonly occurrenceId: string; readonly color: Color }
 /** Owner-qualified severity accent for drawing contours; solid material is architectural truth. */
 export interface PhysicalSubjectStyle { readonly color: Color | null; readonly emphasis: number }
-export type PhysicalSceneDescriptor = PackPhysicalSceneDescriptor
-export interface PhysicalSceneSource { readonly descriptor: PhysicalSceneDescriptor; readonly load: () => Promise<PackPhysicalScene> }
+export type PhysicalSceneDescriptor = PluginPhysicalSceneDescriptor
+export interface PhysicalSceneSource { readonly descriptor: PhysicalSceneDescriptor; readonly load: () => Promise<PluginPhysicalScene> }
 export interface PhysicalSceneHit {
   readonly drawingId: string
   readonly targetObjectId: string

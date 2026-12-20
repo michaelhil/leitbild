@@ -21,7 +21,7 @@ import { requestElement } from './selection.ts'
 // this display, with Back. All open through the page that frames the
 // vignette (view-host.ts): nowhere where none does, so what would open
 // nothing is no button there. In the display window, and only there, a
-// person acknowledges alerts through their Packs' commands, as the screen's
+// person acknowledges alerts through their plugins' commands, as the screen's
 // own actor. The window may ask it to select an element once (W2.8), which
 // its drawing does once drawn.
 
@@ -40,7 +40,7 @@ export interface VignetteOpening {
   readonly self: () => boolean
   /** Whether a person acknowledges alerts here: in the display window only (D-B1, Q19), never in a chat answer or a dialog. */
   readonly acknowledges: boolean
-  /** Acknowledges these alerts as the person, each through its Pack's command (AlertRow.acknowledge); resolves to why one was not, or null. */
+  /** Acknowledges these alerts as the person, each through its plugin's command (AlertRow.acknowledge); resolves to why one was not, or null. */
   readonly acknowledge: (rows: ReadonlyArray<AlertRow>) => Promise<string | null>
   /** The alert rows this vignette's trip line shows (W2.4), by key: a list short of room leaves them to it (list.ts fitLines). */
   readonly carried: ReadonlySet<string>

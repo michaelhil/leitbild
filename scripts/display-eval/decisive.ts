@@ -82,8 +82,8 @@ export const vignetteEvidenceOf = (record: ComposeRecord, view?: { readonly sect
     ...views.flatMap(view => [...(Array.isArray(view.objectIds) ? view.objectIds : []), ...(typeof view.objectId === 'string' ? [view.objectId] : []), ...(typeof view.around === 'string' ? [view.around] : [])] as ReadonlyArray<string>),
     ...items.flatMap(item => typeof item.subject?.objectId === 'string' ? [item.subject.objectId as string] : []),
     ...[...refs].map(ref => ref.split('#')[0]!),
-    // A live collection is named by its Pack and category ("of:ambulance/incidents").
-    ...views.flatMap(view => view.of !== undefined ? [`of:${view.of.packId}/${view.of.categoryId}`] : []),
+    // A live collection is named by its plugin and category ("of:ambulance/incidents").
+    ...views.flatMap(view => view.of !== undefined ? [`of:${view.of.pluginId}/${view.of.categoryId}`] : []),
   ])
   const agentNames = new Set<string>()
   for (const subject of record.input?.subjects ?? []) if (typeof subject === 'string') agentNames.add(subject)

@@ -1,4 +1,4 @@
-import type { PhysicalSceneScope } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneScope } from '../../../core/plugins/scene.ts'
 
 const memberships = new WeakMap<ReadonlyArray<PhysicalSceneScope>, Map<string, ReadonlySet<string>>>()
 /** Navigation areas compose physical scopes without reparenting occurrences. */

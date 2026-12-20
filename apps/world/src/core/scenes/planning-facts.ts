@@ -4,8 +4,8 @@ import {
   type PlanningFactsInput, type PlanningFactsOutput, type PlanningProjectionInput, type PlanningSubject, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
 import { unavailableQueryReadScope } from '../../simulation/query-read-policy.ts'
-import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
-import type { WorldPack } from '../packs/protocol.ts'
+import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
+import type { WorldPlugin } from '../plugins/protocol.ts'
 import type { SceneRoles } from '../model/roles.ts'
 
 /** Every answer page, as JSON, stays within this many bytes. */
@@ -27,16 +27,16 @@ const refusal = (status: PlanningFactsRefusal['status'], code: string, message: 
   Object.assign(new Error(message), { name: 'PlanningFactsRefusal' as const, status, code, ...(details === undefined ? {} : { details }) })
 export const isPlanningFactsRefusal = (error: unknown): error is PlanningFactsRefusal => error instanceof Error && error.name === 'PlanningFactsRefusal'
 
-const projectionId = (packId: string) => `world.${packId}.planning-basis`
-const packOf = (locator: string) => locator.slice(0, locator.indexOf('/'))
+const projectionId = (pluginId: string) => `world.${pluginId}.planning-basis`
+const pluginOf = (locator: string) => locator.slice(0, locator.indexOf('/'))
 const digest = (value: string) => createHash('sha256').update(value).digest('hex').slice(0, 16)
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), 'utf8')
 /** The ids of an item's facts already served, and of the next one; nothing is served from an item started afresh. */
 const servedDigest = (subject: PlanningSubject, next: number) => digest(JSON.stringify(next === 0 ? [] : subject.facts.slice(0, next + 1).map(fact => fact.id)))
 const unknownSubjects = (locators: ReadonlyArray<string>) =>
   refusal(404, 'unknown_subject', `No item in this scene has the locator ${locators.join(', ')}`, { subjects: locators })
-const invalidAnswer = (packId: string, reason: string) =>
-  refusal(500, 'invalid_pack_answer', `The ${packId} Pack answered planning facts outside the contract: ${reason}`, { packId })
+const invalidAnswer = (pluginId: string, reason: string) =>
+  refusal(500, 'invalid_plugin_answer', `The ${pluginId} plugin answered planning facts outside the contract: ${reason}`, { pluginId })
 
 /** Search answers show the first observed state values only; exact subjects carry every fact. */
 const searchItem = (subject: PlanningSubject): PlanningSubject => ({
@@ -97,27 +97,27 @@ const page = (frame: Pick<PlanningFactsOutput, 'scene' | 'observedAt'>, items: R
 }
 
 /**
- * World's scene-scoped planning facts query. It fans out to each Pack's active planning projection, validates every
+ * World's scene-scoped planning facts query. It fans out to each plugin's active planning projection, validates every
  * answer, and pages the merged answer. It never pauses the scene, refuses a moving one, or writes to its journal:
  * each fact keeps its own simulation `at`.
  */
 export const createPlanningFactsPort = (ports: {
   readonly roles: () => SceneRoles | null
-  readonly packs: () => ReadonlyArray<WorldPack>
-  readonly invoke: (query: PackRuntimeQuery) => Promise<unknown>
+  readonly plugins: () => ReadonlyArray<WorldPlugin>
+  readonly invoke: (query: PluginRuntimeQuery) => Promise<unknown>
   readonly active: (id: string) => boolean
 }) => {
-  const owners = () => ports.packs().map(pack => String(pack.descriptor.id)).filter(packId => ports.active(projectionId(packId))).sort()
+  const owners = () => ports.plugins().map(plugin => String(plugin.descriptor.id)).filter(pluginId => ports.active(projectionId(pluginId))).sort()
   const project = async (requests: ReadonlyArray<readonly [string, PlanningProjectionInput]>) => {
     const subjects: PlanningSubject[] = []
-    for (const [packId, input] of requests) {
-      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(packId), input }))
-      if (!answer.success) throw invalidAnswer(packId, answer.error.issues.slice(0, 3).map(issue => `${issue.path.join('.') || 'answer'}: ${issue.message}`).join('; '))
+    for (const [pluginId, input] of requests) {
+      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(pluginId), input }))
+      if (!answer.success) throw invalidAnswer(pluginId, answer.error.issues.slice(0, 3).map(issue => `${issue.path.join('.') || 'answer'}: ${issue.message}`).join('; '))
       const seen = new Set<string>()
       for (const subject of answer.data.subjects) {
-        if (packOf(subject.locator) !== packId) throw invalidAnswer(packId, `it answered ${subject.locator}, which another Pack owns`)
-        if (input.subjects !== undefined && !input.subjects.includes(subject.locator)) throw invalidAnswer(packId, `it answered ${subject.locator}, which was not asked for`)
-        if (seen.has(subject.locator)) throw invalidAnswer(packId, `it answered ${subject.locator} twice`)
+        if (pluginOf(subject.locator) !== pluginId) throw invalidAnswer(pluginId, `it answered ${subject.locator}, which another plugin owns`)
+        if (input.subjects !== undefined && !input.subjects.includes(subject.locator)) throw invalidAnswer(pluginId, `it answered ${subject.locator}, which was not asked for`)
+        if (seen.has(subject.locator)) throw invalidAnswer(pluginId, `it answered ${subject.locator} twice`)
         seen.add(subject.locator)
       }
       subjects.push(...answer.data.subjects)
@@ -134,7 +134,7 @@ export const createPlanningFactsPort = (ports: {
       }
       const query = digest(JSON.stringify([input.subjects ?? null, input.text ?? null, input.kind ?? null, input.limit ?? null]))
       if (input.subjects === undefined) {
-        const subjects = await project(owners().map(packId => [packId, { detail: 'index' }] as const))
+        const subjects = await project(owners().map(pluginId => [pluginId, { detail: 'index' }] as const))
         const items = subjects.flatMap(subject => { const score = relevance(subject, input); return score === null ? [] : [{ subject, score }] })
           .sort((a, b) => b.score - a.score || a.subject.locator.localeCompare(b.subject.locator)).map(({ subject }) => searchItem(subject))
         return planningFactsOutputSchema.parse({ ...frame, ...page(frame, items, query, input.cursor, input.limit ?? defaultSearchLimit) })
@@ -142,10 +142,10 @@ export const createPlanningFactsPort = (ports: {
       const repeated = input.subjects.filter((locator, index) => input.subjects!.indexOf(locator) !== index)
       if (repeated.length > 0) throw refusal(400, 'invalid_request', `Name each subject once: ${[...new Set(repeated)].join(', ')}`)
       const active = new Set(owners())
-      const byPack = new Map<string, string[]>()
-      for (const locator of input.subjects) if (active.has(packOf(locator))) byPack.set(packOf(locator), [...byPack.get(packOf(locator)) ?? [], locator])
-      // Each Pack gets all of its locators in one request: some facts (Fieldwork arrivals) exist only for subjects read together.
-      const subjects = await project([...byPack].sort(([a], [b]) => a.localeCompare(b)).map(([packId, locators]) => [packId, { subjects: locators, detail: 'facts' }] as const))
+      const byPlugin = new Map<string, string[]>()
+      for (const locator of input.subjects) if (active.has(pluginOf(locator))) byPlugin.set(pluginOf(locator), [...byPlugin.get(pluginOf(locator)) ?? [], locator])
+      // Each plugin gets all of its locators in one request: some facts (Fieldwork arrivals) exist only for subjects read together.
+      const subjects = await project([...byPlugin].sort(([a], [b]) => a.localeCompare(b)).map(([pluginId, locators]) => [pluginId, { subjects: locators, detail: 'facts' }] as const))
       const found = new Map(subjects.map(subject => [subject.locator, subject]))
       const missing = input.subjects.filter(locator => !found.has(locator))
       if (missing.length > 0) throw unknownSubjects(missing)

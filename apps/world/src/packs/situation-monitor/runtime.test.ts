@@ -10,16 +10,16 @@ import { formGiven } from '../../core/scenes/components.ts'
 import { sceneOf } from '../../../tests/fixtures/scene.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { createSituationMonitorRuntimeAdapter } from './runtime.ts'
-import { situationMonitorPack } from './pack.ts'
+import { situationMonitorPlugin } from './plugin.ts'
 import { situationStatusSchema, situationCapabilities } from './capabilities.ts'
 import { situationSourceSchema } from './model.ts'
 import type { ActorId } from '../../core/model/index.ts'
 
 test('monitor-only scene uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
-  const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
+  const workspaceId = newWorkspaceId(), plugins = [situationMonitorPlugin]
   const scene = sceneOf({ id: 'monitor', parts: { tokyo: { is: 'watched-area', label: 'Tokyo', set: { bounds: [139, 35, 140, 36] } } } })
-  const registry = createSceneRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
+  const registry = createSceneRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }), compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {
     const first = await registry.create({ preparedId: 'monitor' }), second = await registry.create({ preparedId: 'monitor' })

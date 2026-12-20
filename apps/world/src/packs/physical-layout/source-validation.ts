@@ -1,10 +1,10 @@
 import { canonicalPhysicalJson, physicalDesignManifest, type RetainedPhysicalLayoutData } from './model.ts'
-import type { PackPhysicalScene } from '../../core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../../core/plugins/scene.ts'
 import { physicalApplicabilityContent, physicalShapeFacts } from './applicability.ts'
 import { physicalSourceFacts } from './native/drafting/source.ts'
 
 /** Keep the frozen JSON fingerprint contract independent of worker transport storage. */
-export const physicalSceneShapeFacts = (objects: PackPhysicalScene['objects']) => physicalShapeFacts(objects.map(({ inspectionBoundary: _boundary, planDisplay: _plan, ...object }) => ({ ...object,
+export const physicalSceneShapeFacts = (objects: PluginPhysicalScene['objects']) => physicalShapeFacts(objects.map(({ inspectionBoundary: _boundary, planDisplay: _plan, ...object }) => ({ ...object,
   // Fingerprint actual triangles, including indexed connectivity. Every earlier
   // unindexed artifact retains its exact canonical coordinate sequence.
   positions: object.indices ? Array.from(object.indices).flatMap(index => [object.positions[index * 3]!, object.positions[index * 3 + 1]!, object.positions[index * 3 + 2]!]) : Array.isArray(object.positions) ? object.positions : Array.from(object.positions),
@@ -17,7 +17,7 @@ export const physicalContentHash = async (value: unknown): Promise<string> => ha
  * second recursive clone/sort of every coordinate, while retaining the exact
  * unchanged rounding/index-expansion authority above. Byte-equivalence tests
  * cover plain/typed/indexed geometry and the admitted profile fingerprints. */
-export const physicalSceneShapeHash = async (objects: PackPhysicalScene['objects']): Promise<string> =>
+export const physicalSceneShapeHash = async (objects: PluginPhysicalScene['objects']): Promise<string> =>
   hashCanonicalJson(JSON.stringify(physicalSceneShapeFacts(objects)))
 
 /** Verify every retained instance even when another placement warmed the asset cache. */

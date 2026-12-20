@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene } from '../src/core/plugins/scene.ts'
 import { createPhysicalPreparationPool, physicalPreparationWorkerBudget, preparePhysicalGeometry, type PhysicalPreparationRequest, type PhysicalPreparationResponse } from '../src/ui/map/physical-scene/preparation.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 
 const serialPool = (factory: Parameters<typeof createPhysicalPreparationPool>[0]) => createPhysicalPreparationPool(factory, () => 1)
-const scene = (): PackPhysicalScene => ({ id: 'a', targetObjectId: 'owner:a', revision: 'same-exact-source', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [1, 1, 1] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 2 }], objects: [{ id: 'machine', label: 'Machine', kind: 'equipment', levelId: 'floor', subjectIds: ['component'], positions: new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 1]), indices: new Uint32Array([0, 1, 2]) }] })
+const scene = (): PluginPhysicalScene => ({ id: 'a', targetObjectId: 'owner:a', revision: 'same-exact-source', anchor: [0, 0], bearing: 0, bounds: { min: [0, 0, 0], max: [1, 1, 1] }, levels: [{ id: 'floor', label: 'Floor', elevation: 0, cutHeight: 2 }], objects: [{ id: 'machine', label: 'Machine', kind: 'equipment', levelId: 'floor', subjectIds: ['component'], positions: new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 1]), indices: new Uint32Array([0, 1, 2]) }] })
 const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve() }
 const refused = (task: Promise<unknown>) => task.then(() => { throw Error('Expected cancellation') }, error => error as Error)
 /** Explicit worker test double models transfer ownership, registration and held jobs. */
 const workerDouble = () => {
-  const sources = new Map<string, PackPhysicalScene>(), messages: { kind: string; sourceKey: string; hasScene: boolean; transferCount: number; bytes: number }[] = []
+  const sources = new Map<string, PluginPhysicalScene>(), messages: { kind: string; sourceKey: string; hasScene: boolean; transferCount: number; bytes: number }[] = []
   const delayed: PhysicalPreparationRequest[] = []
   let holdRegistration = false, holdViews = false, terminations = 0
   const port = {

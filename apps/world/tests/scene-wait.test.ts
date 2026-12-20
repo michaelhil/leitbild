@@ -8,7 +8,7 @@ import { createServer } from '../src/core/api/server.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { drivenRunsOf, sceneWaitInputSchema, waitForSceneChange, type SceneWaitPorts } from '../src/core/scenes/scene-wait.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const assistant = 'actor:ai:assistant' as ActorId
 const operator = 'actor:operator' as ActorId
@@ -226,7 +226,7 @@ describe('waiting through the World server', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-run-wait-server-'))
     directories.push(dataDir)
     const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters() })
     registries.push(workspaces)
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: dataDir } })
     try {
@@ -255,7 +255,7 @@ describe('waiting through the World server', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-run-wait-delete-'))
     directories.push(dataDir)
     const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters() })
     registries.push(workspaces)
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: join(dataDir, 'maps') } })
     const workspaceId = newWorkspaceId()

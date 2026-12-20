@@ -2,7 +2,7 @@ import type { ProcedureAssessmentCondition, ProcedureDecision, ProcedureDecision
 import type { IsoTimestamp, ProcedureStep, ProcedureRunState, SceneEvent } from '../../core/model/index.ts'
 import type { ProcedureBranchAssessment, ProcedureCriterionReading as CriterionReading, ProcedureCriterionStatus } from '../../core/model/procedure-criteria.ts'
 import type { ProcedureDocument } from '../../core/model/index.ts'
-import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead, type ProcedureTagValue } from './pack-observations.ts'
+import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead, type ProcedureTagValue } from './plugin-observations.ts'
 
 type AcquiredObservation = { readonly result?: Readonly<Record<string, unknown>>; readonly error?: string }
 
@@ -101,7 +101,7 @@ export const assessProcedureBranch = (config: CriterionAcquisition & {
       return status
     }
     if (condition.type === 'not-acquired') {
-      // Explicit authored absence: only the owning Pack's own report that the tag is unbound on this Plant supports it.
+      // Explicit authored absence: only the owning plugin's own report that the tag is unbound on this Plant supports it.
       const statuses = condition.tagIds.map((tagId): ProcedureCriterionStatus => {
         const read = config.reads.find(candidate => candidate.tagId === tagId)
         const reason = read?.binding === 'missing' ? `Not acquired on this Plant: ${condition.description}`

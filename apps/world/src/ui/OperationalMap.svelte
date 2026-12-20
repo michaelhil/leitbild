@@ -15,14 +15,14 @@
   } from '../core/model/index.ts'
   import { geoPointFromLonLat } from '../core/model/index.ts'
   import type {
-    PackCreateObjectType,
-    PackMapFeature,
-    PackMapLayerGroup,
-    PackMapFeatureQuery,
-    PackObjectPresentation,
-    PackTargetPreview,
-  } from '../core/packs/protocol.ts'
-  import type { PackReferenceDatasetStyle } from '../core/packs/reference-style.ts'
+    PluginCreateObjectType,
+    PluginMapFeature,
+    PluginMapLayerGroup,
+    PluginMapFeatureQuery,
+    PluginObjectPresentation,
+    PluginTargetPreview,
+  } from '../core/plugins/protocol.ts'
+  import type { PluginReferenceDatasetStyle } from '../core/plugins/reference-style.ts'
   import { createMapPopupController } from './map/map-popup-controller.ts'
   import type { MapInputDebugController } from './map/map-input-debug.ts'
   import { simulationTimeAt } from './simulation-clock.ts'
@@ -32,9 +32,9 @@
   import type { ThemeMode } from './theme.ts'
   import { createMapRuntime } from './map-runtime/map-runtime.ts'
   import { createOperationalRenderController } from './map-runtime/operational-render-controller.ts'
-  import { createPackOverlayController } from './map-runtime/pack-overlay-controller.ts'
-  import { createPackFeatureLayer } from './map-runtime/pack-feature-layer.ts'
-  import { createPackLiveLayerController, maplibreLiveMapPort, type PackLiveMapLayerBinding } from './map-runtime/pack-live-layer.ts'
+  import { createPluginOverlayController } from './map-runtime/plugin-overlay-controller.ts'
+  import { createPluginFeatureLayer } from './map-runtime/plugin-feature-layer.ts'
+  import { createPluginLiveLayerController, maplibreLiveMapPort, type PluginLiveMapLayerBinding } from './map-runtime/plugin-live-layer.ts'
   import { composeSymbolAtlas, loadMapSymbols, rasterizeSymbol } from './map-runtime/map-symbols.ts'
   import { createCatalogueSymbolAtlas } from './map-runtime/catalogue-symbol-atlas.ts'
   import type { Map as MapLibreMap } from 'maplibre-gl'
@@ -74,7 +74,7 @@
     readonly controllerHighlighted?: boolean
     /** Whether an object is one the screen orders: a stack holding exactly one, tapped while none is highlighted, picks it without the chooser. */
     readonly isController?: (object: OperationalObject) => boolean
-    readonly placementMode: PackCreateObjectType | null
+    readonly placementMode: PluginCreateObjectType | null
     readonly placementCursor: { readonly icon: string; readonly color: string } | null
     readonly placementPoints: ReadonlyArray<GeoJsonPoint>
     readonly theme: ThemeMode
@@ -104,7 +104,7 @@
     readonly targeting?: MapTargeting | null
     readonly hiddenObjectCategoryIds?: ReadonlyArray<string>
     readonly hasNewInfo: (object: OperationalObject) => boolean
-    readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
+    readonly presentationFor: (object: OperationalObject) => PluginObjectPresentation
     /**
      * What `presentationFor` depends on besides the object, such as the roles
      * the screen chose to see: a change draws every object again.
@@ -115,7 +115,7 @@
       readonly zoom: number
       readonly currentTime?: IsoTimestamp
       readonly signal?: AbortSignal
-    }) => Promise<ReadonlyArray<PackMapFeature>>
+    }) => Promise<ReadonlyArray<PluginMapFeature>>
     readonly onObjectSelected: (object: OperationalObject) => void
     readonly onPlacementPoint: (point: GeoJsonPoint) => void
     readonly onObjectSeen: (object: OperationalObject) => void
@@ -126,10 +126,10 @@
     readonly onMapError: (message: string) => void
     readonly onMapDiagnostic?: (snapshot: MapRuntimeDiagnosticsSnapshot) => void
     readonly sceneId?: string | null
-    readonly mapLayerGroups?: ReadonlyArray<PackMapLayerGroup>
+    readonly mapLayerGroups?: ReadonlyArray<PluginMapLayerGroup>
     readonly mapLayerGroupVisibility?: Readonly<Record<string, boolean>>
-    readonly referenceStyles?: ReadonlyArray<PackReferenceDatasetStyle>
-    readonly liveMapLayers?: ReadonlyArray<PackLiveMapLayerBinding>
+    readonly referenceStyles?: ReadonlyArray<PluginReferenceDatasetStyle>
+    readonly liveMapLayers?: ReadonlyArray<PluginLiveMapLayerBinding>
     physicalLayoutControlsOpen?: boolean
     /** The physical layouts' remembered Plan or 3D: a remembered 3D is brought back once the layouts are on the map. */
     readonly physicalLayoutMode?: ViewMode
@@ -139,20 +139,20 @@
     readonly onPhysicalDisplay?: (listing: EmbeddedViewListing) => void
     readonly physicalLayoutSuspended: boolean
     readonly layoutClearTop?: number
-    readonly queryLiveMapLayer?: (request: PackMapFeatureQuery, signal: AbortSignal) => Promise<unknown>
+    readonly queryLiveMapLayer?: (request: PluginMapFeatureQuery, signal: AbortSignal) => Promise<unknown>
     /** The selected item per surface panel; live map layers highlight it. */
-    readonly packSelections?: Readonly<Record<string, string | null>>
-    readonly packFeatureLayers?: ReadonlyArray<MapLayerId>
-    readonly packFeatureSourcePackIds?: ReadonlyArray<string>
+    readonly pluginSelections?: Readonly<Record<string, string | null>>
+    readonly pluginFeatureLayers?: ReadonlyArray<MapLayerId>
+    readonly pluginFeatureSourcePluginIds?: ReadonlyArray<string>
     readonly focusRequest?: MapFocusRequest | null
     readonly cancelFocusRevision?: number | null
-    readonly packDataRevisionKey?: string
-    /** The page is out of sight (an external screen at rate 0): the map's live layers and Pack features ask nothing. */
+    readonly pluginDataRevisionKey?: string
+    /** The page is out of sight (an external screen at rate 0): the map's live layers and plugin features ask nothing. */
     readonly paused?: boolean
     /** A role scene's perspective epoch: a hover card of an earlier one is never left showing. */
     readonly perspectiveEpoch?: number
-    readonly onPackFeatureSelected?: (selection: NonNullable<PackMapFeature['selection']>) => void
-    /** Camera gestures on or off; only an active Pack switches one off. */
+    readonly onPluginFeatureSelected?: (selection: NonNullable<PluginMapFeature['selection']>) => void
+    /** Camera gestures on or off; only an active plugin switches one off. */
     readonly cameraInteraction: CameraInteraction
     /** How far open surface panels reach over the map: the camera centres and fits clear of them, and so do the map's own controls. */
     readonly cameraPadding?: MapCover
@@ -171,10 +171,10 @@
      * map picks as it always has: the glyph's strokes, the top object.
      */
     readonly targetPicking?: boolean
-    /** Reported only when given: a click on open ground, neither an object nor a Pack feature. */
+    /** Reported only when given: a click on open ground, neither an object nor a plugin feature. */
     readonly onGroundSelected?: ((point: GeoJsonPoint) => void) | undefined
-    /** The order preview a hovered object's card shows, when the selected controller's Pack describes targets. */
-    readonly targetPreviewFor?: ((object: OperationalObject) => PackTargetPreview | null) | undefined
+    /** The order preview a hovered object's card shows, when the selected controller's plugin describes targets. */
+    readonly targetPreviewFor?: ((object: OperationalObject) => PluginTargetPreview | null) | undefined
     /**
      * Objects a click opens a display or a closed map-target panel for: a
      * mouse click or hover anywhere on their coloured disk is theirs on every
@@ -231,15 +231,15 @@
     physicalLayoutSuspended,
     layoutClearTop = 0,
     queryLiveMapLayer = async () => { throw new Error('live map layers need a capability query') },
-    packSelections = {},
-    packFeatureLayers = [],
-    packFeatureSourcePackIds = [],
+    pluginSelections = {},
+    pluginFeatureLayers = [],
+    pluginFeatureSourcePluginIds = [],
     focusRequest = null,
     cancelFocusRevision = null,
-    packDataRevisionKey = '',
+    pluginDataRevisionKey = '',
     paused = false,
     perspectiveEpoch = 0,
-    onPackFeatureSelected = () => {},
+    onPluginFeatureSelected = () => {},
     cameraInteraction,
     cameraPadding = noMapCover,
     cameraButtons,
@@ -259,9 +259,9 @@
   $effect(() => { alarmSoundControl?.update(alarmSound?.view ?? { kind: 'quiet' }) })
   let mapInputDebugEntries = $state<ReadonlyArray<string>>([])
   let mapInputDebugSummary = $state('Waiting for map input')
-  let cachedPackMapFeatures = $state<ReadonlyArray<PackMapFeature>>([])
-  const packFeatureLayer = createPackFeatureLayer(selection => { clickHandled = true; featureSelection = selection }, message => onMapError(message))
-  const syncPackFeatures = () => { if (runtime) packFeatureLayer.update(runtime.map, cachedPackMapFeatures, visibleFamilies()) }
+  let cachedPluginMapFeatures = $state<ReadonlyArray<PluginMapFeature>>([])
+  const pluginFeatureLayer = createPluginFeatureLayer(selection => { clickHandled = true; featureSelection = selection }, message => onMapError(message))
+  const syncPluginFeatures = () => { if (runtime) pluginFeatureLayer.update(runtime.map, cachedPluginMapFeatures, visibleFamilies()) }
   let appliedTheme: ThemeMode | null = null
   let cameraMoveStarted: { at: number; user: boolean } | null = null
   let pendingFocus: number | null = null
@@ -279,11 +279,11 @@
   let linePointer = $state<GeoJsonPoint | null>(null)
   let lineRevision = $state(0)
   let lastPointerScreen = { x: 0, y: 0 }
-  // Set while one map click is handled by an object or a Pack feature, so it is not also a ground click.
+  // Set while one map click is handled by an object or a plugin feature, so it is not also a ground click.
   let clickHandled = false
-  // One click selects one thing: a Pack feature beneath an object's icon (a grid line under a Plant) is selected only when no object took the click.
+  // One click selects one thing: a plugin feature beneath an object's icon (a grid line under a Plant) is selected only when no object took the click.
   let objectTookClick = false
-  let featureSelection: NonNullable<PackMapFeature['selection']> | null = null
+  let featureSelection: NonNullable<PluginMapFeature['selection']> | null = null
 
   /** Which way each tag runs from its target (`TargetTagAnchor`), worked out where the camera rests and when the targeting changes. */
   let tagAnchors = $state.raw<ReadonlyMap<string, TargetTagAnchor>>(new Map())
@@ -377,7 +377,7 @@
   const promptController = createMapPromptController({ getMap: () => runtime?.map ?? null, onDismiss: prompt => onPromptDismissed(prompt) })
   let physicalLayoutInteraction: PhysicalLayoutMapInteraction | null = null
   let detailedLayoutOwnerIds = $state.raw<ReadonlySet<string>>(new Set())
-  const physicalMapPresentation = (object: OperationalObject): PackObjectPresentation => {
+  const physicalMapPresentation = (object: OperationalObject): PluginObjectPresentation => {
     const presentation = presentationFor(object)
     return detailedLayoutOwnerIds.has(object.id) ? { ...presentation, mapIconVisible: false } : presentation
   }
@@ -420,7 +420,7 @@
     },
   })
 
-  // Catalogue icons beyond the compiled atlas: artwork loads only when an object or Pack feature uses one.
+  // Catalogue icons beyond the compiled atlas: artwork loads only when an object or plugin feature uses one.
   const catalogueAtlas = createCatalogueSymbolAtlas<ImageData>({
     loadArtwork: loadMapSymbols,
     rasterize: rasterizeSymbol,
@@ -440,7 +440,7 @@
       alertPalette: theme === 'dark' ? 'dusk' : 'day',
       hiddenObjectCategoryIds,
       placementPoints,
-      packFeatures: cachedPackMapFeatures,
+      pluginFeatures: cachedPluginMapFeatures,
       visibleFamilies: visibleFamilies(),
       placementCursorActive: placementCursor !== null,
       targetingLine: targetingLine(),
@@ -493,7 +493,7 @@
 
   // The theme of the loaded style; null while a style change is loading.
   let liveStyleTheme: ThemeMode | null = null
-  const liveLayerController = createPackLiveLayerController({
+  const liveLayerController = createPluginLiveLayerController({
     query: (request, signal) => queryLiveMapLayer(request, signal),
     rasterize: rasterizeSymbol,
     active: () => !document.hidden && !paused,
@@ -504,7 +504,7 @@
 
   const liveLayerGroupVisible = (groupId: string): boolean => {
     const group = mapLayerGroups.find(candidate => candidate.id === groupId)
-    if (!group) throw new Error(`live map layer group ${groupId} is not a declared Pack layer group`)
+    if (!group) throw new Error(`live map layer group ${groupId} is not a declared plugin layer group`)
     return mapLayerGroupVisibility[groupId] ?? group.defaultVisible
   }
 
@@ -519,7 +519,7 @@
         appearance: { theme: liveStyleTheme },
         groupVisible: liveLayerGroupVisible,
         referenceStyles,
-        selections: packSelections,
+        selections: pluginSelections,
       })
     } catch (err) {
       onMapError(`Live map layer: ${err instanceof Error ? err.message : String(err)}`)
@@ -572,14 +572,14 @@
     simulationTimeAt(clock)
 
   // The scene compiler builds the Starting View layer list from the active
-  // Packs' declared map feature layers, so it needs no Pack-id gate here.
+  // plugins' declared map feature layers, so it needs no plugin-id gate here.
   const visibleFamilies = (): ReadonlySet<string> => new Set(mapConfig.layers)
 
   const mapLayerEnabled = (layer: MapLayerId): boolean =>
     visibleFamilies().has(layer)
 
-  const packFeaturesEnabled = (): boolean =>
-    packFeatureLayers.some(layer => mapLayerEnabled(layer))
+  const pluginFeaturesEnabled = (): boolean =>
+    pluginFeatureLayers.some(layer => mapLayerEnabled(layer))
 
   const currentViewport = (): GeoJsonPolygon | null => {
     const current = runtime?.map
@@ -603,33 +603,33 @@
     }
   }
 
-  const packFeatureSourceRevisionKey = (): string => {
-    const sourcePackIds = packFeatureSourcePackIds
-    const includeAllPacks = sourcePackIds.length === 0 || sourcePackIds.includes('*')
-    const relevantPackIds = includeAllPacks ? null : new Set(sourcePackIds)
+  const pluginFeatureSourceRevisionKey = (): string => {
+    const sourcePluginIds = pluginFeatureSourcePluginIds
+    const includeAllPlugins = sourcePluginIds.length === 0 || sourcePluginIds.includes('*')
+    const relevantPluginIds = includeAllPlugins ? null : new Set(sourcePluginIds)
     let count = 0
     let checksum = 0
     for (const object of objects) {
-      if (relevantPackIds && !relevantPackIds.has(object.packId)) continue
+      if (relevantPluginIds && !relevantPluginIds.has(object.pluginId)) continue
       count += 1
       for (let index = 0; index < object.id.length; index += 1) {
         checksum = (checksum * 33 + object.id.charCodeAt(index)) >>> 0
       }
       checksum = (checksum * 33 + object.revision) >>> 0
     }
-    return `${count}:${checksum}:${packDataRevisionKey}`
+    return `${count}:${checksum}:${pluginDataRevisionKey}`
   }
 
-  const packOverlayController = createPackOverlayController({
+  const pluginOverlayController = createPluginOverlayController({
     getRuntime: () => runtime,
     getViewport: currentViewport,
     getCurrentTime: currentDisplayTime,
-    getSourceRevisionKey: packFeatureSourceRevisionKey,
+    getSourceRevisionKey: pluginFeatureSourceRevisionKey,
     active: () => !document.hidden && !paused,
-    enabled: packFeaturesEnabled,
+    enabled: pluginFeaturesEnabled,
     loadFeatures: context => mapFeaturesFor(context),
     setFeatures: features => {
-      cachedPackMapFeatures = features
+      cachedPluginMapFeatures = features
     },
     onError: message => {
       onMapError(message)
@@ -638,7 +638,7 @@
   })
 
   const syncViewportDemand = (): void => {
-    packOverlayController.syncEnabled()
+    pluginOverlayController.syncEnabled()
     syncLiveLayers()
   }
   // Paused and resumed like a hidden tab.
@@ -740,7 +740,7 @@
         placementActive: () => placementMode !== null,
         onPlacementPoint,
         onMapClick: point => {
-          // This listener runs first; object, label and Pack feature clicks of the same event follow it
+          // This listener runs first; object, label and plugin feature clicks of the same event follow it
           // synchronously, because the deck overlay picks with pickAsync 'sync' (map-runtime.ts).
           // A double-click's extra object click leaves no mark on the next click.
           clickHandled = false
@@ -759,7 +759,7 @@
             objectTookClick = false
             featureSelection = null
             if (handled) physicalLayoutInteraction?.dismiss()
-            if (feature !== null && !placementMode) onPackFeatureSelected(feature)
+            if (feature !== null && !placementMode) onPluginFeatureSelected(feature)
             if (handled) return
             const captured = placementMode !== null || targetPicking || selectedControllerId !== null
             if (!captured && physicalLayoutInteraction?.activate(lastPointerScreen)) return
@@ -770,8 +770,8 @@
           cameraMoveStarted = { at: performance.now(), user: event.originalEvent !== undefined }
           if (event.originalEvent !== undefined) { startingCamera = false; onCameraGesture(); if (pendingFocus !== null) { onFocusResult(pendingFocus, 'superseded'); pendingFocus = null } }
           stackChooser.hide()
-          packOverlayController.setCameraGestureActive(true)
-          packOverlayController.abort('map camera moved before pack map-area query completed')
+          pluginOverlayController.setCameraGestureActive(true)
+          pluginOverlayController.abort('map camera moved before plugin map-area query completed')
           popupController.hide()
         },
         onMoveEnd: () => {
@@ -779,8 +779,8 @@
           if (pendingFocus !== null) { onFocusResult(pendingFocus, 'applied'); pendingFocus = null }
           if (runtime) onMapView(readMapView(runtime.map))
           placeTags()
-          packOverlayController.setCameraGestureActive(false)
-          void packOverlayController.refresh()
+          pluginOverlayController.setCameraGestureActive(false)
+          void pluginOverlayController.refresh()
         },
         onError: error => {
           onMapError(error.message)
@@ -855,7 +855,7 @@
       operationalRenderController.flushNow()
       notifyMapReady()
       registerReferenceLayers()
-      packOverlayController.syncEnabled()
+      pluginOverlayController.syncEnabled()
       liveStyleTheme = theme
       syncLiveLayers()
     }
@@ -882,8 +882,8 @@
       resetMapInputDebugController()
       operationalRenderController.destroy()
       catalogueAtlas.reset()
-      packFeatureLayer.destroy()
-      packOverlayController.destroy()
+      pluginFeatureLayer.destroy()
+      pluginOverlayController.destroy()
       popupController.hide()
       promptController.destroy()
       stackChooser.hide()
@@ -956,21 +956,21 @@
   })
 
   $effect(() => {
-    cachedPackMapFeatures
-    untrack(() => { operationalRenderController.syncAreaFeatures(); syncPackFeatures() })
+    cachedPluginMapFeatures
+    untrack(() => { operationalRenderController.syncAreaFeatures(); syncPluginFeatures() })
   })
 
-  $effect(() => { packDataRevisionKey; untrack(() => { void packOverlayController.refresh() }) })
+  $effect(() => { pluginDataRevisionKey; untrack(() => { void pluginOverlayController.refresh() }) })
   $effect(() => { perspectiveEpoch; untrack(() => { hoveredObject = null; popupController.hide(); stackChooser.hide() }) })
 
   $effect(() => {
     mapConfig.layers.join('|')
-    packFeatureLayers.join('|')
-    packFeatureSourcePackIds.join('|')
+    pluginFeatureLayers.join('|')
+    pluginFeatureSourcePluginIds.join('|')
     untrack(() => {
       operationalRenderController.syncVisibility()
-      packOverlayController.syncEnabled()
-      syncPackFeatures()
+      pluginOverlayController.syncEnabled()
+      syncPluginFeatures()
     })
   })
 
@@ -979,7 +979,7 @@
     if (!currentRuntime || appliedTheme === null || theme === appliedTheme) return
     appliedTheme = theme
     liveStyleTheme = null
-    packOverlayController.abort('map style changed before pack map-area query completed')
+    pluginOverlayController.abort('map style changed before plugin map-area query completed')
     popupController.hide()
     void (async (): Promise<void> => {
       try {
@@ -987,7 +987,7 @@
         referenceLayerController.reset()
         registerReferenceLayers()
         operationalRenderController.flushNow()
-        syncPackFeatures()
+        syncPluginFeatures()
         liveStyleTheme = appliedTheme
         syncLiveLayers()
       } catch (err) {
@@ -1049,7 +1049,7 @@
     mapLayerGroups
     mapLayerGroupVisibility
     referenceStyles
-    packSelections
+    pluginSelections
     sceneId
     untrack(() => syncLiveLayers())
   })

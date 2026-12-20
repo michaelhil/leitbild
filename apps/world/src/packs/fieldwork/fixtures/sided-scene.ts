@@ -1,9 +1,9 @@
 import type { Happening, Kept, Thing } from '@shared/components'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import type { PackRuntimeAdapter } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeAdapter } from '../../../simulation/protocol.ts'
 import { groupRoleId } from '../ids.ts'
-import { createFieldworkPackRuntimeAdapter } from '../runtime/adapter.ts'
+import { createFieldworkPluginRuntimeAdapter } from '../runtime/adapter.ts'
 import { engineScene, low, templates, types } from './engine-harness.ts'
 
 /**
@@ -139,4 +139,4 @@ export const fieldworkSidedCombat = (nonce: string, first: SidedPlayer, second: 
   }
 }
 
-export const createFieldworkSidedRuntimeAdapter = (): PackRuntimeAdapter => createFieldworkPackRuntimeAdapter({ routing: createDirectRoutingAdapter() })
+export const createFieldworkSidedRuntimeAdapter = (): PluginRuntimeAdapter => createFieldworkPluginRuntimeAdapter({ routing: createDirectRoutingAdapter() })

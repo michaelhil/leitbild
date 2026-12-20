@@ -273,13 +273,13 @@ const titleFor = (id: string): string => id
 
 const queryDescriptionById: Readonly<Record<string, string>> = {
   'world.process-plant.catalog.list': 'Discover authored Process Plant model, operating-point, automation, control, assessment, recording, display, and credibility options. This is configuration, not a list of live Plant instances.',
-  'world.process-plant.actions.search': 'Search Pack-declared Process Plant actions, including their exact actionId values, descriptions, parameters, and input schemas. The selected Plant validates applicability when an action is invoked.',
+  'world.process-plant.actions.search': 'Search plugin-declared Process Plant actions, including their exact actionId values, descriptions, parameters, and input schemas. The selected Plant validates applicability when an action is invoked.',
   'world.process-plant.credibility.list': 'List engineering credibility evidence available for one Plant.',
   'world.process-plant.credibility.read': 'Read one engineering evidence artifact and its provenance for one Plant.',
   'world.process-plant.plants.list': 'Discover live active Plant units and their exact plantId values, model library, graph size, variable count, the services and loops its equipment serves, and elapsed simulation time. Use these identities for Plant-specific reads.',
   'world.process-plant.graph.read': 'Read how Plant equipment is connected: what feeds or supplies a component (water, steam or power) and where its flow or power goes. Default mode connections returns compact links (kind, service, from and to component ids and ports, loop) and the components at their ends. With componentIds (exact ids from components.search), their own links, direction upstream, downstream or both (default), followed reach links (default 1) the way flow or power travels through each component\'s circuit; continues names where the connection goes on beyond reach and what comes next. Without componentIds, every link of the Plant. services (as plants.list names them, or a link kind such as thermalContact) narrows either; results are paginated. mode full explicitly exports the complete compiled graph with every component\'s parameters, ports and variables: about 200k tokens for a 4-loop PWR, so only for a complete engineering export.',
   'world.process-plant.components.search': 'Discover Plant components by identity, kind, or text. Returns compact summaries by default and parameters only when requested.',
-  'world.process-plant.artifact.read': 'Inspect Plant configuration and implementation evidence. Default mode index returns paged component identities and source-file paths, sizes and hashes, without source content. mode component selects one exact componentId and its authored configuration/source links. mode source reads bounded lines from an indexed sourcePath; copy nextRead to continue with the same content hash. mode full explicitly exports the complete authored Plant configuration or compiled graph and existing source bundle (large). The implementation bundle covers behavior files and direct named imports, not the complete Pack or application; absence is not proof of no implementation. Not a live-state read.',
+  'world.process-plant.artifact.read': 'Inspect Plant configuration and implementation evidence. Default mode index returns paged component identities and source-file paths, sizes and hashes, without source content. mode component selects one exact componentId and its authored configuration/source links. mode source reads bounded lines from an indexed sourcePath; copy nextRead to continue with the same content hash. mode full explicitly exports the complete authored Plant configuration or compiled graph and existing source bundle (large). The implementation bundle covers behavior files and direct named imports, not the complete plugin or application; absence is not proof of no implementation. Not a live-state read.',
   'world.process-plant.variables.read': 'Read current values and metadata for exact Plant variable paths returned by variables.search or another discovery view; do not guess paths.',
   'world.process-plant.variables.search': 'Search current Plant variables by text, discipline, quantity, publication state, and Plant; results are paginated.',
   'world.process-plant.signals.resolve': 'Resolve exact signal references to canonical Plant signal bindings.',
@@ -335,7 +335,7 @@ const commandCapability = <T extends { readonly plantId: string }>(config: {
   readonly risk?: 'write' | 'destructive'
   /** A command result that says more than accepted or refused; the core result where absent. */
   readonly output?: z.ZodType
-  /** True for a command an event of a scene may give a plant (pack.ts, act). */
+  /** True for a command an event of a scene may give a plant (plugin.ts, act). */
   readonly schedulable?: true
   /** Whether the command injects a fault the scene's AI agents are not to learn of (operations/fault-acts.ts). */
   readonly withheldFromAgents?: (payload: unknown) => boolean
@@ -406,7 +406,7 @@ export const processPlantCapabilities = [
     id: processPlantActionInvokeCommandKind,
     schedulable: true,
     title: 'Invoke plant action',
-    description: 'Invoke a Pack-declared Process Plant action with an exact plantId and actionId. Discover those values with plants.list and actions.search.',
+    description: 'Invoke a plugin-declared Process Plant action with an exact plantId and actionId. Discover those values with plants.list and actions.search.',
     searchTerms: processPlantActions.flatMap(action => [action.id, action.title, action.description]),
     input: processPlantActionInvokePayloadSchema,
     risk: 'write',

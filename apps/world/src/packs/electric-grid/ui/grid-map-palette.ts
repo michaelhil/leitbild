@@ -1,4 +1,4 @@
-import type { PackMapLegend, PackMapTheme, PackMapThemedColor } from '../../../core/packs/reference-style.ts'
+import type { PluginMapLegend, PluginMapTheme, PluginMapThemedColor } from '../../../core/plugins/reference-style.ts'
 
 // Reference-grid colours. Red, orange and amber are left free for live
 // overload and alarm states, which a later live layer draws above this one,
@@ -16,7 +16,7 @@ export type GridVoltageClassId = 'kv420' | 'kv300' | 'kv220' | 'kv132' | 'kv110'
 export interface GridVoltageClass {
   readonly id: GridVoltageClassId
   readonly label: string
-  readonly color: PackMapThemedColor
+  readonly color: PluginMapThemedColor
 }
 
 /** Highest first. Bounds (kV, inclusive lower) are in `gridVoltageStops`. */
@@ -33,7 +33,7 @@ export const gridVoltageClasses: ReadonlyArray<GridVoltageClass> = [
 /** Lower class bounds in kV for MapLibre `step`: ≥ 380 kV covers 400/420 kV AC and the 450–600 kV HVDC links. */
 export const gridVoltageStops = { kv110: 100, kv132: 132, kv220: 200, kv300: 300, kv420: 380 } as const
 
-export const gridGenerationColor: PackMapThemedColor = { light: '#2e8540', dark: '#6fd36f' }
+export const gridGenerationColor: PluginMapThemedColor = { light: '#2e8540', dark: '#6fd36f' }
 
 export interface GridMapPalette {
   readonly voltage: Readonly<Record<GridVoltageClassId, string>>
@@ -44,20 +44,20 @@ export interface GridMapPalette {
 }
 
 // Text and halo match the base map's label colours for each theme.
-const themeText: Readonly<Record<PackMapTheme, { readonly text: string; readonly halo: string; readonly siteFillOpacity: number }>> = {
+const themeText: Readonly<Record<PluginMapTheme, { readonly text: string; readonly halo: string; readonly siteFillOpacity: number }>> = {
   light: { text: '#1f2937', halo: '#ffffff', siteFillOpacity: 0.18 },
   dark: { text: '#e2e8f0', halo: '#0e1521', siteFillOpacity: 0.26 },
 }
 
-export const gridMapPalette = (theme: PackMapTheme): GridMapPalette => ({
+export const gridMapPalette = (theme: PluginMapTheme): GridMapPalette => ({
   voltage: Object.fromEntries(gridVoltageClasses.map(entry => [entry.id, entry.color[theme]])) as Record<GridVoltageClassId, string>,
   generation: gridGenerationColor[theme],
   ...themeText[theme],
 })
 
-export const neutralSwatchColor: PackMapThemedColor = { light: themeText.light.text, dark: themeText.dark.text }
+export const neutralSwatchColor: PluginMapThemedColor = { light: themeText.light.text, dark: themeText.dark.text }
 
-export const gridVoltageLegend: PackMapLegend = {
+export const gridVoltageLegend: PluginMapLegend = {
   id: 'electric-grid:voltage',
   title: 'Grid voltage',
   entries: gridVoltageClasses.map((entry, index) => ({

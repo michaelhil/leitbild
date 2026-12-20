@@ -1,6 +1,6 @@
 import type { GeoJsonPoint, OperationalObject } from '../../core/model/index.ts'
 import { remainingRouteGeometry } from '../../core/model/index.ts'
-import type { PackMapFeature, PackObjectPresentation } from '../../core/packs/protocol.ts'
+import type { PluginMapFeature, PluginObjectPresentation } from '../../core/plugins/protocol.ts'
 import { alertRows, asksAttention, worstFirst } from '../../features/displays/alerts/rows.ts'
 import { severityTable, type Palette } from '../displays/severity.ts'
 import { colorWithAlpha, dimmedAlpha, hexToRgba, toneColor, white } from './colors.ts'
@@ -88,7 +88,7 @@ const pathSignature = (path: ReadonlyArray<Position2>): string =>
 
 const pointPriority = (
   object: OperationalObject,
-  presentation: PackObjectPresentation,
+  presentation: PluginObjectPresentation,
 ): number => {
   if (presentation.status?.tone === 'error') return 90
   if (object.operational.priority === 'critical') return 85
@@ -99,7 +99,7 @@ const pointPriority = (
 
 /**
  * An object's live-map alert badge (D9): its worst alert that asks for attention (standing and advisory ones never
- * do), in the one severity table's colour for the screen's palette; a notice has no hue and gets none. Its Pack's
+ * do), in the one severity table's colour for the screen's palette; a notice has no hue and gets none. Its plugin's
  * colour and tone never set it.
  */
 export const alertBadge = (object: OperationalObject, palette: Palette): OperationalPointFeature['alert'] => {
@@ -110,12 +110,12 @@ export const alertBadge = (object: OperationalObject, palette: Palette): Operati
   return priority === null || channels == null ? null : { priority, color: [Number(channels[1]), Number(channels[2]), Number(channels[3]), 255] }
 }
 
-const presentationTone = (presentation: PackObjectPresentation): NonNullable<PackObjectPresentation['status']>['tone'] =>
+const presentationTone = (presentation: PluginObjectPresentation): NonNullable<PluginObjectPresentation['status']>['tone'] =>
   presentation.status?.tone ?? 'idle'
 
 const operationalPointFor = (
   object: OperationalObject,
-  presentation: PackObjectPresentation,
+  presentation: PluginObjectPresentation,
   context: MapFeatureProjectionContext,
 ): OperationalPointFeature | null => {
   const point = pointOf(object)
@@ -211,7 +211,7 @@ const routePathFor = (
 
 const lineObjectPathFor = (
   object: OperationalObject,
-  presentation: PackObjectPresentation,
+  presentation: PluginObjectPresentation,
 ): OperationalPathFeature | null => {
   if (object.spatial.geometry?.type !== 'LineString') return null
   if (!presentation.mapLineVisible) return null
@@ -232,7 +232,7 @@ const lineObjectPathFor = (
   }
 }
 
-const areaSymbolFor = (feature: PackMapFeature): OperationalSymbolFeature | null => {
+const areaSymbolFor = (feature: PluginMapFeature): OperationalSymbolFeature | null => {
   if (!feature.anchorPoint || !feature.symbol) return null
   const tone = feature.symbol.tone ?? 'idle'
   const symbolId = feature.symbol.icon
@@ -286,7 +286,7 @@ const projectObjects = (
     if (context.hiddenObjectCategoryIds.has(presentation.categoryId)) continue
     const point = operationalPointFor(object, presentation, context)
     if (point) points.push(point)
-    // A route belongs to its object's icon: an object the Pack does not draw draws no route either.
+    // A route belongs to its object's icon: an object the plugin does not draw draws no route either.
     const route = presentation.mapIconVisible === false ? null : routePathFor(object, input.selectedControllerId)
     if (route) objectPaths.push(route)
     const line = lineObjectPathFor(object, presentation)
@@ -298,8 +298,8 @@ const projectObjects = (
   }
 }
 
-const projectPackAreaSymbols = (
-  features: ReadonlyArray<PackMapFeature>,
+const projectPluginAreaSymbols = (
+  features: ReadonlyArray<PluginMapFeature>,
 ): ReadonlyArray<OperationalSymbolFeature> =>
   features.flatMap(feature => {
     const symbol = areaSymbolFor(feature)
@@ -320,7 +320,7 @@ const projectFeatures = (
   readonly placementPoints: ReadonlyArray<Position3>
 } => {
   const objectFeatures = projectObjects(input, projectionContextFor(input))
-  const areaSymbols = projectPackAreaSymbols(input.packFeatures)
+  const areaSymbols = projectPluginAreaSymbols(input.pluginFeatures)
   return {
     points: objectFeatures.points,
     paths: sortPaths(objectFeatures.objectPaths),
@@ -384,7 +384,7 @@ export const createMapFeatureStore = (): MapFeatureStore => {
         syncFamily(paths, sortPaths(objectFeatures.objectPaths))
       }
       if (shouldUpdateAreas) {
-        syncFamily(areaSymbols, projectPackAreaSymbols(input.packFeatures))
+        syncFamily(areaSymbols, projectPluginAreaSymbols(input.pluginFeatures))
       }
       if (families.has('placement')) {
         syncPlacement(input.placementPoints.map(placementPosition))

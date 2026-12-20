@@ -1,4 +1,4 @@
-import { rawObjectReadPolicy } from '../packs/inspection.ts'
+import { rawObjectReadPolicy } from '../plugins/inspection.ts'
 import { audienceVisibleTo } from '../model/audience.ts'
 import { createQueryReadPolicy, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
@@ -8,14 +8,14 @@ import type { SceneHistorianStatus } from '../../features/historian/policy.ts'
 import { recordingSeriesQuerySchema, type RecordingPage } from '../model/recording.ts'
 import { prepareProcedureCommand } from '../../features/procedures/run-state.ts'
 import { procedureTransitionDecision, publishProcedureTransitionDecision } from '../../features/procedures/transition-receipt.ts'
-import { createProcedureObservationPort,type ProcedureObservationPort } from '../../features/procedures/pack-observations.ts'
+import { createProcedureObservationPort,type ProcedureObservationPort } from '../../features/procedures/plugin-observations.ts'
 import { createObservationCache, createObservationPort, observationProviderFor, type ObservationPort } from '../../features/displays/observation/port.ts'
 import { createProcedureSourceService,type ProcedureSourceService, type ProcedureDocumentRequest, type ProcedureEvidenceRequest, type ProcedureEvidence } from '../../features/procedures/source.ts'
-import type { CommandOrigin,PackRuntimeConnection,PackRuntimeEmission,PackRuntimeEvent,PackRuntimeHealth,PackRuntimeRealtimeInput,PackRuntimeRealtimeMessage,SimulationCapability } from '../../simulation/protocol.ts'
+import type { CommandOrigin,PluginRuntimeConnection,PluginRuntimeEmission,PluginRuntimeEvent,PluginRuntimeHealth,PluginRuntimeRealtimeInput,PluginRuntimeRealtimeMessage,SimulationCapability } from '../../simulation/protocol.ts'
 import type { SceneRoles,SceneSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,SceneExecutionState,SceneRecordingSelection,SceneTimeline,SceneTimelineCue,SimulationClockState,SimulationClockUpdate,SceneEvent,SceneId } from '../model/index.ts'
 import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
 import { createSimulationClock,type SimulationClock } from '../model/time.ts'
-import type { PackProcedureContribution,PackWikiRef,WorldPack } from '../packs/protocol.ts'
+import type { PluginProcedureContribution,PluginWikiRef,WorldPlugin } from '../plugins/protocol.ts'
 import { canIssueCommand,type Actor } from './actors.ts'
 import { assertSceneCapabilityAllowed,isAudienceRefusal,roleGateRefusal,roleViewNotSupportedRefusal,viewerForActor,type RoleGateRefusal } from './role-gates.ts'
 import {
@@ -36,7 +36,7 @@ import { maximumPaceProgressWallIntervalMs,maximumPaceStepMs,type SceneCopyCheck
 import { createSceneStateStore,type SceneStateSnapshot,type SceneStateStore } from './state-store.ts'
 import { createSceneTimelineRunner,dueSceneTimelineCues,type SceneTimelineRunner } from './timeline-runner.ts'
 import { createPlanningFactsPort, type PlanningFactsPort } from './planning-facts.ts'
-import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
 
 const projectedSnapshotFlushIntervalMs = defaultSceneRuntimePolicy.projectedSnapshotFlushIntervalMs
 const sceneRunnerActor: Actor = {
@@ -57,7 +57,7 @@ interface PublishManyOptions {
 export interface SceneEventNotification {
   readonly type: 'event.notification'
   readonly events: ReadonlyArray<SceneEvent>
-  readonly realtimeMessages?: ReadonlyArray<PackRuntimeRealtimeMessage>
+  readonly realtimeMessages?: ReadonlyArray<PluginRuntimeRealtimeMessage>
 }
 
 export type SceneEventHandler = (event: SceneEventNotification) => void
@@ -70,7 +70,7 @@ export interface SceneRuntime {
   readonly inspectionPolicy: (actor: Actor) => QueryReadPolicy
   /** The roles this scene declares, fixed for its lifetime; null in open mode. */
   readonly roles: () => SceneRoles | null
-  /** Shared-audience planning reads; Packs own the projected facts. */
+  /** Shared-audience planning reads; plugins own the projected facts. */
   readonly planningFacts: PlanningFactsPort
   readonly setClock: (update: SimulationClockUpdate) => Promise<SimulationClockState>
   /**
@@ -78,9 +78,9 @@ export interface SceneRuntime {
    * paused, or one already playing, is left as it is. The clock's own answer for a shared-screens scene (registry `watching`).
    */
   readonly holdUnwatched: (hold: boolean) => Promise<SimulationClockState>
-  readonly checkpointForCopy: (reads?: ReadonlyArray<PackRuntimeQuery>) => Promise<SceneCopyCheckpoint>
+  readonly checkpointForCopy: (reads?: ReadonlyArray<PluginRuntimeQuery>) => Promise<SceneCopyCheckpoint>
   /** World-owned bounded owner projection; never exposed as arbitrary public query dispatch. */
-  readonly readAtBoundary: (query: PackRuntimeQuery) => Promise<unknown>
+  readonly readAtBoundary: (query: PluginRuntimeQuery) => Promise<unknown>
   readonly runMaximumPace: (targetSimulationTime: IsoTimestamp | null, control: {
     readonly shouldStop: () => boolean
     readonly onProgress?: (currentSimulationTime: IsoTimestamp) => void | Promise<void>
@@ -92,7 +92,7 @@ export interface SceneRuntime {
   readonly subscribe: (handler: SceneEventHandler) => () => void
   readonly publishResetBoundary: (config: { readonly preparedId?: string }) => Promise<SceneEvent>
   readonly invokeCapability: (actor: Actor, invocation: SceneCapabilityInvocation) => Promise<SceneCapabilityInvocationResult>
-  readonly receiveRealtimeInput: (input: PackRuntimeRealtimeInput) => Promise<void>
+  readonly receiveRealtimeInput: (input: PluginRuntimeRealtimeInput) => Promise<void>
   readonly procedureCatalog: (config?: { readonly sourceId?: ProcedureSourceId; readonly refresh?: boolean }) => Promise<ProcedureCatalog>
   readonly procedureDocument: (config: {
     readonly sourceId?: ProcedureSourceId
@@ -102,17 +102,17 @@ export interface SceneRuntime {
   }) => Promise<ProcedureDocument>
   readonly procedureEvidence: (config: ProcedureEvidenceRequest) => Promise<ProcedureEvidence>
   /**
-   * A procedure scope's live observations through its owning Pack's procedure
+   * A procedure scope's live observations through its owning plugin's procedure
    * contribution, read as `actor`.
    */
   readonly procedureObservations: (actor: Actor, plantId: string) => ProcedureObservationPort
-  /** Pack observation content (declarations, values, topology), read lazily as `actor`. */
+  /** Plugin observation content (declarations, values, topology), read lazily as `actor`. */
   readonly observations: (actor: Actor) => ObservationPort
-  /** The Packs this scene runs, for World's server-side presentation (words, categories) of its objects. */
-  readonly packs: () => ReadonlyArray<WorldPack>
+  /** The plugins this scene runs, for World's server-side presentation (words, categories) of its objects. */
+  readonly plugins: () => ReadonlyArray<WorldPlugin>
   readonly publishInteractionSignal: (signal: InteractionSignal, provenance: Provenance) => Promise<void>
   readonly metrics: () => SceneRuntimeMetricsSnapshot
-  readonly health: () => ReadonlyArray<PackRuntimeHealth>
+  readonly health: () => ReadonlyArray<PluginRuntimeHealth>
   readonly recordingStatus: () => SceneHistorianStatus | null
   readonly recordingSeries: () => ReadonlyArray<RecordingSeriesDescriptor & { readonly runtimeId: string }>
   readonly recordedSamples: (query: RecordingSeriesQuery) => RecordingPage
@@ -135,7 +135,7 @@ export type SceneCapabilityInvocationResult =
   | { readonly kind: 'command'; readonly result: CommandResult; readonly replayed: boolean }
 
 export interface ActiveSimulationCapability {
-  readonly packId: string
+  readonly pluginId: string
   readonly runtimeId: string
   readonly capability: SimulationCapability
 }
@@ -144,10 +144,10 @@ export interface SceneCapabilities {
   readonly workspaceId: WorkspaceId | null
   readonly sceneId: SceneId
   readonly preparedId: string | null
-  readonly activePackIds: ReadonlyArray<string>
+  readonly activePluginIds: ReadonlyArray<string>
   readonly runtimes: ReadonlyArray<{
     readonly id: string
-    readonly packId: string
+    readonly pluginId: string
     readonly clock: 'simulation' | 'live' | 'none'
   }>
   readonly capabilities: ReadonlyArray<{
@@ -160,14 +160,14 @@ export interface SceneCapabilities {
     readonly schedulable?: boolean
     readonly inputSchema: Readonly<Record<string, unknown>>
     readonly outputSchema: Readonly<Record<string, unknown>>
-    readonly packId: string
+    readonly pluginId: string
     readonly runtimeId: string
   }>
-  readonly wikiRefs: ReadonlyArray<PackWikiRef>
+  readonly wikiRefs: ReadonlyArray<PluginWikiRef>
   readonly recording: {
     readonly selections: ReadonlyArray<SceneRecordingSelection>
     readonly profiles: ReadonlyArray<RecordingProfileDescriptor & {
-      readonly packId: string
+      readonly pluginId: string
       readonly runtimeId: string
     }>
   }
@@ -177,7 +177,7 @@ const eventId = (): EventId => `event:${randomUUID()}` as EventId
 
 export const createSceneRuntime = async (config: {
   readonly id: SceneId
-  readonly runtimeConnection: PackRuntimeConnection
+  readonly runtimeConnection: PluginRuntimeConnection
   readonly stateStore?: SceneStateStore
   readonly sceneClock?: SimulationClock
   readonly eventLog: EventLog
@@ -200,15 +200,15 @@ export const createSceneRuntime = async (config: {
   readonly capabilities?: Omit<SceneCapabilities, 'sceneId'>
   readonly runtimeCapabilities?: ReadonlyArray<ActiveSimulationCapability>
   /**
-   * Packs that accept the role obligations (WorldPack.roleAware). A side view
+   * Plugins that accept the role obligations (WorldPlugin.roleAware). A side view
    * reaches only their Capabilities, so without this list it reaches none.
    */
-  readonly roleAwarePackIds?: ReadonlyArray<string>
+  readonly roleAwarePluginIds?: ReadonlyArray<string>
   readonly procedureSourceService?: ProcedureSourceService
-  /** The procedure contribution of the Pack that owns an object, where that Pack offers one. */
-  readonly procedureProvider?: (object: OperationalObject) => PackProcedureContribution | undefined
-  /** The Packs the compiled scene resolved, whose observation contributions and presentation World reads. */
-  readonly packs?: ReadonlyArray<WorldPack>
+  /** The procedure contribution of the plugin that owns an object, where that plugin offers one. */
+  readonly procedureProvider?: (object: OperationalObject) => PluginProcedureContribution | undefined
+  /** The plugins the compiled scene resolved, whose observation contributions and presentation World reads. */
+  readonly plugins?: ReadonlyArray<WorldPlugin>
   /** Wall-time transport health bound; never a physical qualification duration. */
   readonly observationAcquisitionTimeoutMs?: number
   readonly historian?: SceneHistorian
@@ -218,7 +218,7 @@ export const createSceneRuntime = async (config: {
   // Sides are fixed for the scene's lifetime. Every commit of a sided scene checks
   // audiences, so this is read before any commit can run.
   const declaredSides: ReadonlyArray<SceneSide> | undefined = config.scene.roles?.sides
-  const roleAwarePackIds: ReadonlySet<string> = new Set(config.roleAwarePackIds ?? [])
+  const roleAwarePluginIds: ReadonlySet<string> = new Set(config.roleAwarePluginIds ?? [])
   // Admission state invalidates in-flight prepared commands immediately. Public
   // reads and persistence see only acknowledged journal appends. Both maps share
   // immutable objects; updates cost O(batch size), not a whole-world clone.
@@ -252,14 +252,14 @@ export const createSceneRuntime = async (config: {
   let pendingRuntimeEmissions = 0
   let runtimeEmissionFailure: unknown = null
   /**
-   * Pack Runtimes whose writes this sided scene refused for audience. Each is a
-   * fault of that Pack, reported on its health and never thrown at a later,
-   * unrelated caller. The Pack may still hold what the scene refused, so the
+   * Plugin Runtimes whose writes this sided scene refused for audience. Each is a
+   * fault of that plugin, reported on its health and never thrown at a later,
+   * unrelated caller. The plugin may still hold what the scene refused, so the
    * fault stays until the scene is reset or reloaded.
    */
-  const audienceFaults = new Map<string, { readonly failureCount: number; readonly lastFailure: NonNullable<PackRuntimeHealth['lastFailure']> }>()
+  const audienceFaults = new Map<string, { readonly failureCount: number; readonly lastFailure: NonNullable<PluginRuntimeHealth['lastFailure']> }>()
   const maximumPaceNotificationBuffer = new Map<string, SceneEvent>()
-  const maximumPaceRealtimeBuffer = new Map<string, PackRuntimeRealtimeMessage>()
+  const maximumPaceRealtimeBuffer = new Map<string, PluginRuntimeRealtimeMessage>()
   let lastFastForwardNotificationAt = 0
   const interactionHandlers = [...(config.interactionHandlers ?? [])]
     .sort((left, right) => left.priority - right.priority || left.id.localeCompare(right.id))
@@ -553,7 +553,7 @@ export const createSceneRuntime = async (config: {
     }
   }
 
-  // The owning Pack evaluates physical conditions. World only schedules scoped,
+  // The owning plugin evaluates physical conditions. World only schedules scoped,
   // read-only queries and retains their evidence; it never interprets plant logic.
   const procedureDocuments = new Map<string, ProcedureDocument>()
   const procedureDocumentKey = ({ sourceId, sourceRevision, sourcePath, procedureId }: ProcedureDocumentRequest) =>
@@ -714,7 +714,7 @@ export const createSceneRuntime = async (config: {
     },
   })
 
-  const nextBase = (simEvent: PackRuntimeEvent): Omit<SceneEvent, 'type'> => ({
+  const nextBase = (simEvent: PluginRuntimeEvent): Omit<SceneEvent, 'type'> => ({
     id: eventId(),
     sceneId: config.id,
     seq: ++seq,
@@ -722,7 +722,7 @@ export const createSceneRuntime = async (config: {
     provenance: simEvent.provenance,
   })
 
-  const sceneEventFromPackRuntimeEvent = (simEvent: PackRuntimeEvent): SceneEvent => {
+  const sceneEventFromPluginRuntimeEvent = (simEvent: PluginRuntimeEvent): SceneEvent => {
     if (simEvent.type === 'object.upserted') {
       return { ...nextBase(simEvent), type: 'object.upserted', object: simEvent.object }
     }
@@ -967,20 +967,20 @@ export const createSceneRuntime = async (config: {
     })
   }
 
-  const publishPackRuntimeEmission = async (emission: PackRuntimeEmission): Promise<void> => {
-    metrics.recordPackEmission(emission.runtimeId, emission.events.length, emission.emittedAt)
+  const publishPluginRuntimeEmission = async (emission: PluginRuntimeEmission): Promise<void> => {
+    metrics.recordPluginEmission(emission.runtimeId, emission.events.length, emission.emittedAt)
     if (declaredSides !== undefined) {
-      // A Pack's emission is one change: refused whole, before its recording
+      // A plugin's emission is one change: refused whole, before its recording
       // or realtime messages, when any object in it breaks the audience rules.
       const issue = firstAudienceIssue(emission.events, declaredSides)
       if (issue !== null) {
-        console.error(`Scene ${config.id} dropped a Pack Runtime emission from ${emission.runtimeId}: ${issue.message} (${issue.objectId})`)
+        console.error(`Scene ${config.id} dropped a plugin Runtime emission from ${emission.runtimeId}: ${issue.message} (${issue.objectId})`)
         recordAudienceFault(emission.runtimeId, issue.message)
         return
       }
     }
     if (emission.recording !== undefined) {
-      if (!config.historian) throw new Error(`Pack Runtime ${emission.runtimeId} emitted recording samples without an active scene Historian`)
+      if (!config.historian) throw new Error(`Plugin Runtime ${emission.runtimeId} emitted recording samples without an active scene Historian`)
       config.historian.record(emission.runtimeId, emission.recording)
     }
     await enqueuePublish(async () => {
@@ -1001,7 +1001,7 @@ export const createSceneRuntime = async (config: {
           await flushPendingEvents()
           await handleInteractionSignalNow(event.signal, event.provenance)
         } else {
-          pendingEvents.push(sceneEventFromPackRuntimeEvent(event))
+          pendingEvents.push(sceneEventFromPluginRuntimeEvent(event))
           pendingPersistences.push(event.history === 'record' ? 'durable' : 'projected')
         }
       }
@@ -1022,9 +1022,9 @@ export const createSceneRuntime = async (config: {
     })
   }
 
-  const publishPackRuntimeEmissionSafely = async (emission: PackRuntimeEmission): Promise<void> => {
+  const publishPluginRuntimeEmissionSafely = async (emission: PluginRuntimeEmission): Promise<void> => {
     try {
-      await publishPackRuntimeEmission(emission)
+      await publishPluginRuntimeEmission(emission)
     } catch (err) {
       // Refused at commit, after the emission's own check passed (an
       // interaction it carried changed the scene first). Logged with its object.
@@ -1040,7 +1040,7 @@ export const createSceneRuntime = async (config: {
   const unsubscribeRuntime = config.runtimeConnection.subscribe((emission) => {
     if (commitFailure) return
     pendingRuntimeEmissions += 1
-    void publishPackRuntimeEmissionSafely(emission).finally(() => { pendingRuntimeEmissions -= 1 })
+    void publishPluginRuntimeEmissionSafely(emission).finally(() => { pendingRuntimeEmissions -= 1 })
   })
 
   const drainRuntimeEmissions = async (): Promise<void> => {
@@ -1103,9 +1103,9 @@ export const createSceneRuntime = async (config: {
   committedState.hydrate(state.snapshot())
   const sceneRoles: SceneRoles | null = config.scene.roles ?? null
 
-  // A Pack tells a person's command from an AI agent's and the scene's own by this, never by parsing actor ids.
+  // A plugin tells a person's command from an AI agent's and the scene's own by this, never by parsing actor ids.
   const commandOriginOf = (actor: Actor): CommandOrigin => actor.role === 'ai_agent' ? 'ai' : actor.role === 'system' ? 'system' : 'person'
-  // The objects whose active procedure run the command's issuer drives, read as the command reaches its Pack.
+  // The objects whose active procedure run the command's issuer drives, read as the command reaches its plugin.
   const procedureDrivenBy = (command: CommandEnvelope): ReadonlySet<string> => new Set((state.snapshot().procedures?.runs ?? [])
     .filter(run => run.status === 'active' && run.driver?.actorId === command.actorId).map(run => run.scope.plantId))
 
@@ -1318,8 +1318,8 @@ export const createSceneRuntime = async (config: {
     return current
   }
 
-  const receiveRealtimeInput = async (input: PackRuntimeRealtimeInput): Promise<void> => {
-    // No role-aware Pack accepts live inputs. Refuse before enqueuing or inspecting targets.
+  const receiveRealtimeInput = async (input: PluginRuntimeRealtimeInput): Promise<void> => {
+    // No role-aware plugin accepts live inputs. Refuse before enqueuing or inspecting targets.
     if (sceneRoles !== null) throw new Error('Live steering is only available in open scenes')
     await enqueueOperation(async () => {
       if (!input.isCurrent()) return
@@ -1353,7 +1353,7 @@ export const createSceneRuntime = async (config: {
     try { await config.runtimeConnection.setClock(nextClock) }
     catch (error) {
       // A failing adapter may already have accepted the new rate. The shared
-      // clock remains frozen: no Pack can advance a partially changed scene.
+      // clock remains frozen: no plugin can advance a partially changed scene.
       await publishOneGenerated(() => ({ id: eventId(), sceneId: config.id, seq: ++seq, at: nowIso(), provenance: { source: 'system' }, type: 'clock.updated', clock: stopped }))
       throw error
     }
@@ -1409,12 +1409,12 @@ export const createSceneRuntime = async (config: {
   const admit = (actor: Actor, capabilityId: string): void => {
     assertSceneCapabilityAllowed(sceneRoles, actor, capabilityId)
     // Deny by default: a side view reaches only Capabilities of role-aware
-    // Packs, which answer within its picture. World's own operations and any
-    // other Pack's would show it truth.
+    // plugins, which answer within its picture. World's own operations and any
+    // other plugin's would show it truth.
     const viewer = viewerForActor(sceneRoles, actor)
     if (viewer !== undefined && isSideView(viewer.sees)) {
-      const packId = runtimeCapabilities.get(capabilityId)?.packId
-      if (packId === undefined || !roleAwarePackIds.has(packId)) throw roleViewNotSupportedRefusal(`Capability ${capabilityId}`)
+      const pluginId = runtimeCapabilities.get(capabilityId)?.pluginId
+      if (pluginId === undefined || !roleAwarePluginIds.has(pluginId)) throw roleViewNotSupportedRefusal(`Capability ${capabilityId}`)
     }
   }
 
@@ -1424,7 +1424,7 @@ export const createSceneRuntime = async (config: {
     const viewer = viewerForActor(sceneRoles, actor)
     const denied = snapshot.objects.filter(object => !audienceVisibleTo(object.audience, viewer?.sees ?? 'all')).map(object => String(object.id))
     const key = `${config.id}:${actor.id}:${actor.role}:${actor.roleIds?.join(',') ?? ''}:${snapshot.seq}`
-    const policy = rawObjectReadPolicy(createQueryReadPolicy(key, denied), snapshot.objects, config.packs ?? [])
+    const policy = rawObjectReadPolicy(createQueryReadPolicy(key, denied), snapshot.objects, config.plugins ?? [])
     const present = new Set(snapshot.objects.map(object => String(object.id)))
     return Object.freeze({ ...policy, canInspect: (id: string) => present.has(id) && policy.canInspect(id) })
   }
@@ -1439,7 +1439,7 @@ export const createSceneRuntime = async (config: {
     admit(actor, invocation.capabilityId)
     // Generic object deletion is a short canonical mutation. Commit it inside
     // the execution queue so maximum pace cannot advance another slice between
-    // validation and deletion. Pack cleanup follows the resulting core event.
+    // validation and deletion. Plugin cleanup follows the resulting core event.
     if (invocation.capabilityId === deleteObjectCommandKind) {
       return await enqueueOperation(async () => await invokeCapabilityThroughRuntime(actor, invocation, commandSourceOf(actor)))
     }
@@ -1463,14 +1463,14 @@ export const createSceneRuntime = async (config: {
     }
   }
 
-  // The scope's owning Pack answers through its declared read Capabilities,
+  // The scope's owning plugin answers through its declared read Capabilities,
   // invoked as the caller: World interprets none of its plant logic.
   const procedureObservations = (actor: Actor, plantId: string, atCommit?: { readonly deadline: number; exhausted: boolean }): ProcedureObservationPort => {
     const object = state.snapshot().objects.find(candidate => candidate.id === plantId)
     if (!object) throw new Error(`procedure target no longer exists: ${plantId}`)
     const provider = config.procedureProvider?.(object)
-    if (!provider) throw new Error(`Pack ${object.packId} offers no procedure observations for ${plantId}`)
-    if (provider.scopeIdForObject(object) !== plantId) throw new Error(`Pack ${object.packId} does not scope procedures on ${plantId}`)
+    if (!provider) throw new Error(`Plugin ${object.pluginId} offers no procedure observations for ${plantId}`)
+    if (provider.scopeIdForObject(object) !== plantId) throw new Error(`Plugin ${object.pluginId} does not scope procedures on ${plantId}`)
     return createProcedureObservationPort({
       scopeId: plantId,
       provider,
@@ -1496,7 +1496,7 @@ export const createSceneRuntime = async (config: {
 
   // Observation Capabilities run only here, admitted as the caller, from an exact execution boundary like any read.
   const observationCache = createObservationCache()
-  const observationProvider = observationProviderFor(config.packs ?? [])
+  const observationProvider = observationProviderFor(config.plugins ?? [])
   const observations = (actor: Actor): ObservationPort => createObservationPort({
     object: objectId => committedState.getObject(objectId),
     provider: observationProvider,
@@ -1509,7 +1509,7 @@ export const createSceneRuntime = async (config: {
     },
   })
 
-  const checkpointForCopy = async (reads: ReadonlyArray<PackRuntimeQuery> = []): Promise<SceneCopyCheckpoint> => await enqueueOperation(async () => {
+  const checkpointForCopy = async (reads: ReadonlyArray<PluginRuntimeQuery> = []): Promise<SceneCopyCheckpoint> => await enqueueOperation(async () => {
     if (commandsInFlight.size > 0 || pendingCues > 0) throw Object.assign(
       new Error('Scene has commands preparing changes; retry copy when they finish'),
       { code: 'scene_busy' },
@@ -1526,12 +1526,12 @@ export const createSceneRuntime = async (config: {
       sceneClock.set(stopped)
       await config.runtimeConnection.setClock(stopped)
       await drainRuntimeEmissions()
-      if (!config.runtimeConnection.checkpoint) throw new Error('active Pack Runtimes do not support a coherent checkpoint')
+      if (!config.runtimeConnection.checkpoint) throw new Error('active plugin Runtimes do not support a coherent checkpoint')
       await config.runtimeConnection.checkpoint()
       await saveSnapshotImmediately()
       const runtimeStates = Object.fromEntries(await Promise.all(Object.entries(config.runtimeStateLoaders ?? {}).map(async ([id, load]) => {
         const value = await load()
-        if (value === null) throw new Error(`Pack Runtime checkpoint is missing after flush: ${id}`)
+        if (value === null) throw new Error(`Plugin Runtime checkpoint is missing after flush: ${id}`)
         return [id, value] as const
       })))
       return {
@@ -1557,7 +1557,7 @@ export const createSceneRuntime = async (config: {
   ): Promise<{ readonly currentSimulationTime: IsoTimestamp; readonly stoppedEarly: boolean }> => {
     const advanceTo = config.runtimeConnection.advanceTo
     const checkpoint = config.runtimeConnection.checkpoint
-    if (!advanceTo || !checkpoint) throw new Error('active Pack Runtimes do not support exact maximum-pace execution')
+    if (!advanceTo || !checkpoint) throw new Error('active plugin Runtimes do not support exact maximum-pace execution')
     maximumPaceActive = true
     try {
       const targetMs = targetSimulationTime === null ? Number.POSITIVE_INFINITY : Date.parse(targetSimulationTime)
@@ -1658,7 +1658,7 @@ export const createSceneRuntime = async (config: {
       workspaceId: config.capabilities?.workspaceId ?? null,
       sceneId: config.id,
       preparedId: config.capabilities?.preparedId ?? config.scene.id,
-      activePackIds: config.capabilities?.activePackIds ?? [],
+      activePluginIds: config.capabilities?.activePluginIds ?? [],
       runtimes: config.capabilities?.runtimes ?? [],
       capabilities: config.capabilities?.capabilities ?? [],
       wikiRefs: config.capabilities?.wikiRefs ?? [],
@@ -1669,7 +1669,7 @@ export const createSceneRuntime = async (config: {
     roles: () => sceneRoles,
     planningFacts: createPlanningFactsPort({
       roles: () => sceneRoles,
-      packs: () => config.packs ?? [],
+      plugins: () => config.plugins ?? [],
       active: id => runtimeCapabilities.get(id)?.capability.audience === 'system',
       invoke: query => { assertCommitAvailable(); return config.runtimeConnection.invokeQuery(query) },
     }),
@@ -1706,7 +1706,7 @@ export const createSceneRuntime = async (config: {
     procedureEvidence: async evidenceConfig => await procedureSourceService.readEvidence(evidenceConfig),
     procedureObservations,
     observations,
-    packs: () => config.packs ?? [],
+    plugins: () => config.plugins ?? [],
     publishInteractionSignal: async (signal: InteractionSignal, provenance: Provenance): Promise<void> => await enqueueOperation(async () => {
         await enqueuePublish(async () => {
           await handleInteractionSignalNow(signal, provenance)
@@ -1715,7 +1715,7 @@ export const createSceneRuntime = async (config: {
     metrics: () => metrics.snapshot(),
     health: () => {
       const reported = config.runtimeConnection.health?.() ?? []
-      const withAudienceFaults = reported.map((entry): PackRuntimeHealth => {
+      const withAudienceFaults = reported.map((entry): PluginRuntimeHealth => {
         const fault = audienceFaults.get(entry.runtimeId)
         if (fault === undefined) return entry
         return {
@@ -1726,7 +1726,7 @@ export const createSceneRuntime = async (config: {
         }
       })
       // A connection that reports no health of its own for a faulty runtime.
-      const unreported = [...audienceFaults].flatMap(([runtimeId, fault]): ReadonlyArray<PackRuntimeHealth> =>
+      const unreported = [...audienceFaults].flatMap(([runtimeId, fault]): ReadonlyArray<PluginRuntimeHealth> =>
         reported.some(entry => entry.runtimeId === runtimeId) ? [] : [{
           runtimeId, state: 'degraded', failureCount: fault.failureCount, lastSuccessfulInteractionAt: lastCommitAt, lastFailure: fault.lastFailure,
         }])

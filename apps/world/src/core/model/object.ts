@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { actorIdSchema, packIdSchema, objectIdSchema, type ActorId, type PackId, type ObjectId } from './ids.ts'
+import { actorIdSchema, pluginIdSchema, objectIdSchema, type ActorId, type PluginId, type ObjectId } from './ids.ts'
 import { geoJsonGeometrySchema, geoJsonLineStringSchema, geoJsonPointSchema, metersSchema, type GeoJsonGeometry, type GeoJsonLineString, type GeoJsonPoint, type Meters } from './geo.ts'
 import { isoTimestampSchema, type IsoTimestamp } from './time.ts'
 import { provenanceSchema, type Provenance } from './provenance.ts'
@@ -89,16 +89,16 @@ export interface CommunicationState {
 }
 
 export interface ObjectTimestamps {
-  /** Observation/acceptance wall time. Physical sample time belongs to Pack data. */
+  /** Observation/acceptance wall time. Physical sample time belongs to plugin data. */
   readonly createdAt: IsoTimestamp
-  /** Observation/acceptance wall time, consistent across all Packs. */
+  /** Observation/acceptance wall time, consistent across all plugins. */
   readonly updatedAt: IsoTimestamp
 }
 
 export interface OperationalObject {
   readonly id: ObjectId
   readonly kind: ObjectKind
-  readonly packId: PackId
+  readonly pluginId: PluginId
   readonly label: string
   readonly lifecycle: ObjectLifecycle
   readonly revision: number
@@ -111,7 +111,7 @@ export interface OperationalObject {
   readonly communication?: CommunicationState
   readonly provenance: Provenance
   readonly timestamps: ObjectTimestamps
-  readonly packData?: unknown
+  readonly pluginData?: unknown
   readonly context?: ObjectContext
   /** Whose picture holds the object in a scene that declares sides; see ObjectAudience. */
   readonly audience?: ObjectAudience
@@ -195,7 +195,7 @@ export const objectTimestampsSchema = z.object({
 export const operationalObjectSchema = z.object({
   id: objectIdSchema,
   kind: objectKindSchema,
-  packId: packIdSchema,
+  pluginId: pluginIdSchema,
   label: z.string().min(1),
   lifecycle: objectLifecycleSchema,
   revision: z.number().int().nonnegative(),
@@ -208,7 +208,7 @@ export const operationalObjectSchema = z.object({
   communication: communicationStateSchema.optional(),
   provenance: provenanceSchema,
   timestamps: objectTimestampsSchema,
-  packData: z.unknown().optional(),
+  pluginData: z.unknown().optional(),
   context: objectContextSchema.optional(),
   audience: objectAudienceSchema.optional(),
 })

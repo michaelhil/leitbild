@@ -7,7 +7,7 @@ import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
-import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 import type { GuidePromptEvidenceReader } from '../src/core/guides/prompt-evidence.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
@@ -18,7 +18,7 @@ afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await c
 const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-guides-'))
   const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), ...(readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence }) })
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPluginRuntimeAdapters(), ...(readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence }) })
   cleanup.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })

@@ -9,11 +9,11 @@
     "Follow the restoration: FCR holds the frequency below 50 Hz after the arrest, aFRR starts to restore it, and mFRR, activated once aFRR has been used persistently, brings it back into the ±100 mHz standard range and to 50 Hz and releases the activated FCR.",
     "Assess what is left for a second incident: compare the activated FCR, aFRR and mFRR of the largest units (asset.get) with their allocated volumes, and propose the re-dispatch or unit starts that would restore the reserves before the next trip."
   ],
-  "packs": [
+  "plugins": [
     "electric-grid"
   ],
-  "packRuntimes": {},
-  "packConfigs": {
+  "pluginRuntimes": {},
+  "pluginConfigs": {
     "electric-grid": {}
   },
   "connections": [],
@@ -49,7 +49,7 @@
   },
   "recording": [
     {
-      "packId": "electric-grid",
+      "pluginId": "electric-grid",
       "profileId": "operations"
     }
   ],
@@ -205,7 +205,7 @@
   "initialObjects": [
     [
       "norway",
-      "28d1d76ab8f8b3b6fe6b6683422e551de9f74a5924d48247c4eb28e43ee14308"
+      "294d731601457878145bc72ab7070c07d2255277a08641168509bf8e6289bbb6"
     ]
   ]
 }

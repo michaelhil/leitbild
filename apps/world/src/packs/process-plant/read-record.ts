@@ -12,7 +12,7 @@ import { processPlantComponentRegistry } from './graph/component-registry.ts'
 import { compileProcessPlant, type CompiledProcessPlant } from './plant-compiler.ts'
 import { resolveProcessPlantAutomation, resolveProcessPlantModel, resolveProcessPlantOperatingPoint } from './plant-definitions.ts'
 import { runsOnNativeEngine } from './engine/port.ts'
-import { idSites, packSourceScan, type Site } from './read-record-scan.ts'
+import { idSites, pluginSourceScan, type Site } from './read-record-scan.ts'
 import { observeCodeDefaults } from './runtime/component-helpers.ts'
 import { createProcessPlantRuntime } from './runtime/runtime.ts'
 
@@ -25,7 +25,7 @@ import { createProcessPlantRuntime } from './runtime/runtime.ts'
  * Sources: "graph", stated by the Plant Model's graph (an LD-01 unit's: its artifact's); "operating point", set by the
  * selected operating point, "(equal to the graph)" where the graph states the same; "scene override", a parameter
  * or a value the scene overrides; "schema default", filled in by the kind's parameter schema; "code default", what a
- * parameter helper returns where the key is absent, found in the Pack's source (read-record-scan.ts), so it is listed
+ * parameter helper returns where the key is absent, found in the plugin's source (read-record-scan.ts), so it is listed
  * whether or not a run takes its branch; "decided in code", a key the dry run saw code ask for and find absent, its
  * value not visible; "code", a variable limit written in its kind's definition; "from parameters", a variable limit
  * the kind makes from the component's parameters; "library default", a kind's default the solver reads from the
@@ -53,7 +53,7 @@ export interface ReadRecordRow {
   readonly key: string
   readonly value: string
   readonly source: string
-  /** Where in the code, under the Pack; either: the sites are alternatives, one of them states it. */
+  /** Where in the code, under the plugin; either: the sites are alternatives, one of them states it. */
   readonly sites: ReadonlyArray<Site>
   readonly either?: boolean
   readonly note?: string
@@ -71,7 +71,7 @@ export interface ReadRecord {
 }
 
 
-const packDir = import.meta.dir
+const pluginDir = import.meta.dir
 const helpers = 'runtime/component-helpers.ts'
 
 type Seen = { readonly path: string; readonly present: boolean; readonly site?: Site }
@@ -83,7 +83,7 @@ const topFrame = (): Site | undefined => {
   for (const line of (new Error().stack ?? '').split('\n').slice(1)) {
     const match = /\(?(\/[^()]+?):(\d+):\d+\)?\s*$/u.exec(line)
     if (match === null || match[1] === import.meta.path) continue
-    return { file: match[1]!.includes('/node_modules/') ? match[1]! : relative(packDir, match[1]!), line: Number(match[2]) }
+    return { file: match[1]!.includes('/node_modules/') ? match[1]! : relative(pluginDir, match[1]!), line: Number(match[2]) }
   }
   return undefined
 }
@@ -203,7 +203,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
   const overlay = resolveProcessPlantOperatingPoint(definition.operatingPoint, definition.model.ref, model).parameterOverrides as Overlay
   const authored = (definition.operatingPoint.parameterOverrides ?? {}) as Overlay
   const { boxes, defaults } = dryRun(definition, plant)
-  const scan = packSourceScan()
+  const scan = pluginSourceScan()
   const solved = !runsOnNativeEngine(plant.modelRef)
   const seen = new Map<string, Seen[]>()
   for (const box of boxes) seen.set(box.id, [...(seen.get(box.id) ?? []), ...box.seen])
@@ -332,7 +332,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
   // The automation's numbers: each entry with an id, by the reference I&C file that defines that entry (specs/
   // reference-ic-*.ts). The number itself may be written elsewhere, in a helper or a constant that file uses; the record
   // names the entry's file, not the number's. A natively solved Plant's automation comes with its unit, so no id of it
-  // is looked for in the Pack's code.
+  // is looked for in the plugin's code.
   for (const [section, entries] of Object.entries(plant.automation)) {
     if (!Array.isArray(entries)) continue
     for (const entry of entries as ReadonlyArray<{ readonly id?: unknown }>) {
@@ -343,7 +343,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
         rows.push({
           owner: section, id: entry.id, key, value: text(value), class: 'unsourced', read: '-', ...(family === undefined ? {} : { family }),
           ...(at.length > 0 ? { source: 'entry defined in', sites: at, ...(new Set(at.map(site => site.file)).size > 1 ? { either: true } : {}) }
-            : { source: `automation ${definition.automation.ref}`, sites: [], note: solved ? 'no file of this Pack gives its id' : 'given with its native unit' }),
+            : { source: `automation ${definition.automation.ref}`, sites: [], note: solved ? 'no file of this plugin gives its id' : 'given with its native unit' }),
         })
       }
     }
@@ -374,17 +374,17 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
   return { plant, rows: [...statedRows, ...orderRows], families }
 }
 
-/** Where a kind's library default is stated: its line in the kind's defaults file, under the Pack. */
+/** Where a kind's library default is stated: its line in the kind's defaults file, under the plugin. */
 const kindDefaultSite = (kind: string, key: string): Site => {
   const file = `library/${libraryName(kind)}/${kindDefaultsFile}`
-  const line = readFileSync(join(packDir, file), 'utf8').split('\n').findIndex(text => text.startsWith(`${key} = `)) + 1
+  const line = readFileSync(join(pluginDir, file), 'utf8').split('\n').findIndex(text => text.startsWith(`${key} = `)) + 1
   if (line === 0) throw new Error(`${file} does not state ${key} on a line of its own`)
   return { file, line }
 }
 
 /** Where a stated value or order is written: the first line of the stating file that holds its words. */
 const statedSite = (file: string, words: string): Site => {
-  const line = readFileSync(join(packDir, file), 'utf8').split('\n').findIndex(text => text.includes(words)) + 1
+  const line = readFileSync(join(pluginDir, file), 'utf8').split('\n').findIndex(text => text.includes(words)) + 1
   if (line === 0) throw new Error(`${words} is not written in ${file}`)
   return { file, line }
 }

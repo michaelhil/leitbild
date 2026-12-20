@@ -152,7 +152,7 @@
           <FlowTopology section={drawingSection} {observations} {alerts} {series} {now} {palette} {frozen} {sceneId} {from} {fit} complete={layout?.kind === 'beside' && !toRoom && opening?.where === 'window'} />
         {:else}
           {@const NetworkTopology = networkDrawing(drawings)}
-          {#key JSON.stringify([sceneId, section.objectId, section.packId])}<NetworkTopology section={drawingSection} {observations} {alerts} {sceneId} {from} {palette} {frozen} {fit} />{/key}
+          {#key JSON.stringify([sceneId, section.objectId, section.pluginId])}<NetworkTopology section={drawingSection} {observations} {alerts} {sceneId} {from} {palette} {frozen} {fit} />{/key}
         {/if}
       {/if}
     </div>

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { objectIdSchema } from '../../core/model/index.ts'
 
-export const weatherPackId = 'weather' as const
+export const weatherPluginId = 'weather' as const
 export const precipitationTypeSchema = z.enum(['none', 'rain', 'snow', 'sleet', 'freezing_rain', 'hail'])
 const fraction = z.number().finite().min(0).max(1)
 export const weatherAtmosphereSchema = z
@@ -54,7 +54,7 @@ export const initialGround: WeatherSurface = {
   ice: 0,
   frost: 0,
 }
-export const weatherPackConfigSchema = z
+export const weatherPluginConfigSchema = z
   .object({
     gridResolution: z.number().int().min(0).max(11).default(8).describe('H3 ground-cell resolution (dimensionless index). Higher resolution increases cell work. Fixed while a scene plays; change it in the scene\'s arrangement, which takes effect when the scene begins again.'),
     atmosphere: weatherAtmosphereSchema.default(backgroundAtmosphere),
@@ -62,7 +62,7 @@ export const weatherPackConfigSchema = z
   })
   .strict()
   .default({ gridResolution: 8, atmosphere: backgroundAtmosphere, surface: initialGround })
-export type WeatherConfig = z.infer<typeof weatherPackConfigSchema>
+export type WeatherConfig = z.infer<typeof weatherPluginConfigSchema>
 const position = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-80).max(80)])
 const radius = z.number().finite().min(1).max(100_000)
 const geometry = {
@@ -85,7 +85,7 @@ const weatherKeyframeSchema = z
     ),
   })
   .strict()
-const identity = { pack: z.literal('weather'), id: objectIdSchema, label: z.string().trim().min(1).max(160) }
+const identity = { plugin: z.literal('weather'), id: objectIdSchema, label: z.string().trim().min(1).max(160) }
 export const weatherAreaSchema = z
   .object({
     ...identity,
@@ -140,11 +140,11 @@ export const weatherSampleSchema = z
   })
   .strict()
 export type WeatherSample = z.infer<typeof weatherSampleSchema>
-export const weatherPackDataSchema = z
+export const weatherPluginDataSchema = z
   .object({
     definition: weatherItemSchema,
     startsAt: z.string().datetime(),
     sample: weatherSampleSchema,
   })
   .strict()
-export type WeatherPackData = z.infer<typeof weatherPackDataSchema>
+export type WeatherPluginData = z.infer<typeof weatherPluginDataSchema>

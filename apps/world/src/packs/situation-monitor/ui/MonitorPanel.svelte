@@ -6,7 +6,7 @@
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import { parseControlSurfaceRoute } from '../../../ui/scene-route.ts'
   import { situationStatusSchema, recordsPageSchema } from '../capabilities.ts'
-  import { geometryBounds, situationPackId, type ExternalRecord, type SituationConfig } from '../model.ts'
+  import { geometryBounds, situationPluginId, type ExternalRecord, type SituationConfig } from '../model.ts'
   import { arrangedWith } from '../scene-share.ts'
   import { recordAppearance } from '../map.ts'
   import SourceEditor from './SourceEditor.svelte'
@@ -64,7 +64,7 @@
       const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/scenes/${encodeURIComponent(sceneId)}/arrangement`, { cache: 'no-store' })
       const current = await response.json() as { scene?: GivenScene; digest?: string; players?: Players; error?: { message?: string } }
       if (!response.ok || !current.scene || !current.digest || !current.players) throw new Error(current.error?.message ?? `Request failed: ${response.status}`)
-      const scene = { ...current.scene, arranged: arrangedWith(current.scene.arranged, status!.config, current.players, situationPackId) }
+      const scene = { ...current.scene, arranged: arrangedWith(current.scene.arranged, status!.config, current.players, situationPluginId) }
       await invokeWorld('world.scene.arrange', { scene, seen: current.digest }, { sceneId })
       notice = 'Saved to this scene\'s arrangement: a Reset begins it with these sources.'
     } catch (cause) { error = String(cause) }

@@ -10,7 +10,7 @@
 // in Cafe room → agent's map-rendering tools rejected → 5-iteration loop).
 //
 // Tool access is gated by (a) the Agent's exact Tool Selection and (b),
-// for Pack-owned tools, per-Room Pack activation. Skill metadata
+// for plugin-owned tools, per-Room plugin activation. Skill metadata
 // is not consulted by the executor.
 //
 // This file locks that contract. If a future change re-introduces a
@@ -36,15 +36,15 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
   test('tool calls are not gated by any skill whitelist', async () => {
     // Repros the Cafe-room incident: a skill declared a narrow tool list
     // and the executor blocked everything else. With the new semantic the
-    // executor consults only (allowedTools ∪ pack-activation) — skill
+    // executor consults only (allowedTools ∪ plugin-activation) — skill
     // metadata is irrelevant.
     const registry = createToolRegistry()
     registry.register(mockTool('camera_start'))
     registry.register(mockTool('geo_list_features'))
 
-    // Built-in tools have no Pack owner, so Room activation is irrelevant.
+    // Built-in tools have no plugin owner, so Room activation is irrelevant.
     const getRoomActivation = (roomId: string) =>
-      roomId === 'room-cafe' ? { getActivePacks: () => [] } : undefined
+      roomId === 'room-cafe' ? { getActivePlugins: () => [] } : undefined
 
     const executor = createToolExecutor(
       registry,
@@ -74,7 +74,7 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
       registry,
       ['pass'],                                     // forbidden_tool NOT here
       fakeContext,
-      () => undefined,                              // no pack activation
+      () => undefined,                              // no plugin activation
     )
 
     const results = await executor(
@@ -85,15 +85,15 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
     expect(results[0]!.error).toContain("is not in this Agent's tool selection")
   })
 
-  test('pack-activation gate still works: pack-tool callable in active room, not in inactive', async () => {
-    // Defends the second gate (pack activation). The skill removal must
+  test('plugin-activation gate still works: plugin-tool callable in active room, not in inactive', async () => {
+    // Defends the second gate (plugin activation). The skill removal must
     // not weaken this either.
     const registry = createToolRegistry()
-    registry.registerWithSource(mockTool('site-survey_lookup'), { kind: 'pack-owned', pack: 'site-survey' })
+    registry.registerWithSource(mockTool('site-survey_lookup'), { kind: 'plugin-owned', plugin: 'site-survey' })
 
     const getRoomActivation = (roomId: string) =>
-      roomId === 'room-active' ? { getActivePacks: () => ['site-survey'] }
-        : roomId === 'room-inactive' ? { getActivePacks: () => [] }
+      roomId === 'room-active' ? { getActivePlugins: () => ['site-survey'] }
+        : roomId === 'room-inactive' ? { getActivePlugins: () => [] }
           : undefined
 
     const executor = createToolExecutor(
@@ -110,10 +110,10 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
     expect(inactiveRoom[0]!.success).toBe(false)
     expect(inactiveRoom[0]!.error).toContain('is not active in this Room')
     // Rejection must name WHICH gate fired (AGENTS.md tripwire on silently-
-    // ANDed permission gates). When a known pack-owned tool is unavailable
-    // because the room hasn't activated the owning pack, the error must say
+    // ANDed permission gates). When a known plugin-owned tool is unavailable
+    // because the room hasn't activated the owning plugin, the error must say
     // so — operator's mental model is "I see the tool, it should work."
-    expect(inactiveRoom[0]!.error).toContain('Pack "site-survey"')
+    expect(inactiveRoom[0]!.error).toContain('plugin "site-survey"')
   })
 
 
@@ -127,7 +127,7 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
       registry,
       ['any_tool'],
       fakeContext,
-      () => ({ getActivePacks: () => [] }),
+      () => ({ getActivePlugins: () => [] }),
     )
     const results = await executor([{ tool: 'any_tool', arguments: {} }], 'room')
     // Doesn't matter if the call succeeded or not — the specific

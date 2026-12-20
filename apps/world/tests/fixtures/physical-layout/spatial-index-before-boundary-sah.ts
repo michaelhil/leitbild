@@ -1,5 +1,5 @@
 // Frozen b748 spatial index before nonmedian leaf refinement. Original SHA256 7432b215858bdcdf6fd7861cef5e88b287e1766ec96a7ac669c8f05a41029a38.
-import type { PhysicalSceneBounds } from '../../../src/core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../src/core/plugins/scene.ts'
 import { rayBoxCoordinates, type Vector3 } from '../../../src/ui/map/physical-scene/math.ts'
 
 /** Packed transferable hierarchy; SAH determines leaves, never a feature/object admission cap. */

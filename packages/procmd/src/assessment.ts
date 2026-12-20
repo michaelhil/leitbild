@@ -5,7 +5,7 @@ export type ProcedureAssessmentCondition =
   | { readonly type: 'not'; readonly condition: ProcedureAssessmentCondition }
   | { readonly type: 'held'; readonly durationSeconds: number; readonly condition: ProcedureAssessmentCondition }
   | { readonly type: 'manual'; readonly description: string; readonly tagIds: ReadonlyArray<string>; readonly source: string }
-  /** Supported only when the owning Pack reports every named tag unbound on the Plant; allowed only on an unknown-outcome branch. */
+  /** Supported only when the owning plugin reports every named tag unbound on the Plant; allowed only on an unknown-outcome branch. */
   | { readonly type: 'not-acquired'; readonly description: string; readonly tagIds: ReadonlyArray<string>; readonly source: string }
 
 export interface ProcedureAssessment {

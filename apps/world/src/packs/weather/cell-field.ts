@@ -19,7 +19,7 @@ import {
 } from './influence.ts'
 import {
   weatherSurfaceSchema,
-  weatherPackDataSchema,
+  weatherPluginDataSchema,
   type WeatherConfig,
   type WeatherSample,
   type WeatherSurface,
@@ -126,7 +126,7 @@ export const coverageFor = (
 export const setWeatherObjects = (field: WeatherField, objects: ReadonlyArray<OperationalObject>): void => {
   const probes = objects.filter(
     (object) =>
-      object.packId === 'weather' && weatherPackDataSchema.parse(object.packData).definition.type === 'weather_probe',
+      object.pluginId === 'weather' && weatherPluginDataSchema.parse(object.pluginData).definition.type === 'weather_probe',
   )
   if (probes.length > weatherLimits.maxProbes) throw new Error('Weather probe limit exceeded')
   const entries = weatherInfluences(objects)

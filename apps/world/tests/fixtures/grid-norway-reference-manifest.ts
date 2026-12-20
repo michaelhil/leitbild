@@ -27,7 +27,7 @@ export const gridNorwayReferenceTileset = {
   tiles: { minZoom: 4, maxZoom: 14, bounds: [-0.4, 53.45, 31.02, 78.23] },
 } as const
 
-// The slim tile build of the 2026-10-08 OSM sidecar: a Pack tile projection to z12 with site points.
+// The slim tile build of the 2026-10-08 OSM sidecar: a plugin tile projection to z12 with site points.
 export const gridNorwaySlimReferenceTileset = {
   kind: 'reference',
   datasetId: 'grid-norway',

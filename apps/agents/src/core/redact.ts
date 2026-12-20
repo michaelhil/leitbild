@@ -2,7 +2,7 @@
 //
 // We pipe raw shell stderr (git, tar, rm) into tool-result `error` fields,
 // which can land in the chat UI, logs, and bug reports. If the operator
-// pasted a tokenised git URL into install_pack, the unredacted error would
+// pasted a tokenised git URL into install_plugin, the unredacted error would
 // echo the token back. Patterns here cover the realistic shapes:
 //
 //   - HTTP basic-auth in URLs (covers GH PATs embedded as user:pass@host)

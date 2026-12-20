@@ -72,7 +72,7 @@ module.exports = {
           '^src/api/routes/',
           '^src/api/ws-commands/',
           '^src/skills/',
-          '^src/packs/',
+          '^src/plugins/',
           '^src/ui/main\\.ts$',
           '^src/ui/dist\\.css',
         ],

@@ -1,11 +1,11 @@
 import { geoPointFromLonLat, type CommandResult, type OperationalObject } from '../../../core/model/index.ts'
-import type { PackMapTarget } from '../../../core/packs/protocol.ts'
+import type { PluginMapTarget } from '../../../core/plugins/protocol.ts'
 import type { Actor } from '../../../core/scenes/actors.ts'
 import { routeGroundClick, routeObjectClick, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../../../ui/map-target-routing.ts'
-import { fieldworkPackId } from '../ids.ts'
+import { fieldworkPluginId } from '../ids.ts'
 import type { Stop, UnitOrderInput } from '../order-schema.ts'
 import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
-import { fieldworkPackView } from '../ui-pack.ts'
+import { fieldworkPluginView } from '../ui-plugin.ts'
 import { createFieldworkClient, type CommandOutcome, type FieldworkClient } from '../ui/fieldwork-client.ts'
 import {
   cardFor,
@@ -58,7 +58,7 @@ import { operator, type OpenScene } from './scene-harness.ts'
  * the call card's proposal; and it sends every order through the scene's
  * Capability path as the screen's actor. Map taps are routed as the World
  * surface routes them with the panel open (`ui/map-target-routing.ts`,
- * the Pack's own targeting), so a tap selects, reaches the panel as a map
+ * the plugin's own targeting), so a tap selects, reaches the panel as a map
  * target, clears the shared selection, or does nothing, exactly as in the
  * browser. The selected unit and its current plan determine what target
  * clicks do, and decisions use the same choices as the panel dialog.
@@ -135,7 +135,7 @@ export const paceMs = 700
 
 const panel: MapTargetPanel = {
   label: 'Dispatch',
-  packId: fieldworkPackId,
+  pluginId: fieldworkPluginId,
   // The harness follows the routes itself; the surface only needs to know the panel connected.
   onMapTarget: () => { throw new Error('The card harness follows map routes itself') },
   previewMapTarget: null,
@@ -316,12 +316,12 @@ export const openCardScreen = async (scene: OpenScene, options: { readonly actor
     const all = objects()
     const selected = all.find(object => object.id === mapSelection) ?? null
     const context = { objects: all }
-    const targeting = fieldworkPackView.targeting
+    const targeting = fieldworkPluginView.targeting
     return { controller: selected !== null && targeting.isController(selected) ? selected : null, selectedObjectId: selected?.id ?? null, targeting, context, panel, closedMapTargetPanels: [], opensDisplay: () => false }
   }
 
   /** As the panel: a map target in the double-click interval of a row tap or a command is that double-click's second half. */
-  const onMapTarget = async (target: PackMapTarget): Promise<void> => {
+  const onMapTarget = async (target: PluginMapTarget): Promise<void> => {
     if (!activationActs(quietFromMs, wallMs)) return
     if (target.kind === 'point') return await send({ kind: 'click', on: { kind: 'ground', point: target.point }, atMs: wallMs })
     const kind = kindOf(target.objectId)

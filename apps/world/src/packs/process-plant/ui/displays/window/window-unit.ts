@@ -1,6 +1,6 @@
 import type { OperationalObject } from '../../../../../core/model/index.ts'
 import { procedureIdSchema, type ProcedureId } from '../../../../../core/model/procedures.ts'
-import { processPlantUnitPackDataSchema, type ProcessPlantUnitProjection } from '../../../model.ts'
+import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection } from '../../../model.ts'
 import { safetyFunctionStatusWords } from '../../../safety-functions.ts'
 
 // What the Plant's tools in the display window read from the unit's
@@ -42,7 +42,7 @@ const notRunningOf = (projection: ProcessPlantUnitProjection, running: ReadonlyA
 
 /** The unit as the window's Plant tools read it, or null for an object that is no Plant. */
 export const windowUnit = (object: OperationalObject, screen: WindowScreen): WindowUnit | null => {
-  const parsed = processPlantUnitPackDataSchema.safeParse(object.packData)
+  const parsed = processPlantUnitPluginDataSchema.safeParse(object.pluginData)
   if (!parsed.success) return null
   const projection = parsed.data.projection
   const live = projection !== undefined && projection.statusTone !== 'idle' ? projection : null

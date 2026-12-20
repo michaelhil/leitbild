@@ -15,7 +15,7 @@ import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createPlanningFactsPort, planningFactsPageBytes } from '../src/core/scenes/planning-facts.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import type { PackRuntimeQuery } from '../src/simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../src/simulation/protocol.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -32,11 +32,11 @@ const setup = async () => {
     preparedScenes: [
       ...builtinScenes,
       { arranged: { ...supplyRun.arranged, id: 'planning-facts-roles', roles: { control: { label: 'Controller', class: 'controller', sees: 'all' } } }, told: supplyRunTextsWithoutGuide },
-      // One scene with things of two Packs that project planning facts.
+      // One scene with things of two plugins that project planning facts.
       sceneWith(supplyRun, { id: 'planning-facts-both', parts: { ...supplyRun.arranged.parts, ...trainA.arranged.parts } }),
     ],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {},
   })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -63,12 +63,12 @@ const merged = (pages: ReadonlyArray<PlanningFactsOutput>) => {
   for (const page of pages) for (const item of page.items) items.set(item.locator, [...items.get(item.locator) ?? [], ...item.facts])
   return items
 }
-/** The port over a real scene, with a spy (or a substitute answer) between it and the Pack projections. */
-const spiedPort = (scene: SceneRuntime, answer?: (query: PackRuntimeQuery, real: unknown) => unknown | Promise<unknown>) => {
-  const calls: Array<{ readonly query: PackRuntimeQuery; readonly answer: unknown }> = []
-  const projections = new Set(scene.packs().map(pack => `world.${pack.descriptor.id}.planning-basis`))
+/** The port over a real scene, with a spy (or a substitute answer) between it and the plugin projections. */
+const spiedPort = (scene: SceneRuntime, answer?: (query: PluginRuntimeQuery, real: unknown) => unknown | Promise<unknown>) => {
+  const calls: Array<{ readonly query: PluginRuntimeQuery; readonly answer: unknown }> = []
+  const projections = new Set(scene.plugins().map(plugin => `world.${plugin.descriptor.id}.planning-basis`))
   const port = createPlanningFactsPort({
-    roles: () => scene.roles(), packs: () => scene.packs(),
+    roles: () => scene.roles(), plugins: () => scene.plugins(),
     active: id => projections.has(id) && ['world.fieldwork.planning-basis', 'world.process-plant.planning-basis'].includes(id),
     invoke: async query => {
       const real = await scene.readAtBoundary(query)
@@ -146,7 +146,7 @@ describe('World planning facts', () => {
     expect(exchanger.items[0]!.facts).toEqual([expect.objectContaining({ id: 'maintenance/componentCoolingHeatExchangerA/model-digest', basis: 'design' })])
   })
 
-  test('a search fans out to every Pack projection, lists without estimates, and pages within 4 KB', async () => {
+  test('a search fans out to every plugin projection, lists without estimates, and pages within 4 KB', async () => {
     const registry = await setup()
     const scene = await registry.create({ preparedId: 'planning-facts-both' })
     const spied = spiedPort(scene)
@@ -220,7 +220,7 @@ describe('World planning facts', () => {
     }
   })
 
-  test('an answer outside the contract is refused with 500 naming the Pack', async () => {
+  test('an answer outside the contract is refused with 500 naming the plugin', async () => {
     const registry = await setup()
     const scene = await registry.create({ preparedId: 'supply-run' })
     const withBasis = (basis: string) => spiedPort(scene, (_query, real) => {
@@ -228,18 +228,18 @@ describe('World planning facts', () => {
       return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: subject.facts.map(fact => ({ ...fact, basis })) })) }
     })
     await expect(withBasis('observation').read({ subjects: caseSubjects })).rejects.toMatchObject({
-      status: 500, code: 'invalid_pack_answer', details: { packId: 'fieldwork' }, message: expect.stringContaining('The fieldwork Pack answered planning facts outside the contract'),
+      status: 500, code: 'invalid_plugin_answer', details: { pluginId: 'fieldwork' }, message: expect.stringContaining('The fieldwork plugin answered planning facts outside the contract'),
     })
     const unitless = spiedPort(scene, (_query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: subject.facts.map(({ unit: _unit, ...fact }) => fact) })) }
     })
-    await expect(unitless.read({ text: 'truck' })).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', details: { packId: 'fieldwork' } })
+    await expect(unitless.read({ text: 'truck' })).rejects.toMatchObject({ status: 500, code: 'invalid_plugin_answer', details: { pluginId: 'fieldwork' } })
     const foreign = spiedPort(scene, (_query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: [...answer.subjects, { ...answer.subjects[0]!, locator: 'process-plant/plant-x/pump' }] }
     })
-    await expect(foreign.read({})).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', message: expect.stringContaining('another Pack owns') })
+    await expect(foreign.read({})).rejects.toMatchObject({ status: 500, code: 'invalid_plugin_answer', message: expect.stringContaining('another plugin owns') })
     const honest = spiedPort(scene, (_query, real) => real)
     const extra = spiedPort(scene, (query, real) => query.input && (query.input as { subjects?: string[] }).subjects
       ? { ...(real as PlanningProjectionOutput), subjects: [...(real as PlanningProjectionOutput).subjects, { locator: caseSubjects[2]!, label: 'Truck 4', kind: 'unit', facts: [] }] }
@@ -251,8 +251,8 @@ describe('World planning facts', () => {
   test('unknown subjects answer 404 naming each; repeated subjects are refused', async () => {
     const registry = await setup()
     const scene = await registry.create({ preparedId: 'supply-run' })
-    await expect(read(scene, { subjects: [caseSubjects[0], 'fieldwork/unit/none', 'process-plant/plant-x/pump', 'nopack/x'] })).rejects.toMatchObject({
-      status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/none', 'process-plant/plant-x/pump', 'nopack/x'] },
+    await expect(read(scene, { subjects: [caseSubjects[0], 'fieldwork/unit/none', 'process-plant/plant-x/pump', 'noplugin/x'] })).rejects.toMatchObject({
+      status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/none', 'process-plant/plant-x/pump', 'noplugin/x'] },
     })
     await expect(read(scene, { subjects: [caseSubjects[0], caseSubjects[0]] })).rejects.toMatchObject({ status: 400, code: 'invalid_request' })
   })

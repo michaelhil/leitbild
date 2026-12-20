@@ -36,7 +36,7 @@ export const sceneRoleSchema = z.object({
   sees: roleSeesSchema.optional(),
   /**
    * A heading the role picker lists the role under, such as "Haulers" or
-   * "Crews". Display grouping only: no gate, filter or Pack rule reads it.
+   * "Crews". Display grouping only: no gate, filter or plugin rule reads it.
    */
   category: z.string().trim().min(1).max(80).optional(),
 }).strict()
@@ -44,7 +44,7 @@ export type SceneRole = z.infer<typeof sceneRoleSchema>
 
 /**
  * A one-click bundle of roles offered beside the roles themselves. Data only.
- * It may bundle declared roles and roles a Pack derives at compile.
+ * It may bundle declared roles and roles a plugin derives at compile.
  */
 export const sceneRolePresetSchema = z.object({
   id: idSchema,
@@ -76,7 +76,7 @@ export interface RoleDeclarationIssue {
 
 /**
  * What is wrong with what one role sees, given the scene's sides, with
- * paths relative to the role. Compile also checks each role a Pack derives
+ * paths relative to the role. Compile also checks each role a plugin derives
  * with it, before the derived role joins the declared ones.
  */
 export const roleSeesIssues = (
@@ -115,7 +115,7 @@ const seesIssues = (
  * Which roles a preset may name. `complete`: the roles given are every role
  * of the scene (a Compiled scene, a scene's state), so a preset names only
  * those. `declared`: the roles given are a Definition's declared roles, and
- * the roles Packs derive join them only at compile, so a preset may also
+ * the roles plugins derive join them only at compile, so a preset may also
  * name a role not given here; compile checks it against the merged roles.
  */
 export type PresetMembers = 'complete' | 'declared'
@@ -196,7 +196,7 @@ export const seesForRoleSet = (declaration: SceneRoles, roleIds: ReadonlyArray<s
 export const isSideView = (sees: RoleSees): sees is ReadonlyArray<string> => sees !== 'all'
 
 /**
- * Who reads or acts in a role scene, as core stamps it for Packs from the
+ * Who reads or acts in a role scene, as core stamps it for plugins from the
  * caller's connection (never from input): the role set held, its class, and
  * what it sees. A scene without roles, and the scene timeline, have none.
  */

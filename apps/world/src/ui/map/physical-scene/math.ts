@@ -1,5 +1,5 @@
 import { MercatorCoordinate } from 'maplibre-gl'
-import type { PhysicalSceneBounds } from '../../../core/packs/scene.ts'
+import type { PhysicalSceneBounds } from '../../../core/plugins/scene.ts'
 
 export type Vector3 = readonly [number, number, number]
 export const subtract = (a: Vector3, b: Vector3): Vector3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]

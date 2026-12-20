@@ -9,7 +9,7 @@ import {
   settleCommand,
 } from '../src/ui/command-feedback.ts'
 
-// Any refusal reason, as the Pack words it.
+// Any refusal reason, as the plugin words it.
 const refusal = 'Target is out of range; choose a nearer one'
 
 describe('command feedback line', () => {

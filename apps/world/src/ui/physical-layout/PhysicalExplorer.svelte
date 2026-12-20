@@ -4,8 +4,8 @@
   import type { Map as MapLibreMap } from 'maplibre-gl'
   import type { OperationalObject, SceneId } from '../../core/model/index.ts'
   import { objectIdSchema } from '../../core/model/index.ts'
-  import type { PackPhysicalScene } from '../../core/packs/scene.ts'
-  import type { PackObjectPresentation } from '../../core/packs/protocol.ts'
+  import type { PluginPhysicalScene } from '../../core/plugins/scene.ts'
+  import type { PluginObjectPresentation } from '../../core/plugins/protocol.ts'
   import { createPhysicalSceneController, type PhysicalSceneController } from '../map/physical-scene/controller.ts'
   import { createPhysicalAnnotationScheduler } from './annotation-scheduler.ts'
   import { createPhysicalAnnotationSceneKey } from './annotation-scene.ts'
@@ -53,7 +53,7 @@
     objects: ReadonlyArray<OperationalObject>
     bindings: ReadonlyArray<PhysicalLayoutBinding>
     hiddenCategoryIds: ReadonlyArray<string>
-    presentationFor: (object: OperationalObject) => PackObjectPresentation
+    presentationFor: (object: OperationalObject) => PluginObjectPresentation
     sceneId: SceneId
     perspectiveEpoch: number
     suspended: boolean
@@ -138,7 +138,7 @@
     const previous = cached.get(stale)
     if (previous) return previous
     const operations = operationsFor(reading, stale)
-    const next = new Map(reading.subjects.map(subject => [subject.elementId, physicalSubjectStatus({ subject: { packId: reading.scope.packId, objectId: reading.scope.objectId, elementId: subject.elementId, label: subject.label }, values: subject.values, observations: reading.sample.observations, operation: operations.get(subject.elementId) }, reading.sample.alerts, stale)]))
+    const next = new Map(reading.subjects.map(subject => [subject.elementId, physicalSubjectStatus({ subject: { pluginId: reading.scope.pluginId, objectId: reading.scope.objectId, elementId: subject.elementId, label: subject.label }, values: subject.values, observations: reading.sample.observations, operation: operations.get(subject.elementId) }, reading.sample.alerts, stale)]))
     cached.set(stale, next); return next
   }
   let overviewLayer = $state.raw<ReturnType<typeof createPhysicalSceneOverview> | null>(null)
@@ -203,7 +203,7 @@
     if (inspected === null || activeInspection === null || inspectedOwner === null) return null
     return {
       layoutObjectId: objectIdSchema.parse(activeInspection.descriptor.id), revision: activeInspection.descriptor.revision, objectId: inspectedOwner.id,
-      packId: inspectedOwner.packId, targetsDigest: activeInspection.descriptor.targetsDigest, elementId: inspected.elementId, label: inspected.label,
+      pluginId: inspectedOwner.pluginId, targetsDigest: activeInspection.descriptor.targetsDigest, elementId: inspected.elementId, label: inspected.label,
       delivery: 'host', channel: inspected.channel,
     }
   })
@@ -349,7 +349,7 @@
       if (!physicalExplorerNeedsLive({ active, documentVisible, suspended, sourceLoaded: Boolean(controller?.scene(scene.descriptor.id)), locationValid: scene.descriptor.locationValid, representation: scene.status, statusLayer: scene.view.live, drawingId: scene.descriptor.id, inspectedDrawingId: inspected?.drawingId ?? null })) continue
       const owner = objects.find(object => object.id === scene.descriptor.targetObjectId)
       if (owner === undefined) continue
-      const expected = { sceneId, layoutObjectId: objectIdSchema.parse(scene.descriptor.id), revision: scene.descriptor.revision, objectId: owner.id, packId: owner.packId, targetsDigest: scene.descriptor.targetsDigest }
+      const expected = { sceneId, layoutObjectId: objectIdSchema.parse(scene.descriptor.id), revision: scene.descriptor.revision, objectId: owner.id, pluginId: owner.pluginId, targetsDigest: scene.descriptor.targetsDigest }
       const key = JSON.stringify([expected, perspectiveEpoch])
       needed.add(scene.descriptor.id)
       if (sessions.get(scene.descriptor.id)?.key === key) continue
@@ -414,8 +414,8 @@
   const statusSummary = $derived.by(() => {
     if (focused === null || latest?.latest === null || latest === null) return null
     const reading = latest.latest
-    return physicalLayoutStatusSummary({ owners: [{ packId: reading.scope.packId, objectId: reading.scope.objectId }], alerts: reading.sample.alerts,
-      occurrences: (controller?.scene(focused.descriptor.id)?.objects ?? []).map(occurrence => ({ id: occurrence.id, disposition: 'installed', subjects: occurrence.subjectIds.map(elementId => ({ packId: reading.scope.packId, objectId: reading.scope.objectId, elementId, label: occurrence.label })) })),
+    return physicalLayoutStatusSummary({ owners: [{ pluginId: reading.scope.pluginId, objectId: reading.scope.objectId }], alerts: reading.sample.alerts,
+      occurrences: (controller?.scene(focused.descriptor.id)?.objects ?? []).map(occurrence => ({ id: occurrence.id, disposition: 'installed', subjects: occurrence.subjectIds.map(elementId => ({ pluginId: reading.scope.pluginId, objectId: reading.scope.objectId, elementId, label: occurrence.label })) })),
       visibleOccurrenceIds: new Set(scopedOccurrences.filter(entry => entry.drawingId === focused.descriptor.id).map(entry => entry.occurrence.id)),
     })
   })
@@ -467,13 +467,13 @@
   })))
   const flowSubjectIndex = $derived(new Map((JSON.parse(flowSubjectMembership) as Array<[string, string[]]>).map(([drawingId, subjects]) => [drawingId, new Set(subjects)])))
   type ProjectedFlowMark = Omit<FlowMark, 'glyph'>
-  const flowScopeRegions = new WeakMap<PackPhysicalScene, { readonly scopeId: string | undefined; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
+  const flowScopeRegions = new WeakMap<PluginPhysicalScene, { readonly scopeId: string | undefined; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
   const projectedFlowMarks = $derived.by((): ReadonlyArray<ProjectedFlowMark> => {
     void screenRevision; void theme
     if (!active || suspended || !documentVisible || !controller || !draftingCanvas) return []
     const fontSize = Number.parseFloat(getComputedStyle(draftingCanvas).fontSize)
     const marks: ProjectedFlowMark[] = [], presentations = new Map(annotationScenes.map(scene => [scene.descriptor.id, scene]))
-    const sceneContexts = new Map<string, { readonly source: PackPhysicalScene; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
+    const sceneContexts = new Map<string, { readonly source: PluginPhysicalScene; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
     const scopeId = focusedScopeId ?? undefined
     for (const { drawingId, occurrence } of scopedOccurrences) {
       if (!occurrence.spatialPath || occurrence.subjectIds.length !== 1 || !flowSubjectIndex.get(drawingId)?.has(occurrence.subjectIds[0]!)) continue

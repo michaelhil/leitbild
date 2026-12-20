@@ -205,7 +205,7 @@ const capabilityQueryFailureMessage =(status: number, text: string): string => {
   }
 }
 
-const diagnosticPackId = (capabilityId: string): string => capabilityId.split('.')[1] ?? 'world'
+const diagnosticPluginId = (capabilityId: string): string => capabilityId.split('.')[1] ?? 'world'
 
 export const querySceneCapability = async <T = unknown>(
   sceneId: SceneId,
@@ -227,7 +227,7 @@ export const querySceneCapability = async <T = unknown>(
     responseStatus = response.status
     const text = await response.text()
     recordCapabilityQueryDiagnostics({
-      ownerId: diagnosticPackId(capabilityId),
+      ownerId: diagnosticPluginId(capabilityId),
       capabilityId,
       startedAtMs,
       durationMs: performance.now() - startedAtMs,
@@ -244,7 +244,7 @@ export const querySceneCapability = async <T = unknown>(
   } catch (err) {
     if (!recorded) {
       recordCapabilityQueryDiagnostics({
-        ownerId: diagnosticPackId(capabilityId),
+        ownerId: diagnosticPluginId(capabilityId),
         capabilityId,
         startedAtMs,
         durationMs: performance.now() - startedAtMs,

@@ -34,9 +34,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'fieldwork-ai-broker-'))
   workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
-    workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: prepared,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    workspaceCapabilities: assembly.plugins.flatMap(plugin => plugin.workspaceCapabilities ?? []),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), preparedScenes: prepared,
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
   })
   await workspaces.provision(workspaceId)
 })
@@ -131,7 +131,7 @@ describe('an AI agent dispatches in the open halden-emergency scene', () => {
     await forward(scene, 20 * 60)
     const triage = ((await ai('world.fieldwork.situation', scene)).body.result as Situation).sites.find(site => site.id === 'remmen-triage')
     expect(triage).toBeDefined()
-    const received = (await sceneOf(scene)).snapshot().objects.find(object => object.id === 'remmen-triage')!.packData as { readonly received?: Readonly<Record<string, number>> }
+    const received = (await sceneOf(scene)).snapshot().objects.find(object => object.id === 'remmen-triage')!.pluginData as { readonly received?: Readonly<Record<string, number>> }
     expect(received.received).toEqual({ urgent: 1 })
   }, 120_000)
 })

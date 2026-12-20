@@ -9,9 +9,9 @@ import { procedureDisplayReading } from './procedure-view.ts'
 
 // What a clicked procedure tag's dialog shows, decided before anything is
 // drawn: a tag the unit's model does not hold says so; otherwise World's
-// default display of the element the tag is measured on, as its Pack declares
+// default display of the element the tag is measured on, as its plugin declares
 // it (plan v5 W3.1: `<unit>#<element>`, the PORV for PORV-456A, never the
-// demand's own default), else, for a tag its Pack measures on no element, of
+// demand's own default), else, for a tag its plugin measures on no element, of
 // the signal it names (`<unit>#<signal path>`, the exact ref the tag resolved
 // to, else `<unit>#<tag>`), is drawn first and shown only where it can be.
 

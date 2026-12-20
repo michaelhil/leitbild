@@ -1,5 +1,5 @@
-import type { PackMapLayerGroup } from '../../core/packs/protocol.ts'
-import type { PackMapAppearance, PackReferenceDatasetStyle } from '../../core/packs/reference-style.ts'
+import type { PluginMapLayerGroup } from '../../core/plugins/protocol.ts'
+import type { PluginMapAppearance, PluginReferenceDatasetStyle } from '../../core/plugins/reference-style.ts'
 import { createMapLayerRegistry, type MapLayerRegistry } from './map-layer-registry.ts'
 import { mapPerformanceDiagnostics } from './map-performance-diagnostics.ts'
 import type { MapRuntimeHandle } from './types.ts'
@@ -7,9 +7,9 @@ import type { MapRuntimeHandle } from './types.ts'
 export interface ReferenceLayerControllerRegistration {
   readonly runtime: MapRuntimeHandle
   readonly sceneId: string | null
-  readonly styles: ReadonlyArray<PackReferenceDatasetStyle>
-  readonly appearance: PackMapAppearance
-  readonly layerGroups: ReadonlyArray<PackMapLayerGroup>
+  readonly styles: ReadonlyArray<PluginReferenceDatasetStyle>
+  readonly appearance: PluginMapAppearance
+  readonly layerGroups: ReadonlyArray<PluginMapLayerGroup>
   readonly visibility: Readonly<Record<string, boolean>>
 }
 

@@ -1,5 +1,5 @@
 import { geoJsonGeometrySchema, type GeoJsonGeometry } from '../../core/model/geo.ts'
-import type { PackMapFeature } from '../../core/packs/protocol.ts'
+import type { PluginMapFeature } from '../../core/plugins/protocol.ts'
 import { longitudeIntervals, type ExternalGeometry, type ExternalRecord, type SituationConfig, type SituationSource } from './model.ts'
 
 /** A record's colour names its kind, never its severity: severity is a word, and alert hues are kept for alerts (plan v3.1 §2.7, D9). */
@@ -17,14 +17,14 @@ export const splitGeometry = (geometry: ExternalGeometry): GeoJsonGeometry[] => 
     default: return [geoJsonGeometrySchema.parse(geometry)]
   }
 }
-export const recordMapFeatures = (record: ExternalRecord, source?: SituationSource): PackMapFeature[] => record.geometry ? splitGeometry(record.geometry).map((geometry, index) => ({
+export const recordMapFeatures = (record: ExternalRecord, source?: SituationSource): PluginMapFeature[] => record.geometry ? splitGeometry(record.geometry).map((geometry, index) => ({
   id: 'situation:' + recordItemId(record) + ':' + index, layerId: 'situation-monitor', categoryId: 'situation-monitor', geometry,
   color: recordAppearance(record, source).color, symbol: { icon: recordAppearance(record, source).icon }, opacity: source?.map.opacity ?? .18, lineWidth: source?.map.lineWidth ?? 2, lineOpacity: .8,
   summary: record.title + ' · ' + (record.validAt ?? record.publishedAt ?? record.retrievedAt),
   selection: { panelId: 'situation-monitor.records', itemId: recordItemId(record) },
 })) : []
 
-export const watchedAreaFeatures = (areas: SituationConfig['areas']): PackMapFeature[] => areas.flatMap(area => longitudeIntervals(area.bounds[0], area.bounds[2]).map(([w,e], index) => ({
+export const watchedAreaFeatures = (areas: SituationConfig['areas']): PluginMapFeature[] => areas.flatMap(area => longitudeIntervals(area.bounds[0], area.bounds[2]).map(([w,e], index) => ({
   id: 'situation:area:' + area.id + ':' + index, layerId: 'situation-monitor', categoryId: 'situation-monitor',
   geometry: geoJsonGeometrySchema.parse({ type: 'Polygon', coordinates: [[[w,area.bounds[1]],[e,area.bounds[1]],[e,area.bounds[3]],[w,area.bounds[3]],[w,area.bounds[1]]]] }),
   color: '#0fcdfa', opacity: 0, lineWidth: 1, lineOpacity: .7, summary: 'Watched area: ' + area.name,

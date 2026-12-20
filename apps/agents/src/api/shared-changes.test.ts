@@ -14,7 +14,7 @@ const ONLY_THIS_WORKSPACE = [
   'POST /auth', 'POST /bugs', 'POST /bookmarks', 'PUT /bookmarks/*', 'DELETE /bookmarks/*',
   'POST /rooms/*/script/start', 'POST /rooms/*/script/stop', 'POST /rooms/*/script/advance', 'POST /rooms/*/prompt-deck/*/run',
   'POST /documents', 'DELETE /documents/*', 'DELETE /rooms/*/messages/*', 'DELETE /rooms/*/messages', 'DELETE /rooms/*',
-  'PUT /rooms/*/prompt', 'PUT /rooms/*/packs', 'POST /rooms/*/members', 'DELETE /rooms/*/members/*', 'PUT /rooms/*/delivery-mode',
+  'PUT /rooms/*/prompt', 'PUT /rooms/*/plugins', 'POST /rooms/*/members', 'DELETE /rooms/*/members/*', 'PUT /rooms/*/delivery-mode',
   'PUT /rooms/*/pause', 'PUT /rooms/*/mute', 'POST /rooms/*/agents/*/activate', 'PUT /rooms/*/summary-config', 'POST /rooms/*/summary/regenerate',
   'POST /rooms/*/messages/*/comparisons', 'DELETE /rooms/*/messages/*/comparisons/*', 'POST /rooms/*/messages/*/comparisons/*/cancel',
   'POST /rooms/*/messages/*/display-request', 'POST /rooms/*/messages/*/diagram-request',
@@ -33,7 +33,7 @@ const attempts: Array<[string, string]> = [
   ['PUT', '/ollama/urls'], ['DELETE', '/ollama/urls'], ['PUT', '/ollama/config'], ['POST', '/ollama/reset-circuit'], ['POST', '/ollama/models/x/load'], ['POST', '/ollama/models/x/unload'],
   ['POST', '/skills'], ['PUT', '/skills/x'], ['DELETE', '/skills/x'], ['POST', '/scripts'], ['POST', '/scripts/reload'], ['DELETE', '/scripts/x'],
   ['POST', '/geodata/import'], ['DELETE', '/geodata/categories/x'], ['DELETE', '/geodata/x/local/y'],
-  ['POST', '/packs/install'], ['POST', '/packs/update/x'], ['DELETE', '/packs/x'], ['PUT', '/logging'], ['POST', '/tools/rescan'],
+  ['POST', '/plugins/install'], ['POST', '/plugins/update/x'], ['DELETE', '/plugins/x'], ['PUT', '/logging'], ['POST', '/tools/rescan'],
 ]
 // A runtime that fails on any touch: a refusal must come before the handler.
 const untouchable = new Proxy({}, { get: (_target, key) => { throw new Error(`touched ${String(key)}`) } }) as never

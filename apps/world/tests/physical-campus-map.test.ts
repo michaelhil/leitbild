@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PackPhysicalScene, PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import { buildVisibleMeshes } from '../src/ui/map/physical-scene/geometry.ts'
 import { createPhysicalSceneController } from '../src/ui/map/physical-scene/controller.ts'
 import { createPhysicalSceneOverview, physicalOverviewFeatures } from '../src/ui/map/physical-scene/overview.ts'
@@ -20,7 +20,7 @@ const shell = (): PhysicalSceneObject => {
   }
   return { id: 'shell', label: 'Hollow containment wall', kind: 'wall', levelId: 'ground', positions, subjectIds: [] }
 }
-const scene = (): PackPhysicalScene => ({ id: 'unit-layout', revision: 'design:retained', targetObjectId: 'unit', anchor: [11.47, 59.087], bearing: 0,
+const scene = (): PluginPhysicalScene => ({ id: 'unit-layout', revision: 'design:retained', targetObjectId: 'unit', anchor: [11.47, 59.087], bearing: 0,
   bounds: { min: [-2, -2, 0], max: [2, 2, 30] }, levels: [{ id: 'ground', label: 'Ground', elevation: 0, cutHeight: 1.2 }, { id: 'upper', label: 'Upper', elevation: 4, cutHeight: 5.2 }], objects: [shell()] })
 
 test('a circular hollow wall remains an annulus at the inspection cut, with no disk hiding its room', () => {
@@ -120,7 +120,7 @@ test('one camera has one projection while each layout retains its own floor, sep
     easeTo: (options: { pitch: number }) => pitches.push(options.pitch), jumpTo: (options: { pitch: number }) => pitches.push(options.pitch), stop: () => {}, dragPan: { enable() {}, disable() {} }, getPadding: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), fitBounds: () => {} })
   const controller = createPhysicalSceneController({ map: fake.map, palette: { materials: {}, defaultMaterial: [0.4, 0.4, 0.4], line: [0.1, 0.1, 0.1] }, beforeId: () => undefined,
     onChange: () => {}, reportError: error => { throw error } })
-  const source = (id: string, revision = 'design:retained') => ({ descriptor: { ...presentation().descriptor, id, revision }, load: async (): Promise<PackPhysicalScene> => { throw new Error('Distant sources must remain unloaded') } })
+  const source = (id: string, revision = 'design:retained') => ({ descriptor: { ...presentation().descriptor, id, revision }, load: async (): Promise<PluginPhysicalScene> => { throw new Error('Distant sources must remain unloaded') } })
   const a = source('a'), b = source('b'), c = source('c')
   controller.setSources([a, b])
   controller.setView('a', { ...presentation().view, mode: '3d', levelId: 'upper', separation: 12, cutaway: false, live: false })

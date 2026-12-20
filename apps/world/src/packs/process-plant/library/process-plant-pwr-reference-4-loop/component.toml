@@ -2,7 +2,7 @@ label = "Reference PWR 4-loop plant"
 
 [origin]
 made = "generated"
-evidence = "Compiled by the process-plant Pack from the model, operating point and automation it carries. Its numbers, with their sources and classes, are in read-records/process-plant-pwr-reference-4-loop.tsv. Generated; edit the code, not this file."
+evidence = "Compiled by the process-plant plugin from the model, operating point and automation it carries. Its numbers, with their sources and classes, are in read-records/process-plant-pwr-reference-4-loop.tsv. Generated; edit the code, not this file."
 
 [properties.pressurizer-relief-opening]
 value = "16.2 MPa"

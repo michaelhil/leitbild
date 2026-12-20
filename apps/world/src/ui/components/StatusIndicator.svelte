@@ -1,12 +1,12 @@
 <script lang="ts">
   import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-svelte'
-  import type { PackObjectStatusIndicator, PackObjectStatusTone } from '../../core/packs/protocol.ts'
+  import type { PluginObjectStatusIndicator, PluginObjectStatusTone } from '../../core/plugins/protocol.ts'
   import StatusDot from './StatusDot.svelte'
 
   interface Props {
-    readonly tone: PackObjectStatusTone
+    readonly tone: PluginObjectStatusTone
     readonly label: string
-    readonly indicator: PackObjectStatusIndicator
+    readonly indicator: PluginObjectStatusIndicator
   }
 
   let { tone, label, indicator }: Props = $props()

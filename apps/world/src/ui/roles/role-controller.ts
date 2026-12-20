@@ -44,7 +44,7 @@ export const sidesSeen = (declaration: SceneRoles, roleIds: ReadonlyArray<string
 
 /**
  * The role bar's warning when a held set sees more than one side. Whether
- * sides oppose each other is a Pack's notion; core warns on any two, since
+ * sides oppose each other is a plugin's notion; core warns on any two, since
  * one screen then shows what fair play keeps apart.
  */
 export const sidesWarning = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): string | null => {
@@ -52,7 +52,7 @@ export const sidesWarning = (declaration: SceneRoles, roleIds: ReadonlyArray<str
   return seen.length < 2 ? null : `This screen sees ${seen.map(side => side.label).join(' and ')} together: play fair`
 }
 
-/** A role-aware Pack may say what a role commands; with no such Pack the line is absent. */
+/** A role-aware plugin may say what a role commands; with no such plugin the line is absent. */
 export type RoleCommandsDescriber = (roleId: string) => string | null
 
 export type RoleSetChange =

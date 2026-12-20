@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { physicalSceneBoundsSchema } from '../../core/packs/scene.ts'
+import { physicalSceneBoundsSchema } from '../../core/plugins/scene.ts'
 import { draftingPhysicalCompilerRef } from './compiler-identity.ts'
 import { physicalDesignRequirementsSchema } from './requirements.ts'
 import { physicalApplicabilitySchema, physicalPresentationSchema } from './model.ts'

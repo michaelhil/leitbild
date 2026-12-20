@@ -1,4 +1,4 @@
-import type { PackPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject, PhysicalPlanAnnotation, PhysicalPlanPrimitive } from '../../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PhysicalSceneBounds, PhysicalSceneObject, PhysicalPlanAnnotation, PhysicalPlanPrimitive } from '../../../../core/plugins/scene.ts'
 
 type V3 = [number, number, number]
 type V2 = [number, number]
@@ -24,7 +24,7 @@ const object = (value: PhysicalSceneObject): PhysicalSceneObject => ({ ...value,
 const annotation = (value: PhysicalPlanAnnotation): PhysicalPlanAnnotation => value.kind === 'label' ? { ...value, anchor: point(value.anchor), rotation: -value.rotation }
   : value.kind === 'dimension' ? { ...value, from: point(value.from), to: point(value.to), offset: point(value.offset) }
   : { ...value, outline: value.outline.map(point) }
-const inspectionView = (value: NonNullable<NonNullable<PackPhysicalScene['scopes']>[number]['inspectionView']>) => ({ ...value, bearing: ((180 - value.bearing) % 360 + 360) % 360, ...(value.target ? { target: point(value.target) } : {}) })
+const inspectionView = (value: NonNullable<NonNullable<PluginPhysicalScene['scopes']>[number]['inspectionView']>) => ({ ...value, bearing: ((180 - value.bearing) % 360 + 360) % 360, ...(value.target ? { target: point(value.target) } : {}) })
 const primitive = (value: PhysicalPlanPrimitive): PhysicalPlanPrimitive => {
   const common = { ...value, bounds: drawingBounds(value.bounds) }
   if (value.kind === 'text') return { ...value, ...common, kind: 'text', anchor: [value.anchor[0], -value.anchor[1]], rotation: -value.rotation } as PhysicalPlanPrimitive
@@ -35,7 +35,7 @@ const primitive = (value: PhysicalPlanPrimitive): PhysicalPlanPrimitive => {
 /** Authored plan coordinates may increase down a sheet. Delivery is ALWAYS
  * right-handed local east/north/up. This is a physical frame transformation,
  * performed once, not a reflected camera or a renderer special case. */
-export const normalizePhysicalDraftingScene = (scene: PackPhysicalScene, northAxis: 'positive-y' | 'negative-y'): PackPhysicalScene => northAxis === 'positive-y' ? scene : ({ ...scene,
+export const normalizePhysicalDraftingScene = (scene: PluginPhysicalScene, northAxis: 'positive-y' | 'negative-y'): PluginPhysicalScene => northAxis === 'positive-y' ? scene : ({ ...scene,
   bounds: bounds(scene.bounds), objects: scene.objects.map(object),
   ...(scene.scopes ? { scopes: scene.scopes.map(scope => ({ ...scope, bounds: bounds(scope.bounds), ...(scope.inspectionView ? { inspectionView: inspectionView(scope.inspectionView) } : {}), ...(scope.levelInspectionViews ? { levelInspectionViews: scope.levelInspectionViews.map(value => ({ ...value, view: inspectionView(value.view) })) } : {}) })) } : {}),
   ...(scene.planAnnotations ? { planAnnotations: scene.planAnnotations.map(annotation) } : {}),

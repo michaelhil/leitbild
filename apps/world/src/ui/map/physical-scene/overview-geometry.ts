@@ -1,10 +1,10 @@
 import type { PhysicalMesh } from './geometry.ts'
 import earcut from 'earcut'
-import type { PackPhysicalScene, PackPhysicalSceneDescriptor, PhysicalSceneObject } from '../../../core/packs/scene.ts'
+import type { PluginPhysicalScene, PluginPhysicalSceneDescriptor, PhysicalSceneObject } from '../../../core/plugins/scene.ts'
 import { physicalScopeMembers } from './scopes.ts'
 
 /** Source-authored context shared by the dedicated host; it invents no equipment. */
-export const createPhysicalOverviewScene = (descriptor: PackPhysicalSceneDescriptor): PackPhysicalScene => {
+export const createPhysicalOverviewScene = (descriptor: PluginPhysicalSceneDescriptor): PluginPhysicalScene => {
   const objects: PhysicalSceneObject[] = (descriptor.overviewFootprints ?? []).map(footprint => {
     const ring = footprint.ring.slice(0, -1), positions: number[] = [], feature: number[] = []
     const top = footprint.base + footprint.height, triangles = earcut(ring.flat(), undefined, 2)
@@ -20,7 +20,7 @@ export const createPhysicalOverviewScene = (descriptor: PackPhysicalSceneDescrip
 }
 
 /** A focused building keeps its siblings as context without covering its own interior. */
-export const physicalOverviewContextMeshes = (descriptor: PackPhysicalSceneDescriptor, meshes: ReadonlyArray<PhysicalMesh>, scopeId: string): ReadonlyArray<PhysicalMesh> => {
+export const physicalOverviewContextMeshes = (descriptor: PluginPhysicalSceneDescriptor, meshes: ReadonlyArray<PhysicalMesh>, scopeId: string): ReadonlyArray<PhysicalMesh> => {
   const scopes = new Map((descriptor.scopes ?? []).map(scope => [scope.id, scope]))
   if (scopes.get(scopeId)?.kind === 'area') {
     const members = physicalScopeMembers(descriptor.scopes ?? [], scopeId)

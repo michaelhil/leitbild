@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { objectIdSchema, type PackId } from '../src/core/model/index.ts'
-import type { PackRuntimeQuery } from '../src/simulation/protocol.ts'
+import { objectIdSchema, type PluginId } from '../src/core/model/index.ts'
+import type { PluginRuntimeQuery } from '../src/simulation/protocol.ts'
 import {
   answerProcessPlantQuery,
   assemblePwrReferencePlantGraph,
@@ -16,7 +16,7 @@ import {
   processPlantDefinitionCatalog,
   processPlantPwrReferenceAutomationRef,
   processPlantPwrReferenceModelRef,
-  processPlantUnitPackDataSchema,
+  processPlantUnitPluginDataSchema,
   variablePathSchema,
   type PlantGraphSpec,
 } from '../src/packs/process-plant/index.ts'
@@ -274,7 +274,7 @@ describe('process plant discovery', () => {
   })
 
   test('answers catalog discovery without exposing implementation source files', () => {
-    const request: PackRuntimeQuery = {
+    const request: PluginRuntimeQuery = {
       capabilityId: 'world.process-plant.catalog.list',
       input: {},
     }
@@ -289,7 +289,7 @@ describe('process plant discovery', () => {
 
   test('links Plant specification components to their behavior and calculation source', () => {
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'source-inspection' }))
-    const request: PackRuntimeQuery = {
+    const request: PluginRuntimeQuery = {
       capabilityId: 'world.process-plant.artifact.read',
       input: { plantId: plant.id, artifact: 'authored-spec', mode: 'full' },
     }
@@ -324,7 +324,7 @@ describe('process plant discovery', () => {
 
   test('validates procedure tags in one tolerant query', () => {
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'procedure-tags' }))
-    const request: PackRuntimeQuery = {
+    const request: PluginRuntimeQuery = {
       capabilityId: 'world.process-plant.procedure-tags.validate',
       input: {
         plantId: plant.id,
@@ -423,8 +423,8 @@ describe('process plant discovery', () => {
 })
 
 describe('built-in process plant scenes', () => {
-  test('compile Plants directly from scene Items with no Pack configuration shadow', () => {
-    const builtIns = scenes.filter(scene => scene.packs.includes('process-plant' as PackId))
+  test('compile Plants directly from scene Items with no plugin configuration shadow', () => {
+    const builtIns = scenes.filter(scene => scene.plugins.includes('process-plant' as PluginId))
     expect(builtIns.map(scene => scene.id).sort()).toEqual([
       'halden-normal-operation',
       'halden-offsite-power-restoration',
@@ -432,11 +432,11 @@ describe('built-in process plant scenes', () => {
     ])
 
     for (const scene of builtIns) {
-      expect(scene.packConfigs['process-plant']).toEqual({})
-      const plants = scene.initialObjects.filter(object => object.packId === 'process-plant')
+      expect(scene.pluginConfigs['process-plant']).toEqual({})
+      const plants = scene.initialObjects.filter(object => object.pluginId === 'process-plant')
       expect(plants.length).toBeGreaterThan(0)
       for (const plant of plants) {
-        const data = processPlantUnitPackDataSchema.parse(plant.packData)
+        const data = processPlantUnitPluginDataSchema.parse(plant.pluginData)
         expect(data.type).toBe('process-plant')
         expect(data.model.ref).toBe(processPlantPwrReferenceModelRef)
         expect(data.automation.ref).toBe(processPlantPwrReferenceAutomationRef)

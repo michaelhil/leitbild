@@ -3,19 +3,19 @@ import type { IdleRuntimeCloseTimer } from '../src/core/scenes/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createSceneRuntimeResolver,type SceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
-import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
-import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import type { PackRuntimeAdapter,PackRuntimeConnectionConfig,PackSceneRuntimeConfig } from '../src/simulation/protocol.ts'
-import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
+import type { PluginRuntimeAdapter,PluginRuntimeConnectionConfig,PluginSceneRuntimeConfig } from '../src/simulation/protocol.ts'
+import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { testScenes } from './fixtures/scenes.ts'
-import { testPacks } from './fixtures/test-packs.ts'
+import { testPlugins } from './fixtures/test-plugins.ts'
 
-export { testPacks }
+export { testPlugins }
 
 export const createTestSceneRuntimeResolver = (): SceneRuntimeResolver => createSceneRuntimeResolver({
-  packs: testPacks,
+  plugins: testPlugins,
 })
 
 export const testSceneAuthoring = () => ({
@@ -24,15 +24,15 @@ export const testSceneAuthoring = () => ({
   idleRuntimeCloseDelayMs: -1,
   preparedScenes: testScenes,
  
-  compileScene: (stored: StoredScene) => compileScene(stored, testPacks, { routing: createDirectRoutingAdapter() }),
+  compileScene: (stored: StoredScene) => compileScene(stored, testPlugins, { routing: createDirectRoutingAdapter() }),
 })
 
-export const createTestPackRuntimeAdapters = (): ReadonlyArray<PackRuntimeAdapter> => {
+export const createTestPluginRuntimeAdapters = (): ReadonlyArray<PluginRuntimeAdapter> => {
   return [
-    createFixturePackRuntimeAdapter(),
-    createLocalWeatherPackRuntimeAdapter(),
-    createLocalProcessPlantPackRuntimeAdapter(),
-    createLocalElectricGridPackRuntimeAdapter(),
+    createFixturePluginRuntimeAdapter(),
+    createLocalWeatherPluginRuntimeAdapter(),
+    createLocalProcessPlantPluginRuntimeAdapter(),
+    createLocalElectricGridPluginRuntimeAdapter(),
   ]
 }
 
@@ -42,15 +42,15 @@ export const testSceneId = (suffix: string): SceneId =>
 export const testRuntimeConnectionConfig = (config: {
   readonly sceneId: SceneId
   readonly runtimeIds: ReadonlyArray<string>
-  readonly initialObjects?: PackSceneRuntimeConfig['initialObjects']
+  readonly initialObjects?: PluginSceneRuntimeConfig['initialObjects']
   readonly runtimeConfig?: unknown
-}): PackRuntimeConnectionConfig => ({
+}): PluginRuntimeConnectionConfig => ({
   sceneId: config.sceneId,
   scene: {
     preparedId: 'scene:test-runtime',
     runtimeIds: config.runtimeIds,
     connections: [],
-    world: { startsAt: '2026-01-01T00:00:00.000Z' as PackSceneRuntimeConfig['world']['startsAt'] },
+    world: { startsAt: '2026-01-01T00:00:00.000Z' as PluginSceneRuntimeConfig['world']['startsAt'] },
     initialObjects: config.initialObjects ?? [],
     runtimeConfig: config.runtimeConfig ?? {},
   },

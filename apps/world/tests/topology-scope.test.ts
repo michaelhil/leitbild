@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { topologyGraphSchema, type TopologyGraph } from '../src/core/observation/topology.ts'
 import { drawingStops, scopeTopology, type TopologyRequest } from '../src/features/displays/topology/scope.ts'
 
-// World's generic topology scope on a graph no pack draws (architecture A5):
+// World's generic topology scope on a graph no plugin draws (architecture A5):
 // a small water works with two laned branches, a two-circuit heat exchanger
 // and a powered pump.
 

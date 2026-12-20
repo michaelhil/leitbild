@@ -4,11 +4,11 @@
 // is whole; what a unit and the plugin itself can be told; and that a person may play a group.
 // All of it is read from its item schemas, its configuration's schema and its commands; nothing is written down twice.
 import { z } from 'zod'
-import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
+import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { commandsOf, thingSchema } from '../../core/scenes/words.ts'
 import { fieldworkCapabilities, fieldworkCommandIds } from './capabilities.ts'
 import { fieldworkConfigShapeSchema, groupSchema, loadClassSchema, taskTemplateSchema, unitTypeSchema } from './config-schema.ts'
-import { fieldworkPackId } from './ids.ts'
+import { fieldworkPluginId } from './ids.ts'
 import { taskItemSchema, unitItemSchema } from './scene.ts'
 import { capabilityFaults } from './unit-capabilities.ts'
 
@@ -19,7 +19,7 @@ export const UNIT = 'dispatch-unit', CALL = 'call', GROUP = 'group', LOAD = 'loa
 /** What a scene says of a kind of thing in the form's own words: its name and label. */
 const NAMED = { id: true, label: true } as const
 /** And of a placed thing: also its plugin, what it is and where it stands. */
-const PLACED = { ...NAMED, pack: true, type: true, position: true } as const
+const PLACED = { ...NAMED, plugin: true, type: true, position: true } as const
 
 /** A unit's own words, as a placed unit says them: its side, the group it answers to, where it returns and the values of
  *  the properties its type declares; and a call's. */
@@ -33,7 +33,7 @@ const callWords = taskItemSchema.omit({ ...PLACED, template: true })
  *  the dispatch library's base offers (lexicon, properties and on-step-lost are tables of this configuration's own form),
  *  and with its own; a call with its template's words and its own; a group and a kind of load with theirs. Units and calls
  *  stand on the map; a unit's type, a call's template and a kind of load are kinds. */
-export const fieldworkPlays: Readonly<Record<string, PackRole>> = {
+export const fieldworkPlays: Readonly<Record<string, PluginRole>> = {
   [UNIT]: { as: 'unit', at: true, settings: unitTypeSchema.omit(NAMED).extend(unitWords.shape), own: unitWords },
   [CALL]: { as: 'task', at: true, settings: taskTemplateSchema.omit(NAMED).extend(callWords.shape), own: callWords },
   [GROUP]: { as: 'group', settings: groupSchema.omit(NAMED) },
@@ -43,13 +43,13 @@ export const fieldworkPlays: Readonly<Record<string, PackRole>> = {
 /** The priorities of calls, the most urgent first, hold for the whole scene. */
 export const fieldworkConditions = fieldworkConfigShapeSchema.pick({ priorities: true })
 
-const commands = commandsOf(fieldworkCapabilities, fieldworkPackId)
+const commands = commandsOf(fieldworkCapabilities, fieldworkPluginId)
 /** Said by an event's add (a unit, a call) and alter (a site), not told. */
-const said = new Set<string>([fieldworkCommandIds.unitCreate, fieldworkCommandIds.taskCreate, fieldworkCommandIds.siteSet].map(id => id.slice(`world.${fieldworkPackId}.`.length)))
+const said = new Set<string>([fieldworkCommandIds.unitCreate, fieldworkCommandIds.taskCreate, fieldworkCommandIds.siteSet].map(id => id.slice(`world.${fieldworkPluginId}.`.length)))
 const unitTells = commands.filter(c => !said.has(c.name) && c.input.includes('unitId')).map(c => c.name)
 
-/** The dispatch plugin's other answers (WorldPack.answers). */
-export const fieldworkAnswers: PackAnswers = {
+/** The dispatch plugin's other answers (WorldPlugin.answers). */
+export const fieldworkAnswers: PluginAnswers = {
   // A unit's capabilities are whole, as the one table judges its settings in force (unit-capabilities.ts).
   whole: (_, set, roles) => {
     const faults = roles.includes(UNIT) ? capabilityFaults(set) : []

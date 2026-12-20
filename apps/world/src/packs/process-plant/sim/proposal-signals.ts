@@ -1,6 +1,6 @@
 import type { SignalId, SceneId } from '../../../core/model/index.ts'
 import { nowIso } from '../../../core/model/index.ts'
-import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
 import { proposalEvent, type ProposalTransition } from '../operations/proposals.ts'
 import { processPlantSimAdapterId, processPlantSimRuntimeId } from './constants.ts'
 
@@ -19,7 +19,7 @@ const severity: Readonly<Record<ProposalTransition['type'], 'info' | 'notice'>> 
   withdrawn: 'info',
 }
 
-export const proposalSignalEvents = (sceneId: SceneId, transitions: ReadonlyArray<ProposalTransition>): ReadonlyArray<PackRuntimeEvent> =>
+export const proposalSignalEvents = (sceneId: SceneId, transitions: ReadonlyArray<ProposalTransition>): ReadonlyArray<PluginRuntimeEvent> =>
   transitions.map(transition => {
     const at = nowIso()
     const event = proposalEvent(transition)

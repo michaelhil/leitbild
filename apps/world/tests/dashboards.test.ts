@@ -18,7 +18,7 @@ import { dashboardsFileSchema } from '../src/features/displays/dashboards/store.
 import { dashboardStateSchema } from '../src/ui/embed/dashboard/dashboard.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { createRoleSceneWorkspaces, roleScenePacks, sidedScene } from './fixtures/role-scenes.ts'
+import { createRoleSceneWorkspaces, roleScenePlugins, sidedScene } from './fixtures/role-scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -58,7 +58,7 @@ const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`,
 const openScene = async () => registry().create({ preparedId: 'open-scene' })
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePacks, [sidedScene(nonce), sidedScene(nonce, { sided: false })]))
+  ({ workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePlugins, [sidedScene(nonce), sidedScene(nonce, { sided: false })]))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
 })
 afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -85,7 +85,7 @@ describe('dashboards (A4)', () => {
     expect(subject.scope).toEqual({ objectId: 'unit-one' })
     expect(JSON.parse(subject.sections[0].view.state).views.map((view: any) => view.kind)).toEqual(['values', 'alerts', 'topology'])
     const units = (await board(scene.id, 'read', { scope: { of: { category: 'units' } } })).body.result
-    expect(units.scope).toEqual({ of: { packId: 'fixture', categoryId: 'units', closed: false } })
+    expect(units.scope).toEqual({ of: { pluginId: 'fixture', categoryId: 'units', closed: false } })
     expect(units.sections.map((section: any) => section.title)).toEqual(['Unit One', 'Unit Two'])
     // A default section's lines name it by its title (R4 §2.6). The Assistant's read names its scope's board as the
     // window alone shows it, its page's scope in its state; a person's page reads no board of its own.
@@ -105,7 +105,7 @@ describe('dashboards (A4)', () => {
     expect(JSON.parse(tasks.sections[0].view.state).views[0]).toMatchObject({ kind: 'collection', of: { categoryId: 'tasks' } })
     // A subject's dashboard is about one object; an unknown scope is refused with the composer's words.
     expect(await board(scene.id, 'read', { scope: { subject: 'unit-one#speed' } })).toMatchObject({ status: 422, body: { error: { code: 'unknown_name' } } })
-    expect((await board(scene.id, 'read', { scope: { subject: 'fixture' } })).body.error.code).toBe('pack_is_not_an_object')
+    expect((await board(scene.id, 'read', { scope: { subject: 'fixture' } })).body.error.code).toBe('plugin_is_not_an_object')
     // Nothing was stored: no file, and none on read.
     expect(await registry().dashboards(scene.id).read()).toEqual({ dashboards: [] })
     await expect(readFile(await fileOf(scene.id), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })
@@ -281,9 +281,9 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     plantsDir = await mkdtemp(join(tmpdir(), 'leitbild-dashboards-'))
     plants = createSceneRegistry({
       dataDir: plantsDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, assembly.packs, { routing: createDirectRoutingAdapter() }),
+      compileScene: stored => compileScene(stored, assembly.plugins, { routing: createDirectRoutingAdapter() }),
       runtimeAdapters: assembly.runtimeAdapters,
-      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
     })
   })
   afterAll(async () => { await plants.shutdown(); await rm(plantsDir, { recursive: true, force: true }) })
@@ -299,7 +299,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     for (const [index, section] of units.sections.entries()) {
       const unit = `halden-${index + 1}`
       const state = JSON.parse(section.view.state)
-      // Its leads as its Pack ranks them each sample, then what its drawing writes on its steam generators.
+      // Its leads as its plugin ranks them each sample, then what its drawing writes on its steam generators.
       expect(state.views[0]).toMatchObject({ kind: 'values', lead: { objectId: unit } })
       // Column by column: each steam generator's level, then each one's pressure.
       expect(state.views[1].refs).toEqual(['levelPercent', 'pressureMPa'].flatMap(reading => ['A', 'B', 'C', 'D'].map(letter => `${unit}#sg${letter}.${reading}`)))

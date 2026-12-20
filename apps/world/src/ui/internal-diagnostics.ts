@@ -1,5 +1,5 @@
 import type { CompiledScene,OperationalObject } from '../core/model/index.ts'
-import type { PackPresentationDiagnosticsSnapshot } from '../core/packs/presentation-composer.ts'
+import type { PluginPresentationDiagnosticsSnapshot } from '../core/plugins/presentation-composer.ts'
 import type { MapPerformanceDiagnosticsSnapshot } from './map-runtime/map-performance-diagnostics.ts'
 import type { MapRuntimeDiagnosticsSnapshot } from './map-runtime/types.ts'
 import type { StartupStep } from './startup.ts'
@@ -51,9 +51,9 @@ export interface InternalDiagnosticsSceneSnapshot {
 
 export interface InternalDiagnosticsCompiledSnapshot {
   readonly id: string | null
-  readonly packs: ReadonlyArray<string>
+  readonly plugins: ReadonlyArray<string>
   readonly objectCount: number
-  readonly objectCountsByPack: Readonly<Record<string, number>>
+  readonly objectCountsByPlugin: Readonly<Record<string, number>>
 }
 
 export interface InternalDiagnosticsMapSnapshot {
@@ -145,7 +145,7 @@ export interface InternalDiagnosticsSnapshot {
   readonly startup: InternalDiagnosticsStartupSnapshot
   readonly scene: InternalDiagnosticsSceneSnapshot
   readonly compiled: InternalDiagnosticsCompiledSnapshot
-  readonly presentation: PackPresentationDiagnosticsSnapshot
+  readonly presentation: PluginPresentationDiagnosticsSnapshot
   readonly map: InternalDiagnosticsMapSnapshot
   readonly performance: InternalDiagnosticsPerformanceSnapshot
 }
@@ -178,12 +178,12 @@ const pushRing = <T>(items: T[], item: T, limit: number): void => {
   if (items.length > limit) items.splice(0, items.length - limit)
 }
 
-const objectCountsByPack = (
+const objectCountsByPlugin = (
   objects: ReadonlyArray<OperationalObject>,
 ): Readonly<Record<string, number>> => {
   const counts: Record<string, number> = {}
   for (const object of objects) {
-    counts[object.packId] = (counts[object.packId] ?? 0) + 1
+    counts[object.pluginId] = (counts[object.pluginId] ?? 0) + 1
   }
   return counts
 }
@@ -193,9 +193,9 @@ export const sceneDiagnosticsFor = (
   objects: ReadonlyArray<OperationalObject>,
 ): InternalDiagnosticsCompiledSnapshot => ({
   id: compiled?.id ?? null,
-  packs: compiled?.packs ?? [],
+  plugins: compiled?.plugins ?? [],
   objectCount: objects.length,
-  objectCountsByPack: objectCountsByPack(objects),
+  objectCountsByPlugin: objectCountsByPlugin(objects),
 })
 
 const memoryDiagnostics = (): InternalDiagnosticsBrowserSnapshot['memory'] => {

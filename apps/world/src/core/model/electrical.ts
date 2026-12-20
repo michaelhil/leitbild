@@ -123,14 +123,14 @@ const electricalPortCarrierSchema = z.object({
 }).passthrough()
 
 export const electricalPortsFromObject = (
-  object: { readonly packData?: unknown },
+  object: { readonly pluginData?: unknown },
 ): ReadonlyArray<ElectricalPortDefinition> => {
-  const parsed = electricalPortCarrierSchema.safeParse(object.packData)
+  const parsed = electricalPortCarrierSchema.safeParse(object.pluginData)
   return parsed.success ? parsed.data.electricalPorts : []
 }
 
 export const electricalPortFromObject = (
-  object: { readonly packData?: unknown },
+  object: { readonly pluginData?: unknown },
   portId: string,
 ): ElectricalPortDefinition | undefined =>
   electricalPortsFromObject(object).find(port => port.id === portId)

@@ -7,10 +7,10 @@ import{physicalSourceDependencyFailure}from'../src/packs/physical-layout/source-
 import{physicalLayoutDependencyFacts,physicalLayoutDependencyFailure}from'../src/packs/physical-layout/dependencies.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import{processPlantPack}from'../src/packs/process-plant/pack.ts'
-import{electricGridPack}from'../src/packs/electric-grid/pack.ts'
-import{weatherPack}from'../src/packs/weather/pack.ts'
-import{physicalLayoutPack}from'../src/packs/physical-layout/pack.ts'
+import{processPlantPlugin}from'../src/packs/process-plant/plugin.ts'
+import{electricGridPlugin}from'../src/packs/electric-grid/plugin.ts'
+import{weatherPlugin}from'../src/packs/weather/plugin.ts'
+import{physicalLayoutPlugin}from'../src/packs/physical-layout/plugin.ts'
 import{createDirectRoutingAdapter}from'../src/routing/direct-adapter.ts'
 const hash=(value:unknown)=>createHash('sha256').update(canonicalPhysicalJson(value)).digest('hex')
 test('unit-only physical edits cannot silently repin campus geometry derived from the previous source',async()=>{
@@ -27,7 +27,7 @@ test('unit-only physical edits cannot silently repin campus geometry derived fro
  expect(physicalSourceDependencyFailure(witnesses,current.map(member=>({...member,physicalSourceDigest:hash(physicalSourceFacts(presentation.source))})))).toBeNull()
 },30_000)
 test('runtime refuses a stale source witness even when a caller repins the campus physical dependency to match a new unit',async()=>{
- const result=await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()}),layouts=result.initialObjects.filter(object=>object.packId==='physical-layout').map(object=>({object,data:physicalLayoutDataSchema.parse(structuredClone(object.packData))})),campus=layouts.find(layout=>layout.data.design.id==='pwr-campus')!,member=campus.data.relatedMembers[0]!,unit=layouts.find(layout=>layout.data.owner.objectId===member.objectId)!
+ const result=await compileScene(builtinScene('halden-normal-operation'),[processPlantPlugin,electricGridPlugin,weatherPlugin,physicalLayoutPlugin],{routing:createDirectRoutingAdapter()}),layouts=result.initialObjects.filter(object=>object.pluginId==='physical-layout').map(object=>({object,data:physicalLayoutDataSchema.parse(structuredClone(object.pluginData))})),campus=layouts.find(layout=>layout.data.design.id==='pwr-campus')!,member=campus.data.relatedMembers[0]!,unit=layouts.find(layout=>layout.data.owner.objectId===member.objectId)!
  expect(physicalLayoutDependencyFailure(physicalLayoutDependencyFacts(campus.data),layouts.map(layout=>({object:layout.object,data:physicalLayoutDependencyFacts(layout.data)})))).toBeNull()
  unit.data.physicalApplicability.sourceDigest='f'.repeat(64);unit.data.physicalApplicability.digest='e'.repeat(64);member.physicalLayout!.physical.digest=unit.data.physicalApplicability.digest
  expect(physicalLayoutDependencyFailure(physicalLayoutDependencyFacts(campus.data),layouts.map(layout=>({object:layout.object,data:physicalLayoutDependencyFacts(layout.data)})))).toContain('Derived physical source dependency mismatch')

@@ -22,7 +22,7 @@ import type {
 import { recordingSeriesIdFor } from '../../core/model/index.ts'
 import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
 import { activeWorkspaceId, workspaceApiPath } from '../workspace-context.ts'
-import type { PackProcedureContribution } from '../../core/packs/protocol.ts'
+import type { PluginProcedureContribution } from '../../core/plugins/protocol.ts'
 import { procedureChecksViewSchema, type ProcedureChecksView } from '../../features/procedures/checks-view.ts'
 import {
   createProcedureObservationPort,
@@ -30,10 +30,10 @@ import {
   type ProcedureObservationPort,
   type ProcedureTagValidation,
   type ProcedureTagValue,
-} from '../../features/procedures/pack-observations.ts'
+} from '../../features/procedures/plugin-observations.ts'
 
 // The observation wire types live with their parsers, shared with World's own procedure reads.
-export type { ProcedureCsfEvaluation, ProcedureCsfSignalRead, ProcedureCsfStatus, ProcedureTagValidation, ProcedureTagValue } from '../../features/procedures/pack-observations.ts'
+export type { ProcedureCsfEvaluation, ProcedureCsfSignalRead, ProcedureCsfStatus, ProcedureTagValidation, ProcedureTagValue } from '../../features/procedures/plugin-observations.ts'
 
 export interface ProcedureRunsResponse {
   readonly runs: ReadonlyArray<ProcedureRunState>
@@ -269,7 +269,7 @@ export const resetProcedureRun = async (
 const observationPort = (
   sceneId: SceneId,
   scopeId: string,
-  provider: PackProcedureContribution,
+  provider: PluginProcedureContribution,
 ): ProcedureObservationPort => createProcedureObservationPort({
   scopeId,
   provider,
@@ -280,7 +280,7 @@ export const validateProcedureTags = async (
   sceneId: SceneId,
   scopeId: string,
   tags: ReadonlyArray<ProcedureTag>,
-  provider: PackProcedureContribution,
+  provider: PluginProcedureContribution,
 ): Promise<ReadonlyMap<string, ProcedureTagValidation>> =>
   await observationPort(sceneId, scopeId, provider).validateTags(tags)
 
@@ -288,7 +288,7 @@ export const readProcedureTagValue = async (
   sceneId: SceneId,
   scopeId: string,
   tag: ProcedureTag,
-  provider: PackProcedureContribution,
+  provider: PluginProcedureContribution,
 ): Promise<ProcedureTagValue> =>
   await observationPort(sceneId, scopeId, provider).readTag(tag)
 
@@ -296,6 +296,6 @@ export const evaluateProcedureCsfs = async (
   sceneId: SceneId,
   scopeId: string,
   csfs: ReadonlyArray<string>,
-  provider: PackProcedureContribution,
+  provider: PluginProcedureContribution,
 ): Promise<ReadonlyMap<string, ProcedureCsfEvaluation>> =>
   await observationPort(sceneId, scopeId, provider).evaluateCsfs(csfs)

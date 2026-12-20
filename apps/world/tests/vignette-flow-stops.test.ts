@@ -175,7 +175,7 @@ describe('a power stop says the state of the equipment it names (the old mimic-s
   test('an auxiliary pipe keeps its existing clear direction mark using its actual smaller crossing gap', () => {
     const points = [[0, 0], [100, 0], [100, 24]] as const, gaps = [[52, 0]] as const
     const section: Topology = {
-      kind: 'topology', rows: 6, objectId: 'gap', packId: 'fixture', family: 'flow',
+      kind: 'topology', rows: 6, objectId: 'gap', pluginId: 'fixture', family: 'flow',
       nodes: [{ id: 'from', class: 'boundary', label: 'From', bindings: [] }, { id: 'to', class: 'stop', label: 'To', bindings: [] }],
       edges: [{ id: 'p', mediumKind: 'fluid', auxiliary: true, bindings: [{ role: 'flow', ref: 'gap#flow', quantity: 'flow', unit: 'kg/s' }] }],
       layout: { family: 'flow', unit: 'grid', width: 6, height: 4, crossings: 1, hash: 'auxiliary-gap', nodes: [
@@ -191,7 +191,7 @@ describe('a power stop says the state of the equipment it names (the old mimic-s
 
   test('an existing clear final silhouette connection does not extend the stop because its raw route was too short', () => {
     const section: Topology = {
-      kind: 'topology', rows: 6, objectId: 'silhouette', packId: 'fixture', family: 'flow',
+      kind: 'topology', rows: 6, objectId: 'silhouette', pluginId: 'fixture', family: 'flow',
       nodes: [{ id: 'from', class: 'stop', label: 'From', bindings: [] }, { id: 'to', class: 'transfer', label: 'Exchanger', bindings: [] }],
       edges: [{ id: 'p', mediumKind: 'fluid', bindings: [{ role: 'flow', ref: 'silhouette#flow', quantity: 'flow', unit: 'kg/s' }] }],
       layout: { family: 'flow', unit: 'grid', width: 5, height: 3, crossings: 0, hash: 'silhouette-straight', nodes: [

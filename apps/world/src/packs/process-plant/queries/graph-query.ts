@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { idSchema, matchesLiteralSearch, objectIdSchema, type ObjectId, type OperationalObject } from '../../../core/model/index.ts'
-import type { PackRuntimeQuery } from '../../../simulation/protocol.ts'
+import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import type { CompiledPlantGraph, ComponentId } from '../graph/index.ts'
 import { plantGraphToMermaid } from '../graph/index.ts'
 import { processPlantComponentBehaviorSourcePathByKind } from '../runtime/behaviors/index.ts'
@@ -70,7 +70,7 @@ const componentSourceImportCache = new Map<string, ReadonlyArray<ComponentSource
 const sourceUrlFor = (sourcePath: string): URL => {
   const url = new URL(sourcePath, sourceRoot)
   if (!url.href.startsWith(processPlantSourceRoot.href)) {
-    throw new Error(`process plant source path leaves the Pack boundary: ${sourcePath}`)
+    throw new Error(`process plant source path leaves the plugin boundary: ${sourcePath}`)
   }
   return url
 }
@@ -269,7 +269,7 @@ const fullArtifactView = (
   }
 }
 
-const artifactCoverage = 'Implementation coverage is component behavior source files and their direct named imports inside the process-plant Pack, not the complete Pack, application, integration, or controller implementation. Absence from this bundle does not establish absence from the model. Component selection returns one exact authored component, not its surrounding configuration. Source links use zero-based targetLineIndex; source reads use one-based startLine.'
+const artifactCoverage = 'Implementation coverage is component behavior source files and their direct named imports inside the process-plant plugin, not the complete plugin, application, integration, or controller implementation. Absence from this bundle does not establish absence from the model. Component selection returns one exact authored component, not its surrounding configuration. Source links use zero-based targetLineIndex; source reads use one-based startLine.'
 
 // Keep original line endings so concatenating pinned pages reproduces the file exactly.
 const sourceLines = (content: string): string[] => content.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? []
@@ -329,7 +329,7 @@ const artifactView = (system: ProcessPlantRuntimeInstance, input: z.infer<typeof
 }
 
 export const answerProcessPlantGraphQuery = (config: {
-  readonly request: PackRuntimeQuery
+  readonly request: PluginRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   readonly objects: ReadonlyMap<ObjectId, Pick<OperationalObject, 'id' | 'label'>>
 }): unknown | undefined => {

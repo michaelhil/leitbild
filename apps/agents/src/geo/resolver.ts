@@ -19,12 +19,12 @@ export type SourceFn = (query: string, category: GeoCategory) => Promise<GeoFeat
 export interface ResolverOptions {
   readonly sources?: ReadonlyArray<{ readonly name: GeoSource; readonly fn: SourceFn }>
   readonly cacheUpstream?: boolean    // default true: write upstream hits back to local
-  // Room-aware filter. When provided, pack-sourced features are gated by
-  // this set: a feature with `properties.source === 'pack'` is only
-  // visible if its `properties.pack` is in `activePacks`. Non-pack sources
+  // Room-aware filter. When provided, plugin-sourced features are gated by
+  // this set: a feature with `properties.source === 'plugin'` is only
+  // visible if its `properties.plugin` is in `activePlugins`. Non-plugin sources
   // (local, discovered) are unaffected. Without this option, behavior is
-  // unchanged from pre-pack-scoping (every pack feature is visible).
-  readonly activePacks?: ReadonlySet<string>
+  // unchanged from pre-plugin-scoping (every plugin feature is visible).
+  readonly activePlugins?: ReadonlySet<string>
 }
 
 // The local cascade source includes unverified entries — those are upstream
@@ -34,16 +34,16 @@ export interface ResolverOptions {
 // in its result so callers can see "this came from the cache" without us
 // having to hide unverified data from the resolver itself.
 //
-// activePacks is captured by the closure so the per-resolver source list
+// activePlugins is captured by the closure so the per-resolver source list
 // stays the same shape; the filter applies post-lookup if a hit is from a
-// pack the room hasn't activated.
-const buildLocalSource = (activePacks?: ReadonlySet<string>): SourceFn => async (query, category) => {
+// plugin the room hasn't activated.
+const buildLocalSource = (activePlugins?: ReadonlySet<string>): SourceFn => async (query, category) => {
   const hit = await lookupInCategory(category, query, { includeUnverified: true })
   if (!hit) return null
-  if (!activePacks) return hit
-  if (hit.properties.source !== 'pack') return hit
-  const ns = hit.properties.pack
-  if (ns && activePacks.has(ns)) return hit
+  if (!activePlugins) return hit
+  if (hit.properties.source !== 'plugin') return hit
+  const ns = hit.properties.plugin
+  if (ns && activePlugins.has(ns)) return hit
   return null
 }
 
@@ -59,7 +59,7 @@ export const resolveLocation = async (
   // activation sets. Cheap (4 fn allocations); avoids leaking room
   // context into module-level state.
   const sources = opts.sources ?? [
-    { name: 'local'     as GeoSource, fn: buildLocalSource(opts.activePacks) },
+    { name: 'local'     as GeoSource, fn: buildLocalSource(opts.activePlugins) },
     { name: 'overpass'  as GeoSource, fn: lookupOverpass },
     { name: 'nominatim' as GeoSource, fn: lookupNominatim },
   ]

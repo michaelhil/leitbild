@@ -42,7 +42,7 @@ export const geodataRoutes: RouteEntry[] = [
           verified: stats.verified,
           unverified: stats.unverified,
           local: stats.local,
-          pack: stats.pack,
+          plugin: stats.plugin,
         }
       }))
       return json({ categories: rows })

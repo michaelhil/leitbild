@@ -130,7 +130,7 @@ const topologyView = async (scene: ComposeScene, view: Extract<View, { kind: 'to
       const ids = names.map(name => pool.find(entry => entry.id === name || entry.names.some(label => same(label, name)))?.id)
       const missing = names.find((_, index) => ids[index] === undefined)
       return missing === undefined ? ids as string[] : { path: `${path}.${key}`, code: 'unknown_name', message: `"${missing}" is not one of ${graph.objectId}'s ${key}`,
-        didYouMean: [{ pack: scene.objects.find(object => object.id === graph.objectId)!.packId, suggestions: pool.slice(0, 3).map(entry => entry.names[0]!) }] }
+        didYouMean: [{ plugin: scene.objects.find(object => object.id === graph.objectId)!.pluginId, suggestions: pool.slice(0, 3).map(entry => entry.names[0]!) }] }
     }
     const parts = [await nodes(view.from, 'from'), await nodes(view.to, 'to'), await nodes(view.around, 'around'), pick(view.media, 'media'), pick(view.groups, 'groups')]
     const issue = parts.find(isIssue)
@@ -275,7 +275,7 @@ const finish = async (scene: ComposeScene, title: string, by: 'assistant' | unde
     else { dropped += pressing.length; countAdjustment(adjusted, { kind: 'layout', text: `${pressing.length} alerts at caution or above not shown` }) }
   }
   // Completion: the lead, the shortest time to act among the subjects' lead values, in the first values or trend view;
-  // a lead request leads as its Pack ranks each sample, so a vignette holding one is not completed.
+  // a lead request leads as its plugin ranks each sample, so a vignette holding one is not completed.
   const requested = views.some(view => view.kind === 'values' && view.lead !== undefined)
   const leads = requested ? [] : (await Promise.all(subjects.flatMap(subject => subject.kind === 'object' && subject.observed ? [leadRefs(scene, subject.objectId)] : []))).flat()
   const shown = views.flatMap(view => view.kind === 'values' || view.kind === 'trend' ? view.refs ?? [] : [])
@@ -562,7 +562,7 @@ const cardOf = async (scene: ComposeScene, state: VignetteState, kept: Kept, fit
     ...state.views.flatMap(view => {
       if (view.kind === 'entity' || view.kind === 'collection') {
         const { rows, more } = entityRows(scene, view)
-        const category = view.kind === 'collection' ? scene.packs.find(pack => pack.descriptor.id === view.of.packId)?.presentation.categories.find(entry => entry.id === view.of.categoryId)?.label : undefined
+        const category = view.kind === 'collection' ? scene.plugins.find(plugin => plugin.descriptor.id === view.of.pluginId)?.presentation.categories.find(entry => entry.id === view.of.categoryId)?.label : undefined
         left(more, rows.length + more, category ?? 'objects')
         return rows.map(entityItem)
       }
@@ -616,7 +616,7 @@ export const composeDefault = async (scene: ComposeScene, name: string | Extract
 }
 
 /**
- * An object's leads as a dashboard shows them (A4): what its Pack leads with each sample, then each list of `parts`
+ * An object's leads as a dashboard shows them (A4): what its plugin leads with each sample, then each list of `parts`
  * (its parts' readings) as values, named so they lead its card, framed as a window frames a default; no alerts view, as
  * the dashboard's run frame shows them.
  */
@@ -645,7 +645,7 @@ const chipsOf = async (scene: ComposeScene, subjects: ReadonlyArray<Subject>): P
 
 /** A default's title from what is declared or presented: never a word World adds. */
 const titleOf = async (scene: ComposeScene, subject: Subject): Promise<string> => {
-  if (subject.kind === 'collection') return scene.packs.find(pack => pack.descriptor.id === subject.of.packId)!.presentation.categories.find(category => category.id === subject.of.categoryId)!.label
+  if (subject.kind === 'collection') return scene.plugins.find(plugin => plugin.descriptor.id === subject.of.pluginId)!.presentation.categories.find(category => category.id === subject.of.categoryId)!.label
   if (subject.kind === 'connection') return [subject.connection.system.objectId, subject.connection.network.objectId].map(id => visibleObject(scene, id)?.label ?? id).join(' – ')
   const object = visibleObject(scene, subject.objectId)!
   if (subject.kind === 'observable') return (await declaredRefs(scene, [subject.ref])).get(subject.ref)?.observable.label ?? object.label

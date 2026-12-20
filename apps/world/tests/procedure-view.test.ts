@@ -56,7 +56,7 @@ test('advisory details show the actual receiving flow and protection indications
   ])
 })
 
-test('observation labels use declared evidence qualification, not Pack names or an automatic safety claim', () => {
+test('observation labels use declared evidence qualification, not plugin names or an automatic safety claim', () => {
   expect(procedureObservationLabel({ basis: { qualification: 'authored-comparison' }, status: 'satisfied' })).toBe('Model comparison')
   expect(procedureObservationLabel({ status: 'satisfied' })).toBe('Read-only observation')
   expect(procedureObservationLabel({ basis: null, status: 'unknown' })).toBe('Read-only observation')

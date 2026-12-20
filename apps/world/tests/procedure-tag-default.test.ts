@@ -20,7 +20,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // T39 P4, re-baselined at the swap and again in R2 (plan v5 W3.1, D-E): a clicked procedure tag opens World's default
-// display of the element its Pack declares the tag measured on (displays/default for <unit>#<element>), composed as
+// display of the element its plugin declares the tag measured on (displays/default for <unit>#<element>), composed as
 // the person reads it: the equipment, its lead values, trend, own alerts and drawing, never the demand's own default.
 // On four-loop Halden Unit 2, the eight tags T01 recorded: each tag the unit's model holds opens its equipment; one it
 // lacks says so before anything is composed. The reactor trip breaker joins no line the Plant draws: no drawing.
@@ -38,9 +38,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-tag-default-'))
   registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }), idleRuntimeCloseTimer: () => () => {},
   })
   const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })

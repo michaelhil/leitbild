@@ -14,7 +14,7 @@ export const processPlantOperatingPointSelectionSchema = z.object({
 export type ProcessPlantOperatingPointSelection = z.infer<typeof processPlantOperatingPointSelectionSchema>
 
 /** What a plant of a scene sets otherwise of the operating point it starts at (its setting `start-overrides`): the
- *  selection's words but the operating point it is, which is its setting `start` (pack.ts). */
+ *  selection's words but the operating point it is, which is its setting `start` (plugin.ts). */
 export const processPlantStartOverridesSchema = processPlantOperatingPointSelectionSchema.omit({ ref: true })
 
 /** Where a plant's cooling water comes from. */
@@ -35,5 +35,5 @@ export const processPlantDefinitionSchema = z.object({
 }).strict()
 export type ProcessPlantDefinition = z.infer<typeof processPlantDefinitionSchema>
 
-/** Process Plants are authored as scene Items. Pack config is intentionally empty. */
-export const processPlantPackConfigSchema = z.object({}).strict()
+/** Process Plants are authored as scene Items. Plugin config is intentionally empty. */
+export const processPlantPluginConfigSchema = z.object({}).strict()

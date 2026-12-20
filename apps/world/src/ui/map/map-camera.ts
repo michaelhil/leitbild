@@ -25,7 +25,7 @@ export const cameraInteractionDebug = (current: MapLibreMap | null): string => {
     .join(' ')
 }
 
-/** Camera gestures a Pack may switch off; every other gesture is always on. */
+/** Camera gestures a plugin may switch off; every other gesture is always on. */
 export interface CameraInteraction {
   readonly doubleClickZoom: boolean
   readonly keyboard: boolean

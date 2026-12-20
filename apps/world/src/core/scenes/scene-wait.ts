@@ -6,7 +6,7 @@ import {
 
 // Waiting in a caller's turn for a named change in a scene: a durable
 // event, an amount of plant time, or someone else taking over a procedure run
-// the caller drives. Generic over the journal; it interprets no Pack's events.
+// the caller drives. Generic over the journal; it interprets no plugin's events.
 
 export const sceneWaitMaxMs = 20_000
 const maxReturnedEvents = 10

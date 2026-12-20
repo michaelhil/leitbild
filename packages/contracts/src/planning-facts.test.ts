@@ -22,9 +22,9 @@ describe('World planning facts contract', () => {
     for (const basis of ['observation', 'estimate', '']) expect(planningFactSchema.safeParse({ ...fact, basis }).success).toBe(false)
   })
 
-  test('a locator starts with its owning Pack segment', () => {
+  test('a locator starts with its owning plugin segment', () => {
     expect(planningLocatorSchema.parse('process-plant/train-a/serviceWaterPumpA')).toBe('process-plant/train-a/serviceWaterPumpA')
-    for (const locator of ['serviceWaterPumpA', '/unit/truck-1', 'Fieldwork/unit/truck-1', 'truck-1', '1pack/x']) {
+    for (const locator of ['serviceWaterPumpA', '/unit/truck-1', 'Fieldwork/unit/truck-1', 'truck-1', '1plugin/x']) {
       expect(planningLocatorSchema.safeParse(locator).success).toBe(false)
     }
     expect(planningSubjectSchema.safeParse({ locator: 'truck-1', label: 'Truck 1', kind: 'unit', facts: [] }).success).toBe(false)

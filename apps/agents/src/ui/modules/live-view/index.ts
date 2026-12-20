@@ -103,7 +103,7 @@ const settleChip = async (host: HTMLElement, roomId: string, turnId: string, bod
     return
   }
   const listing = viewListingOf(parsed.fence, resolution.envelope)
-  // A vignette's chip shows its card; a display that returned none (a Pack's own) keeps the plain chip.
+  // A vignette's chip shows its card; a display that returned none (a plugin's own) keeps the plain chip.
   const read = await turnCards(roomId, turnId)
   const entry = read.kind === 'cards' ? read.cards.find(candidate => candidate.viewRef === viewRefFor(parsed.fence.ref.callId, parsed.fence.ref.key)) : undefined
   // The lines the answer cites lead its card; an answer that proposed an operation reviews it first (its proposal card).

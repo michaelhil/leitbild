@@ -1,5 +1,5 @@
 import { createPlanWriter, planStyles as S, type Membership, type V2 } from './primitives.ts'
-import type { PhysicalPlanPrimitive } from '../../../../core/packs/plan-drawing.ts'
+import type { PhysicalPlanPrimitive } from '../../../../core/plugins/plan-drawing.ts'
 import type { Foundation } from './foundation.ts'
 
 /** Reusable plan symbols, derived from each occurrence's dimensions. These are

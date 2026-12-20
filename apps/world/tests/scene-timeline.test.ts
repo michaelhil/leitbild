@@ -8,7 +8,7 @@ describe('scene timeline model', () => {
   test('validates timed scene cues and declarative actions', () => {
     const parsed = compiledSceneSchema.parse(responseScene)
 
-    expect(parsed.packs).toEqual(['fixture', 'weather'])
+    expect(parsed.plugins).toEqual(['fixture', 'weather'])
     expect(parsed.initialObjects.some(object => object.id === 'charlie')).toBe(true)
     expect(parsed.timeline?.cues.map(cue => cue.id)).toContain('task-delta-created')
     expect(parsed.timeline?.cues.some(cue =>

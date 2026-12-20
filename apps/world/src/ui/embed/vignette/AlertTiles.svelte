@@ -9,7 +9,7 @@
   import '@oicl/openbridge-webcomponents/dist/components/badge/badge.js'
 
   // An alert list's tiles (plan v5 W2.2): one OpenBridge
-  // obc-alert-subsystem-counter per category its Pack declares, all of them,
+  // obc-alert-subsystem-counter per category its plugin declares, all of them,
   // in their order (else per object or subject group), each with one obc-badge:
   // its news counted, lit by the worst of them, never by what is expected; a
   // tile with only expected, standing or advisory alerts counts them in a

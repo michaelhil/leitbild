@@ -12,7 +12,7 @@ import { sceneFileText } from '../src/core/scenes/form.ts'
 import { sceneDigest, storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
 import { builtinScene, builtinScenes, worldForm } from '../src/scenes/definitions.ts'
-import { testPacks } from './fixtures/test-packs.ts'
+import { testPlugins } from './fixtures/test-plugins.ts'
 import { sceneOf } from './fixtures/scene.ts'
 
 const folder = join(import.meta.dir, '../src/scenes')
@@ -84,8 +84,8 @@ describe('the stored scene', () => {
 
 describe('a thing has one player', () => {
   test('two plugins that would play one thing are refused with a sentence naming both', () => {
-    const fixture = formGiven(testPacks), other = { id: 'other', plays: { 'fixture-unit': { as: 'unit' } } }
-    const given = { ...fixture, plugins: [...fixture.plugins, other] }
+    const fixture = formGiven(testPlugins), other = { id: 'other', plays: { 'fixture-unit': { as: 'unit' } } }
+    const given = { ...fixture, formPlugins: [...fixture.formPlugins, other] }
     const { arranged } = sceneOf({ id: 'players', parts: { 'unit-a': { is: 'fixture-unit', label: 'A', at: { lon: 11, lat: 59 }, set: { speedMps: 5 } } } })
     // The package's sentence (player), said where the scene names the thing.
     expect(() => sceneCast(arranged, given)).toThrow('parts.unit-a: fixture-unit: fixture plays fixture-unit, other plays fixture-unit; a thing has one player')

@@ -12,7 +12,7 @@
 // 1. RoomDirectory prompt + agent persona
 // 2. Skills (from getSkills, skill-store) — may be empty
 // 3. Active script context (from getScriptContext) — only when in a running script
-// 4. Wiki bindings + pack-owned context — empty when none active
+// 4. Wiki bindings + plugin-owned context — empty when none active
 // 5. Room participant profiles + room running summary
 // Each source can return empty; the assembled prompt skips empty sections.
 // Token budgeting is a single pass at the end (contextTokenBudget).
@@ -169,8 +169,8 @@ export interface BuildContextDeps {
   readonly responseFormat?: string
   readonly history: AgentHistory
   // Per-room skills section. Implementation looks up the room by id and
-  // filters Pack-owned skills by scope ∩ room.activePacks; authored skills
-  // have no Pack owner and remain available independently.
+  // filters plugin-owned skills by scope ∩ room.activePlugins; authored skills
+  // have no plugin owner and remain available independently.
   readonly getSkills?: (roomId: string) => string
   // Returns the per-room wikis catalog text (index.md + scope.md per bound
   // wiki), or '' when nothing is bound. Section gated by IncludePrompts.wikis.

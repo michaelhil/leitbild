@@ -1,6 +1,6 @@
 import type { ObjectId, OperationalObject } from '../core/model/index.ts'
-import type { PackCreateObjectType, PackTargetContext } from '../core/packs/protocol.ts'
-import type { ActivePackViews } from '../core/packs/active-views.ts'
+import type { PluginCreateObjectType, PluginTargetContext } from '../core/plugins/protocol.ts'
+import type { ActivePluginViews } from '../core/plugins/active-views.ts'
 import type { IconName } from './icons.ts'
 import { isIconName } from './icons.ts'
 import type { CategoryRow } from './types.ts'
@@ -13,10 +13,10 @@ export interface PlacementCursor {
 export const selectedControllerObjectFor = (
   objects: ReadonlyArray<OperationalObject>,
   selectedControllerId: ObjectId | null,
-  pack: ActivePackViews,
-  context: PackTargetContext,
+  plugin: ActivePluginViews,
+  context: PluginTargetContext,
 ): OperationalObject | null =>
-  objects.find(object => object.id === selectedControllerId && pack.targeting?.isController(object, context) === true) ?? null
+  objects.find(object => object.id === selectedControllerId && plugin.targeting?.isController(object, context) === true) ?? null
 
 const compareOperationalObjectsForRail = (left: OperationalObject, right: OperationalObject): number => {
   const labelComparison = left.label.localeCompare(right.label, undefined, { numeric: true, sensitivity: 'base' })
@@ -26,28 +26,28 @@ const compareOperationalObjectsForRail = (left: OperationalObject, right: Operat
 
 export const categoryRowsFor = (
   objects: ReadonlyArray<OperationalObject>,
-  pack: ActivePackViews,
+  plugin: ActivePluginViews,
 ): ReadonlyArray<CategoryRow> => {
-  const objectsByPackId = new Map<string, OperationalObject[]>()
+  const objectsByPluginId = new Map<string, OperationalObject[]>()
   const objectsByCategoryId = new Map<string, OperationalObject[]>()
   for (const object of objects) {
-    const packObjects = objectsByPackId.get(object.packId) ?? []
-    packObjects.push(object)
-    objectsByPackId.set(object.packId, packObjects)
+    const pluginObjects = objectsByPluginId.get(object.pluginId) ?? []
+    pluginObjects.push(object)
+    objectsByPluginId.set(object.pluginId, pluginObjects)
   }
-  const objectsForPack = (packId: string): ReadonlyArray<OperationalObject> => objectsByPackId.get(packId) ?? []
+  const objectsForPlugin = (pluginId: string): ReadonlyArray<OperationalObject> => objectsByPluginId.get(pluginId) ?? []
   for (const object of objects) {
-    const categoryId = pack.packForObject(object).presentation.presentObject(object, {
+    const categoryId = plugin.pluginForObject(object).presentation.presentObject(object, {
       objects,
-      objectsForPack,
+      objectsForPlugin,
       tier: 'summary',
     }).categoryId
     const categoryObjects = objectsByCategoryId.get(categoryId) ?? []
     categoryObjects.push(object)
     objectsByCategoryId.set(categoryId, categoryObjects)
   }
-  return pack.presentation.categories.map(category => {
-    const createType = pack.creation?.createObjectTypes.find(type => type.categoryId === category.id)
+  return plugin.presentation.categories.map(category => {
+    const createType = plugin.creation?.createObjectTypes.find(type => type.categoryId === category.id)
     return {
       category,
       objects: [...(objectsByCategoryId.get(category.id) ?? [])].sort(compareOperationalObjectsForRail),
@@ -57,12 +57,12 @@ export const categoryRowsFor = (
 }
 
 export const placementCursorFor = (
-  placementMode: PackCreateObjectType | null,
-  pack: ActivePackViews,
+  placementMode: PluginCreateObjectType | null,
+  plugin: ActivePluginViews,
 ): PlacementCursor | null => {
   if (!placementMode) return null
   if (!isIconName(placementMode.icon)) {
-    throw new Error(`active Packs requested unknown create cursor icon: ${placementMode.icon}`)
+    throw new Error(`active plugins requested unknown create cursor icon: ${placementMode.icon}`)
   }
   return { icon: placementMode.icon, color: placementMode.color }
 }

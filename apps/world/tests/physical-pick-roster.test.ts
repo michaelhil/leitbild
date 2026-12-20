@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { PhysicalSceneObject } from '../src/core/packs/scene.ts'
+import type { PhysicalSceneObject } from '../src/core/plugins/scene.ts'
 import type { PhysicalMesh } from '../src/ui/map/physical-scene/geometry.ts'
 import { pickPhysicalMesh, preparePhysicalPickAcceleration, type PhysicalPickEntry } from '../src/ui/map/physical-scene/picking.ts'
 import { pickPhysicalMesh as frozenPick } from './fixtures/physical-layout/picking-before-scalar.ts'

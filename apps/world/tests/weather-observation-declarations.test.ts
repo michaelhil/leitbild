@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, recordingSeriesIdFor, type IsoTimestamp, type OperationalObject } from '../src/core/model/index.ts'
 import { observationShapes, type ObservationDeclaration } from '../src/core/observation/capabilities.ts'
 import { weatherAdvisories, weatherPresentationSeverityForState, weatherSeverityLadder } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/packs/weather/model.ts'
 import { weatherObservationDeclarations } from '../src/packs/weather/observation/declarations.ts'
 import { weatherObservationRead } from '../src/packs/weather/observation/read.ts'
 import { createWeatherObject } from '../src/packs/weather/scene.ts'
@@ -11,17 +11,17 @@ import { createWeatherObject } from '../src/packs/weather/scene.ts'
 // codes; the severity ladder's rules are their thresholds (one source with the presentation severity).
 const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
 const point = geoPointFromLonLat(10.7522, 59.9139).coordinates
-const settings = weatherPackConfigSchema.parse({})
-const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
-const area = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_area', id: 'front', label: 'Front', center: point, semiMajorAxisM: 1500, semiMinorAxisM: 1500 }), at, settings, at)
+const settings = weatherPluginConfigSchema.parse({})
+const probe = createWeatherObject(weatherItemSchema.parse({ plugin: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
+const area = createWeatherObject(weatherItemSchema.parse({ plugin: 'weather', type: 'weather_area', id: 'front', label: 'Front', center: point, semiMajorAxisM: 1500, semiMinorAxisM: 1500 }), at, settings, at)
 /** The probe in fog: visibility 500 m is past both visibility rules, and its advisories are raised as the projection raises them. */
 const foggy = (object: OperationalObject): OperationalObject => {
-  const data = weatherPackDataSchema.parse(object.packData)
+  const data = weatherPluginDataSchema.parse(object.pluginData)
   const state = { ...data.sample.state, atmosphere: { ...data.sample.state.atmosphere, visibilityM: 500 } }
-  return { ...object, alerts: [...weatherAdvisories(object, state, at)], packData: { ...data, sample: { ...data.sample, state } } }
+  return { ...object, alerts: [...weatherAdvisories(object, state, at)], pluginData: { ...data, sample: { ...data.sample, state } } }
 }
 const objects = new Map([[probe.id, foggy(probe)], [area.id, area]])
-const declare = (objectId: string, recording = { packId: 'weather', profileId: 'probes' }) =>
+const declare = (objectId: string, recording = { pluginId: 'weather', profileId: 'probes' }) =>
   observationShapes.declarations.output.parse(weatherObservationDeclarations.answer({ objectIds: [objectId] }, objects, recording)).declarations[0] as ObservationDeclaration
 const of = (declaration: ObservationDeclaration, id: string) => declaration.observables.find(observable => observable.ref === `${declaration.objectId}#${id}`)!
 
@@ -48,7 +48,7 @@ describe('weather observation declarations (N5)', () => {
     expect(declare(probe.id).observables.flatMap(observable => observable.thresholds).every(threshold => threshold.effect === 'advisory')).toBe(true)
     const ladder = weatherSeverityLadder as Array<(typeof weatherSeverityLadder)[number]>
     const saved = [...ladder]
-    const state = weatherPackDataSchema.parse(foggy(probe).packData).sample.state
+    const state = weatherPluginDataSchema.parse(foggy(probe).pluginData).sample.state
     try {
       ladder.splice(ladder.findIndex(rule => rule.severity === 'hazard' && rule.quantity === 'visibilityM'), 1, { severity: 'hazard', quantity: 'visibilityM', direction: 'low', limit: 400 })
       expect(of(declare(probe.id), 'visibilityM').thresholds[1]).toMatchObject({ id: 'hazard-visibilityM', value: 400, order: 2 })
@@ -65,8 +65,8 @@ describe('weather observation declarations (N5)', () => {
     const answer = observationShapes.read.output.parse(weatherObservationRead.answer({ refs: [`${probe.id}#visibilityM`, `${probe.id}#airTemperatureC`, `${area.id}#visibilityM`, `${probe.id}#nothing`] }, objects))
     expect(answer.observations.map(observation => [observation.ref, observation.value, observation.priority])).toEqual([
       [`${probe.id}#visibilityM`, 500, 'warning'],
-      [`${probe.id}#airTemperatureC`, weatherPackDataSchema.parse(probe.packData).sample.state.atmosphere.airTemperatureC, 'none'],
-      [`${area.id}#visibilityM`, weatherPackDataSchema.parse(area.packData).sample.state.atmosphere.visibilityM, 'none'],
+      [`${probe.id}#airTemperatureC`, weatherPluginDataSchema.parse(probe.pluginData).sample.state.atmosphere.airTemperatureC, 'none'],
+      [`${area.id}#visibilityM`, weatherPluginDataSchema.parse(area.pluginData).sample.state.atmosphere.visibilityM, 'none'],
     ])
     expect(answer.observations.every(observation => observation.clock === 'simulation' && observation.quality === 'good')).toBe(true)
     expect(answer.unknown).toEqual([`${probe.id}#nothing`])

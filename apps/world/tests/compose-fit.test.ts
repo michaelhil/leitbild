@@ -57,9 +57,9 @@ describe('a state names at most 48 objects a view; what that cuts is counted and
 
   test('an object related to 50 others lists 48 and counts the rest', async () => {
     const base = await many.sceneOf()
-    const packs = base.packs.map(pack => ({ ...pack, presentation: { ...pack.presentation, presentObject: (object: OperationalObject, context: Parameters<typeof pack.presentation.presentObject>[1]) =>
-      ({ ...pack.presentation.presentObject(object, context), ...(object.id === 'base' ? { related: base.objects.filter(entry => entry.id.startsWith('task-')).map(entry => ({ objectId: entry.id, role: 'served' })) } : {}) }) } }))
-    const outcome = await composeDefault({ ...base, packs, objects: base.objects.map(object => ({ ...object })) }, 'base')
+    const plugins = base.plugins.map(plugin => ({ ...plugin, presentation: { ...plugin.presentation, presentObject: (object: OperationalObject, context: Parameters<typeof plugin.presentation.presentObject>[1]) =>
+      ({ ...plugin.presentation.presentObject(object, context), ...(object.id === 'base' ? { related: base.objects.filter(entry => entry.id.startsWith('task-')).map(entry => ({ objectId: entry.id, role: 'served' })) } : {}) }) } }))
+    const outcome = await composeDefault({ ...base, plugins, objects: base.objects.map(object => ({ ...object })) }, 'base')
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const entity = outcome.state.views.find(view => view.kind === 'entity')
     expect(entity?.kind === 'entity' && entity.objectIds.length).toBe(48)
@@ -146,7 +146,7 @@ describe('fit caps and invariants', () => {
 
   test('every issue comes back at once, each with its path', async () => {
     const outcome = await composeVignette(scene, spec(['fixture', 'no-such-thing']))
-    expect(outcome.ok === false && outcome.issues.map(issue => [issue.path, issue.code])).toEqual([['subjects.0', 'pack_is_not_an_object'], ['subjects.1', 'unknown_name']])
+    expect(outcome.ok === false && outcome.issues.map(issue => [issue.path, issue.code])).toEqual([['subjects.0', 'plugin_is_not_an_object'], ['subjects.1', 'unknown_name']])
   })
 
   test('a card holds 48 items and 1,900 characters; what it trims is counted and said', () => {

@@ -125,44 +125,44 @@ const invokeBody = (workspaceId: WorkspaceId, capabilityId: string, input: unkno
 })
 
 describe('Agents Workspace Module API', () => {
-  test('AI can discover and replace existing Room Packs through the validated owner, durably and independently', async () => {
+  test('AI can discover and replace existing Room plugins through the validated owner, durably and independently', async () => {
     const workspaceId = newWorkspaceId()
     await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })
     const runtime = await registry.getOrLoad(workspaceId)
     const first = runtime.rooms.createRoom({ name: 'First', createdBy: 'test' })
     const second = runtime.rooms.createRoom({ name: 'Second', createdBy: 'test' })
-    const knownPack = runtime.packCatalog.list()[0]!.id
+    const knownPlugin = runtime.pluginCatalog.list()[0]!.id
     const changed: string[] = []
-    runtime.setOnRoomPacksChanged(roomId => changed.push(roomId))
-    const operationId = 'agents.room.packs.set'
-    const packList = await request('POST', `/internal/workspaces/${workspaceId}/capabilities/agents.packs.list/invoke`, invokeBody(workspaceId, 'agents.packs.list', {}))
-    expect(packList.status).toBe(200)
-    expect(await packList.json()).toEqual({ result: { packs: runtime.packCatalog.list().map(pack => ({ id: pack.id, title: pack.descriptor.name, description: pack.descriptor.description, deployment: pack.deployment })) } })
+    runtime.setOnRoomPluginsChanged(roomId => changed.push(roomId))
+    const operationId = 'agents.room.plugins.set'
+    const pluginList = await request('POST', `/internal/workspaces/${workspaceId}/capabilities/agents.plugins.list/invoke`, invokeBody(workspaceId, 'agents.plugins.list', {}))
+    expect(pluginList.status).toBe(200)
+    expect(await pluginList.json()).toEqual({ result: { plugins: runtime.pluginCatalog.list().map(plugin => ({ id: plugin.id, title: plugin.descriptor.name, description: plugin.descriptor.description, deployment: plugin.deployment })) } })
     const set = (roomId: string, input: unknown) => request('POST', `/internal/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, invokeBody(workspaceId, operationId, input, { resource: { type: 'agents.room', id: roomId } }))
     const catalog = await request('GET', `/internal/workspaces/${workspaceId}/capabilities`)
     expect(moduleCapabilityCollectionSchema.parse(await catalog.json()).capabilities.some(capability => capability.id === operationId)).toBe(true)
     const resources = await request('GET', `/internal/workspaces/${workspaceId}/resources`)
     expect(moduleResourceCollectionSchema.parse(await resources.json()).resources.find(resource => resource.ref.id === first.profile.id)!.capabilityIds.some(id => id === operationId)).toBe(true)
-    const [a, b] = await Promise.all([set(first.profile.id, { activePacks: [knownPack, knownPack] }), set(second.profile.id, { activePacks: [] })])
+    const [a, b] = await Promise.all([set(first.profile.id, { activePlugins: [knownPlugin, knownPlugin] }), set(second.profile.id, { activePlugins: [] })])
     expect(a.status).toBe(200)
     expect(b.status).toBe(200)
-    expect(await a.json()).toMatchObject({ result: { activePacks: [knownPack] } })
-    expect(first.getActivePacks()).toEqual([knownPack])
-    expect(second.getActivePacks()).toEqual([])
+    expect(await a.json()).toMatchObject({ result: { activePlugins: [knownPlugin] } })
+    expect(first.getActivePlugins()).toEqual([knownPlugin])
+    expect(second.getActivePlugins()).toEqual([])
     expect(changed.sort()).toEqual([first.profile.id, second.profile.id].sort())
-    const invalid = await set(first.profile.id, { activePacks: [knownPack, 'absent-pack'] })
+    const invalid = await set(first.profile.id, { activePlugins: [knownPlugin, 'absent-plugin'] })
     expect(invalid.status).toBe(400)
-    expect(await invalid.json()).toMatchObject({ error: { code: 'unknown_pack' } })
-    expect(first.getActivePacks()).toEqual([knownPack])
-    expect((await set(first.profile.id, { activePacks: [3] })).status).toBe(400)
-    expect((await set(first.profile.id, { activePacks: [], extra: true })).status).toBe(400)
-    expect((await set('missing', { activePacks: [] })).status).toBe(404)
+    expect(await invalid.json()).toMatchObject({ error: { code: 'unknown_plugin' } })
+    expect(first.getActivePlugins()).toEqual([knownPlugin])
+    expect((await set(first.profile.id, { activePlugins: [3] })).status).toBe(400)
+    expect((await set(first.profile.id, { activePlugins: [], extra: true })).status).toBe(400)
+    expect((await set('missing', { activePlugins: [] })).status).toBe(404)
     expect(changed).toHaveLength(2)
     await registry.evictOne(workspaceId)
     const restored = await registry.getOrLoad(workspaceId)
-    expect(restored.rooms.getRoom(first.profile.id)!.getActivePacks()).toEqual([knownPack])
+    expect(restored.rooms.getRoom(first.profile.id)!.getActivePlugins()).toEqual([knownPlugin])
     const read = await request('POST', `/internal/workspaces/${workspaceId}/capabilities/agents.room.read/invoke`, invokeBody(workspaceId, 'agents.room.read', {}, { resource: { type: 'agents.room', id: first.profile.id } }))
-    expect(await read.json()).toMatchObject({ result: { state: { activePacks: [knownPack] } } })
+    expect(await read.json()).toMatchObject({ result: { state: { activePlugins: [knownPlugin] } } })
   })
 
   test('opens one concurrent-safe Leitbild Assistant Room and preserves focused subjects', async () => {
@@ -485,12 +485,12 @@ describe('Agents Workspace Module API', () => {
     expect(room.profile.scope).toEqual({ kind: 'workspace' })
     expect(room.profile.scopeRevision).toBe(0)
   })
-  test('definition writes reject unavailable Packs, tools and scripts before persistence', async () => {
+  test('definition writes reject unavailable plugins, tools and scripts before persistence', async () => {
     const workspaceId = newWorkspaceId()
     await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })
-    const base = { id: 'invalid', title: 'Invalid', description: 'Invalid configuration', room: { deliveryMode: 'manual', packs: [], agents: [] }, deck: { entries: [] } }
+    const base = { id: 'invalid', title: 'Invalid', description: 'Invalid configuration', room: { deliveryMode: 'manual', plugins: [], agents: [] }, deck: { entries: [] } }
     for (const definition of [
-      { ...base, room: { ...base.room, packs: ['missing-pack'] } },
+      { ...base, room: { ...base.room, plugins: ['missing-plugin'] } },
       { ...base, room: { ...base.room, agents: [{ name: 'Agent', persona: 'Tester', tools: ['missing-tool'] }] } },
       { ...base, deck: { entries: [{ id: 'entry', label: 'Missing script', description: 'Missing script', action: { kind: 'start-script', scriptName: 'does-not-exist' } }] } },
     ]) {
@@ -503,7 +503,7 @@ describe('Agents Workspace Module API', () => {
     const workspaceId = newWorkspaceId()
     await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })
     const library = registry.definitionsFor(workspaceId)
-    const definition = { id: 'race', title: 'Race', description: 'Concurrent editing', room: { deliveryMode: 'manual' as const, packs: [], agents: [] }, deck: { entries: [] } }
+    const definition = { id: 'race', title: 'Race', description: 'Concurrent editing', room: { deliveryMode: 'manual' as const, plugins: [], agents: [] }, deck: { entries: [] } }
     const created = await library.create(definition)
     const target = { definition: { type: 'agents.room-definition', id: definition.id, revisionId: created.id } }
     const writes = await Promise.all(['A', 'B'].map(title => request('POST',
@@ -689,7 +689,7 @@ describe('Agents Workspace Module API', () => {
       id: 'custom-briefing',
       title: 'Custom briefing',
       description: 'An editable briefing Room.',
-      room: { deliveryMode: 'manual', packs: [], agents: [] },
+      room: { deliveryMode: 'manual', plugins: [], agents: [] },
       deck: { entries: [] },
     }
     const created = await request(

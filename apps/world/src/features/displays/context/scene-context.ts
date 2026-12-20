@@ -3,14 +3,14 @@
  * architecture A4): a header, up to 8 asset lines (objects that declare
  * observations, worst declared alert priority first, then scene order) with the
  * refs of their lead values, one line per presentation category for every
- * other object, one per record-only Pack, the dashboards line (the scopes
- * that hold pins) and each Pack's fenced guidance. Words come from
- * presentation, alerts from the core slot, refs from the Pack's lead read;
+ * other object, one per record-only plugin, the dashboards line (the scopes
+ * that hold pins) and each plugin's fenced guidance. Words come from
+ * presentation, alerts from the core slot, refs from the plugin's lead read;
  * never a presentation summary or field, so no number has two sources.
  */
 import { priorityLevels, type AlertState } from '../../../core/model/alerts.ts'
 import type { OperationalObject, SimulationClockState } from '../../../core/model/index.ts'
-import type { WorldPack } from '../../../core/packs/protocol.ts'
+import type { WorldPlugin } from '../../../core/plugins/protocol.ts'
 import { observationProviderFor, type ObservationPort } from '../observation/port.ts'
 import { presentObjects } from '../observation/search.ts'
 
@@ -43,13 +43,13 @@ export const assembleSceneContext = async (scene: {
   /** The scene's objects in scene order. */
   readonly objects: ReadonlyArray<OperationalObject>
   readonly clock: SimulationClockState | undefined
-  readonly packs: ReadonlyArray<WorldPack>
+  readonly plugins: ReadonlyArray<WorldPlugin>
   readonly port: ObservationPort
   /** Each stored dashboard's scope that holds pins, and how many (dashboards.ts storedDashboards). */
   readonly dashboards: ReadonlyArray<{ readonly scope: string; readonly pins: number }>
 }): Promise<{ readonly text: string; readonly at: string; readonly clock: 'simulation' | 'wall' }> => {
-  const presented = presentObjects(scene.packs, scene.objects)
-  const observed = observationProviderFor(scene.packs)
+  const presented = presentObjects(scene.plugins, scene.objects)
+  const observed = observationProviderFor(scene.plugins)
   const statusOf = (object: OperationalObject): string => presented.get(object.id)?.status ?? object.operational.status
   const byWorst = (objects: ReadonlyArray<OperationalObject>) => objects
     .map((object, order) => ({ object, order, rank: Math.max(-1, ...object.alerts.map(rankOf)) }))
@@ -86,8 +86,8 @@ export const assembleSceneContext = async (scene: {
   const categories = new Map<string, { readonly label: string; readonly objects: OperationalObject[] }>()
   for (const object of others) {
     const shown = presented.get(object.id)
-    const key = `${object.packId}\u0000${shown?.category?.id ?? ''}`
-    const entry = categories.get(key) ?? { label: `${shown?.category?.label ?? 'Uncategorised'} (${object.packId})`, objects: [] }
+    const key = `${object.pluginId}\u0000${shown?.category?.id ?? ''}`
+    const entry = categories.get(key) ?? { label: `${shown?.category?.label ?? 'Uncategorised'} (${object.pluginId})`, objects: [] }
     entry.objects.push(object)
     categories.set(key, entry)
   }
@@ -99,9 +99,9 @@ export const assembleSceneContext = async (scene: {
       worst.map(object => `${object.id} ${object.label} (${worstWord(worstOf(object)!)})`),
       (kept, dropped) => kept.length + dropped === 0 ? '' : `worst: ${[...kept, ...(dropped > 0 ? [`+${dropped}`] : [])].join('; ')}`)
   })
-  const recordLines = scene.packs.filter(pack => pack.presentation.categories.length === 0)
-    .map(pack => line(`- ${pack.descriptor.name} (${pack.descriptor.id}): records, no operational objects`))
-  const guidanceLines = scene.packs.flatMap(pack => pack.knowledge?.guidance === undefined ? [] : [`\`\`\`guidance ${pack.descriptor.id}: ${pack.knowledge.guidance}\`\`\``])
+  const recordLines = scene.plugins.filter(plugin => plugin.presentation.categories.length === 0)
+    .map(plugin => line(`- ${plugin.descriptor.name} (${plugin.descriptor.id}): records, no operational objects`))
+  const guidanceLines = scene.plugins.flatMap(plugin => plugin.knowledge?.guidance === undefined ? [] : [`\`\`\`guidance ${plugin.descriptor.id}: ${plugin.knowledge.guidance}\`\`\``])
   const tail = [
     scene.dashboards.length === 0 ? 'Dashboards: none stored (each scope shows World\'s default)'
       : line(`Dashboards stored: ${scene.dashboards.map(entry => `${entry.scope} (${entry.pins} ${entry.pins === 1 ? 'pin' : 'pins'})`).join(', ')}; other scopes show World's default`),

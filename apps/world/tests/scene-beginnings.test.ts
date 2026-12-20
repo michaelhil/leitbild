@@ -21,8 +21,8 @@ const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationA
 const registry = createSceneRegistry({
   idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
   runtimeAdapters: assembly.runtimeAdapters,
-  compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-  sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
+  compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
+  sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 

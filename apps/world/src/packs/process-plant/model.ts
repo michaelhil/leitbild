@@ -12,7 +12,7 @@ import {
   processPlantOperatingPointSelectionSchema,
 } from './config.ts'
 
-export const processPlantPackId = 'process-plant' as const
+export const processPlantPluginId = 'process-plant' as const
 
 export const processPlantUnitProjectionFieldSchema = z.object({
   key: idSchema,
@@ -81,7 +81,7 @@ export const processPlantUnitProjectionSchema = z.object({
 }).strict()
 export type ProcessPlantUnitProjection = z.infer<typeof processPlantUnitProjectionSchema>
 
-export const processPlantUnitPackDataSchema = z.object({
+export const processPlantUnitPluginDataSchema = z.object({
   type: z.literal('process-plant'),
   schemaVersion: z.literal(1),
   model: processPlantModelSelectionSchema,
@@ -93,12 +93,12 @@ export const processPlantUnitPackDataSchema = z.object({
   electricalPorts: z.array(electricalPortDefinitionSchema),
   projection: processPlantUnitProjectionSchema.optional(),
 }).strict()
-export type ProcessPlantUnitPackData = z.infer<typeof processPlantUnitPackDataSchema>
+export type ProcessPlantUnitPluginData = z.infer<typeof processPlantUnitPluginDataSchema>
 
 export const processPlantIdForObject = (
-  object: Pick<OperationalObject, 'id' | 'packId' | 'packData'>,
-): string | null => object.packId === processPlantPackId
-  && processPlantUnitPackDataSchema.safeParse(object.packData).success
+  object: Pick<OperationalObject, 'id' | 'pluginId' | 'pluginData'>,
+): string | null => object.pluginId === processPlantPluginId
+  && processPlantUnitPluginDataSchema.safeParse(object.pluginData).success
     ? String(object.id)
     : null
 
