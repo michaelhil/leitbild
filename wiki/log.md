@@ -3906,7 +3906,7 @@ The fault found in the drive lab's step 1: on the Norway page, holding W did not
   - The page logged no errors.
   - Numbers: `work/drive-lab/evidence/hold-w/result.md`.
 
-## 2026-12-19 · Cleanup: the old Halden page is gone (branch, not released)
+## 2026-12-19 · Cleanup: the old Halden page is gone (released with ba2bd201)
 
 - **Why:** the owner asked to clean out what nobody uses ("clean it all up"). The Norway page replaced `/worlds/halden/`, which showed 2 × 2 km of one town.
 - **Gone:** the page with its data, its walkers and its code (`worlds/halden`, `worlds/people`, `worlds/src`), its tests and its check, the link on the homepage, and its wiki page. Its address ends with the next
