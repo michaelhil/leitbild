@@ -543,6 +543,9 @@ export const createWorkspaceRuntimeRegistry = (opts: WorkspaceRuntimeRegistryOpt
           console.warn(`[registry] capacity ${maxLoadedWorkspaces} reached; evicted ${evicted} least-recently-used Workspace(s)`)
         }
         return system
+      } catch (error) {
+        console.error(`[registry] Workspace ${id} could not be loaded:`, error)
+        throw error
       } finally {
         pendingLoads.delete(id)
       }

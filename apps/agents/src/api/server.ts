@@ -154,6 +154,11 @@ export const createServer = (config: ServerConfig) => {
         if (!(await registry.exists(applicationPath.workspaceId))) {
           return secure(Response.json({ error: { code: 'workspace_not_provisioned', message: 'Leitbild is not enabled in this Workspace' } }, { status: 404 }))
         }
+        // Loaded before the connection is accepted, so that chats which cannot be loaded (the registry has said why) refuse this
+        // request alone. An error in a socket's own handlers would end the process, and with it every Workspace.
+        if (!await registry.getOrLoad(applicationPath.workspaceId).then(() => true, () => false)) {
+          return secure(Response.json({ error: { code: 'workspace_unavailable', message: 'The chats of this Workspace cannot be loaded' } }, { status: 503 }))
+        }
         const sessionToken = url.searchParams.get('session') ?? crypto.randomUUID()
         wsManager.releaseSessionForWorkspaceSwitch(sessionToken, applicationPath.workspaceId)
         const focusedRoomId = url.searchParams.get('room')?.trim() || undefined
@@ -195,8 +200,7 @@ export const createServer = (config: ServerConfig) => {
     },
 
     websocket: {
-      async open(ws) {
-        await registry.getOrLoad(ws.data.workspaceId)
+      open(ws) {
         const existing = wsManager.sessions.get(ws.data.sessionToken)
         const sameView = existing?.focusedRoomId === ws.data.focusedRoomId
         const session = existing && sameView ? existing : {
@@ -226,13 +230,14 @@ export const createServer = (config: ServerConfig) => {
           return
         }
         session.lastActivity = Date.now()
+        // Fails where the Workspace is closing, or was put away while the page was open and cannot be loaded again.
         await registry.withWorkspace(ws.data.workspaceId, async () => handleWSMessage(
           ws,
           session,
           typeof raw === 'string' ? raw : raw.toString(),
           await registry.getOrLoad(ws.data.workspaceId),
           wsManager,
-        ))
+        )).catch(() => ws.close(4001, 'Workspace unavailable'))
       },
       close(ws) {
         if (wsManager.wsConnections.get(ws.data.sessionToken) === ws) {
