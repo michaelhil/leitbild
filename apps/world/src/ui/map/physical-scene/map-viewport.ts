@@ -131,7 +131,7 @@ export const createMapPhysicalViewport = (map: MapLibreMap, beforeId: () => stri
   }
   let installed: ReturnType<typeof createPhysicalSceneLayer> | null = null
   const port: PhysicalViewport = {
-    surface: { kind: 'map', element: canvas, getSize: () => { const r = canvas.getBoundingClientRect(); return { width: r.width, height: r.height } }, getPadding: () => { const p = map.getPadding(); return { top: p.top ?? 0, right: p.right ?? 0, bottom: p.bottom ?? 0, left: p.left ?? 0 } }, on: (event, listener) => subscribe(event === 'move' ? 'change' : event, listener) },
+    surface: { element: canvas, getSize: () => { const r = canvas.getBoundingClientRect(); return { width: r.width, height: r.height } }, getPadding: () => { const p = map.getPadding(); return { top: p.top ?? 0, right: p.right ?? 0, bottom: p.bottom ?? 0, left: p.left ?? 0 } }, on: (event, listener) => subscribe(event === 'move' ? 'change' : event, listener) },
     intersectsBounds(bounds, mode) {
       const frame = footprint()
       // A visible horizon has no finite ground footprint that proves exclusion.

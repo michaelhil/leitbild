@@ -17,7 +17,7 @@ const scene = (id: string): PackPhysicalScene => ({ id, revision: 'r', targetObj
   scopes: [{ id: 'a', label: 'A', kind: 'building', bounds: { min: [0, 0, 0], max: [5, 10, 8] }, levelIds: ['lower', 'upper'] }, { id: 'b', label: 'B', kind: 'building', bounds: { min: [5, 0, 0], max: [10, 10, 8] }, levelIds: ['lower', 'upper'] }],
   layers: [{ id: 'utilities', label: 'Utilities', defaultVisible: true }],
   objects: ['machine', 'utility'].map((key, index) => ({ id: key, label: key, kind: 'equipment', levelId: 'lower', scopeIds: [index ? 'b' : 'a'], ...(index ? { layerId: 'utilities' } : {}), positions: [0, 0, 0, 5, 0, 8, 0, 5, 8], subjectIds: [`${id}:${key}`], material: 'metal' })) })
-const harness = (kind: 'map' | 'canvas' = 'canvas', tagScopedTraces = false) => {
+const harness = (tagScopedTraces = false) => {
   let projectScale = 1_000_000,boundsVisible=true
   let getEntries: () => ReadonlyArray<PhysicalLayerEntry> = () => [], prepares = 0, paletteUpdates = 0
   const highlights: Array<PhysicalSceneHighlight | null> = [], projectionCalls: unknown[] = []
@@ -27,7 +27,7 @@ const harness = (kind: 'map' | 'canvas' = 'canvas', tagScopedTraces = false) => 
   // Scope-tagged lifecycle fixtures use open triangles, not tube solids; real
   // scope clipping/cap closure is qualified separately with closed meshes.
   const viewport: PhysicalViewport = {
-    surface: { kind, element: {} as HTMLElement, getSize: () => ({ width: 800, height: 600 }), getPadding: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), on: () => () => {} },
+    surface: { element: {} as HTMLElement, getSize: () => ({ width: 800, height: 600 }), getPadding: () => ({ top: 0, right: 0, bottom: 0, left: 0 }), on: () => () => {} },
     ready: () => true, on(event, fn) { const list = listeners.get(event) ?? new Set(); list.add(fn); listeners.set(event, list); return () => { list.delete(fn) } },
     intersectsBounds: () => boundsVisible,
     projectGeographic: point => ({ x: 400 + point.lng * projectScale, y: 300 + point.lat * projectScale }), requestRender() { renders++ }, registered: () => true, orderRenderer() {}, removeRenderer() {},
@@ -116,7 +116,7 @@ test('cancelled or suspended hosts cannot apply a late deferred camera fit', asy
 })
 
 test('collection Home adopts whole 3D context and refits after all requested assets are ready; Fit preserves pose', async () => {
-  const h = harness('map'), release = h.hold(), a = scene('a'), b = scene('b')
+  const h = harness(), release = h.hold(), a = scene('a'), b = scene('b')
   h.scale(1); h.controller.setSources([h.source(a), h.source(b)])
   h.controller.setView('a', { ...defaultPhysicalSceneView(a.levels), mode: '3d' })
   h.controller.fitAll(undefined, { preservePose: false })
@@ -128,7 +128,7 @@ test('collection Home adopts whole 3D context and refits after all requested ass
 })
 
 test('a cancelled collection camera intent cannot reframe the map after late source preparation', async () => {
-  const h = harness('map'), release = h.hold(), a = scene('a')
+  const h = harness(), release = h.hold(), a = scene('a')
   h.scale(1); h.controller.setSources([h.source(a)]); h.controller.fitAll()
   const before = h.fits.length; h.controller.cancelCamera(); release(); await settled()
   expect(h.fits).toHaveLength(before); h.controller.destroy()
@@ -145,7 +145,7 @@ test('Plan painting reads the existing presentation styles without acquiring sep
 })
 
 test('Plan camera fitting includes selected drafting extents without changing physical bounds or occurrence focus', async () => {
-  const h = harness('map'), value = scene('a'), physicalBounds = structuredClone(value.bounds)
+  const h = harness(), value = scene('a'), physicalBounds = structuredClone(value.bounds)
   value.planDrawing = { views: [{ levelId: 'lower', bounds: { min: [-3, -4], max: [150, 150] }, primitives: [
     { id: 'room-dimension', kind: 'path', scopeIds: ['a'], depiction: 'annotation', bounds: { min: [-3, -4], max: [8, 12] }, commands: [['M', -3, -4], ['L', 8, 12]], stroke: 'line' },
     { id: 'other-room-dimension', kind: 'path', scopeIds: ['b'], depiction: 'annotation', bounds: { min: [100, 100], max: [150, 150] }, commands: [['M', 100, 100], ['L', 150, 150]], stroke: 'line' },
@@ -161,7 +161,7 @@ test('Plan camera fitting includes selected drafting extents without changing ph
 })
 
 test('only ready visible vector Plan owns flat camera projection and operational capture releases it without hiding data', async () => {
-  const h = harness('map'), value = scene('a')
+  const h = harness(), value = scene('a')
   value.planDrawing = { views: [{ levelId: 'lower', bounds: { min: [0, 0], max: [5, 5] }, primitives: [{ id: 'outline', kind: 'path', scopeIds: ['a'], depiction: 'section', bounds: { min: [0, 0], max: [5, 5] }, commands: [['M', 0, 0], ['L', 5, 5]], stroke: 'line' }] }] }
   h.scale(1); h.controller.setSources([h.source(value)]); await settled(); expect(h.planarity.at(-1)).toBe(false)
   h.controller.selectScope('a'); await settled(); expect(h.planarity.at(-1)).toBe(true)
@@ -174,7 +174,7 @@ test('only ready visible vector Plan owns flat camera projection and operational
 
 
 test('automatic Plan releases its native flat lease before the unselected 3D pose and camera capture keeps control', async () => {
-  const h = harness('map'), value = scene('a')
+  const h = harness(), value = scene('a')
   value.planDrawing = { views: [{ levelId: 'lower', bounds: { min: [0, 0], max: [5, 5] }, primitives: [] }] }
   h.controller.setSources([h.source(value)]); await settled(); expect(h.planarity.at(-1)).toBe(true)
   const before3d = h.cameraEvents.length
@@ -206,23 +206,21 @@ test('failed preparation and GPU admission remain unavailable until an explicit 
   h.controller.retry('a'); await settled(); expect(h.controller.presentations()[0]!.status).toBe('ready'); expect(h.errors.map(error => error.message)).toEqual(['Preparation rejected', 'Renderer rejected']); h.controller.destroy()
 })
 
-test('Map Plan reveals legible layouts and an explicit Canvas collection shares detailed Plan geometry', async () => {
+test('the Plan shows every legible layout, all of one template from one prepared geometry, and a chosen one alone', async () => {
   const values = Array.from({ length: 17 }, (_, index) => ({ ...scene(`unit:${index}`), anchor: [index * .00001, 0] as [number, number] }))
-  const map = harness('map'); map.controller.setSources(values.map(map.source)); await settled(); expect(map.entries()).toHaveLength(17); expect(map.entries().every(entry => entry.view.mode === '2d' && entry.view.levelId === 'lower')).toBe(true)
-  map.controller.selectScope('unit:8', 'a'); expect(map.entries().map(entry => entry.scene.id)).toEqual(['unit:8']); map.controller.fitAll(); expect(map.entries()).toHaveLength(17); map.controller.destroy()
-  const canvas = harness('canvas'); canvas.controller.setSources(values.map(canvas.source)); await settled(); expect(canvas.prepares()).toBe(1); expect(canvas.entries()).toHaveLength(17)
-  canvas.controller.selectScope('unit:8', 'a'); await settled(); expect(canvas.entries().map(entry => entry.scene.id)).toEqual(['unit:8']); canvas.controller.destroy()
+  const map = harness(); map.controller.setSources(values.map(map.source)); await settled(); expect(map.prepares()).toBe(1); expect(map.entries()).toHaveLength(17); expect(map.entries().every(entry => entry.view.mode === '2d' && entry.view.levelId === 'lower')).toBe(true)
+  map.controller.selectScope('unit:8', 'a'); await settled(); expect(map.entries().map(entry => entry.scene.id)).toEqual(['unit:8']); map.controller.fitAll(); expect(map.entries()).toHaveLength(17); map.controller.destroy()
 })
 
 test('regional overview error alone cannot load interiors; access-scale legibility restores zoom reveal and missing scale remains manual', async () => {
-  const h = harness('map'), value = { ...scene('a'), bounds: { min: [0, 0, 0] as [number, number, number], max: [1000, 1000, 8] as [number, number, number] } }; h.scale(1_000); h.controller.setSources([h.source(value)]); await settled(); expect(h.controller.scene('a')).toBeNull(); expect(h.prepares()).toBe(0)
+  const h = harness(), value = { ...scene('a'), bounds: { min: [0, 0, 0] as [number, number, number], max: [1000, 1000, 8] as [number, number, number] } }; h.scale(1_000); h.controller.setSources([h.source(value)]); await settled(); expect(h.controller.scene('a')).toBeNull(); expect(h.prepares()).toBe(0)
   h.scale(200_000); h.controller.fitAll(); await settled(); expect(h.controller.presentations()[0]!.status).toBe('ready'); h.controller.destroy()
-  const manual = harness('map'), source = manual.source(scene('a')); const { inspectionFeatureMetres: _, ...descriptor } = source.descriptor; manual.controller.setSources([{ ...source, descriptor }]); await settled(); expect(manual.prepares()).toBe(0)
+  const manual = harness(), source = manual.source(scene('a')); const { inspectionFeatureMetres: _, ...descriptor } = source.descriptor; manual.controller.setSources([{ ...source, descriptor }]); await settled(); expect(manual.prepares()).toBe(0)
   manual.controller.selectScope('a'); await settled(); expect(manual.controller.presentations()[0]!.status).toBe('ready'); manual.controller.destroy()
 })
 
 test('sources without an explicit reusable geometry key remain private to each host controller', async () => {
-  const a = harness('map'), b = harness('map'), value = scene('a')
+  const a = harness(), b = harness(), value = scene('a')
   for (const h of [a, b]) { const source = h.source(value), { geometryKey: _, ...descriptor } = source.descriptor; h.controller.setSources([{ ...source, descriptor }]) }; await settled()
   expect(a.entries()[0]!.asset!.identity).not.toBe(b.entries()[0]!.asset!.identity); a.controller.destroy(); b.controller.destroy()
 })
@@ -251,7 +249,7 @@ test('hiding a first coplanar owner reveals the retained alternative for exact p
 
 
 test('opt-in spatial traces prepare per selected scope and transit membership agrees with focused camera bounds', async () => {
-  const h = harness('map', true), value = scene('a')
+  const h = harness(true), value = scene('a')
   value.objects = [{ ...value.objects[0]!, positions:[0,0,0,1,0,8,0,1,8] }, { ...value.objects[1]!, clipToScope:true, positions:[3,0,0,4,0,8,3,1,8] }]
   h.controller.setSources([h.source(value)]); await settled(); const base = h.requests.at(-1)!
   expect(JSON.parse(base.key.slice(base.key.lastIndexOf('/[')+1))).toEqual(['2d','lower',true,0,{layers:['utilities']}])
@@ -267,7 +265,7 @@ test('opt-in spatial traces prepare per selected scope and transit membership ag
 })
 
 test('a superseded scope preparation and camera intent cannot reappear after a newer scope selection', async () => {
-  const h=harness('map',true), value=scene('a');value.objects=[{...value.objects[1]!,clipToScope:true}]
+  const h=harness(true), value=scene('a');value.objects=[{...value.objects[1]!,clipToScope:true}]
   h.controller.setSources([h.source(value)]);await settled();const release=h.hold()
   h.controller.home('a','a');await settled();const older=h.requests.at(-1)!,fits=h.fits.length
   h.controller.selectScope('a','b');await settled();expect(older.signal?.aborted).toBe(true)
@@ -349,7 +347,7 @@ test('floor and source replacement invalidate pending layers and cannot admit st
 })
 
 test('scope changes retain base-only geometry but invalidate a pending scoped layer', async () => {
-  const h = harness('map', true), value = hiddenUtilityScene(), view = all3d(value)
+  const h = harness(true), value = hiddenUtilityScene(), view = all3d(value)
   value.objects[0]!.scopeIds = ['a', 'b']; value.objects[1]!.clipToScope = true
   h.controller.setSources([h.source(value)]); h.controller.setView('a', view); await settled()
   const prior = h.entries()[0]!.asset!, count = h.prepares()
@@ -376,7 +374,7 @@ test('shared geometry placements keep independent layer coverage and rebound exa
 
 
 test('a changed clipping scope can recover failed additional layers without discarding valid base geometry', async () => {
-  const h = harness('map', true), value = hiddenUtilityScene(), view = all3d(value)
+  const h = harness(true), value = hiddenUtilityScene(), view = all3d(value)
   value.objects[0]!.scopeIds = ['a', 'b']; value.objects[1]!.clipToScope = true
   h.controller.setSources([h.source(value)]); h.controller.setView('a', view); await settled(); h.controller.selectScope('a', 'a')
   const prior = h.entries()[0]!.asset!; h.failPreparation(); h.controller.setView('a', { ...view, hiddenLayerIds: [] }); await settled()

@@ -66,17 +66,14 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
     if (focusedId !== null && !entries.get(focusedId)?.view.surroundings && entry.source.descriptor.id !== focusedId) return []
     const result: PhysicalLayerEntry[] = [], detailed = Boolean(entry.scene && readyGeometry(entry) && entry.eligible && entry.state === 'ready')
     if (detailed) result.push({ scene: entry.scene!, meshes: entry.meshes, ...(entry.prepared ? { asset: entry.prepared } : {}), ...(entry.scopeId ? { scopeId: entry.scopeId } : {}), view: entry.view, status: entry.status })
-    if (!entry.overview || !entry.source.descriptor.locationValid || entry.view.detail === 'hidden') return result
-    let meshes = visiblePhysicalSurfaceOwners(entry.overview.asset.meshes)
-    if (detailed) {
-      if (!entry.scopeId || !entry.view.surroundings) return result
-      const key = `${entry.overview.asset.key}/${entry.scopeId}`
-      if (entry.overviewFilter?.key !== key) {
-        const filtered = physicalOverviewContextMeshes(entry.source.descriptor, meshes, entry.scopeId)
-        derivePhysicalPickAcceleration(filtered, entry.overview.asset.acceleration); entry.overviewFilter = { key, meshes: filtered }
-      }
-      meshes = entry.overviewFilter.meshes
-    } else if (viewport.surface.kind !== 'canvas') return result
+    // Beside a part shown in detail, the rest of its site is drawn from the overview.
+    if (!detailed || !entry.overview || !entry.scopeId || !entry.view.surroundings || !entry.source.descriptor.locationValid || entry.view.detail === 'hidden') return result
+    const key = `${entry.overview.asset.key}/${entry.scopeId}`
+    if (entry.overviewFilter?.key !== key) {
+      const filtered = physicalOverviewContextMeshes(entry.source.descriptor, visiblePhysicalSurfaceOwners(entry.overview.asset.meshes), entry.scopeId)
+      derivePhysicalPickAcceleration(filtered, entry.overview.asset.acceleration); entry.overviewFilter = { key, meshes: filtered }
+    }
+    const meshes = entry.overviewFilter.meshes
     if (meshes.length) result.push({ scene: entry.overview.scene, meshes, asset: entry.overview.asset, view: entry.view, status: new Map() })
     return result
   })
@@ -164,7 +161,7 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
     finally { if (entry.preparationAbort === request) entry.preparationAbort = undefined }
   }
   const prepareOverview = async (entry: Entry): Promise<void> => {
-    if (entry.overview || entry.overviewPreparing || !entry.source.descriptor.overviewFootprints?.length || (viewport.surface.kind !== 'canvas' && !entry.scopeId)) return
+    if (entry.overview || entry.overviewPreparing || !entry.source.descriptor.overviewFootprints?.length || !entry.scopeId) return
     entry.overviewPreparing = true; const expected = entry.generation, requestedMode = mode, scene = createPhysicalOverviewScene(entry.source.descriptor), request = new AbortController()
     entry.overviewAbort = request
     const identity = identityFor(entry, expected), key = `${identity}/overview/${mode}`

@@ -68,7 +68,6 @@ export interface PhysicalSceneControllerOptions {
 }
 export interface PhysicalCameraPose { readonly center: readonly [number, number]; readonly pitch: number; readonly bearing: number; readonly zoom: number; readonly revision: number; readonly elevation?: number }
 export interface PhysicalSceneSurface {
-  readonly kind: 'map' | 'canvas'
   readonly element: HTMLElement
   readonly getSize: () => { readonly width: number; readonly height: number }
   readonly getPadding: () => { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number }
