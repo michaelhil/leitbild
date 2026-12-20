@@ -26,9 +26,7 @@
     "reference:status": "bun run scripts/reference/status.ts",
     "reference:rebuild": "bun run scripts/reference/rebuild.ts",
     "grid:model:build": "bun run scripts/electric-grid/build-norway-grid-model.ts",
-    "process-plant:benchmark": "bun run scripts/process-plant/six-unit-benchmark.ts",
     "process-plant:credibility": "bun run scripts/process-plant/pwr-credibility.ts",
-    "process-plant:balance": "bun run scripts/process-plant/feedwater-balance-trace.ts",
     "test": "bun run ../../scripts/test-world.ts",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "health": "bun run check && bun run test && bun run build:ui"
