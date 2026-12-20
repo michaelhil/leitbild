@@ -39,10 +39,10 @@ function fakeApi(status: () => number, revision: () => string, workspaces = true
     return new Response("not found", { status: 404 });
   } });
 }
-async function run(name: string, site: { origin: string }, v: any, back = false) {
+async function run(name: string, site: { origin: string }, v: any, back = false, sameRevision = false) {
   const cfg = { host: "unused", remoteRoot: "/srv/synergon", publicUrl: `${site.origin}/` };
   // the wait for a server that never answers is 20 s on the live site and 5 s here: cases 4 and 5 wait it out (debt report T-13)
-  const t = performance.now(), checks = await verifySite(cfg, { version: v, glb, wikiPages, back }, WAIT_MS);
+  const t = performance.now(), checks = await verifySite(cfg, { version: v, glb, wikiPages, back, sameRevision }, WAIT_MS);
   const secs = (performance.now() - t) / 1000;
   console.log(`${name} (${secs.toFixed(1)} s)`);
   return { checks, secs, failed: checks.filter((c) => !c.ok && c.required), get: (s: string) => checks.find((c) => c.what.startsWith(s)) };
@@ -201,6 +201,16 @@ for (const [name, stored, ok, detail, back] of [
   const t = await run("   ... and a target without a list (the release before step 5) is checked for instances.move", s, today);
   expect("without a list: instances.move asked for", t.get("server: public scene command catalogue")?.ok === false && /missing/.test(t.get("server: public scene command catalogue")?.detail ?? ""), t.get("server: public scene command catalogue")?.detail);
   s.server.stop(true); api.stop(true);
+}
+// 13. the release before has the same revision (a page release, tools/deploy.ts --page): the old server answers 1.5 s more, is away for 2 s, then the new one
+// answers the same; the rest is asked only then. One that never goes fails.
+for (const [name, goes] of [["13. the same revision before and after the switch, the old server first", true], ["    ... and an old server that never goes", false]] as const) {
+  const t = Date.now(), away = () => goes && Date.now() - t > 1500 && Date.now() - t < 3500, early: string[] = [], inner = fakeApi(() => 200, () => version.revision);
+  const api = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) { const p = new URL(req.url).pathname; if (away()) return new Response("", { status: 502 }); if (p !== "/api/health" && Date.now() - t < 3500) early.push(p); return inner.fetch(req); } });
+  const s = serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` }), r = await run(name, s, version, false, true), c = r.get("server: the one before the switch has ended");
+  if (goes) expect("waits for it to go, asks the new one everything, and all passes", c?.ok === true && c.detail.startsWith("HTTP 502 after") && r.failed.length === 0 && early.length === 0, [...r.failed.map((x) => x.what + ": " + x.detail), ...early].join("; "));
+  else expect("fails, and is required", c?.ok === false && c.required && c.detail.startsWith("it never stopped answering"), c?.detail);
+  s.server.stop(true); api.stop(true); inner.stop(true);
 }
 rmSync(oldDist, { recursive: true, force: true });
 console.log(`\ndeploy checks test: ${pass} passed, ${fail} failed`);

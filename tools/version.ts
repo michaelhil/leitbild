@@ -22,6 +22,9 @@ export interface Version {
   writes: string[];
   /** one line for people: date, revision, start of the model hash */
   short: string;
+  /** Only where the Norway page was released by itself (tools/deploy.ts --page): the commit that page is of, and when it was built. All the
+   *  rest is the release `revision`, which stays as it is: the server reports it and the homepage compares it with its own. */
+  page?: { revision: string; built: string };
 }
 
 /** Everything in stored data that the release before could not read, one short name each: a new field of a scene, a new format of a

@@ -1,10 +1,11 @@
 // bun worlds/norway/check-page.ts [--dist <folder>] [--fresh] [--shots <folder>]   The page of the whole country as a visitor opens it, in headless, muted
 // Chrome, without the internet: from dist/ when it holds the page (or from --dist), else (or with --fresh) built alone into a temporary folder.
 // 1. Without its map (a release holds none): it opens, credits its sources, has its builder beside it and says in plain words that the map is not there.
-// 2. With the small edition of ./fixtures in the map's place (bake/small.ts) and the library's road vehicle: the place is built and drawn, W held drives the vehicle,
-//    and after a lost and restored graphics context the picture is the same.
+// 2. With the small edition of ./fixtures in the map's place (bake/small.ts) and a road vehicle: the place is built and drawn, W held drives the vehicle,
+//    and after a lost and restored graphics context the picture is the same. Of a release all but the map and the heights is the release's own, as a visitor gets it:
+//    its files, and its server for the vehicle (a page released by itself must fit those: tools/deploy.ts --page). Built alone: this worktree's vehicle.
 // Fails on any of these, on an error in the page's console and on a request that does not answer. Reports, and does not fail on, the times.
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path";
 import { madeTile } from "../../packages/ground/made-tiles.ts"; import { Browser, type Page } from "../../tools/render.ts"; import { vehicleLibrary } from "./lab/serve.ts"; import { buildNorway, PAGE, PUBLIC } from "./release.ts"; import { part } from "./serve.ts";
 
 const ROOT = join(import.meta.dir, "../.."), SMALL = join(import.meta.dir, "fixtures"), args = process.argv.slice(2), opt = (n: string) => args.includes(n) ? args[args.indexOf(n) + 1] : undefined, shots = opt("--shots");
@@ -19,17 +20,18 @@ const LOSE = `(async () => { const c = ${CANVAS}, x = c.getContext("webgl2").get
 /** The share of pixels that differ between two pictures (PNG, base64), and how many colours the first has. */
 const DIFFER = (a: string, b: string) => `(async () => { const read = async (s) => { const i = new Image(); i.src = "data:image/png;base64," + s; await i.decode(); const c = Object.assign(document.createElement("canvas"), { width: i.width, height: i.height }), g = c.getContext("2d"); g.drawImage(i, 0, 0); return new Uint32Array(g.getImageData(0, 0, i.width, i.height).data.buffer); }, u = await read(${JSON.stringify(a)}), v = await read(${JSON.stringify(b)}); let n = 0; for (let k = 0; k < u.length; k++) if (u[k] !== v[k]) n++; return { share: n / u.length, colours: new Set(u).size }; })()`;
 
-const temp = mkdtempSync(join(tmpdir(), "synergon-norway-")), given = opt("--dist") ?? join(ROOT, "dist"), alone = args.includes("--fresh") || !existsSync(join(given, PAGE)), dir = alone ? temp : given, wrong: string[] = [], said: string[] = [];
+const temp = mkdtempSync(join(tmpdir(), "synergon-norway-")), given = resolve(opt("--dist") ?? join(ROOT, "dist")), alone = args.includes("--fresh") || !existsSync(join(given, PAGE)), dir = alone ? temp : given, wrong: string[] = [], said: string[] = [];
 if (alone) await buildNorway(dir);
-const car = await vehicleLibrary(temp), middle = (await Bun.file(join(SMALL, "edition.json")).json() as { middle: [number, number] }).middle;
+/** A release's own server; a page built alone has none, and its vehicle comes from this worktree's library (dist.ts is loaded only here: it loads the library with every edition). */
+const api = alone ? undefined : await (await import("../../tools/dist.ts")).startBuiltServer(dir), car = alone ? await vehicleLibrary(temp) : undefined, middle = (await Bun.file(join(SMALL, "edition.json")).json() as { middle: [number, number] }).middle;
 const asked: { path: string; status: number }[] = [], none = (status = 404) => new Response(null, { status }), sea = madeTile(0, 0, 0, () => 0);
 /** The page as the release holds it, told that its heights lie here. */
 const html = (await Bun.file(join(dir, PAGE, "index.html")).text()).split(JSON.stringify(PUBLIC.heights)); if (html.length !== 2) throw new Error("the page is not told once where its heights lie");
 /** A height tile: one we keep; round them the sea; of the finer ones none (204: a 404 would stand in the console), so that the page goes to the coarser. */
 const tile = (p: string, q: Request) => existsSync(join(SMALL, p)) ? part(join(SMALL, p), q) : Number(p.split("/")[2]) > 12 ? none(204) : new Response(sea as BodyInit);
-const serve = (map: boolean) => Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(q) {
+const serve = (map: boolean) => Bun.serve({ port: 0, hostname: "127.0.0.1", async fetch(q) {
   const p = new URL(q.url).pathname, made = car?.files.get(p) ?? car?.cards.get(p), name = p.startsWith(PUBLIC.facts + "/") ? p.slice(PUBLIC.facts.length + 1) : "";
-  const answer = p === `/${PAGE}/` ? new Response(html.join(`"/heights"`), { headers: { "content-type": "text/html;charset=utf-8" } }) : p.startsWith(`/${PAGE}/`) ? part(join(dir, p), q) : p === "/favicon.ico" ? none(204) : !map ? none() : name ? part(join(SMALL, name), q) : p.startsWith("/heights/") ? tile(p, q) : p === "/api/catalog" ? Response.json({ releases: car?.releases ?? [] }) : made ? new Response(new Uint8Array(made)) : none();
+  const answer = p === `/${PAGE}/` ? new Response(html.join(`"/heights"`), { headers: { "content-type": "text/html;charset=utf-8" } }) : p.startsWith(`/${PAGE}/`) ? part(join(dir, p), q) : p === "/favicon.ico" ? none(204) : !map ? none() : name ? part(join(SMALL, name), q) : p.startsWith("/heights/") ? tile(p, q) : api ? p.startsWith("/api/") ? await fetch(api.origin + p).then(async (r) => new Response(await r.arrayBuffer(), { status: r.status })) : part(join(dir, p), q) : p === "/api/catalog" ? Response.json({ releases: car?.releases ?? [] }) : made ? new Response(new Uint8Array(made)) : none();
   if (map) asked.push({ path: p, status: answer.status }); return answer;
 } }), bare = serve(false), whole = serve(true);
 const browser = await Browser.launch(), open = async (from: typeof whole) => { const p = await browser.page("about:blank"); await p.viewport(1600, 900); await p.call("Page.addScriptToEvaluateOnNewDocument", { source: CLOCK }); await p.call("Page.navigate", { url: `http://127.0.0.1:${from.port}/${PAGE}/` }); return p; };
@@ -56,7 +58,7 @@ try {
   });
 } finally {
   // the check's verdict does not hang on how Chrome ends (a group kill was refused once, EPERM, after a full run)
-  await browser.close().catch((e: Error) => console.warn(`note: closing Chrome: ${e.message}`)); whole.stop(true); bare.stop(true); rmSync(temp, { recursive: true, force: true });
+  await browser.close().catch((e: Error) => console.warn(`note: closing Chrome: ${e.message}`)); whole.stop(true); bare.stop(true); await api?.stop(); rmSync(temp, { recursive: true, force: true });
 }
 if (wrong.length) { console.error(`norway page: ${wrong.length} problem(s)\n  ${wrong.join("\n  ")}`); console.log(said.join("; ")); process.exit(1); }
 console.log(`norway page ${alone ? "(built alone)" : `(from ${given})`}: ${said.join("; ")}`);

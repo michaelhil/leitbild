@@ -3968,3 +3968,15 @@ Synergon de7f4822 released 20 December 2026, 02:45. One full check with the Mac 
 
 - **Seen on the public site:** W held 8 s from a standstill drove 46.8 m in Halden and 43.6 m in Aurland; walking and flying in Halden; the saved people as before; nothing of the lab in the page.
 - **From now on** every commit on a branch runs `bun run check --short`, or `--worlds` for the world's folders; the whole check once before a push to main or a release.
+
+## 2026-12-20 · The Norway page released by itself: built, its test not run yet
+
+The owner approved a release path for the page alone on 19 December 2026 ("Rule change 2" of the drive lab's plan). A finished commit of `/worlds/norway/` waited for the whole check of everything else, 36 to 41 minutes. Detail and rules: [deployment](50-implementation/deployment.md#the-norway-page-by-itself).
+
+- **`bun run deploy --page`** ships the live release's own `dist/` with only `worlds/norway/` exchanged for the page of this commit, after `bun run check --worlds`. Nothing changes on the server. Each whole release now leaves its `dist/` in the main checkout's `work/live-dist/` for that; the live one of de7f4822 has to be put there by hand once.
+- **Refused** unless the kept `dist/` is byte for byte the one whose whole check passed and is what is live, the commit is clean with a passed `check --worlds`, and the page check passes in the folder that ships. No file is named as one that may not change (`shared/pose.ts`, `bun.lock`): that check runs the folder's own server and takes the vehicle from it, so a page that no longer fits is found there.
+- **No release may lack the live page's commit**, whole or page, or it would take the page back without a word. A whole release over a whole one may still be older.
+- **`version.json`** gets `page` (commit, time); `revision` stays the site's commit, because the homepage compares it with the server's and would load twice. So the old and the new server say the same of themselves, and the old one still answers for up to 2 s after the switch: the live checks first wait until it has gone, on the way back too.
+- **The page check of a whole run** (`check-page.ts` on `dist/`) now takes the vehicle and every other file from that `dist/` and its server as well, no longer from the worktree.
+- **NOT RUN:** `tools/deploy-tests/page-release.ts`, the test of the whole path against a stand-in server on this machine. The automatic check of this session refused it, and the owner decides. Until it has passed, no row of `bun run check` starts it and no page should be released this way.
+- **Run on this branch:** `bun run check --short`, and the live-check tests (`deploy-checks.ts`, 40 passed), with two new cases for a server whose revision does not change. Not run: `switch-back.test.sh`, which publishes to a stand-in through the changed `tools/deploy.ts`; the next whole check runs it.

@@ -2,7 +2,7 @@
 title: Deployment
 tldr: A release is made by hand from a clean checkout of the commit to release, which is pushed to main only after its whole check passes; a push to GitHub runs the quick checks and deploys nothing. One whole bun run check on the clean commit builds the viewer, model, wiki and server into one release and leaves a receipt; bun run deploy ships against that receipt without checking again, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
@@ -17,6 +17,7 @@ writes: going back finds the store before as it was.
 
 - **`bun run deploy`** publishes the viewer at `synergon.mightwork.ai/` and this wiki at `synergon.mightwork.ai/wiki/` ([R-64](../10-request/requirements.md#r-64), [R-65](../10-request/requirements.md#r-65), [SF-25](../10-request/requirements.md#sf-25), decision [D-32](../20-decisions/decision-log.md#d-32)). Always run **`bun run deploy --dry-run`** first: it does every local step and prints the exact server commands without running them.
 - **Check once, then ship** (since 19 December 2026, [below](#check-once-then-ship-2026-12-19)): the one whole `bun run check` runs on the clean commit to release and leaves a receipt with the `dist/` it built and tested. The deploy runs no check of its own; it refuses unless the receipt is of exactly that commit's tree, every row ran and passed, `dist/` is byte for byte the one that was tested, and Bun and Chrome are the same. It also refuses when `bun run wiki lint` finds an error or the working tree has uncommitted changes. What goes live is therefore always a commit that passed every check.
+- **The Norway page can go by itself** (since 20 December 2026, [below](#the-norway-page-by-itself)): `bun run deploy --page` ships the live release again with only `/worlds/norway/` exchanged for the page of this commit, after `bun run check --worlds` instead of the whole check.
 - Each deployment is a **complete new folder** on the server; the live site is a symbolic link switched in one step. A failed check after the switch puts the link back automatically. After a good deploy only the live release stays on the server (since 2026-12-02); to go back later, deploy the older commit again ([going back](#going-back)).
 - The distribution is about **21.3 MB in 151 files** (*measured* on 2026-11-24 with 37 wiki pages; 17 MB in 129 files on 2026-11-23): viewer 0.75 MB, server 65 kB, model 0.94 MB with its description, wiki 19.6 MB, almost all of it images. No file under `private/` or `work/` is ever copied, and every photograph in it is a masked copy.
 - **Releases are made locally** ([D-62](../20-decisions/decision-log.md#d-62), 2026-11-28): `bun run check` and then `bun run deploy` from a clean checkout of the commit to release on a machine with the deploy key; that commit goes to `main` only after the whole check has passed (owner, 19 December 2026). The full check, including the headless-browser checks, runs there once; the deploy then uploads, switches and verifies the live site. A push no longer deploys: GitHub runs only the quick checks (`bun run check --fast`) on every push ([GitHub](#github-quick-checks-only)). The deploy key can log in only as the unprivileged account `synergon-deploy` and run only the deploy script's own commands inside `/srv/synergon`.
@@ -188,7 +189,7 @@ stored in the repository.
    and two wiki pages answer 200. For every release: `server/server.js` must **not** answer
    200 (the server's code is in the release folder but never served). For a release with a server:
    `api/health` must report the deployed revision within 20 s, asked every second (a 404, or a 502 or
-   another revision after 20 s, is a failure); then, asked every second until it is done (at most 10 min), every count of the stored data must be there and 0 (`store.skipped`, `store.selfCheck`, `library.releases.skipped`); only a release switched back to may lack a count that came after it (named in the receipt).
+   another revision after 20 s, is a failure; when the release before has the same revision, the old server must first have gone: [the page by itself](#the-norway-page-by-itself)); then, asked every second until it is done (at most 10 min), every count of the stored data must be there and 0 (`store.skipped`, `store.selfCheck`, `library.releases.skipped`); only a release switched back to may lack a count that came after it (named in the receipt).
    `api/commands` must serve exactly the command ids of the target's `version.json` (`server.commands`, written by `bun run dist`);
    the target is the new release on the way forward and the release before on the way back. A target without the list is a
    release from before 11 December, checked for `instances.move` and `assessment.run` as then.
@@ -242,7 +243,8 @@ scene field, a file format, a kind of history entry or of library edition), `wri
 out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). A release that
 keeps its store in a new folder needs no name: the release before never opens that folder (plan 2b's `scene-3`, with several
 rooms in it). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
-`tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server.
+`tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server. If a [page release](#the-norway-page-by-itself) came after
+that older commit, the deploy refuses it: revert instead.
 
 After any switch the service exits by itself (it watches where `current` points, every 2 s) and systemd starts it again from the
 release now live.
@@ -334,7 +336,7 @@ The site is served from the root, so a file such as `/srv/synergon/current/wiki/
 
 ### The map data of the Norway page
 
-`/worlds/norway/` is part of every release (`worlds/norway/release.ts`); its map data is not, because it is 2.2 GB and changes only with a
+`/worlds/norway/` is part of every release (`worlds/norway/release.ts`), and can go [by itself](#the-norway-page-by-itself); its map data is not, because it is 2.2 GB and changes only with a
 new bake. The page reads where it lies from `worlds/norway/public.json`, and takes nothing of that from its address.
 
 1. **Bake** writes an edition with `trial: true` (the page then says "trial map data"). Once it has passed its checks, `edition.json` gets
@@ -410,6 +412,49 @@ check because its inputs look unchanged ([checks](../40-method/checks.md#the-gat
 What a receipt does not cover is said where it is checked: the deploy compares Bun and Chrome, but not the rest of the
 machine (`node_modules` against the lockfile, `private/`); a release worktree sees only its own receipts
 (`work/check-receipts/` is per worktree), so the check runs in the worktree that deploys. To publish a wiki fix without regenerating the images, add `--no-images`.
+
+<a id="the-norway-page-by-itself"></a>
+
+## The Norway page by itself (2026-12-20)
+
+A change of the page `/worlds/norway/` need not wait for the whole check of everything else: the rest of the site is not built again, it is
+the very files that passed their whole check. The owner approved a release path for the page alone on 19 December 2026. On a clean commit, on the Mac that made the live release:
+
+```sh
+bun run check --worlds           # about a minute: types, shared, ground and Norway tests, the page built alone; leaves the receipt
+bun run deploy --page --dry-run  # if wanted: puts the folder together, checks the page in it, prints the server's commands
+bun run deploy --page            # the same for real, then upload, switch and live checks
+```
+
+**What ships** is the live release's own `dist/` with only `worlds/norway/` exchanged. `version.json` keeps every word of the whole release and
+gets one entry more, `page`: the commit the page is of and when it was built. `revision` stays the site's commit, because the homepage
+compares it with the server's on every open and would load twice if they differed. The release folder is named after both, for example
+`20261220T140000Z-de7f4822-page-3f2c1ab0`. The wiki is the whole release's too: a page's own log entry goes out with the next whole release.
+
+**Where the rest comes from.** After each whole release that went well the deploy keeps its `dist/`, with its deploy receipt, in
+`work/live-dist/` of the main checkout, in place of the one before (a copy that shares its blocks on the disk). The page release is put
+together in `work/page-dist/` of its own worktree.
+
+**The rules**, each a refusal:
+
+1. The kept `dist/` is byte for byte the one whose whole check passed (its digest is in the receipt), and it is what is live: the live
+   `version.json`, but for `page`, is the kept one. After a whole release from another Mac there is no page release until the next one from this.
+2. The working tree is clean, the last `check --worlds` of exactly this commit's files passed, and the page check passes in the folder that
+   ships: it runs that folder's own server and takes the vehicle and every other file from it, so only the map and the heights are stand-ins.
+   A page that no longer fits the live library, its shared code or its packages included, is found there, so no file is named as one that may not change.
+3. **No release may lack the commit of the live page**, or the page would silently go back: a whole release is refused if the last page
+   release's commit is not in its history, a page release also if the live whole release's is not. Merge it first. To take a page back, revert
+   its commit and release that. A whole release over a whole one may still be older ([going back](#going-back)).
+4. A page release that fails its live checks goes back like any other.
+
+Rules 1 (what is live) and 3 are asked of the server's `version.json` before the upload.
+
+**The server restarts** as with every release, a few seconds. Because both releases have one revision, the health of the old server and of the new
+one read the same, and the old one answers for up to 2 s after the switch. So the live checks first wait, from the switch on, until it has gone (a 502, asked four times a
+second, within 20 s), on the way back too.
+
+**Not proven yet (20 December 2026):** the test of this path, `tools/deploy-tests/page-release.ts` (a throwaway repository, a stand-in server on
+this machine), is written but has not been run, and no page has been released this way. Run the test before the first one.
 
 ## GitHub: quick checks only
 

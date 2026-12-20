@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of the asset and the platform, C-01 to C-135, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [checks, quality, method, viewer]
 ---
 
@@ -43,12 +43,13 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
 - `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street`
   or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
   the copied libraries, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed
-  list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release. It runs
+  list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a whole release, only for
+  [the Norway page by itself](../50-implementation/deployment.md#the-norway-page-by-itself). It runs
   beside any other check (since 2026-12-20): it writes nothing that another one reads.
 - `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
   ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
   partial run, like `--worlds`.
-- **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet. Without a
+- **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet; from `dist/` with that release's own server and files round it (20 December 2026), built alone with this worktree's vehicle. Without a
   map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
   the place, drive the van when W is held, and give the same picture after a lost graphics context, pixel for pixel.
 - **A whole run builds `dist/` itself** (C-115) before the name scan of `dist/` and the deploy tests (C-80, C-81), which until
@@ -194,8 +195,8 @@ Step 1 (platform plan) added the server, the live client and the deployed servic
 | C-77 | viewer | `bun test viewer/src`: the page's reconnect rules with a stand-in EventSource and clock, after Leitbild's reconnect cases: backoff 1, 2, 4 … 30 s; one resync after a reconnect; a visible page or the network coming back tries at once; nothing reconnects after `disconnect()`; and one case of our own: the server's `end` event (a stream's byte budget) reconnects at once | The part of a live system that takes longest to get right (Leitbild's reconnect took eight months) | ok, 6 pass |
 | C-78 | server options | `server/room-public.ts` passes `development: false` to `Bun.serve` | Error pages that show the server's code to visitors | ok |
 | C-79 | setup script | `bash tools/deploy-tests/setup-server.test.sh`: the real `deploy/setup-server.sh` against a stand-in host folder (check, apply, a second apply that changes nothing, undo, probe; failed validation, failed reload, another site answering differently, a checksum mismatch, three machine types; a hang-up, a closed output and a broken pipe right after the Caddy reload each put the old site file back) | A setup that breaks the host's other sites or leaves Caddy half-changed. The harness itself had a bug found on 2026-11-24: it took the site file "live before the setup" from the last commit (`git show HEAD:…`), so after any commit containing the new Caddy file 22 of its cases failed, which would have stopped the first automatic deploy. It now reads the fixture `tools/deploy-tests/fixtures/mightwork-apex.before-setup.caddy` (the file live today, SHA-256 `60efbcdb…`). A second harness bug stopped the first automatic deploy of step 1: it used `stat -f` and `sed -i ''`, which exist only on macOS, so 11 cases failed on the Ubuntu runner; it now uses forms that work with both, and prints the end of a failed run's output below the failure | ok, 74 passed, 0 failed |
-| C-80 | deploy checks | `bun tools/deploy-tests/deploy-checks.ts`: the live-site checks of `tools/deploy.ts` against local stand-ins of the site built from `dist/`: a release without a server; the route probe before the switch; an old revision, then the new one; a 502 for the whole wait (20 s on the live site, 5 s here since 2026-12-02); a wrong revision; `server/server.js` served | A deploy that switches to a release whose server never comes up, or that publishes the server's code | ok, 16 passed, 0 failed |
-| C-81 | deploy switch back | `bash tools/deploy-tests/switch-back.test.sh`: whole publishes with a stand-in `ssh` on a local folder: a good release (every other release folder deleted, its receipt not uploaded), one that fails its checks (switched back, nothing deleted; or not switched back when it may have written data the previous release cannot read), and a first release with a server switched back all the same. Until 2026-12-02 also `--rollback`, which is gone | A failed deploy that stays live, or goes back onto data the old release cannot read; release folders piling up | ok, 12 passed, 0 failed |
+| C-80 | deploy checks | `bun tools/deploy-tests/deploy-checks.ts`: the live-site checks of `tools/deploy.ts` against local stand-ins of the site built from `dist/`: a release without a server; the route probe before the switch; an old revision, then the new one; a 502 for the whole wait (20 s on the live site, 5 s here since 2026-12-02); a wrong revision; `server/server.js` served; the same revision before and after the switch, the old server answering first, and one that never goes (2026-12-20) | A deploy that switches to a release whose server never comes up, or that publishes the server's code | ok, 40 passed, 0 failed (2026-12-20) |
+| C-81 | deploy switch back | `bash tools/deploy-tests/switch-back.test.sh`: whole publishes with a stand-in `ssh` on a local folder: a good release (every other release folder deleted, its receipt not uploaded), one that fails its checks (switched back, nothing deleted; or not switched back when it may have written data the previous release cannot read), and a first release with a server switched back all the same. | A failed deploy that stays live, or goes back onto data the old release cannot read; release folders piling up | ok, 12 passed, 0 failed |
 
 ### Checks added for the person (manikin v1, 2026-11-25)
 
