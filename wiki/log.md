@@ -4043,3 +4043,10 @@ The owner chose the three rules of `work/drive-lab/TUNNELS-1-simpler.md` ("Start
 - **Parked cars:** the reaches that keep both sides of a line deciding alike now follow from the bodies and the margin (5.08 m), not bare numbers.
 - **Sweep, 36 squares, against f01c76e8:** steps 77 → 72 (Jernbanetorg 73 → 8 cm, Busmoen 82 → 29 cm); inside 461, houses 52, seams 0 and holes 33 unchanged. No measurable builder time.
 - **Left:** passages under buildings as tubes until the map rebuild, canopies as closed sheds, the shell above ground at real mouths, torn mouths on hillsides, the pale ground in front of mouths, the 29 cm step at Busmoen and a 19 cm step at Halden (a side road 15 m before a bridge's end).
+
+## 2026-12-20 · The drive lab, build 7: the eye and before-and-after pictures (branch `lab-eye`, not released)
+
+Owner: "Yes, do that". Two look fixes had reached the owner without anyone seeing them from outside; the pictures that showed the fault came only by tricks (fly mode, the `flyHeight` setting, key presses). Manual: `worlds/norway/lab/README.md`; process: [From download to scene](79-geo-data/process.md), section 10.
+- **`lab.eye({ east, north, above | aboveSea, heading?, pitch? | lookAt? })`:** the eye in the air at a place, looking along a heading and pitch or at a point, held until a key moves it; waits for the page's own `settled` and `framed`; returns the eye as the camera has it, and `lab.state()` now gives the same `pitch`. One small hook in the page's own file (`worlds/norway/visit.ts`: `Fly.hold` and `visiting.hold`), because the flier's tilt and height were private; it does nothing unless called.
+- **`pair.ts`:** one batch against a ref and the working copy, pictures by name, `pairs.json`; the ref's worktree is temporary and always removed. Refuses a ref older than `lab.eye`.
+- **Test:** the arithmetic (heading and pitch to direction and back, lookAt, wrong asks) in `worlds/norway/lab/rules.test.ts`; no browser in the check.

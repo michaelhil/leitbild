@@ -5,10 +5,10 @@
 // Settings changed here are kept for this browser tab (sessionStorage) and taken again when the page loads, before the world is made.
 import { change, defaults, settings, SETTINGS, type Name } from "../settings.ts";
 import type { Found } from "../names.ts"; import type { World } from "../world.ts";
-import { keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts";
+import { bearingOf, eyeAsked, keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts";
 
 /** What the page itself offers (../visit.ts sets it once the map's names have come). */
-interface Visiting { go(e: number, n: number, title: string): Promise<void>; find(name: string): Found; readonly world?: World; readonly live: boolean; readonly at: { east: number; north: number; turn: number }; readonly way: string }
+interface Visiting { go(e: number, n: number, title: string): Promise<void>; find(name: string): Found; readonly world?: World; readonly live: boolean; readonly at: { east: number; north: number; turn: number }; readonly way: string; hold(turn: number, tilt: number, high: number): void }
 const page = () => (window as { visiting?: Visiting }).visiting;
 const KEEP = "norway-lab.settings", RESUME = "norway-lab.resume", WAYS = ["Walk", "Drive", "Fly"];
 const $ = (id: string) => document.getElementById(id)!, text = (id: string) => { const e = $(id); return e.hidden ? "" : e.textContent ?? ""; };
@@ -52,6 +52,11 @@ async function travel(v: Visiting, e: number, n: number, mode: string) {
   if (!mine()) throw new Error("replaced by a later go"); if (!v.live) throw new Error(`the place did not open: ${text("wait") || "no picture came"}`); last = { ...v.at, mode: v.way };
   return { mode: v.way, place: text("here"), ...where(v.at), seconds: round((performance.now() - t0) / 1000, 2) }; }
 
+/** The eye as the camera has it now: above the sea and the ground, and the pitch of its look (degrees, negative looks down). */
+const eyeNow = (w: World) => { const eye = w.camera.position, m = w.camera.matrixWorld.elements; return { eyeAboveSea: round(eye.y), eyeAboveGround: round(eye.y - w.ground(eye.x, eye.z, eye.y)), pitch: round(bearingOf(-m[8]!, -m[9]!, m[10]!).pitch) }; };
+/** Waits until the squares round the eye stand and the picture has all its detail (the page's own `settled` and `framed`), three looks running; says so after `ms`. */
+async function detailed(w: World, ms = 120_000) { const t0 = performance.now(); for (let calm = 0; calm < 3; await sleep(100)) { if (w.country.failed) throw new Error("the map stopped loading: " + w.country.failed); if (performance.now() - t0 > ms) throw new Error(`the squares in view did not all stand in detail within ${ms / 1000} s (${w.country.state.coming.length} squares coming, ${w.pieces.late} pieces late): ${text("wait") || "no word on the page"}`); calm = w.country.settled && w.country.framed ? calm + 1 : 0; } }
+
 type Command = { args: string; what: string; example: string; run: (...a: never[]) => unknown };
 const commands: Record<string, Command> = {
   help: { args: "", what: "Every command with its arguments and one line.", example: "lab.help()", run: () => Object.entries(commands).map(([name, c]) => ({ command: `lab.${name}(${c.args})`, what: c.what, example: c.example })) },
@@ -61,6 +66,15 @@ const commands: Record<string, Command> = {
       if (typeof to === "string") { const f = v.find(to); if ("none" in f) throw new Error(`no place is called "${to}"${f.near.length ? "; nearly the same: " + f.near.join(", ") : ""}`); const p = "place" in f ? f.place : f.several[0]!; found = { name: p.name, kind: p.kind, municipality: p.municipality, county: p.county, ...("several" in f ? { others: f.several.slice(1).map((q) => q.exact) } : {}) }; e = p.east; n = p.north; }
       else if (Array.isArray(to)) [e, n] = to; else ({ east: e, north: n } = to);
       if (!Number.isFinite(e) || !Number.isFinite(n)) throw new Error("go takes a name, [east, north] or { east, north }"); return { asked: to, ...(found ? { found } : {}), ...await travel(v, e, n, way) };
+    } },
+  eye: { args: "{ east, north, above | aboveSea, heading?, pitch? | lookAt? }", what: "Puts the eye in the air at east, north, `above` metres over the ground there (or `aboveSea`), looking along heading (degrees clockwise from north, 0 left out) and pitch (degrees, negative looks down, 0 left out) or at lookAt [east, north, metres above the ground there?], and holds it until a key or the next command moves it. Settles when the squares in view stand in detail; says the eye as placed.", example: "await lab.eye({ east: -33882, north: 6731426, above: 8, lookAt: [-33882, 6731486, 2] })",
+    run: async (ask: unknown) => {
+      const a = eyeAsked(ask), v = await ready(), t0 = performance.now(); await travel(v, a.east, a.north, wayOf("fly")); const w = v.world!, c = w.country, ground = (e: number, n: number) => c.height(...c.into(e, n));
+      const g = ground(a.east, a.north) ?? 0, high = a.above ?? a.aboveSea! - g, eyeSea = g + high, put = (heading: number, pitch: number) => v.hold(heading * Math.PI / 180, pitch * Math.PI / 180, high);
+      if (a.at) { const at = a.at, aim = () => bearingOf(at[0] - a.east, (ground(at[0], at[1]) ?? g) + at[2] - eyeSea, at[1] - a.north); put(aim().heading, aim().pitch); await detailed(w); put(aim().heading, aim().pitch); }   // the ground at the target is known only once its square stands
+      else put(a.heading, a.pitch);
+      await detailed(w); await new Promise((r) => requestAnimationFrame(r)); await new Promise((r) => requestAnimationFrame(r)); last = { ...v.at, mode: v.way };
+      return { ...where(v.at), ...eyeNow(w), seconds: round((performance.now() - t0) / 1000, 2) };
     } },
   mode: { args: "walk | drive | fly", what: "Walks, drives or flies on from where the visitor is now; settles when the picture stands.", example: "await lab.mode(\"fly\")",
     run: async (mode: string) => { const way = wayOf(mode), v = await ready(), at = here(v); if (!at) throw new Error("no place has stood yet: go somewhere first"); return travel(v, at.east, at.north, way); } },
@@ -78,7 +92,7 @@ const commands: Record<string, Command> = {
       const v = page(), at = v && here(v), w = v?.world, c = w?.country, gaps = frames.slice(1).map((t, k) => t - frames[k]!), span = (frames.at(-1)! - frames[0]!) / 1000, a = track[0], b = track.at(-1);
       const eye = w?.camera.position, s = c?.state;
       return { live: !!v?.live, ...(v?.live ? {} : { note: at ? "no place is shown now (a go runs, or the last failed): mode and position are of the last place that stood" : "no place has stood yet" }), mode: at?.mode, place: text("here"), ...(at ? where(at) : {}), speedKmh: a && b && b[0] > a[0] ? round(Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / 1000) * 3.6) : 0,
-        ...(eye && w ? { eyeAboveSea: round(eye.y), eyeAboveGround: round(eye.y - w.ground(eye.x, eye.z, eye.y)) } : {}), bar: text("help"), waiting: text("wait"), lost: text("gone"),
+        ...(eye && w ? eyeNow(w) : {}), bar: text("help"), waiting: text("wait"), lost: text("gone"),
         squares: s ? { built: s.squares.length, coming: s.coming.length, settled: c!.settled, latePieces: w!.pieces.late } : undefined, builders: w ? { busy: c!.working, of: w.pieces.working.length } : undefined,
         fps: span > 0 ? round((frames.length - 1) / span) : 0, slowestFrameMs: gaps.length ? round(Math.max(...gaps)) : 0, ...(c?.failed ? { failed: c.failed } : {}), settingsChanged: kept(), ...(stale().length ? { needRebuild: stale() } : {}) };
     } },

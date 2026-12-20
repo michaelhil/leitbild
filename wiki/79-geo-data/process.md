@@ -128,9 +128,12 @@ Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the
   fields of view) is one object, `worlds/norway/settings.ts`. Each says its default, range and whether a change shows at once or after the
   world is built again. The released page uses the defaults; a test holds each default to the constant it replaced.
 - **Commands:** the lab's page has `window.lab`: go to a place by name, walk, drive or fly, change a setting, read the state and the errors,
-  take a picture, press the page's own keys; every command is logged and can be played again. `lab.help()` lists them.
+  take a picture, press the page's own keys, put the eye at a place with a heading and pitch or a point to look at (`lab.eye`); every command is logged and can be played again. `lab.help()` lists them.
 - **A batch from a script:** `bun worlds/norway/lab/run.ts` runs a list of those commands against one headless, muted browser and prints the
   results as JSON, pictures to a folder. An agent and the owner use the same commands.
+- **Before and after from one eye:** `bun worlds/norway/lab/pair.ts <batch> --before <git ref> --out <folder>` runs one batch against a ref (a detached
+  temporary worktree, removed again) and the working copy and writes `<n>-<name>-before.jpg` and `-after.jpg` and one `pairs.json`; with `lab.eye` in the
+  batch both pictures come from the same eye. It exists because a look fix once reached the owner unseen from outside.
 - **A sweep without a browser:** `bun worlds/norway/lab/sweep.ts` builds squares of the national map in Bun with the page's own builder code
   (`make`, `prepare`, `square`) and measures what a visitor would see or drive into: things standing in each other (trunks, lamp posts and
   poles in cars, buildings or roads; cars in cars and buildings; roads through buildings), floating and buried buildings, steps in the

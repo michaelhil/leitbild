@@ -22,11 +22,12 @@ promise (`await` it in the console). The commands:
 |---|---|---|
 | `lab.help()` | Every command with its arguments and one line. | `lab.help()` |
 | `lab.go(place, mode?)` | Goes to a place by its name, as the page's own search finds it (`"Nes, Gran"` picks one of several), or to `[east, north]` on the national grid; mode `walk`, `drive` or `fly` (left out: as now). Settles when the first picture stands, with the seconds it took. | `await lab.go("Lillehammer", "drive")` |
+| `lab.eye({ east, north, above \| aboveSea, heading?, pitch? \| lookAt? })` | Puts the eye in the air at a place on the national grid, `above` metres over the ground there (or `aboveSea`), looking along `heading` (degrees clockwise from north, 0 left out) and `pitch` (degrees, negative looks down, 0 left out) or at `lookAt: [east, north, metres above the ground there?]`, and holds it until a key or the next command moves it. Builds the place if it has not stood (as `go`), waits until the page says the squares in view stand in detail (`settled` and `framed`; an error after 120 s), and returns the eye as the camera has it (`eyeAboveSea`, `eyeAboveGround`, `pitch`, as `lab.state()` gives them). A pitch beyond what a flier may look (about -83 to 69 degrees) is held at the limit; the result gives the pitch it has. | `await lab.eye({ east: -33882, north: 6731426, above: 6, lookAt: [-33882, 6731486, 2] })` |
 | `lab.mode(mode)` | Walks, drives or flies on from where the visitor is. | `await lab.mode("fly")` |
 | `lab.settings()` | Every setting: value now, default, range, what it does, when a change shows. | `lab.settings()` |
 | `lab.set(name?, value?)` | Sets one setting; without a value, back to its default; without a name, all back to their defaults. | `await lab.set("fog", 0.001)` |
 | `lab.rebuild()` | Loads the page again with the settings of now and goes back to the same spot and mode: how a setting marked "after rebuild" shows. `lab.ready` then settles with what the go back says. | `lab.rebuild()` |
-| `lab.state()` | Place, mode, position and heading, speed, eye height, squares built and coming, late pieces, builders busy, frames per second over the last 5 s, the bar's words, the settings changed. | `await lab.state()` |
+| `lab.state()` | Place, mode, position and heading, speed, eye height and pitch, squares built and coming, late pieces, builders busy, frames per second over the last 5 s, the bar's words, the settings changed. | `await lab.state()` |
 | `lab.errors(all?)` | Console errors and warnings, uncaught errors and failed requests of the page and its builders, since last asked (`true`: since the page opened). | `await lab.errors()` |
 | `lab.picture({ width?, type?, quality? })` | The 3-D view as a data address, JPEG (default) or PNG, 960 dots wide unless told. | `(await lab.picture({ width: 640 })).data` |
 | `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …; any other name is refused with the list) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
@@ -54,6 +55,20 @@ takes the screen and reaches only this Mac and the public height service, runs t
 
 A script's default export is given the lab: `export default async (lab) => { await lab.go("Voss", "walk"); await lab.picture({ name: "voss" }); };`
 Heavy: start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/run.ts …`).
+
+## Before and after from the same eye: `pair.ts`
+
+```
+bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <folder> [--map national|nine] [--heights public|local] [--size 1280x800]
+```
+
+Runs one batch against two versions of the page, one after the other (one browser at a time): "before" is the ref, served from a detached worktree of
+it in a temporary folder with this checkout's `node_modules` linked; "after" is this working copy. Each run is `run.ts` of its own version, so a
+batch that puts the eye with `lab.eye` makes both pictures from the same eye. Output in `--out`: `<n>-<name>-before.jpg`, `<n>-<name>-after.jpg` (name the
+pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye` is refused before
+anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
+server. A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
+Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/pair.ts …`).
 
 ## The sweep: faults found without a browser
 
