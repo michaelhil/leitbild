@@ -1,7 +1,7 @@
 // Local test of the live-site checks of tools/deploy.ts (builder D, step 1): verifySite() against local stand-ins
 // for the production site, built from dist/ (run `bun run dist` first). No SSH, no network beyond 127.0.0.1.
 //   bun tools/deploy-tests/deploy-checks.ts
-import { readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
@@ -114,7 +114,7 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
 // 6. a web server that hands out server/server.js: failure, also for a release without a server entry
 {
   const files = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) {
-    const p = decodeURIComponent(new URL(req.url).pathname);
+    const p = decodeURIComponent(new URL(req.url).pathname); if (p.startsWith("/maps/")) return new Response("{}");
     let f = join(oldDist, p.replace(/^\//, ""));
     try { if (statSync(f).isDirectory()) { if (!p.endsWith("/")) return new Response(null, { status: 301, headers: { location: p + "/" } }); f = join(f, "index.html"); } return new Response(Bun.file(f), { headers: f.endsWith(".html") ? { "content-type": "text/html; charset=utf-8" } : {} }); } catch { return new Response("no", { status: 404 }); }
   } });
@@ -189,6 +189,18 @@ for (const [name, stored, ok, detail, back] of [
   const good = serveFolder(oldDist, "/"), ok = await run("   ... and the built page", good, noServer);
   expect("the built page passes", ok.get("frame-src meta tag")?.ok === true, ok.get("frame-src meta tag")?.detail);
   s.server.stop(true); good.server.stop(true); rmSync(bare, { recursive: true, force: true });
+}
+// 11b. the Norway page names an edition of the map that is not on the server
+{
+  const other = mkdtempSync(join(tmpdir(), "deploy-checks-map-")), page = join("worlds", "norway", "index.html");
+  for (const f of readdirSync(oldDist)) if (f !== "worlds") symlinkSync(join(oldDist, f), join(other, f));
+  mkdirSync(join(other, "worlds", "norway"), { recursive: true });
+  writeFileSync(join(other, page), readFileSync(join(dist, page), "utf8").replace(/"facts":"[^"]*"/, '"facts":"/maps/not-uploaded"'));
+  const s = serveFolder(other, "/"), c = (await run("11b. a Norway page whose map is not on the server", s, noServer)).get("Norway page");
+  expect("fails, is required, and says which", c?.ok === false && c.required && c.detail.includes("/maps/not-uploaded/edition.json"), c?.detail);
+  const good = serveFolder(oldDist, "/"), ok = (await run("   ... and one whose map is there", good, noServer)).get("Norway page");
+  expect("passes", ok?.ok === true, ok?.detail);
+  s.server.stop(true); good.server.stop(true); rmSync(other, { recursive: true, force: true });
 }
 // 12. the command list of the target's version.json: served exactly, or the check fails
 {

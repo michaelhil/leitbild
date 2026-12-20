@@ -447,7 +447,11 @@ together in `work/page-dist/` of its own worktree.
    its commit and release that. A whole release over a whole one may still be older ([going back](#going-back)).
 4. A page release that fails its live checks goes back like any other.
 
-Rules 1 (what is live) and 3 are asked of the server's `version.json` before the upload.
+Rules 1 (what is live) and 3 are asked of the server's `version.json` before the upload; a dry run asks the public site. A whole check takes
+much longer than that question, so ask it before the check of a train: `git merge-base --is-ancestor <page.revision of the live version.json> HEAD`.
+
+The live checks of every release open the Norway page and ask for the edition of the map that it names: the maps lie beside the releases and
+are uploaded by hand, so a page could go out before its map. Such a release goes back.
 
 **The server restarts** as with every release, a few seconds. Because both releases have one revision, the health of the old server and of the new
 one read the same, and the old one answers for up to 2 s after the switch. So the live checks first wait, from the switch on, until it has gone (a 502, asked four times a

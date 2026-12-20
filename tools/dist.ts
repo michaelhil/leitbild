@@ -57,6 +57,8 @@ export function serveFolder(dir: string, base = "/", opts: { api?: string; idleT
       log.push({ path, status: up.status, probe });
       return new Response(up.body, { status: up.status, headers: out });
     }
+    // the maps lie beside the releases (Caddy: /maps/): the small edition stands in for any
+    if (path.startsWith("/maps/norway-") && path.endsWith("/edition.json")) return answer(200, Bun.file(join(ROOT, "worlds", "norway", "fixtures", "edition.json")));
     let file = normalize(join(dir, rest.startsWith("workspaces/") ? "index.html" : path.slice(base.length)));   // a workspace's address is a page of the viewer
     if (file !== dir && !file.startsWith(dir + sep)) return answer(404, "not found");
     if (existsSync(file) && statSync(file).isDirectory()) {

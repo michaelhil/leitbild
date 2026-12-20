@@ -81,7 +81,7 @@ import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versio
 import { findChrome } from "./render.ts";
 import { SCENE } from "../shared/components/src/scene.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
-import { buildNorway } from "../worlds/norway/release.ts";
+import { buildNorway, PAGE } from "../worlds/norway/release.ts";
 
 interface Config { host: string; remoteRoot: string; publicUrl: string }
 interface Check { what: string; url: string; ok: boolean; detail: string; required: boolean }
@@ -219,6 +219,13 @@ export async function verifySite(cfg: Config, expect: { version: any; glb: { pat
   });
   await html("wiki start page", u + "wiki/");
   for (const p of expect.wikiPages) await html(`wiki page ${p}`, u + "wiki/" + p);
+  // its map lies beside the releases and is uploaded by hand: a page that names an edition that is not there opens, and shows no country
+  await attempt("Norway page, and the map it names", u + PAGE + "/", !expect.back, async () => {
+    const r = await get(u + PAGE + "/" + bust), body = await r.text(), told = /window\.PUBLIC=(\{.*?\})<\/script>/.exec(body)?.[1];
+    if (r.status !== 200 || !told) return r.status !== 200 ? `HTTP ${r.status}` : "the page names no map";
+    const map = new URL(JSON.parse(told).facts + "/edition.json", u).href, m = await get(map); await m.arrayBuffer();
+    return m.status === 200 ? true : `HTTP ${m.status} for ${map}: upload that edition of the map first`;
+  });
   // the server's code is in every release with a server, and the web server must never hand it out
   await attempt("server code not served (server/server.js, server/, server)", u + "server/server.js", true, async () => {
     for (const p of ["server/server.js", "server/", "server"]) {
@@ -578,7 +585,8 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
     noWayBack = switchBackRefusal(version, previousVersion, name, previous.slice(releasesDir(cfg).length + 1));
     if (noWayBack) say(`\n  NO WAY BACK after this switch: ${noWayBack}`);
   }
-  const lost = dryRun ? null : replaceRefusal(version, previousVersion, holds);
+  // a dry run, which logs in nowhere, asks the public site
+  const lost = replaceRefusal(version, dryRun ? await get(cfg.publicUrl + "version.json").then((r) => r.json() as Promise<Version>, () => null).catch(() => null) : previousVersion, holds);
   if (lost) stop(`refusing to deploy: ${lost}. Nothing was uploaded`);
   const sameRevision = previousVersion?.revision === version.revision;
 
