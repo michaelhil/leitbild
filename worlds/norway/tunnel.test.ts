@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { Batch, rgb } from "./town.ts"; import { crown, draw, floorAt, MOUTH, tubes, zone } from "./tunnel.ts";
+import { expect, test } from "bun:test"; import type { P, Road } from "./data.ts"; import { Batch, rgb } from "./town.ts"; import { crown, draw, floorAt, MOUTH, opened, tubes, zone } from "./tunnel.ts";
 // a residential tunnel 45 m long running east, its floor falling from 10 m to 1 m, its first point a mouth
 const road = (o: Partial<Road> = {}): Road => ({ line: [[0, 0], [30, 0], [45, 0]], kind: "residential", tunnel: 1, heights: [10, 4, 1], mouth: [true, false], ...o });
 const pieces = (line: P[], _: number, f: (a: P, e: P, s: number, s1: number) => void) => { let s = 0; for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, e = line[k]!, l = Math.hypot(e[0] - a[0], e[1] - a[1]); f(a, e, s, s + l); s += l; } };
@@ -23,4 +23,11 @@ test("a tube is drawn piece by piece with a lamp every 20 m, and a collar at its
 test("deeper than 30 m, a piece that would stand out of the ground is drawn only for an eye inside", () => {
   const [t] = tubes([road()]), to = batches(), inner = batches(); draw(t!, to, inner, 2, pieces, () => true, () => 0);
   expect(Math.min(...xs(inner.b))).toBeGreaterThanOrEqual(30 - .6 - 1e-6); expect(Math.max(...xs(inner.b))).toBeCloseTo(45, 6); expect(Math.max(...xs(to.b))).toBeLessThanOrEqual(30 + 1e-6);   // the lamp at 30 m reaches 0.6 m back expect(inner.decals.idx.length).toBeGreaterThan(0);
+});
+// a hillside rising 2.2 m a metre from the mouth in: it passes the vault's top 2.4 m in
+test("a ground cell at a mouth is opened where its middle or any of its corners lies inside the tube: on a hillside none is left hanging into it", () => {
+  const T = tubes([road()]), hill = (x: number) => 10 + 2.2 * x;
+  expect(zone(T, 2.5, .5, hill(2.5))).toBe(0); expect(opened(T, 3, 1, 1, hill)).toBe(true);   // its middle lies over the vault, a corner under it
+  expect(opened(T, 4, 1, 1, hill)).toBe(false); expect(opened(T, 2, 1, 1, hill)).toBe(true); expect(opened(T, -1, 1, 1, hill)).toBe(false); expect(opened(T, 3, 9, 1, hill)).toBe(false);   // over it, inside it, in front of the mouth, beside the tube
+  expect(opened(T, 50, 1, 6.25, () => 9)).toBe(false);   // deeper in than 30 m: not opened
 });
