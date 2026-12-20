@@ -33,25 +33,26 @@ const LIMIT_MS = 15 * 60_000
 const GRACE_MS = 5_000
 const KEPT_LINES = 150
 
-const counted = (text: string, what: string): number => Number(text.match(new RegExp(`^\\s*(\\d+) ${what}$`, 'm'))?.[1] ?? 0)
+/** From the summary Bun ends with; a test may print such a line of its own before it. */
+const counted = (text: string, what: string): number => Number([...text.matchAll(new RegExp(`^\\s*(\\d+) ${what}$`, 'gm'))].at(-1)?.[1] ?? 0)
 
 export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   readonly workers: number
   /** Run every job even after a failure, to see all failures in one run. */
   readonly runOn?: boolean
-  readonly first?: ReadonlySet<string>
   readonly say?: (line: string) => void
 }): Promise<Ran> => {
-  const { workers, runOn = false, first = new Set<string>(), say = console.log } = options
-  const rank = (job: Job): number => first.has(job.name) ? Infinity : job.seconds
-  const waiting = [...jobs].sort((a, b) => rank(b) === rank(a) ? 0 : rank(b) - rank(a))
+  const { workers, runOn = false, say = console.log } = options
+  const waiting = [...jobs].sort((a, b) => b.seconds - a.seconds)
   const done: Done[] = [], running = new Set<ReturnType<typeof Bun.spawn>>(), began = performance.now()
   const logs = await mkdtemp(join(tmpdir(), 'leitbild-jobs-'))
   let stopped = false, stoppedBy: number | null = null, made = 0, told = began
 
+  // Every job leads a process group of its own: what it started ends with it.
+  const signal = (child: ReturnType<typeof Bun.spawn>, name: NodeJS.Signals): void => { try { process.kill(-child.pid, name) } catch { /* all gone */ } }
   const end = (child: ReturnType<typeof Bun.spawn>): void => {
-    child.kill('SIGTERM')
-    setTimeout(() => { if (running.has(child)) child.kill('SIGKILL') }, GRACE_MS).unref()
+    signal(child, 'SIGTERM')
+    setTimeout(() => { if (running.has(child)) signal(child, 'SIGKILL') }, GRACE_MS).unref()
   }
   const stop = (): void => { stopped = true; for (const child of running) end(child) }
   const interrupt = (): void => { stoppedBy ??= 130; stop() }, terminate = (): void => { stoppedBy ??= 143; stop() }
@@ -59,10 +60,11 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   const run = async (job: Job): Promise<void> => {
     const at = performance.now(), log = join(logs, String(made++)), out = openSync(log, 'w')
     let hung = false
-    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out })
+    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out, detached: true })
     running.add(child)
     const limit = setTimeout(() => { hung = true; end(child) }, LIMIT_MS)
     const code = await child.exited
+    signal(child, 'SIGKILL')
     running.delete(child); clearTimeout(limit); closeSync(out)
     // Ended because another job failed or the run was called off: that says nothing of this one.
     if (stopped && code !== 0 && !hung) { waiting.push(job); return }
@@ -88,6 +90,7 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   try {
     await Promise.all(Array.from({ length: Math.max(1, Math.min(workers, jobs.length)) }, worker))
   } finally {
+    stop()
     process.off('SIGINT', interrupt)
     process.off('SIGTERM', terminate)
     await rm(logs, { recursive: true, force: true })

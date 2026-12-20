@@ -19,8 +19,8 @@ export interface Receipt { readonly tree: string; readonly knowledge: string; re
 
 export const bunHere = `${Bun.version}+${Bun.revision} ${process.platform}-${process.arch}`
 /** Shared by every worktree of this repository and outside all of them: never committed, never in a release. */
-export const receiptFile = async (codeRoot: string, knowledge: string): Promise<{ readonly path: string; readonly tree: string }> => {
-  const tree = await git(codeRoot, 'rev-parse', 'HEAD^{tree}')
+export const receiptFile = async (codeRoot: string, code: string, knowledge: string): Promise<{ readonly path: string; readonly tree: string }> => {
+  const tree = await git(codeRoot, 'rev-parse', '--verify', `${code}^{tree}`)
   return { tree, path: join(await git(codeRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'leitbild-checks', `${tree}-${knowledge}.json`) }
 }
 export const readReceipt = async (path: string): Promise<Receipt | null> => await Bun.file(path).exists() ? await Bun.file(path).json() as Receipt : null
@@ -34,9 +34,9 @@ export const receiptRefusal = (receipt: Receipt | null, bun: string = bunHere): 
   return null
 }
 
-/** Refuses unless exactly these two clean commits passed the whole check on this Mac. */
-export const requireReceipt = async (codeRoot: string, knowledge: string): Promise<void> => {
-  const receipt = await readReceipt((await receiptFile(codeRoot, knowledge)).path), refusal = receiptRefusal(receipt)
+/** Refuses unless exactly these two commits passed the whole check on this Mac. */
+export const requireReceipt = async (codeRoot: string, code: string, knowledge: string): Promise<void> => {
+  const receipt = await readReceipt((await receiptFile(codeRoot, code, knowledge)).path), refusal = receiptRefusal(receipt)
   if (refusal !== null) throw new Error(`Not released: ${refusal}. Run \`bun run validate\`, then deploy.`)
   const last = receipt!.runs.at(-1)!
   console.log(`The whole check passed on exactly these files at ${last.at}: ${last.tests.pass} tests in ${Math.round(last.seconds / 60)} minutes`)

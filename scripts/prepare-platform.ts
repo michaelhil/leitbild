@@ -29,6 +29,7 @@ interface CleanInputs {
   readonly codeRoot: string
   readonly knowledgeRoot: string
   readonly codeRevision?: string
+  readonly knowledgeRevision?: string
 }
 
 /** Runs `consume` in a temporary checkout that holds only committed code, the frozen dependencies and the wiki's publication. */
@@ -36,6 +37,7 @@ export const withCleanCopy = async <T>(options: CleanInputs, consume: (root: str
   const { codeRoot, knowledgeRoot } = options
   const [codeRevision, knowledgeRevision] = await Promise.all([cleanRevision(codeRoot), cleanRevision(knowledgeRoot)])
   if (options.codeRevision !== undefined && options.codeRevision !== codeRevision) throw new Error('Code revision changed after release preflight')
+  if (options.knowledgeRevision !== undefined && options.knowledgeRevision !== knowledgeRevision) throw new Error('Knowledge revision changed after release preflight')
   console.log(`Preparing code ${codeRevision} with knowledge ${knowledgeRevision}`)
 
   const directory = await mkdtemp(join(tmpdir(), 'leitbild-prepare-'))
@@ -59,8 +61,10 @@ export const withCleanCopy = async <T>(options: CleanInputs, consume: (root: str
 
 /** Builds a clean copy and starts it once. A release (`release`) is prepared only from files that passed the whole check (validate.ts). */
 export const withPreparedPlatform = async <T>(options: CleanInputs & { readonly release: boolean }, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
-  if (options.release) await requireReceipt(options.codeRoot, await cleanRevision(options.knowledgeRoot))
-  return await withCleanCopy(options, async (root, codeRevision, knowledge) => {
+  // Pinned before the receipt is read: the pair that is built is the pair the receipt is for.
+  const codeRevision = options.codeRevision ?? await cleanRevision(options.codeRoot), knowledgeRevision = await cleanRevision(options.knowledgeRoot)
+  if (options.release) await requireReceipt(options.codeRoot, codeRevision, knowledgeRevision)
+  return await withCleanCopy({ ...options, codeRevision, knowledgeRevision }, async (root, codeRevision, knowledge) => {
     const publication = await publicationIn(root)
     await run(root, 'run', 'build')
     await run(root, 'run', 'dev:smoke', `--knowledge-revision=${knowledge.revision}`)

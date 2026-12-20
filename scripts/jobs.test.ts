@@ -23,12 +23,12 @@ test('every job runs once, in a process of its own, and the tests in it are coun
   expect(await Bun.file(join(root, 'a.pid')).text()).not.toBe(await Bun.file(join(root, 'b.pid')).text())
 }))
 
-test('no more than the given number at a time, the longest first, and before those what is named as first', async () => withFolder(async root => {
+test('no more than the given number at a time, the longest first', async () => withFolder(async root => {
   const log = join(root, 'log'), job = (name: string, seconds: number): Job => script(root, name,
     `const { appendFileSync } = require('node:fs'); appendFileSync(${JSON.stringify(log)}, 'begin ${name}\\n'); await Bun.sleep(150); appendFileSync(${JSON.stringify(log)}, 'end ${name}\\n')`, seconds)
-  await runJobs([job('short', 1), job('long', 9), job('failed-before', 2), job('middle', 5)], { workers: 1, first: new Set(['failed-before']), ...quiet })
+  await runJobs([job('short', 1), job('long', 9), job('middle', 5)], { workers: 1, ...quiet })
   const lines = (await Bun.file(log).text()).trim().split('\n')
-  expect(lines.filter(line => line.startsWith('begin'))).toEqual(['begin failed-before', 'begin long', 'begin middle', 'begin short'])
+  expect(lines.filter(line => line.startsWith('begin'))).toEqual(['begin long', 'begin middle', 'begin short'])
   await rm(log)
   await runJobs(['a', 'b', 'c', 'd', 'e'].map(name => job(name, 1)), { workers: 2, ...quiet })
   let now = 0, most = 0
@@ -44,6 +44,18 @@ test('the first failure stops the run: what is under way is ended and counts as 
   expect([...ran.notRun].sort()).toEqual(['never', 'under-way'])
   expect(await Bun.file(join(root, 'unreached')).exists()).toBe(false)
 }), 20_000)
+
+test('what a job started ends with it, whether the job ended by itself or was ended', async () => withFolder(async root => {
+  const starts = (name: string, then: string): Job => script(root, name, `const child = Bun.spawn([process.execPath, '-e', "process.on('SIGTERM', () => {}); await Bun.sleep(60000)"], { stdout: 'ignore', stderr: 'ignore' }); await Bun.write(${JSON.stringify(root)} + '/${name}.pid', String(child.pid)); child.unref(); ${then}`, 9)
+  const failing = script(root, 'failing', `while (!await Bun.file(${JSON.stringify(join(root, 'ended.pid'))}).exists()) await Bun.sleep(20); await Bun.sleep(100); process.exit(1)`)
+  await runJobs([starts('by-itself', 'process.exit(0)'), starts('ended', 'await Bun.sleep(60000)'), failing], { workers: 3, ...quiet })
+  for (const name of ['by-itself', 'ended']) { const pid = Number(await Bun.file(join(root, `${name}.pid`)).text()); expect(() => process.kill(pid, 0)).toThrow() }
+}), 20_000)
+
+test('a line a test prints that looks like the summary is not counted', async () => withFolder(async root => {
+  const { done } = await runJobs([await testFile(root, 'says', `test('says', () => { console.log('\\n 99 pass\\n'); expect(1).toBe(1) })`)], { workers: 1, ...quiet })
+  expect([done[0]!.ok, done[0]!.pass]).toEqual([true, 1])
+}))
 
 test('with runOn every job runs and every failure is kept', async () => withFolder(async root => {
   const ran = await runJobs([script(root, 'one', 'process.exit(3)'), script(root, 'two', 'process.exit(4)'), script(root, 'three', '')], { workers: 1, runOn: true, ...quiet })

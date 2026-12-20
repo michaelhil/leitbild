@@ -1,8 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const uiRoot = join(import.meta.dir, '..', 'src', 'ui')
-const outdir = join(uiRoot, 'dist')
+// Another folder may be named: the test of this build must not take away the bundle others read meanwhile.
+const outdir = process.argv[2] ? resolve(process.argv[2]) : join(uiRoot, 'dist')
 
 await rm(outdir, { recursive: true, force: true })
 await mkdir(outdir, { recursive: true })

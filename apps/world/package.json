@@ -27,7 +27,7 @@
     "reference:rebuild": "bun run scripts/reference/rebuild.ts",
     "grid:model:build": "bun run scripts/electric-grid/build-norway-grid-model.ts",
     "process-plant:credibility": "bun run scripts/process-plant/pwr-credibility.ts",
-    "test": "bun ../../scripts/validate.ts tests .",
+    "test": "bun ../../scripts/validate.ts tests",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
     "health": "bun run check && bun run test && bun run build:ui"
   },

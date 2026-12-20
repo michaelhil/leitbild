@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test'
-import { resolve } from 'node:path'
-import { receiptRefusal, type Receipt, type Run } from './receipt.ts'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { git } from './git.ts'
+import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
 
@@ -14,13 +17,13 @@ test('the whole check runs every test file once, and those that read the clock a
   expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
 })
 
-test('every package with a check of its types is checked, and every page bundle built, before the tests', async () => {
-  const [builds, all] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).sort()
+test('every package with a check of its types is checked, and every page bundle built', async () => {
+  const [all, builds] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).sort()
   expect(all!.jobs.filter(job => !job.tests).map(job => job.name)).toEqual(['check:boundaries .', ...named.map(folder => `check ${folder}`)])
   expect(builds!.jobs.map(job => job.name)).toEqual(['apps/agents', 'apps/leitbild', 'apps/planning', 'apps/world'].map(folder => `build:ui ${folder}`))
 })
 
-test('the short check leaves out what is slow, reads the clock or starts the product, unless it is named', async () => {
+test('the short check leaves out what is slow, reads the clock or starts several servers, unless it is named', async () => {
   const some = Object.keys(slow)[0]!, [short] = await shortWork(root, 3, []), [named] = await shortWork(root, 3, [some])
   const left = files.filter(file => !short!.jobs.some(job => job.name === file))
   expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
@@ -35,7 +38,7 @@ test('both lists name files that are there', () => {
 
 // Side by side with others, a limit on the clock fails for the machine's reasons. A file that holds the clock to one belongs in READS_THE_CLOCK.
 test('a test file that expects something to be quick stands in the list of those that run alone', async () => {
-  const quick = /expect\((?:performance|Date)\.now\(\)[^\n]*\)\.toBeLessThan|expect\((?:wallMs|elapsed\w*|tookMs)\b[^\n]*\)\.toBeLessThan/
+  const quick = /expect\((?:performance|Date)\.now\(\)[^\n]*\)\.toBeLessThan|expect\([^\n]*\b(?:medianMs|wallMs|wallS|tookMs|elapsedMs)\b[^\n]*\)\.toBeLessThan/
   const found = (await Promise.all(files.map(async file => quick.test(await Bun.file(resolve(root, file)).text()) && !readsTheClock(file) ? [file] : []))).flat()
   expect(found).toEqual([])
 })
@@ -49,4 +52,21 @@ test('only the newest whole run of exactly these files lets them be released', (
   expect(receiptRefusal(of(run('passed'), run('stopped')), 'b')).toContain('was stopped')
   expect(receiptRefusal(of(run('passed', 'other')), 'b')).toContain('checked with Bun other')
   expect(receiptRefusal(of(run('failed'), run('passed')), 'b')).toBeNull()
+})
+
+test('the receipt is for the commit that was checked, not for what the folder holds meanwhile', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'receipt-')), commit = async (text: string): Promise<string> => {
+    await Bun.write(join(repo, 'a'), text); await git(repo, 'add', 'a'); await git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', text)
+    return await git(repo, 'rev-parse', 'HEAD')
+  }
+  try {
+    await git(repo, 'init', '-q')
+    const checked = await commit('one'), later = await commit('two'), { path, tree } = await receiptFile(repo, checked, 'k')
+    expect(tree).toBe(await git(repo, 'rev-parse', `${checked}^{tree}`))
+    const passed: Run = { result: 'passed', at: 'then', seconds: 1, code: checked, bun: `${Bun.version}+${Bun.revision} ${process.platform}-${process.arch}`, workers: 1, tests: { pass: 1, fail: 0, skip: 0 }, jobs: [], notRun: [] }
+    await Bun.write(path, JSON.stringify({ tree, knowledge: 'k', runs: [passed] } satisfies Receipt))
+    await requireReceipt(repo, checked, 'k')
+    expect(requireReceipt(repo, later, 'k')).rejects.toThrow('has not run on exactly this code and wiki')
+    expect(requireReceipt(repo, checked, 'other')).rejects.toThrow('has not run')
+  } finally { await rm(repo, { recursive: true, force: true }) }
 })
