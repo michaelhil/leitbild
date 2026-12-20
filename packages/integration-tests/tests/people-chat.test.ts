@@ -9,7 +9,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
@@ -24,7 +24,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPacks)
 
 interface Person { readonly id: string; readonly name: string }
 interface Message { readonly seq: number; readonly id: string; readonly from: string; readonly to: string; readonly text: string; readonly sentAt: string }
@@ -67,7 +67,7 @@ const startPlatform = async () => {
   const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir,
     moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
     preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
     runtimeAdapters: worldAssembly.runtimeAdapters,
@@ -75,7 +75,7 @@ const startPlatform = async () => {
   cleanup.push(() => worldRegistry.shutdown())
   const worldServer = createWorldServer({
     workspaces: worldRegistry,
-    featuredDefinitions: builtinFeaturedScenarioDefinitions,
+    featuredDefinitions: builtinFeaturedSceneDefinitions,
     bindHost: '127.0.0.1',
     port: 0,
     uiDistPath: dataDir,

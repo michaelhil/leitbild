@@ -14,13 +14,13 @@ import {
 import { formatQuantity } from '../src/packs/process-plant/quantity-text.ts'
 import { processPlantPresentation } from '../src/packs/process-plant/presentation.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
 const at = '2026-10-14T09:00:00.000Z' as IsoTimestamp
-const builtIn = scenarios.find(scenario => scenario.id === 'test-plant')
+const builtIn = scenes.find(scene => scene.id === 'test-plant')
 const unit = builtIn?.initialObjects.find(object => object.packId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant persistence fixture has no Plant')
 

@@ -17,7 +17,7 @@ import { causedBy, type Commander } from './adapter.ts'
  * the commandable set and queues of each held role, refusals worded within
  * the caller's picture, the same-side invariant for every caller, command
  * ids kept to the caller's view, and the configuration's checks against the
- * Scenario's roles and sides.
+ * Scene's roles and sides.
  */
 
 /** The two sides, without hostility. */
@@ -101,7 +101,7 @@ const compileIssues = async (refused: StoredScene): Promise<Array<{ readonly pat
 }
 
 describe('Fieldwork sides', () => {
-  test('an item names its side exactly when the Scenario declares sides, and a public type names none', async () => {
+  test('an item names its side exactly when the scene declares sides, and a public type names none', async () => {
     const compile = (extra: Readonly<Record<string, Thing>>) => compiledScene(sidedScene(extra))
     await expect(compile(unitItem('x', types.roadCarrier, lonLat(0)))).rejects.toThrow('side_required: Name a side: north, south')
     await expect(compile(unitItem('x', types.roadCarrier, lonLat(0), sided('east')))).rejects.toThrow('side_not_declared: Side "east" is not declared')
@@ -234,15 +234,15 @@ describe('Fieldwork group roles in a sided Run', () => {
   })
 })
 
-describe('Fieldwork configuration against the Scenario', () => {
+describe('Fieldwork configuration against the scene', () => {
   /** The scene without groups, so only the roles the scene declares are held at once. */
   const ungrouped = Object.fromEntries(Object.entries(items).map(([id, { set, ...thing }]) => {
     const { group: _group, ...words } = set ?? {}
     return [id, { ...thing, set: words }]
   }))
   /** The engine scene with these roles and sides: with sides, its ungrouped things; without, none. */
-  const withRoles = (scenario: { readonly roles: Readonly<Record<string, Role>>; readonly sides?: Readonly<Record<string, Side>> } = { roles, sides }) =>
-    engineSceneWith(scenario.sides === undefined ? {} : ungrouped, { roles: scenario.roles, ...(scenario.sides === undefined ? {} : { sides: scenario.sides }) })
+  const withRoles = (compiled: { readonly roles: Readonly<Record<string, Role>>; readonly sides?: Readonly<Record<string, Side>> } = { roles, sides }) =>
+    engineSceneWith(compiled.sides === undefined ? {} : ungrouped, { roles: compiled.roles, ...(compiled.sides === undefined ? {} : { sides: compiled.sides }) })
   const config = 'packs.fieldwork.config'
 
   test('the labels of every declared role, held at once, fit lastAction.by, so a Run never writes an order it cannot read back', async () => {

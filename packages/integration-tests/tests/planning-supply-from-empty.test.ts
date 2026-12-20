@@ -16,7 +16,7 @@ test('the Supply run from empty: World trucks and requests are usable once the r
     if (!result.success) throw new Error(`${String(call.operationId)} failed: ${result.error}`)
     return result.data
   }
-  const runId = await stack.start('world.scenario', 'supply-run', 'world.scenario.start')
+  const runId = await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
   const run = { kind: 'resource', ref: { workspaceId: stack.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId } }
 
   // Find the trucks and the requests, then read their values together (arrivals need both).

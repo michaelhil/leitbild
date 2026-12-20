@@ -43,7 +43,7 @@ export const connectProcessPlants = async (config: {
   readonly definitions: ReadonlyArray<ProcessPlantDefinition>
   readonly runtimeState: ProcessPlantRuntimeState | null
   readonly onEngineFailure: (plantId: string, failure: NativeEngineFailure) => void
-  /** The Plants a Scenario's Electrical Connection joins to a Grid: only they exchange with one (R4-GRID). */
+  /** The Plants a scene's Electrical Connection joins to a Grid: only they exchange with one (R4-GRID). */
   readonly gridConnectedPlantIds: ReadonlySet<string>
 }): Promise<ConnectedProcessPlants> => {
   const restoring = config.runtimeState !== null

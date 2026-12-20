@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { projectTimelineProgress } from '../core/model/timeline-progress.ts'
-import type { CommandResult, CompiledScenario, SimulationRunId, IsoTimestamp, ObjectId, OperationalNotification, OperationalObject, ScenarioGuidance, ScenarioExecutionState, SimulationClockState } from '../core/model/index.ts'
+import type { CommandResult, CompiledScene, SimulationRunId, IsoTimestamp, ObjectId, OperationalNotification, OperationalObject, SceneGuidance, SceneExecutionState, SimulationClockState } from '../core/model/index.ts'
 import type { PackRuntimeRealtimeMessage } from '../simulation/protocol.ts'
 import { workspaceIdSchema, type WorkspaceId } from '@leitbild/contracts'
 import {
@@ -21,7 +21,7 @@ export interface SimulationRunEventPayload {
   readonly actionCount?: number
   readonly actionIndex?: number
   readonly outcome?: string
-  readonly guidance?: ScenarioGuidance
+  readonly guidance?: SceneGuidance
   readonly notification?: OperationalNotification
   readonly result?: CommandResult
   readonly clock?: SimulationClockState
@@ -49,7 +49,7 @@ export interface SimulationRunEventBatchMessage extends PerspectiveEpochTag {
   readonly type: 'events'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly events: ReadonlyArray<SimulationRunEventPayload>
 }
@@ -58,7 +58,7 @@ export interface RealtimeReadyMessage {
   readonly type: 'realtime.ready'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly clock?: SimulationClockState
   readonly inputSession?: string
@@ -69,7 +69,7 @@ export interface RuntimeRealtimeMessageBatch extends PerspectiveEpochTag {
   readonly type: 'runtime.realtime'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly messages: ReadonlyArray<PackRuntimeRealtimeMessage>
 }
@@ -108,7 +108,7 @@ interface ObjectApplicationResult {
 export interface ObjectSelectionState {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly selectedControllerId: ObjectId | null
-  readonly scenarioState?: ScenarioExecutionState | undefined
+  readonly sceneState?: SceneExecutionState | undefined
 }
 
 export interface ObjectSelectionUpdate {
@@ -118,7 +118,7 @@ export interface ObjectSelectionUpdate {
 
 export interface SimulationRunEventApplication {
   readonly objectUpdate?: ObjectSelectionUpdate
-  readonly scenarioUpdate?: ScenarioExecutionState
+  readonly sceneUpdate?: SceneExecutionState
   readonly clockUpdate?: SimulationClockState
   readonly routesChanged: boolean
 }
@@ -157,7 +157,7 @@ const parseEventPayload = (value: unknown): SimulationRunEventPayload => {
     ...(typeof value.actionCount === 'number' ? { actionCount: value.actionCount } : {}),
     ...(typeof value.actionIndex === 'number' ? { actionIndex: value.actionIndex } : {}),
     ...(typeof value.outcome === 'string' ? { outcome: value.outcome } : {}),
-    ...(isRecord(value.guidance) ? { guidance: value.guidance as unknown as ScenarioGuidance } : {}),
+    ...(isRecord(value.guidance) ? { guidance: value.guidance as unknown as SceneGuidance } : {}),
     ...(isRecord(value.notification) ? { notification: value.notification as unknown as OperationalNotification } : {}),
     ...(isRealtimeCommandResult(value.result) ? { result: value.result } : {}),
     ...(isRecord(value.clock) ? { clock: value.clock as unknown as SimulationClockState } : {}),
@@ -190,9 +190,9 @@ const parsePerspective = (value: Record<string, unknown>): RealtimePerspective |
   if (!Array.isArray(value.roleIds) || !value.roleIds.every(roleId => typeof roleId === 'string')) throw new Error('invalid realtime ready message: perspective without a role set')
   const snapshot = value.snapshot
   if (!isRecord(snapshot) || !Array.isArray(snapshot.objects) || typeof snapshot.seq !== 'number') throw new Error('invalid realtime ready message: perspective without a snapshot')
-  const compiledScenario = value.compiledScenario
-  if (!isRecord(compiledScenario) || typeof compiledScenario.id !== 'string' || !Array.isArray(compiledScenario.roles)) {
-    throw new Error('invalid realtime ready message: perspective without a Compiled Scenario that declares roles')
+  const compiledScene = value.compiledScene
+  if (!isRecord(compiledScene) || typeof compiledScene.id !== 'string' || !Array.isArray(compiledScene.roles)) {
+    throw new Error('invalid realtime ready message: perspective without a Compiled scene that declares roles')
   }
   return {
     epoch,
@@ -200,10 +200,10 @@ const parsePerspective = (value: Record<string, unknown>): RealtimePerspective |
     snapshot: {
       objects: snapshot.objects as ReadonlyArray<OperationalObject>,
       seq: snapshot.seq,
-      ...(isRecord(snapshot.scenario) ? { scenario: snapshot.scenario as unknown as ScenarioExecutionState } : {}),
+      ...(isRecord(snapshot.scene) ? { scene: snapshot.scene as unknown as SceneExecutionState } : {}),
       ...(isRecord(snapshot.clock) ? { clock: snapshot.clock as unknown as SimulationClockState } : {}),
     },
-    compiledScenario: compiledScenario as unknown as CompiledScenario,
+    compiledScene: compiledScene as unknown as CompiledScene,
   }
 }
 
@@ -233,7 +233,7 @@ export const parseSimulationRunWebSocketMessage = (raw: string): SimulationRunWe
     return {
       type: 'realtime.ready',
       ...scope,
-      ...(typeof parsed.scenarioId === 'string' ? { scenarioId: parsed.scenarioId } : {}),
+      ...(typeof parsed.preparedId === 'string' ? { preparedId: parsed.preparedId } : {}),
       snapshotSeq: parsed.snapshotSeq,
       ...(isRecord(parsed.clock) ? { clock: parsed.clock as unknown as SimulationClockState } : {}),
       ...(typeof parsed.inputSession === 'string' ? { inputSession: parsed.inputSession } : {}),
@@ -247,7 +247,7 @@ export const parseSimulationRunWebSocketMessage = (raw: string): SimulationRunWe
     return {
       type: 'runtime.realtime',
       ...scope,
-      ...(typeof parsed.scenarioId === 'string' ? { scenarioId: parsed.scenarioId } : {}),
+      ...(typeof parsed.preparedId === 'string' ? { preparedId: parsed.preparedId } : {}),
       snapshotSeq: parsed.snapshotSeq,
       messages: parsed.messages.map(parseRealtimeMessage),
       ...parseEpoch(parsed, 'runtime realtime message batch'),
@@ -277,7 +277,7 @@ export const parseSimulationRunWebSocketMessage = (raw: string): SimulationRunWe
   return {
     type: 'events',
     ...scope,
-    ...(typeof parsed.scenarioId === 'string' ? { scenarioId: parsed.scenarioId } : {}),
+    ...(typeof parsed.preparedId === 'string' ? { preparedId: parsed.preparedId } : {}),
     snapshotSeq: parsed.snapshotSeq,
     events: parsed.events.map(parseEventPayload),
     ...parseEpoch(parsed, 'WebSocket events message'),
@@ -289,22 +289,22 @@ export const parseSimulationRunEventBatchMessage = (raw: string): SimulationRunE
   return message?.type === 'events' ? message : null
 }
 
-const applyScenarioEvents = (
-  scenarioState: ScenarioExecutionState | undefined,
+const applySceneEvents = (
+  sceneState: SceneExecutionState | undefined,
   events: ReadonlyArray<SimulationRunEventPayload>,
-): ScenarioExecutionState | undefined => {
-  let nextState = scenarioState
+): SceneExecutionState | undefined => {
+  let nextState = sceneState
   for (const event of events) {
     const current = nextState
     if (!current) continue
-    if (['scenario.cue.started', 'scenario.cue.action', 'scenario.cue.finished'].includes(event.type) && event.cueId) {
+    if (['scene.cue.started', 'scene.cue.action', 'scene.cue.finished'].includes(event.type) && event.cueId) {
       if (!current.timeline) continue
       nextState = {
         ...current,
         timeline: projectTimelineProgress(current.timeline, event),
       }
     }
-    if (event.type === 'scenario.guidance.shown' && event.guidance) {
+    if (event.type === 'scene.guidance.shown' && event.guidance) {
       nextState = { ...current, guidance: event.guidance }
     }
     if (event.type === 'notification.emitted' && event.notification) {
@@ -321,7 +321,7 @@ const applyScenarioEvents = (
       }
     }
   }
-  return nextState === scenarioState ? undefined : nextState
+  return nextState === sceneState ? undefined : nextState
 }
 
 export const upsertOperationalObject = (
@@ -400,7 +400,7 @@ export const applySimulationRunEventBatchMessage = (
   message: SimulationRunEventBatchMessage,
 ): SimulationRunEventApplication => {
   const objectResult = applyObjectEvents(state, message.events)
-  const scenarioUpdate = applyScenarioEvents(state.scenarioState, message.events)
+  const sceneUpdate = applySceneEvents(state.sceneState, message.events)
   const clockEvent = [...message.events].reverse().find(event => event.type === 'clock.updated' && event.clock)
 
   return {
@@ -413,7 +413,7 @@ export const applySimulationRunEventBatchMessage = (
           },
         }
       : {}),
-    ...(scenarioUpdate === undefined ? {} : { scenarioUpdate }),
+    ...(sceneUpdate === undefined ? {} : { sceneUpdate }),
     ...(clockEvent?.clock ? { clockUpdate: clockEvent.clock } : {}),
   }
 }

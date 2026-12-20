@@ -104,11 +104,11 @@ if (import.meta.main) {
     if (!directory || !stage) throw new Error(`Stage must be <dir>:<stage>, got ${entry}`)
     const file = Bun.file(join(directory, `${stage}-searches.json`))
     if (!await file.exists()) throw new Error(`${file.name} is missing: run collect-searches.ts for that stage first`)
-    for (const turn of await file.json() as ReadonlyArray<{ readonly scenario: string; readonly searches: ReadonlyArray<{ readonly query: string; readonly returned: ReadonlyArray<string> }>; readonly composed: ReadonlyArray<string> }>) {
+    for (const turn of await file.json() as ReadonlyArray<{ readonly case: string; readonly searches: ReadonlyArray<{ readonly query: string; readonly returned: ReadonlyArray<string> }>; readonly composed: ReadonlyArray<string> }>) {
       for (const search of turn.searches) {
         for (const name of turn.composed.filter(composed => search.returned.includes(composed))) {
           const signal = resolve(name)
-          if (signal !== undefined && search.query.trim().length >= 3) add({ pack: 'process-plant', query: search.query.trim(), expect: signal, source: `${stage}:${turn.scenario}`, kind: 'agent-search', review: 'AI-mined, pending review' })
+          if (signal !== undefined && search.query.trim().length >= 3) add({ pack: 'process-plant', query: search.query.trim(), expect: signal, source: `${stage}:${turn.case}`, kind: 'agent-search', review: 'AI-mined, pending review' })
         }
       }
     }

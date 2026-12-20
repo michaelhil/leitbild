@@ -3,12 +3,12 @@ import type { SimulationRunEventNotification } from '../simulation-runs/runtime.
 import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
 import { eventVisibleTo } from '../simulation-runs/event-audience.ts'
 import { pageEventsOf, pageObjectsOf } from '../packs/page-objects.ts'
-import { sideViewOfCompiledScenario, sideViewOfSnapshot } from '../simulation-runs/side-view.ts'
-import { isSideView, seesForRoleSet, type CompiledScenario, type ObjectAudience, type ObjectId, type RoleSees, type RunRoles, type SimulationRunId, type SimulationClockState } from '../model/index.ts'
+import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../simulation-runs/side-view.ts'
+import { isSideView, seesForRoleSet, type CompiledScene, type ObjectAudience, type ObjectId, type RoleSees, type RunRoles, type SimulationRunId, type SimulationClockState } from '../model/index.ts'
 import type { PackRuntimeRealtimeMessage } from '../../simulation/protocol.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 
-type RealtimeMessageContext = Omit<RealtimeReadyMessage, 'type' | 'clock' | 'epoch' | 'roleIds' | 'snapshot' | 'compiledScenario'>
+type RealtimeMessageContext = Omit<RealtimeReadyMessage, 'type' | 'clock' | 'epoch' | 'roleIds' | 'snapshot' | 'compiledScene'>
 
 /**
  * A role-Run connection's perspective: the role set it holds and the epoch
@@ -45,24 +45,24 @@ export interface RealtimeReadyMessage {
   readonly type: 'realtime.ready'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly clock?: SimulationClockState
   /**
    * Role Runs only: the perspective epoch, its role set, and a fresh snapshot
-   * and Compiled Scenario that replace every Run store the screen keeps.
+   * and Compiled scene that replace every Run store the screen keeps.
    */
   readonly epoch?: number
   readonly roleIds?: ReadonlyArray<string>
   readonly snapshot?: SimulationRunStateSnapshot
-  readonly compiledScenario?: CompiledScenario
+  readonly compiledScene?: CompiledScene
 }
 
 export interface RealtimeEventBatchMessage {
   readonly type: 'events'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly events: SimulationRunEventNotification['events']
   readonly epoch?: number
@@ -72,7 +72,7 @@ export interface RealtimeRuntimeMessageBatch {
   readonly type: 'runtime.realtime'
   readonly workspaceId: WorkspaceId
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly snapshotSeq: number
   readonly messages: ReadonlyArray<PackRuntimeRealtimeMessage>
   readonly epoch?: number
@@ -234,7 +234,7 @@ export const createSimulationRunRealtimeManager = <Client>(config: {
     return {
       workspaceId: config.registry.workspaceId,
       simulationRunId,
-      ...(snapshot.scenario?.scenarioId === undefined ? {} : { scenarioId: snapshot.scenario.scenarioId }),
+      ...(snapshot.scene?.preparedId === undefined ? {} : { preparedId: snapshot.scene.preparedId }),
       snapshotSeq: snapshot.seq,
     }
   }
@@ -386,16 +386,16 @@ export const createSimulationRunRealtimeManager = <Client>(config: {
     const perspective = perspectiveIn(declaration, client)
     // A side view's ready carries only its allow-listed picture.
     const sees = declaration === null || perspective === null ? 'all' : seesForRoleSet(declaration, perspective.roleIds)
-    const compiledScenario = perspective === null ? null : config.registry.loadedCompiledScenario(simulationRunId)
+    const compiledScene = perspective === null ? null : config.registry.loadedCompiledScene(simulationRunId)
     return {
       type: 'realtime.ready',
       ...messageContextForRuntime(simulationRunId, runtime),
       ...(snapshot.clock === undefined ? {} : { clock: snapshot.clock }),
-      ...(perspective === null || compiledScenario === null ? {} : {
+      ...(perspective === null || compiledScene === null ? {} : {
         epoch: perspective.epoch,
         roleIds: perspective.roleIds,
         snapshot: pageSnapshot(runtime, isSideView(sees) ? sideViewOfSnapshot(snapshot, sees) : snapshot),
-        compiledScenario: isSideView(sees) ? sideViewOfCompiledScenario(compiledScenario, sees) : compiledScenario,
+        compiledScene: isSideView(sees) ? sideViewOfCompiledScene(compiledScene, sees) : compiledScene,
       }),
     }
   }

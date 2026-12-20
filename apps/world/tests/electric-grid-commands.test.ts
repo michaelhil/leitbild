@@ -41,7 +41,7 @@ import {
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import type { PackRuntimeEvent } from '../src/simulation/protocol.ts'
 import { balanceSeparablePart, separableBranch } from './fixtures/grid-split.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { flatDemandProfile, syntheticHydroUnit, testLoad } from './fixtures/synthetic-grid.ts'
 
 const startsAtMs = Date.parse('2026-01-01T10:00:00.000Z')
@@ -374,15 +374,15 @@ describe('electric grid command state persistence', () => {
 })
 
 const connectAdapter = async () => {
-  const scenario = scenarios.find(candidate => candidate.id === 'test-grid')!
+  const scene = scenes.find(candidate => candidate.id === 'test-grid')!
   return await createLocalElectricGridPackRuntimeAdapter().connect({
     simulationRunId: 'run:grid-commands' as SimulationRunId,
-    scenario: {
-      scenarioId: scenario.id,
+    scene: {
+      preparedId: scene.id,
       runtimeIds: [electricGridRuntimeId],
       connections: [],
-      world: scenario.world,
-      initialObjects: scenario.initialObjects,
+      world: scene.world,
+      initialObjects: scene.initialObjects,
       runtimeConfigByRuntimeId: {},
       runtimeConfig: {},
     },
@@ -453,7 +453,7 @@ describe('electric grid command Capabilities', () => {
       }
       const branchId = definition.model.branches[0]!.id
       expect(await sourceAfter('actor:ai:agent-7', gridDerateBranchCommandKind, { assetId: branchId, availability: 0.5 })).toBe('ai')
-      expect(await sourceAfter('actor:scenario-timeline', gridDerateBranchCommandKind, { assetId: branchId, availability: 0.6 })).toBe('system')
+      expect(await sourceAfter('actor:scene-timeline', gridDerateBranchCommandKind, { assetId: branchId, availability: 0.6 })).toBe('system')
       expect(await sourceAfter('actor:human:user-1', gridDerateBranchCommandKind, { assetId: branchId, availability: 0.7 })).toBe('operator')
       expect(await sourceAfter('actor:operator', gridClearDerateCommandKind, { assetId: branchId })).toBe('operator')
       unsubscribe()

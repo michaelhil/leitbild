@@ -70,7 +70,7 @@ export const stepSchema = z.object({
   state: z.enum(stepStates),
   /** Who gave the step, as `lastAction.by` names it: role labels, an actor id, or `standing-order:<id>` for one a standing order added. */
   by: z.string().trim().min(1).max(orderByMaxLength),
-  /** The command whose order gave the step, which `unit.undo` takes back; absent on a step a standing order or the Scenario gave. */
+  /** The command whose order gave the step, which `unit.undo` takes back; absent on a step a standing order or the scene gave. */
   commandId: commandIdSchema.optional(),
 }).strict().refine(step => kindFits(step.kind, step.target), 'A serve step leads to a task, a deliver step to a site, a move to a point or a site, an engage step to a track')
 export type Step = z.output<typeof stepSchema>

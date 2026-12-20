@@ -107,7 +107,7 @@ describe('Grid Model v2 → runtime model', () => {
   test('shares each price area and group\'s Operating Point demand over its loads by their reference demand', () => {
     const demand = { ...v2FixtureDemand, priceAreaGroupMw: { NO1: { private: 600 }, NO2: { industry: 200 } } }
     const { model } = compileGridModelV2(fixture, { ...fixturePoint, demand }, v2FixtureLoadProfiles)
-    // NO1 private at 600 of its 800 MW reference, then the Scenario's NO1 scale of 0.5.
+    // NO1 private at 600 of its 800 MW reference, then the scene's NO1 scale of 0.5.
     expect(model.loads.find(load => load.id === 'load:0301-private-osm-way-60495669')!.demandMw).toBeCloseTo(600 * 0.5, 9)
     expect(model.loads.find(load => load.id === 'load:site-test-smelter')!.demandMw).toBeCloseTo(200, 9)
     // Each area's losses below 132 kV go to its loads by their demand, and scale with the area's demand.

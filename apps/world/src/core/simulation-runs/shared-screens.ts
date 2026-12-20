@@ -34,13 +34,13 @@ const refusal = (code: string, message: string) => Object.assign(new Error(messa
 
 /** Background execution or maximum pace asked of a shared-screens Run: the sentence a screen shows instead. */
 export const sharedScreensRealtimeOnly = () => refusal('shared_screens_refused', SHARED_SCREENS_SENTENCES.realtimeOnly)
-/** A screen asked for a Run under a name that already holds a Run of another Scenario: that Run is never replaced. */
-export const sharedScreensOtherScenario = () => refusal('shared_screens_other_scenario', SHARED_SCREENS_SENTENCES.otherScenario)
+/** A screen asked for a Run under a name that already holds a Run of another scene: that Run is never replaced. */
+export const sharedScreensOtherScene = () => refusal('shared_screens_other_scene', SHARED_SCREENS_SENTENCES.otherScene)
 
 /** The HTTP status of a refusal above, or null for any other error. */
 export const sharedScreensStatus = (error: unknown): number | null => {
   const code = error instanceof Error && 'code' in error ? error.code : undefined
-  return code === 'shared_screens_refused' ? 403 : code === 'shared_screens_other_scenario' ? 409 : null
+  return code === 'shared_screens_refused' ? 403 : code === 'shared_screens_other_scene' ? 409 : null
 }
 
 /**

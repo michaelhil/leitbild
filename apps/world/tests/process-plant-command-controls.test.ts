@@ -133,7 +133,7 @@ test('unknown, stale, read-only, boundary and injected-fault references refuse w
   expect(() => list(instance, { commands: [{ path: boundary.path }] })).toThrow('not a writable Plant command')
   const fault = [...plant.graph.signalBindingByPath.values()].find(row => row.actuation === 'faultInjection')!
   expect(fault).toBeDefined()
-  expect(() => list(instance, { commands: [{ path: fault.path }] })).toThrow('fault the scenario injects')
+  expect(() => list(instance, { commands: [{ path: fault.path }] })).toThrow('fault the scene injects')
   expect(() => list(instance, { commands: [{ tagId: 'RX-TRIP-MAN' }, { tagId: 'NIS-PR-AVG' }] })).toThrow('not a writable Plant command')
   expect(instance.runtime.snapshot()).toEqual(before)
 })

@@ -19,10 +19,10 @@ const checkLocator = trainA.equipment.find(item => item.key === check.entry.equi
 const read = (inputs: PlanInputs, facts: PlanInputs['world']['facts']): PlanInputs => ({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-11-12T09:00:00Z' } }, world: { refreshedAt: '2026-11-12T09:02:00Z', facts } })
 
 describe('readiness: warnings only, never a score (T2)', () => {
-  test('an unlinked Definition plan first asks to start its World Scenario and link it', () => {
+  test('an unlinked Definition plan first asks to start its World scene and link it', () => {
     const items = readiness(planOf(trainA), { staleOptions: [], now: '2026-11-12T09:00:00Z' })
-    expect(items[0]).toMatchObject({ code: 'link-run', label: trainA.settings.scenario!.title })
-    expect(readinessText(items[0]!, trainA)).toBe(`Start the '${trainA.settings.scenario!.title}' simulation in World, then link it here.`)
+    expect(items[0]).toMatchObject({ code: 'link-run', label: trainA.settings.prepared!.title })
+    expect(readinessText(items[0]!, trainA)).toBe(`Start the '${trainA.settings.prepared!.title}' simulation in World, then link it here.`)
   })
 
   test('unread World values block Generate; the Supply run names every job and truck that waits for them', () => {

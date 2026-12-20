@@ -116,8 +116,8 @@ describe('Fieldwork road weather', () => {
       const connection = await createRuntimeHub(adapters).connect({
         simulationRunId: 'run-fieldwork-road-weather' as SimulationRunId,
         runClock: clock,
-        scenario: {
-          scenarioId: compiled.id,
+        scene: {
+          preparedId: compiled.id,
           runtimeIds: adapters.map(adapter => adapter.id),
           world: compiled.world,
           initialObjects: compiled.initialObjects,

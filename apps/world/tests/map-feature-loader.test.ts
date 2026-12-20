@@ -5,7 +5,7 @@ import type { SimulationRunId, IsoTimestamp, OperationalObject } from '../src/co
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import {
   createWorldPackDescriptor,
-  emptyPackScenarioConfigSchema,
+  emptyPackSceneConfigSchema,
   type WorldPack,
   type PackMapFeature,
   type PackMapFeatureQuery,
@@ -49,7 +49,7 @@ const createPack = (requests: ReadonlyArray<PackMapFeatureQuery>): WorldPack => 
     description: 'Test Pack.',
     contributions: ['presentation'],
   }),
-  scenarioConfigSchema: emptyPackScenarioConfigSchema,
+  sceneConfigSchema: emptyPackSceneConfigSchema,
   presentation: {
     categories: [],
     mapFeatures: () => [featureFor('sync-feature')],

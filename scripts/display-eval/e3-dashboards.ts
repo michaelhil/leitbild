@@ -6,7 +6,7 @@
  * nobody asked for is an unasked change, and what should stand must stand. The porv-open default check runs in the
  * paired eval's dev set and is reported with E3.
  *
- *   bun scripts/display-eval/probe.ts <stage> <out> --agents-log=… --scenarios=<this file>#dashboards
+ *   bun scripts/display-eval/probe.ts <stage> <out> --agents-log=… --cases=<this file>#dashboards
  *
  * Setup pins go through the same Capability the Assistant uses, as the probe's person, on the item's own Run copy.
  */
@@ -18,7 +18,7 @@ const pinRun = (expectedRevision: number, ...specs: ReadonlyArray<{ readonly tit
 // A compose spec as display.compose takes it: title, question, subjects and views.
 const overview = (n: number) => ({ title: `Halden Unit ${n}`, question: `Halden Unit ${n} at a glance`, subjects: [unit(n)], views: [{ kind: 'values' }] })
 const alarms = (n: number) => ({ title: `Halden Unit ${n} alarms`, question: `Halden Unit ${n}'s active alarms`, subjects: [unit(n)], views: [{ kind: 'alerts' }] })
-const run = (setup: ReadonlyArray<{ operationId: string; input: Record<string, unknown> }> = []) => ({ scenario: 'halden-normal-operation', setup, advanceMinutes: 1 })
+const run = (setup: ReadonlyArray<{ operationId: string; input: Record<string, unknown> }> = []) => ({ scene: 'halden-normal-operation', setup, advanceMinutes: 1 })
 const none = (scope: unknown = 'run') => ({ scope, change: 'none', evidence: [] })
 
 export const dashboards = [

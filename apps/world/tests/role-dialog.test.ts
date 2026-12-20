@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { geoPointFromLonLat, nowIso, runRolesOf, type ObjectId, type OperationalObject, type PackId, type RunRoles, type ScenarioRole, type ScenarioRolePreset, type ScenarioSide } from '../src/core/model/index.ts'
+import { geoPointFromLonLat, nowIso, runRolesOf, type ObjectId, type OperationalObject, type PackId, type RunRoles, type SceneRole, type SceneRolePreset, type SceneSide } from '../src/core/model/index.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { createPackPresentationComposer } from '../src/core/packs/presentation-composer.ts'
-import { createWorldPackDescriptor, emptyPackScenarioConfigSchema, type PackObjectPresentationContext, type WorldPack } from '../src/core/packs/protocol.ts'
+import { createWorldPackDescriptor, emptyPackSceneConfigSchema, type PackObjectPresentationContext, type WorldPack } from '../src/core/packs/protocol.ts'
 import { createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 import { roleBarChipLimit, roleBarModel } from '../src/ui/roles/role-controller.ts'
 import {
@@ -35,7 +35,7 @@ import { hiddenRolesStorageKey, readStoredHiddenRoles, writeStoredHiddenRoles, t
  * holds compile to this shape); its presets, which may bundle both; and its sides. The dialog reads only this.
  */
 const declaration = (
-  source: { readonly roles: ReadonlyArray<ScenarioRole>; readonly rolePresets?: ReadonlyArray<ScenarioRolePreset>; readonly sides?: ReadonlyArray<ScenarioSide> },
+  source: { readonly roles: ReadonlyArray<SceneRole>; readonly rolePresets?: ReadonlyArray<SceneRolePreset>; readonly sides?: ReadonlyArray<SceneSide> },
   groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side: string }>,
 ): RunRoles => runRolesOf({
   ...source,
@@ -253,7 +253,7 @@ describe('the See hook for Packs', () => {
   }
   const packWith = (id: string, present: (context: PackObjectPresentationContext) => boolean): WorldPack => ({ inspectionReferences: () => [],
     descriptor: createWorldPackDescriptor({ id, version: '1.0.0', name: id, description: 'Test Pack.', contributions: ['presentation'] }),
-    scenarioConfigSchema: emptyPackScenarioConfigSchema,
+    sceneConfigSchema: emptyPackSceneConfigSchema,
     presentation: {
       categories: [{ id: 'units', label: 'Units', emptyLabel: 'No units', matches: () => true }],
       presentObject: (_candidate, context) => ({ categoryId: 'units', icon: 'square', color: '#16834f', summary: 'unit', fields: [], ...(present(context) ? {} : { mapIconVisible: false }) }),

@@ -5,14 +5,14 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSimulationRunRealtimeManager } from '../src/core/api/realtime.ts'
-import type { OperationalObject, ScenarioExecutionState, SimulationClockState } from '../src/core/model/index.ts'
+import type { OperationalObject, SceneExecutionState, SimulationClockState } from '../src/core/model/index.ts'
 import type { RunExecutionState } from '../src/core/simulation-runs/execution.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
 import { applySimulationRunEventBatchMessage, parseSimulationRunWebSocketMessage } from '../src/ui/simulation-run-events.ts'
 import { simulationTimeAt } from '../src/ui/simulation-clock.ts'
 import { createWorldClockOrder, executionClockReading, type ClockReadTicket, worldClockView } from '../src/ui/world-clock.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 /**
  * The World view's Run stores, fed as its route feeds them: the joined
@@ -22,7 +22,7 @@ import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testS
 const createWorldView = (snapshot: SimulationRunStateSnapshot) => {
   const order = createWorldClockOrder()
   let objects: ReadonlyArray<OperationalObject> = snapshot.objects
-  let scenarioState: ScenarioExecutionState | undefined = snapshot.scenario
+  let sceneState: SceneExecutionState | undefined = snapshot.scene
   let clock: SimulationClockState | undefined = order.published(snapshot.clock)
   let execution: RunExecutionState | null = null
   const answer = (ticket: ClockReadTicket, next: RunExecutionState): void => {
@@ -41,16 +41,16 @@ const createWorldView = (snapshot: SimulationRunStateSnapshot) => {
       const applied = applySimulationRunEventBatchMessage({
         objects,
         selectedControllerId: null,
-        ...(scenarioState === undefined ? {} : { scenarioState }),
+        ...(sceneState === undefined ? {} : { sceneState }),
       }, message)
       if (applied.objectUpdate) objects = applied.objectUpdate.objects
-      if (applied.scenarioUpdate) scenarioState = applied.scenarioUpdate
+      if (applied.sceneUpdate) sceneState = applied.sceneUpdate
       if (applied.clockUpdate) clock = order.published(applied.clockUpdate)
     },
     /** The route joins the Run again after it reset it, from the Run's fresh snapshot. */
     join: (next: SimulationRunStateSnapshot): void => {
       objects = next.objects
-      scenarioState = next.scenario
+      sceneState = next.scene
       clock = order.published(next.clock)
     },
     /** A read asked for and answered at once. */
@@ -70,8 +70,8 @@ describe('World clock across a fixed-duration fast-forward', () => {
     const registry = createSimulationRunRegistry({
       dataDir: await mkdtemp(join(tmpdir(), 'leitbild-world-clock-fast-forward-')),
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(),
     })
     const realtime = createSimulationRunRealtimeManager<WorldView>({
@@ -81,7 +81,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
       sendReady: (view, message) => view.receive(message),
     })
     try {
-      const run = await registry.create({ scenarioId: 'test-response' })
+      const run = await registry.create({ preparedId: 'test-response' })
       const view = createWorldView(run.snapshot())
       realtime.addClient(run.id, view)
 
@@ -127,8 +127,8 @@ describe('World clock across a fixed-duration fast-forward', () => {
     const registry = createSimulationRunRegistry({
       dataDir: await mkdtemp(join(tmpdir(), 'leitbild-world-clock-late-read-')),
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(),
     })
     const realtime = createSimulationRunRealtimeManager<WorldView>({
@@ -138,7 +138,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
       sendReady: (view, message) => view.receive(message),
     })
     try {
-      const run = await registry.create({ scenarioId: 'test-response' })
+      const run = await registry.create({ preparedId: 'test-response' })
       const view = createWorldView(run.snapshot())
       realtime.addClient(run.id, view)
       const started = await registry.advanceExecution(run.id, { minutes: 2, onComplete: 'pause' })

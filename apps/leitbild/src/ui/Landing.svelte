@@ -1,7 +1,7 @@
 <script lang="ts">
   // The landing page at /workspaces (plan v2 §2–§3): top bar, hero with the
   // owner's tagline and a 6-slide carousel, the map credit and the footer.
-  // It owns the modal deep links (?demos, ?scenarios, ?guide, ?manage) and
+  // It owns the modal deep links (?demos, ?scenes, ?guide, ?manage) and
   // loads each modal on demand. It selects no Workspace; the remembered one is
   // only a hint.
   import { onMount, type Component } from 'svelte'
@@ -235,7 +235,7 @@
 </Modal>
 
 {#if DemosModal}
-  <DemosModal bind:open={demosOpen} demo={route.kind === 'demos' ? route.demo : null} view={route.kind === 'scenarios' ? 'scenarios' : 'demos'}
+  <DemosModal bind:open={demosOpen} demo={route.kind === 'demos' ? route.demo : null} view={route.kind === 'scenes' ? 'scenes' : 'demos'}
     {launcher} {remembered} {api} {memory} onclose={onDemosClosed} fallbackFocus={() => tryButton}
     ondemochange={(key: string) => { if (isDemosModalRoute(route)) modalUrl.replace({ kind: 'demos', demo: key }) }}
     onviewchange={(next: ModalRoute) => { if (isDemosModalRoute(route)) modalUrl.replace(next) }}

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { createSimulationRunRegistry } from '../../core/simulation-runs/registry.ts'
-import { createScenarioRuntimeResolver } from '../../core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../../core/scenes/runtime-resolver.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import { formGiven } from '../../core/scenes/components.ts'
 import { sceneOf } from '../../../tests/fixtures/scene.ts'
@@ -19,10 +19,10 @@ test('monitor-only Run uses native compilation, persists edits, isolates sibling
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
   const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
   const scene = sceneOf({ id: 'monitor', parts: { tokyo: { is: 'watched-area', label: 'Tokyo', set: { bounds: [139, 35, 140, 36] } } } })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {
-    const first = await registry.create({ scenarioId: 'monitor' }), second = await registry.create({ scenarioId: 'monitor' })
+    const first = await registry.create({ preparedId: 'monitor' }), second = await registry.create({ preparedId: 'monitor' })
     expect(first.snapshot().objects).toEqual([])
     await expect(registry.advanceExecution(first.id, { minutes: 1, onComplete: 'pause' }))
       .rejects.toMatchObject({ code: 'fast_forward_unsupported' })

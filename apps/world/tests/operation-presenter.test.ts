@@ -480,7 +480,7 @@ describe('C2a: protection pushbuttons, who acted, consequence lines and the revi
   })
 
   test('actors are named by kind, never by raw id', () => {
-    expect([actorName('actor:operator'), actorName('actor:human:u-17'), actorName('actor:ai:assistant'), actorName('op-1', 'person'), actorName('assistant', 'ai'), actorName('actor:scenario-timeline')])
+    expect([actorName('actor:operator'), actorName('actor:human:u-17'), actorName('actor:ai:assistant'), actorName('op-1', 'person'), actorName('assistant', 'ai'), actorName('actor:scene-timeline')])
       .toEqual(['operator', 'operator', 'AI agent', 'operator', 'AI agent', 'the Run'])
   })
 

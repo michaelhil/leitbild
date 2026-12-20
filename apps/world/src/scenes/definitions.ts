@@ -18,7 +18,7 @@ export const discoverScenes = (directory: string): ReadonlyArray<StoredScene> =>
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(entry => {
       const scene = storedSceneSchema.parse(JSON.parse(readFileSync(join(directory, entry.name), 'utf8')))
-      if (ids.has(scene.arranged.id)) throw new Error(`duplicate bundled Scenario: ${scene.arranged.id}`)
+      if (ids.has(scene.arranged.id)) throw new Error(`duplicate bundled scene: ${scene.arranged.id}`)
       ids.add(scene.arranged.id)
       return scene
     })

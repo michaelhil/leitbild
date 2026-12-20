@@ -18,7 +18,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
@@ -42,7 +42,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPacks)
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -83,14 +83,14 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     const worldServer = createWorldServer({
       workspaces: worldRegistry,
-      featuredDefinitions: builtinFeaturedScenarioDefinitions,
+      featuredDefinitions: builtinFeaturedSceneDefinitions,
       bindHost: '127.0.0.1',
       port: 0,
       uiDistPath: uiDir,
@@ -181,18 +181,18 @@ describe('Workspace Host with real Modules', () => {
 
     const definitionCatalog = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`)
     expect(definitionCatalog.status).toBe(200)
-    const scenario = (await definitionCatalog.json() as {
+    const scene = (await definitionCatalog.json() as {
       definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }>
     }).definitions.find(
-      (definition) => definition.ref.type === 'world.scenario' && definition.ref.id === 'halden-normal-operation',
+      (definition) => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'halden-normal-operation',
     )!
     const createRunResponse = await fetch(
-      `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scenario.start/invoke`,
+      `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          definition: { ...scenario.ref, revisionId: scenario.currentRevisionId },
+          definition: { ...scene.ref, revisionId: scene.currentRevisionId },
           input: {},
         }),
       },
@@ -404,20 +404,20 @@ describe('Workspace Host with real Modules', () => {
     expect((afterWeather.data as { state: { surface: { ice: number } } }).state.surface.ice).toBeCloseTo(0.8, 1)
 
     // A Fieldwork Run starts through the Host broker like any built-in
-    // Scenario: the open-mode supply-run, where every caller plays everything.
+    // Scene: the open-mode supply-run, where every caller plays everything.
     // The Workspace-scoped Assistant discovers its tasks, asks for a
     // recommendation, sends it, sees the task served, and a second send of the
     // same unit is refused with the Pack's code and words.
     const fieldworkCatalog = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`)
     expect(fieldworkCatalog.status).toBe(200)
-    const supplyScenario = (await fieldworkCatalog.json() as {
+    const supplyScene = (await fieldworkCatalog.json() as {
       definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }>
-    }).definitions.find(definition => definition.ref.type === 'world.scenario' && definition.ref.id === 'supply-run')!
-    expect(supplyScenario).toBeDefined()
-    const supplyStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scenario.start/invoke`, {
+    }).definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
+    expect(supplyScene).toBeDefined()
+    const supplyStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...supplyScenario.ref, revisionId: supplyScenario.currentRevisionId }, input: {} }),
+      body: JSON.stringify({ definition: { ...supplyScene.ref, revisionId: supplyScene.currentRevisionId }, input: {} }),
     })
     expect(supplyStart.status).toBe(200)
     const supplyRunId = (await supplyStart.json() as { result: { id: string } }).result.id
@@ -453,11 +453,11 @@ describe('Workspace Host with real Modules', () => {
     // Human role exercises remain available; the ordinary AI path must still
     // refuse them rather than silently acquiring another side's picture.
     const rolesCatalog = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
-    const rolesScenario = rolesCatalog.definitions.find(definition => definition.ref.id === 'halden-border')!
-    expect(rolesScenario).toBeDefined()
-    const roleStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scenario.start/invoke`, {
+    const rolesScene = rolesCatalog.definitions.find(definition => definition.ref.id === 'halden-border')!
+    expect(rolesScene).toBeDefined()
+    const roleStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...rolesScenario.ref, revisionId: rolesScenario.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
+      body: JSON.stringify({ definition: { ...rolesScene.ref, revisionId: rolesScene.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
     })
     expect(roleStart.status).toBe(200)
     const roleRunId = (await roleStart.json() as { result: { id: string } }).result.id
@@ -494,7 +494,7 @@ describe('Workspace Host with real Modules', () => {
     expect(await leitbildState.has(workspaceIdSchema.parse(workspace.id))).toBe(false)
   }, 120_000)
 
-  test('starts every featured demo and listed scenario in a new Workspace through that Workspace\'s own Definition and primary Capability', async () => {
+  test('starts every featured demo and listed scene in a new Workspace through that Workspace\'s own Definition and primary Capability', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'workspace-featured-world-'))
     const agentsHome = await mkdtemp(join(tmpdir(), 'workspace-featured-agents-'))
     const originalLeitbildHome = process.env.LEITBILD_HOME
@@ -510,8 +510,8 @@ describe('Workspace Host with real Modules', () => {
       await rm(dataDir, { recursive: true, force: true })
     })
 
-    // Every demo World features, and every scenario it lists beside them, must start this way.
-    const featuredDefinitions = builtinFeaturedScenarioDefinitions
+    // Every demo World features, and every scene it lists beside them, must start this way.
+    const featuredDefinitions = builtinFeaturedSceneDefinitions
     expect(featuredDefinitions.definitions.length).toBeGreaterThan(0)
     expect(featuredDefinitions.listed.length).toBeGreaterThan(0)
 
@@ -520,7 +520,7 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
@@ -605,7 +605,7 @@ describe('Workspace Host with real Modules', () => {
       // 5. The Run plays immediately or as soon as its first player takes a role.
       const { simulationRuns: registry } = await worldRegistry.getOrLoad(workspace.id)
       const runtime = await registry.load(simulationRunIdSchema.parse(runId))
-      if (registry.loadedCompiledScenario(runtime.id).roles?.length) {
+      if (registry.loadedCompiledScene(runtime.id).roles?.length) {
         expect(runtime.snapshot().clock?.paused).toBe(true)
         await registry.screenJoined(runtime.id)
       }
@@ -638,7 +638,7 @@ describe('Workspace Host with real Modules', () => {
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       runtimeAdapters: worldAssembly.runtimeAdapters,
@@ -646,7 +646,7 @@ describe('Workspace Host with real Modules', () => {
     cleanup.push(() => worldRegistry.shutdown())
     const worldServer = createWorldServer({
       workspaces: worldRegistry,
-      featuredDefinitions: builtinFeaturedScenarioDefinitions,
+      featuredDefinitions: builtinFeaturedSceneDefinitions,
       bindHost: '127.0.0.1',
       port: 0,
       uiDistPath: dataDir,
@@ -695,15 +695,15 @@ describe('Workspace Host with real Modules', () => {
     const workspace = workspaceSchema.parse((await created.json() as { workspace: unknown }).workspace)
     expect(await activityOf(workspace.id)).toBeUndefined()
 
-    // A Run starts through the scenario's own published primary Capability.
+    // A Run starts through the scene's own published primary Capability.
     const definitions = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
     const capabilities = workspaceCapabilityCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities?moduleId=world`)).json())
-    const scenario = definitions.definitions.find(definition => definition.ref.type === 'world.scenario' && definition.ref.id === 'supply-run')!
-    const start = cardCapability(scenario, 'primary', capabilities.capabilities)!
+    const scene = definitions.definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
+    const start = cardCapability(scene, 'primary', capabilities.capabilities)!
     const started = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/${start.id}/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...scenario.ref, revisionId: scenario.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
+      body: JSON.stringify({ definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
     })
     expect(started.status).toBe(200)
     const runId = (await started.json() as { result: { id: string } }).result.id

@@ -548,7 +548,7 @@ describe('pumps', () => {
   test('when offsite power returns the unit bus motors stay off until each is started, a reactor coolant pump running up over 20 s', () => {
     const plantRun = started()
     plantRun.run(2_000)
-    // A grid fault, as the four-unit scenario has it: the source goes and comes back behind closed breakers.
+    // A grid fault, as the four-unit scene has it: the source goes and comes back behind closed breakers.
     plantRun.write('offsiteGrid.available', false)
     plantRun.run(120_000)
     plantRun.write('offsiteGrid.available', true)
@@ -758,7 +758,7 @@ describe('a turbine trip', () => {
     expect(plantRun.tag('TRIP-BKR-B-POS')).toBe(false)
     expect(Number(plantRun.read('core.powerMw'))).toBeLessThan(500)
     // The reactor trip it causes does not trip the reactor again; its open trip breakers (P-4) annunciate the turbine
-    // trip they demand, beside the manual turbine trip the scenario pressed, and no other trip comes in.
+    // trip they demand, beside the manual turbine trip the scene pressed, and no other trip comes in.
     expect(plantRun.protection.snapshot().trips.filter(lifecycle => lifecycle.active).map(lifecycle => lifecycle.id)).toEqual(['trip:reactor-turbine-trip:turbine-trip-reactor-trip', 'trip:reactor-trip-turbine-trip:reactor-trip-turbine-trip', 'trip:turbine-manual-trip:manual-turbine-trip'])
     expect(plantRun.activeIds().filter(id => id.includes('generator-output-low') || id.includes('turbine-load-low'))).toEqual([])
   })

@@ -108,11 +108,11 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
 
   return {
     load,
-    runs: async (scenario: string | undefined): Promise<readonly RunChoice[]> =>
+    runs: async (scene: string | undefined): Promise<readonly RunChoice[]> =>
       (await client.catalog()).resources.filter(resource => resource.ref.type === RUN).map(resource => ({
         id: resource.ref.id, title: resource.title,
         status: String(resource.summary.find(item => item.key === 'status')?.value ?? ''),
-        matches: scenario !== undefined && resource.sourceDefinition?.id === scenario,
+        matches: scene !== undefined && resource.sourceDefinition?.id === scene,
       })),
     /** Shows an edit's consequence without saving. A refusal in words is a preview too; a server fault is not. */
     /** Shows an edit's consequence on `option`, the one on the timeline (walk V4); the Module's default is the recommended one. */

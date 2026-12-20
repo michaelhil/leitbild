@@ -15,7 +15,7 @@
  * process-plant-proposal-characterization.test.ts, so T01 adds no second
  * steady case. The 13 s are counted from the paused clock after the approval,
  * so the valve travels exactly 13 s however far the Run played in realtime
- * before the pause; no recorded fact depends on time since the Scenario
+ * before the pause; no recorded fact depends on time since the scene
  * start (p1-plant's c6c0daf3e fixed tests that did).
  */
 import { newWorkspaceId } from '@leitbild/contracts'
@@ -26,7 +26,7 @@ import type { ActorId, CommandResult, IsoTimestamp } from '../../src/core/model/
 import type { Actor } from '../../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../../src/core/simulation-runs/runtime.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from '../helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../helpers.ts'
 import { citedMargin } from '../../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 
 const operator: Actor = { id: 'actor:human:characterization-operator' as ActorId, label: 'Characterization operator', role: 'operator' }
@@ -62,11 +62,11 @@ const decisionOf = (result: CommandResult & Record<string, any>) => result.ok ? 
 export const observeProposalFlow = async (): Promise<Record<string, unknown>> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-display-characterization-'))
   const registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(),
-    runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
+    dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
+    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
-    const run = await registry.create({ scenarioId: 'test-plant' })
+    const run = await registry.create({ preparedId: 'test-plant' })
     await run.setClock({ paused: true })
     const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
     const sampleProposals = async () => ((await query(run, operator, 'world.process-plant.control.proposals', { plantId })).proposals as ReadonlyArray<any>).map(entry => shown(entry.proposal))

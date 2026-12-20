@@ -89,17 +89,17 @@ let copyRoom: Room
 let copyPlanId = ''
 
 test('beside a fresh maintenance Run the guided plan Definition is in scope, and creating through the tools returns that Run\'s plan', async () => {
-  runId = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
+  runId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
   room = runRoom('room-maintenance', runId)
 
   const before = await room.listed()
   expect(before.scope).toEqual(room.scope)
-  // The Run's own Scenario, and the one plan Definition that is about it: no other plan Definition.
+  // The Run's own scene, and the one plan Definition that is about it: no other plan Definition.
   expect(before.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`).toSorted()).toEqual([
-    'planning.plan-definition/nuclear-maintenance-planning', 'world.scenario/nuclear-maintenance-planning',
+    'planning.plan-definition/nuclear-maintenance-planning', 'world.prepared-scene/nuclear-maintenance-planning',
   ])
   const definition = planDefinitions(before)[0]!
-  expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'nuclear-maintenance-planning' } }])
+  expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'nuclear-maintenance-planning' } }])
   expect(before.resources.map(resource => resource.target.ref.type).toSorted()).toEqual(['world.simulation-run'])
   expect(await room.unavailable(['planning.plan.create'])).toEqual([])
 
@@ -224,7 +224,7 @@ test('a what-if copy gets its own plan, and a Room scoped to the copy alone neit
 
 test('a Room scoped to the copy alone cannot name another Run in a call\'s input: neither to open its plan nor to link a plan to it', async () => {
   // Another maintenance Run, with no plan yet.
-  const strangerId = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
+  const strangerId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
   const definition = planDefinitions(await copyRoom.listed())[0]!.target
   const stored = async () => ({
     ids: (await stack.store.list(workspaceId)).plans.map(plan => plan.id).toSorted(),
@@ -291,11 +291,11 @@ test('an open refused for a stopped backup pump returns the refusal and leaves t
   expect(await stack.store.read(workspaceId, planId)).toEqual(before)
 }, TIMEOUT_MS)
 
-test('beside a Run of a Scenario no plan is about, no plan Definition is in scope and planning.plan.create cannot be called', async () => {
-  const gridRun = await stack.start('world.scenario', 'halden-normal-operation', 'world.scenario.start')
+test('beside a Run of a scene no plan is about, no plan Definition is in scope and planning.plan.create cannot be called', async () => {
+  const gridRun = await stack.start('world.prepared-scene', 'halden-normal-operation', 'world.prepared-scene.start')
   const gridRoom = runRoom('room-normal-operation', gridRun)
   const listing = await gridRoom.listed()
-  expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.scenario/halden-normal-operation'])
+  expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.prepared-scene/halden-normal-operation'])
   expect(plans(listing)).toEqual([])
   expect(await gridRoom.unavailable(['planning.plan.create'])).toEqual(['planning.plan.create'])
 
@@ -303,7 +303,7 @@ test('beside a Run of a Scenario no plan is about, no plan Definition is in scop
   const untargeted = await gridRoom.call('planning.plan.create', {})
   expect(untargeted.success).toBe(false)
   expect(untargeted.details?.code).toBe('target_required')
-  // Naming a plan Definition the Workspace does publish does not help: it is not about this Run's Scenario.
+  // Naming a plan Definition the Workspace does publish does not help: it is not about this Run's scene.
   const everywhere = await stack.room('room-workspace').explore({ view: 'scope', moduleId: 'planning' }) as { data: Listing }
   for (const id of ['supply-run', 'nuclear-maintenance-planning']) {
     const target = everywhere.data.definitions.find(definition => definition.target.ref.id === id)!.target

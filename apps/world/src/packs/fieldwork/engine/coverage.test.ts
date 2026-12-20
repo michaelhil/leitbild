@@ -7,12 +7,12 @@ import { isFree } from './rules.ts'
 const far = (index: number) => at(0.05 * (index + 1), 0.02)
 
 /**
- * The divert-protection scenario: A1 en route to TOP1 (first priority); A2
+ * The divert-protection scene: A1 en route to TOP1 (first priority); A2
  * en route to C9 (second); A3 on task at LOW3 (third); A4 en route to C20
  * (first); A6 en route to LOW6 (third). Every unit carries one load of any
  * class; load says nothing of priority.
  */
-const protectionScenario = async (): Promise<EngineState> => {
+const protectionScene = async (): Promise<EngineState> => {
   let state = await runAll(emptyState(), [
     ...['a1', 'a2', 'a3', 'a4', 'a6'].map((id, index) => newUnit(id, types.roadCarrier, at(0.001 * index))),
     newTask('top1', templates.load, far(0), { [low]: 1 }, { priority: first }),
@@ -32,22 +32,22 @@ const protectionScenario = async (): Promise<EngineState> => {
 }
 
 describe('Fieldwork divert protection', () => {
-  test('the scenario stands as described', async () => {
-    const state = await protectionScenario()
+  test('the scene stands as described', async () => {
+    const state = await protectionScene()
     expect(['a1', 'a2', 'a3', 'a4', 'a6'].map(id => unitOf(state, id).phase)).toEqual(['en-route', 'en-route', 'on-task', 'en-route', 'en-route'])
     expect(['top1', 'c9', 'low3', 'c20', 'low6'].map(id => taskOf(state, id).priority)).toEqual([first, second, third, first, third])
     expect([...state.units.values()].filter(isFree)).toEqual([])
   })
 
   test('a busy unit is ordered only with when, and now names the task it drops', async () => {
-    const state = await run(await protectionScenario(), newTask('n1', templates.load, at(0.003), { [low]: 1 }, { priority: first }))
+    const state = await run(await protectionScene(), newTask('n1', templates.load, at(0.003), { [low]: 1 }, { priority: first }))
     expect(await refusalOf(state, send(['a2'], { taskId: 'n1' }))).toEqual({ code: 'when_required', reason: expect.stringMatching(/^when_required: A2 is busy with C9, free in about \d+:\d\d: say when, "after" its current job, or "now", dropping C9$/) })
     expect((await refusalOf(state, send(['a2', 'a6'], { taskId: 'n1' }, 'c9'))).reason).toBe('when_required: A2, A6 are busy: order a busy unit on its own, saying when')
     expect((await refusalOf(state, send(['a2'], { taskId: 'n1' }, 'low6'))).reason).toBe('drops_mismatch: A2 works for C9 (c9): name it in drops to take A2 off it')
   })
 
   test('a divert comes from equal or lower priority only, before arrival; an equal priority is the caller\'s decision', async () => {
-    const state = await run(await protectionScenario(), newTask('n2', templates.load, at(0.003), { [low]: 1 }, { priority: second }))
+    const state = await run(await protectionScene(), newTask('n2', templates.load, at(0.003), { [low]: 1 }, { priority: second }))
     expect((await refusalOf(state, send(['a1'], { taskId: 'n2' }, 'top1'))).reason).toBe('divert_from_higher_priority: TOP1 (Q1) is more urgent than N2 (Q2)')
     expect((await refusalOf(state, send(['a3'], { taskId: 'n2' }, 'low3'))).code).toBe('divert_after_arrival')
     expect(unitOf(await run(state, send(['a2'], { taskId: 'n2' }, 'c9')), 'a2')).toMatchObject({ taskId: 'n2', lastAction: { verb: 'divert' } })
@@ -55,7 +55,7 @@ describe('Fieldwork divert protection', () => {
   })
 
   test('a divert returns the work it leaves with its age', async () => {
-    let state = await run(await protectionScenario(), newTask('n1', templates.load, at(0.003), { [top]: 1 }, { priority: first }))
+    let state = await run(await protectionScene(), newTask('n1', templates.load, at(0.003), { [top]: 1 }, { priority: first }))
     state = await run(state, send(['a2'], { taskId: 'n1' }, 'c9'))
     expect(unitOf(state, 'a2')).toMatchObject({ taskId: 'n1', phase: 'en-route', lastAction: { verb: 'divert', target: 'n1', cause: 'from C9' } })
     expect(taskOf(state, 'c9')).toMatchObject({ createdAtMs: start, loads: { [low]: 1 }, alerts: [{ code: 'work_returned' }] })

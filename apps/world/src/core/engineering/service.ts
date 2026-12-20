@@ -133,8 +133,8 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
   }
   const qualify = async (record: Record) => {
     const basis = record.receipt.origin
-    const { epoch, scenarioDigest } = basis.frame
-    const result = await qualifyEngineeringInputs(registry, simulationRunIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest } })
+    const { epoch, compiledDigest } = basis.frame
+    const result = await qualifyEngineeringInputs(registry, simulationRunIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, compiledDigest } })
     if (!result.allowed) return unavailable(result.reason ?? 'Original source is unavailable')
   }
   const get = async (id: SimulationRunId, jobId: string) => {

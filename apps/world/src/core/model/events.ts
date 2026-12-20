@@ -7,7 +7,7 @@ import { provenanceSchema, type Provenance } from './provenance.ts'
 import { isoTimestampSchema, simulationClockStateSchema, type IsoTimestamp, type SimulationClockState } from './time.ts'
 import { telemetryStateSchema, type TelemetryState } from './telemetry.ts'
 import { interactionSignalSchema, operationalNotificationSchema, type InteractionSignal, type OperationalNotification } from './interactions.ts'
-import { scenarioGuidanceSchema, type ScenarioGuidance } from './scenario.ts'
+import { sceneGuidanceSchema, type SceneGuidance } from './compiled-scene.ts'
 import { procedureInputRequestedEventSchema, procedureObservationUpdatedEventSchema, procedureBranchSelectedEventSchema, procedureRunDriverChangedEventSchema, procedureRunResumedEventSchema, procedureRunClosedEventSchema, procedureRunResetEventSchema, procedureRunStartedEventSchema, procedureStepUpdatedEventSchema, type ProcedureRunState, type ProcedureRunId, type ProcedureRunScope, type ProcedureRunStatus, type ProcedureStepId, type ProcedureAssessment, type ProcedureId, type ProcedureSourceId } from './procedures.ts'
 
 export interface EventEnvelopeBase {
@@ -63,30 +63,30 @@ export type SimulationRunEvent =
       readonly clock: SimulationClockState
     })
   | (EventEnvelopeBase & {
-      readonly type: 'scenario.cue.started'
+      readonly type: 'scene.cue.started'
       readonly cueId: string
       readonly actionCount?: number
     })
   | (EventEnvelopeBase & {
-      readonly type: 'scenario.cue.action'
+      readonly type: 'scene.cue.action'
       readonly cueId: string
       readonly actionIndex: number
       readonly outcome: 'unknown' | 'accepted' | 'failed'
     })
   | (EventEnvelopeBase & {
-      readonly type: 'scenario.cue.finished'
+      readonly type: 'scene.cue.finished'
       readonly cueId: string
       readonly outcome: 'complete' | 'failed'
     })
   | (EventEnvelopeBase & {
-      readonly type: 'scenario.guidance.shown'
-      readonly guidance: ScenarioGuidance
+      readonly type: 'scene.guidance.shown'
+      readonly guidance: SceneGuidance
     })
   | (EventEnvelopeBase & {
       readonly type: 'simulationRun.reset'
       readonly previousSeq: number
-      readonly previousScenarioId?: string
-      readonly scenarioId?: string
+      readonly previousPreparedId?: string
+      readonly preparedId?: string
       /** Why the scene began again when nobody asked: its saved now no longer fitted (another engine or plugin, a refused state). */
       readonly reason?: string
     })
@@ -167,26 +167,26 @@ export const simulationRunEventSchema = z.discriminatedUnion('type', [
     clock: simulationClockStateSchema,
   }),
   eventBaseSchema.extend({
-    type: z.literal('scenario.cue.started'),
+    type: z.literal('scene.cue.started'),
     cueId: z.string().min(1),
     actionCount: z.number().int().nonnegative().optional(),
   }),
   eventBaseSchema.extend({
-    type: z.literal('scenario.cue.action'), cueId: z.string().min(1),
+    type: z.literal('scene.cue.action'), cueId: z.string().min(1),
     actionIndex: z.number().int().nonnegative(), outcome: z.enum(['unknown', 'accepted', 'failed']),
   }),
   eventBaseSchema.extend({
-    type: z.literal('scenario.cue.finished'), cueId: z.string().min(1), outcome: z.enum(['complete', 'failed']),
+    type: z.literal('scene.cue.finished'), cueId: z.string().min(1), outcome: z.enum(['complete', 'failed']),
   }),
   eventBaseSchema.extend({
-    type: z.literal('scenario.guidance.shown'),
-    guidance: scenarioGuidanceSchema,
+    type: z.literal('scene.guidance.shown'),
+    guidance: sceneGuidanceSchema,
   }),
   eventBaseSchema.extend({
     type: z.literal('simulationRun.reset'),
     previousSeq: z.number().int().nonnegative(),
-    previousScenarioId: z.string().min(1).optional(),
-    scenarioId: z.string().min(1).optional(),
+    previousPreparedId: z.string().min(1).optional(),
+    preparedId: z.string().min(1).optional(),
     reason: z.string().min(1).optional(),
   }),
   eventBaseSchema.merge(procedureRunStartedEventSchema),

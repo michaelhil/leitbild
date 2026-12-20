@@ -2,23 +2,23 @@ import type { SimulationRunId } from '../src/core/model/index.ts'
 import type { IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { createScenarioRuntimeResolver,type ScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver,type SceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import type { PackRuntimeAdapter,PackRuntimeConnectionConfig,PackScenarioRuntimeConfig } from '../src/simulation/protocol.ts'
+import type { PackRuntimeAdapter,PackRuntimeConnectionConfig,PackSceneRuntimeConfig } from '../src/simulation/protocol.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { testScenes } from './fixtures/scenarios.ts'
+import { testScenes } from './fixtures/scenes.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 
 export { testPacks }
 
-export const createTestScenarioRuntimeResolver = (): ScenarioRuntimeResolver => createScenarioRuntimeResolver({
+export const createTestSceneRuntimeResolver = (): SceneRuntimeResolver => createSceneRuntimeResolver({
   packs: testPacks,
 })
 
-export const testScenarioAuthoring = () => ({
+export const testSceneAuthoring = () => ({
   // A test uses its Run without a lease. The app closes such a Run after 30 s, which a test passes on a busy machine; a test of
   // that closing sets its own delay after these fields.
   idleRuntimeCloseDelayMs: -1,
@@ -42,15 +42,15 @@ export const testSimulationRunId = (suffix: string): SimulationRunId =>
 export const testRuntimeConnectionConfig = (config: {
   readonly simulationRunId: SimulationRunId
   readonly runtimeIds: ReadonlyArray<string>
-  readonly initialObjects?: PackScenarioRuntimeConfig['initialObjects']
+  readonly initialObjects?: PackSceneRuntimeConfig['initialObjects']
   readonly runtimeConfig?: unknown
 }): PackRuntimeConnectionConfig => ({
   simulationRunId: config.simulationRunId,
-  scenario: {
-    scenarioId: 'scenario:test-runtime',
+  scene: {
+    preparedId: 'scene:test-runtime',
     runtimeIds: config.runtimeIds,
     connections: [],
-    world: { startsAt: '2026-01-01T00:00:00.000Z' as PackScenarioRuntimeConfig['world']['startsAt'] },
+    world: { startsAt: '2026-01-01T00:00:00.000Z' as PackSceneRuntimeConfig['world']['startsAt'] },
     initialObjects: config.initialObjects ?? [],
     runtimeConfig: config.runtimeConfig ?? {},
   },

@@ -6,13 +6,13 @@ import { accessContextSchema, newRequestId, newWorkspaceId, workspaceResourceRef
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 
 const border = givenSceneOf(builtinScene('halden-border'))
 
@@ -22,7 +22,7 @@ const fixture = async () => {
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: directory, moduleState: createWorldModuleState({ dataDir: directory }),
     runtimeAdapters: assembly.runtimeAdapters, workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   await workspaces.provision(workspaceId)

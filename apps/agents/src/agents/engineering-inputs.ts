@@ -15,7 +15,7 @@ export const engineeringBindingsSchema = z.array(engineeringBindingSchema).min(1
 export type EngineeringBinding = z.infer<typeof engineeringBindingSchema>
 export interface EngineeringObservationRef { readonly name:string; readonly basisDigest:string; readonly quantityId:string }
 export const engineeringDigest = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-export const engineeringQualificationKey = (basis:EngineeringInputBasis):string => JSON.stringify([basis.source,basis.profile,basis.profileRevision,basis.subjectId,basis.frame.epoch,basis.frame.scenarioDigest])
+export const engineeringQualificationKey = (basis:EngineeringInputBasis):string => JSON.stringify([basis.source,basis.profile,basis.profileRevision,basis.subjectId,basis.frame.epoch,basis.frame.compiledDigest])
 export const engineeringFailure = (code: string, message: string): never => { throw Object.assign(new Error(message), { code }) }
 const equalResource = (left: WorkspaceResourceReference, right: WorkspaceResourceReference): boolean => left.workspaceId === right.workspaceId && left.moduleId === right.moduleId && left.type === right.type && left.id === right.id
 
@@ -44,7 +44,7 @@ export const qualifyEngineeringBasis = async (workspaceCall: Tool, context: Tool
   try {
     const result = await invokeEngineeringOwner(workspaceCall, context, basis.source, 'world.engineering.inputs.qualify', {
       profile:basis.profile, profileRevision:basis.profileRevision, subjectId:basis.subjectId,
-      frame:{epoch:basis.frame.epoch,scenarioDigest:basis.frame.scenarioDigest},
+      frame:{epoch:basis.frame.epoch,compiledDigest:basis.frame.compiledDigest},
     })
     return engineeringQualificationResultSchema.parse(result)
   } catch (error) {
@@ -91,7 +91,7 @@ export const assertEngineeringSeries = (request:EngineeringMethodInput,bound:Awa
       const ref=bound.observationRefs.find(ref=>ref.name===name)
       if(!ref)return 'assumption'
       const basis=bound.sources.find(basis=>basis.digest===ref.basisDigest)!
-      return JSON.stringify([basis.source,basis.profile,basis.profileRevision,basis.subjectId,basis.frame.epoch,basis.frame.scenarioDigest,ref.quantityId])
+      return JSON.stringify([basis.source,basis.profile,basis.profileRevision,basis.subjectId,basis.frame.epoch,basis.frame.compiledDigest,ref.quantityId])
     })
     if(new Set(identities).size>1)engineeringFailure('series_lineage_mismatch','Each reviewed time series must contain one observed signal in one Run trajectory, or only explicit assumptions')
   }

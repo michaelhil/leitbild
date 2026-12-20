@@ -31,7 +31,7 @@ test('recorded flow evidence drives heat-transport arithmetic and changed assump
   // the actual maintenance profile. No model provider or plant is simulated here.
   const source={workspaceId:'6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',moduleId:'world',type:'world.simulation-run',id:'flow-fixture'}
   const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:flow-fixture',profileRevision:'engineering-research-1',
-    frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),sequence:12,simulationAt:'2026-11-18T09:00:00.000Z',observedAt:'2026-11-18T10:00:00.000Z'},
+    frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),sequence:12,simulationAt:'2026-11-18T09:00:00.000Z',observedAt:'2026-11-18T10:00:00.000Z'},
     quantities:[{id:'pump.flowKgPerS',label:'Pump mass flow',quantity:'mass-flow',unit:'kg/s',value:350,quality:'good'}],digest:'b'.repeat(64)})
   let allowed=true
   const qualifications:unknown[]=[]
@@ -90,20 +90,20 @@ test('HTTP-owner execution retains source for reuse with changed inputs and uniq
   await expect(service.read('wrong-room',first.turnId,first.toolCallId,{kind:'anonymous'})).rejects.toThrow('Room')
 })
 
-for(const scenario of [
+for(const scene of [
   {name:'thermal',bindings:[assumption('C',120,'heat-capacity','MJ/K'),assumption('T0',180,'temperature','°C'),assumption('Ta',30,'temperature','°C'),assumption('Q0',0.8,'power','MW'),assumption('h',0.020,'heat-transfer-coefficient','MW/K'),assumption('lambda',1/3600,'inverse-time','1/s'),assumption('t',1800,'time','s')],source:'const {C,T0,Ta,Q0,h,lambda,t}=Object.fromEntries(Object.entries(input).map(([k,v])=>[k,v.value])); const a=h/C; ({temperature:Ta+(T0-Ta)*Math.exp(-a*t)+(Q0/C)*(Math.exp(-lambda*t)-Math.exp(-a*t))/(a-lambda)})',expected:{temperature:149.1799867604}},
   {name:'grid',bindings:[assumption('supply',80,'power','MW'),assumption('d1',70,'power','MW'),assumption('d2',90,'power','MW'),assumption('d3',60,'power','MW'),assumption('hours',1/6,'time','h')],source:'const supply=input.supply.value, hours=input.hours.value; const net=[input.d1,input.d2,input.d3].map(d=>supply-d.value); ({netEnergy:net.reduce((s,x)=>s+x*hours,0),deficitEnergy:net.reduce((s,x)=>s+Math.max(0,-x)*hours,0)})',expected:{netEnergy:10/3,deficitEnergy:5/3}},
   {name:'repair',bindings:[assumption('x',3)],source:'({square:input.x.value ** 2})',expected:{square:9}},
-])test(`scripted Agent loop executes, inspects and presents ${scenario.name} through actual tools`,async()=>{
+])test(`scripted Agent loop executes, inspects and presents ${scene.name} through actual tools`,async()=>{
   const {service,registry,store}=fixture()
-  const turnId=`turn-${scenario.name}`
+  const turnId=`turn-${scene.name}`
   store.beginTurn({id:turnId,roomId:'room',agentId:'agent',startedAt:Date.now()})
   const requests:ChatRequest[]=[]
   const provider:LLMProvider={models:async()=>[],chat:async request=>{
     requests.push(structuredClone(request))
     const calls=store.listCalls('room',turnId)
-    const repair=scenario.name==='repair' && calls.length===0
-    if(calls.length===0 || (scenario.name==='repair' && calls.length===1))return{content:'',generationMs:1,tokensUsed:{prompt:1,completion:1},toolCalls:[{id:`script-${calls.length}`,function:{name:'engineering_run',arguments:{title:`${scenario.name} research`,bindings:scenario.bindings,program:{source:repair?'({value:Infinity})':scenario.source}}}}]}
+    const repair=scene.name==='repair' && calls.length===0
+    if(calls.length===0 || (scene.name==='repair' && calls.length===1))return{content:'',generationMs:1,tokensUsed:{prompt:1,completion:1},toolCalls:[{id:`script-${calls.length}`,function:{name:'engineering_run',arguments:{title:`${scene.name} research`,bindings:scene.bindings,program:{source:repair?'({value:Infinity})':scene.source}}}}]}
     const last=store.getCall('room',turnId,calls.at(-1)!.id)!
     const data=last.result!.data as {results:Array<{viewRef:string}>}
     return{content:`Exploratory calculation from declared assumptions.\n\n\`\`\`leitbild-view\nview ${data.results[0]!.viewRef}\n\`\`\``,generationMs:1,tokensUsed:{prompt:1,completion:1}}
@@ -112,13 +112,13 @@ for(const scenario of [
   const evaluated=await evaluate({messages:[{role:'user',content:'Run the quantitative research fixture, inspect its execution, and present its retained result.'}],flushInfo:{ids:new Set(),triggerRoomId:'room'},warnings:[]},{name:'Researcher',model:'scripted-fixture',persona:'Engineering test'},provider,executor,4,'room',{executionTurnId:turnId,toolDefinitions:toolsToDefinitions(service.tools)})
   expect(evaluated.decision.response.action).toBe('respond')
   const calls=store.listCalls('room',turnId)
-  expect(calls.length).toBe(scenario.name==='repair'?2:1)
+  expect(calls.length).toBe(scene.name==='repair'?2:1)
   const receipt=receiptFrom(store.getCall('room',turnId,calls.at(-1)!.id)!.result)
   const outcome=receipt.outcome as {status:string;output:Record<string,number>}
   expect(outcome.status).toBe('completed')
-  for(const [name,value] of Object.entries(scenario.expected))expect(outcome.output[name]).toBeCloseTo(value,8)
-  if(scenario.name==='repair')expect(receiptFrom(store.getCall('room',turnId,calls[0]!.id)!.result).outcome).toMatchObject({status:'failed',error:{code:'invalid_output'}})
-  expect(requests.length).toBe(scenario.name==='repair'?3:2)
+  for(const [name,value] of Object.entries(scene.expected))expect(outcome.output[name]).toBeCloseTo(value,8)
+  if(scene.name==='repair')expect(receiptFrom(store.getCall('room',turnId,calls[0]!.id)!.result).outcome).toMatchObject({status:'failed',error:{code:'invalid_output'}})
+  expect(requests.length).toBe(scene.name==='repair'?3:2)
 },15_000)
 
 test('dispatch authority refuses strangers, comparisons and missing execution identity before computing',async()=>{

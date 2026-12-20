@@ -1,10 +1,10 @@
-import { audienceVisibleTo, type CompiledScenario, type ScenarioExecutionState } from '../model/index.ts'
+import { audienceVisibleTo, type CompiledScene, type SceneExecutionState } from '../model/index.ts'
 import type { SimulationRunStateSnapshot } from './state-store.ts'
 
 /**
  * What a side view receives of a Run's state, built from an allow-list and
  * denied by default. Every key of the snapshot, the execution state and the
- * Compiled Scenario is classified here: passed as it is, built for the view,
+ * Compiled scene is classified here: passed as it is, built for the view,
  * or dropped. A key without a rule never reaches a side view, and a test
  * fails on any schema key that has none.
  */
@@ -34,8 +34,8 @@ const buildSideView = <T extends object>(source: T, rules: SideViewRules<T>, see
   return view as T
 }
 
-export const executionStateSideViewRules: SideViewRules<ScenarioExecutionState> = {
-  scenarioId: 'pass',
+export const executionStateSideViewRules: SideViewRules<SceneExecutionState> = {
+  preparedId: 'pass',
   roles: 'drop',
   // Compilation refuses guidance that names an object other than a public one.
   guidance: 'pass',
@@ -46,11 +46,11 @@ export const snapshotSideViewRules: SideViewRules<SimulationRunStateSnapshot> = 
   objects: { build: (objects, sees) => objects.filter(object => audienceVisibleTo(object.audience, sees)) },
   seq: 'pass',
   clock: 'pass',
-  scenario: { build: (scenario, sees) => buildSideView(scenario, executionStateSideViewRules, sees) },
+  scene: { build: (scene, sees) => buildSideView(scene, executionStateSideViewRules, sees) },
   procedures: 'drop',
 }
 
-export const compiledScenarioSideViewRules: SideViewRules<CompiledScenario> = {
+export const compiledSceneSideViewRules: SideViewRules<CompiledScene> = {
   id: 'pass',
   schemaVersion: 'pass',
   title: 'pass',
@@ -73,10 +73,10 @@ export const compiledScenarioSideViewRules: SideViewRules<CompiledScenario> = {
   guide: 'drop',
 }
 
-/** A side view's Run snapshot: its objects by audience, the sequence and clock, and redacted scenario state. */
+/** A side view's Run snapshot: its objects by audience, the sequence and clock, and redacted scene state. */
 export const sideViewOfSnapshot = (snapshot: SimulationRunStateSnapshot, sees: ReadonlyArray<string>): SimulationRunStateSnapshot =>
   buildSideView(snapshot, snapshotSideViewRules, sees)
 
-/** A side view's Compiled Scenario: declarations and authoring material, without initial objects or timeline. */
-export const sideViewOfCompiledScenario = (scenario: CompiledScenario, sees: ReadonlyArray<string>): CompiledScenario =>
-  buildSideView(scenario, compiledScenarioSideViewRules, sees)
+/** A side view's Compiled scene: declarations and authoring material, without initial objects or timeline. */
+export const sideViewOfCompiledScene = (scene: CompiledScene, sees: ReadonlyArray<string>): CompiledScene =>
+  buildSideView(scene, compiledSceneSideViewRules, sees)

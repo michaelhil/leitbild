@@ -20,9 +20,9 @@ import {
   createWorldWorkspaceRuntimeRegistry,
   type WorldWorkspaceRuntimeRegistry,
 } from '../src/core/workspaces/runtime-registry.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
 import { actorIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
@@ -40,8 +40,8 @@ const createRegistry = async (procedureSourceService?: ProcedureSourceService): 
   const registry = createWorldWorkspaceRuntimeRegistry({
     dataDir,
     moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-    ...testScenarioAuthoring(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     ...(procedureSourceService ? { procedureSourceService } : {}),
   })
@@ -77,7 +77,7 @@ describe('World Module API', () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'human', id: 'operator' } })
     const capabilityId = 'world.object.delete'
     for (const [code, message] of [
@@ -111,7 +111,7 @@ describe('World Module API', () => {
     const registry = await createRegistry(sources)
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-plant' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
     await run.setClock({ paused: true })
     const operator = { id: actorIdSchema.parse('operator:access'), label: 'Access operator', role: 'operator' as const }
     const plants = await run.invokeCapability(operator, { capabilityId: 'world.process-plant.plants.list', input: {} })
@@ -179,7 +179,7 @@ Action: Test-only handover.
     }))
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'procedure-reader' } })
     const invoke = (capabilityId: string, input: unknown) => call<{ error?: { code: string }; result?: { procedureId?: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
@@ -211,7 +211,7 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-plant' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
     const capabilityId = 'world.process-plant.artifact.read'
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'artifact-reader' } })
     const read = (input: unknown) => call<{ result: Record<string, unknown> }>(registry,
@@ -247,7 +247,7 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-plant' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'display-reader' } })
     const read = (capabilityId: string, input: unknown) => call<{ result?: Record<string, unknown>; error?: { code: string; message: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
@@ -270,7 +270,7 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
     const base = procedureTestDocument()
     const document = parseProcedureMarkdown({ ...base,
       rawMarkdown: `---
@@ -351,7 +351,7 @@ Action: Inspect «OTHER-STEP».
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const run = await runs.create({ scenarioId: 'test-response' })
+    const run = await runs.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'human', id: 'operator' } })
     const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
     const invoke = async (capabilityId: string, input: unknown) => await call<{ result: {
@@ -380,7 +380,7 @@ Action: Inspect «OTHER-STEP».
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const run = await runs.create({ scenarioId: 'test-response' })
+    const run = await runs.create({ preparedId: 'test-response' })
     await runs.close(run.id)
     expect(runs.get(run.id)).toBeUndefined()
 
@@ -463,12 +463,12 @@ Action: Inspect «OTHER-STEP».
     temporaryDirectories.push(dataDir)
     const moduleState = createWorldModuleState({ dataDir })
     const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState, maxLoadedWorkspaces: 1,
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
     registries.push(registry)
     const a = newWorkspaceId(), b = newWorkspaceId()
     await moduleState.provision(a); await moduleState.provision(b)
     const first = await registry.getOrLoad(a)
-    const run = await first.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await first.simulationRuns.create({ preparedId: 'test-response' })
     await expect(registry.getOrLoad(b)).rejects.toThrow('capacity')
     expect(registry.getLoaded(a)).toBe(first)
     await first.simulationRuns.close(run.id)
@@ -493,16 +493,16 @@ Action: Inspect «OTHER-STEP».
     expect(await registry.list()).toEqual([])
   })
 
-  test('discovers Pack authoring and saves an editable Scenario Definition', async () => {
+  test('discovers Pack authoring and saves an editable scene Definition', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const access = accessContextSchema.parse({
       workspaceId,
       requestId: newRequestId(),
-      actor: { kind: 'human', id: 'scenario-author' },
+      actor: { kind: 'human', id: 'scene-author' },
     })
-    const describeId = capabilityIdSchema.parse('world.scenario-authoring.describe')
+    const describeId = capabilityIdSchema.parse('world.scene-authoring.describe')
     type Word = { readonly description?: string; readonly shape?: { readonly items?: { readonly properties: Readonly<Record<string, { readonly description: string }>> } } }
     type Described = { result: {
       detail: string; form: string; commands: Array<{ packId: string; inputSchema?: unknown }>
@@ -557,10 +557,10 @@ Action: Inspect «OTHER-STEP».
       },
     )
     expect(unknownPack.status).toBe(400)
-    expect(unknownPack.body?.error.code).toBe('scenario_authoring_pack_not_found')
+    expect(unknownPack.body?.error.code).toBe('scene_authoring_pack_not_found')
 
     const halden = builtinScene('halden-normal-operation')
-    const previewId = capabilityIdSchema.parse('world.scenario.preview')
+    const previewId = capabilityIdSchema.parse('world.scene.preview')
     const previewed = await call<{ result: { objectives: string[]; view: { center: [number, number]; zoom: number; layers: string[] }; assets: Array<{ id: string; electricalPorts: Array<{ role: string }> }>; connections: unknown[]; timeline: { cueCount: number; lastCueAtSeconds: number | null; cues: unknown[] } } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${previewId}/invoke`,
@@ -580,7 +580,7 @@ Action: Inspect «OTHER-STEP».
     expect(previewed.body?.result.timeline).toEqual({ cueCount: 0, lastCueAtSeconds: null, cues: [] })
 
     const authored = sceneWith(testScene('test-response'), { id: 'custom-authoring-test', label: 'Custom authoring test' })
-    const createId = capabilityIdSchema.parse('world.scenario.create')
+    const createId = capabilityIdSchema.parse('world.scene.create')
     const created = await call<{ result: { scene: { type: string; id: string }; title: string; uiPath: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
@@ -598,7 +598,7 @@ Action: Inspect «OTHER-STEP».
     // A scene of one's own is a Resource, not a definition, and waits at its beginning, paused.
     expect(moduleDefinitionCollectionSchema.parse((await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.some(candidate => candidate.ref.id === authored.arranged.id)).toBe(false)
-    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, scenarioId: authored.arranged.id, from: null })
+    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, preparedId: authored.arranged.id, from: null })
     const scene = await runs.load(simulationRunIdSchema.parse(made.scene.id))
     expect(scene.snapshot().clock?.paused).toBe(true)
     expect(scene.snapshot().objects.length).toBeGreaterThan(0)
@@ -616,7 +616,7 @@ Action: Inspect «OTHER-STEP».
     expect((await create({ source: { arranged, told } })).status).toBe(400)
   })
 
-  test('discovers Scenario Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {
+  test('discovers scene Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
@@ -624,7 +624,7 @@ Action: Inspect «OTHER-STEP».
     const capabilities = await call(registry, `/internal/workspaces/${workspaceId}/capabilities`)
     expect(moduleCapabilityCollectionSchema.safeParse(capabilities.body).success).toBe(true)
     expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
-      'world.scenario.start',
+      'world.prepared-scene.start',
     )
     expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
       'world.simulation-run.delete',
@@ -642,36 +642,36 @@ Action: Inspect «OTHER-STEP».
       ])
     const definitions = await call(registry, `/internal/workspaces/${workspaceId}/definitions`)
     const parsedDefinitions = moduleDefinitionCollectionSchema.parse(definitions.body)
-    const scenario = parsedDefinitions.definitions.find(definition => definition.ref.id === 'test-response')!
-    expect(String(scenario.inspectionCapabilityId)).toBe('world.scenario.inspect')
+    const compiled = parsedDefinitions.definitions.find(definition => definition.ref.id === 'test-response')!
+    expect(String(compiled.inspectionCapabilityId)).toBe('world.prepared-scene.inspect')
 
     const access = accessContextSchema.parse({
       workspaceId,
       requestId: newRequestId(),
       actor: { kind: 'ai', id: 'operator' },
     })
-    const createCapabilityId = capabilityIdSchema.parse('world.scenario.start')
-    const inspectScenarioCapabilityId = capabilityIdSchema.parse('world.scenario.inspect')
-    const scenarioInspection = await call<{ result: unknown }>(
+    const createCapabilityId = capabilityIdSchema.parse('world.prepared-scene.start')
+    const inspectSceneCapabilityId = capabilityIdSchema.parse('world.prepared-scene.inspect')
+    const sceneInspection = await call<{ result: unknown }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${inspectScenarioCapabilityId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${inspectSceneCapabilityId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           workspaceId,
-          capabilityId: inspectScenarioCapabilityId,
-          definition: { ...scenario.ref, revisionId: scenario.currentRevisionId },
+          capabilityId: inspectSceneCapabilityId,
+          definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
           input: {},
           access,
         }),
       },
     )
-    const parsedScenarioInspection = inspectionViewSchema.parse(scenarioInspection.body?.result)
-    expect(parsedScenarioInspection.sections.map(section => section.id)).toContain('authored-definition')
-    expect(parsedScenarioInspection.sections.map(section => section.id)).toContain('assets')
-    // D13: a Scenario's timeline is hidden from an AI caller (agent-hidden-faults.test.ts holds a person's view).
-    expect(parsedScenarioInspection.sections.map(section => section.id)).not.toContain('timeline')
+    const parsedSceneInspection = inspectionViewSchema.parse(sceneInspection.body?.result)
+    expect(parsedSceneInspection.sections.map(section => section.id)).toContain('authored-definition')
+    expect(parsedSceneInspection.sections.map(section => section.id)).toContain('assets')
+    // D13: a scene's timeline is hidden from an AI caller (agent-hidden-faults.test.ts holds a person's view).
+    expect(parsedSceneInspection.sections.map(section => section.id)).not.toContain('timeline')
 
     const created = await call<{ result: { id: string }; createdResources: Array<{ id: string }> }>(
       registry,
@@ -682,7 +682,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: createCapabilityId,
-          definition: { ...scenario.ref, revisionId: scenario.currentRevisionId },
+          definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
           input: {},
           access,
         }),
@@ -696,7 +696,7 @@ Action: Inspect «OTHER-STEP».
     const run = resources.resources
       .find(resource => resource.ref.type === 'world.simulation-run')
     expect(String(run?.ref.id)).toBe(created.body!.result.id)
-    expect(run?.title).toBe(scenario.title)
+    expect(run?.title).toBe(compiled.title)
     expect(run?.summary.find(item => item.key === 'started-at')?.kind).toBe('timestamp')
     expect(run?.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
     expect(run?.summary.find(item => item.key === 'status')).toMatchObject({ kind: 'status', value: 'Running' })
@@ -867,15 +867,15 @@ Action: Inspect «OTHER-STEP».
     expect(read.body?.result.id).toBe(created.body?.result.id)
 
     // A prepared scene offers no delete, and there is none: it is what World ships, not the Workspace's.
-    expect(scenario.deleteCapabilityId).toBeUndefined()
-    const deleteCapabilityId = capabilityIdSchema.parse('world.scenario.delete')
+    expect(compiled.deleteCapabilityId).toBeUndefined()
+    const deleteCapabilityId = capabilityIdSchema.parse('world.prepared-scene.delete')
     const refusedDelete = await call<{ error: { code: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${deleteCapabilityId}/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         workspaceId,
         capabilityId: deleteCapabilityId,
-        definition: { ...scenario.ref, revisionId: scenario.currentRevisionId },
+        definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
         input: {},
         access,
       }),
@@ -883,7 +883,7 @@ Action: Inspect «OTHER-STEP».
     expect([refusedDelete.status, refusedDelete.body?.error.code]).toEqual([404, 'capability_not_found'])
     expect(moduleDefinitionCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body,
-    ).definitions.some(definition => definition.ref.id === scenario.ref.id)).toBe(true)
+    ).definitions.some(definition => definition.ref.id === compiled.ref.id)).toBe(true)
     expect(moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
     ).resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === run!.ref.id)).toBe(true)

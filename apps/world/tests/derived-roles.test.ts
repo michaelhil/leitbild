@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
-import { runRolesOf, viewerForRoleSet, type ScenarioRole } from '../src/core/model/index.ts'
-import type { PackScenarioConfigContext, WorldPack } from '../src/core/packs/protocol.ts'
+import { runRolesOf, viewerForRoleSet, type SceneRole } from '../src/core/model/index.ts'
+import type { PackSceneConfigContext, WorldPack } from '../src/core/packs/protocol.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { fixtureConfigSchema } from './fixtures/fixture-pack.ts'
 import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAwareFixturePack, roleScene, sidedScene } from './fixtures/role-runs.ts'
@@ -10,9 +10,9 @@ import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAw
  * A role-aware fixture Pack deriving one operator role per crew its authority
  * names, listed under one category; a test may make it derive more.
  */
-const derivingPack = (extra: ReadonlyArray<ScenarioRole> = [], seen: Array<PackScenarioConfigContext> = []): WorldPack => ({
+const derivingPack = (extra: ReadonlyArray<SceneRole> = [], seen: Array<PackSceneConfigContext> = []): WorldPack => ({
   ...roleAwareFixturePack,
-  scenarioRoles: (config, context) => {
+  sceneRoles: (config, context) => {
     const crews = [...new Set((fixtureConfigSchema.parse(config).authority ?? []).flatMap(entry => entry.crews))]
     return [
       ...crews.map(crew => ({
@@ -25,9 +25,9 @@ const derivingPack = (extra: ReadonlyArray<ScenarioRole> = [], seen: Array<PackS
       ...extra,
     ]
   },
-  validateScenarioConfig: (config, context) => {
+  validateSceneConfig: (config, context) => {
     seen.push(context)
-    return roleAwareFixturePack.validateScenarioConfig!(config, context)
+    return roleAwareFixturePack.validateSceneConfig!(config, context)
   },
 })
 
@@ -36,16 +36,16 @@ const withCrews = (authority: ReadonlyArray<{ readonly roleId: string; readonly 
 
 const issueOf = async (compiling: Promise<unknown>): Promise<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }> => {
   const error = await compiling.then(() => null, (caught: unknown) => caught)
-  if (!(error instanceof z.ZodError)) throw new Error(`expected a refused Scenario, got ${String(error)}`)
+  if (!(error instanceof z.ZodError)) throw new Error(`expected a refused scene, got ${String(error)}`)
   return error.issues[0]!
 }
 
 describe('Roles a Pack derives at compile', () => {
   test('join the declared roles after them, carry their category, and are what the Pack\'s own config check reads', async () => {
-    const contexts: PackScenarioConfigContext[] = []
+    const contexts: PackSceneConfigContext[] = []
     const source = withCrews([{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }, { roleId: 'crew:alpha', crews: ['alpha'] }])
     const compiled = await compileWithRolePacks(source, [derivingPack([], contexts)])
-    const derived: ReadonlyArray<ScenarioRole> = [
+    const derived: ReadonlyArray<SceneRole> = [
       { id: 'crew:alpha', label: 'Crew alpha', class: 'operator', category: 'Crews' },
       { id: 'crew:bravo', label: 'Crew bravo', class: 'operator', category: 'Crews' },
     ]
@@ -57,7 +57,7 @@ describe('Roles a Pack derives at compile', () => {
     expect(viewerForRoleSet(runRolesOf(compiled)!, ['crew:bravo', 'dispatch'])).toEqual({ roleIds: ['dispatch', 'crew:bravo'], class: 'operator', sees: 'all' })
   })
 
-  test('see what the Pack gives them in a sided Scenario, checked like declared roles', async () => {
+  test('see what the Pack gives them in a sided scene, checked like declared roles', async () => {
     // Its authority names the crews alpha (Red) and bravo (Blue); this Pack lets each crew role see the first side.
     const sided = sidedScene('n1')
     const compiled = await compileWithRolePacks(sided, [derivingPack()])
@@ -68,11 +68,11 @@ describe('Roles a Pack derives at compile', () => {
     // A derived role that breaks the rules of what a role sees is refused at its Pack's configuration, naming it.
     const unseen = await issueOf(compileWithRolePacks(sided, [derivingPack([{ id: 'crew:ghost', label: 'Ghost', class: 'operator' }])]))
     expect(unseen.path).toEqual(['packs', 'fixture', 'config'])
-    expect(unseen.message).toBe('derived_role_invalid: Pack fixture derives the role crew:ghost, which breaks a role rule: role_sees_required: role crew:ghost must declare what it sees in a Scenario with sides: \'all\' or the sides whose picture it plays')
+    expect(unseen.message).toBe('derived_role_invalid: Pack fixture derives the role crew:ghost, which breaks a role rule: role_sees_required: role crew:ghost must declare what it sees in a scene with sides: \'all\' or the sides whose picture it plays')
     const elsewhere = await issueOf(compileWithRolePacks(sided, [derivingPack([{ id: 'crew:far', label: 'Far', class: 'operator', sees: ['green'] }])]))
     expect([elsewhere.path, elsewhere.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:far, which breaks a role rule: role crew:far sees an undeclared side: green'])
     const unsided = await issueOf(compileWithRolePacks(withCrews([{ roleId: 'dispatch', crews: ['alpha'] }]), [derivingPack([{ id: 'crew:red', label: 'Red', class: 'operator', sees: ['red'] }])]))
-    expect([unsided.path, unsided.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:red, which breaks a role rule: role crew:red declares sees, but the Scenario declares no sides: without sides every role sees everything'])
+    expect([unsided.path, unsided.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:red, which breaks a role rule: role crew:red declares sees, but the scene declares no sides: without sides every role sees everything'])
   })
 
   test('refuse a role that is no valid role at all, at the Pack\'s configuration and naming it', async () => {
@@ -109,7 +109,7 @@ describe('Roles a Pack derives at compile', () => {
 
   test('are never asked for in open mode, which stays without roles', async () => {
     let asked = 0
-    const pack: WorldPack = { ...roleAwareFixturePack, scenarioRoles: () => { asked += 1; return [{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }] } }
+    const pack: WorldPack = { ...roleAwareFixturePack, sceneRoles: () => { asked += 1; return [{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }] } }
     const compiled = await compileWithRolePacks(openScene, [pack])
     expect([asked, runRolesOf(compiled)]).toEqual([0, null])
   })

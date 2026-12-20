@@ -6,7 +6,7 @@ import { configOf } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
 import { renameScene } from '../src/packs/fieldwork/fixtures/renaming.ts'
 import { openRun } from '../src/packs/fieldwork/fixtures/run-harness.ts'
 import type { Situation } from '../src/packs/fieldwork/situation/schema.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 
 // No asset type is built into Fieldwork: its code, tests included, never names a
 // demo asset, role, place or casualty concept of a shipped Definition
@@ -18,7 +18,7 @@ import { builtinScene } from '../src/scenarios/definitions.ts'
 const worldRoot = join(import.meta.dir, '..')
 const scopeRoots: ReadonlyArray<string> = ['src/packs/fieldwork']
 /**
- * JSON and TOML (scenario data, the library types and the icon catalogue),
+ * JSON and TOML (scene data, the library types and the icon catalogue),
  * the walkthrough observations written against a Definition in its own words,
  * and built UI output.
  */

@@ -1,4 +1,4 @@
-import { roleClassForRoleSet, routeDistanceMeters, type CommandResult, type CompiledScenario, type GeoJsonPoint, type OperationalObject } from '../../../core/model/index.ts'
+import { roleClassForRoleSet, routeDistanceMeters, type CommandResult, type CompiledScene, type GeoJsonPoint, type OperationalObject } from '../../../core/model/index.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { Actor } from '../../../core/simulation-runs/actors.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
@@ -103,7 +103,7 @@ export interface DemoContext {
   /** The watching preset screens, by preset id. */
   readonly watchers: ReadonlyMap<string, Screen>
   /** The scene as it compiled for the Run. */
-  readonly compiled: CompiledScenario
+  readonly compiled: CompiledScene
   readonly units: () => ReadonlyArray<UnitData & { readonly id: string; readonly label: string }>
   readonly tasks: () => ReadonlyArray<TaskData & { readonly id: string; readonly label: string }>
   /** The task a timeline cue created, by the label its input gives. */
@@ -182,13 +182,13 @@ export const tapRecommendations = async (screen: Screen): Promise<void> => {
 }
 
 /** The shooter types of a side, from the groups the compiled scene gives it. */
-export const shooterLabels = (compiled: CompiledScenario, side: string): ReadonlySet<string> => {
+export const shooterLabels = (compiled: CompiledScene, side: string): ReadonlySet<string> => {
   const held = sideTypes(compiled, side)
   return new Set(borderConfig(compiled).unitTypes.filter((type: UnitType) => held.has(type.id) && hasCapability(type, 'effector')).map(type => type.label))
 }
 
 /** What serves a task: a unit type providing one of its requirements or carrying one of its load classes. */
-const servesTask = (compiled: CompiledScenario, typeId: string, task: TaskData): boolean => {
+const servesTask = (compiled: CompiledScene, typeId: string, task: TaskData): boolean => {
   const config = borderConfig(compiled)
   const type = config.unitTypes.find(entry => entry.id === typeId)
   const template = config.taskTemplates.find(entry => entry.id === task.template)

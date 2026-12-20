@@ -4,7 +4,7 @@
 // the Historian's where recorded (`grid.<name>`, `island.<id>.<name>`, `<asset id>.<name>`); an
 // element is an asset, station or island id. Thresholds are the Automation's alarm bands, never copied.
 import { createHash } from 'node:crypto'
-import { recordingSeriesIdFor, type ScenarioRecordingSelection } from '../../../core/model/index.ts'
+import { recordingSeriesIdFor, type SceneRecordingSelection } from '../../../core/model/index.ts'
 import { defineObservationCapability, observationShapes, type ObservationDeclaration } from '../../../core/observation/capabilities.ts'
 import type { Observable, Observation, Quantity } from '../../../core/observation/model.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
@@ -160,7 +160,7 @@ const loadingSpan = (grid: GridRuntimeInstance, signal: GridSignal): Pick<Observ
   return signal.bands === 'loading' && protection.enabled ? { span: { min: 0, max: protection.instantaneousPercentOfRating } } : {}
 }
 
-const observable = (grid: GridRuntimeInstance, recording: ScenarioRecordingSelection | undefined, signalId: string, signal: GridSignal, label: string, element?: Element): Observable => {
+const observable = (grid: GridRuntimeInstance, recording: SceneRecordingSelection | undefined, signalId: string, signal: GridSignal, label: string, element?: Element): Observable => {
   const recorded = signal.recorded === 'operations' || (signal.recorded === 'engineering' && recording?.profileId === 'engineering' && !grid.hvdcTerminals.has(element?.id ?? ''))
   const interval = recording?.intervalMs ?? electricGridRecordingProfiles.find(profile => profile.id === recording?.profileId)?.defaultIntervalMs
   return {
@@ -173,7 +173,7 @@ const observable = (grid: GridRuntimeInstance, recording: ScenarioRecordingSelec
   }
 }
 
-export const declareGrid = (grid: GridRuntimeInstance, recording: ScenarioRecordingSelection | undefined, elementIds?: ReadonlyArray<string>): ObservationDeclaration => {
+export const declareGrid = (grid: GridRuntimeInstance, recording: SceneRecordingSelection | undefined, elementIds?: ReadonlyArray<string>): ObservationDeclaration => {
   const islands = islandElements(grid)
   const revision = `${grid.definition.definitionDigest.slice(0, 40)}:${createHash('sha256').update(islands.map(island => island.label + island.id).join('\n')).digest('hex').slice(0, 16)}`
   const elements = [...catalogueOf(grid).elements, ...islands]
@@ -190,7 +190,7 @@ export const gridObservationDeclarationsQuery = {
     id: 'world.electric-grid.observation.declarations', title: 'Declare Grid observations',
     description: 'World-internal: the Grid\'s element catalogue and grid-wide observables, or the observables of named elements.',
   }),
-  answer: (rawInput: unknown, grids: GridRuntimes, recording?: ScenarioRecordingSelection) => {
+  answer: (rawInput: unknown, grids: GridRuntimes, recording?: SceneRecordingSelection) => {
     const input = observationShapes.declarations.input.parse(rawInput)
     return { declarations: input.objectIds.map(objectId => {
       const declaration = declareGrid(gridFor(grids, objectId), recording, input.elementIds)

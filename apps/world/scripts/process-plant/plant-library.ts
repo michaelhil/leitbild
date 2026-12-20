@@ -6,7 +6,7 @@ import { processPlantReadRecord, readRecordFullText } from '../../src/packs/proc
 import { worldPacks } from '../../src/app-assembly.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../../src/scenarios/definitions.ts'
+import { builtinScenes } from '../../src/scenes/definitions.ts'
 
 // The process-plant Pack's generated plant components and read records (src/packs/process-plant/library.ts).
 //   bun scripts/process-plant/plant-library.ts             write them under src/packs/process-plant/{library,read-records}

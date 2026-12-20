@@ -236,7 +236,7 @@ const liquidVariables = (temperatureC: number, pressureMPa = 1) => [
 ]
 
 describe('process plant runtime', () => {
-  test('initializes a headless runtime from scenario-owned graph data', () => {
+  test('initializes a headless runtime from scene-owned graph data', () => {
     const runtime = createProcessPlantRuntime({ system: compiledSystem() })
     const snapshot = runtime.snapshot()
     const diagnostics = runtime.pwrTransientDiagnostics()

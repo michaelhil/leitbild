@@ -21,7 +21,7 @@ export const GENERATED_DETAIL_MAX_LEAD_VALUES = 8
 
 /**
  * A signal an operator reads as measured: published, and read-only, or a
- * condition outside the Plant that only a scenario sets (the offsite grid's
+ * condition outside the Plant that only a scene sets (the offsite grid's
  * voltage and frequency), which the Plant does not command.
  */
 export const readsAsMeasured = (binding: Pick<ProcessSignalBinding, 'published' | 'writable' | 'actuation'>): boolean =>

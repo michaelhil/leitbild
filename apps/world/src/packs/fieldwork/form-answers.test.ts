@@ -4,7 +4,7 @@
 import { describe, expect, test } from 'bun:test'
 import { declOf, faults, type Kept, type Settings } from '@shared/components'
 import type { z } from 'zod'
-import { worldForm } from '../../scenarios/definitions.ts'
+import { worldForm } from '../../scenes/definitions.ts'
 import { unitTypeSchema } from './config-schema.ts'
 import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/run-harness.ts'
 

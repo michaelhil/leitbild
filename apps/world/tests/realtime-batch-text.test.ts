@@ -34,7 +34,7 @@ const run = (roles: RunRoles | null) => {
   let handler: ((notification: SimulationRunEventNotification) => void) | null = null
   const runtime = {
     subscribe: (next: typeof handler) => { handler = next; return () => { handler = null } },
-    snapshot: () => ({ seq: 4, scenario: { scenarioId: 'scenario-batch-text' }, objects: [] }),
+    snapshot: () => ({ seq: 4, scene: { preparedId: 'scene-batch-text' }, objects: [] }),
     roles: () => roles,
     packs: () => [],
   }
@@ -44,7 +44,7 @@ const run = (roles: RunRoles | null) => {
     acquireLease: () => () => {},
     screenJoined: async () => {},
     watching: () => {},
-    loadedCompiledScenario: () => null,
+    loadedCompiledScene: () => null,
   } as unknown as SimulationRunRegistry
   const sent = new Map<string, string[]>()
   const realtime = createSimulationRunRealtimeManager<Screen>({
@@ -59,7 +59,7 @@ const run = (roles: RunRoles | null) => {
   return { realtime, emit, sent: (name: string) => sent.get(name) ?? [] }
 }
 
-const context = { workspaceId: 'workspace-batch-text', simulationRunId: runId, scenarioId: 'scenario-batch-text', snapshotSeq: 4 }
+const context = { workspaceId: 'workspace-batch-text', simulationRunId: runId, preparedId: 'scene-batch-text', snapshotSeq: 4 }
 
 // How many batch texts one emission encodes; the spy passes every call through unchanged.
 let stringify: ReturnType<typeof spyOn> | null = null

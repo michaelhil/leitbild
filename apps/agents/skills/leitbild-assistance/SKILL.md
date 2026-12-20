@@ -1,6 +1,6 @@
 ---
 name: leitbild-assistance
-description: Use for Leitbild product questions, simulation exploration, and creating or revising World scenarios
+description: Use for Leitbild product questions, simulation exploration, and creating or revising World scenes
 allowed-tools: [product_search, product_read, place_resolve, workspace_explore, workspace_call, conversation_read, wiki_lookup, sample_changes]
 ---
 
@@ -37,14 +37,14 @@ Use `product_search`/`product_read` for wiki models, executable guidance and imp
 
 For procedure questions, read the Run's pinned procedure and its record. Distinguish what the procedure says, what was recorded, what was commanded and what the plant shows. Readings show the simulator's state, not validated instruments. Sampled values do not prove continuous behaviour. A name does not prove units or meaning: check them. Use the pinned procedure, not archived or uninstalled ones. A target or elapsed time alone proves no recovery. Report the interval you actually observed: reads at one paused time add nothing, and nothing watches after your turn ends. Emergency classification needs reviewed plant rules.
 
-## Scenario authoring
+## Scene authoring
 
 Recover exact work with `conversation_read`: `execution` lists attempts including interruptions; call `read` gives arguments/results, `modelRequest` final request evidence. Provider IDs are not execution IDs; plans are not execution; missing outcomes are unknown. Inspect current state before retries. Before editing configuration, retrieve its exact base, preserve unrequested fields and compare results. If unavailable, say so; never claim preservation.
 
-1. Discover what World offers for scenes. Use `world.scenario-authoring.describe` with only the relevant `packIds` and `detail: "authoring"`.
+1. Discover what World offers for scenes. Use `world.scene-authoring.describe` with only the relevant `packIds` and `detail: "authoring"`.
 2. Resolve requested geography with `place_resolve`; do not guess coordinates. If matches are ambiguous, refine the query or ask. Report the selected provider result as sourced geography. Write a scene `{arranged, told}` as describe's `form` says: choose components, set what their `needs` and `unfinished` name, and of the rest only what differs.
-3. Preview with `world.scenario.preview` `{scene}`. Repair every refusal before saving. Summarize plugins, starting view, things, objectives, connections and events.
-4. Making a scene requires an explicit user request. `world.scenario.create` `{scene}` stores it paused at its beginning; a fault is refused with a sentence naming its place. Prepared scenes are read only (`world.scenario.read` gives the scene): to change one, make a scene of its edited copy. Changing a scene of the Workspace also requires an explicit user request: `world.simulation-run.arrange` `{scene, seen}` takes its whole placed scene (no events, says or guide, which stay as they are; of `told`, give only a text you change: the others stay) and, as `seen`, the `digest` in `world.simulation-run.inspect`'s identity; a scene changed since is refused. A scene that has not started begins again with the change; one under way plays on, and Reset brings the change in.
+3. Preview with `world.scene.preview` `{scene}`. Repair every refusal before saving. Summarize plugins, starting view, things, objectives, connections and events.
+4. Making a scene requires an explicit user request. `world.scene.create` `{scene}` stores it paused at its beginning; a fault is refused with a sentence naming its place. Prepared scenes are read only (`world.prepared-scene.read` gives the scene): to change one, make a scene of its edited copy. Changing a scene of the Workspace also requires an explicit user request: `world.simulation-run.arrange` `{scene, seen}` takes its whole placed scene (no events, says or guide, which stay as they are; of `told`, give only a text you change: the others stay) and, as `seen`, the `digest` in `world.simulation-run.inspect`'s identity; a scene changed since is refused. A scene that has not started begins again with the change; one under way plays on, and Reset brings the change in.
 5. Play a scene only when requested. Preview is structural validation, not behavioral testing. If the user explicitly requests a behavioral test, play the scene you made, inspect it, and use bounded execution controls; report what was actually observed.
 
-Keep scenarios composable: library components and kept settings, discovered operation IDs and existing thing names. No AI-only fields, hidden conventions, generated code or hard-wired cross-Pack behavior.
+Keep scenes composable: library components and kept settings, discovered operation IDs and existing thing names. No AI-only fields, hidden conventions, generated code or hard-wired cross-Pack behavior.

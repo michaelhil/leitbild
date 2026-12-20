@@ -1,6 +1,6 @@
 // The Getting started guide's text (plan v2 §4): 5 chapters of 2–4 cards and
 // the Ask page. Host copy only: a demo is linked by its featured Definition key
-// (`world:<scenario id>`), never by its title or text, and every image is named
+// (`world:<scene id>`), never by its title or text, and every image is named
 // by its shot id (plan v2 §9), so a recaptured screenshot is a file swap.
 // `guide-content.test.ts` holds the copy rules (§4.4, §4.5).
 
@@ -119,9 +119,9 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'workspaces', title: 'Workspaces',
-        body: 'A Workspace holds the scenarios you can start, your running simulations (Runs) and your AI conversations. There are no accounts: anyone can create one, and each has its own address to bookmark or share. Workspaces are public: anyone can see, open, change or delete them.',
+        body: 'A Workspace holds the scenes you can start, your running simulations (Runs) and your AI conversations. There are no accounts: anyone can create one, and each has its own address to bookmark or share. Workspaces are public: anyone can see, open, change or delete them.',
         why: 'An experiment’s Runs and conversations stay together under one link.',
-        media: { kind: 'diagram', diagram: 'workspaces', alt: 'A Workspace at its own address holds World (scenarios, Runs, what-if copies) and Agents (conversations, the Assistant, your AI agents).' },
+        media: { kind: 'diagram', diagram: 'workspaces', alt: 'A Workspace at its own address holds World (scenes, Runs, what-if copies) and Agents (conversations, the Assistant, your AI agents).' },
         action: { kind: 'demo', label: 'Try a demo', demo: null, helper: 'A demo creates a Workspace for you.' },
         wiki: [wiki('getting-started.md', 'Getting started'), wiki('user-interface/index.md', 'User interface')],
       },
@@ -141,7 +141,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'grid', title: 'The electricity grid',
-        body: 'A simulation model of Norway’s transmission grid (132 kV and above), compiled from open data, with links to neighbouring countries and the rest of the Nordic grid in simplified form. It computes flows, frequency and protection trips as it runs; in the Halden scenarios it is connected to four simulated nuclear units.',
+        body: 'A simulation model of Norway’s transmission grid (132 kV and above), compiled from open data, with links to neighbouring countries and the rest of the Nordic grid in simplified form. It computes flows, frequency and protection trips as it runs; in the Halden scenes it is connected to four simulated nuclear units.',
         why: 'Trip a line or a power station and watch frequency respond, or find which single outage the grid cannot survive (N-1).',
         limits: 'Demand and generation come from measured reference hours, not from today’s grid.',
         media: { kind: 'shot', shot: 'guide-grid', alt: 'The grid panel after a generator trip: the frequency below its setpoint, the alarms and the most loaded corridors, beside the map.' },
@@ -150,7 +150,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'fieldwork', title: 'Fieldwork',
-        body: 'Fieldwork is Leitbild’s dispatch and command engine. Ambulances, patrol cars, fire engines, trucks or tanks: every unit type, call and role comes from the scenario, not from code. Tap a call, then Dispatch. The Dispatch panel lists every call and unit, so one person can run the demo.',
+        body: 'Fieldwork is Leitbild’s dispatch and command engine. Ambulances, patrol cars, fire engines, trucks or tanks: every unit type, call and role comes from the scene, not from code. Tap a call, then Dispatch. The Dispatch panel lists every call and unit, so one person can run the demo.',
         why: 'One engine for emergency-service, logistics and military exercises, built for teams.',
         limits: 'The exercises are fictional, and the Assistant is not available in exercises with roles.',
         media: { kind: 'shot', shot: 'guide-fieldwork', alt: 'The Dispatch panel over Halden: open calls ranked by priority with waiting times, free units first below them, and units on the map.' },
@@ -175,7 +175,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
     cards: [
       {
         id: 'pwr', title: 'The nuclear plant (PWR)',
-        body: 'A simulated pressurised-water reactor (PWR) with four coolant loops, modelled component by component: pumps, valves, steam generators, turbine and electrical supply. The Halden scenarios place four fictional units on the map, connected to the grid. Emergency procedures open beside the plant and keep your place as you work.',
+        body: 'A simulated pressurised-water reactor (PWR) with four coolant loops, modelled component by component: pumps, valves, steam generators, turbine and electrical supply. The Halden scenes place four fictional units on the map, connected to the grid. Emergency procedures open beside the plant and keep your place as you work.',
         why: 'Watch and operate a whole plant through a turbine trip, a loss of offsite power or a tube leak, alone or with AI.',
         limits: 'A detailed reference model, not a qualified model of a real plant.',
         media: { kind: 'shot', shot: 'guide-pwr', alt: 'One loop of the generated overview: pressuriser, steam generator A, its coolant pump, the main steam valve and the feedwater pumps.' },
@@ -206,7 +206,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
     cards: [
       {
         id: 'assistant', title: 'The Leitbild Assistant',
-        body: 'A built-in AI assistant you can ask about Leitbild, about a running simulation, or for help building a scenario. It looks things up in the wiki and the product’s source code, and explores the simulation through the same operations people use. Answers cite their sources.',
+        body: 'A built-in AI assistant you can ask about Leitbild, about a running simulation, or for help building a scene. It looks things up in the wiki and the product’s source code, and explores the simulation through the same operations people use. Answers cite their sources.',
         limits: 'It does not browse the web, and an answer can take up to two minutes.',
         media: { kind: 'shot', shot: 'guide-assistant', alt: 'An Assistant answer in a conversation: a ten-minute plan with links to the demos and wiki pages it used.' },
         action: { kind: 'page', label: 'Ask a question', page: 'ask' },
@@ -254,15 +254,15 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
         wiki: [wiki('index.md', 'Leitbild'), wiki('world/packs/electric-grid/model-and-data.md', 'Model and data'), wiki('data-credits.md', 'Map and data credits')],
       },
       {
-        id: 'packs', title: 'Packs and scenarios',
-        body: 'Leitbild is modular. Each domain (process plant, electric grid, Fieldwork dispatch, weather) is a Pack that adds its own equipment, models and operations. A scenario combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
+        id: 'packs', title: 'Packs and scenes',
+        body: 'Leitbild is modular. Each domain (process plant, electric grid, Fieldwork dispatch, weather) is a Pack that adds its own equipment, models and operations. A scene combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
         why: 'New domains plug in without rebuilding the platform, and the AI discovers them as it works.',
         media: { kind: 'shot', shot: 'guide-packs', alt: 'The side rail of a running simulation: its process plants and electric grid listed by Pack, with the map layers, beside the map.' },
-        wiki: [wiki('world/packs/index.md', 'World packs'), wiki('world/scenarios.md', 'Composing scenarios')],
+        wiki: [wiki('world/packs/index.md', 'World packs'), wiki('world/scenes.md', 'Composing scenes')],
       },
       {
         id: 'wiki', title: 'The wiki',
-        body: 'Leitbild is documented in one open wiki, which the Assistant reads too. Its sections: Leitbild (getting started, concepts, architecture), World (scenarios, time and copies, roles, one area per Pack), Agents (how the AI finds information), User interface, and Archive (the PWR reference handbook and procedures).',
+        body: 'Leitbild is documented in one open wiki, which the Assistant reads too. Its sections: Leitbild (getting started, concepts, architecture), World (scenes, time and copies, roles, one area per Pack), Agents (how the AI finds information), User interface, and Archive (the PWR reference handbook and procedures).',
         why: 'One source of truth for people and AI, with search and a Feedback link on every page.',
         media: { kind: 'shot', shot: 'guide-wiki', alt: 'The documentation’s front page: its sections listed on the left, a search field and the page text.' },
         action: { kind: 'wiki', label: 'Open the wiki' },

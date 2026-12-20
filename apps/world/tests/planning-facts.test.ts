@@ -8,10 +8,10 @@ import {
 } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createPlanningFactsPort, planningFactsPageBytes } from '../src/core/simulation-runs/planning-facts.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -36,7 +36,7 @@ const setup = async () => {
       sceneWith(supplyRun, { id: 'planning-facts-both', parts: { ...supplyRun.arranged.parts, ...trainA.arranged.parts } }),
     ],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {},
   })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -84,7 +84,7 @@ const caseSubjects = ['fieldwork/unit/unit%3Atruck-1', 'fieldwork/unit/unit%3Atr
 describe('World planning facts', () => {
   test('case2\'s five subjects are read in one projection request, with arrivals between the trucks and both requests', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     const spied = spiedPort(run)
     const first = await spied.read({ subjects: caseSubjects })
     expect(spied.calls).toHaveLength(1)
@@ -114,7 +114,7 @@ describe('World planning facts', () => {
 
   test('every fact has a basis and its own simulation time, every number its unit, and no design value is labelled observed', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'planning-facts-both' })
+    const run = await registry.create({ preparedId: 'planning-facts-both' })
     const startsAt = new Date(Date.parse(run.snapshot().clock!.currentTime)).toISOString()
     const pumps = (await allPages(cursor => read(run, { kind: 'pump', limit: 20, ...(cursor === undefined ? {} : { cursor }) }))).flatMap(page => page.items.map(item => item.locator))
     const heatExchanger = 'process-plant/plant%3Amaintenance/componentCoolingHeatExchangerA'
@@ -148,7 +148,7 @@ describe('World planning facts', () => {
 
   test('a search fans out to every Pack projection, lists without estimates, and pages within 4 KB', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'planning-facts-both' })
+    const run = await registry.create({ preparedId: 'planning-facts-both' })
     const spied = spiedPort(run)
     const first = await spied.read({ limit: 20 })
     expect(spied.calls.map(call => call.query.capabilityId)).toEqual(['world.fieldwork.planning-basis', 'world.process-plant.planning-basis'])
@@ -182,7 +182,7 @@ describe('World planning facts', () => {
 
   test('an item larger than a page continues on the next page under its locator, and exact reads keep the request order', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     const large = spiedPort(run, (query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: answer.subjects.map(subject => subject.locator !== caseSubjects[1] ? subject : {
@@ -199,7 +199,7 @@ describe('World planning facts', () => {
 
   test('a fact added or removed between pages of a continued item refuses the cursor; changed values do not', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     // Each projection request may answer a different fact list for Truck 3, as a moving Run can.
     const drifting = (facts: (call: number) => ReadonlyArray<number>) => {
       let call = 0
@@ -222,7 +222,7 @@ describe('World planning facts', () => {
 
   test('an answer outside the contract is refused with 500 naming the Pack', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     const withBasis = (basis: string) => spiedPort(run, (_query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: subject.facts.map(fact => ({ ...fact, basis })) })) }
@@ -250,7 +250,7 @@ describe('World planning facts', () => {
 
   test('unknown subjects answer 404 naming each; repeated subjects are refused', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     await expect(read(run, { subjects: [caseSubjects[0], 'fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] })).rejects.toMatchObject({
       status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] },
     })
@@ -259,14 +259,14 @@ describe('World planning facts', () => {
 
   test('Runs with roles are refused', async () => {
     const registry = await setup()
-    const roleRun = await registry.create({ scenarioId: 'planning-facts-roles' })
+    const roleRun = await registry.create({ preparedId: 'planning-facts-roles' })
     await expect(read(roleRun, {})).rejects.toMatchObject({ status: 403, message: expect.stringContaining('without roles') })
     await expect(read(roleRun, { subjects: caseSubjects })).rejects.toMatchObject({ status: 403 })
   })
 
   test('a moving Run is read without a pause or refusal, each fact at its own time, and nothing is journalled', async () => {
     const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
+    const run = await registry.create({ preparedId: 'supply-run' })
     await run.setClock({ paused: false })
     const first = await read(run, { subjects: caseSubjects.slice(0, 2) })
     await Bun.sleep(1_200)

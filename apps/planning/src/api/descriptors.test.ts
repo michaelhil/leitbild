@@ -103,18 +103,18 @@ describe('the Planning operations as published (design §5.1)', () => {
     expect((await harness.request('/internal/featured-definitions')).body).toEqual({ definitions: [], listed: [] })
   })
 
-  test('a guided plan Definition is about its World Scenario; the others link to nothing', async () => {
+  test('a guided plan Definition is about its World scene; the others link to nothing', async () => {
     const definitions: Array<{ ref: { id: string }; links?: unknown }> = (await harness.request(`/internal/workspaces/${harness.workspaceId}/definitions`)).body.definitions
     expect(definitions.filter(entry => 'links' in entry).map(entry => entry.ref.id).sort()).toEqual([...guidedPlanDefinitionIds].sort())
     for (const definition of definitions) {
       expect(moduleDefinitionDescriptorSchema.safeParse(definition).success).toBe(true)
       if (!guidedPlanDefinitionIds.has(definition.ref.id)) continue
-      // The Scenario is the one the Definition's own settings name, and the one its demo Run must come from.
-      const scenario = bundledPlanDefinitions.find(entry => entry.id === definition.ref.id)!.inputs.settings.scenario!
-      expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId: harness.workspaceId, moduleId: 'world', type: 'world.scenario', id: scenario.id } }])
+      // The scene is the one the Definition's own settings name, and the one its demo Run must come from.
+      const scene = bundledPlanDefinitions.find(entry => entry.id === definition.ref.id)!.inputs.settings.prepared!
+      expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId: harness.workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: scene.id } }])
     }
     expect(ABOUT_RELATION).toBe('about')
-    // Supply run names a Scenario too, and still publishes no link.
-    for (const id of ['supply-run']) expect(bundledPlanDefinitions.find(entry => entry.id === id)!.inputs.settings.scenario).toBeDefined()
+    // Supply run names a scene too, and still publishes no link.
+    for (const id of ['supply-run']) expect(bundledPlanDefinitions.find(entry => entry.id === id)!.inputs.settings.prepared).toBeDefined()
   })
 })

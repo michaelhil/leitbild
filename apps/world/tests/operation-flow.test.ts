@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -19,7 +19,7 @@ import { createOperationClient, type OperationClient } from '../src/packs/proces
 import { itemControlView, operationNow, proposalCard, shownProposal } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { reviewSubject } from '../src/packs/process-plant/ui/displays/window/window-operations.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -66,9 +66,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
+  runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   runId = runtime.id
   await runtime.setClock({ paused: true })
   const start = Date.parse(runtime.snapshot().clock!.currentTime)

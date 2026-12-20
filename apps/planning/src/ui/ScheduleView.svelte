@@ -117,7 +117,7 @@
       <section aria-label="Checked schedule" class="gantt">
         {#if shown && guard}
           {#key `${publication?.digest}:${shown.key}`}
-            <MaintenanceSchedule {client} {model} option={shown.key} {rows} label="Checked work schedule" sharedLabel={model.inputs.settings.scenario?.id === maintenanceDefinitionId ? 'Shared gates and return to service' : 'Shared work'} target={reading.deadline?.finishBy ?? null} targetLabel="Requested deadline" proofJobs={certificateJobs} validate={guard.validate} onInvalid={guard.invalid} />
+            <MaintenanceSchedule {client} {model} option={shown.key} {rows} label="Checked work schedule" sharedLabel={model.inputs.settings.prepared?.id === maintenanceDefinitionId ? 'Shared gates and return to service' : 'Shared work'} target={reading.deadline?.finishBy ?? null} targetLabel="Requested deadline" proofJobs={certificateJobs} validate={guard.validate} onInvalid={guard.invalid} />
           {/key}
         {/if}
       </section>

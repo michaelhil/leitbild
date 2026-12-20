@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
-import { geoPointFromLonLat, type CompiledScenario } from '../../core/model/index.ts'
+import { geoPointFromLonLat, type CompiledScene } from '../../core/model/index.ts'
 import atlas from '../../core/map-symbols/common.json'
-import { builtinScene } from '../../scenarios/definitions.ts'
+import { builtinScene } from '../../scenes/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from './capabilities.ts'
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
@@ -34,7 +34,7 @@ import { capabilityOf, hasCapability } from './unit-capabilities.ts'
  */
 
 /** A shipped scene as it compiles: a demo has objectives and a timeline. */
-type Definition = CompiledScenario & { readonly objectives: ReadonlyArray<string>; readonly timeline: NonNullable<CompiledScenario['timeline']> }
+type Definition = CompiledScene & { readonly objectives: ReadonlyArray<string>; readonly timeline: NonNullable<CompiledScene['timeline']> }
 const compiled = async (id: string): Promise<Definition> => await compiledScene(builtinScene(id)) as Definition
 const emergency = await compiled('halden-emergency')
 const supply = await compiled('supply-run')

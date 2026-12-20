@@ -901,7 +901,7 @@ body.rail-resizing {
 }
 
 /* Beside the rail, but never narrower than 320 px: on a narrow pane the card lends itself the rail's edge. */
-.scenario-guidance {
+.scene-guidance {
   --guidance-left: max(12px, min(calc(var(--rail-width, 360px) + 18px), calc(100vw - 338px)));
   position: fixed;
   z-index: 22;
@@ -919,40 +919,40 @@ body.rail-resizing {
   box-shadow: 0 18px 42px rgba(16, 24, 40, 0.22);
 }
 
-.rail-collapsed .scenario-guidance {
+.rail-collapsed .scene-guidance {
   left: 18px;
   width: min(460px, calc(100vw - 36px));
 }
 
 /* A Run with roles keeps its role bar in the same corner, so the guidance sits below it. */
-.app-shell:has(.role-bar) .scenario-guidance {
+.app-shell:has(.role-bar) .scene-guidance {
   top: 66px;
 }
 
-.scenario-guidance-copy {
+.scene-guidance-copy {
   max-height: 32dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.scenario-guidance strong {
+.scene-guidance strong {
   display: block;
   font-size: 13px;
   margin-bottom: 4px;
 }
 
-.scenario-guidance strong.update-title {
+.scene-guidance strong.update-title {
   color: var(--critical);
 }
 
-.scenario-guidance p {
+.scene-guidance p {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
 }
 
-.scenario-guidance button {
+.scene-guidance button {
   width: 32px;
   height: 32px;
   display: inline-grid;
@@ -964,10 +964,10 @@ body.rail-resizing {
   cursor: pointer;
 }
 
-@media (pointer: coarse) { .scenario-guidance button { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .scene-guidance button { width: 44px; height: 44px; } }
 
-.scenario-guidance button:hover,
-.scenario-guidance button:focus-visible {
+.scene-guidance button:hover,
+.scene-guidance button:focus-visible {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   outline: none;

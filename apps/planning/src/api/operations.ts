@@ -1,6 +1,6 @@
 // The nine operations' behaviour (eight here; the World facts query is World's). The UI and the Assistant
 // reach these only through Host and module-api.ts, so both take one path. Planning writes nothing in World:
-// it reads World facts and looks up the source Scenario of a guided demonstration.
+// it reads World facts and looks up the source scene of a guided demonstration.
 // Generate, explain and preview run on the solver port
 // (lane S). Lane K's checker and its re-verifications run inside Generate's solver child, once; the service
 // stores their result, validated against the plan schema, and never runs the checker on a read: "what overtime
@@ -117,7 +117,7 @@ export interface SolverPort {
 export interface WorldFactsPort {
   /** `signal` ends the read: the refresh deadline or the caller's abort. */
   readonly read: (access: AccessContext, run: WorkspaceResourceReference, input: PlanningFactsInput, signal: AbortSignal) => Promise<PlanningFactsOutput>
-  /** The Run's source Scenario, read through Host's Workspace resource catalogue. */
+  /** The Run's source scene, read through Host's Workspace resource catalogue. */
   readonly runSource?: (run: WorkspaceResourceReference, signal: AbortSignal) => Promise<string | undefined>
 }
 
@@ -428,13 +428,13 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(refreshDeadlineMs)])
     const late = () => planningError(503, 'world_unavailable', 'World is taking longer than expected. Try opening Planning again.')
     if (ports.world.runSource === undefined) throw planningError(503, 'world_unavailable', 'Planning could not check the World simulation.')
-    let scenarioId: string | undefined
-    try { scenarioId = await ports.world.runSource(run, deadline) } catch (error) {
+    let preparedId: string | undefined
+    try { preparedId = await ports.world.runSource(run, deadline) } catch (error) {
       if (deadline.aborted) throw late()
       throw error
     }
     if (deadline.aborted) throw late()
-    if (scenarioId !== definition.inputs.settings.scenario?.id) {
+    if (preparedId !== definition.inputs.settings.prepared?.id) {
       throw planningError(409, 'demo_run_mismatch', 'Start this plan’s matching demo in World before opening Planning.')
     }
     const workspaceId = run.workspaceId

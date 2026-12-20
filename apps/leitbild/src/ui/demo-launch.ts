@@ -1,12 +1,12 @@
-// Start demo (plan v2 §5.3): a featured demo, or a scenario a Module lists
-// beside its demos (More scenarios), starts through the target Workspace's own
+// Start demo (plan v2 §5.3): a featured demo, or a scene a Module lists
+// beside its demos (More scenes), starts through the target Workspace's own
 // Definition and its published primary Capability, then the page opens the new
-// Run. The Host keeps no demo or scenario list: the featured catalogue is the
+// Run. The Host keeps no demo or scene list: the featured catalogue is the
 // Modules' own, re-read at click time. Both start the same way; only the noun
-// in the texts differs ("demo" or "scenario").
+// in the texts differs ("demo" or "scene").
 //
 // 0 WebGL 2 is checked before anything is created.
-// 2 Re-read /api/featured-definitions; a demo or scenario that is gone is said so.
+// 2 Re-read /api/featured-definitions; a demo or scene that is gone is said so.
 // 3 The chosen Workspace (remembered or explicit), or a new one; World ready.
 // 4 Match the demo by identity in the Workspace. An edited demo starts the
 //   featured revision; a demo deleted in the remembered Workspace starts in a
@@ -41,14 +41,14 @@ import type { WorkspaceMemory } from './workspace-memory.ts'
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
-/** What a launch starts: a featured demo, or a scenario a Module lists beside its demos. */
-export type LaunchNoun = 'demo' | 'scenario'
+/** What a launch starts: a featured demo, or a scene a Module lists beside its demos. */
+export type LaunchNoun = 'demo' | 'scene'
 /** The part of a featured or listed Definition a launch needs. */
 export type Launchable = Pick<ModuleFeaturedDefinition, 'definition' | 'revisionId' | 'title' | 'requiresModules'>
 
 const notAvailableText = (noun: LaunchNoun): string => `This ${noun} is not available in this Workspace right now.`
 export const NOT_FEATURED_TEXT = 'This demo is no longer featured.'
-export const NOT_LISTED_TEXT = 'This scenario is no longer listed.'
+export const NOT_LISTED_TEXT = 'This scene is no longer listed.'
 export const NOT_AVAILABLE_TEXT = notAvailableText('demo')
 export const SLOW_TEXT = 'Still starting. Large simulations can take up to 30 s.'
 export const VERY_SLOW_TEXT = 'This is taking longer than usual.'
@@ -74,7 +74,7 @@ export type DemoLaunchError = Error & {
   /** The Workspace the launch reached, if any (for "Open ‹name›" and the stopped line). */
   readonly workspace: Workspace | null
   readonly created: boolean
-  /** The invoke was sent: the demo or scenario may exist even though the client gave up. */
+  /** The invoke was sent: the demo or scene may exist even though the client gave up. */
   readonly invoked: boolean
   readonly cause?: unknown
 }
@@ -95,13 +95,13 @@ const isAbort = (error: unknown, signal: AbortSignal | undefined): boolean =>
 export type DemoLaunchStep =
   | { readonly kind: 'checking' }
   | LaunchWorkspaceStep
-  /** The chosen Workspace lost the demo or scenario; a new one is created next. */
+  /** The chosen Workspace lost the demo or scene; a new one is created next. */
   | { readonly kind: 'moving'; readonly from: Workspace; readonly missingModule?: string }
   | { readonly kind: 'starting'; readonly workspace: Workspace; readonly original: boolean }
   | { readonly kind: 'opening'; readonly workspace: Workspace; readonly destination: string }
 
 export interface DemoLaunchRequest {
-  /** `demoKey(...)` of a featured demo or a listed scenario, e.g. "world:halden-offsite-power-restoration". */
+  /** `demoKey(...)` of a featured demo or a listed scene, e.g. "world:halden-offsite-power-restoration". */
   readonly demo: string
   /** A Workspace named on this surface (Retry after a Module retry). Wins over the remembered one. */
   readonly workspaceId?: string | null
@@ -125,7 +125,7 @@ export interface DemoLaunchResult {
   readonly runId: string
   /** `/workspaces/<ws>?world=<run>`; the caller navigates with `location.assign`. */
   readonly destination: string
-  /** The Workspace had edited the demo or scenario, so the featured or listed revision was started. */
+  /** The Workspace had edited the demo or scene, so the featured or listed revision was started. */
   readonly original: boolean
   readonly notice: string | null
 }
@@ -178,7 +178,7 @@ const startFeaturedInWorkspace = async (
     workspaceId: workspace.id,
     definition: { ...descriptor.ref, revisionId: featured.revisionId },
     capabilityId: capability.id,
-    ...(capability.id === 'world.scenario.start' ? { input: { playback: 'playing' } } : {}),
+    ...(capability.id === 'world.prepared-scene.start' ? { input: { playback: 'playing' } } : {}),
     fetch: ports.fetch,
     signal: ports.signal,
     onDispatch: () => { invoked = true },
@@ -211,7 +211,7 @@ export const launchDemo = async (request: DemoLaunchRequest, ports: DemoLaunchPo
     // A key names one Definition in one list (the contract keeps them apart).
     const demo = catalogue.definitions.find(item => demoKey(item.definition) === request.demo)
     const featured: Launchable | undefined = demo ?? catalogue.listed.find(item => demoKey(item.definition) === request.demo)
-    const noun: LaunchNoun = demo === undefined ? 'scenario' : 'demo'
+    const noun: LaunchNoun = demo === undefined ? 'scene' : 'demo'
     if (!featured) {
       const moduleId = request.demo.split(':')[0]
       const outcome = catalogue.modules.find(item => item.moduleId === moduleId)
@@ -276,8 +276,8 @@ export type DemoLaunchAction = 'try-again' | 'retry-module' | 'open'
 
 /**
  * The sentence and the actions for a failed launch (plain text; the code goes
- * to the console). `noun` is what the surface started: a demo, or a scenario
- * from More scenarios.
+ * to the console). `noun` is what the surface started: a demo, or a scene
+ * from More scenes.
  */
 export const launchFailureView = (
   error: DemoLaunchError, noun: LaunchNoun = 'demo',

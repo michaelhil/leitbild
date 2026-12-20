@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import {
   addScreen, assign, assignmentFor, contentFor, createBoundsReporter, createScreenStore, definitionKeyOf, EMPTY_SCREEN_SETUP, hasStoredAssignment, isTarget, MAP_SCREEN_CONTENT, miniature,
-  newStamp, nextScreenId, offersShowOnScreens, openScreenWindow, removeScreen, renameScreen, scenarioTitle, SCREEN_ANSWER_KEY_PREFIX, SCREEN_BOUNDS_KEY_PREFIX,
+  newStamp, nextScreenId, offersShowOnScreens, openScreenWindow, removeScreen, renameScreen, sceneTitle, SCREEN_ANSWER_KEY_PREFIX, SCREEN_BOUNDS_KEY_PREFIX,
   SCREEN_IDENTIFY_KEY, SCREEN_ROLL_CALL_KEY, SCREEN_SETUP_KEY, SCREEN_TARGET_KEY, screenChoice, screenLabel, screenName, screenOfAddress, screenStorageChange, screenUrl,
   screenWindowFeatures, screenWindowName, showOnScreens, windowBounds, WORLD_SURFACES, type ScreenContent, type ScreenSetup, type ScreenStorage, type ScreensRun,
 } from './screen-setup.ts'
 
 const workspaceId = '0b4b9a52-2f7e-4c1a-9d3e-000000000001'
 const otherWorkspaceId = '0b4b9a52-2f7e-4c1a-9d3e-000000000002'
-const nuclear = 'world:world.scenario:halden'
-const grid = 'world:world.scenario:grid'
+const nuclear = 'world:world.prepared-scene:halden'
+const grid = 'world:world.prepared-scene:grid'
 const wholePage: ScreenContent = { kind: 'run' }
 const mapAlone: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'map:run', title: 'Map' }
 const dashboard: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:dashboard', title: 'Dashboard' }
@@ -186,7 +186,7 @@ describe('screens of a setup', () => {
     expect(screenLabel('B', 'Screen A')).toBe('Screen B · Screen A')
   })
 
-  test('removing a screen removes what it shows in every scenario', () => {
+  test('removing a screen removes what it shows in every scene', () => {
     const both = assign(fourScreens, grid, 'B', wholePage)
     const removed = removeScreen(both, 'B')
     expect(removed.screens.map(screen => screen.id)).toEqual(['A', 'C', 'D'])
@@ -195,8 +195,8 @@ describe('screens of a setup', () => {
   })
 })
 
-describe('what each screen shows per scenario', () => {
-  test('a scenario shows its stored assignment', () => {
+describe('what each screen shows per scene', () => {
+  test('a scene shows its stored assignment', () => {
     expect(assignmentFor(fourScreens, nuclear)).toEqual({ A: procedures, B: unitOne, C: dashboard, D: wholePage })
     expect(contentFor(fourScreens, nuclear, 'B')).toEqual(unitOne)
     expect(contentFor(fourScreens, nuclear, 'E')).toBeNull()
@@ -216,7 +216,7 @@ describe('what each screen shows per scenario', () => {
   })
 
   test('a setup stored before the map-alone choice keeps its meaning: the whole Run page', () => {
-    const before = '{"screens":[{"id":"D","name":"Table"}],"contentByDefinition":{"world:world.scenario:halden":{"D":{"kind":"run"}}},"lastDefinition":"world:world.scenario:halden"}'
+    const before = '{"screens":[{"id":"D","name":"Table"}],"contentByDefinition":{"world:world.prepared-scene:halden":{"D":{"kind":"run"}}},"lastDefinition":"world:world.prepared-scene:halden"}'
     const storage = fakeStorage({ [SCREEN_SETUP_KEY]: before })
     const read = createScreenStore(storage).readSetup()
     if (read.status !== 'ok') throw new Error('the stored setup was expected to read')
@@ -229,7 +229,7 @@ describe('what each screen shows per scenario', () => {
     expect(contentFor(assign(read.value, nuclear, 'D', MAP_SCREEN_CONTENT), nuclear, 'D')).toEqual(mapAlone)
   })
 
-  test('a new scenario starts from the last one used, carrying over only the map, the whole Run page and the Run dashboard', () => {
+  test('a new scene starts from the last one used, carrying over only the map, the whole Run page and the Run dashboard', () => {
     expect(hasStoredAssignment(fourScreens, grid)).toBe(false)
     expect(assignmentFor(fourScreens, grid)).toEqual({ C: dashboard, D: wholePage })
     expect(contentFor(fourScreens, grid, 'A')).toBeNull()
@@ -246,27 +246,27 @@ describe('what each screen shows per scenario', () => {
     expect(assignmentFor(EMPTY_SCREEN_SETUP, grid)).toEqual({})
   })
 
-  test('changing one screen gives the scenario an assignment of its own, from what was shown for it', () => {
+  test('changing one screen gives the scene an assignment of its own, from what was shown for it', () => {
     const placed = assign(fourScreens, grid, 'A', unitOne)
     expect(placed.contentByDefinition[grid]).toEqual({ A: unitOne, C: dashboard, D: wholePage })
     expect(placed.contentByDefinition[nuclear]).toEqual(fourScreens.contentByDefinition[nuclear]!)
     expect(placed.lastDefinition).toBe(grid)
     const cleared = assign(placed, grid, 'C', null)
     expect(cleared.contentByDefinition[grid]).toEqual({ A: unitOne, D: wholePage })
-    // Once stored, an empty assignment is the scenario's own: nothing carries over into it again.
+    // Once stored, an empty assignment is the scene's own: nothing carries over into it again.
     const empty = assign(assign(cleared, grid, 'A', null), grid, 'D', null)
     expect(hasStoredAssignment(empty, grid)).toBe(true)
     expect(assignmentFor(empty, grid)).toEqual({})
   })
 
-  test('the scenario of a Run is its source Definition without the revision; a Run without one uses `none`', () => {
-    expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.scenario', id: 'halden' } })).toBe(nuclear)
-    expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.scenario', id: 'halden', revisionId: 'r7' } as never })).toBe(nuclear)
+  test('the scene of a Run is its source Definition without the revision; a Run without one uses `none`', () => {
+    expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden' } })).toBe(nuclear)
+    expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden', revisionId: 'r7' } as never })).toBe(nuclear)
     expect(definitionKeyOf({})).toBe('none')
-    const definitions = [{ ref: { moduleId: 'world', type: 'world.scenario', id: 'halden' }, title: 'Halden offsite power' }]
-    expect(scenarioTitle(nuclear, definitions)).toBe('Halden offsite power')
-    expect(scenarioTitle('none', definitions)).toBe('Runs without a scenario')
-    expect(scenarioTitle(grid, definitions)).toBe('this scenario')
+    const definitions = [{ ref: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden' }, title: 'Halden offsite power' }]
+    expect(sceneTitle(nuclear, definitions)).toBe('Halden offsite power')
+    expect(sceneTitle('none', definitions)).toBe('Runs without a scene')
+    expect(sceneTitle(grid, definitions)).toBe('this scene')
   })
 })
 

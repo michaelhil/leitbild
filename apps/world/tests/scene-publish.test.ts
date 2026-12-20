@@ -6,11 +6,11 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { givenSceneOf, isSceneFormRefusal, type StoredScene } from '../src/core/scenes/stored.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunId } from '../src/core/model/index.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -21,19 +21,19 @@ const supply = builtinScene('supply-run')
 const authored = (id: string, types: NonNullable<StoredScene['arranged']['types']>) => givenSceneOf(sceneWith(supply, { id, types }))
 
 test('a scene takes its library\'s values each time it begins: every unit type in full in what its now began from, its stored scene as written', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'scenario-publish-'))
+  const dataDir = await mkdtemp(join(tmpdir(), 'scene-publish-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [supply], runtimeAdapters: assembly.runtimeAdapters,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.fieldwork as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
+  const began = async (id: SimulationRunId) => (await registry.compiledSceneForRun(id)).packConfigs.fieldwork as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
   const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type.label])
 
   // A prepared scene keeps no order of its types: they are a set.
-  const prepared = await registry.create({ scenarioId: 'supply-run' })
+  const prepared = await registry.create({ preparedId: 'supply-run' })
   const seeded = [...(await began(prepared.id)).unitTypes].sort((a, b) => String(a.id).localeCompare(String(b.id)))
   expect(written(seeded)).toEqual([['depot', undefined, 'Depot'], ['payload-truck', undefined, 'Supply truck']])
   expect(givenSceneOf((await registry.storedScene(prepared.id))!)).toEqual(givenSceneOf(supply))

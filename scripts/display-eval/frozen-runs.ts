@@ -1,5 +1,5 @@
 /** Frozen Runs for the replay tier (plan v3.1 Appendix F: T08 context, T09
- * frozen-context replay, T10 citation replay). Each open Scenario (no roles:
+ * frozen-context replay, T10 citation replay). Each open case (no roles:
  * the AI is refused in role Runs) and the integrated fixture is started
  * in-process with the production assembly, driven to its declared peak and
  * paused; the Run then answers what the Assistant's tools would ask of it:
@@ -14,21 +14,21 @@ import type { Actor } from '../../apps/world/src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../../apps/world/src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../apps/world/src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../../apps/world/src/core/scenarios/runtime-resolver.ts'
-import { builtinScenes } from '../../apps/world/src/scenarios/definitions.ts'
+import { createSceneRuntimeResolver } from '../../apps/world/src/core/scenes/runtime-resolver.ts'
+import { builtinScenes } from '../../apps/world/src/scenes/definitions.ts'
 import { createDirectRoutingAdapter } from '../../apps/world/src/routing/direct-adapter.ts'
 import { assembleRunContext } from '../../apps/world/src/features/displays/context/run-context.ts'
 import { storedDashboards } from '../../apps/world/src/features/displays/dashboards/dashboards.ts'
 import type { SearchRun } from '../../apps/world/src/features/displays/observation/search.ts'
 import { displayRunOf } from '../../apps/world/src/core/api/display-capabilities.ts'
 import type { ViewRun } from '../../apps/world/src/features/displays/compose/view.ts'
-import { fixtureScene, type SetupStep } from './scenarios.ts'
+import { fixtureScene, type SetupStep } from './cases.ts'
 
-/** An open Scenario at its peak: the most the Assistant must take in, after the Scenario's main events. */
+/** An open case at its peak: the most the Assistant must take in, after the case's main events. */
 export interface FrozenSpec {
   readonly id: string
-  /** A bundled Scenario id or fixture:<name>. */
-  readonly scenario: string
+  /** A prepared scene's id or fixture:<name>. */
+  readonly scene: string
   /** Invocations as a person, in order; an advance step plays at maximum pace. */
   readonly setup: ReadonlyArray<SetupStep>
   readonly peakSeconds: number
@@ -40,15 +40,15 @@ export interface FrozenSpec {
 const plantAction = (plantId: string, actionId: string): SetupStep => ({ operationId: 'world.process-plant.action.invoke', input: { plantId, actionId, parameters: {} } })
 const openBranch = (assetId: string): SetupStep => ({ operationId: 'world.electric-grid.open-branch', input: { gridId: 'grid:halden-four-unit', assetId } })
 
-/** Every open bundled Scenario and the integrated fixture, each at a declared peak (decided before any measurement). */
+/** Every open prepared scene and the integrated fixture, each at a declared peak (decided before any measurement). */
 export const FROZEN_SPECS: ReadonlyArray<FrozenSpec> = [
-  { id: 'halden-normal-operation', scenario: 'halden-normal-operation', setup: [], peakSeconds: 300, why: 'no cues: steady state with its standing grid alarms' },
-  { id: 'halden-offsite-power-restoration', scenario: 'halden-offsite-power-restoration', setup: [], peakSeconds: 240, why: 'two minutes after the busbar fault: four units in LOOP, the switchyard island dead, LFDD operated' },
-  { id: 'nordic-frequency-event', scenario: 'nordic-frequency-event', setup: [], peakSeconds: 180, why: 'a minute after the Kvilldal trip (120 s)' },
-  { id: 'nordland-corridor-security', scenario: 'nordland-corridor-security', setup: [], peakSeconds: 660, why: 'a minute after Svartisen – Rana trips (600 s): the Helgeland split' },
-  { id: 'norway-situation-monitor', scenario: 'norway-situation-monitor', setup: [], peakSeconds: 60, live: true, why: 'live feeds: one realtime minute after start' },
-  { id: 'supply-run', scenario: 'supply-run', setup: [], peakSeconds: 1_320, why: 'most requests open before the exercise ends at 30 min' },
-  { id: 'integrated-all-packs', scenario: 'fixture:integrated-all-packs', peakSeconds: 960,
+  { id: 'halden-normal-operation', scene: 'halden-normal-operation', setup: [], peakSeconds: 300, why: 'no cues: steady state with its standing grid alarms' },
+  { id: 'halden-offsite-power-restoration', scene: 'halden-offsite-power-restoration', setup: [], peakSeconds: 240, why: 'two minutes after the busbar fault: four units in LOOP, the switchyard island dead, LFDD operated' },
+  { id: 'nordic-frequency-event', scene: 'nordic-frequency-event', setup: [], peakSeconds: 180, why: 'a minute after the Kvilldal trip (120 s)' },
+  { id: 'nordland-corridor-security', scene: 'nordland-corridor-security', setup: [], peakSeconds: 660, why: 'a minute after Svartisen – Rana trips (600 s): the Helgeland split' },
+  { id: 'norway-situation-monitor', scene: 'norway-situation-monitor', setup: [], peakSeconds: 60, live: true, why: 'live feeds: one realtime minute after start' },
+  { id: 'supply-run', scene: 'supply-run', setup: [], peakSeconds: 1_320, why: 'most requests open before the exercise ends at 30 min' },
+  { id: 'integrated-all-packs', scene: 'fixture:integrated-all-packs', peakSeconds: 960,
     setup: [openBranch('branch:osm-1022cbf125eebbb4'), openBranch('branch:osm-50a77b48767677b0'), { operationId: 'world.simulation-run.execution.advance', input: { minutes: 2 } }, plantAction('plant:halden-3', 'loss-offsite-power')],
     why: 'every pack busy at 16 min, two Tegneby circuits out, Unit 3 in LOOP since 2 min' },
 ]
@@ -73,18 +73,18 @@ export interface FrozenRun {
 export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<FrozenRun> => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const fixture = await fixtureScene(spec.scenario), packs = assembly.packs
+  const fixture = await fixtureScene(spec.scene), packs = assembly.packs
   const dataDir = await mkdtemp(join(dataRoot, `${spec.id}-`))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(),
     preparedScenes: [...builtinScenes, ...(fixture === null ? [] : [fixture])],
     compileScene: stored => compileScene(stored, packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
     // A frozen Run is asked for minutes after its last step: it must not close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
-  const run = await registry.create({ scenarioId: fixture?.arranged.id ?? spec.scenario })
+  const run = await registry.create({ preparedId: fixture?.arranged.id ?? spec.scene })
   await run.setClock({ paused: true })
   const startedAt = Date.parse(run.snapshot().clock!.currentTime)
   const playTo = async (seconds: number) => {

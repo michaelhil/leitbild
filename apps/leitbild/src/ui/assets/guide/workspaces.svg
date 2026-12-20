@@ -4,7 +4,7 @@
   <text x="456" y="40" font-size="14" fill="#5f6b63" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">/workspaces/‹id›</text>
   <rect x="24" y="60" width="208" height="160" rx="12" fill="#e2ebdf"/>
   <text x="42" y="92" font-size="17" font-weight="700" fill="#172019">World</text>
-  <text x="42" y="124" font-size="15" fill="#46524a">Scenarios</text>
+  <text x="42" y="124" font-size="15" fill="#46524a">Scenes</text>
   <text x="42" y="152" font-size="15" fill="#46524a">Runs</text>
   <text x="42" y="180" font-size="15" fill="#46524a">What-if copies</text>
   <rect x="248" y="60" width="208" height="160" rx="12" fill="#dcefeb"/>

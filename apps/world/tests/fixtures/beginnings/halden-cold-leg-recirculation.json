@@ -59,7 +59,7 @@
       {
         "id": "cold-leg-recirculation-briefing",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 0
         },
         "title": "Finite cold-leg recirculation exercise",
@@ -82,7 +82,7 @@
       {
         "id": "cold-leg-recirculation-primary-release",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 10
         },
         "title": "Primary boundary release",

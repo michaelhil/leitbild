@@ -20,7 +20,7 @@ import {
   variablePathSchema,
   type PlantGraphSpec,
 } from '../src/packs/process-plant/index.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
@@ -422,18 +422,18 @@ describe('process plant discovery', () => {
   })
 })
 
-describe('built-in process plant scenarios', () => {
-  test('compile Plants directly from Scenario Items with no Pack configuration shadow', () => {
-    const builtIns = scenarios.filter(scenario => scenario.packs.includes('process-plant' as PackId))
-    expect(builtIns.map(scenario => scenario.id).sort()).toEqual([
+describe('built-in process plant scenes', () => {
+  test('compile Plants directly from scene Items with no Pack configuration shadow', () => {
+    const builtIns = scenes.filter(scene => scene.packs.includes('process-plant' as PackId))
+    expect(builtIns.map(scene => scene.id).sort()).toEqual([
       'halden-normal-operation',
       'halden-offsite-power-restoration',
       'test-plant',
     ])
 
-    for (const scenario of builtIns) {
-      expect(scenario.packConfigs['process-plant']).toEqual({})
-      const plants = scenario.initialObjects.filter(object => object.packId === 'process-plant')
+    for (const scene of builtIns) {
+      expect(scene.packConfigs['process-plant']).toEqual({})
+      const plants = scene.initialObjects.filter(object => object.packId === 'process-plant')
       expect(plants.length).toBeGreaterThan(0)
       for (const plant of plants) {
         const data = processPlantUnitPackDataSchema.parse(plant.packData)

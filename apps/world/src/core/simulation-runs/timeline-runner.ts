@@ -1,47 +1,47 @@
-import type { ScenarioExecutionState,ScenarioTimeline,ScenarioTimelineCue } from '../model/index.ts'
+import type { SceneExecutionState,SceneTimeline,SceneTimelineCue } from '../model/index.ts'
 
 export interface TimelineDueCueConfig {
-  readonly timeline: ScenarioTimeline
-  readonly state: ScenarioExecutionState
+  readonly timeline: SceneTimeline
+  readonly state: SceneExecutionState
   readonly nowMs: number
 }
 
-export interface ScenarioTimelineRunner {
+export interface SceneTimelineRunner {
   readonly start: () => void
   readonly close: () => void
 }
 
 const timeMs = (iso: string): number => {
   const parsed = Date.parse(iso)
-  if (!Number.isFinite(parsed)) throw new Error(`invalid scenario timeline timestamp: ${iso}`)
+  if (!Number.isFinite(parsed)) throw new Error(`invalid scene timeline timestamp: ${iso}`)
   return parsed
 }
 
-const cueDueAtMs = (cue: ScenarioTimelineCue, scenarioStartedAtMs: number): number => {
-  if (cue.at.kind === 'after_scenario_start') return scenarioStartedAtMs + cue.at.seconds * 1000
-  throw new Error(`unsupported scenario timeline time reference: ${(cue.at as { readonly kind: string }).kind}`)
+const cueDueAtMs = (cue: SceneTimelineCue, sceneStartedAtMs: number): number => {
+  if (cue.at.kind === 'after_scene_start') return sceneStartedAtMs + cue.at.seconds * 1000
+  throw new Error(`unsupported scene timeline time reference: ${(cue.at as { readonly kind: string }).kind}`)
 }
 
-export const dueScenarioTimelineCues = (config: TimelineDueCueConfig): ReadonlyArray<ScenarioTimelineCue> => {
+export const dueSceneTimelineCues = (config: TimelineDueCueConfig): ReadonlyArray<SceneTimelineCue> => {
   const timelineState = config.state.timeline
   if (!timelineState) return []
-  const scenarioStartedAtMs = timeMs(timelineState.startedAt)
+  const sceneStartedAtMs = timeMs(timelineState.startedAt)
   const firedCueIds = new Set(timelineState.firedCueIds)
   return config.timeline.cues
     .filter(cue => !firedCueIds.has(cue.id))
-    .filter(cue => cueDueAtMs(cue, scenarioStartedAtMs) <= config.nowMs)
+    .filter(cue => cueDueAtMs(cue, sceneStartedAtMs) <= config.nowMs)
     .sort((left, right) =>
-      cueDueAtMs(left, scenarioStartedAtMs) - cueDueAtMs(right, scenarioStartedAtMs))
+      cueDueAtMs(left, sceneStartedAtMs) - cueDueAtMs(right, sceneStartedAtMs))
 }
 
-export const createScenarioTimelineRunner = (config: {
-  readonly timeline: ScenarioTimeline
-  readonly state: ScenarioExecutionState
+export const createSceneTimelineRunner = (config: {
+  readonly timeline: SceneTimeline
+  readonly state: SceneExecutionState
   readonly nowMs: () => number
   readonly delayMs?: (dueAtMs: number, nowMs: number) => number
-  readonly onCueDue: (cue: ScenarioTimelineCue) => Promise<void>
-  readonly onCueFailed?: (cue: ScenarioTimelineCue, error: unknown) => Promise<void>
-}): ScenarioTimelineRunner => {
+  readonly onCueDue: (cue: SceneTimelineCue) => Promise<void>
+  readonly onCueFailed?: (cue: SceneTimelineCue, error: unknown) => Promise<void>
+}): SceneTimelineRunner => {
   let timeoutId: ReturnType<typeof setTimeout> | undefined
   let closed = false
   let running = false
@@ -53,7 +53,7 @@ export const createScenarioTimelineRunner = (config: {
     clearTimeout(timeoutId)
   }
 
-  const runCue = async (cue: ScenarioTimelineCue): Promise<void> => {
+  const runCue = async (cue: SceneTimelineCue): Promise<void> => {
     if (closed) return
     try {
       await config.onCueDue(cue)
@@ -67,11 +67,11 @@ export const createScenarioTimelineRunner = (config: {
     if (closed || running) return
     const timelineState = config.state.timeline
     if (!timelineState) return
-    const scenarioStartedAtMs = timeMs(timelineState.startedAt)
+    const sceneStartedAtMs = timeMs(timelineState.startedAt)
     const cue = pending[0]
     if (cue) {
       const nowMs = config.nowMs()
-      const dueAtMs = cueDueAtMs(cue, scenarioStartedAtMs)
+      const dueAtMs = cueDueAtMs(cue, sceneStartedAtMs)
       const delayMs = config.delayMs
         ? config.delayMs(dueAtMs, nowMs)
         : Math.max(0, dueAtMs - nowMs)

@@ -190,7 +190,7 @@ export const convertTrainACase = (frozen: CaseCase): PlanInputs => {
       purpose: 'Every Train A item worked, tested and back inside its allowed outage time and the window, Train B untouched, least extra cost.',
       timeZone: 'Europe/Oslo', window: { start: utc(frozen.window.start), end: utc(frozen.window.end) }, dataDate: utc(frozen.story.now),
       grid: '30min', currency: frozen.costs.currency, run: null,
-      scenario: { id: 'train-a-work-week', title: 'Train A work week (reference PWR, paused at full power)' },
+      prepared: { id: 'train-a-work-week', title: 'Train A work week (reference PWR, paused at full power)' },
     },
     equipment,
     groups: frozen.functionGroups.map(group => ({ key: group.id, label: group.label })),

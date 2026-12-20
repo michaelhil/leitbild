@@ -94,7 +94,7 @@ const readHostError = async (response: Response): Promise<ToolResult> => {
 // invalid_request (World: the schema's issues). The refusal then carries that
 // schema from the catalog this call already read, so the next call can be
 // corrected without a schema search. The bound keeps a refusal small: it holds
-// 72 of World's 75 schemas (display.compose's is 2.9 KB); scenario authoring
+// 72 of World's 75 schemas (display.compose's is 2.9 KB); scene authoring
 // schemas (15 KB) are named for an explicit read instead.
 const MAX_REFUSAL_SCHEMA_BYTES = 4096
 

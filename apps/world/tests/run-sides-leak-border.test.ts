@@ -19,7 +19,7 @@ import { fieldworkCommandIds } from '../src/packs/fieldwork/capabilities.ts'
 import { createFieldworkSidedRuntimeAdapter } from '../src/packs/fieldwork/fixtures/sided-run.ts'
 import { fieldworkPack } from '../src/packs/fieldwork/pack.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
@@ -132,7 +132,7 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
 
   describe(`the wire oracle on ${source.arranged.id}`, () => {
     beforeAll(async () => {
-      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createFieldworkSidedRuntimeAdapter()], scenarioId: scene.arranged.id })
+      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createFieldworkSidedRuntimeAdapter()], preparedId: scene.arranged.id })
     })
 
     afterAll(async () => { await oracle.close() })

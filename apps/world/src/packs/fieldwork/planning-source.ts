@@ -13,7 +13,7 @@ export const fieldworkPlanningCapability = planningProjectionCapability('world.f
 const locator = (kind: 'unit' | 'task', id: string): string => `fieldwork/${kind}/${encodeURIComponent(id)}`
 
 /**
- * Bases: unit-type component values are design; typed unit properties are configured (set by the Scenario or
+ * Bases: unit-type component values are design; typed unit properties are configured (set by the scene or
  * unit.adjust); phases, loads and acceptance are observed; eligibility, arrivals and transfers are this Pack's
  * estimates. `index` lists every subject without routing; `facts` adds the estimates between the units and tasks
  * read in the same request.

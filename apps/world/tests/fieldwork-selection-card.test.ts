@@ -3,7 +3,7 @@ import { plugin } from 'bun'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { componentPageHref } from '../src/core/external-screens.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { openCardScreen } from '../src/packs/fieldwork/fixtures/card-harness.ts'
 import { openRun } from '../src/packs/fieldwork/fixtures/run-harness.ts'
 

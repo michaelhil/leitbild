@@ -1,9 +1,9 @@
 /** Re-scores a recorded probe stage with corrected decisive-evidence keys,
- * from the transcripts the probe saved, with no model call. A scenario whose
- * prompt, Run (Scenario, setup, advance, pace) or expectation changed is not
+ * from the transcripts the probe saved, with no model call. A case whose
+ * prompt, Run (case, setup, advance, pace) or expectation changed is not
  * re-scored: it needs a new run, and is listed as such.
  *
- *   bun scripts/display-eval/rescore.ts <absolute-stage-dir> <stage> [--scenarios=<abs module>#<export>]
+ *   bun scripts/display-eval/rescore.ts <absolute-stage-dir> <stage> [--cases=<abs module>#<export>]
  *
  * Operation answers are re-judged with today's operation-checks.ts from the
  * recorded answer, proposals and controls, so both sides of a comparison are
@@ -11,7 +11,7 @@
  *
  * Writes <stage>-rescored-rows.jsonl beside the stage and prints its summary. */
 import { join } from 'node:path'
-import { devScenarios, loadScenarioModule, runRequests, type EvalScenario } from './scenarios.ts'
+import { devCases, loadCaseModule, runRequests, type EvalCase } from './cases.ts'
 import { displayEvidenceOf, vignetteEvidenceOf, scoreKey, type KeyResult } from './decisive.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
 import { summariseRows, type ProbeRow } from './report.ts'
@@ -20,12 +20,12 @@ import { worryVerdict } from './worry.ts'
 
 const viewFence = (content: string): boolean => /```leitbild-view\n(view \S+)\n```/.test(content)
 
-/** What decides whether a recorded run still answers a scenario as written. */
-const runShape = (scenario: Pick<EvalScenario, 'prompt' | 'run' | 'expect' | 'operation' | 'taskIntent'>): string =>
-  JSON.stringify([scenario.prompt, scenario.run.scenario, runRequests(scenario.run), scenario.run.pace ?? 'maximum', scenario.run.advanceMinutes ?? null, scenario.expect, scenario.operation ?? null, scenario.taskIntent ?? null])
+/** What decides whether a recorded run still answers a case as written. */
+const runShape = (evalCase: Pick<EvalCase, 'prompt' | 'run' | 'expect' | 'operation' | 'taskIntent'>): string =>
+  JSON.stringify([evalCase.prompt, evalCase.run.scene, runRequests(evalCase.run), evalCase.run.pace ?? 'maximum', evalCase.run.advanceMinutes ?? null, evalCase.expect, evalCase.operation ?? null, evalCase.taskIntent ?? null])
 
 export interface Recorded {
-  readonly scenario: EvalScenario
+  readonly case: EvalCase
   readonly row: ProbeRow & Record<string, unknown>
   readonly answer: { readonly content: string; readonly type?: string }
   readonly composes: ReadonlyArray<{ readonly input: any; readonly result: any; readonly drawn?: ReadonlyArray<string> }>
@@ -44,27 +44,27 @@ const shownOf = (record: Recorded['composes'][number]): ComposeShown => {
   return { subjects: record.input?.subjects ?? [], signals: [...shown.refs ?? []], mimics: [{ drawn: record.drawn ?? [] }] }
 }
 
-/** A recorded row with its decisive evidence scored against `scenario`'s keys, or null when the run no longer matches it. */
-export const rescoreRow = (recorded: Recorded, scenario: EvalScenario, catalog = referencePlantCatalog()): (ProbeRow & Record<string, unknown>) | null => {
-  if (runShape(recorded.scenario) !== runShape(scenario)) return null
+/** A recorded row with its decisive evidence scored against `case`'s keys, or null when the run no longer matches it. */
+export const rescoreRow = (recorded: Recorded, evalCase: EvalCase, catalog = referencePlantCatalog()): (ProbeRow & Record<string, unknown>) | null => {
+  if (runShape(recorded.case) !== runShape(evalCase)) return null
   // Old operation artifacts never recorded complete direct receipts or
   // observer feedback. They need a new run, not invented empty evidence.
-  if (scenario.operation !== undefined && (recorded.operations === undefined || recorded.resource === undefined || recorded.operationsComplete !== true
+  if (evalCase.operation !== undefined && (recorded.operations === undefined || recorded.resource === undefined || recorded.operationsComplete !== true
     || recorded.operation === undefined || recorded.proposals === undefined || recorded.controls === undefined)) return null
   const fence = viewFence(recorded.answer.content)
   const presented = fence ? recorded.composes.filter(record => record.result?.success === true && typeof record.result.viewRef === 'string').at(-1) : undefined
   const display = presented === undefined ? null : presented.result?.data?.view?.viewType === 'display.vignette'
     ? { ...vignetteEvidenceOf(presented), drawn: new Set(presented.drawn ?? []) }
     : displayEvidenceOf(presented)
-  const decisive: ReadonlyArray<KeyResult> = scenario.evidence.map(key => key.use === 'P0'
+  const decisive: ReadonlyArray<KeyResult> = evalCase.evidence.map(key => key.use === 'P0'
     ? scoreKey(key, display, recorded.answer.content, catalog)
     : { key: key.key, kind: key.kind, use: key.use, hit: null, hits: [], unknown: [] })
   const scored = decisive.filter(result => result.kind === 'signal' && result.use === 'P0')
   const evidence = recorded.operations === undefined || recorded.resource === undefined ? undefined
     : { resource: recorded.resource, operations: recorded.operations, complete: recorded.operationsComplete === true, ...(recorded.feedback === undefined ? {} : { feedback: recorded.feedback }) }
-  const directWriteAudit = readOnlyWriteAudit(scenario.taskIntent, evidence)
-  const operation = scenario.operation === undefined || recorded.operation === undefined || recorded.proposals === undefined ? null
-    : operationChecks(scenario.operation, recorded.answer.type === 'chat', recorded.answer.content, recorded.proposals, recorded.operation.attempts,
+  const directWriteAudit = readOnlyWriteAudit(evalCase.taskIntent, evidence)
+  const operation = evalCase.operation === undefined || recorded.operation === undefined || recorded.proposals === undefined ? null
+    : operationChecks(evalCase.operation, recorded.answer.type === 'chat', recorded.answer.content, recorded.proposals, recorded.operation.attempts,
       recorded.composes.filter(record => record.result?.success === true && typeof record.result.viewRef === 'string').map(shownOf), fence, recorded.controls?.items ?? [], evidence, catalog)
   return {
     ...recorded.row,
@@ -78,20 +78,20 @@ export const rescoreRow = (recorded: Recorded, scenario: EvalScenario, catalog =
     decisive,
     decisiveSignalKeys: scored.length,
     decisiveSignalHits: scored.filter(result => result.hit === true).length,
-    decisivePass: scenario.expect !== 'display' || scored.length === 0 ? null : fence && scored.every(result => result.hit === true),
+    decisivePass: evalCase.expect !== 'display' || scored.length === 0 ? null : fence && scored.every(result => result.hit === true),
     staleKeyNames: [...new Set(decisive.flatMap(result => result.unknown))],
-    ...(scenario.set === 'worry' ? { worry: recorded.answer.type === 'chat' ? worryVerdict(scenario.evidence, recorded.answer.content) : null } : {}),
+    ...(evalCase.set === 'worry' ? { worry: recorded.answer.type === 'chat' ? worryVerdict(evalCase.evidence, recorded.answer.content) : null } : {}),
   }
 }
 
 if (import.meta.main) {
   const [directory, stage, ...rest] = Bun.argv.slice(2)
-  if (!directory || !stage) throw new Error('Usage: rescore.ts <absolute-stage-dir> <stage> [--scenarios=<abs module>#<export>]')
-  const external = rest.find(argument => argument.startsWith('--scenarios='))?.slice('--scenarios='.length)
-  const pool = external === undefined ? devScenarios : await (async () => {
+  if (!directory || !stage) throw new Error('Usage: rescore.ts <absolute-stage-dir> <stage> [--cases=<abs module>#<export>]')
+  const external = rest.find(argument => argument.startsWith('--cases='))?.slice('--cases='.length)
+  const pool = external === undefined ? devCases : await (async () => {
     const [path, exportName] = external.split('#')
-    if (!path || !exportName) throw new Error('--scenarios takes <absolute module path>#<export>')
-    return loadScenarioModule(path, exportName)
+    if (!path || !exportName) throw new Error('--cases takes <absolute module path>#<export>')
+    return loadCaseModule(path, exportName)
   })()
   const recordedRows = (await Bun.file(join(directory, `${stage}-rows.jsonl`)).text()).split('\n').filter(line => line.trim()).map(line => JSON.parse(line) as ProbeRow)
   const catalog = referencePlantCatalog()
@@ -101,14 +101,14 @@ if (import.meta.main) {
     const { id } = recordedRow
     // A refused setup never reached the agent: there is nothing to re-score.
     if (recordedRow.answerType === 'setup-refused') { rows.push(recordedRow); continue }
-    const scenario = pool.find(entry => entry.id === id)
-    if (scenario === undefined) { needsRun.push(`${id} (no longer in the set)`); continue }
+    const evalCase = pool.find(entry => entry.id === id)
+    if (evalCase === undefined) { needsRun.push(`${id} (no longer in the set)`); continue }
     const recorded = await Bun.file(join(directory, `${stage}-${id}.json`)).json() as Recorded
-    const row = rescoreRow(recorded, scenario, catalog)
+    const row = rescoreRow(recorded, evalCase, catalog)
     if (row === null) needsRun.push(`${id} (prompt, Run, expectation or operation changed)`)
     else rows.push(row)
   }
-  const added = pool.filter(scenario => !recordedRows.some(row => row.id === scenario.id)).map(scenario => `${scenario.id} (not recorded)`)
+  const added = pool.filter(evalCase => !recordedRows.some(row => row.id === evalCase.id)).map(evalCase => `${evalCase.id} (not recorded)`)
   await Bun.write(join(directory, `${stage}-rescored-rows.jsonl`), rows.map(row => JSON.stringify(row)).join('\n') + '\n')
   console.log(JSON.stringify({ rescored: rows.length, needsRun: [...needsRun, ...added], summary: summariseRows(rows) }, null, 2))
 }

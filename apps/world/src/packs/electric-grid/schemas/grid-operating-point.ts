@@ -96,7 +96,7 @@ export const gridExternalSystemStateSchema = z.object({
   provenance: gridProvenanceSchema,
 }).strict()
 
-/** Fields shared by Operating Point files and Scenario operatingPoint.overrides. */
+/** Fields shared by Operating Point files and scene operatingPoint.overrides. */
 export const gridOperatingPointStateShape = {
   loadScale: positive,
   priceAreaDemandScale: z.partialRecord(priceAreaSchema, positive).optional(),

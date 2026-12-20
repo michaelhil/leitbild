@@ -1,8 +1,8 @@
 /** Small statistics for the display evaluation: Wilson score intervals,
- * medians, and the paired per-scenario comparison the gates use (plan v3.1
- * §5.5): a scenario scores the majority of its runs; a tie needs a third run;
+ * medians, and the paired per-case comparison the gates use (plan v3.1
+ * §5.5): a case scores the majority of its runs; a tie needs a third run;
  * net regression = only-new-fails − only-new-passes; pre-named flaky
- * scenarios are reported apart. */
+ * cases are reported apart. */
 
 export interface Interval { readonly hits: number; readonly n: number; readonly rate: number | null; readonly low: number | null; readonly high: number | null }
 
@@ -35,7 +35,7 @@ export const quantile = (values: ReadonlyArray<number>, p: number): number | nul
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1))]!
 }
 
-/** A scenario's verdict over its runs: the majority, or 'tie' (needs a third run), or null when no run was judged. */
+/** A case's verdict over its runs: the majority, or 'tie' (needs a third run), or null when no run was judged. */
 export type Verdict = 'pass' | 'fail' | 'tie' | null
 export const majority = (outcomes: ReadonlyArray<boolean | null>): Verdict => {
   const judged = outcomes.filter((outcome): outcome is boolean => outcome !== null)
@@ -50,14 +50,14 @@ export interface PairedComparison {
   readonly onlyNewPasses: ReadonlyArray<string>
   readonly bothPass: number
   readonly bothFail: number
-  /** Scenarios where either side tied: they need a third run before the gate reads them. */
+  /** Cases where either side tied: they need a third run before the gate reads them. */
   readonly needsThirdRun: ReadonlyArray<string>
-  /** Scenarios judged on one side only. */
+  /** Cases judged on one side only. */
   readonly unpaired: ReadonlyArray<string>
   readonly netRegression: number
 }
 
-/** Pairs two sides scenario by scenario (old = baseline, new = candidate) over the scenarios both name. */
+/** Pairs two sides case by case (old = baseline, new = candidate) over the cases both name. */
 export const pairedComparison = (old: ReadonlyMap<string, Verdict>, candidate: ReadonlyMap<string, Verdict>): PairedComparison => {
   const onlyNewFails: string[] = []
   const onlyNewPasses: string[] = []

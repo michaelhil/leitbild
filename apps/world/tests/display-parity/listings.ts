@@ -27,7 +27,7 @@ export const LISTINGS: Readonly<Record<string, ReturnType<typeof listing>>> = {
   'another Workspace': listing({ subject: { workspaceId: 'f1b1e5a8-9a43-4d4e-9d3a-1a7c4b1e2f00', moduleId: 'world', type: 'world.simulation-run', id: 'run-1' } }),
   'not a World view': listing({ moduleId: 'agents' }),
   'another view type': listing({ viewType: 'electric-grid.display' }),
-  'not about a Run': listing({ subject: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'halden' } }),
+  'not about a Run': listing({ subject: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'halden' } }),
   'too tall': listing({ height: 5000 }),
 }
 

@@ -1,21 +1,21 @@
 import { expect,test } from 'bun:test'
 import { worldPacks } from '../src/app-assembly.ts'
-import { compiledScenarioSchema } from '../src/core/model/index.ts'
+import { compiledSceneSchema } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { responseScene } from './fixtures/scenes.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { refusalOf, testScene } from './fixtures/scene.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 
 test('compiled Starting View contains no persisted screen composition', () => {
-  const parsed = compiledScenarioSchema.parse(responseScenario)
+  const parsed = compiledSceneSchema.parse(responseScene)
   expect(Number(parsed.view.map.center.coordinates[0])).toBe(10.7522)
   expect(parsed.view.map.zoom).toBe(12)
   expect(parsed.view.map.layers).toContain('weather')
   expect('surface' in parsed).toBe(false)
   expect('width' in parsed.view.rail).toBe(false)
-  expect(() => compiledScenarioSchema.parse({ ...parsed, view: { map: {}, rail: { sections: [] } } })).toThrow()
+  expect(() => compiledSceneSchema.parse({ ...parsed, view: { map: {}, rail: { sections: [] } } })).toThrow()
 })
 
 test('adding Weather discovers its layers and categories: every layer shows and every list section opens at the start', async () => {

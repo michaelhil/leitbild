@@ -21,7 +21,7 @@ export interface WindowUnit {
     /** The function, its status and what that means. */
     readonly why: string
   } | null
-  /** The Instructor's scenario events and faults are offered: only where this screen plays the Run's controller. */
+  /** The Instructor's scene events and faults are offered: only where this screen plays the Run's controller. */
   readonly instructor: boolean
 }
 

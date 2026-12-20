@@ -66,7 +66,7 @@ const issueOf = (error: unknown): { readonly message: string; readonly params?: 
   return issues[0]
 }
 
-describe('Scenario roles', () => {
+describe('Scene roles', () => {
   test('a scene declares its roles and the presets that play them strictly', async () => {
     const roles = roleScene.arranged.roles!, dispatch = roles.dispatch!
     const refused = (changed: object) => refusalOf({ ...roleScene, arranged: { ...roleScene.arranged, roles: { ...roles, ...changed } } }, roleRunPacks)
@@ -88,7 +88,7 @@ describe('Scenario roles', () => {
       expect(issue.params?.code).toBe('role_run_pack_not_role_aware')
       expect(issue.message).toStartWith('role_run_pack_not_role_aware: Pack ')
     }
-    // The same Scenario without roles is open mode and needs no opt-in.
+    // The same scene without roles is open mode and needs no opt-in.
     await expect(compileWithRolePacks(openScene, [fixturePack])).resolves.toMatchObject({ id: 'open-run' })
   })
 
@@ -100,23 +100,23 @@ describe('Scenario roles', () => {
       expect(compiled.rolePresets).toEqual([...declaredPresets])
       const declaration = { roles: [...declaredRoles], presets: [...declaredPresets] }
 
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       expect(run.roles()).toEqual(declaration)
-      expect(run.snapshot().scenario?.roles).toEqual(declaration)
-      expect((await registry.compiledScenarioForRun(run.id)).roles).toEqual([...declaredRoles])
+      expect(run.snapshot().scene?.roles).toEqual(declaration)
+      expect((await registry.compiledSceneForRun(run.id)).roles).toEqual([...declaredRoles])
 
       const copy = await registry.copy(run.id, {})
-      expect(copy.snapshot().scenario?.roles).toEqual(declaration)
+      expect(copy.snapshot().scene?.roles).toEqual(declaration)
       expect(copy.roles()).toEqual(declaration)
       await registry.close(copy.id)
       expect(await registry.runRoles(copy.id)).toEqual(declaration)
       expect((await registry.summary(copy.id)).roles).toEqual(declaration)
       const reloaded = await registry.load(copy.id)
-      expect(reloaded.snapshot().scenario?.roles).toEqual(declaration)
+      expect(reloaded.snapshot().scene?.roles).toEqual(declaration)
 
-      const open = await registry.create({ scenarioId: 'open-run' })
+      const open = await registry.create({ preparedId: 'open-run' })
       expect(open.roles()).toBeNull()
-      expect(open.snapshot().scenario && 'roles' in open.snapshot().scenario!).toBe(false)
+      expect(open.snapshot().scene && 'roles' in open.snapshot().scene!).toBe(false)
       expect((await registry.summary(open.id)).roles).toBeNull()
     } finally { await registry.shutdown() }
   })
@@ -124,9 +124,9 @@ describe('Scenario roles', () => {
   test('a copy of a scene given other roles while it was under way begins from its arrangement, with those roles', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const { id } = await registry.create({ scenarioId: 'open-run', paused: true }), given = givenSceneOf(roleScene)
+      const { id } = await registry.create({ preparedId: 'open-run', paused: true }), given = givenSceneOf(roleScene)
       await registry.advanceExecution(id, { minutes: 1 })
-      const { startsAt } = (await registry.compiledScenarioForRun(id)).world
+      const { startsAt } = (await registry.compiledSceneForRun(id)).world
       await waitForCondition('a minute has passed', () => Date.parse(registry.get(id)!.snapshot().clock!.currentTime) - Date.parse(startsAt) >= 60_000 && !registry.isAdvancing(id))
       expect(await registry.arrange(id, { ...given, arranged: { ...given.arranged, id: 'open-run' } }, (await registry.summary(id)).digest!)).toMatchObject({ began: false })
       const copy = await registry.copy(id, {})
@@ -142,11 +142,11 @@ describe('Scenario roles', () => {
   test('asked for its roles while it is being made, a copy answers once it is made', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const { id } = await registry.create({ scenarioId: 'role-run', paused: true })
+      const { id } = await registry.create({ preparedId: 'role-run', paused: true })
       for (let turn = 0; turn < 6; turn += 1) {
         const known = new Set((await registry.listKnown()).map(run => run.id)), making = registry.copy(id, {})
         let made
-        while ((made = (await registry.listKnown()).find(run => !known.has(run.id) && run.scenarioId !== null)) === undefined) await Bun.sleep(0)
+        while ((made = (await registry.listKnown()).find(run => !known.has(run.id) && run.preparedId !== null)) === undefined) await Bun.sleep(0)
         expect((await registry.runRoles(made.id))?.roles).toEqual([...declaredRoles])
         const copy = await making
         expect([copy.id, copy.events()]).toEqual([made.id, []])
@@ -157,7 +157,7 @@ describe('Scenario roles', () => {
   test('an arrangement refused as busy leaves the scene as it was', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'open-run', paused: true }), before = (await registry.summary(run.id)).digest!, given = givenSceneOf(roleScene)
+      const run = await registry.create({ preparedId: 'open-run', paused: true }), before = (await registry.summary(run.id)).digest!, given = givenSceneOf(roleScene)
       const arranged = { ...given, arranged: { ...given.arranged, id: 'open-run' } }
       // A request that comes in while the now is ending, after it was found free.
       let release: (() => void) | undefined
@@ -171,10 +171,10 @@ describe('Scenario roles', () => {
 })
 
 describe('Role Run gates on World-direct REST', () => {
-  test('a screen without a role reaches only presence, copy, delete and Scenario Definitions', async () => {
+  test('a screen without a role reaches only presence, copy, delete and scene Definitions', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       for (const [suffix, init] of [
         ['', undefined],
         ['/snapshot', undefined],
@@ -196,7 +196,7 @@ describe('Role Run gates on World-direct REST', () => {
       const presence = await callRoute<{ roles: { roles: unknown; presets: unknown; holders: Record<string, number> } }>(registry, runPath(run.id, '/presence'), undefined, { control: 2 })
       expect(presence.status).toBe(200)
       expect(presence.body.roles).toEqual({ roles: [...declaredRoles], presets: [...declaredPresets], holders: { control: 2 } })
-      expect((await callRoute(registry, '/scenarios/role-run')).status).toBe(200)
+      expect((await callRoute(registry, '/scenes/role-run')).status).toBe(200)
       const copied = await callRoute<{ id: SimulationRunId }>(registry, runPath(run.id, '/copies'), post({}))
       expect(copied.status).toBe(201)
       expect((await callRoute(registry, runPath(copied.body.id), { method: 'DELETE' })).status).toBe(200)
@@ -206,12 +206,12 @@ describe('Role Run gates on World-direct REST', () => {
   test('unknown role ids are refused with a structured reason', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       const unknown = await callRoute<ErrorBody>(registry, runPath(run.id, '', 'dispatch,ghost'))
       expect(unknown.status).toBe(400)
       expect(unknown.body.error).toMatchObject({ code: 'unknown_role', details: { unknownRoleIds: ['ghost'], declaredRoleIds: ['dispatch', 'field', 'control'] } })
       // A Run without roles declares none, so any role id is unknown there.
-      const open = await registry.create({ scenarioId: 'open-run' })
+      const open = await registry.create({ preparedId: 'open-run' })
       const openUnknown = await callRoute<ErrorBody>(registry, runPath(open.id, '', 'dispatch'))
       expect(openUnknown.status).toBe(400)
       expect(openUnknown.body.error).toMatchObject({ code: 'unknown_role', details: { unknownRoleIds: ['dispatch'], declaredRoleIds: [] } })
@@ -221,11 +221,11 @@ describe('Role Run gates on World-direct REST', () => {
   test('a role set reads the Run and journals its roles on every command it issues', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
-      const joined = await callRoute<{ snapshot: { objects: unknown[] }; scenario: { roles: unknown } }>(registry, runPath(run.id, '', 'dispatch'))
+      const run = await registry.create({ preparedId: 'role-run' })
+      const joined = await callRoute<{ snapshot: { objects: unknown[] }; scene: { roles: unknown } }>(registry, runPath(run.id, '', 'dispatch'))
       expect(joined.status).toBe(200)
       expect(joined.body.snapshot.objects).toHaveLength(4)
-      expect(joined.body.scenario.roles).toEqual([...declaredRoles])
+      expect(joined.body.scene.roles).toEqual([...declaredRoles])
       const assigned = await callRoute<{ kind: string; result: { ok: boolean } }>(registry, invokePath(run.id, fixtureCommandIds.assign, 'field,dispatch'), post({ input: { unitId: 'unit:one', taskId: 'task:one' } }))
       expect(assigned.body).toMatchObject({ kind: 'command', result: { ok: true } })
       expect(issuedCommands(registry, run.id).map(command => command.roleIds)).toEqual([['dispatch', 'field']])
@@ -242,7 +242,7 @@ describe('Role Run gates on World-direct REST', () => {
   test('delete, signal and reset need a controller-class role in the set', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       const deleteUnit = (roles: string) => callRoute<ErrorBody & { result?: { ok: boolean } }>(registry, invokePath(run.id, deleteObjectCommandKind, roles), post({ input: { objectId: 'unit:two' } }))
       for (const roles of ['dispatch', 'dispatch,field']) {
         const deleted = await deleteUnit(roles)
@@ -262,10 +262,10 @@ describe('Role Run gates on World-direct REST', () => {
     } finally { await registry.shutdown() }
   })
 
-  test('the Run itself refuses AI, and lets the Scenario timeline act', async () => {
+  test('the Run itself refuses AI, and lets the scene timeline act', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       const actor = (role: Actor['role'], roleIds?: ReadonlyArray<string>): Actor => ({ id: actorIdSchema.parse(`actor:${role}`), label: role, role, ...(roleIds === undefined ? {} : { roleIds }) })
       const assign = { capabilityId: fixtureCommandIds.assign, input: { unitId: 'unit:one', taskId: 'task:one' } }
       await expect(run.invokeCapability(actor('ai_agent'), assign)).rejects.toMatchObject({ code: 'ai_role_run_unsupported' })
@@ -290,7 +290,7 @@ describe('Role Run gates on World-direct REST', () => {
     })
     const playback = async (id: SimulationRunId) => (await registry.executionStatus(id)).playback
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       expect(await playback(run.id)).toBe('paused')
       // A screen without roles, choosing them, starts nothing.
       realtime.addClient(run.id, { roleIds: [] })
@@ -306,13 +306,13 @@ describe('Role Run gates on World-direct REST', () => {
       expect(await playback(run.id)).toBe('paused')
 
       // The Host's choice before anyone joined wins.
-      const chosen = await registry.create({ scenarioId: 'role-run' })
+      const chosen = await registry.create({ preparedId: 'role-run' })
       await registry.setExecution(chosen.id, { playback: 'paused' })
       realtime.addClient(chosen.id, { roleIds: ['control'] })
       await Bun.sleep(20)
       expect(await playback(chosen.id)).toBe('paused')
 
-      const open = await registry.create({ scenarioId: 'open-run' })
+      const open = await registry.create({ preparedId: 'open-run' })
       expect(await playback(open.id)).toBe('playing')
     } finally {
       realtime.stop()
@@ -330,7 +330,7 @@ describe('Role Run gates on World-direct REST', () => {
       perspectiveOf: screen => screen.roleIds.length === 0 ? null : { roleIds: screen.roleIds, epoch: 1 },
     })
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       expect(await registry.close(run.id)).toBe(true)
       await registry.load(run.id)
       expect((await registry.executionStatus(run.id)).playback).toBe('paused')
@@ -346,11 +346,11 @@ describe('Role Run gates on World-direct REST', () => {
   test('a Run without roles behaves exactly as before', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'open-run' })
-      const joined = await callRoute<{ snapshot: { objects: unknown[]; scenario: Record<string, unknown> }; scenario: Record<string, unknown> }>(registry, runPath(run.id))
+      const run = await registry.create({ preparedId: 'open-run' })
+      const joined = await callRoute<{ snapshot: { objects: unknown[]; scene: Record<string, unknown> }; scene: Record<string, unknown> }>(registry, runPath(run.id))
       expect(joined.status).toBe(200)
-      expect(Object.keys(joined.body.snapshot.scenario).sort()).toEqual(['scenarioId'])
-      expect('roles' in joined.body.scenario || 'rolePresets' in joined.body.scenario).toBe(false)
+      expect(Object.keys(joined.body.snapshot.scene).sort()).toEqual(['preparedId'])
+      expect('roles' in joined.body.scene || 'rolePresets' in joined.body.scene).toBe(false)
       const presence = await callRoute<Record<string, unknown>>(registry, runPath(run.id, '/presence'))
       expect(Object.keys(presence.body).sort()).toEqual(['displayEpoch', 'execution', 'loaded', 'simulationRunId', 'snapshotSeq', 'title'])
       expect(presence.status).toBe(200)

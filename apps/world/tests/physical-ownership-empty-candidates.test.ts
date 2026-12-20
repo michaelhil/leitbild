@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { currentPhysicalDesignRef, physicalDesignChoices, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { compilePhysicalScene } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
@@ -63,13 +63,13 @@ test('empty-candidate append preserves holes, material/normal/line bytes, degene
 const admittedDesigns = [...new Set(drawingsOf(builtinScene('halden-normal-operation')).map(drawing => drawing.is))].map(currentPhysicalDesignRef)
 
 describe('actual admitted all-layer geometry retains the frozen ownership, rendering and picking result', () => {
-  test('the bundled scenario selects both exact current Design pins', () => {
+  test('the bundled scene selects both exact current Design pins', () => {
     const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
     expect(admittedDesigns).toHaveLength(2)
     expect([...admittedDesigns].sort(byId)).toEqual(physicalDesignChoices().map(choice => choice.design).sort(byId))
   })
 
-  // Scenario admission and placement are checked separately. This oracle uses
+  // Scene admission and placement are checked separately. This oracle uses
   // each exact admitted local source once, including all of its layers.
   for (const design of admittedDesigns) test(`${design.id} @ ${design.revision}`, async () => {
     const admitted = await resolvePhysicalDesign(design)

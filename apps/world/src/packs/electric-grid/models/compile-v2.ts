@@ -18,7 +18,7 @@ import type { GridLoadProfiles } from '../schemas/grid-load-profile.ts'
 import type { GridLoadV2, GridModelV2, GridProvenance } from '../schemas/grid-model.ts'
 import { gridExchangeBorderLabel, gridExchangeBordersOf, type GridOperatingPointV2 } from '../schemas/grid-operating-point.ts'
 
-// Grid Model v2 and one Operating Point (with any Scenario overrides already applied) → the
+// Grid Model v2 and one Operating Point (with any scene overrides already applied) → the
 // runtime's Model and Operating Point definitions. Pure: no file access.
 
 /** Bus count the runtime's sparse solver handles within its budget (lane N1: 10,000 buses rebuilt in 21 ms). */
@@ -141,7 +141,7 @@ export interface CompiledV2 {
   readonly operatingPoint: GridOperatingPointDefinition
 }
 
-/** Scenario-level scales the v2 Operating Point does not carry; absent scales leave values as the Operating Point sets them. */
+/** Scene-level scales the v2 Operating Point does not carry; absent scales leave values as the Operating Point sets them. */
 export interface RuntimeScales {
   readonly generationAvailabilityScale?: number | undefined
   readonly storageStateOfCharge?: number | undefined

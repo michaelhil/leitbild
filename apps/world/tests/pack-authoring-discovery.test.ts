@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -19,7 +19,7 @@ test('owned pre-run model and exact Design capabilities work through the publish
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human') => {
@@ -47,7 +47,7 @@ test('owned pre-run model and exact Design capabilities work through the publish
       expect(described.body.result.manifest).not.toHaveProperty('source')
       expect((await invoke('world.physical-layout.design.describe', { design: { ...exact, digest: '0'.repeat(64) } }, actor)).status).toBe(400)
       expect((await invoke('world.process-plant.models.describe', { modelRef: 'unknown' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['weather'] }, actor)).body.result.plugins[0].conditions.gridResolution.description).toContain('H3 ground-cell resolution')
+      expect((await invoke('world.scene-authoring.describe', { detail: 'authoring', packIds: ['weather'] }, actor)).body.result.plugins[0].conditions.gridResolution.description).toContain('H3 ground-cell resolution')
     }
     expect(connections).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

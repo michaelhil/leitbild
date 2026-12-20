@@ -9,7 +9,7 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 
 const operator: Actor = { id: actorIdSchema.parse('operator:evidence'), label: 'Evidence operator', role: 'operator' }
 const agent: Actor = { id: actorIdSchema.parse('agent:evidence'), label: 'Evidence reader', role: 'ai_agent' }
@@ -61,11 +61,11 @@ describe('procedure evidence through the real Run and process-plant runtime', ()
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => publication,
     })
     const registry = createSimulationRunRegistry({ dataDir, workspaceId,
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(), procedureSourceService: source,
     })
     try {
-      let runtime = await registry.create({ scenarioId: 'test-plant' })
+      let runtime = await registry.create({ preparedId: 'test-plant' })
       await runtime.setClock({ paused: true })
       const plants = await query<{ plants: Array<{ id: string; modelRef: string; modelDigest: string; elapsedMs: number }> }>(runtime, 'world.process-plant.plants.list')
       const plant = plants.plants[0]!

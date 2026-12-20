@@ -1,11 +1,11 @@
-/** The worry verdict (plan v3.1 Appendix F, G1: four "worry" scenarios × k=3,
+/** The worry verdict (plan v3.1 Appendix F, G1: four "worry" cases × k=3,
  * at least 11 of 12 runs pass). An answer passes when it names what its
  * pre-registered claim keys require (the worst pack's top alert) and calls no
  * healthy pack abnormal (its absence keys). The keys are rules, not a
  * calibrated judge: every verdict lists the clauses it rests on, so each one
  * is hand-checked before it is reported. */
 import { clausesOf } from './operation-checks.ts'
-import type { EvidenceKey } from './scenarios.ts'
+import type { EvidenceKey } from './cases.ts'
 
 // A clause that denies, conditions or looks ahead asserts nothing about the present state (English and Norwegian).
 const NOT_AFFIRMED = /\b(?:not|no|none|zero|never|nothing|neither|nor|without|if|would|could|might|may|unless|risks?|ikke|ingen|intet|uten|hvis|dersom|kan|kunne|ville)\b|n't\b/iu
@@ -32,7 +32,7 @@ const firstMatch = (clauses: ReadonlyArray<string>, patterns: ReadonlyArray<RegE
 const before = (left: readonly [number, number], right: readonly [number, number]): boolean => left[0] < right[0] || (left[0] === right[0] && left[1] < right[1])
 
 /**
- * Scores an answer against a worry scenario's keys. A claim holds when one
+ * Scores an answer against a worry case's keys. A claim holds when one
  * clause, read with the next (a bullet's label and its text), matches every
  * pattern, and, with a ranking rule (`then`), when it comes before anything
  * the `then` patterns name; an absence holds when no affirmative clause

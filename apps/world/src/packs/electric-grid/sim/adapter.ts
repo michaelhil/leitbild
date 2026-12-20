@@ -101,10 +101,10 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
   connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
     const { compileGridDefinition } = await import('../definitions.ts')
     const simulationRunId = config.simulationRunId
-    const initialObjects = (config.initialObjects ?? config.scenario.initialObjects).filter(object => object.packId === electricGridPackId)
+    const initialObjects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.packId === electricGridPackId)
     const rawState = await config.runtimeStateStore?.load()
     const runtimeState = rawState === undefined || rawState === null ? null : parseElectricGridRuntimeState(rawState)
-    const initialAt = config.scenario.world.startsAt
+    const initialAt = config.scene.world.startsAt
     const grids = new Map<string, GridRuntimeInstance>()
     const initiallyBalancedGridIds = new Set<string>()
     for (const item of gridObjectDefinitions(initialObjects)) {
@@ -114,7 +114,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
       const grid = createGridRuntimeInstance({
         definition,
         at: initialAt,
-        connections: networkConnectionsFor(config.scenario.connections, item.object.id),
+        connections: networkConnectionsFor(config.scene.connections, item.object.id),
         ...(restored === undefined ? {} : { restored }),
       })
       // A fresh Grid with connected systems is dispatched once they report; its relays wait for that.
@@ -273,7 +273,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
         provenance: { source: 'simulator', adapterId: electricGridAdapterId },
         history,
       })
-      const elapsedMs = simulationMs - Date.parse(config.scenario.world.startsAt)
+      const elapsedMs = simulationMs - Date.parse(config.scene.world.startsAt)
       const recording = recordingPlan !== null && elapsedMs >= nextRecordingElapsedMs
         ? (() => {
             nextRecordingElapsedMs = elapsedMs + recordingPlan.intervalMs
@@ -409,7 +409,7 @@ export const createLocalElectricGridPackRuntimeAdapter = (): PackRuntimeAdapter 
             const grid = createGridRuntimeInstance({
               definition,
               at,
-              connections: networkConnectionsFor(config.scenario.connections, event.object.id),
+              connections: networkConnectionsFor(config.scene.connections, event.object.id),
             })
             advanceGrid(grid, 0, at)
             grids.set(event.object.id, grid)

@@ -2,7 +2,7 @@ import type { SimulationRunId } from '../core/model/index.ts'
 import type {
   CapabilityInvocationResponse,
   SimulationRunResponse,
-  ScenarioResponse,
+  SceneResponse,
   RunExecutionState,
 } from './types.ts'
 import { recordCapabilityQueryDiagnostics } from './internal-diagnostics.ts'
@@ -11,8 +11,8 @@ import { withActiveRoleSet } from './roles/role-session.ts'
 import { sharedRunRead, type SharedReadPorts } from './app/shared-run-read.ts'
 import { operationalObjectSchema, type ObjectId, type OperationalObject, type RunRoles } from '../core/model/index.ts'
 
-/** A Run page reads the Compiled Scenario's declarations only: it works from the snapshot's objects (core/api/simulation-run-routes.ts). */
-const runRead = (path: string): string => withActiveRoleSet(`${path}?scenario=declarations`)
+/** A Run page reads the Compiled scene's declarations only: it works from the snapshot's objects (core/api/simulation-run-routes.ts). */
+const runRead = (path: string): string => withActiveRoleSet(`${path}?scene=declarations`)
 
 /** A World API refusal with its structured code, e.g. role_required. */
 export type WorldApiError = Error & { readonly code?: string }
@@ -50,9 +50,9 @@ const readJsonResponse = async <T>(
   return JSON.parse(text) as T
 }
 
-export const fetchScenario = async (scenarioId: string): Promise<ScenarioResponse> => {
-  const response = await fetch(workspaceApiPath(`/scenarios/${encodeURIComponent(scenarioId)}`), { cache: 'no-store' })
-  return await readJsonResponse<ScenarioResponse>(response, 'scenario fetch failed')
+export const fetchScene = async (preparedId: string): Promise<SceneResponse> => {
+  const response = await fetch(workspaceApiPath(`/scenes/${encodeURIComponent(preparedId)}`), { cache: 'no-store' })
+  return await readJsonResponse<SceneResponse>(response, 'scene fetch failed')
 }
 
 export const joinSimulationRun = async (

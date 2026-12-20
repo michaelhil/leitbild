@@ -94,7 +94,7 @@ export const createProcessPlantTelemetryRecorder = (config: {
     ? undefined
     : processPlantTelemetrySnapshotSchema.parse(config.restoredSnapshot)
   if (restored && restored.sampleIntervalMs !== telemetry.sampleIntervalMs) {
-    throw new Error('restored process plant telemetry sample interval does not match scenario config')
+    throw new Error('restored process plant telemetry sample interval does not match scene config')
   }
   const configuredVariables = new Set(telemetry.variables)
   if (configuredVariables.size !== telemetry.variables.length) {

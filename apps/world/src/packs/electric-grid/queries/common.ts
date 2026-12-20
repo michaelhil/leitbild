@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { objectIdSchema, type ScenarioRecordingSelection } from '../../../core/model/index.ts'
+import { objectIdSchema, type SceneRecordingSelection } from '../../../core/model/index.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
 import { defineSimulationQueryCapability } from '../../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../../simulation/protocol.ts'
@@ -12,7 +12,7 @@ export type GridRuntimes = ReadonlyMap<string, GridRuntimeInstance>
 export interface ElectricGridQuery {
   readonly capability: SimulationCapability
   /** The answer, or a Promise of it from a query that finishes on worker threads; `recording` is the Run's selection for this Pack. */
-  readonly answer: (rawInput: unknown, grids: GridRuntimes, recording: ScenarioRecordingSelection | undefined) => unknown
+  readonly answer: (rawInput: unknown, grids: GridRuntimes, recording: SceneRecordingSelection | undefined) => unknown
 }
 
 export const assetKindSchema = z.enum(['bus', 'branch', 'generator', 'load', 'storage', 'hvdc'])

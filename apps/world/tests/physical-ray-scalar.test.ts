@@ -6,7 +6,7 @@ import { visitPhysicalSpatialRay as priorVisit } from './fixtures/physical-layou
 import { pickPhysicalMesh, type PhysicalPickEntry } from '../src/ui/map/physical-scene/picking.ts'
 import { pickPhysicalMesh as priorPick } from './fixtures/physical-layout/picking-before-scalar.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
@@ -79,10 +79,10 @@ const camera = (bounds: { min: Vector3; max: Vector3 }, bearing: number, pitch: 
 }
 
 test('current floor/camera/offset cases retain exact source winners and world hit positions', async () => {
-  const scenario = await compileScene(builtinScene('halden-normal-operation'), [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() }), seen = new Set<string>()
+  const compiled = await compileScene(builtinScene('halden-normal-operation'), [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() }), seen = new Set<string>()
   let hits = 0
-  for (const object of scenario.initialObjects) {
-    const descriptor = describePhysicalLayoutScene(object, scenario.initialObjects)
+  for (const object of compiled.initialObjects) {
+    const descriptor = describePhysicalLayoutScene(object, compiled.initialObjects)
     if (!descriptor?.geometryKey || seen.has(descriptor.geometryKey)) continue
     seen.add(descriptor.geometryKey)
     const scene = await loadPhysicalLayoutScene(object)

@@ -4,13 +4,13 @@ import {
 } from './definition-start.ts'
 import { CAPACITY_TEXT } from './error-text.ts'
 import { fakeFetch, hostError, json } from './host-fetch-fake.test-support.ts'
-import { revision, scenario, startCapability, WS } from './workspace-page.test-support.ts'
+import { revision, scene, startCapability, WS } from './workspace-page.test-support.ts'
 
 const definitionsPath = `/api/workspaces/${WS}/definitions?moduleId=world`
 const capabilitiesPath = `/api/workspaces/${WS}/capabilities?moduleId=world`
-const invokePath = `/api/workspaces/${WS}/capabilities/world.scenario.start/invoke`
+const invokePath = `/api/workspaces/${WS}/capabilities/world.prepared-scene.start/invoke`
 const ready = [{ moduleId: 'world', status: 'ready' }]
-const target: StartTarget = { key: 'row:supply-run', workspaceId: WS, definition: { moduleId: 'world', type: 'world.scenario', id: 'supply-run' } }
+const target: StartTarget = { key: 'row:supply-run', workspaceId: WS, definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'supply-run' } }
 const runRef = { workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
 const otherWorkspace = '0b4b9a52-2f7e-4c1a-9d3e-00000000000b'
 const started = () => json({ result: {}, createdResources: [runRef] }, 201)
@@ -32,7 +32,7 @@ const fakeScheduler = () => {
   return { scheduler, advance, pending }
 }
 
-const catalogHost = (definitions = [scenario('supply-run', { currentRevisionId: revision('c') })], capabilities = [startCapability]) =>
+const catalogHost = (definitions = [scene('supply-run', { currentRevisionId: revision('c') })], capabilities = [startCapability]) =>
   fakeFetch()
     .on('GET', definitionsPath, json({ workspaceId: WS, modules: ready, definitions }))
     .on('GET', capabilitiesPath, json({ workspaceId: WS, modules: ready, capabilities }))
@@ -44,7 +44,7 @@ const moduleStart = (moduleId: string, type: string, result: Response) => {
   const host = fakeFetch()
     .on('GET', `/api/workspaces/${WS}/definitions?moduleId=${moduleId}`, json({
       workspaceId: WS, modules, definitions: [{
-        ...scenario('supply-run'),
+        ...scene('supply-run'),
         ref: { ...definition, workspaceId: WS },
         capabilityIds: [capability.id],
         primaryCapabilityId: capability.id,
@@ -64,14 +64,14 @@ const quietConsole = () => {
 
 describe('steps', () => {
   test('one step per real Host call, worded for the Module', () => {
-    expect(startSteps('world').map(step => step.label)).toEqual(['Checking the scenario', 'Starting the simulation', 'Opening'])
+    expect(startSteps('world').map(step => step.label)).toEqual(['Checking the scene', 'Starting the simulation', 'Opening'])
     expect(startSteps('agents').map(step => step.label)).toEqual(['Checking the definition', 'Creating the conversation', 'Opening'])
     expect(startStepStatus('world', 'starting')).toBe('Starting the simulation…')
   })
 
   test('one status sentence per step; the slow states replace it; nothing while idle or failed', () => {
     const busy = { phase: 'busy', key: 'k', moduleId: 'world', step: 'checking', slow: 'none' } as const
-    expect(startAnnouncement(busy)).toBe('Checking the scenario…')
+    expect(startAnnouncement(busy)).toBe('Checking the scene…')
     expect(startAnnouncement({ ...busy, slow: 'still' })).toBe(STILL_STARTING_TEXT)
     expect(startAnnouncement({ ...busy, slow: 'long' })).toBe(LONG_START_TEXT)
     expect(startAnnouncement({ phase: 'idle' })).toBe('')
@@ -79,7 +79,7 @@ describe('steps', () => {
   })
 })
 
-describe('starting a scenario from the Workspace page', () => {
+describe('starting a scene from the Workspace page', () => {
   quietConsole()
 
   test('re-reads the Definition, invokes its declared primary Capability with the current revision, and opens the Run', async () => {
@@ -92,7 +92,7 @@ describe('starting a scenario from the Workspace page', () => {
     expect(seen).toEqual(['checking', 'starting', 'opening'])
     expect(host.calls.map(call => `${call.method} ${call.path}`)).toEqual([`GET ${definitionsPath}`, `GET ${capabilitiesPath}`, `POST ${invokePath}`])
     expect(host.calls[2]?.body).toEqual({
-      definition: { workspaceId: WS, moduleId: 'world', type: 'world.scenario', id: 'supply-run', revisionId: revision('c') },
+      definition: { workspaceId: WS, moduleId: 'world', type: 'world.prepared-scene', id: 'supply-run', revisionId: revision('c') },
       input: {}, actor: { kind: 'human' },
     })
   })
@@ -190,7 +190,7 @@ describe('start failures are explicit', () => {
   test('a Definition gone from this Workspace', async () => {
     const runner = createStartRunner({ fetch: catalogHost([]).fetch })
     expect(await runner.start(target)).toBeNull()
-    expect(failed(runner)).toMatchObject({ key: 'row:supply-run', step: 'checking', text: 'This scenario is no longer in this Workspace.', action: 'check' })
+    expect(failed(runner)).toMatchObject({ key: 'row:supply-run', step: 'checking', text: 'This scene is no longer in this Workspace.', action: 'check' })
     await runner.start({ ...target, featured: true })
     expect(failed(runner).text).toBe('This demo is not available in this Workspace right now.')
   })
@@ -198,10 +198,10 @@ describe('start failures are explicit', () => {
   test('a missing or invalid primary Capability is an error, never a no-op', async () => {
     const missing = createStartRunner({ fetch: catalogHost(undefined, []).fetch })
     await missing.start(target)
-    expect(failed(missing)).toMatchObject({ text: 'This scenario cannot be started right now.', action: 'try-again' })
+    expect(failed(missing)).toMatchObject({ text: 'This scene cannot be started right now.', action: 'try-again' })
     const invalid = createStartRunner({ fetch: catalogHost(undefined, [{ ...startCapability, risk: 'destructive' }]).fetch })
     await invalid.start(target)
-    expect(failed(invalid).text).toBe('This scenario cannot be started right now.')
+    expect(failed(invalid).text).toBe('This scene cannot be started right now.')
   })
 
   test('a failed Module outcome in the catalogue', async () => {

@@ -9,7 +9,7 @@ import { createSimulationRunRegistry, type IdleRuntimeCloseTimer } from '../src/
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // One four-loop Plant at full power that holds there: the persistence
 // fixture (test-plant) without its operating-point overrides, which trip it
@@ -18,8 +18,8 @@ import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testS
 
 export const plantOperator: Actor = { id: 'actor:human:plant-operator' as ActorId, label: 'Plant operator', role: 'operator' }
 export const plantAgent: Actor = { id: 'actor:ai:plant-agent' as ActorId, label: 'Plant agent', role: 'ai_agent' }
-/** The Run itself, as its Scenario writes a boundary condition or a fault. */
-export const plantScenario: Actor = { id: 'actor:plant-scenario' as ActorId, label: 'Plant scenario', role: 'system' }
+/** The Run itself, as its scene writes a boundary condition or a fault. */
+export const plantScene: Actor = { id: 'actor:plant-scene' as ActorId, label: 'Plant scene', role: 'system' }
 
 /** The scene of it, with any more the plant sets. */
 export const steadyPlantScene = (id = 'test-plant-steady', set: Settings = {}): StoredScene => {
@@ -44,10 +44,10 @@ export interface SteadyPlantRun {
 
 export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer } = {}): Promise<SteadyPlantRun> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-steady-plant-'))
-  const authoring = testScenarioAuthoring()
+  const authoring = testSceneAuthoring()
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
-    runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
+    runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
   })
   // The fixture borrows the runtime for runTo, unit and invoke, not just one
@@ -62,11 +62,11 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
     finally { releaseLease?.() } // Setup can fail before any lease is acquired.
   }
   try {
-    const run = await registry.create({ scenarioId: steady.arranged.id })
+    const run = await registry.create({ preparedId: steady.arranged.id })
     releaseLease = registry.acquireLease(run.id, 'api')
     await run.setClock({ paused: true })
     const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
-    // Times count from the Scenario's start, so a reach is exact however long construction took.
+    // Times count from the scene's start, so a reach is exact however long construction took.
     const start = Date.parse(steady.arranged.conditions.date!)
     return {
       run,

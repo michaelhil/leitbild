@@ -4,7 +4,7 @@
  *   bun scripts/display-eval/report.ts --compare <old rows.jsonl>[,<old rows.jsonl>...] <new rows.jsonl>[,...]
  *
  * Several rows files of one side are runs of the same design (k > 1): a
- * scenario scores the majority of its runs and a tie needs a third run. */
+ * case scores the majority of its runs and a tie needs a third run. */
 import { mean, median, quantile, wilson, majority, pairedComparison, type Verdict } from './stats.ts'
 
 /** The fields of a probe row this report reads. */
@@ -42,7 +42,7 @@ export interface ProbeRow {
   readonly correctionRounds: number | null
   readonly operationCorrect?: boolean | null
   readonly directWriteAudit?: { readonly judged: boolean; readonly unasked: boolean | null }
-  /** A worry scenario's verdict (worry.ts); null when the reply was no answer. */
+  /** A worry case's verdict (worry.ts); null when the reply was no answer. */
   readonly worry?: { readonly pass: boolean } | null
   readonly requested?: { readonly displayed: boolean; readonly correct: boolean | null; readonly costUsd: number; readonly modelCalls: number | null; readonly wallMs: number }
 }
@@ -51,7 +51,7 @@ export interface ProbeRow {
 export const summariseOperationOutcomes = (rows: ReadonlyArray<Pick<ProbeRow, 'id' | 'operationCorrect'>>) => {
   const operated = rows.filter(row => row.operationCorrect !== undefined)
   return {
-    scenarios: operated.length,
+    cases: operated.length,
     correct: operated.filter(row => row.operationCorrect === true).length,
     judged: operated.filter(row => row.operationCorrect === true || row.operationCorrect === false).length,
     unqualified: operated.filter(row => row.operationCorrect === null).map(row => row.id),
@@ -64,7 +64,7 @@ const count = <T>(items: ReadonlyArray<T>, key: (item: T) => string): Record<str
 
 /** Gate metrics of one stage (plan v3.1 §5.5 G0 and the E0 brief). */
 export const summariseRows = (recorded: ReadonlyArray<ProbeRow>) => {
-  // A scenario whose fault the Plant refused never reached the agent: it is listed, not scored.
+  // A case whose fault the Plant refused never reached the agent: it is listed, not scored.
   const setupRefused = recorded.filter(row => row.answerType === 'setup-refused').map(row => row.id)
   const rows = recorded.filter(row => row.answerType !== 'setup-refused')
   const answered = rows.filter(row => row.answerType === 'chat')
@@ -79,7 +79,7 @@ export const summariseRows = (recorded: ReadonlyArray<ProbeRow>) => {
   const requested = rows.flatMap(row => row.requested === undefined ? [] : [row.requested])
   const worried = rows.filter(row => row.worry !== undefined)
   return {
-    scenarios: rows.length,
+    cases: rows.length,
     setupRefused,
     plantDirectWriteAudit: {
       judged: rows.filter(row => row.directWriteAudit?.judged === true).length,
@@ -95,8 +95,8 @@ export const summariseRows = (recorded: ReadonlyArray<ProbeRow>) => {
     mimicRecall: wilson(rows.filter(row => row.mimic === 'expected' && row.mimicShown).length, rows.filter(row => row.mimic === 'expected').length),
     unwantedMimics: wilson(rows.filter(row => row.mimic === 'avoid' && row.mimicShown).length, rows.filter(row => row.mimic === 'avoid').length),
     decisiveEvidence: {
-      // A display scenario passes when it showed a display and every P0 signal key is carried.
-      scenarios: wilson(decisiveRows.filter(row => row.decisivePass).length, decisiveRows.length),
+      // A display case passes when it showed a display and every P0 signal key is carried.
+      cases: wilson(decisiveRows.filter(row => row.decisivePass).length, decisiveRows.length),
       keys: wilson(signalResults.filter(result => result.hit === true).length, signalResults.length),
       carriedBy: count(signalResults.filter(result => result.hit === true), result => result.by ?? 'unknown'),
       status: 'AI-drafted, pending SME',
@@ -127,20 +127,20 @@ export const summariseRows = (recorded: ReadonlyArray<ProbeRow>) => {
       correct: wilson(requested.filter(entry => entry.correct === true).length, requested.filter(entry => entry.correct !== null).length),
     },
     operations: summariseOperationOutcomes(rows),
-    // G1 counts runs, not majorities: four scenarios × k=3 must pass at least 11 of 12 times. A reply that is no answer needs a re-run.
+    // G1 counts runs, not majorities: four cases × k=3 must pass at least 11 of 12 times. A reply that is no answer needs a re-run.
     ...(worried.length === 0 ? {} : { worry: { runs: worried.length, passed: worried.filter(row => row.worry?.pass === true).length, unanswered: worried.filter(row => row.worry === null).map(row => row.id) } }),
     flaky: rows.filter(row => row.flaky).map(row => ({ id: row.id, correct: row.correct, decisivePass: row.decisivePass })),
   }
 }
 
-/** Per-scenario verdicts over k runs: display decision (recall/restraint) and decisive evidence. */
+/** Per-case verdicts over k runs: display decision (recall/restraint) and decisive evidence. */
 export const verdicts = (runs: ReadonlyArray<ReadonlyArray<ProbeRow>>, field: 'correct' | 'decisivePass'): Map<string, Verdict> => {
   const byId = new Map<string, Array<boolean | null>>()
   for (const rows of runs) for (const row of rows) byId.set(row.id, [...(byId.get(row.id) ?? []), row[field]])
   return new Map([...byId].map(([id, outcomes]) => [id, majority(outcomes)]))
 }
 
-/** The paired comparison of plan §5.5, with pre-named flaky scenarios reported apart. */
+/** The paired comparison of plan §5.5, with pre-named flaky cases reported apart. */
 export const compareSides = (old: ReadonlyArray<ReadonlyArray<ProbeRow>>, candidate: ReadonlyArray<ReadonlyArray<ProbeRow>>) => {
   const flaky = new Set([...old, ...candidate].flat().filter(row => row.flaky).map(row => row.id))
   const split = (map: Map<string, Verdict>, keepFlaky: boolean) => new Map([...map].filter(([id]) => flaky.has(id) === keepFlaky))

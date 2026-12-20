@@ -1,6 +1,6 @@
 // The proof of the one form of a scene (packages/components/src/scene.ts): every prepared scene of Leitbild is a scene
 // without faults, World reads it only through the form, and the one writer writes it as its file holds it. That the 19
-// scenarios became these scenes without loss, and compile to the same beginning, was proved when they were written
+// scenes became these scenes without loss, and compile to the same beginning, was proved when they were written
 // (place 3, step 2).
 import { faults, things, writtenFaults, type Scene } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
@@ -11,7 +11,7 @@ import { formGiven } from '../src/core/scenes/components.ts'
 import { sceneFileText } from '../src/core/scenes/form.ts'
 import { sceneDigest, storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
-import { builtinScene, builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes, worldForm } from '../src/scenes/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { sceneOf } from './fixtures/scene.ts'
 

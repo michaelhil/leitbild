@@ -158,10 +158,10 @@ const membersOf = (plant: CompiledProcessPlant, group: string): number => {
   return known.get(group) ?? 0
 }
 
-// Who an actor id names, by the kind in it: an AI agent, the Run itself (its scenario timeline), or a person.
+// Who an actor id names, by the kind in it: an AI agent, the Run itself (its scene timeline), or a person.
 const actorKind = (actorId: string): NonNullable<AlertState['acknowledgedBy']> => {
   const kind = actorId.split(':')[1]
-  return kind === 'ai' ? 'ai' : kind === 'system' || kind === 'scenario-timeline' ? 'system' : 'person'
+  return kind === 'ai' ? 'ai' : kind === 'system' || kind === 'scene-timeline' ? 'system' : 'person'
 }
 
 /**

@@ -9,8 +9,8 @@ import { createPlanningStack } from './planning-stack.ts'
 const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../apps/planning/src/plan/fixtures/supply-run.case2.json', import.meta.url)).json())
 const stack = await createPlanningStack()
 afterAll(() => stack.close())
-// A person starts the Definition's World Scenario through Host's normal launch (A1); Planning never does.
-const runId = await stack.start('world.scenario', supplyRun.settings.scenario!.id, 'world.scenario.start')
+// A person starts the Definition's World scene through Host's normal launch (A1); Planning never does.
+const runId = await stack.start('world.prepared-scene', supplyRun.settings.prepared!.id, 'world.prepared-scene.start')
 
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
 const one = async (room: ReturnType<typeof stack.room>, call: Record<string, unknown>) => {

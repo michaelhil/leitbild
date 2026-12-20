@@ -5,7 +5,7 @@ import{physicalSourceFacts,parameters}from'../src/packs/physical-layout/native/d
 import{canonicalPhysicalJson,physicalLayoutDataSchema}from'../src/packs/physical-layout/model.ts'
 import{physicalSourceDependencyFailure}from'../src/packs/physical-layout/source-dependencies.ts'
 import{physicalLayoutDependencyFacts,physicalLayoutDependencyFailure}from'../src/packs/physical-layout/dependencies.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import{processPlantPack}from'../src/packs/process-plant/pack.ts'
 import{electricGridPack}from'../src/packs/electric-grid/pack.ts'

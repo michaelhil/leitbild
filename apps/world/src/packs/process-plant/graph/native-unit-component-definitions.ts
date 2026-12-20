@@ -149,7 +149,7 @@ export const nativeUnitComponentDefinitions: ReadonlyArray<ComponentDefinition> 
     resolveAdditionalVariables: observedVariables,
   }),
   defineComponent({
-    // The unit's port to a Grid (R4-GRID): the boundary it holds and the net power it exchanges. A Scenario
+    // The unit's port to a Grid (R4-GRID): the boundary it holds and the net power it exchanges. A scene
     // connection names it by `externalPortId`; its readings are the unit's own channels.
     kind: 'nativeGridBoundary' as ComponentKind,
     label: 'Grid boundary',

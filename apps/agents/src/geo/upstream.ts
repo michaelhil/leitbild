@@ -101,7 +101,7 @@ export interface PlaceMatch {
  * Resolve an arbitrary named place without requiring a registered geodata
  * category. This is deliberately separate from lookupNominatim(): category
  * lookup finds members of an authored geodata collection, while place search
- * grounds free-form locations such as a Scenario's map centre.
+ * grounds free-form locations such as a scene's map centre.
  */
 export const searchNominatimPlaces = async (
   query: string,

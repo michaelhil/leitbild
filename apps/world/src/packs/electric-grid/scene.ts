@@ -1,6 +1,6 @@
 import type { GeoJsonPoint, IsoTimestamp, OperationalObject, PackId } from '../../core/model/index.ts'
 import { geoPointFromLonLat, meters, objectIdSchema } from '../../core/model/index.ts'
-import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, PackScenarioItemSpec, PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackSceneExpansionContext, PackSceneItemContribution, PackSceneItemSpec, PackSceneSupport } from '../../core/packs/protocol.ts'
 import {
   gridAutomationSelectionSchema,
   gridModelSelectionSchema,
@@ -13,7 +13,7 @@ import { gridDefinitionSchema } from './config.ts'
 import { gridElectricalPortDefinitions } from './electrical-ports.ts'
 import { z } from 'zod'
 
-const electricGridScenarioItemSchema = z.object({
+const electricGridSceneItemSchema = z.object({
   pack: z.literal('electric-grid'),
   type: z.literal('grid'),
   id: objectIdSchema,
@@ -42,7 +42,7 @@ const gridItem = (thing: PackSceneThing): Record<string, unknown> => {
   }
 }
 
-const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
+const pointFromSpec = (spec: PackSceneItemSpec): GeoJsonPoint => {
   const location = spec.location
   if (!Array.isArray(location) || location.length !== 2 || typeof location[0] !== 'number' || typeof location[1] !== 'number') {
     throw new Error(`Grid ${spec.id} requires location [lon, lat]`)
@@ -50,7 +50,7 @@ const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
   return geoPointFromLonLat(location[0], location[1])
 }
 
-const expandGridObject = async (spec: PackScenarioItemSpec, at: IsoTimestamp): Promise<OperationalObject> => {
+const expandGridObject = async (spec: PackSceneItemSpec, at: IsoTimestamp): Promise<OperationalObject> => {
   const model = gridModelSelectionSchema.parse(spec.model)
   const operatingPoint = gridOperatingPointSelectionSchema.parse(spec.operatingPoint)
   const automation = gridAutomationSelectionSchema.parse(spec.automation)
@@ -91,10 +91,10 @@ const expandGridObject = async (spec: PackScenarioItemSpec, at: IsoTimestamp): P
 }
 
 /** A grid made from its item. */
-export const expandGridItem = async (spec: unknown, context: Pick<PackScenarioExpansionContext, 'at'>): Promise<PackScenarioItemContribution> =>
-  ({ objects: [await expandGridObject(electricGridScenarioItemSchema.parse(spec) as PackScenarioItemSpec, context.at)] })
+export const expandGridItem = async (spec: unknown, context: Pick<PackSceneExpansionContext, 'at'>): Promise<PackSceneItemContribution> =>
+  ({ objects: [await expandGridObject(electricGridSceneItemSchema.parse(spec) as PackSceneItemSpec, context.at)] })
 
-export const electricGridScenarioSupport: PackScenarioSupport = {
+export const electricGridSceneSupport: PackSceneSupport = {
   make: (thing, context) => expandGridItem({ ...gridItem(thing), pack: electricGridPackId }, context),
   // A grid is told by its id.
   act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { ...act.with, gridId: thing.id } } : undefined,

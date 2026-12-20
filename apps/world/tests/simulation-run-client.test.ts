@@ -47,8 +47,8 @@ describe('simulation run client', () => {
     await deleteSimulationRun('run-test' as SimulationRunId)
 
     expect(calls).toEqual([
-      `GET ${apiPrefix}/simulation-runs/run-test?scenario=declarations`,
-      `GET ${apiPrefix}/simulation-runs/run-test/snapshot?scenario=declarations`,
+      `GET ${apiPrefix}/simulation-runs/run-test?scene=declarations`,
+      `GET ${apiPrefix}/simulation-runs/run-test/snapshot?scene=declarations`,
       `DELETE ${apiPrefix}/simulation-runs/run-test`,
     ])
   })
@@ -130,7 +130,7 @@ describe('simulation run client', () => {
     await expect(readSimulationRunObject('run-test' as SimulationRunId, 'layout:one' as ObjectId)).rejects.toThrow()
   })
 
-  test('does not accept Scenario replacement on join or reset', async () => {
+  test('does not accept scene replacement on join or reset', async () => {
     const calls: Array<{ readonly path: string; readonly method: string; readonly body: string }> = []
     installFetch((input, init) => {
       calls.push({ path: String(input), method: init?.method ?? 'GET', body: String(init?.body ?? '') })
@@ -141,8 +141,8 @@ describe('simulation run client', () => {
     await resetSimulationRun('run-test' as SimulationRunId)
 
     expect(calls).toEqual([
-      { path: `${apiPrefix}/simulation-runs/run-test?scenario=declarations`, method: 'GET', body: '' },
-      { path: `${apiPrefix}/simulation-runs/run-test/reset?scenario=declarations`, method: 'POST', body: '' },
+      { path: `${apiPrefix}/simulation-runs/run-test?scene=declarations`, method: 'GET', body: '' },
+      { path: `${apiPrefix}/simulation-runs/run-test/reset?scene=declarations`, method: 'POST', body: '' },
     ])
   })
 

@@ -8,7 +8,7 @@ import { displayRunOf, handleDisplayRoute } from '../src/core/api/display-capabi
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { observationSchema } from '../src/core/observation/model.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
@@ -17,7 +17,7 @@ import type { VignetteSample, VignetteState, VignetteValue } from '../src/featur
 import { sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { decodeSample, encodeSample, type WireSample } from '../src/features/displays/compose/wire.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -126,9 +126,9 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
     })
-    runtime = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+    runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
     await runtime.setClock({ paused: true })
     const start = Date.parse(runtime.snapshot().clock!.currentTime)
     await runtime.runMaximumPace(new Date(start + 300_000).toISOString() as IsoTimestamp, { shouldStop: () => false })

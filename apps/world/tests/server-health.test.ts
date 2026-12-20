@@ -14,9 +14,9 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createSimulationRunRealtimeManager, type RealtimeEventBatchMessage, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
-import { createManualIdleTimer, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createManualIdleTimer, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { fixtureCommandIds, createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
 interface CapturedRealtimeClient {
   readonly events: SimulationRunEvent[]
@@ -68,7 +68,7 @@ const waitForMovingObjectEvent = async (
 describe('server health', () => {
   test('routes both regional and overview tiles through the artifact handler', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-map-routes-'))
-    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: [] })
+    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: [] })
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: dataDir } })
     try {
       for (const source of ['current', 'overview']) {
@@ -114,7 +114,7 @@ describe('server health', () => {
     await mkdir(uiDistPath)
     await Bun.write(join(uiDistPath, 'index.html'), 'app page')
     await Bun.write(join(uiDistPath, 'embed.html'), 'embed page')
-    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: [] })
+    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: [] })
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', uiDistPath, mapArtifacts: { rootDir: dataDir } })
     try {
       const workspaceId = newWorkspaceId()
@@ -129,13 +129,13 @@ describe('server health', () => {
   test('lets browsers keep content-addressed assets for good and revalidate the pages that name them', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-asset-cache-'))
     const uiDistPath = join(dataDir, 'ui')
-    await mkdir(join(uiDistPath, 'assets', 'world', 'scenario-previews'), { recursive: true })
+    await mkdir(join(uiDistPath, 'assets', 'world', 'scene-previews'), { recursive: true })
     await Bun.write(join(uiDistPath, 'index.html'), 'app page')
     await Bun.write(join(uiDistPath, 'embed.html'), 'embed page')
     await Bun.write(join(uiDistPath, 'assets', 'world', 'embed-Bq3x_9Zk.js'), 'chunk')
-    await Bun.write(join(uiDistPath, 'assets', 'world', 'scenario-previews', 'halden-960.04aeacb1.webp'), 'preview')
+    await Bun.write(join(uiDistPath, 'assets', 'world', 'scene-previews', 'halden-960.04aeacb1.webp'), 'preview')
     await Bun.write(join(uiDistPath, 'robots.txt'), 'robots')
-    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: [] })
+    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: [] })
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', uiDistPath, mapArtifacts: { rootDir: dataDir } })
     const cacheControl = async (path: string): Promise<string | null> => {
       const response = await fetch(`http://127.0.0.1:${server.port}${path}`)
@@ -145,7 +145,7 @@ describe('server health', () => {
     }
     try {
       const workspaceId = newWorkspaceId()
-      for (const path of ['/assets/world/embed-Bq3x_9Zk.js', '/assets/world/scenario-previews/halden-960.04aeacb1.webp']) {
+      for (const path of ['/assets/world/embed-Bq3x_9Zk.js', '/assets/world/scene-previews/halden-960.04aeacb1.webp']) {
         expect([path, await cacheControl(path)]).toEqual([path, 'public, max-age=31536000, immutable'])
       }
       for (const path of [`/workspaces/${workspaceId}/world/embed/process-plant.display`, `/workspaces/${workspaceId}/world/runs/run-1`, '/embed.html']) {
@@ -177,14 +177,14 @@ describe('server health', () => {
     const registry = createSimulationRunRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: [
         createFixturePackRuntimeAdapter(),
         createLocalWeatherPackRuntimeAdapter(),
       ],
     })
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    const runtime = await registry.create({ preparedId: 'test-response' })
     try {
       const details = await createHealthDetails({ registry, mapArtifacts: { rootDir: mapRoot } })
 
@@ -195,7 +195,7 @@ describe('server health', () => {
       expect(details.registry.simulationRuns).toContainEqual(expect.objectContaining({
         id: runtime.id,
         loaded: true,
-        objectCount: responseScenario.initialObjects.length,
+        objectCount: responseScene.initialObjects.length,
         snapshotSeq: runtime.snapshot().seq,
       }))
       expect(details.realtime.websocketClientCount).toBe(0)
@@ -216,8 +216,8 @@ describe('server health', () => {
     const registry = createSimulationRunRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: [
         createFixturePackRuntimeAdapter(),
         createLocalWeatherPackRuntimeAdapter(),
@@ -229,12 +229,12 @@ describe('server health', () => {
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
       sendReady: (targetClient, message) => {
-        targetClient.readyMessages.push(message.scenarioId ?? '')
+        targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
     let simulationRunId: SimulationRunId | undefined
     try {
-      const runtimeBeforeReset = await registry.create({ scenarioId: 'test-response' })
+      const runtimeBeforeReset = await registry.create({ preparedId: 'test-response' })
       simulationRunId = runtimeBeforeReset.id
       realtime.addClient(simulationRunId, client)
       expect(realtime.status().subscribedSimulationRunCount).toBe(1)
@@ -244,8 +244,8 @@ describe('server health', () => {
       const resetEvent = client.events.find(event => event.type === 'simulationRun.reset')
       expect(resetEvent).toMatchObject({
         type: 'simulationRun.reset',
-        previousScenarioId: 'test-response',
-        scenarioId: 'test-response',
+        previousPreparedId: 'test-response',
+        preparedId: 'test-response',
       })
       realtime.reconcile()
       expect(client.readyMessages.filter(id => id === 'test-response')).toHaveLength(2)
@@ -265,7 +265,7 @@ describe('server health', () => {
       const postResetEventMessages = client.eventMessages.filter(message =>
         !message.events.some(event => event.type === 'simulationRun.reset'),
       )
-      expect(postResetEventMessages.every(message => message.scenarioId === 'test-response')).toBe(true)
+      expect(postResetEventMessages.every(message => message.preparedId === 'test-response')).toBe(true)
       await registry.setExecution(simulationRunId, { playback: 'paused', pace: 'realtime' })
       realtime.removeClient(simulationRunId, client)
       expect(realtime.status().subscribedSimulationRunCount).toBe(0)
@@ -281,8 +281,8 @@ describe('server health', () => {
     const registry = createSimulationRunRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: [
         createFixturePackRuntimeAdapter(),
         createLocalWeatherPackRuntimeAdapter(),
@@ -295,12 +295,12 @@ describe('server health', () => {
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
       sendReady: (targetClient, message) => {
-        targetClient.readyMessages.push(message.scenarioId ?? '')
+        targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
     let simulationRunId: SimulationRunId | undefined
     try {
-      const runtime = await registry.create({ scenarioId: 'test-response' })
+      const runtime = await registry.create({ preparedId: 'test-response' })
       simulationRunId = runtime.id
       realtime.addClient(simulationRunId, firstClient)
       expect(firstClient.readyMessages).toEqual(['test-response'])
@@ -333,7 +333,7 @@ describe('server health', () => {
         return {
           objects: [],
           seq: snapshotSeq,
-          scenario: { scenarioId: 'scenario:realtime-cache' },
+          scene: { preparedId: 'scene:realtime-cache' },
         }
       },
       // A Run without roles: one batch for every connection.
@@ -395,8 +395,8 @@ describe('server health', () => {
     const registry = createSimulationRunRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       idleRuntimeCloseDelayMs: 5,
       idleRuntimeCloseTimer: idle.arm,
       runtimeAdapters: [
@@ -410,12 +410,12 @@ describe('server health', () => {
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
       sendReady: (targetClient, message) => {
-        targetClient.readyMessages.push(message.scenarioId ?? '')
+        targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
     let simulationRunId: SimulationRunId | undefined
     try {
-      const runtime = await registry.create({ scenarioId: 'test-response' })
+      const runtime = await registry.create({ preparedId: 'test-response' })
       simulationRunId = runtime.id
       realtime.addClient(simulationRunId, client)
       expect(registry.get(simulationRunId)).toBe(runtime)

@@ -7,13 +7,13 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { ViewRun } from '../src/features/displays/compose/view.ts'
 import { procedureTagDisplayPlan } from '../src/ui/procedures/procedure-tag-display.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { PROCEDURE_TAGS } from './display-parity/states.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -40,9 +40,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  const runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
+  const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   run = await displayRunOf(registry, runtime, person)
   const validated = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.procedure-tags.validate', input: { plantId, tags: PROCEDURE_TAGS.map(id => ({ id })) } })

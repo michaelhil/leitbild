@@ -30,7 +30,7 @@ import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import { runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
 import type { SimulationRunId } from '../src/core/model/index.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { referenceComputation, referenceQuietMs, threadCpuMs } from './cpu-cost.ts'
 import { corridorDefinition, parallelCircuitCorridorModel, steppedGrid } from './fixtures/grid-corridor.ts'
 import { gridDefinitionForModel } from './fixtures/synthetic-grid.ts'
@@ -406,11 +406,11 @@ describe('electric grid N-1 screening', () => {
   })
 
   test('the adapter awaits the asynchronous N-1 answers; every other query still answers synchronously', async () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'test-grid')!
+    const scene = scenes.find(candidate => candidate.id === 'test-grid')!
     const adapter = createLocalElectricGridPackRuntimeAdapter()
     const connection = await adapter.connect({
       simulationRunId: 'run-contingency-test' as SimulationRunId,
-      scenario: { scenarioId: scenario.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scenario.world, initialObjects: scenario.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
+      scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
     })
     try {
       // Output parsed by the published schema, as the Capability Broker does.

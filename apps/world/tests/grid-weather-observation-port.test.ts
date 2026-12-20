@@ -6,10 +6,10 @@ import { join } from 'node:path'
 import type { ActorId, ObjectId } from '../src/core/model/index.ts'
 import { recordingSeriesIdFor } from '../src/core/model/index.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // N2 and N5 end to end: the Grid and weather Packs declare and read through World's as-caller
-// observation port on real Scenarios (assembly checks their Capabilities; the port validates
+// observation port on real scenes (assembly checks their Capabilities; the port validates
 // every answer against the core shapes), with series from each Run's recording selection.
 const operator = { id: 'actor:observation-port-test' as ActorId, label: 'Observation port test', role: 'operator' as const }
 const cleanups: Array<() => Promise<void>> = []
@@ -17,8 +17,8 @@ afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await
 const registry = async (): Promise<SimulationRunRegistry> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-port-'))
   const created = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseTimer: createManualIdleTimer().arm,
+    dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseTimer: createManualIdleTimer().arm,
   })
   cleanups.push(async () => { await created.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   return created
@@ -26,7 +26,7 @@ const registry = async (): Promise<SimulationRunRegistry> => {
 
 describe('grid and weather observations through the Run\'s port', () => {
   test('the Grid of nordic-frequency-event declares and reads as the caller', async () => {
-    const run = await (await registry()).create({ scenarioId: 'nordic-frequency-event' })
+    const run = await (await registry()).create({ preparedId: 'nordic-frequency-event' })
     const port = run.observations(operator)
     const [declaration] = await port.declarations(['grid:norway' as ObjectId])
     if (declaration === undefined || 'refused' in declaration) throw new Error('the Grid declares nothing')
@@ -43,7 +43,7 @@ describe('grid and weather observations through the Run\'s port', () => {
   }, 120_000)
 
   test('the weather areas of test-response declare and read as the caller', async () => {
-    const run = await (await registry()).create({ scenarioId: 'test-response' })
+    const run = await (await registry()).create({ preparedId: 'test-response' })
     const port = run.observations(operator)
     const [area] = await port.declarations(['weather:oslo-moving-rain-band' as ObjectId])
     if (area === undefined || 'refused' in area) throw new Error('weather declares nothing')

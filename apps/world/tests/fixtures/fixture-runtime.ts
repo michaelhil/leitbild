@@ -19,7 +19,7 @@ import {
   type PackRuntimeRecordingBatch,
   type RecordingSeriesDescriptor,
   type RunViewer,
-  type ScenarioRecordingSelection,
+  type SceneRecordingSelection,
 } from '../../src/core/model/index.ts'
 import { defineObservationCapability, observationShapes, type ObservationDeclaration } from '../../src/core/observation/capabilities.ts'
 import type { Observation } from '../../src/core/observation/model.ts'
@@ -75,7 +75,7 @@ const stateOutput = z.object({
 const capabilities = [
   defineSimulationCommandCapability({
     id: fixtureCommandIds.createItem, title: 'Create fixture item',
-    description: 'Create a unit, site or task with the item schema Scenario authoring uses.',
+    description: 'Create a unit, site or task with the item schema scene authoring uses.',
     input: createItemInput, output: commandResultSchema, idempotent: false, schedulable: true,
     buildCommand: raw => ({ targetObjectIds: [], payload: createItemInput.parse(raw) }),
   }),
@@ -219,7 +219,7 @@ const refusal = (code: string, message: string): Error => new Error(`${code}: ${
 const inPicture = (object: { readonly audience?: OperationalObject['audience'] }, viewer: RunViewer | undefined): boolean =>
   viewer === undefined || audienceVisibleTo(object.audience, viewer.sees)
 
-const createRecorder = (selection: ScenarioRecordingSelection, startsAtMs: number) => {
+const createRecorder = (selection: SceneRecordingSelection, startsAtMs: number) => {
   const profile = fixtureRecordingProfiles.find(candidate => candidate.id === selection.profileId)
   if (!profile) throw new Error(`unknown fixture recording profile: ${selection.profileId}`)
   const described = new Set<string>()
@@ -252,13 +252,13 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
   connect: async config => {
     const runClock = config.runClock
     if (!runClock) throw new Error('The fixture runtime runs only on its Run clock')
-    const objects = new Map((config.initialObjects ?? config.scenario.initialObjects)
+    const objects = new Map((config.initialObjects ?? config.scene.initialObjects)
       .filter(object => object.packId === fixturePackId)
       .map(object => [object.id, validated(object)]))
     const objectById = (id: ObjectId): OperationalObject | undefined => objects.get(id) ?? config.objectById?.(id)
     const handlers = new Set<PackRuntimeEventHandler>()
-    const recorder = config.recording ? createRecorder(config.recording, Date.parse(config.scenario.world.startsAt)) : null
-    const authority = fixtureConfigSchema.parse(config.scenario.runtimeConfig).authority
+    const recorder = config.recording ? createRecorder(config.recording, Date.parse(config.scene.world.startsAt)) : null
+    const authority = fixtureConfigSchema.parse(config.scene.runtimeConfig).authority
     const store = config.runtimeStateStore
     const saved = await store?.load() ?? null
     if (config.initialObjects && store && saved === null) throw new Error('Fixture runtime checkpoint is missing on a restored Run')

@@ -111,7 +111,7 @@
   "guide": {
     "id": "guide:monitor",
     "title": "Read live evidence responsibly",
-    "description": "Live-time observation, not a fast-forward scenario. Source availability and validity are part of every conclusion.",
+    "description": "Live-time observation, not a fast-forward scene. Source availability and validity are part of every conclusion.",
     "startPaused": false,
     "steps": [
       {
@@ -177,7 +177,7 @@
       {
         "id": "live-clock",
         "title": "Continue in live time",
-        "instruction": "Follow source refreshes in wall time and keep original evidence links with your conclusions. This scenario does not support fast-forwarding external events.",
+        "instruction": "Follow source refreshes in wall time and keep original evidence links with your conclusions. This scene does not support fast-forwarding external events.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

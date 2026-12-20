@@ -2,7 +2,7 @@
 // the weather quantities in their core unit codes, a probe's recorded by the `probes` profile. The
 // severity ladder's rules are each quantity's advisory thresholds; no alert is raised from them.
 import { createHash } from 'node:crypto'
-import { recordingSeriesIdFor, type OperationalObject, type ScenarioRecordingSelection } from '../../../core/model/index.ts'
+import { recordingSeriesIdFor, type OperationalObject, type SceneRecordingSelection } from '../../../core/model/index.ts'
 import { defineObservationCapability, observationShapes, type ObservationDeclaration } from '../../../core/observation/capabilities.ts'
 import type { Observable } from '../../../core/observation/model.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
@@ -21,7 +21,7 @@ export const weatherObjectData = (objects: WeatherObjects, objectId: string): We
   return object === undefined ? rejectCapabilityTarget(`No weather probe or area ${objectId}; weather object ids are this Run's objects of the weather category.`) : weatherPackDataSchema.parse(object.packData)
 }
 
-export const declareWeather = (objectId: string, data: WeatherPackData, recording: ScenarioRecordingSelection | undefined): ObservationDeclaration => {
+export const declareWeather = (objectId: string, data: WeatherPackData, recording: SceneRecordingSelection | undefined): ObservationDeclaration => {
   const intervalMs = recording?.intervalMs ?? weatherRecordingProfiles.find(profile => profile.id === recording?.profileId)?.defaultIntervalMs
   const observables = weatherQuantities.map((quantity): Observable => ({
     ref: `${objectId}#${quantity.id}`, label: quantity.title, quantity: quantity.quantity, unit: quantity.unit, basis: 'model',
@@ -41,7 +41,7 @@ export const weatherObservationDeclarations = {
   capability: defineObservationCapability('declarations', {
     id: 'world.weather.observation.declarations', title: 'Declare weather observations', description: 'World-internal: the weather quantities a probe or area declares.',
   }),
-  answer: (rawInput: unknown, objects: WeatherObjects, recording: ScenarioRecordingSelection | undefined) => {
+  answer: (rawInput: unknown, objects: WeatherObjects, recording: SceneRecordingSelection | undefined) => {
     const input = observationShapes.declarations.input.parse(rawInput)
     return { declarations: input.objectIds.map(objectId => {
       const declaration = declareWeather(objectId, weatherObjectData(objects, objectId), recording)

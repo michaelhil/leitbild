@@ -3,7 +3,7 @@ import { priorityOrder } from '../src/packs/process-plant/ic/alarm-philosophy.ts
 import type { Observation } from '../src/core/observation/model.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { createSteadyPlantRun, plantOperator, plantScenario, type SteadyPlantRun } from './steady-plant-run.ts'
+import { createSteadyPlantRun, plantOperator, plantScene, type SteadyPlantRun } from './steady-plant-run.ts'
 
 guardPlantTests()
 
@@ -47,10 +47,10 @@ beforeAll(async () => {
   facts.undeclared = await port.read({ refs: [`${plant.plantId}#core.noSuchSignal`] })
   // The grid's frequency held at 48.8 Hz: the 30-minute underfrequency turbine trip runs down.
   const frequency = `${plant.plantId}#offsiteGrid.frequencyHz`
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'offsiteGrid.frequencyHz', value: 48.8 })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'offsiteGrid.frequencyHz', value: 48.8 })
   await plant.runTo(20_000)
   facts.underfrequency = await readAll()
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'offsiteGrid.frequencyHz', value: 50 })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'offsiteGrid.frequencyHz', value: 50 })
   await plant.runTo(25_000)
   facts.frequencyBack = (await port.read({ refs: [frequency] })).observations[0]
   // A loss of offsite power at 10:00:25 trips the unit.
@@ -59,10 +59,10 @@ beforeAll(async () => {
   facts.leadTripped = await lead()
   facts.tripped = await readAll()
   facts.alerts = plant.unit().alerts
-  // MSIV A stuck open by a fault, then commanded shut by the Scenario: it does not follow.
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.positionFailureActive', value: true })
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.failedPositionFraction', value: 1 })
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.positionFraction', value: 0 })
+  // MSIV A stuck open by a fault, then commanded shut by the scene: it does not follow.
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.positionFailureActive', value: true })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.failedPositionFraction', value: 1 })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'mainSteamIsolationValveA.positionFraction', value: 0 })
   await plant.runTo(120_000)
   facts.stuck = (await port.read({ refs: [`${plant.plantId}#mainSteamIsolationValveA.state`] })).observations[0]
   // A second unit: the turbine tripped at 10:00:10, read a minute on (the eval lane's spot check on Unit 2).

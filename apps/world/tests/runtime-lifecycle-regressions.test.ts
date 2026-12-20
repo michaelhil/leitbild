@@ -6,7 +6,7 @@ import type { PackRuntimeConnectionConfig } from '../src/simulation/protocol.ts'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
+import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { electricalPortsFromObject } from '../src/core/model/electrical.ts'
 import { testScene } from './fixtures/scene.ts'
@@ -34,11 +34,11 @@ test('Grid private-save then journal failure quarantines restore before reconnec
       handler(emission)
     }) }
   } }))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: adapters,
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters,
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   const errors = spyOn(console, 'error').mockImplementation(() => {})
   try {
-    const run = await registry.create({ scenarioId: 'test-grid' })
+    const run = await registry.create({ preparedId: 'test-grid' })
     await run.setClock({ paused: true })
     runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now')
     const actor = { id: 'actor:grid-failure' as never, role: 'operator' as const, label: 'Operator' }
@@ -67,9 +67,9 @@ test('Grid private-save then journal failure quarantines restore before reconnec
 
 test('shutdown waits for healthy sibling checkpoints before reporting a failed Run close', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-shutdown-drain-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
-  const first = await registry.create({ scenarioId: 'test-response' })
-  const second = await registry.create({ scenarioId: 'test-response' })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const first = await registry.create({ preparedId: 'test-response' })
+  const second = await registry.create({ preparedId: 'test-response' })
   const gate = deferred(), entered = deferred()
   const originalClose = second.close
   const failure = spyOn(first, 'close').mockRejectedValue(new Error('Checkpoint failure'))
@@ -94,9 +94,9 @@ test('shutdown waits for healthy sibling checkpoints before reporting a failed R
 
 test('damaged optional history does not prevent checkpoint restore or masquerade as empty history', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'run-unavailable-history-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   try {
-    const run = await registry.create({ scenarioId: 'test-response' })
+    const run = await registry.create({ preparedId: 'test-response' })
     const objectIds = run.snapshot().objects.map(object => object.id)
     await registry.close(run.id)
     const path = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now', 'history.sqlite')
@@ -123,9 +123,9 @@ test('regression: deleting during cold load does not resurrect a deleted Run', a
     if (delay) { entered.resolve(); await gate.promise }
     return connection
   }}))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters, sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   try {
-    const first = await registry.create({ scenarioId: 'test-response' })
+    const first = await registry.create({ preparedId: 'test-response' })
     await registry.close(first.id)
     delay = true
     const loading = registry.load(first.id)
@@ -143,15 +143,15 @@ test('regression: deleting during cold load does not resurrect a deleted Run', a
 test('regression: failed initial snapshot closes successful Pack connections', async () => {
   let closes = 0
   const hub = createRuntimeHub([{ id:'audit',version:'1.0.0',packId:'audit',clock:'simulation',capabilities:[],connect:async()=>({getSnapshot:async()=>{throw new Error('snapshot failure')},close:async()=>{closes++}} as never) }])
-  await expect(hub.connect({ simulationRunId:'run-audit' as never,scenario:{scenarioId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
+  await expect(hub.connect({ simulationRunId:'run-audit' as never,scene:{preparedId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
   expect(closes).toBe(1)
 })
 
 test('regression: pause longer than peer TTL preserves electrical connection on resume', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'audit-paused-grid-'))
-  const registry = createSimulationRunRegistry({ dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
+  const registry = createSimulationRunRegistry({ dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
   try {
-    const run = await registry.create({scenarioId:'halden-normal-operation'})
+    const run = await registry.create({preparedId:'halden-normal-operation'})
     await run.setClock({paused:false}) // The guided Definition deliberately starts paused; this regression needs advancing peers.
     // Each Pack tick commits events and exchanges connection states; a loaded machine delays ticks, so wait for them.
     const ticked = (label: string, afterSeq: number) => waitForCondition(label, () => run.snapshot().seq > afterSeq, { timeoutMs: 20_000 })
@@ -175,9 +175,9 @@ test('regression: pause longer than peer TTL preserves electrical connection on 
 test('regression: API-only run lifetime honors idle policy and recent access', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'audit-run-leases-'))
   const idle = createManualIdleTimer()
-  const registry = createSimulationRunRegistry({dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
+  const registry = createSimulationRunRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
   try {
-    const run=await registry.create({scenarioId:'test-response'})
+    const run=await registry.create({preparedId:'test-response'})
     await idle.advance(80)
     const stillLoadedWithoutLeases=registry.get(run.id)!==undefined
     await registry.load(run.id)
@@ -197,7 +197,7 @@ test('regression: unrelated observation does not clear health during a persisten
     getSnapshot:async()=>({simulationRunId:config.simulationRunId,objects:[],capturedAt:'2026-09-02T00:00:00.000Z'}),
     subscribe:()=>()=>{},close:async()=>{},observeCommittedEvents:async()=>{},setClock:async()=>{},invokeQuery:async()=>{throw new Error('solver permanently stopped')},
   })}
-  const hub = await createRuntimeHub([adapter as never]).connect({simulationRunId:'audit-health' as never,scenario:{scenarioId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}}})
+  const hub = await createRuntimeHub([adapter as never]).connect({simulationRunId:'audit-health' as never,scene:{preparedId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}}})
   try {
     await expect(hub.invokeQuery({ capabilityId:'world.audit.status',input:{}})).rejects.toThrow('solver permanently stopped')
     expect(hub.health?.()[0]?.state).toBe('degraded')
@@ -209,7 +209,7 @@ test('regression: unrelated observation does not clear health during a persisten
 
 test('boundary: Save still rejects a separate unfinished event after another event is fixed',async()=>{
   const dataDir=await mkdtemp(join(tmpdir(),'audit-editor-'))
-  const registry=createSimulationRunRegistry({dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver()})
+  const registry=createSimulationRunRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
   try {
     const {arranged,told}=givenSceneOf(testScene('test-response'))
     const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'task:bravo',priority:'high'}}]}
@@ -222,9 +222,9 @@ test('boundary: Save still rejects a separate unfinished event after another eve
 test('request and explicit background ownership protect a Run until released', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'run-ownership-'))
   const idle = createManualIdleTimer()
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
   try {
-    const run = await registry.create({ scenarioId: 'test-response' })
+    const run = await registry.create({ preparedId: 'test-response' })
     const release = registry.acquireLease(run.id, 'api')
     await expect(registry.reset(run.id)).rejects.toThrow('active requests')
     await idle.advance(80)
@@ -240,7 +240,7 @@ test('request and explicit background ownership protect a Run until released', a
     await idle.advance(1)
     expect(registry.get(run.id)).toBeUndefined()
     // Deleting is explicit: it stops a Run under a request in flight instead of refusing.
-    const requested = await registry.create({ scenarioId: 'test-response' })
+    const requested = await registry.create({ preparedId: 'test-response' })
     const releaseRequested = registry.acquireLease(requested.id, 'api')
     expect(await registry.delete(requested.id)).toBe(true)
     releaseRequested()

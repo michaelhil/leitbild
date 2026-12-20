@@ -1,5 +1,5 @@
 import{test,expect}from'bun:test'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import{processPlantPack}from'../src/packs/process-plant/pack.ts'
 import{electricGridPack}from'../src/packs/electric-grid/pack.ts'

@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test'
-import { compiledScenarioSchema } from '../src/core/model/scenario.ts'
+import { compiledSceneSchema } from '../src/core/model/compiled-scene.ts'
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { Observation } from '../src/core/observation/model.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
 test('side-specific instructions require visible typed references and never enter the public compiled view', () => {
   const guide = guideDefinitionSchema.parse({ id: 'side-guide', title: 'Orientation', steps: [{ id: 'blue-unit', title: 'Your unit', instruction: 'Inspect the unit in your picture', effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] })
-  const scenario = { ...responseScenario, timeline: undefined,
+  const scene = { ...responseScene, timeline: undefined,
     sides: [{ id: 'blue', label: 'Blue', colour: '#112233' }, { id: 'red', label: 'Red', colour: '#445566' }],
     roles: [{ id: 'blue-role', label: 'Blue', class: 'operator', sees: ['blue'] }, { id: 'red-role', label: 'Red', class: 'operator', sees: ['red'] }],
-    initialObjects: responseScenario.initialObjects.map(object => ({ ...object, audience: object.id === 'unit:a12' ? ['blue'] : 'public' })), guide }
-  expect(compiledScenarioSchema.safeParse(scenario).success).toBe(false)
-  const scoped = { ...scenario, guide: { ...guide, steps: guide.steps.map(step => ({ ...step, roles: ['blue-role'] })) } }
-  expect(compiledScenarioSchema.safeParse(scoped).success).toBe(true)
-  expect(compiledScenarioSchema.safeParse({ ...scoped, guide: { ...guide, steps: guide.steps.map(step => ({ ...step, roles: ['red-role'] })) } }).success).toBe(false)
+    initialObjects: responseScene.initialObjects.map(object => ({ ...object, audience: object.id === 'unit:a12' ? ['blue'] : 'public' })), guide }
+  expect(compiledSceneSchema.safeParse(scene).success).toBe(false)
+  const scoped = { ...scene, guide: { ...guide, steps: guide.steps.map(step => ({ ...step, roles: ['blue-role'] })) } }
+  expect(compiledSceneSchema.safeParse(scoped).success).toBe(true)
+  expect(compiledSceneSchema.safeParse({ ...scoped, guide: { ...guide, steps: guide.steps.map(step => ({ ...step, roles: ['red-role'] })) } }).success).toBe(false)
 })
 
 test('guide numeric decisions use declared quantity, actual sample quality/time, and current access', async () => {

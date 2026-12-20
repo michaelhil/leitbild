@@ -29,10 +29,10 @@ export const startPlan = (start: {
   readonly grid?: Plan['inputs']['settings']['grid']
 }): { readonly plan: Plan; readonly changes: readonly ChangeRecord[] } => {
   const { definition, at, by } = start
-  // A plan made from a case Definition is not named like the World Scenario it links to, so the Workspace
+  // A plan made from a case Definition is not named like the World scene it links to, so the Workspace
   // never shows two cards with one title (walk 2, R2-9); the caller's own title edit still wins.
   const settings = definition.inputs.settings
-  const title = settings.scenario === undefined ? settings.title : `${settings.title}: plan`
+  const title = settings.prepared === undefined ? settings.title : `${settings.title}: plan`
   const inputs = planInputsSchema.parse({ ...structuredClone(definition.inputs), settings: { ...settings, title, run: null, grid: start.grid ?? settings.grid } })
   const outcome = start.edits.length === 0 ? { inputs, changes: [], weakens: [], drafts: [] } : applyEdits(inputs, start.edits, { now: at, by })
   requireAuthority(outcome.weakens, undefined, inputs)

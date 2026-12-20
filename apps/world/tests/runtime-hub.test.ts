@@ -119,8 +119,8 @@ const command = (kind: string): CommandEnvelope => ({
 
 const connectionConfig = (runtimeIds: ReadonlyArray<string>): PackRuntimeConnectionConfig => ({
   simulationRunId: 'run-test' as SimulationRunId,
-  scenario: {
-    scenarioId: 'scenario:test',
+  scene: {
+    preparedId: 'scene:test',
     runtimeIds,
     connections: [],
     world: { startsAt: '2026-01-01T00:00:00.000Z' as IsoTimestamp },
@@ -154,7 +154,7 @@ describe('createRuntimeHub', () => {
       observeInitialSnapshot: async objects => { observed = objects },
     }))
     const config = connectionConfig(['active.runtime'])
-    const connection = await createRuntimeHub([adapter]).connect({ ...config, scenario: { ...config.scenario, initialObjects: [initial] }, initialObjects: [restored] })
+    const connection = await createRuntimeHub([adapter]).connect({ ...config, scene: { ...config.scene, initialObjects: [initial] }, initialObjects: [restored] })
     try {
       expect(observed).toEqual([restored, runtimeObject])
       expect((await connection.getSnapshot()).objects).toEqual([restored, runtimeObject])
@@ -167,15 +167,15 @@ describe('createRuntimeHub', () => {
     } finally { await connection.close() }
   })
 
-  test('connects only scenario-declared runtimes', async () => {
+  test('connects only scene-declared runtimes', async () => {
     const active = createStubAdapter('active.runtime', 'active-pack', 'world.active.command')
     const inactive = createStubAdapter('inactive.runtime', 'inactive-pack', 'world.inactive.command')
     const hub = createRuntimeHub([active, inactive])
 
     const connection = await hub.connect({
       simulationRunId: 'run-test' as SimulationRunId,
-      scenario: {
-        scenarioId: 'scenario:test',
+      scene: {
+        preparedId: 'scene:test',
         runtimeIds: ['active.runtime'],
         connections: [],
         world: { startsAt: '2026-01-01T00:00:00.000Z' as IsoTimestamp },

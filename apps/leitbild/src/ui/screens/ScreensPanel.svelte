@@ -2,7 +2,7 @@
   // The Screens panel ("Screens…" in the Run bar's More menu), which is also
   // the screen picker for World's "Open on another screen…" (`placing`).
   // - It is the only writer of the stored setup: add, rename and remove a
-  //   screen, and what each shows for the scenario of the Run open here.
+  //   screen, and what each shows for the scene of the Run open here.
   // - Opening it calls the roll (a stamp in storage); each open screen window
   //   answers under its id, so a row can say whether its window is there.
   // - Open is one `window.open` per click, at the window's remembered
@@ -21,7 +21,7 @@
     type ScreenBounds, type ScreenContent, type ScreenSetup, type ScreenStore, type ScreenTarget, type ScreensRun, type Stored, type Written,
   } from './screen-setup.ts'
 
-  let { open = $bindable(false), placing = $bindable(null), store, run, runTitle, scenario, onchange }: {
+  let { open = $bindable(false), placing = $bindable(null), store, run, runTitle, scene, onchange }: {
     open: boolean
     /** The surface the World page asked to show on another screen: the panel then asks which one. */
     placing: WorkspaceSurface | null
@@ -29,8 +29,8 @@
     /** The Run open in this window. */
     run: ScreensRun
     runTitle: string
-    /** What a person calls the Run's scenario. */
-    scenario: string
+    /** What a person calls the Run's scene. */
+    scene: string
     /** The stored setup or target changed here, so the page reads them again. */
     onchange: () => void
   } = $props()
@@ -143,7 +143,7 @@
     said(store.call('identify', newStamp()), 'Every open screen window shows its letter for a few seconds.')
   }
 
-  // Placing stores the choice for this Run's scenario and points the screens at this Run, so that screen shows it now.
+  // Placing stores the choice for this Run's scene and points the screens at this Run, so that screen shows it now.
   const place = (onto: string | null): void => {
     if (view === null || placing === null || !targetWritable) return
     const added = onto === null ? addScreen(view) : null
@@ -226,8 +226,8 @@
             <figcaption>Where each screen window was when it last reported, and how big.</figcaption>
           </figure>
         {/if}
-        <h3 class="screens-heading">What each screen shows for {scenario}</h3>
-        {#if carried}<p class="screens-note">Nothing is stored for this scenario yet, so it starts from the last one set up. Only the map, the whole Run page and the Run dashboard carry over.</p>{/if}
+        <h3 class="screens-heading">What each screen shows for {scene}</h3>
+        {#if carried}<p class="screens-note">Nothing is stored for this scene yet, so it starts from the last one set up. Only the map, the whole Run page and the Run dashboard carry over.</p>{/if}
         {#if view.screens.length === 0}
           <p class="screens-note">No screens yet. Add one, then open its window and drag it to the display it belongs on.</p>
         {:else}
@@ -250,7 +250,7 @@
                 </div>
                 {#if removing === screen.id}
                   <div class="screens-confirm" role="group" aria-label={`Remove screen ${screen.id}`}>
-                    <span>Remove screen {screen.id} and what it shows in every scenario?</span>
+                    <span>Remove screen {screen.id} and what it shows in every scene?</span>
                     <button class="lb-btn lb-btn-sm lb-btn-danger" type="button" onclick={() => remove(screen.id)}>Remove</button>
                     <button class="lb-btn lb-btn-sm" type="button" onclick={() => { removing = null }}>Keep</button>
                   </div>

@@ -53,7 +53,7 @@ const edited = (change: (job: PlanInputs['jobs'][number]) => PlanInputs['jobs'][
 // (a) X2 as an estimate change: the CCW A seal 10 h -> 16 h. (b) X1 as a release edit: the spare Wed 08:00 local.
 const replanA = edited(job => job.key === 'CCWA-SEAL' ? { ...job, duration: { ...job.duration, value: 16 } } : job)
 // The Supply run (case2 v1.1) with the same recorded-facts TEST INPUTS as lane S's portability test: on-scene
-// 180 s for every truck, arrival seconds chosen for the test, payloads as configured in the Scenario.
+// 180 s for every truck, arrival seconds chosen for the test, payloads as configured in the scene.
 const arrivals: Record<string, number> = {
   'unit:truck-4/arrival-seconds/task:sports-hall-tank': 120, 'unit:truck-1/arrival-seconds/task:sports-hall-tank': 300,
   'unit:truck-3/arrival-seconds/task:field-kitchen': 240, 'unit:truck-4/arrival-seconds/task:field-kitchen': 200, 'unit:truck-1/arrival-seconds/task:field-kitchen': 360,

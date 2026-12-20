@@ -33,7 +33,7 @@ import {
   type GridOperatingPointV2,
 } from './schemas/grid-operating-point.ts'
 
-// The Grid definition loader. Only the runtime connect path and scenario expansion import it,
+// The Grid definition loader. Only the runtime connect path and scene expansion import it,
 // dynamically, so World startup neither reads model data nor compiles a model. Each Grid Model
 // v2 (composed for an addition) and Operating Point is read and validated once on first use;
 // each Model × Operating Point × overrides is mapped, indexed and digested once. Malformed data
@@ -359,7 +359,7 @@ const mergedByAsset = <Entry extends { readonly assetId: string }>(base: Readonl
   return [...kept, ...overrides.filter(entry => !present.has(entry.assetId))]
 }
 
-/** The Operating Point with a Scenario's overrides applied: scalars and per-area scales replace, per-asset entries replace by asset id. */
+/** The Operating Point with a scene's overrides applied: scalars and per-area scales replace, per-asset entries replace by asset id. */
 export const operatingPointWithOverrides = (operatingPoint: GridOperatingPointV2, overrides: GridOperatingPointOverrides): GridOperatingPointV2 => {
   const priceAreaDemandScale = overrides.priceAreaDemandScale === undefined
     ? operatingPoint.priceAreaDemandScale

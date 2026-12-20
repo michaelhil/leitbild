@@ -157,9 +157,9 @@ export const runPresentationOperation = async (kind: keyof typeof presentationIn
 
 // Every guidance entry loads the Run first. Reuse its validated immutable pin rather than rereading megabytes on each browser poll.
 const requireGuide = (call: GuidanceCall) => {
-  const scenario = call.registry.loadedCompiledScenario(call.runId)
-  if (scenario.guide === undefined) throw guideFailure('guide_not_available', 'No guide is pinned in this Run', 404)
-  return { guide: scenario.guide, startsAt: scenario.world.startsAt }
+  const scene = call.registry.loadedCompiledScene(call.runId)
+  if (scene.guide === undefined) throw guideFailure('guide_not_available', 'No guide is pinned in this Run', 404)
+  return { guide: scene.guide, startsAt: scene.world.startsAt }
 }
 
 const readPrompt = async (call: GuidanceCall, attempt: GuideAttempt): Promise<{ status: 'pending' | 'responded' | 'unavailable'; reason: string; evidence?: PresentationPromptEvidence }> => {

@@ -8,7 +8,7 @@ export const physicalLayoutPackView = {
   descriptor: createWorldPackDescriptor({
     id: physicalLayoutPackId, version: '1.0.0', name: 'Physical Layout',
     description: 'Revision-pinned spaces, architecture and physical equipment correspondence; no duplicate process state or physics runtime.',
-    contributions: ['scenario', 'knowledge', 'presentation'],
+    contributions: ['scene', 'knowledge', 'presentation'],
   }),
   presentation: {
     categories: [{ id: 'physical-layouts', label: 'Physical layouts', emptyLabel: 'No physical layouts', matches: object => object.packId === physicalLayoutPackId, rail: false }],

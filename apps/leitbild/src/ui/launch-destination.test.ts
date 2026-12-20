@@ -19,7 +19,7 @@ describe('launch destination', () => {
   })
 
   test('ignores unrelated created resources and encodes identities', () => {
-    expect(launchDestination('ws', [{ moduleId: 'world', type: 'world.scenario', id: 's' }])).toBe('/workspaces/ws')
+    expect(launchDestination('ws', [{ moduleId: 'world', type: 'world.prepared-scene', id: 's' }])).toBe('/workspaces/ws')
     expect(workspacePath('a/b c')).toBe('/workspaces/a%2Fb%20c')
     expect(new URL(workspaceUrl('ws', { agents: 'room/id & test' }), 'https://leitbild.app').searchParams.get('agents')).toBe('room/id & test')
   })

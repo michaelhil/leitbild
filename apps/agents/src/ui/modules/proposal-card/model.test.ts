@@ -64,7 +64,7 @@ describe('an answer\'s proposal card', () => {
     expect(actorWords('actor:operator')).toBe('an operator')
     expect(actorWords('actor:ai:agent-7')).toBe('an AI agent')
     expect(actorWords('actor:system')).toBe('the Run')
-    expect(actorWords('actor:scenario-timeline:t1')).toBe('the Run')
+    expect(actorWords('actor:scene-timeline:t1')).toBe('the Run')
   })
 
   test('the window\'s operator approves as "an operator", and the item reads by its label', () => {

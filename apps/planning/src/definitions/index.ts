@@ -15,8 +15,8 @@ export { maintenanceDemoDefinitionId }
 export const guidedPlanDefinitionIds = new Set([maintenanceDemoDefinitionId])
 
 export const planDefinitionType = 'planning.plan-definition'
-/** World's Scenario Definition type: a guided plan Definition is about the Scenario its settings name. */
-const worldScenarioDefinitionType = 'world.scenario'
+/** World's scene Definition type: a guided plan Definition is about the scene its settings name. */
+const worldSceneDefinitionType = 'world.prepared-scene'
 
 export interface PlanDefinition {
   readonly id: string
@@ -51,11 +51,11 @@ export const bundledPlanDefinitions: readonly PlanDefinition[] = [blank, mainten
 
 export const createPlanDefinitions = (definitions: readonly PlanDefinition[] = bundledPlanDefinitions): PlanDefinitionsPort => ({ list: () => definitions })
 
-// Only a guided plan opens beside a Run of its Scenario, so only it is about that Scenario. The other
-// Definitions name a Scenario to start and link to nothing.
-const scenarioLinks = (workspaceId: WorkspaceId, definition: PlanDefinition) => {
-  const scenario = guidedPlanDefinitionIds.has(definition.id) ? definition.inputs.settings.scenario : undefined
-  return scenario === undefined ? {} : { links: [{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: worldScenarioDefinitionType, id: scenario.id } }] }
+// Only a guided plan opens beside a Run of its scene, so only it is about that scene. The other
+// Definitions name a scene to start and link to nothing.
+const sceneLinks = (workspaceId: WorkspaceId, definition: PlanDefinition) => {
+  const scene = guidedPlanDefinitionIds.has(definition.id) ? definition.inputs.settings.prepared : undefined
+  return scene === undefined ? {} : { links: [{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: worldSceneDefinitionType, id: scene.id } }] }
 }
 
 export const definitionDescriptors = (workspaceId: WorkspaceId, definitions: PlanDefinitionsPort, capabilityIds: readonly string[]): ModuleDefinitionDescriptor[] =>
@@ -67,5 +67,5 @@ export const definitionDescriptors = (workspaceId: WorkspaceId, definitions: Pla
     currentRevisionId: definition.revisionId,
     capabilityIds: [...capabilityIds],
     ...(guidedPlanDefinitionIds.has(definition.id) ? {} : { primaryCapabilityId: 'planning.plan.create' }),
-    ...scenarioLinks(workspaceId, definition),
+    ...sceneLinks(workspaceId, definition),
   })) }).definitions

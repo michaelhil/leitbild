@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idSchema } from './ids.ts'
-import type { RoleSees, ScenarioSide } from './roles.ts'
+import type { RoleSees, SceneSide } from './roles.ts'
 
 /**
  * Whose picture holds an object in a Run that declares sides: every side
@@ -53,7 +53,7 @@ export interface AudienceIssue {
 export const sidedObjectAudienceIssue = (
   object: { readonly id: string; readonly packId: string; readonly audience?: ObjectAudience | undefined },
   previous: { readonly audience?: ObjectAudience | undefined } | undefined,
-  sides: ReadonlyArray<ScenarioSide>,
+  sides: ReadonlyArray<SceneSide>,
 ): AudienceIssue | null => {
   const issue = (code: AudienceRefusalCode, message: string): AudienceIssue => ({ code, message: `${code}: ${message}`, objectId: object.id })
   if (object.audience === undefined) {

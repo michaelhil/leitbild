@@ -26,7 +26,7 @@ export const LONG_START_MS = 30_000
 
 /** The real steps, one per Host call, worded for what the Module starts. */
 export const startSteps = (moduleId: string): ReadonlyArray<StartStep> => [
-  { id: 'checking', label: moduleId === 'world' ? 'Checking the scenario' : 'Checking the definition' },
+  { id: 'checking', label: moduleId === 'world' ? 'Checking the scene' : 'Checking the definition' },
   { id: 'starting', label: moduleId === 'world' ? 'Starting the simulation' : moduleId === 'agents' ? 'Creating the conversation' : moduleId === 'planning' ? 'Creating the plan' : 'Starting' },
   { id: 'opening', label: 'Opening' },
 ]
@@ -87,9 +87,9 @@ const isStartError = (error: unknown): error is StartError =>
 export const notAvailableText = (target: Pick<StartTarget, 'featured' | 'definition'>): string =>
   target.featured
     ? 'This demo is not available in this Workspace right now.'
-    : target.definition.moduleId === 'world' ? 'This scenario is no longer in this Workspace.' : 'This is no longer in this Workspace.'
+    : target.definition.moduleId === 'world' ? 'This scene is no longer in this Workspace.' : 'This is no longer in this Workspace.'
 export const cannotStartText = (target: Pick<StartTarget, 'definition'>): string =>
-  target.definition.moduleId === 'world' ? 'This scenario cannot be started right now.' : 'This cannot be started right now.'
+  target.definition.moduleId === 'world' ? 'This scene cannot be started right now.' : 'This cannot be started right now.'
 export const outcomeUnknownText = (target: Pick<StartTarget, 'definition'>): string =>
   target.definition.moduleId === 'world'
     ? 'The simulation may have started. Check Continue on this page before starting it again.'
@@ -166,7 +166,7 @@ export const createStartRunner = (ports: StartRunnerPorts): StartRunner => {
 
     signal.throwIfAborted()
     step(target, 'starting')
-    const requiredResource = descriptor.ref.type === 'world.scenario' ? 'world.simulation-run'
+    const requiredResource = descriptor.ref.type === 'world.prepared-scene' ? 'world.simulation-run'
       : descriptor.ref.type === 'agents.room-definition' ? 'agents.room'
         : descriptor.ref.type === 'planning.plan-definition' ? 'planning.plan' : undefined
     const receipt = await invokeDefinitionStart({

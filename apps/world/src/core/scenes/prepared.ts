@@ -5,17 +5,17 @@ import { definitionRevisionIdFor, type DefinitionRecord } from '@leitbild/module
 import { z } from 'zod'
 import { storedSceneSchema, type StoredScene } from './stored.ts'
 
-export const scenarioRevisionIdSchema = z.string()
+export const preparedRevisionIdSchema = z.string()
   .regex(/^revision-[a-f0-9]{32}$/)
-  .brand<'ScenarioRevisionId'>()
-export type ScenarioRevisionId = z.infer<typeof scenarioRevisionIdSchema>
+  .brand<'PreparedRevisionId'>()
+export type PreparedRevisionId = z.infer<typeof preparedRevisionIdSchema>
 
 /** A prepared scene's revision id: the digest of the scene as shipped. */
-export const preparedRevisionId = (scene: StoredScene): ScenarioRevisionId =>
-  scenarioRevisionIdSchema.parse(definitionRevisionIdFor(storedSceneSchema, scene))
+export const preparedRevisionId = (scene: StoredScene): PreparedRevisionId =>
+  preparedRevisionIdSchema.parse(definitionRevisionIdFor(storedSceneSchema, scene))
 
 export interface PreparedScene {
-  readonly id: ScenarioRevisionId
+  readonly id: PreparedRevisionId
   readonly definitionId: string
   /** The scene as shipped, a copy of its own. */
   readonly scene: StoredScene
@@ -23,7 +23,7 @@ export interface PreparedScene {
 
 export interface PreparedScenes {
   readonly list: () => ReadonlyArray<DefinitionRecord>
-  readonly current: (scenarioId: string) => PreparedScene | undefined
+  readonly current: (preparedId: string) => PreparedScene | undefined
 }
 
 export const createPreparedScenes = (shipped: ReadonlyArray<StoredScene>): PreparedScenes => {
@@ -41,8 +41,8 @@ export const createPreparedScenes = (shipped: ReadonlyArray<StoredScene>): Prepa
       currentRevisionId: id,
       revisionIds: [id],
     })),
-    current: scenarioId => {
-      const entry = prepared.get(scenarioId)
+    current: preparedId => {
+      const entry = prepared.get(preparedId)
       return entry === undefined ? undefined : { ...entry, scene: structuredClone(entry.scene) }
     },
   }

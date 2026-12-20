@@ -45,17 +45,17 @@ export const vignetteHeight = (rows: number): number => Math.min(EMBEDDED_VIEW_M
 const composedSchema = z.object({ view: embeddedViewPublicationSchema, card: displayCardSchema }).strict()
 
 /**
- * A loaded Run as the composer reads it, as this caller, for one request: its objects, Packs and clock, the Scenario
+ * A loaded Run as the composer reads it, as this caller, for one request: its objects, Packs and clock, the scene
  * connections the Run was loaded with (checked once at load, never re-read per call), and a port that reads each value
  * once for the request (requestPort).
  */
 export const displayRunOf = async (registry: SimulationRunRegistry, runtime: SimulationRunRuntime, actor: Actor): Promise<ViewRun> => {
-  // The Run and its Scenario are one load: after a reset or copy reload it, this runtime is not the one loaded.
+  // The Run and its scene are one load: after a reset or copy reload it, this runtime is not the one loaded.
   if (registry.get(runtime.id) !== runtime) throw Object.assign(new Error(`Simulation Run ${runtime.id} was reloaded; ask again`), { code: 'simulation_run_closed' })
   const snapshot = runtime.snapshot()
   return {
     objects: snapshot.objects, packs: runtime.packs(), port: requestPort(runtime.observations(actor)), clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) },
-    connections: registry.loadedCompiledScenario(runtime.id).connections,
+    connections: registry.loadedCompiledScene(runtime.id).connections,
     // The Historian's record, from one hold before `from`, so the value held into the window's start is drawn; with that
     // hold. Its rows only: a raw page's summaries would reach every retained sample of the series again (§5.8).
     series: (seriesId, from, to) => ({
@@ -211,7 +211,7 @@ export const displayCapabilities = (ports: {
   descriptor: {
     id: 'world.simulation-run.display.compose', moduleId: MODULE_ID, kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
     title: 'Compose a vignette',
-    description: 'Composes one live vignette for an answer from up to 6 subjects (exact refs from the Run context, objectId#tag-or-label, an object id for its lead values, a Scenario connection id, or {of: {category}} for things that come and go) and up to 4 views (trend, values, alerts, topology, map); no views gives each subject\'s World default. An alerts view with scope run shows every alert of the Run, each object\'s worst first as the Run context ranks them, and needs no subject. World draws it from what Packs declare; never pass numbers, limits, colours or coordinates. Returns the view and a card whose keyed items an answer cites as ⟦k1⟧. An unknown name is refused with the nearest names.',
+    description: 'Composes one live vignette for an answer from up to 6 subjects (exact refs from the Run context, objectId#tag-or-label, an object id for its lead values, a scene connection id, or {of: {category}} for things that come and go) and up to 4 views (trend, values, alerts, topology, map); no views gives each subject\'s World default. An alerts view with scope run shows every alert of the Run, each object\'s worst first as the Run context ranks them, and needs no subject. World draws it from what Packs declare; never pass numbers, limits, colours or coordinates. Returns the view and a card whose keyed items an answer cites as ⟦k1⟧. An unknown name is refused with the nearest names.',
     searchTerms: ['show display', 'vignette', 'compose display', 'show trend', 'show alarms', 'show on map'],
     risk: 'read', idempotent: true, publishes: ['embedded-view'],
     inputSchema: capabilityJsonSchema(displaySpecSchema), outputSchema: capabilityJsonSchema(composedSchema),

@@ -6,11 +6,11 @@ import { sceneFileText } from '../src/core/scenes/form.ts'
 import { worldPacks } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene,builtinScenes,discoverScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene,builtinScenes,discoverScenes } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
 
-describe('bundled scenario discovery', () => {
-  test('ships editable physical examples and one live Norway observation scenario', async () => {
+describe('bundled scene discovery', () => {
+  test('ships editable physical examples and one live Norway observation scene', async () => {
     expect(builtinScenes.map(scene => scene.arranged.id)).toEqual([
       'engineering-grid',
       'engineering-thermal',
@@ -44,7 +44,7 @@ describe('bundled scenario discovery', () => {
     expect(plugins('norway-situation-monitor')).toEqual(['situation-monitor'])
   })
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'leitbild-scenario-discovery-'))
+    const directory = await mkdtemp(join(tmpdir(), 'leitbild-scene-discovery-'))
     try {
       expect(discoverScenes(directory)).toEqual([])
       const file = (id: string) => sceneFileText(sceneWith(builtinScene('engineering-grid'), { id }))
@@ -52,7 +52,7 @@ describe('bundled scenario discovery', () => {
       await writeFile(join(directory, 'a.scene.json'), file('first'))
       expect(discoverScenes(directory).map(scene => scene.arranged.id)).toEqual(['first', 'last'])
       await writeFile(join(directory, 'duplicate.scene.json'), file('first'))
-      expect(() => discoverScenes(directory)).toThrow('duplicate bundled Scenario')
+      expect(() => discoverScenes(directory)).toThrow('duplicate bundled scene')
     } finally { await rm(directory, { recursive: true, force: true }) }
   })
 })

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends DeleteItem">
   // Confirm a delete of one or many things (Workspaces, simulations,
-  // scenarios): a native modal dialog that names what goes, starts on Cancel
+  // scenes): a native modal dialog that names what goes, starts on Cancel
   // and needs one click on the count-specific danger button. While it works
   // it says how far it got and cannot be closed; afterwards it closes on
   // success, or lists what failed and why, with "Try again" for just those.

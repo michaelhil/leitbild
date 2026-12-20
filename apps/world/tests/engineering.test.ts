@@ -5,14 +5,14 @@ import { join } from 'node:path'
 import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringInputBasis } from '@leitbild/contracts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { plantAt, sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
-import { givenSceneOf, compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
+import { givenSceneOf, compiledSceneDigest, type StoredScene } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -31,7 +31,7 @@ const coupled = sceneWith(research, {
   connections: { 'engineering-coupling': { by: 'electrical', a: { part: thermal.subjectId, port: 'grid-420kv' }, b: { part: 'grid:engineering-coupled', port: 'unit-1-420kv' } } },
 })
 const qualify = (basis: EngineeringInputBasis) => ({ profile: basis.profile, profileRevision: basis.profileRevision, subjectId: basis.subjectId,
-  frame: { epoch: basis.frame.epoch, scenarioDigest: basis.frame.scenarioDigest } })
+  frame: { epoch: basis.frame.epoch, compiledDigest: basis.frame.compiledDigest } })
 // Today's prepared scenes, one of them replaced by a changed copy when a test gives one, and the coupled fixture.
 const preparedWith = (changed?: StoredScene) => [...builtinScenes.map(scene => scene.arranged.id === changed?.arranged.id ? changed : scene), coupled]
 const setup = async (changed?: StoredScene) => {
@@ -39,14 +39,14 @@ const setup = async (changed?: StoredScene) => {
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing }), workspaceId = newWorkspaceId()
   const config = { dataDir, workspaceId, preparedScenes: preparedWith(changed),
     compileScene: (stored: StoredScene) => compileScene(stored, assembly.packs, { routing }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {} }
   const registry = createSimulationRunRegistry(config)
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   return { registry, config, dataDir }
 }
 test('named research fixtures capture finite owner quantities with original qualification, and refuse a procedure begun later and a reset', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const basis = await registry.engineering.capture(run.id, thermal)
   expect(basis.quantities.map(row => [row.id, row.quantity, row.unit, row.quality])).toEqual([
     ['TAVG', 'temperature', 'degC', 'good'], ['core.totalThermalPowerMw', 'power', 'MW', 'good'],
@@ -59,17 +59,17 @@ test('named research fixtures capture finite owner quantities with original qual
   begun.mockRestore()
   const reset = await registry.reset(run.id)
   expect((await registry.engineering.qualify(reset.id, qualify(basis))).allowed).toBe(false)
-  const grid = await registry.create({ scenarioId: 'engineering-grid' })
+  const grid = await registry.create({ preparedId: 'engineering-grid' })
   const gridBasis = await registry.engineering.capture(grid.id, { profile: 'grid-balance', subjectId: 'grid:engineering' })
   expect(gridBasis.quantities).toHaveLength(5)
   expect(gridBasis.quantities.every(row => row.quantity === 'power' && row.unit === 'MW' && Number.isFinite(row.value))).toBe(true)
-  const other = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
+  const other = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
   await expect(registry.engineering.capture(other.id, { ...thermal, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
 }, 120_000)
 
 test('a real coupled Plant/Grid clone is refused rather than silently dropping the Grid dependency', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: coupled.arranged.id })
-  expect(registry.loadedCompiledScenario(run.id).connections).toHaveLength(1)
+  const { registry } = await setup(), run = await registry.create({ preparedId: coupled.arranged.id })
+  expect(registry.loadedCompiledScene(run.id).connections).toHaveLength(1)
   expect(run.snapshot().objects.some(object => object.id === 'grid:engineering-coupled')).toBe(true)
   const full = await registry.captureContinuation(run.id, [])
   expect(full.began.engines).toHaveLength(2)
@@ -81,7 +81,7 @@ test('a real coupled Plant/Grid clone is refused rather than silently dropping t
 
 test('the maintenance profile captures only actual pump flows and keeps its admitted Plant scope', async () => {
   const { registry } = await setup()
-  const run = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
+  const run = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
   const selection = { profile: 'plant-maintenance' as const, subjectId: 'plant:maintenance' }
   const before = run.snapshot().seq
   const basis = await registry.engineering.capture(run.id, selection)
@@ -93,7 +93,7 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
   expect(await registry.engineering.qualify(run.id, qualify(basis))).toEqual({ allowed: true })
   await expect(registry.engineering.capture(run.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
   await expect(registry.engineering.capture(run.id, { ...selection, profile: 'plant-thermal' })).rejects.toThrow('shared engineering')
-  const trainA = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
+  const trainA = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
   await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
 }, 120_000)
 
@@ -103,11 +103,11 @@ test('maintenance capture admits the current Plant configuration independently o
     conditions: { ...source.arranged.conditions, date: '2026-11-18T08:00:00.000Z' }, opens: { ...source.arranged.opens!, zoom: 12 },
   }, { objectives: ['Inspect the same supported Plant'], guide: { ...guide, title: 'Another guide title', steps: guide.steps.map(step => ({ ...step, instruction: 'Presentation-only guidance.' })) } })
   const { registry, config } = await setup(presentation)
-  const run = await registry.create({ scenarioId: presentation.arranged.id })
+  const run = await registry.create({ preparedId: presentation.arranged.id })
   const selection = { profile: 'plant-maintenance' as const, subjectId: 'plant:maintenance' }
   const original = await registry.engineering.capture(run.id, selection)
   expect(original.frame.simulationAt).toBe('2026-11-18T08:00:00.000Z')
-  expect(original.frame.scenarioDigest).toBe(compiledScenarioDigest(registry.loadedCompiledScenario(run.id)))
+  expect(original.frame.compiledDigest).toBe(compiledSceneDigest(registry.loadedCompiledScene(run.id)))
   await registry.shutdown()
   // Restarted with the same prepared scenes: the retained Run keeps its clock and digest.
   const restored = createSimulationRunRegistry(config)
@@ -115,7 +115,7 @@ test('maintenance capture admits the current Plant configuration independently o
   const retained = await restored.engineering.capture(run.id, selection)
   expect(retained.quantities.map(row => row.value)).toEqual([350, 350])
   expect(retained.frame.simulationAt).toBe(original.frame.simulationAt)
-  expect(retained.frame.scenarioDigest).toBe(original.frame.scenarioDigest)
+  expect(retained.frame.compiledDigest).toBe(original.frame.compiledDigest)
   expect(retained.frame.epoch).toBe(original.frame.epoch)
   expect(givenSceneOf((await restored.storedScene(run.id))!)).toEqual(givenSceneOf(presentation))
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
@@ -123,10 +123,10 @@ test('maintenance capture admits the current Plant configuration independently o
   // With today's prepared scene, a new Run is another source.
   const later = createSimulationRunRegistry({ ...config, preparedScenes: preparedWith() })
   cleanups.push(() => later.shutdown())
-  const current = await later.create({ scenarioId: source.arranged.id })
+  const current = await later.create({ preparedId: source.arranged.id })
   const currentBasis = await later.engineering.capture(current.id, selection)
   expect(currentBasis.frame.simulationAt).toBe('2026-11-18T06:00:00.000Z')
-  expect(currentBasis.frame.scenarioDigest).not.toBe(original.frame.scenarioDigest)
+  expect(currentBasis.frame.compiledDigest).not.toBe(original.frame.compiledDigest)
   expect((await later.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
 }, 120_000)
 
@@ -139,20 +139,20 @@ test('maintenance admission refuses a changed timeline, extra objects or a plant
   ]
   for (const variant of changed) {
     const { registry } = await setup(variant)
-    const run = await registry.create({ scenarioId: variant.arranged.id })
+    const run = await registry.create({ preparedId: variant.arranged.id })
     await expect(registry.engineering.capture(run.id, { profile: 'plant-maintenance', subjectId: 'plant:maintenance' })).rejects.toThrow('shared engineering')
     await registry.shutdown()
   }
   for (const [id, profile, subjectId] of [['engineering-thermal', 'plant-thermal', 'plant:engineering-thermal'], ['engineering-grid', 'grid-balance', 'grid:engineering']] as const) {
     const { registry } = await setup(sceneWith(builtinScene(id), { about: 'A presentation change outside the exact profile' }))
-    const run = await registry.create({ scenarioId: id })
+    const run = await registry.create({ preparedId: id })
     await expect(registry.engineering.capture(run.id, { profile, subjectId })).rejects.toThrow('shared engineering')
     await registry.shutdown()
   }
 }, 120_000)
 
 test('active cancellation removes private runtimes; restart returns interrupted receipt for the original key and never resumes', async () => {
-  const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry, config, dataDir } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
     variant: { label: 'Trip at ten seconds', actions: [{ atSeconds: 10, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const first = await registry.engineering.submit(run.id, 'test', 'cancel', request)
@@ -187,7 +187,7 @@ test('active cancellation removes private runtimes; restart returns interrupted 
 }, 120_000)
 
 test('a comparison an older release saved is refused in words, and its Workspace still resets, arranges and deletes its scenes', async () => {
-  const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry, config, dataDir } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 1, sampleEverySeconds: 1, variant: { label: 'Trip', actions: [{ atSeconds: 0, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const { jobId } = await registry.engineering.submit(run.id, 'test', 'old', request)
   await registry.engineering.cancel(run.id, { jobId })
@@ -210,7 +210,7 @@ test('a comparison an older release saved is refused in words, and its Workspace
 }, 120_000)
 
 test('refused future owner action is recorded and cannot claim the requested horizon', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const first = await registry.engineering.submit(run.id, 'test', 'refused', { ...thermal, horizonSeconds: 3, sampleEverySeconds: 1,
     variant: { label: 'Refused instructor-only fault', actions: [{ atSeconds: 1, path: 'pressurizer.reliefValveFailureActive', value: true }] } })
   let result = first
@@ -225,7 +225,7 @@ test('refused future owner action is recorded and cannot claim the requested hor
 }, 120_000)
 
 test('expired keys retain no physics and cannot reexecute until the source epoch is deliberately reset', async () => {
-  const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry, config, dataDir } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 1, variant: { label: 'Trip', actions: [{ atSeconds: 0, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const first = await registry.engineering.submit(run.id, 'test', 'expired', request)
   await registry.engineering.cancel(run.id, { jobId: first.jobId })
@@ -249,7 +249,7 @@ test('expired keys retain no physics and cannot reexecute until the source epoch
 }, 120_000)
 
 test('a procedure begun later still permits safe cancellation; source reset/delete stop active and queued workers and remove deleted-source evidence', async () => {
-  const { registry, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry, dataDir } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
     variant: { label: 'Trip later', actions: [{ atSeconds: 100, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const first = await registry.engineering.submit(run.id, 'test', 'revoked', request)
@@ -275,7 +275,7 @@ test('a procedure begun later still permits safe cancellation; source reset/dele
 }, 120_000)
 
 test('real private worker reaches both cases, keeps source immutable, supports keyed retries, pinned replay and sample paging', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   // Capture off the initial acquisition phase. Both comparison cases deliberately
   // start a new observation grid at this actual reached origin.
   await run.runMaximumPace('2026-11-08T10:00:00.500Z' as never, { shouldStop: () => false })
@@ -322,7 +322,7 @@ test('real private worker reaches both cases, keeps source immutable, supports k
 }, 120_000)
 
 test('a worker the kernel kills, as it does when memory runs out, fails only its comparison; World runs the next one', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const { registry } = await setup(), run = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
     variant: { label: 'Trip at ten seconds', actions: [{ atSeconds: 10, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const first = await registry.engineering.submit(run.id, 'test', 'killed', request)

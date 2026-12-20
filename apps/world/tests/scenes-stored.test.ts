@@ -12,13 +12,13 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { fixtureCommandIds, fixturePackId } from './fixtures/fixture-pack.ts'
 import { testScene } from './fixtures/scene.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const folders: string[] = []
 afterEach(async () => { for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true }) })
 
 const registryIn = (dataDir: string, workspaceId: WorkspaceId, runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = createTestPackRuntimeAdapters()) =>
-  createSimulationRunRegistry({ dataDir, workspaceId, scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters })
+  createSimulationRunRegistry({ dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters })
 const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenes-stored-'))
   folders.push(dataDir)
@@ -42,7 +42,7 @@ const labelIn = (runtime: { readonly snapshot: () => { readonly objects: Readonl
 test('another as it stands begins at that moment, and Reset brings it back there, not to the beginning of the first', async () => {
   const { registry } = await setup()
   try {
-    const first = await registry.create({ scenarioId: 'test-response' })
+    const first = await registry.create({ preparedId: 'test-response' })
     await advanced(registry, first.id, 1)
     const moment = first.snapshot().clock!.currentTime
     const other = await registry.copy(first.id, {})
@@ -173,7 +173,7 @@ test('a now saved by an engine of another version begins again from its beginnin
 
 test('a plant saved with an earlier plant model begins again from its beginning, and says so', async () => {
   const { dataDir, workspaceId, registry } = await setup()
-  const made = await registry.create({ scenarioId: 'test-plant', paused: true })
+  const made = await registry.create({ preparedId: 'test-plant', paused: true })
   await advanced(registry, made.id, 0.1)
   await registry.shutdown()
   // The plant's model has changed since: its saved state names another model digest.

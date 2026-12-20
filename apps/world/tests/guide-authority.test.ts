@@ -11,11 +11,11 @@ import { createGuideAttempt } from '../src/core/guides/store.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
-import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
@@ -28,7 +28,7 @@ const setup = async () => {
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes, runtimeAdapters: assembly.runtimeAdapters,
     compileScene: stored => compileScene(stored, worldPacks, { routing }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const scene = givenSceneOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
     roles: { blue: { label: 'Blue learner', class: 'operator', sees: 'all' }, red: { label: 'Red learner', class: 'operator', sees: 'all' } },
@@ -88,7 +88,7 @@ test('resuming an active guide in a new document preserves its already applied c
 
 test('a guide read cannot return a now-hidden authored target after its asynchronous deciding observation is refused', async () => {
   const { registry, runtime, blueCall } = await setup()
-  const source = await registry.compiledScenarioForRun(runtime.id)
+  const source = await registry.compiledSceneForRun(runtime.id)
   const guide = guideDefinitionSchema.parse({ id: 'async-visibility', title: 'Current picture', steps: [{ id: 'observe', title: 'Observe', instruction: 'Inspect the referenced unit',
     effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }],
     completion: { kind: 'condition', condition: { kind: 'observation', ref: 'unit:truck-1#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } },
@@ -103,7 +103,7 @@ test('a guide read cannot return a now-hidden authored target after its asynchro
       read: async () => { allowed = false; return { observations: [{ ref: 'unit:truck-1#pressure', at: observedAt, clock: 'simulation', quality: 'good', value: 5 }], refused: [], unknown: [], leads: [] } },
     }),
   } as unknown as SimulationRunRuntime
-  const readingRegistry = { ...registry, load: async () => readRuntime, loadedCompiledScenario: () => ({ ...source, guide }),
+  const readingRegistry = { ...registry, load: async () => readRuntime, loadedCompiledScene: () => ({ ...source, guide }),
     guideFile: () => ({ read: async () => attempt, change: () => { throw new Error('A read never writes') } }),
   } as unknown as SimulationRunRegistry
   await expect(runGuideOperation('read', { attemptId: attempt.id }, { ...blueCall, registry: readingRegistry })).rejects.toMatchObject({ code: 'guide_step_unavailable' })

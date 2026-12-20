@@ -55,7 +55,7 @@
   import ScreensPanel from './screens/ScreensPanel.svelte'
   import { NOT_FOLLOWING_TEXT, screenAddress, screenShows, standbyText, type FollowTrigger, type ScreenShow, type StandbyReason } from './screens/screen-follow.ts'
   import {
-    browserScreenStore, createBoundsReporter, definitionKeyOf, offersShowOnScreens, scenarioTitle, screenOfAddress, screenStorageChange, showOnScreens, type ScreensRun,
+    browserScreenStore, createBoundsReporter, definitionKeyOf, offersShowOnScreens, sceneTitle, screenOfAddress, screenStorageChange, showOnScreens, type ScreensRun,
   } from './screens/screen-setup.ts'
 
   type Page = { readonly kind: 'workspace'; readonly id: string }
@@ -796,7 +796,7 @@
 
 {#if screenId !== null}
   <ScreenBadge id={screenId} name={screenName} identify={screenIdentify} notice={screenFollowing ? null : NOT_FOLLOWING_TEXT}
-    standby={shownStandby === null ? null : standbyText(shownStandby, definition => scenarioTitle(definition, definitions))} />
+    standby={shownStandby === null ? null : standbyText(shownStandby, definition => sceneTitle(definition, definitions))} />
 {:else if showingComposer && !workspace}
   <header class="workspace-bar"><div class="workspace-identity"><Wordmark href="/workspaces" tone="dark" label="Leitbild.ai home" /></div></header>
 {:else if showingComposer && workspace}
@@ -902,7 +902,7 @@
       {runRefusal} onOpenRun={runId => switchWorldRun(runId)} onShowSimulation={() => showRunView('simulation')} onOpenAddress={openAddressInPlace} {runAssistantAvailable} onOpenRunAssistant={openRunAssistant}
       onPlaceSurface={openScreensPanel} onError={message => { error = message }} bind:worldPane />
     {#if screenId === null && screensRun && selectedWorldResource}<ScreensPanel bind:open={screensPanelOpen} bind:placing={placingSurface} store={screens} run={screensRun}
-      runTitle={selectedWorldResource.title} scenario={scenarioTitle(screensRun.definition, definitions)} onchange={() => { screensStored = readScreens() }} />{/if}
+      runTitle={selectedWorldResource.title} scene={sceneTitle(screensRun.definition, definitions)} onchange={() => { screensStored = readScreens() }} />{/if}
     {#if peopleShown && people && peopleState?.chat}<PeopleChat session={people} chat={peopleState.chat} notice={peopleState.notice} outboxSaved={peopleState.outboxSaved} anchor={worldPane}
       focusRequest={chatFocusRequest} onClose={closePeopleChat} />{/if}
     {:else}
@@ -923,7 +923,7 @@
         <section class="own-scene" aria-labelledby="own-scene-heading">
           <div><h2 id="own-scene-heading">Make a scene of your own</h2><p>Describe the scene you want to the Assistant.</p></div>
           <AssistantLauncher label="Ask" disabled={assistantCapability === undefined} submit={openAssistant} />
-          <p class="copying">Starting a scenario gives you a scene of your own. To make another from it, open it and choose “Copy this Run” in its More menu.</p>
+          <p class="copying">Starting a scene gives you a scene of your own. To make another from it, open it and choose “Copy this Run” in its More menu.</p>
         </section>
       </div>
     {/if}

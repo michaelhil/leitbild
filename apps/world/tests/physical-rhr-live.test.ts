@@ -9,7 +9,7 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { actorIdSchema, objectIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
@@ -34,9 +34,9 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [scene],
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
-    const run = await registry.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
+    const run = await registry.create({ preparedId: scene.arranged.id }); await run.setClock({ paused: true })
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 })), design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
     if (design.profile !== 'drafting') throw Error('Expected current RHR drafting admission')
     expect(design.modelRequirement).toEqual({ modelRef: plant.modelRef, targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)) })

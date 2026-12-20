@@ -10,7 +10,7 @@ import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSc
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
 import { makeStubGateway, makeStubSetup, stubProviderConfig } from '../../../apps/agents/src/api/__fixtures__/stub-gateway.ts'
 import { createDeploymentRuntime } from '../../../apps/agents/src/core/deployment-runtime.ts'
@@ -114,8 +114,8 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     const worldRegistry = createWorldWorkspaceRuntimeRegistry({
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-      ...testScenarioAuthoring(),
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+      ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(),
       procedureSourceService: createProcedureSourceService({
         sources: [{ sourceId: 'guarded-fixture', label: 'Guarded workflow fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
@@ -256,8 +256,8 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       }))).result
     const { definitions } = await json<{ definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }> }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`))
-    const scenario = definitions.find(definition => definition.ref.type === 'world.scenario' && definition.ref.id === 'test-plant')!
-    const started = await invoke<{ id: string }>('world.scenario.start', { definition: { ...scenario.ref, revisionId: scenario.currentRevisionId }, input: {} })
+    const scene = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-plant')!
+    const started = await invoke<{ id: string }>('world.prepared-scene.start', { definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {} })
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const resource = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }

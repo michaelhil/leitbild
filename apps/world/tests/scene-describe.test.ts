@@ -10,7 +10,7 @@ import { UNREAD } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
 import { sceneFormWords, textsSchema } from '../src/core/scenes/form.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScenes, worldForm } from '../src/scenes/definitions.ts'
 
 type Word = { readonly holds?: string; readonly list?: boolean; readonly shape?: z.core.JSONSchema.JSONSchema; readonly description?: string }
 type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly needs?: readonly string[]; readonly unfinished?: string; readonly tells?: readonly string[] }

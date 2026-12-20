@@ -1,4 +1,4 @@
-import type { CompiledScenario,OperationalObject } from '../core/model/index.ts'
+import type { CompiledScene,OperationalObject } from '../core/model/index.ts'
 import type { PackPresentationDiagnosticsSnapshot } from '../core/packs/presentation-composer.ts'
 import type { MapPerformanceDiagnosticsSnapshot } from './map-runtime/map-performance-diagnostics.ts'
 import type { MapRuntimeDiagnosticsSnapshot } from './map-runtime/types.ts'
@@ -42,14 +42,14 @@ export interface InternalDiagnosticsStartupSnapshot {
 
 export interface InternalDiagnosticsSimulationRunSnapshot {
   readonly id: string | null
-  readonly expectedScenarioId: string | null
+  readonly expectedPreparedId: string | null
   readonly snapshotReady: boolean
   readonly realtimeAttached: boolean
   readonly mapReady: boolean
   readonly selectedControllerId: string | null
 }
 
-export interface InternalDiagnosticsScenarioSnapshot {
+export interface InternalDiagnosticsSceneSnapshot {
   readonly id: string | null
   readonly packs: ReadonlyArray<string>
   readonly objectCount: number
@@ -144,7 +144,7 @@ export interface InternalDiagnosticsSnapshot {
   readonly browser: InternalDiagnosticsBrowserSnapshot
   readonly startup: InternalDiagnosticsStartupSnapshot
   readonly simulationRun: InternalDiagnosticsSimulationRunSnapshot
-  readonly scenario: InternalDiagnosticsScenarioSnapshot
+  readonly scene: InternalDiagnosticsSceneSnapshot
   readonly presentation: PackPresentationDiagnosticsSnapshot
   readonly map: InternalDiagnosticsMapSnapshot
   readonly performance: InternalDiagnosticsPerformanceSnapshot
@@ -188,12 +188,12 @@ const objectCountsByPack = (
   return counts
 }
 
-export const scenarioDiagnosticsFor = (
-  scenario: CompiledScenario | null,
+export const sceneDiagnosticsFor = (
+  compiled: CompiledScene | null,
   objects: ReadonlyArray<OperationalObject>,
-): InternalDiagnosticsScenarioSnapshot => ({
-  id: scenario?.id ?? null,
-  packs: scenario?.packs ?? [],
+): InternalDiagnosticsSceneSnapshot => ({
+  id: compiled?.id ?? null,
+  packs: compiled?.packs ?? [],
   objectCount: objects.length,
   objectCountsByPack: objectCountsByPack(objects),
 })

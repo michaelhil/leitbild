@@ -9,7 +9,7 @@ import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { SHARED_SCREENS, type SharedScreensPolicy } from '../src/core/simulation-runs/shared-screens.ts'
 import { simulationRunIdSchema, type SimulationRunId } from '../src/core/model/index.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const base32 = 'abcdefghijklmnopqrstuvwxyz234567'
 let serial = 0
@@ -29,7 +29,7 @@ const withRegistry = async (
   const registry = createSimulationRunRegistry({
     ...(maxWorkspaceBytes === undefined ? {} : { storageBudget: createStorageBudget({ root: dataDir, maxWorkspaceBytes, minFreeBytes: 0, cacheMs: 0 }) }),
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     // Idle Runs stay loaded: the tests close them themselves.
     idleRuntimeCloseDelayMs: -1,
@@ -49,7 +49,7 @@ describe('ensuring an external Run', () => {
   test('concurrent ensures of one id give one Run, created with that id, playing', async () => {
     await withRegistry(async registry => {
       const id = externalId()
-      const states = await Promise.all(Array.from({ length: 5 }, () => registry.ensure(id, { scenarioId: 'test-response' })))
+      const states = await Promise.all(Array.from({ length: 5 }, () => registry.ensure(id, { preparedId: 'test-response' })))
       expect(states.filter(state => state === 'created')).toHaveLength(1)
       expect(states.filter(state => state === 'existing')).toHaveLength(4)
       // A join asks the Run's roles first, while it is still being built.
@@ -58,20 +58,20 @@ describe('ensuring an external Run', () => {
       expect(runtime.id).toBe(id)
       expect(runtime.snapshot().clock?.paused).toBe(false)
       expect((await registry.listKnown()).map(summary => summary.id)).toEqual([id])
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('existing')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('existing')
     })
   }, 120_000)
 
   test('a Run unloaded to disk is loaded, not recreated, and keeps its events', async () => {
     await withRegistry(async registry => {
       const id = externalId()
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('created')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('created')
       await joined(registry, id)
       const createdAt = (await registry.summary(id)).createdAt
       expect(createdAt).not.toBeNull()
       expect(await registry.close(id)).toBe(true)
       expect(registry.get(id)).toBeUndefined()
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('loaded')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('loaded')
       expect((await registry.summary(id)).createdAt).toBe(createdAt)
     })
   }, 120_000)
@@ -79,55 +79,55 @@ describe('ensuring an external Run', () => {
   test('a Run that needs recovery is deleted and made fresh; a failed one too', async () => {
     await withRegistry(async (registry, { dataDir }) => {
       const id = externalId()
-      await registry.ensure(id, { scenarioId: 'test-response' })
+      await registry.ensure(id, { preparedId: 'test-response' })
       await joined(registry, id)
       const createdAt = (await registry.summary(id)).createdAt
       await registry.close(id)
       await writeFile(join(dataDir, 'workspaces', RESERVED_WORKSPACE.id, 'world', 'scenes', id, 'now', 'snapshot.json.failed'), 'uncertain commit in a test')
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('recreated')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('recreated')
       await joined(registry, id)
       expect((await registry.summary(id)).createdAt).not.toBe(createdAt)
 
       const failed = await joined(registry, id)
       failed.failStop('a test stopped it')
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('recreated')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('recreated')
       expect((await joined(registry, id)).failure()).toBeNull()
     })
   }, 120_000)
 
-  test('a Run of another Scenario under the name is never replaced: the ensure is refused, loaded or stored', async () => {
+  test('a Run of another scene under the name is never replaced: the ensure is refused, loaded or stored', async () => {
     await withRegistry(async registry => {
       const id = externalId()
-      await registry.ensure(id, { scenarioId: 'test-response' })
+      await registry.ensure(id, { preparedId: 'test-response' })
       const running = await joined(registry, id)
-      const other = { scenarioId: 'test-grid' }
-      const refused = { code: 'shared_screens_other_scenario', message: 'Another simulation already runs under this name. Join it as it is, or start a new one.' }
+      const other = { preparedId: 'test-grid' }
+      const refused = { code: 'shared_screens_other_scene', message: 'Another simulation already runs under this name. Join it as it is, or start a new one.' }
       await expect(registry.ensure(id, other)).rejects.toMatchObject(refused)
       expect(registry.get(id)).toBe(running)
       expect(running.failure()).toBeNull()
       await registry.close(id)
       await expect(registry.ensure(id, other)).rejects.toMatchObject(refused)
-      expect((await registry.summary(id)).scenarioId).toBe('test-response')
-      // Asked for its own Scenario, it is loaded as it was.
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('loaded')
+      expect((await registry.summary(id)).preparedId).toBe('test-response')
+      // Asked for its own scene, it is loaded as it was.
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('loaded')
     })
   }, 120_000)
 
   test('a loaded Run is ensured from memory, without reading its files', async () => {
     await withRegistry(async (registry, { dataDir }) => {
       const id = externalId()
-      await registry.ensure(id, { scenarioId: 'test-response' })
+      await registry.ensure(id, { preparedId: 'test-response' })
       await joined(registry, id)
       // An unreadable stored scene would make the Run fresh, were it read.
       await writeFile(join(dataDir, 'workspaces', RESERVED_WORKSPACE.id, 'world', 'scenes', id, 'scene.json'), 'not json')
-      expect(await registry.ensure(id, { scenarioId: 'test-response' })).toBe('existing')
+      expect(await registry.ensure(id, { preparedId: 'test-response' })).toBe('existing')
       expect(registry.get(id)).toBeDefined()
     })
   }, 120_000)
 
   test('only an external Run of the shared-screens Workspace is ensured', async () => {
     await withRegistry(async registry => {
-      await expect(registry.ensure(simulationRunIdSchema.parse('run-ordinary'), { scenarioId: 'test-response' })).rejects.toThrow('Only an external Run')
+      await expect(registry.ensure(simulationRunIdSchema.parse('run-ordinary'), { preparedId: 'test-response' })).rejects.toThrow('Only an external Run')
     })
   })
 })
@@ -136,7 +136,7 @@ describe('the shared-screens policy', () => {
   test('Runs there play in real time only: no background execution, no maximum pace', async () => {
     await withRegistry(async registry => {
       const id = externalId()
-      await registry.ensure(id, { scenarioId: 'test-response' })
+      await registry.ensure(id, { preparedId: 'test-response' })
       await joined(registry, id)
       await expect(registry.setBackgroundExecution(id, true)).rejects.toMatchObject({ code: 'shared_screens_refused' })
       await expect(registry.setExecution(id, { playback: 'playing', pace: 'maximum' })).rejects.toMatchObject({ code: 'shared_screens_refused' })
@@ -147,7 +147,7 @@ describe('the shared-screens policy', () => {
 
   test('the sweep deletes external Runs not written for its lifetime, by file time, and keeps watched and recent ones', async () => {
     await withRegistry(async (registry, { dataDir }) => {
-      const request = { scenarioId: 'test-response' }
+      const request = { preparedId: 'test-response' }
       const [old, recent, watched] = [externalId(), externalId(), externalId()]
       for (const id of [old, recent, watched]) { await registry.ensure(id, request); await joined(registry, id) }
       await registry.close(old)
@@ -169,7 +169,7 @@ describe('the shared-screens policy', () => {
     // A creation reserves 16 MiB; the budget holds that and about one of the two 24 MiB Runs below.
     const mib = 1024 * 1024
     await withRegistry(async (registry, { dataDir }) => {
-      const request = { scenarioId: 'test-response' }
+      const request = { preparedId: 'test-response' }
       const runRoot = join(dataDir, 'workspaces', RESERVED_WORKSPACE.id, 'world', 'scenes')
       const [older, newer, next, last] = [externalId(), externalId(), externalId(), externalId()]
       for (const id of [older, newer]) {
@@ -199,8 +199,8 @@ describe('the shared-screens policy', () => {
 describe('the Runs a screen may join', () => {
   test('loaded external Runs of an item, with their state and connections, and nothing else; the route serves them to any site', async () => {
     await withRegistry(async registry => {
-      const request = { scenarioId: 'test-response' }
-      const items = [{ item: 'response', label: 'Response', scenarioId: 'test-response', views: [{ id: 'map', label: 'Map', surface: 'map:run' }] }]
+      const request = { preparedId: 'test-response' }
+      const items = [{ item: 'response', label: 'Response', preparedId: 'test-response', views: [{ id: 'map', label: 'Map', surface: 'map:run' }] }]
       expect(await joinableRuns(registry, items)).toEqual([])
       const [watched, held, paused] = [externalId(), externalId(), externalId()]
       for (const id of [watched, held, paused]) { await registry.ensure(id, request); await joined(registry, id) }
@@ -212,7 +212,7 @@ describe('the Runs a screen may join', () => {
         await new Promise(resolve => setTimeout(resolve, 5))
       }
       // A Leitbild operator's own Run is not one to join.
-      await registry.create({ scenarioId: 'test-response' })
+      await registry.create({ preparedId: 'test-response' })
       const name = (id: SimulationRunId) => id.slice('run-ext-'.length)
       const runs = await joinableRuns(registry, items)
       for (const run of runs) {

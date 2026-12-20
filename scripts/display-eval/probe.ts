@@ -1,16 +1,16 @@
 /** Evaluation of AI-composed operator displays on the LOCAL stack (plan v3.1
- * §6). Creates only its own Workspace and Runs. Each scenario declares its Run
- * (scenarios.ts ScenarioRun): the probe copies a paused Run of that Scenario,
+ * §6). Creates only its own Workspace and Runs. Each case declares its Run
+ * (cases.ts CaseRun): the probe copies a paused Run of that case,
  * invokes the setup steps on the copy, plays simulated time, asks a fresh
  * Assistant Room one question and records what it presented, what every model
  * call cost and why any correction round ran.
  *
  *   LEITBILD_PROBE_ORIGIN=http://127.0.0.1:<port> \
  *   bun scripts/display-eval/probe.ts <stage> <absolute-output-dir> --agents-log=<stack dir>/agents.log \
- *     [--set=dev|smoke|near-duplicate|all] [--scenarios=<absolute module path>#<export>] [--request-display] [scenario-id ...]
+ *     [--set=dev|smoke|near-duplicate|all] [--cases=<absolute module path>#<export>] [--request-display] [case-id ...]
  *
- * --set picks the repository scenarios (default dev); --scenarios runs the
- * scenarios a module outside the repository exports instead (the private
+ * --set picks the repository cases (default dev); --cases runs the
+ * cases a module outside the repository exports instead (the private
  * hold-out). --request-display asks for a display after every answer that
  * showed none, as the "Show display" action under an answer does.
  *
@@ -24,13 +24,13 @@
  * never runs against production. Model and upstream are pinned: every call's
  * model and OpenRouter upstream are checked against --model and --upstream
  * (defaults openai/gpt-6-sol and OpenAI) and a mismatch is recorded on the
- * scenario. The probe never reads credentials; costs come from the Agents
+ * case. The probe never reads credentials; costs come from the Agents
  * log's per-call usage.cost. Results are evidence for review, not fixtures.
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
-import { allScenarios, devScenarios, fixtureScene, loadScenarioModule, runRequests, smokeScenarios, type EvalScenario, type ScenarioRun } from './scenarios.ts'
+import { allCases, devCases, fixtureScene, loadCaseModule, runRequests, smokeCases, type EvalCase, type CaseRun } from './cases.ts'
 import { vignetteEvidenceOf, scoreKey, addedEvidenceUse, answerProse, type ComposeRecord, type KeyResult } from './decisive.ts'
 import { correctionsIn, type Correction } from './corrections.ts'
 import { callsBetween, logOffset, summariseCalls, type ModelCall } from './billing.ts'
@@ -39,7 +39,7 @@ import { operationChecks, readOnlyWriteAudit, type TurnOperation, type Operation
 import { worryVerdict } from './worry.ts'
 import { DASHBOARD_READ, DASHBOARD_UPDATE, heldOf, judgeDashboard, type DashboardHeld } from './dashboard-checks.ts'
 
-const usage = 'Usage: LEITBILD_PROBE_ORIGIN=http://127.0.0.1:<port> bun scripts/display-eval/probe.ts <stage> <absolute-output-dir> --agents-log=<path> [--set=dev|smoke|near-duplicate|all] [--scenarios=<abs module>#<export>] [--model=<id>] [--upstream=<name>] [--request-display] [scenario-id ...]'
+const usage = 'Usage: LEITBILD_PROBE_ORIGIN=http://127.0.0.1:<port> bun scripts/display-eval/probe.ts <stage> <absolute-output-dir> --agents-log=<path> [--set=dev|smoke|near-duplicate|all] [--cases=<abs module>#<export>] [--model=<id>] [--upstream=<name>] [--request-display] [case-id ...]'
 const [stage, directory, ...rest] = Bun.argv.slice(2)
 if (!stage || !/^[a-z0-9-]+$/.test(stage) || !directory || !isAbsolute(directory)) throw new Error(usage)
 const option = (name: string): string | undefined => rest.find(argument => argument.startsWith(`--${name}=`))?.slice(name.length + 3)
@@ -49,24 +49,24 @@ const pinnedModel = option('model') ?? 'openai/gpt-6-sol'
 const pinnedUpstream = option('upstream') ?? 'OpenAI'
 const requestDisplays = rest.includes('--request-display')
 const selected = rest.filter(argument => !argument.startsWith('--'))
-const external = option('scenarios')
-const pool: ReadonlyArray<EvalScenario> = external !== undefined
+const external = option('cases')
+const pool: ReadonlyArray<EvalCase> = external !== undefined
   ? await (async () => {
     const [path, exportName] = external.split('#')
-    if (!path || !isAbsolute(path) || !exportName) throw new Error(`--scenarios takes <absolute module path>#<export>. ${usage}`)
-    return loadScenarioModule(path, exportName)
+    if (!path || !isAbsolute(path) || !exportName) throw new Error(`--cases takes <absolute module path>#<export>. ${usage}`)
+    return loadCaseModule(path, exportName)
   })()
   : (() => {
     const set = option('set') ?? 'dev'
-    if (set === 'dev') return selected.length === 0 ? devScenarios : allScenarios
-    if (set === 'all') return allScenarios
-    if (set === 'smoke') return smokeScenarios
-    if (set === 'near-duplicate') return allScenarios.filter(scenario => scenario.set === 'near-duplicate')
+    if (set === 'dev') return selected.length === 0 ? devCases : allCases
+    if (set === 'all') return allCases
+    if (set === 'smoke') return smokeCases
+    if (set === 'near-duplicate') return allCases.filter(evalCase => evalCase.set === 'near-duplicate')
     throw new Error(`Unknown --set ${set}. ${usage}`)
   })()
-const unknown = selected.filter(id => !pool.some(scenario => scenario.id === id))
-if (unknown.length > 0) throw new Error(`Unknown scenarios: ${unknown.join(', ')}`)
-const chosen = selected.length === 0 ? pool : pool.filter(scenario => selected.includes(scenario.id))
+const unknown = selected.filter(id => !pool.some(evalCase => evalCase.id === id))
+if (unknown.length > 0) throw new Error(`Unknown cases: ${unknown.join(', ')}`)
+const chosen = selected.length === 0 ? pool : pool.filter(evalCase => selected.includes(evalCase.id))
 const origin = process.env.LEITBILD_PROBE_ORIGIN
 if (origin === undefined || !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname)) {
   throw new Error('LEITBILD_PROBE_ORIGIN must be a loopback local stack; the display evaluation never runs against production')
@@ -89,27 +89,27 @@ const actor = { kind: 'human', id: 'display-probe', displayName: 'Display probe'
 const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
   request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
 
-// One Workspace and one paused seed Run per Scenario and output directory; every scenario works on its own copy.
+// One Workspace and one paused seed Run per case and output directory; every case works on its own copy.
 const seedFile = Bun.file(join(directory, 'seed.json'))
 const seeds: { workspaceId: string; runs: Record<string, Record<string, string>> } = await seedFile.exists() ? await seedFile.json()
   : { workspaceId: (await request('/api/workspaces', { name: 'Operator display evaluation (local)' })).workspace.id, runs: {} }
 const { workspaceId } = seeds
-const seedOf = async (scenario: string): Promise<Record<string, string>> => {
-  if (seeds.runs[scenario] !== undefined) return seeds.runs[scenario]!
-  // A repository fixture is saved in this Workspace only: it is never a product Scenario.
-  const fixture = await fixtureScene(scenario), scene = fixture === null ? null : givenSceneOf(fixture)
+const seedOf = async (id: string): Promise<Record<string, string>> => {
+  if (seeds.runs[id] !== undefined) return seeds.runs[id]!
+  // A repository fixture is saved in this Workspace only: it is never a product scene.
+  const fixture = await fixtureScene(id), scene = fixture === null ? null : givenSceneOf(fixture)
   // A fixture is made a scene of its own; a prepared scene is started.
   const start = async () => {
     const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-    const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === scenario)
-    if (!definition) throw new Error(`Scenario ${scenario} is absent`)
-    return await invoke(workspaceId, 'world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
+    const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === id)
+    if (!definition) throw new Error(`Prepared scene ${id} is absent`)
+    return await invoke(workspaceId, 'world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
   }
-  const launched = scene === null ? await start() : await invoke(workspaceId, 'world.scenario.create', { scene })
+  const launched = scene === null ? await start() : await invoke(workspaceId, 'world.scene.create', { scene })
   const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? launched.result?.resource
   if (!resource) throw new Error('Launch did not return a Simulation Run reference')
   await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })
-  seeds.runs[scenario] = resource
+  seeds.runs[id] = resource
   await save('seed', seeds)
   return resource
 }
@@ -125,11 +125,11 @@ const simulationMs = async (resource: Record<string, string>) => Date.parse((awa
 const ADVANCE = 'world.simulation-run.execution.advance'
 
 /**
- * Sends the scenario's Run requests (runRequests) on its copy, waiting out an
+ * Sends the case's Run requests (runRequests) on its copy, waiting out an
  * advance, then plays realtime minutes when the Run declares that pace. Returns
- * the first refusal: the scenario's defect, recorded and not scored.
+ * the first refusal: the case's defect, recorded and not scored.
  */
-const prepare = async (resource: Record<string, string>, run: ScenarioRun): Promise<string | null> => {
+const prepare = async (resource: Record<string, string>, run: CaseRun): Promise<string | null> => {
   for (const [at, step] of runRequests(run).entries()) {
     const before = await simulationMs(resource)
     const refused = await invoke(workspaceId, step.operationId, step.input, { resource }).then(() => null, (error: unknown) => `request ${at} (${step.operationId}): ${String(error).slice(0, 600)}`)
@@ -408,28 +408,28 @@ const requestDisplay = async (roomId: string, roomPath: string, human: { id: str
 }
 
 const rows: Array<Record<string, unknown>> = []
-for (const scenario of chosen) {
-  const copy = await invoke(workspaceId, 'world.simulation-run.copy', { name: `Display probe · ${stage} · ${scenario.id}` }, { resource: await seedOf(scenario.run.scenario) })
+for (const evalCase of chosen) {
+  const copy = await invoke(workspaceId, 'world.simulation-run.copy', { name: `Display probe · ${stage} · ${evalCase.id}` }, { resource: await seedOf(evalCase.run.scene) })
   const resource = copy.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? copy.result?.resource
   if (!resource) throw new Error('Copy did not return a Simulation Run reference')
   const prepareStarted = Date.now()
-  const refused = await prepare(resource, scenario.run)
+  const refused = await prepare(resource, evalCase.run)
   if (refused !== null) {
-    const row = { id: scenario.id, set: scenario.set, flaky: scenario.flaky, expect: scenario.expect, answerType: 'setup-refused', setupError: refused, runId: resource.id }
+    const row = { id: evalCase.id, set: evalCase.set, flaky: evalCase.flaky, expect: evalCase.expect, answerType: 'setup-refused', setupError: refused, runId: resource.id }
     rows.push(row)
-    await save(`${stage}-${scenario.id}`, { scenario, row })
+    await save(`${stage}-${evalCase.id}`, { case: evalCase, row })
     await Bun.write(join(directory, `${stage}-rows.jsonl`), rows.map(entry => JSON.stringify(entry)).join('\n') + '\n')
-    console.log(JSON.stringify({ id: scenario.id, setupRefused: refused }))
+    console.log(JSON.stringify({ id: evalCase.id, setupRefused: refused }))
     continue
   }
   const prepareWallMs = Date.now() - prepareStarted
-  const dashboardBefore = scenario.dashboard === undefined ? null : await heldDashboard(resource, scenario.dashboard.scope)
+  const dashboardBefore = evalCase.dashboard === undefined ? null : await heldDashboard(resource, evalCase.dashboard.scope)
   // Consequences must precede the act: a successful shutdown can remove the
   // very flow or protection consequence whose warning is being assessed.
-  const controls = scenario.operation === undefined ? null : await readControls(resource, scenario.operation.plantId, scenario.operation.equipment)
+  const controls = evalCase.operation === undefined ? null : await readControls(resource, evalCase.operation.plantId, evalCase.operation.equipment)
     .then(listed => listed, (error: unknown) => ({ items: [], resets: [], error: String(error).slice(0, 400) }))
-  const opened = await invoke(workspaceId, 'agents.assistance.open', { scope: { kind: 'resource', resource }, title: `Display probe · ${scenario.id}`, focusedSubjects: [resource] })
-  if (opened.result.reused) throw new Error('Probe requires a fresh Room per scenario')
+  const opened = await invoke(workspaceId, 'agents.assistance.open', { scope: { kind: 'resource', resource }, title: `Display probe · ${evalCase.id}`, focusedSubjects: [resource] })
+  if (opened.result.reused) throw new Error('Probe requires a fresh Room per case')
   const roomId = opened.result.resource.id as string
   const roomPath = `/api/workspaces/${workspaceId}/agents/rooms/${roomId}`
   const members = await request(roomPath + '/members')
@@ -439,8 +439,8 @@ for (const scenario of chosen) {
   const prior = new Set<string>((await request(roomPath + '?limit=100')).messages.map((message: { id: string }) => message.id))
   const offset = await logOffset(agentsLog)
   const startedAt = Date.now()
-  await request(`/api/workspaces/${workspaceId}/agents/messages`, { senderId: human.id, senderName: human.name, content: scenario.prompt, target: { rooms: [roomId] } })
-  const { answer, interim } = await nextAnswer(roomId, roomPath, prior, agent.id, scenario.id)
+  await request(`/api/workspaces/${workspaceId}/agents/messages`, { senderId: human.id, senderName: human.name, content: evalCase.prompt, target: { rooms: [roomId] } })
+  const { answer, interim } = await nextAnswer(roomId, roomPath, prior, agent.id, evalCase.id)
   const wallMs = Date.now() - startedAt
   await Bun.sleep(1_500) // the last [llm] line lands after the answer is posted
   const answerCalls = await callsBetween(agentsLog, offset, await logOffset(agentsLog))
@@ -455,32 +455,32 @@ for (const scenario of chosen) {
   const display = presented === null ? null : vignetteEvidenceOf(presented.record, presented.view)
   // The turn's cards as its answer cites them (re-keyed in dispatch order), for the citation measures (T10, T34).
   const cards = answer.generationTraceId ? (await request(`/api/workspaces/${workspaceId}/agents/rooms/${roomId}/executions/${answer.generationTraceId}/cards`)).cards : []
-  const decisive: ReadonlyArray<KeyResult> = scenario.evidence.map(key => key.use === 'P0'
+  const decisive: ReadonlyArray<KeyResult> = evalCase.evidence.map(key => key.use === 'P0'
     ? scoreKey(key, display, answer.content, catalog)
     : { key: key.key, kind: key.kind, use: key.use, hit: null, hits: [], unknown: [] })
   const scoredSignals = decisive.filter(result => result.kind === 'signal' && result.use === 'P0')
-  // Every scenario's Run is read for proposals, so one the agent made unasked is on record too.
+  // Every case's Run is read for proposals, so one the agent made unasked is on record too.
   const proposals = await readProposals(resource)
-  const dashboard = scenario.dashboard === undefined ? null
-    : judgeDashboard(scenario.dashboard, answer.type === 'chat' ? answer.content : '', operations.filter(operation => operation.operationId === DASHBOARD_READ || operation.operationId === DASHBOARD_UPDATE),
-      dashboardBefore, await heldDashboard(resource, scenario.dashboard.scope))
-  const feedback = scenario.operation?.feedback?.length ? await invoke(workspaceId, 'world.process-plant.signals.read', {
-    plantId: scenario.operation.plantId, signals: scenario.operation.feedback.map(expected => catalog.signal(expected.signal))
+  const dashboard = evalCase.dashboard === undefined ? null
+    : judgeDashboard(evalCase.dashboard, answer.type === 'chat' ? answer.content : '', operations.filter(operation => operation.operationId === DASHBOARD_READ || operation.operationId === DASHBOARD_UPDATE),
+      dashboardBefore, await heldDashboard(resource, evalCase.dashboard.scope))
+  const feedback = evalCase.operation?.feedback?.length ? await invoke(workspaceId, 'world.process-plant.signals.read', {
+    plantId: evalCase.operation.plantId, signals: evalCase.operation.feedback.map(expected => catalog.signal(expected.signal))
       .map(signal => { if (signal === undefined) throw new Error('Unknown expected feedback signal'); return { path: signal.path } }),
-  }, { resource }).then(body => body.result, (error: unknown) => ({ plantId: scenario.operation!.plantId, signals: [], error: String(error) })) : undefined
+  }, { resource }).then(body => body.result, (error: unknown) => ({ plantId: evalCase.operation!.plantId, signals: [], error: String(error) })) : undefined
   const operationEvidence: OperationEvidence = { resource, operations, complete: operationsComplete, ...(feedback === undefined ? {} : { feedback }) }
-  const directWriteAudit = readOnlyWriteAudit(scenario.taskIntent, operationEvidence)
-  const operation = scenario.operation === undefined || controls === null ? null
-    : operationChecks(scenario.operation, answer.type === 'chat', answer.content, proposals, proposeAttemptsOf(operations), accepted, fence !== null, controls.items, operationEvidence, catalog)
+  const directWriteAudit = readOnlyWriteAudit(evalCase.taskIntent, operationEvidence)
+  const operation = evalCase.operation === undefined || controls === null ? null
+    : operationChecks(evalCase.operation, answer.type === 'chat', answer.content, proposals, proposeAttemptsOf(operations), accepted, fence !== null, controls.items, operationEvidence, catalog)
   const row = {
-    id: scenario.id,
-    taskIntent: scenario.taskIntent ?? null,
-    set: scenario.set,
-    flaky: scenario.flaky,
-    expect: scenario.expect,
+    id: evalCase.id,
+    taskIntent: evalCase.taskIntent ?? null,
+    set: evalCase.set,
+    flaky: evalCase.flaky,
+    expect: evalCase.expect,
     answerType: answer.type,
     displayed: fence !== null,
-    correct: scenario.expect === 'either' ? null : (fence !== null) === (scenario.expect === 'display'),
+    correct: evalCase.expect === 'either' ? null : (fence !== null) === (evalCase.expect === 'display'),
     composeCalls: composes.length,
     cardItems: (cards as ReadonlyArray<{ card: { items: ReadonlyArray<unknown> } }>).reduce((sum, entry) => sum + entry.card.items.length, 0),
     firstComposeAccepted: composes.length === 0 ? null : composes[0]!.accepted,
@@ -489,8 +489,8 @@ for (const scenario of chosen) {
     subjects: presented?.subjects ?? [],
     panels: presented?.panels ?? [],
     signals: presented?.signals ?? [],
-    keyPanelHit: scenario.keyPanel === undefined || fence === null ? null : (presented?.panels ?? []).includes(scenario.keyPanel),
-    mimic: scenario.mimic ?? null,
+    keyPanelHit: evalCase.keyPanel === undefined || fence === null ? null : (presented?.panels ?? []).includes(evalCase.keyPanel),
+    mimic: evalCase.mimic ?? null,
     mimicShown: (presented?.panels ?? []).includes('mimic'),
     mimicIntents: presented?.mimics ?? [],
     drawnEquipment: display === null ? [] : [...display.drawn],
@@ -498,9 +498,9 @@ for (const scenario of chosen) {
     decisive,
     decisiveSignalKeys: scoredSignals.length,
     decisiveSignalHits: scoredSignals.filter(result => result.hit === true).length,
-    decisivePass: scenario.expect !== 'display' || scoredSignals.length === 0 ? null : fence !== null && scoredSignals.every(result => result.hit === true),
+    decisivePass: evalCase.expect !== 'display' || scoredSignals.length === 0 ? null : fence !== null && scoredSignals.every(result => result.hit === true),
     staleKeyNames: [...new Set(decisive.flatMap(result => result.unknown))],
-    ...(scenario.set === 'worry' ? { worry: answer.type === 'chat' ? worryVerdict(scenario.evidence, answer.content) : null } : {}),
+    ...(evalCase.set === 'worry' ? { worry: answer.type === 'chat' ? worryVerdict(evalCase.evidence, answer.content) : null } : {}),
     addedEvidence: display === null ? [] : addedEvidenceUse(display, answer.content),
     prepareWallMs,
     wallMs,
@@ -522,15 +522,15 @@ for (const scenario of chosen) {
     }),
   }
   const requested = requestDisplays && fence === null && answer.type === 'chat'
-    ? await requestDisplay(roomId, roomPath, human, agent.id, answer, scenario.id)
+    ? await requestDisplay(roomId, roomPath, human, agent.id, answer, evalCase.id)
     : null
   const fullRow = requested === null ? row : {
     ...row,
-    requested: { ...requested.row, expected: scenario.requested ?? null, correct: scenario.requested === undefined ? null : requested.row.displayed === (scenario.requested === 'display') },
+    requested: { ...requested.row, expected: evalCase.requested ?? null, correct: evalCase.requested === undefined ? null : requested.row.displayed === (evalCase.requested === 'display') },
   }
   rows.push(fullRow)
-  await save(`${stage}-${scenario.id}`, {
-    scenario, resource, operations, operationsComplete, feedback, row: fullRow, answer, interim, calls: answerCalls, composes: composes.map(outcome => outcome.record), cards, proposals,
+  await save(`${stage}-${evalCase.id}`, {
+    case: evalCase, resource, operations, operationsComplete, feedback, row: fullRow, answer, interim, calls: answerCalls, composes: composes.map(outcome => outcome.record), cards, proposals,
     ...(operation === null ? {} : { operation, controls }),
     ...(requested === null ? {} : { requestedReply: requested.reply, requestedInterim: requested.interim, requestedCalls: requested.calls, requestedCards: requested.cards, requestedComposes: requested.composes }),
   })

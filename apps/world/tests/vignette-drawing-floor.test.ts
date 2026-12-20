@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { declarationOf } from '../src/features/displays/compose/declared.ts'
@@ -15,7 +15,7 @@ import { DRAWING_SCALE_FLOOR, drawingScale, FRAME_ROWS, VIGNETTE_MAX_ROWS, type 
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { DRAWING_TEXT_PX, TEXT_FLOOR_PX, VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -24,7 +24,7 @@ guardPlantTests()
 // A drawing taller than its frame is never shrunk by rows below its text floor (R3 eval: the Tokke koblingsstasjon
 // 300 kV detail of the Halden connection drawn at 65 %, its text 7.8 px). The composer scales a tall drawing to its rows
 // only down to the floor (12 px text at 11 px); rows that do not hold it there show it at the floor, scrolling within
-// them, and its card says so. On the Runs' own scenario, as the display window composes every default. In a window
+// them, and its card says so. On the Runs' own scene, as the display window composes every default. In a window
 // a drawing taller than the stack leaves stands beside a column of the other views (Q20), a network drawing as a flow
 // drawing does: its rows are the frame's less its own, not what its values and alerts leave under them.
 
@@ -71,9 +71,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  const runtime = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+  const runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 10_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   run = await displayRunOf(registry, runtime, person)

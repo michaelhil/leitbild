@@ -1,6 +1,6 @@
 /**
  * Names to what they name, as the caller (architecture A2), by these rules in order, never by a guess: a Pack id is
- * refused with its categories; a Scenario connection id is a connection; an object id an object; `objectId#x` an exact
+ * refused with its categories; a scene connection id is a connection; an object id an object; `objectId#x` an exact
  * ref its Pack reads, else an element by id or label, else a device its topology draws, by id or label (an element
  * whose id is its node's), else a qualified name; anything else a search match of class 3
  * or better, else refused with the nearest names. A collection names one category by id, label or "Label (pack)".

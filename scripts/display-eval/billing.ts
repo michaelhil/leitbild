@@ -1,8 +1,8 @@
-/** Every model call a scenario caused, read from the local stack's Agents log:
+/** Every model call a case caused, read from the local stack's Agents log:
  * one `[llm]` line per call (llm-service.ts logLine), carrying OpenRouter's
  * generation id, upstream provider and billed usage.cost. The probe runs one
- * scenario at a time on its own stack, so the lines written between a
- * scenario's start and end offsets are that scenario's calls. */
+ * case at a time on its own stack, so the lines written between a
+ * case's start and end offsets are that case's calls. */
 import { open } from 'node:fs/promises'
 
 export interface ModelCall {
@@ -43,7 +43,7 @@ export const parseModelCall = (line: string): ModelCall | null => {
 export const parseModelCalls = (text: string): ReadonlyArray<ModelCall> =>
   text.split('\n').flatMap(line => { const call = parseModelCall(line); return call === null ? [] : [call] })
 
-/** The log's current size, the offset a scenario starts reading from. */
+/** The log's current size, the offset a case starts reading from. */
 export const logOffset = async (path: string): Promise<number> => (await Bun.file(path).stat()).size
 
 /** The calls logged between two offsets. */

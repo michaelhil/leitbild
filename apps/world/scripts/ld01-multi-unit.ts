@@ -15,12 +15,12 @@
  * --pace   real (default): exchange k starts at t0 + k * exchange, the next one late if the last ran over;
  *          max: no waiting (maximum pace). Lag is measured against real time in both.
  * --via    engine (default): connectNativeProcessPlantEngine for each unit, the exchange in this file.
- *          adapter: the Halden four-unit Scenario (src/scenes/halden-normal-operation) with its Plants made LD-01,
- *          compiled by the World's Scenario compiler and run through the World's runtime hub: the real Pack adapters,
+ *          adapter: the Halden four-unit scene (src/scenes/halden-normal-operation) with its Plants made LD-01,
+ *          compiled by the World's scene compiler and run through the World's runtime hub: the real Pack adapters,
  *          each tick an exact advancement followed by the Run's commit of every emission to every Pack (the
  *          maximum-pace slice of core/simulation-runs/runtime.ts), paced here. No per-unit reply header: a unit's
  *          ADVANCE wall is its CPU plus runnable time over the tick (proc_pid_rusage), the tick's wall bounds it.
- * --grid   on (adapter only): the Scenario's Electric Grid and its Electrical Connections, so each unit takes the
+ * --grid   on (adapter only): the scene's Electric Grid and its Electrical Connections, so each unit takes the
  *          World Grid's boundary at its exchanges as the live Pack does (R4-GRID). Off (default): no Grid.
  * --pin-cores  one core per unit on Linux (taskset, -c N). macOS has no core affinity: refused here.
  *
@@ -61,11 +61,11 @@ import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, SimulationRunEvent, SimulationRunId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock, type SimulationClockState } from '../src/core/model/time.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { playersOf } from '../src/core/scenes/components.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScene, worldForm } from '../src/scenes/definitions.ts'
 import type { PackRuntimeConnection } from '../src/simulation/protocol.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
@@ -77,8 +77,8 @@ const casePaths: Readonly<Record<string, VariablePath>> = {
   C4: 'PZR.reliefStuckOpen' as VariablePath,
 }
 const plantDefinition = (id: string) => ({ id, model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } })
-/** The Scenario the adapter path runs: Halden's four bays, the Grid that connects them, its Electrical Connections. */
-const haldenScenarioId = 'halden-normal-operation'
+/** The scene the adapter path runs: Halden's four bays, the Grid that connects them, its Electrical Connections. */
+const haldenPreparedId = 'halden-normal-operation'
 /** Soak rule r2's data limits and machine protection. */
 const worstKept = 200
 const diskFloorBytes = 2 * 2 ** 30
@@ -820,7 +820,7 @@ const connectEngine = async (config: Config, artifact: Ld01UnitArtifact, record:
 
 interface Connected {
   readonly composition: ReadonlyArray<unknown>
-  readonly scenario: Record<string, unknown>
+  readonly scene: Record<string, unknown>
 }
 type OnConnected = (connected: Connected) => void
 
@@ -891,8 +891,8 @@ const runEngines = async (config: Config, artifact: Ld01UnitArtifact, records: R
  *  for a scene says no LD-01 plant. What the scene checks and connects is then the plant that runs. */
 const ld01PlantPack: WorldPack = {
   ...processPlantPack,
-  scenario: {
-    ...processPlantPack.scenario!,
+  scene: {
+    ...processPlantPack.scene!,
     make: (thing, context) => {
       const coolingWater = thing.inForce['cooling-water']
       return expandPlantItem({ type: 'plant', label: thing.label, location: thing.at, ...(coolingWater !== undefined && { coolingWater }), ...plantDefinition(thing.id) }, context)
@@ -905,11 +905,11 @@ const ld01PlantPack: WorldPack = {
  * Electrical Connections, compiled as World compiles a scene, with LD-01 plants (ld01PlantPack).
  */
 const ld01Halden = async (units: number, grid: boolean) => {
-  const { arranged } = builtinScene(haldenScenarioId), date = arranged.conditions?.date
+  const { arranged } = builtinScene(haldenPreparedId), date = arranged.conditions?.date
   // Its bays are the things the plant plugin plays.
   const all = arranged.parts ?? {}, players = playersOf(arranged, worldForm)
   const bays = Object.keys(all).filter(id => players[all[id]!.is]?.plugin === processPlantPack.descriptor.id)
-  if (units > bays.length) throw new Error(`--units: ${haldenScenarioId} has ${bays.length} bays, not ${units}`)
+  if (units > bays.length) throw new Error(`--units: ${haldenPreparedId} has ${bays.length} bays, not ${units}`)
   const kept = new Set(bays.slice(0, units))
   const wires = grid ? Object.entries(arranged.connections ?? {}).filter(([, link]) => link.by === 'electrical' && (kept.has(link.a.part) || kept.has(link.b.part))) : []
   const wired = new Set(wires.flatMap(([, link]) => [link.a.part, link.b.part]))
@@ -918,22 +918,22 @@ const ld01Halden = async (units: number, grid: boolean) => {
   const parts = Object.fromEntries(Object.entries(all).flatMap(([id, { parts: _drawing, ...part }]) => kept.has(id) || wired.has(id) ? [[id, part]] : []))
   const label = `LD-01 multi-unit: ${units} Halden bays${grid ? ' on the Grid' : ''}`
   const packs = [ld01PlantPack, electricGridPack]
-  const scenario = await compileScene({ arranged: { format: arranged.format, id: 'ld01-multi-halden', label, conditions: date === undefined ? {} : { date }, ...(arranged.opens !== undefined && { opens: arranged.opens }), parts, connections: Object.fromEntries(wires) }, told: { version: 0 } }, packs, { routing: createDirectRoutingAdapter() })
-  return { scenario, resolved: createScenarioRuntimeResolver({ packs }).resolve(scenario) }
+  const scene = await compileScene({ arranged: { format: arranged.format, id: 'ld01-multi-halden', label, conditions: date === undefined ? {} : { date }, ...(arranged.opens !== undefined && { opens: arranged.opens }), parts, connections: Object.fromEntries(wires) }, told: { version: 0 } }, packs, { routing: createDirectRoutingAdapter() })
+  return { scene, resolved: createSceneRuntimeResolver({ packs }).resolve(scene) }
 }
 
 // The real Pack adapters through the World's runtime hub: per-unit rusage and the tick wall, no reply header.
 const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: ReadonlyArray<UnitRecord>, onConnected: OnConnected): Promise<Record<string, unknown>> => {
   process.env[ld01UnitArtifactEnv] = config.artifact
-  const { scenario, resolved } = await ld01Halden(records.length, config.grid)
-  const startsAt = scenario.world.startsAt
+  const { scene, resolved } = await ld01Halden(records.length, config.grid)
+  const startsAt = scene.world.startsAt
   const simulationRunId = 'run:ld01-multi' as SimulationRunId
   const clock: SimulationClock = createSimulationClock({ currentTime: startsAt, updatedAt: startsAt, paused: true })
   const before = new Set(childPids())
   const hub: PackRuntimeConnection = await createRuntimeHub([createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter()]).connect({
     simulationRunId,
     runClock: clock,
-    scenario: { scenarioId: scenario.id, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId), connections: scenario.connections, world: scenario.world, initialObjects: scenario.initialObjects, runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} },
+    scene: { preparedId: scene.id, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId), connections: scene.connections, world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} },
   })
   const added = childPids().filter(pid => !before.has(pid)).sort((a, b) => a - b)
   if (added.length !== records.length) throw new Error(`the adapter started ${added.length} children for ${records.length} units`)
@@ -1000,7 +1000,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   if (soak && [...unitsOf('LD01.TG.ADM.OPENING')].some(unit => unit !== 'fraction')) throw new Error(`LD01.TG.ADM.OPENING reads in ${[...unitsOf('LD01.TG.ADM.OPENING')].join(', ')}: the valve line needs a fraction`)
   onConnected({
     composition,
-    scenario: { id: scenario.id, grid: config.grid, runtimes: resolved.runtimes.map(runtime => runtime.runtimeId), plants: records.map(record => ({ plant: record.plantId, pid: record.pid })), connections: scenario.connections.map(connection => ({ id: connection.id, system: connection.system, network: connection.network })) },
+    scene: { id: scene.id, grid: config.grid, runtimes: resolved.runtimes.map(runtime => runtime.runtimeId), plants: records.map(record => ({ plant: record.plantId, pid: record.pid })), connections: scene.connections.map(connection => ({ id: connection.id, system: connection.system, network: connection.network })) },
   })
   const load = createLoadSampler(config.exchangeRows)
   const files = soak ? createSoakFiles(config, records, load, config.exchangeMs / 1_000) : null
@@ -1111,7 +1111,7 @@ const main = async (): Promise<void> => {
   const onConnected: OnConnected = connected => {
     if (config.rollupS === null) return
     writeFileSync(join(config.out, 'start.json'), `${JSON.stringify({
-      format: 'ld01-multi-unit-start', started_iso: startedIso, connected_iso: new Date().toISOString(), ...identity, scenario: connected.scenario,
+      format: 'ld01-multi-unit-start', started_iso: startedIso, connected_iso: new Date().toISOString(), ...identity, scene: connected.scene,
       units: records.map((record, index) => ({ index, plant: record.plantId, pid: record.pid, spec: record.spec.text, composition: connected.composition[index] })),
       composition_basis: 'each unit\'s delivered channels at connect: the engine refuses at LOAD a tag-map channel the unit does not deliver; ld01-unit delivers LD01.CORE.BANK.HOLD only with AUTO rod control composed (0 = AUTO), LD01.TG.LOAD.* and LD01.TG.ADM.POS only with the governor declared, LD01.DC.* only with the DC groups declared, LD01.TG.GEN.FIELD.INITIATED from the field controller every unit composes',
       machine_protection: { free_disk_floor_bytes: diskFloorBytes, memory_pressure_stop: pressureStop, rule: 'soak rule r2 with amendment A1 (the Mac)' },

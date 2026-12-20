@@ -8,10 +8,10 @@ const observedAt = '2026-11-20T09:00:00.000Z'
 /** The descriptors Planning publishes for its bundled Definitions. */
 export const published = definitionDescriptors(workspace, createPlanDefinitions(), ['planning.plan.create'])
 
-/** A World Run started from `scenario`. */
-export const runResource = (id: string, title: string, scenario: string | null): ModuleResourceDescriptor => moduleResourceDescriptorSchema.parse({
+/** A World Run started from `scene`. */
+export const runResource = (id: string, title: string, scene: string | null): ModuleResourceDescriptor => moduleResourceDescriptorSchema.parse({
   ref: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id }, title,
-  ...(scenario === null ? {} : { sourceDefinition: { workspaceId: workspace, moduleId: 'world', type: 'world.scenario', id: scenario, revisionId: 'r1' } }),
+  ...(scene === null ? {} : { sourceDefinition: { workspaceId: workspace, moduleId: 'world', type: 'world.prepared-scene', id: scene, revisionId: 'r1' } }),
   links: [{ rel: 'member-of', ref: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-family', id } }],
   capabilityIds: [], summary: [{ key: 'status', label: 'Status', kind: 'status', value: 'Running' }], observedAt,
 })

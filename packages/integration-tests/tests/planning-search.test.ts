@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { createPlanningStack } from './planning-stack.ts'
 
 const phrasingsFile = new URL('./fixtures/planning-phrasings.md', import.meta.url)
-const frozen = 'ca09915dcd9a9cedb782d7e5f6cf641e0eb43c5f71bf0551607ff606692542b1'
+const frozen = '69f539af0a24c42cb63092032decdc1c2c1e2a0f40ebdbfd4cc2be2de678e483'
 const text = await Bun.file(phrasingsFile).text()
 
 /** Rows of maint's tables: scored rows name one expected operation, ambiguous rows a set. */
@@ -24,8 +24,8 @@ let explore: (query: string) => Promise<string[]>
 
 beforeAll(async () => {
   stack = await createPlanningStack({ realAgents: true })
-  await stack.start('world.scenario', 'supply-run', 'world.scenario.start')
-  await stack.start('world.scenario', 'halden-cold-leg-recirculation', 'world.scenario.start')
+  await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
+  await stack.start('world.prepared-scene', 'halden-cold-leg-recirculation', 'world.prepared-scene.start')
   await stack.start('planning.plan-definition', 'supply-run', 'planning.plan.create')
   const room = stack.room('room')
   explore = async query => {

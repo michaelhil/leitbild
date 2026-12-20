@@ -33,15 +33,15 @@ export const eventReach = (
       return audienceReach(audienceOf(event.objectId))
     case 'clock.updated':
     case 'simulationRun.reset':
-    case 'scenario.guidance.shown':
+    case 'scene.guidance.shown':
       return publicReach
     case 'command.issued':
     case 'command.result':
     case 'interaction.signal.received':
     case 'notification.emitted':
-    case 'scenario.cue.started':
-    case 'scenario.cue.action':
-    case 'scenario.cue.finished':
+    case 'scene.cue.started':
+    case 'scene.cue.action':
+    case 'scene.cue.finished':
     case 'procedure.run.started':
     case 'procedure.step.updated':
     case 'procedure.run.closed':

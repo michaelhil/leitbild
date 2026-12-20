@@ -16,7 +16,7 @@ describe('display-eval statistics', () => {
     expect(quantile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.9)).toBe(9)
   })
 
-  test('a scenario scores the majority of its runs; a tie needs a third run', () => {
+  test('a case scores the majority of its runs; a tie needs a third run', () => {
     expect(majority([true, true, false])).toBe('pass')
     expect(majority([true, false])).toBe('tie')
     expect(majority([null, false])).toBe('fail')

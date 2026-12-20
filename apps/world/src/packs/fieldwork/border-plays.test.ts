@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { builtinScene } from '../../scenarios/definitions.ts'
+import { builtinScene } from '../../scenes/definitions.ts'
 import { fieldworkCommandIds as ids } from './capabilities.ts'
 import {
   borderConfig, borderDefinitions, borderStart, isScout, isShooter, overwatchGround, playBorder, pointAt, sensingCommandOf, stepsLost, timelineOf, unitsWhere,

@@ -58,7 +58,7 @@ export const parseRoleSetParameter = (raw: string | null): ReadonlyArray<string>
 /**
  * The perspective a requested role set gives in a Run. A Run without roles is
  * open mode and refuses any role set; a role Run refuses role ids it does not
- * declare and orders the held set as the Scenario declares it.
+ * declare and orders the held set as the scene declares it.
  */
 export const resolveRunPerspective = (
   declaration: RunRoles | null,
@@ -99,7 +99,7 @@ export const seesOfPerspective = (declaration: RunRoles | null, perspective: Run
 
 /**
  * The viewer core stamps for Packs on an actor's queries and commands: the
- * role set the actor's connection holds. Open mode and the Scenario timeline
+ * role set the actor's connection holds. Open mode and the scene timeline
  * have none.
  */
 export const viewerForActor = (declaration: RunRoles | null, actor: Actor): RunViewer | undefined =>
@@ -113,7 +113,7 @@ export const actorForPerspective = (actor: Actor, perspective: RunPerspective): 
   perspective.kind === 'roles' ? { ...actor, role: perspective.roleClass, roleIds: perspective.roleIds } : actor
 
 /**
- * The gate every Run-scoped Capability passes in a role Run. The Scenario
+ * The gate every Run-scoped Capability passes in a role Run. The scene
  * timeline acts as the system actor and passes; AI callers are refused, since
  * one shared Assistant would carry one role's view to another.
  */

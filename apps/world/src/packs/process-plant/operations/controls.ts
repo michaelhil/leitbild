@@ -34,7 +34,7 @@ import { operatorControllerBindings, valvePositionController } from '../graph/va
 // reads AUTO (a manual demand needs an AUTO/MAN mode the model does not
 // have); any other demand or set point is not operated from the display; a
 // command the presentation declares not offered says why (an RCP start). A
-// fault the scenario injects and a condition outside the Plant are never
+// fault the scene injects and a condition outside the Plant are never
 // listed at all: an operator display does not show where a malfunction can
 // sit (plan-final I-1). What a command sets going (a trip whose condition
 // reads what it moves) and what works against it (automation writing the

@@ -24,7 +24,7 @@ describe('compose resolution, in rule order', () => {
     expect(await resolveSubject(run, 'fixture', 'subjects.0')).toMatchObject({ code: 'pack_is_not_an_object', path: 'subjects.0', didYouMean: [{ pack: 'fixture', suggestions: ['units', 'tasks', 'sites'] }] })
   })
 
-  test('2. a Scenario connection id is a connection', async () => {
+  test('2. a scene connection id is a connection', async () => {
     expect(await resolveSubject(run, 'tie-1', 'subjects.0')).toEqual({ kind: 'connection', connection: tie })
   })
 

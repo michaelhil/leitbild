@@ -21,7 +21,7 @@ const declaredContributionIds = (pack: WorldPack): ReadonlyArray<string> => [
   ...(pack.recording ? ['recording'] : []),
   ...(pack.knowledge ? ['knowledge'] : []),
   ...(pack.referenceData ? ['reference-data'] : []),
-  ...(pack.scenario ? ['scenario'] : []),
+  ...(pack.scene ? ['scene'] : []),
   'presentation',
   ...(pack.creation ? ['creation'] : []),
   ...(pack.targeting ? ['targeting'] : []),
@@ -138,7 +138,7 @@ export const validateWorldAssembly = (config: {
 
   const packs = config.packs.map(pack => {
     if (!pack.descriptor.description?.trim()) throw new Error(`Pack ${pack.descriptor.id} has no discovery description`)
-    pack.scenarioConfigSchema.parse({})
+    pack.sceneConfigSchema.parse({})
     if (pack.runtime && !pack.runtime.runtimes.some(runtime => runtime.id === pack.runtime!.defaultRuntimeId)) {
       throw new Error(`Pack ${pack.descriptor.id} default runtime is not declared: ${pack.runtime.defaultRuntimeId}`)
     }

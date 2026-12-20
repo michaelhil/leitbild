@@ -185,7 +185,7 @@ describe('Agents Workspace Module API', () => {
       workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-one',
     })
     const focusedDefinition = workspaceDefinitionRevisionReferenceSchema.parse({
-      workspaceId, moduleId: 'world', type: 'world.scenario', id: 'scenario-one', revisionId: 'revision-one',
+      workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'scene-one', revisionId: 'revision-one',
     })
     const open = (prompt: string, focusedSubjects = [focusedResource, focusedDefinition]) => request(
       'POST',
@@ -217,7 +217,7 @@ describe('Agents Workspace Module API', () => {
     expect(assistant.getConfig()).toMatchObject({ model: DEFAULT_MODEL_ID, reasoningEffort: DEFAULT_REASONING_EFFORT })
     expect(assistant.getSkills()).toEqual(['leitbild-assistance', 'operator-displays', 'procedure-runner', 'engineering-advice', 'planning-advice'])
 
-    const reused = await open('Now create a scenario.')
+    const reused = await open('Now create a scene.')
     expect(reused.status).toBe(200)
     const reusedBody = await reused.json() as { result: { resource: { id: string }; reused: boolean }; createdResources?: unknown[] }
     expect(reusedBody.result).toMatchObject({ resource: { id: room.profile.id }, reused: true })

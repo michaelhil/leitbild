@@ -19,8 +19,8 @@ import { procedureRunReadViewSchema, projectProcedureStepGuidance, type Procedur
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../../apps/world/src/packs/process-plant/index.ts'
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
   type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/packs/process-plant/procedure-evidence-facts.ts'
-import { builtinScene } from '../../../apps/world/src/scenarios/definitions.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { builtinScene } from '../../../apps/world/src/scenes/definitions.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const operation of cleanup.splice(0).reverse()) await operation() })
@@ -154,7 +154,7 @@ const setup = async (richGuidance = false) => {
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: [scene],
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [scene],
     runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Protocol fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge }),
@@ -162,7 +162,7 @@ const setup = async (richGuidance = false) => {
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
-  const runtime = registry.getLoaded(workspaceId)!, run = await runtime.simulationRuns.create({ scenarioId: scene.arranged.id })
+  const runtime = registry.getLoaded(workspaceId)!, run = await runtime.simulationRuns.create({ preparedId: scene.arranged.id })
   await run.setClock({ paused: true })
   const actualRegistry = registry
   const cards = createTurnCards(), transcript: Message[] = [{ role: 'user', content: 'Exercise the test-only initial acquisition, then twenty thirty-second reviews. Leave the active procedure paused. This does not qualify physical ES-0.1.' }]

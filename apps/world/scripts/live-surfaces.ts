@@ -1,9 +1,9 @@
-// Writes the list of external screens (src/scenarios/live-surfaces.generated.json) from the demo catalogue and the
-// bundled Scenarios: `bun run scripts/live-surfaces.ts` in apps/world, after a catalogue or Scenario change.
+// Writes the list of external screens (src/scenes/live-surfaces.generated.json) from the demo catalogue and the
+// bundled scenes: `bun run scripts/live-surfaces.ts` in apps/world, after a catalogue or scene change.
 import { join } from 'node:path'
-import { catalogueLiveSurfaceItems } from '../src/scenarios/live-surfaces-catalogue.ts'
+import { catalogueLiveSurfaceItems } from '../src/scenes/live-surfaces-catalogue.ts'
 
-export const LIVE_SURFACES_GENERATED = join(import.meta.dir, '..', 'src', 'scenarios', 'live-surfaces.generated.json')
+export const LIVE_SURFACES_GENERATED = join(import.meta.dir, '..', 'src', 'scenes', 'live-surfaces.generated.json')
 
 if (import.meta.main) {
   const items = catalogueLiveSurfaceItems()

@@ -29,7 +29,7 @@
   },
   "told": {
     "says": [
-      {"event": "scenario-started", "at": 0, "guidance": {"id": "welcome", "title": "Fixture overview", "message": "Fixture guidance", "objectIds": ["unit:a12", "task:charlie"]}},
+      {"event": "scene-started", "at": 0, "guidance": {"id": "welcome", "title": "Fixture overview", "message": "Fixture guidance", "objectIds": ["unit:a12", "task:charlie"]}},
       {"event": "task-bravo-raised", "at": 45, "place": 1, "guidance": {"id": "bravo-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["task:bravo"], "tone": "update"}},
       {"event": "task-delta-created", "at": 120, "place": 1, "guidance": {"id": "delta-created", "title": "New task", "message": "Fixture guidance", "objectIds": ["task:delta"]}},
       {"event": "task-delta-raised", "at": 165, "place": 1, "guidance": {"id": "delta-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["task:delta"], "tone": "update"}},

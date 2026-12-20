@@ -2,13 +2,13 @@ import { RESERVED_WORKSPACE, workspaceSurfaceStringSchema } from '@leitbild/cont
 import { z } from 'zod'
 import generated from './live-surfaces.generated.json'
 
-// What other sites may show on their screens: every Scenario of the demo catalogue (featured.json, then listed.json)
+// What other sites may show on their screens: every scene of the demo catalogue (featured.json, then listed.json)
 // that World starts on its own, one item each, in catalogue order (made by live-surfaces-catalogue.ts on the server;
-// the screen's page imports only this file and the generated list). Each item has the views its Scenario has, each one
+// the screen's page imports only this file and the generated list). Each item has the views its scene has, each one
 // of World's surfaces (ui/surface-route.ts): the dashboard, each plant unit's display and procedures, each grid's
 // display, and the map. Other sites see only the neutral item and view ids and labels:
-// GET /api/workspaces/<reserved>/world/live-surfaces serves `servedLiveSurfaceList`, without the Scenario ids and
-// surface strings. The Run page maps an item and view back to a Scenario and a surface here.
+// GET /api/workspaces/<reserved>/world/live-surfaces serves `servedLiveSurfaceList`, without the scene ids and
+// surface strings. The Run page maps an item and view back to a scene and a surface here.
 
 export const LIVE_SURFACES_FORMAT = 'live-surfaces/1'
 
@@ -31,8 +31,8 @@ const liveSurfaceViewSchema = z.object({
 const liveSurfaceItemSchema = z.object({
   item: itemIdSchema,
   label: oneLine(80),
-  scenarioId: z.string().min(1).max(128),
-  /** The role set a screen of a Scenario that declares roles plays; absent for a Scenario without roles. */
+  preparedId: z.string().min(1).max(128),
+  /** The role set a screen of a scene that declares roles plays; absent for a scene without roles. */
   roles: z.array(z.string().min(1).max(128)).min(1).max(16).optional(),
   views: z.array(liveSurfaceViewSchema).min(1).max(32),
 }).strict()
@@ -62,7 +62,7 @@ export interface ServedLiveSurfaceList {
   readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page: string; readonly runs: string; readonly views: ReadonlyArray<{ readonly id: string; readonly label: string }> }>
 }
 
-/** What other sites read: neutral ids, labels, the page template and where the Runs to join are; no Scenario id, surface or role. */
+/** What other sites read: neutral ids, labels, the page template and where the Runs to join are; no scene id, surface or role. */
 export const servedLiveSurfaceList = (items: ReadonlyArray<LiveSurfaceItem>): ServedLiveSurfaceList => ({
   format: LIVE_SURFACES_FORMAT,
   label: 'Leitbild',

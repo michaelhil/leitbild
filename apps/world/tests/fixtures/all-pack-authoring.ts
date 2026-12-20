@@ -1,6 +1,6 @@
 import { givenSceneOf, type GivenScene } from '../../src/core/scenes/stored.ts'
 import { areaDefault } from '../../src/packs/weather/ui-pack.ts'
-import { builtinScene } from '../../src/scenarios/definitions.ts'
+import { builtinScene } from '../../src/scenes/definitions.ts'
 
 /**
  * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The

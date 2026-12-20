@@ -22,7 +22,7 @@ export const gridOperatingPointSelectionSchema = z.object({
 }).strict()
 
 /** What a grid of a scene sets otherwise of the operating point it starts at (its setting `start-overrides`): the
- *  selection's words but the operating point it is, which is its setting `start` (scenario.ts). */
+ *  selection's words but the operating point it is, which is its setting `start` (scene.ts). */
 export const gridStartOverridesSchema = gridOperatingPointSelectionSchema.omit({ ref: true })
 
 export const gridAutomationSelectionSchema = z.object({
@@ -37,5 +37,5 @@ export const gridDefinitionSchema = z.object({
 }).strict()
 export type GridDefinition = z.infer<typeof gridDefinitionSchema>
 
-/** Grids are authored as Scenario Items. Pack config is intentionally empty. */
+/** Grids are authored as scene Items. Pack config is intentionally empty. */
 export const electricGridPackConfigSchema = z.object({}).strict()

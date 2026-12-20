@@ -7,7 +7,7 @@ import { storedSceneSchema, type StoredScene } from '../../src/core/scenes/store
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
 import { physicalLayoutPackId } from '../../src/packs/physical-layout/model.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import { discoverScenes, worldForm } from '../../src/scenarios/definitions.ts'
+import { discoverScenes, worldForm } from '../../src/scenes/definitions.ts'
 
 const own = discoverScenes(join(import.meta.dir, 'scenes'))
 /** One of the tests' own scenes (scenes/*.scene.json) by its id, a copy of its own, read and written as the shipped ones

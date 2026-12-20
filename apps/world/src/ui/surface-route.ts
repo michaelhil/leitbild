@@ -19,7 +19,7 @@ import { ASSET_CAPTION, DASHBOARD_CAPTION, DASHBOARD_TITLE, type DeckEntry } fro
 //   display:dashboard       the Run's dashboard
 //   procedures:<objectId>   that unit's procedure window
 //
-// A string names no Workspace and no Run: object ids come from the Scenario
+// A string names no Workspace and no Run: object ids come from the scene
 // Definition, so they repeat in every Run started from it. Every decision
 // about a surface is made here; the Run page only asks.
 

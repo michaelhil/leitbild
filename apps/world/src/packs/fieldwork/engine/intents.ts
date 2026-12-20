@@ -6,7 +6,7 @@ import type { Draft } from './draft.ts'
 import { pointSchema, propertyValueSchema, type Leg, type UnitRecord } from './model.ts'
 
 /**
- * Intents: what an actor asks the engine to do. Commands, scenario cues and
+ * Intents: what an actor asks the engine to do. Commands, scene cues and
  * standing orders all arrive as intents and pass the same validation.
  */
 
@@ -124,11 +124,11 @@ export const intentSchema = z.discriminatedUnion('kind', [
 export type Intent = z.output<typeof intentSchema>
 export type IntentOf<K extends Intent['kind']> = Extract<Intent, { kind: K }>
 
-/** Who acts. Roles, scenario cues and standing orders all act through this. */
+/** Who acts. Roles, scene cues and standing orders all act through this. */
 export interface EngineActor {
   /**
    * Who acted, recorded in `lastAction.by`: the labels of the roles a caller
-   * holds in a Run with roles; otherwise an id: the core actor, `scenario`
+   * holds in a Run with roles; otherwise an id: the core actor, `scene`
    * for authored items, or `standing-order:<id>`. Refusal wording never shows it.
    */
   readonly by: string
@@ -138,7 +138,7 @@ export interface EngineActor {
   readonly commandId?: CommandId
 }
 
-/** An actor that commands every unit: the Controller, open mode, scenario cues and standing orders. */
+/** An actor that commands every unit: the Controller, open mode, scene cues and standing orders. */
 export const commandsEveryUnit = (): boolean => true
 
 export interface RouteNeed {

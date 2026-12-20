@@ -7,7 +7,7 @@ import { capabilityOf } from '../unit-capabilities.ts'
 import { sameValue } from '../engine/values.ts'
 
 /**
- * Road weather. In a Run whose Scenario also has the Weather Pack, each
+ * Road weather. In a Run whose scene also has the Weather Pack, each
  * road unit moves at the pace that the ground and the visibility at its
  * position allow. Fieldwork reads Weather only through its published
  * `world.weather.sample-points` query, with a schema owned here, and imports

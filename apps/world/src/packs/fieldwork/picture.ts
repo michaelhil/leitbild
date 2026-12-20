@@ -26,7 +26,7 @@ import { capabilityOf } from './unit-capabilities.ts'
  *   so the queue reads it from the units the caller holds (`GroupUnitTypes`).
  */
 
-/** A held role as the Scenario declares it; without sides a role declares no `sees` and sees everything. */
+/** A held role as the scene declares it; without sides a role declares no `sees` and sees everything. */
 export interface PictureRole {
   readonly id: string
   readonly class: RoleClass

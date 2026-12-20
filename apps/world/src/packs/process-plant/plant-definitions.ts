@@ -109,7 +109,7 @@ export const resolveProcessPlantOperatingPoint = (
     return rejectCapabilityInput(`operating point ${selection.ref} is not compatible with process plant model ${modelRef}`)
   }
   // Operating conditions belong to the selected operating point, not to a
-  // scenario or the topology template. Resolve every selected loop by kind.
+  // scene or the topology template. Resolve every selected loop by kind.
   const parameterOverrides = pwrFullPowerParameters(graph, selection.parameterOverrides ?? {})
   return {
     parameterOverrides,

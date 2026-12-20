@@ -160,7 +160,7 @@ export const sampleWeather = (field: WeatherField, point: GeoJsonPoint): Weather
   const id = hexCellAtPoint(point, hexResolution(field.config.gridResolution))
   return {
     state: { atmosphere: sampled.atmosphere, surface: structuredClone(field.cells.get(id) ?? field.background) },
-    quality: { provenance: 'scenario', validAt: field.at, model: 'prescribed-atmosphere/heuristic-ground' },
+    quality: { provenance: 'scene', validAt: field.at, model: 'prescribed-atmosphere/heuristic-ground' },
     activeInfluenceIds: sampled.activeInfluenceIds,
     resolution: field.config.gridResolution,
     fieldRevision: field.revision,

@@ -50,7 +50,7 @@ const durableUpserts = (run: OpenRun, id: string): number =>
 
 const healthy = (run: OpenRun) => expect(run.connection.health?.().map(entry => entry.state)).toEqual(['ready'])
 
-describe('Fieldwork scenario codec', () => {
+describe('Fieldwork scene codec', () => {
   const compile = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = engineScene.arranged.types ?? {}) =>
     compiledScene(engineSceneWith(things, { types: kinds }))
 
@@ -80,7 +80,7 @@ describe('Fieldwork scenario codec', () => {
     const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
     expect(unit).toMatchObject({ id: 'c1', kind: 'mobile_entity', packId: fieldworkPackId, packData: {
       type: 'unit', unitType: types.roadCarrier, phase: 'available', integrity: 'healthy', atBase: false, values: { liftKg: 600 },
-      presentation: { icon: carrier.icon, typeLabel: carrier.label }, lastAction: { verb: 'create', by: 'scenario' },
+      presentation: { icon: carrier.icon, typeLabel: carrier.label }, lastAction: { verb: 'create', by: 'scene' },
     } })
     expect(site).toMatchObject({ kind: 'facility', packData: { accepting: true, received: {} } })
     expect(task).toMatchObject({ kind: 'incident', packData: { type: 'task', priority: config.priorities.at(-1)!.id, loads: { [top]: 1, [low]: 2 }, coverage: { loads: [{ classId: top, waiting: 1, covered: 0 }, { classId: low, waiting: 2, covered: 0 }] } } })
@@ -491,7 +491,7 @@ describe('Fieldwork standing orders in a Run', () => {
   })
 })
 
-describe('Fieldwork on the Scenario timeline', () => {
+describe('Fieldwork on the scene timeline', () => {
   test('unit.create and task.create are cue targets, and a later cue commands what they created', async () => {
     const [unit, call] = [unitItem('reinforce', types.roadCarrier, lonLat(0.001)).reinforce!, taskItem('call', templates.load, lonLat(0.01), { [middle]: 1 }).call!]
     const events = {
@@ -506,9 +506,9 @@ describe('Fieldwork on the Scenario timeline', () => {
       expect(run.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
       const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
       expect(run.object('unit:1')?.label).toBe(`${carrier.label} 2`)
-      expect(run.unit('unit:1')).toMatchObject({ unitType: types.roadCarrier, phase: 'en-route', phaseSinceMs: start + 17_000, taskId: 'task:1', lastAction: { verb: 'send', by: 'actor:scenario-timeline', atMs: start + 15_000 } })
+      expect(run.unit('unit:1')).toMatchObject({ unitType: types.roadCarrier, phase: 'en-route', phaseSinceMs: start + 17_000, taskId: 'task:1', lastAction: { verb: 'send', by: 'actor:scene-timeline', atMs: start + 15_000 } })
       expect(run.object('task:1')?.label).toBe('Cue task')
-      expect(run.task('task:1')).toMatchObject({ createdAtMs: start + 10_000, priority: config.priorities.at(-1)!.id, lastAction: { verb: 'create', by: 'actor:scenario-timeline' } })
+      expect(run.task('task:1')).toMatchObject({ createdAtMs: start + 10_000, priority: config.priorities.at(-1)!.id, lastAction: { verb: 'create', by: 'actor:scene-timeline' } })
       expect(run.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
     })
   })

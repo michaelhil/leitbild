@@ -34,7 +34,7 @@ Roles:
 ## Step 2 — Risk assessment
 Goal: Name the worst-case for each option (continue, isolate, pull back). Both cast members must agree on what the dominant risk is before this step is complete.
 Roles:
-  Mara — quantify worst-case for continuing as-is; lead with integrity scenarios (kick, loss-of-circulation, stuck pipe)
+  Mara — quantify worst-case for continuing as-is; lead with integrity cases (kick, loss-of-circulation, stuck pipe)
   Jake — quantify worst-case for pulling back; lead with cost of lost time, schedule slip, and rig day-rate
 
 ## Step 3 — Decide and commit

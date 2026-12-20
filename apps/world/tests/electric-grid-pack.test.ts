@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
 import { nowIso } from '../src/core/model/index.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { gridDerateBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import {
   gridDispatchGeneratorCommandKind,
@@ -25,7 +25,7 @@ import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { costsInReferences, referenceQuietMs } from './cpu-cost.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import type { PackRuntimeConnection, PackRuntimeEvent, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
 
 const simulationRunId = 'run-electric-grid-test' as SimulationRunId
@@ -45,23 +45,23 @@ const command = (config: {
   issuedAt: nowIso(),
 })
 
-const gridScenario = () => {
-  const scenario = scenarios.find(candidate => candidate.id === 'test-grid')
-  if (!scenario) throw new Error('missing built-in test-grid scenario')
-  return scenario
+const gridScene = () => {
+  const scene = scenes.find(candidate => candidate.id === 'test-grid')
+  if (!scene) throw new Error('missing built-in test-grid scene')
+  return scene
 }
 
 const connect = async (runtimeStateStore?: PackRuntimeStateStore): Promise<PackRuntimeConnection> => {
-  const scenario = gridScenario()
+  const scene = gridScene()
   return await createLocalElectricGridPackRuntimeAdapter().connect({
     simulationRunId,
     ...(runtimeStateStore === undefined ? {} : { runtimeStateStore }),
-    scenario: {
-      scenarioId: scenario.id,
+    scene: {
+      preparedId: scene.id,
       runtimeIds: [electricGridRuntimeId],
       connections: [],
-      world: scenario.world,
-      initialObjects: scenario.initialObjects,
+      world: scene.world,
+      initialObjects: scene.initialObjects,
       runtimeConfigByRuntimeId: {},
       runtimeConfig: {},
     },
@@ -100,9 +100,9 @@ describe('electric grid Pack', () => {
   })
 
   test('estimates the recorded series exactly on the Norway winter peak, leaving out the HVDC terminals\' bus series', () => {
-    const scenarioObject = gridScenario().initialObjects.find(object => object.packId === 'electric-grid')!
-    const packData = electricGridPackDataSchema.parse(scenarioObject.packData)
-    const object = { ...scenarioObject, packData: { ...packData, operatingPoint: { ref: norwayWinterPeakOperatingPointRef } } }
+    const sceneObject = gridScene().initialObjects.find(object => object.packId === 'electric-grid')!
+    const packData = electricGridPackDataSchema.parse(sceneObject.packData)
+    const object = { ...sceneObject, packData: { ...packData, operatingPoint: { ref: norwayWinterPeakOperatingPointRef } } }
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:norway', model: packData.model, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: packData.automation,
     }))
@@ -116,11 +116,11 @@ describe('electric grid Pack', () => {
     }
   })
 
-  test('compiles a Scenario to one Grid object with discoverable selections', () => {
-    const scenario = gridScenario()
-    const resolver = createScenarioRuntimeResolver({ packs: [electricGridPack, weatherPack] })
-    const runtime = resolver.resolve(scenario)
-    const gridObjects = scenario.initialObjects.filter(object => object.packId === 'electric-grid')
+  test('compiles a scene to one Grid object with discoverable selections', () => {
+    const scene = gridScene()
+    const resolver = createSceneRuntimeResolver({ packs: [electricGridPack, weatherPack] })
+    const runtime = resolver.resolve(scene)
+    const gridObjects = scene.initialObjects.filter(object => object.packId === 'electric-grid')
 
     expect(runtime?.runtimes).toContainEqual({ packId: 'electric-grid', runtimeId: electricGridRuntimeId, runtimeConfig: {} })
     expect(gridObjects).toHaveLength(1)
@@ -238,7 +238,7 @@ describe('electric grid Pack', () => {
   })
 
   test('applies typed Operating Point overrides with exact generation semantics', () => {
-    const data = electricGridPackDataSchema.parse(gridScenario().initialObjects.find(object => object.id === 'grid:norway')?.packData)
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:scaled',
       model: data.model,
@@ -270,7 +270,7 @@ describe('electric grid Pack', () => {
   })
 
   test('rejects invalid Model identity and references during compilation', () => {
-    const data = electricGridPackDataSchema.parse(gridScenario().initialObjects.find(object => object.id === 'grid:norway')?.packData)
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
     expect(() => compileGridModelIndex({ ...definition.model, buses: [...definition.model.buses, definition.model.buses[0]!] })).toThrow('duplicate bus ids')
     expect(() => compileGridModelIndex({
@@ -280,7 +280,7 @@ describe('electric grid Pack', () => {
   })
 
   test('tracks storage energy, island frequency, and cached topology in private runtime state', () => {
-    const data = electricGridPackDataSchema.parse(gridScenario().initialObjects.find(object => object.id === 'grid:norway')?.packData)
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
     const norway = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { storageStateOfCharge: 0.58 } }, automation: data.automation }))
     // Grid Model v2 holds no storage yet: a 100 MW battery is added at a 420 kV bus of the main island.
     const bus = norway.model.buses.find(candidate => candidate.nominalKv === 420 && candidate.id.startsWith('bus:osm-'))!
@@ -324,15 +324,15 @@ describe('electric grid Pack', () => {
   })
 
   test('external supply loss lowers the connected island frequency against a time-aligned control', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
-    const object = scenario.initialObjects.find(candidate => candidate.packId === 'electric-grid')!
+    const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
+    const object = scene.initialObjects.find(candidate => candidate.packId === 'electric-grid')!
     const data = electricGridPackDataSchema.parse(object.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: object.id, model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
     const at = '2026-01-01T10:00:00.000Z' as IsoTimestamp
     const setup = () => {
-      const grid = createGridRuntimeInstance({ definition, at, connections: scenario.connections.filter(connection => connection.type === 'electrical') })
+      const grid = createGridRuntimeInstance({ definition, at, connections: scene.connections.filter(connection => connection.type === 'electrical') })
       // A controlled, non-saturated operating point isolates the coupling. The
-      // authored four-full-power-unit scenario is deliberately left unchanged.
+      // authored four-full-power-unit scene is deliberately left unchanged.
       for (const point of grid.externalConnections.values()) { point.connected = true; point.systemActivePowerMw = 200 }
       dispatchGridFromLiveIslands(grid, Date.parse(at))
       advanceGrid(grid, 0, at)
@@ -359,7 +359,7 @@ describe('electric grid Pack', () => {
   // of five batches (cpu-cost.ts), not wall time, which measures a loaded
   // shared machine.
   test('keeps steady-topology Grid ticks within the lightweight runtime budget of 5 ms quiet', () => {
-    const data = electricGridPackDataSchema.parse(gridScenario().initialObjects.find(object => object.id === 'grid:norway')?.packData)
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
     const grid = createGridRuntimeInstance({ definition, at: '2026-01-01T10:00:00.000Z' })
     advanceGrid(grid, 0, '2026-01-01T10:00:00.000Z' as IsoTimestamp)

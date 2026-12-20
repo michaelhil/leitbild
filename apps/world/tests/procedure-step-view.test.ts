@@ -132,19 +132,19 @@ describe('current procedure checks', () => {
       { reading: { ...feedback, writable: true }, status: 'unknown', reason: 'feedback is required' },
       { reading: 'missing' as const, status: 'unknown', reason: 'not bound' },
     ]
-    for (const scenario of cases) {
+    for (const scene of cases) {
       const calls: string[] = []
       const result = await readProcedureChecks({ ...config, observations: plantId => {
         expect(plantId).toBe(current.scope.plantId)
-        const port = ports({ reads: { [condition.tagId]: scenario.reading }, calls }).observations()
+        const port = ports({ reads: { [condition.tagId]: scene.reading }, calls }).observations()
         return { ...port, readObservation: async () => { calls.push('Unexpected historical acquisition'); return {} } }
       } })
       expect(result).toEqual({ ...input, plantId: current.scope.plantId, sequence: 42, simulationTime: plantTime, checks: [{
-        branchIndex: 0, status: scenario.status, reasons: scenario.reason === undefined ? [] : expect.arrayContaining([expect.stringContaining(scenario.reason)]),
-        readings: scenario.reason === 'plant scope' ? [] : [expect.objectContaining({ tagId: condition.tagId, status: scenario.status })],
-        ...(scenario.validThrough === undefined ? {} : { validThrough: scenario.validThrough }),
+        branchIndex: 0, status: scene.status, reasons: scene.reason === undefined ? [] : expect.arrayContaining([expect.stringContaining(scene.reason)]),
+        readings: scene.reason === 'plant scope' ? [] : [expect.objectContaining({ tagId: condition.tagId, status: scene.status })],
+        ...(scene.validThrough === undefined ? {} : { validThrough: scene.validThrough }),
       }] })
-      expect(calls).toEqual(scenario.reading === 'missing' ? [] : [condition.tagId])
+      expect(calls).toEqual(scene.reading === 'missing' ? [] : [condition.tagId])
     }
   })
 
@@ -347,10 +347,10 @@ describe('procedure step view', () => {
       { decision: { branchIndex: 0, observation, applicability }, reason: 'No declared query in this test port' },
       { decision: { branchIndex: 0, observation, applicability }, observation: mismatchedFacts, reason: 'model identity does not match' },
     ]
-    for (const scenario of cases) {
-      const declared = { ...doc, steps: doc.steps.map((step, index) => index ? step : { ...step, decisions: [scenario.decision] }) }
+    for (const scene of cases) {
+      const declared = { ...doc, steps: doc.steps.map((step, index) => index ? step : { ...step, decisions: [scene.decision] }) }
       const current = await composeProcedureStepView({ run: run(), document: declared, ports: ports({
-        ...(scenario.observation === undefined ? {} : { observation: scenario.observation }),
+        ...(scene.observation === undefined ? {} : { observation: scene.observation }),
         reads: { 'TRIP-BKR-A': value('TRIP-BKR-A', 'false boolean', { value: false, unit: 'boolean', scopeId: 'plant:unit-2', signalTagId: 'TRIP-BKR-A', writable: false,
           evidence: { kind: 'engineering-diagnostic', provenance: 'runtime-model', sampledAt: plantTime, modelRef: 'test.model', modelDigest: 'b'.repeat(64) } }) },
       }) })
@@ -358,7 +358,7 @@ describe('procedure step view', () => {
       const { condition: _condition, applicability: _applicability, ...facts } = current.step!.branchAssessments[0]!
       expect(projected.step!.branchAssessments[0]).toEqual(facts)
       expect(facts.status).toBe('unknown')
-      expect(facts.reasons.join(' ')).toContain(scenario.reason)
+      expect(facts.reasons.join(' ')).toContain(scene.reason)
       expect(projected.step!.branchAssessments[0]).not.toHaveProperty('condition')
       expect(projected.step!.branchAssessments[0]).not.toHaveProperty('applicability')
       expect(projected.step!.definition).toEqual(current.step!.definition)
@@ -366,7 +366,7 @@ describe('procedure step view', () => {
       expect(procedureStepReadViewSchema.parse(projected)).toEqual(projected)
       expect(current).toEqual(original)
       expect(current.step!.branchAssessments[0]!.applicability).toEqual(applicability)
-      if (scenario.observation) expect(projected.step!.branchAssessments[0]!.observation!.result).toEqual(mismatchedFacts)
+      if (scene.observation) expect(projected.step!.branchAssessments[0]!.observation!.result).toEqual(mismatchedFacts)
     }
   })
 

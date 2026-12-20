@@ -64,7 +64,7 @@ export const createWorldClockOrder = (): WorldClockOrder => {
 
 /**
  * The World view's clock: the Run's simulated time of day, which is the
- * scenario's start time plus the Run time. It reads the one Run clock the view
+ * scene's start time plus the Run time. It reads the one Run clock the view
  * already holds; between clock updates it advances with wall time while the
  * Run plays and stands still while it is paused. Like every simulation clock
  * surface, the Host's Run controls included, it shows labelled UTC.

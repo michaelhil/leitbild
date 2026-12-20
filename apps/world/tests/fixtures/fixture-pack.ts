@@ -1,5 +1,5 @@
 // A minimal World Pack for core tests only. It gives the platform positioned
-// objects, Scenario items, presentation and recording without borrowing any
+// objects, scene items, presentation and recording without borrowing any
 // shipped Pack's domain. Its runtime lives in fixture-runtime.ts. In a Run
 // that declares sides it keeps the role-aware obligations: each item writes
 // the audience it declares, and the runtime answers within the stamped viewer.
@@ -24,8 +24,8 @@ import { packField, packStatus } from '../../src/core/packs/presentation.ts'
 import {
   createWorldPackDescriptor,
   type PackObjectPresentation,
-  type PackScenarioConfigContext,
-  type PackScenarioConfigIssue,
+  type PackSceneConfigContext,
+  type PackSceneConfigIssue,
   type PackSceneThing,
   type WorldPack,
 } from '../../src/core/packs/protocol.ts'
@@ -106,10 +106,10 @@ export const fixtureConfigSchema = z.object({
 export type FixtureConfig = z.infer<typeof fixtureConfigSchema>
 
 /** Authority names declared operator roles only: a controller-class role commands everything already. */
-export const fixtureConfigIssues = (raw: unknown, context: PackScenarioConfigContext): ReadonlyArray<PackScenarioConfigIssue> => {
+export const fixtureConfigIssues = (raw: unknown, context: PackSceneConfigContext): ReadonlyArray<PackSceneConfigIssue> => {
   const config = fixtureConfigSchema.parse(raw)
   if (config.authority === undefined) return []
-  if (context.roles.length === 0) return [{ path: ['authority'], code: 'authority_without_roles', message: 'authority_without_roles: authority needs a Scenario that declares roles' }]
+  if (context.roles.length === 0) return [{ path: ['authority'], code: 'authority_without_roles', message: 'authority_without_roles: authority needs a scene that declares roles' }]
   return config.authority.flatMap((entry, index) => {
     const role = context.roles.find(candidate => candidate.id === entry.roleId)
     if (!role) return [{ path: ['authority', index, 'roleId'], code: 'unknown_authority_role', message: `unknown_authority_role: no declared role ${entry.roleId}` }]
@@ -128,7 +128,7 @@ const placeOf = (item: FixtureItem, objectById: (id: ObjectId) => OperationalObj
   return structuredClone(point)
 }
 
-/** One constructor for Scenario items and the create-item command. */
+/** One constructor for scene items and the create-item command. */
 export const createFixtureObject = (raw: FixtureItem, context: {
   readonly at: IsoTimestamp
   readonly objectById: (id: ObjectId) => OperationalObject | undefined
@@ -189,7 +189,7 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
     version: '1.0.0',
     name: 'Fixture',
     description: 'Test-only units, sites and tasks: a unit assigned to a task moves to it in a straight line.',
-    contributions: ['runtime', 'recording', 'scenario', 'presentation', 'observation'],
+    contributions: ['runtime', 'recording', 'scene', 'presentation', 'observation'],
   }),
   // Its units, sites and tasks are things of the tests' roles (form-library.ts, the tests' library).
   components: testLibrary,
@@ -220,10 +220,10 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
     categories: ['units'], declarations: fixtureObservationIds.declarations, read: fixtureObservationIds.read,
     topology: { family: 'flow', capability: fixtureObservationIds.topology },
   },
-  scenarioConfigSchema: fixtureConfigSchema,
-  validateScenarioConfig: fixtureConfigIssues,
+  sceneConfigSchema: fixtureConfigSchema,
+  validateSceneConfig: fixtureConfigIssues,
   recording: { profiles: fixtureRecordingProfiles },
-  scenario: {
+  scene: {
     make: (thing, context) => ({ objects: [createFixtureObject(fixtureItemSchema.parse(itemOf(thing)), { at: context.at, objectById: context.objectById })] }),
   },
 }

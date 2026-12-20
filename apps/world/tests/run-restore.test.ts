@@ -8,8 +8,8 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
@@ -32,7 +32,7 @@ const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRe
     preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
   })
 
 // Each object's identity, lifecycle and status as the Run shows it: what a restored Run must give back unchanged.
@@ -51,7 +51,7 @@ describe('T03: saved Runs restore', () => {
     let registry = registryFor(dataDir, workspaceId)
     let release = (): void => {}
     cleanups.push(async () => { release(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const fresh = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+    const fresh = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
     // The direct test client holds the same API lease as an active product request, so idle-close cannot interrupt it.
     release = registry.acquireLease(fresh.id, 'api')
     await registry.setExecution(fresh.id, { playback: 'paused' })

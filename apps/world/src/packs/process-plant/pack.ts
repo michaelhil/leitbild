@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { GeoJsonPoint,IsoTimestamp,OperationalObject,PackId } from '../../core/model/index.ts'
 import { geoPointFromLonLat,meters,objectIdSchema } from '../../core/model/index.ts'
-import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, PackScenarioItemSpec, WorldPack } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackSceneExpansionContext, PackSceneItemContribution, PackSceneItemSpec, WorldPack } from '../../core/packs/protocol.ts'
 import { processPlantActionInvokeCommandKind } from './command-kinds.ts'
 import { processPlantControlWriteCommandKind } from './commands.ts'
 import {
@@ -26,7 +26,7 @@ import { processPlantAnswers, processPlantPlays } from './form-answers.ts'
 import { describeProcessPlantPhysicalTargets } from './physical-targets.ts'
 import { processPlantWorkspaceCapabilities } from './workspace-capabilities.ts'
 
-const processPlantScenarioItemSchema = z.object({
+const processPlantSceneItemSchema = z.object({
   pack: z.literal('process-plant'),
   type: z.literal('plant'),
   id: objectIdSchema,
@@ -43,8 +43,8 @@ const processPlantScenarioItemSchema = z.object({
 }).strict()
 
 /** A plant made from its item, of any model the plugin's catalog has. */
-export const expandPlantItem = (spec: Record<string, unknown>, context: Pick<PackScenarioExpansionContext, 'at'>): PackScenarioItemContribution =>
-  ({ objects: [expandPlantObject(spec as PackScenarioItemSpec, context.at)] })
+export const expandPlantItem = (spec: Record<string, unknown>, context: Pick<PackSceneExpansionContext, 'at'>): PackSceneItemContribution =>
+  ({ objects: [expandPlantObject(spec as PackSceneItemSpec, context.at)] })
 
 /** The automation a plant runs unless it says another. */
 const STANDARD = 'pwr.standard'
@@ -61,7 +61,7 @@ const plantItem = (thing: PackSceneThing): Record<string, unknown> => {
   }
 }
 
-const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
+const pointFromSpec = (spec: PackSceneItemSpec): GeoJsonPoint => {
   const location = spec.location
   if (!Array.isArray(location) || location.length !== 2 || typeof location[0] !== 'number' || typeof location[1] !== 'number') {
     throw new Error(`process-plant unit ${spec.id} requires location [lon, lat]`)
@@ -69,7 +69,7 @@ const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
   return geoPointFromLonLat(location[0], location[1])
 }
 
-const optionalString = (spec: PackScenarioItemSpec, key: string): string | undefined => {
+const optionalString = (spec: PackSceneItemSpec, key: string): string | undefined => {
   const value = spec[key]
   if (value === undefined) return undefined
   if (typeof value !== 'string' || value.length === 0) throw new Error(`process-plant unit ${spec.id} has invalid ${key}`)
@@ -77,14 +77,14 @@ const optionalString = (spec: PackScenarioItemSpec, key: string): string | undef
 }
 
 const optionalUnitData = (
-  spec: PackScenarioItemSpec,
+  spec: PackSceneItemSpec,
   key: string,
 ): Record<string, string> => {
   const value = optionalString(spec, key)
   return value === undefined ? {} : { [key]: value }
 }
 
-const expandPlantObject = (spec: PackScenarioItemSpec, at: IsoTimestamp): OperationalObject => {
+const expandPlantObject = (spec: PackSceneItemSpec, at: IsoTimestamp): OperationalObject => {
   const model = processPlantModelSelectionSchema.parse(spec.model)
   const operatingPoint = processPlantOperatingPointSelectionSchema.parse(spec.operatingPoint)
   const automation = processPlantAutomationSelectionSchema.parse(spec.automation)
@@ -138,7 +138,7 @@ const expandPlantObject = (spec: PackScenarioItemSpec, at: IsoTimestamp): Operat
 export const processPlantPack: WorldPack = {
   inspectionReferences: () => [],
   ...processPlantPackView,
-  scenarioConfigSchema: processPlantPackConfigSchema,
+  sceneConfigSchema: processPlantPackConfigSchema,
   // A plant is a thing of a power plant's component (common/pwr).
   plays: processPlantPlays,
   answers: processPlantAnswers,
@@ -168,8 +168,8 @@ export const processPlantPack: WorldPack = {
     read: processPlantObservationCapabilityIds.read,
     topology: { family: 'flow', capability: processPlantObservationCapabilityIds.topology },
   },
-  scenario: {
-    make: (thing, context) => expandPlantItem(processPlantScenarioItemSchema.parse({ ...plantItem(thing), pack: processPlantPackId }), context),
+  scene: {
+    make: (thing, context) => expandPlantItem(processPlantSceneItemSchema.parse({ ...plantItem(thing), pack: processPlantPackId }), context),
     // A plant's variable is written, and an action of its own invoked.
     act: (act, thing) => {
       if (thing === undefined) return undefined

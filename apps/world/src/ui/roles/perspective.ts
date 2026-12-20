@@ -1,4 +1,4 @@
-import type { CompiledScenario, ObjectId, OperationalObject, ScenarioExecutionState, SimulationClockState } from '../../core/model/index.ts'
+import type { CompiledScene, ObjectId, OperationalObject, SceneExecutionState, SimulationClockState } from '../../core/model/index.ts'
 import { runRolesOf } from '../../core/model/index.ts'
 import { noteAction, type CommandFeedback } from '../command-feedback.ts'
 import { roleSetText } from './role-controller.ts'
@@ -37,7 +37,7 @@ export const createPerspectiveGate = (): PerspectiveGate => {
 export interface PerspectiveSnapshot {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly seq: number
-  readonly scenario?: ScenarioExecutionState
+  readonly scene?: SceneExecutionState
   readonly clock?: SimulationClockState
 }
 
@@ -46,8 +46,8 @@ export interface RealtimePerspective {
   readonly epoch: number
   readonly roleIds: ReadonlyArray<string>
   readonly snapshot: PerspectiveSnapshot
-  /** The Compiled Scenario as this perspective may see it. */
-  readonly compiledScenario: CompiledScenario
+  /** The Compiled scene as this perspective may see it. */
+  readonly compiledScene: CompiledScene
 }
 
 /**
@@ -55,9 +55,9 @@ export interface RealtimePerspective {
  * viewport, panel sizes, theme and rail width are not Run-scoped and stay.
  */
 export interface RunScopedStores {
-  readonly compiledScenario: CompiledScenario
+  readonly compiledScene: CompiledScene
   readonly objects: ReadonlyArray<OperationalObject>
-  readonly scenarioState: ScenarioExecutionState | undefined
+  readonly sceneState: SceneExecutionState | undefined
   readonly clock: SimulationClockState | undefined
   readonly selectedControllerId: ObjectId | null
   readonly seenRevisions: ReadonlyMap<string, number>
@@ -85,14 +85,14 @@ export const storesForPerspective = (
   /** Whether an object may be the starting selection; the first that may is selected. */
   startsSelected: (object: OperationalObject) => boolean,
 ): RunScopedStores => {
-  const { snapshot, compiledScenario } = perspective
-  const declaration = runRolesOf(compiledScenario)
-  if (declaration === null) throw new Error(`A role perspective arrived for a Run whose Scenario declares no roles: ${compiledScenario.id}`)
+  const { snapshot, compiledScene } = perspective
+  const declaration = runRolesOf(compiledScene)
+  if (declaration === null) throw new Error(`A role perspective arrived for a Run whose scene declares no roles: ${compiledScene.id}`)
   const played = roleSetText(declaration, perspective.roleIds)
   return {
-    compiledScenario,
+    compiledScene,
     objects: [...snapshot.objects],
-    scenarioState: snapshot.scenario,
+    sceneState: snapshot.scene,
     clock: snapshot.clock,
     selectedControllerId: snapshot.objects.find(startsSelected)?.id ?? null,
     seenRevisions: new Map(snapshot.objects.map(object => [object.id, object.revision])),

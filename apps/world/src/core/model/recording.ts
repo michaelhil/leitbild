@@ -14,12 +14,12 @@ export const recordingProfileDescriptorSchema = z.object({
 )
 export type RecordingProfileDescriptor = z.infer<typeof recordingProfileDescriptorSchema>
 
-export const scenarioRecordingSelectionSchema = z.object({
+export const sceneRecordingSelectionSchema = z.object({
   packId: idSchema,
   profileId: idSchema,
   intervalMs: z.number().int().positive().optional(),
 }).strict()
-export type ScenarioRecordingSelection = z.infer<typeof scenarioRecordingSelectionSchema>
+export type SceneRecordingSelection = z.infer<typeof sceneRecordingSelectionSchema>
 
 export const recordingSeriesDescriptorSchema = z.object({
   id: idSchema,

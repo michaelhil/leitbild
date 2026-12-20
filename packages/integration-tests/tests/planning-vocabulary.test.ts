@@ -12,7 +12,7 @@ import { createPlanningStack } from './planning-stack.ts'
 
 const stack = await createPlanningStack({ realAgents: true })
 afterAll(() => stack.close())
-await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
+await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
 await stack.start('planning.plan-definition', 'supply-run', 'planning.plan.create')
 const assistant = stack.room('room-vocabulary')
 
@@ -66,7 +66,7 @@ test('the controls phrasings find their Planning operation: at least 17 of 20 fi
 // World's and Agents' operations searched for in their own words (written for this check, not by their
 // Modules): Planning's vocabulary must not put a Planning operation above any of them.
 const others: ReadonlyArray<readonly [string, string]> = [
-  ['start the scenario', 'world.scenario.start'],
+  ['start the scene', 'world.prepared-scene.start'],
   ['delete the simulation run', 'world.simulation-run.delete'],
   ['advance the run by ten minutes', 'world.simulation-run.execution.advance'],
   ['which alarms are active', 'world.process-plant.alarms.status'],
@@ -81,7 +81,7 @@ const others: ReadonlyArray<readonly [string, string]> = [
   ['list installed agent packs', 'agents.packs.list'],
   ['propose a control operation', 'world.process-plant.control.propose'],
   ['next procedure step', 'world.procedure.run.step.read'],
-  ['write a new scenario', 'world.scenario.create'],
+  ['write a new scene', 'world.scene.create'],
   ['planning facts for equipment in the run', 'world.simulation-run.planning-facts'],
   ['fail the feedwater pump', 'world.process-plant.action.invoke'],
   ['show me a display of the steam generator levels', 'world.simulation-run.display.compose'],

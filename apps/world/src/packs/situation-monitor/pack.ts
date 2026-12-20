@@ -11,12 +11,12 @@ export const situationMonitorPack: WorldPack = {
   runtime: situationMonitorPackView.runtime!,
   presentation: situationMonitorPackView.presentation,
   ui: situationMonitorPackView.ui!,
-  scenarioConfigSchema: situationConfigSchema,
+  sceneConfigSchema: situationConfigSchema,
   // Its feeds and watched areas are things of a scene, of the components it brings.
   components: [join(import.meta.dir, 'monitor-library')],
   plays: situationMonitorPlays,
   // Its feeds and watched areas are its configuration, each by its label (scene-share.ts): it makes no object of them.
-  scenario: {
+  scene: {
     make: () => ({ objects: [] }),
     config: share => configOfThings(share.things),
   },

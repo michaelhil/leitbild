@@ -9,7 +9,7 @@ import { commandsOf, thingSchema } from '../../core/scenes/words.ts'
 import { fieldworkCapabilities, fieldworkCommandIds } from './capabilities.ts'
 import { fieldworkConfigShapeSchema, groupSchema, loadClassSchema, taskTemplateSchema, unitTypeSchema } from './config-schema.ts'
 import { fieldworkPackId } from './ids.ts'
-import { taskItemSchema, unitItemSchema } from './scenario.ts'
+import { taskItemSchema, unitItemSchema } from './scene.ts'
 import { capabilityFaults } from './unit-capabilities.ts'
 
 /** The roles of its things: a unit (the dispatch library's base), a call, a group, which a person may play, and a kind of

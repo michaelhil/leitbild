@@ -11,7 +11,7 @@
     "grid": "30s",
     "currency": "NOK",
     "run": null,
-    "scenario": {
+    "prepared": {
       "id": "supply-run",
       "title": "Supply run"
     }
@@ -32,7 +32,7 @@
       "except": [],
       "source": {
         "by": "planner",
-        "note": "Trucks present at the Scenario start are available for the whole 30-minute exercise."
+        "note": "Trucks present at the scene start are available for the whole 30-minute exercise."
       }
     },
     {
@@ -186,7 +186,7 @@
           "changes": [],
           "origin": {
             "by": "assumption",
-            "note": "Announced in the Scenario: the joining truck carries 1,000 kg."
+            "note": "Announced in the scene: the joining truck carries 1,000 kg."
           }
         }
       ],
@@ -212,7 +212,7 @@
           "changes": [],
           "origin": {
             "by": "assumption",
-            "note": "Announced in the Scenario: the hired truck carries 700 kg."
+            "note": "Announced in the scene: the hired truck carries 700 kg."
           }
         }
       ],

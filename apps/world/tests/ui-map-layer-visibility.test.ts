@@ -46,7 +46,7 @@ const emptySnapshot = (): OperationalRenderSnapshot => ({
 })
 
 describe('operational deck layer visibility', () => {
-  test('filters paths by scenario layer families before they reach deck', () => {
+  test('filters paths by scene layer families before they reach deck', () => {
     const layers = createOperationalDeckLayers({
       snapshot: emptySnapshot(),
       visibleFamilies: new Set(['routes']),

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
@@ -11,8 +11,8 @@ import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { loadPhysicalSourceAsset } from '../src/packs/physical-layout/source-loader.ts'
 import { loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
 
-const scenario = await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
-const data = (id: string) => physicalLayoutDataSchema.parse(scenario.initialObjects.find(object=>object.id===id)!.packData)
+const scene = await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
+const data = (id: string) => physicalLayoutDataSchema.parse(scene.initialObjects.find(object=>object.id===id)!.packData)
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 test('cold pending placements share the complete intrinsic delivery and retain distinct headers', async () => {
   const firstData=data('layout:halden-1'),secondData=data('layout:halden-2')
@@ -42,7 +42,7 @@ test('warm placements preserve the complete intrinsic current delivery after onl
   expect(warm.id).toBe(secondData.design.id);expect(warm.revision).toBe(secondData.design.digest)
   expect(warm.targetObjectId).toBe(secondData.owner.objectId);expect(warm.targetObjectId).not.toBe(firstData.owner.objectId)
   expect(warm.anchor).toEqual(secondData.placement.anchor);expect(warm.bearing).toBe(90)
-  const secondObject=scenario.initialObjects.find(object=>object.id==='layout:halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
+  const secondObject=scene.initialObjects.find(object=>object.id==='layout:halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
   expect(host.id).toBe(secondObject.id);expect(host.targetObjectId).toBe(placement.owner.objectId);expect(host.objects).toBe(retained.objects);expect(hash(host.planAnnotations)).toBe(retained.annotationHash)
   const corrupt=structuredClone(placement);corrupt.source.elements[0]!.label='unadmitted edit'
   await expect(loadPhysicalSourceAsset(corrupt)).rejects.toThrow('source/binding digest mismatch')

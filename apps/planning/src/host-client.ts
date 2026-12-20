@@ -7,7 +7,7 @@ import { planningError } from './errors.ts'
 /**
  * Calls a published Capability through Host as the caller, so the caller's access applies. Only a
  * configured Host origin is used; caller input never chooses a URL. Planning reads World facts and the
- * source Scenario of a guided demonstration.
+ * source scene of a guided demonstration.
  */
 export const createPlanningHostClient = (config: { readonly hostUrl: string; readonly fetch?: typeof fetch }) => {
   const origin = new URL(config.hostUrl)
@@ -30,7 +30,7 @@ export const createPlanningHostClient = (config: { readonly hostUrl: string; rea
         item.ref.workspaceId === run.workspaceId && item.ref.moduleId === run.moduleId
         && item.ref.type === run.type && item.ref.id === run.id,
       )?.sourceDefinition
-      return definition?.moduleId === 'world' && definition.type === 'world.scenario' ? definition.id : undefined
+      return definition?.moduleId === 'world' && definition.type === 'world.prepared-scene' ? definition.id : undefined
     },
     /** `signal` ends the call early (a caller's deadline or abort); every call also stops after 30 s, Host's own limit. */
     call: async (access: AccessContext, capabilityId: string, input: Omit<WorkspaceCapabilityInvocationRequest, 'actor'>, signal?: AbortSignal): Promise<unknown> => {

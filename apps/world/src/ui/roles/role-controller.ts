@@ -1,4 +1,4 @@
-import { seesForRoleSet, type RoleClass, type RunRoles, type ScenarioSide } from '../../core/model/index.ts'
+import { seesForRoleSet, type RoleClass, type RunRoles, type SceneSide } from '../../core/model/index.ts'
 
 /**
  * The role bar's interaction logic, free of the DOM. A screen holds a set of
@@ -37,7 +37,7 @@ export const roleLabels = (declaration: RunRoles, roleIds: ReadonlyArray<string>
  * The sides whose pictures a set of roles plays, in declaration order: none
  * for a truth view (it sees everything) and none in a Run without sides.
  */
-export const sidesSeen = (declaration: RunRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<ScenarioSide> => {
+export const sidesSeen = (declaration: RunRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<SceneSide> => {
   const sees = seesForRoleSet(declaration, roleIds)
   return sees === 'all' ? [] : (declaration.sides ?? []).filter(side => sees.includes(side.id))
 }
@@ -87,7 +87,7 @@ export interface RoleBarChip {
   readonly roleClass: RoleClass
   readonly droppable: boolean
   /** The sides this role sees, each shown in its colour; none for a truth role. */
-  readonly sides: ReadonlyArray<ScenarioSide>
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
 /**

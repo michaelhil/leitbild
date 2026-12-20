@@ -82,7 +82,7 @@ describe('T06: the view and the sample read only what the state names', () => {
       id: 'run-stub', snapshot: () => ({ objects: [], clock: undefined }), packs: () => [], observations: () => run.port,
       recordedSeriesSamples: (query: Record<string, unknown>) => { queries.push(query); return [{ ...at('00:11:00'), value: 2 }, { ...at('00:09:20'), value: 1 }] },
     }
-    const stubbed = await displayRunOf({ get: () => runtime, loadedCompiledScenario: () => ({ connections: [] }) } as never, runtime as never, person)
+    const stubbed = await displayRunOf({ get: () => runtime, loadedCompiledScene: () => ({ connections: [] }) } as never, runtime as never, person)
     expect(stubbed.series('series:x', '2026-01-01T00:10:00.000Z', '2026-01-01T00:20:00.000Z')).toEqual({
       holdMs: recordedHoldMs, points: [{ t: Date.parse('2026-01-01T00:09:20.000Z'), v: 1 }, { t: Date.parse('2026-01-01T00:11:00.000Z'), v: 2 }],
     })
@@ -130,7 +130,7 @@ describe('the person routes and the Assistant\'s Capability', () => {
   beforeAll(async () => {
     ({ workspaces, dataDir } = await createRoleRunWorkspaces())
     await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
-    runtime = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'open-run' })
+    runtime = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'open-run' })
   })
   afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -155,11 +155,11 @@ describe('the person routes and the Assistant\'s Capability', () => {
     expect((await route('default', { subject: 'fixture' })).body.error.code).toBe('pack_is_not_an_object')
   })
 
-  test('a display reads the Scenario its Run was loaded with, never the stored file again, and not a reloaded Run\'s', async () => {
+  test('a display reads the scene its Run was loaded with, never the stored file again, and not a reloaded Run\'s', async () => {
     const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const rereads = { ...registry, compiledScenarioForRun: async () => { throw new Error('read from disk again') } }
+    const rereads = { ...registry, compiledSceneForRun: async () => { throw new Error('read from disk again') } }
     expect((await displayRunOf(rereads, runtime, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).connections).toEqual([])
-    const copy = await registry.create({ scenarioId: 'open-run' })
+    const copy = await registry.create({ preparedId: 'open-run' })
     await registry.close(copy.id)
     const reloaded = await registry.load(copy.id)
     await expect(displayRunOf(registry, copy, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).rejects.toThrow('was reloaded')
@@ -168,7 +168,7 @@ describe('the person routes and the Assistant\'s Capability', () => {
 
   test('a display of a Run that is not loaded waits: the route reports it and never loads the Run', async () => {
     const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const idle = await registry.create({ scenarioId: 'open-run' })
+    const idle = await registry.create({ preparedId: 'open-run' })
     const state = (await route('default', { subject: 'unit:one' })).body.result.view.state as string
     await registry.close(idle.id)
     const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(idle.id)}/displays/sample`, { method: 'POST', body: JSON.stringify({ state }) })

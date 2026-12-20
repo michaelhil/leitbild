@@ -3,7 +3,7 @@
 // `screen=<id>` in its address. What is remembered lives in localStorage on the
 // Host origin, in three kinds of key with one writer each:
 //
-// - `leitbild:screens:setup`: the screens and what each shows per scenario.
+// - `leitbild:screens:setup`: the screens and what each shows per scene.
 //   Written only by the Screens panel (which is also the screen picker).
 // - `leitbild:screens:target`: the Run the screens show now. Written only by
 //   the "Show on screens" press and by placing a surface on a screen.
@@ -232,7 +232,7 @@ export const screenName = (text: string): { readonly name: string } | { readonly
 export const renameScreen = (setup: ScreenSetup, screenId: string, name: string): ScreenSetup =>
   ({ ...setup, screens: setup.screens.map(screen => screen.id === screenId ? { ...screen, name } : screen) })
 
-/** Removes the screen and what it shows in every scenario. */
+/** Removes the screen and what it shows in every scene. */
 export const removeScreen = (setup: ScreenSetup, screenId: string): ScreenSetup => ({
   ...setup,
   screens: setup.screens.filter(screen => screen.id !== screenId),
@@ -241,12 +241,12 @@ export const removeScreen = (setup: ScreenSetup, screenId: string): ScreenSetup 
 })
 
 // ---------------------------------------------------------------------------
-// The setup: what each screen shows per scenario
+// The setup: what each screen shows per scene
 // ---------------------------------------------------------------------------
 
 /**
  * The World surfaces the Host knows by their whole string: the two that name
- * no object, so every scenario has them. World defines them
+ * no object, so every scene has them. World defines them
  * (`apps/world/src/ui/surface-route.ts`); here they are compared and stored
  * whole, never read into.
  */
@@ -259,18 +259,18 @@ export const MAP_SCREEN_CONTENT: ScreenContent = { kind: 'surface', moduleId: 'w
 export const screenChoice = (content: ScreenContent | null): 'nothing' | 'map' | 'run' | 'surface' =>
   content === null ? 'nothing' : content.kind === 'run' ? 'run' : content.surface === WORLD_SURFACES.map ? 'map' : 'surface'
 
-// A scenario with no stored assignment starts from the last one used, but
-// only with what exists in every scenario: the Run's whole page, and World's
+// A scene with no stored assignment starts from the last one used, but
+// only with what exists in every scene: the Run's whole page, and World's
 // surfaces that name no object.
 const carriesOver = (content: ScreenContent): boolean =>
   content.kind === 'run' || content.surface === WORLD_SURFACES.map || content.surface === WORLD_SURFACES.dashboard
 
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => Object.hasOwn(record, key) ? record[key] : undefined
 
-/** Whether this scenario has an assignment of its own (possibly an empty one). */
+/** Whether this scene has an assignment of its own (possibly an empty one). */
 export const hasStoredAssignment = (setup: ScreenSetup, definition: string): boolean => own(setup.contentByDefinition, definition) !== undefined
 
-/** What the screens show for a scenario: its stored assignment, else what carries over from the last one used. */
+/** What the screens show for a scene: its stored assignment, else what carries over from the last one used. */
 export const assignmentFor = (setup: ScreenSetup, definition: string): Readonly<Record<string, ScreenContent>> => {
   const stored = own(setup.contentByDefinition, definition)
   if (stored !== undefined) return stored
@@ -278,12 +278,12 @@ export const assignmentFor = (setup: ScreenSetup, definition: string): Readonly<
   return last === undefined ? {} : Object.fromEntries(Object.entries(last).filter(([, content]) => carriesOver(content)))
 }
 
-/** What one screen shows for a scenario, or null when nothing is assigned or the setup has no such screen. */
+/** What one screen shows for a scene, or null when nothing is assigned or the setup has no such screen. */
 export const contentFor = (setup: ScreenSetup, definition: string, screenId: string): ScreenContent | null =>
   setup.screens.some(screen => screen.id === screenId) ? own(assignmentFor(setup, definition), screenId) ?? null : null
 
 /**
- * Stores what a screen shows for a scenario (null: nothing). The scenario
+ * Stores what a screen shows for a scene (null: nothing). The scene
  * then has an assignment of its own, starting from what the panel showed for
  * it, and becomes the last one used.
  */
@@ -297,19 +297,19 @@ export const assign = (setup: ScreenSetup, definition: string, screenId: string,
 }
 
 // ---------------------------------------------------------------------------
-// The Run and its scenario
+// The Run and its scene
 // ---------------------------------------------------------------------------
 
 interface DefinitionIdentity { readonly moduleId: string; readonly type: string; readonly id: string }
 
-/** The scenario a Run belongs to: its source Definition without the revision, so an edited scenario keeps its screens. */
+/** The scene a Run belongs to: its source Definition without the revision, so an edited scene keeps its screens. */
 export const definitionKeyOf = (run: { readonly sourceDefinition?: DefinitionIdentity | undefined }): string =>
   run.sourceDefinition === undefined ? NO_DEFINITION_KEY : `${run.sourceDefinition.moduleId}:${run.sourceDefinition.type}:${run.sourceDefinition.id}`
 
-/** What a person calls the scenario behind a definition key. */
-export const scenarioTitle = (definition: string, definitions: ReadonlyArray<{ readonly ref: DefinitionIdentity; readonly title: string }>): string => {
-  if (definition === NO_DEFINITION_KEY) return 'Runs without a scenario'
-  return definitions.find(candidate => definitionKeyOf({ sourceDefinition: candidate.ref }) === definition)?.title ?? 'this scenario'
+/** What a person calls the scene behind a definition key. */
+export const sceneTitle = (definition: string, definitions: ReadonlyArray<{ readonly ref: DefinitionIdentity; readonly title: string }>): string => {
+  if (definition === NO_DEFINITION_KEY) return 'Runs without a scene'
+  return definitions.find(candidate => definitionKeyOf({ sourceDefinition: candidate.ref }) === definition)?.title ?? 'this scene'
 }
 
 /** The Run open in a window, as Screens needs it. */

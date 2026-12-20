@@ -11,9 +11,9 @@ const unavailableFor = (unavailable: ReadonlyMap<string, { readonly reason: stri
 
 export const initialProcessPlantObjects = (config: {
   readonly initialObjects?: ReadonlyArray<OperationalObject>
-  readonly scenario: { readonly initialObjects: ReadonlyArray<OperationalObject> }
+  readonly scene: { readonly initialObjects: ReadonlyArray<OperationalObject> }
 }): ReadonlyArray<OperationalObject> =>
-  config.initialObjects ?? config.scenario.initialObjects
+  config.initialObjects ?? config.scene.initialObjects
 
 export const projectedInitialProcessPlantObjects = (config: {
   readonly objects: ReadonlyArray<OperationalObject>

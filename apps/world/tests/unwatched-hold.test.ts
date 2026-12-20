@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../src/core/simulation-runs/shared-screens.ts'
 import { simulationRunIdSchema, type SimulationClockState, type SimulationRunId } from '../src/core/model/index.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // Each playing demo Run's step held World's one thread 72-127 ms a second, and a Run played as long as any page held
 // its socket, a tab nobody looked at included. A shared-screens Run none of whose screens is in sight now holds its
@@ -28,7 +28,7 @@ const withRegistry = async (work: (registry: SimulationRunRegistry) => Promise<v
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-unwatched-hold-'))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     idleRuntimeCloseDelayMs: -1,
     sharedScreens: { ...SHARED_SCREENS, unwatchedHoldDelayMs: HOLD_MS },
@@ -41,7 +41,7 @@ const withRegistry = async (work: (registry: SimulationRunRegistry) => Promise<v
 
 const playing = async (registry: SimulationRunRegistry): Promise<SimulationRunId> => {
   const id = externalId()
-  await registry.ensure(id, { scenarioId: 'test-response' })
+  await registry.ensure(id, { preparedId: 'test-response' })
   expect((await registry.load(id)).snapshot().clock?.paused).toBe(false)
   return id
 }
@@ -163,7 +163,7 @@ describe('a shared-screens Run nobody watches', () => {
 
   test('a Leitbild operator\'s own Run plays on with no screen in sight', async () => {
     await withRegistry(async registry => {
-      const own = await registry.create({ scenarioId: 'test-response' })
+      const own = await registry.create({ preparedId: 'test-response' })
       if (own.snapshot().clock?.paused === true) await registry.setExecution(own.id, { playback: 'playing' })
       registry.watching(own.id, false)
       await sleep(HOLD_MS * 4)

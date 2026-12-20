@@ -13,7 +13,7 @@ import {
 import { OPERATIONS_KEPT, createPlantOperations, type OperationRecord } from '../src/packs/process-plant/operations/plant-operations.ts'
 import { proposeOperation, type ProposalPorts } from '../src/packs/process-plant/operations/proposals.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -27,10 +27,10 @@ const simulationRunId = 'run:operations-record' as SimulationRunId
 const operationGraph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:operation-index', loopCount: 4 })).graph
 const pressureTarget = 'steamGeneratorReliefValveA.controllerSetpoint' as VariablePath
 const valvePath = 'hotwellRejectValve.positionFraction' as VariablePath
-const builtIn = scenarios.find(scenario => scenario.id === 'test-plant')!
+const builtIn = scenes.find(scene => scene.id === 'test-plant')!
 const basePlant = builtIn.initialObjects.find(object => object.packId === 'process-plant')!
 const plantId = String(basePlant.id)
-const scenario = { scenarioId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [basePlant], runtimeConfig: {} }
+const scene = { preparedId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [basePlant], runtimeConfig: {} }
 
 const memoryStore = (): PackRuntimeStateStore & { readonly state: () => unknown } => {
   let state: unknown | null = null
@@ -92,7 +92,7 @@ describe('on a Plant\'s Pack connection', () => {
   test('a person\'s write and an operator ramp are served with the paths they wrote, and persist and restore', async () => {
     const store = memoryStore()
     const clock = pausedClock()
-    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scenario, runtimeStateStore: store, runClock: clock })
+    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scene, runtimeStateStore: store, runClock: clock })
     try {
       expect((await send(first, processPlantControlWriteCommandKind, { plantId, tagId: 'CHG-PUMP-B', value: true }, 'person')).ok).toBe(true)
       expect((await send(first, processPlantControlRampCommandKind, { plantId, path: 'rcpA.speedFraction', targetValue: 0.95, durationSeconds: 60 }, 'person')).ok).toBe(true)
@@ -113,7 +113,7 @@ describe('on a Plant\'s Pack connection', () => {
     }
     const saved = processPlantRuntimeStateSchema.parse(store.state())
     expect(saved.plants[0]!.operations?.log.length).toBe(2)
-    const restored = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scenario, runtimeStateStore: store, runClock: pausedClock() })
+    const restored = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scene, runtimeStateStore: store, runClock: pausedClock() })
     try {
       expect((await sample(restored, ['chargingPumpB.running'])).operations.log.map(record => record.commandId)).toEqual([saved.plants[0]!.operations!.log[0]!.commandId])
     } finally {
@@ -123,7 +123,7 @@ describe('on a Plant\'s Pack connection', () => {
 
   test('a state saved without an operations record restores with none, and writes none until something happens', async () => {
     const store = memoryStore()
-    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scenario, runtimeStateStore: store, runClock: pausedClock() })
+    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scene, runtimeStateStore: store, runClock: pausedClock() })
     try {
       await first.checkpoint!()
     } finally {
@@ -131,7 +131,7 @@ describe('on a Plant\'s Pack connection', () => {
     }
     const saved = processPlantRuntimeStateSchema.parse(store.state())
     expect('operations' in saved.plants[0]!).toBe(false)
-    const restored = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scenario, runtimeStateStore: store, runClock: pausedClock() })
+    const restored = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId, scene, runtimeStateStore: store, runClock: pausedClock() })
     try {
       expect((await sample(restored, ['chargingPumpB.running'])).operations).toEqual({ log: [], resets: [] })
     } finally {

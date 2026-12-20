@@ -10,7 +10,7 @@ import { actorIdSchema } from '../src/core/model/index.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
 
 const revisionA = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
@@ -294,13 +294,13 @@ describe('native local procedure publication', () => {
     let current = publication(revisionA)
     let offline = false
     const createRegistry = () => createSimulationRunRegistry({
-      dataDir, workspaceId, scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+      dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: [createFixturePackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
       procedureSourceService: createProcedureSourceService({ sources: [localSource], retentionDirectory: join(dataDir, 'procedure-publications'),
         loadKnowledge: async () => { if (offline) throw new Error('Latest publication offline'); return current }, }),
     })
     let registry = createRegistry()
-    let runtime = await registry.create({ scenarioId: 'test-response' })
+    let runtime = await registry.create({ preparedId: 'test-response' })
     const actor = { id: actorIdSchema.parse('operator:test'), role: 'operator' as const, label: 'Test operator' }
     const command = async (capabilityId: string, input: unknown) => {
       const result = await runtime.invokeCapability(actor, { capabilityId, input })

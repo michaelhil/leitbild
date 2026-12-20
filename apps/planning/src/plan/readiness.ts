@@ -165,8 +165,8 @@ export const readiness = (plan: Plan, context: { readonly staleOptions: readonly
   const items: ReadinessItem[] = []
   const refs = usedWorldRefs(inputs)
   const located = inputs.equipment.some(item => item.locator !== undefined) || inputs.resources.some(resource => resource.locator !== undefined)
-  if (inputs.settings.run === null && (refs.length > 0 || located || inputs.settings.scenario !== undefined)) {
-    items.push({ kind: 'world', code: 'link-run', about: [], blocks: false, ...(inputs.settings.scenario === undefined ? {} : { label: inputs.settings.scenario.title }) })
+  if (inputs.settings.run === null && (refs.length > 0 || located || inputs.settings.prepared !== undefined)) {
+    items.push({ kind: 'world', code: 'link-run', about: [], blocks: false, ...(inputs.settings.prepared === undefined ? {} : { label: inputs.settings.prepared.title }) })
   }
   const unread = new Map<string, string[]>()
   const proxies: ReadinessItem[] = []

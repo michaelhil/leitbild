@@ -8,8 +8,8 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import {
   actorIdSchema,
-  compiledScenarioSchema,
-  scenarioExecutionStateSchema,
+  compiledSceneSchema,
+  sceneExecutionStateSchema,
   seesForRoleSet,
   sidedObjectAudienceIssue,
   viewerForRoleSet,
@@ -20,12 +20,12 @@ import {
   type SimulationRunEvent,
   type SimulationRunId,
 } from '../src/core/model/index.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { type GivenScene, givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { eventReach, eventVisibleTo } from '../src/core/simulation-runs/event-audience.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSideViewRules } from '../src/core/simulation-runs/side-view.ts'
+import { compiledSceneSideViewRules, executionStateSideViewRules, snapshotSideViewRules } from '../src/core/simulation-runs/side-view.ts'
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
@@ -97,7 +97,7 @@ const sansClock = (snapshot: unknown): unknown => {
 const unit = (id: string, label: string, audience?: ObjectAudience) =>
   ({ item: { type: 'unit', id, label, position: [10.74, 59.92], speedMps: 10, ...(audience === undefined ? {} : { audience }) } })
 
-describe('Scenario sides and what each role sees', () => {
+describe('Scene sides and what each role sees', () => {
   test('a scene declares its sides and what each role sees, and refuses what cannot be played', async () => {
     const roles = sidedRun.arranged.roles!, { 'red-lead': red, control } = roles as Record<string, Role>
     const refused = (arranged: object, scene = sidedRun) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, roleRunPacks)
@@ -150,15 +150,15 @@ describe('Scenario sides and what each role sees', () => {
 
   test('sides are Run state that snapshots, restores and copies keep', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     expect(run.roles()).toEqual(declaration)
-    expect(run.snapshot().scenario?.roles?.sides).toEqual([...sides])
+    expect(run.snapshot().scene?.roles?.sides).toEqual([...sides])
     const copy = await registry.copy(run.id, {})
     expect(copy.roles()).toEqual(declaration)
     await registry.close(copy.id)
     expect(await registry.runRoles(copy.id)).toEqual(declaration)
     expect((await registry.summary(copy.id)).roles?.sides).toEqual([...sides])
-    expect((await registry.load(copy.id)).snapshot().scenario?.roles).toEqual(declaration)
+    expect((await registry.load(copy.id)).snapshot().scene?.roles).toEqual(declaration)
     const presence = await callRoute<{ roles: { sides: unknown } }>(registry, runPath(run.id, '/presence'))
     expect(presence.body.roles.sides).toEqual([...sides])
   })
@@ -167,7 +167,7 @@ describe('Scenario sides and what each role sees', () => {
 describe('object and event audience in a sided Run', () => {
   test('a Pack write without a valid audience is refused whole, before anything commits, as that Pack\'s fault; an audience never changes', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     const seqBefore = run.snapshot().seq
     const logged = spyOn(console, 'error').mockImplementation(() => {})
     try {
@@ -198,7 +198,7 @@ describe('object and event audience in a sided Run', () => {
 
   test('a deletion carries its object\'s audience from the commit on', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     for (const objectId of [names.hidden.id, names.depot.id]) {
       const deleted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(run.id, 'world.object.delete', 'control'), post({ input: { objectId } }))
       expect(deleted.body.result.ok).toBe(true)
@@ -221,48 +221,48 @@ describe('object and event audience in a sided Run', () => {
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id, audience: ['red'] }, ['red'])).toBe(true)
     // A deletion without an audience reaches no side, whatever the object was.
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id }, ['red', 'blue'])).toBe(false)
-    for (const type of ['clock.updated', 'simulationRun.reset', 'scenario.guidance.shown']) {
+    for (const type of ['clock.updated', 'simulationRun.reset', 'scene.guidance.shown']) {
       expect({ type, reach: eventReach(event({ type }), audienceOf).kind }).toEqual({ type, reach: 'public' })
     }
-    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scenario.cue.started', 'procedure.run.started', 'procedure.observation.updated']) {
+    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scene.cue.started', 'procedure.run.started', 'procedure.observation.updated']) {
       expect({ type, visible: visible({ type }, ['red', 'blue']) }).toEqual({ type, visible: false })
       expect(eventVisibleTo(event({ type }), 'all', audienceOf)).toBe(true)
     }
     // A type the filter does not know reaches no side: it is refused, so removing a type never widens what a side sees.
-    for (const type of ['scenario.objects.highlighted', 'scenario.guidance.hidden', 'scenario.agent-restrictions.set', 'a.new.event'])
+    for (const type of ['scene.objects.highlighted', 'scene.guidance.hidden', 'scene.agent-restrictions.set', 'a.new.event'])
       expect(() => visible({ type }, ['red', 'blue'])).toThrow(`Unclassified Simulation Run event: ${type}`)
   })
 })
 
 describe('side views on World-direct routes', () => {
-  test('every key of the snapshot, execution state and Compiled Scenario is classified for side views', async () => {
+  test('every key of the snapshot, execution state and Compiled scene is classified for side views', async () => {
     const classified = (rules: object) => Object.keys(rules).sort()
     expect(classified(snapshotSideViewRules)).toEqual(Object.keys(simulationRunStateSnapshotSchema.shape).sort())
-    expect(classified(executionStateSideViewRules)).toEqual(Object.keys(scenarioExecutionStateSchema.shape).sort())
-    expect(classified(compiledScenarioSideViewRules)).toEqual(Object.keys(compiledScenarioSchema.shape).sort())
+    expect(classified(executionStateSideViewRules)).toEqual(Object.keys(sceneExecutionStateSchema.shape).sort())
+    expect(classified(compiledSceneSideViewRules)).toEqual(Object.keys(compiledSceneSchema.shape).sort())
     // A live sided Run uses no key its schemas do not declare.
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     for (const key of Object.keys(run.snapshot())) expect(Object.keys(snapshotSideViewRules)).toContain(key)
-    for (const key of Object.keys(run.snapshot().scenario ?? {})) expect(Object.keys(executionStateSideViewRules)).toContain(key)
-    for (const key of Object.keys(await registry.compiledScenarioForRun(run.id))) expect(Object.keys(compiledScenarioSideViewRules)).toContain(key)
+    for (const key of Object.keys(run.snapshot().scene ?? {})) expect(Object.keys(executionStateSideViewRules)).toContain(key)
+    for (const key of Object.keys(await registry.compiledSceneForRun(run.id))) expect(Object.keys(compiledSceneSideViewRules)).toContain(key)
   })
 
   test('the Run read and snapshot of a side view are built from the allow-list; truth views read everything', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
-    type Read = { snapshot: { objects: OperationalObject[]; seq: number; scenario: Record<string, unknown>; clock?: unknown }; scenario: Record<string, unknown> & { initialObjects: unknown[] } }
+    const run = await registry.create({ preparedId: 'sided-run' })
+    type Read = { snapshot: { objects: OperationalObject[]; seq: number; scene: Record<string, unknown>; clock?: unknown }; scene: Record<string, unknown> & { initialObjects: unknown[] } }
     for (const suffix of ['', '/snapshot']) {
       const red = await callRoute<Read>(registry, runPath(run.id, suffix, 'red-lead'))
       expect(red.status).toBe(200)
       expect(ids(red.body.snapshot.objects)).toEqual([names.depot.id, names.redTask.id, names.redUnit.id].sort())
-      expect(Object.keys(red.body.snapshot).sort()).toEqual(['clock', 'objects', 'scenario', 'seq'])
-      expect(red.body.snapshot.scenario).toEqual({
-        scenarioId: 'sided-run',
+      expect(Object.keys(red.body.snapshot).sort()).toEqual(['clock', 'objects', 'scene', 'seq'])
+      expect(red.body.snapshot.scene).toEqual({
+        preparedId: 'sided-run',
         guidance: expect.objectContaining({ id: 'brief', objectIds: [names.depot.id] }),
       })
-      expect(red.body.scenario).toMatchObject({ id: 'sided-run', roles: [...sidedRoles], sides: [...sides], initialObjects: [], connections: [] })
-      expect('timeline' in red.body.scenario).toBe(false)
+      expect(red.body.scene).toMatchObject({ id: 'sided-run', roles: [...sidedRoles], sides: [...sides], initialObjects: [], connections: [] })
+      expect('timeline' in red.body.scene).toBe(false)
       expect(JSON.stringify(red.body)).not.toContain(names.blueUnit.id)
       expect(JSON.stringify(red.body)).not.toContain(names.hidden.id)
       // The union of two sides' roles reads both pictures, still without truth-only objects.
@@ -271,14 +271,14 @@ describe('side views on World-direct routes', () => {
       for (const roles of ['control', 'umpire,red-lead']) {
         const truth = await callRoute<Read>(registry, runPath(run.id, suffix, roles))
         expect(sansClock(truth.body.snapshot)).toEqual(sansClock(run.snapshot()))
-        expect(truth.body.scenario).toEqual(JSON.parse(JSON.stringify(await registry.compiledScenarioForRun(run.id))))
+        expect(truth.body.scene).toEqual(JSON.parse(JSON.stringify(await registry.compiledSceneForRun(run.id))))
       }
     }
   })
 
   test('a side view reaches no other World-direct route and no World operation', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     for (const [suffix, init] of [
       ['/capabilities', undefined],
       ['/objects', undefined],
@@ -296,11 +296,11 @@ describe('side views on World-direct routes', () => {
       const refused = await callRoute<ErrorBody>(registry, runPath(run.id, suffix, 'blue-lead'), init)
       expect({ suffix, status: refused.status, code: refused.body.error?.code }).toEqual({ suffix, status: 403, code: 'role_view_not_supported' })
     }
-    const scenarioFetch = await callRoute<ErrorBody>(registry, '/scenarios/sided-run?roles=blue-lead')
-    expect(scenarioFetch).toMatchObject({ status: 403, body: { error: { code: 'role_view_not_supported' } } })
-    // Scenario Definitions stay open authoring material, and truth views keep every route.
-    expect((await callRoute(registry, '/scenarios/sided-run')).status).toBe(200)
-    expect((await callRoute(registry, '/scenarios/sided-run?roles=control')).status).toBe(200)
+    const sceneFetch = await callRoute<ErrorBody>(registry, '/scenes/sided-run?roles=blue-lead')
+    expect(sceneFetch).toMatchObject({ status: 403, body: { error: { code: 'role_view_not_supported' } } })
+    // Scene Definitions stay open authoring material, and truth views keep every route.
+    expect((await callRoute(registry, '/scenes/sided-run')).status).toBe(200)
+    expect((await callRoute(registry, '/scenes/sided-run?roles=control')).status).toBe(200)
     expect((await callRoute(registry, runPath(run.id, '/events', 'control'))).status).toBe(200)
     expect((await callRoute(registry, runPath(run.id, '/presence', 'blue-lead'))).status).toBe(200)
     const procedure = await callRoute<ErrorBody>(registry, invokePath(run.id, 'world.procedure.run.start', 'blue-lead'), post({ input: {} }))
@@ -316,13 +316,13 @@ describe('side views on World-direct routes', () => {
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: [fixturePack] }),
       preparedScenes: [sidedRun],
       compileScene: stored => compileWithRolePacks(stored),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     for (const [capabilityId, input] of [[fixtureQueryIds.state, {}], [fixtureCommandIds.setPriority, { taskId: names.blueTask.id, priority: 'low' }]] as const) {
       const refused = await callRoute<ErrorBody>(registry, invokePath(run.id, capabilityId, 'blue-lead'), post({ input }))
       expect({ capabilityId, status: refused.status, code: refused.body.error?.code }).toEqual({ capabilityId, status: 403, code: 'role_view_not_supported' })
@@ -332,15 +332,15 @@ describe('side views on World-direct routes', () => {
 
   test('core stamps each query and command with the caller\'s viewer, from its connection and never from input', async () => {
     const registry = await registryWithSidedRuns()
-    const run = await registry.create({ scenarioId: 'sided-run' })
+    const run = await registry.create({ preparedId: 'sided-run' })
     const viewerAs = async (roles: string) => (await callRoute<{ result: { viewer: unknown } }>(registry, invokePath(run.id, fixtureQueryIds.viewer, roles), post({ input: {} }))).body.result.viewer
     expect(await viewerAs('red-lead')).toEqual({ roleIds: ['red-lead'], class: 'operator', sees: ['red'] })
     expect(await viewerAs('blue-lead,red-lead')).toEqual({ roleIds: ['red-lead', 'blue-lead'], class: 'operator', sees: ['red', 'blue'] })
     expect(await viewerAs('control')).toEqual({ roleIds: ['control'], class: 'controller', sees: 'all' })
     const forged = await callRoute<ErrorBody>(registry, invokePath(run.id, fixtureQueryIds.viewer, 'red-lead'), post({ input: { viewer: { roleIds: ['control'], class: 'controller', sees: 'all' } } }))
     expect(forged.status).toBe(400)
-    // The Scenario timeline acts as the Run itself: no viewer.
-    const timeline: Actor = { id: actorIdSchema.parse('actor:scenario-timeline'), label: 'Scenario timeline', role: 'system' }
+    // The scene timeline acts as the Run itself: no viewer.
+    const timeline: Actor = { id: actorIdSchema.parse('actor:scene-timeline'), label: 'Scene timeline', role: 'system' }
     expect(await run.invokeCapability(timeline, { capabilityId: fixtureQueryIds.viewer, input: {} })).toEqual({ kind: 'query', result: { viewer: null } })
 
     // A role-aware Pack answers within the stamped picture.
@@ -361,12 +361,12 @@ describe('side views on World-direct routes', () => {
 describe('a Run without sides', () => {
   test('behaves exactly as before: whole reads, no audience required, deletions without audience, a truth viewer', async () => {
     const registry = await registryWithSidedRuns()
-    for (const scenarioId of ['unsided-run', 'open-run']) {
-      const run = await registry.create({ scenarioId })
-      const roles = scenarioId === 'open-run' ? undefined : 'red-lead'
-      const read = await callRoute<{ snapshot: unknown; scenario: unknown }>(registry, runPath(run.id, '', roles))
+    for (const preparedId of ['unsided-run', 'open-run']) {
+      const run = await registry.create({ preparedId })
+      const roles = preparedId === 'open-run' ? undefined : 'red-lead'
+      const read = await callRoute<{ snapshot: unknown; scene: unknown }>(registry, runPath(run.id, '', roles))
       expect(sansClock(read.body.snapshot)).toEqual(sansClock(run.snapshot()))
-      expect(read.body.scenario).toEqual(JSON.parse(JSON.stringify(await registry.compiledScenarioForRun(run.id))))
+      expect(read.body.scene).toEqual(JSON.parse(JSON.stringify(await registry.compiledSceneForRun(run.id))))
       expect(run.snapshot().objects.every(object => !('audience' in object))).toBe(true)
       const created = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(run.id, fixtureCommandIds.createItem, roles), post({ input: unit(`unit:loose-${nonce}`, 'Loose') }))
       expect(created.body.result.ok).toBe(true)
@@ -395,7 +395,7 @@ describe('the Host broker on a sided Run', () => {
       capabilityId,
       input: config.input ?? {},
       ...(config.run === undefined ? {} : { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: config.run } }),
-      ...(config.definition === undefined ? {} : { definition: { workspaceId, moduleId: 'world', type: 'world.scenario', ...config.definition } }),
+      ...(config.definition === undefined ? {} : { definition: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', ...config.definition } }),
       access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: config.actor, id: config.actor === 'ai' ? 'sides-agent' : 'sides-person' } }),
     }))
 
@@ -404,17 +404,17 @@ describe('the Host broker on a sided Run', () => {
     cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const workspaceId = newWorkspaceId()
     await workspaces.provision(workspaceId)
-    const run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'sided-run' })).id)
-    const openRun = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'unsided-run' })).id)
+    const run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId: 'sided-run' })).id)
+    const openRun = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId: 'unsided-run' })).id)
     for (const capabilityId of ['world.simulation-run.read', 'world.simulation-run.execution.read', 'world.simulation-run.objects.search', fixtureQueryIds.state, fixtureCommandIds.createItem, 'world.object.delete']) {
       const refused = await invoke(workspaces, workspaceId, capabilityId, { actor: 'ai', run })
       expect({ capabilityId, code: refused.body.error?.code }).toEqual({ capabilityId, code: 'ai_role_run_unsupported' })
     }
     const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.find(definition => definition.ref.id === 'sided-run')!
-    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
+    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.prepared-scene.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
     expect(read.body.result.scene.arranged.sides).toEqual(sidedRun.arranged.sides)
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(sidedRun, { id: 'own-sided-run', label: 'Sided Run, revised' })) } })
+    const made = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(sidedRun, { id: 'own-sided-run', label: 'Sided Run, revised' })) } })
     expect(made.status).toBe(201)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)

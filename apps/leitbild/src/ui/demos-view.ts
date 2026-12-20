@@ -1,20 +1,20 @@
-// The Demos modal's two views: its demos carousel and the More scenarios list
-// (a scenario a Module lists beside its demos). The switch is a header button,
+// The Demos modal's two views: its demos carousel and the More scenes list
+// (a scene a Module lists beside its demos). The switch is a header button,
 // not a disclosure; the carousel stays mounted while the list shows.
 //
-// - "More scenarios" stops the carousel for good (Play brings it back) and
-//   replaces `?demos=<key>` with `?scenarios`.
+// - "More scenes" stops the carousel for good (Play brings it back) and
+//   replaces `?demos=<key>` with `?scenes`.
 // - "‹ Demos" shows the slide the carousel kept, stopped, and replaces
-//   `?scenarios` with `?demos=<that demo>`.
+//   `?scenes` with `?demos=<that demo>`.
 // - Neither switches while a launch runs: its progress would be hidden.
 // - Once the list has shown, the modal is anchored where its demos view is
 //   centred, so the header never moves and each view keeps its own height.
 
 import { demoKey, type ModalRoute } from './modal-url.ts'
 
-export type DemosView = 'demos' | 'scenarios'
+export type DemosView = 'demos' | 'scenes'
 
-export const MORE_SCENARIOS_TITLE = 'More scenarios'
+export const MORE_SCENES_TITLE = 'More scenes'
 export const DEMOS_TITLE = 'Try a demo'
 
 /** The carousel as the switch sees it (Carousel.svelte's `stop()` and `current()`). */
@@ -23,11 +23,11 @@ export interface ParkedCarousel {
   current(): number
 }
 
-/** "More scenarios": stops the carousel and returns the route to replace, or null while a launch runs. */
-export const showScenarios = (context: { readonly busy: boolean; readonly carousel: ParkedCarousel | null }): ModalRoute | null => {
+/** "More scenes": stops the carousel and returns the route to replace, or null while a launch runs. */
+export const showScenes = (context: { readonly busy: boolean; readonly carousel: ParkedCarousel | null }): ModalRoute | null => {
   if (context.busy) return null
   context.carousel?.stop()
-  return { kind: 'scenarios' }
+  return { kind: 'scenes' }
 }
 
 /** "‹ Demos": the route for the slide the carousel kept, or null while a launch runs. */

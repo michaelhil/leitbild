@@ -22,7 +22,7 @@ import { balanceSeparablePart, separableBranch } from './fixtures/grid-split.ts'
 import { gridDefinitionForModel, handBuiltModel, syntheticHydroUnit, testLine, testLoad } from './fixtures/synthetic-grid.ts'
 import { gridDcFlowsMw } from '../src/packs/electric-grid/runtime/power-flow.ts'
 import { largestIslandInjectionSumMw, largestKclResidualMw } from './fixtures/grid-invariants.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 
 const start = Date.parse('2026-01-15T10:00:00.000Z')
 const iso = (seconds: number): IsoTimestamp => new Date(start + seconds * 1_000).toISOString() as IsoTimestamp
@@ -567,8 +567,8 @@ describe('synchro-check on closing a loop', () => {
 
 describe('Halden coupling to the Nordic synchronous area', () => {
   const halden = () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
-    const run = runningGrid(withoutBranchProtection(definitionFor('electric-grid.halden.four-unit')), scenario.connections)
+    const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
+    const run = runningGrid(withoutBranchProtection(definitionFor('electric-grid.halden.four-unit')), scene.connections)
     for (const connection of run.grid.externalConnections.values()) {
       connection.connected = true
       connection.systemActivePowerMw = 1_100

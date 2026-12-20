@@ -1,6 +1,6 @@
 // The Grid's topology for the `network` family (N3; architecture A5): buses, branches, HVDC links and connection points
 // are equipment nodes with ports at their buses' voltage levels, edges pure connectivity, stations the groups, and the
-// connection points the boundaries a Scenario connection joins. Bindings read the declared signals. No geometry.
+// connection points the boundaries a scene connection joins. Bindings read the declared signals. No geometry.
 import { defineObservationCapability, observationShapes } from '../../../core/observation/capabilities.ts'
 import type { TopologyGraph } from '../../../core/observation/topology.ts'
 import { gridModelAttribution } from '../model.ts'

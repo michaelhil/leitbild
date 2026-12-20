@@ -6,7 +6,7 @@ import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
 import { fieldworkCommandIds as ids } from '../capabilities.ts'
 import { borderConfig, borderDefinitions, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
 import { blue, red } from '../fixtures/combat-harness.ts'
-import { builtinScene } from '../../../scenarios/definitions.ts'
+import { builtinScene } from '../../../scenes/definitions.ts'
 import { openRun, screenOf, type OpenRun } from '../fixtures/run-harness.ts'
 import { fieldworkPackId } from '../ids.ts'
 

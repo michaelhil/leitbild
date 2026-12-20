@@ -26,7 +26,7 @@ export interface FrequencyUnit {
   readonly minimumMw: number
   /** Available maximum output. */
   readonly maximumMw: number
-  /** Operator, market or scenario set-point; aFRR and mFRR act as adjustments on top of it. */
+  /** Operator, market or scene set-point; aFRR and mFRR act as adjustments on top of it. */
   readonly targetMw: number
   readonly rampRateMwPerSecond: number
   readonly reserves: FrequencyReserveAllocation

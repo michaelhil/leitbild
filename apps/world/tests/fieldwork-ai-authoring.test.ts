@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import type { RecommendAnswer } from '../src/packs/fieldwork/recommendation-schema.ts'
@@ -32,7 +32,7 @@ beforeAll(async () => {
   workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   await workspaces.provision(workspaceId)
@@ -75,7 +75,7 @@ const harbourRescue = {
 
 describe('an AI agent adds an asset type by configuration and dispatches it', () => {
   test('describe, make the scene, then situation, recommend and unit.order', async () => {
-    const described = await ai('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['fieldwork'] })
+    const described = await ai('world.scene-authoring.describe', { detail: 'authoring', packIds: ['fieldwork'] })
     expect(described.status).toBe(200)
     const fieldwork = described.body.result.plugins[0]
     expect(fieldwork.conditions.priorities).toMatchObject({ holds: 'table', list: true, shape: { type: 'array' } })
@@ -90,7 +90,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const base = fieldwork.plays['dispatch-unit'].components.find((component: { readonly name: string }) => component.name === 'dispatch-unit')
     expect(base.settings.speed).toMatchObject({ unit: 'm/s' })
     expect(base.settings.lexicon).toMatchObject({ holds: 'table', shape: { type: 'object' } })
-    const created = await ai('world.scenario.create', { scene: harbourRescue })
+    const created = await ai('world.scene.create', { scene: harbourRescue })
     expect(created.status).toBe(201)
     const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: created.body.result.scene.id } }
     const situation = (await ai('world.fieldwork.situation', {}, resource)).body.result as Situation
@@ -114,7 +114,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
       parts: { ...arranged.parts, boats: { is: 'group', label: 'Boats', set: { category: 'Crews' } }, 'unit:boat-1': { ...arranged.parts['unit:boat-1'], set: { group: { to: 'boats' } } } },
     } }
     // The form holds it, as a group is a thing a person may play; compile, which every save runs, refuses it.
-    const refused = await ai('world.scenario.create', { scene: unsided })
+    const refused = await ai('world.scene.create', { scene: unsided })
     expect(refused.status).toBe(400)
     expect(JSON.stringify(refused.body)).toContain('role preset names an undeclared role: group:boats')
   }, 120_000)
@@ -122,12 +122,12 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
   test('a type that leaves tags and public to a default, or speaks the plugin\'s own keys, is refused by name', async () => {
     const { tags: _, public: __, ...unsaid } = boat.set
     const withBoat = (type: object) => ({ ...harbourRescue, arranged: { ...harbourRescue.arranged, id: 'harbour-rescue-refused', types: { ...harbourRescue.arranged.types, 'rescue-boat': type } } })
-    const left = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: unsaid }) })
+    const left = await ai('world.scene.create', { scene: withBoat({ ...boat, set: unsaid }) })
     // Refused as the scene is saved: no unit type has a default for them (the schema a unit is checked with).
     expect(left.status).toBe(422)
     expect(JSON.stringify(left.body)).toContain(': it needs tags, public')
     const { speed: ___, ...unsped } = boat.set
-    const engine = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
+    const engine = await ai('world.scene.create', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
     expect(engine.status).toBe(422)
     expect(JSON.stringify(engine.body)).toContain('types.rescue-boat.set.mobility: dispatch-unit offers icon, tags, public, ')
   }, 120_000)

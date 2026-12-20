@@ -1,6 +1,6 @@
 import { sceneConfigs } from '../../src/core/scenes/compile.ts'
 import { textsOf } from '../../src/core/scenes/stored.ts'
-import { builtinScene, worldForm } from '../../src/scenarios/definitions.ts'
+import { builtinScene, worldForm } from '../../src/scenes/definitions.ts'
 import { situationConfigSchema, situationPackId } from '../../src/packs/situation-monitor/model.ts'
 import { sourceRequestUrl } from '../../src/packs/situation-monitor/adapters/catalog.ts'
 import { decodeSource } from '../../src/packs/situation-monitor/adapters/decode.ts'

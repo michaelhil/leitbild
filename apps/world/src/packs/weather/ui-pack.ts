@@ -31,7 +31,7 @@ export const weatherPackView = {
     name: 'Weather',
     description:
       'Prescribed atmosphere and persistent heuristic ground conditions. Editable areas, timed changes and probes; no forecast feed or terrain hydrology.',
-    contributions: ['runtime', 'scenario', 'presentation', 'creation', 'recording', 'observation'],
+    contributions: ['runtime', 'scene', 'presentation', 'creation', 'recording', 'observation'],
   }),
   runtime: {
     runtimes: [

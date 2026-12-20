@@ -15,7 +15,7 @@ import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 
 const simulationRunId = 'run-persistence-policy-test' as SimulationRunId
 const objectId = 'object:test-mobile' as ObjectId
-const testScenario = { id: 'scenario:test-persistence', startsAt: nowIso() }
+const testScene = { id: 'scene:test-persistence', startsAt: nowIso() }
 
 const makeObject = (config?: {
   readonly point?: ReturnType<typeof geoPointFromLonLat>
@@ -147,7 +147,7 @@ describe('simulation run persistence policy', () => {
       const snapshots = createSimulationRunSnapshotStore({ simulationRunId, path: join(dataDir, 'snapshot.json') })
       const controlled = createControlledRuntimeConnection(makeObject())
       const runtime = await createSimulationRunRuntime({
-        id: simulationRunId, scenario: testScenario, runtimeConnection: controlled.connection,
+        id: simulationRunId, scene: testScene, runtimeConnection: controlled.connection,
         runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
         eventLog: { ...journal, appendMany: async events => {
           if (!events.some(event => event.type === 'object.deleted')) return await journal.appendMany(events)
@@ -200,8 +200,8 @@ describe('simulation run persistence policy', () => {
     } }
     const runtimeConnection = throughHub ? await createRuntimeHub([{
       id: 'test-runtime', packId: 'packId:test', version: '1', clock: 'none', capabilities: [], connect: async () => observer,
-    }]).connect({ simulationRunId, scenario: { scenarioId: testScenario.id, runtimeIds: ['test-runtime'], connections: [], initialObjects: [makeObject()], world: { startsAt: testScenario.startsAt }, runtimeConfig: {} } }) : observer
-    const runtime = await createSimulationRunRuntime({ id: simulationRunId, scenario: testScenario, runtimeConnection,
+    }]).connect({ simulationRunId, scene: { preparedId: testScene.id, runtimeIds: ['test-runtime'], connections: [], initialObjects: [makeObject()], world: { startsAt: testScene.startsAt }, runtimeConfig: {} } }) : observer
+    const runtime = await createSimulationRunRuntime({ id: simulationRunId, scene: testScene, runtimeConnection,
       runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
       eventLog: journal, snapshotStore: snapshots,
     })
@@ -221,7 +221,7 @@ describe('simulation run persistence policy', () => {
     const controlled = createControlledRuntimeConnection(makeObject())
     let failSave = false
     let closed = false
-    const runtime = await createSimulationRunRuntime({ id: simulationRunId, scenario: testScenario,
+    const runtime = await createSimulationRunRuntime({ id: simulationRunId, scene: testScene,
       runtimeConnection: { ...controlled.connection, close: async () => { closed = true; await controlled.connection.close(); if (failure === 'private') throw new Error('private save failed') } },
       eventLog: createJsonlEventLog(join(dataDir, 'events.jsonl')),
       snapshotStore: { ...snapshots, save: async snapshot => { if (failSave) throw new Error('close save failed'); await snapshots.save(snapshot) } },
@@ -237,7 +237,7 @@ describe('simulation run persistence policy', () => {
   test('a throwing notification subscriber cannot turn a committed deletion into rejection', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'run-subscriber-failure-'))
     const runtime = await createSimulationRunRuntime({
-      id: simulationRunId, scenario: testScenario, runtimeConnection: createControlledRuntimeConnection(makeObject()).connection,
+      id: simulationRunId, scene: testScene, runtimeConnection: createControlledRuntimeConnection(makeObject()).connection,
       runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
       eventLog: createJsonlEventLog(join(dataDir, 'events.jsonl')),
       snapshotStore: createSimulationRunSnapshotStore({ simulationRunId, path: join(dataDir, 'snapshot.json') }),
@@ -258,7 +258,7 @@ describe('simulation run persistence policy', () => {
     const runtimeConnection = createControlledRuntimeConnection(initialObject)
     const runtime = await createSimulationRunRuntime({
       id: simulationRunId,
-      scenario: testScenario,
+      scene: testScene,
       runtimeConnection: runtimeConnection.connection,
       eventLog: createJsonlEventLog(eventLogPath),
       snapshotStore: createSimulationRunSnapshotStore({
@@ -327,7 +327,7 @@ describe('simulation run persistence policy', () => {
     const runtimeConnection = createControlledRuntimeConnection(initialObject)
     const runtime = await createSimulationRunRuntime({
       id: simulationRunId,
-      scenario: testScenario,
+      scene: testScene,
       runtimeConnection: runtimeConnection.connection,
       eventLog: createJsonlEventLog(eventLogPath),
       snapshotStore: createSimulationRunSnapshotStore({
@@ -405,7 +405,7 @@ describe('simulation run persistence policy', () => {
     const runtimeConnection = createControlledRuntimeConnection(initialObject)
     const runtime = await createSimulationRunRuntime({
       id: simulationRunId,
-      scenario: testScenario,
+      scene: testScene,
       runtimeConnection: runtimeConnection.connection,
       eventLog: createJsonlEventLog(eventLogPath),
       snapshotStore: createSimulationRunSnapshotStore({
@@ -455,7 +455,7 @@ describe('simulation run persistence policy', () => {
     })
     const runtime = await createSimulationRunRuntime({
       id: simulationRunId,
-      scenario: testScenario,
+      scene: testScene,
       runtimeConnection: runtimeConnection.connection,
       eventLog: createJsonlEventLog(eventLogPath),
       snapshotStore: createSimulationRunSnapshotStore({
@@ -506,7 +506,7 @@ describe('simulation run persistence policy', () => {
     }
     const runtime = await createSimulationRunRuntime({
       id: simulationRunId,
-      scenario: testScenario,
+      scene: testScene,
       runtimeConnection: runtimeConnection.connection,
       eventLog: createJsonlEventLog(eventLogPath),
       snapshotStore,

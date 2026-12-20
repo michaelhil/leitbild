@@ -85,7 +85,7 @@ const createModule = (moduleId: ModuleId) => {
       if (definitions) {
         const workspaceId = decodeURIComponent(definitions[1] ?? '')
         const item = moduleId === 'world'
-          ? { type: 'world.scenario', id: 'test-scenario', title: 'Test Scenario', capabilityId: 'world.scenario.start' }
+          ? { type: 'world.prepared-scene', id: 'test-scene', title: 'Test scene', capabilityId: 'world.prepared-scene.start' }
           : { type: 'agents.room-definition', id: 'halden-integrated-control-room', title: 'Halden Integrated Control Room', capabilityId: 'agents.room-definition.start' }
         return Response.json({ definitions: [{
           ref: { workspaceId, moduleId, type: item.type, id: item.id },
@@ -96,9 +96,9 @@ const createModule = (moduleId: ModuleId) => {
       }
       if (new RegExp(`^/internal/${moduleId}/workspaces/[^/]+/capabilities$`).test(url.pathname)) {
         const startCapability = moduleId === 'world' ? {
-          id: 'world.scenario.start', moduleId, kind: 'command',
-          scope: { kind: 'definition', definitionType: 'world.scenario' },
-          title: 'Start Scenario', description: 'Starts the selected Scenario.',
+          id: 'world.prepared-scene.start', moduleId, kind: 'command',
+          scope: { kind: 'definition', definitionType: 'world.prepared-scene' },
+          title: 'Start scene', description: 'Starts the selected scene.',
           risk: 'write', idempotent: false, inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
         } : {
           id: 'agents.room-definition.start', moduleId, kind: 'command',
@@ -140,22 +140,22 @@ const createModule = (moduleId: ModuleId) => {
   }
 }
 
-const featuredScenario = (overrides: Record<string, unknown> = {}) => ({
-  definition: { moduleId: 'world', type: 'world.scenario', id: 'test-scenario' },
+const featuredScene = (overrides: Record<string, unknown> = {}) => ({
+  definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'test-scene' },
   revisionId: 'revision-0123456789abcdef0123456789abcdef',
-  title: 'Test Scenario',
-  summary: 'A short test scenario.',
-  about: 'A short test scenario that shows the featured catalogue.',
+  title: 'Test scene',
+  summary: 'A short test scene.',
+  about: 'A short test scene that shows the featured catalogue.',
   tags: ['Test'],
-  previews: [{ alt: 'Test map', width: 1600, height: 1000, sources: [{ path: '/assets/world/scenario-previews/test.webp', width: 1600 }] }],
+  previews: [{ alt: 'Test map', width: 1600, height: 1000, sources: [{ path: '/assets/world/scene-previews/test.webp', width: 1600 }] }],
   ...overrides,
 })
 
-const listedScenario = (overrides: Record<string, unknown> = {}) => ({
-  definition: { moduleId: 'world', type: 'world.scenario', id: 'quiet-scenario' },
+const listedScene = (overrides: Record<string, unknown> = {}) => ({
+  definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'quiet-scene' },
   revisionId: 'revision-fedcba9876543210fedcba9876543210',
-  title: 'Quiet Scenario',
-  summary: 'A test scenario where nothing is scripted.',
+  title: 'Quiet scene',
+  summary: 'A test scene where nothing is scripted.',
   tags: ['Test'],
   ...overrides,
 })
@@ -178,8 +178,8 @@ describe('Leitbild Workspace Host', () => {
       world.state.invokeDelayMs = 200
       const result = await gateway.invoke(world.registration.moduleId, {
         workspaceId: workspace.id,
-        capabilityId: capabilityIdSchema.parse('world.scenario.start'),
-        definition: { workspaceId: workspace.id, moduleId: world.registration.moduleId, type: 'world.scenario', id: 'test-scenario', revisionId: 'revision-0123456789abcdef0123456789abcdef' } as never,
+        capabilityId: capabilityIdSchema.parse('world.prepared-scene.start'),
+        definition: { workspaceId: workspace.id, moduleId: world.registration.moduleId, type: 'world.prepared-scene', id: 'test-scene', revisionId: 'revision-0123456789abcdef0123456789abcdef' } as never,
         input: {},
         access: accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'timeout-test' } }),
       })
@@ -289,7 +289,7 @@ describe('Leitbild Workspace Host', () => {
     expect(resources.resources.map(resource => String(resource.ref.id))).toEqual(['run-01'])
     const catalog = await host.capabilities(workspace.id)
     expect(catalog.capabilities.map(item => String(item.id))).toEqual([
-      'agents.room-definition.start', 'world.scenario.start', 'world.simulation-run.read', 'world.simulation-run.context',
+      'agents.room-definition.start', 'world.prepared-scene.start', 'world.simulation-run.read', 'world.simulation-run.context',
     ])
     // What a Module declares its results publish passes through unchanged.
     expect(catalog.capabilities.find(item => item.id === 'world.simulation-run.read')?.publishes).toEqual(['embedded-view'])
@@ -297,7 +297,7 @@ describe('Leitbild Workspace Host', () => {
     // So does where a Module declares its input names a Resource, another Module's included; an undeclared one gains nothing.
     expect(JSON.stringify(catalog.capabilities.find(item => item.id === 'agents.room-definition.start')?.resourceInputs))
       .toBe(JSON.stringify([{ path: 'about[].run', moduleId: 'world', type: 'world.simulation-run' }]))
-    expect(catalog.capabilities.find(item => item.id === 'world.scenario.start')).not.toHaveProperty('resourceInputs')
+    expect(catalog.capabilities.find(item => item.id === 'world.prepared-scene.start')).not.toHaveProperty('resourceInputs')
     const result = await host.invoke(
       workspace.id,
       capabilityIdSchema.parse('world.simulation-run.read'),
@@ -372,8 +372,8 @@ describe('Leitbild Workspace Host', () => {
     const world = modules.find(item => item.registration.moduleId === 'world')!
     world.state.invokeFailure = {
       status: 409,
-      code: 'scenario_revision_unavailable',
-      message: 'Simulation Run has no readable Scenario Revision',
+      code: 'prepared_scene_revision_unavailable',
+      message: 'Simulation Run has no readable scene Revision',
     }
     const resources = await host.resources(workspace.id)
     await expect(host.invoke(
@@ -382,8 +382,8 @@ describe('Leitbild Workspace Host', () => {
       { resource: resources.resources[0]!.ref, input: {} },
       accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'agent:test' } }),
     )).rejects.toMatchObject({
-      code: 'scenario_revision_unavailable',
-      message: 'Simulation Run has no readable Scenario Revision',
+      code: 'prepared_scene_revision_unavailable',
+      message: 'Simulation Run has no readable scene Revision',
     })
     store.close()
   })
@@ -392,13 +392,13 @@ describe('Leitbild Workspace Host', () => {
   test('aggregates every Module\'s featured Definitions without any Workspace', async () => {
     const { modules, host, store } = createFixture()
     try {
-      modules.find(item => item.registration.moduleId === 'world')!.state.featured = { definitions: [featuredScenario()], listed: [listedScenario()] }
+      modules.find(item => item.registration.moduleId === 'world')!.state.featured = { definitions: [featuredScene()], listed: [listedScene()] }
       const catalog = await host.featuredDefinitions()
       expect(catalog.modules).toEqual(coreModuleIds.map(moduleId => ({ moduleId, status: 'ready' })))
       expect(catalog.definitions.map(item => `${item.definition.moduleId}:${item.definition.id}@${item.revisionId}`))
-        .toEqual(['world:test-scenario@revision-0123456789abcdef0123456789abcdef'])
+        .toEqual(['world:test-scene@revision-0123456789abcdef0123456789abcdef'])
       expect(catalog.listed.map(item => `${item.definition.moduleId}:${item.definition.id}@${item.revisionId}`))
-        .toEqual(['world:quiet-scenario@revision-fedcba9876543210fedcba9876543210'])
+        .toEqual(['world:quiet-scene@revision-fedcba9876543210fedcba9876543210'])
       expect(host.list()).toEqual([])
       expect(modules.every(item => item.state.workspaces.size === 0)).toBe(true)
     } finally { store.close() }
@@ -409,7 +409,7 @@ describe('Leitbild Workspace Host', () => {
     try {
       const world = modules.find(item => item.registration.moduleId === 'world')!
       const agents = modules.find(item => item.registration.moduleId === 'agents')!
-      world.state.featured = { definitions: [featuredScenario()], listed: [listedScenario()] }
+      world.state.featured = { definitions: [featuredScene()], listed: [listedScene()] }
       agents.state.available = false
       const offline = await host.featuredDefinitions()
       expect(offline.modules.find(item => item.moduleId === 'agents')).toMatchObject({ status: 'failed', failure: { code: 'module_discovery_failed' } })
@@ -417,27 +417,27 @@ describe('Leitbild Workspace Host', () => {
       expect(offline.listed).toHaveLength(1)
 
       agents.state.available = true
-      agents.state.featured = { definitions: [featuredScenario()], listed: [] }
+      agents.state.featured = { definitions: [featuredScene()], listed: [] }
       const foreign = await host.featuredDefinitions()
       expect(foreign.modules.find(item => item.moduleId === 'agents')).toMatchObject({
         status: 'failed', failure: { code: 'module_contract_invalid', message: 'Module agents featured a Definition owned by world' },
       })
       expect(foreign.definitions.map(item => String(item.definition.moduleId))).toEqual(['world'])
 
-      agents.state.featured = { definitions: [], listed: [listedScenario({ definition: { moduleId: 'world', type: 'world.scenario', id: 'other' } })] }
+      agents.state.featured = { definitions: [], listed: [listedScene({ definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'other' } })] }
       const foreignListed = await host.featuredDefinitions()
       expect(foreignListed.modules.find(item => item.moduleId === 'agents')).toMatchObject({
         status: 'failed', failure: { code: 'module_contract_invalid', message: 'Module agents listed a Definition owned by world' },
       })
-      expect(foreignListed.listed.map(item => String(item.definition.id))).toEqual(['quiet-scenario'])
+      expect(foreignListed.listed.map(item => String(item.definition.id))).toEqual(['quiet-scene'])
 
       agents.state.featured = { definitions: [], listed: [] }
-      world.state.featured = { definitions: [featuredScenario()] }
+      world.state.featured = { definitions: [featuredScene()] }
       const unlisted = await host.featuredDefinitions()
       expect(unlisted.modules.find(item => item.moduleId === 'world')).toMatchObject({ status: 'failed', failure: { code: 'module_contract_invalid' } })
       expect([unlisted.definitions, unlisted.listed]).toEqual([[], []])
 
-      world.state.featured = { definitions: [featuredScenario({
+      world.state.featured = { definitions: [featuredScene({
         previews: [{ alt: 'Test map', width: 1600, height: 1000, sources: [{ path: '/assets/host/test.webp', width: 1600 }] }],
       })], listed: [] }
       const outside = await host.featuredDefinitions()

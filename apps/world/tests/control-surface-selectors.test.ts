@@ -9,13 +9,13 @@ import {
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { fixturePack, fixturePackId } from './fixtures/fixture-pack.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
 const fixtureViews = createActivePackViews([fixturePack])
 
-const scenarioObjects = () => structuredClone(responseScenario.initialObjects)
+const sceneObjects = () => structuredClone(responseScene.initialObjects)
 
-const fixtureObjects = () => scenarioObjects().filter(object => object.packId === fixturePackId)
+const fixtureObjects = () => sceneObjects().filter(object => object.packId === fixturePackId)
 
 describe('control surface selectors', () => {
   test('builds category rows through the active pack vocabulary', () => {
@@ -36,7 +36,7 @@ describe('control surface selectors', () => {
   test('keeps category object order deterministic regardless of incoming object order', () => {
     const objects = fixtureObjects()
     const unit = objects.find(object => object.kind === 'mobile_entity')
-    if (!unit) throw new Error('scenario fixture missing unit')
+    if (!unit) throw new Error('scene fixture missing unit')
     const laterUnit = {
       ...unit,
       id: 'unit:b2' as typeof unit.id,
@@ -61,10 +61,10 @@ describe('control surface selectors', () => {
   })
 
   test('does not expose unvalidated point-and-click control on assets of a Pack without targeting', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const unit = objects.find(object => object.kind === 'mobile_entity')
     const site = objects.find(object => object.id === 'site:north')
-    if (!unit || !site) throw new Error('scenario fixture missing expected objects')
+    if (!unit || !site) throw new Error('scene fixture missing expected objects')
 
     expect(fixturePack.targeting).toBeUndefined()
     expect(selectedControllerObjectFor(objects, unit.id, fixtureViews, { objects })).toBeNull()

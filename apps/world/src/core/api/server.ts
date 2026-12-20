@@ -39,14 +39,14 @@ const defaultRealtimeInputActorId = actorIdSchema.parse('actor:operator')
 
 interface ServerConfig {
   readonly workspaces: WorldWorkspaceRuntimeRegistry
-  /** The bundled featured and listed Scenarios, served without any Workspace. */
+  /** The bundled featured and listed scenes, served without any Workspace. */
   readonly featuredDefinitions: ModuleFeaturedDefinitionCollection
   readonly port?: number
   readonly bindHost?: string
   readonly uiDistPath?: string
   readonly mapArtifacts?: MapArtifactConfig
   readonly workspaceHostUrl?: string
-  /** What other sites' screens may show (scenarios/live-surfaces.ts); absent, World offers no external screens. */
+  /** What other sites' screens may show (scenes/live-surfaces.ts); absent, World offers no external screens. */
   readonly externalScreens?: ExternalScreens
 }
 

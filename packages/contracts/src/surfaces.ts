@@ -13,7 +13,7 @@ export const WORKSPACE_SURFACE_MAX_LENGTH = 200
 // browser window can be opened on exactly that surface and reopened on the
 // same surface of a later Run. The Host may know a surface that names no
 // object by its whole string, to offer it itself or carry it to another
-// scenario (World: the Run's map and its dashboard). The string names no
+// scene (World: the Run's map and its dashboard). The string names no
 // Workspace and no Run.
 export const workspaceSurfaceStringSchema = z.string()
   .min(3)

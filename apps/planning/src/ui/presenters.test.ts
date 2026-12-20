@@ -214,7 +214,7 @@ describe('review fixes: hours, deadlines, marks, ticks, reveal', () => {
     expect(resourceHoursText(resource('mech-contractor'), planned.inputs, context.format)).toBe('no working time of its own; Mon 19:00 – Tue 07:00, Tue 19:00 – Wed 07:00 and 2 more if “Contractor night crew (nights Mon to Thu)” is bought')
     const supply = supplyRunPlanned()
     const join = supply.inputs.calendars.find(item => item.key === 'joins-0802')!
-    // The authored label says 08:02 (scenario clock); the screen's own words are plan-zone time.
+    // The authored label says 08:02 (scene clock); the screen's own words are plan-zone time.
     expect(calendarText(join, createTimeFormat(supply.inputs.settings.timeZone))).toBe('Thu 10:02–10:30')
   })
 

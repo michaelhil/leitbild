@@ -46,7 +46,7 @@ const wordMeanings: Readonly<Record<SituationWordKey, string>> = {
 }
 
 const actorSchema = z.object({
-  label: text.describe('Who gave it, in words: a role, the Assistant or another agent, the Scenario timeline, or a standing order.'),
+  label: text.describe('Who gave it, in words: a role, the Assistant or another agent, the scene timeline, or a standing order.'),
   isViewer: z.boolean().describe('Whether the caller reading this gave it.'),
 }).strict().describe('Who gave an order.')
 

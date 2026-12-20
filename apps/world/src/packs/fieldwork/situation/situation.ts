@@ -15,7 +15,7 @@ import { byId, countOf } from '../engine/values.ts'
 import { loadText, propertyValueText } from '../engine/wording.ts'
 import { targetLabel } from '../engine/chain-steps.ts'
 import { actorFor, commandsUnit, inPicture, rolesText, unitAuthority, type FieldworkViewer } from '../viewer.ts'
-import type { ScenarioRole } from '../../../core/model/index.ts'
+import type { SceneRole } from '../../../core/model/index.ts'
 import { roleCommands } from '../picture.ts'
 import { planEstimate } from './estimates.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
@@ -44,7 +44,7 @@ export const priorityRefOf = (state: EngineState, priorityId: string): PriorityR
 
 /**
  * Who gave an order, in words: the roles that gave it in a sided Run, an AI
- * agent, an operator, the Scenario, the plan going on by itself, or a
+ * agent, an operator, the scene, the plan going on by itself, or a
  * standing order. `isViewer` holds only where the caller can be told apart:
  * in a sided Run, by its roles. An open Run's query names no caller.
  */
@@ -52,7 +52,7 @@ export const actorWords = (by: string, viewer: FieldworkViewer): { readonly labe
   const isViewer = viewer.roles.length > 0 && by === rolesText(viewer.roles)
   if (by === chainStepBy) return { label: 'Plan', isViewer: false }
   if (isStandingOrderBy(by)) return { label: 'Standing order', isViewer: false }
-  if (by === 'scenario') return { label: 'Scenario', isViewer: false }
+  if (by === 'scene') return { label: 'Scene', isViewer: false }
   if (by.startsWith(aiByPrefix)) return { label: 'AI agent', isViewer: false }
   if (by.startsWith('actor:')) return { label: 'Operator', isViewer: false }
   return { label: by, isViewer }
@@ -92,7 +92,7 @@ const loadCounts = (state: EngineState, load: UnitRecord['load']) => state.catal
   .map(loadClass => ({ classId: loadClass.id, code: loadClass.code, label: loadText(state.catalog, { [loadClass.id]: countOf(load, loadClass.id) }), count: countOf(load, loadClass.id) }))
 
 /** Who commands a unit the caller does not, in role words; null when the caller commands it. */
-const commandedByOf = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<ScenarioRole>, unit: UnitRecord): string | null => {
+const commandedByOf = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<SceneRole>, unit: UnitRecord): string | null => {
   if (commandsUnit(state.catalog, viewer, unit)) return null
   const commanders = roles.filter(role => role.class === 'operator' && roleCommands(role, unit)).map(role => role.label)
   return commanders.length === 0 ? 'No role' : commanders.join(', ')
@@ -104,7 +104,7 @@ const commandedByOf = (state: EngineState, viewer: FieldworkViewer, roles: Reado
  * else the engine's own `planUndo` on this state, never applied. Null while
  * no command changed the unit's plan.
  */
-const undoVerdict = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<ScenarioRole>, unit: UnitRecord, actor: EngineActor): NonNullable<SituationUnit['lastOrder']>['undo'] => {
+const undoVerdict = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<SceneRole>, unit: UnitRecord, actor: EngineActor): NonNullable<SituationUnit['lastOrder']>['undo'] => {
   const command = unit.lastCommand
   if (command === undefined) return null
   const authority = unitAuthority(state.catalog, viewer, roles, unit)
@@ -113,7 +113,7 @@ const undoVerdict = (state: EngineState, viewer: FieldworkViewer, roles: Readonl
   return plan.ok ? { applies: true } : { applies: false, refusal: plan.reason.slice(refusalCode(plan.reason).length + 2) }
 }
 
-const unitRow = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<ScenarioRole>, unit: UnitRecord, actor: EngineActor): SituationUnit => {
+const unitRow = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArray<SceneRole>, unit: UnitRecord, actor: EngineActor): SituationUnit => {
   const type = unitTypeOf(state.catalog, unit), carry = capabilityOf(type, 'carry')
   const group = unit.group === undefined ? undefined : state.catalog.config.groups.find(entry => entry.id === unit.group)
   const estimate = planEstimate(state, unit)
@@ -226,7 +226,7 @@ const callRow = (state: EngineState, viewer: FieldworkViewer, task: TaskRecord, 
         phase: unit.phase,
         status: statusOf(state, unit),
         eta: row?.plan[0]?.eta ?? null,
-        by: actorWords(active?.by ?? unit.lastAction?.by ?? 'scenario', viewer),
+        by: actorWords(active?.by ?? unit.lastAction?.by ?? 'scene', viewer),
       }
     }),
     planned: planned.map(entry => ({ unitId: entry.unit.id, label: entry.unit.label, stop: entry.stop, eta: rows.get(entry.unit.id)!.plan[entry.stop - 1]!.eta })),
@@ -273,7 +273,7 @@ const siteRow = (state: EngineState, site: UnitRecord, units: ReadonlyArray<Unit
 export const readSituation = (input: {
   readonly state: EngineState
   readonly viewer: FieldworkViewer
-  readonly roles: ReadonlyArray<ScenarioRole>
+  readonly roles: ReadonlyArray<SceneRole>
   readonly group?: string | undefined
 }): Situation => {
   const { state, viewer } = input

@@ -129,7 +129,7 @@ export const weatherSampleSchema = z
     state: weatherStateSchema,
     quality: z
       .object({
-        provenance: z.literal('scenario'),
+        provenance: z.literal('scene'),
         validAt: z.string().datetime(),
         model: z.literal('prescribed-atmosphere/heuristic-ground'),
       })

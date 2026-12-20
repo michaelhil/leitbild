@@ -31,7 +31,7 @@ describe('Simulation Run route model', () => {
       canonicalPath: `/workspaces/${workspaceId}/world`,
     })
     expect(pathForWorkspace(workspaceId)).toBe(`/workspaces/${workspaceId}/world`)
-    expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world/scenarios/halden/runs/new`)).toThrow()
+    expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world/scenes/halden/runs/new`)).toThrow()
   })
 
   test('rejects invalid Workspace, run id, and route shapes', () => {

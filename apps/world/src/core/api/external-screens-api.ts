@@ -1,7 +1,7 @@
 import { RESERVED_WORKSPACE, workspaceIdSchema } from '@leitbild/contracts'
 import { z } from 'zod'
-import { assertLiveSurfacesBundled } from '../../scenarios/live-surfaces-catalogue.ts'
-import { liveSurfaceItem, servedLiveSurfaceList, type LiveSurfaceItem } from '../../scenarios/live-surfaces.ts'
+import { assertLiveSurfacesBundled } from '../../scenes/live-surfaces-catalogue.ts'
+import { liveSurfaceItem, servedLiveSurfaceList, type LiveSurfaceItem } from '../../scenes/live-surfaces.ts'
 import { EXTERNAL_RUN_ID_PATTERN } from '../external-screens.ts'
 import { simulationRunIdSchema, simulationTimeAt } from '../model/index.ts'
 import type { FormGiven } from '../scenes/form.ts'
@@ -67,12 +67,12 @@ const EXTERNAL_RUN_PREFIX = 'run-ext-'
 
 /** The loaded external Runs of an item, oldest first; a Run still starting, failed, or of no item is not one to join. */
 export const joinableRuns = async (runs: SimulationRunRegistry, items: ReadonlyArray<LiveSurfaceItem>): Promise<ReadonlyArray<JoinableRun>> => {
-  const itemOf = new Map(items.map(item => [item.scenarioId, item.item]))
+  const itemOf = new Map(items.map(item => [item.preparedId, item.item]))
   const joinable: JoinableRun[] = []
   for (const runtime of runs.list()) {
     if (!EXTERNAL_RUN_ID_PATTERN.test(runtime.id) || runtime.failure() !== null) continue
     const summary = await runs.summary(runtime.id)
-    const item = summary.scenarioId === null ? undefined : itemOf.get(summary.scenarioId)
+    const item = summary.preparedId === null ? undefined : itemOf.get(summary.preparedId)
     if (item === undefined || summary.createdAt === null || summary.clock === null) continue
     joinable.push({
       name: runtime.id.slice(EXTERNAL_RUN_PREFIX.length),
@@ -122,7 +122,7 @@ export const createExternalScreensApi = (config: {
     const item = liveSurfaceItem(config.screens.items, input.item)
     if (item === null) return apiError(404, 'unknown_item', 'Leitbild has nothing to show under this name.')
     const state = await config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async runtime => await runtime.simulationRuns.ensure(simulationRunIdSchema.parse(input.run), {
-      scenarioId: item.scenarioId,
+      preparedId: item.preparedId,
     }))
     return json({ run: input.run, state }, { status: state === 'created' || state === 'recreated' ? 201 : 200 })
   }

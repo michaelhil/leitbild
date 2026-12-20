@@ -1,10 +1,10 @@
-/** What a composed display carries, and whether it carries a scenario's
+/** What a composed display carries, and whether it carries a case's
  * decisive evidence: semantic (a key names a quantity by any of its tags or
  * paths, resolved to one signal) and mimic-aware (a mimic that draws the
  * component a signal is measured on carries it). Each hit says who put it
  * there: the agent's own composition, World (with its evidence kind), the
  * mimic, or only the answer's words. */
-import type { EvidenceKey } from './scenarios.ts'
+import type { EvidenceKey } from './cases.ts'
 import type { PlantCatalog } from './plant-catalog.ts'
 
 /** One display.compose call of a turn, as the probe reads it from execution evidence. */

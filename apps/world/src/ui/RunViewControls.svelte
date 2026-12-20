@@ -92,7 +92,7 @@
       const viewport = window.visualViewport
       const visibleBottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight)
       const obstacles = [...main.querySelectorAll<HTMLElement>('.world-status-line, .maplibregl-ctrl-attrib, .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group, .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group')]
-      const instruction = main.closest('.app-shell')?.querySelector<HTMLElement>('.scenario-guidance')
+      const instruction = main.closest('.app-shell')?.querySelector<HTMLElement>('.scene-guidance')
       const current = new Set<Element>([main, element, ...obstacles, ...(instruction ? [instruction] : [])])
       for (const previous of observed) if (!current.has(previous)) { observer.unobserve(previous); observed.delete(previous) }
       for (const target of current) if (!observed.has(target)) { observed.add(target); observer.observe(target) }
@@ -168,7 +168,7 @@
       {#if guideContent}{@render guideContent()}{/if}
       {#if guidance.available}
         <details class="sheet-section timed-cards" bind:open={updateExpanded}>
-          <summary>Scenario update{guidance.unread ? ' · new' : ''}</summary>
+          <summary>Scene update{guidance.unread ? ' · new' : ''}</summary>
           {#if guidance.instruction}<div class="current-instruction"><strong>{guidance.instruction.title}</strong><p>{guidance.instruction.message}</p></div>{/if}
           {#if raised}
             <small>Map update controls are available when you return to the map.</small>

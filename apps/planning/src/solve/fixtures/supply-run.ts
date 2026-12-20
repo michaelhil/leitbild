@@ -1,6 +1,6 @@
 // Test support: the Supply run (maint/case2.json v1.1, converted by lane A) with a recorded-facts fixture.
 // World values are never stored, so tests supply these TEST INPUTS (not World recordings, not schedule
-// numbers): every truck's on-scene time is 180 s as in the Scenario; arrival seconds are chosen for the test.
+// numbers): every truck's on-scene time is 180 s as in the scene; arrival seconds are chosen for the test.
 import { planInputsSchema, type PlanInputs } from '../../plan/schema.ts'
 import supplyRunJson from '../../plan/fixtures/supply-run.case2.json'
 

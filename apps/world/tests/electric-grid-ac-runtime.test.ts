@@ -17,7 +17,7 @@ import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/pack
 import { gridDcFlowsMw } from '../src/packs/electric-grid/runtime/power-flow.ts'
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { largestIslandInjectionSumMw, largestKclResidualMw } from './fixtures/grid-invariants.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { gridDefinitionForModel, handBuiltModel, syntheticHydroUnit, testLine, testLoad } from './fixtures/synthetic-grid.ts'
 
 // The AC load flow of the running Grid: after every DC balance, each energised island is solved by
@@ -119,11 +119,11 @@ describe('Grid AC load flow on every tick', () => {
   }, 120_000)
 
   test('reports the AC bus voltage at a connection point', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
+    const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
-    const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scenario.connections })
+    const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scene.connections })
     for (const connection of grid.externalConnections.values()) {
       connection.connected = true
       connection.systemActivePowerMw = 1_100
@@ -328,11 +328,11 @@ describe('Nordic boundary ties opening and closing in any order', () => {
 
 describe('Halden switchyard after a total trip of its Plants', () => {
   test('isolating the de-loaded switchyard leaves it de-energised and every advance solves', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
+    const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
-    const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scenario.connections })
+    const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scene.connections })
     for (const connection of grid.externalConnections.values()) {
       connection.connected = true
       connection.systemPresent = true

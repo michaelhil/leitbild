@@ -98,7 +98,7 @@
       <div><span>Leitbild Assistant</span><h2>How can I help?</h2></div>
       <button class="assistant-close" type="button" aria-label="Close Assistant" disabled={busy} onclick={() => dialog?.close()}>×</button>
     </header>
-    <p>Ask about Leitbild, explore the current simulation, or describe a scenario you want to create.</p>
+    <p>Ask about Leitbild, explore the current simulation, or describe a scene you want to create.</p>
     {@render details?.(busy)}
     <textarea aria-label="Question for Leitbild Assistant" disabled={busy} bind:this={input} bind:value={prompt} onkeydown={keydown} maxlength="64000" rows="6" placeholder="Ask a question, explore the system, or describe something you want to create…"></textarea>
     {#if error}<p class="assistant-error" role="alert">{error}</p>{/if}

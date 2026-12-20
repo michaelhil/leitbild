@@ -6,9 +6,9 @@
  *       [--size=1920x1080] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=plant:halden-1] [--element=auxFeedwaterPumpMotor]
  *       [--name="MD AFW A"] [--window=300] [--after=330]
  *
- * It copies the at-power Run (the copy keeps the Scenario's LOOP ahead of it), sets the needle on the copy before
+ * It copies the at-power Run (the copy keeps the case's LOOP ahead of it), sets the needle on the copy before
  * the fault — an Instructor action (`world.process-plant.action.invoke`, as a person), or a write as the Run's own
- * system (`world.process-plant.control.write` with a system actor, as a Scenario timeline writes a fault) — opens
+ * system (`world.process-plant.control.write` with a system actor, as a case timeline writes a fault) — opens
  * the overview, plays at realtime and reads the display every 400 ms until `after` seconds past the upset.
  *
  * Checks (R2 gate unless marked):
@@ -79,7 +79,7 @@ if (import.meta.main) {
       const [kind, rest] = [inject.slice(0, inject.indexOf(':')), inject.slice(inject.indexOf(':') + 1)]
       const reply = kind === 'action'
         ? await api.request(`/api/workspaces/${workspaceId}/capabilities/world.process-plant.action.invoke/invoke`, { resource: ref, actor: { kind: 'human', id: 'display-eval', displayName: 'Instructor (display evaluation)' }, input: { plantId, actionId: rest } }).catch(error => ({ error: String(error) }))
-        : await api.request(`/api/workspaces/${workspaceId}/capabilities/world.process-plant.control.write/invoke`, { resource: ref, actor: { kind: 'system', id: 'display-eval', displayName: 'Scenario (display evaluation)' }, input: { plantId, path: rest.split('=')[0], value: JSON.parse(rest.split('=')[1]!) } }).catch(error => ({ error: String(error) }))
+        : await api.request(`/api/workspaces/${workspaceId}/capabilities/world.process-plant.control.write/invoke`, { resource: ref, actor: { kind: 'system', id: 'display-eval', displayName: 'Case (display evaluation)' }, input: { plantId, path: rest.split('=')[0], value: JSON.parse(rest.split('=')[1]!) } }).catch(error => ({ error: String(error) }))
       setUp = { how: inject, accepted: reply?.result?.ok === true, reply: JSON.stringify(reply).slice(0, 400) }
     }
     console.log(`${tag} needle set-up: ${setUp.how} → ${setUp.accepted ? 'accepted' : 'not accepted'} ${setUp.accepted ? '' : setUp.reply.slice(0, 200)}`)

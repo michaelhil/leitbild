@@ -307,7 +307,7 @@ describe('authored hot operating source', () => {
       closeRelative(1 + changed.referenceNumberBudget.captures_per_fission + changed.referenceNumberBudget.leakage_per_fission, p.nuEffective)
     })
     // This checks availability and accounting, not that a preferred response
-    // wins an operating scenario; no alternate replaces a running event's p.
+    // wins an operating scene; no alternate replaces a running event's p.
     expect(model.coefficients).toEqual(p)
   })
 

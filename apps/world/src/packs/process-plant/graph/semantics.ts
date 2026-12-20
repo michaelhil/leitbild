@@ -11,7 +11,7 @@ import type { CompiledComponent, CompiledPlantGraph, LocalVariablePath, PortName
  * What writing a writable variable does:
  * - `command`: an operator or controller demand the equipment may not follow
  *   (a pump commanded to run that has lost power);
- * - `faultInjection`: a scenario knob that makes the model fail;
+ * - `faultInjection`: a scene knob that makes the model fail;
  * - `boundary`: a condition outside the Plant (the offsite grid, a makeup supply).
  */
 export const variableActuationSchema = z.enum(['command', 'faultInjection', 'boundary'])

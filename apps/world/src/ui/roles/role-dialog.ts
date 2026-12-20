@@ -1,4 +1,4 @@
-import { seesForRoleSet, type RoleClass, type RoleSees, type RunRoles, type ScenarioRole, type ScenarioSide } from '../../core/model/index.ts'
+import { seesForRoleSet, type RoleClass, type RoleSees, type RunRoles, type SceneRole, type SceneSide } from '../../core/model/index.ts'
 import { orderedRoleSet, roleSetText, sidesSeen, sidesWarning, type RoleSetChange } from './role-controller.ts'
 import { sameRoleSet } from './role-session.ts'
 
@@ -38,7 +38,7 @@ export interface RoleDialogResult {
   readonly hidden: ReadonlyArray<string>
 }
 
-const roleById = (declaration: RunRoles, roleId: string): ScenarioRole => {
+const roleById = (declaration: RunRoles, roleId: string): SceneRole => {
   const role = declaration.roles.find(entry => entry.id === roleId)
   if (role === undefined) throw new Error(`Unknown role: ${roleId}`)
   return role
@@ -143,7 +143,7 @@ export interface RoleDialogPresetRow {
   /** Screens holding the role now; null for a preset or while unknown. */
   readonly holders: number | null
   /** The sides it sees, each shown in its colour; none for a truth role. */
-  readonly sides: ReadonlyArray<ScenarioSide>
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
 /** A role of the tree, with its two boxes. */
@@ -153,7 +153,7 @@ export interface RoleDialogRow {
   readonly control: boolean
   readonly see: boolean
   readonly holders: number | null
-  readonly sides: ReadonlyArray<ScenarioSide>
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
 export interface RoleDialogCategory {

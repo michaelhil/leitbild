@@ -15,20 +15,20 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 
 /** The response fixture as a scene written in this Workspace, not a prepared scene. */
 const ownResponse = sceneWith(testScene('test-response'), { id: 'own-response' })
-import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>
   createSimulationRunRegistry({
     dataDir,
     workspaceId,
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-    ...testScenarioAuthoring(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
   })
 
@@ -47,7 +47,7 @@ const issueDispatchCommand = async (runtime: SimulationRunRuntime): Promise<void
     const data = fixtureDataOf(object)
     return data.type === 'task' && data.unitId === undefined
   })
-  if (!unit || !task) throw new Error('Scenario missing an available unit or an unassigned task')
+  if (!unit || !task) throw new Error('Scene missing an available unit or an unassigned task')
   const outcome = await runtime.invokeCapability(
     { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
     {
@@ -65,7 +65,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-execution-reopen-'))
     const registry = createRegistry(dataDir)
     try {
-      const source = await registry.create({ scenarioId: 'test-response' })
+      const source = await registry.create({ preparedId: 'test-response' })
       await source.setClock({ paused: false })
       await registry.close(source.id)
       expect(registry.get(source.id)).toBeUndefined()
@@ -81,7 +81,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-independent-execution-controls-'))
     const registry = createRegistry(dataDir)
     try {
-      const run = await registry.create({ scenarioId: 'test-response' })
+      const run = await registry.create({ preparedId: 'test-response' })
 
       await Promise.all([
         registry.setExecution(run.id, { playback: 'paused' }),
@@ -98,7 +98,7 @@ describe('Simulation Run registry', () => {
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     try {
-      const source = await registry.create({ scenarioId: 'test-response' })
+      const source = await registry.create({ preparedId: 'test-response' })
       await source.setClock({ paused: true })
       const sourceBefore = structuredClone(source.snapshot())
       const copy = await registry.copy(source.id, { name: 'What-if' })
@@ -129,7 +129,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-pause-'))
     const registry = createRegistry(dataDir)
     try {
-      const source = await registry.create({ scenarioId: 'test-response' })
+      const source = await registry.create({ preparedId: 'test-response' })
       await source.setClock({ paused: true })
       const copy = await registry.copy(source.id, {})
       await registry.advanceExecution(copy.id, { minutes: 1, onComplete: 'pause' })
@@ -156,7 +156,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-copy-fast-forward-'))
     const registry = createRegistry(dataDir)
     try {
-      const source = await registry.create({ scenarioId: 'test-response' })
+      const source = await registry.create({ preparedId: 'test-response' })
       await registry.setExecution(source.id, { pace: 'maximum' })
       for (let attempt = 0; attempt < 120; attempt += 1) {
         if ((await registry.executionStatus(source.id)).acceleration?.simulatedMs) break
@@ -175,7 +175,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-in-place-fast-forward-'))
     const registry = createRegistry(dataDir)
     try {
-      const runtime = await registry.create({ scenarioId: 'test-response' })
+      const runtime = await registry.create({ preparedId: 'test-response' })
       expect(runtime.snapshot().clock?.paused).toBe(false)
       await registry.advanceExecution(runtime.id, { minutes: 1, onComplete: 'pause' })
       await expect(runtime.setClock({ paused: false })).rejects.toThrow('Pause maximum-pace')
@@ -193,7 +193,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-delete-'))
     const registry = createRegistry(dataDir)
     try {
-      const runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
+      const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
       await registry.setExecution(runtime.id, { playback: 'playing', pace: 'maximum' })
       for (let attempt = 0; attempt < 80; attempt += 1) {
         if ((await registry.executionStatus(runtime.id)).acceleration?.simulatedMs) break
@@ -227,7 +227,7 @@ describe('Simulation Run registry', () => {
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     try {
-      const original = await registry.create({ scenarioId: 'test-response' })
+      const original = await registry.create({ preparedId: 'test-response' })
       const first = await registry.copy(original.id, {})
       const second = await registry.copy(first.id, { name: 'Second try' })
       await registry.delete(original.id)
@@ -249,18 +249,18 @@ describe('Simulation Run registry', () => {
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     try {
-      const runtime = await registry.create({ scenarioId: 'test-response' })
+      const runtime = await registry.create({ preparedId: 'test-response' })
       await registry.advanceExecution(runtime.id, { minutes: 10, onComplete: 'pause' })
       expect(await registry.delete(runtime.id)).toBe(true)
       expect(await registry.listKnown()).toEqual([])
       await expect(access(simulationRunDir(dataDir, workspaceId, runtime.id))).rejects.toThrow()
     } finally { await registry.shutdown() }
   })
-  test('fast-forwards the coupled four-unit Plant, Grid, and Weather scenario through one Run boundary', async () => {
+  test('fast-forwards the coupled four-unit Plant, Grid, and Weather scene through one Run boundary', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-halden-'))
     const registry = createRegistry(dataDir)
     try {
-      const source = await registry.create({ scenarioId: 'halden-normal-operation' })
+      const source = await registry.create({ preparedId: 'halden-normal-operation' })
       await source.setClock({ paused: true })
       const copy = await registry.copy(source.id, {})
       await registry.advanceExecution(copy.id, { minutes: 0.01, onComplete: 'pause' })
@@ -279,8 +279,8 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-unreadable-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const damaged = await registry.create({ scenarioId: 'test-response' })
-    const healthy = await registry.create({ scenarioId: 'test-response' })
+    const damaged = await registry.create({ preparedId: 'test-response' })
+    const healthy = await registry.create({ preparedId: 'test-response' })
     await registry.close(damaged.id)
     await registry.close(healthy.id)
     const path = join(simulationRunDir(dataDir, workspaceId, damaged.id), 'scene.json')
@@ -289,7 +289,7 @@ describe('Simulation Run registry', () => {
     await reopened.summary(healthy.id)
     const summaries = await reopened.listKnown()
     expect(summaries.find(run => run.id === damaged.id)).toMatchObject({ loadError: expect.stringContaining('unreadable'), loaded: false })
-    expect(summaries.find(run => run.id === healthy.id)).toMatchObject({ title: responseScenario.title, loaded: false })
+    expect(summaries.find(run => run.id === healthy.id)).toMatchObject({ title: responseScene.title, loaded: false })
     expect(summaries.find(run => run.id === healthy.id)?.loadError).toBeUndefined()
     await expect(reopened.load(damaged.id)).rejects.toThrow()
     expect(await readFile(path, 'utf8')).toBe('{"unsupported":true}')
@@ -298,33 +298,33 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-names-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const first = await registry.create({ scenarioId: 'test-response' })
-    const second = await registry.create({ scenarioId: 'test-response' })
+    const first = await registry.create({ preparedId: 'test-response' })
+    const second = await registry.create({ preparedId: 'test-response' })
     const own = await registry.create({ scene: givenSceneOf(ownResponse) })
     const scenePath = join(simulationRunDir(dataDir, workspaceId, first.id), 'scene.json')
     try {
       const results = await Promise.allSettled([
-        registry.rename(first.id, 'Operations A', responseScenario.title),
-        registry.rename(first.id, 'Operations B', responseScenario.title),
+        registry.rename(first.id, 'Operations A', responseScene.title),
+        registry.rename(first.id, 'Operations B', responseScene.title),
       ])
       expect(results.map(result => result.status)).toEqual(['fulfilled', 'rejected'])
-      expect((await registry.listKnown()).find(run => run.id === second.id)?.title).toBe(responseScenario.title)
+      expect((await registry.listKnown()).find(run => run.id === second.id)?.title).toBe(responseScene.title)
       const named = await readFile(scenePath, 'utf8')
       expect((JSON.parse(named) as { arranged: { label: string } }).arranged.label).toBe('Operations A')
       await registry.reset(first.id)
       expect((await registry.listKnown()).find(run => run.id === first.id)?.title).toBe('Operations A')
       expect(await readFile(scenePath, 'utf8')).toBe(named)
-      await expect(registry.rename(own.id, null, responseScenario.title)).rejects.toThrow('give it a name')
+      await expect(registry.rename(own.id, null, responseScene.title)).rejects.toThrow('give it a name')
     } finally {
       await registry.shutdown()
     }
     const reopened = createRegistry(dataDir, workspaceId)
     expect((await reopened.listKnown()).find(run => run.id === first.id)).toMatchObject({ title: 'Operations A', loaded: false })
     const restored = await reopened.rename(first.id, null, 'Operations A')
-    expect(restored.title).toBe(responseScenario.title)
+    expect(restored.title).toBe(responseScene.title)
     expect(reopened.list()).toEqual([])
     await reopened.delete(first.id)
-    await expect(reopened.rename(first.id, 'Must not resurrect', responseScenario.title)).rejects.toThrow('not found')
+    await expect(reopened.rename(first.id, 'Must not resurrect', responseScene.title)).rejects.toThrow('not found')
     expect((await reopened.listKnown()).map(run => run.id).sort()).toEqual([second.id, own.id].sort())
   })
 
@@ -332,13 +332,13 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    const runtime = await registry.create({ preparedId: 'test-response' })
     try {
       expect(runtime.id).toMatch(/^run-[0-9a-f-]{36}$/)
       const folder = simulationRunDir(dataDir, workspaceId, runtime.id)
       const stored = JSON.parse(await readFile(join(folder, 'scene.json'), 'utf8')) as Record<string, { readonly format?: string; readonly id?: string }>
       expect(Object.keys(stored).sort()).toEqual(['arranged', 'told'])
-      expect(stored.arranged).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScenario.title })
+      expect(stored.arranged).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScene.title })
       const began = JSON.parse(await readFile(join(folder, 'now', 'began.json'), 'utf8')) as {
         readonly compiled: { readonly id: string }
         readonly digest: string
@@ -361,8 +361,8 @@ describe('Simulation Run registry', () => {
   test('keeps mutable state isolated between Simulation Runs', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const registry = createRegistry(dataDir)
-    const changed = await registry.create({ scenarioId: 'test-response' })
-    const untouched = await registry.create({ scenarioId: 'test-response' })
+    const changed = await registry.create({ preparedId: 'test-response' })
+    const untouched = await registry.create({ preparedId: 'test-response' })
     try {
       await issueDispatchCommand(changed)
       // The core deletion veto asks the Pack runtime before an assigned task goes.
@@ -379,7 +379,7 @@ describe('Simulation Run registry', () => {
       expect(vetoed).toMatchObject({ kind: 'command', result: { ok: false, reason: expect.stringContaining('is assigned to') } })
       expect(changed.snapshot().objects.some(object => object.id === assignedTask.id)).toBe(true)
       expect(changed.snapshot().seq).toBeGreaterThan(untouched.snapshot().seq)
-      expect(untouched.snapshot().objects).toHaveLength(responseScenario.initialObjects.length)
+      expect(untouched.snapshot().objects).toHaveLength(responseScene.initialObjects.length)
       expect(untouched.snapshot().objects.find(object => object.id === 'unit:a12')?.operational.status).toBe('available')
     } finally {
       await registry.close(changed.id)
@@ -391,7 +391,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
-    const first = await firstRegistry.create({ scenarioId: 'test-response' })
+    const first = await firstRegistry.create({ preparedId: 'test-response' })
     const id = first.id
     await issueDispatchCommand(first)
     await first.setClock({ paused: true })
@@ -414,7 +414,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const before = await registry.create({ scenarioId: 'test-response' })
+    const before = await registry.create({ preparedId: 'test-response' })
     const id = before.id
     const scenePath = join(simulationRunDir(dataDir, workspaceId, id), 'scene.json')
     const sceneBefore = await readFile(scenePath, 'utf8')
@@ -423,7 +423,7 @@ describe('Simulation Run registry', () => {
     const after = await registry.reset(id)
     try {
       expect(after).not.toBe(before)
-      expect(after.snapshot().scenario?.scenarioId).toBe('test-response')
+      expect(after.snapshot().scene?.preparedId).toBe('test-response')
       expect(after.snapshot().objects.some(object => object.id === 'site:north')).toBe(true)
       expect(await readFile(scenePath, 'utf8')).toBe(sceneBefore)
     } finally {
@@ -435,7 +435,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
-    const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
     const id = runtime.id
     const snapshotSeq = runtime.snapshot().seq
     await firstRegistry.close(id)
@@ -443,12 +443,12 @@ describe('Simulation Run registry', () => {
     const known = await createRegistry(dataDir, workspaceId).listKnown()
     expect(known).toEqual([expect.objectContaining({
       id,
-      scenarioId: 'test-response',
+      preparedId: 'test-response',
       digest: expect.stringMatching(/^[a-f0-9]{64}$/),
       createdAt: expect.any(String),
       loaded: false,
       snapshotSeq: expect.any(Number),
-      objectCount: responseScenario.initialObjects.length,
+      objectCount: responseScene.initialObjects.length,
       from: null,
     })])
     expect(known[0]!.snapshotSeq).toBeGreaterThanOrEqual(snapshotSeq)
@@ -458,7 +458,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    const runtime = await registry.create({ preparedId: 'test-response' })
     const id = runtime.id
     const runDir = simulationRunDir(dataDir, workspaceId, id)
 
@@ -478,7 +478,7 @@ describe('Simulation Run registry', () => {
 
     expect(await registry.listKnown()).toEqual([expect.objectContaining({
       id,
-      scenarioId: null,
+      preparedId: null,
       digest: null,
       loadError: 'This scene has no scene.json',
     })])
@@ -493,7 +493,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
-    const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
     const id = runtime.id
     await firstRegistry.close(id)
     await writeFile(join(simulationRunDir(dataDir, workspaceId, id), 'now', 'snapshot.json'), '{', 'utf8')
@@ -511,7 +511,7 @@ describe('Simulation Run registry', () => {
 
     expect(await createRegistry(dataDir, workspaceId).listKnown()).toEqual([expect.objectContaining({
       id,
-      scenarioId: 'own-response',
+      preparedId: 'own-response',
       title: 'Response fixture',
     })])
   })
@@ -520,7 +520,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
-    const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
     const id = runtime.id
     await firstRegistry.close(id)
     const beganPath = join(simulationRunDir(dataDir, workspaceId, id), 'now', 'began.json')
@@ -538,7 +538,7 @@ describe('Simulation Run registry', () => {
   test('rejects cross-run interaction signals', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const registry = createRegistry(dataDir)
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    const runtime = await registry.create({ preparedId: 'test-response' })
     try {
       const beforeCount = runtime.events().length
       const signal: InteractionSignal = {
@@ -562,7 +562,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
-    const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
     const id = runtime.id
     await issueDispatchCommand(runtime)
     const events = runtime.events()
@@ -586,7 +586,7 @@ describe('Simulation Run registry', () => {
 test('pause control retains simulation progress', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-weather-clock-'))
   const registry = createRegistry(dataDir)
-  const runtime = await registry.create({ scenarioId: 'test-response' })
+  const runtime = await registry.create({ preparedId: 'test-response' })
   try {
     await runtime.setClock({ paused: true })
     const before = runtime.snapshot().clock

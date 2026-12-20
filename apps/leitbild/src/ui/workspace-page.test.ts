@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import { featuredDefinitionCatalogSchema, moduleResourceDescriptorSchema } from '@leitbild/contracts'
 import {
   CONTINUE_LIMIT, continueHref, continueItems, continueKindLabel, featuredStartRevision,
-  openedFromGuide, previewSrc, previewSrcset, PUBLIC_NOTE, sameDefinition, scenarioRowSummary, summaryHasMore, summaryLead, workspaceDemos,
+  openedFromGuide, previewSrc, previewSrcset, PUBLIC_NOTE, sameDefinition, sceneRowSummary, summaryHasMore, summaryLead, workspaceDemos,
 } from './workspace-page.ts'
-import { featured, listed, revision, room, run, scenario, WS } from './workspace-page.test-support.ts'
+import { featured, listed, revision, room, run, scene, WS } from './workspace-page.test-support.ts'
 
 describe('featured demos on the Workspace page', () => {
-  const definitions = [scenario('supply-run'), scenario('halden-emergency'), scenario('nordland-corridor-security'), scenario('halden-offsite-power-restoration')]
+  const definitions = [scene('supply-run'), scene('halden-emergency'), scene('nordland-corridor-security'), scene('halden-offsite-power-restoration')]
   const catalog = featuredDefinitionCatalogSchema.parse({
     modules: [{ moduleId: 'world', status: 'ready' }, { moduleId: 'agents', status: 'ready' }],
     definitions: [featured('halden-offsite-power-restoration'), featured('nordland-corridor-security'), featured('halden-emergency')],
@@ -16,7 +16,7 @@ describe('featured demos on the Workspace page', () => {
   const ids = (items: ReadonlyArray<{ readonly ref: { readonly id: string } }>): string[] => items.map(item => String(item.ref.id))
   const cardIds = (cards: ReadonlyArray<{ readonly definition: { readonly ref: { readonly id: string } } }>): string[] => ids(cards.map(card => card.definition))
 
-  test('match this Workspace\'s Definitions by identity, in the featured order, and list the rest under More scenarios', () => {
+  test('match this Workspace\'s Definitions by identity, in the featured order, and list the rest under More scenes', () => {
     const demos = workspaceDemos(definitions, catalog)
     expect(cardIds(demos.cards)).toEqual(['halden-offsite-power-restoration', 'nordland-corridor-security', 'halden-emergency'])
     expect(demos.cards.every(card => card.definition.ref.workspaceId === WS)).toBe(true)
@@ -25,22 +25,22 @@ describe('featured demos on the Workspace page', () => {
   })
 
   test('a featured demo this Workspace does not hold is not shown, and never invented', () => {
-    const demos = workspaceDemos([scenario('supply-run'), scenario('halden-emergency')], catalog)
+    const demos = workspaceDemos([scene('supply-run'), scene('halden-emergency')], catalog)
     expect(cardIds(demos.cards)).toEqual(['halden-emergency'])
     expect(ids(demos.others)).toEqual(['supply-run'])
   })
 
   test('identity is Module, type and id together', () => {
-    expect(sameDefinition({ moduleId: 'world', type: 'world.scenario', id: 'a' }, { moduleId: 'world', type: 'world.scenario', id: 'a' })).toBe(true)
-    expect(sameDefinition({ moduleId: 'world', type: 'world.scenario', id: 'a' }, { moduleId: 'world', type: 'world.other', id: 'a' })).toBe(false)
-    expect(sameDefinition({ moduleId: 'world', type: 'world.scenario', id: 'a' }, { moduleId: 'agents', type: 'world.scenario', id: 'a' })).toBe(false)
+    expect(sameDefinition({ moduleId: 'world', type: 'world.prepared-scene', id: 'a' }, { moduleId: 'world', type: 'world.prepared-scene', id: 'a' })).toBe(true)
+    expect(sameDefinition({ moduleId: 'world', type: 'world.prepared-scene', id: 'a' }, { moduleId: 'world', type: 'world.other', id: 'a' })).toBe(false)
+    expect(sameDefinition({ moduleId: 'world', type: 'world.prepared-scene', id: 'a' }, { moduleId: 'agents', type: 'world.prepared-scene', id: 'a' })).toBe(false)
   })
 
   test('an edited demo is flagged and starts the featured revision', () => {
-    const demos = workspaceDemos([scenario('halden-emergency', { currentRevisionId: revision('b') })], catalog)
+    const demos = workspaceDemos([scene('halden-emergency', { currentRevisionId: revision('b') })], catalog)
     expect(demos.cards[0]?.edited).toBe(true)
     expect(featuredStartRevision(demos.cards[0]!)).toBe(revision('a'))
-    expect(workspaceDemos([scenario('halden-emergency')], catalog).cards[0]?.edited).toBe(false)
+    expect(workspaceDemos([scene('halden-emergency')], catalog).cards[0]?.edited).toBe(false)
   })
 
   test('a failed featured outcome is reported per Module and leaves every Definition startable', () => {
@@ -57,9 +57,9 @@ describe('featured demos on the Workspace page', () => {
 
   test('previews: srcset by width, src the smallest at least 960 wide', () => {
     const preview = featured('x').previews[0]!
-    expect(previewSrcset(preview)).toBe('/assets/world/scenario-previews/x-960.webp 960w, /assets/world/scenario-previews/x-1600.webp 1600w')
-    expect(previewSrc(preview)).toBe('/assets/world/scenario-previews/x-960.webp')
-    expect(previewSrc(preview, 2000)).toBe('/assets/world/scenario-previews/x-1600.webp')
+    expect(previewSrcset(preview)).toBe('/assets/world/scene-previews/x-960.webp 960w, /assets/world/scene-previews/x-1600.webp 1600w')
+    expect(previewSrc(preview)).toBe('/assets/world/scene-previews/x-960.webp')
+    expect(previewSrc(preview, 2000)).toBe('/assets/world/scene-previews/x-1600.webp')
   })
 })
 
@@ -126,7 +126,7 @@ describe('Continue', () => {
   })
 })
 
-describe('scenario rows', () => {
+describe('scene rows', () => {
   const long = 'A summer weekday evening.  The 132 kV network serving southern Stavanger goes dark. Restore it from local hydro.'
 
   test('show the first sentence, with More when there is more to read', () => {
@@ -145,24 +145,24 @@ describe('scenario rows', () => {
     expect(summaryHasMore(sentence)).toBe(true)
   })
 
-  test('a scenario a Module lists reads by its listed summary, as in the Demos modal, with More for its description', () => {
+  test('a scene a Module lists reads by its listed summary, as in the Demos modal, with More for its description', () => {
     const quiet = listed('halden-normal-operation')
     const entries = [quiet, listed('supply-run')]
-    expect(scenarioRowSummary(scenario('halden-normal-operation', { description: long }), entries)).toEqual({ lead: quiet.summary, more: true })
-    expect(scenarioRowSummary(scenario('halden-normal-operation'), entries)).toEqual({ lead: quiet.summary, more: false })
-    expect(scenarioRowSummary(scenario('nordic-frequency-event', { description: long }), entries))
+    expect(sceneRowSummary(scene('halden-normal-operation', { description: long }), entries)).toEqual({ lead: quiet.summary, more: true })
+    expect(sceneRowSummary(scene('halden-normal-operation'), entries)).toEqual({ lead: quiet.summary, more: false })
+    expect(sceneRowSummary(scene('nordic-frequency-event', { description: long }), entries))
       .toEqual({ lead: 'A summer weekday evening.', more: true })
-    expect(scenarioRowSummary(scenario('halden-normal-operation', { description: long }), []))
+    expect(sceneRowSummary(scene('halden-normal-operation', { description: long }), []))
       .toEqual({ lead: 'A summer weekday evening.', more: true })
   })
 
-  test('a listed scenario stays in More scenarios and never becomes a demo card', () => {
+  test('a listed scene stays in More scenes and never becomes a demo card', () => {
     const catalog = featuredDefinitionCatalogSchema.parse({
       modules: [{ moduleId: 'world', status: 'ready' }, { moduleId: 'agents', status: 'ready' }],
       definitions: [featured('halden-offsite-power-restoration')],
       listed: [listed('halden-normal-operation')],
     })
-    const demos = workspaceDemos([scenario('halden-offsite-power-restoration'), scenario('halden-normal-operation')], catalog)
+    const demos = workspaceDemos([scene('halden-offsite-power-restoration'), scene('halden-normal-operation')], catalog)
     expect(demos.cards.map(card => String(card.definition.ref.id))).toEqual(['halden-offsite-power-restoration'])
     expect(demos.others.map(definition => String(definition.ref.id))).toEqual(['halden-normal-operation'])
   })

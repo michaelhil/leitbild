@@ -1,21 +1,21 @@
-import type { CommandResult,CompiledScenario,OperationalObject,ScenarioExecutionState,SimulationClockState,SimulationRunId } from '../core/model/index.ts'
+import type { CommandResult,CompiledScene,OperationalObject,SceneExecutionState,SimulationClockState,SimulationRunId } from '../core/model/index.ts'
 import type { PackCreateObjectType,PackCreationGeometry,PackObjectCategory } from '../core/packs/protocol.ts'
 
 export interface SimulationRunSnapshot {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly seq: number
-  readonly scenario?: ScenarioExecutionState
+  readonly scene?: SceneExecutionState
   readonly clock?: SimulationClockState
 }
 
 export interface SimulationRunResponse {
   readonly id: SimulationRunId
   readonly snapshot: SimulationRunSnapshot
-  readonly scenario?: CompiledScenario
+  readonly scene?: CompiledScene
 }
 
-export interface ScenarioResponse {
-  readonly scenario: CompiledScenario
+export interface SceneResponse {
+  readonly scene: CompiledScene
 }
 
 export type CapabilityInvocationResponse =

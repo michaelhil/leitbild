@@ -1,6 +1,6 @@
 // What the Workspace page shows (plan v2 §6), as pure functions over the
 // Host's catalogue responses: the featured demos this Workspace holds, the
-// other Definitions under "More scenarios" (with the summary a Module lists
+// other Definitions under "More scenes" (with the summary a Module lists
 // them by, as the Demos modal shows it) and what to continue. The Svelte
 // files only render these.
 
@@ -42,7 +42,7 @@ export interface FeaturedCard {
 export interface WorkspaceDemos {
   /** Featured ∩ this Workspace's Definitions, in the Module's featured order. */
   readonly cards: ReadonlyArray<FeaturedCard>
-  /** Every other Definition, in catalogue order: the "More scenarios" list. */
+  /** Every other Definition, in catalogue order: the "More scenes" list. */
   readonly others: ReadonlyArray<ModuleDefinitionDescriptor>
   /** Modules whose featured list failed; their demos stay in `others`. */
   readonly unavailable: ReadonlyArray<string>
@@ -158,7 +158,7 @@ export const continueHref = (workspaceId: string, resource: Pick<ModuleResourceD
   return workspaceUrl(workspaceId, { world: resource.ref.id })
 }
 
-// ---------- Scenario rows ----------
+// ---------- scene rows ----------
 
 /** The first sentence of a long description, for the one-line row summary. */
 export const summaryLead = (description: string | undefined): string => {
@@ -174,12 +174,12 @@ export const summaryHasMore = (description: string | undefined): boolean => {
 }
 
 /**
- * A "More scenarios" row's one-line summary. A Definition a Module lists
- * beside its demos reads as in the Demos modal's More scenarios, with "More"
+ * A "More scenes" row's one-line summary. A Definition a Module lists
+ * beside its demos reads as in the Demos modal's More scenes, with "More"
  * for its whole description; any other reads by its description's first
  * sentence. Matched by identity, as the demo cards are.
  */
-export const scenarioRowSummary = (
+export const sceneRowSummary = (
   definition: ModuleDefinitionDescriptor,
   listed: ReadonlyArray<ModuleListedDefinition>,
 ): { readonly lead: string; readonly more: boolean } => {

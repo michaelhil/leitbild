@@ -1,6 +1,6 @@
 // A scene compiled into what a Simulation Run begins from (FORM-NATIVE plan 1, step 3). It is checked with the library
 // and the plugins first (faults), so a scene with a fault never begins. Each thing is made by the plugin that plays it
-// (PackScenarioSupport.make) from its settings in force, after the things it points at and stands in; each plugin's
+// (PackSceneSupport.make) from its settings in force, after the things it points at and stands in; each plugin's
 // configuration is the conditions it owns with what its share of the scene says (config); and each event becomes the
 // capabilities World's timeline invokes, through the plugin whose thing it is (act).
 import { behind, faults, inForce, player, refs, type Act, type Scene, type Thing, type Things } from '@shared/components'
@@ -8,28 +8,28 @@ import { z } from 'zod'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { deleteObjectCommandKind } from '../model/commands.ts'
 import {
-  compiledScenarioSchema,
+  compiledSceneSchema,
   electricalConnectionSpecSchema,
   electricalPortFromObject,
   geoPointFromLonLat,
   roleDeclarationIssues,
   roleSeesIssues,
-  scenarioRolePresetSchema,
-  scenarioRoleSchema,
-  scenarioSideSchema,
-  type CompiledScenario,
+  sceneRolePresetSchema,
+  sceneRoleSchema,
+  sceneSideSchema,
+  type CompiledScene,
   type ElectricalConnectionDefinition,
   type IsoTimestamp,
   type ObjectId,
   type OperationalObject,
-  type ScenarioRole,
-  type ScenarioRolePreset,
-  type ScenarioSide,
+  type SceneRole,
+  type SceneRolePreset,
+  type SceneSide,
   type StartingView,
 } from '../model/index.ts'
-import { issueParams } from '../model/scenario.ts'
+import { issueParams } from '../model/compiled-scene.ts'
 import type { PackRole, PackSceneAction, PackSceneKind, PackSceneShare, PackSceneThing, WorldPack } from '../packs/protocol.ts'
-import { createScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { formGiven } from './components.ts'
 import type { FormGiven, Texts } from './form.ts'
 import { sceneFormRefusal, textsOf, type StoredScene } from './stored.ts'
@@ -70,32 +70,32 @@ const configIssue = (pack: WorldPack, code: string, message: string): Issue =>
   ({ code: 'custom', path: ['packs', pack.descriptor.id, 'config'], message: `${code}: Pack ${pack.descriptor.id} ${message}`, params: { code } })
 
 /** A scene that declares roles admits only plugins that accept the role obligations (WorldPack.roleAware). */
-const assertRolePacks = (roles: ReadonlyArray<ScenarioRole> | undefined, packs: ReadonlyArray<WorldPack>): void => {
+const assertRolePacks = (roles: ReadonlyArray<SceneRole> | undefined, packs: ReadonlyArray<WorldPack>): void => {
   if (roles === undefined) return
   refused(packs.filter(pack => pack.roleAware !== true).map(pack => ({
     code: 'custom' as const,
     path: ['packs', pack.descriptor.id, 'id'],
-    message: `role_run_pack_not_role_aware: Pack ${pack.descriptor.id} is not role-aware, so it cannot run in a Scenario that declares roles`,
+    message: `role_run_pack_not_role_aware: Pack ${pack.descriptor.id} is not role-aware, so it cannot run in a scene that declares roles`,
     params: { code: 'role_run_pack_not_role_aware' },
   })))
 }
 
 /** A role a plugin derived, and the plugin. */
-interface DerivedRole { readonly pack: WorldPack; readonly role: ScenarioRole }
+interface DerivedRole { readonly pack: WorldPack; readonly role: SceneRole }
 
 /**
  * The Run's roles: those the scene declares, then the operator roles each plugin derives from its parsed configuration
- * (WorldPack.scenarioRoles), in the scene's plugin order. A scene without roles is open mode and gets none. A derived
+ * (WorldPack.sceneRoles), in the scene's plugin order. A scene without roles is open mode and gets none. A derived
  * role must be a valid role (`derived_role_invalid`), an operator role (`derived_role_not_operator`) and have an id no
  * other role has (`duplicate_role`); each is refused at its plugin's configuration. What it sees is checked after the
  * plugin's own configuration check (`assertDerivedRoles`), which says more precisely what is wrong.
  */
-const runRolesFor = (declared: ReadonlyArray<ScenarioRole> | undefined, sides: ReadonlyArray<ScenarioSide>, packs: ReadonlyArray<WorldPack>, packConfigs: Raw): { readonly roles: ReadonlyArray<ScenarioRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
+const runRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>, packs: ReadonlyArray<WorldPack>, packConfigs: Raw): { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
   if (declared === undefined) return undefined
-  const roles: ScenarioRole[] = [...declared], derived: DerivedRole[] = [], issues: Issue[] = []
+  const roles: SceneRole[] = [...declared], derived: DerivedRole[] = [], issues: Issue[] = []
   for (const pack of packs) {
-    for (const candidate of pack.scenarioRoles?.(packConfigs[pack.descriptor.id], { sides }) ?? []) {
-      const parsed = scenarioRoleSchema.safeParse(candidate)
+    for (const candidate of pack.sceneRoles?.(packConfigs[pack.descriptor.id], { sides }) ?? []) {
+      const parsed = sceneRoleSchema.safeParse(candidate)
       if (!parsed.success) {
         const named = typeof (candidate as { readonly id?: unknown }).id === 'string' ? ` ${(candidate as { readonly id: string }).id}` : ''
         issues.push(configIssue(pack, 'derived_role_invalid', `derives the role${named}, which is not a valid role: ${parsed.error.issues.map(issue => `${issue.path.join('.') || 'role'} ${issue.message}`).join('; ')}`))
@@ -103,7 +103,7 @@ const runRolesFor = (declared: ReadonlyArray<ScenarioRole> | undefined, sides: R
       }
       const role = parsed.data
       if (role.class !== 'operator') issues.push(configIssue(pack, 'derived_role_not_operator', `derives the ${role.class} role ${role.id}; a Pack derives operator roles only, and controller roles stay declared`))
-      else if (roles.some(known => known.id === role.id)) issues.push(configIssue(pack, 'duplicate_role', `derives the role ${role.id}, which the Scenario declares or another Pack derives already`))
+      else if (roles.some(known => known.id === role.id)) issues.push(configIssue(pack, 'duplicate_role', `derives the role ${role.id}, which the scene declares or another Pack derives already`))
       else { roles.push(role); derived.push({ pack, role }) }
     }
   }
@@ -115,16 +115,16 @@ const runRolesFor = (declared: ReadonlyArray<ScenarioRole> | undefined, sides: R
  * The Run's roles, once each plugin has checked its configuration: what each derived role sees follows the role rules
  * (`derived_role_invalid`, at its plugin's configuration), and every role a preset names is a declared or a derived role.
  */
-const assertDerivedRoles = (runRoles: { readonly roles: ReadonlyArray<ScenarioRole>; readonly derived: ReadonlyArray<DerivedRole> }, presets: ReadonlyArray<ScenarioRolePreset> | undefined, sides: ReadonlyArray<ScenarioSide> | undefined): void => {
+const assertDerivedRoles = (runRoles: { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> }, presets: ReadonlyArray<SceneRolePreset> | undefined, sides: ReadonlyArray<SceneSide> | undefined): void => {
   refused(runRoles.derived.flatMap(({ pack, role }) => roleSeesIssues(role, sides).map(issue =>
     configIssue(pack, 'derived_role_invalid', `derives the role ${role.id}, which breaks a role rule: ${issue.message}`))))
   refused(roleDeclarationIssues(runRoles.roles, presets, sides, 'complete').map(issue => ({ code: 'custom' as const, path: [...issue.path], message: issue.message, ...issueParams(issue) })))
 }
 
 /** Each plugin's own check of its parsed configuration against the scene's roles, derived ones included, and sides. */
-const assertPackConfigs = (packs: ReadonlyArray<WorldPack>, cast: SceneCast, packConfigs: Raw, roles: ReadonlyArray<ScenarioRole> | undefined, sides: ReadonlyArray<ScenarioSide>): void => {
+const assertPackConfigs = (packs: ReadonlyArray<WorldPack>, cast: SceneCast, packConfigs: Raw, roles: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>): void => {
   const context = { roles: roles ?? [], sides }
-  refused(packs.flatMap(pack => (pack.validateScenarioConfig?.(packConfigs[pack.descriptor.id], context) ?? []).map(issue => ({
+  refused(packs.flatMap(pack => (pack.validateSceneConfig?.(packConfigs[pack.descriptor.id], context) ?? []).map(issue => ({
     code: 'custom' as const,
     path: saidAt(cast, pack, packConfigs[pack.descriptor.id], issue.path),
     message: issue.message,
@@ -265,17 +265,17 @@ const refuseUnfit = ({ things, added }: SceneCast): void => {
 }
 
 /** A cue of World's timeline. */
-interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_scenario_start'; readonly seconds: number }; readonly title?: string; readonly actions: Raw[] }
+interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_scene_start'; readonly seconds: number }; readonly title?: string; readonly actions: Raw[] }
 
 /**
  * A scene's events as the cues of World's timeline, in the order they come: each act through the plugin whose thing it
- * is (PackScenarioSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
+ * is (PackSceneSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
  * itself that it has no act for invokes its capability of that name with what the tell gives. `made` is what stands at the
  * beginning: of the things placed, only that can be removed.
  */
 const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySet<string>): ReadonlyArray<SceneCue> => {
   const via = (pack: WorldPack, act: Act, thing: PackSceneThing | undefined, where: string): Raw[] => {
-    const action: PackSceneAction | ReadonlyArray<PackSceneAction> | string | undefined = pack.scenario?.act?.(act, thing)
+    const action: PackSceneAction | ReadonlyArray<PackSceneAction> | string | undefined = pack.scene?.act?.(act, thing)
       ?? ('tell' in act && thing === undefined ? { capabilityId: `world.${pack.descriptor.id}.${act.tell}`, input: { ...act.with } } : undefined)
     if (action === undefined || typeof action === 'string') throw sceneFormRefusal(`${where}: ${action ?? `${pack.descriptor.id} has no capability that does this`}`)
     return (Array.isArray(action) ? action : [action]).map(({ capabilityId, input }: PackSceneAction) => ({ type: 'invoke_capability', capabilityId, input }))
@@ -284,7 +284,7 @@ const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySe
   const there = new Map(cast.things.map(x => [x.thing.id, x]))
   const actions = (act: Act, where: string): Raw[] => {
     if ('remove' in act) return act.remove.map(id => {
-      const { pack, thing } = there.get(id)!, why = pack.scenario?.act?.({ remove: [id] }, thing)
+      const { pack, thing } = there.get(id)!, why = pack.scene?.act?.({ remove: [id] }, thing)
       if (typeof why === 'string') throw sceneFormRefusal(`${where}: ${why}`)
       if (thing.added !== true && !made.has(id)) throw sceneFormRefusal(`${where}: ${id} is part of how the scene is set up; no event can take it away`)
       return { type: 'invoke_capability', capabilityId: deleteObjectCommandKind, input: { objectId: id } }
@@ -304,7 +304,7 @@ const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySe
     // A text said at an event is said when the event comes, under its label.
     if (known !== undefined && (known.at.seconds !== at || (label !== undefined && label !== known.title))) throw sceneFormRefusal(`told.says: what is said at ${id} says another second or label than ${id} has (${known.at.seconds} s${known.title === undefined ? '' : `, ${known.title}`})`)
     if (known !== undefined) return known
-    const made: SceneCue = { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }
+    const made: SceneCue = { id, at: { kind: 'after_scene_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }
     cues.set(id, made)
     return made
   }
@@ -351,7 +351,7 @@ const refuseUnread = (scene: Scene): void => {
 /**
  * The plugins of a scene in the order they first take part, by its things, the conditions they own, their kept settings,
  * what they take of the scene, their records and what its events tell them; and each one's configuration, parsed: the
- * conditions it owns, as they are, and what its share of the scene says (PackScenarioSupport.config).
+ * conditions it owns, as they are, and what its share of the scene says (PackSceneSupport.config).
  */
 export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: SceneCast = sceneCast(scene, form)): { readonly order: ReadonlyArray<WorldPack>; readonly packConfigs: Record<string, unknown> } => {
   const { things, kept, named } = cast, packs = form.packs
@@ -366,7 +366,7 @@ export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: 
     owner.set(word, pack); include(pack)
   }
   for (const { pack } of kept) include(pack)
-  const takers = (what: 'hostility' | 'wording') => packs.filter(pack => pack.scenario?.takes?.includes(what) === true)
+  const takers = (what: 'hostility' | 'wording') => packs.filter(pack => pack.scene?.takes?.includes(what) === true)
   const hostility = Object.fromEntries(Object.entries(scene.sides ?? {}).flatMap(([id, side]) => side.hostile === undefined ? [] : [[id, side.hostile]]))
   if (Object.keys(hostility).length > 0) {
     if (takers('hostility').length === 0) throw sceneFormRefusal(`sides.${Object.keys(hostility)[0]}.hostile: no plugin here fights`)
@@ -384,19 +384,19 @@ export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: 
 
   // Each plugin's configuration: the conditions it owns, as they are, and what its share of the scene says.
   const shareOf = (pack: WorldPack): PackSceneShare => {
-    const wording = pack.scenario?.takes?.includes('wording') === true ? texts.wording?.[pack.descriptor.id] : undefined
+    const wording = pack.scene?.takes?.includes('wording') === true ? texts.wording?.[pack.descriptor.id] : undefined
     return {
       things: things.filter(x => x.pack === pack).map(x => x.thing),
       kept: kept.filter(x => x.pack === pack).map(x => x.kind),
       named: named.filter(x => x.pack === pack).map(x => x.kind),
-      hostility: pack.scenario?.takes?.includes('hostility') === true ? hostility : {},
+      hostility: pack.scene?.takes?.includes('hostility') === true ? hostility : {},
       ...(wording !== undefined && { wording }),
     }
   }
   const packConfigs: Raw = {}
   for (const pack of order) {
     const owned = Object.fromEntries(Object.entries(scene.conditions).filter(([word]) => owner.get(word) === pack))
-    const config = { ...owned, ...pack.scenario?.config?.(shareOf(pack)) }, parsed = pack.scenarioConfigSchema.safeParse(config)
+    const config = { ...owned, ...pack.scene?.config?.(shareOf(pack)) }, parsed = pack.sceneConfigSchema.safeParse(config)
     if (!parsed.success) throw new z.ZodError(parsed.error.issues.map(issue => ({ ...issue, path: saidAt(cast, pack, config, issue.path) })))
     packConfigs[pack.descriptor.id] = parsed.data
   }
@@ -408,7 +408,7 @@ export const compileScene = async (
   stored: StoredScene,
   packs: ReadonlyArray<WorldPack>,
   options: { readonly routing: RoutingAdapter },
-): Promise<CompiledScenario> => {
+): Promise<CompiledScene> => {
   const form = formGiven(packs), scene = stored.arranged, texts = textsOf(stored)
   refuseFaults(scene, form)
   refuseUnread(scene)
@@ -419,7 +419,7 @@ export const compileScene = async (
   // Its roles and sides, as World's Runs hold them. A role that plays things takes on each thing's own role; a name that is
   // both a role and such a thing is refused, for which of the two is played decides what a person sees.
   const roleOf = (id: string): string => {
-    const x = things.find(candidate => candidate.thing.id === id), own = x?.pack.scenario?.role?.(x.thing)
+    const x = things.find(candidate => candidate.thing.id === id), own = x?.pack.scene?.role?.(x.thing)
     if (own !== undefined && scene.roles?.[id] !== undefined) throw sceneFormRefusal(`roles.${id}: it is a role and a thing a person may play; give one of them another name`)
     return own ?? id
   }
@@ -429,13 +429,13 @@ export const compileScene = async (
     return parsed.data
   }
   const sides = scene.sides === undefined ? undefined
-    : Object.entries(scene.sides).map(([id, { hostile: _, ...side }]) => parsedAt(scenarioSideSchema, { id, ...side }, ['sides', id]))
+    : Object.entries(scene.sides).map(([id, { hostile: _, ...side }]) => parsedAt(sceneSideSchema, { id, ...side }, ['sides', id]))
   // Without sides every role sees everything, and World's words then say nothing of it.
   const declaredRoles = Object.entries(scene.roles ?? {}).filter(([, role]) => role.plays === undefined)
-    .map(([id, { sees, ...role }]) => parsedAt(scenarioRoleSchema, { id, ...role, ...(sees !== undefined && (sides !== undefined || sees !== 'all') ? { sees } : {}) }, ['roles', id]))
+    .map(([id, { sees, ...role }]) => parsedAt(sceneRoleSchema, { id, ...role, ...(sees !== undefined && (sides !== undefined || sees !== 'all') ? { sees } : {}) }, ['roles', id]))
   const declared = declaredRoles.length > 0 ? declaredRoles : undefined
   const presetList = Object.entries(scene.roles ?? {}).flatMap(([id, { plays, ...role }]) => plays === undefined ? []
-    : [parsedAt(scenarioRolePresetSchema, { id, ...role, roles: plays.map(roleOf) }, ['roles', id])])
+    : [parsedAt(sceneRolePresetSchema, { id, ...role, roles: plays.map(roleOf) }, ['roles', id])])
   const presets = presetList.length > 0 ? presetList : undefined
   assertRolePacks(declared, order)
   const runRoles = runRolesFor(declared, sides ?? [], order, packConfigs)
@@ -468,7 +468,7 @@ export const compileScene = async (
     const ready = pending.findIndex(x => waitsFor(x).length === 0)
     if (ready < 0) refused(pending.map(x => ({ code: 'custom', path: ['parts', x.thing.id], message: `parts.${x.thing.id}: it points at, or stands in, what cannot be made before it: ${waitsFor(x).join(', ')}` })))
     const { pack, thing, where } = pending.splice(ready, 1)[0]!
-    const make = pack.scenario?.make
+    const make = pack.scene?.make
     if (make === undefined) throw sceneFormRefusal(`${where}: ${pack.descriptor.id} makes nothing of the things it plays`)
     let made: ReadonlyArray<OperationalObject>
     try { made = (await make(thing, context)).objects }
@@ -477,7 +477,7 @@ export const compileScene = async (
       throw sceneFormRefusal(`${where}: ${why}`)
     }
     for (const object of made) {
-      if (objectMap.has(object.id)) throw new Error(`scenario ${scene.id} has duplicate object id: ${object.id}`)
+      if (objectMap.has(object.id)) throw new Error(`scene ${scene.id} has duplicate object id: ${object.id}`)
       objectMap.set(object.id, object)
       initialObjects.push(object)
     }
@@ -487,11 +487,11 @@ export const compileScene = async (
   const specs = Object.entries(scene.connections ?? {}).map(([id, link]) =>
     parsedAt(electricalConnectionSpecSchema, { id, type: link.by, system: { objectId: link.a.part, portId: link.a.port }, network: { objectId: link.b.part, portId: link.b.port } }, ['connections', id]))
   const connections = compileElectricalConnections(specs, objectMap)
-  for (const pack of order) pack.scenario?.validateInitialObjects?.(initialObjects, packConfigs[pack.descriptor.id], startsAt, sides ?? [], connections)
+  for (const pack of order) pack.scene?.validateInitialObjects?.(initialObjects, packConfigs[pack.descriptor.id], startsAt, sides ?? [], connections)
 
   if (scene.opens === undefined) throw sceneFormRefusal('opens: a scene World plays says where its map first looks')
   const cues = sceneCues(scene, texts, cast, new Set([...objectMap.keys()].map(String)))
-  const compiled = compiledScenarioSchema.parse({
+  const compiled = compiledSceneSchema.parse({
     id: scene.id,
     schemaVersion: 1,
     title: scene.label,
@@ -510,7 +510,7 @@ export const compileScene = async (
     recording: order.flatMap(pack => { const recording = texts.records?.[pack.descriptor.id]; return recording === undefined ? [] : [{ packId: pack.descriptor.id, ...recording as Raw }] }),
     ...(cues.length === 0 ? {} : { timeline: { cues } }),
     ...(texts.guide === undefined ? {} : { guide: texts.guide }),
-  }) as CompiledScenario
-  createScenarioRuntimeResolver({ packs }).resolve(compiled)
+  }) as CompiledScene
+  createSceneRuntimeResolver({ packs }).resolve(compiled)
   return compiled
 }

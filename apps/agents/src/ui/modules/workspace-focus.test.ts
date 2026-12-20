@@ -7,13 +7,13 @@ describe('Workspace focus browser boundary', () => {
       type: 'leitbild:subject-focus',
       subjects: [
         { workspaceId: 'workspace', moduleId: 'world', type: 'world.simulation-run', id: 'run' },
-        { workspaceId: 'workspace', moduleId: 'world', type: 'world.scenario', id: 'scenario', revisionId: 'revision' },
+        { workspaceId: 'workspace', moduleId: 'world', type: 'world.prepared-scene', id: 'scene', revisionId: 'revision' },
       ],
     })).toEqual({
       type: 'leitbild:subject-focus',
       subjects: [
         { workspaceId: 'workspace', moduleId: 'world', type: 'world.simulation-run', id: 'run' },
-        { workspaceId: 'workspace', moduleId: 'world', type: 'world.scenario', id: 'scenario', revisionId: 'revision' },
+        { workspaceId: 'workspace', moduleId: 'world', type: 'world.prepared-scene', id: 'scene', revisionId: 'revision' },
       ],
     })
     expect(parseWorkspaceSubjectFocusMessage({ type: 'leitbild:subject-focus', subjects: [] })).toEqual({

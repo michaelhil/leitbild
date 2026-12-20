@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
@@ -17,7 +17,7 @@ import { compileVignette, sampleVignette, type ViewRun } from '../src/features/d
 import { OBSERVATION_READ_REFS, observationShapes } from '../src/core/observation/capabilities.ts'
 import { requestPort, type ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -46,9 +46,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
+  runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   start = Date.parse(runtime.snapshot().clock!.currentTime)
   await play(30)

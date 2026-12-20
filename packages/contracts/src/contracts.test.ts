@@ -64,10 +64,10 @@ describe('transient Focused Subject contract', () => {
       type: 'leitbild:subject-focus',
       subjects: [
         { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
-        { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'scenario-1', revisionId: 'revision-1' },
+        { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'scene-1', revisionId: 'revision-1' },
       ],
     })
-    expect(focused.subjects.map(subject => String(subject.id))).toEqual(['run-1', 'scenario-1'])
+    expect(focused.subjects.map(subject => String(subject.id))).toEqual(['run-1', 'scene-1'])
     expect(workspaceSubjectFocusMessageSchema.parse({ type: 'leitbild:subject-focus', subjects: [] }).subjects).toEqual([])
   })
 })
@@ -76,13 +76,13 @@ describe('Inspection View contracts', () => {
   test('links inspection through an advertised Capability and validates structured sections', () => {
     const workspaceId = newWorkspaceId()
     const definition = moduleDefinitionDescriptorSchema.parse({
-      ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'exercise' },
+      ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'exercise' },
       title: 'Exercise',
       currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.scenario.inspect'],
-      inspectionCapabilityId: 'world.scenario.inspect',
+      capabilityIds: ['world.prepared-scene.inspect'],
+      inspectionCapabilityId: 'world.prepared-scene.inspect',
     })
-    expect(String(definition.inspectionCapabilityId)).toBe('world.scenario.inspect')
+    expect(String(definition.inspectionCapabilityId)).toBe('world.prepared-scene.inspect')
     expect(() => moduleDefinitionDescriptorSchema.parse({
       ...definition,
       capabilityIds: [],

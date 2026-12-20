@@ -555,12 +555,12 @@ export interface ProposalCard {
  * How the display names who acted. A Run records an actor by its id only
  * (its label is the id), so the display names the kind of actor, never the
  * raw id ("actor:operator"): an operator, an AI agent, or the Run itself
- * (its scenario timeline, the system).
+ * (its scene timeline, the system).
  */
 export const actorName = (actorId: string, origin?: 'person' | 'ai' | 'system'): 'operator' | 'AI agent' | 'the Run' => {
   const kind = actorId.split(':')[1]
   if (origin === 'ai' || kind === 'ai') return 'AI agent'
-  if (origin === 'system' || kind === 'system' || kind === 'scenario-timeline') return 'the Run'
+  if (origin === 'system' || kind === 'system' || kind === 'scene-timeline') return 'the Run'
   return 'operator'
 }
 

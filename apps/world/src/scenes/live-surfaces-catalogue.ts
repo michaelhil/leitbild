@@ -8,11 +8,11 @@ import listed from './listed.json'
 import { liveSurfaceListSchema, type LiveSurfaceItem, type LiveSurfaceView } from './live-surfaces.ts'
 
 // How the list of external screens (live-surfaces.ts) is made from the demo catalogue, on the server only: the
-// screen's page imports the small generated list (live-surfaces.generated.json), never the Scenarios. After a
-// catalogue or Scenario change: `bun run scripts/live-surfaces.ts` in apps/world writes the list again; a test fails
+// screen's page imports the small generated list (live-surfaces.generated.json), never the scenes. After a
+// catalogue or scene change: `bun run scripts/live-surfaces.ts` in apps/world writes the list again; a test fails
 // until it is.
 
-const catalogueEntrySchema = z.object({ scenarioId: z.string().min(1), requiresModules: z.array(z.string()).optional() }).passthrough()
+const catalogueEntrySchema = z.object({ preparedId: z.string().min(1), requiresModules: z.array(z.string()).optional() }).passthrough()
 
 /** A prepared scene as the catalogue reads it: its id and name, whether it declares roles and opens on a map, and its
  *  things, each as its plugin calls it (a plant, a grid). */
@@ -42,11 +42,11 @@ const slug = (text: string): string => {
   return id
 }
 
-/** An item's id: the one other sites store, else the words of its Scenario's title after any `place:` and before any `·`. */
-const itemIdOf = (scenarioId: string, title: string): string => KEPT_ITEM_IDS[scenarioId] ?? slug(title.split(':').at(-1)!.split('·')[0]!)
+/** An item's id: the one other sites store, else the words of its scene's title after any `place:` and before any `·`. */
+const itemIdOf = (preparedId: string, title: string): string => KEPT_ITEM_IDS[preparedId] ?? slug(title.split(':').at(-1)!.split('·')[0]!)
 
-const viewsOf = (scenario: Read): Array<LiveSurfaceView> => {
-  const items = scenario.things
+const viewsOf = (scene: Read): Array<LiveSurfaceView> => {
+  const items = scene.things
   const plants = items.filter(item => item.type === 'plant')
   const grids = items.filter(item => item.type === 'grid')
   // A plant numbered in its id is "Unit n"; another goes by its own label.
@@ -61,40 +61,40 @@ const viewsOf = (scenario: Read): Array<LiveSurfaceView> => {
     ...grids.map((grid, index) => grids.length === 1
       ? { id: 'grid', label: 'Grid overview', surface: `display:${grid.id}` }
       : { id: `grid-${index + 1}`, label: `Grid ${index + 1} overview`, surface: `display:${grid.id}` }),
-    ...(scenario.map ? [{ id: 'map', label: 'Map', surface: 'map:run' }] : []),
+    ...(scene.map ? [{ id: 'map', label: 'Map', surface: 'map:run' }] : []),
   ]
 }
 
 /**
  * One item for each catalogue entry World starts on its own (an entry that requires another Module, as Planning, is
- * left out), from its bundled Scenario. Throws for an entry whose Scenario is not bundled, or declares roles: a
+ * left out), from its bundled scene. Throws for an entry whose scene is not bundled, or declares roles: a
  * screen of it would need a role set the catalogue does not name.
  */
 export const liveSurfaceItemsFor = (catalogue: ReadonlyArray<unknown>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): ReadonlyArray<LiveSurfaceItem> =>
   liveSurfaceListSchema.parse(catalogue.map(entry => catalogueEntrySchema.parse(entry)).filter(entry => entry.requiresModules === undefined).map(entry => {
-    const source = scenes.find(candidate => candidate.arranged.id === entry.scenarioId)
-    if (source === undefined) throw new Error(`The catalogue's Scenario ${entry.scenarioId} is not bundled`)
-    const scenario = read(source, form)
-    if (scenario.roles) throw new Error(`The catalogue's Scenario ${entry.scenarioId} declares roles; a screen of it would need a role set`)
-    return { item: itemIdOf(scenario.id, scenario.title), label: scenario.title, scenarioId: scenario.id, views: viewsOf(scenario) }
+    const source = scenes.find(candidate => candidate.arranged.id === entry.preparedId)
+    if (source === undefined) throw new Error(`The catalogue's scene ${entry.preparedId} is not bundled`)
+    const scene = read(source, form)
+    if (scene.roles) throw new Error(`The catalogue's scene ${entry.preparedId} declares roles; a screen of it would need a role set`)
+    return { item: itemIdOf(scene.id, scene.title), label: scene.title, preparedId: scene.id, views: viewsOf(scene) }
   }))
 
-/** The list the catalogue makes now, from the bundled Scenarios. */
+/** The list the catalogue makes now, from the bundled scenes. */
 export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => liveSurfaceItemsFor([...featured, ...listed], builtinScenes, worldForm)
 
 /**
- * Every item names a bundled Scenario, and every view a surface that
- * Scenario has: its map, the dashboard, or a display or procedures of one of
+ * Every item names a bundled scene, and every view a surface that
+ * Scene has: its map, the dashboard, or a display or procedures of one of
  * its items. Throws with what is wrong.
  */
 export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): void => {
   for (const item of items) {
-    const source = scenes.find(candidate => candidate.arranged.id === item.scenarioId)
-    if (source === undefined) throw new Error(`Live surface item ${item.item} names a Scenario that is not bundled: ${item.scenarioId}`)
-    const scenario = read(source, form), objectIds = new Set(scenario.things.map(thing => thing.id))
+    const source = scenes.find(candidate => candidate.arranged.id === item.preparedId)
+    if (source === undefined) throw new Error(`Live surface item ${item.item} names a scene that is not bundled: ${item.preparedId}`)
+    const scene = read(source, form), objectIds = new Set(scene.things.map(thing => thing.id))
     for (const view of item.views) {
       if (view.surface === 'map:run') {
-        if (!scenario.map) throw new Error(`Live surface ${item.item}/${view.id}: the Scenario has no map`)
+        if (!scene.map) throw new Error(`Live surface ${item.item}/${view.id}: the scene has no map`)
         continue
       }
       if (view.surface === 'display:dashboard') continue
@@ -102,7 +102,7 @@ export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>,
       const kind = view.surface.slice(0, colon)
       const objectId = view.surface.slice(colon + 1)
       if (kind !== 'display' && kind !== 'procedures') throw new Error(`Live surface ${item.item}/${view.id}: ${view.surface} is no World surface`)
-      if (!objectIds.has(objectId)) throw new Error(`Live surface ${item.item}/${view.id}: the Scenario has no item ${objectId}`)
+      if (!objectIds.has(objectId)) throw new Error(`Live surface ${item.item}/${view.id}: the scene has no item ${objectId}`)
     }
   }
 }

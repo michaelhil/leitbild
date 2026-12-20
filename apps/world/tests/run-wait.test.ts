@@ -8,7 +8,7 @@ import { createServer } from '../src/core/api/server.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { drivenRunsOf, runWaitInputSchema, waitForRunChange, type RunWaitPorts } from '../src/core/simulation-runs/run-wait.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const assistant = 'actor:ai:assistant' as ActorId
 const operator = 'actor:operator' as ActorId
@@ -226,14 +226,14 @@ describe('waiting through the World server', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-run-wait-server-'))
     directories.push(dataDir)
     const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
     registries.push(workspaces)
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: dataDir } })
     try {
       const workspaceId = newWorkspaceId()
       const base = `http://127.0.0.1:${server.port}/internal/workspaces/${workspaceId}`
       expect((await fetch(base, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })).status).toBe(201)
-      const run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-response' })
+      const run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
       const capabilityId = 'world.simulation-run.wait'
       const started = performance.now()
       const response = await fetch(`${base}/capabilities/${capabilityId}/invoke`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
@@ -255,13 +255,13 @@ describe('waiting through the World server', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-run-wait-delete-'))
     directories.push(dataDir)
     const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+      sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
     registries.push(workspaces)
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: join(dataDir, 'maps') } })
     const workspaceId = newWorkspaceId()
     const base = `http://127.0.0.1:${server.port}/internal/workspaces/${workspaceId}`
     expect((await fetch(base, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })).status).toBe(201)
-    const run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
     // The wait is really waiting once it has subscribed to its Run's changes.
     let markSubscribed!: () => void
     const subscribed = new Promise<void>(resolve => { markSubscribed = resolve })

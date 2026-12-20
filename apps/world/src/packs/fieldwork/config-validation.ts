@@ -17,7 +17,7 @@ const checks: ReadonlyArray<ConfigCheck> = [
 
 /**
  * Every issue of a structurally valid configuration, each at its path. These
- * checks need nothing but the configuration; checks against a Scenario's roles
+ * checks need nothing but the configuration; checks against a scene's roles
  * and sides take that context and report the same `ConfigIssue`s.
  */
 export const validateFieldworkConfig = (config: FieldworkConfig): ReadonlyArray<ConfigIssue> => checks.flatMap(check => check(config))

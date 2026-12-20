@@ -24,7 +24,7 @@ const run = () => {
   let seq = 1
   const runtime = {
     subscribe: (next: typeof handler) => { handler = next; return () => { handler = null } },
-    snapshot: () => ({ seq, scenario: { scenarioId: 'scenario-rest' }, objects: [] }),
+    snapshot: () => ({ seq, scene: { preparedId: 'scene-rest' }, objects: [] }),
     roles: () => null,
     packs: () => [],
   }
@@ -34,7 +34,7 @@ const run = () => {
     acquireLease: () => () => {},
     screenJoined: async () => {},
     watching: (id: SimulationRunId, watched: boolean) => { watches.push([id, watched]) },
-    loadedCompiledScenario: () => null,
+    loadedCompiledScene: () => null,
   } as unknown as SimulationRunRegistry
   const sent = new Map<string, RealtimeOutboundMessage[]>()
   const realtime = createSimulationRunRealtimeManager<string>({

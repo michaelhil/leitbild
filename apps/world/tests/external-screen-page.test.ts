@@ -13,7 +13,7 @@ describe('the Run page as an external screen', () => {
   const frame = source('ui/process-display/DisplayFrame.svelte')
 
   test('an external screen\'s Run is ensured first, then joined, so a new Run costs no failed join', () => {
-    const join = route.slice(route.indexOf('const joinSimulationRun = async'), route.indexOf('const resetScenario = async'))
+    const join = route.slice(route.indexOf('const joinSimulationRun = async'), route.indexOf('const resetScene = async'))
     expect(join.match(/ensureExternalRun\(/g)).toHaveLength(1)
     expect(join).toMatch(/if \(screenView !== null\) await ensureExternalRun\(id, screenView\.item\.item\)\s*try \{\s*\/\/[^\n]*\n\s*body = await \(sharesRunConnection \? joinSimulationRunShared\(id, browserSharedRunSocketPorts\(\)\) : joinSimulationRunClient\(id\)\)/)
     expect(join).not.toContain("'simulation_run_not_found'")

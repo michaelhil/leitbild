@@ -34,7 +34,7 @@ const driveSteamAdmitted = (system: CompiledProcessPlant, component: CompiledCom
 }
 
 // A pump the instructor has failed to start (startFailureActive, a fault the
-// scenario injects) does not start on its command: stopped, it stays stopped
+// scene injects) does not start on its command: stopped, it stays stopped
 // with its command standing; one already running runs on.
 const failsToStart = (component: CompiledComponent, context: Pick<ProcessPlantBehaviorContext, 'readBoolean'>): boolean =>
   context.readBoolean(componentVariablePath(component, 'startFailureActive')) && !context.readBoolean(componentVariablePath(component, 'runningState'))

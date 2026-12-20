@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // A Run closes, for a delete, a Workspace removal or World stopping, while
 // commands it admitted are still preparing or committing. Those commands must
@@ -63,9 +63,9 @@ test('deleting a Run waits for the command it admitted, then leaves no directory
   directories.push(dataDir)
   const workspaceId = newWorkspaceId() as WorkspaceId
   const gated = gatedAdapters()
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: gated.adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: gated.adapters, sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try {
-    const run = await registry.create({ scenarioId: 'test-response' })
+    const run = await registry.create({ preparedId: 'test-response' })
     const runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id)
     const held = gated.hold()
     const release = registry.acquireLease(run.id, 'api')
@@ -88,11 +88,11 @@ test('closing a Workspace with a command in flight keeps the playing Run playing
   const dataDir = await mkdtemp(join(tmpdir(), 'world-close-mid-command-'))
   directories.push(dataDir)
   const gated = gatedAdapters()
-  const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: gated.adapters })
+  const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: gated.adapters })
   const id = newWorkspaceId()
   try {
     const { runtime } = await workspaces.provision(id)
-    const run = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
     const runDir = join(dataDir, 'workspaces', id, 'world', 'scenes', run.id, 'now')
     await runtime.simulationRuns.setExecution(run.id, { playback: 'playing' })
     const held = gated.hold()
@@ -122,11 +122,11 @@ for (const operation of ['reset', 'copy'] as const) {
   test(`removing a Workspace while a ${operation} is in flight leaves no live Run and no files`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), `world-remove-mid-${operation}-`))
     directories.push(dataDir)
-    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+    const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
     const id = newWorkspaceId()
     try {
       const { runtime } = await workspaces.provision(id)
-      const run = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+      const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
       const gate = deferred()
       const request = workspaces.withRuntime(id, async workspace => {
         await gate.promise
@@ -148,8 +148,8 @@ test('a copy racing the Run registry\'s shutdown never leaves a live Run behind'
   const dataDir = await mkdtemp(join(tmpdir(), 'world-copy-shutdown-'))
   directories.push(dataDir)
   const workspaceId = newWorkspaceId() as WorkspaceId
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
-  const run = await registry.create({ scenarioId: 'test-response' })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
+  const run = await registry.create({ preparedId: 'test-response' })
   const copying = registry.copy(run.id, {}).then(() => 'copied', (error: unknown) => String(error))
   await registry.shutdown()
   expect(await copying).toContain('closing')

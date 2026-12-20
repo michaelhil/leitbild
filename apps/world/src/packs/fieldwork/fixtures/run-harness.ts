@@ -1,5 +1,5 @@
 import type { Scene, Settings, Thing } from '@shared/components'
-import type { CommandResult, CompiledScenario, IsoTimestamp, OperationalObject, ScenarioRole, SimulationRunEvent, SimulationRunId } from '../../../core/model/index.ts'
+import type { CommandResult, CompiledScene, IsoTimestamp, OperationalObject, SceneRole, SimulationRunEvent, SimulationRunId } from '../../../core/model/index.ts'
 import { nowIso, roleClassForRoleSet, runRolesOf } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import { compileScene } from '../../../core/scenes/compile.ts'
@@ -50,12 +50,12 @@ export const engineSceneWith = (parts: Readonly<Record<string, Thing>>, arranged
   ({ arranged: { ...engineScene.arranged, parts: { ...parts }, ...arranged }, told: engineScene.told })
 
 /** A scene compiled as a dispatch test plays it: with the dispatch plugin and the weather beside it, on the direct router. */
-export const compiledScene = (scene: StoredScene): Promise<CompiledScenario> => compileScene(scene, dispatchPacks, { routing: createDirectRoutingAdapter() })
+export const compiledScene = (scene: StoredScene): Promise<CompiledScene> => compileScene(scene, dispatchPacks, { routing: createDirectRoutingAdapter() })
 
 /** A dispatch unit or call a compiled scene made, as the engine records it, and where it stands as the scene starts. */
 export type MadeThing = (UnitRecord | TaskRecord) & { readonly position: readonly [number, number] }
 /** The dispatch units and calls a compiled scene made, each where it stands as the scene starts: a call at its point. */
-export const thingsMade = (scene: CompiledScenario): ReadonlyArray<MadeThing> => scene.initialObjects.flatMap(object => {
+export const thingsMade = (scene: CompiledScene): ReadonlyArray<MadeThing> => scene.initialObjects.flatMap(object => {
   if (object.packId !== fieldworkPackId) return []
   const data = fieldworkDataSchema.parse(object.packData)
   const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
@@ -69,7 +69,7 @@ export const operator: Actor = { id: 'actor:operator' as Actor['id'], label: 'ac
 export const screenOf = (scene: StoredScene, ...roleIds: ReadonlyArray<string>): Actor => ({
   id: `actor:screen-${roleIds.join('-')}` as Actor['id'],
   label: `Screen ${roleIds.join(', ')}`,
-  role: roleClassForRoleSet({ roles: Object.entries(scene.arranged.roles ?? {}).map(([id, role]) => ({ id, ...role }) as ScenarioRole), presets: [] }, roleIds),
+  role: roleClassForRoleSet({ roles: Object.entries(scene.arranged.roles ?? {}).map(([id, role]) => ({ id, ...role }) as SceneRole), presets: [] }, roleIds),
   roleIds,
 })
 
@@ -89,7 +89,7 @@ export interface RestorePoint {
 
 export interface OpenRun {
   /** The scene as it compiled. */
-  readonly compiled: CompiledScenario
+  readonly compiled: CompiledScene
   readonly run: SimulationRunRuntime
   readonly connection: PackRuntimeConnection
   readonly journal: ReadonlyArray<SimulationRunEvent>
@@ -138,8 +138,8 @@ export const openRun = async (options: {
     simulationRunId,
     runClock,
     objectById: stateStore.getObject,
-    scenario: {
-      scenarioId: compiled.id,
+    scene: {
+      preparedId: compiled.id,
       runtimeIds: adapters.map(runtime => runtime.id),
       world: compiled.world,
       initialObjects: compiled.initialObjects,
@@ -164,7 +164,7 @@ export const openRun = async (options: {
     runClock,
     eventLog: memoryEventLog(journal),
     snapshotStore: { load: async () => snapshot, save: async next => { snapshot = next }, quarantine: async () => undefined },
-    scenario: {
+    scene: {
       id: compiled.id,
       startsAt: compiled.world.startsAt,
       ...(runRoles === null ? {} : { roles: runRoles }),

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ guardPlantTests()
 
 test('Halden recording preview uses Pack-owned series selection and sampling cadence', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'recording-preview-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try {
     const scene = builtinScene('halden-normal-operation')
     const preview = await registry.preview(givenSceneOf(scene))
@@ -35,9 +35,9 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
 
 test('Run admission refuses low capacity without creating a partial Run', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'run-admission-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), storageBudget: createStorageBudget({ root: dataDir, maxBytes: 1024, minFreeBytes: 0 }) })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), storageBudget: createStorageBudget({ root: dataDir, maxBytes: 1024, minFreeBytes: 0 }) })
   try {
-    await expect(registry.create({ scenarioId: 'test-response' })).rejects.toThrow('budget reached')
+    await expect(registry.create({ preparedId: 'test-response' })).rejects.toThrow('budget reached')
     expect(await registry.listKnown()).toEqual([])
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

@@ -11,7 +11,7 @@ import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.ts'
 import { ld01ChannelIdOf } from '../src/packs/process-plant/engine/tag-map.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 import { topologyGraphSchema } from '../src/core/observation/topology.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet, unitOf } from '../scripts/reference-design-operating-graph.fixture'
@@ -28,7 +28,7 @@ afterAll(async () => {
 })
 
 const simulationRunId = 'run:ld01-shell' as SimulationRunId
-const world = scenarios.find(scenario => scenario.id === 'test-plant')!.world
+const world = scenes.find(scene => scene.id === 'test-plant')!.world
 const sha256 = (text: string): string => new Bun.CryptoHasher('sha256').update(text).digest('hex')
 const graph = {
   schemaVersion: 1, id: 'ld01.shell-test', title: 'LD-01 shell test', timestep: { fixedStepMs: 100 },
@@ -113,7 +113,7 @@ const advance = async (connection: PackRuntimeConnection, clock: SimulationClock
 const connect = async (object: OperationalObject, store: PackRuntimeStateStore, clock: SimulationClock, otherObjects: ReadonlyArray<OperationalObject> = []): Promise<PackRuntimeConnection> => {
   const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
     simulationRunId,
-    scenario: { scenarioId: 'ld01-shell', runtimeIds: ['process-plant.local'], connections: [], world, initialObjects: [object, ...otherObjects], runtimeConfig: {} } as never,
+    scene: { preparedId: 'ld01-shell', runtimeIds: ['process-plant.local'], connections: [], world, initialObjects: [object, ...otherObjects], runtimeConfig: {} } as never,
     runtimeStateStore: store,
     runClock: clock,
   })

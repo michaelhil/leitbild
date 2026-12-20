@@ -16,7 +16,7 @@ export type PropertyValue = z.output<typeof propertyValueSchema>
 
 /**
  * The longest `lastAction.by`. In a Run with roles it names the roles a
- * caller holds by label, so compile refuses a Scenario whose declared roles,
+ * caller holds by label, so compile refuses a scene whose declared roles,
  * all held at once, would name more (`role_labels_too_long`). An actor id or
  * a standing order is far shorter.
  */
@@ -41,7 +41,7 @@ export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'reca
 export const lastActionSchema = z.object({
   verb: z.enum(actionVerbs),
   target: idSchema.optional(),
-  /** The core actor, `scenario` or `standing-order:<id>`; in a Run with roles, the labels of the roles the caller holds. */
+  /** The core actor, `scene` or `standing-order:<id>`; in a Run with roles, the labels of the roles the caller holds. */
   by: z.string().trim().min(1).max(lastActionByMaxLength),
   cause: z.string().trim().min(1).max(500).optional(),
   atMs: simulationMs,

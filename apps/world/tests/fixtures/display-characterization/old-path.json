@@ -2670,7 +2670,7 @@
     "not about a Run": {
       "opens": true,
       "shown": false,
-      "reason": "it is about a world.scenario, not a Simulation Run"
+      "reason": "it is about a world.prepared-scene, not a Simulation Run"
     },
     "too tall": {
       "opens": false,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { objectIdSchema, packIdSchema, type OperationalObject } from '../../core/model/index.ts'
-import type { PackRole, PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, WorldPack } from '../../core/packs/protocol.ts'
-import { emptyPackScenarioConfigSchema } from '../../core/packs/protocol.ts'
+import type { PackRole, PackSceneThing, PackSceneExpansionContext, PackSceneItemContribution, WorldPack } from '../../core/packs/protocol.ts'
+import { emptyPackSceneConfigSchema } from '../../core/packs/protocol.ts'
 import { currentPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
 import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId } from './model.ts'
 import { physicalLayoutPackView } from './ui-pack.ts'
@@ -13,17 +13,17 @@ import { physicalLayoutWorkspaceCapabilities } from './workspace-capabilities.ts
 import { physicalTargetsDigest } from '../../core/packs/physical-targets.ts'
 import { thingSchema } from '../../core/scenes/words.ts'
 
-export const physicalLayoutScenarioItemSchema = z.object({
+export const physicalLayoutSceneItemSchema = z.object({
   pack: z.literal(physicalLayoutPackId), type: z.literal('site-layout'), id: objectIdSchema,
-  // The drawing by its id: the Scenario takes the library's current release of it when it begins.
+  // The drawing by its id: the scene takes the library's current release of it when it begins.
   label: z.string().min(1).max(300), design: physicalDesignRefSchema.pick({ id: true }).strict(),
   members: z.record(z.string().min(1).max(200), objectIdSchema).refine(members => Object.keys(members).length <= 65, 'Design member roles must be bounded'),
   bearing: z.number().finite().min(-360).max(360),
 }).strict()
 
 /** A site layout made from its item: the drawing it names, admitted against the owner and members it binds. */
-export const expandPhysicalLayout = async (spec: unknown, context: PackScenarioExpansionContext): Promise<PackScenarioItemContribution> => {
-  const item = physicalLayoutScenarioItemSchema.parse(spec)
+export const expandPhysicalLayout = async (spec: unknown, context: PackSceneExpansionContext): Promise<PackSceneItemContribution> => {
+  const item = physicalLayoutSceneItemSchema.parse(spec)
   const retained = await resolvePhysicalDesign(currentPhysicalDesignRef(item.design.id))
   const requirements = retained.requirements
   const roles = [requirements.ownerRole, ...requirements.relatedMembers.map(member => member.role)]
@@ -120,7 +120,7 @@ export const physicalLayoutPack: WorldPack = {
     }
   },
   ...physicalLayoutPackView,
-  scenarioConfigSchema: emptyPackScenarioConfigSchema,
+  sceneConfigSchema: emptyPackSceneConfigSchema,
   workspaceCapabilities: physicalLayoutWorkspaceCapabilities,
   knowledge: { wikiRefs: [{ name: 'Physical layouts', url: '/wiki?path=world%2Fphysical-layouts%2Findex.md' }] },
   guide: {
@@ -130,7 +130,7 @@ export const physicalLayoutPack: WorldPack = {
   },
   // A site layout is a thing of a drawing's component: a campus, or the buildings of a unit.
   plays,
-  scenario: {
+  scene: {
     validateInitialObjects: (objects, _config, _at, _sides, connections) => {
       const layouts = objects.filter(object => object.packId === physicalLayoutPackId).map(object => ({ object, data: physicalLayoutDataSchema.parse(object.packData) }))
       const facts = layouts.map(({ object, data }) => ({ object, data: physicalLayoutDependencyFacts(data) }))

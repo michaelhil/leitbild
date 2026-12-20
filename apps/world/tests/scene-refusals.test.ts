@@ -8,7 +8,7 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScene, worldForm } from '../src/scenes/definitions.ts'
 import { plantAt, refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
 
 const refusal = (scene: unknown) => refusalOf(scene, worldPacks)

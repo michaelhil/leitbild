@@ -15,7 +15,7 @@
  *   bun scripts/displays/reserved-colour-distance.ts [--below <ΔE>] [--json] [path …]
  *
  * Paths are relative to apps/world; without them the scan covers every Pack,
- * the Scenarios and the World-drawn map and display code.
+ * the scenes and the World-drawn map and display code.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -190,7 +190,7 @@ export const colourLiterals = (path: string, text: string): ReadonlyArray<Colour
 export const areaOf = (path: string): string => {
   const pack = path.match(/^src\/packs\/([^/]+)\//)
   if (pack !== null) return `pack ${pack[1]}`
-  if (path.startsWith('src/scenarios/')) return 'scenarios'
+  if (path.startsWith('src/scenes/')) return 'scenes'
   if (path.startsWith('src/ui/map-runtime/')) return 'World map'
   if (path.startsWith('src/ui/grid/')) return 'grid work surface'
   return 'World displays'
@@ -198,7 +198,7 @@ export const areaOf = (path: string): string => {
 
 export const defaultScan: ReadonlyArray<string> = [
   'src/packs/**/*.{ts,svelte,css,json}',
-  'src/scenarios/**/*.json',
+  'src/scenes/**/*.json',
   'src/ui/map-runtime/**/*.ts',
   'src/ui/grid/**/*.{ts,svelte,css}',
   'src/ui/embed/**/*.{ts,svelte,css}',

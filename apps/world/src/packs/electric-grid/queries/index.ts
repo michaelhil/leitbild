@@ -1,4 +1,4 @@
-import type { ScenarioRecordingSelection } from '../../../core/model/index.ts'
+import type { SceneRecordingSelection } from '../../../core/model/index.ts'
 import type { PackRuntimeQuery, SimulationCapability } from '../../../simulation/protocol.ts'
 import { gridAlarmsQuery } from './alarms.ts'
 import { gridAssetGetQuery, gridAssetSearchQuery } from './assets.ts'
@@ -50,7 +50,7 @@ const clonedWhenSettled = async (answer: Promise<unknown>): Promise<unknown> => 
 export const answerElectricGridQuery = (config: {
   readonly request: PackRuntimeQuery
   readonly grids: GridRuntimes
-  readonly recording?: ScenarioRecordingSelection | undefined
+  readonly recording?: SceneRecordingSelection | undefined
 }): unknown => {
   const query = queryById.get(config.request.capabilityId)
   if (!query) throw new Error(`unsupported Electric Grid query Capability: ${config.request.capabilityId}`)

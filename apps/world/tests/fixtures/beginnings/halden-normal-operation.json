@@ -5,7 +5,7 @@
   "description": "Four fictional nuclear units at Halden run at full power on a summer night, with nothing scripted to happen. They export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby, into the same Norwegian grid as the loss-of-offsite-power exercise. A rain shower drifts over the units from the southwest about 15 minutes in; weather is scenery here and does not change the Plants or the Grid. Use it to walk through the plants, the grid and the Assistant, or inject your own fault from a unit's Instructor actions.",
   "objectives": [
     "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
-    "Follow the grid frequency and the reserves in steady state; nothing in this Scenario is scheduled to disturb them.",
+    "Follow the grid frequency and the reserves in steady state; nothing in this scene is scheduled to disturb them.",
     "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
     "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
   ],
@@ -218,7 +218,7 @@
       {
         "id": "weather",
         "title": "Observe a separate process",
-        "instruction": "Inspect the ground weather probe. The drifting rain is modelled weather; this scenario does not automatically turn it into a plant fault. Distinguish coexistence from a declared coupling.",
+        "instruction": "Inspect the ground weather probe. The drifting rain is modelled weather; this scene does not automatically turn it into a plant fault. Distinguish coexistence from a declared coupling.",
         "effects": [
           {
             "id": "weather",
@@ -340,11 +340,11 @@
     ],
     [
       "weather:halden-shower",
-      "2d51b088e5340c595061fe5f3546af2fdbc5c7b6e3d12625bb7dc27d5c3a6366"
+      "3fcd762b001347098b137e8eeb937e57efde3513579a3bf2c5d99cb1cf2675f0"
     ],
     [
       "weather-probe:halden-complex",
-      "a03b1b6880c5e2da38fe374831ef6e483180c2b08a6726c251bd7bcd3ae1980c"
+      "8c90fe17ed55bb85bde36fc797467f7badda350bcc1a83b30f5a760393a50f8d"
     ]
   ]
 }

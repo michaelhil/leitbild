@@ -10,14 +10,14 @@ import { ERROR_MESSAGE_MAX, issuesReason } from '../src/core/api/responses.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { type ActorId, type IsoTimestamp, type SimulationRunId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { compileVignette, sampleVignette } from '../src/features/displays/compose/view.ts'
 import { dashboardsFileSchema } from '../src/features/displays/dashboards/store.ts'
 import { dashboardStateSchema } from '../src/ui/embed/dashboard/dashboard.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { createRoleRunWorkspaces, roleRunPacks, sidedScene } from './fixtures/role-runs.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -55,7 +55,7 @@ const assistant = (runId: SimulationRunId, kind: 'read' | 'update', input: unkno
 })
 const fileOf = async (runId: SimulationRunId): Promise<string> => join((await registry().status()).dataDir, 'scenes', runId, 'dashboards.json')
 const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`, question: 'How fast?', subjects: [`unit:${unit}#speed`], views: [] } })
-const openRun = async () => registry().create({ scenarioId: 'open-run' })
+const openRun = async () => registry().create({ preparedId: 'open-run' })
 
 beforeAll(async () => {
   ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [sidedScene(nonce), sidedScene(nonce, { sided: false })]))
@@ -196,12 +196,12 @@ describe('dashboards (A4)', () => {
   })
 
   test('refused in a Run whose roles see different sides; a role Run whose roles see everything works as open mode', async () => {
-    const sided = await registry().create({ scenarioId: 'sided-run' })
+    const sided = await registry().create({ preparedId: 'sided-run' })
     for (const kind of ['read', 'update'] as const) {
       expect(await board(sided.id, kind, { scope: 'run', expectedRevision: 0, pin: [] }, 'umpire')).toMatchObject({ status: 403, body: { error: { code: 'dashboard_sided_run' } } })
     }
     expect((await board(sided.id, 'read', { scope: 'run' }, 'red-lead')).body.error.code).toBe('role_view_not_supported')
-    const unsided = await registry().create({ scenarioId: 'unsided-run' })
+    const unsided = await registry().create({ preparedId: 'unsided-run' })
     const read = await board(unsided.id, 'read', { scope: 'run' }, 'red-lead')
     expect(read.status).toBe(200)
     expect(read.body.result.sections.length).toBeGreaterThan(0)
@@ -283,13 +283,13 @@ describe('T5: the four units\' steam generator levels side by side, and a person
       dataDir: plantsDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing: createDirectRoutingAdapter() }),
       runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
     })
   })
   afterAll(async () => { await plants.shutdown(); await rm(plantsDir, { recursive: true, force: true }) })
 
   test('the collection\'s default: each unit\'s leads with its drawn parts\' readings as a table; four pins put it on the Run\'s dashboard', async () => {
-    const runtime = await plants.create({ scenarioId: 'halden-offsite-power-restoration' })
+    const runtime = await plants.create({ preparedId: 'halden-offsite-power-restoration' })
     await runtime.setClock({ paused: true })
     await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
     const run = await displayRunOf(plants, runtime, person)

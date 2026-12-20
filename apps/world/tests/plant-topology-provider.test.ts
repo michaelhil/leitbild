@@ -113,7 +113,7 @@ describe('plant topology provider (P5)', () => {
     expect(served.overview!.nodes).not.toContain('chargingPump')
   })
 
-  test('D1: the grid source is the boundary a Scenario connection joins, by the port id the Plant\'s electrical ports name', () => {
+  test('D1: the grid source is the boundary a scene connection joins, by the port id the Plant\'s electrical ports name', () => {
     expect(served.boundaries).toEqual([{ node: 'offsiteGrid', port: 'outlet', externalPortId: 'grid-420kv' }])
     expect(processPlantElectricalPortDefinitions(plant).map(port => port.id)).toEqual(['grid-420kv'])
     expect(bindings('offsiteGrid')).toEqual(['conducting offsiteGrid.state'])

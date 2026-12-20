@@ -2,23 +2,23 @@ import { describe, expect, test } from 'bun:test'
 import type { FeaturedDefinitionCatalog, ModuleFeaturedDefinition, ModuleListedDefinition } from '@leitbild/contracts'
 import {
   catalogueView, deepLinkedDemo, DEEP_LINK_NOT_FEATURED_TEXT, demoTagIcon, DEMOS_UNAVAILABLE_TEXT, FEATURED_PATH, listedView, NO_DEMOS_TEXT,
-  NO_SCENARIOS_TEXT, readFeaturedCatalogue, SCENARIOS_UNAVAILABLE_TEXT,
+  NO_SCENES_TEXT, readFeaturedCatalogue, SCENES_UNAVAILABLE_TEXT,
 } from './featured-catalogue.ts'
 import { fakeFetch, hostError, json } from './host-fetch-fake.test-support.ts'
 
 // Test fixtures only: the product reads the Modules' own featured catalogue.
 const KEY = 'world:halden-offsite-power-restoration'
 const featured = (id = 'halden-offsite-power-restoration'): ModuleFeaturedDefinition => ({
-  definition: { moduleId: 'world', type: 'world.scenario', id },
+  definition: { moduleId: 'world', type: 'world.prepared-scene', id },
   revisionId: `revision-${'a'.repeat(32)}`,
   title: 'Halden: loss of offsite power',
   summary: 'Four simulated nuclear units lose their grid connection.',
   about: 'A fixture about text.',
   tags: ['Nuclear plant + grid', 'Desktop'],
-  previews: [{ alt: 'The Halden map after the fault.', width: 1600, height: 1000, sources: [{ path: '/assets/world/scenario-previews/offsite.webp', width: 1600 }] }],
+  previews: [{ alt: 'The Halden map after the fault.', width: 1600, height: 1000, sources: [{ path: '/assets/world/scene-previews/offsite.webp', width: 1600 }] }],
 } as ModuleFeaturedDefinition)
 const listedItem = (id = 'halden-normal-operation', moduleId = 'world'): ModuleListedDefinition => ({
-  definition: { moduleId, type: `${moduleId}.scenario`, id },
+  definition: { moduleId, type: `${moduleId}.scene`, id },
   revisionId: `revision-${'c'.repeat(32)}`,
   title: 'Halden: normal operation',
   summary: 'Four simulated nuclear units run at full power; nothing is scripted.',
@@ -67,22 +67,22 @@ describe('the featured catalogue on the Demos surfaces', () => {
     expect(catalogueView(catalogue() as FeaturedDefinitionCatalog).demos).toHaveLength(1)
   })
 
-  test('the More scenarios list shows the Module\'s listed scenarios in order, apart from its demos', async () => {
+  test('the More scenes list shows the Module\'s listed scenes in order, apart from its demos', async () => {
     const listed = [listedItem(), listedItem('supply-run')]
     const host = fakeFetch().on('GET', FEATURED_PATH, json(catalogue([featured()], 'ready', listed)))
     const read = await readFeaturedCatalogue(host.fetch)
-    expect(listedView(read).scenarios.map(item => String(item.definition.id))).toEqual(['halden-normal-operation', 'supply-run'])
+    expect(listedView(read).scenes.map(item => String(item.definition.id))).toEqual(['halden-normal-operation', 'supply-run'])
     expect(listedView(read).empty).toBeNull()
     expect(catalogueView(read)).toEqual({ demos: [featured()], empty: null } as never)
     const agentsListed = catalogue([], 'ready', [listedItem('room', 'agents')]) as FeaturedDefinitionCatalog
-    expect(listedView(agentsListed).scenarios).toEqual([])
+    expect(listedView(agentsListed).scenes).toEqual([])
     const unlisted = fakeFetch().on('GET', FEATURED_PATH, json({ modules: [{ moduleId: 'world', status: 'ready' }], definitions: [featured()] }))
     await expect(readFeaturedCatalogue(unlisted.fetch)).rejects.toThrow()
   })
 
-  test('no listed scenarios says so; a failed Module says scenarios are unavailable; demos alone are not an empty demos view', () => {
-    expect(listedView(catalogue() as FeaturedDefinitionCatalog)).toEqual({ scenarios: [], empty: NO_SCENARIOS_TEXT })
-    expect(listedView(catalogue([], 'failed') as FeaturedDefinitionCatalog)).toEqual({ scenarios: [], empty: SCENARIOS_UNAVAILABLE_TEXT })
+  test('no listed scenes says so; a failed Module says scenes are unavailable; demos alone are not an empty demos view', () => {
+    expect(listedView(catalogue() as FeaturedDefinitionCatalog)).toEqual({ scenes: [], empty: NO_SCENES_TEXT })
+    expect(listedView(catalogue([], 'failed') as FeaturedDefinitionCatalog)).toEqual({ scenes: [], empty: SCENES_UNAVAILABLE_TEXT })
     expect(catalogueView(catalogue([], 'ready', [listedItem()]) as FeaturedDefinitionCatalog)).toEqual({ demos: [], empty: NO_DEMOS_TEXT })
     expect(catalogueView(catalogue([featured()], 'ready', []) as FeaturedDefinitionCatalog).empty).toBeNull()
   })

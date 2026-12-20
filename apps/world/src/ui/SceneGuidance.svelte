@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { ScenarioGuidance as ScenarioGuidanceModel } from '../core/model/index.ts'
+  import type { SceneGuidance as SceneGuidanceModel } from '../core/model/index.ts'
 
   interface Props {
-    readonly guidance: ScenarioGuidanceModel
+    readonly guidance: SceneGuidanceModel
     readonly close: () => void
     readonly presented: (id: string) => void
     /** The card's bottom edge in the viewport, measured whenever its size changes: the alarm strip starts below it. */
@@ -19,8 +19,8 @@
   }
 </script>
 
-<aside class="scenario-guidance" data-world-disclosure aria-live="polite" {@attach measure}>
-  <div class="scenario-guidance-copy">
+<aside class="scene-guidance" data-world-disclosure aria-live="polite" {@attach measure}>
+  <div class="scene-guidance-copy">
     <strong class:update-title={guidance.tone === 'update'}>{guidance.title}</strong>
     <p>{guidance.message}</p>
   </div>

@@ -66,7 +66,7 @@ export const settleCommand = (feedback: CommandFeedback, actionId: number, outco
   }
 }
 
-/** This screen's action completed without a Run command, e.g. a scenario reset. */
+/** This screen's action completed without a Run command, e.g. a scene reset. */
 export const completeAction = (feedback: CommandFeedback, actionId: number): CommandFeedback => {
   const line = currentLineFor(feedback, actionId)
   return line === null ? feedback : { ...feedback, line: { ...line, tone: 'accepted' } }

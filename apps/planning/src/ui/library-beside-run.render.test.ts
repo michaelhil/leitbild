@@ -53,7 +53,7 @@ describe('the Library beside a Run', () => {
     expect(readableText(html)).not.toContain(titleOf('nuclear-maintenance-planning'))
   })
 
-  test('a Run of a guided Scenario opens that Run\'s own plan, never its World demo; no other plan is offered', () => {
+  test('a Run of a guided scene opens that Run\'s own plan, never its World demo; no other plan is offered', () => {
     const html = render([runResource('run-1', 'Nuclear maintenance and outage planning', 'nuclear-maintenance-planning')])
     expect(cards(html)).toHaveLength(2)
     expect(cards(html)[1]).toStartWith(titleOf('nuclear-maintenance-planning'))
@@ -62,7 +62,7 @@ describe('the Library beside a Run', () => {
     expect(html).not.toContain('Open World demo')
   })
 
-  test('a Run of another Scenario offers the blank plan only, and says what Planning can read, or why not', () => {
+  test('a Run of another scene offers the blank plan only, and says what Planning can read, or why not', () => {
     const grid = render([runResource('run-1', 'Nordic grid', 'nordic-grid')], { state: 'read', kinds: [], simulationAt: null })
     expect(buttons(grid)).toEqual(['New plan'])
     expect(readableText(grid)).toContain('This simulation has nothing Planning can read. A plan can still use the planner\'s own figures.')

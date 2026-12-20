@@ -26,12 +26,12 @@ const descriptor = moduleCapabilityDescriptorSchema.parse({
 const workspaceId = '11111111-1111-4111-8111-111111111111'
 
 const definitionDescriptor = moduleCapabilityDescriptorSchema.parse({
-  id: 'world.scenario.start',
+  id: 'world.prepared-scene.start',
   moduleId: 'world',
   kind: 'command',
-  scope: { kind: 'definition', definitionType: 'world.scenario' },
-  title: 'Start Scenario',
-  description: 'Starts an exact Scenario Revision.',
+  scope: { kind: 'definition', definitionType: 'world.prepared-scene' },
+  title: 'Start scene',
+  description: 'Starts an exact scene Revision.',
   risk: 'write',
   idempotent: false,
   inputSchema: { type: 'object', additionalProperties: false },
@@ -75,7 +75,7 @@ describe('Module Capability Registry', () => {
     ])).toThrow('Duplicate Capability registration')
 
     const registry = createModuleCapabilityRegistry(moduleIdSchema.parse('world'), [{ descriptor, invoke: async () => 'ok' }])
-    expect(registry.invoke(descriptor.id, {}, invocation('world.scenario')))
+    expect(registry.invoke(descriptor.id, {}, invocation('world.prepared-scene')))
       .rejects.toThrow('requires a world.simulation-run Resource')
   })
 
@@ -84,14 +84,14 @@ describe('Module Capability Registry', () => {
       descriptor: definitionDescriptor,
       invoke: async (_context: object, input) => input.definition?.revisionId,
     }])
-    expect(registry.idsForDefinitionType(definitionTypeSchema.parse('world.scenario'))).toEqual([definitionDescriptor.id])
+    expect(registry.idsForDefinitionType(definitionTypeSchema.parse('world.prepared-scene'))).toEqual([definitionDescriptor.id])
     const definitionInvocation = moduleCapabilityInvocationSchema.parse({
       workspaceId,
       capabilityId: definitionDescriptor.id,
       definition: {
         workspaceId,
         moduleId: 'world',
-        type: 'world.scenario',
+        type: 'world.prepared-scene',
         id: 'halden',
         revisionId: 'revision-0123456789abcdef0123456789abcdef',
       },

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { objectIdSchema, type ActorId } from '../src/core/model/index.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -44,7 +44,7 @@ describe('T25: observation Capabilities are World\'s own', () => {
     }
     await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
     const runs = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const run = await runs.create({ scenarioId: 'open-run' })
+    const run = await runs.create({ preparedId: 'open-run' })
     const ids = Object.values(fixtureObservationIds)
     const catalog = (await call(`/internal/workspaces/${workspaceId}/capabilities`)).body.capabilities.map((entry: { id: string }) => entry.id)
     expect(catalog).toContain('world.fixture.state')
@@ -66,7 +66,7 @@ describe('T25: observation Capabilities are World\'s own', () => {
 
 describe('the observation port', () => {
   test('reads declarations, values and topology as the caller; warm calls come back unchanged from the Pack', async () => {
-    const run = await (await roleRegistry()).create({ scenarioId: 'open-run' })
+    const run = await (await roleRegistry()).create({ preparedId: 'open-run' })
     const port = run.observations(person)
     const [declared, task, missing] = await port.declarations([unitOne, objectIdSchema.parse('task:one'), objectIdSchema.parse('unit:none')])
     expect(declared).toMatchObject({ objectId: 'unit:one', revision: 'fixture-observation-1' })
@@ -94,7 +94,7 @@ describe('the observation port', () => {
 
 describe('T06: the port reads only what its caller may', () => {
   test('the AI is refused in a Run that declares roles', async () => {
-    const run = await (await roleRegistry()).create({ scenarioId: 'role-run' })
+    const run = await (await roleRegistry()).create({ preparedId: 'role-run' })
     expect(codeOf((await run.observations(ai).declarations([unitOne]))[0])).toBe('ai_role_run_unsupported')
     expect(codeOf(await run.observations(ai).topology(unitOne))).toBe('ai_role_run_unsupported')
   })
@@ -105,19 +105,19 @@ describe('T06: the port reads only what its caller may', () => {
     const red: Actor = { id: 'actor:human:red' as ActorId, label: 'Red lead', role: 'operator', roleIds: ['red-lead'] }
     const redUnit = objectIdSchema.parse(names.redUnit.id)
     // Role-aware: the red lead reads its own unit.
-    const aware = await (await roleRegistry([sidedScene(nonce)])).create({ scenarioId: 'sided-run' })
+    const aware = await (await roleRegistry([sidedScene(nonce)])).create({ preparedId: 'sided-run' })
     expect((await aware.observations(red).declarations([redUnit]))[0]).toMatchObject({ objectId: redUnit })
     // The same Run on a Pack that never accepted the role obligations: refused before it reaches the Pack.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-side-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: [fixturePack] }),
       preparedScenes: [sidedScene(nonce)],
       compileScene: stored => compileWithRolePacks(stored),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const unaware: SimulationRunRuntime = await registry.create({ scenarioId: 'sided-run' })
+    const unaware: SimulationRunRuntime = await registry.create({ preparedId: 'sided-run' })
     expect(codeOf((await unaware.observations(red).declarations([redUnit]))[0])).toBe('role_view_not_supported')
     expect(codeOf((await unaware.observations(red).read({ refs: [`${redUnit}#speed`] })).refused[0])).toBe('role_view_not_supported')
   })

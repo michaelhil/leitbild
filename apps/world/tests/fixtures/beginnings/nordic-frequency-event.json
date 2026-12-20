@@ -58,7 +58,7 @@
       {
         "id": "frequency-event-briefing",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 0
         },
         "title": "Read the baseline before the scheduled trip",
@@ -81,7 +81,7 @@
       {
         "id": "kvilldal-trip",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 120
         },
         "title": "Kvilldal trips",
@@ -90,8 +90,8 @@
             "type": "invoke_capability",
             "capabilityId": "world.electric-grid.trip-generator",
             "input": {
-              "gridId": "grid:norway",
-              "assetId": "generator:nve-hydro-222"
+              "assetId": "generator:nve-hydro-222",
+              "gridId": "grid:norway"
             }
           },
           {

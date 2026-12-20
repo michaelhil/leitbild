@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { weatherQuantities } from '../../apps/world/src/packs/weather/quantities.ts'
-import { fixtureScene } from './scenarios.ts'
+import { fixtureScene } from './cases.ts'
 import { hits, keyerHit, loadPairs, PACKS, scoreRecall, signalCatalog, stalePairs, type RetrievalPair, type SearchMatch } from './retrieval.ts'
 
 const match = (fields: Partial<SearchMatch> & Pick<SearchMatch, 'kind' | 'objectId'>): SearchMatch => ({ label: 'x', pack: 'p', score: 1, ...fields })

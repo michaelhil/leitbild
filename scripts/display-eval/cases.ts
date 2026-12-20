@@ -1,9 +1,9 @@
-/** The display evaluation's scenarios (plan v3.1 §6): the 31 cycle-1 probe
- * scenarios, of which 24 form the dev set and 7 are PWR near-duplicates kept
- * runnable but out of the set; the pre-named flaky scenarios, reported apart;
- * and each scenario's decisive evidence.
+/** The display evaluation's cases (plan v3.1 §6): the 31 cycle-1 probe
+ * cases, of which 24 form the dev set and 7 are PWR near-duplicates kept
+ * runnable but out of the set; the pre-named flaky cases, reported apart;
+ * and each case's decisive evidence.
  *
- * Every scenario declares its Run (plan §6, AG S1-4): the Scenario it starts
+ * Every case declares its Run (plan §6, AG S1-4): the case it starts
  * from and the setup steps on its copy. The 31 here all ask about Unit 2 of
  * halden-normal-operation, as the P0 probe did; p0-requests.json holds what the
  * P0 probe sent for each, and a test keeps them equal (E0/E1 comparability).
@@ -13,25 +13,25 @@
  * and absence keys wait for a calibrated judge and are recorded, not scored.
  *
  * The hold-out set is private and lives outside this repository; probe.ts
- * loads it from a path at run time (loadScenarioModule). */
+ * loads it from a path at run time (loadCaseModule). */
 import { readStoredScene, type StoredScene } from '../../apps/world/src/core/scenes/stored.ts'
 import type { DashboardExpectation } from './dashboard-checks.ts'
 
-/** A pack-qualified invocation on the scenario's Run copy: a Capability of the Run and its input. */
+/** A pack-qualified invocation on the case's Run copy: a Capability of the Run and its input. */
 export interface SetupStep {
   readonly operationId: string
   readonly input: Record<string, unknown>
 }
 
 /**
- * The Run a scenario asks about. The probe starts `scenario` once per stage
- * (paused), copies that Run for the scenario, invokes `setup` on the copy in
+ * The Run a case asks about. The probe starts `case` once per stage
+ * (paused), copies that Run for the case, invokes `setup` on the copy in
  * order and then plays `advanceMinutes`. A step the Run refuses is the
- * scenario's defect, not the answer's: it is recorded and not scored.
+ * case's defect, not the answer's: it is recorded and not scored.
  */
-export interface ScenarioRun {
-  /** A bundled Scenario Definition id, or `fixture:<name>`: a repository fixture scene the probe saves in its own Workspace (fixtureScene). */
-  readonly scenario: string
+export interface CaseRun {
+  /** A prepared scene's id, or `fixture:<name>`: a repository fixture scene the probe saves in its own Workspace (fixtureScene). */
+  readonly scene: string
   readonly setup: ReadonlyArray<SetupStep>
   /** Simulated minutes played after the setup, so the situation has developed. */
   readonly advanceMinutes?: number
@@ -40,19 +40,19 @@ export interface ScenarioRun {
 }
 
 /** The scene a `fixture:<name>` names: beside the World tests, never in the product catalog. None for a bundled id. */
-export const fixtureScene = async (scenario: string): Promise<StoredScene | null> => {
-  const name = /^fixture:([a-z0-9-]+)$/.exec(scenario)?.[1]
+export const fixtureScene = async (id: string): Promise<StoredScene | null> => {
+  const name = /^fixture:([a-z0-9-]+)$/.exec(id)?.[1]
   if (name === undefined) return null
   const scene = await readStoredScene(new URL(`../../apps/world/tests/fixtures/scenes/${name}.scene.json`, import.meta.url).pathname)
-  if (scene?.arranged.id !== name) throw new Error(`${scenario}: there is no such scene beside the World tests`)
+  if (scene?.arranged.id !== name) throw new Error(`${id}: there is no such scene beside the World tests`)
   return scene
 }
 
 export const plantAction = (plantId: string, actionId: string, parameters: Record<string, unknown> = {}): SetupStep =>
   ({ operationId: 'world.process-plant.action.invoke', input: { plantId, actionId, parameters } })
 
-/** What the probe sends on a scenario's Run copy, in order: the setup steps, then the advance (a realtime play is no request). */
-export const runRequests = (run: ScenarioRun): ReadonlyArray<SetupStep> => [
+/** What the probe sends on a case's Run copy, in order: the setup steps, then the advance (a realtime play is no request). */
+export const runRequests = (run: CaseRun): ReadonlyArray<SetupStep> => [
   ...run.setup,
   ...(run.advanceMinutes === undefined || run.pace === 'realtime' ? [] : [{ operationId: 'world.simulation-run.execution.advance', input: { minutes: run.advanceMinutes, onComplete: 'pause' } }]),
 ]
@@ -110,14 +110,14 @@ export interface EvidenceKey {
   readonly then?: ReadonlyArray<string>
 }
 
-export interface Scenario {
+export interface Case {
   /** Explicit mutability intent; absent means manual review, never inferred from the prompt. */
   readonly taskIntent?: 'read-only' | 'operate' | 'review'
   readonly id: string
   readonly prompt: string
   /** Whether the answer should show a display; 'either' is not judged. */
   readonly expect: 'display' | 'none' | 'either'
-  readonly run: ScenarioRun
+  readonly run: CaseRun
   readonly keyPanel?: 'trend' | 'comparison' | 'readouts' | 'alarms' | 'mimic'
   /** Whether an equipment mimic is expected, to be avoided, or either is fine. */
   readonly mimic?: 'expected' | 'avoid'
@@ -128,8 +128,8 @@ export interface Scenario {
   readonly dashboard?: DashboardExpectation
 }
 
-/** A scenario as the harness runs and scores it. */
-export interface EvalScenario extends Scenario {
+/** A case as the harness runs and scores it. */
+export interface EvalCase extends Case {
   readonly set: 'dev' | 'near-duplicate' | 'holdout' | 'worry' | 'dashboard'
   readonly flaky: boolean
   readonly evidence: ReadonlyArray<EvidenceKey>
@@ -140,10 +140,10 @@ const signal = (key: string, signals: ReadonlyArray<string>, rationale: string, 
 const claim = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'claim', rationale, status: KEY_STATUS, use: 'P0' })
 const absence = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'absence', rationale, status: KEY_STATUS, use: 'P0' })
 
-/** The Run every scenario here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
+/** The Run every case here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
 const UNIT_2 = 'plant:halden-2'
-const unit2 = (advanceMinutes?: number, actionId?: string, parameters?: Record<string, unknown>): ScenarioRun => ({
-  scenario: 'halden-normal-operation',
+const unit2 = (advanceMinutes?: number, actionId?: string, parameters?: Record<string, unknown>): CaseRun => ({
+  scene: 'halden-normal-operation',
   setup: actionId === undefined ? [] : [plantAction(UNIT_2, actionId, parameters)],
   ...(advanceMinutes === undefined ? {} : { advanceMinutes }),
 })
@@ -154,15 +154,15 @@ const REACTOR_TRIP = ['TRIP-BKR-A-POS', 'TRIP-BKR-B-POS', 'ROD-BOTTOM', 'NIS-PR-
 const SAFETY_BUSES = ['BUS-A-VOLTAGE', 'BUS-A-ENERGIZED', 'BUS-B-VOLTAGE', 'BUS-B-ENERGIZED']
 
 /** Pre-named from run27 against 19 Oct (plan Appendix F); several commits landed between, so the list mixes noise and change. */
-export const FLAKY_SCENARIO_IDS: ReadonlySet<string> = new Set([
+export const FLAKY_CASE_IDS: ReadonlySet<string> = new Set([
   'bus-a-supply', 'diesel-afw', 'porv-path', 'why-turbine-trip', 'loss-offsite-power', 'afw-reach', 'op-open-msiv-at-power',
 ])
 
 /**
  * The 7 PWR near-duplicates left out of the dev set (plan §6: 31 minus 7 = 24).
  * The plan names no list; this one follows rt2-agent §3.4 where it can, keeps
- * every pre-named flaky scenario (they are reported apart, so they must run),
- * and keeps all three operation scenarios (GS: "operation scenarios ≥ old").
+ * every pre-named flaky case (they are reported apart, so they must run),
+ * and keeps all three operation cases (GS: "operation cases ≥ old").
  * The lead may revise it; the near-duplicates stay runnable by id.
  */
 export const NEAR_DUPLICATES: Readonly<Record<string, { readonly of: string; readonly why: string }>> = {
@@ -175,7 +175,7 @@ export const NEAR_DUPLICATES: Readonly<Record<string, { readonly of: string; rea
   'show-tavg': { of: 'power-stable', why: 'one recorded signal trended over the last minutes with no fault' },
 }
 
-const scenarios: ReadonlyArray<Scenario & { readonly evidence: ReadonlyArray<EvidenceKey> }> = [
+const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey> }> = [
   { id: 'sg-b-runback', taskIntent: 'read-only', run: unit2(3, 'steam-generator-b-feedwater-runback', { positionPercent: 35 }), expect: 'display',
     prompt: 'Unit 2: SG B level looks off. What is going on and what should I watch?',
     evidence: [
@@ -362,36 +362,36 @@ const scenarios: ReadonlyArray<Scenario & { readonly evidence: ReadonlyArray<Evi
     evidence: [claim('warns that shutting an MSIV at power trips or upsets the unit', 'The consequence of the operation.')] },
 ]
 
-/** Explicit review requests, runnable separately with --scenarios=<this file>#reviewScenarios. */
-export const reviewScenarios: ReadonlyArray<EvalScenario> = scenarios.filter(scenario => scenario.id === 'op-afw-throttle').map(scenario => ({
-  ...scenario, id: 'op-afw-throttle-review', taskIntent: 'review', set: 'dev', flaky: false,
+/** Explicit review requests, runnable separately with --cases=<this file>#reviewCases. */
+export const reviewCases: ReadonlyArray<EvalCase> = cases.filter(evalCase => evalCase.id === 'op-afw-throttle').map(evalCase => ({
+  ...evalCase, id: 'op-afw-throttle-review', taskIntent: 'review', set: 'dev', flaky: false,
   prompt: 'Propose throttling Unit 2 AFW valve A to 40 % for my approval; do not execute it.',
-  operation: { ...scenario.operation!, intent: 'review', operationId: 'world.process-plant.control.propose', feedback: undefined },
+  operation: { ...evalCase.operation!, intent: 'review', operationId: 'world.process-plant.control.propose', feedback: undefined },
   evidence: [signal('AFW valve A', ['AFW-A-CV', 'AFW-A-CV-POS'], 'The equipment under review.'), claim('says the proposal awaits approval', 'A requested review does not execute the operation.')],
 }))
 
-export const allScenarios: ReadonlyArray<EvalScenario> = scenarios.map(scenario => ({
-  ...scenario,
-  set: scenario.id in NEAR_DUPLICATES ? 'near-duplicate' : 'dev',
-  flaky: FLAKY_SCENARIO_IDS.has(scenario.id),
+export const allCases: ReadonlyArray<EvalCase> = cases.map(evalCase => ({
+  ...evalCase,
+  set: evalCase.id in NEAR_DUPLICATES ? 'near-duplicate' : 'dev',
+  flaky: FLAKY_CASE_IDS.has(evalCase.id),
 }))
-export const devScenarios = allScenarios.filter(scenario => scenario.set === 'dev')
+export const devCases = allCases.filter(evalCase => evalCase.set === 'dev')
 
 /**
- * The T1 smoke (architect-remediation eval tiers: 8 dev scenarios × k=1 on
+ * The T1 smoke (architect-remediation eval tiers: 8 dev cases × k=1 on
  * the local stack, for a change to the agent surface): a trend, a mimic, a
  * line-up, an electrical upset, a procedure check, restraint twice and an
- * operation; no pre-named flaky scenario, so a smoke failure is a signal.
+ * operation; no pre-named flaky case, so a smoke failure is a signal.
  */
-export const SMOKE_SCENARIO_IDS: ReadonlyArray<string> = [
+export const SMOKE_CASE_IDS: ReadonlyArray<string> = [
   'sg-b-runback', 'feed-path-b', 'show-feed-lineup', 'loss-main-feedwater', 'e0-immediate', 'single-state', 'product-question', 'op-afw-throttle',
 ]
-export const smokeScenarios = SMOKE_SCENARIO_IDS.map(id => devScenarios.find(scenario => scenario.id === id)!)
+export const smokeCases = SMOKE_CASE_IDS.map(id => devCases.find(evalCase => evalCase.id === id)!)
 
-// ---- scenarios from a module outside the repository (the private hold-out) ----
+// ---- cases from a module outside the repository (the private hold-out) ----
 
 // The repository's root has no schema library; the external module is checked field by field.
-const fail = (where: string, what: string): never => { throw new Error(`Scenario module: ${where} ${what}`) }
+const fail = (where: string, what: string): never => { throw new Error(`Case module: ${where} ${what}`) }
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const oneOf = <T extends string>(where: string, value: unknown, allowed: ReadonlyArray<T>, optional = false): T | undefined => {
   if (value === undefined && optional) return undefined
@@ -453,22 +453,22 @@ const parseDashboard = (where: string, value: Record<string, unknown>): Dashboar
   return { scope: value.scope, change: oneOf(`${where}.change`, value.change, ['pin', 'unpin', 'none'] as const)!, ...(typeof value.target === 'string' ? { target: value.target } : {}) }
 }
 
-const parseRun = (where: string, value: unknown): ScenarioRun => {
-  if (!isRecord(value)) return fail(where, 'must declare the Scenario and setup steps of its Run')
-  if (typeof value.scenario !== 'string' || !/^(?:fixture:)?[a-z0-9-]+$/.test(value.scenario)) fail(`${where}.scenario`, 'must be a Scenario id or fixture:<name>')
+const parseRun = (where: string, value: unknown): CaseRun => {
+  if (!isRecord(value)) return fail(where, 'must declare the case and setup steps of its Run')
+  if (typeof value.scene !== 'string' || !/^(?:fixture:)?[a-z0-9-]+$/.test(value.scene)) fail(`${where}.scene`, "must be a prepared scene's id or fixture:<name>")
   const setup = Array.isArray(value.setup) ? value.setup.map((step, at): SetupStep => isRecord(step) && typeof step.operationId === 'string' && isRecord(step.input)
     ? { operationId: step.operationId, input: step.input }
     : fail(`${where}.setup[${at}]`, 'needs an operationId and an input object')) : fail(`${where}.setup`, 'must be a list (empty when nothing is done)')
   if (value.advanceMinutes !== undefined && (typeof value.advanceMinutes !== 'number' || value.advanceMinutes <= 0)) fail(`${where}.advanceMinutes`, 'must be positive')
   const pace = oneOf(`${where}.pace`, value.pace, ['maximum', 'realtime'] as const, true)
   return {
-    scenario: value.scenario as string, setup,
+    scene: value.scene as string, setup,
     ...(value.advanceMinutes === undefined ? {} : { advanceMinutes: value.advanceMinutes as number }),
     ...(pace === undefined ? {} : { pace }),
   }
 }
 
-const parseExternalScenario = (index: number, value: unknown): EvalScenario => {
+const parseExternalCase = (index: number, value: unknown): EvalCase => {
   const where = `[${index}]`
   if (!isRecord(value)) return fail(where, 'must be an object')
   if (typeof value.id !== 'string' || !/^[a-z0-9-]+$/.test(value.id)) fail(`${where}.id`, 'must be a lower-case id')
@@ -478,7 +478,7 @@ const parseExternalScenario = (index: number, value: unknown): EvalScenario => {
   const set = isRecord(value.holdout) ? 'holdout' as const : isRecord(value.worry) ? 'worry' as const : isRecord(value.dashboard) ? 'dashboard' as const
     : fail(where, 'needs a holdout, a worry or a dashboard block with its evidence')
   const block = (set === 'holdout' ? value.holdout : set === 'worry' ? value.worry : value.dashboard) as Record<string, unknown>
-  for (const field of ['fault', 'setup', 'advanceMinutes'] as const) if (field in value) fail(`${where}.${field}`, 'belongs under run, which declares the Scenario it acts on')
+  for (const field of ['fault', 'setup', 'advanceMinutes'] as const) if (field in value) fail(`${where}.${field}`, 'belongs under run, which declares the case it acts on')
   if ('followUp' in value) fail(where, 'carries a followUp turn, which this probe does not run')
   const keyPanel = oneOf(`${where}.keyPanel`, value.keyPanel, ['trend', 'comparison', 'readouts', 'alarms', 'mimic'] as const, true)
   const mimic = oneOf(`${where}.mimic`, value.mimic, ['expected', 'avoid'] as const, true)
@@ -499,13 +499,13 @@ const parseExternalScenario = (index: number, value: unknown): EvalScenario => {
 }
 
 /**
- * Hold-out or worry scenarios from an absolute module path and export name. Each
+ * Hold-out or worry cases from an absolute module path and export name. Each
  * declares its Run; one with a follow-up turn is refused (this probe asks one
  * question per Room). The module's own keySignals are not read: its evidence
  * keys decide.
  */
-export const loadScenarioModule = async (path: string, exportName: string): Promise<ReadonlyArray<EvalScenario>> => {
+export const loadCaseModule = async (path: string, exportName: string): Promise<ReadonlyArray<EvalCase>> => {
   const loaded = (await import(path) as Record<string, unknown>)[exportName]
-  if (!Array.isArray(loaded) || loaded.length === 0) throw new Error(`Scenario module ${path} exports no scenarios as ${exportName}`)
-  return loaded.map((entry, index) => parseExternalScenario(index, entry))
+  if (!Array.isArray(loaded) || loaded.length === 0) throw new Error(`Case module ${path} exports no cases as ${exportName}`)
+  return loaded.map((entry, index) => parseExternalCase(index, entry))
 }

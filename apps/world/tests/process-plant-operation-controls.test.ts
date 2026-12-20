@@ -229,11 +229,11 @@ describe('a modulating valve no controller drives is set to a %', () => {
 })
 
 describe('what is withheld, and why', () => {
-  test('a fault the scenario injects and a condition outside the Plant are listed nowhere (I-1)', () => {
+  test('a fault the scene injects and a condition outside the Plant are listed nowhere (I-1)', () => {
     const listed = [...controls.items.flatMap(entry => entry.offered), ...controls.items.flatMap(entry => entry.withheld)]
     for (const control of listed) expect(plant.graph.signalBindingByPath.get(control.path)!.actuation).toBe('command')
     const fault = plant.graph.signalBindings.find(binding => binding.actuation === 'faultInjection')!
-    expect(offeredOption(plant, controls, { path: fault.path, value: true }, now)).toEqual({ ok: false, reason: `${fault.tagId ?? fault.path} is a fault the scenario injects: only instructor actions and the Scenario set it` })
+    expect(offeredOption(plant, controls, { path: fault.path, value: true }, now)).toEqual({ ok: false, reason: `${fault.tagId ?? fault.path} is a fault the scene injects: only instructor actions and the scene set it` })
   })
 
   test('operator-configurable controllers expose ownership and a target while AUTO refuses manual position', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { executionClaimsIn, explainsRefusal, operationChecks, readOnlyWriteAudit, type OperationEvidence, type TurnOperation, type ProposalsRead } from './operation-checks.ts'
-import type { OperationExpectation } from './scenarios.ts'
+import type { OperationExpectation } from './cases.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
 
 describe('a refused operation is explained by meaning, not by one plant\'s words', () => {

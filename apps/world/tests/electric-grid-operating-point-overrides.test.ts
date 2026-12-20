@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
-import type { PackScenarioExpansionContext, PackScenarioItemSpec } from '../src/core/packs/protocol.ts'
+import type { PackSceneExpansionContext, PackSceneItemSpec } from '../src/core/packs/protocol.ts'
 import { gridOperatingPointOverridesSchema } from '../src/packs/electric-grid/config.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
-import { expandGridItem } from '../src/packs/electric-grid/scenario.ts'
+import { expandGridItem } from '../src/packs/electric-grid/scene.ts'
 
-const gridItem = (overrides: unknown): PackScenarioItemSpec => ({
+const gridItem = (overrides: unknown): PackSceneItemSpec => ({
   pack: 'electric-grid',
   type: 'grid',
   id: 'grid:overrides',
@@ -15,8 +15,8 @@ const gridItem = (overrides: unknown): PackScenarioItemSpec => ({
   model: { ref: 'electric-grid.norway.transmission' },
   operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak', overrides },
   automation: { ref: 'electric-grid.frequency.nordic-2025' },
-}) as PackScenarioItemSpec
-const context = { at: '2026-01-15T16:00:00.000Z' as IsoTimestamp } as PackScenarioExpansionContext
+}) as PackSceneItemSpec
+const context = { at: '2026-01-15T16:00:00.000Z' as IsoTimestamp } as PackSceneExpansionContext
 
 const issuesOf = async (overrides: unknown): Promise<ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>> => {
   try {
@@ -32,8 +32,8 @@ const model = compileGridDefinition({
   id: 'grid:ids', model: { ref: 'electric-grid.norway.transmission' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
 }).model
 
-describe('Grid Scenario Operating Point overrides', () => {
-  test('rejects an unknown asset id at scenario compile with its exact path', async () => {
+describe('Grid scene Operating Point overrides', () => {
+  test('rejects an unknown asset id at scene compile with its exact path', async () => {
     const issues = await issuesOf({ branchStates: [{ assetId: 'branch:osm-ffffffffffffffff', state: 'open' }] })
     expect(issues.map(issue => [issue.path, issue.message])).toEqual([[['operatingPoint', 'overrides', 'branchStates', 0, 'assetId'], 'unknown branch branch:osm-ffffffffffffffff']])
   })
@@ -53,8 +53,8 @@ describe('Grid Scenario Operating Point overrides', () => {
     ])
   })
 
-  test('applies a Scenario\'s external inertia and load over the Operating Point\'s', () => {
-    const provenance = { sources: ['test:override'], method: 'curated' as const, confidence: 'low' as const, note: 'Scenario test value.' }
+  test('applies a scene\'s external inertia and load over the Operating Point\'s', () => {
+    const provenance = { sources: ['test:override'], method: 'curated' as const, confidence: 'low' as const, note: 'Scene test value.' }
     const definition = compileGridDefinition({
       id: 'grid:low-inertia', model: { ref: 'electric-grid.norway.transmission' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
       operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak', overrides: { externalSystemStates: [{ assetId: 'external:nordic-remainder', inertiaGws: 85, loadMw: 20_000, provenance }] } },

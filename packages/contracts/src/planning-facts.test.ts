@@ -48,7 +48,7 @@ describe('World planning facts contract', () => {
     expect(answer({ run: { ...run, extra: true } })).toBe(false)
     expect(answer({ run: { ...run, workspaceId: 'not-a-uuid' } })).toBe(false)
     expect(answer({ run: { ...run, moduleId: 'agents', type: 'agents.room' } })).toBe(false)
-    expect(answer({ run: { ...run, type: 'world.scenario' } })).toBe(false)
+    expect(answer({ run: { ...run, type: 'world.prepared-scene' } })).toBe(false)
     expect(planningFactsInputSchema.safeParse({ kind: '' }).success).toBe(false)
   })
 

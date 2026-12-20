@@ -1,7 +1,7 @@
 // What the grid plugin answers about the grids of a scene (packages/components, Plugin): the schema it checks a grid's
 // settings with (the operating point it starts at and what is set otherwise of it, and its automation), which its words and
 // the shapes describe gives are read from (core/scenes/words.ts), and what a grid can be told. All of it is read from its
-// catalog, its scenario support and its commands; nothing is written down twice.
+// catalog, its scene support and its commands; nothing is written down twice.
 import { z } from 'zod'
 import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
 import { commandsOf } from '../../core/scenes/words.ts'

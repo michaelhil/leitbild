@@ -24,7 +24,7 @@ export const FACTS = ['No sign-in', 'Desktop or iPad', 'Open source'] as const
 export const CREDIT_TEXT = 'Map and grid data © OpenStreetMap contributors (ODbL) and others'
 export const CREDIT_LINK = { label: 'Credits', href: '/wiki?path=data-credits.md' } as const
 
-export const FOOTER_NOTE = 'Fictional scenarios and reference models. Not operational guidance.'
+export const FOOTER_NOTE = 'Fictional scenes and reference models. Not operational guidance.'
 /** Leitbild's own code is MIT; the plant displays bundle OpenBridge, which is AGPL-3.0-only (NOTICE.md says which parts and where their source is). */
 export const LICENCE_LINK = { label: 'Licences: MIT, AGPL display parts', href: 'https://github.com/michaelhil/leitbild/blob/main/NOTICE.md' } as const
 

@@ -33,9 +33,9 @@ const gateway = (): ModuleGateway => ({
   remove: async () => ({ ok: true, value: undefined }),
   definitions: async (moduleId, workspaceId) => ({ ok: true, value: moduleDefinitionCollectionSchema.parse({ definitions: [
     moduleId === 'world' ? {
-      ref: { workspaceId, moduleId, type: 'world.scenario', id: 'test-scenario' },
-      title: 'Test Scenario', currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.scenario.start'],
+      ref: { workspaceId, moduleId, type: 'world.prepared-scene', id: 'test-scene' },
+      title: 'Test scene', currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
+      capabilityIds: ['world.prepared-scene.start'],
     } : {
       ref: { workspaceId, moduleId, type: 'agents.room-definition', id: 'halden-integrated-control-room' },
       title: 'Halden Integrated Control Room', currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
@@ -47,18 +47,18 @@ const gateway = (): ModuleGateway => ({
   invoke: async () => ({ ok: true, value: { result: null } }),
   activity: async () => ({ ok: true, value: { workspaces: [] } }),
   featuredDefinitions: async moduleId => ({ ok: true, value: moduleFeaturedDefinitionCollectionSchema.parse({ definitions: moduleId === 'world' ? [{
-    definition: { moduleId, type: 'world.scenario', id: 'test-scenario' },
+    definition: { moduleId, type: 'world.prepared-scene', id: 'test-scene' },
     revisionId: 'revision-0123456789abcdef0123456789abcdef',
-    title: 'Test Scenario',
-    summary: 'A short test scenario.',
-    about: 'A short test scenario that shows the featured catalogue.',
+    title: 'Test scene',
+    summary: 'A short test scene.',
+    about: 'A short test scene that shows the featured catalogue.',
     tags: ['Test'],
-    previews: [{ alt: 'Test map', width: 1600, height: 1000, sources: [{ path: '/assets/world/scenario-previews/test.webp', width: 1600 }] }],
+    previews: [{ alt: 'Test map', width: 1600, height: 1000, sources: [{ path: '/assets/world/scene-previews/test.webp', width: 1600 }] }],
   }] : [], listed: moduleId === 'world' ? [{
-    definition: { moduleId, type: 'world.scenario', id: 'quiet-scenario' },
+    definition: { moduleId, type: 'world.prepared-scene', id: 'quiet-scene' },
     revisionId: 'revision-fedcba9876543210fedcba9876543210',
-    title: 'Quiet Scenario',
-    summary: 'A test scenario where nothing is scripted.',
+    title: 'Quiet scene',
+    summary: 'A test scene where nothing is scripted.',
     tags: ['Test'],
   }] : [] }) }),
 })
@@ -115,8 +115,8 @@ describe('Leitbild server', () => {
     expect(first.status).toBe(200)
     const catalog = featuredDefinitionCatalogSchema.parse(await first.json())
     expect(catalog.modules.map(item => [String(item.moduleId), item.status])).toEqual([['world', 'ready'], ['agents', 'ready']])
-    expect(catalog.definitions.map(item => String(item.definition.id))).toEqual(['test-scenario'])
-    expect(catalog.listed.map(item => String(item.definition.id))).toEqual(['quiet-scenario'])
+    expect(catalog.definitions.map(item => String(item.definition.id))).toEqual(['test-scene'])
+    expect(catalog.listed.map(item => String(item.definition.id))).toEqual(['quiet-scene'])
     expect(host.list()).toHaveLength(0)
     const etag = first.headers.get('etag')
     expect(etag).toBeTruthy()

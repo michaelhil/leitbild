@@ -12,7 +12,7 @@ const entry = z.object({ design: physicalDesignRefSchema,
 const describeInput = z.object({ design: physicalDesignRefSchema }).strict()
 export const physicalLayoutWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
   id: 'world.physical-layout.designs.list', title: 'List current Physical Designs',
-  description: 'Bounded pre-run list of exact immutable Design pins, required owner model and member roles. The optional modelRef filter does not load sources, compile geometry, start a Run or wake a renderer. Describe one exact pin before binding Scenario item members.',
+  description: 'Bounded pre-run list of exact immutable Design pins, required owner model and member roles. The optional modelRef filter does not load sources, compile geometry, start a Run or wake a renderer. Describe one exact pin before binding scene item members.',
   kind: 'query', risk: 'read', idempotent: true, input: listInput, output: z.object({ designs: z.array(entry) }).strict(),
   invoke: async raw => {
     const input = listInput.parse(raw)
@@ -22,10 +22,10 @@ export const physicalLayoutWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCap
   id: 'world.physical-layout.design.describe', title: 'Describe one current Physical Design',
   description: 'Reads the exact id/revision/digest manifest: required owner model, member roles and geography, correspondence/compiler/source digests, bounds and any admitted applicability. Does not load source geometry or bindings, compile or render. Unknown or mismatched pins refuse; there is no latest pointer. Replacement is a change to the scene\'s arrangement and takes effect when it begins again.',
   kind: 'query', risk: 'read', idempotent: true, input: describeInput,
-  output: z.object({ manifest: physicalCatalogManifestSchema, application: z.literal('new-scenario-revision'), liveDesignReplacement: z.literal(false) }).strict(),
+  output: z.object({ manifest: physicalCatalogManifestSchema, application: z.literal('new-scene-revision'), liveDesignReplacement: z.literal(false) }).strict(),
   invoke: async raw => {
     const { design } = describeInput.parse(raw)
     const manifest = physicalDesignManifest(design)
-    return { manifest, application: 'new-scenario-revision', liveDesignReplacement: false }
+    return { manifest, application: 'new-scene-revision', liveDesignReplacement: false }
   },
 }]

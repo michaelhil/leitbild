@@ -10,7 +10,7 @@ test('actual owner transport refuses revoked reads and results revoked during co
   const workspaceId=newWorkspaceId()
   const source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run'}
   const now='2026-11-08T12:00:00.000Z'
-  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),sequence:1,simulationAt:now,observedAt:now},quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)})
+  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),sequence:1,simulationAt:now,observedAt:now},quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)})
   const ids=['world.engineering.inputs.capture','world.engineering.inputs.qualify']
   let qualificationCalls=0,refuseAt=Infinity
   const actors:unknown[]=[]
@@ -59,7 +59,7 @@ test('a result an older release saved from a Run that is gone says its source is
   const workspaceId=newWorkspaceId(), source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run-gone'}, now='2026-11-08T12:00:00.000Z'
   const basis={source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',
     // `restrictionRevision` is a word of the older release.
-    frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),restrictionRevision:0,sequence:1,simulationAt:now,observedAt:now},
+    frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),restrictionRevision:0,sequence:1,simulationAt:now,observedAt:now},
     quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)}
   // The Workspace as it is after the release: World offers the operation, and no such Run.
   const offered=[{id:'world.engineering.inputs.qualify',moduleId:'world',kind:'query',scope:{kind:'resource',resourceType:source.type},title:'Qualify',description:'Test owner contract',risk:'read',idempotent:true,inputSchema:{type:'object'},outputSchema:{type:'object'}}]

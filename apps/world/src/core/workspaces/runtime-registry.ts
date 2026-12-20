@@ -3,8 +3,8 @@ import type { GuidePromptEvidenceReader } from '../guides/prompt-evidence.ts'
 import { createOperationScope, createStorageBudget } from '@leitbild/module-runtime'
 import type { ProcedureSourceService } from '../../features/procedures/source.ts'
 import type { PackRuntimeAdapter, PackWorkspaceCapability } from '../../simulation/protocol.ts'
-import type { CompiledScenario } from '../model/index.ts'
-import type { ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
+import type { CompiledScene } from '../model/index.ts'
+import type { SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry,type SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../simulation-runs/shared-screens.ts'
 import { listStoredScenes, type StoredScene } from '../scenes/stored.ts'
@@ -50,10 +50,10 @@ export interface WorldWorkspaceRuntimeRegistry {
 export const createWorldWorkspaceRuntimeRegistry = (config: {
   readonly dataDir: string
   readonly moduleState: WorldModuleState
-  readonly scenarioRuntimeResolver: ScenarioRuntimeResolver
+  readonly sceneRuntimeResolver: SceneRuntimeResolver
   /** The prepared scenes (src/scenes), as stored. */
   readonly preparedScenes: ReadonlyArray<StoredScene>
-  readonly compileScene: (stored: StoredScene) => Promise<CompiledScenario>
+  readonly compileScene: (stored: StoredScene) => Promise<CompiledScene>
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly idleRuntimeCloseDelayMs?: number
@@ -75,7 +75,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       dataDir: config.dataDir,
       workspaceId,
       storageBudget,
-      scenarioRuntimeResolver: config.scenarioRuntimeResolver,
+      sceneRuntimeResolver: config.sceneRuntimeResolver,
       preparedScenes: config.preparedScenes,
       compileScene: config.compileScene,
       runtimeAdapters: config.runtimeAdapters,

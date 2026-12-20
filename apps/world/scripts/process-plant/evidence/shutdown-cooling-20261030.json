@@ -371,7 +371,7 @@
   "exclusions": [
     "No claim of cold shutdown, reference procedure completion, CSF green/full core coverage, indefinite endurance, reverse-core natural circulation, NPSH/backflow/cross-pressurization, qualified safety-channel power or full two-phase energy EOS.",
     "Collapsed level below 100% is reported rather than relabeled as full coverage. Fixed design-feed-to-steam boiling enthalpy remains a reduced off-design approximation.",
-    "Preparation feedback targets and six-hour experiment budget are experiment inputs, not new plant limits, hidden Scenario automation or an operator procedure."
+    "Preparation feedback targets and six-hour experiment budget are experiment inputs, not new plant limits, hidden scene automation or an operator procedure."
   ],
   "fullOutputSha256": {
     "report": "cb6ab3089bcf8786d6bd17b8d7cfea1ae40e6c512221e8adb6d14f671d0c4e82",

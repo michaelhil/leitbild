@@ -571,7 +571,7 @@
   const currentDisplayTime = (): IsoTimestamp | undefined =>
     simulationTimeAt(clock)
 
-  // The scenario compiler builds the Starting View layer list from the active
+  // The scene compiler builds the Starting View layer list from the active
   // Packs' declared map feature layers, so it needs no Pack-id gate here.
   const visibleFamilies = (): ReadonlySet<string> => new Set(mapConfig.layers)
 
@@ -697,7 +697,7 @@
     current.panBy([x, y], { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250 })
   }
 
-  const applyScenarioCameraDefault = (): void => {
+  const applySceneCameraDefault = (): void => {
     const current = runtime?.map
     if (!current) return
     const cameraKey = cameraKeyFor(mapConfig)
@@ -1000,7 +1000,7 @@
     runtime
     mapConfig.center
     mapConfig.zoom
-    applyScenarioCameraDefault()
+    applySceneCameraDefault()
   })
 
   $effect(() => {

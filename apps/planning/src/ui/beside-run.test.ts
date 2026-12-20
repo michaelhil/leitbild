@@ -61,22 +61,22 @@ describe('the plans beside a Run', () => {
     expect(runResourceOf(resources, 'run-9')).toBeNull()
   })
 
-  test('a Run allows the blank plan and the Definitions of its own Scenario only', () => {
-    const offered = (scenario: string | null) => definitionsForRun(published, runResource('run-1', 'A Run', scenario)).map(item => String(item.ref.id))
+  test('a Run allows the blank plan and the Definitions of its own scene only', () => {
+    const offered = (scene: string | null) => definitionsForRun(published, runResource('run-1', 'A Run', scene)).map(item => String(item.ref.id))
     expect(offered('supply-run')).toEqual(['blank', 'supply-run'])
-    // A guided Definition is offered only beside a Run of its own Scenario.
+    // A guided Definition is offered only beside a Run of its own scene.
     expect(offered('nuclear-maintenance-planning')).toEqual(['blank', 'nuclear-maintenance-planning'])
     expect(offered('halden-normal-operation')).toEqual(['blank'])
     expect(offered(null)).toEqual(['blank'])
   })
 
-  test('every bundled Definition that names a Scenario has that Scenario\'s id as its own, which the match relies on', () => {
+  test('every bundled Definition that names a scene has that scene\'s id as its own, which the match relies on', () => {
     for (const item of bundledPlanDefinitions) {
-      const scenario = item.inputs.settings.scenario
-      if (scenario === undefined) expect(item.id).toBe('blank')
-      else expect(scenario.id).toBe(item.id)
+      const scene = item.inputs.settings.prepared
+      if (scene === undefined) expect(item.id).toBe('blank')
+      else expect(scene.id).toBe(item.id)
     }
-    // A guided Definition's published link names the same Scenario.
+    // A guided Definition's published link names the same scene.
     for (const item of published.filter(entry => guidedPlanDefinitionIds.has(entry.ref.id))) expect(item.links?.map(link => link.ref.id)).toEqual([item.ref.id])
   })
 })
@@ -165,7 +165,7 @@ describe('starting a plan for this Run', () => {
     expect((blank.calls[0]!.input.edits as unknown[]).length).toBe(1)
   })
 
-  test('the guided plan of this Run\'s Scenario is opened through the guided create for this Run', async () => {
+  test('the guided plan of this Run\'s scene is opened through the guided create for this Run', async () => {
     const double = host()
     expect(await double.actions.openGuided(definition('nuclear-maintenance-planning'), 'run-1')).toBe(planId)
     expect(double.calls).toEqual([{ capability: 'planning.plan.create', input: { demoRun: 'run-1' } }])

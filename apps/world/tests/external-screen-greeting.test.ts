@@ -4,7 +4,7 @@ import { createScreenGreeting, GREETING_PROTOCOL, onUnusedEscape, parseSiteMessa
 import { readExternalScreen } from '../src/ui/external-screen/screen-address.ts'
 import { startRefusal, viewRefusal } from '../src/ui/external-screen/refusal-text.ts'
 import { SHARED_SCREENS_SENTENCES } from '../src/core/external-screens.ts'
-import { sharedScreensOtherScenario, sharedScreensRealtimeOnly } from '../src/core/simulation-runs/shared-screens.ts'
+import { sharedScreensOtherScene, sharedScreensRealtimeOnly } from '../src/core/simulation-runs/shared-screens.ts'
 import { endDragsOnLeave } from '../src/ui/map/end-drags.ts'
 import { parseDisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { createViewHost, type ReceivedMessage } from '../src/ui/embed/view-host.ts'
@@ -236,7 +236,7 @@ describe('what an external screen tells the site when it cannot show its view', 
     expect(viewRefusal('display')).toBe('This display could not be shown.')
     expect(viewRefusal('surface')).toBe('This view is not available in this simulation.')
     // The server refuses with exactly these sentences.
-    expect([sharedScreensOtherScenario().message, sharedScreensRealtimeOnly().message]).toEqual(Object.values(SHARED_SCREENS_SENTENCES))
+    expect([sharedScreensOtherScene().message, sharedScreensRealtimeOnly().message]).toEqual(Object.values(SHARED_SCREENS_SENTENCES))
     for (const step of ['route', 'interface', 'simulation-run', 'snapshot', 'map', 'objects', 'realtime', 'ready'] as const) {
       const sentence = startRefusal(step, 'TypeError: x is undefined at /assets/world/index.js')
       expect(sentence).toMatch(/^[A-Z][^:/]*\.$/)

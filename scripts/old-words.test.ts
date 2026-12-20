@@ -4,8 +4,12 @@ import { expect, test } from 'bun:test'
  * One word for one thing: words this repository gave up, each with the word that took its place. A file that still says
  * one, in its path or its text, fails here by name.
  */
-const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string }> = [
+const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; readonly except?: RegExp }> = [
   { old: /einsatz/i, now: 'Fieldwork' },
+  // The English word stays where it is not ours: the procedures' own examples, Planning's frozen
+  // case, the reactor's Rust (its text is part of its digest), the script that removes the old folders by the names they have, and
+  // the instructions for assistants, which only the owner changes.
+  { old: /scenario/i, now: 'scene, prepared scene or compiled scene', except: /^packages\/procmd\/|train-a-case-v0\.2\.json$|\.rs$|wipe-old-runs|AGENTS\.md$/ },
 ]
 /** This test names them, and bun.lock holds other people's names. */
 const speakOfThem = new Set(['scripts/old-words.test.ts', 'bun.lock'])
@@ -20,7 +24,7 @@ test('no file says a word that was given up', async () => {
     const source = Bun.file(`${root}${file}`)
     // A picture or a map has a path to read, and no text; a file removed but not yet committed has neither.
     const text = await source.exists() && !/\.(webp|png|jpg|ico|woff2?|pmtiles|bin|gz|glb)$/.test(file) ? await source.text() : ''
-    for (const { old, now } of oldWords) if (old.test(file) || old.test(text)) found.push(`${file}: ${old.source} is now ${now}`)
+    for (const { old, now, except } of oldWords) if (!except?.test(file) && (old.test(file) || old.test(text))) found.push(`${file}: ${old.source} is now ${now}`)
   }
   expect(files.length).toBeGreaterThan(1_000)
   expect(found).toEqual([])

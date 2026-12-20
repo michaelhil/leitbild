@@ -5,7 +5,7 @@
  *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1920x1080+chat] [--port=<CDP port>] [--unit="Halden Unit 1"] [--subject=plant:halden-1]
  *       [--after=90]
  *
- * For each size it copies the at-power Run (the copy keeps the Scenario's fault ahead of it), opens the Workspace at
+ * For each size it copies the at-power Run (the copy keeps the case's fault ahead of it), opens the Workspace at
  * 1920 × 1080 (for 1046 with the Assistant's chat open, which leaves the display window 1046 px), opens the unit
  * overview from the rail, then plays the copy at realtime and reads the display every 300 ms until `after` seconds
  * of Run time past the trip. The upset's time comes from the plant's own alerts (their raised time), the mode change

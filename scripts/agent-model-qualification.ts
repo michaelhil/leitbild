@@ -119,9 +119,9 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     }
     record.operationCatalog = (await request(wp + '/capabilities')).capabilities.map(({ id, kind, risk }: any) => ({ id, kind, risk }))
     const definition = (await request(wp + '/definitions')).definitions.find((entry: any) => entry.ref.moduleId === 'world' && entry.ref.id === 'halden-normal-operation')
-    if (!definition) throw Error('Published normal-operation scenario absent')
+    if (!definition) throw Error('Published normal-operation scene absent')
     record.definition = { ...definition.ref, revisionId: definition.currentRevisionId }
-    const launched = await invoke('world.scenario.start', {}, { definition: record.definition })
+    const launched = await invoke('world.prepared-scene.start', {}, { definition: record.definition })
     record.resource = launched.createdResources?.find((entry: any) => entry.type === 'world.simulation-run') ?? launched.result?.resource
     if (!record.resource) throw Error('No Simulation Run returned')
     await save()
@@ -147,7 +147,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     const resources = (await request(wp + '/resources?moduleId=world')).resources
     const run = resources.find((item: any) => item.ref.type === record.resource.type && item.ref.id === record.resource.id)
     const family = run?.links.find((link: any) => link.rel === 'member-of' && link.ref.type === 'world.run-family')?.ref
-    if (!family) throw Error('Scenario Run has no owning family')
+    if (!family) throw Error('Scene Run has no owning family')
     record.family = family
     const opened = await invoke('agents.assistance.open', { scope: { kind: 'collection', collection: family, members: { mode: 'all', except: [] } }, title: `Qualification · ${caseId} · ${model}`, focusedSubjects: [record.resource] }, {})
     if (opened.result.reused) throw Error('Fresh qualification unexpectedly reused an Assistant Room')

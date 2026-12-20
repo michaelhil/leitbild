@@ -5,7 +5,7 @@ import { join } from 'node:path'
  * unit its number is in, and each library type states its values. A scene keeps a unit type of its own as a kept setting
  * of a library type, setting only what differs, in the library's words; it is made from the base itself for a type of
  * the scene's own. When the scene begins, the type's settings in force (packages/components, inForce) are its unit type
- * (scenario.ts, config), each number in the unit the base declares, so what its now began from compiles without the
+ * (scene.ts, config), each number in the unit the base declares, so what its now began from compiles without the
  * library. A word the base offers as a table (lexicon, properties, on-step-lost) is written in the dispatch
  * configuration's own form, and the dispatch schema reads and checks it.
  */

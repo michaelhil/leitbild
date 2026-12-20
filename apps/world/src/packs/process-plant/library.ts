@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { z } from 'zod'
-import type { CompiledScenario } from '../../core/model/scenario.ts'
+import type { CompiledScene } from '../../core/model/compiled-scene.ts'
 import { processPlantDefinitionSchema, type ProcessPlantDefinition } from './config.ts'
 import { processPlantIdForObject, processPlantUnitPackDataSchema } from './model.ts'
 import type { ComponentDefinition } from './graph/index.ts'
@@ -16,7 +16,7 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
 
 /**
  * The Pack's plant components (component library programme, step 7), generated from the code and committed:
- * one component per kind in the code registry, one composite per compiled Plant of the bundled Scenarios, and each
+ * one component per kind in the code registry, one composite per compiled Plant of the bundled scenes, and each
  * composite's read record (read-record.ts). They describe the code, which stays the authority: nothing in a Run reads
  * them, and a test fails when they differ from a fresh generation (scripts/process-plant/plant-library.ts writes them).
  *
@@ -172,9 +172,9 @@ const plantComposite = (record: ReadRecord, definition: ProcessPlantDefinition, 
 
 /** The distinct Plant definitions of compiled scenes, each once: compared with keys sorted, and with what overrides
  *  nothing left out (withoutEmptyOverrides). */
-export const builtinPlantDefinitions = (scenarios: ReadonlyArray<CompiledScenario>): ReadonlyArray<ProcessPlantDefinition> => {
+export const builtinPlantDefinitions = (scenes: ReadonlyArray<CompiledScene>): ReadonlyArray<ProcessPlantDefinition> => {
   const found = new Map<string, ProcessPlantDefinition>()
-  for (const scenario of scenarios) for (const object of scenario.initialObjects) {
+  for (const scene of scenes) for (const object of scene.initialObjects) {
     if (processPlantIdForObject(object) === null) continue
     const { model, operatingPoint, automation } = processPlantUnitPackDataSchema.parse(object.packData)
     const definition = processPlantDefinitionSchema.parse({ id: 'plant', model, operatingPoint: withoutEmptyOverrides(operatingPoint), automation })
@@ -193,13 +193,13 @@ export const plantFiles = (definition: ProcessPlantDefinition, record: ReadRecor
 }
 
 /** Every generated file, by path under the Pack: the kinds, and the composite and read record of each Plant of the scenes. */
-export const plantLibraryFiles = (scenarios: ReadonlyArray<CompiledScenario>): ReadonlyMap<string, string> => {
+export const plantLibraryFiles = (scenes: ReadonlyArray<CompiledScene>): ReadonlyMap<string, string> => {
   const files = new Map<string, string>()
   const add = (path: string, text: string): void => {
     if (files.has(path)) throw new Error(`two generated files would be ${path}; the plant library names each kind and Plant once`)
     files.set(path, text)
   }
   for (const definition of processPlantComponentDefinitions) add(`library/${libraryName(String(definition.kind))}/component.toml`, `${toml(kindComponent(definition))}\n`)
-  for (const definition of builtinPlantDefinitions(scenarios)) for (const [path, text] of plantFiles(definition)) add(path, text)
+  for (const definition of builtinPlantDefinitions(scenes)) for (const [path, text] of plantFiles(definition)) add(path, text)
   return new Map([...files].sort(([a], [b]) => a.localeCompare(b)))
 }

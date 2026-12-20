@@ -213,7 +213,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       definitions: processPlantDefinitionsFor(initialObjects),
       runtimeState,
       onEngineFailure: (plantId, failure) => { onEngineFailure(plantId, failure) },
-      gridConnectedPlantIds: new Set(config.scenario.connections.map(connection => String(connection.system.objectId))),
+      gridConnectedPlantIds: new Set(config.scene.connections.map(connection => String(connection.system.objectId))),
     })
     const nativeEngines = connected.nativeEngines
     const unavailable = connected.unavailable
@@ -226,7 +226,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       new Map([...unavailable].flatMap(([plantId, entry]) => entry.retained === undefined ? [] : [[plantId, entry.retained] as const]))
     /** Why a Plant the Run names takes no command or query: its engine is unavailable, or it is not a Plant here. */
     const missingPlant = (plantId: string): string => unavailable.get(plantId)?.reason ?? `process plant not found: ${plantId}`
-    const systemConnections = systemConnectionsFor(config.scenario.connections, plants)
+    const systemConnections = systemConnectionsFor(config.scene.connections, plants)
     const connectedPlantIds = new Set(systemConnections.map(connection => String(connection.system.objectId)))
     const networkAvailableByPlant = new Map<string, boolean>()
     const boundaryVariablesByPlant = coupledBoundaryVariables(systemConnections, plants)
@@ -336,7 +336,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     const recordedSeriesFor = (plan: typeof recordingPlan): ReadonlySet<string> => new Set(plan?.descriptors.map(descriptor => descriptor.id) ?? [])
     let recordedSeriesIds = recordedSeriesFor(recordingPlan)
     let clock: SimulationClockState = {
-      currentTime: config.scenario.world.startsAt,
+      currentTime: config.scene.world.startsAt,
       updatedAt: nowIso(),
       paused: false,
     }
@@ -360,7 +360,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     const aiOperationOf = (plantId: string): ProcessPlantUnitPackData['aiOperation'] =>
       processPlantUnitPackDataSchema.parse(objectsById.get(plantId as ObjectId)?.packData).aiOperation
 
-    // The operations log keeps what people and AI agents did; the Run's own writes are its Scenario's.
+    // The operations log keeps what people and AI agents did; the Run's own writes are its scene's.
     const recordOperation = (
       plant: ProcessPlantRuntimeInstance,
       command: CommandEnvelope,
@@ -564,7 +564,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           adapterId: processPlantSimAdapterId,
         },
       }))
-      const recordedElapsedMs = simulationMs - Date.parse(config.scenario.world.startsAt)
+      const recordedElapsedMs = simulationMs - Date.parse(config.scene.world.startsAt)
       const recording = recordingPlan !== null && recordedElapsedMs >= nextRecordingElapsedMs
         ? (() => {
             nextRecordingElapsedMs = recordedElapsedMs + recordingPlan.intervalMs
@@ -866,7 +866,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         const unavailableTarget = targets.map(target => unavailable.get(target)).find(entry => entry !== undefined)
         if (unavailableTarget !== undefined) throw new Error(unavailableTarget.reason)
         if (plants.size === 0 && !processPlantCatalogQueryKinds.some(kind => kind === request.capabilityId)) {
-          throw new Error(unavailable.size === 0 ? 'Process Plant runtime is not active for this Scenario'
+          throw new Error(unavailable.size === 0 ? 'Process Plant runtime is not active for this scene'
             : `No Process Plant engine runs in this Run: ${[...unavailable.values()].map(entry => entry.reason).join('; ')}`)
         }
         return answerProcessPlantQuery({

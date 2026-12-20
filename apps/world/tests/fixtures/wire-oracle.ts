@@ -24,7 +24,7 @@ import type { SimulationRunRegistry } from '../../src/core/simulation-runs/regis
 import type { WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { createRealtimeConnectionController, type RealtimeConnectionController } from '../../src/ui/app/realtime-connection.ts'
-import { startupScenarioSource } from '../../src/ui/app/startup-scenario.ts'
+import { startupSceneSource } from '../../src/ui/app/startup-scene.ts'
 import { emptyCommandFeedback } from '../../src/ui/command-feedback.ts'
 import { storesForPerspective, type RunScopedStores } from '../../src/ui/roles/perspective.ts'
 import { configureActiveRoleSet } from '../../src/ui/roles/role-session.ts'
@@ -42,7 +42,7 @@ import { createRoleRunWorkspaces } from './role-runs.ts'
 import { waitForCondition } from '../helpers.ts'
 
 /** Event types a side socket may receive at all. */
-export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'simulationRun.reset', 'scenario.guidance.shown'])
+export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'simulationRun.reset', 'scene.guidance.shown'])
 
 export interface Screen {
   readonly name: string
@@ -75,7 +75,7 @@ export interface WireOracleSetup {
   readonly packs: ReadonlyArray<WorldPack>
   readonly scenes: ReadonlyArray<StoredScene>
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
-  readonly scenarioId: string
+  readonly preparedId: string
 }
 
 /** A wire oracle for one Run declaring these roles and sides. */
@@ -141,10 +141,10 @@ export const createWireOracle = (declaration: RunRoles) => {
     return screen
   }
 
-  /** The Run read a joining World screen makes, and the Compiled Scenario it then works from. */
+  /** The Run read a joining World screen makes, and the Compiled scene it then works from. */
   const readRun = async (screen: Screen) => await asScreen(screen, async () => {
     const response = await joinSimulationRun(opened().runId)
-    expect(startupScenarioSource(response, null, true).kind).toBe('run-read')
+    expect(startupSceneSource(response, null, true).kind).toBe('run-read')
     return response
   })
 
@@ -177,12 +177,12 @@ export const createWireOracle = (declaration: RunRoles) => {
             const applied = applySimulationRunEventBatchMessage({
               objects: stores.objects,
               selectedControllerId: stores.selectedControllerId,
-              ...(stores.scenarioState === undefined ? {} : { scenarioState: stores.scenarioState }),
+              ...(stores.sceneState === undefined ? {} : { sceneState: stores.sceneState }),
             }, message)
             screen.stores = {
               ...stores,
               ...(applied.objectUpdate === undefined ? {} : { objects: applied.objectUpdate.objects, selectedControllerId: applied.objectUpdate.selectedControllerId }),
-              ...(applied.scenarioUpdate === undefined ? {} : { scenarioState: applied.scenarioUpdate }),
+              ...(applied.sceneUpdate === undefined ? {} : { sceneState: applied.sceneUpdate }),
               ...(applied.clockUpdate === undefined ? {} : { clock: applied.clockUpdate }),
             }
             screen.applied.push({ kind: 'events', epoch: message.epoch })
@@ -232,7 +232,7 @@ export const createWireOracle = (declaration: RunRoles) => {
   const takeInventory = async (): Promise<void> => {
     const run = await liveRun()
     const record = (object: OperationalObject) => { inventory.set(object.id, { label: fieldworkType(object) === 'track' ? null : object.label, audience: object.audience }) }
-    for (const object of (await (await registry()).compiledScenarioForRun(opened().runId)).initialObjects) record(object)
+    for (const object of (await (await registry()).compiledSceneForRun(opened().runId)).initialObjects) record(object)
     for (const event of run.events()) {
       if (event.type === 'object.upserted') record(event.object)
       if (event.type === 'command.issued' && event.command.roleIds !== undefined) {
@@ -331,7 +331,7 @@ export const createWireOracle = (declaration: RunRoles) => {
     const workspaceId = newWorkspaceId()
     await created.workspaces.provision(workspaceId)
     const server = createServer({ workspaces: created.workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })
-    const runId = await created.workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: setup.scenarioId })).id)
+    const runId = await created.workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId: setup.preparedId })).id)
     current = { workspaces: created.workspaces, dataDir: created.dataDir, workspaceId, server, base: `http://127.0.0.1:${server.port}`, runId }
     // Nothing moves or fires unless a step asks: the oracle runs on a deterministic script.
     await (await registry()).setExecution(runId, { playback: 'paused' })

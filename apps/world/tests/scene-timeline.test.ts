@@ -1,12 +1,12 @@
 import { describe,expect,test } from 'bun:test'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
-import { compiledScenarioSchema } from '../src/core/model/index.ts'
-import { dueScenarioTimelineCues } from '../src/core/simulation-runs/timeline-runner.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { compiledSceneSchema } from '../src/core/model/index.ts'
+import { dueSceneTimelineCues } from '../src/core/simulation-runs/timeline-runner.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
-describe('scenario timeline model', () => {
-  test('validates timed scenario cues and declarative actions', () => {
-    const parsed = compiledScenarioSchema.parse(responseScenario)
+describe('scene timeline model', () => {
+  test('validates timed scene cues and declarative actions', () => {
+    const parsed = compiledSceneSchema.parse(responseScene)
 
     expect(parsed.packs).toEqual(['fixture', 'weather'])
     expect(parsed.initialObjects.some(object => object.id === 'task:charlie')).toBe(true)
@@ -19,29 +19,29 @@ describe('scenario timeline model', () => {
       cue.actions.some(action => action.type === 'invoke_capability' && action.capabilityId === 'world.object.delete'))).toBe(true)
   })
 
-  test('rejects duplicate scenario timeline cue ids', () => {
-    expect(() => compiledScenarioSchema.parse({
-      ...responseScenario,
+  test('rejects duplicate scene timeline cue ids', () => {
+    expect(() => compiledSceneSchema.parse({
+      ...responseScene,
       timeline: {
         cues: [
-          responseScenario.timeline?.cues[0],
-          responseScenario.timeline?.cues[0],
+          responseScene.timeline?.cues[0],
+          responseScene.timeline?.cues[0],
         ],
       },
-    })).toThrow('duplicate scenario timeline cue id')
+    })).toThrow('duplicate scene timeline cue id')
   })
 
-  test('computes due timeline cues from scenario start and fired cue ids', () => {
-    const timeline = responseScenario.timeline
-    if (!timeline) throw new Error('scenario missing timeline')
+  test('computes due timeline cues from scene start and fired cue ids', () => {
+    const timeline = responseScene.timeline
+    if (!timeline) throw new Error('scene missing timeline')
     const startedAt = '2026-01-01T09:00:00.000Z' as IsoTimestamp
-    const dueAtThreeMinutes = dueScenarioTimelineCues({
+    const dueAtThreeMinutes = dueSceneTimelineCues({
       timeline,
       state: {
-        scenarioId: responseScenario.id,
+        preparedId: responseScene.id,
         timeline: {
           startedAt,
-          firedCueIds: ['scenario-started'],
+          firedCueIds: ['scene-started'],
         },
       },
       nowMs: Date.parse(startedAt) + 180_000,

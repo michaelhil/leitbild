@@ -7,10 +7,10 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -19,12 +19,12 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-api-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: builtinScenes,
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters })
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId(); await workspaces.provision(workspaceId)
-  const registry = workspaces.getLoaded(workspaceId)!.simulationRuns, run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const registry = workspaces.getLoaded(workspaceId)!.simulationRuns, run = await registry.create({ preparedId: 'engineering-thermal' })
   const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
   const invoke = async (operation: string, input: unknown, key?: string) => {
     const capabilityId = `world.engineering.${operation}`
@@ -51,6 +51,6 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   expect((await invoke('continuation.cancel', { jobId: parsed.jobId })).body.result.status).toBe('cancelled')
   await registry.reset(run.id)
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(409)
-  const { epoch, scenarioDigest } = basis.frame
-  expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest } })).body.result.allowed).toBe(false)
+  const { epoch, compiledDigest } = basis.frame
+  expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, compiledDigest } })).body.result.allowed).toBe(false)
 }, 120_000)

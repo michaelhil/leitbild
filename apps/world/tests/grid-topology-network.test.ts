@@ -9,7 +9,7 @@ import { gridObservationTopologyQuery, gridTopology } from '../src/packs/electri
 import { createGridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { gridLiveMapLayer } from '../src/packs/electric-grid/ui/grid-live-layer.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { edgesThroughNodes, measureCpu, overlaps } from './helpers/network-layout-measure.ts'
 
 // N3 (plan v3.1 §2.9, architecture A5; T32): the Grid's semantic graph validates against the topology contract,

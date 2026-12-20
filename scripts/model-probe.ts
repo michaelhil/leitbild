@@ -1,8 +1,8 @@
 /** Small, budget-capped comparison of models and reasoning efforts on the
  * production Leitbild Assistant. Creates only its own Workspace and Runs.
- * For each scenario, each setting gets a fresh Assistant Room on its own copy
+ * For each case, each setting gets a fresh Assistant Room on its own copy
  * of a paused Halden Run; the Room's Agent is switched to that setting before
- * the question is asked. Settings alternate per scenario, so provider load
+ * the question is asked. Settings alternate per case, so provider load
  * affects them alike.
  *
  *   bun scripts/model-probe.ts <absolute-output-dir> <model@effort> [<model@effort> ...]
@@ -16,7 +16,7 @@
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
-interface Scenario {
+interface Case {
   readonly id: string
   readonly prompt: string
   readonly expect: 'display' | 'none'
@@ -25,7 +25,7 @@ interface Scenario {
 }
 
 // Diagnosis, an equipment mimic, a comparison, and two questions that need no display.
-const scenarios: ReadonlyArray<Scenario> = [
+const cases: ReadonlyArray<Case> = [
   { id: 'sg-a-tube-leak', fault: { actionId: 'steam-generator-tube-leak-a', parameters: { leakPercent: 1.2 } }, advanceMinutes: 3, expect: 'display',
     prompt: 'We have secondary radiation indications on Unit 2. Assess the situation.' },
   { id: 'diesel-afw', fault: { actionId: 'loss-offsite-power' }, advanceMinutes: 1, expect: 'display',
@@ -96,8 +96,8 @@ const runOf = (outcome: any): Record<string, string> => {
 
 const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
 const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-normal-operation')
-if (!definition) throw new Error('Expected bundled Halden scenario is absent')
-const seed = runOf(await invoke('world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
+if (!definition) throw new Error('Expected prepared Halden scene is absent')
+const seed = runOf(await invoke('world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
 await invoke('world.simulation-run.execution.set', { playback: 'paused' }, { resource: seed })
 
 const advance = async (resource: Record<string, string>, minutes: number): Promise<void> => {
@@ -130,11 +130,11 @@ const composeOutcomes = async (roomId: string, turnId: string): Promise<Readonly
   return outcomes
 }
 
-const ask = async (scenario: Scenario, setting: typeof settings[number]) => {
-  const copy = runOf(await invoke('world.simulation-run.copy', { name: `Model probe · ${scenario.id} · ${setting.label}` }, { resource: seed }))
-  if (scenario.fault) await invoke('world.process-plant.action.invoke', { plantId, actionId: scenario.fault.actionId, parameters: scenario.fault.parameters ?? {} }, { resource: copy })
-  await advance(copy, scenario.advanceMinutes)
-  const opened = await invoke('agents.assistance.open', { scope: { kind: 'resource', resource: copy }, title: `Model probe · ${scenario.id} · ${setting.label}`, focusedSubjects: [copy] })
+const ask = async (evalCase: Case, setting: typeof settings[number]) => {
+  const copy = runOf(await invoke('world.simulation-run.copy', { name: `Model probe · ${evalCase.id} · ${setting.label}` }, { resource: seed }))
+  if (evalCase.fault) await invoke('world.process-plant.action.invoke', { plantId, actionId: evalCase.fault.actionId, parameters: evalCase.fault.parameters ?? {} }, { resource: copy })
+  await advance(copy, evalCase.advanceMinutes)
+  const opened = await invoke('agents.assistance.open', { scope: { kind: 'resource', resource: copy }, title: `Model probe · ${evalCase.id} · ${setting.label}`, focusedSubjects: [copy] })
   const roomId = opened.result.resource.id as string
   const roomPath = `${agentsPath}/rooms/${roomId}`
   const members = await request(roomPath + '/members')
@@ -143,11 +143,11 @@ const ask = async (scenario: Scenario, setting: typeof settings[number]) => {
   await request(`${agentsPath}/agents/${encodeURIComponent(agent.name)}`, { model: setting.model, reasoningEffort: setting.effort }, 'PATCH')
   const prior = new Set((await request(roomPath + '?limit=100')).messages.map((message: { id: string }) => message.id))
   const startedAt = Date.now()
-  await request(`${agentsPath}/messages`, { senderId: human.id, senderName: human.name, content: scenario.prompt, target: { rooms: [roomId] } })
+  await request(`${agentsPath}/messages`, { senderId: human.id, senderName: human.name, content: evalCase.prompt, target: { rooms: [roomId] } })
   while (Date.now() - startedAt < 300_000) { // Probe deadline, not a product limit.
     // A failed poll is reported and retried; the deadline still bounds the wait.
     const messages = await request(roomPath + '?limit=100').then(page => page.messages, error => {
-      console.warn(`Poll for ${scenario.id} with ${setting.label} failed: ${error instanceof Error ? error.message : String(error)}`)
+      console.warn(`Poll for ${evalCase.id} with ${setting.label} failed: ${error instanceof Error ? error.message : String(error)}`)
       return []
     })
     const answer = messages.find((message: { id: string; senderId: string; type: string }) =>
@@ -155,29 +155,29 @@ const ask = async (scenario: Scenario, setting: typeof settings[number]) => {
     if (answer) return { answer, wallMs: Date.now() - startedAt, roomId }
     await Bun.sleep(2_000)
   }
-  throw new Error(`No answer for ${scenario.id} with ${setting.label} within the probe deadline`)
+  throw new Error(`No answer for ${evalCase.id} with ${setting.label} within the probe deadline`)
 }
 
 const rows: Array<Record<string, any>> = []
 let spentUsd = 0
 let largestTurnUsd = 0
-probe: for (const scenario of scenarios) {
+probe: for (const evalCase of cases) {
   for (const setting of settings) {
     if (spentUsd + Math.max(largestTurnUsd, 0.25) > budgetUsd) {
-      console.log(`Stopping before ${scenario.id} with ${setting.label}: $${spentUsd.toFixed(2)} spent of $${budgetUsd}`)
+      console.log(`Stopping before ${evalCase.id} with ${setting.label}: $${spentUsd.toFixed(2)} spent of $${budgetUsd}`)
       break probe
     }
-    const { answer, wallMs, roomId } = await ask(scenario, setting)
+    const { answer, wallMs, roomId } = await ask(evalCase, setting)
     const costUsd = turnCost(answer)
     spentUsd += costUsd
     largestTurnUsd = Math.max(largestTurnUsd, costUsd)
     const composes = answer.generationTraceId ? await composeOutcomes(roomId, answer.generationTraceId) : []
     const displayed = /```leitbild-view\n/.test(answer.content)
     const row = {
-      scenario: scenario.id,
+      case: evalCase.id,
       setting: setting.label,
       model: answer.model,
-      correctDisplayChoice: displayed === (scenario.expect === 'display'),
+      correctDisplayChoice: displayed === (evalCase.expect === 'display'),
       composeCalls: composes.length,
       firstComposeAccepted: composes[0] ?? null,
       wallMs,
@@ -191,7 +191,7 @@ probe: for (const scenario of scenarios) {
       roomId,
     }
     rows.push(row)
-    await save(`${scenario.id}-${setting.label.replace(/[^a-z0-9.-]+/gi, '_')}`, { scenario, setting, row, answer })
+    await save(`${evalCase.id}-${setting.label.replace(/[^a-z0-9.-]+/gi, '_')}`, { case: evalCase, setting, row, answer })
     console.log(JSON.stringify(row))
   }
 }

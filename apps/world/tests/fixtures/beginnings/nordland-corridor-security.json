@@ -58,7 +58,7 @@
       {
         "id": "sjona-tie-left-closed",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 0
         },
         "title": "Sjona tie left closed after switching",
@@ -67,8 +67,8 @@
             "type": "invoke_capability",
             "capabilityId": "world.electric-grid.close-branch",
             "input": {
-              "gridId": "grid:norway",
-              "assetId": "branch:osm-0fb54dfbafcab6d8"
+              "assetId": "branch:osm-0fb54dfbafcab6d8",
+              "gridId": "grid:norway"
             }
           }
         ]
@@ -76,7 +76,7 @@
       {
         "id": "corridor-security-briefing",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 0
         },
         "title": "Compare a contingency at +10 minutes",
@@ -99,7 +99,7 @@
       {
         "id": "svartisen-rana-trip",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 600
         },
         "title": "Svartisen – Rana 420 kV trips",
@@ -108,8 +108,8 @@
             "type": "invoke_capability",
             "capabilityId": "world.electric-grid.open-branch",
             "input": {
-              "gridId": "grid:norway",
-              "assetId": "branch:osm-ac345cb49df196e1"
+              "assetId": "branch:osm-ac345cb49df196e1",
+              "gridId": "grid:norway"
             }
           },
           {

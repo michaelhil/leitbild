@@ -8,14 +8,14 @@ import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { zoneRows, type VignetteSection, type VignetteView } from '../src/features/displays/compose/model.ts'
 import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { valueLook } from '../src/ui/embed/vignette/readout.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import faceplates from './fixtures/display-parity/faceplate-rows.json'
@@ -47,9 +47,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+  runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
   await runtime.setClock({ paused: true })
   start = Date.parse(runtime.snapshot().clock!.currentTime)
   await play(30)

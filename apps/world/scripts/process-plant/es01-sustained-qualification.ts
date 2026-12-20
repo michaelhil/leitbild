@@ -6,7 +6,7 @@ import { validateProcessPlantControlWrite } from '../../src/packs/process-plant/
 import { processPlantAutomationDigest } from '../../src/packs/process-plant/evidence-frame.ts'
 import { evaluateSafetyFunctions } from '../../src/packs/process-plant/safety-functions.ts'
 
-/** Numerical counterfactuals, not an installed controller, Scenario, procedure
+/** Numerical counterfactuals, not an installed controller, scene, procedure
  * runner, historian or Agent qualification. Ordinary full-power model and
  * protection, validated operator writes only. Recipe and 20-minute experiment
  * duration are explicit experiment inputs, not plant ratings or generic limits.

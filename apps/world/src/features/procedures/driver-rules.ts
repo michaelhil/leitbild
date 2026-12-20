@@ -11,7 +11,7 @@ import type { ProcedureTagRead } from './pack-observations.ts'
 // A person takes over by acting. Explicit placekeeping is distinct from an evidence-backed
 // branch decision; World enforces ownership and document validity at commit.
 
-/** Who issues a procedure command: an AI agent, a person, or the Run itself (its Scenario timeline). */
+/** Who issues a procedure command: an AI agent, a person, or the Run itself (its scene timeline). */
 export type ProcedureActorKind = 'ai' | 'person' | 'system'
 
 /** An AI agent selects a branch only of its Run's current step. */

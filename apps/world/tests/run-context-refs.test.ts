@@ -6,14 +6,14 @@ import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { assembleRunContext } from '../src/features/displays/context/run-context.ts'
 import { observationProviderFor } from '../src/features/displays/observation/port.ts'
 import { resolveName, searchObservables, type SearchRun } from '../src/features/displays/observation/search.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -31,20 +31,20 @@ let registry: SimulationRunRegistry
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRuntime> => {
+const runOf = async (preparedId: string, seconds = 5): Promise<SimulationRunRuntime> => {
   if (registry === undefined) {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
       // An unleased test Run is never closed as idle: under load a read came after the 30 s idle close.
       idleRuntimeCloseTimer: () => () => {},
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   }
-  const run = await registry.create({ scenarioId })
+  const run = await registry.create({ preparedId })
   await run.setClock({ paused: true })
   await run.runMaximumPace(new Date(Date.parse(run.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   return run
@@ -53,11 +53,11 @@ const searchRunOf = (run: SimulationRunRuntime): SearchRun => ({ objects: run.sn
 
 describe('T08: the Run context never cuts a ref', () => {
   // The loss of offsite power after its switchyard fault (2 min), when trips and long lead refs fill the asset lines.
-  for (const [scenarioId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.arranged.id, 60], ['halden-normal-operation', 30]] as const) {
-    test(`${scenarioId}: every ref in the context is whole, and dropped refs are counted`, async () => {
-      const run = await runOf(scenarioId, seconds)
+  for (const [preparedId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.arranged.id, 60], ['halden-normal-operation', 30]] as const) {
+    test(`${preparedId}: every ref in the context is whole, and dropped refs are counted`, async () => {
+      const run = await runOf(preparedId, seconds)
       const snapshot = run.snapshot()
-      const { text } = await assembleRunContext({ title: scenarioId, objects: snapshot.objects, clock: snapshot.clock, packs: run.packs(), port: run.observations(person), dashboards: [] })
+      const { text } = await assembleRunContext({ title: preparedId, objects: snapshot.objects, clock: snapshot.clock, packs: run.packs(), port: run.observations(person), dashboards: [] })
       const leads = text.split('\n').flatMap(line => line.includes(' · lead: ') ? [line.slice(line.indexOf(' · lead: ') + ' · lead: '.length).split(', ')] : [])
       expect(leads.length).toBeGreaterThan(0)
       const refs = leads.flat().filter(entry => !/^\+\d+ refs$/.test(entry) && entry !== 'none declared')

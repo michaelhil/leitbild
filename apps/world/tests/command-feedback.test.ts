@@ -56,8 +56,8 @@ describe('command feedback line', () => {
     expect(commandFeedbackText(failAction(failed.feedback, failed.actionId, 'capability invocation failed: 502').line))
       .toBe('Creating Incident · failed: capability invocation failed: 502')
 
-    const reset = beginAction(failed.feedback, 'Resetting scenario')
-    expect(completeAction(reset.feedback, reset.actionId).line).toMatchObject({ tone: 'accepted', subject: 'Resetting scenario' })
+    const reset = beginAction(failed.feedback, 'Resetting scene')
+    expect(completeAction(reset.feedback, reset.actionId).line).toMatchObject({ tone: 'accepted', subject: 'Resetting scene' })
     expect(commandFeedbackText(null)).toBe('')
   })
 })

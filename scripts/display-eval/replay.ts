@@ -1,5 +1,5 @@
 /** T08 and T09 (plan v3.1 Appendix F) on frozen Runs (frozen-runs.ts).
- * T08: World's Run context at each open Scenario's peak and on the integrated
+ * T08: World's Run context at each open case's peak and on the integrated
  * fixture: p95 ≤ 2k tokens (counted by the pinned model: prompt tokens of the
  * context minus those of an empty message), every asset line with full refs.
  * T09: the replay tier. The model gets the planned skill, the Run context

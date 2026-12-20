@@ -3,14 +3,14 @@ import { electricalConnectionDefinitionSchema,type ElectricalConnectionDefinitio
 import { geoJsonPointSchema,type GeoJsonPoint } from './geo.ts'
 import { idSchema,objectIdSchema,type ObjectId } from './ids.ts'
 import { operationalObjectSchema,type OperationalObject } from './object.ts'
-import { scenarioRecordingSelectionSchema,type ScenarioRecordingSelection } from './recording.ts'
-import { roleDeclarationIssues,runRolesSchema,scenarioRolePresetSchema,scenarioRoleSchema,scenarioSideSchema,seesForRoleSet,type RoleDeclarationIssue,type RunRoles,type ScenarioRole,type ScenarioRolePreset,type ScenarioSide } from './roles.ts'
+import { sceneRecordingSelectionSchema,type SceneRecordingSelection } from './recording.ts'
+import { roleDeclarationIssues,runRolesSchema,sceneRolePresetSchema,sceneRoleSchema,sceneSideSchema,seesForRoleSet,type RoleDeclarationIssue,type RunRoles,type SceneRole,type SceneRolePreset,type SceneSide } from './roles.ts'
 import { audienceVisibleTo,sidedObjectAudienceIssue,type ObjectAudience } from './audience.ts'
 import { refObjectId } from './alerts.ts'
 import { isoTimestampSchema,type IsoTimestamp } from './time.ts'
 import { guideDefinitionSchema, guideReferenceIssues, type GuideDefinition } from '../guides/model.ts'
 
-export interface ScenarioWorldDefinition {
+export interface SceneWorldDefinition {
   readonly startsAt: IsoTimestamp
 }
 
@@ -38,7 +38,7 @@ export interface StartingView {
   readonly rail: StartingRailView
 }
 
-export interface ScenarioGuidance {
+export interface SceneGuidance {
   readonly id: string
   readonly title: string
   readonly message: string
@@ -47,36 +47,36 @@ export interface ScenarioGuidance {
   readonly tone?: 'default' | 'update'
 }
 
-export interface ScenarioTimelineProgressState {
+export interface SceneTimelineProgressState {
   readonly startedAt: IsoTimestamp
   readonly firedCueIds: ReadonlyArray<string>
   /** Only newly admitted cues carry action outcomes. Admission is at-most-once, including after a crash. */
-  readonly executions?: ReadonlyArray<ScenarioCueExecution> | undefined
+  readonly executions?: ReadonlyArray<SceneCueExecution> | undefined
 }
 
-export interface ScenarioCueExecution {
+export interface SceneCueExecution {
   readonly cueId: string
   readonly status: 'admitted' | 'complete' | 'failed'
   readonly actions: ReadonlyArray<'not_attempted' | 'unknown' | 'accepted' | 'failed'>
 }
 
-export interface ScenarioExecutionState {
-  readonly scenarioId: string
-  /** The Run's roles, copied from its Compiled Scenario; absent in open mode. */
+export interface SceneExecutionState {
+  readonly preparedId: string
+  /** The Run's roles, copied from its Compiled scene; absent in open mode. */
   readonly roles?: RunRoles
-  readonly guidance?: ScenarioGuidance
-  readonly timeline?: ScenarioTimelineProgressState
+  readonly guidance?: SceneGuidance
+  readonly timeline?: SceneTimelineProgressState
 }
 
-export interface ScenarioTimeRef {
-  readonly kind: 'after_scenario_start'
+export interface SceneTimeRef {
+  readonly kind: 'after_scene_start'
   readonly seconds: number
 }
 
-export type ScenarioTimelineAction =
+export type SceneTimelineAction =
   | {
       readonly type: 'show_guidance'
-      readonly guidance: ScenarioGuidance
+      readonly guidance: SceneGuidance
     }
   | {
       readonly type: 'invoke_capability'
@@ -84,40 +84,40 @@ export type ScenarioTimelineAction =
       readonly input: unknown
     }
 
-export interface ScenarioTimelineCue {
+export interface SceneTimelineCue {
   readonly id: string
-  readonly at: ScenarioTimeRef
+  readonly at: SceneTimeRef
   readonly title?: string
-  readonly actions: ReadonlyArray<ScenarioTimelineAction>
+  readonly actions: ReadonlyArray<SceneTimelineAction>
 }
 
-export interface ScenarioTimeline {
-  readonly cues: ReadonlyArray<ScenarioTimelineCue>
+export interface SceneTimeline {
+  readonly cues: ReadonlyArray<SceneTimelineCue>
 }
 
-export interface CompiledScenario {
+export interface CompiledScene {
   readonly id: string
   readonly schemaVersion: 1
   readonly title: string
   readonly description?: string
   readonly objectives?: ReadonlyArray<string>
-  readonly roles?: ReadonlyArray<ScenarioRole>
-  readonly rolePresets?: ReadonlyArray<ScenarioRolePreset>
-  /** Visibility keys for the roles' pictures; absent when the Scenario declares none. */
-  readonly sides?: ReadonlyArray<ScenarioSide>
+  readonly roles?: ReadonlyArray<SceneRole>
+  readonly rolePresets?: ReadonlyArray<SceneRolePreset>
+  /** Visibility keys for the roles' pictures; absent when the scene declares none. */
+  readonly sides?: ReadonlyArray<SceneSide>
   readonly packs: ReadonlyArray<string>
   readonly packRuntimes: Record<string, string>
   readonly packConfigs: Record<string, unknown>
   readonly connections: ReadonlyArray<ElectricalConnectionDefinition>
-  readonly world: ScenarioWorldDefinition
+  readonly world: SceneWorldDefinition
   readonly initialObjects: ReadonlyArray<OperationalObject>
   readonly view: StartingView
-  readonly recording: ReadonlyArray<ScenarioRecordingSelection>
-  readonly timeline?: ScenarioTimeline
+  readonly recording: ReadonlyArray<SceneRecordingSelection>
+  readonly timeline?: SceneTimeline
   readonly guide?: GuideDefinition
 }
 
-export const scenarioWorldDefinitionSchema = z.object({
+export const sceneWorldDefinitionSchema = z.object({
   startsAt: isoTimestampSchema,
 }).strict()
 
@@ -145,7 +145,7 @@ export const startingViewSchema = z.object({
   rail: startingRailViewSchema,
 }).strict()
 
-export const scenarioGuidanceSchema = z.object({
+export const sceneGuidanceSchema = z.object({
   id: idSchema,
   title: z.string().min(1),
   message: z.string().min(1),
@@ -154,17 +154,17 @@ export const scenarioGuidanceSchema = z.object({
   tone: z.enum(['default', 'update']).default('default'),
 }).strict()
 
-export const scenarioTimelineProgressStateSchema = z.object({
+export const sceneTimelineProgressStateSchema = z.object({
   startedAt: isoTimestampSchema,
   firedCueIds: z.array(idSchema).default([]),
   executions: z.array(z.object({ cueId: idSchema, status: z.enum(['admitted', 'complete', 'failed']), actions: z.array(z.enum(['not_attempted', 'unknown', 'accepted', 'failed'])) }).strict()).optional(),
 }).strict()
 
-export const scenarioExecutionStateSchema = z.object({
-  scenarioId: idSchema,
+export const sceneExecutionStateSchema = z.object({
+  preparedId: idSchema,
   roles: runRolesSchema.optional(),
-  guidance: scenarioGuidanceSchema.optional(),
-  timeline: scenarioTimelineProgressStateSchema.optional(),
+  guidance: sceneGuidanceSchema.optional(),
+  timeline: sceneTimelineProgressStateSchema.optional(),
 }).strict().superRefine((state, ctx) => {
   if (state.roles === undefined) return
   for (const issue of roleDeclarationIssues(state.roles.roles, state.roles.presets, state.roles.sides, 'complete')) {
@@ -177,15 +177,15 @@ export const scenarioExecutionStateSchema = z.object({
 export const issueParams = (issue: Pick<RoleDeclarationIssue, 'code'>): { readonly params?: { readonly code: string } } =>
   issue.code === undefined ? {} : { params: { code: issue.code } }
 
-export const scenarioTimeRefSchema = z.object({
-  kind: z.literal('after_scenario_start'),
+export const sceneTimeRefSchema = z.object({
+  kind: z.literal('after_scene_start'),
   seconds: z.number().finite().nonnegative(),
 }).strict()
 
-export const scenarioTimelineActionSchema = z.discriminatedUnion('type', [
+export const sceneTimelineActionSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('show_guidance'),
-    guidance: scenarioGuidanceSchema,
+    guidance: sceneGuidanceSchema,
   }).strict(),
   z.object({
     type: z.literal('invoke_capability'),
@@ -198,22 +198,22 @@ export const scenarioTimelineActionSchema = z.discriminatedUnion('type', [
     ? `${[...issue.path ?? []].map(String).join('.')} "${String((issue.input as { readonly type?: unknown } | undefined)?.type)}": the form has no place for it` : undefined,
 })
 
-const scenarioTimelineCueSchema = z.object({
+const sceneTimelineCueSchema = z.object({
   id: idSchema,
-  at: scenarioTimeRefSchema,
+  at: sceneTimeRefSchema,
   title: z.string().min(1).optional(),
-  actions: z.array(scenarioTimelineActionSchema).min(1),
+  actions: z.array(sceneTimelineActionSchema).min(1),
 }).strict()
 
-const scenarioTimelineSchema = z.object({
-  cues: z.array(scenarioTimelineCueSchema).default([]),
+const sceneTimelineSchema = z.object({
+  cues: z.array(sceneTimelineCueSchema).default([]),
 }).strict().superRefine((timeline, ctx) => {
   const seen = new Set<string>()
   for (const [index, cue] of timeline.cues.entries()) {
     if (seen.has(cue.id)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `duplicate scenario timeline cue id: ${cue.id}`,
+        message: `duplicate scene timeline cue id: ${cue.id}`,
         path: ['cues', index, 'id'],
       })
     }
@@ -222,17 +222,17 @@ const scenarioTimelineSchema = z.object({
 }).strict()
 
 /**
- * A sided Scenario's initial objects each carry a valid audience, and its
+ * A sided scene's initial objects each carry a valid audience, and its
  * guidance, which every side is shown, names only public objects.
  */
-const sidedScenarioIssues = (
-  sides: ReadonlyArray<ScenarioSide>,
+const sidedSceneIssues = (
+  sides: ReadonlyArray<SceneSide>,
   initialObjects: ReadonlyArray<{ readonly id: string; readonly packId: string; readonly audience?: ObjectAudience | undefined }>,
   timeline: { readonly cues: ReadonlyArray<{ readonly actions: ReadonlyArray<{ readonly type: string; readonly guidance?: { readonly id: string; readonly objectIds: ReadonlyArray<string> } }> }> } | undefined,
 ): ReadonlyArray<RoleDeclarationIssue> => {
   const issues: RoleDeclarationIssue[] = initialObjects.flatMap((object, index) => {
     const issue = sidedObjectAudienceIssue(object, undefined, sides)
-    // The Scenario is open authoring material, so its author is told which object.
+    // The scene is open authoring material, so its author is told which object.
     return issue === null ? [] : [{ path: ['initialObjects', index, 'audience'], code: issue.code, message: `${issue.message} (${issue.objectId})` }]
   })
   const audiences = new Map<string, ObjectAudience | undefined>(initialObjects.map(object => [object.id, object.audience]))
@@ -251,43 +251,43 @@ const sidedScenarioIssues = (
   return issues
 }
 
-export const compiledScenarioSchema = z.object({
+export const compiledSceneSchema = z.object({
   id: idSchema,
   schemaVersion: z.literal(1),
   title: z.string().min(1),
   description: z.string().min(1).optional(),
   objectives: z.array(z.string().trim().min(1).max(2048)).optional(),
-  roles: z.array(scenarioRoleSchema).min(1).optional(),
-  rolePresets: z.array(scenarioRolePresetSchema).min(1).optional(),
-  sides: z.array(scenarioSideSchema).min(1).optional(),
+  roles: z.array(sceneRoleSchema).min(1).optional(),
+  rolePresets: z.array(sceneRolePresetSchema).min(1).optional(),
+  sides: z.array(sceneSideSchema).min(1).optional(),
   packs: z.array(idSchema).default([]),
   packRuntimes: z.record(z.string(), idSchema).default({}),
   packConfigs: z.record(z.string(), z.unknown()).default({}),
   connections: z.array(electricalConnectionDefinitionSchema).default([]),
-  world: scenarioWorldDefinitionSchema,
+  world: sceneWorldDefinitionSchema,
   initialObjects: z.array(operationalObjectSchema),
   view: startingViewSchema,
-  recording: z.array(scenarioRecordingSelectionSchema).default([]),
-  timeline: scenarioTimelineSchema.optional(),
+  recording: z.array(sceneRecordingSelectionSchema).default([]),
+  timeline: sceneTimelineSchema.optional(),
   guide: guideDefinitionSchema.optional(),
-}).superRefine((scenario, ctx) => {
-  for (const issue of roleDeclarationIssues(scenario.roles, scenario.rolePresets, scenario.sides, 'complete')) {
+}).superRefine((scene, ctx) => {
+  for (const issue of roleDeclarationIssues(scene.roles, scene.rolePresets, scene.sides, 'complete')) {
     ctx.addIssue({ code: 'custom', path: [...issue.path], message: issue.message, ...issueParams(issue) })
   }
-  if (scenario.sides !== undefined) {
-    for (const issue of sidedScenarioIssues(scenario.sides, scenario.initialObjects, scenario.timeline)) {
+  if (scene.sides !== undefined) {
+    for (const issue of sidedSceneIssues(scene.sides, scene.initialObjects, scene.timeline)) {
       ctx.addIssue({ code: 'custom', path: [...issue.path], message: issue.message, ...issueParams(issue) })
     }
   }
-  const objectIds = new Set(scenario.initialObjects.map(object => object.id))
-  if (scenario.guide !== undefined) {
-    for (const issue of guideReferenceIssues(scenario.guide, objectIds, new Set(scenario.roles?.map(role => role.id) ?? []))) {
+  const objectIds = new Set(scene.initialObjects.map(object => object.id))
+  if (scene.guide !== undefined) {
+    for (const issue of guideReferenceIssues(scene.guide, objectIds, new Set(scene.roles?.map(role => role.id) ?? []))) {
       ctx.addIssue({ code: 'custom', path: ['guide', ...issue.path], message: issue.message })
     }
-    if (scenario.sides !== undefined && scenario.roles !== undefined) {
-      const declaration = { roles: scenario.roles, presets: scenario.rolePresets ?? [], sides: scenario.sides }
-      const objects = new Map(scenario.initialObjects.map(object => [String(object.id), object]))
-      scenario.guide.steps.forEach((step, index) => {
+    if (scene.sides !== undefined && scene.roles !== undefined) {
+      const declaration = { roles: scene.roles, presets: scene.rolePresets ?? [], sides: scene.sides }
+      const objects = new Map(scene.initialObjects.map(object => [String(object.id), object]))
+      scene.guide.steps.forEach((step, index) => {
         const references: string[] = step.effects.flatMap(effect => effect.target.kind === 'object' ? [effect.target.objectId] : [])
         if (step.completion.kind === 'condition' && step.completion.condition.kind !== 'clock') references.push(step.completion.condition.kind === 'object-status' ? step.completion.condition.objectId : refObjectId(step.completion.condition.ref))
         for (const reference of references) {
@@ -301,7 +301,7 @@ export const compiledScenarioSchema = z.object({
   }
   const connectionIds = new Set<string>()
   const connectedPorts = new Set<string>()
-  scenario.connections.forEach((connection, index) => {
+  scene.connections.forEach((connection, index) => {
     if (connectionIds.has(connection.id)) {
       ctx.addIssue({ code: 'custom', path: ['connections', index, 'id'], message: `duplicate electrical connection: ${connection.id}` })
     }
@@ -315,7 +315,7 @@ export const compiledScenarioSchema = z.object({
     }
   })
   const packIds = new Set<string>()
-  scenario.recording.forEach((selection, index) => {
+  scene.recording.forEach((selection, index) => {
     if (packIds.has(selection.packId)) {
       ctx.addIssue({ code: 'custom', path: ['recording', index, 'packId'], message: `duplicate recording selection for Pack: ${selection.packId}` })
     }

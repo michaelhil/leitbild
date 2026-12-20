@@ -5,8 +5,8 @@ import type { Answers, Library, Plugin, Value } from '@shared/components'
 import { z } from 'zod'
 import { guideDefinitionSchema } from '../guides/model.ts'
 import { idSchema } from '../model/ids.ts'
-import { scenarioRecordingSelectionSchema } from '../model/recording.ts'
-import { scenarioGuidanceSchema } from '../model/scenario.ts'
+import { sceneRecordingSelectionSchema } from '../model/recording.ts'
+import { sceneGuidanceSchema } from '../model/compiled-scene.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { Players } from './components.ts'
 
@@ -25,7 +25,7 @@ export interface Texts {
 /**
  * The texts as the one reader checks them (stored.ts, storedSceneSchema): a word they do not have is refused at its place,
  * and what a text holds unless it says otherwise is filled in: a guide starts paused and a step has no effects
- * (guides/model.ts), guidance can be dismissed, names no objects and has the default tone (model/scenario.ts), and a text
+ * (guides/model.ts), guidance can be dismissed, names no objects and has the default tone (model/scene.ts), and a text
  * said is the first of its event's acts. The words of a plugin's pages are that plugin's to check.
  */
 export const textsSchema = z.strictObject({
@@ -33,9 +33,9 @@ export const textsSchema = z.strictObject({
   guide: guideDefinitionSchema.optional(),
   says: z.array(z.strictObject({
     event: idSchema, at: z.number().finite().nonnegative(), label: z.string().min(1).optional(),
-    place: z.number().int().nonnegative().default(0), guidance: scenarioGuidanceSchema,
+    place: z.number().int().nonnegative().default(0), guidance: sceneGuidanceSchema,
   })).optional(),
-  records: z.record(idSchema, scenarioRecordingSelectionSchema.omit({ packId: true })).optional(),
+  records: z.record(idSchema, sceneRecordingSelectionSchema.omit({ packId: true })).optional(),
   wording: z.record(idSchema, z.unknown()).optional(),
 }) as unknown as z.ZodType<Texts>
 

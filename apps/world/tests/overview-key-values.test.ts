@@ -249,7 +249,7 @@ const publishedAlso = (declarations: Readonly<Record<string, { readonly tagId?: 
 }
 
 describe('what a display reads as measured, and what as a demand', () => {
-  // C1 plan E2 (architecture review B5): a condition outside the Plant that only a scenario sets is read as measured;
+  // C1 plan E2 (architecture review B5): a condition outside the Plant that only a scene sets is read as measured;
   // only a command is a demand. Before, every writable variable counted as a demand and none could lead.
   const atPowerOf = (plant: CompiledProcessPlant): PlantNow => {
     const runtime = createProcessPlantRuntime({ system: plant })
@@ -261,7 +261,7 @@ describe('what a display reads as measured, and what as a demand', () => {
 
   test('a published condition outside the Plant reads as measured, and a command never leads', () => {
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:measured', loopCount: 4 }))
-    // The grid's frequency is published, writable by a scenario only (a boundary).
+    // The grid's frequency is published, writable by a scene only (a boundary).
     const frequency = binding(plant, 'GRID-HZ')
     expect([frequency.writable, frequency.actuation, readsAsMeasured(frequency), isDemand(frequency)]).toEqual([true, 'boundary', true, false])
     const porv = binding(plant, 'PORV-456A')

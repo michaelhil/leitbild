@@ -37,7 +37,7 @@ import {
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { formatWeatherQuantity } from '../src/packs/weather/quantities.ts'
 import { answerWeatherQuery,weatherQueryCapabilities } from '../src/packs/weather/query.ts'
-import { createWeatherObject } from '../src/packs/weather/scenario.ts'
+import { createWeatherObject } from '../src/packs/weather/scene.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { testRuntimeConnectionConfig } from './helpers.ts'
@@ -96,7 +96,7 @@ const connect = (objects: OperationalObject[] = [], extra: Record<string, unknow
   return createLocalWeatherPackRuntimeAdapter().connect({
     ...config,
     ...extra,
-    scenario: { ...config.scenario, initialObjects: objects },
+    scene: { ...config.scene, initialObjects: objects },
   })
 }
 

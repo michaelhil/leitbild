@@ -4,7 +4,7 @@ import {
   nowIso,
   type ActorId,
   type CommandId,
-  type CompiledScenario,
+  type CompiledScene,
   type EventId,
   type ObjectId,
   type SimulationRunEvent,
@@ -13,7 +13,7 @@ import {
 import type { Link } from '@shared/components'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
 import { electricGridPackDataSchema } from '../src/packs/electric-grid/model.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
@@ -29,26 +29,26 @@ import { weatherPack } from '../src/packs/weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
-import { scenarios } from './fixtures/scenarios.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { scenes } from './fixtures/scenes.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 
 const simulationRunId = 'run:halden-four-unit-integration' as SimulationRunId
 const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
 const compile = (scene: StoredScene) => compileScene(scene, packs, { routing: createDirectRoutingAdapter() })
-const connectScenario = (scenario: CompiledScenario) => {
-  const resolved = createScenarioRuntimeResolver({ packs }).resolve(scenario)
+const connectScene = (compiled: CompiledScene) => {
+  const resolved = createSceneRuntimeResolver({ packs }).resolve(compiled)
   return createRuntimeHub([
     createLocalProcessPlantPackRuntimeAdapter(),
     createLocalElectricGridPackRuntimeAdapter(),
     createLocalWeatherPackRuntimeAdapter(),
   ]).connect({
     simulationRunId,
-    scenario: {
-      scenarioId: scenario.id,
+    scene: {
+      preparedId: compiled.id,
       runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId),
-      connections: scenario.connections,
-      world: scenario.world,
-      initialObjects: scenario.initialObjects,
+      connections: compiled.connections,
+      world: compiled.world,
+      initialObjects: compiled.initialObjects,
       runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId,
       runtimeConfig: {},
     },
@@ -64,18 +64,18 @@ describe('electrical Pack connection', () => {
       told: { ...told, records },
     })
     expect(standalone.packs).not.toContain('weather')
-    const combined = scenarios.find(candidate => candidate.id === arranged.id)!
+    const combined = scenes.find(candidate => candidate.id === arranged.id)!
     expect(combined.initialObjects.filter(object => object.packId !== 'weather')).toEqual([...standalone.initialObjects])
     expect(combined.connections).toEqual(standalone.connections)
     expect(combined.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
     expect(combined.view.rail.sections.map(section => section.categoryId)).toContain('weather')
-    const connection = await connectScenario(standalone)
+    const connection = await connectScene(standalone)
     try {
       const result = await connection.invokeQuery({ capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: unknown[] }
       expect(result.plants).toHaveLength(4)
     } finally { await connection.close() }
   })
-  test('rejects unresolved and multiply connected electrical ports at Scenario compilation', async () => {
+  test('rejects unresolved and multiply connected electrical ports at scene compilation', async () => {
     const source = builtinScene('halden-normal-operation'), [[first, one], [, two]] = Object.entries(source.arranged.connections!) as [[string, Link], [string, Link]]
     const joined = (connections: Readonly<Record<string, Link>>) => compile({ ...source, arranged: { ...source.arranged, connections: { ...source.arranged.connections, ...connections } } })
     // A port its thing does not have is a fault of the scene (packages/components, faults), refused before anything is
@@ -95,7 +95,7 @@ describe('electrical Pack connection', () => {
     await expect(joined({ extra: { ...two, b: one.b } }))
       .rejects.toThrow('electrical port is connected more than once: grid:halden-four-unit:unit-1-420kv')
     // The Grid runtime refuses the same pair if it is ever handed one, instead of keeping the last.
-    const halden = scenarios.find(candidate => candidate.id === source.arranged.id)!
+    const halden = scenes.find(candidate => candidate.id === source.arranged.id)!
     const gridObject = halden.initialObjects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)!
     const gridData = electricGridPackDataSchema.parse(gridObject.packData)
     const gridDefinition = compileGridDefinition({ id: gridObject.id, model: gridData.model, operatingPoint: gridData.operatingPoint, automation: gridData.automation })
@@ -108,9 +108,9 @@ describe('electrical Pack connection', () => {
   })
 
   test('couples four independent Plants to Grid supply without duplicate generators', async () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')
-    if (!scenario) throw new Error('missing Halden four-unit scenario')
-    const connection = await connectScenario(scenario)
+    const compiled = scenes.find(candidate => candidate.id === 'halden-normal-operation')
+    if (!compiled) throw new Error('missing Halden four-unit scene')
+    const connection = await connectScene(compiled)
     let sequence = 0
     let committed = Promise.resolve()
     const unsubscribe = connection.subscribe(emission => {
@@ -194,7 +194,7 @@ describe('electrical Pack connection', () => {
       expect(electricalPortFromObject(plantAfter, 'grid-420kv')!.state!.activePowerMw!).toBeLessThanOrEqual(0.05 * plantPortBefore!.state!.activePowerMw!)
       // The Grid advances on the Run's simulation clock only: a connected Plant's committed port
       // update, whatever time its envelope carries, never moves it to the wall clock's date and hour.
-      const simulationSecondsAfter = (Date.parse((summaryAfter as { projection: { updatedAt: string } }).projection.updatedAt) - Date.parse(scenario.world.startsAt)) / 1_000
+      const simulationSecondsAfter = (Date.parse((summaryAfter as { projection: { updatedAt: string } }).projection.updatedAt) - Date.parse(compiled.world.startsAt)) / 1_000
       expect(simulationSecondsAfter).toBeGreaterThanOrEqual(0)
       expect(simulationSecondsAfter).toBeLessThan(120)
     } finally {
@@ -203,13 +203,13 @@ describe('electrical Pack connection', () => {
     }
   }, 120_000)
 
-  // Skipped until DQ1 removes the v2 winter overloads: with branch protection the Halden scenario
+  // Skipped until DQ1 removes the v2 winter overloads: with branch protection the Halden scene
   // starts in a cascade (27 branches above rating at the starting dispatch), so the ±0.1 Hz start
   // and the contained unit trip cannot be observed in the combined runtime yet.
   test('isolating the Halden switchyard takes offsite power from the Plants, and reclosing returns it through the ports', async () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')
-    if (!scenario) throw new Error('missing Halden four-unit scenario')
-    const connection = await connectScenario(scenario)
+    const compiled = scenes.find(candidate => candidate.id === 'halden-normal-operation')
+    if (!compiled) throw new Error('missing Halden four-unit scene')
+    const connection = await connectScene(compiled)
     let sequence = 0
     let committed = Promise.resolve()
     const unsubscribe = connection.subscribe(emission => {
@@ -268,9 +268,9 @@ describe('electrical Pack connection', () => {
   }, 120_000)
 
   test('removes a Plant runtime and its Grid exchange immediately on committed deletion', async () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')
-    if (!scenario) throw new Error('missing Halden four-unit scenario')
-    const connection = await connectScenario(scenario)
+    const compiled = scenes.find(candidate => candidate.id === 'halden-normal-operation')
+    if (!compiled) throw new Error('missing Halden four-unit scene')
+    const connection = await connectScene(compiled)
     try {
       const before = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',

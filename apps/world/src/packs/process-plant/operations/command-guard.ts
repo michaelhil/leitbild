@@ -24,12 +24,12 @@ import { demandSpanOf, demandStepOf, type DemandSpan } from './demand-span.ts'
 // - AI agents use the same validated commands as people by default. An
 //   authored propose policy requires a person's review, except while the AI
 //   drives the Plant's procedure. It never changes the actual command actor.
-// - A fault the scenario injects and a condition outside the Plant are the
+// - A fault the scene injects and a condition outside the Plant are the
 //   instructor's: people inject them through instructor actions, the
-//   Scenario timeline writes them directly, and neither a person's nor an AI
+//   Scene timeline writes them directly, and neither a person's nor an AI
 //   agent's control write or ramp reaches them (plan-final S1, QA-3: by the
 //   caller's origin, so the shared validator, the probe's instructor actions
-//   and scenario timelines are unaffected).
+//   and scene timelines are unaffected).
 // - A protection actuation writes its effects once, on entering, and never
 //   again while it stands: a person's or an agent's command against it (an
 //   SI pump stopped after SI started it, an MSIV reopened that steam line
@@ -66,15 +66,15 @@ export const aiProposeOnlyRefusal = (kind: string, context: PackCommandContext, 
     return 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure Run on it'
   }
   return kind === processPlantActionInvokeCommandKind
-    ? 'An instructor action is a person\'s or the Scenario\'s: driving a procedure Run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers'
+    ? 'An instructor action is a person\'s or the scene\'s: driving a procedure Run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers'
     : null
 }
 
 /** Why this origin may not write the variable directly; null where it may. A command with no origin (no Run issued it) is no instructor's. */
 export const instructorOnlyRefusal = (binding: ProcessSignalBinding, origin: CommandOrigin | undefined): string | null => {
   if (binding.actuation === 'command' || origin === 'system') return null
-  const what = binding.actuation === 'faultInjection' ? 'a fault the scenario injects' : 'a condition outside the Plant'
-  return `${binding.tagId ?? binding.path} is ${what}: only instructor actions and the Scenario set it`
+  const what = binding.actuation === 'faultInjection' ? 'a fault the scene injects' : 'a condition outside the Plant'
+  return `${binding.tagId ?? binding.path} is ${what}: only instructor actions and the scene set it`
 }
 
 // Whether a write demands its equipment on (started, opened, closed in): true, or above zero.

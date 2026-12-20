@@ -2,11 +2,11 @@ import { fieldworkInspectionReferences } from './inspection.ts'
 import type { WorldPack } from '../../core/packs/protocol.ts'
 import { fieldworkGuidance } from './capabilities.ts'
 import { fieldworkConfigSchema } from './config-validation.ts'
-import { fieldworkScenarioRoles } from './groups.ts'
+import { fieldworkSceneRoles } from './groups.ts'
 import { fieldworkAnswers, fieldworkConditions, fieldworkPlays } from './form-answers.ts'
 import { dispatchLibraryRoot } from './library.ts'
-import { validateFieldworkScenarioConfig } from './scenario-config.ts'
-import { fieldworkScenarioSupport } from './scenario.ts'
+import { validateFieldworkSceneConfig } from './scene-config.ts'
+import { fieldworkSceneSupport } from './scene.ts'
 import { fieldworkPackView } from './ui-pack.ts'
 
 /**
@@ -17,7 +17,7 @@ import { fieldworkPackView } from './ui-pack.ts'
  * carries its side, or `public` for a public type; its queries and refusals
  * answer within the viewer core stamps; a public object holds counts only;
  * a command id stays on objects its caller's view holds; and it emits no
- * realtime messages. In a Scenario with sides each declared group becomes
+ * realtime messages. In a scene with sides each declared group becomes
  * an operator role (`groups.ts`); without sides a Run is open.
  *
  * One link to another Pack, through what that Pack publishes: with the
@@ -27,7 +27,7 @@ import { fieldworkPackView } from './ui-pack.ts'
 export const fieldworkPack: WorldPack = {
   inspectionReferences: fieldworkInspectionReferences,
   ...fieldworkPackView,
-  scenarioConfigSchema: fieldworkConfigSchema,
+  sceneConfigSchema: fieldworkConfigSchema,
   components: [dispatchLibraryRoot],
   // Its units are things of the dispatch library's base, its calls, groups and kinds of load things of those components.
   plays: fieldworkPlays,
@@ -40,7 +40,7 @@ export const fieldworkPack: WorldPack = {
   },
   knowledge: { wikiRefs: [{ name: 'Fieldwork knowledge', url: '/wiki?path=world%2Fpacks%2Ffieldwork%2Findex.md' }], guidance: fieldworkGuidance },
   roleAware: true,
-  validateScenarioConfig: validateFieldworkScenarioConfig,
-  scenarioRoles: fieldworkScenarioRoles,
-  scenario: fieldworkScenarioSupport,
+  validateSceneConfig: validateFieldworkSceneConfig,
+  sceneRoles: fieldworkSceneRoles,
+  scene: fieldworkSceneSupport,
 }

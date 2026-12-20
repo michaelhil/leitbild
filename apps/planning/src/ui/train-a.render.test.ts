@@ -20,7 +20,7 @@ const labelsOf = (model: PlanModel): readonly string[] => [
   ...model.inputs.resources.flatMap(item => [item.label, item.words ?? '', item.source.note ?? '']), ...model.inputs.calendars.map(item => item.label),
   ...model.inputs.equipment.map(item => item.label), ...model.inputs.groups.map(item => item.label), ...model.inputs.purchases.map(item => item.label),
   ...model.inputs.methods.flatMap(method => [method.label, ...method.options.map(option => option.label)]),
-  ...model.inputs.rules.flatMap(rule => [rule.words, rule.source.note ?? '']), model.inputs.settings.title, model.inputs.settings.purpose ?? '', model.inputs.settings.scenario?.title ?? '',
+  ...model.inputs.rules.flatMap(rule => [rule.words, rule.source.note ?? '']), model.inputs.settings.title, model.inputs.settings.purpose ?? '', model.inputs.settings.prepared?.title ?? '',
 ]
 const views: readonly PlanView[] = ['schedule', 'add', 'equipment', 'crews', 'rules', 'options']
 /** The cooling chain's limit and guideline in hours and the cost step, read from the fixture's rule and goals. */
@@ -37,7 +37,7 @@ describe('Train A on the plan screen', () => {
     const model = modelOf(trainAInputs())
     const text = screen(model)
     const attention = text.indexOf('Needs your attention')
-    const card = text.indexOf(`Start the “${model.inputs.settings.scenario!.title}” simulation in World, then link it here.`)
+    const card = text.indexOf(`Start the “${model.inputs.settings.prepared!.title}” simulation in World, then link it here.`)
     expect(card).toBeGreaterThan(attention)
     expect(text.slice(attention, card)).not.toContain('Generate makes')
     expect(text).toContain('it never starts, pauses or changes a simulation')

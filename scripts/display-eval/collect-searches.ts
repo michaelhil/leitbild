@@ -51,7 +51,7 @@ for (const row of rows) {
   }
   const composed = (recorded.composes ?? []).filter((record: any) => record.result?.success === true)
     .flatMap((record: any) => ((record.input?.panels ?? []) as ReadonlyArray<any>).flatMap(panel => (panel.signals ?? []).map((signal: { ref: string }) => signal.ref)))
-  turns.push({ scenario: row.id, searches, composed: [...new Set(composed)] })
+  turns.push({ case: row.id, searches, composed: [...new Set(composed)] })
 }
 await Bun.write(join(directory, `${stage}-searches.json`), JSON.stringify(turns, null, 1))
 console.log(JSON.stringify({ turns: turns.length, searches: turns.reduce((sum, turn) => sum + turn.searches.length, 0) }))

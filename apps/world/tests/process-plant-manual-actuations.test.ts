@@ -74,7 +74,7 @@ describe('a manual protective pushbutton', () => {
     expect(plantRun.fired('reactor-manual-trip')).toBe(1)
   }, PLANT_HANG_GUARD_MS)
 
-  test('the turbine-trip scenario action presses the manual turbine trip: TURB TRIP first out is manual, RX TRIP first out the reactor trip on turbine trip', () => {
+  test('the turbine-trip scene action presses the manual turbine trip: TURB TRIP first out is manual, RX TRIP first out the reactor trip on turbine trip', () => {
     const commands = commandsForProcessPlantAction({ actionId: 'turbine-trip', parameters: {}, graph: plant.graph })
     expect(commands).toEqual([{ path: 'manualTurbineTrip.pushbutton', value: true }] as never)
     const plantRun = atPower(1_000)

@@ -1,6 +1,6 @@
 [
   {
-    "scenarioId": "halden-normal-operation",
+    "preparedId": "halden-normal-operation",
     "summary": "Explore four simulated nuclear units with an orientation guide; inspect live displays and try the Assistant before adding faults yourself.",
     "tags": [
       "Plant + grid",
@@ -8,7 +8,7 @@
     ]
   },
   {
-    "scenarioId": "nordic-frequency-event",
+    "preparedId": "nordic-frequency-event",
     "summary": "Norway's largest hydropower station trips on a winter morning; watch inertia and the reserves stop the frequency fall and bring it back to 50 Hz.",
     "tags": [
       "Power grid",
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "scenarioId": "supply-run",
+    "preparedId": "supply-run",
     "summary": "Keep kitchens, shelters, a clinic and a pumping station in fictional Halden supplied with trucks of different sizes from two depots.",
     "tags": [
       "Logistics",
@@ -24,7 +24,7 @@
     ]
   },
   {
-    "scenarioId": "halden-cold-leg-recirculation",
+    "preparedId": "halden-cold-leg-recirculation",
     "summary": "Transfer the PWR’s ECCS source from RWST to the sump through cooled RHR and same-train SI piggyback paths, with actual cold-leg delivery and a continuing-duty handoff.",
     "tags": [
       "Nuclear plant",

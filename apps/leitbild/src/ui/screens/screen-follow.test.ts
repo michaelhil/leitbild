@@ -4,8 +4,8 @@ import { assign, MAP_SCREEN_CONTENT, type ScreenContent, type ScreenSetup, type 
 
 const here = '0b4b9a52-2f7e-4c1a-9d3e-000000000001'
 const there = '0b4b9a52-2f7e-4c1a-9d3e-000000000002'
-const nuclear = 'world:world.scenario:halden'
-const grid = 'world:world.scenario:grid'
+const nuclear = 'world:world.prepared-scene:halden'
+const grid = 'world:world.prepared-scene:grid'
 const wholePage: ScreenContent = { kind: 'run' }
 const dashboard: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:dashboard', title: 'Dashboard' }
 const unitOne: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:unit-1', title: 'Unit 1 overview' }
@@ -83,7 +83,7 @@ describe('what a screen window shows', () => {
       .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?screen=E` })
   })
 
-  test('a screen with nothing assigned for the scenario is Standby and joins no Run', () => {
+  test('a screen with nothing assigned for the scene is Standby and joins no Run', () => {
     for (const trigger of ['load', 'storage'] as const) {
       expect(shows({ screenId: 'E', trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: nuclear } })
       expect(shows({ setup: stored(assign(fourScreens, nuclear, 'B', null)), trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: nuclear } })
@@ -99,7 +99,7 @@ describe('what a screen window shows', () => {
       // The whole page and the map alone are different things to show: an address of one does not stand for the other.
       expect(shows({ setup: withMap, address: { world: 'run-2', surface: null, planning: null }, trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: 'map:run', definition: nuclear })
       expect(shows({ setup: withMap, screenId: 'D', address: { world: 'run-2', surface: 'map:run', planning: null }, trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: null, definition: nuclear })
-      // It names no object, so a scenario that was never set up starts with it.
+      // It names no object, so a scene that was never set up starts with it.
       expect(shows({ setup: withMap, target: target({ runId: 'run-9', definition: grid }), trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: 'map:run', definition: grid })
     }
     expect(shows({ setup: withMap, target: target({ workspaceId: there }), trigger: 'storage' }))
@@ -108,19 +108,19 @@ describe('what a screen window shows', () => {
       .toBe(`/workspaces/${here}?world=run-2&surface=map%3Arun&screen=B`)
   })
 
-  test('a scenario with no assignment of its own carries over only the map, the whole Run page and the Run dashboard', () => {
-    const newScenario = target({ runId: 'run-9', definition: grid })
+  test('a scene with no assignment of its own carries over only the map, the whole Run page and the Run dashboard', () => {
+    const newScene = target({ runId: 'run-9', definition: grid })
     for (const trigger of ['load', 'storage'] as const) {
-      expect(shows({ screenId: 'D', target: newScenario, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
-      expect(shows({ screenId: 'C', target: newScenario, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:dashboard', definition: grid })
-      expect(shows({ screenId: 'A', target: newScenario, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
-      expect(shows({ screenId: 'B', target: newScenario, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
+      expect(shows({ screenId: 'D', target: newScene, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
+      expect(shows({ screenId: 'C', target: newScene, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:dashboard', definition: grid })
+      expect(shows({ screenId: 'A', target: newScene, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
+      expect(shows({ screenId: 'B', target: newScene, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
     }
-    // Once something is placed for it, the scenario has its own assignment.
+    // Once something is placed for it, the scene has its own assignment.
     const placed = stored(assign(fourScreens, grid, 'B', unitOne))
-    expect(shows({ screenId: 'B', target: newScenario, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:unit-1', definition: grid })
-    expect(shows({ screenId: 'A', target: newScenario, setup: placed })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
-    expect(shows({ screenId: 'D', target: newScenario, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
+    expect(shows({ screenId: 'B', target: newScene, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:unit-1', definition: grid })
+    expect(shows({ screenId: 'A', target: newScene, setup: placed })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
+    expect(shows({ screenId: 'D', target: newScene, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
   })
 
   test('an unreadable target or setup is said on the screen, in either Workspace', () => {
@@ -167,21 +167,21 @@ describe('the address of what a screen window shows', () => {
 })
 
 describe('Standby says why', () => {
-  const scenario = (definition: string): string => definition === nuclear ? 'Halden offsite power' : 'this scenario'
+  const scene = (definition: string): string => definition === nuclear ? 'Halden offsite power' : 'this scene'
 
   test('each reason has its sentence, and only another Workspace has a link', () => {
-    expect(standbyText({ kind: 'unassigned', definition: nuclear }, scenario)).toEqual({ why: 'Nothing assigned for Halden offsite power', link: null })
-    expect(standbyText({ kind: 'run-gone' }, scenario)).toEqual({ why: 'Its Run no longer exists', link: null })
-    expect(standbyText({ kind: 'no-run' }, scenario)).toEqual({ why: 'Nothing to show: this address names no Run', link: null })
-    expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: null }, scenario)).toEqual({
+    expect(standbyText({ kind: 'unassigned', definition: nuclear }, scene)).toEqual({ why: 'Nothing assigned for Halden offsite power', link: null })
+    expect(standbyText({ kind: 'run-gone' }, scene)).toEqual({ why: 'Its Run no longer exists', link: null })
+    expect(standbyText({ kind: 'no-run' }, scene)).toEqual({ why: 'Nothing to show: this address names no Run', link: null })
+    expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: null }, scene)).toEqual({
       why: 'The screens now show a Run in another Workspace',
       link: { href: `/workspaces/${there}?screen=B`, label: 'Open it on this screen' },
     })
-    expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: 'This Workspace no longer exists.' }, scenario).why)
+    expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: 'This Workspace no longer exists.' }, scene).why)
       .toBe('The screens now show a Run in another Workspace. This window could not go there by itself: This Workspace no longer exists.')
-    expect(standbyText({ kind: 'unreadable', what: 'setup', detail: 'it is not JSON' }, scenario).why)
+    expect(standbyText({ kind: 'unreadable', what: 'setup', detail: 'it is not JSON' }, scene).why)
       .toBe('This browser\'s stored screen setup cannot be read (it is not JSON). Open Screens… in the main window to reset it.')
-    expect(standbyText({ kind: 'unreadable', what: 'target', detail: 'it is not JSON' }, scenario).why)
+    expect(standbyText({ kind: 'unreadable', what: 'target', detail: 'it is not JSON' }, scene).why)
       .toBe('This browser\'s stored record of what the screens show cannot be read (it is not JSON). Open Screens… in the main window to reset it.')
   })
 })

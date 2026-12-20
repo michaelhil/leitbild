@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ScenarioRole } from '../../core/model/index.ts'
+import type { SceneRole } from '../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { fieldworkCommandIds as ids } from './capabilities.ts'
 import { prepareCommand, type CommandContext } from './commands.ts'
@@ -20,7 +20,7 @@ const groupConfig = configOf(engineSceneWith(
 ))
 
 /** The roles of a sided Run: the groups' roles, an operator role that is no group's, and a controller. */
-const declared: ReadonlyArray<ScenarioRole> = [
+const declared: ReadonlyArray<SceneRole> = [
   { id: 'group:ground', label: 'Ground lead', class: 'operator', sees: ['north'] },
   { id: 'group:air', label: 'Air lead', class: 'operator', sees: ['north'] },
   { id: 'watch', label: 'Watch', class: 'operator', sees: ['north'] },

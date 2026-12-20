@@ -1,7 +1,7 @@
 import { describe,expect,test } from 'bun:test'
 import {
   agentContextViewSchema,
-  compiledScenarioSchema,
+  compiledSceneSchema,
   confirmedFact,
   geoPointFromLonLat,
   nowIso,
@@ -10,15 +10,15 @@ import {
   type ObjectId,
 } from '../src/core/model/index.ts'
 import { fixturePackId } from './fixtures/fixture-pack.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
 const fixtureObjects = () =>
-  structuredClone(responseScenario.initialObjects.filter(object => object.packId === fixturePackId))
+  structuredClone(responseScene.initialObjects.filter(object => object.packId === fixturePackId))
 
 const unitWithContext = () => {
   const at = nowIso()
   const unit = fixtureObjects().find(object => object.kind === 'mobile_entity')
-  if (!unit) throw new Error('scenario missing unit')
+  if (!unit) throw new Error('scene missing unit')
 
   return {
     ...unit,
@@ -57,7 +57,7 @@ const unitWithContext = () => {
   }
 }
 
-describe('object context, scenario, and mission model', () => {
+describe('object context, scene, and mission model', () => {
   test('OperationalObject accepts valid perspective-bearing context', () => {
     const parsed = operationalObjectSchema.parse(unitWithContext())
 
@@ -122,10 +122,10 @@ describe('object context, scenario, and mission model', () => {
     })).toThrow()
   })
 
-  test('CompiledScenario keeps object context with the object it describes', () => {
+  test('CompiledScene keeps object context with the object it describes', () => {
     const object = unitWithContext()
-    const parsed = compiledScenarioSchema.parse({
-      id: 'scenario:oslo-context-basic',
+    const parsed = compiledSceneSchema.parse({
+      id: 'scene:oslo-context-basic',
       schemaVersion: 1,
       title: 'Oslo context basic',
       packs: [fixturePackId],

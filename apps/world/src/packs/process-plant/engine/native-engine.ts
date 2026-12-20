@@ -139,7 +139,7 @@ export const connectNativeProcessPlantEngine = async (config: {
   readonly plant: CompiledProcessPlant
   readonly tagMap: Ld01TagMap
   readonly load: Ld01UnitLoadRequest
-  /** The Grid exchange interval (s); null for a Plant no Scenario connection joins to a Grid. */
+  /** The Grid exchange interval (s); null for a Plant no scene connection joins to a Grid. */
   readonly gridExchangeS: number | null
   readonly artifactSha256: string
   /** argv of the child: the artifact's binary (tests: a protocol double). */

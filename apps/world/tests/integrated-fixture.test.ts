@@ -9,8 +9,8 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
@@ -19,7 +19,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // The integrated all-pack evaluation fixture (plan v3.1 §6, V14): every World pack but situation-monitor in one Halden
-// Run, for the Run context (T08), the replay (T09) and the cross-pack worry scenarios. It lives beside the tests and is
+// Run, for the Run context (T08), the replay (T09) and the cross-pack worry scenes. It lives beside the tests and is
 // never in the product catalog; the display probe saves it in its own Workspace (scripts/display-eval, fixture:<name>).
 
 const routing = createDirectRoutingAdapter()
@@ -37,14 +37,14 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   preparedScenes: [...builtinScenes, fixture],
   compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   runtimeAdapters: assembly.runtimeAdapters,
-  scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+  sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
 })
 
 // Each object's identity, lifecycle and status: what a restored Run must give back unchanged.
 const states = (objects: ReadonlyArray<any>) => objects.map(object => `${object.id} ${object.lifecycle} ${object.operational?.status ?? '-'}`).sort()
 
 describe('the integrated all-pack fixture', () => {
-  test('is no product Scenario, holds four packs in open mode, plays two simulated minutes with its source cues and restores', async () => {
+  test('is no product scene, holds four packs in open mode, plays two simulated minutes with its source cues and restores', async () => {
     const fixture = testScene('integrated-all-packs')
     expect(builtinScenes.some(scene => scene.arranged.id === fixture.arranged.id)).toBe(false)
     // Fieldwork runs in open mode: the fixture declares no roles, so the Assistant is not refused.
@@ -54,9 +54,9 @@ describe('the integrated all-pack fixture', () => {
     const workspaceId = newWorkspaceId()
     const first = registryOn(dataDir, workspaceId, fixture)
     cleanups.push(async () => { await first.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const run = await first.create({ scenarioId: fixture.arranged.id })
+    const run = await first.create({ preparedId: fixture.arranged.id })
     await run.setClock({ paused: true })
-    expect([...first.loadedCompiledScenario(run.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
+    expect([...first.loadedCompiledScene(run.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
     const packsPresent = new Set(run.snapshot().objects.map(object => String(object.packId)))
     expect([...packsPresent].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
     // No live pack (situation-monitor is left out), so the Run fast-forwards: plan §6's realtime budget came from it (architecture E15).
@@ -67,9 +67,9 @@ describe('the integrated all-pack fixture', () => {
     const played = run.snapshot()
     expect(Date.parse(played.clock!.currentTime)).toBeGreaterThanOrEqual(startedAt + 120_000)
     // Every cue due in the two minutes started: the supply run's. The fixture adds none:
-    // each evaluation scenario declares its own disturbances as setup steps.
+    // each evaluation scene declares its own disturbances as setup steps.
     const due = Object.entries(fixture.arranged.events!).filter(([, event]) => event.at <= 120).map(([id]) => id).sort()
-    const started = run.events().flatMap(event => event.type === 'scenario.cue.started' ? [event.cueId] : []).sort()
+    const started = run.events().flatMap(event => event.type === 'scene.cue.started' ? [event.cueId] : []).sort()
     expect(started).toEqual(due)
     expect(due).toEqual(expect.arrayContaining(['second-truck']))
     const savedObjects = states(played.objects)

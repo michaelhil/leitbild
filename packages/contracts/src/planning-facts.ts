@@ -6,7 +6,7 @@ export const planningLocatorSchema = z.string().min(3).max(512)
   .regex(/^[a-z][a-z0-9-]*\//, 'A locator starts with its owning Pack id and a slash')
 
 /**
- * How a value is known. design: a declared model or type value. configured: set by the Scenario or an
+ * How a value is known. design: a declared model or type value. configured: set by the scene or an
  * operator and changeable during a Run (Fieldwork typed properties). observed: a reading at `at`.
  * owner-estimate: the owning Pack's prediction.
  */

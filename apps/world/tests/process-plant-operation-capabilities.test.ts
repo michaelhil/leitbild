@@ -17,8 +17,8 @@ import type { ListedItem } from '../src/packs/process-plant/operations/instance-
 import type { ProcessPlantControlProposeResult } from '../src/packs/process-plant/capabilities.ts'
 import type { ProcessPlantProposal, ProposalReview } from '../src/packs/process-plant/operations/proposals.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
-import { scenarios } from './fixtures/scenarios.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { scenes } from './fixtures/scenes.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -35,12 +35,12 @@ const withRun = async (body: (run: SimulationRunRuntime, plantId: string) => Pro
   const registry = createSimulationRunRegistry({
     dataDir,
     workspaceId: newWorkspaceId(),
-    ...testScenarioAuthoring(),
+    ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
-    const run = await registry.create({ scenarioId: 'test-plant' })
+    const run = await registry.create({ preparedId: 'test-plant' })
     await run.setClock({ paused: true })
     await body(run, run.snapshot().objects.find(object => object.packId === 'process-plant')!.id)
   } finally {
@@ -104,7 +104,7 @@ describe('an AI agent proposes, a person approves', () => {
         .toMatchObject({ ok: false, reason: 'Not offered to operators: An RCP start needs seal injection and oil lift, which the model does not have: not started from the display' })
       const fault = await command(run, agent, 'world.process-plant.control.propose', { ...shutBlockValve(plantId), tagId: undefined, path: 'pressurizer.reliefValveFailureActive', value: false })
       expect(fault.ok).toBe(false)
-      if (!fault.ok) expect(fault.reason).toContain('is a fault the scenario injects')
+      if (!fault.ok) expect(fault.reason).toContain('is a fault the scene injects')
       expect((await command(run, agent, 'world.process-plant.control.propose', { ...shutBlockValve(plantId), evidence: ['NO-SUCH-TAG'] })).ok).toBe(false)
       expect(await proposals(run, plantId)).toEqual([])
     })
@@ -266,15 +266,15 @@ describe('an actuation reset', () => {
 })
 
 describe('a pending proposal across a restore', () => {
-  const builtIn = scenarios.find(scenario => scenario.id === 'test-plant')!
+  const builtIn = scenes.find(scene => scene.id === 'test-plant')!
   const plant = builtIn.initialObjects.find(object => object.packId === 'process-plant')!
-  const scenario = { scenarioId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [plant], runtimeConfig: {} }
+  const scene = { preparedId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [plant], runtimeConfig: {} }
   const clockAt = (currentTime: string): SimulationClock => createSimulationClock({ currentTime: currentTime as IsoTimestamp, updatedAt: '2026-01-01T09:00:00.000Z' as IsoTimestamp, paused: true })
 
   test('restores pending and lapses at its plant time once its minute of wall time has passed', async () => {
     let state: unknown | null = null
     const store: PackRuntimeStateStore = { load: async () => state, save: async next => { state = structuredClone(next) } }
-    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId: 'run:proposal-restore' as SimulationRunId, scenario, runtimeStateStore: store, runClock: clockAt(builtIn.world.startsAt) })
+    const first = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId: 'run:proposal-restore' as SimulationRunId, scene, runtimeStateStore: store, runClock: clockAt(builtIn.world.startsAt) })
     try {
       const proposed = await first.sendCommand({
         id: 'command:proposal-restore' as CommandId,
@@ -295,7 +295,7 @@ describe('a pending proposal across a restore', () => {
     expect(book.map(proposal => proposal.status)).toEqual(['pending'])
     state = { ...saved, plants: saved.plants.map(entry => ({ ...entry, operations: { ...entry.operations!, proposals: book.map(proposal => ({ ...proposal, proposedAtWallMs: 0 })) } })) }
     const clock = clockAt(builtIn.world.startsAt)
-    const restored: PackRuntimeConnection = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId: 'run:proposal-restore' as SimulationRunId, scenario, runtimeStateStore: store, runClock: clock })
+    const restored: PackRuntimeConnection = await createLocalProcessPlantPackRuntimeAdapter().connect({ simulationRunId: 'run:proposal-restore' as SimulationRunId, scene, runtimeStateStore: store, runClock: clock })
     const emitted: string[] = []
     restored.subscribe((emission: PackRuntimeEmission) => {
       if (emission.type === 'event.emission') for (const event of emission.events) if (event.type === 'interaction.signal') emitted.push(event.signal.type)

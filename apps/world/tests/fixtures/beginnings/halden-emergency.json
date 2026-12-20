@@ -63,7 +63,6 @@
             "medical"
           ],
           "public": false,
-          "properties": [],
           "mobility-mode": "road",
           "speed-factor": 1,
           "mobilize-time": 3,
@@ -79,7 +78,8 @@
           ],
           "deliver-rule": "nearest-accepting",
           "return-after-idle": 60,
-          "described-by": "emergency-ambulance"
+          "described-by": "emergency-ambulance",
+          "properties": []
         },
         {
           "id": "halden-patrol-car",
@@ -89,7 +89,6 @@
             "police"
           ],
           "public": false,
-          "properties": [],
           "mobility-mode": "road",
           "speed-factor": 1,
           "mobilize-time": 3,
@@ -97,7 +96,8 @@
             "policing"
           ],
           "on-scene-time": 300,
-          "return-after-idle": 60
+          "return-after-idle": 60,
+          "properties": []
         },
         {
           "id": "halden-fire-engine",
@@ -107,6 +107,14 @@
             "fire"
           ],
           "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 0.8,
+          "mobilize-time": 3,
+          "provides": [
+            "fire-suppression"
+          ],
+          "on-scene-time": 480,
+          "return-after-idle": 60,
           "properties": [
             {
               "id": "waterL",
@@ -118,15 +126,7 @@
               "max": 10000,
               "default": 3000
             }
-          ],
-          "mobility-mode": "road",
-          "speed-factor": 0.8,
-          "mobilize-time": 3,
-          "provides": [
-            "fire-suppression"
-          ],
-          "on-scene-time": 480,
-          "return-after-idle": 60
+          ]
         },
         {
           "id": "clinic",
@@ -134,7 +134,6 @@
           "icon": "hospital",
           "tags": [],
           "public": true,
-          "properties": [],
           "accepts": [
             "acute",
             "urgent",
@@ -142,7 +141,8 @@
           ],
           "slots": 2,
           "handover-time": 180,
-          "accepting": true
+          "accepting": true,
+          "properties": []
         },
         {
           "id": "triage-post",
@@ -150,14 +150,14 @@
           "icon": "house-plus",
           "tags": [],
           "public": true,
-          "properties": [],
           "accepts": [
             "urgent",
             "routine"
           ],
           "slots": 2,
           "handover-time": 120,
-          "accepting": true
+          "accepting": true,
+          "properties": []
         },
         {
           "id": "air-ambulance",
@@ -167,7 +167,6 @@
             "medical"
           ],
           "public": false,
-          "properties": [],
           "mobility-mode": "direct",
           "speed": 60,
           "mobilize-time": 3,
@@ -182,7 +181,8 @@
             "routine"
           ],
           "deliver-rule": "nearest-accepting",
-          "return-after-idle": 60
+          "return-after-idle": 60,
+          "properties": []
         }
       ],
       "taskTemplates": [
@@ -410,7 +410,7 @@
       {
         "id": "busterud-crash",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 40
         },
         "title": "A car hits a cyclist at Busterud",
@@ -438,7 +438,7 @@
       {
         "id": "guest-harbour-fire",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 150
         },
         "title": "Kitchen fire at the guest harbour",
@@ -463,7 +463,7 @@
       {
         "id": "rodsberg-ankle",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 300
         },
         "title": "A hiker twists an ankle at Rødsberg",
@@ -492,7 +492,7 @@
       {
         "id": "fortress-chest-pain",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 300
         },
         "title": "A visitor with chest pain at the fortress",
@@ -521,7 +521,7 @@
       {
         "id": "tree-on-road",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 390
         },
         "title": "A tree falls across the road near Busterud",
@@ -546,7 +546,7 @@
       {
         "id": "torget-fight",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 450
         },
         "title": "A fight breaks out at Torget",
@@ -571,7 +571,7 @@
       {
         "id": "os-fall",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 540
         },
         "title": "An elderly man falls at Os",
@@ -600,7 +600,7 @@
       {
         "id": "harbour-car-fire",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 600
         },
         "title": "A car catches fire beside the harbour kitchen fire",
@@ -625,7 +625,7 @@
       {
         "id": "mall-shoplifter",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 750
         },
         "title": "A shoplifter held at the mall",
@@ -650,7 +650,7 @@
       {
         "id": "tosterod-grass-fire",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 810
         },
         "title": "A grass fire at Tosterød",
@@ -675,7 +675,7 @@
       {
         "id": "sauoy-cut",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 840
         },
         "title": "A cut hand at Sauøy",
@@ -704,7 +704,7 @@
       {
         "id": "tistedal-arrest",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 900
         },
         "title": "Cardiac arrest in Tistedal",
@@ -733,7 +733,7 @@
       {
         "id": "tistedal-road-crash",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1020
         },
         "title": "Two cars collide on the Tistedal road",
@@ -761,7 +761,7 @@
       {
         "id": "gimle-fever",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1140
         },
         "title": "A child with a high fever at Gimle",
@@ -789,7 +789,7 @@
       {
         "id": "loose-cows",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1230
         },
         "title": "Cows loose on the road at Torpum",
@@ -814,7 +814,7 @@
       {
         "id": "kiosk-break-in",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1320
         },
         "title": "A break-in at a kiosk",
@@ -839,7 +839,7 @@
       {
         "id": "station-allergy",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1410
         },
         "title": "An allergic reaction at the railway station",
@@ -867,7 +867,7 @@
       {
         "id": "harbour-steps-fall",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1530
         },
         "title": "A fall on the harbour steps",
@@ -896,7 +896,7 @@
       {
         "id": "allotment-shed-fire",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1650
         },
         "title": "A shed burns at the allotments",
@@ -921,7 +921,7 @@
       {
         "id": "exercise-end",
         "at": {
-          "kind": "after_scenario_start",
+          "kind": "after_scene_start",
           "seconds": 1800
         },
         "title": "Scheduled call sequence complete",
@@ -961,63 +961,63 @@
   "initialObjects": [
     [
       "site:halden-clinic",
-      "a35661caea98e81576bde032aee5aa9448ad3af79b22f1150a32aa66fdefdb7f"
+      "3d4628c6362b5ec0f452f1cd7dc0aeb351c7f291db9c1fcaf01ecdf020bfce75"
     ],
     [
       "site:remmen-triage",
-      "d7409fb6ab3d1a811515e08d552376f5d5badd2e3eb98dd2a5a4db55806b3604"
+      "e3933f393c9328d6fbecc712f32fec9fe12447c72e3b73de3bf221e933cd3948"
     ],
     [
       "unit:amb-1",
-      "040d9b3d35299e4a5062038a182d642f929d127b04f79a5b0fb8f53137f085d8"
+      "b66b113cc42da45d1bba7ec91d838d87959474438ef44dc2d6e57eb9adbb1b31"
     ],
     [
       "unit:amb-2",
-      "2585153bf5066f122b0c6ca557ffae4ea9081673c13d9daceeab1c5369c00c25"
+      "8eae3f4da24024e24711d13c8aa02a9995e27c8915eef4dbea6bfff38b6702a6"
     ],
     [
       "unit:amb-3",
-      "86044c6c8022932e3e2abccb0d2e447509b6e25a052e3c3c4da6a8dccad4471b"
+      "4582f62cd528e4ce7ea3ae6315a17abdc201ac36c5ea3ccc5ffef9c0d5f8cab8"
     ],
     [
       "unit:amb-4",
-      "8586478ccb9c7ad9752bdd0f7719d35930ce4e9c3d9ccc149528021ec654e231"
+      "2c41e322606c43f249d05f80aa6bef7513fe7353aab510f0fe00e51bc216c635"
     ],
     [
       "unit:air-1",
-      "ee48f07dee1b930d33755d32effef670ae36ef86510bef641abce181e91674d5"
+      "c35ff6a6dc11628b28e14ce26d51e3df37cb6121f1def21b9740e506ca3d3b03"
     ],
     [
       "unit:patrol-1",
-      "f6ea58551a7d1a6e009f8ae76d9faa3a3c1cfa8144779a80769af5fcfdbd0727"
+      "1ad0600751412477c506a5e876b6b3ccba8d8dcf87bd25d67a071022e5141aad"
     ],
     [
       "unit:patrol-2",
-      "e7a28a52fb2e323d8f75c98f6b4baa2efc62f0f6ab4146f7302de7c6b5f86ffe"
+      "8453bcb175996940d91ec26e4f845fe543770a3b1cde7366bd96b45474615d4d"
     ],
     [
       "unit:patrol-3",
-      "9ef9b4a5b3857bf997e25b49184b76a300f3da67d05c5f8f402d57f0fe34c8f0"
+      "68ab2abe722ac42e61a5ba608a7ddfddfdfa88d1f600d4e4084916e69fd621a5"
     ],
     [
       "unit:engine-1",
-      "973bb83ad857cf725bc94538d3dd82ca02e8e3cdd185830ba192bf3adc1ae528"
+      "4cf965d409b41379ca3a9837cd7f7f50c57873126d52a930cec22a0ee3f3c69d"
     ],
     [
       "unit:engine-2",
-      "d62ab0c9c20bf24341e0510b81c21aec524f1f283485074c66297e62864ccdd5"
+      "14d1833ded2782cab5b61f2b2281d782ffb1092acea54da69107ede475e6ad45"
     ],
     [
       "task:tistedal-fall",
-      "af6df1ee296892664c86516a02ad4bf5c4c8be907243a981d7d071f556b54f9d"
+      "613c4123bc1cd2bfa7a75a49f945254194b31d1952293ac05a9c9752a9989ba8"
     ],
     [
       "weather:halden-dispatch-shower",
-      "a76067e1c1a87a9eb9d1584b623583cdff941cd3e1ec7d3b05afe7c4fc6ea20a"
+      "a2e60331c53e8258f26e299beaf3550123f03b8805d2716f8b0c0abeb4042822"
     ],
     [
       "weather-probe:tistedal",
-      "5b980364309a0a910b40bf2b831dcbfab3b611ae950be0acbd2d444e76d67041"
+      "08997e417312870681987d7ee94d4e154054e5fe682414488dbf72408b362f31"
     ]
   ]
 }

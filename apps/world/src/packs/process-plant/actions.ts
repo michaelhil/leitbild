@@ -86,7 +86,7 @@ const componentTagged = (graph: CompiledPlantGraph, tagId: string): CompiledComp
   return graph.components[owner.componentIndex]!
 }
 
-/** A motor-driven auxiliary feedwater pump that fails to start: its command stands, it stays stopped (a fault the scenario injects). */
+/** A motor-driven auxiliary feedwater pump that fails to start: its command stands, it stays stopped (a fault the scene injects). */
 const pumpFailsToStart = (train: 'A' | 'B'): ProcessPlantActionDefinition => ({
   id: `motor-driven-afw-pump-${train.toLowerCase()}-fails-to-start`,
   title: `MD AFW ${train} fails to start`,

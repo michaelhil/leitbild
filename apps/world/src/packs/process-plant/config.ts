@@ -35,5 +35,5 @@ export const processPlantDefinitionSchema = z.object({
 }).strict()
 export type ProcessPlantDefinition = z.infer<typeof processPlantDefinitionSchema>
 
-/** Process Plants are authored as Scenario Items. Pack config is intentionally empty. */
+/** Process Plants are authored as scene Items. Pack config is intentionally empty. */
 export const processPlantPackConfigSchema = z.object({}).strict()

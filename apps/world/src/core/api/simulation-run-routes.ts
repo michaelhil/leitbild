@@ -3,10 +3,10 @@ import { playersOf } from '../scenes/components.ts'
 import { givenSceneOf, sceneDigest } from '../scenes/stored.ts'
 import { sourceDocumentPathSchema,sourceRevisionSchema,type AccessContext } from '@leitbild/contracts'
 import { z } from 'zod'
-import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,runRolesOf,simulationRunIdSchema,type CompiledScenario,type InteractionSignal,type RoleSees,type SimulationRunId } from '../model/index.ts'
+import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,runRolesOf,simulationRunIdSchema,type CompiledScene,type InteractionSignal,type RoleSees,type SimulationRunId } from '../model/index.ts'
 import type { Actor } from '../simulation-runs/actors.ts'
 import { actorForPerspective, assertControllerRole, assertHoldsRole, isRoleGateRefusal, parseRoleSetParameter, resolveRunPerspective, roleSetParameter, roleViewNotSupportedRefusal, seesOfPerspective, type RunPerspective } from '../simulation-runs/role-gates.ts'
-import { sideViewOfCompiledScenario, sideViewOfSnapshot } from '../simulation-runs/side-view.ts'
+import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../simulation-runs/side-view.ts'
 import { pageObjectsOf } from '../packs/page-objects.ts'
 import { CommandIdempotencyConflictError } from '../simulation-runs/command-idempotency.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
@@ -78,13 +78,13 @@ const runRouteView = async (req: Request, url: URL, pathname: string, registry: 
   return { perspective, sees }
 }
 
-/** The Scenario fetch serves authoring material; asked as a side view of the Scenario's roles, it is refused. */
-const assertScenarioFetchView = (url: URL, scenario: CompiledScenario): void => {
+/** The scene fetch serves authoring material; asked as a side view of the scene's roles, it is refused. */
+const assertSceneFetchView = (url: URL, compiled: CompiledScene): void => {
   const requested = parseRoleSetParameter(url.searchParams.get(roleSetParameter))
   if (requested === null) return
-  const declaration = runRolesOf(scenario)
+  const declaration = runRolesOf(compiled)
   const perspective = resolveRunPerspective(declaration, requested)
-  if (isSideView(seesOfPerspective(declaration, perspective))) throw roleViewNotSupportedRefusal('The Scenario fetch')
+  if (isSideView(seesOfPerspective(declaration, perspective))) throw roleViewNotSupportedRefusal('The scene fetch')
 }
 
 export const capabilityInvocationRequestSchema = z.object({
@@ -158,21 +158,21 @@ const buildSignal = (simulationRunId: SimulationRunId, raw: unknown, defaultActo
 }
 
 /**
- * `?scenario=declarations` asks for the Run read with the Compiled Scenario's
+ * `?scene=declarations` asks for the Run read with the Compiled scene's
  * declarations only: its initial objects are left out (an empty list). A Run
  * page works from the snapshot's objects and never reads them; they repeat
  * every object's Pack data and are half of a plant's read.
  */
-export const scenarioReadParameter = 'scenario'
-export const scenarioDeclarationsOnly = 'declarations'
+export const sceneReadParameter = 'scene'
+export const sceneDeclarationsOnly = 'declarations'
 
-const scenarioReadSchema = z.literal(scenarioDeclarationsOnly).nullable()
-const declarationsOnly = (url: URL): boolean => scenarioReadSchema.parse(url.searchParams.get(scenarioReadParameter)) !== null
+const sceneReadSchema = z.literal(sceneDeclarationsOnly).nullable()
+const declarationsOnly = (url: URL): boolean => sceneReadSchema.parse(url.searchParams.get(sceneReadParameter)) !== null
 
 /**
  * The Run read. A side view's is built key by key from the allow-list: its
- * objects by audience, the sequence and clock, redacted scenario state, and
- * the Compiled Scenario without initial objects or timeline.
+ * objects by audience, the sequence and clock, redacted scene state, and
+ * the Compiled scene without initial objects or timeline.
  * The snapshot's objects are in their page form (pageObjectsOf): a physical
  * layout without its scene source, which its scene reads when it loads.
  */
@@ -184,17 +184,17 @@ const simulationRunResponse = async (
 ): Promise<{
   readonly id: typeof runtime.id
   readonly snapshot: ReturnType<SimulationRunRuntime['snapshot']>
-  readonly scenario?: CompiledScenario
+  readonly scene?: CompiledScene
 }> => {
   const snapshot = runtime.snapshot()
-  // Join/get/reset already holds the loaded runtime: reuse the Compiled Scenario its now began from rather than
+  // Join/get/reset already holds the loaded runtime: reuse the Compiled scene its now began from rather than
   // rereading it for each response.
-  const scenario = registry.loadedCompiledScenario(runtime.id)
+  const compiled = registry.loadedCompiledScene(runtime.id)
   const view = isSideView(sees) ? sideViewOfSnapshot(snapshot, sees) : snapshot
   return {
     id: runtime.id,
     snapshot: { ...view, objects: pageObjectsOf(runtime.packs(), view.objects) },
-    scenario: isSideView(sees) ? sideViewOfCompiledScenario(scenario, sees) : declarations ? { ...scenario, initialObjects: [] } : scenario,
+    scene: isSideView(sees) ? sideViewOfCompiledScene(compiled, sees) : declarations ? { ...compiled, initialObjects: [] } : compiled,
   }
 }
 
@@ -232,14 +232,14 @@ const handleSimulationRunApiInner = async (
     }
   }
 
-  const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)$/)
-  if (scenarioMatch && req.method === 'GET') {
-    const scenarioId = decodeURIComponent(scenarioMatch[1] ?? '')
+  const sceneMatch = pathname.match(/^\/scenes\/([^/]+)$/)
+  if (sceneMatch && req.method === 'GET') {
+    const preparedId = decodeURIComponent(sceneMatch[1] ?? '')
     // A prepared scene as it compiles.
-    const scenario = await config.registry.compilePrepared(scenarioId)
-    if (!scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
-    assertScenarioFetchView(url, scenario)
-    return json({ scenario })
+    const compiled = await config.registry.compilePrepared(preparedId)
+    if (!compiled) return apiError(404, 'prepared_scene_not_found', 'scene not found')
+    assertSceneFetchView(url, compiled)
+    return json({ scene: compiled })
   }
 
   // Presence extends no lease and loads no Run but one with no beginning (one
@@ -249,7 +249,7 @@ const handleSimulationRunApiInner = async (
   if (presenceMatch && req.method === 'GET') {
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(presenceMatch[1] ?? ''))
     const summary = await config.registry.summary(simulationRunId)
-    if (summary.scenarioId === null) {
+    if (summary.preparedId === null) {
       return apiError(404, 'simulation_run_not_found', summary.loadError ?? 'simulation run not found')
     }
     const execution = await config.registry.executionOverview(simulationRunId)

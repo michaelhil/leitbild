@@ -7,7 +7,7 @@
     readonly legends?: ReadonlyArray<PackMapLegend>
     readonly visibility: Readonly<Record<string, boolean>>
     readonly onToggle: (groupId: string) => void
-    /** Whether the weather layer is drawn; absent where the Scenario has no weather. */
+    /** Whether the weather layer is drawn; absent where the scene has no weather. */
     readonly weatherVisible?: boolean | undefined
     readonly onWeatherToggle?: (visible: boolean) => void
   }

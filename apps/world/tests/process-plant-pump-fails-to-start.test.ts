@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { alertCensus, alertTiles } from '../src/features/displays/alerts/census.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
@@ -27,7 +27,7 @@ import { createProcessPlantProtectionRunner } from '../src/packs/process-plant/r
 import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
 import { alertIcon } from '../src/ui/embed/vignette/alerts.ts'
 import { tileBadge } from '../src/ui/embed/vignette/tile-fit.ts'
@@ -82,8 +82,8 @@ describe('the instructor fails a motor-driven AFW pump to start', () => {
     const ask = (capabilityId: string, input: unknown): unknown => answerProcessPlantQuery({ request: { capabilityId, input }, plants: new Map([[PLANT_ID, system]]), objects: new Map(), simulationTime: '2026-10-23T10:00:00.000Z' as IsoTimestamp, recordedSeriesIds: new Set() })
     const found = (text: string) => (ask('world.process-plant.signals.search', { plantId: PLANT_ID, limit: 500, text }) as { readonly signals: ReadonlyArray<{ readonly signal: { readonly path: string } }> }).signals.map(entry => entry.signal.path)
     for (const text of ['fails to start', 'start', 'MD AFW A', 'auxiliary feedwater pump']) expect(found(text).filter(path => path.endsWith('.startFailureActive'))).toEqual([])
-    expect(() => ask('world.process-plant.signals.read', { plantId: PLANT_ID, signals: [{ path: 'auxFeedwaterPumpMotor.startFailureActive' }] })).toThrow('is a fault the scenario injects')
-    expect(() => ask('world.process-plant.variables.read', { plantId: PLANT_ID, paths: ['auxFeedwaterPumpMotor.startFailureActive'] })).toThrow('is a fault the scenario injects')
+    expect(() => ask('world.process-plant.signals.read', { plantId: PLANT_ID, signals: [{ path: 'auxFeedwaterPumpMotor.startFailureActive' }] })).toThrow('is a fault the scene injects')
+    expect(() => ask('world.process-plant.variables.read', { plantId: PLANT_ID, paths: ['auxFeedwaterPumpMotor.startFailureActive'] })).toThrow('is a fault the scene injects')
   })
 })
 
@@ -144,13 +144,13 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
     })
   })
   afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
   const played = async (needle: boolean) => {
-    const runtime = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+    const runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
     await runtime.setClock({ paused: true })
     const start = Math.floor(Date.parse(runtime.snapshot().clock!.currentTime) / 60_000) * 60_000
     const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })

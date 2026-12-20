@@ -6,7 +6,7 @@ import type { DatasetConfig,DatasetId } from '../../reference-data/types.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import type { SurfacePanelProps } from '../../ui/surface-panel-interaction.ts'
 import type { PackWorkspaceCapability } from '../../simulation/protocol.ts'
-import type { ElectricalConnectionDefinition,GeoJsonPoint,GeoJsonPolygon,InteractionHandler,IsoTimestamp,MapLayerId,ObjectId,OperationalObject,ProcedureId,ProcedureTag,RecordingProfileDescriptor,RunViewer,ScenarioRole,ScenarioSide,SimulationRunId } from '../model/index.ts'
+import type { ElectricalConnectionDefinition,GeoJsonPoint,GeoJsonPolygon,InteractionHandler,IsoTimestamp,MapLayerId,ObjectId,OperationalObject,ProcedureId,ProcedureTag,RecordingProfileDescriptor,RunViewer,SceneRole,SceneSide,SimulationRunId } from '../model/index.ts'
 import { geoJsonPointSchema,geoJsonPolygonSchema,isoTimestampSchema } from '../model/index.ts'
 import { geoJsonGeometrySchema, type GeoJsonGeometry } from '../model/geo.ts'
 import type { PackMapAppearance,PackMapLegend,PackMapLegendSwatch,PackReferenceDatasetStyle } from './reference-style.ts'
@@ -44,7 +44,7 @@ export interface PackObjectCategory {
   readonly matches: (object: OperationalObject) => boolean
   /**
    * Opt-out: the control rail gets no section for this category unless a
-   * Scenario's Starting View names one. A Pack whose own panel lists these
+   * Scene's Starting View names one. A Pack whose own panel lists these
    * objects declares it, so they are not listed twice.
    */
   readonly rail?: false
@@ -374,7 +374,7 @@ export interface PackWikiRef {
   readonly url: string
 }
 
-export interface PackScenarioItemSpec {
+export interface PackSceneItemSpec {
   readonly pack: string
   readonly type: string
   readonly id: string
@@ -382,7 +382,7 @@ export interface PackScenarioItemSpec {
   readonly [key: string]: unknown
 }
 
-export interface PackScenarioItemContribution {
+export interface PackSceneItemContribution {
   readonly objects: ReadonlyArray<OperationalObject>
 }
 
@@ -394,7 +394,7 @@ interface PackSceneGuide {
   readonly needsArranging: string
 }
 
-export interface PackScenarioExpansionContext {
+export interface PackSceneExpansionContext {
   readonly at: IsoTimestamp
   readonly objects: ReadonlyArray<OperationalObject>
   readonly objectById: (id: ObjectId) => OperationalObject | undefined
@@ -402,8 +402,8 @@ export interface PackScenarioExpansionContext {
   readonly physicalTargetsFor?: (id: ObjectId) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>
   readonly routing: RoutingAdapter
   readonly packConfigs: Record<string, unknown>
-  /** The Scenario's declared sides, for a Pack whose items belong to one; empty when it declares none. */
-  readonly sides: ReadonlyArray<ScenarioSide>
+  /** The scene's declared sides, for a Pack whose items belong to one; empty when it declares none. */
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
 
@@ -467,7 +467,7 @@ export interface PackSceneKind {
   readonly inForce: Settings
 }
 
-/** A plugin's share of a scene, which its configuration is read from (PackScenarioSupport.config). */
+/** A plugin's share of a scene, which its configuration is read from (PackSceneSupport.config). */
 export interface PackSceneShare {
   /** Its things, in the scene's order, each one's parts after it. */
   readonly things: ReadonlyArray<PackSceneThing>
@@ -488,10 +488,10 @@ export interface PackSceneAction {
   readonly input: Readonly<Record<string, unknown>>
 }
 
-export interface PackScenarioSupport {
+export interface PackSceneSupport {
   /** The objects a thing of this plugin begins as; none for a thing that is part of its configuration. A thing is made
    *  after the things it points at and stands in. */
-  readonly make?: (thing: PackSceneThing, context: PackScenarioExpansionContext) => PackScenarioItemContribution | Promise<PackScenarioItemContribution>
+  readonly make?: (thing: PackSceneThing, context: PackSceneExpansionContext) => PackSceneItemContribution | Promise<PackSceneItemContribution>
   /**
    * Its configuration in a scene, beside the conditions it owns (which are its configuration's words as they are):
    * what its kept settings, its configuring things, and what it takes of the scene (`takes`) say.
@@ -512,8 +512,8 @@ export interface PackScenarioSupport {
     objects: ReadonlyArray<OperationalObject>,
     config: unknown,
     at: IsoTimestamp,
-    /** As PackScenarioExpansionContext.sides. */
-    sides: ReadonlyArray<ScenarioSide>,
+    /** As PackSceneExpansionContext.sides. */
+    sides: ReadonlyArray<SceneSide>,
     /** Canonical resolved initial topology; validation must not construct or advance a runtime. */
     connections?: ReadonlyArray<ElectricalConnectionDefinition>,
   ) => void
@@ -919,7 +919,7 @@ export interface WorldPack extends WorldPackView {
   readonly inspectionReferences: (object: OperationalObject) => ReadonlyArray<string>
   /** Refuses unsupported Pack data before a retained Run can connect or publish a snapshot. */
   readonly validateRetainedObjects?: (objects: ReadonlyArray<OperationalObject>) => void
-  readonly scenarioConfigSchema: z.ZodType
+  readonly sceneConfigSchema: z.ZodType
   /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
   readonly components?: ReadonlyArray<string>
   /** The roles it plays (packages/components, `Plugin.plays`), each stated once: what it calls a thing of it, and the
@@ -935,11 +935,11 @@ export interface WorldPack extends WorldPackView {
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>
   /**
-   * Opts this Pack into Runs whose Scenario declares roles; compiling a role
+   * Opts this Pack into Runs whose scene declares roles; compiling a role
    * Run with any other Pack is refused (`role_run_pack_not_role_aware`).
    * A role-aware Pack accepts these obligations:
    * - its Capabilities are called only by a person holding a role, or by the
-   *   Scenario timeline; AI callers are refused before they reach it;
+   *   Scene timeline; AI callers are refused before they reach it;
    * - its UI calls the Run through the World-direct client, which carries the
    *   screen's role set, never through the Host broker, which carries none;
    * - its Run-scoped UI state belongs to one perspective and is discarded when
@@ -947,7 +947,7 @@ export interface WorldPack extends WorldPackView {
    * - it needs no other Pack that calls the Run without a role.
    * In a Run that declares sides, readers holding a role receive their role's
    * view of the one projection: objects and events filtered by audience,
-   * scenario state redacted, and runtime realtime messages limited to
+   * scene state redacted, and runtime realtime messages limited to
    * `pack.data.changed`. Pack runtimes, interaction handlers, persistence and
    * the journal keep complete truth. A role-aware Pack therefore:
    * - writes an audience on every object it upserts;
@@ -964,50 +964,50 @@ export interface WorldPack extends WorldPackView {
    */
   readonly roleAware?: true
   /**
-   * Checks this Pack's parsed Scenario configuration against the Scenario's
-   * roles and sides (both empty when it declares none). Run when a Scenario
+   * Checks this Pack's parsed scene configuration against the scene's
+   * roles and sides (both empty when it declares none). Run when a scene
    * compiles; each issue is refused at its path within the configuration.
    */
-  readonly validateScenarioConfig?: (config: unknown, context: PackScenarioConfigContext) => ReadonlyArray<PackScenarioConfigIssue>
+  readonly validateSceneConfig?: (config: unknown, context: PackSceneConfigContext) => ReadonlyArray<PackSceneConfigIssue>
   /**
-   * Operator roles this role-aware Pack derives from its parsed Scenario
-   * configuration, such as one role per group of units. When a Scenario
-   * declares roles, compile adds them after the declared ones; a Scenario
+   * Operator roles this role-aware Pack derives from its parsed scene
+   * configuration, such as one role per group of units. When a scene
+   * declares roles, compile adds them after the declared ones; a scene
    * without roles is open mode and gets none. Controller roles stay
    * declared: compile refuses a derived controller role
    * (`derived_role_not_operator`), an id that repeats a declared role or
    * another derived one (`duplicate_role`), and a role that breaks the role
-   * schema or, after `validateScenarioConfig`, the rules of what a role sees
+   * schema or, after `validateSceneConfig`, the rules of what a role sees
    * (`derived_role_invalid`), each at the Pack's configuration. Derived roles
-   * then count as declared everywhere: `validateScenarioConfig` receives
+   * then count as declared everywhere: `validateSceneConfig` receives
    * them, a declared preset may bundle them, the role dialog lists them,
    * screens hold them and core stamps them on viewers. To be bundled in a
    * preset, a derived role must be a thing a person may play (a dispatch
    * group): a scene's preset plays its roles or such things, no other.
    */
-  readonly scenarioRoles?: (config: unknown, context: PackScenarioRolesContext) => ReadonlyArray<ScenarioRole>
+  readonly sceneRoles?: (config: unknown, context: PackSceneRolesContext) => ReadonlyArray<SceneRole>
   readonly guide?: PackSceneGuide
   readonly recording?: PackRecordingContribution
   readonly knowledge?: PackKnowledgeContribution
   readonly referenceData?: PackReferenceDataContribution
-  readonly scenario?: PackScenarioSupport
+  readonly scene?: PackSceneSupport
   readonly interactions?: PackInteractionContribution
   readonly observation?: PackObservationContribution
 }
 
-/** What a Pack derives its roles against: the Scenario's sides, empty when it declares none. */
-export interface PackScenarioRolesContext {
-  readonly sides: ReadonlyArray<ScenarioSide>
+/** What a Pack derives its roles against: the scene's sides, empty when it declares none. */
+export interface PackSceneRolesContext {
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
 /** The declarations a Pack's configuration is checked against. */
-export interface PackScenarioConfigContext {
-  /** The declared roles, then the roles every active Pack derives (`WorldPack.scenarioRoles`). */
-  readonly roles: ReadonlyArray<ScenarioRole>
-  readonly sides: ReadonlyArray<ScenarioSide>
+export interface PackSceneConfigContext {
+  /** The declared roles, then the roles every active Pack derives (`WorldPack.sceneRoles`). */
+  readonly roles: ReadonlyArray<SceneRole>
+  readonly sides: ReadonlyArray<SceneSide>
 }
 
-export interface PackScenarioConfigIssue {
+export interface PackSceneConfigIssue {
   /** Within the Pack's configuration. */
   readonly path: ReadonlyArray<string | number>
   readonly message: string
@@ -1015,7 +1015,7 @@ export interface PackScenarioConfigIssue {
   readonly code?: string
 }
 
-export const emptyPackScenarioConfigSchema = z.object({}).strict()
+export const emptyPackSceneConfigSchema = z.object({}).strict()
 
 export const createWorldPackDescriptor = (config: {
   readonly id: string

@@ -340,7 +340,7 @@
     detailColumn.addEventListener('change', follow)
     void attempt(async () => {
       if (model === null) show(await actions.load(null))
-      runs = await actions.runs(model?.inputs.settings.scenario?.id)
+      runs = await actions.runs(model?.inputs.settings.prepared?.id)
       // Beside its own Run, a linked plan whose World values were never read reads them now (readsOnOpen).
       const current = model
       if (current !== null && readsOnOpen(current, besideRun)) {
@@ -486,7 +486,7 @@
     }
     else explainFinish()
   }
-  const findRuns = (): void => { void attempt(async () => { runs = await actions.runs(model?.inputs.settings.scenario?.id) }) }
+  const findRuns = (): void => { void attempt(async () => { runs = await actions.runs(model?.inputs.settings.prepared?.id) }) }
   const search = async (text: string): Promise<readonly PlanningSubject[]> => model === null ? [] : actions.search(model, text)
   const detail = async (locator: string): Promise<PlanningSubject> => {
     if (model === null) throw new Error('The plan is not read yet.')

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { Thing } from '@shared/components'
 import { ZodError } from 'zod'
-import type { ScenarioRole } from '../../core/model/index.ts'
+import type { SceneRole } from '../../core/model/index.ts'
 import type { StoredScene } from '../../core/scenes/stored.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from './capabilities.ts'
 import { fieldworkConfigSchema } from './config-validation.ts'
@@ -16,7 +16,7 @@ import { sceneWith } from '../../../tests/fixtures/scene.ts'
 
 /**
  * Groups: every unit of a configuration that declares groups belongs to
- * exactly one. In a Scenario with sides each group becomes an operator role
+ * exactly one. In a scene with sides each group becomes an operator role
  * commanding exactly its units and queueing what they can serve; without
  * sides a group is a heading only and makes no role, so the Run stays open.
  */
@@ -36,7 +36,7 @@ const withRun = async (body: (run: OpenRun) => Promise<void>): Promise<void> => 
 }
 
 /** The scene's declared roles, as World lists a Run's roles. */
-const roles = Object.entries(groupDeclaredRoles).map(([id, role]) => ({ id, ...role }) as ScenarioRole)
+const roles = Object.entries(groupDeclaredRoles).map(([id, role]) => ({ id, ...role }) as SceneRole)
 /** Its roles without sides: each sees everything. */
 const unsided = Object.fromEntries(Object.entries(groupDeclaredRoles).map(([id, role]) => [id, { ...role, sees: 'all' as const }]))
 const compileIssues = async (refused: StoredScene): Promise<ReadonlyArray<{ readonly path: string; readonly message: string }>> => {
@@ -90,11 +90,11 @@ describe('Fieldwork group declarations', () => {
     expect(await compileIssues(everyone)).toEqual([{ path: 'rolePresets.0.roles.1', message: 'role preset names an undeclared role: group:all' }])
   })
 
-  test('a group names a declared side exactly when the Scenario declares sides', async () => {
+  test('a group names a declared side exactly when the scene declares sides', async () => {
     const withGroup = (group: Record<string, Thing>, sided = true) => sided ? sceneWith(scene, { parts: group }) : engineSceneWith(group, { roles: unsided })
     expect(await compileIssues(withGroup(groupThing('g', 'G', 'C')))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
-    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'east')))).toEqual([{ path: 'parts.g.set.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
-    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
+    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'east')))).toEqual([{ path: 'parts.g.set.side', message: 'unknown_side: Side "east" is not declared; the scene declares north, south' }])
+    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_not_declared: Group "g" names side "north", but the scene declares no sides' }])
   })
 
   test('only a declared group\'s own role takes the form group:<id>', async () => {

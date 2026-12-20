@@ -7,7 +7,7 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
@@ -34,8 +34,8 @@ const route = async (registry: SimulationRunRegistry, id: string, body: unknown 
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>,source=scene,ownerPack:WorldPack=processPlantPack): Promise<void> => {
   const packs = [ownerPack, physicalLayoutPack]
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-api-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
-  try { const run = await registry.create({ scenarioId: source.arranged.id }); await run.setClock({ paused: true }); await work(registry, run) }
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  try { const run = await registry.create({ preparedId: source.arranged.id }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
 const wrapObservations = (run: SimulationRunRuntime, read: (original: ObservationPort) => ObservationPort) => {
@@ -157,7 +157,7 @@ describe('Real PWR layout display boundary', () => {
   test('role gates precede layout resolution', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const run = await registry.create({ scenarioId: 'role-run' })
+      const run = await registry.create({ preparedId: 'role-run' })
       const unroled = await route(registry, run.id)
       expect(unroled.status).toBe(403)
       expect(errorCode(unroled.body)).toBe('role_required')

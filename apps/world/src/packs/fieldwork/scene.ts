@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
-import { geoPointFromLonLat, idSchema, type IsoTimestamp, type OperationalObject, type ScenarioSide } from '../../core/model/index.ts'
+import { geoPointFromLonLat, idSchema, type IsoTimestamp, type OperationalObject, type SceneSide } from '../../core/model/index.ts'
 import type { Ref, Settings } from '@shared/components'
-import type { PackSceneKind, PackSceneThing, PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { PackSceneKind, PackSceneThing, PackSceneSupport } from '../../core/packs/protocol.ts'
 import { configIdSchema, sideIdSchema } from './config-schema.ts'
 import { fieldworkConfigSchema } from './config-validation.ts'
 import { commitIntent } from './engine/engine.ts'
@@ -12,12 +12,12 @@ import { audienceOf, readEngineState, transitionObject, type ObjectStamp } from 
 import { fieldworkAdapterId, fieldworkPackId, groupRoleId } from './ids.ts'
 
 /**
- * The Fieldwork scenario codec. A scene's units and calls are made from two
+ * The Fieldwork scene codec. A scene's units and calls are made from two
  * item types: a unit of a declared type (a receiving type makes it a site)
  * and a task from a declared template. Items expand in order through
  * the same engine intents a command or cue runs, so an item is refused for
  * exactly the reasons `unit.create` or `task.create` would be. An item names
- * its side exactly when the Scenario declares sides, and a unit its group
+ * its side exactly when the scene declares sides, and a unit its group
  * once the configuration declares groups.
  */
 
@@ -46,7 +46,7 @@ const itemSchema = z.discriminatedUnion('type', [unitItemSchema, taskItemSchema]
 type Item = z.output<typeof itemSchema>
 
 /** Initial objects are authored, not ordered by anyone in the Run. */
-const authored: EngineActor = { by: 'scenario', commandable: commandsEveryUnit }
+const authored: EngineActor = { by: 'scene', commandable: commandsEveryUnit }
 
 const intentOf = (item: Item): Intent => {
   const common = { id: item.id, label: item.label, at: geoPointFromLonLat(...item.position), ...(item.side === undefined ? {} : { side: item.side }) }
@@ -60,8 +60,8 @@ const intentOf = (item: Item): Intent => {
     : { kind: 'task.create', ...common, template: item.template, ...(item.priority === undefined ? {} : { priority: item.priority }), ...(item.loads === undefined ? {} : { loads: item.loads }) }
 }
 
-/** The engine state of the objects authored so far, at the Scenario's start, on the sides it declares. */
-const authoredState = (config: unknown, objects: ReadonlyArray<OperationalObject>, at: IsoTimestamp, sides: ReadonlyArray<ScenarioSide>) =>
+/** The engine state of the objects authored so far, at the scene's start, on the sides it declares. */
+const authoredState = (config: unknown, objects: ReadonlyArray<OperationalObject>, at: IsoTimestamp, sides: ReadonlyArray<SceneSide>) =>
   readEngineState({ config: fieldworkConfigSchema.parse(config), sides: sides.map(side => side.id), objects, runtime: { timeMs: Date.parse(at), units: {}, combat: { units: {}, tracks: {} } } })
 
 /** A thing's own settings as its item says them: the scene's words, the group it answers to by its id. */
@@ -81,7 +81,7 @@ const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
 /** A kind of thing in the configuration's words: its name in the scene, its label, its settings in force. */
 const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.id, label: kind.label, ...kind.inForce }))
 
-export const fieldworkScenarioSupport: PackScenarioSupport = {
+export const fieldworkSceneSupport: PackSceneSupport = {
   takes: ['hostility', 'wording'],
   // Its groups are things a role plays; its kinds of unit, call and load are its unit types, task templates and load
   // classes; which sides fight which, and its desk's words, are the scene's.

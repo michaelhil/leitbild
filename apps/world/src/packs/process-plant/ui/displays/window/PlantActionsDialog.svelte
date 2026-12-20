@@ -6,7 +6,7 @@
   import { readProcessPlantCatalog, type ProcessPlantActionCatalogEntry } from '../../plant-client.ts'
   import type { WindowPlant } from './window-operations.ts'
 
-  // The instructor's actions on one Plant: the Pack's scenario and fault
+  // The instructor's actions on one Plant: the Pack's scene and fault
   // catalogue (a turbine trip, a stuck valve, a tube leak), each applied
   // through the validated write path. They are not operator controls, so the
   // dialog says so. It names the Plant it acts on, which is fixed when it
@@ -86,7 +86,7 @@
     <header class="process-transient-header">
       <div>
         <strong>Instructor actions · {target.label}</strong>
-        <span>Scenario events and faults for training, applied to {target.label} through the validated write path. Not operator controls.</span>
+        <span>Scene events and faults for training, applied to {target.label} through the validated write path. Not operator controls.</span>
       </div>
       <button type="button" aria-label="Close Instructor actions" title="Close" onclick={close}>
         <X size={18} aria-hidden="true" />

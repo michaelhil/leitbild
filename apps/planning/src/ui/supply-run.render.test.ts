@@ -19,7 +19,7 @@ const screen = (model: PlanModel, view: PlanView = 'schedule') => readableText(r
 const labelsOf = (model: PlanModel): readonly string[] => [
   ...model.inputs.jobs.map(job => job.title), ...model.inputs.resources.map(item => item.label), ...model.inputs.calendars.map(item => item.label),
   ...model.inputs.equipment.map(item => item.label), ...model.inputs.rules.map(rule => rule.words), ...model.inputs.world.facts.map(fact => fact.label),
-  model.inputs.settings.title, model.inputs.settings.purpose ?? '', model.inputs.settings.scenario?.title ?? '',
+  model.inputs.settings.title, model.inputs.settings.purpose ?? '', model.inputs.settings.prepared?.title ?? '',
   ...model.inputs.resources.flatMap(item => [item.words ?? '', item.source.note ?? '', ...item.attributes.map(attribute => attribute.label)]),
   ...model.inputs.calendars.map(item => item.source.note ?? ''), ...model.inputs.rules.map(rule => rule.source.note ?? ''),
   ...model.inputs.jobs.flatMap(job => [job.target?.words ?? '', job.notBefore?.words ?? '', 'note' in job.duration.origin ? job.duration.origin.note ?? '' : '']),
@@ -35,9 +35,9 @@ describe('Supply run on the generic screen', () => {
   test('before a Run is linked, the first card guides start, link and read; World durations are not read yet', () => {
     const model = modelOf(supplyRunInputs())
     const text = screen(model)
-    const scenario = model.inputs.settings.scenario!.title
-    expect(text).toContain(`Start the “${scenario}” simulation in World, then link it here.`)
-    expect(text.indexOf(`Start the “${scenario}”`)).toBeLessThan(text.indexOf('Needs your attention') + 400)
+    const scene = model.inputs.settings.prepared!.title
+    expect(text).toContain(`Start the “${scene}” simulation in World, then link it here.`)
+    expect(text.indexOf(`Start the “${scene}”`)).toBeLessThan(text.indexOf('Needs your attention') + 400)
     expect(text).toContain('Link the running simulation')
     expect(text).toContain('Not read from World yet')
     // Never a number for an unread World duration.

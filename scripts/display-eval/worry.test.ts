@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { KEY_STATUS, type EvidenceKey } from './scenarios.ts'
+import { KEY_STATUS, type EvidenceKey } from './cases.ts'
 import { worryVerdict } from './worry.ts'
 
 // Made-up keys on dev-set equipment: the worry set's own keys are private (plan v3.1 §6).

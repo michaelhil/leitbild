@@ -19,7 +19,7 @@ import { projectGridObject } from '../src/packs/electric-grid/sim/object-project
 import { parseElectricGridRuntimeState, restoredGridRuntimeStateFor, runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
 import type { PackRuntimeEvent } from '../src/simulation/protocol.ts'
 import { corridorDefinition, isoAt, steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 
 const alarmTransitions = (run: SteppedGrid) => run.signals
   .filter(signal => signal.type === 'electric-grid.alarm.raised' || signal.type === 'electric-grid.alarm.cleared')
@@ -223,10 +223,10 @@ describe('electric grid alarms', () => {
   })
 
   test('the adapter emits alarm transitions and protection trips as journalled interaction signals', async () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'test-grid')!
+    const scene = scenes.find(candidate => candidate.id === 'test-grid')!
     const connection = await createLocalElectricGridPackRuntimeAdapter().connect({
       simulationRunId: 'run-grid-alarms' as SimulationRunId,
-      scenario: { scenarioId: scenario.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scenario.world, initialObjects: scenario.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
+      scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
     })
     try {
       const emitted: PackRuntimeEvent[] = []

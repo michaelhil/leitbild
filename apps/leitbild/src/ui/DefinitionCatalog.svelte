@@ -1,10 +1,10 @@
 <script lang="ts">
-  // "More scenarios (N)" (plan v2 §6.5): every Definition that is not a
+  // "More scenes (N)" (plan v2 §6.5): every Definition that is not a
   // featured demo, collapsed by default, as compact rows: title, a one-line
-  // summary with an inline "More" (a listed scenario's summary reads as in the
+  // summary with an inline "More" (a listed scene's summary reads as in the
   // Demos modal), Start with staged progress, and a quiet ⋯ for Inspect and
   // Delete, which asks once in ConfirmDialog and deletes through the
-  // scenario's own delete Capability. Row bodies never start anything.
+  // scene's own delete Capability. Row bodies never start anything.
   import type { ModuleCapabilityDescriptor, ModuleDefinitionDescriptor, ModuleListedDefinition } from '@leitbild/contracts'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import Icon from './Icon.svelte'
@@ -12,13 +12,13 @@
   import StartProgress from './StartProgress.svelte'
   import { catalogDeleteBody, catalogDeleteItem, catalogNoun, createCatalogRemover, type CatalogDeleteItem } from './catalog-delete.ts'
   import type { StartState } from './definition-start.ts'
-  import { scenarioRowSummary } from './workspace-page.ts'
+  import { sceneRowSummary } from './workspace-page.ts'
 
   let {
     definitions, listed, capabilities, workspaceId, start, keyOf, inspecting, onstart, onretry, ondismiss, oncancel, onreload, oninspect, onremoved,
   }: {
     definitions: ReadonlyArray<ModuleDefinitionDescriptor>
-    /** The Modules' listed scenarios (none while the featured catalogue is unknown). */
+    /** The Modules' listed scenes (none while the featured catalogue is unknown). */
     listed: ReadonlyArray<ModuleListedDefinition>
     capabilities: ReadonlyArray<ModuleCapabilityDescriptor>
     workspaceId: string
@@ -31,7 +31,7 @@
     oncancel: () => void
     onreload: () => void
     oninspect: (definition: ModuleDefinitionDescriptor) => void
-    /** A scenario was deleted: the page reads its catalogue again. */
+    /** A scene was deleted: the page reads its catalogue again. */
     onremoved: () => Promise<void>
   } = $props()
 
@@ -61,10 +61,10 @@
 </script>
 
 {#if definitions.length > 0}
-  <section class="more-scenarios" aria-labelledby={`${uid}-toggle`}>
+  <section class="more-scenes" aria-labelledby={`${uid}-toggle`}>
     <h2 class="toggle-heading">
       <button bind:this={toggleButton} id={`${uid}-toggle`} class="toggle" type="button" aria-expanded={open} aria-controls={`${uid}-list`} onclick={() => { open = !open }}>
-        <Icon name={open ? 'down' : 'right'} size={18} />More scenarios <span class="count">({definitions.length})</span>
+        <Icon name={open ? 'down' : 'right'} size={18} />More scenes <span class="count">({definitions.length})</span>
       </button>
     </h2>
     <ul id={`${uid}-list`} class="list" hidden={!open}>
@@ -73,7 +73,7 @@
         {@const progress = start.phase !== 'idle' && start.key === key ? start : null}
         {@const items = menuItems(definition)}
         {@const textOpen = expanded.has(key)}
-        {@const summary = scenarioRowSummary(definition, listed)}
+        {@const summary = sceneRowSummary(definition, listed)}
         <li class="scen">
           <div class="main">
             <h3 id={`${uid}-t${index}`}>{definition.title}</h3>

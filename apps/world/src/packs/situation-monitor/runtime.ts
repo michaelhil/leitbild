@@ -77,7 +77,7 @@ export const createSituationMonitorRuntimeAdapter = (): PackRuntimeAdapter => ({
       for (const source of value.sources) if (source.map.icon && !isMapSymbol(source.map.icon)) throw new Error('Unknown source map icon: ' + source.map.icon + '; discover names with world.map.symbols')
       return value
     }
-    const initial = validateIcons(situationConfigSchema.parse(config.scenario.runtimeConfig))
+    const initial = validateIcons(situationConfigSchema.parse(config.scene.runtimeConfig))
     const raw = await config.runtimeStateStore.load()
     if (config.initialObjects && raw === null) throw new Error('Situation Monitor checkpoint missing on restored Run')
     let state = raw === null ? { revision: 0, config: initial } : situationStateSchema.parse(raw)

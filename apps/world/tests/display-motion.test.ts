@@ -7,11 +7,11 @@ import {
   hasActiveDisplayMotion,
   reconcileDisplayMotionState,
 } from '../src/ui/display-motion.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
-const scenarioUnit = (): OperationalObject => {
-  const object = responseScenario.initialObjects.find(candidate => candidate.kind === 'mobile_entity')
-  if (!object) throw new Error('scenario fixture missing unit')
+const sceneUnit = (): OperationalObject => {
+  const object = responseScene.initialObjects.find(candidate => candidate.kind === 'mobile_entity')
+  if (!object) throw new Error('scene fixture missing unit')
   return structuredClone(object)
 }
 
@@ -33,7 +33,7 @@ const movingObject = (object: OperationalObject, longitude: number, latitude: nu
 
 describe('display motion interpolation', () => {
   test('interpolates moving objects between authoritative positions', () => {
-    const unit = scenarioUnit()
+    const unit = sceneUnit()
     const previous = movingObject(unit, 10.7, 59.9)
     const next = movingObject(unit, 10.7002, 59.9002)
     const state = reconcileDisplayMotionState({
@@ -52,7 +52,7 @@ describe('display motion interpolation', () => {
   })
 
   test('continues interpolating when volatile route details change', () => {
-    const unit = scenarioUnit()
+    const unit = sceneUnit()
     const route: GeoJsonLineString = {
       type: 'LineString',
       coordinates: [
@@ -89,7 +89,7 @@ describe('display motion interpolation', () => {
   })
 
   test('snaps instead of interpolating when a route changes', () => {
-    const unit = scenarioUnit()
+    const unit = sceneUnit()
     const route: GeoJsonLineString = {
       type: 'LineString',
       coordinates: [
@@ -123,7 +123,7 @@ describe('display motion interpolation', () => {
   })
 
   test('snaps when a moving object stops', () => {
-    const unit = scenarioUnit()
+    const unit = sceneUnit()
     const previous = movingObject(unit, 10.7, 59.9)
     const stopped = {
       ...movingObject(unit, 10.7002, 59.9002),
@@ -154,7 +154,7 @@ describe('display motion interpolation', () => {
   })
 
   test('interpolates moving objects from speed rather than generic operational status', () => {
-    const unit = scenarioUnit()
+    const unit = sceneUnit()
     const previous = {
       ...movingObject(unit, 10.7, 59.9),
       operational: {

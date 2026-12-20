@@ -67,7 +67,7 @@ beforeAll(async () => {
     packs: leakPacks,
     scenes: [scene, sidedScene(nonce, { sided: false })],
     runtimeAdapters: [createFieldworkSidedRuntimeAdapter()],
-    scenarioId: 'sided-run',
+    preparedId: 'sided-run',
   })
 })
 
@@ -87,8 +87,8 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(fieldworkIds(controller)).toHaveLength(5)
     // The opening's guidance names the public depot for all.
     for (const side of [red, blue]) {
-      expect(side.stores?.scenarioState?.guidance?.objectIds as ReadonlyArray<string> | undefined).toEqual([names.depot.id])
-      expect(side.stores?.compiledScenario.initialObjects).toEqual([])
+      expect(side.stores?.sceneState?.guidance?.objectIds as ReadonlyArray<string> | undefined).toEqual([names.depot.id])
+      expect(side.stores?.compiledScene.initialObjects).toEqual([])
     }
     await expectNoLeak(red, 'red')
     await expectNoLeak(blue, 'blue')
@@ -172,7 +172,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     await expectNoLeak(blue, 'blue')
   })
 
-  test('case 2: the Scenario timeline creates one unit per side and each reaches only its own side', async () => {
+  test('case 2: the scene timeline creates one unit per side and each reaches only its own side', async () => {
     const reg = await registry()
     await reg.advanceExecution(oracle.runId(), { minutes: 1 })
     await waitForCondition('both cued units', () => objectIds(controller).includes(names.redCued.id) && objectIds(controller).includes(names.blueCued.id))
@@ -351,7 +351,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(controller.roleIds).toEqual(['blue-lead'])
     expect(objectIds(controller)).toEqual(objectIds(blue))
     expect(fieldworkIds(controller)).toEqual(fieldworkIds(blue))
-    expect(controller.stores?.compiledScenario.initialObjects).toEqual([])
+    expect(controller.stores?.compiledScene.initialObjects).toEqual([])
     // A late message of the old epoch is dropped at the gate.
     const socket = controller.socket!
     const appliedBefore = controller.applied.length
@@ -376,29 +376,29 @@ describe('the wire oracle on a sided fixture Run', () => {
     await waitForCondition('Blue adopts the reset Run', () => blue.applied.filter(entry => entry.kind === 'ready').length > readies)
     expect(objectIds(blue)).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id].sort())
     expect(fieldworkIds(blue)).toEqual([fieldwork.blueCarrier.id, fieldwork.blueTask.id, fieldwork.site.id].sort())
-    // A screen re-joining reads the Run, never the Scenario fetch.
+    // A screen re-joining reads the Run, never the scene fetch.
     const reread = await readRun(blue)
     expect(reread.snapshot.objects.map(object => String(object.id)).sort()).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id, fieldwork.blueCarrier.id, fieldwork.blueTask.id, fieldwork.site.id].sort())
     // This proves the requests the client modules made for the steps scripted
     // here, not every request a full World screen could make.
     const runPath = `/api/workspaces/${oracle.workspaceId()}/world/simulation-runs/${oracle.runId()}`
-    const allowed = (screen: Screen) => new RegExp(`^${runPath.replaceAll('.', '\\.')}((/snapshot)?\\?scenario=declarations&|(/presence|/capabilities/world\\.(fixture|fieldwork)\\.[a-z.-]+/invoke)?\\?)roles=${encodeURIComponent(screen.roleIds.join(','))}$`)
+    const allowed = (screen: Screen) => new RegExp(`^${runPath.replaceAll('.', '\\.')}((/snapshot)?\\?scene=declarations&|(/presence|/capabilities/world\\.(fixture|fieldwork)\\.[a-z.-]+/invoke)?\\?)roles=${encodeURIComponent(screen.roleIds.join(','))}$`)
     for (const screen of [red, blue]) {
       const probe = `${runPath}/capabilities/world.object.delete/invoke?roles=${encodeURIComponent(screen.roleIds.join(','))}`
       const refused = (entry: typeof screen.http[number]) => entry.url === probe && entry.status === 403
       expect(screen.http.filter(entry => !allowed(screen).test(entry.url) && !refused(entry))).toEqual([])
-      expect(screen.http.some(entry => entry.url.includes('/scenarios/'))).toBe(false)
+      expect(screen.http.some(entry => entry.url.includes('/scenes/'))).toBe(false)
     }
     // The routes a side view never reaches, asked directly.
     const probe = async (suffix: string, init?: RequestInit) => {
       const separator = suffix.includes('?') ? '&' : '?'
-      const response = await oracle.originalFetch(`${oracle.base()}${suffix.startsWith('/scenarios') ? `/api/workspaces/${oracle.workspaceId()}/world` : runPath}${suffix}${separator}roles=blue-lead`, init)
+      const response = await oracle.originalFetch(`${oracle.base()}${suffix.startsWith('/scenes') ? `/api/workspaces/${oracle.workspaceId()}/world` : runPath}${suffix}${separator}roles=blue-lead`, init)
       return { suffix, status: response.status, code: ((await response.json()) as { error?: { code?: string } }).error?.code }
     }
     for (const [suffix, init] of [
       ['/events', undefined], ['/objects', undefined], ['/history', undefined], ['/procedures', undefined], ['/procedure-runs', undefined],
       ['/signals', { method: 'POST', body: JSON.stringify({ type: 'note', payload: {} }) }], ['/reset', { method: 'POST' }],
-      ['/copies', { method: 'POST', body: '{}' }], ['/scenarios/sided-run', undefined],
+      ['/copies', { method: 'POST', body: '{}' }], ['/scenes/sided-run', undefined],
     ] as const) expect(await probe(suffix, init)).toEqual({ suffix, status: 403, code: 'role_view_not_supported' })
     await expectNoLeak(red, 'red')
     await expectNoLeak(blue, 'blue')
@@ -408,17 +408,17 @@ describe('the wire oracle on a sided fixture Run', () => {
 
 describe('a Run without sides on the WebSocket', () => {
   test('sends every role set the whole ready, every event and every runtime message, as before', async () => {
-    const unsidedId = await oracle.workspaces().withRuntime(oracle.workspaceId(), async runtime => (await runtime.simulationRuns.create({ scenarioId: 'unsided-run' })).id)
+    const unsidedId = await oracle.workspaces().withRuntime(oracle.workspaceId(), async runtime => (await runtime.simulationRuns.create({ preparedId: 'unsided-run' })).id)
     const socket = new oracle.nativeWebSocket(`ws://127.0.0.1:${oracle.port()}/api/workspaces/${oracle.workspaceId()}/world/ws?simulationRun=${unsidedId}&roles=red-lead`)
     const received: Array<{ readonly type: string; readonly [key: string]: unknown }> = []
     socket.onmessage = event => { received.push(JSON.parse(String(event.data)) as { readonly type: string }) }
     try {
       await new Promise<void>((resolve, reject) => { socket.onopen = () => resolve(); socket.onerror = () => reject(new Error('WebSocket failed')) })
       await waitForCondition('unsided ready', () => received.some(message => message.type === 'realtime.ready'))
-      const ready = received.find(message => message.type === 'realtime.ready') as unknown as { snapshot: { objects: unknown[]; scenario: Record<string, unknown> }; compiledScenario: { initialObjects: unknown[]; timeline?: unknown } }
+      const ready = received.find(message => message.type === 'realtime.ready') as unknown as { snapshot: { objects: unknown[]; scene: Record<string, unknown> }; compiledScene: { initialObjects: unknown[]; timeline?: unknown } }
       expect(ready.snapshot.objects).toHaveLength(6)
-      expect(ready.compiledScenario.initialObjects).toHaveLength(6)
-      expect(ready.compiledScenario.timeline).toBeDefined()
+      expect(ready.compiledScene.initialObjects).toHaveLength(6)
+      expect(ready.compiledScene.timeline).toBeDefined()
       const invoke = async (id: string, input: unknown) => {
         const response = await oracle.originalFetch(`${oracle.base()}/api/workspaces/${oracle.workspaceId()}/world/simulation-runs/${unsidedId}/capabilities/${id}/invoke?roles=red-lead`, {
           method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input }),

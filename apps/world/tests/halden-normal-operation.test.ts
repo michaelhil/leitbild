@@ -5,14 +5,14 @@ import { processPlantPackId } from '../src/packs/process-plant/model.ts'
 import { atmosphereAt, weatherInfluences } from '../src/packs/weather/influence.ts'
 import { weatherPackConfigSchema, weatherPackId } from '../src/packs/weather/model.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 
 const scene = builtinScene('halden-normal-operation'), { arranged: quiet, told } = scene
 const { arranged: offsite } = builtinScene('halden-offsite-power-restoration')
 /** The scene as World compiles it: the weather and the plants as their plugins make them. */
 const compiled = await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })
 
-// The walkthrough Scenario: the loss-of-offsite-power demo's setup with
+// The walkthrough scene: the loss-of-offsite-power demo's setup with
 // nothing scheduled, plus a rain shower that drifts over the units.
 describe('Halden: normal operation', () => {
   test('keeps the offsite demo\'s units, grid, connections, start time and view', () => {

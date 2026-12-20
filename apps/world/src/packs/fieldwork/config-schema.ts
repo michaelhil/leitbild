@@ -138,7 +138,7 @@ export const prioritySchema = z.object({
  * A group of units: a heading the dispatch surface lists its units under.
  * Once any group is declared, every unit that is not of a public type names
  * exactly one. `category` is the heading of related groups, in the
- * Scenario's own words ("Haulers", "Crews"). Only in a Scenario with sides
+ * Scene's own words ("Haulers", "Crews"). Only in a scene with sides
  * does a group also become an operator role (`group:<id>`) commanding
  * exactly its units; `side` is required exactly then. The labels may become
  * role labels, so they keep a role label's length.

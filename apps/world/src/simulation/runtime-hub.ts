@@ -2,7 +2,7 @@ import type { CommandEnvelope,CommandResult,OperationalObject,SimulationRunEvent
 import { nowIso } from '../core/model/index.ts'
 import { capabilityIds } from './capabilities.ts'
 import { isExpectedCapabilityRejection } from './capability-rejection.ts'
-import type { PackCommandContext,PackRuntimeAdapter,PackRuntimeConnection,PackRuntimeConnectionConfig,PackRuntimeEmission,PackRuntimeEventHandler,PackRuntimeHealth,PackRuntimeQuery,PackRuntimeRealtimeInput,PackRuntimeSnapshot,PackScenarioRuntimeConfig } from './protocol.ts'
+import type { PackCommandContext,PackRuntimeAdapter,PackRuntimeConnection,PackRuntimeConnectionConfig,PackRuntimeEmission,PackRuntimeEventHandler,PackRuntimeHealth,PackRuntimeQuery,PackRuntimeRealtimeInput,PackRuntimeSnapshot,PackSceneRuntimeConfig } from './protocol.ts'
 
 const duplicateObjectIds = (objects: ReadonlyArray<OperationalObject>): ReadonlyArray<string> => {
   const seen = new Set<string>()
@@ -37,19 +37,19 @@ const restoredObjectsFor = (
   return objects.filter(object => object.packId === adapter.packId)
 }
 
-const scenarioFor = (
+const sceneFor = (
   adapter: PackRuntimeAdapter,
-  scenario: PackRuntimeConnectionConfig['scenario'],
-): PackScenarioRuntimeConfig => {
+  scene: PackRuntimeConnectionConfig['scene'],
+): PackSceneRuntimeConfig => {
   return {
-    scenarioId: scenario.scenarioId,
-    runtimeIds: scenario.runtimeIds,
-    world: scenario.world,
-    initialObjects: scenario.initialObjects.filter(object => object.packId === adapter.packId),
-    connections: scenario.connections,
-    runtimeConfig: scenario.runtimeConfigByRuntimeId?.[adapter.id] ?? scenario.runtimeConfig,
-    ...(scenario.roles === undefined ? {} : { roles: scenario.roles }),
-    ...(scenario.sides === undefined ? {} : { sides: scenario.sides }),
+    preparedId: scene.preparedId,
+    runtimeIds: scene.runtimeIds,
+    world: scene.world,
+    initialObjects: scene.initialObjects.filter(object => object.packId === adapter.packId),
+    connections: scene.connections,
+    runtimeConfig: scene.runtimeConfigByRuntimeId?.[adapter.id] ?? scene.runtimeConfig,
+    ...(scene.roles === undefined ? {} : { roles: scene.roles }),
+    ...(scene.sides === undefined ? {} : { sides: scene.sides }),
   }
 }
 
@@ -71,13 +71,13 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
     capabilities: adapters.flatMap(adapter => adapter.capabilities),
     realtimeInputTypes: adapters.flatMap(adapter => adapter.realtimeInputTypes ?? []),
     connect: async (config: PackRuntimeConnectionConfig): Promise<PackRuntimeConnection> => {
-      const missingRuntimeIds = config.scenario.runtimeIds.filter(runtimeId => !adapterIds.has(runtimeId))
+      const missingRuntimeIds = config.scene.runtimeIds.filter(runtimeId => !adapterIds.has(runtimeId))
       if (missingRuntimeIds.length > 0) throw new Error(`missing pack runtimes: ${missingRuntimeIds.join(', ')}`)
-      const activeRuntimeIds = new Set(config.scenario.runtimeIds)
+      const activeRuntimeIds = new Set(config.scene.runtimeIds)
       const activeAdapters = adapters.filter(adapter => activeRuntimeIds.has(adapter.id))
-      const committedObjects = new Map((config.initialObjects ?? config.scenario.initialObjects).map(object => [object.id, object]))
+      const committedObjects = new Map((config.initialObjects ?? config.scene.initialObjects).map(object => [object.id, object]))
       // A static Pack owns admitted objects without inventing a simulator. On
-      // restore this is canonical retained state, never a fresh Scenario seed.
+      // restore this is canonical retained state, never a fresh scene seed.
       const runtimePackIds = new Set(activeAdapters.map(adapter => adapter.packId))
       const staticObjects = (): ReadonlyArray<OperationalObject> => [...committedObjects.values()].filter(object => !runtimePackIds.has(object.packId))
       const pendingUpserts = new Map<string, OperationalObject>()
@@ -115,7 +115,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
       const connectionResults = await Promise.allSettled(
         activeAdapters.map(async (adapter) => {
           const initialObjects = restoredObjectsFor(adapter, config.initialObjects)
-          const scenario = scenarioFor(adapter, config.scenario)
+          const scene = sceneFor(adapter, config.scene)
           return {
             adapter,
             connection: await adapter.connect({
@@ -130,7 +130,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
               ...(config.workspace ? { workspace: config.workspace } : {}),
               ...(config.runClock ? { runClock: config.runClock } : {}),
               queries,
-              scenario,
+              scene,
               initialWorldObjects: [...committedObjects.values()],
               ...(initialObjects === undefined ? {} : { initialObjects }),
               ...(config.runtimeStateStores?.[adapter.id] === undefined

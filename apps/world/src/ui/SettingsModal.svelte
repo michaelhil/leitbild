@@ -11,7 +11,7 @@
     readonly goToStartPage: () => void
     readonly toggleTheme: () => void
     /** Null where this screen may not reset: a role Run screen without a controller role. */
-    readonly resetScenario: (() => Promise<void>) | null
+    readonly resetScene: (() => Promise<void>) | null
   }
 
   let {
@@ -19,7 +19,7 @@
     close,
     goToStartPage,
     toggleTheme,
-    resetScenario,
+    resetScene,
   }: Props = $props()
 
   // Resetting replaces the Run's current state, so it asks first. While it
@@ -29,7 +29,7 @@
 
   const confirmReset = (): void => {
     resetRequested = false
-    if (resetScenario) void resetScenario()
+    if (resetScene) void resetScene()
   }
 </script>
 
@@ -64,16 +64,16 @@
       />
     </section>
 
-    {#if resetScenario}
+    {#if resetScene}
     <section class="settings-row">
       <div>
         <strong>Reset</strong>
-        <span>Recreate the current scenario from its definition.</span>
+        <span>Recreate the current scene from its definition.</span>
       </div>
       <span class="reset-toggle" bind:this={resetToggle}>
         <IconButton
-          label="Reset scenario"
-          title="Reset scenario"
+          label="Reset scene"
+          title="Reset scene"
           icon={RotateCcw}
           variant="ghost"
           onClick={() => { resetRequested = !resetRequested }}
@@ -82,7 +82,7 @@
     </section>
     {#if resetRequested}
       <InlineConfirmation
-        question="Reset this Run to its scenario's start?"
+        question="Reset this Run to its scene's start?"
         confirmLabel="Reset"
         opener={resetToggle}
         confirm={confirmReset}

@@ -5,7 +5,7 @@ import { weatherAdvisories, weatherPresentationSeverityForState, weatherSeverity
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
 import { weatherObservationDeclarations } from '../src/packs/weather/observation/declarations.ts'
 import { weatherObservationRead } from '../src/packs/weather/observation/read.ts'
-import { createWeatherObject } from '../src/packs/weather/scenario.ts'
+import { createWeatherObject } from '../src/packs/weather/scene.ts'
 
 // N5 (plan v3.1 §2.2; T12 weather): probes and areas declare the weather quantities in core unit
 // codes; the severity ladder's rules are their thresholds (one source with the presentation severity).

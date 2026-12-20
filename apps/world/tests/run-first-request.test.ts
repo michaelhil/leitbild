@@ -42,9 +42,9 @@ const arrangeSided = async (id: SimulationRunId, label: string) => {
 }
 /** A scene without roles, a minute under way and then arranged as the scene with sides: its now plays on without them. */
 const arrangedUnderWay = async (): Promise<SimulationRunId> => {
-  const runs = await world.runs(), { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true })
+  const runs = await world.runs(), { id } = await runs.create({ preparedId: openScene.arranged.id, paused: true })
   await runs.advanceExecution(id, { minutes: 1 })
-  const { startsAt } = (await runs.compiledScenarioForRun(id)).world
+  const { startsAt } = (await runs.compiledSceneForRun(id)).world
   await waitForCondition('a minute has passed', () => Date.parse(runs.get(id)!.snapshot().clock!.currentTime) - Date.parse(startsAt) >= 60_000 && !runs.isAdvancing(id))
   expect(await arrangeSided(id, 'Sides from the next beginning')).toMatchObject({ began: false })
   return id
@@ -62,8 +62,8 @@ const rewrite = async (path: string, change: (value: any) => void): Promise<void
   await writeFile(path, JSON.stringify(value))
 }
 /** A scene made from a prepared one and arranged anew while it was closed. */
-const arrangedWhileClosed = async (scenarioId = scene.arranged.id): Promise<SimulationRunId> => {
-  const runs = await world.runs(), { id } = await runs.create({ scenarioId, paused: true })
+const arrangedWhileClosed = async (preparedId = scene.arranged.id): Promise<SimulationRunId> => {
+  const runs = await world.runs(), { id } = await runs.create({ preparedId, paused: true })
   await runs.close(id)
   const given = givenSceneOf((await runs.storedScene(id))!)
   expect(await runs.arrange(id, { ...given, arranged: { ...given.arranged, label: 'Arranged while closed' } }, (await runs.summary(id)).digest!)).toMatchObject({ began: true })
@@ -73,7 +73,7 @@ const arrangedWhileClosed = async (scenarioId = scene.arranged.id): Promise<Simu
 const cutShort = async (count: number, spoil = (began: string): Promise<void> => rm(began)): Promise<SimulationRunId[]> => {
   const runs = await world.runs(), ids: SimulationRunId[] = []
   await eachOf(Array.from({ length: count }), async (_, index) => {
-    const { id } = await runs.create({ scenarioId: scene.arranged.id })
+    const { id } = await runs.create({ preparedId: scene.arranged.id })
     await runs.close(id)
     ids[index] = id
   })
@@ -140,7 +140,7 @@ const openCapabilities: Readonly<Record<string, { readonly input?: (id: Simulati
   'world.simulation-run.copy': { status: 201, answers: ['id', 'title'] },
   'world.simulation-run.rename': {
     input: async id => ({ name: 'Renamed', expectedTitle: (await (await world.runs()).storedScene(id))!.arranged.label }), status: 200,
-    answers: ['activeCapabilityIds', 'clock', 'createdAt', 'digest', 'from', 'id', 'loaded', 'objectCount', 'roles', 'scenarioId', 'snapshotSeq', 'title'],
+    answers: ['activeCapabilityIds', 'clock', 'createdAt', 'digest', 'from', 'id', 'loaded', 'objectCount', 'preparedId', 'roles', 'snapshotSeq', 'title'],
   },
   'world.simulation-run.delete': { status: 200, answers: ['deleted', 'simulationRunId'] },
   'world.simulation-run.arrange': {
@@ -207,7 +207,7 @@ describe('the first request to a scene with sides', () => {
     expect(code.match(/\bpathname\.match\(/g)!.length - code.match(/url\.pathname\.match\(/g)!.length).toBe(new Set(routes.map(entry => entry.split(' ')[1])).size + 1)
     expect(code).not.toMatch(/(?<!\.)\bpathname(\.(?!match\()| [!=]==)/)
     // A prepared scene as it compiles is the one route that reads no Run.
-    expect(routes.filter(entry => !entry.includes(` ${run}`))).toEqual(['GET /scenarios/([^/]+)'])
+    expect(routes.filter(entry => !entry.includes(` ${run}`))).toEqual(['GET /scenes/([^/]+)'])
     expect(Object.keys(openRoutes).filter(entry => !routes.includes(entry))).toEqual([])
     expect(Object.keys(openCapabilities).sort()).toEqual([...roleRunOpenCapabilityIds].sort())
     expect([...(await source('server.ts')).matchAll(/\/world\/(\w[\w-]*)/g)].map(([, word]) => word)).toEqual(['ws'])
@@ -225,7 +225,7 @@ describe('the first request to a scene with sides', () => {
   }, 120_000)
 
   test('what is open gives away no more than it does for a loaded one', async () => {
-    const loaded = (await (await world.runs()).create({ scenarioId: scene.arranged.id })).id, [cut] = await cutShort(1)
+    const loaded = (await (await world.runs()).create({ preparedId: scene.arranged.id })).id, [cut] = await cutShort(1)
     const known = await (await world.runs()).load(loaded).then(() => route('GET', `/simulation-runs/${loaded}/presence`))
     for (const id of [await arrangedWhileClosed(), cut!]) {
       const { title: _, simulationRunId: __, displayEpoch: ___, snapshotSeq: ____, execution: first, ...presence } = (await route('GET', `/simulation-runs/${id}/presence`)).body
@@ -243,7 +243,7 @@ describe('the first request to a scene with sides', () => {
     const refusals = new Set<string>(), cases = [true, false].flatMap(closed => first.map(([code, play], at) => ({ name: `${closed ? 'closed' : 'loaded'} ${at}`, closed, code, play })))
     // One request per scene, each a little later in the change.
     for (let wait = 0; wait < 24; wait += 2) await eachOf(cases, async ({ name, closed, code, play }) => {
-      const { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true })
+      const { id } = await runs.create({ preparedId: openScene.arranged.id, paused: true })
       if (closed) await runs.close(id)
       const { digest } = await runs.summary(id)
       const changing = runs.arrange(id, { ...sided, arranged: { ...sided.arranged, id: openScene.arranged.id } }, digest!).then(() => 'arranged', (error: { code?: string }) => error.code)
@@ -285,7 +285,7 @@ describe('the first request to a scene with sides', () => {
     ]
     const ids: SimulationRunId[] = []
     for (const _ of first) ids.push(await arrangedUnderWay())
-    await restarted(async pathsOf => { for (const id of ids) await rewrite(pathsOf(id).snapshot, saved => { saved.snapshot.scenario.aWordOfAnotherRelease = true }) })
+    await restarted(async pathsOf => { for (const id of ids) await rewrite(pathsOf(id).snapshot, saved => { saved.snapshot.scene.aWordOfAnotherRelease = true }) })
     for (const [at, [code, play]] of first.entries()) {
       const answer = await play(ids[at]!), again = await play(ids[at]!)
       expect([at, answer.status, again.status, again.body.error.code]).toEqual([at, 409, 403, code])
@@ -298,7 +298,7 @@ describe('the first request to a scene with sides', () => {
       [true, stored => { stored.arranged.parts[red].set.speedMps = 'fast' }], [true, stored => { stored.arranged.parts[red].is = 'retired-unit' }], [false, stored => { stored.arranged.parts[red].nonsense = 1 }],
     ]
     const runs = await world.runs(), ids: SimulationRunId[] = []
-    for (const _ of faults) { const { id } = await runs.create({ scenarioId: scene.arranged.id }); await runs.close(id); ids.push(id) }
+    for (const _ of faults) { const { id } = await runs.create({ preparedId: scene.arranged.id }); await runs.close(id); ids.push(id) }
     await restarted(async pathsOf => { for (const [at, [cut, change]] of faults.entries()) { await rewrite(pathsOf(ids[at]!).scene, change); if (cut) await rm(pathsOf(ids[at]!).began) } })
     const logged = spyOn(console, 'error').mockImplementation(() => undefined)
     try {
@@ -319,7 +319,7 @@ describe('the first request to a scene with sides', () => {
 
   test('a screen that joined before the scene had roles hears nothing more of it until it holds one', async () => {
     for (const [given, role] of [[scene, 'red-lead'], [roleScene, 'dispatch']] as const) {
-      const runs = await world.runs(), { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true }), heard: any[] = []
+      const runs = await world.runs(), { id } = await runs.create({ preparedId: openScene.arranged.id, paused: true }), heard: any[] = []
       const socket = new WebSocket(`${world.base.replace('http', 'ws')}/api/workspaces/${workspaceId}/world/ws?simulationRun=${id}`)
       socket.onmessage = message => { heard.push(JSON.parse(String(message.data))) }
       await waitForCondition('the screen is told the scene is ready', () => heard.some(message => message.type === 'realtime.ready'))
@@ -328,7 +328,7 @@ describe('the first request to a scene with sides', () => {
       // Any request to the scene's door joins its screens to the new now.
       await route('GET', `/simulation-runs/${id}/presence`)
       await waitForCondition('the screen is told of the new now', () => heard.filter(message => message.type === 'realtime.ready').length === 2)
-      expect([heard.at(-1).snapshot, heard.at(-1).compiledScenario]).toEqual([undefined, undefined])
+      expect([heard.at(-1).snapshot, heard.at(-1).compiledScene]).toEqual([undefined, undefined])
       const before = heard.length
       await runs.setExecution(id, { playback: 'playing' })
       await runs.setExecution(id, { playback: 'paused' })
@@ -365,7 +365,7 @@ describe('the first request to a scene with sides', () => {
 describe('a scene arranged while it was closed has begun, and its clock stands at its beginning', () => {
   const clockOf = async (id: SimulationRunId) => (await world.runs()).get(id)!.snapshot().clock!
   test('with roles, until the first screen that holds one joins', async () => {
-    const id = await arrangedWhileClosed(), runs = await world.runs(), startsAt = (await runs.compiledScenarioForRun(id)).world.startsAt
+    const id = await arrangedWhileClosed(), runs = await world.runs(), startsAt = (await runs.compiledSceneForRun(id)).world.startsAt
     expect(await clockOf(id)).toMatchObject({ paused: true, currentTime: startsAt })
     const socket = new WebSocket(`${world.base.replace('http', 'ws')}/api/workspaces/${workspaceId}/world/ws?simulationRun=${id}&roles=control`)
     try { await waitForCondition('the first screen with a role starts it', () => runs.get(id)?.snapshot().clock?.paused === false) }
@@ -373,7 +373,7 @@ describe('a scene arranged while it was closed has begun, and its clock stands a
   })
 
   test('without roles, until somebody plays it; Inspect and presence answer at once', async () => {
-    const id = await arrangedWhileClosed(openScene.arranged.id), startsAt = (await (await world.runs()).compiledScenarioForRun(id)).world.startsAt
+    const id = await arrangedWhileClosed(openScene.arranged.id), startsAt = (await (await world.runs()).compiledSceneForRun(id)).world.startsAt
     await Bun.sleep(50)
     expect(await clockOf(id)).toMatchObject({ paused: true, currentTime: startsAt })
     // Nor does arranging it once more, now that it is loaded, start it.

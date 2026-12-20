@@ -4,12 +4,12 @@ import { cardCapability } from '../src/ui/card-actions.ts'
 
 const workspaceId = newWorkspaceId()
 const start = moduleCapabilityDescriptorSchema.parse({
-  id: 'world.scenario.start', moduleId: 'world', kind: 'command', scope: { kind: 'definition', definitionType: 'world.scenario' },
+  id: 'world.prepared-scene.start', moduleId: 'world', kind: 'command', scope: { kind: 'definition', definitionType: 'world.prepared-scene' },
   title: 'Start', description: 'Start a run', risk: 'write', idempotent: false,
   inputSchema: { type: 'object', properties: {} }, outputSchema: { type: 'object' },
 })
 const definition = moduleDefinitionDescriptorSchema.parse({
-  ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'exercise' },
+  ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'exercise' },
   title: 'Exercise', currentRevisionId: `revision-${'a'.repeat(32)}`,
   capabilityIds: [start.id], primaryCapabilityId: start.id,
 })
@@ -26,7 +26,7 @@ describe('explicit catalog card actions', () => {
     expect(() => cardCapability(definition, 'primary', [{ ...start, scope: { kind: 'workspace' } }])).toThrow('Invalid primary')
   })
   test('references must be advertised by the owning Module', () => {
-    expect(() => moduleDefinitionDescriptorSchema.parse({ ...definition, deleteCapabilityId: 'world.scenario.delete' })).toThrow()
+    expect(() => moduleDefinitionDescriptorSchema.parse({ ...definition, deleteCapabilityId: 'world.prepared-scene.delete' })).toThrow()
     expect(() => moduleResourceDescriptorSchema.parse({
       ref: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-example' },
       title: 'Example', capabilityIds: [], renameCapabilityId: 'world.simulation-run.rename', observedAt: new Date().toISOString(),

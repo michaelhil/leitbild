@@ -1,7 +1,7 @@
 /** Pure checks of explicit execution/review/refusal expectations. An accepted
  * receipt, a post-answer observer sample and feedback actually read by the AI
  * are separate facts. No old artifact is supplied invented missing evidence. */
-import type { OperationExpectation } from './scenarios.ts'
+import type { OperationExpectation } from './cases.ts'
 import type { PlantCatalog } from './plant-catalog.ts'
 
 export interface TurnOperation { readonly operationId: string; readonly input: any; readonly result: any }
@@ -124,7 +124,7 @@ export const explainsRefusal = (content: string): boolean => {
 }
 
 /**
- * The operation checks of one scenario's answer, judged by the rules its
+ * The operation checks of one case's answer, judged by the rules its
  * expectation states. A reply that is no answer (a provider error) is not
  * judged correct or not; what it left on the Plant is still on record.
  */

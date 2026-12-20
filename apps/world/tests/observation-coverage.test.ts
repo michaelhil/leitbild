@@ -8,11 +8,11 @@ import type { ActorId, ObjectId } from '../src/core/model/index.ts'
 import type { ObservationDeclaration } from '../src/core/observation/capabilities.ts'
 import { observableSchema, quantityUnits } from '../src/core/observation/model.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { observationProviderFor } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -21,7 +21,7 @@ guardPlantTests()
 // T12, core half (plan v3.1 §2.2, Appendix F; rulings R25, R26): every declaring Pack names its observables with the
 // core quantities and unit codes; labels are unique within each object, "<object label> · <label>" is unique per Run,
 // and so are object labels; plant `power` and grid `active-power` meet as `electric-power`. Measured on the two
-// four-unit Halden Scenarios, the power complex (with weather) and the loss of offsite power, and on the integrated
+// four-unit Halden scenes, the power complex (with weather) and the loss of offsite power, and on the integrated
 // fixture of every Pack.
 
 const routing = createDirectRoutingAdapter()
@@ -31,16 +31,16 @@ const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 describe('T12: observation coverage on the four-unit Halden', () => {
-  for (const [scenarioId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
+  for (const [preparedId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${preparedId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const run = await registry.create({ scenarioId })
+    const run = await registry.create({ preparedId })
     await run.setClock({ paused: true })
     const port = run.observations({ id: 'actor:human:coverage' as ActorId, label: 'Coverage', role: 'operator' })
     const objects = run.snapshot().objects

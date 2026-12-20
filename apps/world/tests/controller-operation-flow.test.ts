@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import { declarationOf } from '../src/features/displays/compose/declared.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
@@ -16,7 +16,7 @@ import { createOperationClient } from '../src/packs/process-plant/ui/displays/op
 import { readElementOperation } from '../src/packs/process-plant/ui/displays/operation/element-operation.ts'
 import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { followAllowanceMs } from '../src/packs/process-plant/operations/control-settings.ts'
 
 test('real Run controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
@@ -27,7 +27,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
     preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
   let registry = makeRegistry()
   const person: Actor = { id: 'actor:human:controller-test' as ActorId, role: 'operator', label: 'Controller operator' }
@@ -35,7 +35,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
   const plantId = 'plant:halden-2', item = 'feedwaterControlValveA'
   let runtime: SimulationRunRuntime
   try {
-    runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
+    runtime = await registry.create({ preparedId: 'halden-normal-operation' })
     await runtime.setClock({ paused: true })
     const advance = async (milliseconds = 1_000) => { const start = Date.parse(runtime.snapshot().clock!.currentTime); await runtime.runMaximumPace(new Date(start + milliseconds).toISOString() as IsoTimestamp, { shouldStop: () => false }) }
     const query = async <T,>(capabilityId: string, input: unknown): Promise<T> => { const result = await runtime.invokeCapability(person, { capabilityId, input }); if (result.kind !== 'query') throw Error('Expected query'); return result.result as T }

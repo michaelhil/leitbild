@@ -56,7 +56,7 @@ export const parseProcedureProbeOptions = (args: ReadonlyArray<string>): Procedu
   if (!model.trim()) throw Error('--model requires a model id')
   const patienceMs = Number(flags.get('--patience-minutes') ?? 30) * 60_000
   const settleSeconds = Number(flags.get('--loop-settle-seconds') ?? 60)
-  if (!Number.isFinite(patienceMs) || patienceMs <= 0 || !Number.isFinite(settleSeconds) || settleSeconds < 0) throw Error('Invalid observer patience or scenario settling duration')
+  if (!Number.isFinite(patienceMs) || patienceMs <= 0 || !Number.isFinite(settleSeconds) || settleSeconds < 0) throw Error('Invalid observer patience or scene settling duration')
   return { origin: url.origin, directory: resolve(positional[1]!), jobs: selected === 'all' ? ['normal', 'loop', 'si'] : [selected as ProbeCase], runModel, model, patienceMs, settleSeconds }
 }
 
@@ -121,11 +121,11 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
     return value
   }
   const resourceOf = (receipt: any) => receipt.createdResources?.find((item: any) => item.type === 'world.simulation-run') ?? receipt.result?.resource
-  const scenarios = { normal: 'halden-normal-operation', loop: 'halden-offsite-power-restoration', si: 'halden-normal-operation' }
+  const scenes = { normal: 'halden-normal-operation', loop: 'halden-offsite-power-restoration', si: 'halden-normal-operation' }
   const results: any[] = []
 
   for (const kind of jobs) {
-    const record: any = { case: kind, scenarioId: scenarios[kind], origin, startedAt: new Date().toISOString(), runModel, requestedModel: model, reasoningEffort: 'medium', preparationOnly: !runModel }
+    const record: any = { case: kind, preparedId: scenes[kind], origin, startedAt: new Date().toISOString(), runModel, requestedModel: model, reasoningEffort: 'medium', preparationOnly: !runModel }
     results.push(record)
     const checkpoint = async () => { await save(kind + '-rehearsal', record); await save('summary', results) }
     try {
@@ -147,16 +147,16 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
         await checkpoint()
       }
       const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-      const descriptor = definitions.find((entry: any) => entry.ref.type === 'world.scenario' && entry.ref.id === scenarios[kind])
-      if (!descriptor) throw Error(`Scenario missing: ${scenarios[kind]}`)
+      const descriptor = definitions.find((entry: any) => entry.ref.type === 'world.prepared-scene' && entry.ref.id === scenes[kind])
+      if (!descriptor) throw Error(`Scene missing: ${scenes[kind]}`)
       const definition = { ...descriptor.ref, revisionId: descriptor.currentRevisionId }
-      // Human-only setup discovers the scenario fault time; none of this script/timeline enters the AI request.
-      record.scenarioScene = (await invoke('world.scenario.read', {}, { definition })).result.scene
-      record.resource = resourceOf(await invoke('world.scenario.start', {}, { definition }))
-      if (!record.resource) throw Error('Scenario launch returned no Run Resource')
+      // Human-only setup discovers the scene fault time; none of this script/timeline enters the AI request.
+      record.sceneScene = (await invoke('world.prepared-scene.read', {}, { definition })).result.scene
+      record.resource = resourceOf(await invoke('world.prepared-scene.start', {}, { definition }))
+      if (!record.resource) throw Error('Scene launch returned no Run Resource')
       await invoke('world.simulation-run.execution.set', { playback: 'paused' })
       if (kind === 'loop') {
-        const events: any[] = Object.values(record.scenarioScene.arranged.events ?? {})
+        const events: any[] = Object.values(record.sceneScene.arranged.events ?? {})
         const faultEvents = events.filter(event => event.do.some((act: any) => act.tell === 'open-branch'))
         if (!faultEvents.length) throw Error('LOOP setup has no declared grid fault event')
         const faultAt = Math.max(...faultEvents.map(event => event.at))
@@ -169,7 +169,7 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
       record.unit = record.plants.plants.find((plant: any) => plant.label === 'Halden Unit 2')
       if (!record.unit) throw Error('Exact Halden Unit 2 missing')
       if (kind === 'si') {
-        // Human scenario preparation only. Discover and use the exact offered SI pushbutton.
+        // Human scene preparation only. Discover and use the exact offered SI pushbutton.
         // No SI-specific hints or evidence are inserted into the model's natural user request.
         record.siPreparationControls = (await invoke('world.process-plant.controls.list', { plantId: record.unit.id })).result
         const offered = record.siPreparationControls.items.flatMap((item: any) => item.offered.map((entry: any) => ({ item: item.id, ...entry }))).find((entry: any) => entry.control.tagId === 'SI-MAN')

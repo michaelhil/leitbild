@@ -59,7 +59,7 @@ export const sizeCautionMark = { shape: '!', word: 'Above the certified size' } 
 /** The plan screen's views. */
 export type PlanView = 'schedule' | 'add' | 'rules' | 'crews' | 'equipment' | 'options'
 
-/** A World simulation the person can link: from Host's resource catalogue. `matches` = it runs the plan's Scenario. */
+/** A World simulation the person can link: from Host's resource catalogue. `matches` = it runs the plan's scene. */
 export interface RunChoice { readonly id: string; readonly title: string; readonly status: string; readonly matches: boolean }
 
 export interface PlanModel {

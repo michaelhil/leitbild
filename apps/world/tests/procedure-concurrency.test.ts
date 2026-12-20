@@ -9,7 +9,7 @@ import { createSimulationRunStateStore } from '../src/core/simulation-runs/state
 import { createSimulationRunRealtimeManager, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { deferred, procedureTestCatalog, procedureTestDocument, procedureTestSource } from './procedure-fixtures.ts'
 import type { ProcedureSourceService } from '../src/features/procedures/source.ts'
 import { procedureRunFor } from '../src/ui/procedures/procedure-run-selectors.ts'
@@ -21,14 +21,14 @@ describe('procedure commands through the real publish queue and realtime project
     const actorB = { id: actorIdSchema.parse('operator:b'), label: 'B', role: 'operator' as const }
     let readDocument: ProcedureSourceService['readDocument'] = async input => procedureTestDocument(input.procedureId, input.sourceRevision)
     const registry = createSimulationRunRegistry({
-      dataDir, workspaceId: newWorkspaceId(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+      dataDir, workspaceId: newWorkspaceId(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: [
         createFixturePackRuntimeAdapter(),
         createLocalWeatherPackRuntimeAdapter(),
       ],
       procedureSourceService: { listSources: () => [], readCatalog: async () => procedureTestCatalog(), readDocument: async input => await readDocument(input), readEvidence: async () => { throw new Error('No retained evidence in this concurrency fixture') } },
     })
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    const runtime = await registry.create({ preparedId: 'test-response' })
     const clients = [createSimulationRunStateStore(), createSimulationRunStateStore()]
     const batches: ReadonlyArray<SimulationRunEvent>[] = []
     const realtime = createSimulationRunRealtimeManager<(typeof clients)[number]>({ registry, perspectiveOf: () => null,

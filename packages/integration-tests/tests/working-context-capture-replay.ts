@@ -34,7 +34,7 @@ import { estimateRequestSize } from '../../../apps/agents/src/llm/request-size.t
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { handleWorldModuleApi } from '../../../apps/world/src/core/api/workspace-module-api.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 
 type Json = Record<string, unknown>
 const object = (value: unknown): Json => { assert(value !== null && typeof value === 'object' && !Array.isArray(value)); return value as Json }
@@ -69,13 +69,13 @@ interface RequestMeasure {
 const localWorldCatalog = async (): Promise<ReadonlyArray<ModuleCapabilityDescriptor>> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'working-context-catalog-'))
   const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
   try {
     const workspaceId = newWorkspaceId()
     let url = new URL(`http://world.fixture.invalid/internal/workspaces/${workspaceId}`)
     const created = await handleWorldModuleApi(new Request(url.href, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ workspaceId }) }), url, registry)
     assert.equal(created?.status, 201)
-    await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-plant' })
+    await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
     url = new URL(`${url.href}/capabilities`)
     const response = await handleWorldModuleApi(new Request(url.href), url, registry)
     assert.equal(response?.status, 200)
@@ -327,7 +327,7 @@ export const priceReplay = (requests: ReadonlyArray<RequestMeasure>, sourceModel
   const high = billed.find(row => row.priceReconciliation.promptThreshold !== null)!
   const highRates = high.priceReconciliation.ratesUsdPerToken, threshold = high.priceReconciliation.promptThreshold!
   const maxObservedCompletion = Math.max(...billed.map(row => row.metrics.completionTokens))
-  const scenarios = []
+  const compiledScenes = []
   for (const multiplier of [quantile(ratios, 0.5), ratios.at(-1)!]) {
     for (const cache of ['cold-every-request', 'shared-prefix-with-cold-rebase', 'adjacent-prefix-without-forced-cold-rebase'] as const) {
       let cost = 0, promptTokens = 0, longContextRequests = 0, cacheReadTokens = 0, cacheWriteTokens = 0
@@ -351,7 +351,7 @@ export const priceReplay = (requests: ReadonlyArray<RequestMeasure>, sourceModel
         else if (request.kind === 'checkpoint') checkpointCost += value
         else fixtureEndingCost += value
       }
-      scenarios.push({ calibration: multiplier === ratios.at(-1)! ? 'maximum-observed-input-ratio' : 'median-observed-input-ratio', multiplier,
+      compiledScenes.push({ calibration: multiplier === ratios.at(-1)! ? 'maximum-observed-input-ratio' : 'median-observed-input-ratio', multiplier,
         cache, estimatedUsd: cost, estimatedPromptTokens: promptTokens, estimatedCacheReadTokens: cacheReadTokens,
         estimatedCacheWriteTokens: cacheWriteTokens, estimatedLongContextRequests: longContextRequests,
         sourceCallCostUsd: sourceCallCost, extraCheckpointCostUsd: checkpointCost, fixtureEndingCostUsd: fixtureEndingCost })
@@ -368,7 +368,7 @@ export const priceReplay = (requests: ReadonlyArray<RequestMeasure>, sourceModel
     additionalCheckpointOutputSensitivity: { maximumObservedOriginalCompletionTokens: maxObservedCompletion,
       extraCheckpointRounds: requests.filter(request => request.kind === 'checkpoint').length,
       allowanceUsdAtHighestCapturedOutputRate: requests.filter(request => request.kind === 'checkpoint').length * maxObservedCompletion * Number(highRates.completion),
-      meaning: 'Possible additional allowance for unserved checkpoint reasoning/output, above the explicit serialized-arguments estimate already charged. Uses the largest original completion on every new checkpoint; it is not an actual charge or guaranteed upper bound.' }, scenarios }
+      meaning: 'Possible additional allowance for unserved checkpoint reasoning/output, above the explicit serialized-arguments estimate already charged. Uses the largest original completion on every new checkpoint; it is not an actual charge or guaranteed upper bound.' }, scenes: compiledScenes }
 }
 
 export const replayCapturedWorkingContext = async (paths: { capture: string; billing: string; protocol: string; output: string; schedule?: ReplayCheckpointSchedule }) => {
@@ -639,14 +639,14 @@ export const replayCapturedWorkingContext = async (paths: { capture: string; bil
         likeForLikeOriginalRequests: priceReplay(originalRequestMeasures, sourceModels, billed),
         optionalOpaqueStress: { counterfactualReplay: priceReplay(measured, sourceModels, billed, { opaqueStress: true }),
           likeForLikeOriginalRequests: priceReplay(originalRequestMeasures, sourceModels, billed, { opaqueStress: true }) },
-        contrast: 'Original and checkpointed request estimates use the same observed calibration, opaque-byte accounting and cache scenarios. These conditional estimates are distinct from the actual original provider bill; neither scenario is a realized new bill.' },
+        contrast: 'Original and checkpointed request estimates use the same observed calibration, opaque-byte accounting and cache scenes. These conditional estimates are distinct from the actual original provider bill; neither scene is a realized new bill.' },
       requests: measured,
       checkpointDecisions: checkpoints.map(({ input, semantic, manifest }) => ({ input, semantic, manifest })),
       limitations: ['Retention choices were scripted from already captured phases, not generated by a new LLM. Behavior and task completion require later separate evaluation.',
         'No missing capture-health acquisition, due history proof or physical fact is supplied by checkpointing. The original 600-second goal did not complete.',
         'Working context grows with explicitly retained source facts, unresolved groups and cumulative action-ledger identities. There is no fixed-size guarantee or silent history cap.',
         'The generic runtime recognizes failed/uncertain invocation outcomes, not Pack-specific unknown criteria or physical attainment. Selecting complete current deciding evidence remains a tested semantic schedule responsibility here.',
-        'Local request-size estimates and cache scenarios are not a tokenizer, future provider cache promise or actual new charge. Original real cost is independently retained.'] }
+        'Local request-size estimates and cache scenes are not a tokenizer, future provider cache promise or actual new charge. Original real cost is independently retained.'] }
     await Bun.write(join(paths.output, 'report.json'), JSON.stringify(report, null, 2) + '\n')
     await Bun.write(join(paths.output, 'inspector-fixture.json'), JSON.stringify({ databasePath, roomId, turnId, agentId, selectedCheckpoint: checkpoints.at(-1)?.manifest?.checkpointId,
       classification: 'Offline synthetic replay; no generation charge is known', sourceCaptureSha256: captureHash }, null, 2) + '\n')
@@ -703,7 +703,7 @@ export const repriceArchivedWorkingContext = async (paths: { report: string; bil
   const originalPricing = priceReplay(original, models, billed)
   const originalStressPricing = priceReplay(original, models, billed, { opaqueStress: true })
   const actualWrites = billed.reduce((sum, row) => sum + row.metrics.cacheCreation, 0)
-  assert(originalStressPricing.scenarios.every(scenario => scenario.estimatedCacheWriteTokens >= actualWrites),
+  assert(originalStressPricing.scenes.every(scene => scene.estimatedCacheWriteTokens >= actualWrites),
     'The explicitly conservative stress case must not contradict observed original cache writes')
   const result = { qualification: 'PURE REPRICING of finished real-runtime request snapshots; no new evaluation or changed archive/retention proof.',
     supersedesAllPricingInReport: { path: resolve(paths.report), sha256: sha(reportBytes) },
@@ -715,9 +715,9 @@ export const repriceArchivedWorkingContext = async (paths: { report: string; bil
       repairedRequests: report.requests.length, repairedTotalBytes: report.requests.reduce((sum, request) => sum + request.requestBytes, 0), repairedPeakBytes: Math.max(...report.requests.map(request => request.requestBytes)),
       reductionFraction: 1 - report.requests.reduce((sum, request) => sum + request.requestBytes, 0) / models.reduce((sum, model) => sum + model.requestBytes, 0) },
     correctedPrefixRule: 'Exact same schemas/instructions plus whole consecutive identical messages, sized/scaled in the same units as the production full-text estimate. No JSON serialization inflation. Base ratio already includes original opaque overhead; only the separately named stress case adds opaque-write allowance.',
-    sourceObservedWriteSanity: { actualOriginalCacheWriteTokens: actualWrites, conservativeStressScenariosAtLeastObservedWrites: true,
-      baseOriginalPredictedCacheWriteTokens: originalPricing.scenarios.map(scenario => ({ calibration: scenario.calibration, cache: scenario.cache, tokens: scenario.estimatedCacheWriteTokens,
-        differenceFromObservedTokens: scenario.estimatedCacheWriteTokens - actualWrites, ratioToObservedWrites: scenario.estimatedCacheWriteTokens / actualWrites })) },
+    sourceObservedWriteSanity: { actualOriginalCacheWriteTokens: actualWrites, conservativeStressScenesAtLeastObservedWrites: true,
+      baseOriginalPredictedCacheWriteTokens: originalPricing.scenes.map(scene => ({ calibration: scene.calibration, cache: scene.cache, tokens: scene.estimatedCacheWriteTokens,
+        differenceFromObservedTokens: scene.estimatedCacheWriteTokens - actualWrites, ratioToObservedWrites: scene.estimatedCacheWriteTokens / actualWrites })) },
     pricing: { counterfactualReplay: priceReplay(repriced, models, billed), likeForLikeOriginalRequests: originalPricing,
       optionalOpaqueStress: { counterfactualReplay: priceReplay(repriced, models, billed, { opaqueStress: true }), likeForLikeOriginalRequests: originalStressPricing } },
     archive: { databasePath: report.archive.databasePath, roomId: report.archive.roomId, turnId: report.archive.turnId },

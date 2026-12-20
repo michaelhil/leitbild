@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { projectTimelineProgress } from '../model/timeline-progress.ts'
-import { sameProcedureScope, operationalObjectSchema, procedureControlStateSchema, scenarioExecutionStateSchema, simulationClockStateSchema, type SimulationRunEvent, type ObjectId, type OperationalObject, type ProcedureControlState, type ProcedureId, type ProcedureRunScope, type ProcedureRunState, type ProcedureSourceId, type ProcedureStepDecision, type ProcedureStepRunState, type ScenarioExecutionState, type SimulationClockState } from '../model/index.ts'
+import { sameProcedureScope, operationalObjectSchema, procedureControlStateSchema, sceneExecutionStateSchema, simulationClockStateSchema, type SimulationRunEvent, type ObjectId, type OperationalObject, type ProcedureControlState, type ProcedureId, type ProcedureRunScope, type ProcedureRunState, type ProcedureSourceId, type ProcedureStepDecision, type ProcedureStepRunState, type SceneExecutionState, type SimulationClockState } from '../model/index.ts'
 
 export interface SimulationRunStateSnapshot {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly seq: number
-  readonly scenario?: ScenarioExecutionState
+  readonly scene?: SceneExecutionState
   readonly clock?: SimulationClockState
   readonly procedures?: ProcedureControlState
 }
@@ -13,7 +13,7 @@ export interface SimulationRunStateSnapshot {
 export const simulationRunStateSnapshotSchema = z.object({
   objects: z.array(operationalObjectSchema),
   seq: z.number().int().nonnegative(),
-  scenario: scenarioExecutionStateSchema.optional(),
+  scene: sceneExecutionStateSchema.optional(),
   clock: simulationClockStateSchema.optional(),
   procedures: procedureControlStateSchema.optional(),
 })
@@ -28,13 +28,13 @@ export interface SimulationRunStateStore {
 export const createSimulationRunStateStore = (): SimulationRunStateStore => {
   const objects = new Map<ObjectId, OperationalObject>()
   let seq = 0
-  let scenario: ScenarioExecutionState | undefined
+  let scene: SceneExecutionState | undefined
   let clock: SimulationClockState | undefined
   let procedures: ProcedureControlState | undefined
 
-  const updateScenario = (update: (current: ScenarioExecutionState) => ScenarioExecutionState): void => {
-    if (!scenario) throw new Error('scenario event received before scenario state was initialized')
-    scenario = update(scenario)
+  const updateScene = (update: (current: SceneExecutionState) => SceneExecutionState): void => {
+    if (!scene) throw new Error('scene event received before scene state was initialized')
+    scene = update(scene)
   }
 
   const apply = (event: SimulationRunEvent): void => {
@@ -69,15 +69,15 @@ export const createSimulationRunStateStore = (): SimulationRunStateStore => {
       clock = event.clock
       return
     }
-    if (event.type === 'scenario.cue.started' || event.type === 'scenario.cue.action' || event.type === 'scenario.cue.finished') {
-      updateScenario(current => ({
+    if (event.type === 'scene.cue.started' || event.type === 'scene.cue.action' || event.type === 'scene.cue.finished') {
+      updateScene(current => ({
         ...current,
         timeline: projectTimelineProgress(current.timeline, event),
       }))
       return
     }
-    if (event.type === 'scenario.guidance.shown') {
-      updateScenario(current => ({
+    if (event.type === 'scene.guidance.shown') {
+      updateScene(current => ({
         ...current,
         guidance: event.guidance,
       }))
@@ -175,7 +175,7 @@ export const createSimulationRunStateStore = (): SimulationRunStateStore => {
     objects.clear()
     for (const object of snapshot.objects) objects.set(object.id, object)
     seq = snapshot.seq
-    scenario = snapshot.scenario
+    scene = snapshot.scene
     clock = snapshot.clock
     procedures = snapshot.procedures
   }
@@ -186,7 +186,7 @@ export const createSimulationRunStateStore = (): SimulationRunStateStore => {
     snapshot: () => ({
       objects: [...objects.values()],
       seq,
-      ...(scenario === undefined ? {} : { scenario }),
+      ...(scene === undefined ? {} : { scene }),
       ...(clock === undefined ? {} : { clock }),
       ...(procedures === undefined ? {} : { procedures }),
     }),

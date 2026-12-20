@@ -9,7 +9,7 @@ import type { SafetyFunctionEvaluation } from '../src/packs/process-plant/safety
 import { processPlantIcLifecycleStateSchema } from '../src/packs/process-plant/runtime/index.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { createSteadyPlantRun, plantOperator, plantScenario, type SteadyPlantRun } from './steady-plant-run.ts'
+import { createSteadyPlantRun, plantOperator, plantScene, type SteadyPlantRun } from './steady-plant-run.ts'
 
 guardPlantTests()
 
@@ -33,7 +33,7 @@ beforeAll(async () => {
   plant = await createSteadyPlantRun()
   await plant.runTo(10_000)
   facts.steady = plant.unit().alerts
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'offsiteGrid.voltageFraction', value: 0.85 })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'offsiteGrid.voltageFraction', value: 0.85 })
   await plant.runTo(30_000)
   facts.raised = plant.unit().alerts
   await plant.invoke(plantOperator, 'world.process-plant.ic.lifecycle', { lifecycleId: degraded, action: 'acknowledge' })
@@ -51,7 +51,7 @@ beforeAll(async () => {
   await plant.invoke(plantOperator, 'world.process-plant.action.invoke', { actionId: 'loss-offsite-power', parameters: {} })
   await plant.runTo(13 * MINUTE)
   facts.tripped = plant.unit().alerts
-  await plant.invoke(plantScenario, 'world.process-plant.control.write', { path: 'offsiteGrid.voltageFraction', value: 1 })
+  await plant.invoke(plantScene, 'world.process-plant.control.write', { path: 'offsiteGrid.voltageFraction', value: 1 })
   await plant.invoke(plantOperator, 'world.process-plant.action.invoke', { actionId: 'restore-offsite-power', parameters: {} })
   await plant.runTo(14 * MINUTE)
   facts.restored = plant.unit().alerts

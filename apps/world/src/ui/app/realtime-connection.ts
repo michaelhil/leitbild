@@ -12,7 +12,7 @@ import type { RunSocket } from './shared-run-socket.ts'
 
 export interface RealtimeReadyMessage {
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId?: string
+  readonly preparedId?: string
   readonly clock?: SimulationClockState
   /** Role Runs: the adopted epoch's role set and the snapshot that replaces every Run store. */
   readonly perspective?: RealtimePerspective

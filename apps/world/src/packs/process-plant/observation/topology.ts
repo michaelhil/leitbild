@@ -25,7 +25,7 @@ import {lineStateProjectionRevision} from './declarations.ts'
 // pipe's flow, a cable live. A share (a level, a power in percent) carries the
 // word a drawing writes before it, since its unit does not say what it reads.
 // A grid source
-// with an external port is the boundary a Scenario connection joins. The
+// with an external port is the boundary a scene connection joins. The
 // overview is the principal circuits (equipment/circuits.ts), as the unit
 // overview has always drawn them; World adds where the drawing stops.
 

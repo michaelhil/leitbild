@@ -1,10 +1,10 @@
 import { relativeUiPathSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { z } from 'zod'
-import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, objectIdSchema, type CompiledScenario } from '../model/index.ts'
+import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, objectIdSchema, type CompiledScene } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
-/** A scene made (world.scenario.create): the scene, its name, its page and the digest its next arrange names. */
+/** A scene made (world.scene.create): the scene, its name, its page and the digest its next arrange names. */
 export const sceneMadeSchema = z.object({
   scene: workspaceResourceReferenceSchema,
   title: z.string().min(1),
@@ -13,8 +13,8 @@ export const sceneMadeSchema = z.object({
 }).strict()
 /** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once. */
 export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean() }).strict()
-export const scenarioPreviewSchema = z.object({
-  scenarioId: z.string().min(1),
+export const scenePreviewSchema = z.object({
+  preparedId: z.string().min(1),
   packs: z.array(z.string()),
   objectives: z.array(z.string()),
   view: z.object({
@@ -51,7 +51,7 @@ export const scenarioPreviewSchema = z.object({
     sampleWindowSimulationSeconds: z.number().nonnegative().nullable(),
   }).strict(),
 }).strict()
-export type ScenarioPreview = z.infer<typeof scenarioPreviewSchema>
+export type ScenePreview = z.infer<typeof scenePreviewSchema>
 
 const inputOutline = (input: unknown): { inputKeys: string[]; identifiers: Record<string, string | string[]> } => {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return { inputKeys: [], identifiers: {} }
@@ -71,43 +71,43 @@ const inputOutline = (input: unknown): { inputKeys: string[]; identifiers: Recor
   return { inputKeys: Object.keys(root).slice(0, 32), identifiers }
 }
 
-export const scenarioPreviewFor = (scenario: CompiledScenario, packs: ReadonlyArray<WorldPack>): ScenarioPreview => {
-  const selections = scenario.recording.map(selection => {
+export const scenePreviewFor = (compiled: CompiledScene, packs: ReadonlyArray<WorldPack>): ScenePreview => {
+  const selections = compiled.recording.map(selection => {
     const pack = packs.find(pack => pack.descriptor.id === selection.packId)!
     const profile = pack.recording!.profiles.find(profile => profile.id === selection.profileId)!
     const intervalMs = selection.intervalMs ?? profile.defaultIntervalMs
-    const initialSeriesCount = pack.recording?.estimateSeries?.(scenario.initialObjects.filter(object => object.packId === selection.packId), selection.profileId) ?? null
+    const initialSeriesCount = pack.recording?.estimateSeries?.(compiled.initialObjects.filter(object => object.packId === selection.packId), selection.profileId) ?? null
     return { packId: selection.packId, profileId: selection.profileId, intervalMs, initialSeriesCount, samplesPerSimulationSecond: initialSeriesCount === null ? null : initialSeriesCount * 1000 / intervalMs }
   })
   const rate = selections.reduce((sum, selection) => sum + (selection.samplesPerSimulationSecond ?? 0), 0)
   const inventory = new Map<string, { packId: string; kind: string; count: number }>()
-  for (const object of scenario.initialObjects) {
+  for (const object of compiled.initialObjects) {
     const key = `${object.packId}\u0000${object.kind}`
     const current = inventory.get(key)
     inventory.set(key, { packId: object.packId, kind: object.kind, count: (current?.count ?? 0) + 1 })
   }
-  return scenarioPreviewSchema.parse({
-    scenarioId: scenario.id,
-    packs: scenario.packs,
-    objectives: scenario.objectives ?? [],
+  return scenePreviewSchema.parse({
+    preparedId: compiled.id,
+    packs: compiled.packs,
+    objectives: compiled.objectives ?? [],
     view: {
-      center: scenario.view.map.center.coordinates,
-      zoom: scenario.view.map.zoom,
-      layers: scenario.view.map.layers,
+      center: compiled.view.map.center.coordinates,
+      zoom: compiled.view.map.zoom,
+      layers: compiled.view.map.layers,
     },
-    assets: scenario.initialObjects.map(object => ({
+    assets: compiled.initialObjects.map(object => ({
       id: object.id, label: object.label, kind: object.kind, packId: object.packId,
       electricalPorts: electricalPortsFromObject(object),
     })),
     initialInventory: [...inventory.values()].sort((left, right) => left.packId.localeCompare(right.packId) || left.kind.localeCompare(right.kind)),
-    connections: scenario.connections,
+    connections: compiled.connections,
     timeline: {
-      cueCount: scenario.timeline?.cues.length ?? 0,
-      lastCueAtSeconds: scenario.timeline?.cues.reduce<number | null>(
+      cueCount: compiled.timeline?.cues.length ?? 0,
+      lastCueAtSeconds: compiled.timeline?.cues.reduce<number | null>(
         (latest, cue) => latest === null ? cue.at.seconds : Math.max(latest, cue.at.seconds),
         null,
       ) ?? null,
-      cues: (scenario.timeline?.cues ?? []).map(cue => ({
+      cues: (compiled.timeline?.cues ?? []).map(cue => ({
         id: cue.id,
         atSeconds: cue.at.seconds,
         ...(cue.title === undefined ? {} : { title: cue.title }),

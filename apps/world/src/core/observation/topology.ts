@@ -2,7 +2,7 @@
  * The one topology contract for the `flow` and `network` families (plan v3.1
  * §2.9): a Pack returns a semantic graph, World scopes and lays it out. Nodes
  * are equipment with ports, edges pure connectivity between two ports that
- * carry the edge's medium; boundaries join other graphs only through Scenario
+ * carry the edge's medium; boundaries join other graphs only through scene
  * connections.
  */
 import { z } from 'zod'

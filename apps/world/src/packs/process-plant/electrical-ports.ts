@@ -25,14 +25,14 @@ export interface ProcessPlantElectricalBoundary {
   readonly port: ElectricalPortDefinition
 }
 
-/** The parameters of a grid source that is the Plant's port to a network a Scenario connection joins; null for any other component. */
+/** The parameters of a grid source that is the Plant's port to a network a scene connection joins; null for any other component. */
 const boundaryParametersOf = (component: CompiledComponent): z.output<typeof boundaryParametersSchema> | null => {
   if (component.kind !== 'electricalGridSource' && component.kind !== nativeGridBoundaryKind) return null
   const parsed = boundaryParametersSchema.safeParse(component.parameters)
   return parsed.success ? parsed.data : null
 }
 
-/** The external port id a Scenario connection names a grid source by; undefined for any other component. */
+/** The external port id a scene connection names a grid source by; undefined for any other component. */
 export const electricalExternalPortId = (component: CompiledComponent): string | undefined => boundaryParametersOf(component)?.externalPortId
 
 export const processPlantElectricalBoundaries = (

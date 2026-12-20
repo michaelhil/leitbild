@@ -106,7 +106,7 @@ describe('proposing an operation', () => {
     expect(proposeOperation(emptyProposalBook, request({ evidence: ['XX-9' as ProcessSignalTagId] }), ports).reason).toBe('XX-9 is not a published reading')
     expect(proposeOperation(emptyProposalBook, request({ reason: ' ' }), ports).ok).toBe(false)
     expect(proposeOperation(emptyProposalBook, request({ reason: 'x'.repeat(301) }), ports).ok).toBe(false)
-    expect(proposeOperation(emptyProposalBook, request({ proposer: { actorId: 'system:scenario', origin: 'system' } }), ports).ok).toBe(false)
+    expect(proposeOperation(emptyProposalBook, request({ proposer: { actorId: 'system:scene', origin: 'system' } }), ports).ok).toBe(false)
     expect(proposeOperation(proposed(), request(), ports).reason).toBe('Proposal command:p1 is already recorded')
   })
 
@@ -240,7 +240,7 @@ describe('the stuck-open PORV on the four-loop plant (demo beat 4)', () => {
     // Neither the instructor's fault nor a controller's demand is the AI's to propose.
     expect(proposeOperation(emptyProposalBook, { ...request(), plantId: plant.id, write: { path: tag('MFW-A-CV').path, value: 0 }, evidence: ['PT-455' as ProcessSignalTagId], at: clock() }, plantPorts).reason).toMatch(/^Not offered to operators: AUTO · /)
     const failure = graph.components.find(component => component.semantics.embedded.some(device => device.id === 'reliefValve'))!.semantics.embedded.find(device => device.id === 'reliefValve')!.variables.find(path => graph.signalBindingByPath.get(path)?.actuation === 'faultInjection')!
-    expect(proposeOperation(emptyProposalBook, { ...request(), plantId: plant.id, write: { path: failure, value: false }, evidence: ['PT-455' as ProcessSignalTagId], at: clock() }, plantPorts).reason).toBe(`Not offered to operators: ${graph.signalBindingByPath.get(failure)!.tagId ?? failure} is a fault the scenario injects: only instructor actions and the Scenario set it`)
+    expect(proposeOperation(emptyProposalBook, { ...request(), plantId: plant.id, write: { path: failure, value: false }, evidence: ['PT-455' as ProcessSignalTagId], at: clock() }, plantPorts).reason).toBe(`Not offered to operators: ${graph.signalBindingByPath.get(failure)!.tagId ?? failure} is a fault the scene injects: only instructor actions and the scene set it`)
     const atProposal = pressure()
     const proposal = proposeOperation(emptyProposalBook, {
       id: 'command:propose', plantId: plant.id, write: { path: blockValve.path, value: 0 },

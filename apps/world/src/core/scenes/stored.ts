@@ -15,7 +15,7 @@ import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { isObj, writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
-import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
+import { compiledSceneSchema, simulationRunIdSchema, type CompiledScene, type SimulationRunId } from '../model/index.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
 import { sceneFileText, textsSchema, type Texts } from './form.ts'
 
@@ -41,7 +41,7 @@ export const storedSceneSchema = z.custom<StoredScene>().superRefine((value, con
  *  built with, its planning epoch and when. */
 const beganShape = z.object({
   at: z.string().datetime({ offset: true }),
-  compiled: compiledScenarioSchema,
+  compiled: compiledSceneSchema,
   digest: z.string().regex(/^[a-f0-9]{64}$/),
   packs: z.array(z.object({ id: z.string().min(1), version: semanticVersionSchema }).strict()),
   engines: z.array(z.object({
@@ -49,8 +49,8 @@ const beganShape = z.object({
   }).strict()),
   epoch: z.string().uuid(),
 }).strict()
-export type Began = Omit<z.infer<typeof beganShape>, 'compiled'> & { readonly compiled: CompiledScenario }
-// The compiled scenario is checked by its schema and typed as World types it (as the compiler gives it).
+export type Began = Omit<z.infer<typeof beganShape>, 'compiled'> & { readonly compiled: CompiledScene }
+// The compiled scene is checked by its schema and typed as World types it (as the compiler gives it).
 export const beganSchema = beganShape as unknown as z.ZodType<Began>
 
 /** A scene the form cannot hold: refused with one plain sentence naming the thing, the same wherever it is found, never dropped. */
@@ -119,8 +119,8 @@ export const sceneDigest = ({ arranged, told }: GivenScene | StoredScene): strin
   arranged: { ...arranged, ...(arranged.events !== undefined && { events: Object.entries(arranged.events) }) }, told,
 })).digest('hex')
 
-export const compiledScenarioDigest = (scenario: CompiledScenario): string =>
-  createHash('sha256').update(JSON.stringify(compiledScenarioSchema.parse(scenario))).digest('hex')
+export const compiledSceneDigest = (compiled: CompiledScene): string =>
+  createHash('sha256').update(JSON.stringify(compiledSceneSchema.parse(compiled))).digest('hex')
 
 export const scenePaths = (root: string, id: SimulationRunId) => {
   const folder = join(root, id), begins = join(folder, 'begins'), now = join(folder, 'now')

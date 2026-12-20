@@ -4,7 +4,7 @@ import type {
   PackRuntimeRecordingBatch,
   RecordingProfileDescriptor,
   RecordingSeriesDescriptor,
-  ScenarioRecordingSelection,
+  SceneRecordingSelection,
 } from '../../core/model/index.ts'
 import type { GridModelAssetCounts } from './definition-refs.ts'
 import type { GridRuntimeInstance } from './runtime/instance.ts'
@@ -157,7 +157,7 @@ const engineeringSeries = (grid: GridRuntimeInstance): ReadonlyArray<GridRecordi
 }
 
 export const createGridRecordingPlan = (config: {
-  readonly selection: ScenarioRecordingSelection
+  readonly selection: SceneRecordingSelection
   readonly grids: ReadonlyMap<string, GridRuntimeInstance>
 }): GridRecordingPlan => {
   const profile = profileFor(config.selection.profileId)

@@ -22,9 +22,9 @@
     ProcedureRunId,
     ProcedureRunScope,
     ProcedureRunState,
-    CompiledScenario,
+    CompiledScene,
     RunRoles,
-    ScenarioExecutionState,
+    SceneExecutionState,
     SimulationClockState,
   } from '../../core/model/index.ts'
   import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, runRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
@@ -35,7 +35,7 @@
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
   import type { ActivePackViews } from '../../core/packs/active-views.ts'
   import {
-    fetchScenario,
+    fetchScene,
     joinSimulationRun as joinSimulationRunClient,
     joinSimulationRunShared,
     resetSimulationRun,
@@ -74,7 +74,7 @@
   import { browserSharedRunSocketPorts, browserSharesRunSockets, createSharedRunSocket } from '../app/shared-run-socket.ts'
   import { createSharedPoll } from '../app/shared-run-poll.ts'
   import { completeControlSurfaceStartupFromSnapshot } from '../app/control-surface-session.ts'
-  import { startupScenarioSource } from '../app/startup-scenario.ts'
+  import { startupSceneSource } from '../app/startup-scene.ts'
   import { loadActivePackViews } from '../pack-loader.ts'
   import { groundClicksWanted, mapAloneClicks, previewObjectTarget, routeGroundClick, routeObjectClick, targetPickingWanted, targetPreviewsWanted, type ClosedMapTargetPanel, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../map-target-routing.ts'
   import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, armedPanelStays, mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelIsOpen, surfacePanelPackId, surfacePanelsOffered, type MapPrompt, type MapTargeting, type SurfacePanelInteraction, type SurfacePanelProps } from '../surface-panel-interaction.ts'
@@ -92,7 +92,7 @@
   import { createWorldClockOrder, executionClockReading } from '../world-clock.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import ControlRail from '../ControlRail.svelte'
-  import ScenarioGuidance from '../ScenarioGuidance.svelte'
+  import SceneGuidance from '../SceneGuidance.svelte'
   import WorldStatusLine from '../WorldStatusLine.svelte'
   import AlertStrip from '../displays/AlertStrip.svelte'
   import AlarmSoundButton from '../alarm-sound/AlarmSoundButton.svelte'
@@ -147,7 +147,7 @@
     capabilityQueryDiagnostics,
     resourceDiagnostics,
     routeDiagnostics,
-    scenarioDiagnosticsFor,
+    sceneDiagnosticsFor,
     type InternalDiagnosticsSnapshot,
     type LongTaskDiagnosticsMonitor,
   } from '../internal-diagnostics.ts'
@@ -171,18 +171,18 @@
   let activePack = $state<ActivePackViews | null>(null)
   let simulationRunId = $state<SimulationRunId | null>(null)
   let objects = $state<OperationalObject[]>([])
-  let scenarioState = $state<ScenarioExecutionState | undefined>(undefined)
+  let sceneState = $state<SceneExecutionState | undefined>(undefined)
   let clock = $state<SimulationClockState | undefined>(undefined)
   // Clocks the Run publishes always apply; an execution read's only if none arrived since it was asked for.
   const clockOrder = createWorldClockOrder()
-  let scenarioDefinition = $state<CompiledScenario | null>(null)
+  let sceneDefinition = $state<CompiledScene | null>(null)
   let selectedControllerId = $state<ObjectId | null>(null)
   let status = $state('Starting')
   let mapWarnings = $state('')
   let commandFeedback = $state.raw<CommandFeedback>(emptyCommandFeedback)
   const routeMode = 'simulation-run'
   let seenRevisions = $state(new Map<string, number>())
-  let expectedRealtimeScenarioId = $state<string | null>(null)
+  let expectedRealtimePreparedId = $state<string | null>(null)
   let realtimeAttached = $state(false)
   /** Said on the status line from a close the screen did not ask for until the reconnected screen has read the Run again. */
   let liveUpdatesProblem = $state<string | null>(null)
@@ -211,7 +211,7 @@
   let startupDismissed = $state(false)
   let startupStatusModalOpen = $state(false)
   let settingsModalOpen = $state(false)
-  let resettingScenario = false
+  let resettingScene = false
   let executionState = $state<RunExecutionState | null>(null)
   // The types of the components loaded on demand: a type query loads nothing.
   type OperationalMapComponent = typeof import('../OperationalMap.svelte').default
@@ -305,8 +305,8 @@
     return `/workspaces/${encodeURIComponent(activeWorkspaceId())}?${params}`
   })
   const structuredGuideVisible = $derived(Boolean(guidanceScreen.guide && !guidanceScreen.explored && (!guidanceScreen.guide.attemptId || guidanceScreen.guide.status === 'active')))
-  const guidanceOverlayVisible = $derived(Boolean(scenarioState?.guidance && guidancePreferences.mode === 'running' && guidancePreferences.dismissedId !== scenarioState.guidance.id && (!structuredGuideVisible || timedCardRequested)))
-  const guidanceUnread = $derived(Boolean(scenarioState?.guidance && guidancePreferences.presentedId !== scenarioState.guidance.id))
+  const guidanceOverlayVisible = $derived(Boolean(sceneState?.guidance && guidancePreferences.mode === 'running' && guidancePreferences.dismissedId !== sceneState.guidance.id && (!structuredGuideVisible || timedCardRequested)))
+  const guidanceUnread = $derived(Boolean(sceneState?.guidance && guidancePreferences.presentedId !== sceneState.guidance.id))
   const guideBadge = $derived.by((): 'Start' | 'Resume' | 'Suggestion' | undefined => {
     if (guidanceScreen.suggestion) return 'Suggestion'
     const guide = guidanceScreen.guide
@@ -355,7 +355,7 @@
   const createDraft = $derived(placement.draft)
   // Targeting acts as the screen's role view, from the role set its connection holds.
   const targetContextFor = (list: ReadonlyArray<OperationalObject>): PackTargetContext => {
-    const declaration = scenarioDefinition ? runRolesOf(scenarioDefinition) : null
+    const declaration = sceneDefinition ? runRolesOf(sceneDefinition) : null
     return declaration !== null && heldRoleIds !== null ? { objects: list, viewer: viewerForRoleSet(declaration, heldRoleIds) } : { objects: list }
   }
   const targetContext = $derived(targetContextFor(objects))
@@ -365,7 +365,7 @@
     return activePack ? selectedControllerObjectFor(objects, selectedControllerId, activePack, targetContext) : null
   })
   const allCategoryRows = $derived<ReadonlyArray<CategoryRow>>(activePack ? categoryRowsFor(objects, activePack) : [])
-  const startingView = $derived(scenarioDefinition?.view ?? null)
+  const startingView = $derived(sceneDefinition?.view ?? null)
   const railConfig = $derived(startingView?.rail ?? null)
   const mapConfig = $derived(startingView?.map ?? null)
   const effectiveMapConfig = $derived(mapConfig === null
@@ -470,14 +470,14 @@
     dismissed: startupDismissed,
     steps: awaitedStartupSteps,
   }) || startupStatusModalOpen))
-  const runRoles = $derived(scenarioDefinition ? runRolesOf(scenarioDefinition) : null)
+  const runRoles = $derived(sceneDefinition ? runRolesOf(sceneDefinition) : null)
   // A surface panel plays the screen's role set; a role switch remounts it.
   const panelRoleSet = $derived(runRoles !== null && heldRoleIds !== null ? { declaration: runRoles, roleIds: heldRoleIds } : null)
   const describeRoleCommands = $derived.by<RoleCommandsDescriber | undefined>(() => {
-    const scenario = scenarioDefinition
+    const compiled = sceneDefinition
     const views = activePack?.packs.flatMap(view => view.roles ? [{ packId: view.descriptor.id, roles: view.roles }] : []) ?? []
-    if (!scenario || views.length === 0) return undefined
-    return roleId => views.flatMap(({ packId, roles }) => roles.commandsLine(roleId, scenario.packConfigs[packId]) ?? []).join(' · ') || null
+    if (!compiled || views.length === 0) return undefined
+    return roleId => views.flatMap(({ packId, roles }) => roles.commandsLine(roleId, compiled.packConfigs[packId]) ?? []).join(' · ') || null
   })
   // The roles this screen shows Packs: every declared role but the unseen ones, and always the held ones.
   const seenRoleIds = $derived(runRoles !== null && heldRoleIds !== null ? seenRoleIdsFor(runRoles, heldRoleIds, hiddenRoleIds) : null)
@@ -601,7 +601,7 @@
     simulationTimeAt(clock)
 
   const requireActivePack = (): ActivePackViews => {
-    if (!activePack) throw new Error('scenario packs are not loaded')
+    if (!activePack) throw new Error('scene packs are not loaded')
     return activePack
   }
 
@@ -657,7 +657,7 @@
     guidancePreferences = { ...guidancePreferences, mode, ...(mode === 'running' ? { dismissedId: null } : {}) }
   }
   const markGuidancePresented = (id: string): void => {
-    if (scenarioState?.guidance?.id === id && guidancePreferences.presentedId !== id) guidancePreferences = { ...guidancePreferences, presentedId: id }
+    if (sceneState?.guidance?.id === id && guidancePreferences.presentedId !== id) guidancePreferences = { ...guidancePreferences, presentedId: id }
   }
 
   const clearPresentation = (request: PresentationRequest): void => {
@@ -769,7 +769,7 @@
     throw new Error('This object action is unsupported')
   }
   $effect(() => {
-    const runId = simulationRunId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePack !== null && scenarioDefinition !== null
+    const runId = simulationRunId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePack !== null && sceneDefinition !== null
     void epoch
     // An external screen has no Leitbild Host above it: no guidance session registers, polls or posts to its parent.
     if (!runId || !ready || externalScreen !== null) return
@@ -884,13 +884,13 @@
       },
       simulationRun: {
         id: simulationRunId,
-        expectedScenarioId: expectedRealtimeScenarioId,
+        expectedPreparedId: expectedRealtimePreparedId,
         snapshotReady,
         realtimeAttached,
         mapReady,
         selectedControllerId,
       },
-      scenario: scenarioDiagnosticsFor(scenarioDefinition, objects),
+      scene: sceneDiagnosticsFor(sceneDefinition, objects),
       presentation: presentationComposer.diagnostics(),
       map: {
         visible: mapVisible,
@@ -940,8 +940,8 @@
   const preloadOptionalUiAfterReady = (): void => {
     if (postReadyPreloadStarted) return
     if (mapVisible && !mapReady) return
-    const scenario = scenarioDefinition
-    if (!scenario?.packs.includes('process-plant')) return
+    const compiled = sceneDefinition
+    if (!compiled?.packs.includes('process-plant')) return
     postReadyPreloadStarted = true
     runWhenIdle(() => {
       void (async (): Promise<void> => {
@@ -1122,12 +1122,12 @@
     completeReadyWhenReady()
   }
 
-  const loadSurfaceForScenario = async (scenarioId: string): Promise<void> => {
+  const loadSurfaceForScene = async (preparedId: string): Promise<void> => {
     const generation = ++surfaceLoadGeneration
-    const scenario = scenarioDefinition?.id === scenarioId
-      ? scenarioDefinition
-      : await loadScenarioDefinitionAndPack(scenarioId)
-    if (scenario.view.map && surfaceWantsMap) {
+    const compiled = sceneDefinition?.id === preparedId
+      ? sceneDefinition
+      : await loadSceneDefinitionAndPack(preparedId)
+    if (compiled.view.map && surfaceWantsMap) {
       mapReady = false
       startStep('map')
       markStartup('map-module:start')
@@ -1277,14 +1277,14 @@
   const foregroundProcedure = $derived(Boolean(ProcedureSystemModal && simulationRunId && procedureSession && procedureSystemWindowModels.length))
   const mapGuidanceVisible = $derived(!surfaceMode && guidanceOverlayVisible && !displayWindowOpen && !foregroundProcedure)
   const visibleGuidanceBottom = $derived(mapGuidanceVisible ? guidanceBottom : 0)
-  const timelineOutcome = $derived(scenarioState?.timeline?.executions?.filter(cue => cue.status !== 'complete')
+  const timelineOutcome = $derived(sceneState?.timeline?.executions?.filter(cue => cue.status !== 'complete')
     .map(cue => `${cue.cueId}: ${cue.status}; ${cue.actions.filter(action => action === 'accepted').length}/${cue.actions.length} accepted`).join(' · ') ?? '')
   let dismissedTimelineOutcome = $state('')
   const dismissGuidance = (): void => {
-    const guidance = scenarioState?.guidance
+    const guidance = sceneState?.guidance
     if (!guidance) return
     guidancePreferences = { ...guidancePreferences, dismissedId: guidance.id }
-    if (document.activeElement?.closest('.scenario-guidance')) document.getElementById('run-guide-trigger')?.focus({ preventScroll: true })
+    if (document.activeElement?.closest('.scene-guidance')) document.getElementById('run-guide-trigger')?.focus({ preventScroll: true })
   }
   const dismissMapNotice = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented || foregroundProcedure || displayWindowOpen) return
@@ -1484,7 +1484,7 @@
     startupSteps = resetStartupStepsAfter(startupSteps, 'simulation-run')
     snapshotReady = false
     mapReady = false
-    scenarioDefinition = null
+    sceneDefinition = null
     activePack = null
     status = nextStatus
     startStep('simulation-run')
@@ -1497,11 +1497,11 @@
     return route.workspaceId
   }
 
-  const loadScenarioDefinitionAndPack = async (scenarioId: string): Promise<CompiledScenario> => {
-    markStartup('scenario-fetch:start')
-    const body = await fetchScenario(scenarioId)
-    markStartup('scenario-fetch:done')
-    return await loadScenarioDefinitionAndPackFromDefinition(body.scenario)
+  const loadSceneDefinitionAndPack = async (preparedId: string): Promise<CompiledScene> => {
+    markStartup('scene-fetch:start')
+    const body = await fetchScene(preparedId)
+    markStartup('scene-fetch:done')
+    return await loadSceneDefinitionAndPackFromDefinition(body.scene)
   }
 
   // A Pack's start-state layout hint applies once per set of active Packs. The key outlives a Run
@@ -1514,14 +1514,14 @@
     if (railStartsCollapsed(pack.packs)) railLayout.collapse()
   }
 
-  const loadScenarioDefinitionAndPackFromDefinition = async (scenario: CompiledScenario): Promise<CompiledScenario> => {
+  const loadSceneDefinitionAndPackFromDefinition = async (compiled: CompiledScene): Promise<CompiledScene> => {
     markStartup('pack-load:start')
-    const nextPack = await loadActivePackViews(scenario.packs)
+    const nextPack = await loadActivePackViews(compiled.packs)
     markStartup('pack-load:done')
-    scenarioDefinition = scenario
+    sceneDefinition = compiled
     activePack = nextPack
     applySurfaceLayoutHint(nextPack)
-    return scenario
+    return compiled
   }
 
   const defaultName = (type: PackCreateObjectType): string => {
@@ -1536,7 +1536,7 @@
     const body = await syncSimulationRunSnapshotClient(simulationRunId)
     if (perspectiveKey(currentActiveRoleSet()) !== askedAs) return
     objects = [...body.snapshot.objects]
-    scenarioState = body.snapshot.scenario
+    sceneState = body.snapshot.scene
     clock = clockOrder.published(body.snapshot.clock)
   }
 
@@ -1718,8 +1718,8 @@
           refuse(`Realtime attached to ${parsed.simulationRunId}, expected ${id}`)
           return
         }
-        if (expectedRealtimeScenarioId !== null && parsed.scenarioId !== expectedRealtimeScenarioId) {
-          refuse(`Realtime attached to scenario ${parsed.scenarioId ?? 'none'}, expected ${expectedRealtimeScenarioId}`)
+        if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) {
+          refuse(`Realtime attached to scene ${parsed.preparedId ?? 'none'}, expected ${expectedRealtimePreparedId}`)
           return
         }
         realtimeAttached = true
@@ -1741,7 +1741,7 @@
       },
       onEvent: (parsed) => {
         if (parsed.simulationRunId !== id) return
-        if (expectedRealtimeScenarioId !== null && parsed.scenarioId !== expectedRealtimeScenarioId) return
+        if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) return
         if (!realtimeAttached) return
         // Out of sight the page changes nothing: the batches wait, in order, and apply at once when it is in sight.
         if (screenPaused) { holdWhilePaused(parsed); return }
@@ -1752,7 +1752,7 @@
       },
       onRuntimeRealtime: (parsed) => {
         if (parsed.simulationRunId !== id) return
-        if (expectedRealtimeScenarioId !== null && parsed.scenarioId !== expectedRealtimeScenarioId) return
+        if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) return
         if (!realtimeAttached) return
         for (const message of parsed.messages) if (message.type === 'pack.data.changed') {
           const payload = packDataChangedSchema.safeParse(message.payload)
@@ -1783,13 +1783,13 @@
   })
 
   const applyRunEvents = (parsed: SimulationRunEventBatchMessage): void => {
-    const applied = applySimulationRunEventBatchMessage({ objects, selectedControllerId, scenarioState }, parsed)
+    const applied = applySimulationRunEventBatchMessage({ objects, selectedControllerId, sceneState }, parsed)
     if (applied.objectUpdate) {
       objects = [...applied.objectUpdate.objects]
       selectedControllerId = applied.objectUpdate.selectedControllerId
     }
-    if (applied.scenarioUpdate) {
-      scenarioState = applied.scenarioUpdate
+    if (applied.sceneUpdate) {
+      sceneState = applied.sceneUpdate
     }
     if (applied.clockUpdate) {
       clock = clockOrder.published(applied.clockUpdate)
@@ -1822,7 +1822,7 @@
       aiStartedProcedureRunIds.clear()
       status = 'The exercise role changed. Private windows were closed.'
     }
-    const declaration = runRolesOf(perspective.compiledScenario)
+    const declaration = runRolesOf(perspective.compiledScene)
     const perspectiveContext: PackTargetContext = declaration !== null
       ? { objects: perspective.snapshot.objects, viewer: viewerForRoleSet(declaration, perspective.roleIds) }
       : { objects: perspective.snapshot.objects }
@@ -1832,12 +1832,12 @@
       { epoch: perspectiveEpoch, roleIds: heldRoleIds, feedback: commandFeedback },
       object => object.id === startingId,
     )
-    // A join or reset still installing the Run's scenario and Packs installs
-    // this same perspective's Compiled Scenario itself: no switch can be asked
+    // A join or reset still installing the Run's scene and Packs installs
+    // this same perspective's Compiled scene itself: no switch can be asked
     // for (or under way) while it runs.
-    if (scenarioDefinition !== null) scenarioDefinition = stores.compiledScenario
+    if (sceneDefinition !== null) sceneDefinition = stores.compiledScene
     objects = [...stores.objects]
-    scenarioState = stores.scenarioState
+    sceneState = stores.sceneState
     clock = clockOrder.published(stores.clock)
     selectedControllerId = stores.selectedControllerId
     seenRevisions = new Map(stores.seenRevisions)
@@ -1899,7 +1899,7 @@
 
   const requestRoleChange = (change: RoleSetChange): void => {
     if (change.kind === 'unchanged') return
-    if (resettingScenario) return
+    if (resettingScene) return
     if (change.kind === 'refused') {
       commandFeedback = noteAction(commandFeedback, change.reason)
       return
@@ -1965,14 +1965,14 @@
       readonly setActiveStartupStep: (id: StartupStepId) => void
     },
   ): Promise<void> => {
-    const source = startupScenarioSource(response, scenarioDefinition, currentActiveRoleSet() !== null)
-    const scenarioId = source.kind === 'scenario-fetch' ? source.scenarioId : source.scenario.id
-    const packScenario = source.kind === 'installed'
-      ? source.scenario
+    const source = startupSceneSource(response, sceneDefinition, currentActiveRoleSet() !== null)
+    const preparedId = source.kind === 'scene-fetch' ? source.preparedId : source.scene.id
+    const packScene = source.kind === 'installed'
+      ? source.scene
       : source.kind === 'run-read'
-        ? await loadScenarioDefinitionAndPackFromDefinition(source.scenario)
-        : await loadScenarioDefinitionAndPack(source.scenarioId)
-    if (packScenario.id !== scenarioId || !activePack) throw new Error(`scenario packs failed to load for ${scenarioId}`)
+        ? await loadSceneDefinitionAndPackFromDefinition(source.scene)
+        : await loadSceneDefinitionAndPack(source.preparedId)
+    if (packScene.id !== preparedId || !activePack) throw new Error(`scene packs failed to load for ${preparedId}`)
     await completeControlSurfaceStartupFromSnapshot({
       response,
       startStep,
@@ -1984,14 +1984,14 @@
       setObjects: nextObjects => {
         objects = nextObjects
       },
-      setScenarioState: nextState => {
-        scenarioState = nextState
+      setSceneState: nextState => {
+        sceneState = nextState
       },
       setClock: nextClock => {
         clock = clockOrder.published(nextClock)
       },
-      setExpectedRealtimeScenarioId: scenarioId => {
-        expectedRealtimeScenarioId = scenarioId
+      setExpectedRealtimePreparedId: preparedId => {
+        expectedRealtimePreparedId = preparedId
       },
       setSelectedControllerId: id => {
         selectedControllerId = id
@@ -2003,14 +2003,14 @@
       setSnapshotReady: ready => {
         snapshotReady = ready
       },
-      loadSurfaceForScenario,
+      loadSurfaceForScene,
       completeObjectsWhenReady,
       connectRealtime: connectWebSocket,
     })
   }
 
   const joinSimulationRun = async (): Promise<void> => {
-    if (resettingScenario) return
+    if (resettingScene) return
     prepareRunStartup('Starting')
     let activeStartupStep: StartupStepId = 'simulation-run'
     try {
@@ -2066,11 +2066,11 @@
     }
   }
 
-  const resetScenario = async (): Promise<void> => {
-    if (!simulationRunId || resettingScenario || switchUnderWay()) return
-    resettingScenario = true
+  const resetScene = async (): Promise<void> => {
+    if (!simulationRunId || resettingScene || switchUnderWay()) return
+    resettingScene = true
     closeSettings()
-    const reset = beginAction(commandFeedback, 'Resetting scenario')
+    const reset = beginAction(commandFeedback, 'Resetting scene')
     commandFeedback = reset.feedback
     let activeStartupStep: StartupStepId | null = null
     try {
@@ -2087,7 +2087,7 @@
       if (activeStartupStep !== null) failStep(activeStartupStep, err)
       commandFeedback = failAction(commandFeedback, reset.actionId, err instanceof Error ? err.message : String(err))
     } finally {
-      resettingScenario = false
+      resettingScene = false
     }
   }
 
@@ -2363,7 +2363,7 @@
   $effect(() => {
     const session = procedureSession
     const revision = procedureRevision
-    const hasProcessPlant = scenarioDefinition?.packs.includes('process-plant') === true
+    const hasProcessPlant = sceneDefinition?.packs.includes('process-plant') === true
     if (!session || !hasProcessPlant) return
     let active = true
     untrack(() => {
@@ -2520,7 +2520,7 @@
       {/if}
       {#if !surfaceMode}
       <RunViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
-        guidance={{ available: Boolean(scenarioState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: scenarioState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
+        guidance={{ available: Boolean(sceneState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: sceneState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
         clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} onReadUpdate={markGuidancePresented}
         hasGuide={Boolean(guidanceScreen.guide)} {guideBadge} {foregroundProcedure}>
         {#snippet guideContent()}
@@ -2530,8 +2530,8 @@
       {/if}
       {#if timelineOutcome && dismissedTimelineOutcome !== timelineOutcome && !foregroundProcedure && !displayWindowOpen}
         <div class="timeline-outcome">
-          <span role="status">Scenario cue actions are incomplete or uncertain. {timelineOutcome}</span>
-          <button type="button" aria-label="Dismiss scenario cue notice" onclick={() => { dismissedTimelineOutcome = timelineOutcome }}>×</button>
+          <span role="status">Scene cue actions are incomplete or uncertain. {timelineOutcome}</span>
+          <button type="button" aria-label="Dismiss scene cue notice" onclick={() => { dismissedTimelineOutcome = timelineOutcome }}>×</button>
         </div>
       {/if}
       <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
@@ -2555,11 +2555,11 @@
       {/if}
     </main>
 
-    {#if mapGuidanceVisible && scenarioState?.guidance}
-    {#key scenarioState.guidance.id}
-    <ScenarioGuidance
+    {#if mapGuidanceVisible && sceneState?.guidance}
+    {#key sceneState.guidance.id}
+    <SceneGuidance
       bind:bottom={guidanceBottom}
-      guidance={scenarioState.guidance}
+      guidance={sceneState.guidance}
       presented={markGuidancePresented}
       close={dismissGuidance}
     />
@@ -2661,7 +2661,7 @@
 {#if roleDialogOpen && runRoles && heldRoleIds}
   <RoleDialog
     mode="switch"
-    runTitle={scenarioDefinition?.title ?? ''}
+    runTitle={sceneDefinition?.title ?? ''}
     declaration={runRoles}
     held={heldRoleIds}
     hidden={hiddenRoleIds}
@@ -2693,7 +2693,7 @@
     close={closeSettings}
     {goToStartPage}
     {toggleTheme}
-    resetScenario={controllerControls ? resetScenario : null}
+    resetScene={controllerControls ? resetScene : null}
   />
 {/if}
 

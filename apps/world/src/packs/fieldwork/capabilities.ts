@@ -15,7 +15,7 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  * The Fieldwork Capabilities: six queries and eleven commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
- * words and sets `code`. Every command is schedulable from the Scenario
+ * words and sets `code`. Every command is schedulable from the scene
  * timeline; in a Run that declares roles, creating units and tasks and
  * adjusting property values are controller-only.
  *

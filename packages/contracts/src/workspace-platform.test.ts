@@ -115,7 +115,7 @@ describe('Module contracts', () => {
 
 describe('featured Definitions', () => {
   const featured = {
-    definition: { moduleId: 'world', type: 'world.scenario', id: 'halden-offsite-power-restoration' },
+    definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden-offsite-power-restoration' },
     revisionId: 'revision-0123456789abcdef0123456789abcdef',
     title: 'Halden: loss of offsite power',
     summary: 'Four simulated nuclear units lose their grid connection.',
@@ -126,8 +126,8 @@ describe('featured Definitions', () => {
       width: 1600,
       height: 1000,
       sources: [
-        { path: '/assets/world/scenario-previews/offsite-800.0a1b2c3d.webp', width: 800 },
-        { path: '/assets/world/scenario-previews/offsite-1600.0a1b2c3d.webp', width: 1600 },
+        { path: '/assets/world/scene-previews/offsite-800.0a1b2c3d.webp', width: 800 },
+        { path: '/assets/world/scene-previews/offsite-1600.0a1b2c3d.webp', width: 1600 },
       ],
     }],
   }
@@ -179,7 +179,7 @@ describe('featured Definitions', () => {
   })
 
   const listed = {
-    definition: { moduleId: 'world', type: 'world.scenario', id: 'halden-normal-operation' },
+    definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden-normal-operation' },
     revisionId: 'revision-fedcba9876543210fedcba9876543210',
     title: 'Halden: normal operation',
     summary: 'Four simulated nuclear units run at full power; nothing is scripted.',
@@ -219,10 +219,10 @@ describe('dynamic Resource and Capability discovery', () => {
   test('keeps a mutable Definition identity separate from its immutable current revision', () => {
     const workspaceId = newWorkspaceId()
     const definition = moduleDefinitionDescriptorSchema.parse({
-      ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'halden' },
+      ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'halden' },
       title: 'Halden',
       currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.scenario.start'],
+      capabilityIds: ['world.prepared-scene.start'],
     })
     expect(String(definition.ref.id)).toBe('halden')
     expect(String(definition.currentRevisionId)).toBe('revision-0123456789abcdef0123456789abcdef')
@@ -362,11 +362,11 @@ describe('dynamic Resource and Capability discovery', () => {
     const workspaceId = newWorkspaceId()
     const base = {
       workspaceId,
-      capabilityId: 'world.scenario.start',
+      capabilityId: 'world.prepared-scene.start',
       definition: {
         workspaceId,
         moduleId: 'world',
-        type: 'world.scenario',
+        type: 'world.prepared-scene',
         id: 'halden',
         revisionId: 'revision-0123456789abcdef0123456789abcdef',
       },

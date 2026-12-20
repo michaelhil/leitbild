@@ -83,7 +83,7 @@ export const pumpComponentDefinitions: ReadonlyArray<ComponentDefinition> = [
       flowDemandPath: variablePathSchema.optional(),
     }),
     // A pump runs while it is commanded to run and its motor has power, from the step it is commanded, unless the
-    // instructor has failed it to start (startFailureActive, a fault the scenario injects): stopped, it stays stopped.
+    // instructor has failed it to start (startFailureActive, a fault the scene injects): stopped, it stays stopped.
     semantics: fixedSemantics({ aspects: [aspect('running', { variable: 'runningState', reading: 'true' }, 'running', undefined, { onS: 0, offS: 0 })], ratedOutflow: [{ port: 'outlet', parameter: 'nominalFlowKgPerS' }] }),
     variables: [
       variable({ path: 'running', label: 'Run command', kind: 'discrete', discipline: 'control', writable: true, publish: 'telemetry', actuation: 'command', quantity: 'boolean', unit: 'boolean' }),

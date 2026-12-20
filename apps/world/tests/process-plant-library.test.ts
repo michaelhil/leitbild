@@ -16,11 +16,11 @@ import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/pl
 import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/packs/process-plant/runtime/behaviors/index.ts'
 import { componentInitialValueDefinitions } from '../src/packs/process-plant/runtime/component-initial-values.ts'
 import { worldPacks } from '../src/app-assembly.ts'
-import type { CompiledScenario } from '../src/core/model/scenario.ts'
+import type { CompiledScene } from '../src/core/model/compiled-scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { processPlantIdForObject } from '../src/packs/process-plant/model.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fixture'
 
@@ -33,9 +33,9 @@ const pack = join(import.meta.dir, '../src/packs/process-plant')
 /** World's shipped scenes, compiled: the plants they play. */
 const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })))
 /** The shipped scenes with each plant's operating point changed. */
-const withPoint = (change: (point: Record<string, unknown>) => Record<string, unknown>): CompiledScenario[] => shipped.map(scenario => ({
-  ...scenario,
-  initialObjects: scenario.initialObjects.map(object => processPlantIdForObject(object) === null ? object
+const withPoint = (change: (point: Record<string, unknown>) => Record<string, unknown>): CompiledScene[] => shipped.map(compiled => ({
+  ...compiled,
+  initialObjects: compiled.initialObjects.map(object => processPlantIdForObject(object) === null ? object
     : { ...object, packData: { ...object.packData as object, operatingPoint: change((object.packData as { operatingPoint: Record<string, unknown> }).operatingPoint) } }),
 }))
 const cleanups: Array<() => Promise<void>> = []
@@ -90,7 +90,7 @@ describe('the plant library', () => {
 
   test('every row of a fresh record has a known source and a class, and the committed record names no line', () => {
     const record = processPlantReadRecord(reference(4))
-    const sources = /^(graph|operating point|operating point \(equal to the graph\)|scenario override|schema default|code default|decided in code|code|from parameters|entry defined in|stated in|library default)$/u
+    const sources = /^(graph|operating point|operating point \(equal to the graph\)|scene override|schema default|code default|decided in code|code|from parameters|entry defined in|stated in|library default)$/u
     for (const row of record.rows) {
       expect(row.source).toMatch(sources)
       expect(['unsourced', 'computed', 'decided', 'document', 'assumed']).toContain(row.class)
@@ -351,10 +351,10 @@ describe('the plant library', () => {
     expect(rows.some(row => row.owner === 'component' && row.key === 'variables.pressureMPa.limits.normalRange.min' && row.value === '0.097' && row.source === 'code')).toBe(true)
   }, 120_000)
 
-  test('a scenario override is labelled as stated, and gives the Plant a folder of its own', () => {
+  test('a scene override is labelled as stated, and gives the Plant a folder of its own', () => {
     const plain = reference(2), overridden = reference(2, { parameterOverrides: { rcpA: { nominalHeadPa: 700_000 } } })
     const record = processPlantReadRecord(overridden)
-    expect(record.rows.find(row => row.id === 'rcpA' && row.key === 'nominalHeadPa')).toMatchObject({ value: '700000', source: 'scenario override', class: 'unsourced' })
+    expect(record.rows.find(row => row.id === 'rcpA' && row.key === 'nominalHeadPa')).toMatchObject({ value: '700000', source: 'scene override', class: 'unsourced' })
     expect(plantFolder(record, overridden)).not.toBe(plantFolder(processPlantReadRecord(plain), plain))
     expect(plantFolder(record, overridden)).toMatch(/^process-plant-pwr-reference-2-loop-[0-9a-f]{12}$/u)
     // An empty table of overrides is none.

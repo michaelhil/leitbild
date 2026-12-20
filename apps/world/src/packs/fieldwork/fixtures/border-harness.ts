@@ -1,6 +1,6 @@
-import { geoPointFromLonLat, type CompiledScenario, type GeoJsonPoint, type ScenarioRole } from '../../../core/model/index.ts'
+import { geoPointFromLonLat, type CompiledScene, type GeoJsonPoint, type SceneRole } from '../../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import { builtinScene } from '../../../scenarios/definitions.ts'
+import { builtinScene } from '../../../scenes/definitions.ts'
 import { fieldworkCommandIds, isFieldworkCommand } from '../capabilities.ts'
 import { prepareCommand } from '../commands.ts'
 import type { UnitType } from '../config-schema.ts'
@@ -29,10 +29,10 @@ export const borderDefinitions = {
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }
 
 /** A compiled scene's dispatch configuration. */
-export const borderConfig = (scene: CompiledScenario = borderDefinitions.scripted) => fieldworkConfigSchema.parse(scene.packConfigs[fieldworkPackId])
+export const borderConfig = (scene: CompiledScene = borderDefinitions.scripted) => fieldworkConfigSchema.parse(scene.packConfigs[fieldworkPackId])
 
 /** The engine state a compiled scene starts from: the units and tasks it made, at its start time, as a Run reads them. */
-export const borderStart = (scene: CompiledScenario = borderDefinitions.scripted): EngineState => readEngineState({
+export const borderStart = (scene: CompiledScene = borderDefinitions.scripted): EngineState => readEngineState({
   config: borderConfig(scene),
   sides: (scene.sides ?? []).map(side => side.id),
   objects: scene.initialObjects,
@@ -46,11 +46,11 @@ export interface TimedOrder {
   readonly input: unknown
 }
 
-export const timelineOf = (scene: CompiledScenario): TimedOrder[] => (scene.timeline?.cues ?? []).flatMap(cue => cue.actions.flatMap(action =>
+export const timelineOf = (scene: CompiledScene): TimedOrder[] => (scene.timeline?.cues ?? []).flatMap(cue => cue.actions.flatMap(action =>
   action.type === 'invoke_capability' ? [{ atS: cue.at.seconds, capabilityId: action.capabilityId, input: action.input }] : []))
 
 /** The unit types of each group, from the units the scene made and those its cues create. */
-const groupTypes = (scene: CompiledScenario): ReadonlyMap<string, ReadonlySet<string>> => {
+const groupTypes = (scene: CompiledScene): ReadonlyMap<string, ReadonlySet<string>> => {
   const created = timelineOf(scene).flatMap(order => order.capabilityId === fieldworkCommandIds.unitCreate ? [order.input as { readonly type: string; readonly group?: string }] : [])
   const members = [
     ...thingsMade(scene).flatMap(made => made.type === 'unit' ? [{ type: made.unitType, group: made.group }] : []),
@@ -62,18 +62,18 @@ const groupTypes = (scene: CompiledScenario): ReadonlyMap<string, ReadonlySet<st
 }
 
 /** The unit types a side's groups hold in the scene. */
-export const sideTypes = (scene: CompiledScenario, side: string): ReadonlySet<string> =>
+export const sideTypes = (scene: CompiledScene, side: string): ReadonlySet<string> =>
   new Set(borderConfig(scene).groups.filter(group => group.side === side).flatMap(group => [...groupTypes(scene).get(group.id) ?? []]))
 
 /** The group a side's units of a type belong to in the scene, so a test scene places its units where this one does. */
-export const groupOf = (scene: CompiledScenario, side: string, typeId: string): string => {
+export const groupOf = (scene: CompiledScene, side: string, typeId: string): string => {
   const group = borderConfig(scene).groups.find(entry => entry.side === side && groupTypes(scene).get(entry.id)?.has(typeId) === true)
   if (group === undefined) throw new Error(`No group of side ${side} holds units of type ${typeId}`)
   return group.id
 }
 
 /** A screen holding one group's role: the group of a side whose unit types pass a predicate. */
-const groupViewer = (scene: CompiledScenario, side: string, holds: (typeId: string) => boolean, what: string): FieldworkViewer => {
+const groupViewer = (scene: CompiledScene, side: string, holds: (typeId: string) => boolean, what: string): FieldworkViewer => {
   const types = groupTypes(scene)
   const group = borderConfig(scene).groups.find(entry => entry.side === side && [...types.get(entry.id) ?? []].some(holds))
   const role = group === undefined ? undefined : (scene.roles ?? []).find(entry => entry.id === groupRoleId(group.id))
@@ -82,14 +82,14 @@ const groupViewer = (scene: CompiledScenario, side: string, holds: (typeId: stri
 }
 
 /** The group role that commands a side's units of a type, from the scene's groups and units. */
-export const roleCommanding = (scene: CompiledScenario, side: string, typeId: string): FieldworkViewer => {
+export const roleCommanding = (scene: CompiledScene, side: string, typeId: string): FieldworkViewer => {
   const type = borderConfig(scene).unitTypes.find(entry => entry.id === typeId)
   if (type === undefined) throw new Error(`No unit type ${typeId}`)
   return groupViewer(scene, side, held => held === typeId, type.label)
 }
 
 /** The group roles commanding a side's units that fire or identify: the screen of the side's military command. */
-export const sensingCommandOf = (scene: CompiledScenario, side: string): FieldworkViewer => {
+export const sensingCommandOf = (scene: CompiledScene, side: string): FieldworkViewer => {
   const config = borderConfig(scene)
   const sensing = config.unitTypes.filter(type => hasCapability(type, 'effector') || (capabilityOf(type, 'sensor')?.['identify-range'] ?? 0) > 0).map(type => type.id)
   const roles = scene.roles ?? []
@@ -153,7 +153,7 @@ const freshId = (state: EngineState, kind: 'unit' | 'task'): string => {
 }
 
 /** Runs one order as its caller, against the roles of the scene: refused orders are logged, never thrown. */
-export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'>, viewer: FieldworkViewer, by: string, declared: ReadonlyArray<ScenarioRole>): Promise<{ readonly state: EngineState; readonly transitions: ReadonlyArray<Transition>; readonly reason?: string }> => {
+export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'>, viewer: FieldworkViewer, by: string, declared: ReadonlyArray<SceneRole>): Promise<{ readonly state: EngineState; readonly transitions: ReadonlyArray<Transition>; readonly reason?: string }> => {
   if (!isFieldworkCommand(order.capabilityId)) throw new Error(`Not a Fieldwork command: ${order.capabilityId}`)
   const prepared = prepareCommand({ state, viewer, roles: declared, by, newId: kind => freshId(state, kind) }, order.capabilityId, order.input)
   if (!prepared.ok) return { state, transitions: [], reason: prepared.reason }
@@ -166,7 +166,7 @@ export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'
  * the engine advances (running the engagement step), then the timeline's
  * cues due, then the play's orders due, then what the play decides.
  */
-export const playBorder = async (input: { readonly scene?: CompiledScenario; readonly plays?: ReadonlyArray<Play>; readonly untilS: number; readonly start?: EngineState }): Promise<PlayLog> => {
+export const playBorder = async (input: { readonly scene?: CompiledScene; readonly plays?: ReadonlyArray<Play>; readonly untilS: number; readonly start?: EngineState }): Promise<PlayLog> => {
   const scene = input.scene ?? borderDefinitions.scripted
   let state = input.start ?? borderStart(scene)
   const startMs = state.timeMs

@@ -8,8 +8,8 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { isoTimestampSchema, type SimulationClockReader } from '../src/core/model/time.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from './helpers.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { sceneOf, sceneWith } from './fixtures/scene.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 import type { Texts } from '../src/core/scenes/form.ts'
@@ -29,7 +29,7 @@ const taskDataOf = (object: Parameters<typeof fixtureDataOf>[0]) => {
 const authoring = (arranged: Partial<Scene> = {}, texts: Texts = {}) => givenSceneOf(sceneOf({ id: 'authoring-test', parts: {}, conditions: { date: '2000-01-01T00:00:00.000Z' }, ...arranged }, texts))
 const withRegistry = async (testBody: (registry: ReturnType<typeof createSimulationRunRegistry>) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-authoring-regressions-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try { await testBody(registry) }
   finally { for (const run of registry.list()) await registry.close(run.id); await rm(dataDir, { recursive: true, force: true }) }
 }
@@ -46,7 +46,7 @@ test('four runtime Packs share one paused startup clock and retain static layout
       return adapter.connect(config)
     },
   }))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: adapters, sceneRuntimeResolver: createTestSceneRuntimeResolver() })
   try {
     const { arranged, told } = builtinScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
     const scene = givenSceneOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
@@ -72,7 +72,7 @@ test('four runtime Packs share one paused startup clock and retain static layout
     expect(campus.relatedMembers.every(member => member.physicalLayout?.physical.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
     expect(campus.requirements.connections).toHaveLength(4)
     const retainedLayouts = layoutObjects.map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))
-    const retainedConnections = registry.loadedCompiledScenario(run.id).connections
+    const retainedConnections = registry.loadedCompiledScene(run.id).connections
     await Bun.sleep(30)
     expect(run.snapshot().clock!.currentTime).toBe(frozen)
     expect(run.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
@@ -82,7 +82,7 @@ test('four runtime Packs share one paused startup clock and retain static layout
     expect(restored.snapshot().clock!.currentTime).toBe(frozen)
     expect(restored.snapshot().objects).toHaveLength(13)
     expect(restored.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
-    expect(registry.loadedCompiledScenario(restored.id).connections).toEqual(retainedConnections)
+    expect(registry.loadedCompiledScene(restored.id).connections).toEqual(retainedConnections)
     expect(clocks).toHaveLength(4)
     expect(new Set(clocks).size).toBe(1)
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
@@ -142,7 +142,7 @@ test('same-time cues follow authored order, modify task priority and do not repl
   })
   const run = await registry.create({ scene })
   await run.setClock({ paused: true })
-  expect(run.snapshot().scenario!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
+  expect(run.snapshot().scene!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
   const actor = { id: actorIdSchema.parse('test:operator'), label: 'Operator', role: 'system' as const }
   expect(run.snapshot().objects.find(object => object.id === 'site:live')?.spatial.position?.point).toEqual(geoPointFromLonLat(11.41, 59.1))
   expect(taskDataOf(run.snapshot().objects.find(object => object.id === 'task:live')!).priority).toBe('normal')
@@ -165,7 +165,7 @@ test('same-time cues follow authored order, modify task priority and do not repl
   await registry.close(id)
   const restored = await registry.load(id)
   expect(restored.snapshot().clock!.currentTime).toBe(clock.currentTime)
-  expect(restored.snapshot().scenario!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
+  expect(restored.snapshot().scene!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
   expect(taskDataOf(restored.snapshot().objects.find(object => object.id === 'task:live')!).priority).toBe('high')
 }))
 
@@ -177,12 +177,12 @@ test('compound cue retains accepted, rejected and unattempted outcomes without r
   }, { says: [{ event: 'partial', at: 0, place: 2, guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } }] })
   const run = await registry.create({ scene })
   await run.setClock({ paused: true })
-  expect(run.snapshot().scenario?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
-  expect(run.snapshot().scenario?.guidance).toBeUndefined()
+  expect(run.snapshot().scene?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
+  expect(run.snapshot().scene?.guidance).toBeUndefined()
   const id = run.id
   await registry.close(id)
   const restored = await registry.load(id)
-  expect(restored.snapshot().scenario?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
+  expect(restored.snapshot().scene?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
   expect(restored.snapshot().objects.some(object => object.id === 'task:once')).toBe(false)
-  expect(restored.snapshot().scenario?.guidance).toBeUndefined()
+  expect(restored.snapshot().scene?.guidance).toBeUndefined()
 }))

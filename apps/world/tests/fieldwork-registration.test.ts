@@ -75,8 +75,8 @@ const invoke = async <T>(workspaces: WorldWorkspaceRuntimeRegistry, workspaceId:
     }),
   })
 
-const createRun = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, scenarioId: string): Promise<SimulationRunId> =>
-  await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId })).id)
+const createRun = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, preparedId: string): Promise<SimulationRunId> =>
+  await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId })).id)
 
 describe('Fieldwork registered in the World application assembly', () => {
   test('it is registered with its runtime adapter', () => {

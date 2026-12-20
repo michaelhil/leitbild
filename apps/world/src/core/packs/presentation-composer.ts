@@ -124,7 +124,7 @@ export const createPackPresentationComposer = (
   return {
     present: (object, request = {}) => {
       const context = config.getContext()
-      if (!context.pack) throw new Error('scenario packs are not loaded')
+      if (!context.pack) throw new Error('scene packs are not loaded')
       syncContext(context)
       const tier = request.tier ?? 'summary'
       const tierDiagnostics = diagnostics[tier]

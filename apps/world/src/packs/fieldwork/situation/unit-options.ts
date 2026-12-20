@@ -15,7 +15,7 @@ import { heldText, targetLabel } from '../engine/chain-steps.ts'
 import { plannedWarning } from '../engine/planned.ts'
 import { stepKindFor } from '../steps.ts'
 import { inPicture, unitAuthority, type FieldworkViewer } from '../viewer.ts'
-import type { ScenarioRole } from '../../../core/model/index.ts'
+import type { SceneRole } from '../../../core/model/index.ts'
 import { stopPoint } from './estimates.ts'
 import { hasCapability } from '../unit-capabilities.ts'
 import type { UnitOptions } from './schema.ts'
@@ -50,7 +50,7 @@ const sameObject = (a: StepTarget, b: StepTarget): boolean =>
 export const readUnitOptions = async (input: {
   readonly state: EngineState
   readonly viewer: FieldworkViewer
-  readonly roles: ReadonlyArray<ScenarioRole>
+  readonly roles: ReadonlyArray<SceneRole>
   readonly actor: EngineActor
   readonly unitId: string
   readonly routing: TablePort

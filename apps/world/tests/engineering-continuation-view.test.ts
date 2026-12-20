@@ -14,7 +14,7 @@ const receipt: EngineeringContinuationReceipt = {
   jobId, source, status: 'partial', createdAt: at, updatedAt: at, expiresAt: at,
   timings: {captureMs:1,restoreMs:2,advanceMs:3,observationMs:4,publicationMs:5,teardownMs:6},
   request: { profile: 'plant-thermal', subjectId: 'plant', horizonSeconds: 60, sampleEverySeconds: 5, variant: { label: 'Variant', actions: [{ atSeconds: 0, path: 'cooler', value: 1 }] } },
-  origin: { source, subjectId: 'plant', profile: 'plant-thermal', profileRevision: 'engineering-research-1', frame: { epoch: jobId, scenarioDigest: 'a'.repeat(64), sequence: 0, simulationAt: at, observedAt: at }, quantities: [quantity], digest: 'b'.repeat(64) },
+  origin: { source, subjectId: 'plant', profile: 'plant-thermal', profileRevision: 'engineering-research-1', frame: { epoch: jobId, compiledDigest: 'a'.repeat(64), sequence: 0, simulationAt: at, observedAt: at }, quantities: [quantity], digest: 'b'.repeat(64) },
   cases: [
     { id: 'baseline', label: 'Baseline', status: 'partial', reachedSeconds: 10, modelElapsedMs: 10000, interventions: [], sampleCount: 3, samples: [sample(0, 100), sample(5, 99), sample(10, 98)] },
     { id: 'variant', label: 'Variant', status: 'failed', reachedSeconds: 5, modelElapsedMs: 5000, reason: 'Domain ended', interventions: [], sampleCount: 2, samples: [sample(0, 100), sample(5, 97)] },

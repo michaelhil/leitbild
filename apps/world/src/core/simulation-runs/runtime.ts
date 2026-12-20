@@ -12,7 +12,7 @@ import { createProcedureObservationPort,type ProcedureObservationPort } from '..
 import { createObservationCache, createObservationPort, observationProviderFor, type ObservationPort } from '../../features/displays/observation/port.ts'
 import { createProcedureSourceService,type ProcedureSourceService, type ProcedureDocumentRequest, type ProcedureEvidenceRequest, type ProcedureEvidence } from '../../features/procedures/source.ts'
 import type { CommandOrigin,PackRuntimeConnection,PackRuntimeEmission,PackRuntimeEvent,PackRuntimeHealth,PackRuntimeRealtimeInput,PackRuntimeRealtimeMessage,SimulationCapability } from '../../simulation/protocol.ts'
-import type { RunRoles,ScenarioSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,ScenarioExecutionState,ScenarioRecordingSelection,ScenarioTimeline,ScenarioTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
+import type { RunRoles,SceneSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,SceneExecutionState,SceneRecordingSelection,SceneTimeline,SceneTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
 import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
 import { createSimulationClock,type SimulationClock } from '../model/time.ts'
 import type { PackProcedureContribution,PackWikiRef,WorldPack } from '../packs/protocol.ts'
@@ -34,14 +34,14 @@ import { defaultSimulationRunRuntimePolicy } from './runtime-persistence-policy.
 import type { SimulationRunSnapshotStore } from './snapshot-store.ts'
 import { maximumPaceProgressWallIntervalMs,maximumPaceStepMs,type SimulationRunCopyCheckpoint } from './execution.ts'
 import { createSimulationRunStateStore,type SimulationRunStateSnapshot,type SimulationRunStateStore } from './state-store.ts'
-import { createScenarioTimelineRunner,dueScenarioTimelineCues,type ScenarioTimelineRunner } from './timeline-runner.ts'
+import { createSceneTimelineRunner,dueSceneTimelineCues,type SceneTimelineRunner } from './timeline-runner.ts'
 import { createPlanningFactsPort, type PlanningFactsPort } from './planning-facts.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
 
 const projectedSnapshotFlushIntervalMs = defaultSimulationRunRuntimePolicy.projectedSnapshotFlushIntervalMs
-const scenarioRunnerActor: Actor = {
-  id: actorIdSchema.parse('actor:scenario-timeline'),
-  label: 'Scenario timeline',
+const sceneRunnerActor: Actor = {
+  id: actorIdSchema.parse('actor:scene-timeline'),
+  label: 'Scene timeline',
   role: 'system',
 }
 
@@ -90,7 +90,7 @@ export interface SimulationRunRuntime {
   readonly failure: () => string | null
   readonly events: (config?: { readonly afterSeq?: number }) => ReadonlyArray<SimulationRunEvent>
   readonly subscribe: (handler: SimulationRunEventHandler) => () => void
-  readonly publishResetBoundary: (config: { readonly scenarioId?: string }) => Promise<SimulationRunEvent>
+  readonly publishResetBoundary: (config: { readonly preparedId?: string }) => Promise<SimulationRunEvent>
   readonly invokeCapability: (actor: Actor, invocation: SimulationRunCapabilityInvocation) => Promise<SimulationRunCapabilityInvocationResult>
   readonly receiveRealtimeInput: (input: PackRuntimeRealtimeInput) => Promise<void>
   readonly procedureCatalog: (config?: { readonly sourceId?: ProcedureSourceId; readonly refresh?: boolean }) => Promise<ProcedureCatalog>
@@ -143,7 +143,7 @@ export interface ActiveSimulationCapability {
 export interface SimulationRunCapabilities {
   readonly workspaceId: WorkspaceId | null
   readonly simulationRunId: SimulationRunId
-  readonly scenarioId: string | null
+  readonly preparedId: string | null
   readonly activePackIds: ReadonlyArray<string>
   readonly runtimes: ReadonlyArray<{
     readonly id: string
@@ -165,7 +165,7 @@ export interface SimulationRunCapabilities {
   }>
   readonly wikiRefs: ReadonlyArray<PackWikiRef>
   readonly recording: {
-    readonly selections: ReadonlyArray<ScenarioRecordingSelection>
+    readonly selections: ReadonlyArray<SceneRecordingSelection>
     readonly profiles: ReadonlyArray<RecordingProfileDescriptor & {
       readonly packId: string
       readonly runtimeId: string
@@ -190,12 +190,12 @@ export const createSimulationRunRuntime = async (config: {
   readonly initialSeq?: number
   /** A now begun again because the saved one no longer fitted: its first event, simulationRun.reset, says why. */
   readonly begunAgainBecause?: string
-  readonly scenario: {
+  readonly scene: {
     readonly id: string
     readonly startsAt: IsoTimestamp
-    /** Absent for a Scenario without roles: open mode. */
+    /** Absent for a scene without roles: open mode. */
     readonly roles?: RunRoles
-    readonly timeline?: ScenarioTimeline
+    readonly timeline?: SceneTimeline
   }
   readonly capabilities?: Omit<SimulationRunCapabilities, 'simulationRunId'>
   readonly runtimeCapabilities?: ReadonlyArray<ActiveSimulationCapability>
@@ -207,7 +207,7 @@ export const createSimulationRunRuntime = async (config: {
   readonly procedureSourceService?: ProcedureSourceService
   /** The procedure contribution of the Pack that owns an object, where that Pack offers one. */
   readonly procedureProvider?: (object: OperationalObject) => PackProcedureContribution | undefined
-  /** The Packs the Run's Scenario resolved, whose observation contributions and presentation World reads. */
+  /** The Packs the Run's scene resolved, whose observation contributions and presentation World reads. */
   readonly packs?: ReadonlyArray<WorldPack>
   /** Wall-time transport health bound; never a physical qualification duration. */
   readonly observationAcquisitionTimeoutMs?: number
@@ -217,7 +217,7 @@ export const createSimulationRunRuntime = async (config: {
   const state = config.stateStore ?? createSimulationRunStateStore()
   // Sides are fixed for the Run's lifetime. Every commit of a sided Run checks
   // audiences, so this is read before any commit can run.
-  const declaredSides: ReadonlyArray<ScenarioSide> | undefined = config.scenario.roles?.sides
+  const declaredSides: ReadonlyArray<SceneSide> | undefined = config.scene.roles?.sides
   const roleAwarePackIds: ReadonlySet<string> = new Set(config.roleAwarePackIds ?? [])
   // Admission state invalidates in-flight prepared commands immediately. Public
   // reads and persistence see only acknowledged journal appends. Both maps share
@@ -248,7 +248,7 @@ export const createSimulationRunRuntime = async (config: {
   // Commands admitted at an execution boundary and still preparing or committing;
   // close waits for them so none commits into a closed or deleted Run.
   const commandsInFlight = new Set<Promise<void>>()
-  let scenarioRunner: ScenarioTimelineRunner | null = null
+  let sceneRunner: SceneTimelineRunner | null = null
   let pendingRuntimeEmissions = 0
   let runtimeEmissionFailure: unknown = null
   /**
@@ -283,7 +283,7 @@ export const createSimulationRunRuntime = async (config: {
   }
 
   const runClock = config.runClock ?? createSimulationClock({
-    currentTime: config.restoredSnapshot?.clock?.currentTime ?? config.scenario.startsAt,
+    currentTime: config.restoredSnapshot?.clock?.currentTime ?? config.scene.startsAt,
     paused: config.restoredSnapshot?.clock?.paused ?? false,
     updatedAt: nowIso(),
   })
@@ -322,7 +322,7 @@ export const createSimulationRunRuntime = async (config: {
       commitFailedAt = nowIso()
       commitFailure = Object.assign(new Error(terminalExecutionFailure, { cause: error }), { code: committedObservationFailure ? 'simulation_run_observer_failed' : 'simulation_run_commit_uncertain' })
       runClock.set({ ...runClock.read(), paused: true })
-      scenarioRunner?.close()
+      sceneRunner?.close()
       clearProjectedSnapshotTimer()
       projectedSnapshotDirty = false
       quarantinePending = (async () => {
@@ -434,7 +434,7 @@ export const createSimulationRunRuntime = async (config: {
    */
   const firstAudienceIssue = (
     events: ReadonlyArray<{ readonly type: string; readonly object?: OperationalObject; readonly objectId?: ObjectId }>,
-    sides: ReadonlyArray<ScenarioSide>,
+    sides: ReadonlyArray<SceneSide>,
   ): AudienceIssue | null => {
     const candidates = new Map<ObjectId, OperationalObject | undefined>()
     const current = (objectId: ObjectId): OperationalObject | undefined =>
@@ -457,7 +457,7 @@ export const createSimulationRunRuntime = async (config: {
    */
   const withSidedAudiences = (
     events: ReadonlyArray<SimulationRunEvent>,
-    sides: ReadonlyArray<ScenarioSide>,
+    sides: ReadonlyArray<SceneSide>,
   ): ReadonlyArray<SimulationRunEvent> => {
     const issue = firstAudienceIssue(events, sides)
     if (issue !== null) throw audienceRefusal(issue)
@@ -684,7 +684,7 @@ export const createSimulationRunRuntime = async (config: {
     return event
   }
 
-  const nextScenarioBase = (at: IsoTimestamp): Omit<SimulationRunEvent, 'type'> => ({
+  const nextSceneBase = (at: IsoTimestamp): Omit<SimulationRunEvent, 'type'> => ({
     id: eventId(),
     simulationRunId: config.id,
     seq: ++seq,
@@ -692,24 +692,24 @@ export const createSimulationRunRuntime = async (config: {
     provenance: { source: 'system' },
   })
 
-  const scenarioCueStartedEvent = (cue: ScenarioTimelineCue, at: IsoTimestamp): SimulationRunEvent => ({
-    ...nextScenarioBase(at),
-    type: 'scenario.cue.started',
+  const sceneCueStartedEvent = (cue: SceneTimelineCue, at: IsoTimestamp): SimulationRunEvent => ({
+    ...nextSceneBase(at),
+    type: 'scene.cue.started',
     cueId: cue.id,
     actionCount: cue.actions.length,
   })
 
-  const scenarioCueFailedEvent = (cue: ScenarioTimelineCue, error: unknown, at: IsoTimestamp): SimulationRunEvent => ({
-    ...nextScenarioBase(at),
+  const sceneCueFailedEvent = (cue: SceneTimelineCue, error: unknown, at: IsoTimestamp): SimulationRunEvent => ({
+    ...nextSceneBase(at),
     type: 'notification.emitted',
     notification: {
-      id: notificationIdSchema.parse(`notification:scenario-cue-failed:${cue.id}:${randomUUID()}`),
+      id: notificationIdSchema.parse(`notification:scene-cue-failed:${cue.id}:${randomUUID()}`),
       simulationRunId: config.id,
       at,
-      title: 'Scenario cue failed',
-      message: `Scenario cue ${cue.id} failed: ${error instanceof Error ? error.message : String(error)}`,
+      title: 'Scene cue failed',
+      message: `Scene cue ${cue.id} failed: ${error instanceof Error ? error.message : String(error)}`,
       severity: 'critical',
-      source: { kind: 'simulation', id: 'scenario-timeline' },
+      source: { kind: 'simulation', id: 'scene-timeline' },
       targets: [{ kind: 'broadcast' }],
     },
   })
@@ -1056,14 +1056,14 @@ export const createSimulationRunRuntime = async (config: {
     }
   }
 
-  const initialScenarioState = (): ScenarioExecutionState => ({
-    scenarioId: config.scenario.id,
-    ...(config.scenario.roles === undefined ? {} : { roles: config.scenario.roles }),
-    ...(config.scenario.timeline === undefined
+  const initialSceneState = (): SceneExecutionState => ({
+    preparedId: config.scene.id,
+    ...(config.scene.roles === undefined ? {} : { roles: config.scene.roles }),
+    ...(config.scene.timeline === undefined
       ? {}
       : {
           timeline: {
-            startedAt: config.scenario.startsAt,
+            startedAt: config.scene.startsAt,
             firedCueIds: [],
           },
         }),
@@ -1078,12 +1078,12 @@ export const createSimulationRunRuntime = async (config: {
   } else {
     const snapshot = await config.runtimeConnection.getSnapshot()
     assertSidedObjects(snapshot.objects)
-    const scenarioState = initialScenarioState()
+    const sceneState = initialSceneState()
     state.hydrate({
       objects: snapshot.objects,
       seq,
       clock: runClock.read(),
-      scenario: scenarioState,
+      scene: sceneState,
     })
     committedState.hydrate(state.snapshot())
     await config.snapshotStore.save(snapshotWithCurrentClock())
@@ -1101,7 +1101,7 @@ export const createSimulationRunRuntime = async (config: {
     state.hydrate({ ...state.snapshot(), clock: initial })
   }
   committedState.hydrate(state.snapshot())
-  const runRoles: RunRoles | null = config.scenario.roles ?? null
+  const runRoles: RunRoles | null = config.scene.roles ?? null
 
   // A Pack tells a person's command from an AI agent's and the Run's own by this, never by parsing actor ids.
   const commandOriginOf = (actor: Actor): CommandOrigin => actor.role === 'ai_agent' ? 'ai' : actor.role === 'system' ? 'system' : 'person'
@@ -1215,94 +1215,94 @@ export const createSimulationRunRuntime = async (config: {
     }
   }
 
-  const executeScenarioCue = async (cue: ScenarioTimelineCue, at: IsoTimestamp): Promise<void> => {
-    await publishOneGenerated(() => scenarioCueStartedEvent(cue, at))
+  const executeSceneCue = async (cue: SceneTimelineCue, at: IsoTimestamp): Promise<void> => {
+    await publishOneGenerated(() => sceneCueStartedEvent(cue, at))
 
     for (const [actionIndex, action] of cue.actions.entries()) {
       // Journal uncertainty before dispatch: a crash after domain acceptance must not imply safe retry.
-      await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'unknown' }))
+      await publishOneGenerated(() => ({ ...nextSceneBase(at), type: 'scene.cue.action', cueId: cue.id, actionIndex, outcome: 'unknown' }))
       // A cue says something, or asks a plugin to do something through its validated live dispatch path.
-      if (action.type === 'show_guidance') await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.guidance.shown', guidance: action.guidance }))
+      if (action.type === 'show_guidance') await publishOneGenerated(() => ({ ...nextSceneBase(at), type: 'scene.guidance.shown', guidance: action.guidance }))
       else {
-        const outcome = await invokeCapabilityThroughRuntime(scenarioRunnerActor, {
+        const outcome = await invokeCapabilityThroughRuntime(sceneRunnerActor, {
           capabilityId: action.capabilityId,
           input: action.input,
           scheduled: true,
           issuedAt: at,
         }, 'system')
-        if (outcome.kind !== 'command') throw new Error(`Scenario cannot invoke query Capability: ${action.capabilityId}`)
+        if (outcome.kind !== 'command') throw new Error(`Scene cannot invoke query Capability: ${action.capabilityId}`)
         if (!outcome.result.ok) {
-          await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'failed' }))
+          await publishOneGenerated(() => ({ ...nextSceneBase(at), type: 'scene.cue.action', cueId: cue.id, actionIndex, outcome: 'failed' }))
           throw new Error(outcome.result.reason)
         }
       }
-      await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'accepted' }))
+      await publishOneGenerated(() => ({ ...nextSceneBase(at), type: 'scene.cue.action', cueId: cue.id, actionIndex, outcome: 'accepted' }))
     }
-    await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.finished', cueId: cue.id, outcome: 'complete' }))
+    await publishOneGenerated(() => ({ ...nextSceneBase(at), type: 'scene.cue.finished', cueId: cue.id, outcome: 'complete' }))
   }
 
   let cueQueue: Promise<void> = Promise.resolve()
   let pendingCues = 0
-  const publishScenarioCue = (cue: ScenarioTimelineCue, at: IsoTimestamp): Promise<void> => {
+  const publishSceneCue = (cue: SceneTimelineCue, at: IsoTimestamp): Promise<void> => {
     pendingCues++
     const pending = cueQueue.then(async () => {
-      if (state.snapshot().scenario?.timeline?.firedCueIds.includes(cue.id)) return
-      try { await executeScenarioCue(cue, at) }
+      if (state.snapshot().scene?.timeline?.firedCueIds.includes(cue.id)) return
+      try { await executeSceneCue(cue, at) }
       catch (error) {
-        await publishOneGenerated(() => ({ ...nextScenarioBase(runClock.read().currentTime), type: 'scenario.cue.finished', cueId: cue.id, outcome: 'failed' }))
-        await publishOneGenerated(() => scenarioCueFailedEvent(cue, error, runClock.read().currentTime))
+        await publishOneGenerated(() => ({ ...nextSceneBase(runClock.read().currentTime), type: 'scene.cue.finished', cueId: cue.id, outcome: 'failed' }))
+        await publishOneGenerated(() => sceneCueFailedEvent(cue, error, runClock.read().currentTime))
       }
     }).finally(() => { pendingCues-- })
     cueQueue = pending.catch(() => {})
     return pending
   }
 
-  const runDueScenarioCues = async (at: IsoTimestamp = runClock.read().currentTime): Promise<void> => {
-    if (!config.scenario.timeline || !state.snapshot().scenario?.timeline) return
-    const dueCues = dueScenarioTimelineCues({
-      timeline: config.scenario.timeline,
-      state: state.snapshot().scenario!,
+  const runDueSceneCues = async (at: IsoTimestamp = runClock.read().currentTime): Promise<void> => {
+    if (!config.scene.timeline || !state.snapshot().scene?.timeline) return
+    const dueCues = dueSceneTimelineCues({
+      timeline: config.scene.timeline,
+      state: state.snapshot().scene!,
       nowMs: currentClockMs(),
     })
     for (const cue of dueCues) {
-      await publishScenarioCue(cue, at)
+      await publishSceneCue(cue, at)
     }
   }
 
-  const startScenarioRunner = (): void => {
-    scenarioRunner?.close()
-    scenarioRunner = null
+  const startSceneRunner = (): void => {
+    sceneRunner?.close()
+    sceneRunner = null
     const clock = state.snapshot().clock
     if (clock?.paused) return
-    const runnerScenarioState = state.snapshot().scenario
-    if (!config.scenario.timeline || !runnerScenarioState?.timeline) return
-    scenarioRunner = createScenarioTimelineRunner({
-      timeline: config.scenario.timeline,
-      state: runnerScenarioState,
+    const runnerSceneState = state.snapshot().scene
+    if (!config.scene.timeline || !runnerSceneState?.timeline) return
+    sceneRunner = createSceneTimelineRunner({
+      timeline: config.scene.timeline,
+      state: runnerSceneState,
       nowMs: currentClockMs,
       delayMs: (dueAtMs, nowMs): number => {
         return Math.max(0, dueAtMs - nowMs)
       },
       onCueDue: async (cue): Promise<void> => {
-        await publishScenarioCue(cue, runClock.read().currentTime)
+        await publishSceneCue(cue, runClock.read().currentTime)
       },
       onCueFailed: async (cue, error): Promise<void> => {
-        await publishOneGenerated(() => scenarioCueFailedEvent(cue, error, runClock.read().currentTime))
+        await publishOneGenerated(() => sceneCueFailedEvent(cue, error, runClock.read().currentTime))
       },
     })
-    scenarioRunner?.start()
+    sceneRunner?.start()
   }
 
   if (config.begunAgainBecause !== undefined) {
     const reason = config.begunAgainBecause
     await publishOneGenerated(() => ({
       id: eventId(), simulationRunId: config.id, seq: ++seq, at: nowIso(), provenance: { source: 'system' },
-      type: 'simulationRun.reset', previousSeq: state.snapshot().seq, scenarioId: config.scenario.id, reason,
+      type: 'simulationRun.reset', previousSeq: state.snapshot().seq, preparedId: config.scene.id, reason,
     }))
   }
-  if (config.scenario.timeline && state.snapshot().scenario?.timeline) {
-    await runDueScenarioCues()
-    startScenarioRunner()
+  if (config.scene.timeline && state.snapshot().scene?.timeline) {
+    await runDueSceneCues()
+    startSceneRunner()
   }
 
   const enqueueOperation = <T>(work: () => Promise<T>): Promise<T> => {
@@ -1344,12 +1344,12 @@ export const createSimulationRunRuntime = async (config: {
       paused: wanted.paused,
       ...(wanted.unwatched === true ? { unwatched: true } : {}),
     }
-    scenarioRunner?.close()
-    scenarioRunner = null
+    sceneRunner?.close()
+    sceneRunner = null
     const stopped = { ...current, paused: true }
     runClock.set(stopped)
     try { await config.runtimeConnection.validateClock?.(nextClock) }
-    catch (error) { runClock.set(current); startScenarioRunner(); throw error }
+    catch (error) { runClock.set(current); startSceneRunner(); throw error }
     try { await config.runtimeConnection.setClock(nextClock) }
     catch (error) {
       // A failing adapter may already have accepted the new rate. The shared
@@ -1367,12 +1367,12 @@ export const createSimulationRunRuntime = async (config: {
       type: 'clock.updated',
       clock: nextClock,
     }))
-    if (config.scenario.timeline) {
+    if (config.scene.timeline) {
       if (nextClock.paused) {
-        scenarioRunner = null
+        sceneRunner = null
       } else {
-        await runDueScenarioCues()
-        startScenarioRunner()
+        await runDueSceneCues()
+        startSceneRunner()
       }
     }
     return nextClock
@@ -1516,8 +1516,8 @@ export const createSimulationRunRuntime = async (config: {
     )
     const currentControl = runClock.read()
     let stopped = { ...currentControl, paused: true }
-    scenarioRunner?.close()
-    scenarioRunner = null
+    sceneRunner?.close()
+    sceneRunner = null
     try {
       await clockQueue
       await cueQueue
@@ -1547,7 +1547,7 @@ export const createSimulationRunRuntime = async (config: {
       }
       runClock.set(resumed)
       if (!commitFailure) await config.runtimeConnection.setClock(resumed)
-      if (!resumed.paused) startScenarioRunner()
+      if (!resumed.paused) startSceneRunner()
     }
   })
 
@@ -1563,8 +1563,8 @@ export const createSimulationRunRuntime = async (config: {
       const targetMs = targetSimulationTime === null ? Number.POSITIVE_INFINITY : Date.parse(targetSimulationTime)
       let currentMs = 0
       await enqueueOperation(async () => {
-        scenarioRunner?.close()
-        scenarioRunner = null
+        sceneRunner?.close()
+        sceneRunner = null
         await clockQueue
         await cueQueue
         await drainRuntimeEmissions()
@@ -1574,10 +1574,10 @@ export const createSimulationRunRuntime = async (config: {
       })
       while (currentMs < targetMs && !control.shouldStop()) {
         await enqueueOperation(async () => {
-          const timelineState = state.snapshot().scenario?.timeline
+          const timelineState = state.snapshot().scene?.timeline
           const fired = new Set(timelineState?.firedCueIds ?? [])
           const startedMs = timelineState ? Date.parse(timelineState.startedAt) : Number.NaN
-          const nextCueMs = config.scenario.timeline?.cues
+          const nextCueMs = config.scene.timeline?.cues
             .filter(cue => !fired.has(cue.id))
             .map(cue => startedMs + cue.at.seconds * 1_000)
             .filter(dueMs => dueMs > currentMs)
@@ -1588,7 +1588,7 @@ export const createSimulationRunRuntime = async (config: {
           await advanceTo(nextClock)
           runClock.set(nextClock)
           await drainRuntimeEmissions()
-          await runDueScenarioCues(nextTime)
+          await runDueSceneCues(nextTime)
           await drainRuntimeEmissions()
           await enqueuePublish(evaluateProcedureObservationsNow)
           currentMs = nextMs
@@ -1623,7 +1623,7 @@ export const createSimulationRunRuntime = async (config: {
     }
   }
 
-  const publishResetBoundary = async (resetConfig: { readonly scenarioId?: string }): Promise<SimulationRunEvent> => await enqueueOperation(async () => {
+  const publishResetBoundary = async (resetConfig: { readonly preparedId?: string }): Promise<SimulationRunEvent> => await enqueueOperation(async () => {
       const snapshot = state.snapshot()
       return await publishOneGenerated(() => ({
         id: eventId(),
@@ -1633,8 +1633,8 @@ export const createSimulationRunRuntime = async (config: {
         provenance: { source: 'system' },
         type: 'simulationRun.reset',
         previousSeq: snapshot.seq,
-        ...(snapshot.scenario?.scenarioId === undefined ? {} : { previousScenarioId: snapshot.scenario.scenarioId }),
-        ...(resetConfig.scenarioId === undefined ? {} : { scenarioId: resetConfig.scenarioId }),
+        ...(snapshot.scene?.preparedId === undefined ? {} : { previousPreparedId: snapshot.scene.preparedId }),
+        ...(resetConfig.preparedId === undefined ? {} : { preparedId: resetConfig.preparedId }),
       }))
   })
 
@@ -1657,7 +1657,7 @@ export const createSimulationRunRuntime = async (config: {
     capabilities: (): SimulationRunCapabilities => ({
       workspaceId: config.capabilities?.workspaceId ?? null,
       simulationRunId: config.id,
-      scenarioId: config.capabilities?.scenarioId ?? config.scenario.id,
+      preparedId: config.capabilities?.preparedId ?? config.scene.id,
       activePackIds: config.capabilities?.activePackIds ?? [],
       runtimes: config.capabilities?.runtimes ?? [],
       capabilities: config.capabilities?.capabilities ?? [],
@@ -1771,14 +1771,14 @@ export const createSimulationRunRuntime = async (config: {
       closing = true
       clearInterval(observationTimer)
       pendingObservationAcquisitions.clear()
-      scenarioRunner?.close()
+      sceneRunner?.close()
       await operationTail
       // Admitted commands finish inside the close: their results commit before
       // the final snapshot, never after it into a closed or deleted Run.
       await Promise.all([...commandsInFlight])
       await clockQueue
       await cueQueue
-      scenarioRunner?.close()
+      sceneRunner?.close()
       const current = runClock.read()
       const stopped = { ...current, paused: true }
       runClock.set(stopped)

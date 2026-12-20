@@ -23,9 +23,9 @@ import type { ProcedureSourceService } from '../src/features/procedures/source.t
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { fixturePackId, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring, waitForCondition } from './helpers.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring, waitForCondition } from './helpers.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
+import { responseScene } from './fixtures/scenes.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { givenSceneOf, sceneDigest, type GivenScene } from '../src/core/scenes/stored.ts'
 import { playersOf, type Players } from '../src/core/scenes/components.ts'
@@ -119,8 +119,8 @@ const createTestRegistry = async (config: {
   return createSimulationRunRegistry({
     dataDir,
     workspaceId: newWorkspaceId(),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-    ...testScenarioAuthoring(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     ...(config.procedureSourceService === undefined
       ? {}
@@ -150,10 +150,10 @@ const callRoute = async <T>(
 
 interface CreatedRunResponse {
   readonly id: SimulationRunId
-  readonly scenario?: { readonly id: string; readonly packs: readonly string[] }
+  readonly scene?: { readonly id: string; readonly packs: readonly string[] }
   readonly snapshot: {
     readonly seq: number
-    readonly scenario?: { readonly scenarioId: string }
+    readonly scene?: { readonly preparedId: string }
     readonly clock?: SimulationClockState
     readonly objects: readonly OperationalObject[]
   }
@@ -161,10 +161,10 @@ interface CreatedRunResponse {
 
 const createRun = async (
   registry: SimulationRunRegistry,
-  scenarioId?: string,
+  preparedId?: string,
 ): Promise<CreatedRunResponse> => {
-  const runtime = await registry.create({ scenarioId: scenarioId ?? 'test-response' })
-  return { id: runtime.id, snapshot: runtime.snapshot(), scenario: await registry.compiledScenarioForRun(runtime.id) }
+  const runtime = await registry.create({ preparedId: preparedId ?? 'test-response' })
+  return { id: runtime.id, snapshot: runtime.snapshot(), scene: await registry.compiledSceneForRun(runtime.id) }
 }
 
 const runPath = (id: SimulationRunId, suffix = ''): string =>
@@ -274,37 +274,37 @@ const closeAll = async (registry: SimulationRunRegistry): Promise<void> => {
   for (const runtime of registry.list()) await registry.close(runtime.id)
 }
 
-test('join, snapshot and reset return the exact admitted live Scenario without rereading its retained file', async () => {
+test('join, snapshot and reset return the exact admitted live scene without rereading its retained file', async () => {
   const registry = await createTestRegistry()
   try {
     const created = await createRun(registry)
-    const retained = JSON.parse(JSON.stringify(await registry.compiledScenarioForRun(created.id)))
+    const retained = JSON.parse(JSON.stringify(await registry.compiledSceneForRun(created.id)))
     const selected: SimulationRunId[] = []
     const liveOnly: SimulationRunRegistry = {
       ...registry,
-      compiledScenarioForRun: async () => { throw new Error('The loaded response must not reread the retained Scenario') },
-      loadedCompiledScenario: id => { selected.push(id); return registry.loadedCompiledScenario(id) },
+      compiledSceneForRun: async () => { throw new Error('The loaded response must not reread the retained scene') },
+      loadedCompiledScene: id => { selected.push(id); return registry.loadedCompiledScene(id) },
     }
     await registry.close(created.id)
-    expect(() => registry.loadedCompiledScenario(created.id)).toThrow('Simulation Run is not loaded')
-    const joined = await callRoute<{ scenario: unknown }>(liveOnly, runPath(created.id))
+    expect(() => registry.loadedCompiledScene(created.id)).toThrow('Simulation Run is not loaded')
+    const joined = await callRoute<{ scene: unknown }>(liveOnly, runPath(created.id))
     expect(joined.status).toBe(200)
-    expect(joined.body.scenario).toEqual(retained)
-    const firstLoaded = registry.loadedCompiledScenario(created.id)
-    const snapshot = await callRoute<{ scenario: unknown }>(liveOnly, runPath(created.id, '/snapshot'))
+    expect(joined.body.scene).toEqual(retained)
+    const firstLoaded = registry.loadedCompiledScene(created.id)
+    const snapshot = await callRoute<{ scene: unknown }>(liveOnly, runPath(created.id, '/snapshot'))
     expect(snapshot.status).toBe(200)
-    expect(snapshot.body.scenario).toEqual(retained)
-    const reset = await callRoute<{ scenario: unknown }>(liveOnly, runPath(created.id, '/reset'), { method: 'POST' })
+    expect(snapshot.body.scene).toEqual(retained)
+    const reset = await callRoute<{ scene: unknown }>(liveOnly, runPath(created.id, '/reset'), { method: 'POST' })
     expect(reset.status).toBe(200)
-    expect(reset.body.scenario).toEqual(retained)
-    expect(registry.loadedCompiledScenario(created.id)).not.toBe(firstLoaded)
+    expect(reset.body.scene).toEqual(retained)
+    expect(registry.loadedCompiledScene(created.id)).not.toBe(firstLoaded)
     expect(selected).toEqual([created.id, created.id, created.id])
     const missingLoaded: SimulationRunRegistry = {
       ...liveOnly,
-      loadedCompiledScenario: () => { throw new Error('The admitted live Scenario is unavailable') },
+      loadedCompiledScene: () => { throw new Error('The admitted live scene is unavailable') },
     }
     await expect(callRoute(missingLoaded, runPath(created.id, '/snapshot')))
-      .rejects.toThrow('The admitted live Scenario is unavailable')
+      .rejects.toThrow('The admitted live scene is unavailable')
   } finally { await registry.shutdown() }
 })
 
@@ -323,22 +323,22 @@ describe('Simulation Run API', () => {
       expect((await registry.summary(created.body.id)).title).toBe('API copy')
     } finally { await registry.shutdown() }
   })
-  test('fetches the compiled Scenario an active Run UI needs', async () => {
+  test('fetches the compiled scene an active Run UI needs', async () => {
     const registry = await createTestRegistry()
     try {
       const fetched = await callRoute<{
-        readonly scenario: {
+        readonly scene: {
           readonly id: string
           readonly packs: readonly string[]
           readonly initialObjects: ReadonlyArray<OperationalObject>
         }
-      }>(registry, '/scenarios/halden-normal-operation')
+      }>(registry, '/scenes/halden-normal-operation')
       expect(fetched.status).toBe(200)
       // A prepared scene keeps no order of its plugins: they are a set.
-      expect([...fetched.body.scenario.packs].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
-      expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
-      expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
-      const layouts = fetched.body.scenario.initialObjects.filter(object => object.packId === 'physical-layout')
+      expect([...fetched.body.scene.packs].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
+      expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
+      expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
+      const layouts = fetched.body.scene.initialObjects.filter(object => object.packId === 'physical-layout')
       expect(layouts.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
       const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'layout:halden-campus')!.packData)
       expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
@@ -370,21 +370,21 @@ describe('Simulation Run API', () => {
     } finally { await registry.shutdown() }
   })
 
-  test('a Run read asked for the Scenario declarations leaves out only its initial objects', async () => {
+  test('a Run read asked for the scene declarations leaves out only its initial objects', async () => {
     const registry = await createTestRegistry()
     try {
       const created = await createRun(registry)
-      type Read = { readonly snapshot: { readonly objects: ReadonlyArray<OperationalObject> }; readonly scenario: Record<string, unknown> & { readonly initialObjects: ReadonlyArray<OperationalObject> } }
+      type Read = { readonly snapshot: { readonly objects: ReadonlyArray<OperationalObject> }; readonly scene: Record<string, unknown> & { readonly initialObjects: ReadonlyArray<OperationalObject> } }
       const whole = await callRoute<Read>(registry, runPath(created.id))
-      expect(whole.body.scenario.initialObjects.length).toBeGreaterThan(0)
+      expect(whole.body.scene.initialObjects.length).toBeGreaterThan(0)
       for (const suffix of ['', '/snapshot']) {
-        const slim = await callRoute<Read>(registry, runPath(created.id, `${suffix}?scenario=declarations`))
+        const slim = await callRoute<Read>(registry, runPath(created.id, `${suffix}?scene=declarations`))
         expect(slim.status).toBe(200)
-        expect(slim.body.scenario.initialObjects).toEqual([])
-        expect({ ...slim.body.scenario, initialObjects: whole.body.scenario.initialObjects }).toEqual(whole.body.scenario)
+        expect(slim.body.scene.initialObjects).toEqual([])
+        expect({ ...slim.body.scene, initialObjects: whole.body.scene.initialObjects }).toEqual(whole.body.scene)
         expect(slim.body.snapshot.objects).toHaveLength(whole.body.snapshot.objects.length)
       }
-      const refused = await callRoute<{ readonly error: { readonly code: string } }>(registry, runPath(created.id, '?scenario=all'))
+      const refused = await callRoute<{ readonly error: { readonly code: string } }>(registry, runPath(created.id, '?scene=all'))
       expect(refused.status).toBe(400)
       expect(refused.body.error.code).toBe('invalid_request')
     } finally { await registry.shutdown() }
@@ -398,24 +398,24 @@ describe('Simulation Run API', () => {
       const joined = await callRoute<CreatedRunResponse>(registry, runPath(created.id))
       expect(joined.status).toBe(200)
       expect(joined.body.id).toBe(created.id)
-      expect(joined.body.snapshot.objects).toHaveLength(responseScenario.initialObjects.length)
+      expect(joined.body.snapshot.objects).toHaveLength(responseScene.initialObjects.length)
 
       const objects = await callRoute<{ readonly objects: readonly OperationalObject[] }>(
         registry,
         runPath(created.id, '/objects'),
       )
-      expect(objects.body.objects).toHaveLength(responseScenario.initialObjects.length)
+      expect(objects.body.objects).toHaveLength(responseScene.initialObjects.length)
 
       const capabilities = await callRoute<{
         readonly simulationRunId: SimulationRunId
-        readonly scenarioId: string
+        readonly preparedId: string
         readonly activePackIds: readonly string[]
         readonly runtimes: ReadonlyArray<{ readonly id: string; readonly packId: string; readonly clock: string }>
         readonly capabilities: ReadonlyArray<{ readonly id: string; readonly kind: string }>
       }>(registry, runPath(created.id, '/capabilities'))
       expect(capabilities.body).toMatchObject({
         simulationRunId: created.id,
-        scenarioId: 'test-response',
+        preparedId: 'test-response',
         activePackIds: [fixturePackId, 'weather'],
       })
       expect(capabilities.body.runtimes).toContainEqual({ id: fixtureRuntimeId, packId: fixturePackId, clock: 'simulation' })
@@ -546,7 +546,7 @@ describe('Simulation Run API', () => {
     }
   })
 
-  test('reset restores the pinned Scenario without accepting replacement configuration', async () => {
+  test('reset restores the pinned scene without accepting replacement configuration', async () => {
     const registry = await createTestRegistry()
     try {
       const created = await createRun(registry, 'test-response')
@@ -571,12 +571,12 @@ describe('Simulation Run API', () => {
       unsubscribe()
       const resetEvent = notifications.flat().find(event => event.type === 'simulationRun.reset')
       expect(reset.status).toBe(200)
-      expect(reset.body.snapshot.scenario?.scenarioId).toBe('test-response')
+      expect(reset.body.snapshot.scene?.preparedId).toBe('test-response')
       expect(reset.body.snapshot.objects.some(object => object.id === facility.id)).toBe(true)
       expect(resetEvent).toMatchObject({
         previousSeq,
-        previousScenarioId: 'test-response',
-        scenarioId: 'test-response',
+        previousPreparedId: 'test-response',
+        preparedId: 'test-response',
       })
     } finally {
       await closeAll(registry)

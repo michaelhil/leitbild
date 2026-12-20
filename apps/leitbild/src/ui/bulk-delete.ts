@@ -146,7 +146,7 @@ export interface Noun {
 export const WORKSPACE_NOUN: Noun = { one: 'Workspace', many: 'Workspaces' }
 export const SIMULATION_NOUN: Noun = { one: 'simulation', many: 'simulations' }
 export const CONVERSATION_NOUN: Noun = { one: 'conversation', many: 'conversations' }
-export const SCENARIO_NOUN: Noun = { one: 'scenario', many: 'scenarios' }
+export const SCENE_NOUN: Noun = { one: 'scene', many: 'scenes' }
 export const ITEM_NOUN: Noun = { one: 'item', many: 'items' }
 
 /** "Workspace", "5 Workspaces"; none selected reads "Workspaces". */

@@ -18,7 +18,7 @@ const alternativeIds = (recommendation: RecommendAnswer): string[][] => recommen
 const far = (index: number) => at(0.05 * (index + 1), 0.02)
 
 /** Five carriers, each en route to or on a task of its own: none is free. */
-const busyScenario = async (): Promise<EngineState> => {
+const busyScene = async (): Promise<EngineState> => {
   let state = await runAll(emptyState(), [
     ...['a1', 'a2', 'a3'].map((id, index) => newUnit(id, types.roadCarrier, at(0.001 * index))),
     newTask('top1', templates.load, far(0), { [top]: 1 }),
@@ -31,7 +31,7 @@ const busyScenario = async (): Promise<EngineState> => {
 
 describe('Fieldwork recommendations propose free units only', () => {
   test('with every unit busy nothing is proposed, and why not names what each is doing', async () => {
-    const state = await run(await busyScenario(), newTask('n1', templates.load, at(0.003), { [top]: 1 }, { priority: first }))
+    const state = await run(await busyScene(), newTask('n1', templates.load, at(0.003), { [top]: 1 }, { priority: first }))
     const recommendation = await recommendFor(state, 'n1')
     expect(recommendation.proposal).toBeNull()
     expect(recommendation.priority).toEqual({ id: first, label: 'First', code: 'Q1', rank: 0 })

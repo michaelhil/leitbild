@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testPacks, testSceneAuthoring } from './helpers.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 
 const cleanup: Array<() => Promise<void>> = []
@@ -66,14 +66,14 @@ const setup = async () => {
     { path: 'basis.md', content: '# Basis\n## Protocol\nTest-only fixed observation, native acquisition and serialized admission.' },
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: [scene], runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [scene], runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Fixed observation fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'publications'), loadKnowledge: async () => knowledge }) })
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
   const runs = registry.getLoaded(workspaceId)!.simulationRuns
-  const run = await runs.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
+  const run = await runs.create({ preparedId: scene.arranged.id }); await run.setClock({ paused: true })
   const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
   const actor = { kind: 'ai', id: 'fixed-observation-agent' }
   const invoke = async (capabilityId: string, input: unknown, human = false): Promise<{ status: number; body: Wire }> => {
@@ -179,9 +179,9 @@ test('a restored SG D indication cannot roll its earlier failed sample out of th
   await c.advance(5)
   const start = await c.enter()
   const fault = async (value: number) => {
-    // An explicit scenario-owned tube-leak control creates actual native N16
+    // An explicit scene-owned tube-leak control creates actual native N16
     // response. No derived reading or historian sample is replaced by the test.
-    const result = await c.run.invokeCapability({ id: actorIdSchema.parse('actor:fixed-observation-scenario'), label: 'Test tube leak', role: 'system' },
+    const result = await c.run.invokeCapability({ id: actorIdSchema.parse('actor:fixed-observation-scene'), label: 'Test tube leak', role: 'system' },
       { capabilityId: 'world.process-plant.control.write', input: { plantId: c.plantId, path: 'sgD.tubeLeakFraction', value } })
     expect(result.result).toMatchObject({ ok: true })
   }

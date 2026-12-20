@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { procedureRunReadViewSchema, procedureStepReadViewSchema, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const registries: WorldWorkspaceRuntimeRegistry[] = []
 const directories: string[] = []
@@ -77,7 +77,7 @@ Check: plant stable
 - Stable [outcome: normal] → END
 `
 
-const setup = async (sourceCount = 1, scenarioId = 'test-plant', secondarySource = es01) => {
+const setup = async (sourceCount = 1, preparedId = 'test-plant', secondarySource = es01) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-procedure-ai-runner-'))
   directories.push(dataDir)
   const knowledge = createKnowledge({ revision, documents: [{ path: 'procedures/E-0.md', content: e0 }, { path: 'procedures/ES-0.1.md', content: secondarySource }, { path: 'basis.md', content: '# Basis\n## Runner fixture\nRepresentative positive pressure diagnostic for framework tests, not an E-0 operating criterion.' }] })
@@ -86,14 +86,14 @@ const setup = async (sourceCount = 1, scenarioId = 'test-plant', secondarySource
     retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge,
   })
   const registry = createWorldWorkspaceRuntimeRegistry({
-    dataDir, moduleState: createWorldModuleState({ dataDir }), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(),
+    dataDir, moduleState: createWorldModuleState({ dataDir }), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(), procedureSourceService,
   })
   registries.push(registry)
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   await handleWorldModuleApi(provision, new URL(provision.url), registry)
-  const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId })
+  const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId })
   await run.setClock({ paused: true })
   const plant = run.snapshot().objects.find(object => object.packId === 'process-plant')!
   return { registry, workspaceId, run, plantId: plant.id, procedureSourceService }

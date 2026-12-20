@@ -5,14 +5,14 @@ import type { IsoTimestamp, OperationalObject, ProcedureId } from '../src/core/m
 import { processPlantUnitPackDataSchema, type ProcessPlantUnitProjection, type ProcessPlantUnitSafetyFunction } from '../src/packs/process-plant/model.ts'
 import { windowUnit } from '../src/packs/process-plant/ui/displays/window/window-unit.ts'
 import { appendPoint, HOLD_GAP_MS } from '../src/packs/process-plant/ui/recorded-sparkline.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenes } from './fixtures/scenes.ts'
 
 // A press on a Plant's map icon or rail row opens its overview display (owner, 23 Oct): the small Plant card it
 // opened before is gone, and what the card offered stands in the display window, in the Plant's window tools
 // (PackUiContribution.windowTools) where the display does not say it itself.
 
 const at = '2026-10-14T09:00:00.000Z' as IsoTimestamp
-const unit = scenarios.find(scenario => scenario.id === 'test-plant')?.initialObjects.find(object => object.packId === 'process-plant')
+const unit = scenes.find(scene => scene.id === 'test-plant')?.initialObjects.find(object => object.packId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant fixture has no Plant')
 
 const running: ProcessPlantUnitProjection = {

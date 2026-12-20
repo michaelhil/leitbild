@@ -25,7 +25,7 @@ const isKnownUiPackId = (packId: string): packId is KnownUiPackId =>
 export const loadUiPack = async (packId: string): Promise<WorldPackView> => {
   const loaded = loadedPacks.get(packId)
   if (loaded) return loaded
-  if (!isKnownUiPackId(packId)) throw new Error(`scenario references unknown UI pack: ${packId}`)
+  if (!isKnownUiPackId(packId)) throw new Error(`scene references unknown UI pack: ${packId}`)
   const pack = await packLoaders[packId]()
   if (pack.descriptor.id !== packId) throw new Error(`UI pack loader for ${packId} returned ${pack.descriptor.id}`)
   loadedPacks.set(packId, pack)
@@ -35,11 +35,11 @@ export const loadUiPack = async (packId: string): Promise<WorldPackView> => {
 export const loadActivePackViews = async (
   packIds: ReadonlyArray<string>,
 ): Promise<ActivePackViews> => {
-  if (packIds.length === 0) throw new Error('scenario declares no active packs')
+  if (packIds.length === 0) throw new Error('scene declares no active packs')
   const uniquePackIds = new Set(packIds)
   if (uniquePackIds.size !== packIds.length) {
     const duplicates = packIds.filter((packId, index) => packIds.indexOf(packId) !== index)
-    throw new Error(`scenario declares duplicate packs: ${[...new Set(duplicates)].join(', ')}`)
+    throw new Error(`scene declares duplicate packs: ${[...new Set(duplicates)].join(', ')}`)
   }
   const packs = await Promise.all(packIds.map(loadUiPack))
   return createActivePackViews(packs)

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { CommandId, ScenarioRole } from '../../core/model/index.ts'
+import type { CommandId, SceneRole } from '../../core/model/index.ts'
 import { commandInputSchemas, fieldworkCommandIds, type CommandInput, type FieldworkCommandId } from './capabilities.ts'
 import { notInPicture, refused, type Refused } from './engine/intent-support.ts'
 import type { EngineActor, Intent } from './engine/intents.ts'
@@ -17,7 +17,7 @@ export interface CommandContext {
   readonly state: EngineState
   readonly viewer: FieldworkViewer
   /** Every role the Run declares, to name those that command a unit the viewer does not; none in open mode. */
-  readonly roles: ReadonlyArray<ScenarioRole>
+  readonly roles: ReadonlyArray<SceneRole>
   /** Attribution written to `lastAction.by`: the held roles' labels, or the core actor in open mode and for the timeline. */
   readonly by: string
   /** An id no object of the Run holds, for the record a create adds. */

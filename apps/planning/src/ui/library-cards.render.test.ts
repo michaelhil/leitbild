@@ -65,9 +65,9 @@ describe('the library cards', () => {
     expect(buttons(cardOf(cardsOf([withPrimary]), withPrimary))).toEqual(['Start this plan'])
   })
 
-  test('each guided plan names a World Scenario with its own id, which the card\'s demo link relies on', () => {
+  test('each guided plan names a World scene with its own id, which the card\'s demo link relies on', () => {
     for (const definition of bundledPlanDefinitions.filter(entry => guidedPlanDefinitionIds.has(entry.id))) {
-      expect(definition.inputs.settings.scenario?.id).toBe(definition.id)
+      expect(definition.inputs.settings.prepared?.id).toBe(definition.id)
     }
   })
 })

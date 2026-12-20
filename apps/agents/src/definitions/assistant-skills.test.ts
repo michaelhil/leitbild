@@ -103,7 +103,7 @@ describe('Leitbild Assistant skills', () => {
     expect(planning.body).toContain("returns that Run's own plan as `target` (beside a copy, the copy's plan)")
     expect(planning.body).toContain('Open at most once per question: each open of an existing plan writes a history entry.')
     expect(planning.body).toContain('If the open is refused, report the refusal and present no schedule as current.')
-    expect(planning.body).toContain('say plainly that no plan exists for this scenario')
+    expect(planning.body).toContain('say plainly that no plan exists for this scene')
     expect(planning.body).toContain('Never use a Plan `about` another Run without naming that Run.')
     // What an Assistant may not do is unchanged by the Run-side path.
     expect(planning.body).toContain('it does not authorize changing authored inputs, weakening rules, committing a baseline or operating World')

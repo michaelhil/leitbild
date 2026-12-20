@@ -78,6 +78,6 @@ export const catalogueIcons: ConfigCheck = (config: FieldworkConfig) => [
   ...config.taskTemplates.flatMap((template, index) => unknownIcon(['taskTemplates', index, 'icon'], template.icon)),
 ]
 
-/** Hostility is between sides; whether the sides exist is checked against the Scenario. */
+/** Hostility is between sides; whether the sides exist is checked against the scene. */
 export const hostilityPairs: ConfigCheck = config => Object.entries(config.hostility).flatMap(([side, hostile]) =>
   hostile.flatMap((other, index) => other === side ? [configIssue(['hostility', side, index], 'self_hostility', `Side "${side}" cannot be hostile to itself`)] : []))

@@ -28,7 +28,7 @@
   } = $props()
 
   const settings = $derived(context.inputs.settings)
-  const scenario = $derived(settings.scenario)
+  const scene = $derived(settings.prepared)
   let chosenRun = $state('')
   let text = $state('')
   let results = $state<readonly PlanningSubject[] | null>(null)
@@ -71,7 +71,7 @@
     <button type="button" class="primary" disabled={busy} onclick={() => onLink(beside)}>Link this Run</button>
   {:else if settings.run === null}
     <p>Planning reads values from a simulation you start in World. It never starts, pauses or changes one.</p>
-    {#if matching.length === 0 && scenario !== undefined}<p class="hint">No “{scenario.title}” simulation is running yet. Start it from its card on the Workspace page, then come back.</p>{/if}
+    {#if matching.length === 0 && scene !== undefined}<p class="hint">No “{scene.title}” simulation is running yet. Start it from its card on the Workspace page, then come back.</p>{/if}
     <div class="actions">
       <button type="button" onclick={onOpenWorkspace}>Open the Workspace</button>
       <button type="button" disabled={busy} onclick={onFindRuns}>Look for running simulations again</button>
@@ -83,7 +83,7 @@
           <legend>Link the running simulation</legend>
           {#each matching as run (run.id)}<label class="inline"><input type="radio" bind:group={chosenRun} value={run.id} /> {run.title} <small>{run.status}</small></label>{/each}
           {#if others.length > 0}
-            {#if scenario !== undefined}<p class="hint">Other simulations in this Workspace:</p>{/if}
+            {#if scene !== undefined}<p class="hint">Other simulations in this Workspace:</p>{/if}
             {#each others as run (run.id)}<label class="inline"><input type="radio" bind:group={chosenRun} value={run.id} /> {run.title} <small>{run.status}</small></label>{/each}
           {/if}
         </fieldset>

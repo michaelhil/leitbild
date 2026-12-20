@@ -6,8 +6,8 @@ import { processPlantReadRecord } from '../src/packs/process-plant/read-record.t
 import { sharedComponentOf, statedOrderFindings, statedValuesFor, valuesAt } from '../src/packs/process-plant/stated-values.ts'
 import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
 import { componentPageHref } from '../src/core/external-screens.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
-import { builtinFeaturedScenarioDefinitionsFor } from '../src/scenarios/featured.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
+import { builtinFeaturedSceneDefinitionsFor } from '../src/scenes/featured.ts'
 import { referenceCoolantPump } from '../src/packs/process-plant/specs/reference-coolant-pump.ts'
 import { referenceSetpoints, setpoint } from '../src/packs/process-plant/specs/reference-setpoints.ts'
 import { pwrReferenceTemplate, withStatedComponentValues } from '../src/packs/process-plant/specs/pwr-reference-template.ts'
@@ -32,7 +32,7 @@ describe('a Plant component described by a shared one', () => {
   test('a shared component that names a demo here names one that is featured', () => {
     const library = read([COMMON]), named = [...library.comps.keys()].flatMap(id => body(library, id).carried.filter(entry => entry.owner === 'leitbild').map(entry => entry.data as { demo: string }))
     expect(named.length).toBeGreaterThan(0)
-    const featured = new Set(builtinFeaturedScenarioDefinitionsFor(builtinScenes).definitions.map(({ definition }) => `${definition.moduleId}:${definition.id}`))
+    const featured = new Set(builtinFeaturedSceneDefinitionsFor(builtinScenes).definitions.map(({ definition }) => `${definition.moduleId}:${definition.id}`))
     for (const { demo } of named) expect(featured.has(demo)).toBe(true)
   })
 })
@@ -124,7 +124,7 @@ describe('stated trip and relief setpoints', () => {
     expect(row('pressurizer', 'reliefRatedPressureMPa')).toMatchObject({ source: 'graph', class: 'unsourced' })
     const definition = createPwrReferencePlantDefinition({ id: 'plant:stated' })
     const overridden = processPlantReadRecord({ ...definition, operatingPoint: { ...definition.operatingPoint, parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.3 } } } }).rows
-    expect(overridden.find(entry => entry.id === 'pressurizer' && entry.key === 'reliefSetpointMPa')).toMatchObject({ value: '16.3', source: 'scenario override', class: 'unsourced' })
+    expect(overridden.find(entry => entry.id === 'pressurizer' && entry.key === 'reliefSetpointMPa')).toMatchObject({ value: '16.3', source: 'scene override', class: 'unsourced' })
   }, 120_000)
 
   test('the composite states them as decided properties, with where they are read and their order', () => {

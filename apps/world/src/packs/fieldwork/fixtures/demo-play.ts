@@ -1,4 +1,4 @@
-import type { CompiledScenario, OperationalObject } from '../../../core/model/index.ts'
+import type { CompiledScene, OperationalObject } from '../../../core/model/index.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { FieldworkConfig } from '../config-schema.ts'
@@ -93,7 +93,7 @@ const isTask = (data: unknown): data is TaskData => (data as { readonly type?: u
 const isUnit = (data: unknown): data is UnitData => (data as { readonly type?: unknown }).type === 'unit'
 
 /** The Fieldwork configuration of a compiled scene. */
-export const configOf = (compiled: CompiledScenario): FieldworkConfig => fieldworkConfigSchema.parse(compiled.packConfigs[fieldworkPackId])
+export const configOf = (compiled: CompiledScene): FieldworkConfig => fieldworkConfigSchema.parse(compiled.packConfigs[fieldworkPackId])
 
 /** Metres between two points, flat at their mean latitude: enough to compare short distances in a town. */
 export const metresBetween = (a: readonly [number, number], b: readonly [number, number]): number => {

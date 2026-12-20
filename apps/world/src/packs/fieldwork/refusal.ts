@@ -38,14 +38,14 @@ export const configurationRefusalCodes = [
 export type ConfigurationRefusalCode = typeof configurationRefusalCodes[number]
 
 /**
- * Refusals of a configuration against the Scenario it runs in: hostility
+ * Refusals of a configuration against the scene it runs in: hostility
  * names declared sides, and the roles' labels fit `lastAction.by` and never
- * read as a standing order there. In a Scenario with sides, groups become
+ * read as a standing order there. In a scene with sides, groups become
  * roles, so they need declared roles and name a declared side; without
  * sides a group names none. Only a declared group's own role has an id of
  * the form `group:<id>`.
  */
-export const scenarioConfigRefusalCodes = [
+export const sceneConfigRefusalCodes = [
   'unknown_side',
   'role_labels_too_long',
   'role_label_reserved',
@@ -53,7 +53,7 @@ export const scenarioConfigRefusalCodes = [
   'group_side_not_declared',
   'reserved_role_id',
 ] as const
-export type ScenarioConfigRefusalCode = typeof scenarioConfigRefusalCodes[number]
+export type SceneConfigRefusalCode = typeof sceneConfigRefusalCodes[number]
 
 /**
  * Refusals of an intent against the current engine state. Intents reuse the
@@ -119,9 +119,9 @@ export type AuthorityRefusalCode = typeof authorityRefusalCodes[number]
 export const runtimeRefusalCodes = ['runtime_unavailable', 'command_not_accepted', 'invalid_input', 'records_changed', 'fieldwork_saved_state_invalid'] as const
 export type RuntimeRefusalCode = typeof runtimeRefusalCodes[number]
 
-export type FieldworkRefusalCode = ConfigurationRefusalCode | ScenarioConfigRefusalCode | EngineRefusalCode | AuthorityRefusalCode | RuntimeRefusalCode
+export type FieldworkRefusalCode = ConfigurationRefusalCode | SceneConfigRefusalCode | EngineRefusalCode | AuthorityRefusalCode | RuntimeRefusalCode
 
-export const fieldworkRefusalCodes = [...configurationRefusalCodes, ...scenarioConfigRefusalCodes, ...engineRefusalCodes, ...authorityRefusalCodes, ...runtimeRefusalCodes] as const
+export const fieldworkRefusalCodes = [...configurationRefusalCodes, ...sceneConfigRefusalCodes, ...engineRefusalCodes, ...authorityRefusalCodes, ...runtimeRefusalCodes] as const
 /** Every Fieldwork refusal code, for wire answers that name one. */
 export const fieldworkRefusalCodeSchema = z.enum(fieldworkRefusalCodes)
 

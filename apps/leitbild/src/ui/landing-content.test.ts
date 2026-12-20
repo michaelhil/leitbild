@@ -13,7 +13,7 @@ const banned: ReadonlyArray<readonly [string, RegExp]> = [
   ['qualified, unless "not a qualified"', /(?<!not a )\bqualified\b/i],
   ['certified, unless "not certified"', /(?<!not )\bcertified\b/i],
   ['live Norway', /live Norway/i],
-  ['Ambulance pack and its scenarios', /Ambulance pack|halden-dispatch|halden-weather-response/i],
+  ['Ambulance pack and its scenes', /Ambulance pack|halden-dispatch|halden-weather-response/i],
   ['LD-01 / SM-01', /LD-01|SM-01/],
   ['a speed factor', /\d+(\.\d+)?\s*[x×](?![a-z])/i],
   ['people decide', /people decide/i],

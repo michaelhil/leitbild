@@ -112,12 +112,12 @@ export type WorldReview = z.infer<typeof worldReviewSchema>
 /**
  * Who decided a proposal, as a person reads it (W7.4): a person by the name their actor id carries ("actor:human:hilde"
  * → "hilde"), otherwise by kind, as World's display names actors: an operator, an AI agent, or the Run itself (its
- * scenario timeline, the system); never a raw id ("actor:operator").
+ * scene timeline, the system); never a raw id ("actor:operator").
  */
 export const actorWords = (actorId: string): string => {
   const [, kind, name] = actorId.split(':')
   if (kind === 'human' && name !== undefined && name !== '') return actorId.slice('actor:human:'.length)
-  return kind === 'ai' ? 'an AI agent' : kind === 'system' || kind === 'scenario-timeline' ? 'the Run' : 'an operator'
+  return kind === 'ai' ? 'an AI agent' : kind === 'system' || kind === 'scene-timeline' ? 'the Run' : 'an operator'
 }
 
 /** A card's data: what the turn proposed, and where World says it stands now. */

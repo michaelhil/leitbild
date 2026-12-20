@@ -10,11 +10,11 @@ import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 
 const dataDir = await mkdtemp(join(tmpdir(), 'scene-beginnings-'))
 const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
@@ -22,7 +22,7 @@ const registry = createSimulationRunRegistry({
   idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
   runtimeAdapters: assembly.runtimeAdapters,
   compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-  scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+  sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -34,7 +34,7 @@ const saved = (id: string): Promise<Kept> => Bun.file(new URL(`./fixtures/beginn
 const digest = (object: unknown) => createHash('sha256').update(stableJson(object)).digest('hex')
 /** A beginning as a Run writes it down and reads it back, kept as its fixture keeps it. */
 const begun = async (id: string): Promise<Kept> => {
-  const { initialObjects, ...rest } = JSON.parse(JSON.stringify(await registry.compiledScenarioForRun((await registry.create({ scenarioId: id })).id))) as Json & { readonly initialObjects: ReadonlyArray<Json & { readonly id: string }> }
+  const { initialObjects, ...rest } = JSON.parse(JSON.stringify(await registry.compiledSceneForRun((await registry.create({ preparedId: id })).id))) as Json & { readonly initialObjects: ReadonlyArray<Json & { readonly id: string }> }
   return { ...rest, initialObjects: initialObjects.map(object => [object.id, digest(object)] as const) }
 }
 

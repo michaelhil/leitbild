@@ -3,12 +3,12 @@ import { geoPointFromLonLat,nowIso,type AdapterId,type ObjectId,type Operational
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { createPackPresentationComposer } from '../src/core/packs/presentation-composer.ts'
 import { packField,packStatus } from '../src/core/packs/presentation.ts'
-import { createWorldPackDescriptor,emptyPackScenarioConfigSchema,type PackObjectPresentation,type WorldPack } from '../src/core/packs/protocol.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createWorldPackDescriptor,emptyPackSceneConfigSchema,type PackObjectPresentation,type WorldPack } from '../src/core/packs/protocol.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { weatherSimRuntimeId } from '../src/packs/weather/sim/constants.ts'
 import { fixturePack,fixturePackId,fixtureRuntimeId } from './fixtures/fixture-pack.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 
 describe('pack architecture', () => {
   test('active Pack views reject ambiguous surfaces without inventing a composite Pack', () => {
@@ -61,7 +61,7 @@ describe('pack architecture', () => {
       descriptor: createWorldPackDescriptor({
         id: 'base-pack', version: '1.0.0', name: 'Base Pack', description: 'Test Pack.', contributions: ['presentation'],
       }),
-      scenarioConfigSchema: emptyPackScenarioConfigSchema,
+      sceneConfigSchema: emptyPackSceneConfigSchema,
       presentation: {
         categories: [{ id: 'base', label: 'Base', emptyLabel: 'No base objects', matches: candidate => candidate.packId === 'base-pack' }],
         presentObject: (): PackObjectPresentation => ({
@@ -133,8 +133,8 @@ describe('pack architecture', () => {
   test('presentation composer caches by tier and exposes pack object indexes', () => {
     let presentCalls = 0
     let indexedWeatherObjectCount = -1
-    const object = responseScenario.initialObjects.find(candidate => candidate.packId === fixturePackId)
-    if (!object) throw new Error('scenario missing fixture object')
+    const object = responseScene.initialObjects.find(candidate => candidate.packId === fixturePackId)
+    if (!object) throw new Error('scene missing fixture object')
     const weatherObject = {
       ...object,
       id: 'weather:indexed-presenter' as ObjectId,
@@ -146,7 +146,7 @@ describe('pack architecture', () => {
       descriptor: createWorldPackDescriptor({
         id: fixturePackId, version: '1.0.0', name: 'Indexed Presenter', description: 'Test Pack.', contributions: ['presentation'],
       }),
-      scenarioConfigSchema: emptyPackScenarioConfigSchema,
+      sceneConfigSchema: emptyPackSceneConfigSchema,
       presentation: {
         categories: [{
           id: 'units',
@@ -190,27 +190,27 @@ describe('pack architecture', () => {
   })
 
   test('weather inspection reads the authoritative runtime instead of reconstructing conditions in the browser', () => {
-    const object = responseScenario.initialObjects.find((candidate) => candidate.packId === fixturePackId)!
+    const object = responseScene.initialObjects.find((candidate) => candidate.packId === fixturePackId)!
     const requests = weatherPack.presentation.contextualFieldQueries?.(object) ?? []
     expect(requests.map((request) => request.capabilityId)).toEqual(['world.weather.sample-at-point'])
     expect(requests[0]?.input).toEqual({ point: object.spatial.position?.point })
     expect(weatherPack.presentation.contextualFields).toBeUndefined()
   })
 
-  test('scenario catalog resolves scenario packs to internal pack runtimes', () => {
-    const catalog = createScenarioRuntimeResolver({
+  test('scene catalog resolves scene packs to internal pack runtimes', () => {
+    const catalog = createSceneRuntimeResolver({
       packs: [fixturePack, weatherPack],
     })
-    const runtime = catalog.resolve(responseScenario)
+    const runtime = catalog.resolve(responseScene)
 
-    expect(runtime.scenario.packs).toEqual(['fixture', 'weather'])
+    expect(runtime.scene.packs).toEqual(['fixture', 'weather'])
     expect(runtime?.runtimes.map(runtime => runtime.runtimeId).sort()).toEqual([
       fixtureRuntimeId,
       weatherSimRuntimeId,
     ].sort())
     expect(runtime?.runtimeConfigByRuntimeId).toEqual({
-      [fixtureRuntimeId]: fixturePack.scenarioConfigSchema.parse({}),
-      [weatherSimRuntimeId]: weatherPack.scenarioConfigSchema.parse({ gridResolution: 8 }),
+      [fixtureRuntimeId]: fixturePack.sceneConfigSchema.parse({}),
+      [weatherSimRuntimeId]: weatherPack.sceneConfigSchema.parse({ gridResolution: 8 }),
     })
   })
 
@@ -219,14 +219,14 @@ describe('pack architecture', () => {
       descriptor: createWorldPackDescriptor({
         id: 'passive', version: '1.0.0', name: 'Passive', description: 'Test Pack.', contributions: ['presentation'],
       }),
-      scenarioConfigSchema: emptyPackScenarioConfigSchema,
+      sceneConfigSchema: emptyPackSceneConfigSchema,
       presentation: {
         categories: [],
         presentObject: () => { throw new Error('passive Pack does not own objects') },
       },
     }
-    const scenario = {
-      ...responseScenario,
+    const scene = {
+      ...responseScene,
       id: 'passive-only',
       title: 'Passive only',
       packs: ['passive'],
@@ -234,19 +234,19 @@ describe('pack architecture', () => {
       packConfigs: {},
       recording: [],
       initialObjects: [],
-      view: { ...responseScenario.view, rail: { sections: [] } },
+      view: { ...responseScene.view, rail: { sections: [] } },
     }
-    const runtime = createScenarioRuntimeResolver({ packs: [passivePack] }).resolve(scenario)
+    const runtime = createSceneRuntimeResolver({ packs: [passivePack] }).resolve(scene)
 
     expect(runtime?.packs).toEqual([passivePack])
     expect(runtime?.runtimes).toEqual([])
   })
 
-  test('scenario catalog rejects runtime selections outside the owning Pack', () => {
-    expect(() => createScenarioRuntimeResolver({
+  test('scene catalog rejects runtime selections outside the owning Pack', () => {
+    expect(() => createSceneRuntimeResolver({
       packs: [fixturePack, weatherPack],
     }).resolve({
-        ...responseScenario,
+        ...responseScene,
         id: 'bad-runtime-override',
         packRuntimes: {
           fixture: weatherSimRuntimeId,

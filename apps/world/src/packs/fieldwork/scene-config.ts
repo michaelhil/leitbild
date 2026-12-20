@@ -1,12 +1,12 @@
-import type { PackScenarioConfigContext, PackScenarioConfigIssue } from '../../core/packs/protocol.ts'
+import type { PackSceneConfigContext, PackSceneConfigIssue } from '../../core/packs/protocol.ts'
 import { fieldworkConfigShapeSchema } from './config-schema.ts'
 import { lastActionByMaxLength } from './engine/model.ts'
 import { groupOfRoleId, groupRoleId, isStandingOrderBy, standingOrderByPrefix } from './ids.ts'
-import { refusal, type ScenarioConfigRefusalCode } from './refusal.ts'
+import { refusal, type SceneConfigRefusalCode } from './refusal.ts'
 import { rolesText } from './viewer.ts'
 
 /**
- * Checks a Fieldwork configuration against the Scenario it runs in, each issue
+ * Checks a Fieldwork configuration against the scene it runs in, each issue
  * at its path within the configuration:
  * - hostility is between declared sides (`unknown_side`);
  * - `lastAction.by` names a caller's roles by label, so the labels of every
@@ -17,7 +17,7 @@ import { rolesText } from './viewer.ts'
  *   (`role_label_reserved`), so a person's order never reads as a reflex's:
  *   a group's label is refused at the group's label, a declared role's at
  *   the configuration as a whole;
- * - in a Scenario with sides groups become roles (core refuses sides
+ * - in a scene with sides groups become roles (core refuses sides
  *   without declared roles), and each names a declared side
  *   (`group_side_required`, `unknown_side`); without sides a group is a
  *   heading only and names no side (`group_side_not_declared`);
@@ -27,14 +27,14 @@ import { rolesText } from './viewer.ts'
  * The roles checked include those the groups derive (`groups.ts`), which core
  * adds before this check runs.
  */
-export const validateFieldworkScenarioConfig = (raw: unknown, context: PackScenarioConfigContext): ReadonlyArray<PackScenarioConfigIssue> => {
+export const validateFieldworkSceneConfig = (raw: unknown, context: PackSceneConfigContext): ReadonlyArray<PackSceneConfigIssue> => {
   const config = fieldworkConfigShapeSchema.parse(raw)
-  const issue = (path: ReadonlyArray<string | number>, code: ScenarioConfigRefusalCode, message: string): PackScenarioConfigIssue =>
+  const issue = (path: ReadonlyArray<string | number>, code: SceneConfigRefusalCode, message: string): PackSceneConfigIssue =>
     ({ path, code, message: refusal(code, message) })
   const sides = new Set(context.sides.map(side => side.id))
   const undeclaredSide = (side: string) => context.sides.length === 0
-    ? `Side "${side}" is not declared: the Scenario declares no sides`
-    : `Side "${side}" is not declared; the Scenario declares ${context.sides.map(entry => entry.id).join(', ')}`
+    ? `Side "${side}" is not declared: the scene declares no sides`
+    : `Side "${side}" is not declared; the scene declares ${context.sides.map(entry => entry.id).join(', ')}`
   const hostility = Object.entries(config.hostility).flatMap(([side, hostile]) => [
     ...(sides.has(side) ? [] : [issue(['hostility', side], 'unknown_side', undeclaredSide(side))]),
     ...hostile.flatMap((other, index) => sides.has(other) ? [] : [issue(['hostility', side, index], 'unknown_side', undeclaredSide(other))]),
@@ -51,7 +51,7 @@ export const validateFieldworkScenarioConfig = (raw: unknown, context: PackScena
   })
   const groups = context.sides.length === 0
     ? config.groups.flatMap((group, index) => group.side === undefined ? []
-      : [issue(['groups', index, 'side'], 'group_side_not_declared', `Group "${group.id}" names side "${group.side}", but the Scenario declares no sides`)])
+      : [issue(['groups', index, 'side'], 'group_side_not_declared', `Group "${group.id}" names side "${group.side}", but the scene declares no sides`)])
     : config.groups.flatMap((group, index) => {
       const path = ['groups', index, 'side']
       if (group.side === undefined) return [issue(path, 'group_side_required', `Group "${group.id}" needs a side: ${context.sides.map(side => side.id).join(', ')}`)]

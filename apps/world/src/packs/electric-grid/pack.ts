@@ -3,7 +3,7 @@ import { electricGridPackConfigSchema } from './config.ts'
 import { gridModelCatalogEntry } from './definition-refs.ts'
 import { electricGridRecordingProfiles, gridRecordingSeriesCount } from './recording.ts'
 import { electricGridPackDataSchema } from './model.ts'
-import { electricGridScenarioSupport } from './scenario.ts'
+import { electricGridSceneSupport } from './scene.ts'
 import { electricGridPackView } from './ui-pack.ts'
 import { gridObservationDeclarationsQuery } from './observation/declarations.ts'
 import { gridObservationReadQuery } from './observation/read.ts'
@@ -15,7 +15,7 @@ export const electricGridPack: WorldPack = {
   inspectionReferences: () => [],
   ...electricGridPackView,
   physicalTargets: describeElectricGridPhysicalTargets,
-  scenarioConfigSchema: electricGridPackConfigSchema,
+  sceneConfigSchema: electricGridPackConfigSchema,
   referenceData: { builders: [], datasetIds: electricGridPackView.referenceData?.datasetIds ?? [] },
   guide: {
     beforeStart: "A grid is a part of a grid component. Set start (the operating point it starts at), automation, and start-overrides only to set that operating point's values otherwise; the load and generation-availability scales are plain multipliers. A plant joins a grid at a connection point the grid publishes.",
@@ -26,7 +26,7 @@ export const electricGridPack: WorldPack = {
     const data = electricGridPackDataSchema.parse(object.packData)
     return sum + gridRecordingSeriesCount(gridModelCatalogEntry(data.model.ref).assetCounts, profileId)
   }, 0) },
-  scenario: electricGridScenarioSupport,
+  scene: electricGridSceneSupport,
   plays: electricGridPlays,
   answers: electricGridAnswers,
   observation: {

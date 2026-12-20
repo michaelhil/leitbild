@@ -3,9 +3,9 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
@@ -35,13 +35,13 @@ const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-page-read-'))
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [builtinScene('halden-normal-operation')], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
-  try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
+  try { const run = await registry.create({ preparedId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
 const runRead = async (registry: SimulationRunRegistry, run: SimulationRunRuntime) => {
-  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/simulation-runs/${run.id}?scenario=declarations`)
+  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/simulation-runs/${run.id}?scene=declarations`)
   const response = await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
   if (!response) throw new Error('Run read was not handled')
   const text = await response.text()
@@ -113,7 +113,7 @@ describe('A physical layout as a Run page reads it', () => {
   test('the live channel carries an upserted layout in its page form and leaves every other event as it is', async () => {
     const { initialObjects } = await compiled()
     const layout = initialObjects.find(candidate => candidate.id === 'layout:halden-1')!, plant = initialObjects.find(candidate => candidate.packId === 'process-plant')!
-    const base = { simulationRunId: 'run-page', at: '2026-10-24T00:00:00.000Z', provenance: { source: 'scenario' } }
+    const base = { simulationRunId: 'run-page', at: '2026-10-24T00:00:00.000Z', provenance: { source: 'scene' } }
     const events = [{ ...base, id: 'e1', seq: 1, type: 'object.upserted', object: layout }, { ...base, id: 'e2', seq: 2, type: 'object.upserted', object: plant }, { ...base, id: 'e3', seq: 3, type: 'object.deleted', objectId: plant.id }] as unknown as ReadonlyArray<SimulationRunEvent>
     const paged = pageEventsOf(packs, events)
     expect(paged[0]).toEqual({ ...events[0]!, object: physicalLayoutPageObject(layout) } as SimulationRunEvent)

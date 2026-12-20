@@ -9,42 +9,42 @@ import {
   removeOperationalObject,
   upsertOperationalObject,
 } from '../src/ui/simulation-run-events.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScene } from './fixtures/scenes.ts'
 import { workspaceIdSchema } from '@leitbild/contracts'
 
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
 const messageScope = { workspaceId, simulationRunId: 'run-event-helper-test' }
 
-const scenarioObjects = () => structuredClone(responseScenario.initialObjects)
+const sceneObjects = () => structuredClone(responseScene.initialObjects)
 
 const eventBatch = (
   events: SimulationRunEventBatchMessage['events'],
-  config: { readonly scenarioId?: string; readonly snapshotSeq?: number } = {},
+  config: { readonly preparedId?: string; readonly snapshotSeq?: number } = {},
 ): SimulationRunEventBatchMessage => ({
   type: 'events',
   workspaceId,
   simulationRunId: 'run-event-helper-test' as SimulationRunId,
-  ...(config.scenarioId === undefined ? {} : { scenarioId: config.scenarioId }),
+  ...(config.preparedId === undefined ? {} : { preparedId: config.preparedId }),
   snapshotSeq: config.snapshotSeq ?? 1,
   events,
 })
 
 describe('simulation run event helpers', () => {
   test('parses valid event-array messages and ignores unrelated messages', () => {
-    const object = scenarioObjects()[0]
-    if (!object) throw new Error('scenario fixture missing object')
+    const object = sceneObjects()[0]
+    if (!object) throw new Error('scene fixture missing object')
 
     const parsed = parseSimulationRunEventBatchMessage(JSON.stringify({
       type: 'events',
       ...messageScope,
-      scenarioId: 'test-response',
+      preparedId: 'test-response',
       snapshotSeq: 1,
       events: [{ type: 'object.upserted', object }],
     }))
 
     expect(parsed?.events[0]?.type).toBe('object.upserted')
     expect(parsed?.events[0]?.object?.id).toBe(object.id)
-    expect(parsed?.scenarioId).toBe('test-response')
+    expect(parsed?.preparedId).toBe('test-response')
     expect(parseSimulationRunEventBatchMessage(JSON.stringify({ type: 'snapshot' }))).toBeNull()
   })
 
@@ -52,7 +52,7 @@ describe('simulation run event helpers', () => {
     const parsed = parseSimulationRunWebSocketMessage(JSON.stringify({
       type: 'realtime.ready',
       ...messageScope,
-      scenarioId: 'halden',
+      preparedId: 'halden',
       snapshotSeq: 12,
     }))
 
@@ -60,7 +60,7 @@ describe('simulation run event helpers', () => {
     if (parsed?.type !== 'realtime.ready') throw new Error('expected realtime ready message')
     expect(String(parsed.simulationRunId)).toBe('run-event-helper-test')
     expect(parsed.workspaceId).toBe(workspaceId)
-    expect(parsed.scenarioId).toBe('halden')
+    expect(parsed.preparedId).toBe('halden')
     expect(parsed.snapshotSeq).toBe(12)
     expect(parseSimulationRunEventBatchMessage(JSON.stringify({
       type: 'realtime.ready',
@@ -73,7 +73,7 @@ describe('simulation run event helpers', () => {
     const parsed = parseSimulationRunWebSocketMessage(JSON.stringify({
       type: 'runtime.realtime',
       ...messageScope,
-      scenarioId: 'test-response',
+      preparedId: 'test-response',
       snapshotSeq: 42,
       messages: [{
         type: 'fixture.announcement',
@@ -129,7 +129,7 @@ describe('simulation run event helpers', () => {
     expect(() => parseSimulationRunWebSocketMessage(JSON.stringify({
       type: 'realtime.ready',
       workspaceId,
-      scenarioId: 'halden',
+      preparedId: 'halden',
       snapshotSeq: 12,
     }))).toThrow('Simulation Run id')
     expect(() => parseSimulationRunWebSocketMessage(JSON.stringify({
@@ -159,9 +159,9 @@ describe('simulation run event helpers', () => {
   })
 
   test('upserts objects without duplicating object ids', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const object = objects[0]
-    if (!object) throw new Error('scenario fixture missing object')
+    if (!object) throw new Error('scene fixture missing object')
 
     const updated = { ...object, label: 'Updated object', revision: object.revision + 1 }
     const next = upsertOperationalObject(objects, updated)
@@ -171,11 +171,11 @@ describe('simulation run event helpers', () => {
   })
 
   test('upserts existing objects without changing their list order', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const first = objects[0]
     const second = objects[1]
     const third = objects[2]
-    if (!first || !second || !third) throw new Error('scenario fixture missing expected objects')
+    if (!first || !second || !third) throw new Error('scene fixture missing expected objects')
 
     const updatedSecond = { ...second, label: 'Updated second object', revision: second.revision + 1 }
     const next = upsertOperationalObject(objects, updatedSecond)
@@ -185,9 +185,9 @@ describe('simulation run event helpers', () => {
   })
 
   test('removes deleted objects and clears selection when the selected controller is deleted', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const selected = objects[0]
-    if (!selected) throw new Error('scenario fixture missing object')
+    if (!selected) throw new Error('scene fixture missing object')
 
     const next = removeOperationalObject({ objects, selectedControllerId: selected.id }, selected.id)
 
@@ -196,9 +196,9 @@ describe('simulation run event helpers', () => {
   })
 
   test('applies supported event-array messages to object state and rejects a command result without its id', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const object = objects[0]
-    if (!object) throw new Error('scenario fixture missing object')
+    if (!object) throw new Error('scene fixture missing object')
 
     const deleted = applySimulationRunEventBatchMessage(
       { objects, selectedControllerId: object.id },
@@ -223,7 +223,7 @@ describe('simulation run event helpers', () => {
   })
 
   test('applies clock update events separately from object updates', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const clock: SimulationClockState = {
       currentTime: '2026-01-01T10:00:00.000Z' as IsoTimestamp,
       updatedAt: '2026-01-01T10:00:00.000Z' as IsoTimestamp,
@@ -241,11 +241,11 @@ describe('simulation run event helpers', () => {
   })
 
   test('applies multiple object updates in one pass while preserving existing order', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const first = objects[0]
     const second = objects[1]
     const third = objects[2]
-    if (!first || !second || !third) throw new Error('scenario fixture missing expected objects')
+    if (!first || !second || !third) throw new Error('scene fixture missing expected objects')
 
     const updatedSecond = { ...second, label: 'Updated second', revision: second.revision + 1 }
     const updatedAgain = { ...updatedSecond, label: 'Updated second again', revision: updatedSecond.revision + 1 }
@@ -264,9 +264,9 @@ describe('simulation run event helpers', () => {
   })
 
   test('reports route changes separately from position-only updates', () => {
-    const objects = scenarioObjects()
+    const objects = sceneObjects()
     const object = objects[0]
-    if (!object) throw new Error('scenario fixture missing object')
+    if (!object) throw new Error('scene fixture missing object')
 
     const positionOnly = applySimulationRunEventBatchMessage(
       { objects, selectedControllerId: object.id },

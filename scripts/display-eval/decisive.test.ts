@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { addedEvidenceUse, displayEvidenceOf, keyNames, scoreKey, vignetteEvidenceOf } from './decisive.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
-import { KEY_STATUS, type EvidenceKey } from './scenarios.ts'
+import { KEY_STATUS, type EvidenceKey } from './cases.ts'
 
 const catalog = referencePlantCatalog()
 const key = (text: string, signals?: ReadonlyArray<string>, match?: 'any' | 'all'): EvidenceKey =>

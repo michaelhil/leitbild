@@ -223,7 +223,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'landuse', sourceLayer: 'landuse', geometry: ['polygon'],
     category: 'risk_context',
-    intendedUse: 'Urban, industrial, commercial, residential, and other land-use context useful for scenarios and risk interpretation.',
+    intendedUse: 'Urban, industrial, commercial, residential, and other land-use context useful for scenes and risk interpretation.',
     fields: [
       { name: 'class', type: 'string', availability: 'required', description: 'Normalized land-use class.' },
     ],
@@ -231,7 +231,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'landcover', sourceLayer: 'landcover', geometry: ['polygon'],
     category: 'risk_context',
-    intendedUse: 'Natural context such as wood, grass, wetland, rock, or sand for scenario interpretation and map readability.',
+    intendedUse: 'Natural context such as wood, grass, wetland, rock, or sand for scene interpretation and map readability.',
     fields: [
       { name: 'class', type: 'string', availability: 'required', values: ['wood', 'grass', 'wetland', 'rock', 'sand', 'farmland', 'ice'], description: 'Normalized land-cover class.' },
       { name: 'subclass', type: 'string', availability: 'optional', description: 'More specific land-cover subtype.' },
@@ -240,7 +240,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'water', sourceLayer: 'water', geometry: ['polygon'],
     category: 'risk_context',
-    intendedUse: 'Water polygons for situational awareness, route context, and scenario constraints.',
+    intendedUse: 'Water polygons for situational awareness, route context, and scene constraints.',
     fields: [
       { name: 'class', type: 'string', availability: 'optional', description: 'Water class where available.' },
     ],
@@ -248,7 +248,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'waterway', sourceLayer: 'waterway', geometry: ['line'],
     category: 'risk_context',
-    intendedUse: 'Rivers, streams, canals, and drainage lines as scenario context.',
+    intendedUse: 'Rivers, streams, canals, and drainage lines as scene context.',
     fields: [
       { name: 'class', type: 'string', availability: 'optional', description: 'Waterway class where available.' },
     ],
@@ -265,7 +265,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'aeroway', sourceLayer: 'aeroway', geometry: ['line', 'polygon'],
     category: 'mobility_constraint',
-    intendedUse: 'Airfield and runway context for helicopter, drone, aircraft, and emergency-response scenarios.',
+    intendedUse: 'Airfield and runway context for helicopter, drone, aircraft, and emergency-response scenes.',
     fields: [
       { name: 'class', type: 'string', availability: 'required', description: 'Aeroway class.' },
     ],
@@ -282,7 +282,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'boundary', sourceLayer: 'boundary', geometry: ['line'],
     category: 'base_context',
-    intendedUse: 'Administrative boundaries for jurisdiction and scenario region context.',
+    intendedUse: 'Administrative boundaries for jurisdiction and scene region context.',
     fields: [
       { name: 'admin_level', type: 'number', availability: 'optional', description: 'OSM administrative level where available.' },
       { name: 'maritime', type: 'boolean', availability: 'optional', description: 'Maritime boundary hint where available.' },

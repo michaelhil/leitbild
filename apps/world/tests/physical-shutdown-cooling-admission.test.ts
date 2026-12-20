@@ -3,7 +3,7 @@ import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/p
 import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
 import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { physicalCoverageIssues } from '../src/packs/physical-layout/coverage.ts'
 import { compilePhysicalScene, compilePhysicalObjects } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'

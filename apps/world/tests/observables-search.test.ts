@@ -43,7 +43,7 @@ const top = async (text: string, extra: Record<string, string> = {}) => (await s
 beforeAll(async () => {
   ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [scene]))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
-  run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'search-run' })
+  run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'search-run' })
 })
 afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 

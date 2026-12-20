@@ -9,8 +9,8 @@ import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { worldCoreCapabilities } from '../src/simulation/core-capabilities.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
-import { scenarios } from './fixtures/scenarios.ts'
-import { createTestScenarioRuntimeResolver, waitForCondition } from './helpers.ts'
+import { scenes } from './fixtures/scenes.ts'
+import { createTestSceneRuntimeResolver, waitForCondition } from './helpers.ts'
 import { deferred, procedureTestSource } from './procedure-fixtures.ts'
 
 const operator = { id: actorIdSchema.parse('operator:observation-timeout'), label: 'Timeout test operator', role: 'operator' as const }
@@ -23,18 +23,18 @@ const acquisitionBudgetMs = 1_000
 
 /** Run, Hub, Process Plant and dispatch are real; only read-side transport is gated. */
 const setup = async (options: { readonly steps?: number; readonly restored?: SimulationRunStateSnapshot; readonly hangSource?: boolean; readonly timeoutMs?: number; readonly decision?: boolean; readonly foreignScope?: boolean } = {}) => {
-  const source = scenarios.find(scenario => scenario.id === 'test-plant')!
-  const resolved = createTestScenarioRuntimeResolver().resolve(source)!
-  const scenario = { scenarioId: resolved.scenarioId, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId),
-    connections: resolved.scenario.connections, world: resolved.scenario.world, initialObjects: resolved.initialObjects,
+  const source = scenes.find(scene => scene.id === 'test-plant')!
+  const resolved = createTestSceneRuntimeResolver().resolve(source)!
+  const scene = { preparedId: resolved.preparedId, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId),
+    connections: resolved.scene.connections, world: resolved.scene.world, initialObjects: resolved.initialObjects,
     runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} }
   const id = `run-observation-timeout-${crypto.randomUUID()}` as SimulationRunId
   const stateStore = createSimulationRunStateStore()
-  const clock = createSimulationClock({ currentTime: scenario.world.startsAt, updatedAt: nowIso(), paused: true })
-  const initial = options.restored ?? { objects: scenario.initialObjects, seq: 0, clock: clock.read() }
+  const clock = createSimulationClock({ currentTime: scene.world.startsAt, updatedAt: nowIso(), paused: true })
+  const initial = options.restored ?? { objects: scene.initialObjects, seq: 0, clock: clock.read() }
   stateStore.hydrate(initial)
   const adapter = createLocalProcessPlantPackRuntimeAdapter()
-  const actual = await createRuntimeHub([adapter]).connect({ simulationRunId: id, scenario,
+  const actual = await createRuntimeHub([adapter]).connect({ simulationRunId: id, scene,
     initialObjects: initial.objects, runClock: clock, objectById: stateStore.getObject })
   const plants = await actual.invokeQuery({ capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: Array<{ id: string; modelRef: string; modelDigest: string }> }
   const plant = plants.plants[0]!
@@ -81,7 +81,7 @@ ${JSON.stringify({ capabilityId: conditionCapabilityId, continuous: true, input:
     } }, eventLog, snapshotStore: { load: async () => saved, save: async snapshot => { saved = snapshot }, quarantine: async () => {} },
     procedureProvider: object => object.packId === 'process-plant' ? processPlantPackView.procedures : undefined,
     observationAcquisitionTimeoutMs: options.timeoutMs ?? acquisitionBudgetMs,
-    scenario: { id: scenario.scenarioId, startsAt: scenario.world.startsAt },
+    scene: { id: scene.preparedId, startsAt: scene.world.startsAt },
     runtimeCapabilities: [...adapter.capabilities.map(capability => ({ packId: adapter.packId, runtimeId: adapter.id, capability: options.foreignScope && capability.id === conditionCapabilityId ? { ...capability, inspectObjectIds: () => ['plant:unrelated' as never] } : capability })),
       ...worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability }))],
     procedureSourceService: { listSources: () => [], readCatalog: async () => { throw new Error('Not needed') },

@@ -4,7 +4,7 @@ import type {
   PackRuntimeRecordingBatch,
   RecordingProfileDescriptor,
   RecordingSeriesDescriptor,
-  ScenarioRecordingSelection,
+  SceneRecordingSelection,
 } from '../../core/model/index.ts'
 import type { ProcessPlantVariableHandle } from './runtime/variable-table.ts'
 import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
@@ -12,7 +12,7 @@ import type { CompiledProcessPlant } from './plant-compiler.ts'
 import type { VariablePath } from './graph/index.ts'
 import { isInjectedFault, processPlantSignalQuality } from './signals.ts'
 
-/** The variables a profile records; never a fault the scenario injects, which no person or AI agent reads back (isInjectedFault). */
+/** The variables a profile records; never a fault the scene injects, which no person or AI agent reads back (isInjectedFault). */
 export const recordedPlantVariables = (plant: CompiledProcessPlant, profileId: string) => plant.graph.variables.filter(variable =>
   !isInjectedFault(plant.graph.signalBindingByPath.get(variable.path) ?? {})
   && (profileId === 'engineering' || ['state', 'control', 'discrete'].includes(variable.descriptor.kind) || variable.descriptor.tagId !== undefined || variable.descriptor.quantity === 'power'))
@@ -81,7 +81,7 @@ const recordingProfileFor = (profileId: string): RecordingProfileDescriptor => {
 }
 
 export const createProcessPlantRecordingPlan = (config: {
-  readonly selection: ScenarioRecordingSelection
+  readonly selection: SceneRecordingSelection
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   /** Each Plant's object label, which names its unit in every series title. */
   readonly unitLabels: ReadonlyMap<string, string>

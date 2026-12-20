@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { worldPacks } from '../src/app-assembly.ts'
 import { knownUiPackIds, loadActivePackViews, loadUiPack } from '../src/ui/pack-loader.ts'
 
-describe('UI scenario pack loading', () => {
-  test('loads only the packs declared by a scenario', async () => {
+describe('UI scene pack loading', () => {
+  test('loads only the packs declared by a scene', async () => {
     const pack = await loadActivePackViews(['process-plant'])
 
     expect(pack.packIds).toEqual(['process-plant'])
@@ -13,7 +13,7 @@ describe('UI scenario pack loading', () => {
     expect(pack.surfacePanels).toEqual([])
   })
 
-  test('combines scenario packs in declared order', async () => {
+  test('combines scene packs in declared order', async () => {
     const pack = await loadActivePackViews(['process-plant', 'weather'])
 
     expect(pack.packIds).toEqual(['process-plant', 'weather'])
@@ -24,10 +24,10 @@ describe('UI scenario pack loading', () => {
     ].sort())
   })
 
-  test('rejects unknown and duplicate scenario pack ids visibly', async () => {
-    await expect(loadUiPack('missing')).rejects.toThrow('scenario references unknown UI pack: missing')
+  test('rejects unknown and duplicate scene pack ids visibly', async () => {
+    await expect(loadUiPack('missing')).rejects.toThrow('scene references unknown UI pack: missing')
     await expect(loadActivePackViews(['weather', 'weather']))
-      .rejects.toThrow('scenario declares duplicate packs: weather')
+      .rejects.toThrow('scene declares duplicate packs: weather')
   })
 
   test('has one reviewed lazy loader for every assembled World Pack', () => {
@@ -46,8 +46,8 @@ describe('UI scenario pack loading', () => {
       .filter(({ pack, view }) => view !== pack)
     expect(heavyViews.map(({ pack }) => pack.descriptor.id)).toEqual(expect.arrayContaining(['process-plant', 'electric-grid']))
     for (const { view } of heavyViews) {
-      expect(Object.hasOwn(view, 'scenarioConfigSchema')).toBe(false)
-      expect(Object.hasOwn(view, 'scenario')).toBe(false)
+      expect(Object.hasOwn(view, 'sceneConfigSchema')).toBe(false)
+      expect(Object.hasOwn(view, 'scene')).toBe(false)
     }
   })
 })

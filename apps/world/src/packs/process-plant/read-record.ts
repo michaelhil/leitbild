@@ -23,8 +23,8 @@ import { createProcessPlantRuntime } from './runtime/runtime.ts'
  * (apps/world/AGENTS.md). The wiki page world/packs/process-plant/components.md says what it covers and what not.
  *
  * Sources: "graph", stated by the Plant Model's graph (an LD-01 unit's: its artifact's); "operating point", set by the
- * selected operating point, "(equal to the graph)" where the graph states the same; "scenario override", a parameter
- * or a value the Scenario overrides; "schema default", filled in by the kind's parameter schema; "code default", what a
+ * selected operating point, "(equal to the graph)" where the graph states the same; "scene override", a parameter
+ * or a value the scene overrides; "schema default", filled in by the kind's parameter schema; "code default", what a
  * parameter helper returns where the key is absent, found in the Pack's source (read-record-scan.ts), so it is listed
  * whether or not a run takes its branch; "decided in code", a key the dry run saw code ask for and find absent, its
  * value not visible; "code", a variable limit written in its kind's definition; "from parameters", a variable limit
@@ -226,7 +226,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
     const family = member('kind', kind, id)
     for (const [key, value] of numbers(component.parameters, '', true)) {
       const top = key.split('.')[0]!, graphValue = leafOf(modelParameters.get(id), key)
-      const source = authored[id] !== undefined && top in authored[id]! ? 'scenario override'
+      const source = authored[id] !== undefined && top in authored[id]! ? 'scene override'
         : overlay[id] !== undefined && top in overlay[id]! ? (same(graphValue, value) ? 'operating point (equal to the graph)' : 'operating point')
           : graphValue !== undefined ? 'graph' : 'schema default'
       const sites = source === 'schema default' ? scan.schemaDefaults.get(key.split('.').at(-1)!) ?? [] : []
@@ -326,7 +326,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
     }
   }
   for (const [path, value] of Object.entries(definition.operatingPoint.valueOverrides ?? {})) {
-    for (const [key, number] of numbers({ value }, '', true)) rows.push({ owner: 'variable', id: path, key, value: text(number), source: 'scenario override', sites: [], class: 'unsourced', read: '-' })
+    for (const [key, number] of numbers({ value }, '', true)) rows.push({ owner: 'variable', id: path, key, value: text(number), source: 'scene override', sites: [], class: 'unsourced', read: '-' })
   }
 
   // The automation's numbers: each entry with an id, by the reference I&C file that defines that entry (specs/
@@ -349,7 +349,7 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
     }
   }
   // Stated values (step 8): a row the model states, with the value in force as stated, takes the statement's class and
-  // file. A value an operating point or the Scenario overrides keeps its own source and class. Each order the model
+  // file. A value an operating point or the scene overrides keeps its own source and class. Each order the model
   // states between two of them is a row of its own, owner "order", its value the verdict on the values in force.
   const stated = statedValuesFor(definition.model.ref)
   const statedRows = rows.map(row => {

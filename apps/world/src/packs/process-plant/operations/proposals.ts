@@ -32,7 +32,7 @@ export const PROPOSAL_EVIDENCE_MAX = 6
 /** Closed proposals the book keeps for the operations log; open ones are never dropped. */
 export const CLOSED_PROPOSALS_KEPT = 32
 
-/** Who a command comes from, as core tells the Pack from the caller's actor: a person, an AI agent, or the Run itself (scenario, automation). */
+/** Who a command comes from, as core tells the Pack from the caller's actor: a person, an AI agent, or the Run itself (scene, automation). */
 export const operationOriginSchema = z.enum(['person', 'ai', 'system'])
 export type OperationOrigin = z.infer<typeof operationOriginSchema>
 

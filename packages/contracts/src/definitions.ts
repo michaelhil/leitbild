@@ -31,7 +31,7 @@ export type WorkspaceDefinitionRevisionReference = z.infer<typeof workspaceDefin
 /**
  * A link relation any Module may publish on a Resource or a Definition: it is
  * about the linked one and belongs with it wherever that one is in scope (a
- * plan about a Simulation Run; a plan Definition about a Scenario). The Module
+ * plan about a Simulation Run; a plan Definition about a scene). The Module
  * that publishes the link owns the pairing; a reader follows it one level.
  */
 export const ABOUT_RELATION = 'about'

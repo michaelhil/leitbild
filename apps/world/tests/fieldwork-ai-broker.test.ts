@@ -7,13 +7,13 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import type { IsoTimestamp, SimulationRunId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import type { RecommendAnswer } from '../src/packs/fieldwork/recommendation-schema.ts'
 import type { Situation } from '../src/packs/fieldwork/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 
 /**
  * E.4, unpaid: an AI agent dispatches in the open halden-emergency Run
@@ -35,7 +35,7 @@ beforeAll(async () => {
   workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: prepared,
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: prepared,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   await workspaces.provision(workspaceId)
@@ -52,8 +52,8 @@ const ai = async (capabilityId: string, run: SimulationRunId, input: unknown = {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ workspaceId, capabilityId, input, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run }, access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'fieldwork-test-agent' } }) }),
 })
-const startRun = async (scenarioId: string): Promise<SimulationRunId> => await workspaces.withRuntime(workspaceId, async runtime => {
-  const run = await runtime.simulationRuns.create({ scenarioId })
+const startRun = async (preparedId: string): Promise<SimulationRunId> => await workspaces.withRuntime(workspaceId, async runtime => {
+  const run = await runtime.simulationRuns.create({ preparedId })
   await run.setClock({ paused: true })
   return run.id
 })

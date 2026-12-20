@@ -1,4 +1,4 @@
-// What World tells whoever writes a scene (world.scenario-authoring.describe, details catalog and authoring): the form's
+// What World tells whoever writes a scene (world.scene-authoring.describe, details catalog and authoring): the form's
 // own words (form.ts, sceneFormWords), and of each plugin what it plays and what it answers, all read from the form a scene
 // is checked with (formGiven): for each role it plays, the components of that role in the library, the words each offers
 // (the library's and the plugin's, each with its description and, where it holds a table, its shape, read from the schema

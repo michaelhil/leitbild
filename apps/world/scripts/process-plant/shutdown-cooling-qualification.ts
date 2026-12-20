@@ -7,7 +7,7 @@ import { saturationPressureMPaFromTemperatureC } from '../../src/packs/process-p
 import { actuationResets } from '../../src/packs/process-plant/operations/actuation-reset.ts'
 import { evaluateProcessPlantIcCondition } from '../../src/packs/process-plant/runtime/ic/control-protection-conditions.ts'
 
-/** Standalone numerical qualification, not a Scenario, runtime controller,
+/** Standalone numerical qualification, not a scene, runtime controller,
  * operator procedure, continuous historian claim, or Agent execution proof.
  * Starts from the ordinary full-power model and applies only offered controls
  * with ordinary protection. This experimental operator policy stages a finite
@@ -151,7 +151,7 @@ requireFact(Math.abs(failedLast.terminalHeatTransferMw) < 1e-6 && failedLast.ccw
 const report = { sourceCommit, dirty, modelRef: plant.modelRef, modelDigest: plant.modelDigest, initial: preparationSamples[0], admission, preparationPorvReleaseKg, preparationAccumulatorInjectionKg,
   admissionEngineeringEnvelope: rhrShutdownCoolingAdmission, preparationSamples, results, acceptedOperationCount: operations.length,
   scope: 'Ordinary full-power initial state, actual controls and protection; finite secondary-to-RHR transition and 180 s controlled comparison. Numerical evidence only, not native World procedure/Agent execution qualification.',
-  exclusions: ['No claim of cold shutdown, reference procedure completion, CSF green/full core coverage, indefinite endurance, reverse-core natural circulation, NPSH/backflow/cross-pressurization, qualified safety-channel power or full two-phase energy EOS.', 'Collapsed level below 100% is reported rather than relabeled as full coverage. Fixed design-feed-to-steam boiling enthalpy remains a reduced off-design approximation.', 'Preparation feedback targets and six-hour experiment budget are experiment inputs, not new plant limits, hidden Scenario automation or an operator procedure.'],
+  exclusions: ['No claim of cold shutdown, reference procedure completion, CSF green/full core coverage, indefinite endurance, reverse-core natural circulation, NPSH/backflow/cross-pressurization, qualified safety-channel power or full two-phase energy EOS.', 'Collapsed level below 100% is reported rather than relabeled as full coverage. Fixed design-feed-to-steam boiling enthalpy remains a reduced off-design approximation.', 'Preparation feedback targets and six-hour experiment budget are experiment inputs, not new plant limits, hidden scene automation or an operator procedure.'],
 }
 await Bun.write(resolve(output, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
 await Bun.write(resolve(output, 'accepted-operations.json'), `${JSON.stringify(operations, null, 2)}\n`)

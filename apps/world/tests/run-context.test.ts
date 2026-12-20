@@ -11,7 +11,7 @@ import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
-import { createWeatherObject } from '../src/packs/weather/scenario.ts'
+import { createWeatherObject } from '../src/packs/weather/scene.ts'
 
 // The Run context (plan v3.1 §2.4, architecture A4): its line rules and caps, and
 // one number, one source: nothing from a presentation summary or field reaches it.
@@ -30,7 +30,7 @@ let registry: SimulationRunRegistry
 let run: SimulationRunRuntime
 beforeAll(async () => {
   registry = await createRoleRunRegistry([scene])
-  run = await registry.create({ scenarioId: 'context-run' })
+  run = await registry.create({ preparedId: 'context-run' })
   await run.setClock({ paused: true })
 })
 afterAll(async () => { await registry.shutdown() })

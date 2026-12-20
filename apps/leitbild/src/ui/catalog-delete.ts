@@ -1,12 +1,12 @@
 // Deleting what a Workspace's catalogue lists, from the Workspace page and
-// the Run view: simulations and conversations (Resources) and scenarios
+// the Run view: simulations and conversations (Resources) and scenes
 // (Definitions), each through the delete Capability its own descriptor names
 // (`deleteCapabilityId`, checked by cardCapability), invoked like any
 // Capability. ConfirmDialog shows the words and runs the deletes.
 
 import type { ModuleCapabilityDescriptor, ModuleDefinitionDescriptor, ModuleResourceDescriptor } from '@leitbild/contracts'
 import {
-  CONVERSATION_NOUN, isAlreadyGone, ITEM_NOUN, SCENARIO_NOUN, SIMULATION_NOUN, type DeleteItem, type Noun, type RemoveOutcome,
+  CONVERSATION_NOUN, isAlreadyGone, ITEM_NOUN, SCENE_NOUN, SIMULATION_NOUN, type DeleteItem, type Noun, type RemoveOutcome,
 } from './bulk-delete.ts'
 import { cardCapability } from './card-actions.ts'
 import { ageText, readHostJson } from './launch-workspace.ts'
@@ -26,7 +26,7 @@ const ROOM = 'agents.room'
 const GONE_CODES: Readonly<Record<string, string>> = {
   [RUN]: 'simulation_run_not_found',
   [ROOM]: 'room_not_found',
-  'world.scenario': 'scenario_not_found',
+  'world.prepared-scene': 'prepared_scene_not_found',
   'agents.room-definition': 'room_definition_not_found',
 }
 
@@ -41,7 +41,7 @@ const isDefinition = (subject: CatalogSubject): subject is ModuleDefinitionDescr
  * What can be deleted, through the delete Capability the subject's own
  * descriptor names, or null when it offers none. Beside a Run's name go its
  * status and when it started ("Running · started 5 min ago"), so Runs of one
- * scenario, which share a name, can be told apart.
+ * scene, which share a name, can be told apart.
  */
 export const catalogDeleteItem = (
   subject: CatalogSubject, capabilities: ReadonlyArray<ModuleCapabilityDescriptor>, now: Date = new Date(),
@@ -67,17 +67,17 @@ export const catalogDeleteItem = (
 const allOf = (items: ReadonlyArray<CatalogDeleteItem>, type: string): boolean =>
   items.length > 0 && items.every(item => item.subject.ref.type === type)
 
-/** Runs are simulations and rooms conversations; every Definition is listed under "More scenarios", so it is a scenario. */
+/** Runs are simulations and rooms conversations; every Definition is listed under "More scenes", so it is a scene. */
 export const catalogNoun = (items: ReadonlyArray<CatalogDeleteItem>): Noun =>
   allOf(items, RUN) ? SIMULATION_NOUN : allOf(items, ROOM) ? CONVERSATION_NOUN
-    : items.length > 0 && items.every(item => isDefinition(item.subject)) ? SCENARIO_NOUN : ITEM_NOUN
+    : items.length > 0 && items.every(item => isDefinition(item.subject)) ? SCENE_NOUN : ITEM_NOUN
 
 export const catalogDeleteBody = (items: ReadonlyArray<CatalogDeleteItem>): string => {
   const one = items.length === 1
   const noun = catalogNoun(items)
   if (noun === SIMULATION_NOUN) return `Deleting stops ${one ? 'it' : 'them'} and removes ${one ? 'it' : 'them'} for everyone. This cannot be undone.`
   if (noun === CONVERSATION_NOUN) return `${one ? 'Its' : 'Their'} messages are deleted for everyone. This cannot be undone.`
-  if (noun === SCENARIO_NOUN) return `${one ? 'It is' : 'They are'} removed from this Workspace for everyone; what was already started from ${one ? 'it' : 'them'} keeps running. This cannot be undone.`
+  if (noun === SCENE_NOUN) return `${one ? 'It is' : 'They are'} removed from this Workspace for everyone; what was already started from ${one ? 'it' : 'them'} keeps running. This cannot be undone.`
   return `${one ? 'It is' : 'They are'} deleted for everyone. This cannot be undone.`
 }
 

@@ -115,7 +115,7 @@ export const worldModuleManifest = workspaceModuleManifestSchema.parse({
   module: {
     id: WORLD_MODULE_ID,
     title: 'World',
-    description: 'Shared scenarios, Simulation Runs, operational state, and simulation mechanics.',
+    description: 'Shared scenes, Simulation Runs, operational state, and simulation mechanics.',
   },
   endpoints: {
     workspace: '/internal/workspaces/{workspaceId}',
@@ -132,7 +132,7 @@ export const worldModuleManifest = workspaceModuleManifestSchema.parse({
 })
 
 /**
- * Serves World's featured and listed Scenarios from bundled memory. It takes no Workspace
+ * Serves World's featured and listed scenes from bundled memory. It takes no Workspace
  * registry, so a landing page reading it never loads a Workspace runtime.
  */
 export const handleWorldFeaturedDefinitions = (
@@ -180,21 +180,21 @@ export const handleWorldActivity = async (
 
 const lifecycleInputSchema = z.object({ workspaceId: workspaceIdSchema }).strict()
 const emptyInputSchema = z.object({}).strict()
-const scenarioAuthoringDescribeInputSchema = z.object({
+const sceneAuthoringDescribeInputSchema = z.object({
   packIds: z.array(z.string().trim().min(1).max(128)).min(1).optional().describe('The plugins to describe; all when left out'),
   detail: sceneDescriptionDetailSchema.default('catalog')
     .describe('catalog: what each plugin plays and owns; authoring: also every word with what it takes, what each component holds, and each plugin\'s guide'),
 }).strict()
 /** A scene as World's doors describe it (stored.ts, GivenScene): the arrangement in the form, and the texts told about it. */
 const sceneDescribed = z.object({
-  arranged: z.object({}).catchall(z.unknown()).describe('The scene as it is arranged, in the form "scene/1"; world.scenario-authoring.describe gives its words'),
+  arranged: z.object({}).catchall(z.unknown()).describe('The scene as it is arranged, in the form "scene/1"; world.scene-authoring.describe gives its words'),
   told: textsSchema.optional().describe('The texts told about the scene'),
 }).strict()
 const { $schema: _dialect, ...sceneJsonSchema } = capabilityJsonSchema(sceneDescribed)
 /** The scene in a door's input, as its caller reads of it. The door checks only that there is one: the one reader reads it
  *  (stored.ts, readGivenScene), naming each fault at its place. */
 const givenScene = z.custom<unknown>(value => value !== undefined, 'scene is required').meta(sceneJsonSchema)
-const runScenarioSceneSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
+const runSceneSceneSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
 const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
 }).strict()
@@ -285,11 +285,11 @@ const seenSchema = z.string().regex(/^[a-f0-9]{64}$/)
 const sceneWriteInputSchema = z.object({ scene: givenScene }).strict()
 const arrangeInputSchema = z.object({ scene: givenScene, seen: seenSchema }).strict()
 
-import { sceneArrangedSchema, scenarioPreviewSchema, sceneMadeSchema } from '../scenarios/authoring-preview.ts'
+import { sceneArrangedSchema, scenePreviewSchema, sceneMadeSchema } from '../scenes/authoring-preview.ts'
 
-const scenarioStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
+const sceneStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
 
-const scenarioStartResultSchema = z.object({
+const sceneStartResultSchema = z.object({
   id: simulationRunIdSchema,
   uiPath: relativeUiPathSchema,
 }).strict()
@@ -302,7 +302,7 @@ const simulationRunDeleteResultSchema = z.object({
 const simulationRunSummarySchema = z.object({
   id: simulationRunIdSchema,
   title: z.string().trim().min(1).max(256),
-  scenarioId: z.string().min(1).nullable(),
+  preparedId: z.string().min(1).nullable(),
   digest: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
   createdAt: isoTimestampSchema.nullable(),
   loaded: z.boolean(),
@@ -382,41 +382,41 @@ const simulationHistorySamplesSchema = z.discriminatedUnion('mode', [
   simulationHistoryWindowSchema.extend({ mode: z.literal('raw'), samples: z.array(compactHistorySampleSchema), hasMore: z.boolean(), nextBeforeSequence: z.number().int().positive().nullable() }),
 ])
 
-const SCENARIO_DEFINITION_TYPE = 'world.scenario'
+const SCENE_DEFINITION_TYPE = 'world.prepared-scene'
 
 const runUiPath = (workspaceId: string, id: string): string =>
   `/workspaces/${encodeURIComponent(workspaceId)}/world/runs/${encodeURIComponent(id)}`
 
 /** The prepared scene a definition invocation names, at the revision it names; undefined when it is not, or no longer, that. */
 const preparedFor = (registry: SimulationRunRegistry, invocation: z.infer<typeof moduleCapabilityInvocationSchema>) => {
-  const scene = registry.prepared.current(requireScenarioDefinitionId(invocation))
+  const scene = registry.prepared.current(requireSceneDefinitionId(invocation))
   return scene !== undefined && String(scene.id) === String(invocation.definition!.revisionId) ? scene : undefined
 }
 
 /** A scene whose form names a prepared scene was made from it: its card names that prepared scene as it is now. */
-const preparedSourceOf = (registry: SimulationRunRegistry, scenarioId: string) => {
-  const scene = registry.prepared.current(scenarioId)
+const preparedSourceOf = (registry: SimulationRunRegistry, preparedId: string) => {
+  const scene = registry.prepared.current(preparedId)
   return scene === undefined ? {} : {
-    sourceDefinition: { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: SCENARIO_DEFINITION_TYPE, id: scenarioId, revisionId: scene.id },
+    sourceDefinition: { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: SCENE_DEFINITION_TYPE, id: preparedId, revisionId: scene.id },
   }
 }
 
 const definitionsFor = async (registry: SimulationRunRegistry) => {
-  const scenarios = registry.prepared.list()
+  const preparedScenes = registry.prepared.list()
   return moduleDefinitionCollectionSchema.parse({
-    definitions: scenarios.map(scenario => ({
+    definitions: preparedScenes.map(prepared => ({
       ref: {
         workspaceId: registry.workspaceId,
         moduleId: WORLD_MODULE_ID,
-        type: SCENARIO_DEFINITION_TYPE,
-        id: scenario.id,
+        type: SCENE_DEFINITION_TYPE,
+        id: prepared.id,
       },
-      title: scenario.title,
-      ...(scenario.description === undefined ? {} : { description: scenario.description }),
-      currentRevisionId: scenario.currentRevisionId,
-      capabilityIds: worldCapabilities.idsForDefinitionType(SCENARIO_DEFINITION_TYPE),
-      inspectionCapabilityId: 'world.scenario.inspect',
-      primaryCapabilityId: 'world.scenario.start',
+      title: prepared.title,
+      ...(prepared.description === undefined ? {} : { description: prepared.description }),
+      currentRevisionId: prepared.currentRevisionId,
+      capabilityIds: worldCapabilities.idsForDefinitionType(SCENE_DEFINITION_TYPE),
+      inspectionCapabilityId: 'world.prepared-scene.inspect',
+      primaryCapabilityId: 'world.prepared-scene.start',
     })),
   }).definitions
 }
@@ -465,7 +465,7 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
         },
         title: simulationRun.title,
         ...(simulationRun.loadError === undefined ? {} : { description: simulationRun.loadError }),
-        ...(simulationRun.scenarioId === null ? {} : preparedSourceOf(registry, simulationRun.scenarioId)),
+        ...(simulationRun.preparedId === null ? {} : preparedSourceOf(registry, simulationRun.preparedId)),
         links: [
           ...(simulationRun.from === null ? [] : [{ rel: 'copy-of', ref: runRef(simulationRun.from.scene) }]),
           ...(copiesBySource.get(simulationRun.id) ?? [])
@@ -510,11 +510,11 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
   }).resources
 }
 
-const requireScenarioDefinitionId = (
+const requireSceneDefinitionId = (
   invocation: z.infer<typeof moduleCapabilityInvocationSchema>,
 ): string => {
-  if (invocation.definition === undefined) throw new Error('Scenario Capability requires a Definition')
-  if (invocation.definition.type !== SCENARIO_DEFINITION_TYPE) throw new Error('Capability requires a World Scenario Definition')
+  if (invocation.definition === undefined) throw new Error('Scene Capability requires a Definition')
+  if (invocation.definition.type !== SCENE_DEFINITION_TYPE) throw new Error('Capability requires a World scene Definition')
   return invocation.definition.id
 }
 
@@ -590,7 +590,7 @@ const workspacePackCapabilityDescriptorsFor = (registry: SimulationRunRegistry):
   inputSchema: capabilityJsonSchema(capability.input), outputSchema: capabilityJsonSchema(capability.output),
 })) }).capabilities
 
-const scenarioSections = (definition: {
+const sceneSections = (definition: {
   readonly objectives?: ReadonlyArray<string>
   readonly packs: ReadonlyArray<string>
   readonly packRuntimes: Readonly<Record<string, unknown>>
@@ -609,8 +609,8 @@ const scenarioSections = (definition: {
   readonly view: unknown
   readonly timeline?: unknown
 }) => [{
-  id: 'scenario-setup',
-  title: 'Scenario setup',
+  id: 'scene-setup',
+  title: 'Scene setup',
   data: {
     objectives: definition.objectives ?? [],
     world: definition.world,
@@ -629,7 +629,7 @@ const scenarioSections = (definition: {
 }, {
   id: 'assets',
   title: 'Initial assets',
-  description: 'Initial operational assets compiled from the Scenario Items above.',
+  description: 'Initial operational assets compiled from the scene Items above.',
   data: {
     summary: {
       operationalObjects: definition.initialObjects.length,
@@ -640,7 +640,7 @@ const scenarioSections = (definition: {
   },
 }, {
   id: 'timeline',
-  title: 'Scenario timeline',
+  title: 'Scene timeline',
   description: 'Configured future cues are shown here for design inspection; agent-safe Simulation Context remains separate.',
   data: definition.timeline ?? { cues: [] },
 }]
@@ -806,7 +806,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.scenario-authoring.describe',
+      id: 'world.scene-authoring.describe',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
       scope: { kind: 'workspace' },
@@ -814,25 +814,25 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       description: "Says how a scene { arranged, told } is written: the form's own words, and of each plugin the roles it plays, the components of each role, the words a part of each sets (with what each takes, its description, and the shape of a table), what each component holds, what a thing and the plugin can be told, the conditions it owns, and its guide. catalog is compact; authoring gives every word. It describes words, never a scene.",
       risk: 'read',
       idempotent: true,
-      inputSchema: z.toJSONSchema(scenarioAuthoringDescribeInputSchema, { io: 'input' }),
+      inputSchema: z.toJSONSchema(sceneAuthoringDescribeInputSchema, { io: 'input' }),
       outputSchema: z.toJSONSchema(sceneDescriptionSchema),
     },
     invoke: async (registry, invocation) => {
-      const { packIds, detail } = scenarioAuthoringDescribeInputSchema.parse(invocation.input)
+      const { packIds, detail } = sceneAuthoringDescribeInputSchema.parse(invocation.input)
       const known = registry.form.packs.map(pack => pack.descriptor.id)
       const missing = (packIds ?? []).filter(packId => !known.includes(packId))
-      if (missing.length > 0) return apiError(400, 'scenario_authoring_pack_not_found', `Unknown Scenario authoring Pack${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`)
+      if (missing.length > 0) return apiError(400, 'scene_authoring_pack_not_found', `Unknown scene authoring Pack${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`)
       return json({ result: describeScenes(registry.form, detail, packIds === undefined ? undefined : new Set(packIds), registry.installedCapabilities) })
     },
   },
   {
     descriptor: {
-      id: 'world.scenario.create',
+      id: 'world.scene.create',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
       scope: { kind: 'workspace' },
       title: 'Make a scene',
-      description: 'Makes a scene of a new scenario in this Workspace from a scene { arranged, told } in the form, stored and paused at its beginning: open it to play it. It runs the same checks as world.scenario.preview, so a preview first is optional. A fault is refused with a sentence naming its place.',
+      description: 'Makes a new scene in this Workspace from { arranged, told } in the form, stored and paused at its beginning: open it to play it. It runs the same checks as world.scene.preview, so a preview first is optional. A fault is refused with a sentence naming its place.',
       risk: 'write',
       idempotent: false,
       inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
@@ -855,55 +855,55 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.scenario.preview',
+      id: 'world.scene.preview',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
       scope: { kind: 'workspace' },
-      title: 'Preview Scenario',
-      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. Optional before world.scenario.create, which runs the same checks.',
+      title: 'Preview scene',
+      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. Optional before world.scene.create, which runs the same checks.',
       risk: 'read',
       idempotent: true,
       inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
-      outputSchema: capabilityJsonSchema(scenarioPreviewSchema),
+      outputSchema: capabilityJsonSchema(scenePreviewSchema),
     },
     invoke: async (registry, invocation) => {
       const input = sceneWriteInputSchema.parse(invocation.input)
-      let scenario
-      try { scenario = await registry.preview(input.scene) }
+      let compiled
+      try { compiled = await registry.preview(input.scene) }
       catch (error) {
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
         throw error
       }
-      return json({ result: scenario })
+      return json({ result: compiled })
     },
   },
   {
     descriptor: {
-      id: 'world.scenario.read',
+      id: 'world.prepared-scene.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
-      title: 'Read Scenario Definition',
+      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
+      title: 'Read a prepared scene',
       description: 'Reads this prepared scene, as shipped: the scene { arranged, told } in the form, without compiled assets or live Run state.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(runScenarioSceneSchema),
+      outputSchema: capabilityJsonSchema(runSceneSceneSchema),
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
-      if (!prepared) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
-      return json({ result: runScenarioSceneSchema.parse({ scene: givenSceneOf(prepared.scene), definition: invocation.definition }) })
+      if (!prepared) return apiError(404, 'prepared_scene_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
+      return json({ result: runSceneSceneSchema.parse({ scene: givenSceneOf(prepared.scene), definition: invocation.definition }) })
     },
   },
   {
     descriptor: {
-      id: 'world.scenario.inspect',
+      id: 'world.prepared-scene.inspect',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
-      title: 'Inspect Scenario',
+      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
+      title: 'Inspect scene',
       description: 'Shows this prepared scene\'s configuration, Packs, initial assets, Plants, and timeline, as a scene made from it now begins.',
       risk: 'read',
       idempotent: true,
@@ -914,7 +914,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
       const definition = prepared && await registry.compilePrepared(prepared.definitionId)
-      if (!prepared || !definition) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
+      if (!prepared || !definition) return apiError(404, 'prepared_scene_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
       return json({ result: serializableInspection({
         target: { kind: 'definition', definition: invocation.definition },
         title: prepared.scene.arranged.label,
@@ -923,34 +923,34 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         sections: [{
           id: 'identity',
           title: 'Identity',
-          data: { scenarioId: prepared.definitionId, revisionId: prepared.id },
+          data: { preparedId: prepared.definitionId, revisionId: prepared.id },
         }, {
           id: 'authored-definition',
           title: 'Prepared scene',
           description: 'This prepared scene as shipped: the scene { arranged, told } in the form.',
           data: givenSceneOf(prepared.scene),
-        }, ...scenarioSections(definition)],
+        }, ...sceneSections(definition)],
       }) })
     },
   },
   {
     descriptor: {
-      id: 'world.scenario.start',
+      id: 'world.prepared-scene.start',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
-      scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
-      title: 'Start Scenario',
+      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
+      title: 'Start scene',
       description: 'Makes a scene from this prepared scene, as it is now, and begins it. Request playing to override the guide’s initial pause. For a Run with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
       risk: 'write',
       idempotent: false,
-      inputSchema: z.toJSONSchema(scenarioStartInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(scenarioStartResultSchema),
+      inputSchema: z.toJSONSchema(sceneStartInputSchema, { io: 'input' }),
+      outputSchema: capabilityJsonSchema(sceneStartResultSchema),
     },
     invoke: async (registry, invocation) => {
-      const input = scenarioStartInputSchema.parse(invocation.input)
+      const input = sceneStartInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
-      if (!prepared) return apiError(409, 'scenario_revision_changed', 'This prepared scene has changed: reload and start it as it is now')
-      const runtime = await registry.create({ scenarioId: prepared.definitionId, autoPlay: input.playback === 'playing' })
+      if (!prepared) return apiError(409, 'prepared_scene_revision_changed', 'This prepared scene has changed: reload and start it as it is now')
+      const runtime = await registry.create({ preparedId: prepared.definitionId, autoPlay: input.playback === 'playing' })
       const resource = {
         workspaceId: registry.workspaceId,
         moduleId: WORLD_MODULE_ID,
@@ -970,7 +970,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'Inspect Simulation Run',
-      description: 'Shows pinned Scenario configuration, current runtime state, operational asset summaries, and available Capabilities.',
+      description: 'Shows pinned scene configuration, current runtime state, operational asset summaries, and available Capabilities.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
@@ -981,7 +981,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const simulationRunId = requireSimulationRunResource(invocation)
       const [runtime, definition, summary, execution] = await Promise.all([
         registry.load(simulationRunId),
-        registry.compiledScenarioForRun(simulationRunId),
+        registry.compiledSceneForRun(simulationRunId),
         registry.summary(simulationRunId),
         registry.executionStatus(simulationRunId),
       ])
@@ -1018,7 +1018,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
           data: {
             sequence: snapshot.seq,
             clock: snapshot.clock ?? null,
-            scenario: invocation.access.actor.kind === 'ai' ? { scenarioId: snapshot.scenario?.scenarioId } : snapshot.scenario ?? null,
+            scene: invocation.access.actor.kind === 'ai' ? { preparedId: snapshot.scene?.preparedId } : snapshot.scene ?? null,
             runtimeHealth: runtime.health(),
             historian: runtime.recordingStatus(),
             execution,
@@ -1033,7 +1033,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
             byKind: countBy(assetSummaries.map(object => String(object.kind))),
             objects: assetSummaries,
           },
-        }, ...scenarioSections(definition)],
+        }, ...sceneSections(definition)],
       }) })
     },
   },
@@ -1041,7 +1041,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     descriptor: {
       id: 'world.simulation-run.arrange',
       moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.simulation-run.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scenario.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.simulation-run.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scene.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
       risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
@@ -1049,7 +1049,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const id = requireSimulationRunResource(invocation)
       const ai = invocation.access.actor.kind === 'ai'
       // D13: the script is hidden from an AI caller, so it neither reads nor replaces it; the stored one is kept.
-      if (ai && carriesScript(input.scene)) return apiError(403, 'scenario_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
+      if (ai && carriesScript(input.scene)) return apiError(403, 'scene_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
       try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, input.scene, input.seen, { keepsScript: ai })) }) }
       catch (error) {
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
@@ -1189,7 +1189,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       const simulationRunId = requireSimulationRunResource(invocation)
       const summary = await registry.summary(simulationRunId)
-      return summary.scenarioId !== null
+      return summary.preparedId !== null
         ? json({ result: summary })
         : apiError(404, 'simulation_run_not_found', 'Simulation Run not found')
     },
@@ -1587,7 +1587,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'List Simulation History Series',
-      description: 'Discovers recorded historian series selected by Scenario Recording Profiles. Filter by runtime, subject, signal, or literal text; every text term must match somewhere in the metadata, so use one signal concept per query and batch separate focused queries for different series. If user vocabulary does not match, resolve the canonical subject or signal through the active Pack instead of dumping an unfiltered catalog. Treat the returned runtimeId and opaque series id as one reference and pass both unchanged to the sample reader. A live signal path is not a historian series id.',
+      description: 'Discovers recorded historian series selected by scene Recording Profiles. Filter by runtime, subject, signal, or literal text; every text term must match somewhere in the metadata, so use one signal concept per query and batch separate focused queries for different series. If user vocabulary does not match, resolve the canonical subject or signal through the active Pack instead of dumping an unfiltered catalog. Treat the returned runtimeId and opaque series id as one reference and pass both unchanged to the sample reader. A live signal path is not a historian series id.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(listHistorySeriesInputSchema, { io: 'input' }),
@@ -1668,10 +1668,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
 
 /**
  * D13 "hide the script": an AI caller is never given a scene's script (stored.ts), a fault it injects among it, nor a
- * compiled scenario's timeline and guide. A prepared scene and an inspection come without them, and an AI arranges a scene
+ * compiled scene's timeline and guide. A prepared scene and an inspection come without them, and an AI arranges a scene
  * without touching its script. People keep every view.
  */
-const scriptRedacted: ReadonlySet<string> = new Set(['world.scenario.read', 'world.scenario.inspect', 'world.simulation-run.inspect'])
+const scriptRedacted: ReadonlySet<string> = new Set(['world.prepared-scene.read', 'world.prepared-scene.inspect', 'world.simulation-run.inspect'])
 /** What a result holds as an AI caller reads it: a scene without its script, anything else without a timeline and a guide. */
 const unscripted = (value: unknown): unknown => {
   if (!isObj(value)) return value

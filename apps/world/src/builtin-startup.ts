@@ -4,9 +4,9 @@ import type { WorldPack } from './core/packs/protocol.ts'
 import { refuseFaults } from './core/scenes/compile.ts'
 import { formGiven } from './core/scenes/components.ts'
 import type { StoredScene } from './core/scenes/stored.ts'
-import { builtinScenes } from './scenarios/definitions.ts'
-import { builtinFeaturedScenarioDefinitionsFor } from './scenarios/featured.ts'
-import { liveSurfaceItems } from './scenarios/live-surfaces.ts'
+import { builtinScenes } from './scenes/definitions.ts'
+import { builtinFeaturedSceneDefinitionsFor } from './scenes/featured.ts'
+import { liveSurfaceItems } from './scenes/live-surfaces.ts'
 
 /**
  * What World starts with (`src/index.ts`): the prepared scenes, as stored,
@@ -24,7 +24,7 @@ export const builtinWorldStartup = (packs: ReadonlyArray<WorldPack>): {
   for (const scene of builtinScenes) refuseFaults(scene.arranged, form)
   return {
     preparedScenes: builtinScenes,
-    featuredDefinitions: builtinFeaturedScenarioDefinitionsFor(builtinScenes),
+    featuredDefinitions: builtinFeaturedSceneDefinitionsFor(builtinScenes),
     externalScreens: externalScreensFor(liveSurfaceItems, builtinScenes, form),
   }
 }

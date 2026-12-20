@@ -34,13 +34,13 @@ import { weatherQuantities,weatherRecordingProfiles } from '../quantities.ts'
 import { answerWeatherQuery,weatherQueryCapabilities } from '../query.ts'
 import { weatherObservationDeclarations } from '../observation/declarations.ts'
 import { weatherObservationRead } from '../observation/read.ts'
-import { createWeatherObject } from '../scenario.ts'
+import { createWeatherObject } from '../scene.ts'
 import { weatherSimRuntimeId } from './constants.ts'
 
 const descriptions: Record<keyof typeof weatherCommandSchemas, [string, string]> = {
   'world.weather.create': [
     'Create weather area or probe',
-    'Uses the same complete item definition as scenario authoring. Area keyframes start at current simulation time; no ground state is reset.',
+    'Uses the same complete item definition as scene authoring. Area keyframes start at current simulation time; no ground state is reset.',
   ],
   'world.weather.update': [
     'Update weather area or probe',
@@ -82,9 +82,9 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     weatherObservationRead.capability,
   ],
   connect: async (config) => {
-    const settings = weatherPackConfigSchema.parse(config.scenario.runtimeConfig)
+    const settings = weatherPackConfigSchema.parse(config.scene.runtimeConfig)
     const objects = new Map<string, OperationalObject>()
-    for (const object of config.initialObjects ?? config.scenario.initialObjects) {
+    for (const object of config.initialObjects ?? config.scene.initialObjects) {
       if (object.packId !== 'weather') continue
       weatherPackDataSchema.parse(object.packData)
       objects.set(object.id, object)
@@ -95,7 +95,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         'Weather ground checkpoint is missing. Create a new run; existing ground history cannot be reconstructed.',
       )
     }
-    let field = createWeatherField(settings, config.scenario.world.startsAt, restored)
+    let field = createWeatherField(settings, config.scene.world.startsAt, restored)
     setWeatherObjects(field, [...objects.values()])
     const handlers = new Set<PackRuntimeEventHandler>()
     let clock: SimulationClockState = { currentTime: field.at, updatedAt: nowIso(), paused: false }

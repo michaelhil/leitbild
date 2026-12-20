@@ -3,7 +3,7 @@
     "format": "scene/1",
     "id": "demo-discovery-coverage",
     "label": "Discovery coverage fixture",
-    "about": "Test-only many-owner coverage. Plant and grid sources are retained from the four-unit reference scenario; weather probes sample adverse visibility. Weather does not drive plant or grid physics.",
+    "about": "Test-only many-owner coverage. Plant and grid sources are retained from the four-unit reference scene; weather probes sample adverse visibility. Weather does not drive plant or grid physics.",
     "conditions": {
       "date": "2026-07-12T04:00:00.000Z",
       "gridResolution": 7,
@@ -46,7 +46,7 @@
   "told": {
     "objectives": [
       "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
-      "Follow the grid frequency and the reserves in steady state; nothing in this Scenario is scheduled to disturb them.",
+      "Follow the grid frequency and the reserves in steady state; nothing in this scene is scheduled to disturb them.",
       "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
       "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
     ],

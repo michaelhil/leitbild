@@ -11,7 +11,7 @@ const clockAt = (currentTime: string, paused: boolean): SimulationClockState => 
 })
 
 describe('World clock', () => {
-  test('shows the simulated time of day in labelled UTC, whatever offset the scenario wrote', () => {
+  test('shows the simulated time of day in labelled UTC, whatever offset the scene wrote', () => {
     const view = worldClockView({ clock: clockAt('2026-09-03T14:32:05.000Z', false), execution: null }, readAt)
 
     expect(view?.time).toBe('14:32:05 UTC')

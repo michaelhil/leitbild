@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import type { CompiledScenario } from '../../core/model/index.ts'
-import { builtinScene } from '../../scenarios/definitions.ts'
+import type { CompiledScene } from '../../core/model/index.ts'
+import { builtinScene } from '../../scenes/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
 import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome } from './fixtures/border-demo.ts'
@@ -220,9 +220,9 @@ describe('halden-border demo plays', () => {
 })
 
 const definitions = [borderDefinitions.scripted] as const
-const configOf = (source: CompiledScenario) => borderConfig(source)
+const configOf = (source: CompiledScene) => borderConfig(source)
 /** Every point a Definition places or names: its items' positions and every point its cues name. */
-const pointsOf = (source: CompiledScenario): ReadonlyArray<{ readonly name: string; readonly lonLat: readonly [number, number] }> => {
+const pointsOf = (source: CompiledScene): ReadonlyArray<{ readonly name: string; readonly lonLat: readonly [number, number] }> => {
   const found: Array<{ name: string; lonLat: readonly [number, number] }> = []
   const walk = (value: unknown, name: string): void => {
     if (Array.isArray(value)) return value.forEach(entry => walk(entry, name))
@@ -244,7 +244,7 @@ const project = (lonLat: readonly [number, number], zoom: number): readonly [num
 }
 
 /** The tasks a side can be given: placed, created by a cue, or created by a standing order of a type its groups hold. */
-const sideTasks = (source: CompiledScenario, side: string): ReadonlyArray<{ readonly template: string; readonly classes: ReadonlyArray<string>; readonly name: string }> => {
+const sideTasks = (source: CompiledScene, side: string): ReadonlyArray<{ readonly template: string; readonly classes: ReadonlyArray<string>; readonly name: string }> => {
   const config = configOf(source)
   const placed = thingsMade(source).flatMap(task =>
     task.type === 'task' && task.side === side ? [{ template: task.template, classes: Object.keys(task.loads).filter(classId => (task.loads[classId] ?? 0) > 0), name: task.id }] : [])

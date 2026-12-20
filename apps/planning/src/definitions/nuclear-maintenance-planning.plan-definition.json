@@ -15,7 +15,7 @@
       "grid": "30min",
       "currency": "NOK",
       "run": null,
-      "scenario": {
+      "prepared": {
         "id": "nuclear-maintenance-planning",
         "title": "Nuclear maintenance and outage planning"
       }

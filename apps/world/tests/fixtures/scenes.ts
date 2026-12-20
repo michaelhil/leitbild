@@ -2,7 +2,7 @@
 // named one by one, so a shipped scene whose plugins change fails here instead of dropping out.
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import { builtinScene } from '../../src/scenarios/definitions.ts'
+import { builtinScene } from '../../src/scenes/definitions.ts'
 import { testScene } from './scene.ts'
 import { testPacks } from './test-packs.ts'
 
@@ -12,5 +12,5 @@ export const testScenes = [
   ...['halden-offsite-power-restoration', 'halden-normal-operation', 'nordic-frequency-event', 'nordland-corridor-security'].map(builtinScene),
 ]
 /** The same scenes compiled. */
-export const scenarios = await Promise.all(testScenes.map(scene => compileScene(scene, testPacks, { routing: createDirectRoutingAdapter() })))
-export const responseScenario = scenarios.find(scenario => scenario.id === 'test-response')!
+export const scenes = await Promise.all(testScenes.map(scene => compileScene(scene, testPacks, { routing: createDirectRoutingAdapter() })))
+export const responseScene = scenes.find(compiled => compiled.id === 'test-response')!

@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import {
   moduleCapabilityDescriptorSchema, moduleDefinitionDescriptorSchema, moduleResourceDescriptorSchema, type ModuleResourceDescriptor,
 } from '@leitbild/contracts'
-import { CONVERSATION_NOUN, deleteEach, ITEM_NOUN, SCENARIO_NOUN, SIMULATION_NOUN } from './bulk-delete.ts'
+import { CONVERSATION_NOUN, deleteEach, ITEM_NOUN, SCENE_NOUN, SIMULATION_NOUN } from './bulk-delete.ts'
 import { catalogDeleteBody, catalogDeleteItem, catalogNoun, createCatalogRemover } from './catalog-delete.ts'
 import { CAPACITY_TEXT } from './error-text.ts'
 import { fakeFetch, hostError, json } from './host-fetch-fake.test-support.ts'
-import { room, run, scenario, WS } from './workspace-page.test-support.ts'
+import { room, run, scene, WS } from './workspace-page.test-support.ts'
 
 const capability = (id: string, scope: { kind: 'resource'; resourceType: string } | { kind: 'definition'; definitionType: string }, risk: 'destructive' | 'write' = 'destructive') =>
   moduleCapabilityDescriptorSchema.parse({
@@ -17,15 +17,15 @@ const capability = (id: string, scope: { kind: 'resource'; resourceType: string 
 // The ids the fixtures' Modules publish; the Host code under test reads them from the descriptors.
 const runDelete = capability('world.simulation-run.delete', { kind: 'resource', resourceType: 'world.simulation-run' })
 const roomDelete = capability('agents.room.delete', { kind: 'resource', resourceType: 'agents.room' })
-const scenarioDelete = capability('world.scenario.delete', { kind: 'definition', definitionType: 'world.scenario' })
+const sceneDelete = capability('world.prepared-scene.delete', { kind: 'definition', definitionType: 'world.prepared-scene' })
 const deletable = (resource: ModuleResourceDescriptor, capabilityId: string): ModuleResourceDescriptor => moduleResourceDescriptorSchema.parse({
   ...resource, capabilityIds: [capabilityId], deleteCapabilityId: capabilityId,
 })
 const running = deletable(run('a', 'Running', '2026-10-12T21:00:00.000Z'), runDelete.id)
 const paused = deletable(run('b', 'Paused', '2026-10-12T20:00:00.000Z'), runDelete.id)
 const chat = deletable(room('c', '2026-10-12T21:30:00.000Z'), roomDelete.id)
-const exercise = moduleDefinitionDescriptorSchema.parse({ ...scenario('exercise', { primary: false }), capabilityIds: [scenarioDelete.id], deleteCapabilityId: scenarioDelete.id })
-const capabilities = [runDelete, roomDelete, scenarioDelete]
+const exercise = moduleDefinitionDescriptorSchema.parse({ ...scene('exercise', { primary: false }), capabilityIds: [sceneDelete.id], deleteCapabilityId: sceneDelete.id })
+const capabilities = [runDelete, roomDelete, sceneDelete]
 const invokePath = (capabilityId: string): string => `/api/workspaces/${WS}/capabilities/${encodeURIComponent(capabilityId)}/invoke`
 const quietly = async <T>(action: () => Promise<T>): Promise<T> => {
   const error = console.error
@@ -40,7 +40,7 @@ describe('what can be deleted', () => {
     })
     expect(catalogDeleteItem(chat, capabilities)).toMatchObject({ key: 'agents.room:c', label: 'Room c', capability: { id: 'agents.room.delete' } })
     expect(catalogDeleteItem(chat, capabilities)?.note).toBeUndefined()
-    expect(catalogDeleteItem(exercise, capabilities)).toMatchObject({ key: 'world.scenario:exercise', capability: { id: 'world.scenario.delete' } })
+    expect(catalogDeleteItem(exercise, capabilities)).toMatchObject({ key: 'world.prepared-scene:exercise', capability: { id: 'world.prepared-scene.delete' } })
   })
 
   test('no delete Capability, or one the catalogue does not list, offers no delete', () => {
@@ -57,7 +57,7 @@ describe('what can be deleted', () => {
     const [a, b, c, s] = [running, paused, chat, exercise].map(subject => catalogDeleteItem(subject, capabilities)!)
     expect(catalogNoun([a!, b!])).toBe(SIMULATION_NOUN)
     expect(catalogNoun([c!])).toBe(CONVERSATION_NOUN)
-    expect(catalogNoun([s!])).toBe(SCENARIO_NOUN)
+    expect(catalogNoun([s!])).toBe(SCENE_NOUN)
     expect(catalogNoun([a!, c!])).toBe(ITEM_NOUN)
     expect(catalogDeleteBody([a!])).toBe('Deleting stops it and removes it for everyone. This cannot be undone.')
     expect(catalogDeleteBody([a!, b!])).toBe('Deleting stops them and removes them for everyone. This cannot be undone.')
@@ -72,13 +72,13 @@ describe('deleting', () => {
     const host = fakeFetch()
       .on('POST', invokePath(runDelete.id), json({ result: { deleted: true } }))
       .on('POST', invokePath(roomDelete.id), json({ result: { deleted: true } }))
-      .on('POST', invokePath(scenarioDelete.id), json({ result: { deleted: true } }))
+      .on('POST', invokePath(sceneDelete.id), json({ result: { deleted: true } }))
     const items = [running, chat, exercise].map(subject => catalogDeleteItem(subject, capabilities)!)
     expect(await deleteEach(items, createCatalogRemover(WS, host.fetch), { concurrency: 1 })).toEqual({ removed: items, failed: [] })
     expect(host.calls.map(call => [call.path, call.body])).toEqual([
       [invokePath(runDelete.id), { resource: running.ref, input: {}, actor: { kind: 'human' } }],
       [invokePath(roomDelete.id), { resource: chat.ref, input: {}, actor: { kind: 'human' } }],
-      [invokePath(scenarioDelete.id), { definition: { ...exercise.ref, revisionId: exercise.currentRevisionId }, input: {}, actor: { kind: 'human' } }],
+      [invokePath(sceneDelete.id), { definition: { ...exercise.ref, revisionId: exercise.currentRevisionId }, input: {}, actor: { kind: 'human' } }],
     ])
   })
 

@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ActorId,ClientId,CommandEnvelope,CommandResult,ElectricalConnectionDefinition,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,Provenance,RecordedSample,RunViewer,ScenarioRecordingSelection,ScenarioRole,ScenarioSide,ScenarioWorldDefinition,SimulationClockState,SimulationRunEvent,SimulationRunId,TelemetryState } from '../core/model/index.ts'
+import type { ActorId,ClientId,CommandEnvelope,CommandResult,ElectricalConnectionDefinition,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,Provenance,RecordedSample,RunViewer,SceneRecordingSelection,SceneRole,SceneSide,SceneWorldDefinition,SimulationClockState,SimulationRunEvent,SimulationRunId,TelemetryState } from '../core/model/index.ts'
 import type { PackRuntimeClock } from '../core/packs/protocol.ts'
 import type { CapabilityPublication } from '@leitbild/contracts'
 
@@ -112,12 +112,12 @@ export interface PackRuntimeQuery {
   /**
    * The caller's role view in a Run that declares roles, stamped by core from
    * the caller's connection, never from input. Absent in open mode, for the
-   * Scenario timeline and for queries between Packs.
+   * Scene timeline and for queries between Packs.
    */
   readonly viewer?: RunViewer
 }
 
-/** Who issues a command: a person, an AI agent, or the Run itself (its Scenario timeline, a system caller). */
+/** Who issues a command: a person, an AI agent, or the Run itself (its scene timeline, a system caller). */
 export type CommandOrigin = 'person' | 'ai' | 'system'
 
 /** What core tells a Pack about a command's caller beyond the journaled envelope. */
@@ -149,7 +149,7 @@ export interface PackRuntimeStateStore {
 export type SimulationCapabilityKind = 'command' | 'query'
 
 /** Canonical callable surface contributed by a World Pack Runtime. The same
- * id and schemas are used by the runtime router, Scenario timeline, UI, and
+ * id and schemas are used by the runtime router, scene timeline, UI, and
  * Workspace Capability Broker. */
 export interface SimulationCapability {
   readonly id: string
@@ -216,21 +216,21 @@ export interface PackWorkspaceCapability {
   readonly invoke: (input: unknown) => Promise<unknown>
 }
 
-export interface PackScenarioRuntimeConfig {
-  readonly scenarioId: string
+export interface PackSceneRuntimeConfig {
+  readonly preparedId: string
   readonly runtimeIds: ReadonlyArray<string>
-  readonly world: ScenarioWorldDefinition
+  readonly world: SceneWorldDefinition
   readonly initialObjects: ReadonlyArray<OperationalObject>
   readonly connections: ReadonlyArray<ElectricalConnectionDefinition>
   readonly runtimeConfigByRuntimeId?: Readonly<Record<string, unknown>>
   readonly runtimeConfig: unknown
   /**
-   * The Scenario's roles and sides, fixed for the Run's lifetime, for a
+   * The scene's roles and sides, fixed for the Run's lifetime, for a
    * role-aware runtime that words and judges by them. Each is absent when the
-   * Scenario declares none.
+   * Scene declares none.
    */
-  readonly roles?: ReadonlyArray<ScenarioRole>
-  readonly sides?: ReadonlyArray<ScenarioSide>
+  readonly roles?: ReadonlyArray<SceneRole>
+  readonly sides?: ReadonlyArray<SceneSide>
 }
 
 /**
@@ -268,17 +268,17 @@ export interface PackRuntimeConnectionConfig {
   /** Read-only, schema-validated access to active providers within this run. */
   readonly queries?: PackRuntimeQueries
   readonly simulationRunId: SimulationRunId
-  readonly scenario: PackScenarioRuntimeConfig
+  readonly scene: PackSceneRuntimeConfig
   /** Restored Pack objects when resuming a run. Fresh runs use the compiled
-   * Scenario objects in `scenario.initialObjects`. */
+   * Scene objects in `scene.initialObjects`. */
   readonly initialObjects?: ReadonlyArray<OperationalObject>
   /** Initial read-only projection of every active Pack's objects. Pack runtimes
    * may use this for discovery, but may only return mutations for owned objects. */
   readonly initialWorldObjects?: ReadonlyArray<OperationalObject>
   readonly runtimeStateStore?: PackRuntimeStateStore
   readonly runtimeStateStores?: Readonly<Record<string, PackRuntimeStateStore>>
-  readonly recording?: ScenarioRecordingSelection
-  readonly recordingByRuntimeId?: Readonly<Record<string, ScenarioRecordingSelection>>
+  readonly recording?: SceneRecordingSelection
+  readonly recordingByRuntimeId?: Readonly<Record<string, SceneRecordingSelection>>
   /** What this runtime has recorded so far; present with `recording` where the Run keeps a historian. */
   readonly recordedHistory?: PackRuntimeRecordedHistory
   readonly recordedHistoryByRuntimeId?: Readonly<Record<string, PackRuntimeRecordedHistory>>

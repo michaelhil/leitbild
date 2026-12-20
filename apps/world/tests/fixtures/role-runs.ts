@@ -7,9 +7,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import type { Settings, Thing } from '@shared/components'
-import type { ScenarioRole, ScenarioRolePreset, ScenarioSide } from '../../src/core/model/index.ts'
+import type { SceneRole, SceneRolePreset, SceneSide } from '../../src/core/model/index.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
-import { createScenarioRuntimeResolver } from '../../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
@@ -25,13 +25,13 @@ export const roleAwareFixturePack: WorldPack = { ...fixturePack, roleAware: true
 
 export const roleRunPacks: ReadonlyArray<WorldPack> = [roleAwareFixturePack]
 
-export const declaredRoles: ReadonlyArray<ScenarioRole> = [
+export const declaredRoles: ReadonlyArray<SceneRole> = [
   { id: 'dispatch', label: 'Dispatcher', class: 'operator' },
   { id: 'field', label: 'Field lead', class: 'operator' },
   { id: 'control', label: 'Controller', class: 'controller' },
 ]
 
-export const declaredPresets: ReadonlyArray<ScenarioRolePreset> = [{ id: 'solo', label: 'Solo operator', roles: ['dispatch', 'field'] }]
+export const declaredPresets: ReadonlyArray<SceneRolePreset> = [{ id: 'solo', label: 'Solo operator', roles: ['dispatch', 'field'] }]
 
 /** The fixture's scene without roles: a base, a unit at it, another beside it, a task. */
 export const openScene = sceneOf({ id: 'open-run', label: 'Open Run', parts: {
@@ -52,12 +52,12 @@ export const roleScene: StoredScene = sceneWith(openScene, { id: 'role-run', lab
  *  by its things, so one with nothing there is refused before anything asks whether it is role-aware. */
 export const weatherOverTheRun: Thing = { is: 'weather-area', label: 'Weather over the role Run', at: { lon: 10.75, lat: 59.93 } }
 
-export const sides: ReadonlyArray<ScenarioSide> = [
+export const sides: ReadonlyArray<SceneSide> = [
   { id: 'red', label: 'Red', colour: '#c62828' },
   { id: 'blue', label: 'Blue', colour: '#1565c0' },
 ]
 
-export const sidedRoles: ReadonlyArray<ScenarioRole> = [
+export const sidedRoles: ReadonlyArray<SceneRole> = [
   { id: 'red-lead', label: 'Red lead', class: 'operator', sees: ['red'] },
   { id: 'blue-lead', label: 'Blue lead', class: 'operator', sees: ['blue'] },
   { id: 'umpire', label: 'Umpire', class: 'operator', sees: 'all' },
@@ -120,7 +120,7 @@ export const compileWithRolePacks = async (stored: StoredScene, packs: ReadonlyA
   await compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
 
 const authoring = (packs: ReadonlyArray<WorldPack>, extraScenes: ReadonlyArray<StoredScene> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
-  scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
+  sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
   // The fixture's own two scenes are prepared when their plugin is here; a test's own scenes always are.
   preparedScenes: [...(packs.some(pack => pack.descriptor.id === fixturePack.descriptor.id) ? [roleScene, openScene] : []), ...extraScenes],
   compileScene: (stored: StoredScene) => compileWithRolePacks(stored, packs),

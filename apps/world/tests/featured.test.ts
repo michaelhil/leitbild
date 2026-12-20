@@ -15,14 +15,14 @@ import { handleWorldFeaturedDefinitions, handleWorldModuleApi, worldModuleManife
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { preparedRevisionId } from '../src/core/scenes/prepared.ts'
-import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
-import { featuredScenarioDefinitionsFor, scenarioPreviewPath } from '../src/scenarios/featured.ts'
+import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
+import { featuredSceneDefinitionsFor, scenePreviewPath } from '../src/scenes/featured.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { liveSurfaceItems } from '../src/scenarios/live-surfaces.ts'
+import { liveSurfaceItems } from '../src/scenes/live-surfaces.ts'
 
 const cleanup: Array<() => Promise<unknown>> = []
 afterEach(async () => {
@@ -31,10 +31,10 @@ afterEach(async () => {
 
 // What World starts with, as `src/index.ts` takes it.
 const startup = builtinWorldStartup(worldPacks)
-const builtinFeaturedScenarioDefinitions = startup.featuredDefinitions
+const builtinFeaturedSceneDefinitions = startup.featuredDefinitions
 const { arranged: bundled } = builtinScene('halden-offsite-power-restoration')
 const entry = {
-  scenarioId: bundled.id,
+  preparedId: bundled.id,
   summary: 'Four simulated nuclear units lose their grid connection.',
   about: 'A fault cuts four fictional units off the grid. Restore offsite power.',
   tags: ['Nuclear plant + grid', 'Desktop'],
@@ -46,12 +46,12 @@ const entry = {
   }],
 }
 const listedEntry = {
-  scenarioId: 'halden-normal-operation',
+  preparedId: 'halden-normal-operation',
   summary: 'Four simulated nuclear units run at full power; nothing is scripted.',
   tags: ['Nuclear plant + grid', 'No scripted faults'],
 }
 const featuredFrom = (source: unknown, listedSource: unknown = []): ModuleFeaturedDefinitionCollection =>
-  featuredScenarioDefinitionsFor({ source, listedSource, scenarios: builtinScenes })
+  featuredSceneDefinitionsFor({ source, listedSource, scenes: builtinScenes })
 
 // Vite copies src/ui/public into the build unchanged, so a published preview
 // path is a file under it.
@@ -106,32 +106,32 @@ const jargon: ReadonlyArray<RegExp> = [
   /\b(?:a|the|this|that|your|each|both|every)\s+Runs?\b|\bRuns\b/,
 ]
 
-describe('World featured Scenarios', () => {
+describe('World featured scenes', () => {
   test('publishes the bundled featured list through a Workspace-independent manifest path', () => {
     expect(worldModuleManifest.endpoints.featuredDefinitions).toBe('/internal/featured-definitions')
-    expect(moduleFeaturedDefinitionCollectionSchema.parse(builtinFeaturedScenarioDefinitions)).toEqual(builtinFeaturedScenarioDefinitions)
+    expect(moduleFeaturedDefinitionCollectionSchema.parse(builtinFeaturedSceneDefinitions)).toEqual(builtinFeaturedSceneDefinitions)
     const bundledIds = new Set(builtinScenes.map(scene => scene.arranged.id))
-    for (const featured of builtinFeaturedScenarioDefinitions.definitions) expect(bundledIds.has(featured.definition.id)).toBe(true)
+    for (const featured of builtinFeaturedSceneDefinitions.definitions) expect(bundledIds.has(featured.definition.id)).toBe(true)
   })
 
-  test('features the curated demos in order, each titled by its bundled Scenario', () => {
-    expect(builtinFeaturedScenarioDefinitions.definitions.map(featured => featured.definition.id)).toEqual([
+  test('features the curated demos in order, each titled by its bundled scene', () => {
+    expect(builtinFeaturedSceneDefinitions.definitions.map(featured => featured.definition.id)).toEqual([
       'halden-offsite-power-restoration',
       'nuclear-maintenance-planning',
       'nordland-corridor-security',
       'halden-emergency',
     ] as never)
-    for (const featured of builtinFeaturedScenarioDefinitions.definitions) {
-      const { arranged: scenario } = builtinScene(featured.definition.id)
-      expect(featured.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: scenario.id } as never)
-      expect(featured.title).toBe(scenario.label)
+    for (const featured of builtinFeaturedSceneDefinitions.definitions) {
+      const { arranged: compiled } = builtinScene(featured.definition.id)
+      expect(featured.definition).toEqual({ moduleId: 'world', type: 'world.prepared-scene', id: compiled.id } as never)
+      expect(featured.title).toBe(compiled.label)
     }
-    const planningDemo = builtinFeaturedScenarioDefinitions.definitions.find(({ definition }) => definition.id === 'nuclear-maintenance-planning')!
+    const planningDemo = builtinFeaturedSceneDefinitions.definitions.find(({ definition }) => definition.id === 'nuclear-maintenance-planning')!
     expect(planningDemo.requiresModules?.map(String)).toEqual(['planning'])
   })
 
   test('keeps each demo\'s copy short, plain and free of banned phrases', () => {
-    for (const featured of builtinFeaturedScenarioDefinitions.definitions) {
+    for (const featured of builtinFeaturedSceneDefinitions.definitions) {
       const label = featured.definition.id
       expect({ label, sentences: sentences(featured.summary).length }).toEqual({ label, sentences: 1 })
       expect(words(featured.summary)).toBeLessThanOrEqual(25)
@@ -155,11 +155,11 @@ describe('World featured Scenarios', () => {
   })
 
   test('serves every preview from a World asset whose name carries its content hash and whose pixels match its declared size', () => {
-    for (const featured of builtinFeaturedScenarioDefinitions.definitions) {
+    for (const featured of builtinFeaturedSceneDefinitions.definitions) {
       for (const preview of featured.previews) {
         for (const source of preview.sources) {
-          expect(source.path.startsWith(scenarioPreviewPath)).toBe(true)
-          const file = source.path.slice(scenarioPreviewPath.length)
+          expect(source.path.startsWith(scenePreviewPath)).toBe(true)
+          const file = source.path.slice(scenePreviewPath.length)
           expect(file).toStartWith(`${featured.definition.id}-${source.width}.`)
           const bytes = readFileSync(join(publicDir, source.path))
           // A new capture gets a new name, so no browser keeps an old preview.
@@ -173,35 +173,35 @@ describe('World featured Scenarios', () => {
     }
   })
 
-  test('takes the title from the bundled Scenario and maps preview files into World assets', () => {
+  test('takes the title from the bundled scene and maps preview files into World assets', () => {
     const [featured] = featuredFrom([entry]).definitions
     expect(featured?.title).toBe(bundled.label)
-    expect(featured?.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: bundled.id } as never)
+    expect(featured?.definition).toEqual({ moduleId: 'world', type: 'world.prepared-scene', id: bundled.id } as never)
     expect(featured?.previews[0]?.sources.map(source => source.path)).toEqual([
-      `${scenarioPreviewPath}offsite-800.0a1b2c3d.webp`,
-      `${scenarioPreviewPath}offsite-1600.0a1b2c3d.webp`,
+      `${scenePreviewPath}offsite-800.0a1b2c3d.webp`,
+      `${scenePreviewPath}offsite-1600.0a1b2c3d.webp`,
     ])
     expect(() => featuredFrom([{ ...entry, title: 'Copied title' }])).toThrow()
   })
 
-  test('lists the other Scenarios beside the demos in order, each titled by its bundled Scenario', () => {
-    const featuredIds = new Set(builtinFeaturedScenarioDefinitions.definitions.map(featured => String(featured.definition.id)))
-    expect(builtinFeaturedScenarioDefinitions.listed.map(listed => listed.definition.id)).toEqual([
+  test('lists the other scenes beside the demos in order, each titled by its bundled scene', () => {
+    const featuredIds = new Set(builtinFeaturedSceneDefinitions.definitions.map(featured => String(featured.definition.id)))
+    expect(builtinFeaturedSceneDefinitions.listed.map(listed => listed.definition.id)).toEqual([
       'halden-normal-operation',
       'nordic-frequency-event',
       'supply-run',
       'halden-cold-leg-recirculation',
     ] as never)
-    for (const listed of builtinFeaturedScenarioDefinitions.listed) {
-      const { arranged: scenario } = builtinScene(listed.definition.id)
-      expect(listed.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: scenario.id } as never)
-      expect(listed.title).toBe(scenario.label)
+    for (const listed of builtinFeaturedSceneDefinitions.listed) {
+      const { arranged: compiled } = builtinScene(listed.definition.id)
+      expect(listed.definition).toEqual({ moduleId: 'world', type: 'world.prepared-scene', id: compiled.id } as never)
+      expect(listed.title).toBe(compiled.label)
       expect(featuredIds.has(String(listed.definition.id))).toBe(false)
     }
   })
 
   test('keeps each listed summary short, plain and free of banned phrases', () => {
-    for (const listed of builtinFeaturedScenarioDefinitions.listed) {
+    for (const listed of builtinFeaturedSceneDefinitions.listed) {
       const label = listed.definition.id
       expect(listed.summary.length).toBeLessThanOrEqual(200)
       expect(sentences(listed.summary).join(' ')).toBe(listed.summary)
@@ -211,27 +211,27 @@ describe('World featured Scenarios', () => {
     }
   })
 
-  test('takes a listed title and revision from the bundled Scenario and rejects one that is not bundled, featured, long or untagged', () => {
+  test('takes a listed title and revision from the bundled scene and rejects one that is not bundled, featured, long or untagged', () => {
     const quiet = builtinScenes.find(scene => scene.arranged.id === 'halden-normal-operation')!
     const [listed] = featuredFrom([entry], [listedEntry]).listed
     expect(listed).toEqual({
-      definition: { moduleId: 'world', type: 'world.scenario', id: quiet.arranged.id },
+      definition: { moduleId: 'world', type: 'world.prepared-scene', id: quiet.arranged.id },
       revisionId: preparedRevisionId(quiet),
       title: quiet.arranged.label,
       summary: listedEntry.summary,
       tags: listedEntry.tags,
     } as never)
     expect(() => featuredFrom([entry], [{ ...listedEntry, title: 'Copied title' }])).toThrow()
-    expect(() => featuredFrom([entry], [{ ...listedEntry, scenarioId: 'retired-scenario' }])).toThrow('Listed Scenario is not bundled: retired-scenario')
-    expect(() => featuredFrom([entry], [{ ...listedEntry, scenarioId: entry.scenarioId }])).toThrow(`Listed Scenario is also featured: ${entry.scenarioId}`)
+    expect(() => featuredFrom([entry], [{ ...listedEntry, preparedId: 'retired-scene' }])).toThrow('Listed scene is not bundled: retired-scene')
+    expect(() => featuredFrom([entry], [{ ...listedEntry, preparedId: entry.preparedId }])).toThrow(`Listed scene is also featured: ${entry.preparedId}`)
     expect(() => featuredFrom([entry], [listedEntry, listedEntry])).toThrow('duplicate listed Definition')
     expect(() => featuredFrom([entry], [{ ...listedEntry, summary: 'x'.repeat(201) }])).toThrow()
     expect(() => featuredFrom([entry], [{ ...listedEntry, tags: [] }])).toThrow()
     expect(() => featuredFrom([entry], [{ ...listedEntry, tags: ['a', 'b', 'c'] }])).toThrow()
   })
 
-  test('rejects an entry whose Scenario is not bundled, a duplicate, and a preview that is not a plain WebP name', () => {
-    expect(() => featuredFrom([{ ...entry, scenarioId: 'retired-scenario' }])).toThrow('Featured Scenario is not bundled: retired-scenario')
+  test('rejects an entry whose scene is not bundled, a duplicate, and a preview that is not a plain WebP name', () => {
+    expect(() => featuredFrom([{ ...entry, preparedId: 'retired-scene' }])).toThrow('Featured scene is not bundled: retired-scene')
     expect(() => featuredFrom([entry, entry])).toThrow('duplicate featured Definition')
     const withFile = (file: string) => [{ ...entry, previews: [{ ...entry.previews[0]!, sources: [{ file, width: 800 }] }] }]
     for (const file of ['../agents/offsite.webp', 'offsite.png', 'Offsite.webp', 'nested/offsite.webp']) {
@@ -245,7 +245,7 @@ describe('World featured Scenarios', () => {
     const registry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+      sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       preparedScenes: startup.preparedScenes,
       runtimeAdapters: assembly.runtimeAdapters,
@@ -261,7 +261,7 @@ describe('World featured Scenarios', () => {
     })).status).toBe(201)
     const listed = moduleDefinitionCollectionSchema.parse(await (await call(`/internal/workspaces/${workspaceId}/definitions`)).json()).definitions
     const stored = new Map(listed.map(descriptor => [String(descriptor.ref.id), String(descriptor.currentRevisionId)]))
-    const { definitions: featuredList, listed: listedList } = builtinFeaturedScenarioDefinitions
+    const { definitions: featuredList, listed: listedList } = builtinFeaturedSceneDefinitions
     for (const featured of [...featuredList, ...listedList]) {
       const descriptor = listed.find(definition => definition.ref.id === featured.definition.id)!
       const { workspaceId: _workspaceId, ...identity } = descriptor.ref
@@ -269,7 +269,7 @@ describe('World featured Scenarios', () => {
       expect([String(featured.definition.id), String(featured.revisionId)]).toEqual([String(featured.definition.id), stored.get(String(featured.definition.id))!])
     }
     // A screen's scene is made from a prepared scene the Workspace lists.
-    for (const item of liveSurfaceItems) expect([item.item, stored.has(item.scenarioId)]).toEqual([item.item, true])
+    for (const item of liveSurfaceItems) expect([item.item, stored.has(item.preparedId)]).toEqual([item.item, true])
   })
 
   test('serves the list from bundled memory without touching a Workspace runtime', async () => {

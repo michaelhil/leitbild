@@ -11,7 +11,7 @@ test('exact prior arguments survive prose summaries and room restore, without cr
   const message=room.post({senderId:'agent',type:'chat',content:'Draft is valid.',toolTrace:[{tool:'workspace_call',success:true,argumentKeys:[],argumentBytes:0,resultPreview:'valid'}]})
   const scene={arranged:{format:'scene/1',id:'draft',label:'Draft',parts:{boat:{is:'dispatch-unit',set:{speed:12}}}},told:{objectives:['Reach the swimmer']}}
   room.injectGenerationQueries([{messageId:message.id,traceId:'trace',query:{model:'test',messages:[
-    {role:'assistant',content:'',toolCalls:[{id:'call',function:{name:'workspace_call',arguments:{calls:[{operationId:'world.scenario.preview',input:{scene}}]}}}]},
+    {role:'assistant',content:'',toolCalls:[{id:'call',function:{name:'workspace_call',arguments:{calls:[{operationId:'world.scene.preview',input:{scene}}]}}}]},
     {role:'tool',toolCallId:'call',name:'workspace_call',content:'{"valid":true}'},
   ]}}])
   const tool=createConversationReadTool({getRoom:(id:string)=>id==='room'?room:undefined} as RoomDirectory)

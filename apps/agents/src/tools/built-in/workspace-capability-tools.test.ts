@@ -20,11 +20,11 @@ const workspaceId = newWorkspaceId()
 const moduleId = moduleIdSchema.parse('world')
 const readId = capabilityIdSchema.parse('world.simulation-run.read')
 const writeId = capabilityIdSchema.parse('world.simulation-run.write')
-const inspectDefinitionId = capabilityIdSchema.parse('world.scenario.inspect')
+const inspectDefinitionId = capabilityIdSchema.parse('world.prepared-scene.inspect')
 const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-01' })
 const otherRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-02' })
 const definition = workspaceDefinitionRevisionReferenceSchema.parse({
-  workspaceId, moduleId, type: 'world.scenario', id: 'scenario-01', revisionId: 'revision-01',
+  workspaceId, moduleId, type: 'world.prepared-scene', id: 'scene-01', revisionId: 'revision-01',
 })
 const runTarget = { kind: 'resource' as const, ref: run }
 const now = new Date().toISOString()
@@ -46,7 +46,7 @@ const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init)
     modules: [{ moduleId, status: 'ready' }],
     definitions: [{
       ref: { workspaceId, moduleId, type: definition.type, id: definition.id },
-      title: 'Scenario 01', currentRevisionId: definition.revisionId,
+      title: 'Scene 01', currentRevisionId: definition.revisionId,
       capabilityIds: [inspectDefinitionId], inspectionCapabilityId: inspectDefinitionId,
     }],
   })
@@ -56,7 +56,7 @@ const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init)
     capabilities: [
       { id: readId, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: run.type }, title: 'Read run', description: 'Read current live simulation state and time.', searchTerms: ['status report sitrep'], risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
       { id: writeId, moduleId, kind: 'command', scope: { kind: 'resource', resourceType: run.type }, title: 'Change run', description: 'Change the live simulation.', searchTerms: ['trip reactor coolant pumps RCPs'], risk: 'write', idempotent: false, acceptsIdempotencyKey: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
-      { id: inspectDefinitionId, moduleId, kind: 'query', scope: { kind: 'definition', definitionType: definition.type }, title: 'Inspect scenario', description: 'Read a scenario definition.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+      { id: inspectDefinitionId, moduleId, kind: 'query', scope: { kind: 'definition', definitionType: definition.type }, title: 'Inspect scene', description: 'Read a scene definition.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
     ],
   })
   return Response.json({ result: { state: 'running' } })
@@ -879,17 +879,17 @@ describe('Room Scope follows `about` links one level', () => {
   const planRef = (id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: planning, type: 'planning.plan', id })
   // plan-a is about Run 01, plan-b about Run 02, plan-about-plan-a about plan-a (a second level), plan-unlinked about nothing.
   const planA = planRef('plan-a'), planB = planRef('plan-b'), secondLevel = planRef('plan-about-plan-a'), unlinked = planRef('plan-unlinked')
-  const scenario = workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId, type: definition.type, id: definition.id })
+  const scene = workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId, type: definition.type, id: definition.id })
   const planDefinitionRef = (id: string) => workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId: planning, type: 'planning.plan-definition', id })
-  // guided is about the scenario, about-guided about guided (a second level), blank about nothing.
+  // guided is about the scene, about-guided about guided (a second level), blank about nothing.
   const guided = planDefinitionRef('guided'), aboutGuided = planDefinitionRef('about-guided'), blank = planDefinitionRef('blank')
   const guidedTarget = { kind: 'definition' as const, ref: { ...guided, revisionId: 'plan-revision-02' } }
   const planResource = (ref: typeof planA, about: ReadonlyArray<typeof run>, capabilityIds: string[] = [planRead]) =>
     ({ ref, title: `Plan ${ref.id}`, capabilityIds, links: about.map(target => ({ rel: 'about', ref: target })), summary: [], observedAt: now })
-  const planDefinition = (ref: typeof guided, about: ReadonlyArray<typeof scenario>) =>
+  const planDefinition = (ref: typeof guided, about: ReadonlyArray<typeof scene>) =>
     ({ ref, title: `Plan Definition ${ref.id}`, currentRevisionId: 'plan-revision-02', capabilityIds: [planCreate], ...(about.length > 0 ? { links: about.map(target => ({ rel: 'about', ref: target })) } : {}) })
 
-  /** The shared catalogue, where Run 01 came from the scenario, with Planning's Resources and Definitions beside World's. */
+  /** The shared catalogue, where Run 01 came from the scene, with Planning's Resources and Definitions beside World's. */
   const aboutFetch = (requests: Request[] = []): typeof fetch => {
     const base = catalogFetch(requests)
     return (async (input, init) => {
@@ -902,7 +902,7 @@ describe('Room Scope follows `about` links one level', () => {
         body.resources[0]!.sourceDefinition = definition
         body.resources.push(planResource(planA, [run], [planRead, planShow]), planResource(planB, [otherRun]), planResource(secondLevel, [planA]), planResource(unlinked, []))
       }
-      body.definitions?.push(planDefinition(guided, [scenario]), planDefinition(aboutGuided, [guided]), planDefinition(blank, []))
+      body.definitions?.push(planDefinition(guided, [scene]), planDefinition(aboutGuided, [guided]), planDefinition(blank, []))
       body.capabilities?.push(
         { id: planRead, moduleId: planning, kind: 'query', scope: { kind: 'resource', resourceType: planA.type }, title: 'Read a plan', description: 'See where a plan stands.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
         { id: planShow, moduleId: planning, kind: 'query', scope: { kind: 'resource', resourceType: planA.type }, title: 'Schedule chart', description: 'Present a schedule option.', risk: 'read', idempotent: true, publishes: ['embedded-view'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
@@ -967,8 +967,8 @@ describe('Room Scope follows `about` links one level', () => {
     const [explore, call] = aboutTools(runRoom, requests)
     const scope = await explore!.execute({ view: 'scope' }, context)
     // The Run pins its source revision; the Definition about that source is the library's current one.
-    expect(listed(scope).definitions).toEqual(['scenario-01@revision-01', 'guided@plan-revision-02'])
-    expect(scope).toMatchObject({ success: true, data: { definitions: [{}, { target: guidedTarget, links: [{ rel: 'about', ref: scenario }] }] } })
+    expect(listed(scope).definitions).toEqual(['scene-01@revision-01', 'guided@plan-revision-02'])
+    expect(scope).toMatchObject({ success: true, data: { definitions: [{}, { target: guidedTarget, links: [{ rel: 'about', ref: scene }] }] } })
     expect(await explore!.execute({ view: 'operations', target: guidedTarget }, context))
       .toMatchObject({ success: true, data: { operations: [{ operationId: planCreate }] } })
 
@@ -1010,7 +1010,7 @@ describe('Room Scope follows `about` links one level', () => {
     const [explore] = aboutTools({ kind: 'workspace' })
     expect(listed(await explore!.execute({ view: 'scope' }, context))).toEqual({
       resources: ['run-01', 'run-02', 'plan-a', 'plan-b', 'plan-about-plan-a', 'plan-unlinked'],
-      definitions: ['scenario-01@revision-01', 'guided@plan-revision-02', 'about-guided@plan-revision-02', 'blank@plan-revision-02'],
+      definitions: ['scene-01@revision-01', 'guided@plan-revision-02', 'about-guided@plan-revision-02', 'blank@plan-revision-02'],
     })
   })
 

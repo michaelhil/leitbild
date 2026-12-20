@@ -36,7 +36,7 @@ const snapshotsFor = (
   if (binding !== undefined && isInjectedFault(binding)) {
     return rejectCapabilityTarget(binding.faultTruth === true
       ? `${path} is the model's truth about an injected fault, not a reading: no person or AI agent reads it`
-      : `${path} is a fault the scenario injects, not a reading: no person or AI agent reads it`)
+      : `${path} is a fault the scene injects, not a reading: no person or AI agent reads it`)
   }
   try {
     return system.runtime.readVariableSnapshot(path)

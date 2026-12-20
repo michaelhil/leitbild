@@ -86,14 +86,14 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   if (savedRead !== null && !savedRead.success) throw savedStateInvalid(savedRead.error)
   const saved = savedRead?.data ?? null
   const revision = saved?.revision ?? 0
-  const engineConfig = saved?.config ?? fieldworkConfigSchema.parse(config.scenario.runtimeConfig)
+  const engineConfig = saved?.config ?? fieldworkConfigSchema.parse(config.scene.runtimeConfig)
   let serials = saved?.serials ?? { unit: 1, task: 1 }
-  const objects = (config.initialObjects ?? config.scenario.initialObjects).filter(object => object.packId === fieldworkPackId)
+  const objects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.packId === fieldworkPackId)
   /** The Run's declared roles and sides; none of either in open mode. */
-  const roles = config.scenario.roles ?? []
+  const roles = config.scene.roles ?? []
   const readState = (): EngineState => readEngineState({
     config: engineConfig,
-    sides: (config.scenario.sides ?? []).map(side => side.id),
+    sides: (config.scene.sides ?? []).map(side => side.id),
     objects,
     runtime: saved?.engine ?? { timeMs: clockMs(), units: {}, combat: { units: {}, tracks: {} } },
   })

@@ -9,7 +9,7 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
+import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 
 const directories: string[] = []
 const cleanups: Array<() => Promise<void>> = []
@@ -23,7 +23,7 @@ const createWorkspaces = async (idleRuntimeCloseDelayMs = -1): Promise<{ readonl
   const dataDir = await mkdtemp(join(tmpdir(), 'world-activity-'))
   directories.push(dataDir)
   const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
     idleRuntimeCloseDelayMs })
   cleanups.push(() => workspaces.shutdown())
   return { dataDir, workspaces }
@@ -51,8 +51,8 @@ describe('World Workspace activity', () => {
     const empty = newWorkspaceId()
     const { runtime } = await workspaces.provision(busy)
     await workspaces.provision(empty)
-    const playing = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
-    const paused = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+    const playing = await runtime.simulationRuns.create({ preparedId: 'test-response' })
+    const paused = await runtime.simulationRuns.create({ preparedId: 'test-response' })
     await runtime.simulationRuns.setExecution(paused.id, { playback: 'paused' })
 
     const response = await fetch(`http://127.0.0.1:${server.port}${worldModuleManifest.endpoints.activity}`)
@@ -71,7 +71,7 @@ describe('World Workspace activity', () => {
     const { workspaces } = await createWorkspaces()
     const workspaceId = newWorkspaceId()
     const { runtime } = await workspaces.provision(workspaceId)
-    const run = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
     await runtime.simulationRuns.setExecution(run.id, { pace: 'maximum' })
     expect(await runtime.simulationRuns.executionStatus(run.id)).toMatchObject({ playback: 'playing', pace: 'maximum', acceleration: { status: 'running' } })
     expect(run.snapshot().clock?.paused).toBe(true)
@@ -85,7 +85,7 @@ describe('World Workspace activity', () => {
     const { workspaces } = await createWorkspaces(1)
     const workspaceId = newWorkspaceId()
     const { runtime } = await workspaces.provision(workspaceId)
-    const run = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+    const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
     await waitForCondition('the Run closes when idle', () => runtime.simulationRuns.get(run.id) === undefined)
     // Its descriptor still says playing: only the loaded runtimes say what advances.
     expect(await runtime.simulationRuns.executionOverview(run.id)).toMatchObject({ playback: 'playing' })
@@ -104,7 +104,7 @@ describe('World Workspace activity', () => {
     const kept = newWorkspaceId()
     for (const workspaceId of [removed, kept]) {
       const { runtime } = await workspaces.provision(workspaceId)
-      await runtime.simulationRuns.create({ scenarioId: 'test-response' })
+      await runtime.simulationRuns.create({ preparedId: 'test-response' })
     }
     expect((await readActivity(workspaces)).workspaces.map(workspace => workspace.workspaceId).sort()).toEqual([removed, kept].sort())
 
@@ -116,11 +116,11 @@ describe('World Workspace activity', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-activity-registry-'))
     directories.push(dataDir)
     const timer = createManualIdleTimer()
-    const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(),
-      runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
+    const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
+      runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       idleRuntimeCloseDelayMs: 1_000, idleRuntimeCloseTimer: timer.arm })
     cleanups.push(() => registry.shutdown())
-    const run = await registry.create({ scenarioId: 'test-response' })
+    const run = await registry.create({ preparedId: 'test-response' })
     await timer.advance(600)
     const leases = registry.leaseSummary(run.id)
     expect(registry.activity()).toEqual({ loadedRunIds: [run.id], advancingRunIds: [run.id] })

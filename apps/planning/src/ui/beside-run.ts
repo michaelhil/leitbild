@@ -21,13 +21,13 @@ export const plansBesideRun = (resources: readonly ModuleResourceDescriptor[], r
 export const runResourceOf = (resources: readonly ModuleResourceDescriptor[], run: string): ModuleResourceDescriptor | null =>
   resources.find(resource => resource.ref.type === RUN && resource.ref.id === run) ?? null
 
-/** The blank plan: a Definition that names no Scenario. */
+/** The blank plan: a Definition that names no scene. */
 export const blankDefinitionId = 'blank'
 
 /**
- * The Definitions this Run allows: the blank plan, and those of the Run's Scenario. A plan Definition that names
- * a Scenario has that Scenario's id as its own id (beside-run.test.ts holds every bundled Definition to it), so
- * it is matched against the Scenario the Run was started from, as RunChoice `matches` does for a plan.
+ * The Definitions this Run allows: the blank plan, and those of the Run's scene. A plan Definition that names
+ * a scene has that scene's id as its own id (beside-run.test.ts holds every bundled Definition to it), so
+ * it is matched against the scene the Run was started from, as RunChoice `matches` does for a plan.
  */
 export const definitionsForRun = (definitions: readonly ModuleDefinitionDescriptor[], run: ModuleResourceDescriptor): readonly ModuleDefinitionDescriptor[] =>
   definitions.filter(definition => definition.ref.id === blankDefinitionId || (run.sourceDefinition !== undefined && definition.ref.id === run.sourceDefinition.id))
@@ -109,7 +109,7 @@ export const createLibraryActions = (client: PlanningClient, progress: Progress 
       if (run !== null) await readValues(created.id, saved.plan.revision)
       return created.id
     },
-    /** The guided plan of this Run's Scenario: Planning opens it for this Run, creating it once, with its World values. */
+    /** The guided plan of this Run's scene: Planning opens it for this Run, creating it once, with its World values. */
     openGuided: async (definition: ModuleDefinitionDescriptor, run: string): Promise<string> => {
       progress('Opening this Run\'s plan…')
       return (await client.createDemo(definition, run)).result.plan.id

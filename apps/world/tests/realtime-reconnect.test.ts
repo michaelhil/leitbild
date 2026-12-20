@@ -134,7 +134,7 @@ describe('the realtime channel reconnects after a close the screen did not ask f
   })
 
   test('a role Run reconnects with the role set the Run last adopted', () => {
-    const ready = (epoch: number, roleIds: ReadonlyArray<string>) => ({ type: 'realtime.ready', epoch, roleIds, snapshot: { objects: [], seq: epoch }, compiledScenario: { id: 'roles', roles: [] } })
+    const ready = (epoch: number, roleIds: ReadonlyArray<string>) => ({ type: 'realtime.ready', epoch, roleIds, snapshot: { objects: [], seq: epoch }, compiledScene: { id: 'roles', roles: [] } })
     withController(['dispatch'], () => {
       latest().open()
       latest().receive(ready(1, ['dispatch']))

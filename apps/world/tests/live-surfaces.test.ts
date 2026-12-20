@@ -3,29 +3,29 @@ import { RESERVED_WORKSPACE, newWorkspaceId } from '@leitbild/contracts'
 import { createExternalScreensApi, externalScreensFor, fromLeitbildPage } from '../src/core/api/external-screens-api.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
-import { LIVE_SURFACE_PAGE, LIVE_SURFACE_RUNS, liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface, servedLiveSurfaceList } from '../src/scenarios/live-surfaces.ts'
-import { assertLiveSurfacesBundled, catalogueLiveSurfaceItems, liveSurfaceItemsFor } from '../src/scenarios/live-surfaces-catalogue.ts'
+import { builtinScenes, worldForm } from '../src/scenes/definitions.ts'
+import { LIVE_SURFACE_PAGE, LIVE_SURFACE_RUNS, liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface, servedLiveSurfaceList } from '../src/scenes/live-surfaces.ts'
+import { assertLiveSurfacesBundled, catalogueLiveSurfaceItems, liveSurfaceItemsFor } from '../src/scenes/live-surfaces-catalogue.ts'
 
 const listPath = `/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces`
 const run = `run-ext-${'k3m9q2w7x5'.replace(/[0-9]/g, 'a')}${'b'.repeat(16)}`
 
 describe('the curated list of external screens', () => {
-  test('every item names a bundled Scenario, and every view a surface it has', () => {
+  test('every item names a bundled scene, and every view a surface it has', () => {
     expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
     // That Runs start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant:nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant:nowhere')
-    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, scenarioId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
+    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, preparedId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
   })
 
   test('the committed list is the one the catalogue makes now', () => {
-    // A catalogue or Scenario change needs the list written again; the screen's page reads only the written list.
+    // A catalogue or scene change needs the list written again; the screen's page reads only the written list.
     if (!Bun.deepEquals(catalogueLiveSurfaceItems(), liveSurfaceItems)) {
       throw new Error('live-surfaces.generated.json is not the list the catalogue makes: run `bun run scripts/live-surfaces.ts` in apps/world')
     }
   })
 
-  test('every startable Scenario of the demo catalogue is one item, in catalogue order, under a stable neutral id', () => {
+  test('every startable scene of the demo catalogue is one item, in catalogue order, under a stable neutral id', () => {
     expect(liveSurfaceItems.map(item => [item.item, item.label])).toEqual([
       ['offsite-power', 'Halden: loss of offsite power'],
       ['one-line-trip-two-futures', 'Northern grid: one line trip, two futures'],
@@ -46,7 +46,7 @@ describe('the curated list of external screens', () => {
       { id: 'grid', label: 'Grid overview', surface: 'display:grid:halden-four-unit' },
       { id: 'map', label: 'Map', surface: 'map:run' },
     ])
-    // A single-unit Scenario has that unit's views; a dispatch Scenario its dashboard and map; weather has none.
+    // A single-unit scene has that unit's views; a dispatch scene its dashboard and map; weather has none.
     expect(liveSurfaceItem(liveSurfaceItems, 'cold-leg-recirculation')!.views.map(view => view.id)).toEqual(['dashboard', 'unit-2', 'procedures-2', 'map'])
     expect(liveSurfaceItem(liveSurfaceItems, 'medical-police-fire')!.views.map(view => view.id)).toEqual(['dashboard', 'map'])
     expect(liveSurfaceItem(liveSurfaceItems, 'normal-operation')!.views.some(view => view.surface.includes('weather'))).toBe(false)
@@ -58,7 +58,7 @@ describe('the curated list of external screens', () => {
     expect(() => liveSurfaceListSchema.parse([{ ...first, extra: true }])).toThrow()
   })
 
-  test('the items are made from what each Scenario has; an entry needing another Module is left out, one without a source is refused', () => {
+  test('the items are made from what each scene has; an entry needing another Module is left out, one without a source is refused', () => {
     // Stored scenes of the parts of a shipped one: a plant, a grid and an area of weather, each as World's plugins play it.
     const { arranged, told } = builtinScenes.find(scene => scene.arranged.id === 'halden-normal-operation')!
     const { events: _events, connections: _connections, opens: _opens, ...shipped } = arranged
@@ -76,7 +76,7 @@ describe('the curated list of external screens', () => {
       scene('b-planning', 'Planning only', {}),
       scene('c-no-map', 'Crème brûlée · a long title that runs on and on', {}, { map: false }),
     ]
-    const items = liveSurfaceItemsFor([{ scenarioId: 'a-two-plants' }, { scenarioId: 'b-planning', requiresModules: ['planning'] }, { scenarioId: 'c-no-map' }], sources, worldForm)
+    const items = liveSurfaceItemsFor([{ preparedId: 'a-two-plants' }, { preparedId: 'b-planning', requiresModules: ['planning'] }, { preparedId: 'c-no-map' }], sources, worldForm)
     expect(items.map(item => item.item)).toEqual(['two-plants-and-two-grids', 'creme-brulee'])
     expect(items[0]!.views.map(view => [view.id, view.label, view.surface])).toEqual([
       ['dashboard', 'Dashboard', 'display:dashboard'],
@@ -89,8 +89,8 @@ describe('the curated list of external screens', () => {
       ['map', 'Map', 'map:run'],
     ])
     expect(items[1]!.views.map(view => view.id)).toEqual(['dashboard'])
-    expect(() => liveSurfaceItemsFor([{ scenarioId: 'missing' }], sources, worldForm)).toThrow('is not bundled')
-    expect(() => liveSurfaceItemsFor([{ scenarioId: 'r' }], [scene('r', 'Roles: a game', {}, { roles: { red: { label: 'Red' } } })], worldForm)).toThrow('declares roles')
+    expect(() => liveSurfaceItemsFor([{ preparedId: 'missing' }], sources, worldForm)).toThrow('is not bundled')
+    expect(() => liveSurfaceItemsFor([{ preparedId: 'r' }], [scene('r', 'Roles: a game', {}, { roles: { red: { label: 'Red' } } })], worldForm)).toThrow('declares roles')
   })
 
   test('the served list carries the neutral ids, labels, the page and the Runs route, and no internal id or surface', () => {
@@ -103,7 +103,7 @@ describe('the curated list of external screens', () => {
     expect(LIVE_SURFACE_RUNS).toBe(`/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces/runs`)
     const text = JSON.stringify(served)
     for (const item of liveSurfaceItems) for (const view of item.views) expect(text).not.toContain(view.surface)
-    expect(text).not.toContain('scenario')
+    expect(text).not.toContain('scene')
     expect(text).not.toContain('halden-')
   })
 
@@ -117,14 +117,14 @@ describe('the curated list of external screens', () => {
 })
 
 const fakeWorkspaces = (answer: (run: string) => Promise<string>) => {
-  const calls: Array<{ workspaceId: string; run: string; scenarioId: string }> = []
+  const calls: Array<{ workspaceId: string; run: string; preparedId: string }> = []
   const workspaces = {
     // The reserved Workspace is not loaded: the Runs route lists none and loads nothing.
     getLoaded: () => undefined,
     withRuntime: async (workspaceId: string, work: (runtime: unknown) => Promise<unknown>) => await work({
       simulationRuns: {
-        ensure: async (id: string, request: { scenarioId: string }) => {
-          calls.push({ workspaceId, run: id, scenarioId: request.scenarioId })
+        ensure: async (id: string, request: { preparedId: string }) => {
+          calls.push({ workspaceId, run: id, preparedId: request.preparedId })
           return await answer(id)
         },
       },
@@ -157,14 +157,14 @@ describe('the external screens routes', () => {
     expect(await runs.json()).toEqual([])
   })
 
-  test('ensure answers with the Run\'s state for Leitbild\'s own page, in the reserved Workspace, from the item\'s Scenario', async () => {
+  test('ensure answers with the Run\'s state for Leitbild\'s own page, in the reserved Workspace, from the item\'s scene', async () => {
     const { workspaces, calls } = fakeWorkspaces(async () => 'created')
     const api = createExternalScreensApi({ workspaces, screens })
     const request = post({ run, item: 'offsite-power' })
     const response = (await api(request, new URL(request.url)))!
     expect(response.status).toBe(201)
     expect(await response.json()).toEqual({ run, state: 'created' })
-    expect(calls).toEqual([{ workspaceId: RESERVED_WORKSPACE.id, run, scenarioId: liveSurfaceItems[0]!.scenarioId }])
+    expect(calls).toEqual([{ workspaceId: RESERVED_WORKSPACE.id, run, preparedId: liveSurfaceItems[0]!.preparedId }])
   })
 
   test('ensure refuses another site, a form or text body, a bad run id, an unknown item and another Workspace', async () => {

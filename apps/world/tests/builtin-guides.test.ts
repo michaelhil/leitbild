@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { worldPacks, createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createGuideAttempt, currentGuideStep, advanceGuideAttempt } from '../src/core/guides/store.ts'
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createManualIdleTimer } from './helpers.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
 test('all bundled guides compile with exact owner targets and perspective-compatible human paths', async () => {
@@ -65,25 +65,25 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, worldPacks, { routing }),
-    runtimeAdapters: assembly.runtimeAdapters, scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
+    runtimeAdapters: assembly.runtimeAdapters, sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
-    for (const [scenarioId, unitId, taskId, roles] of [
+    for (const [preparedId, unitId, taskId, roles] of [
       ['supply-run', 'unit:truck-3', 'task:field-kitchen', []],
     ] as const) {
-      const run = await registry.create({ scenarioId })
+      const run = await registry.create({ preparedId })
       const actor = { id: 'actor:guide-learner' as never, label: 'Guide learner', role: 'operator' as const, ...(roles.length === 0 ? {} : { roleIds: roles }) }
-      const source = registry.loadedCompiledScenario(run.id)
+      const source = registry.loadedCompiledScene(run.id)
       const condition = source.guide!.steps.find(step => step.id === 'arrival')!.completion
       if (condition.kind !== 'condition') throw new Error('The arrival step must read actual World evidence')
       const evidence = () => evaluateGuideCondition({ condition: condition.condition, runtime: run, actor, startsAt: source.world.startsAt, canInspect: id => run.inspectionPolicy(actor).canInspect(id) })
       expect((await evidence()).status).toBe('contradicted')
       const dispatched = await run.invokeCapability(actor, { capabilityId: 'world.fieldwork.unit.order', input: { units: [unitId], stops: [{ taskId }] } })
-      expect(dispatched.kind === 'command' && dispatched.result.ok, scenarioId).toBe(true)
+      expect(dispatched.kind === 'command' && dispatched.result.ok, preparedId).toBe(true)
       // Stop at the model's observed arrival, not an authored ETA or click receipt.
       await run.runMaximumPace(new Date(Date.parse(source.world.startsAt) + 15 * 60_000).toISOString() as never, {
         shouldStop: () => run.snapshot().objects.find(object => object.id === unitId)?.operational.status === 'on-task', onProgress: () => {},
       })
-      expect((await evidence()).status, scenarioId).toBe('satisfied')
+      expect((await evidence()).status, preparedId).toBe('satisfied')
       await registry.close(run.id)
     }
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

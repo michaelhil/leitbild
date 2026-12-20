@@ -22,7 +22,7 @@
   // tools: the operations log, the Run's Assistant where the Host offers it,
   // and More (the component graph, specification and model credibility of
   // the Plant, and the Plant catalog); apart under their own label, the
-  // Instructor's scenario events and faults, which are not operator actions
+  // Instructor's scene events and faults, which are not operator actions
   // and show only where this screen plays the Run's controller. Short of room,
   // the chips stay and the tools are items of the window's More menu. The
   // window keeps one of these per Plant it shows.
@@ -248,7 +248,7 @@
     onclick={() => { done(); openActions() }}
   >
     <Zap size={16} aria-hidden="true" />
-    <span>{plant !== null ? `Scenario events and faults on ${plant.label}…` : `Scenario events and faults: ${unavailable ?? 'the Plant is still being read'}`}</span>
+    <span>{plant !== null ? `Scene events and faults on ${plant.label}…` : `Scene events and faults: ${unavailable ?? 'the Plant is still being read'}`}</span>
   </button>
 {/snippet}
 
@@ -365,7 +365,7 @@
       aria-haspopup="menu"
       aria-expanded={open === 'instructor'}
       aria-controls={open === 'instructor' ? `${menuId}-instructor` : undefined}
-      title="Instructor tools: scenario events and faults"
+      title="Instructor tools: scene events and faults"
       onclick={() => { open = open === 'instructor' ? null : 'instructor' }}
     >
       <Zap size={15} aria-hidden="true" />

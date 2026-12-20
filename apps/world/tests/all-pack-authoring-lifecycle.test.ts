@@ -8,7 +8,7 @@ import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { compileScene, sceneCast, sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven, playersOf } from '../src/core/scenes/components.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -22,7 +22,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human', target?: { definition?: unknown; resource?: unknown }) => {
@@ -43,9 +43,9 @@ test('all six owner selections survive discovered schema, preview, making a scen
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
     const { packConfigs } = sceneConfigs(scene.arranged, scene.told, form, cast)
     for (const plugin of plugins) {
-      assembly.packs.find(pack => pack.descriptor.id === plugin)!.scenarioConfigSchema.parse(packConfigs[plugin])
+      assembly.packs.find(pack => pack.descriptor.id === plugin)!.sceneConfigSchema.parse(packConfigs[plugin])
       for (const actor of ['human', 'ai'] as const) {
-        const discovered = await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: [plugin] }, actor)
+        const discovered = await invoke('world.scene-authoring.describe', { detail: 'authoring', packIds: [plugin] }, actor)
         expect(discovered.status).toBe(200)
         // The plugin as describe gives it: the roles it plays, with the components of each, and its guide.
         expect(discovered.body.result.plugins).toMatchObject([{ id: plugin, plays: expect.any(Object), guide: { beforeStart: expect.any(String) } }])
@@ -65,18 +65,18 @@ test('all six owner selections survive discovered schema, preview, making a scen
       ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 422, `parts.${weatherId}.set.atmosphere.`],
       ...['fieldwork', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
     ] as const) {
-      const rejected = await invoke('world.scenario.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')
+      const rejected = await invoke('world.scene.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')
       expect([packId, rejected.status]).toEqual([packId, status])
       // As the body's JSON says it.
       expect(JSON.stringify(rejected.body)).toContain(JSON.stringify(reason).slice(1, -1))
     }
     for (const actor of ['human', 'ai'] as const) {
-      const preview = await invoke('world.scenario.preview', { scene }, actor)
+      const preview = await invoke('world.scene.preview', { scene }, actor)
       expect(preview.status).toBe(200)
       expect(preview.body.result.initialInventory.length).toBeGreaterThan(0)
     }
     expect(connections).toBe(0)
-    const made = await invoke('world.scenario.create', { scene }, 'ai')
+    const made = await invoke('world.scene.create', { scene }, 'ai')
     expect(made).toMatchObject({ status: 201 })
     const run = await registry.load(made.body.result.scene.id); await run.setClock({ paused: true })
     const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
@@ -118,7 +118,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     } while (performance.now() < deadline)
     await run.setClock({ paused: true })
     expect(plantValue).toBe(0)
-    expect((await registry.compiledScenarioForRun(run.id)).packConfigs['situation-monitor']).toMatchObject({ sources: [{ id: 'example-disabled', enabled: false }] })
+    expect((await registry.compiledSceneForRun(run.id)).packConfigs['situation-monitor']).toMatchObject({ sources: [{ id: 'example-disabled', enabled: false }] })
     expect((await invoke('world.physical-layout.design.describe', { design: currentPhysicalDesignRef(layout.is) }, 'ai')).body.result.liveDesignReplacement).toBe(false)
     expect((await invoke('world.process-plant.models.describe', {}, 'ai')).body.result.liveModelReplacement).toBe(false)
     // Restore retains the persisted JSON value. IEEE signed zero in runtime

@@ -90,7 +90,7 @@ export const trainAPlanned = (): PlanModel => {
 
 /**
  * World facts for the Supply run, as a refresh would copy them. These are TEST INPUTS standing in for a
- * World read, not recorded values: payloads are the Scenario's initial values in case2.json; service
+ * World read, not recorded values: payloads are the scene's initial values in case2.json; service
  * 180 s is case2's on-scene time; the two arrival estimates (150 s and 240 s) are chosen for this test.
  */
 export const supplyRunFacts = (): readonly WorldFactCopy[] => {

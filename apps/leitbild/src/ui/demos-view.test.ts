@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createCarousel, type CarouselScheduler } from './carousel.ts'
-import { demosModalTop, showDemos, showScenarios, type ParkedCarousel } from './demos-view.ts'
+import { demosModalTop, showDemos, showScenes, type ParkedCarousel } from './demos-view.ts'
 
 // A clock the test drives: one pending rotation timer at a time.
 const manualClock = (): CarouselScheduler & { advance(ms: number): void } => {
@@ -35,13 +35,13 @@ const rotating = () => {
   return { clock, controller, carousel }
 }
 
-describe('the Demos modal\'s More scenarios switch', () => {
-  test('opening the list stops rotation for good and replaces the URL with ?scenarios', () => {
+describe('the Demos modal\'s More scenes switch', () => {
+  test('opening the list stops rotation for good and replaces the URL with ?scenes', () => {
     const { clock, controller, carousel } = rotating()
     clock.advance(5000)
     expect(controller.snapshot()).toMatchObject({ index: 1, stopped: false })
 
-    expect(showScenarios({ busy: false, carousel })).toEqual({ kind: 'scenarios' })
+    expect(showScenes({ busy: false, carousel })).toEqual({ kind: 'scenes' })
     clock.advance(60_000)
     expect(controller.snapshot()).toMatchObject({ index: 1, stopped: true, rotating: false })
   })
@@ -49,7 +49,7 @@ describe('the Demos modal\'s More scenarios switch', () => {
   test('back to the demos shows the slide the carousel kept, still stopped', () => {
     const { clock, controller, carousel } = rotating()
     clock.advance(5000)
-    showScenarios({ busy: false, carousel })
+    showScenes({ busy: false, carousel })
     clock.advance(20_000)
 
     expect(showDemos({ busy: false, carousel, demos })).toEqual({ kind: 'demos', demo: 'world:nordland-corridor-security' })
@@ -61,13 +61,13 @@ describe('the Demos modal\'s More scenarios switch', () => {
 
   test('neither switch runs while a launch is in flight, so its progress stays in view', () => {
     const { controller, carousel } = rotating()
-    expect(showScenarios({ busy: true, carousel })).toBeNull()
+    expect(showScenes({ busy: true, carousel })).toBeNull()
     expect(controller.snapshot().stopped).toBe(false)
     expect(showDemos({ busy: true, carousel, demos })).toBeNull()
   })
 
   test('a list opened by deep link, before any carousel exists, goes back to the Demos route without a key', () => {
-    expect(showScenarios({ busy: false, carousel: null })).toEqual({ kind: 'scenarios' })
+    expect(showScenes({ busy: false, carousel: null })).toEqual({ kind: 'scenes' })
     expect(showDemos({ busy: false, carousel: null, demos })).toEqual({ kind: 'demos', demo: null })
   })
 })

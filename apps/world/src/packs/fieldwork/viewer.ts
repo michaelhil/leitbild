@@ -1,4 +1,4 @@
-import type { RoleSees, RunViewer, ScenarioRole } from '../../core/model/index.ts'
+import type { RoleSees, RunViewer, SceneRole } from '../../core/model/index.ts'
 import type { CommandOrigin } from '../../simulation/protocol.ts'
 import { aiByPrefix } from './ids.ts'
 import { commandsEveryUnit, type EngineActor } from './engine/intents.ts'
@@ -23,7 +23,7 @@ import {
  * - `class`: a controller commands every unit and queues every task; an
  *   operator commands the units of its groups' roles (sided Runs only).
  * - `sees`: the sides whose picture the caller holds, or the whole truth.
- * - `roles`: each held role as the Scenario declares it, in the order the
+ * - `roles`: each held role as the scene declares it, in the order the
  *   caller holds them; none in open mode. A role commands and
  *   queues only within its own picture, so a role set commands the union of
  *   what each of its roles commands, never a role's selector across another
@@ -36,20 +36,20 @@ import {
 export interface FieldworkViewer extends PictureViewer {
   readonly class: 'controller' | 'operator'
   readonly sees: RoleSees
-  readonly roles: ReadonlyArray<ScenarioRole>
+  readonly roles: ReadonlyArray<SceneRole>
 }
 
-/** Open mode and the Scenario timeline: no role, the whole truth, commanding every unit. */
+/** Open mode and the scene timeline: no role, the whole truth, commanding every unit. */
 export const openViewer: FieldworkViewer = Object.freeze({ class: 'controller', sees: 'all', roles: Object.freeze([]) })
 
 /**
  * The viewer of a call: the RunViewer core stamps from the caller's
  * connection, never from input, read against the roles the Run declares. No
- * viewer is open mode or the Scenario timeline, which play the truth. A role
+ * viewer is open mode or the scene timeline, which play the truth. A role
  * the Run does not declare breaks core's stamping and is an error, never read
  * as open mode.
  */
-export const resolveViewer = (viewer: RunViewer | undefined, declared: ReadonlyArray<ScenarioRole>): FieldworkViewer => {
+export const resolveViewer = (viewer: RunViewer | undefined, declared: ReadonlyArray<SceneRole>): FieldworkViewer => {
   if (viewer === undefined) return openViewer
   const roles = viewer.roleIds.map(roleId => {
     const role = declared.find(entry => entry.id === roleId)
@@ -64,11 +64,11 @@ export const listText = (words: ReadonlyArray<string>): string =>
   words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
 
 /** A set of roles by their labels, in the order given: how `lastAction.by` and refusals name the roles a caller holds. */
-export const rolesText = (roles: ReadonlyArray<ScenarioRole>): string => listText(roles.map(role => role.label))
+export const rolesText = (roles: ReadonlyArray<SceneRole>): string => listText(roles.map(role => role.label))
 
 /**
  * Who `lastAction.by` names for a call: the labels of the roles the caller
- * holds, or, in open mode and for the Scenario timeline, the core actor; an
+ * holds, or, in open mode and for the scene timeline, the core actor; an
  * AI agent's actor marked as such (`ai:<actor id>`), so the dispatch surface
  * can say an agent gave the order.
  */
@@ -134,7 +134,7 @@ const heldText = (viewer: FieldworkViewer): string => rolesText(viewer.roles)
  * not echoed. The refusal names, by label, the operator roles of the Run
  * that do command the unit, so the screen can add one.
  */
-export const unitAuthority = (catalog: Catalog, viewer: FieldworkViewer, declared: ReadonlyArray<ScenarioRole>, unit: UnitRecord): Refused | undefined => {
+export const unitAuthority = (catalog: Catalog, viewer: FieldworkViewer, declared: ReadonlyArray<SceneRole>, unit: UnitRecord): Refused | undefined => {
   if (!inPicture(catalog, viewer, unit)) return notInPicture()
   if (commandsUnit(catalog, viewer, unit)) return undefined
   const denied = `${heldText(viewer)} ${viewer.roles.length === 1 ? 'does' : 'do'} not command ${unit.label}`

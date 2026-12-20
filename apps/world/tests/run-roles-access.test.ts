@@ -34,8 +34,8 @@ const setup = async (packs?: ReadonlyArray<WorldPack>): Promise<{ readonly works
   return { workspaces, workspaceId }
 }
 
-const createRun = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, scenarioId: string): Promise<SimulationRunId> =>
-  await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId })).id)
+const createRun = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, preparedId: string): Promise<SimulationRunId> =>
+  await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId })).id)
 
 const call = async <T>(workspaces: WorldWorkspaceRuntimeRegistry, path: string, init?: RequestInit): Promise<{ readonly status: number; readonly body: T }> => {
   const request = new Request(`http://world.test${path}`, init)
@@ -57,7 +57,7 @@ const invoke = async <T = { error?: { code: string } }>(
     capabilityId,
     input: config.input ?? {},
     ...(config.run === undefined ? {} : { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: config.run } }),
-    ...(config.definition === undefined ? {} : { definition: { workspaceId, moduleId: 'world', type: 'world.scenario', ...config.definition } }),
+    ...(config.definition === undefined ? {} : { definition: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', ...config.definition } }),
     access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: config.actor, id: config.actor === 'ai' ? 'role-test-agent' : 'role-test-person' } }),
   }),
 })
@@ -79,10 +79,10 @@ describe('Role Runs through the Host broker', () => {
     // Prepared scenes are authoring material outside play: AI reads them and makes a scene of one.
     const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.find(definition => definition.ref.id === 'role-run')!
-    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
+    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.prepared-scene.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
     expect(read.status).toBe(200)
     expect(read.body.result.scene.arranged.roles).toEqual(roleScene.arranged.roles)
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(roleScene, { id: 'own-role-run', label: 'Role Run, revised' })) } })
+    const made = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(roleScene, { id: 'own-role-run', label: 'Role Run, revised' })) } })
     expect(made.status).toBe(201)
   })
 
@@ -121,14 +121,14 @@ describe('Role Runs through the Host broker', () => {
     expect(role.capabilityIds).toEqual(open.capabilityIds.filter(id => id !== 'world.simulation-run.inspect'))
   })
 
-  test('saving a role Scenario names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
+  test('saving a role scene names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
     const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'weather:role-run': weatherOverTheRun } }))
-    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { scene: withWeather } })
+    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'human', input: { scene: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_run_pack_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
     for (const { arranged, told } of [sceneWith(roleScene, { id: 'role-restricted' }), sceneWith(openScene, { id: 'open-restricted' })].map(givenSceneOf))
-      expect(await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
+      expect(await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
         .toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining('"agentRestrictions" is not a word here') } } })
   })
 })
@@ -170,7 +170,7 @@ describe('Role sets on the WebSocket', () => {
 
     const { socket, messages } = await openSocket(`${ws}?simulationRun=${run}&roles=dispatch`)
     const first = await nextOf(messages, 'realtime.ready', 0)
-    expect(first).toMatchObject({ epoch: 1, roleIds: ['dispatch'], compiledScenario: { id: 'role-run', roles: [...declaredRoles] } })
+    expect(first).toMatchObject({ epoch: 1, roleIds: ['dispatch'], compiledScene: { id: 'role-run', roles: [...declaredRoles] } })
     expect((first.snapshot as { objects: unknown[] }).objects).toHaveLength(4)
     const presence = async () => (await (await fetch(`${http}/simulation-runs/${run}/presence`)).json() as { roles: { holders: Record<string, number> } }).roles.holders
     expect(await presence()).toEqual({ dispatch: 1 })
@@ -200,9 +200,9 @@ describe('Role sets on the WebSocket', () => {
     socket.send(JSON.stringify({ type: 'role.set', roles: ['control', 'dispatch'] }))
     const second = await nextOf(messages, 'realtime.ready', mark)
     expect(performance.now() - switchedAt).toBeLessThan(500)
-    expect(second).toMatchObject({ epoch: 2, roleIds: ['dispatch', 'control'], compiledScenario: { id: 'role-run', roles: [...declaredRoles] } })
+    expect(second).toMatchObject({ epoch: 2, roleIds: ['dispatch', 'control'], compiledScene: { id: 'role-run', roles: [...declaredRoles] } })
     expect((second.snapshot as { objects: unknown[] }).objects).toHaveLength(4)
-    expect((second.compiledScenario as { initialObjects: unknown[] }).initialObjects).toHaveLength(4)
+    expect((second.compiledScene as { initialObjects: unknown[] }).initialObjects).toHaveLength(4)
     expect(await presence()).toEqual({ dispatch: 1, control: 1 })
 
     mark = messages.length
@@ -224,7 +224,7 @@ describe('Role sets on the WebSocket', () => {
     const run = await createRun(workspaces, workspaceId, 'open-run')
     const { socket, messages } = await openSocket(`${ws}?simulationRun=${run}`)
     const ready = await nextOf(messages, 'realtime.ready', 0)
-    expect(Object.keys(ready).sort()).toEqual(['clock', 'inputSession', 'scenarioId', 'simulationRunId', 'snapshotSeq', 'type', 'workspaceId'])
+    expect(Object.keys(ready).sort()).toEqual(['clock', 'inputSession', 'preparedId', 'simulationRunId', 'snapshotSeq', 'type', 'workspaceId'])
     expect(ready.inputSession).toMatch(/^realtime:/)
     let mark = messages.length
     const removed = await fetch(`${http}/simulation-runs/${run}/capabilities/world.object.delete/invoke`, {

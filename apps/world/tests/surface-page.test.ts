@@ -15,10 +15,10 @@ describe('the Run page as a screen\'s surface', () => {
     // The focus opening and the planning guide's own opening never run on a surface page.
     expect(route).toContain('const routeFocus = surfaceMode ? null : objectIdSchema.safeParse(')
     expect(route).toMatch(/if \(surfaceMode \|\| routeFocus !== null \|\| planningGuideOpened /)
-    // Neither the dock nor the scenario's guidance briefing is drawn.
+    // Neither the dock nor the scene's guidance briefing is drawn.
     expect(markup).toMatch(/\{#if !surfaceMode\}\s*<RunViewControls\b/)
     expect(route).toContain('const mapGuidanceVisible = $derived(!surfaceMode && guidanceOverlayVisible')
-    expect(markup).toMatch(/\{#if mapGuidanceVisible && scenarioState\?\.guidance\}\s*\{#key scenarioState\.guidance\.id\}\s*<ScenarioGuidance\b/)
+    expect(markup).toMatch(/\{#if mapGuidanceVisible && sceneState\?\.guidance\}\s*\{#key sceneState\.guidance\.id\}\s*<SceneGuidance\b/)
   })
 
   test('a surface page neither reads nor writes the stored Run view preferences', () => {
@@ -48,7 +48,7 @@ describe('the Run page as a screen\'s surface', () => {
     expect(route).toContain('const startupAwaitsMap = $derived(mapVisible && (!surfaceMode || mapSurface))')
     expect(route).toContain('const awaitedStartupSteps = $derived(startupStepsAwaited(startupSteps, { map: !surfaceMode || mapSurface }))')
     // Readiness and the step before it wait for the map only where startup awaits it; no bare wait is left in either.
-    const completion = route.slice(route.indexOf('const completeReadyWhenReady'), route.indexOf('const loadSurfaceForScenario'))
+    const completion = route.slice(route.indexOf('const completeReadyWhenReady'), route.indexOf('const loadSurfaceForScene'))
     expect(completion.match(/startupAwaitsMap && !mapReady/g)).toHaveLength(3)
     expect(completion).not.toContain('mapVisible')
     expect(completion).toContain("startupSteps.find(step => step.id === 'objects')?.status !== 'done' || startupHasFailed(awaitedStartupSteps)")
@@ -179,7 +179,7 @@ describe('the Run page as a screen\'s surface', () => {
     expect(route.match(/await import\('\.\.\/OperationalMap\.svelte'\)/g)).toHaveLength(1)
     expect(route.match(/await loadOperationalMap\(\)/g)).toHaveLength(2)
     expect(route).toMatch(/const preloadOperationalMapModule = \(\): void => \{\s*if \(!surfaceWantsMap \|\| OperationalMap \|\| operationalMapLoadPromise\) return/)
-    const load = route.slice(route.indexOf('const loadSurfaceForScenario'), route.indexOf('const closeStartupModal'))
-    expect(load).toMatch(/if \(scenario\.view\.map && surfaceWantsMap\) \{[\s\S]*await loadOperationalMap\(\)[\s\S]*\}\s*OperationalMap = null\s*mapReady = false\s*completeStep\('map'\)/)
+    const load = route.slice(route.indexOf('const loadSurfaceForScene'), route.indexOf('const closeStartupModal'))
+    expect(load).toMatch(/if \(compiled\.view\.map && surfaceWantsMap\) \{[\s\S]*await loadOperationalMap\(\)[\s\S]*\}\s*OperationalMap = null\s*mapReady = false\s*completeStep\('map'\)/)
   })
 })

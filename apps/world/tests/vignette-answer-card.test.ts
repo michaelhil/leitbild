@@ -8,7 +8,7 @@ import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { alertItem, CARD_ALERTS, withinWords } from '../src/features/displays/compose/card.ts'
@@ -21,7 +21,7 @@ import { answerNotices, resetSeen } from '../src/ui/embed/vignette/answer-notice
 import { underTitle } from '../src/ui/embed/vignette/format.ts'
 import { ownLabel } from '../src/ui/embed/vignette/value-rows.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenes/definitions.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -49,9 +49,9 @@ beforeAll(async () => {
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-offsite-power-restoration' })
+  runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
   await runtime.setClock({ paused: true })
   start = Date.parse(runtime.snapshot().clock!.currentTime)
   await play(300)
@@ -188,7 +188,7 @@ describe('an answer\'s view (W7.3, W7.4, W8.2)', () => {
     expect(resetSeen(at('04:05:00'), undefined, at('04:00:30'))).toBe(true)
     expect(resetSeen(at('04:05:00'), at('04:09:00'), at('04:06:00'))).toBe(true)
     expect(resetSeen(at('04:05:00'), undefined, { at: '2026-07-12T04:00:00.000Z', clock: 'wall' })).toBe(false)
-    // The Run reset: its first sample stands at the scenario's start, behind the answer composed five minutes in.
+    // The Run reset: its first sample stands at the scene's start, behind the answer composed five minutes in.
     const { state } = await compose(e0)
     runtime = await registry.reset(runtime.id)
     const sample = await sampleVignette(await runNow(), state)

@@ -1,8 +1,8 @@
 <script lang="ts">
   // "Try a demo" (plan v2 §5.3): the Modules' featured demos as a carousel,
   // and Start demo's staged launch, which replaces only the slide's text
-  // column. A quiet header button switches the same modal to More scenarios,
-  // the scenarios the Modules list beside their demos, which start through
+  // column. A quiet header button switches the same modal to More scenes,
+  // the scenes the Modules list beside their demos, which start through
   // the same launch flow. The flow, its texts and its error paths live in
   // demo-launch.ts; the view switch and the anchored top in demos-view.ts.
   import { tick } from 'svelte'
@@ -15,9 +15,9 @@
     VERY_SLOW_TEXT, watchSlowLaunch, type DemoLauncher, type DemoLaunchError, type DemoLaunchRequest, type Launchable, type LaunchNoun,
     type LaunchStepView,
   } from './demo-launch.ts'
-  import { DEMOS_TITLE, demosModalTop, MORE_SCENARIOS_TITLE, showDemos, showScenarios, type DemosView } from './demos-view.ts'
+  import { DEMOS_TITLE, demosModalTop, MORE_SCENES_TITLE, showDemos, showScenes, type DemosView } from './demos-view.ts'
   import {
-    catalogueView, deepLinkedDemo, demoTagIcon, listedView, NO_SCENARIOS_TEXT, readFeaturedCatalogue,
+    catalogueView, deepLinkedDemo, demoTagIcon, listedView, NO_SCENES_TEXT, readFeaturedCatalogue,
   } from './featured-catalogue.ts'
   import { errorDiagnostic, plainErrorText } from './error-text.ts'
   import { workspacePath } from './launch-destination.ts'
@@ -44,7 +44,7 @@
     open: boolean
     /** `?demos=<key>`: open at that demo (an unknown key opens the first, with a notice). */
     demo?: string | null
-    /** `?scenarios` opens the More scenarios list. */
+    /** `?scenes` opens the More scenes list. */
     view?: DemosView
     launcher: DemoLauncher
     /** The remembered Workspace, already checked to exist. */
@@ -63,10 +63,10 @@
   type Load = { readonly kind: 'loading' } | { readonly kind: 'failed'; readonly text: string }
     | {
       readonly kind: 'ready'; readonly demos: ReadonlyArray<ModuleFeaturedDefinition>; readonly empty: string | null
-      readonly scenarios: ReadonlyArray<ModuleListedDefinition>; readonly scenariosEmpty: string | null
+      readonly scenes: ReadonlyArray<ModuleListedDefinition>; readonly scenesEmpty: string | null
     }
   interface Launch {
-    /** A demo from the carousel, or a scenario from the More scenarios list. */
+    /** A demo from the carousel, or a scene from the More scenes list. */
     noun: LaunchNoun
     /** The slide, or the list row. */
     index: number
@@ -105,16 +105,16 @@
   let modal = $state<{ focusTitle(): void; element(): HTMLDialogElement | null } | null>(null)
   let body = $state<HTMLElement | null>(null)
   let demosPane = $state<HTMLElement | null>(null)
-  let scenariosPane = $state<HTMLElement | null>(null)
+  let scenesPane = $state<HTMLElement | null>(null)
   /** Once the list has shown, the modal's top edge stays where the demos view is centred. */
   let anchorTop = $state<number | null>(null)
-  /** The list's height when a scenario started, so its progress does not shrink the modal. */
+  /** The list's height when a scene started, so its progress does not shrink the modal. */
   let launchMinHeight = $state<number | null>(null)
   const webgl = supportsWebgl2()
   const uid = `demos-${Math.random().toString(36).slice(2, 8)}`
 
   const demos = $derived(load.kind === 'ready' ? load.demos : [])
-  const scenarios = $derived(load.kind === 'ready' ? load.scenarios : [])
+  const scenes = $derived(load.kind === 'ready' ? load.scenes : [])
   const destination = $derived(forceNew ? null : remembered)
 
   // The demos view's height measures the same whether it shows or is parked behind the list.
@@ -132,7 +132,7 @@
 
   const switchView = async (next: DemosView): Promise<void> => {
     const busy = launcher.busy() || launch !== null
-    const route = next === 'scenarios' ? showScenarios({ busy, carousel }) : showDemos({ busy, carousel, demos })
+    const route = next === 'scenes' ? showScenes({ busy, carousel }) : showDemos({ busy, carousel, demos })
     if (route === null || next === view) return
     anchor()
     view = next
@@ -149,9 +149,9 @@
       const listed = listedView(catalogue)
       initial = deepLinkedDemo(shown.demos, demo)
       active = initial.index
-      load = { kind: 'ready', ...shown, scenarios: listed.scenarios, scenariosEmpty: listed.empty }
+      load = { kind: 'ready', ...shown, scenes: listed.scenes, scenesEmpty: listed.empty }
       // A list opened by deep link anchors once the parked demos view has laid out.
-      if (view === 'scenarios') {
+      if (view === 'scenes') {
         await tick()
         anchor()
       }
@@ -192,7 +192,7 @@
     if (launcher.busy()) return
     carousel?.stop()
     const { noun, index } = at
-    if (noun === 'scenario' && launch === null) launchMinHeight = scenariosPane?.offsetHeight ?? null
+    if (noun === 'scene' && launch === null) launchMinHeight = scenesPane?.offsetHeight ?? null
     launch = {
       noun, index, title: featured.title, request, workspace: target,
       steps: initialLaunchSteps(target, featured.title),
@@ -220,7 +220,7 @@
       location.assign(result.destination)
     } catch (error) {
       if (!isDemoLaunchError(error)) throw error
-      console.error(noun === 'demo' ? 'Demo launch failed' : 'Scenario launch failed', error.kind, errorDiagnostic(error.cause ?? error))
+      console.error(noun === 'demo' ? 'Demo launch failed' : 'Scene launch failed', error.kind, errorDiagnostic(error.cause ?? error))
       if (error.kind === 'aborted') {
         onstopped?.(stoppedText(error, noun))
         return
@@ -238,8 +238,8 @@
   const startActive = (featured: ModuleFeaturedDefinition, index: number): void => {
     void start(featured, { noun: 'demo', index }, { demo: demoKey(featured.definition), forceNewWorkspace: forceNew }, destination)
   }
-  const startScenario = (listed: ModuleListedDefinition, index: number): void => {
-    void start(listed, { noun: 'scenario', index }, { demo: demoKey(listed.definition), forceNewWorkspace: forceNew }, destination)
+  const startScene = (listed: ModuleListedDefinition, index: number): void => {
+    void start(listed, { noun: 'scene', index }, { demo: demoKey(listed.definition), forceNewWorkspace: forceNew }, destination)
   }
 
   const tryAgain = (featured: Launchable): void => {
@@ -272,7 +272,7 @@
     launch = null
     launchMinHeight = null
     await tick()
-    const target = from?.noun === 'scenario' ? `[data-scenario-start="${from.index}"]` : '.start'
+    const target = from?.noun === 'scene' ? `[data-scene-start="${from.index}"]` : '.start'
     document.querySelector<HTMLElement>(`.lb-modal[open] ${target}`)?.focus()
   }
 
@@ -389,36 +389,36 @@
 {/snippet}
 
 {#snippet headerSwitch()}
-  {#if view === 'scenarios'}
+  {#if view === 'scenes'}
     <button class="switch" type="button" aria-label="Back to demos" aria-controls={`${uid}-body`}
       aria-disabled={launch ? 'true' : undefined} onclick={() => void switchView('demos')}><Icon name="left" size={18} />Demos</button>
-  {:else if load.kind === 'ready' && scenarios.length > 0}
+  {:else if load.kind === 'ready' && scenes.length > 0}
     <button class="switch" type="button" aria-controls={`${uid}-body`} aria-disabled={launch ? 'true' : undefined}
-      onclick={() => void switchView('scenarios')}><Icon name="list" size={18} /><span class="long">More scenarios</span><span class="short" aria-hidden="true">Scenarios</span></button>
+      onclick={() => void switchView('scenes')}><Icon name="list" size={18} /><span class="long">More scenes</span><span class="short" aria-hidden="true">Scenes</span></button>
   {/if}
 {/snippet}
 
-{#snippet scenarioList()}
+{#snippet sceneList()}
   {#if load.kind === 'loading'}
-    <p class="state">Loading scenarios…</p>
+    <p class="state">Loading scenes…</p>
   {:else if load.kind === 'failed'}
     <div class="state"><p role="alert">{load.text}</p><button class="lb-btn" type="button" onclick={() => void fetchCatalogue()}>Try again</button></div>
-  {:else if load.scenariosEmpty === NO_SCENARIOS_TEXT}
-    <div class="state"><p>{load.scenariosEmpty}</p><button class="lb-btn" type="button" onclick={() => void switchView('demos')}>Back to demos</button></div>
-  {:else if load.scenariosEmpty}
-    <div class="state"><p role="alert">{load.scenariosEmpty}</p><button class="lb-btn" type="button" onclick={() => void fetchCatalogue()}>Try again</button></div>
-  {:else if launch && launch.noun === 'scenario'}
-    {@const listed = scenarios[launch.index]}
-    <div class="scenario-launch" style:min-height={launchMinHeight === null ? null : `${launchMinHeight}px`}>
+  {:else if load.scenesEmpty === NO_SCENES_TEXT}
+    <div class="state"><p>{load.scenesEmpty}</p><button class="lb-btn" type="button" onclick={() => void switchView('demos')}>Back to demos</button></div>
+  {:else if load.scenesEmpty}
+    <div class="state"><p role="alert">{load.scenesEmpty}</p><button class="lb-btn" type="button" onclick={() => void fetchCatalogue()}>Try again</button></div>
+  {:else if launch && launch.noun === 'scene'}
+    {@const listed = scenes[launch.index]}
+    <div class="scene-launch" style:min-height={launchMinHeight === null ? null : `${launchMinHeight}px`}>
       {#if listed}{@render launchPanel(listed, launch)}{/if}
     </div>
   {:else}
     <div class="intro">
-      <p>Scenarios without a guided tour.</p>
+      <p>Scenes without a guided tour.</p>
       <p>{@render destinationLine()}</p>
     </div>
-    <ul class="rows" aria-label={MORE_SCENARIOS_TITLE}>
-      {#each scenarios as listed, index (demoKey(listed.definition))}
+    <ul class="rows" aria-label={MORE_SCENES_TITLE}>
+      {#each scenes as listed, index (demoKey(listed.definition))}
         <li class="row">
           <div class="row-main">
             <div class="row-head">
@@ -429,12 +429,12 @@
             </div>
             <p class="row-summary">{listed.summary}</p>
           </div>
-          <button class="lb-btn row-start" type="button" data-scenario-start={index} disabled={!webgl || launch !== null}
-            onclick={() => startScenario(listed, index)}><Icon name="play" size={14} />Start<span class="visually-hidden">{` ${listed.title}`}</span></button>
+          <button class="lb-btn row-start" type="button" data-scene-start={index} disabled={!webgl || launch !== null}
+            onclick={() => startScene(listed, index)}><Icon name="play" size={14} />Start<span class="visually-hidden">{` ${listed.title}`}</span></button>
         </li>
       {/each}
     </ul>
-    <p class="list-note">Every scenario, including ones you build, is on a Workspace's page{#if remembered}: <a href={workspacePath(remembered.id)}>Open {workspaceLabel(remembered)}</a>{/if}.</p>
+    <p class="list-note">Every scene, including ones you build, is on a Workspace's page{#if remembered}: <a href={workspacePath(remembered.id)}>Open {workspaceLabel(remembered)}</a>{/if}.</p>
   {/if}
 {/snippet}
 
@@ -450,7 +450,7 @@
 {/snippet}
 
 <div class="anchor" style:--demos-top={anchorTop === null ? null : `${anchorTop}px`}>
-<Modal bind:this={modal} bind:open title={view === 'scenarios' ? MORE_SCENARIOS_TITLE : DEMOS_TITLE} eyebrow="Demos" width="1160px" height="content"
+<Modal bind:this={modal} bind:open title={view === 'scenes' ? MORE_SCENES_TITLE : DEMOS_TITLE} eyebrow="Demos" width="1160px" height="content"
   class="demos-modal{anchorTop === null ? '' : ' anchored'}" headerExtra={headerSwitch}
   onclose={onModalClose} {fallbackFocus} footer={narrow && view === 'demos' && load.kind === 'ready' && demos.length > 0 ? phoneFooter : undefined}
 >
@@ -475,8 +475,8 @@
         {/key}
       {/if}
     </div>
-    {#if view === 'scenarios'}
-      <div class="scenarios-pane" bind:this={scenariosPane}>{@render scenarioList()}</div>
+    {#if view === 'scenes'}
+      <div class="scenes-pane" bind:this={scenesPane}>{@render sceneList()}</div>
     {/if}
   </div>
 </Modal>
@@ -498,8 +498,8 @@
   .switch:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
   .switch[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
 
-  /* More scenarios: compact rows, no images. */
-  .scenarios-pane { display: grid; gap: 14px; padding: 20px 28px 22px; }
+  /* More scenes: compact rows, no images. */
+  .scenes-pane { display: grid; gap: 14px; padding: 20px 28px 22px; }
   .intro { display: grid; gap: 2px; }
   .intro p { margin: 0; color: var(--lb-ink-2); font-size: .9375rem; line-height: 1.5; }
   .rows { margin: 0; padding: 0; list-style: none; border: 1px solid var(--lb-line); border-radius: var(--lb-r-lg); background: var(--lb-surface); }
@@ -514,7 +514,7 @@
   .list-note { margin: 0; color: var(--lb-ink-3); font-size: var(--lb-fs-small); }
   .list-note a { color: var(--lb-accent); font-weight: 600; }
   .list-note a:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
-  .scenario-launch { display: grid; align-content: start; }
+  .scene-launch { display: grid; align-content: start; }
 
   .state { display: grid; gap: 12px; justify-items: start; margin: 0; padding: 32px 28px; color: var(--lb-ink-2); }
   .state p { margin: 0; }
@@ -584,11 +584,11 @@
     .info { padding: 16px; }
     .start-row { display: none; }
     .phone-note { display: block; }
-    .scenarios-pane { padding: 16px; }
+    .scenes-pane { padding: 16px; }
     .row { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
     .row-start { justify-self: start; min-height: 44px; }
   }
-  /* iPhone SE / mini: "Scenarios", still named "More scenarios". */
+  /* iPhone SE / mini: "Scenes", still named "More scenes". */
   .short { display: none; }
   @media (max-width: 379px) {
     .long { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

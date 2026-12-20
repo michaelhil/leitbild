@@ -11,7 +11,7 @@ export const person: Actor = { id: 'actor:human:composer' as ActorId, label: 'Co
 
 export const fixtureComposeRun = async (scene?: StoredScene, seconds = 2) => {
   const registry = await createRoleRunRegistry(scene === undefined ? [] : [scene])
-  const runtime = await registry.create({ scenarioId: scene?.arranged.id ?? 'open-run' })
+  const runtime = await registry.create({ preparedId: scene?.arranged.id ?? 'open-run' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   /** The Run as this caller reads it; a test may stand in its objects, their state and the connections. */

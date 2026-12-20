@@ -11,7 +11,7 @@
     "grid": "30min",
     "currency": "NOK",
     "run": null,
-    "scenario": {
+    "prepared": {
       "id": "train-a-work-week",
       "title": "Train A work week (reference PWR, paused at full power)"
     }

@@ -1,5 +1,5 @@
 import { geoPointFromLonLat,type IsoTimestamp,type OperationalObject } from '../../core/model/index.ts'
-import type { PackSceneThing, PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackSceneSupport } from '../../core/packs/protocol.ts'
 import { createWeatherField,sampleWeather,setWeatherObjects } from './cell-field.ts'
 import {
   weatherItemSchema,
@@ -34,7 +34,7 @@ export const createWeatherObject = (item: WeatherItem, at: IsoTimestamp, config:
 const weatherItem = (thing: PackSceneThing): Record<string, unknown> =>
   ({ type: thing.as, ...(thing.as === 'weather_area' ? { center: thing.at } : { point: thing.at }), ...thing.inForce, id: thing.id, label: thing.label })
 
-export const weatherScenarioSupport: PackScenarioSupport = {
+export const weatherSceneSupport: PackSceneSupport = {
   validateInitialObjects: (objects, config, at) =>
     setWeatherObjects(createWeatherField(weatherPackConfigSchema.parse(config), at), objects),
   make: (thing, context) => ({

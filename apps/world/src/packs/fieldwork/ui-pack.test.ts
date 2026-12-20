@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { createActivePackViews } from '../../core/packs/active-views.ts'
 import { assertContributionDescriptor } from '../../core/packs/assembly.ts'
-import { builtinScene } from '../../scenarios/definitions.ts'
+import { builtinScene } from '../../scenes/definitions.ts'
 import { mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, surfacePanelPackId } from '../../ui/surface-panel-interaction.ts'
 import { borderDefinitions } from './fixtures/border-harness.ts'
 import { at, blue, config, cycles, place, red, stateWith, types } from './fixtures/combat-harness.ts'
@@ -115,7 +115,7 @@ describe('Fieldwork UI declarations', () => {
   })
 
   test('the descriptor declares every contribution the Pack makes, targeting and its wiki page included, so registering it is not refused', () => {
-    expect(fieldworkPackView.descriptor.contributions.map(contribution => contribution.kind).sort()).toEqual(['knowledge', 'presentation', 'runtime', 'scenario', 'targeting'])
+    expect(fieldworkPackView.descriptor.contributions.map(contribution => contribution.kind).sort()).toEqual(['knowledge', 'presentation', 'runtime', 'scene', 'targeting'])
     expect(() => assertContributionDescriptor(fieldworkPack)).not.toThrow()
   })
 

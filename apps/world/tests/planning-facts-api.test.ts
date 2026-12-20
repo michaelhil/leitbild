@@ -7,10 +7,10 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -22,7 +22,7 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     preparedScenes: [...builtinScenes, { arranged: { ...supplyRun.arranged, id: 'planning-facts-roles', roles: { control: { label: 'Controller', class: 'controller', sees: 'all' } } }, told: supplyRunTextsWithoutGuide }],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -59,7 +59,7 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   // The per-Pack planning reads and qualification are gone; the Pack projections stay World's own.
   expect(listed.map(capability => String(capability.id)).filter(id => id.includes('planning'))).toEqual(['world.simulation-run.planning-facts'])
 
-  const run = await registry.create({ scenarioId: 'supply-run' })
+  const run = await registry.create({ preparedId: 'supply-run' })
   const runResource = JSON.parse((await call(`/internal/workspaces/${workspaceId}/resources`)).text) as { resources: Array<{ ref: { type: string; id: string }; capabilityIds: string[] }> }
   expect(runResource.resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === run.id)!.capabilityIds).toContain('world.simulation-run.planning-facts')
   await registry.close(run.id)
@@ -95,7 +95,7 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   expect((await facts(run.id, { subjects, text: 'truck' })).status).toBe(400)
   expect((await invoke(run.id, 'world.fieldwork.planning-basis', { detail: 'index' })).status).toBe(404)
 
-  const roleRun = await registry.create({ scenarioId: 'planning-facts-roles' })
+  const roleRun = await registry.create({ preparedId: 'planning-facts-roles' })
   expect((await facts(roleRun.id, {})).status).toBe(403)
   expect((await facts(roleRun.id, {}, 'ai')).status).toBe(403)
 }, 120_000)

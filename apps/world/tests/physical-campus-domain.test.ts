@@ -4,10 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Link, Thing } from '@shared/components'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenes/definitions.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
@@ -18,7 +18,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
-import { expandPhysicalLayout, physicalLayoutPack, physicalLayoutScenarioItemSchema } from '../src/packs/physical-layout/pack.ts'
+import { expandPhysicalLayout, physicalLayoutPack, physicalLayoutSceneItemSchema } from '../src/packs/physical-layout/pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
@@ -44,9 +44,9 @@ const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRu
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source()], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
+    sceneRuntimeResolver: createSceneRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
-  try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
+  try { const run = await registry.create({ preparedId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
 const read = async (registry: SimulationRunRegistry, run: SimulationRunRuntime, layoutObjectId: string, expectedRevision: string) => {
@@ -57,7 +57,7 @@ const read = async (registry: SimulationRunRegistry, run: SimulationRunRuntime, 
 }
 
 describe('Full PWR and shared campus admission', () => {
-  test('the current bundled Scenario carries four reusable full units and one geographically separate shared site', async () => {
+  test('the current bundled scene carries four reusable full units and one geographically separate shared site', async () => {
     const compiled = await compile(source())
     expect(compiled.initialObjects.filter(object => object.packId === 'physical-layout')).toHaveLength(5)
     for (const unit of [1, 2, 3, 4]) {
@@ -98,7 +98,7 @@ describe('Full PWR and shared campus admission', () => {
     await expect(compileScene(source(), [processPlantPack, badGraph, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() })).rejects.toThrow('owner model mismatch')
   })
 
-  test('physical unit feeders require the actual role-qualified Scenario endpoint pairs', async () => {
+  test('physical unit feeders require the actual role-qualified scene endpoint pairs', async () => {
     const connections = source().arranged.connections!, [[one, first], [two, second], ...others] = Object.entries(connections) as [[string, Link], [string, Link], ...[string, Link][]]
     await expect(compile(sceneWith(source(), { connections: { ...connections, [one]: { ...first, b: second.b }, [two]: { ...second, b: first.b } } }))).rejects.toThrow('Physical layout connection mismatch')
     await expect(compile(sceneWith(source(), { connections: Object.fromEntries([[two, second], ...others]) }))).rejects.toThrow('Physical layout connection mismatch')
@@ -131,7 +131,7 @@ describe('Full PWR and shared campus admission', () => {
   test('shared source inherits the intersection of all members audiences and rejects disjoint pictures', async () => {
     const compiled = await compile(source())
     const objects = compiled.initialObjects.map(object => object.packId !== 'process-plant' ? object : { ...object, audience: ['blue'] })
-    const item = physicalLayoutScenarioItemSchema.parse({ type: 'site-layout', pack: 'physical-layout', id: 'layout:halden-campus', label: 'Campus', design: { id: 'pwr-campus' }, bearing: 0,
+    const item = physicalLayoutSceneItemSchema.parse({ type: 'site-layout', pack: 'physical-layout', id: 'layout:halden-campus', label: 'Campus', design: { id: 'pwr-campus' }, bearing: 0,
       members: { grid: 'grid:halden-four-unit', 'unit-1': 'plant:halden-1', 'unit-2': 'plant:halden-2', 'unit-3': 'plant:halden-3', 'unit-4': 'plant:halden-4' } })
     const expand = (picture: ReadonlyArray<OperationalObject>) => expandPhysicalLayout(item, {
       at: objects[0]!.timestamps.createdAt, objects: picture, objectById: id => picture.find(object => object.id === id), routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [],
@@ -165,18 +165,18 @@ describe('Real full-plant and shared-yard acquisition', () => {
   }), 120_000)
 
   test('restore retains canonical topology and layout pins, while a mismatched loaded connection picture is refused before observation', async () => withRun(async (registry, run) => {
-    const before = registry.loadedCompiledScenario(run.id).connections
+    const before = registry.loadedCompiledScene(run.id).connections
     const sourceBefore = canonicalPhysicalJson(objectFor(run.snapshot().objects, 'layout:halden-campus').packData)
     await registry.close(run.id)
     const restored = await registry.load(run.id)
     await restored.setClock({ paused: true })
-    expect(registry.loadedCompiledScenario(restored.id).connections).toEqual(before)
+    expect(registry.loadedCompiledScene(restored.id).connections).toEqual(before)
     expect(canonicalPhysicalJson(objectFor(restored.snapshot().objects, 'layout:halden-campus').packData)).toBe(sourceBefore)
     expect((await read(registry, restored, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)).status).toBe(200)
-    const originalScenario = registry.loadedCompiledScenario.bind(registry)
+    const originalScene = registry.loadedCompiledScene.bind(registry)
     const changed = before.map((connection, index) => ({ ...connection, network: { ...connection.network,
       portId: index === 0 ? before[1]!.network.portId : index === 1 ? before[0]!.network.portId : connection.network.portId } }))
-    const scenarioSpy = spyOn(registry, 'loadedCompiledScenario').mockImplementation(id => ({ ...originalScenario(id), connections: changed }))
+    const sceneSpy = spyOn(registry, 'loadedCompiledScene').mockImplementation(id => ({ ...originalScene(id), connections: changed }))
     const originalObservations = restored.observations.bind(restored)
     let reads = 0
     const observationSpy = spyOn(restored, 'observations').mockImplementation(actor => { const port = originalObservations(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
@@ -185,7 +185,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_connection_mismatch' } })
       expect(reads).toBe(0)
-    } finally { observationSpy.mockRestore(); scenarioSpy.mockRestore() }
+    } finally { observationSpy.mockRestore(); sceneSpy.mockRestore() }
   }), 120_000)
 
   test('full unit and Grid bindings read complete bounded owner samples, and internal core alarms locate at their housing', async () => withRun(async (registry, run) => {

@@ -19,9 +19,9 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-// A fault the scenario injects (a stuck relief valve's failure, a tube leak's
+// A fault the scene injects (a stuck relief valve's failure, a tube leak's
 // size) is the instructor's knob, never a reading: no person or AI agent
-// searches, reads, evaluates, records or is shown it, so a training scenario's
+// searches, reads, evaluates, records or is shown it, so a training scene's
 // fault shows only through what the Plant does. The instructor's action still
 // injects it. A boundary (the grid's frequency) stays a reading. So is the
 // model's truth about a fault (a leak's flow, a tube leak's flow: faultTruth),
@@ -45,7 +45,7 @@ const askOf = (system: ProcessPlantRuntimeInstance) => (capabilityId: string, in
   recordedSeriesIds: new Set(),
 })
 
-describe('a fault the scenario injects is no reading', () => {
+describe('a fault the scene injects is no reading', () => {
   test('the reference Plant has injected faults, published ones among them (leak areas, tube leaks), and boundaries beside them', () => {
     expect(faults.length).toBeGreaterThan(60)
     expect(faults.filter(binding => binding.published).map(binding => String(binding.path))).toContain('sgA.tubeLeakFraction')
@@ -60,7 +60,7 @@ describe('a fault the scenario injects is no reading', () => {
     for (const text of ['failure', 'failed position', 'leak', 'tube leak']) expect(found({ text }).filter(path => paths.has(path))).toEqual([])
     for (const binding of [faults.find(entry => String(entry.path) === 'pressurizer.reliefValveFailureActive')!, faults.find(entry => String(entry.path) === 'sgA.tubeLeakFraction')!]) {
       for (const capabilityId of ['world.process-plant.signals.resolve', 'world.process-plant.signals.read']) {
-        expect(() => ask(capabilityId, { plantId: PLANT_ID, signals: [{ path: binding.path }] })).toThrow(`${binding.path} is a fault the scenario injects, not a reading`)
+        expect(() => ask(capabilityId, { plantId: PLANT_ID, signals: [{ path: binding.path }] })).toThrow(`${binding.path} is a fault the scene injects, not a reading`)
       }
     }
     // A boundary stays a reading.
@@ -74,10 +74,10 @@ describe('a fault the scenario injects is no reading', () => {
     expect(variables.filter(entry => paths.has(entry.variable.path))).toEqual([])
     const all = ask('world.process-plant.variables.search', { plantId: PLANT_ID, limit: 500, text: 'failure' }) as { readonly variables: ReadonlyArray<{ readonly variable: { readonly path: string } }> }
     expect(all.variables.filter(entry => paths.has(entry.variable.path))).toEqual([])
-    expect(() => ask('world.process-plant.variables.read', { plantId: PLANT_ID, paths: ['pressurizer.reliefValveFailureActive'] })).toThrow('is a fault the scenario injects')
+    expect(() => ask('world.process-plant.variables.read', { plantId: PLANT_ID, paths: ['pressurizer.reliefValveFailureActive'] })).toThrow('is a fault the scene injects')
     const condition = { type: 'comparison', signal: { path: 'pressurizer.reliefValveFailureActive' }, operator: '==', value: true }
-    expect(() => ask('world.process-plant.conditions.evaluate', { plantId: PLANT_ID, condition })).toThrow('is a fault the scenario injects')
-    expect(() => ask('world.process-plant.conditions.evaluate', { plantId: PLANT_ID, condition: { type: 'all', conditions: [{ ...condition, signal: { path: 'pressurizer.levelPercent' }, operator: '>', value: 0 }, condition] } })).toThrow('is a fault the scenario injects')
+    expect(() => ask('world.process-plant.conditions.evaluate', { plantId: PLANT_ID, condition })).toThrow('is a fault the scene injects')
+    expect(() => ask('world.process-plant.conditions.evaluate', { plantId: PLANT_ID, condition: { type: 'all', conditions: [{ ...condition, signal: { path: 'pressurizer.levelPercent' }, operator: '>', value: 0 }, condition] } })).toThrow('is a fault the scene injects')
   })
 
   test('no observable declares one, though the Run records every variable; no recording profile records one; no I&C rule reads one', () => {

@@ -9,7 +9,7 @@ const compatible = definition.extend({ compatibleModelRefs: z.array(z.string()) 
 const output = z.object({
   models: z.array(definition.extend({ parameters: z.record(z.string(), z.unknown()) }).strict()),
   operatingPoints: z.array(compatible), automations: z.array(compatible),
-  application: z.literal('new-scenario-revision'), liveModelReplacement: z.literal(false),
+  application: z.literal('new-scene-revision'), liveModelReplacement: z.literal(false),
 }).strict()
 
 export const processPlantWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
@@ -22,6 +22,6 @@ export const processPlantWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapab
     return { models: catalog.models.filter(model => modelRef === undefined || model.id === modelRef),
       operatingPoints: catalog.operatingPoints.filter(point => modelRef === undefined || point.compatibleModelRefs.includes(modelRef)),
       automations: catalog.automations.filter(automation => modelRef === undefined || automation.compatibleModelRefs.includes(modelRef)),
-      application: 'new-scenario-revision', liveModelReplacement: false }
+      application: 'new-scene-revision', liveModelReplacement: false }
   },
 }]

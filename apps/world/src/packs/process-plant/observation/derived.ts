@@ -212,7 +212,7 @@ export const commandNotFollowed = (word: string): string => `CMD ${word}`
  * The command an item does not follow: it demands the other end, and has
  * stood longer than the equipment's declared travel and its margin since a
  * person or an AI agent issued it (or since an unknown time, as the I&C or a
- * scenario moved it); never where the model declares no travel time.
+ * scene moved it); never where the model declares no travel time.
  */
 const unfollowed = (system: ProcessPlantRuntimeInstance, state: ItemState, now: 'on' | 'off' | 'between'): string | undefined => {
   const { command, travel } = state.aspect
