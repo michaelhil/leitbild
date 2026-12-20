@@ -30,6 +30,7 @@ mkdirSync(join(T, "bin")); mkdirSync(releases, { recursive: true });
 run(["git", "clone", "-q", "-s", "-n", run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], REPO), repo], T);
 run(["git", "update-ref", "--no-deref", "HEAD", run(["git", "rev-parse", "HEAD"], REPO)]);
 run(["bash", "-c", `git ls-files -z -co --exclude-standard -- .gitignore package.json tools worlds packages shared server generator viewer simulations assets/library.toml assets/manikin/params | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\\0' "$f"; done | rsync -a --from0 --files-from=- ./ "${repo}/"`], REPO);
+mkdirSync(join(repo, "private")); writeFileSync(join(repo, "private", "stand-in.txt"), "a private file of the releaser\n");   // a release compares what it ships with private/ (ignored, as here)
 run(["ln", "-s", realpathSync(join(REPO, "node_modules")), join(T, "node_modules")]);   // beside the repository, where the search for a package ends: a link inside it would be a change
 const commit = (message: string) => { run(["git", "add", "-A"]); run(["git", "-c", "user.name=test", "-c", "user.email=test@localhost", "commit", "-q", "--allow-empty", "-m", message]); return run(["git", "rev-parse", "--short", "HEAD"]); };
 /** A receipt of `check --worlds` of the commit, as tools/check.ts leaves it. */

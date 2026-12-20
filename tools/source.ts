@@ -57,9 +57,9 @@ export function sourceTree(of: "commit" | "now", root = ROOT): string | null {
     return ask(p.top, ["write-tree"], { env })?.trim() || null;
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
-/** The program's work/ in the main checkout: what all worktrees share lies there and nowhere else (the maps, the live dist/). */
-export function mainWork(root = ROOT): string {
-  const p = placeOf(root), common = ask(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"])?.trim();
-  if (!p || !common) throw new Error("git does not say where the main checkout of " + root + " is");
-  return join(dirname(common), p.folder, "work");
+/** The program's folder in the main checkout: what all worktrees share lies there and nowhere else (work/: the maps, the live
+ *  dist/; private/: the photographs, the private word list). A program in no repository is its own main checkout. */
+export function mainCheckout(root = ROOT): string {
+  const p = placeOf(root), common = p && ask(root, ["rev-parse", "--path-format=absolute", "--git-common-dir"])?.trim();
+  return p && common ? join(dirname(common), p.folder) : root;
 }

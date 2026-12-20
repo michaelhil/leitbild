@@ -1,9 +1,10 @@
 // The names that must never appear in the repository or leave it (CLAUDE.md): the rig maker's and the customer's,
 // stored encoded so that this file does not contain them, plus one per line in private/banned-words.txt when that
-// file is on this machine. Used by `bun run check` (every file) and by `bun run rig` (a group name sent to a
+// file is on this machine: in the private/ of the main checkout, which every worktree shares (tools/source.ts). Used by `bun run check` (every file) and by `bun run rig` (a group name sent to a
 // remote server).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { mainCheckout } from "./source.ts";
 
 export const dec = (s: string) => Buffer.from(s, "base64").toString("utf8");
 /** the operator of the quarry that one scene shows ("the Halden quarry"), as two words or one, however they are joined: the first alone is an ordinary place name */
@@ -23,9 +24,14 @@ export function outsideLink(low: string, binary = false): string[] {
 }
 /** a word that contains a NEVER word harmlessly */
 export const ALLOWED = dec("YXJjaGl2ZQ==");
+/** Where the private word list of a program lies (it need not be there). */
+export const privateWordsFile = (root: string) => join(mainCheckout(root), "private", "banned-words.txt");
+const lists = new Map<string, string[]>();
+/** The words of the private list, lower-cased; none when there is no list. Read once per program. */
 export function extraWords(root: string): string[] {
-  const f = join(root, "private", "banned-words.txt");
-  return existsSync(f) ? readFileSync(f, "utf8").split("\n").map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#")) : [];
+  let words = lists.get(root);
+  if (!words) { const f = privateWordsFile(root); lists.set(root, words = existsSync(f) ? readFileSync(f, "utf8").split("\n").map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#")) : []); }
+  return words;
 }
 /** the banned words found in a text (lower-cased; the allowed word removed first) */
 export function bannedIn(text: string, root: string): string[] {

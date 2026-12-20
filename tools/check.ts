@@ -32,7 +32,7 @@
 // ships against: a release runs no check of its own.
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { availableParallelism, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -47,7 +47,7 @@ import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from 
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
-import { sourceTree, uncommitted } from "./source.ts";
+import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -211,7 +211,7 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
 // server/room-library.ts or serve the room (jobs, simulations, server, tools) or read one edition (shared); the others do not.
 if (!own) for (const [name, dir, what, estimate, editions] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, true],
-  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
+  ["tools", `tools/gate.test.ts tools/source.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; what the program is made of and where its main checkout is; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
@@ -260,10 +260,12 @@ let distBuilt = false;
 // Two rows: the files of the repository at once (dist/ left out), and dist/ once the run has built it (a run without dist scans the
 // dist/ it finds, as before). The same scan, file for file.
 const bannedWords = async (inDist: boolean) => {
-  // The words are stored encoded so that this file does not contain them. More can be added, one per
-  // line, in private/banned-words.txt.
-  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
-  const extra = extraWords(ROOT);
+  // The words are stored encoded so that this file does not contain them. More can be added, one per line, in private/banned-words.txt
+  // of the main checkout. What is scanned is what the program is made of (tools/source.ts): here the whole repository; in one shared
+  // with other programs, this program's folder, the packages it uses and the files that decide the install.
+  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink, privateWordsFile } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
+  const extra = extraWords(ROOT), listed = privateWordsFile(ROOT), place = placeOf(), top = place?.top ?? ROOT;
+  const ofIt = place?.folder ? place.files.map((f) => join(top, f)) : [ROOT];
   const skip = new Set(["private", "work", "node_modules", ".git", ".venv", ".claude"]);
   // .claude/ holds committed agents and Skills, and also a person's own settings and worktrees: only what git would commit is scanned
   const committed = spawnSync("git", ["-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", ".claude"], { encoding: "utf8" }), agentFiles = (committed.status === 0 ? committed.stdout : "").split("\n").filter(Boolean);
@@ -271,7 +273,7 @@ const bannedWords = async (inDist: boolean) => {
   const allowed = ALLOWED;
   const walk = (dir: string, names = readdirSync(dir).filter((f) => !skip.has(f) && !(dir === ROOT && f === "dist" && !inDist))) => {
     for (const name of names) {
-      const p = join(dir, name), rel = relative(ROOT, p), f = rel.split("/").at(-1)!;
+      const p = join(dir, name), rel = relative(p.startsWith(ROOT + "/") ? ROOT : top, p), f = rel.split("/").at(-1)!;
       if (!existsSync(p)) continue;   // deleted and not committed yet
       const st = statSync(p);
       // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
@@ -291,7 +293,12 @@ const bannedWords = async (inDist: boolean) => {
       else if (st.size < 30_000_000) { files++; scan(readFileSync(p).toString("latin1"), rel, binary); }
     }
   };
-  if (!inDist) { walk(ROOT); walk(ROOT, agentFiles); report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/), none found`, hits); }
+  if (!inDist) {
+    for (const p of ofIt) existsSync(p) && statSync(p).isDirectory() ? walk(p) : walk(dirname(p), [basename(p)]);
+    walk(ROOT, agentFiles);
+    const words = extra.length ? `with the ${extra.length} word(s) of ${relative(top, listed)}` : `without a private word list (none at ${listed})`;
+    report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/) ${words}, none found`, hits);
+  }
   else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
   else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }
 };

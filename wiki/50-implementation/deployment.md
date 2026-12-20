@@ -77,7 +77,10 @@ carries `noindex`, so search engines are asked not to list it.
 
 Never in the distribution: anything under `private/` (photo originals, solved cameras, unmasked renders)
 or `work/`. `bun run dist` compares every file it writes with every file under `private/` by size and
-hash and fails on a match; `bun run check` scans every file outside `private/` and `work/` for banned
+hash and fails on a match. That is the `private/` of the main checkout, which every worktree shares (`tools/source.ts`): a worktree
+has none of its own. Where there is no `private/` at all (a fresh clone, such as GitHub's check), its line says "no private/ found,
+nothing compared" (until 20 December 2026 a worktree reported "0 private files compared" as a comparison). `bun run deploy` makes the
+same comparison of what it ships just before the upload, and refuses without a `private/`: a release runs on this Mac. `bun run check` scans every file outside `private/` and `work/` for banned
 names. The photo comparisons in the wiki are made from the masked copies only (next section).
 
 ## Images for the wiki

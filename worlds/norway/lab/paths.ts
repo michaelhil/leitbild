@@ -1,13 +1,13 @@
 // The drive lab's one file of paths: where things lie on this Mac. Every script of worlds/norway/lab reads them from here.
 // The worktree is found from this file's own place and the main checkout from git (the maps lie in its work/, which no worktree has),
 // so no path of a worktree is written anywhere. SYNERGON_NORWAY_WORK says where the Norway work folder lies when it is elsewhere.
-import { dirname, join } from "node:path"; import { mainWork } from "../../../tools/source.ts";
+import { dirname, join } from "node:path"; import { mainCheckout } from "../../../tools/source.ts";
 /** This worktree. */
 export const ROOT = join(import.meta.dir, "../../..");
 /** The folder of the page's own files (worlds/norway). */
 export const WORLD = join(ROOT, "worlds/norway");
 /** The Norway work folder: the maps and the height tiles lie in it, and are read where they lie (never copied). */
-export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(mainWork(ROOT), "anywhere-norway");
+export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(mainCheckout(ROOT), "work", "anywhere-norway");
 /** The maps the lab serves by name: the national map and the nine-place map (the same form, 146 MB), each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
 export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts") };
 /** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the page that wants no network. Near ground is then 9 m cells. */

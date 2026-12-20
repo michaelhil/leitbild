@@ -18,6 +18,7 @@ import { whenGone } from "./lifeline.ts";
 import { buildWiki, lintWiki } from "./wiki.ts";
 import { buildRoomRelease, verifyDisposableRoom } from "./room-dist.ts";
 import { buildNorway } from "../worlds/norway/release.ts";
+import { mainCheckout } from "./source.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
 import { SCENE } from "../shared/components/src/scene.ts";
@@ -143,6 +144,15 @@ async function waitEvent(res: Response, name: string, ms: number): Promise<{ see
 
 const listFiles = (dir: string) => { const files: string[] = []; const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } }; if (existsSync(dir)) walk(dir); return files; };
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+/** Nothing from private/ may be in a distribution: the files of the folder `dist` that are a byte-for-byte copy of a file under
+ *  `priv`, the private/ of the main checkout, which every worktree shares (tools/source.ts). A fresh clone (GitHub's check) has
+ *  none: then nothing is compared (`missing`), which the build says, and a release refuses (tools/deploy.ts). */
+export function privateCopies(dist: string, priv = join(mainCheckout(), "private")): { missing: string } | { copies: string[]; compared: number } {
+  const bySize = new Map<number, string[]>(), own = listFiles(priv);
+  if (!own.length) return { missing: `no private/ found at ${priv}, nothing compared` };
+  for (const f of own) { const n = statSync(f).size; bySize.set(n, [...(bySize.get(n) ?? []), f]); }
+  return { copies: listFiles(dist).filter((f) => (bySize.get(statSync(f).size) ?? []).some((p) => sha(p) === sha(f))), compared: own.length };
+}
 
 if (import.meta.main) {
   const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -194,13 +204,12 @@ if (import.meta.main) {
     if (wiki.problems.length > 8) console.warn(`  … and ${wiki.problems.length - 8} more ('bun run wiki lint' lists every finding with its line)`);
   } else console.log(`wiki: every link and image of the site resolves; wiki lint: ${lint.summary}`);
 
-  // nothing from private/ may be in the distribution: no file of dist/ is a byte-for-byte copy of a file under private/
+  // nothing from private/ may be in the distribution
   {
-    const bySize = new Map<number, string[]>();
-    for (const f of listFiles(join(ROOT, "private"))) { const n = statSync(f).size; bySize.set(n, [...(bySize.get(n) ?? []), f]); }
-    const copies = files.filter((f) => (bySize.get(statSync(f).size) ?? []).some((p) => sha(p) === sha(f)));
-    if (copies.length) fail(`file(s) identical to a file under private/: ${copies.map((f) => f.slice(out.length + 1)).join(", ")}`);
-    else console.log(`private check: no file of the distribution is a copy of a file under private/ (${[...bySize.values()].flat().length} private files compared by size and hash)`);
+    const r = privateCopies(out);
+    if ("missing" in r) console.log("private check: " + r.missing);
+    else if (r.copies.length) fail(`file(s) identical to a file under private/: ${r.copies.map((f) => f.slice(out.length + 1)).join(", ")}`);
+    else console.log(`private check: no file of the distribution is a copy of a file under private/ (${r.compared} private files compared by size and hash)`);
   }
 
   if (!args.includes("--no-verify")) {

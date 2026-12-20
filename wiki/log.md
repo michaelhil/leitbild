@@ -4057,3 +4057,10 @@ The first steps of the move into one repository with Leitbild (the owner: one ho
 - **Synergon's copy of the component library is Leitbild's 273282933.** Besides the person, a part's name no longer takes a colon; no name Synergon makes has one.
 - **The release programs ask git where the program lies** (`tools/source.ts`, new): its revision, "nothing is uncommitted", the files a check's receipt names, the kept copy of the live site and the Norway maps. Here the answers are the same as before; in a
   repository shared with Leitbild they are about Synergon's own folder, the packages it uses and the files that decide the install, so a change to Leitbild says nothing about Synergon. Tried on made-up repositories of both kinds (`tools/source.test.ts`).
+
+## 2026-12-20 · The private check and the name scan read the real `private/` (branch `one-home-ready`, not released)
+
+Found while making Synergon ready for one home with Leitbild: a worktree has no `private/` of its own, the main checkout has it.
+- **The private check** (`bun run dist`: no file of the site may be a copy of a private one) compared nothing in a worktree and passed. It now compares with the main checkout's `private/`; where there is none at all (a fresh clone, such as GitHub's check) its line says so. `bun run deploy` makes the same comparison of what it ships, and refuses without a `private/`. A whole check run in a worktree, as the release trains' are, compared nothing; nothing says that a private file was in a released site.
+- **The name scan** reads the private word list from the main checkout too, and its row says how many words it used. There is no such list on this Mac today, so nothing it finds changes. In a repository shared with Leitbild it scans what Synergon is made of, the shared library included, as the receipt does.
+- **`tools/source.test.ts`** was in no row of the check; it is now in the row of the tools.

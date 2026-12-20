@@ -75,7 +75,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
-import { mainWork, sourceTree, uncommitted } from "./source.ts";
+import { privateCopies } from "./dist.ts";
+import { mainCheckout, sourceTree, uncommitted } from "./source.ts";
 import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
 import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
@@ -125,7 +126,7 @@ export function loadConfig(): Config {
 /** Where the dist/ of the live whole release is kept on this Mac, with its deploy receipt: one place for all worktrees, in the main checkout's
  *  work/. Of another server (--config) beside its settings file, so that no test touches the real one. */
 export const keptDist = () => configArg ? join(dirname(resolve(ROOT, configArg)), "live-dist")
-  : join(mainWork(), "live-dist");
+  : join(mainCheckout(), "work", "live-dist");
 /** A copy of a distribution that shares its blocks on the disk (APFS), so that it takes no space. */
 function cloneDist(from: string, to: string) { rmSync(to, { recursive: true, force: true }); mkdirSync(dirname(to), { recursive: true }); return spawnSync("cp", ["-cR", from, to], { stdio: "inherit" }).status === 0; }
 
@@ -463,6 +464,11 @@ export async function doDeploy(cfg: Config) {
     heading("prepared: the receipt of the check of this commit");
     checked = requireReceipt();
   } else checked = await prepare();
+  // nothing from private/ in what ships (tools/dist.ts privateCopies). A release runs on this Mac, where private/ is: without one, it refuses.
+  const kept = privateCopies(DIST);
+  if ("missing" in kept) stop(`refusing to deploy: ${kept.missing}; a release compares what it ships with private/, so it runs where private/ is`);
+  if (kept.copies.length) stop(`refusing to deploy: file(s) identical to a file under private/: ${kept.copies.map((f) => relative(DIST, f)).join(", ")}`);
+  say(`  private check: no file that ships is a copy of one of the ${kept.compared} private files`);
   await publish(cfg, checked);
 }
 /** The whole check that this release stands on (tools/gate.ts receiptRefusal): a clean commit whose exact tree it passed, every
