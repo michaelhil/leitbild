@@ -1,7 +1,7 @@
 // Who can see and reach work through an opening or in the open (shared/reach.ts): against numbers worked out by hand, the platform's own standing
 // people, and the pump's description file.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ManifestWork } from "./manifest.ts";
 import { answer, BODIES, count, inSight, longest, place, scan, shoulders, short, stretches, string, usable } from "./reach.ts";
@@ -83,7 +83,9 @@ test("the two people are the platform's own standing figures", () => {
   }
 });
 
-const file = join(ROOT, "assets/reactor-coolant-pump/build/reactor-coolant-pump.manifest.json");
+// of the run's own editions (tools/check.ts), so that no check leaves this out; by hand, of the asset's build if there is one
+const editions = process.env.SYNERGON_EDITIONS, pump = editions && readdirSync(editions).find((e) => e.startsWith("reactor-coolant-pump@"));
+const file = join(pump ? join(editions, pump) : join(ROOT, "assets/reactor-coolant-pump/build"), "reactor-coolant-pump.manifest.json");
 test.skipIf(!existsSync(file))("the pump's seals: what the model says about them", () => {
   const work = JSON.parse(readFileSync(file, "utf8")).work as Through[], first = work.find((w) => w.id === "first-seal-bolts")!, upper = work.find((w) => w.id === "upper-seal-bolts")!;
   // eyes below the lower edge or above the upper one see nothing

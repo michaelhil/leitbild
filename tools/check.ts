@@ -199,9 +199,9 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
 // Rows run after the asset's own model checks wherever they are defined: these tests read the built asset (assets/<asset>/build/),
 // which a fresh checkout does not have (the first automatic deploy with them failed for that reason, 2026-11-24). Each with its
 // estimate in seconds (the receipt of 19 December 2026) and whether it reads the run's editions: true where its test files reach
-// server/room-library.ts or serve the room (jobs, simulations, server, tools); the others' import graphs do not (19 December 2026).
+// server/room-library.ts or serve the room (jobs, simulations, server, tools) or read one edition (shared); the others do not.
 if (!own) for (const [name, dir, what, estimate, editions] of [
-  ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, false],
+  ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, true],
   ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],

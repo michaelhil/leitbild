@@ -17,7 +17,7 @@ tags: [checks, quality, method, viewer]
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
 - **2026-12-20: side by side, stop at the first failure, check once.** The rows of a run go side by side in lanes; a run stops at its first failure (`--run-on` runs every row: a release train's check), and a release ships against its receipt without checking again ([the lanes and the stop](#side-by-side-and-the-stop-at-the-first-failure-2026-12-20)).
-- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (708 to 805 s, 12 to 13½ minutes, as measured on 19 and 20 December 2026; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
+- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (397 s, 6½ minutes, as measured on 20 December 2026 beside other work; 708 to 805 s while the rows ran one after another; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
 Ids `C-01 …` are stable; refer to them from other pages. Commands and options are in the
@@ -46,7 +46,7 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a whole release, only for
   [the Norway page by itself](../50-implementation/deployment.md#the-norway-page-by-itself). It runs
   beside any other check (since 2026-12-20): it writes nothing that another one reads.
-- `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
+- `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, about 6½ minutes (20 December 2026)
   ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
   partial run, like `--worlds`.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet; from `dist/` with that release's own server and files round it (20 December 2026), built alone with this worktree's vehicle. Without a
@@ -81,7 +81,7 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
 |---|---|---|
 | first | 1, nothing beside it | the two rows that write in the working folder or read all of it: the generated files (C-135), the name scan (C-15) |
 | browser | 2 | every row that opens a page drawing in 3-D, the further assets among them: two is what the memory and the graphics of the Mac carry |
-| tests | 2 | the rest; each unit suite is spread over three processes by Bun (`bun test --parallel=3`, every file in a global object of its own), and the editions are built four at a time (`tools/edition.ts`) |
+| tests | 2 | the rest; each unit suite is spread over three processes by Bun (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without), and the editions are built four at a time (`tools/edition.ts`) |
 | alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the first asset's frame rate, and the frame rates again |
 
 - **Before the lanes** the asset's own model checks run (about 2 s; the suites and the browser checks read their build).
@@ -126,7 +126,9 @@ release. Measured on 19 December 2026, beside other work on the Mac: 708 s for a
 planted faults, each found: a broken wiki link 2 s from the start, a failing unit test of `shared` at 10 s, a type error at
 39 s). The server suite (217 s), the kit tests (94 s), the editions (89 s), the simulations (73 s) and the drive check on
 its one machine (71 s) are most of it. The first run in which all 24 passed (20 December 2026, commit d9f4211f, beside
-another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the editions 114 s, the simulations 99 s.
+another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the editions 114 s, the simulations 99 s. Side by side
+(20 December 2026, commit e3e07834, beside another session's job): **397 s**, the server suite 150 s, the kit tests 89 s, the drive check
+75 s, the editions 67 s.
 
 - **What it runs (24 rows):** the first asset's own model checks and its browser check (C-03 to C-20); the editions (C-129);
   the type check; every unit suite (kit tests, shared, tools, jobs, simulations, server, ground, Norway, viewer); the cheap
