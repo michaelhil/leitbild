@@ -12,7 +12,7 @@ export const engineeringOwnerOutputSchema = z.union([engineeringOwnerBasisSchema
 export const engineeringProjectionCapability = (id: string) => defineSimulationQueryCapability({
   id, title: 'Read engineering research basis',
   description: 'World-internal bounded shared research projection. The Pack owns quantity meaning and profile admission.',
-  readScope: 'object', audience: 'system',
+  audience: 'system',
   input: engineeringOwnerInputSchema, output: engineeringOwnerOutputSchema,
   inspectObjectIds: input => [objectIdSchema.parse(engineeringOwnerInputSchema.parse(input).subjectId)],
 })

@@ -30,6 +30,8 @@ const unavailable = (message: string): never => engineeringRefusal('engineering_
 
 export const createEngineeringService = ({ registry, root, storageBudget }: { registry: SimulationRunRegistry; root: string; storageBudget: StorageBudget }) => {
   const records = new Map<string, Record>()
+  /** Comparisons saved in a form this release does not read: each is refused, and its file stays as it is. */
+  const unreadable = new Set<string>()
   const expiredKeys = new Map<string, z.infer<typeof expiredKeySchema>>()
   const sourceGenerations = new Map<string, number>()
   const blockedSources = new Set<string>()
@@ -99,7 +101,13 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
         await rm(folder(id), { recursive: true, force: true })
         continue
       }
-      const record = recordSchema.parse(await file.json())
+      const saved = recordSchema.safeParse(await file.json())
+      if (!saved.success) {
+        unreadable.add(id)
+        console.error('A saved engineering comparison is not in the form this release reads', join(folder(id), 'record.json'))
+        continue
+      }
+      const record = saved.data
       if (record.receipt.source.workspaceId !== registry.workspaceId || record.receipt.jobId !== id) throw new Error('Engineering storage scope mismatch')
       if (!terminal(record.receipt.status)) {
         try { await output(record) } catch (error) { record.receipt.reason = `Interrupted output unavailable: ${String(error).slice(0, 500)}` }
@@ -131,6 +139,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
   }
   const get = async (id: SimulationRunId, jobId: string) => {
     await ready
+    if (unreadable.has(jobId)) return unavailable('This comparison was saved by another release and can no longer be read; compare again')
     const record = records.get(jobId)
     if (!record || String(record.receipt.source.id) !== String(id) || Date.parse(record.receipt.expiresAt) <= Date.now()) return unavailable('This comparison is unavailable or expired')
     await qualify(record)

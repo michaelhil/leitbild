@@ -1,8 +1,8 @@
-// The one wipe of the release that keeps scenes: World no longer reads the folders older releases kept
-// for each Workspace, its Simulation Runs (`world/simulation-runs/`) and its Scenario Library (`world/scenarios/`).
-// Nothing is converted. By default it only says what it would remove; `--apply` removes those two folders per
-// Workspace and nothing else. An assistant room scoped to one of those Runs stays, and points at nothing after it,
-// as after a Delete.
+// The one wipe of the release that keeps scenes: World no longer reads what older releases kept for each Workspace,
+// its Simulation Runs (`world/simulation-runs/`), its Scenario Library (`world/scenarios/`) and the engineering
+// comparisons saved from those Runs (`world/engineering/`). Nothing is converted. By default it only says what it
+// would remove; `--apply` removes those three folders per Workspace and nothing else. An assistant room scoped to one
+// of those Runs stays, and points at nothing after it, as after a Delete.
 //
 // Used once: it stays only until the owner's yes and its run on the server; then this script and its test are
 // deleted (commit "wipe done"). No tool is kept for a store that no longer exists.
@@ -16,6 +16,7 @@ export interface OldWorkspace {
   readonly workspaceId: string
   readonly runs: ReadonlyArray<string>
   readonly scenarios: ReadonlyArray<OldScenario>
+  readonly comparisons: ReadonlyArray<string>
   readonly bytes: number
   readonly folders: ReadonlyArray<string>
 }
@@ -52,7 +53,7 @@ export const oldWorkspaces = async (worldData: string): Promise<OldWorkspace[]> 
   const found: OldWorkspace[] = []
   for (const workspaceId of await folderNames(join(worldData, 'workspaces'))) {
     const root = join(worldData, 'workspaces', workspaceId, 'world')
-    const folders = [join(root, 'simulation-runs'), join(root, 'scenarios')]
+    const folders = [join(root, 'simulation-runs'), join(root, 'scenarios'), join(root, 'engineering')]
     const there: string[] = []
     for (const folder of folders) if (await exists(folder)) there.push(folder)
     if (there.length === 0) continue
@@ -62,6 +63,7 @@ export const oldWorkspaces = async (worldData: string): Promise<OldWorkspace[]> 
       workspaceId,
       runs: await folderNames(folders[0]!),
       scenarios: await scenariosIn(folders[1]!),
+      comparisons: await folderNames(folders[2]!),
       bytes,
       folders: there,
     })
@@ -70,11 +72,12 @@ export const oldWorkspaces = async (worldData: string): Promise<OldWorkspace[]> 
 }
 
 export const wipeText = (workspaces: ReadonlyArray<OldWorkspace>, applied: boolean): string => {
-  if (workspaces.length === 0) return 'Nothing to remove: no Workspace holds old Runs or a Scenario Library.'
+  if (workspaces.length === 0) return 'Nothing to remove: no Workspace holds old Runs, a Scenario Library or saved engineering comparisons.'
   const lines = workspaces.flatMap(w => [
-    `Workspace ${w.workspaceId}: ${w.runs.length} Runs, ${w.scenarios.filter(s => s.kind !== 'prepared').length} scenarios written or edited by hand, ${w.bytes} bytes`,
+    `Workspace ${w.workspaceId}: ${w.runs.length} Runs, ${w.scenarios.filter(s => s.kind !== 'prepared').length} scenarios written or edited by hand, ${w.comparisons.length} engineering comparisons, ${w.bytes} bytes`,
     ...w.runs.map(id => `  run ${id}`),
     ...w.scenarios.filter(s => s.kind !== 'prepared').map(s => `  scenario ${s.id}${s.title === undefined ? '' : ` "${s.title}"`} (${s.kind})`),
+    ...w.comparisons.map(id => `  engineering comparison ${id}`),
     ...w.folders.map(folder => `  ${applied ? 'removed' : 'would remove'} ${folder}`),
   ])
   const bytes = workspaces.reduce((sum, w) => sum + w.bytes, 0)
@@ -85,7 +88,7 @@ export const wipeText = (workspaces: ReadonlyArray<OldWorkspace>, applied: boole
   ].join('\n')
 }
 
-/** Removes the old folders listed (only `world/simulation-runs/` and `world/scenarios/` of each Workspace). */
+/** Removes the old folders listed (only `world/simulation-runs/`, `world/scenarios/` and `world/engineering/` of each Workspace). */
 export const wipe = async (workspaces: ReadonlyArray<OldWorkspace>): Promise<void> => {
   for (const w of workspaces) for (const folder of w.folders) await rm(folder, { recursive: true, force: true })
 }

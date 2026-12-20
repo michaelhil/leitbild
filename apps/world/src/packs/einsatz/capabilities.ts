@@ -98,7 +98,6 @@ const command = <K extends EinsatzCommandId>(config: {
 export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
   einsatzPlanningCapability,
   defineSimulationQueryCapability({
-    readScope: 'collection',
     id: einsatzQueryIds.situation,
     title: 'What is running in the dispatch simulation',
     description: 'What is running now in the dispatch simulation. Open calls (called *tasks*; the configured words are in `words`) are ranked by priority, with waiting time, needs, coverage, assigned units and `planned` ones (a later stop). Every unit has its type, group, status, plan with ETAs, predicted delivery, and its last order: who gave it and whether world.einsatz.unit.undo would take it back now. Sites have accepting state and free slots, and there are counts. Start here. For who should go, call `world.einsatz.recommend {taskId}`. Re-read after each order. Example: `{}`, or `{group:\'<group id>\'}`.',
@@ -107,7 +106,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     output: situationSchema,
   }),
   defineSimulationQueryCapability({
-    readScope: 'collection',
     id: einsatzQueryIds.recommend,
     title: 'Recommend units for a task',
     description: 'Who should go to a task: the smallest set of free units covering what it needs beyond the units on it and those holding it as a later stop, by fit then ETA, as `proposal.order`, ready to send unchanged with world.einsatz.unit.order. Only free units are proposed, so two recommendations with an order between never propose the same unit. Also other free units per need (each with its own order), why other units are not proposed, and for carriers the sites to deliver to. ETAs include turnout. Example: `{taskId:\'task:c-1\'}`.',
@@ -117,7 +115,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     inspectObjectIds: raw => objectIds(recommendInputSchema.parse(raw).taskId),
   }),
   defineSimulationQueryCapability({
-    readScope: 'collection',
     id: einsatzQueryIds.unitOptions,
     title: 'Where a unit may be ordered',
     description: 'For one unit: its ordered stop ids and states, and valid targets with a verb, travel estimate, and separate permission to replace the active stop or add to the queue. Use when "after" for a target marked afterOnly. Copy plan into expectedPlan to reject an order if another edit or the run has changed the stops. A busy unit names the task an order with when "now" drops. A target carrying `planned` is already covered by other units\' later stops: say so before sending this unit too. Example: `{unitId:"unit:a4"}`.',
@@ -127,7 +124,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     inspectObjectIds: raw => objectIds(unitOptionsInputSchema.parse(raw).unitId),
   }),
   defineSimulationQueryCapability({
-    readScope: 'catalog',
     id: einsatzQueryIds.configuration,
     title: 'Read the Einsatz configuration',
     description: 'The whole configuration in force (unit types, properties, task templates, load classes, priorities, groups, wording) and its revision. Authoring material: no instances or positions. Example: `{}`.',
@@ -136,7 +132,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     output: configurationOutputSchema,
   }),
   defineSimulationQueryCapability({
-    readScope: 'object',
     id: einsatzQueryIds.queuedRoutes,
     title: 'Read queued map routes',
     description: 'Routes the selected unit’s queued destinations for map display while its observed plan still holds. Example: `{unitId:"unit:a4",expectedPlan:[{id:"step-1",state:"active"},{id:"step-2",state:"queued"}]}`.',

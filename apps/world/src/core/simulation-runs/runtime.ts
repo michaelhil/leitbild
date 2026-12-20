@@ -1,6 +1,6 @@
 import { rawObjectReadPolicy } from '../packs/inspection.ts'
 import { audienceVisibleTo } from '../model/audience.ts'
-import { createQueryReadPolicy, unrestrictedQueryReadPolicy, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
+import { createQueryReadPolicy, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 import { randomUUID } from 'node:crypto'
 import type { RunHistorian, SeriesSamplesQuery } from '../../features/historian/store.ts'
@@ -632,7 +632,7 @@ export const createSimulationRunRuntime = async (config: {
           }
           const acquisitionKey = JSON.stringify(['query', binding.capabilityId, input])
           const raw = active.capability.output.parse(await acquireObservation(acquisitionKey,
-            async () => await config.runtimeConnection.invokeQuery({ capabilityId: binding.capabilityId, input, readPolicy: unrestrictedQueryReadPolicy }), acquisitionBudget))
+            async () => await config.runtimeConnection.invokeQuery({ capabilityId: binding.capabilityId, input }), acquisitionBudget))
           result = procedureObservationUpdatedEventSchema.shape.observation.shape.result.parse(raw)
         } catch (error) {
           // Failed acquisition is explicit unknown evidence, never the last green.
@@ -1177,13 +1177,10 @@ export const createSimulationRunRuntime = async (config: {
     }
     const input = active.capability.input.parse(invocation.input)
     if (active.capability.kind === 'query') {
-      if (!active.capability.readScope) throw new Error(`Query Capability ${active.capability.id} has no read scope`)
-      const inspected = active.capability.inspectObjectIds?.(input) ?? []
-      if (active.capability.readScope === 'object' && inspected.length === 0) throw new Error(`Object query ${active.capability.id} resolved no inspection target`)
       const viewer = viewerForActor(runRoles, actor)
       const result = await config.runtimeConnection.invokeQuery({
         capabilityId: active.capability.id,
-        input, readPolicy: unrestrictedQueryReadPolicy,
+        input,
         ...(viewer === undefined ? {} : { viewer }),
       })
       return { kind: 'query', result: active.capability.output.parse(result) }

@@ -3,7 +3,7 @@ import {
   planningFactsInputSchema, planningFactsOutputSchema, planningFactsRunSchema, planningProjectionOutputSchema,
   type PlanningFactsInput, type PlanningFactsOutput, type PlanningProjectionInput, type PlanningSubject, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
-import { unavailableQueryReadScope, unrestrictedQueryReadPolicy } from '../../simulation/query-read-policy.ts'
+import { unavailableQueryReadScope } from '../../simulation/query-read-policy.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { RunRoles } from '../model/roles.ts'
@@ -111,7 +111,7 @@ export const createPlanningFactsPort = (ports: {
   const project = async (requests: ReadonlyArray<readonly [string, PlanningProjectionInput]>) => {
     const subjects: PlanningSubject[] = []
     for (const [packId, input] of requests) {
-      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(packId), input, readPolicy: unrestrictedQueryReadPolicy }))
+      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(packId), input }))
       if (!answer.success) throw invalidAnswer(packId, answer.error.issues.slice(0, 3).map(issue => `${issue.path.join('.') || 'answer'}: ${issue.message}`).join('; '))
       const seen = new Set<string>()
       for (const subject of answer.data.subjects) {

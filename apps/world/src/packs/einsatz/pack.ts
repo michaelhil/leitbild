@@ -1,4 +1,4 @@
-import { einsatzInspectionReferences } from './read-policy.ts'
+import { einsatzInspectionReferences } from './inspection.ts'
 import type { WorldPack } from '../../core/packs/protocol.ts'
 import { einsatzGuidance } from './capabilities.ts'
 import { einsatzConfigSchema } from './config-validation.ts'

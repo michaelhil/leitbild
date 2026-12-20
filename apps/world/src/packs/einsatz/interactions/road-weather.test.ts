@@ -3,7 +3,6 @@ import { nowIso, type IsoTimestamp, type SimulationRunId } from '../../../core/m
 import { createSimulationClock } from '../../../core/model/time.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { PackRuntimeAdapter, PackRuntimeQueries } from '../../../simulation/protocol.ts'
-import { unrestrictedQueryReadPolicy } from '../../../simulation/query-read-policy.ts'
 import { createRuntimeHub } from '../../../simulation/runtime-hub.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../../weather/sim/adapter.ts'
 import { weatherSimRuntimeId } from '../../weather/sim/constants.ts'
@@ -131,7 +130,7 @@ describe('Einsatz road weather', () => {
         clock.set({ ...clock.read(), currentTime: new Date(Date.parse(compiled.world.startsAt) + advanceS * 1_000).toISOString() as IsoTimestamp })
         await connection.setClock(clock.read())
         const objects = (await connection.getSnapshot()).objects
-        const answer = await connection.invokeQuery({ capabilityId: einsatzQueryIds.recommend, input: { taskId: 't1' }, readPolicy: unrestrictedQueryReadPolicy }) as RecommendAnswer
+        const answer = await connection.invokeQuery({ capabilityId: einsatzQueryIds.recommend, input: { taskId: 't1' } }) as RecommendAnswer
         return { objects, answer, health: connection.health?.().map(entry => entry.state).sort() }
       } finally {
         await connection.close()

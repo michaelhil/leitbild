@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { planningProjectionInputSchema, type PlanningFact, type PlanningFactBasis, type PlanningSubject } from '@leitbild/contracts'
 import { planningProjectionCapability } from '../../simulation/planning-facts.ts'
-import { unavailableQueryReadScope, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { IsoTimestamp } from '../../core/model/time.ts'
 import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
 import { variablePathSchema } from './graph/model.ts'
@@ -19,14 +18,12 @@ const readingQuantity = { runningState: 'state', speedRpm: 'rotational-speed', f
 
 export const readProcessPlantPlanningSource = (config: {
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
-  readonly policy: QueryReadPolicy
   readonly input: unknown
   readonly simulationTime?: IsoTimestamp
 }) => {
   const input = planningProjectionInputSchema.parse(config.input)
   const choices = new Map<string, { plantId: string; componentId: string; system: ProcessPlantRuntimeInstance }>()
   for (const [plantId, system] of config.plants) {
-    if (!config.policy.canInspect(plantId)) unavailableQueryReadScope('Plant planning source is unavailable to the shared research audience')
     for (const component of system.plant.graph.components) if (component.kind === 'centrifugalPump' || component.kind === 'heatExchanger') {
       choices.set(locator(plantId, component.id), { plantId, componentId: component.id, system })
     }

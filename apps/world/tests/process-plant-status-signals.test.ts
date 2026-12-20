@@ -1,5 +1,4 @@
 import type { ProcedureTag } from '../src/core/model/index.ts'
-import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { describe, expect, test } from 'bun:test'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantProtectionRunner, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
@@ -21,7 +20,7 @@ const instance = (id: string): ProcessPlantRuntimeInstance & { readonly step: (s
     step: (seconds: number) => { for (let index = 0; index < seconds; index++) { runtime.tick(1000); protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run:status' as never, sourceRuntimeId: 'process-plant.local' as never }) } } } as never
 }
 const query = (plant: ProcessPlantRuntimeInstance, capabilityId: string, input: Record<string, unknown>) => answerProcessPlantQuery({
-  request: { capabilityId, input, readPolicy: unrestrictedQueryReadPolicy }, plants: new Map([[plant.plant.id, plant]]) } as never) as Record<string, never>
+  request: { capabilityId, input }, plants: new Map([[plant.plant.id, plant]]) } as never) as Record<string, never>
 const tag = (id: string, units: string) => ({ id, units })
 const read = (plant: ProcessPlantRuntimeInstance, id: string, units: string) => parseProcedureTagValue(tag(id, units) as never, query(plant, 'world.process-plant.signals.read', { plantId: plant.plant.id, signals: [{ tagId: id, requestedUnit: units }] }))
 
@@ -98,7 +97,7 @@ Check: Is SI actuated? «SI-ACTUATED» «SI-CL-A-FLOW»
     const port = createProcedureObservationPort({ scopeId: plant.plant.id, provider: {
       signalReadQuery: (plantId: string, tags: ReadonlyArray<ProcedureTag>) => ({ capabilityId: 'world.process-plant.signals.read', input: { plantId, evidence: true, signals: tags.map(item => ({ tagId: item.id, requestedUnit: item.units })) } }),
       tagValidationQuery: (plantId: string, tags: ReadonlyArray<ProcedureTag>) => ({ capabilityId: 'world.process-plant.procedure-tags.validate', input: { plantId, tags: tags.map(item => ({ id: item.id, units: item.units })) } }),
-    } as never, query: async ({ capabilityId, input }) => answerProcessPlantQuery({ request: { capabilityId, input, readPolicy: unrestrictedQueryReadPolicy }, plants: new Map([[plant.plant.id, plant]]), simulationTime } as never) })
+    } as never, query: async ({ capabilityId, input }) => answerProcessPlantQuery({ request: { capabilityId, input }, plants: new Map([[plant.plant.id, plant]]), simulationTime } as never) })
     const statuses = async () => assessProcedureBranches({ step, plantId: plant.plant.id, simulationTime, reads: await readProcedureTags({ observations: () => port, declared: document.tags, tagIds: step.tagIds }) }).map(item => [item.status, item.reasons.join(' ')])
     plant.step(5)
     expect(await statuses()).toEqual([['contradicted', ''], ['supported', '']])

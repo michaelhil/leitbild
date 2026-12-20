@@ -1,4 +1,3 @@
-import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { describe,expect,test } from 'bun:test'
 import {
   electricalPortFromObject,
@@ -72,7 +71,7 @@ describe('electrical Pack connection', () => {
     expect(combined.view.rail.sections.map(section => section.categoryId)).toContain('weather')
     const connection = await connectScenario(standalone)
     try {
-      const result = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: unknown[] }
+      const result = await connection.invokeQuery({ capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: unknown[] }
       expect(result.plants).toHaveLength(4)
     } finally { await connection.close() }
   })
@@ -136,7 +135,7 @@ describe('electrical Pack connection', () => {
       // The shower reaches the units only minutes in: the weather is sampled under the shower itself.
       const shower = before.objects.find(object => object.id === 'weather:halden-shower' as ObjectId)
       if (!gridBefore || !plantBefore || !shower) throw new Error('connected runtime snapshot is incomplete')
-      const weather = weatherSampleSchema.parse(await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const weather = weatherSampleSchema.parse(await connection.invokeQuery({
         capabilityId: 'world.weather.sample-at-point', input: { point: shower.spatial.position!.point },
       }))
       expect(weather.activeInfluenceIds).toContain('weather:halden-shower')
@@ -148,14 +147,14 @@ describe('electrical Pack connection', () => {
       expect(plantPortBefore?.state?.activePowerMw).toBeGreaterThan(800)
       expect(gridPortBefore?.state?.activePowerMw).toBeLessThan(-800)
 
-      const beforeQuery = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const beforeQuery = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
         input: { gridId: 'grid:halden-four-unit' },
       })
       const beforePoints = (beforeQuery as { connectionPoints: ReadonlyArray<{ connected: boolean; systemActivePowerMw: number }> }).connectionPoints
       expect(beforePoints).toHaveLength(4)
       expect(beforePoints.every(point => point.connected && point.systemActivePowerMw > 1000)).toBe(true)
-      const summaryBefore = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
+      const summaryBefore = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
       const projectionBefore = (summaryBefore as { projection: { activeAlarmCount: number; frequencyHz: number | null; frequencyBasis: string; highestBranchLoadingPercent: number; totalGenerationMw: number } }).projection
       // The four units' surplus over the island's demand is exported over the real 420 kV ties to the
       // Nordic synchronous equivalent, so the island holds the Nordic normal band (±0.1 Hz).
@@ -179,13 +178,13 @@ describe('electrical Pack connection', () => {
       const plantAfter = after.objects.find(object => object.id === 'plant:halden-1' as ObjectId)
       if (!plantAfter) throw new Error('tripped Plant disappeared')
       expect(electricalPortFromObject(plantAfter, 'grid-420kv')?.state?.activePowerMw).toBeLessThan(plantPortBefore!.state!.activePowerMw * 0.45)
-      const afterQuery = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const afterQuery = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
         input: { gridId: 'grid:halden-four-unit' },
       })
       const afterPoints = (afterQuery as { connectionPoints: ReadonlyArray<{ system: { objectId: string }; systemActivePowerMw: number }> }).connectionPoints
       expect(afterPoints.find(point => point.system.objectId === 'plant:halden-1')?.systemActivePowerMw).toBeLessThan(beforePoints[0]!.systemActivePowerMw * 0.45)
-      const summaryAfter = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
+      const summaryAfter = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
       const projectionAfter = (summaryAfter as { projection: { frequencyHz: number | null; totalGenerationMw: number } }).projection
       // The lost infeed is contained by the island's and the Nordic equivalent's inertia and FCR:
       // frequency falls but stays above the 49.0 Hz reference-incident minimum.
@@ -273,7 +272,7 @@ describe('electrical Pack connection', () => {
     if (!scenario) throw new Error('missing Halden four-unit scenario')
     const connection = await connectScenario(scenario)
     try {
-      const before = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const before = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
         input: { gridId: 'grid:halden-four-unit' },
       })
@@ -292,14 +291,14 @@ describe('electrical Pack connection', () => {
         objectId: 'plant:halden-1' as ObjectId,
       }])
 
-      const plants = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const plants = await connection.invokeQuery({
         capabilityId: 'world.process-plant.plants.list',
         input: {},
       })
       expect((plants as { plants: ReadonlyArray<{ id: string }> }).plants.map(plant => plant.id))
         .toEqual(['plant:halden-2', 'plant:halden-3', 'plant:halden-4'])
 
-      const after = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const after = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
         input: { gridId: 'grid:halden-four-unit' },
       })
@@ -312,7 +311,7 @@ describe('electrical Pack connection', () => {
       if (!grid) throw new Error('Grid disappeared after connected Plant deletion')
       expect(electricalPortFromObject(grid, 'unit-1-420kv')?.state).toMatchObject({ connected: false, activePowerMw: 0 })
 
-      const switchyard = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy,
+      const switchyard = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.asset.get',
         input: { gridId: 'grid:halden-four-unit', assetId: 'bus:curated-halden-pwr-switchyard@420' },
       })

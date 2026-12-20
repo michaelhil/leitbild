@@ -1,5 +1,5 @@
 import { engineeringOwnerInputSchema, engineeringProjectionCapability } from '../../simulation/engineering-inputs.ts'
-import { unavailableQueryReadScope, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
+import { unavailableQueryReadScope } from '../../simulation/query-read-policy.ts'
 import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
 import { isInjectedFault, processPlantSignalQuality, resolveProcessPlantSignalBinding } from './signals.ts'
 import { operatingPointReading } from './operating-point.ts'
@@ -11,13 +11,13 @@ const measurements = {
   'plant-maintenance': ['componentCoolingWaterPumpA.flowKgPerS', 'componentCoolingWaterPumpB.flowKgPerS'],
 } as const
 export const readProcessPlantEngineeringInputs = (config: {
-  plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>; policy: QueryReadPolicy; input: unknown
+  plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>; input: unknown
 }) => {
   const input = engineeringOwnerInputSchema.parse(config.input)
   if (input.profile === 'grid-balance') return unavailableQueryReadScope('This source is outside the shared engineering research profile')
   const instance = config.plants.get(input.subjectId)
   const refuse = (): never => unavailableQueryReadScope('This source is outside the shared engineering research profile')
-  if (!instance || !config.policy.canInspect(input.subjectId)) return refuse()
+  if (!instance) return refuse()
   const { plant, runtime } = instance
   if (plant.modelRef !== 'process-plant.pwr.reference' || runtime.domainEnd?.() != null) return refuse()
   if (instance.operations?.snapshot()?.proposals.some(proposal => proposal.status === 'pending')) return refuse()

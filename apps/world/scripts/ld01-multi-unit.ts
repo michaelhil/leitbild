@@ -68,7 +68,6 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 import type { PackRuntimeConnection } from '../src/simulation/protocol.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
-import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { configurationBlock } from './reference-design-source-laws.ts'
 
@@ -984,7 +983,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   // A read a live unit refuses is itself a stop, by name; a unit that failed has stopped the run already.
   const readers: ReadonlyArray<UnitReader> = records.map(record => async paths => {
     try {
-      const answer = await hub.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.process-plant.variables.read', input: { plantId: record.plantId, paths } }) as { readonly variables: ReadonlyArray<{ readonly path: string; readonly value: unknown; readonly unit: string }> }
+      const answer = await hub.invokeQuery({ capabilityId: 'world.process-plant.variables.read', input: { plantId: record.plantId, paths } }) as { readonly variables: ReadonlyArray<{ readonly path: string; readonly value: unknown; readonly unit: string }> }
       return new Map(answer.variables.map(variable => [variable.path, { value: variable.value, unit: variable.unit }]))
     } catch (error) {
       stop ??= { kind: 'runtime failure', message: `${record.plantId} refused a soak read: ${stringifyError(error)}`, unit: record.index, plantId: record.plantId, pid: record.pid, atK: k, atIso: new Date().toISOString() }

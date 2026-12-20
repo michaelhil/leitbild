@@ -1,4 +1,3 @@
-import { einsatzQueryState } from '../read-policy.ts'
 import { nowIso, type CommandEnvelope, type CommandResult, type GeoJsonPoint, type IsoTimestamp, type ObjectAudience, type ObjectId, type OperationalObject, type Provenance, type RoleSees } from '../../../core/model/index.ts'
 import { defaultSimulationRunRuntimePolicy } from '../../../core/simulation-runs/runtime-persistence-policy.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
@@ -295,17 +294,17 @@ const connectEinsatz = async (config: PackRuntimeConnectionConfig, routing: Rout
   /** Each query by its Capability id; every one reads the current state without what the Run deleted. */
   const queries: Readonly<Record<QueryId, (query: PackRuntimeQuery, viewer: ReturnType<typeof resolveViewer>) => Promise<unknown>>> = {
     [einsatzQueryIds.planningBasis]: async query =>
-      await readEinsatzPlanningSource({ state: withoutDeleted(current).state, input: query.input, policy: query.readPolicy, routing }),
+      await readEinsatzPlanningSource({ state: withoutDeleted(current).state, input: query.input, routing }),
     [einsatzQueryIds.situation]: async (query, viewer) =>
-      readSituation({ state: einsatzQueryState(withoutDeleted(current).state, query.readPolicy), viewer, roles, ...situationInputSchema.parse(query.input) }),
+      readSituation({ state: withoutDeleted(current).state, viewer, roles, ...situationInputSchema.parse(query.input) }),
     [einsatzQueryIds.recommend]: async (query, viewer) =>
-      await recommend({ state: einsatzQueryState(withoutDeleted(current).state, query.readPolicy), viewer, taskId: recommendInputSchema.parse(query.input).taskId, routing }),
+      await recommend({ state: withoutDeleted(current).state, viewer, taskId: recommendInputSchema.parse(query.input).taskId, routing }),
     [einsatzQueryIds.unitOptions]: async (query, viewer) => {
-      const state = einsatzQueryState(withoutDeleted(current).state, query.readPolicy)
+      const state = withoutDeleted(current).state
       return await readUnitOptions({ state, viewer, roles, actor: actorFor(state.catalog, viewer, 'options'), unitId: unitOptionsInputSchema.parse(query.input).unitId, routing })
     },
     [einsatzQueryIds.queuedRoutes]: async (query, viewer) =>
-      await readQueuedRoutes(einsatzQueryState(withoutDeleted(current).state, query.readPolicy), published, viewer, queuedPlanRoutesInputSchema.parse(query.input)),
+      await readQueuedRoutes(withoutDeleted(current).state, published, viewer, queuedPlanRoutesInputSchema.parse(query.input)),
     [einsatzQueryIds.configuration]: async () => ({ revision, config: current.catalog.config }),
   }
 

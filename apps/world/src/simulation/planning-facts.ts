@@ -9,7 +9,6 @@ export const planningProjectionCapability = (id: string) => defineSimulationQuer
   id,
   title: 'Project planning facts',
   description: 'World-owned read of this Pack\'s planning subjects. index lists every subject without costly estimates; facts reads the named subjects together, each value with its unit, basis and simulation time. Unknown locators are left out.',
-  readScope: 'collection',
   audience: 'system',
   input: planningProjectionInputSchema,
   output: planningProjectionOutputSchema,

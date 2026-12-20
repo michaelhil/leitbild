@@ -56,8 +56,7 @@ export const engineeringSourceContext = async (registry: SimulationRunRegistry, 
   const compiled = registry.loadedCompiledScenario(id)
   if (snapshot.objects.length !== compiled.initialObjects.length || snapshot.objects.some(object => !compiled.initialObjects.some(original => original.id === object.id))) return engineeringRefusal()
   const scenarioDigest = compiledScenarioDigest(compiled)
-  const readPolicy = runtime.inspectionPolicy({ id: 'actor:engineering' as never, label: 'Engineering research', role: 'ai_agent' })
-  const query = (purpose: 'capture' | 'qualify'): PackRuntimeQuery => ({ capabilityId: selected.capabilityId, input: { profile, subjectId, purpose }, readPolicy })
+  const query = (purpose: 'capture' | 'qualify'): PackRuntimeQuery => ({ capabilityId: selected.capabilityId, input: { profile, subjectId, purpose } })
   return { runtime, epoch, scenarioDigest, query, snapshot, compiled }
 }
 

@@ -1,6 +1,5 @@
 import { planningProjectionInputSchema, type PlanningFact, type PlanningFactBasis, type PlanningSubject } from '@leitbild/contracts'
 import { planningProjectionCapability } from '../../simulation/planning-facts.ts'
-import { unavailableQueryReadScope, type QueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { EngineState } from './engine/model.ts'
 import { unitTypeOf } from './engine/model.ts'
 import { motionOf } from './engine/model.ts'
@@ -22,16 +21,10 @@ const locator = (kind: 'unit' | 'task', id: string): string => `einsatz/${kind}/
 export const readEinsatzPlanningSource = async (config: {
   readonly state: EngineState
   readonly input: unknown
-  readonly policy: QueryReadPolicy
   readonly routing: RoutingAdapter
 }) => {
-  const { state, policy } = config
+  const { state } = config
   const input = planningProjectionInputSchema.parse(config.input)
-  // Eligibility and receiving load depend on the owner's commitments. Omitting
-  // a hidden contribution would invent a different dispatch problem.
-  if ([...state.units.keys(), ...state.tasks.keys()].some(id => !policy.canInspect(id))) {
-    unavailableQueryReadScope('Einsatz planning facts depend on records unavailable to the shared research audience')
-  }
   const available = new Map<string, { readonly kind: 'unit' | 'task'; readonly id: string }>([
     ...[...state.units.values()].map(unit => [locator('unit', unit.id), { kind: 'unit' as const, id: unit.id }] as const),
     ...[...state.tasks.values()].map(task => [locator('task', task.id), { kind: 'task' as const, id: task.id }] as const),

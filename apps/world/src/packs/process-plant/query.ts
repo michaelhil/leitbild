@@ -42,16 +42,11 @@ export const answerProcessPlantQuery = (config: {
   /** What the Run's historian holds of them, which observations read their history from. */
   readonly recordedHistory?: PackRuntimeRecordedHistory
 }): unknown => {
-  const policy = config.request.readPolicy
-  if (config.request.capabilityId === 'world.process-plant.engineering-basis') return readProcessPlantEngineeringInputs({ plants: config.plants, policy, input: config.request.input })
+  if (config.request.capabilityId === 'world.process-plant.engineering-basis') return readProcessPlantEngineeringInputs({ plants: config.plants, input: config.request.input })
   if (config.request.capabilityId === 'world.process-plant.planning-basis') return readProcessPlantPlanningSource({
-    plants: config.plants, policy, input: config.request.input,
+    plants: config.plants, input: config.request.input,
     ...(config.simulationTime === undefined ? {} : { simulationTime: config.simulationTime }),
   })
-  config = !policy.restricted ? config : { ...config,
-    plants: new Map([...config.plants].filter(([id]) => policy.canInspect(id))),
-    objects: new Map([...config.objects].filter(([id]) => policy.canInspect(id))),
-  }
   return answerProcessPlantCatalogQuery(config)
   ?? answerProcessPlantCredibilityQuery(config)
   ?? answerProcessPlantIcQuery(config)

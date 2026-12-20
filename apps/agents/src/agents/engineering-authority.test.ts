@@ -54,3 +54,33 @@ test('actual owner transport refuses revoked reads and results revoked during co
     expect(store.getCall('room',first.turnId,first.toolCallId)?.result?.success).toBe(true)
   } finally {store.close();await server.stop(true)}
 },20_000)
+
+test('a result an older release saved from a Run that is gone says its source is unavailable, and is not calculated from again', async () => {
+  const workspaceId=newWorkspaceId(), source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run-gone'}, now='2026-11-08T12:00:00.000Z'
+  const basis={source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',
+    // `restrictionRevision` is a word of the older release.
+    frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),restrictionRevision:0,sequence:1,simulationAt:now,observedAt:now},
+    quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)}
+  // The Workspace as it is after the release: World offers the operation, and no such Run.
+  const offered=[{id:'world.engineering.inputs.qualify',moduleId:'world',kind:'query',scope:{kind:'resource',resourceType:source.type},title:'Qualify',description:'Test owner contract',risk:'read',idempotent:true,inputSchema:{type:'object'},outputSchema:{type:'object'}}]
+  const server=Bun.serve({hostname:'127.0.0.1',port:0,fetch:req=>{
+    const asked=new URL(req.url).pathname.split('/').at(-1)!
+    return Response.json({workspaceId,modules:[{moduleId:'world',status:'ready'}],[asked]:asked==='capabilities'?offered:[]})
+  }})
+  const store=createExecutionStore(':memory:')
+  try {
+    const room=createRoom({id:'room',name:'Research',createdBy:'human',createdAt:1,scope:{kind:'workspace'},scopeRevision:0});room.addMember('agent')
+    const rooms={getRoom:(id:string)=>id==='room'?room:undefined} as RoomDirectory
+    const workspaceCall=createWorkspaceCapabilityTools({workspaceId,hostBaseUrl:server.url.origin,getRoomScope:id=>rooms.getRoom(id)?.profile.scope}).find(tool=>tool.name==='workspace_call')!
+    const service=createEngineering({workspaceId,hostBaseUrl:server.url.origin,rooms,store,workspaceCall,growth:async(_bytes,work)=>work()})
+    const entry={key:'capture',operationId:'world.engineering.inputs.capture',target:{kind:'resource',ref:source},input:{profile:basis.profile,subjectId:basis.subjectId}}
+    const input={title:'Bound temperature',bindings:[{kind:'retained',name:'T',turnId:'old',toolCallId:'call_0_0',key:'capture',quantityId:'TAVG'}],program:{source:'({temperature:input.T.value})'}}
+    store.beginTurn({id:'old',roomId:'room',agentId:'agent',startedAt:1})
+    store.recordAttempt('old',{id:'call_0_0',tool:'workspace_call',arguments:{calls:[entry]},startedAt:1})
+    store.recordOutcome('old','call_0_0',{success:true,data:{results:[{...entry,success:true,data:basis}]}})
+    store.recordAttempt('old',{id:'call_0_1',tool:'engineering_run',arguments:input,startedAt:1})
+    store.recordOutcome('old','call_0_1',{success:true,data:{results:[{key:'calculation',success:true,data:{kind:'engineering-calculation',title:input.title,sources:[basis],outcome:{status:'completed',output:{temperature:180}}}}]}})
+    await expect(service.read('room','old','call_0_1',{kind:'anonymous'})).rejects.toMatchObject({code:'source_unavailable',message:'resource_not_found: The target Resource is not advertised by the Workspace'})
+    await expect(service.runForPerson('room',{operation:'run',input},{kind:'anonymous'})).rejects.toThrow('The retained owner basis does not satisfy the engineering contract')
+  } finally {store.close();await server.stop(true)}
+},20_000)

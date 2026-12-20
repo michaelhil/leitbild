@@ -186,6 +186,29 @@ test('active cancellation removes private runtimes; restart returns interrupted 
   expect((await restored.engineering.cancel(run.id, { jobId: rerun.jobId })).status).toBe('cancelled')
 }, 120_000)
 
+test('a comparison an older release saved is refused in words, and its Workspace still resets, arranges and deletes its scenes', async () => {
+  const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const request = { ...thermal, horizonSeconds: 1, sampleEverySeconds: 1, variant: { label: 'Trip', actions: [{ atSeconds: 0, path: 'manualReactorTrip.pushbutton', value: true }] } }
+  const { jobId } = await registry.engineering.submit(run.id, 'test', 'old', request)
+  await registry.engineering.cancel(run.id, { jobId })
+  await registry.shutdown()
+  const file = join(worldWorkspacePaths(dataDir, registry.workspaceId).root, 'engineering', jobId, 'record.json'), record = await Bun.file(file).json()
+  record.receipt.origin.frame.restrictionRevision = 0 // a word of the older release
+  await writeFile(file, JSON.stringify(record))
+  const restored = createSimulationRunRegistry(config), logged = spyOn(console, 'error').mockImplementation(() => {})
+  cleanups.push(() => restored.shutdown())
+  const refusal = 'This comparison was saved by another release and can no longer be read; compare again'
+  await expect(restored.engineering.inspect(run.id, { jobId })).rejects.toThrow(refusal)
+  expect(logged.mock.calls).toEqual([['A saved engineering comparison is not in the form this release reads', file]])
+  logged.mockRestore()
+  await expect(restored.engineering.submit(run.id, 'test', 'again', { ...request, replayJobId: jobId })).rejects.toThrow(refusal)
+  await expect(restored.engineering.cancel(run.id, { jobId })).rejects.toThrow('This comparison is unavailable')
+  const stored = givenSceneOf((await restored.storedScene(run.id))!)
+  await restored.arrange(run.id, { ...stored, arranged: { ...stored.arranged, label: 'Renamed' } }, (await restored.summary(run.id)).digest!)
+  await restored.reset(run.id)
+  await restored.delete(run.id)
+}, 120_000)
+
 test('refused future owner action is recorded and cannot claim the requested horizon', async () => {
   const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
   const first = await registry.engineering.submit(run.id, 'test', 'refused', { ...thermal, horizonSeconds: 3, sampleEverySeconds: 1,

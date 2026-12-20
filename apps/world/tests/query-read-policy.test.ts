@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test'
-import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
+import { worldPacks } from '../src/app-assembly.ts'
 import { operationalObjectSchema, type OperationalObject } from '../src/core/model/index.ts'
-import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
-import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
+import { createQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { rawObjectReadPolicy } from '../src/core/packs/inspection.ts'
 
 test('a context reference to a denied object hides every object that reaches it, around a cycle too, and nothing else', () => {
@@ -19,16 +17,4 @@ test('a context reference to a denied object hides every object that reaches it,
   expect(policy.canInspect('one')).toBe(false)
   expect(policy.canInspect('two')).toBe(false)
   expect(policy.canInspect('free')).toBe(true)
-})
-
-test('every assembled runtime query explicitly declares read scope; an omitted classification is rejected before use', () => {
-  const assembly = createWorldApplicationAssembly({ routing: createDirectRoutingAdapter() })
-  for (const capability of assembly.runtimeAdapters.flatMap(adapter => adapter.capabilities).filter(capability => capability.kind === 'query')) {
-    expect(['catalog', 'object', 'collection']).toContain(capability.readScope!)
-  }
-  const adapter = assembly.runtimeAdapters.find(adapter => adapter.packId === 'einsatz')!
-  const query = adapter.capabilities.find(capability => capability.kind === 'query')!
-  const { readScope: _readScope, ...unclassified } = query
-  expect(() => validateWorldAssembly({ packs: assembly.packs, runtimeAdapters: assembly.runtimeAdapters.map(candidate => candidate === adapter ? { ...adapter, capabilities: adapter.capabilities.map(capability => capability === query ? unclassified : capability) } : candidate) })).toThrow('must declare its read scope')
-  expect(unrestrictedQueryReadPolicy.canInspect('not-denied')).toBe(true)
 })

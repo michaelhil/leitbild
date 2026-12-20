@@ -4,7 +4,6 @@ import { engineeringContinuationReceiptSchema, type EngineeringContinuationCase 
 import { continuationWorkerInputSchema } from './core/engineering/worker-protocol.ts'
 import { engineeringCodeDigest } from './core/engineering/fingerprint.ts'
 import { engineeringOwnerBasisSchema } from './simulation/engineering-inputs.ts'
-import { unrestrictedQueryReadPolicy } from './simulation/query-read-policy.ts'
 import { processPlantPack } from './packs/process-plant/pack.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
 import { electricGridPack } from './packs/electric-grid/pack.ts'
@@ -62,7 +61,7 @@ for (const caseId of ['baseline', 'variant'] as const) {
     releaseCase = registry.acquireLease(runtime.id, 'background')
     const model = async () => {
       const started = performance.now()
-      try { return engineeringOwnerBasisSchema.parse(await runtime.readAtBoundary({ capabilityId: 'world.process-plant.engineering-basis', input: { profile: request.profile, subjectId: request.subjectId, purpose: 'capture' }, readPolicy: unrestrictedQueryReadPolicy })) }
+      try { return engineeringOwnerBasisSchema.parse(await runtime.readAtBoundary({ capabilityId: 'world.process-plant.engineering-basis', input: { profile: request.profile, subjectId: request.subjectId, purpose: 'capture' } })) }
       finally { receipt.timings.observationMs += performance.now() - started }
     }
     const initial = await model()

@@ -40,9 +40,9 @@ import { resolveProcessPlantSignalBinding } from '../signals.ts'
 import { processPlantElectricalBoundaries } from '../electrical-ports.ts'
 import { processPlantIdForObject,processPlantPackId,processPlantUnitPackDataSchema,type ProcessPlantUnitPackData } from '../model.ts'
 import { answerProcessPlantQuery } from '../query.ts'
+import { processPlantCatalogQueryKinds } from '../queries/catalog-query.ts'
 import { defaultSimulationRunRuntimePolicy } from '../../../core/simulation-runs/runtime-persistence-policy.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { unavailableQueryReadScope } from '../../../simulation/query-read-policy.ts'
 import { createProcessPlantRecordingPlan } from '../recording.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
 import type { ProcessVariableValue, VariablePath } from '../graph/index.ts'
@@ -862,17 +862,12 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         if (runtimeFailureReason !== null) throw new Error(`Process Plant runtime has stopped after a runtime failure: ${runtimeFailureReason}`)
         const capability = processPlantCapabilities.find(capability => capability.id === request.capabilityId)
         const targets = capability?.kind === 'query' ? capability.inspectObjectIds?.(request.input) ?? [] : []
-        if (targets.some(target => !request.readPolicy.canInspect(target))) unavailableQueryReadScope('Inspection of the requested Process Plant target is not permitted')
-        // Native failures are owner data too: qualify them before exact lookup,
-        // collection availability checks or formatting any diagnostic.
-        const visibleUnavailable = new Map([...unavailable].filter(([plantId]) => request.readPolicy.canInspect(plantId)))
-        const unavailableTarget = targets.map(target => visibleUnavailable.get(target)).find(entry => entry !== undefined)
+        // A plant whose engine is missing says why, before it is looked up among the running ones.
+        const unavailableTarget = targets.map(target => unavailable.get(target)).find(entry => entry !== undefined)
         if (unavailableTarget !== undefined) throw new Error(unavailableTarget.reason)
-        if (capability?.readScope !== 'catalog') {
-          if (![...plants.keys()].some(plantId => request.readPolicy.canInspect(plantId)) && visibleUnavailable.size > 0) {
-            throw new Error(`No Process Plant engine runs in this Run: ${[...visibleUnavailable.values()].map(entry => entry.reason).join('; ')}`)
-          }
-          if (plants.size === 0 && unavailable.size === 0) throw new Error('Process Plant runtime is not active for this Scenario')
+        if (plants.size === 0 && !processPlantCatalogQueryKinds.some(kind => kind === request.capabilityId)) {
+          throw new Error(unavailable.size === 0 ? 'Process Plant runtime is not active for this Scenario'
+            : `No Process Plant engine runs in this Run: ${[...unavailable.values()].map(entry => entry.reason).join('; ')}`)
         }
         return answerProcessPlantQuery({
           request,
