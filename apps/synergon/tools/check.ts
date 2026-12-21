@@ -297,8 +297,17 @@ const bannedWords = async (inDist: boolean) => {
   if (!inDist) {
     for (const p of ofIt) existsSync(p) && statSync(p).isDirectory() ? walk(p) : walk(dirname(p), [basename(p)]);
     walk(ROOT, agentFiles);
+    // In a repository shared with other programs no such name may stand anywhere in it either (CLAUDE.md): its other files are scanned
+    // as git lists them (21 December 2026: 4,578 of Leitbild's, none found), and nothing under a folder called private/ may be tracked.
+    let others = 0;
+    if (place?.folder) {
+      const listed = (args: string[]) => (spawnSync("git", ["-C", top, ...args, "-z"], { encoding: "utf8" }).stdout ?? "").split("\0").filter(Boolean);
+      const mine = place.files.map((f) => f === "." ? "" : f), rest = listed(["ls-files", "-co", "--exclude-standard"]).filter((f) => !mine.some((m) => m === "" || f === m || f.startsWith(m + "/")));
+      const before = files; walk(top, rest); others = files - before;
+      for (const f of listed(["ls-files"]).filter((f) => /(^|\/)private\//.test(f))) hits.push(`${f}: a file under a private/ folder is tracked`);
+    }
     const words = extra.length ? `with the ${extra.length} word(s) of ${relative(top, listed)}` : `without a private word list (none at ${listed})`;
-    report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/) ${words}, none found`, hits);
+    report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/${others ? `, ${others} of the rest of the repository` : ""}) ${words}, none found`, hits);
   }
   else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
   else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }

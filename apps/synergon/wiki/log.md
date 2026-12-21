@@ -4122,3 +4122,6 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
   `ci.yml` leaves a change only in `apps/synergon` to it. Locally the split was made in step 3 (Leitbild's checks leave this folder to
   this check); Leitbild's receipt and clean-tree rule now leave it out too, so a Synergon change neither voids a Leitbild receipt nor
   holds up a Leitbild release ([deployment](50-implementation/deployment.md)).
+- **03:00** — Step 7, its code: the name scan (C-15) walks the whole house, Leitbild's files as git lists them (4,574, none found), and
+  fails when a file under any `private/` folder is tracked (tried: it fails). The moves of `private/` and `work/` into
+  `apps/synergon` of the house's main checkout wait for the switch (step 8): until then the live release is made from the old checkout.
