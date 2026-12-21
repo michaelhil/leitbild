@@ -4160,3 +4160,71 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
   POST /api/workspaces/<reserved>/capabilities/world.scene.read/invoke (on the site)
                                                    200 "Supply run, my copy", from version 2, playing
   ```
+
+## 2026-12-21 · The drive lab in the house (branch `drive-lab`, not released)
+
+**08:40** — Owner: "Yes, go ahead" (the groundwork to run the lab against the house).
+- **Where it runs:** the lab's own worktree of the house (`Leitbild-drive-lab`, branch `drive-lab`); its program folder serves the launch entry
+  `drive-lab` (port 4181), added to `.claude/launch.json`. A fresh worktree needs `bun install` at its top and `bun run build` once (a
+  shared test reads the built model).
+- **Where it finds its folders:** `work/anywhere-norway`, `work/drive-lab` and `work/wheel-loader` of the main checkout, as `lab/paths.ts`
+  already reads them; on this Mac they are links to where those folders lie, so no command needs a setting. Lab manual, "Start it".
+- **`pair.ts` in the house:** it reads `lab.ts` of the "before" version relative to the program's folder, runs that version from the
+  program's folder of its temporary worktree, and links in the installed packages of every workspace (the house installs per app). A version
+  from before the move is refused before anything is made.
+- **Proof:** `check --worlds` passed (26.7 s); `time.ts --place Lillehammer` from the worktree with no setting: first picture 9.52 s, settled
+  13.20 s (3 runs, Mac load 6), 273 height tiles from this Mac, none fetched; one pair against `main`: the same picture on both sides; a sweep of
+  32 squares of the trial map in 130 s; the lab on port 4181 went to Lillehammer by car in 10.1 s without an error.
+
+## 2026-12-21 · Start-up try B: the builders start before the textures are painted (branch `drive-lab`, not released)
+
+**09:15** — Owner: "yes, start the two start-up tries". The surface textures and the leaf sheet are made as textures at once and painted
+by `paint()` (./look.ts `tiles`, ./plants.ts `leafSheet`); the world sets its builders going and asks for the first squares round the place
+before it paints them (about 1.5 s on the page), so the builders no longer stand idle meanwhile. Nothing is drawn before the paint is done.
+Figures follow with the timing of both tries.
+
+## 2026-12-21 · Start-up try A: the first picture waits only for what is near (branch `drive-lab`, not released)
+
+**09:40** — The first picture after a go waits for what is in view nearer than the new setting `firstReach` (500 m) instead of the whole
+reach (1000 m); the rest of the reach comes after it, nearest first, as before (`Country.within`, ./visit.ts). At 1000 or more it behaves as
+before. Measured on 20 December with the reach itself at 500 m: Oslo by car 14.3 → 10.4 s. Figures of this try follow with the timing of both.
+
+## 2026-12-21 · Start-up try B repaired: the builders start when the page opens; `time.ts --set` (branch `drive-lab`, not released)
+
+**09:44** — Try B as first built gained nothing: the first squares were asked 0.07 s after the go, but came back only after the textures were
+painted. Measured in the lab page: a worker made just before 1.5 s of the page's own work first ran 1,504 ms later (classic and module alike), so
+a new worker starts only while the page has nothing else to do. The builders are now made when the page opens (./visit.ts), and are loaded by the
+time a place is picked; Hjerkinn by car with `firstReach` 1000: "the road's square stands" 0.87 → 0.07 s, first picture 4.85 s (one run, not a
+timing). The `builders` setting now shows only after `lab.rebuild()`, also before the first go.
+- **`time.ts --set <setting>=<value>`** (repeatable) sets settings before the go, so that a setting is tried without an edit.
+- The times of day of the two entries above are wrong: try B was made at about 09:01, try A at about 09:03.
+
+## 2026-12-21 · Start-up tries timed: old code, try B alone, both tries (branch `drive-lab`, not released)
+
+**13:30** — `time.ts`, 5 runs each by car, Mac alone, back to back per place, 10:20–13:27 (the Mac was not quiet: load 2–12 with other agent
+work). Middle of the runs, first picture / settled, seconds. "B alone" is both commits with `firstReach` 1000 (`--set`); the old code is d8aad80a3.
+
+| Place | Old code | B alone | B and A |
+|---|---|---|---|
+| Oslo | 14.46 / 21.61 | 13.67 / 21.07 (13:18, again; the first set lost 3 of 5 browsers, not seen again) | 9.41 / 21.57 |
+| Lillehammer | 9.30 / 12.96 | 8.34 / 12.12 | 6.30 / 12.94 |
+| Lom | 6.85 / 11.44 | 6.48 / 10.31 | 7.49 / 14.62 (13:27, again beside the old code under more load: 8.91 / 18.78 against 12.58 / 18.60) |
+| Hjerkinn | 5.84 / 9.68 | 4.99 / 8.93 | 3.29 / 8.91 |
+
+- **B** takes 0.7–1 s off both the first picture and the settled world: the road's square now stands 0.1 s after the go at Lom and Hjerkinn
+  (was 0.9–1.5 s).
+- **A** takes a further 1.7–4 s off the first picture and leaves the settled world where it was. By car the first pictures are the same as
+  before; from the air the far edge can show sky in the first picture until the rest of the reach comes (Lillehammer, Hjerkinn).
+- Figures: `work/drive-lab/startup-tries/round2/` (not committed).
+
+## 2026-12-21 · The drive lab's tools: old against new in one timing, crashed runs left out, every flag checked
+
+**14:20** — Three things that tripped up the start-up tries this morning (agent work, about 2 hours).
+- **`time.ts --against <git ref>`**: the same runs of an earlier version too, from a worktree of it with its own lab server, the two taking turns
+  run by run (old first, then new first), so that a busy Mac weighs on both alike; both tables and "now less before". The worktree is made by
+  the new `lab/version.ts`, which `pair.ts` now uses too. First use, Hjerkinn by car, 2 runs each against 536089cd0 (before the start-up tries):
+  first picture 6.21 → 3.55 s, settled 10.02 → 9.31 s, 90 s in all.
+- **A crashed run** (its browser or page gone) is shown as dashes and left out of the middle, which says how many runs it is of (`middle of 4`);
+  before, it counted partly as zeros. Tried by stopping a run's own browser.
+- **`lab/flags.ts`**: `time.ts`, `run.ts`, `pair.ts`, `serve.ts` and `sweep.ts` read their command lines the same way: `--help` shows the usage
+  and runs nothing, an unknown flag, one without its value or one given twice is refused with the usage (a sweep took `--help` for a go).

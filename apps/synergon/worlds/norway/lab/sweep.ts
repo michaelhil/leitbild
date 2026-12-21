@@ -5,9 +5,11 @@
 // summary), and prints the summary. Accepted findings (./accepted.toml) are reported apart, unless they got worse.
 import { mkdirSync, writeFileSync } from "node:fs"; import { basename, join } from "node:path";
 import { BARS, measure, sources, type Finding, type Result } from "./measure.ts"; import { KINDS, LAB, MAPS, PUBLIC_HEIGHTS, ROOT, SWEEPS } from "./paths.ts"; import { coarseHeights, draw, kindOf, namesOf, named, placesOf, type Kind } from "./sample.ts";
-import { settings } from "../settings.ts";
+import { settings } from "../settings.ts"; import { flags, read } from "./flags.ts";
 
-const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, NAME = opt("--map") ?? "national", MAP = MAPS[NAME]!, PLACE_FILE = KINDS[NAME]!, CHECKS = ["inside", "houses", "steps", "seams", "holes"];
+const USAGE = "bun worlds/norway/lab/sweep.ts [--map national|nine|trial] [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier .jsonl>] [--lab <address>] [place | east,north | i/j ...]";
+/** --worker is the sweep's own, for the workers it starts. Only a sweep started as a program has its command line checked: a test that imports this file has its own. */
+const SPEC = { values: ["--map", "--sample", "--seed", "--jobs", "--compare", "--lab", "--worker"] }, { opt, rest } = import.meta.main ? flags(USAGE, SPEC) : read(SPEC, []), NAME = opt("--map") ?? "national", MAP = MAPS[NAME]!, PLACE_FILE = KINDS[NAME]!, CHECKS = ["inside", "houses", "steps", "seams", "holes"];
 if (!Object.hasOwn(MAPS, NAME)) throw new Error(`--map: no map "${NAME}" (the maps are ${Object.keys(MAPS).join(", ")})`);
 const source = () => sources({ map: MAP, heights: PUBLIC_HEIGHTS, level: settings.heightLevel });
 
@@ -38,7 +40,7 @@ const EMPTY_WAYS = 2;
 
 if (import.meta.main) {
   const n = Number(opt("--sample") ?? 30), seed = Number(opt("--seed") ?? 1), jobs = Math.max(1, Math.min(2, Number(opt("--jobs") ?? 2))), lab = (opt("--lab") ?? LAB).replace(/\/$/, ""), against = opt("--compare");
-  const asked = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")), t0 = performance.now(), started = new Date();
+  const asked = rest, t0 = performance.now(), started = new Date();
   const places = await placesOf(PLACE_FILE), { packs } = source(), coarse = coarseHeights(), names = await namesOf(MAP);
   const list: { square: string; kind: Kind; named?: string }[] = n > 0 ? await draw(n, seed, places, packs, coarse) : [];
   for (const a of asked) { const q = named(a, names); if (!list.some((l) => l.square === q.square)) list.push({ square: q.square, kind: await kindOf(q.square, places, packs, coarse), named: q.name ?? a }); }

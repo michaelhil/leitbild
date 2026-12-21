@@ -7,7 +7,7 @@
 // The page script is ./page.ts (window.lab, ./lab.ts, then the page itself) and the builder ./builder.ts (the builder, watched); the released page is not touched:
 // this file only calls its server's functions (../serve.ts).
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { dirname, join, resolve } from "node:path";
-import { bundle, part } from "../serve.ts";
+import { bundle, part } from "../serve.ts"; import { flags } from "./flags.ts";
 import { ASSETS, DEFAULT_MAP, DEFAULT_PORT, KEPT_HEIGHTS, MAPS, PUBLIC_HEIGHTS, WORLD } from "./paths.ts";
 
 /** The files a build was made of, as the bundler itself reports them (its metafile, which Bun has at run time but its type file lacks: what the two entries import, TOML data included; three stays outside),
@@ -80,8 +80,8 @@ export async function serveLab({ port = DEFAULT_PORT, map = DEFAULT_MAP, heights
 }
 
 if (import.meta.main) {
-  const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  if (args.includes("--help") || args.includes("-h")) { console.log("bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>]\n  the page of this worktree; reload after an edit. Two worktrees side by side: give each its own --port."); process.exit(0); }
+  const { opt, rest } = flags("bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>]\n  the page of this worktree; reload after an edit. Two worktrees side by side: give each its own --port.", { values: ["--port", "--map", "--heights", "--kept"] });
+  if (rest.length) throw new Error(`serve.ts takes flags only, not "${rest.join(" ")}"`);
   const heights = (opt("--heights") ?? "public") as HeightsFrom, map = opt("--map") ?? DEFAULT_MAP, kept = opt("--kept") ?? KEPT_HEIGHTS; if (heights !== "public" && heights !== "kept") throw new Error("--heights is public or kept");
   const t0 = performance.now(); let lab; try { lab = await serveLab({ port: Number(opt("--port") ?? DEFAULT_PORT), map, heights, kept }); } catch (e) { if (opt("--port") || !/EADDRINUSE|in use/i.test(String((e as Error).message))) throw e; lab = await serveLab({ port: 0, map, heights, kept }); }
   console.log(`Drive lab: ${lab.url}/   (${map} map, ${heights === "kept" ? "height tiles kept in " + kept : "public height service"})`);

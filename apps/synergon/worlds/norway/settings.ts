@@ -9,12 +9,13 @@ export interface Setting { value: number | boolean; min?: number; max?: number; 
 
 export const SETTINGS = {
   // the builders and what they fetch
-  builders: { value: 2, min: 1, max: 8, whole: true, what: "The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two).", shows: "rebuild" },
+  builders: { value: 2, min: 1, max: 8, whole: true, what: "The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go.", shows: "rebuild" },
   heightLevel: { value: 15, min: 10, max: 16, whole: true, what: "The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=).", shows: "rebuild" },
   heightTiles: { value: 16, min: 4, max: 128, whole: true, what: "Height tiles each builder keeps between squares, about 1 MB each.", shows: "rebuild" },
   // which squares are wanted
   reach: { value: 1000, min: 250, max: 4000, what: "Metres: squares nearer than this to the visitor, or to where they will be, are built.", shows: "now" },
   slack: { value: 100, min: 0, max: 1000, what: "Metres beyond the reach before a square is let go, so that standing on the line changes nothing.", shows: "now" },
+  firstReach: { value: 500, min: 250, max: 4000, what: "Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it).", shows: "now" },
   ahead: { value: 5, min: 0, max: 30, what: "Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come.", shows: "now" },
   // the detail of the pieces of 125 m
   fullAsk: { value: 110, min: 20, max: 1000, what: "Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop).", shows: "now" },

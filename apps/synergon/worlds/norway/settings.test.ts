@@ -11,10 +11,14 @@ const BEFORE: Record<string, [where: string, value: number | boolean]> = {
   walkSpeed: ["visit.ts Walk v", 1.7], runSpeed: ["visit.ts Walk v, fast", 4.2], walkFov: ["visit.ts Walk fov", 55], flySpeed: ["visit.ts Fly v", 14], flyFast: ["visit.ts Fly v, fast", 55], flyHeight: ["visit.ts Fly high", 90], flyFov: ["visit.ts Fly fov", 50],
   driveFov: ["drive.ts fov", 60], behind: ["drive.ts view from behind", 11],
 };
+/** Settings that came after, each with why and its default. */
+const AFTER: Record<string, [why: string, value: number | boolean]> = {
+  firstReach: ["start-up try A, 21 December 2026: the first picture waits only for what is in view this near (before: the whole reach)", 500],
+};
 
-test("every default is the constant it replaced, and every setting is one of them", () => {
-  expect(Object.keys(SETTINGS).sort()).toEqual(Object.keys(BEFORE).sort());
-  for (const [k, [, v]] of Object.entries(BEFORE)) expect([k, defaults()[k as keyof typeof SETTINGS]]).toEqual([k, v]);
+test("every default is the constant it replaced or the value it came with, and every setting is one of them", () => {
+  expect(Object.keys(SETTINGS).sort()).toEqual(Object.keys({ ...BEFORE, ...AFTER }).sort());
+  for (const [k, [, v]] of Object.entries({ ...BEFORE, ...AFTER })) expect([k, defaults()[k as keyof typeof SETTINGS]]).toEqual([k, v]);
 });
 
 test("each setting describes itself and its default lies in its range", () => {

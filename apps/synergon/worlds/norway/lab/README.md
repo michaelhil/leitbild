@@ -15,6 +15,15 @@ stop the server and start it again. Maps by name (`paths.ts`): `national`, `nine
 `worlds/norway/bake/rebuild.ts` into `work/drive-lab/map-trial` (`SYNERGON_MAP_TRIAL` says another place) for trying a bake rule;
 `--map trial` here, in `run.ts`, `pair.ts` and the sweep.
 
+**Where the lab finds its folders.** The maps, the lab's work folder and the Mac's gate are found in `work/` of the main checkout of this
+program, from every worktree of it (`paths.ts`): `work/anywhere-norway` (the maps and their sources), `work/drive-lab` (trial map, kept heights,
+sweeps, timings, the lab's notes) and `work/wheel-loader` (the gate). They are never committed; where they lie elsewhere on a Mac, links of
+those names in `work/` point at them, so that nothing is copied and no command needs a setting (`SYNERGON_NORWAY_WORK` still overrides).
+A worktree has no `work/` of its own: where this manual writes `work/wheel-loader/slot.ts`, give the main checkout's (the lab's scripts find it by themselves).
+The owner's lab is the launch entry `drive-lab` (port 4181) of the lab's own worktree: the lab's sessions work in that worktree's program folder.
+Every program here reads its command line the same way (`flags.ts`): `--help` shows its usage and runs nothing, and a flag it does not know,
+one without its value or one given twice is refused with the usage, instead of being passed over.
+
 **Heights kept on this Mac** (`--heights kept`): the page's height tiles, the public height service's own at the same levels, come from a
 folder of this Mac (`--kept`; left out: the drive lab's work folder, `work/drive-lab/measure/heights/`, never committed, which holds the tiles of
 Oslo, Lillehammer, Lom and Hjerkinn). The lab's server fetches a tile that is not there from the public service once and keeps it (one the
@@ -47,7 +56,7 @@ promise (`await` it in the console). The commands:
 
 Settings changed with `lab.set` are kept for the browser tab and taken again when the page loads. To repeat a session after a reload:
 copy `lab.log()` before, and give it to `lab.play` after. A command that failed is not in the log. A setting marked "after rebuild" set before
-the first `go` needs no rebuild.
+the first `go` needs no rebuild, but for `builders`: the builders start when the page opens.
 
 ## A batch from a script: `run.ts`
 
@@ -73,28 +82,37 @@ bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <fo
 ```
 
 Runs one batch against two versions of the page, one after the other (one browser at a time): "before" is the ref, served from a detached worktree of
-it in a temporary folder with this checkout's `node_modules` linked; "after" is this working copy. Each run is `run.ts` of its own version, so a
+the whole repository in a temporary folder, run from this program's folder in it, with the installed packages of every workspace of this checkout
+linked in; "after" is this working copy. Each run is `run.ts` of its own version, so a
 batch that puts the eye with `lab.eye` makes both pictures from the same eye. Output in `--out`: `<n>-<name>-before.jpg`, `<n>-<name>-after.jpg` (name the
-pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye` is refused before
-anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
+pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye`, or older than this
+program's move into the folder it lies in now, is refused before anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
 server. A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
 Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/pair.ts …`).
 
 ## Start-up and frame rate: `time.ts`, `lab.timing`, `lab.frames`
 
 ```
-bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--alone]
+bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--against <git ref>] [--alone]
 ```
 
 One command for an experiment: change a line of the page, run it, read the table. It starts a lab server of its own with the heights kept on
 this Mac, opens the place `--runs` times (Lillehammer by car, three times, left out), each in a new headless, muted browser (`run.ts`), and
-runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`.
+runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`. `--set firstReach=1000` (repeatable) sets a setting before the go, as `lab.set` does, so that a setting is tried without an edit; the JSON names the settings set.
 It prints one line per run and the middle: first picture, settled, the three biggest parts of the first picture (of: making squares and
 making pieces in builder thread-seconds, the world, the street engine, the first draw, taking squares and pieces), frame time middle and
 95th percentile; above the table the tiles served and fetched and the graphics card. The full figures go to
 `work/drive-lab/timings/<time>-<place>-<mode>.json` (or `--out`). It goes through the Mac's gate by itself: as a job ended after 3 minutes, or with
 `--alone` as the only job on the Mac (figures to compare with care; more than three runs need it). The places are those of the first
-measure (`work/drive-lab/measure/first-picture.md`): a city, a town, a village, open country.
+measure (`work/drive-lab/measure/first-picture.md`): a city, a town, a village, open country. A run whose browser gave no figures (it died, or
+the page did) is shown as dashes and left out of the middle, which then says how many runs it is of (`middle of 4`); the JSON has `counted`.
+
+**Old against new: `--against <git ref>`.** The same runs of an earlier version too, from a worktree of it with its own lab server (`version.ts`,
+as `pair.ts` makes its "before"), the two taking turns run by run (old first, then new first), so that a Mac that gets busier or quieter meanwhile
+weighs on both alike: on a shared Mac, the one way to compare. It prints both tables and `now less before` of the middles, and the JSON keeps
+the earlier version's under `against`. `--set` applies to both. Its runs count twice towards the three of a short job, so most need `--alone`;
+a ref older than `lab.timing` and `lab.frames` (or than the move of this program into the house) is refused before anything runs. Two runs of
+each at Hjerkinn took 90 s.
 
 **Timing marks** (`worlds/norway/trace.ts`): the page and its builders mark the steps of a go, the world's start, each square's facts, heights,
 making (in laps), plan and send, each piece (in laps), each height tile fetched, the street engine's start, each word taken and each draw, on
@@ -102,7 +120,7 @@ one clock. They are on only in the lab's page (`lab.ts` switches them on before 
 released page a mark is a call that checks one flag and returns. The builders send theirs four times a second.
 
 **What `lab.timing()` gives** (seconds; for the last go):
-- `firstPicture`: from the pick (the go starts) to the first picture (the first whole draw has returned): what `lab.go` says.
+- `firstPicture`: from the pick (the go starts) to the first picture (the first whole draw has returned): what `lab.go` says. The first picture waits for what is in view nearer than the setting `firstReach`; the rest of the reach comes after it.
 - `settled`: from the pick until the page says every square within reach stands and every piece is at its detail, as the lab sees it once a frame.
 - `steps`: the go's stretches before the first picture, one after the other: make the world (the first go of a page only); the square under the
   spot stands (on foot) or the road's square stands and the road is found (by car); the way begins (by car: waits for the car and its roads and
@@ -205,11 +223,12 @@ after `lab.rebuild()`.
 <!-- settings: made by `bun worlds/norway/lab/table.ts` -->
 | Setting | Default | Range | Shows | What it does |
 |---|---|---|---|---|
-| builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). |
+| builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
 | heightTiles | 16 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
+| firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
 | ahead | 5 | 0 to 30 | now | Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come. |
 | fullAsk | 110 | 20 to 1000 | now | Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop). |
 | fullDrop | 135 | 20 to 1200 | now | Metres: a piece in full detail further than this goes back to the middle detail. |
