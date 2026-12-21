@@ -267,26 +267,12 @@ stay empty (the note in `tools/version.ts`). `scene-3` was made on 17 December 2
 that the day before by e9b5b0b from `scene-1`, with nothing lost. Both older stores were deleted on the owner's yes, and the code
 that read them went with the commit after ([the log](../log.md)).
 
-**`scene-4` is made from `scene-3`** by the first start of the release that stops writing a person's `style` (its one value was
-"dressed"; until 19 December 2026 there was "clay" as well; `server/convert-store.ts`). That one word goes: out of every person in
-a scene, a named version and the scene of a saved assessment (whose two digests are checked before and made again after), and out
-of what undo steps would bring back. Undo steps, revisions, the order of everything and the files' change times stay.
-- **What it stops at.** A `style` with a third value, on something that is no person, or in a place where no person's settings
-  are kept: then nothing is made, the server does not start, and the deploy goes back.
-- **What it leaves.** A file that cannot be read is copied as it is and counted (`unread`), and named in the service's log. It opens
-  no more than before; the rest does. The deploy goes back over an unreadable scene or version, but it does not look at saved
-  assessments: so `unread` must be 0 in the count beforehand.
-- **Two stores with work.** When a deploy goes back, the release before goes on in `scene-3`. The next deploy sets `scene-4` aside as
-  `scene-4.replaced-<time>` and makes it again. If somebody worked in `scene-4` as well, it stops and says so: neither store is
-  ever replaced while it holds work that the other does not.
-- **The numbers before:** `bun server/convert-store.ts --count <data>` reads a copy of the store and prints how many files it
-  read, how often "dressed" goes from each kind (`inScenes`, `inVersions`, `inRuns`, `inSteps`), how often something else goes (`clay`,
-  `none`, `lists`), `unread`, and what it would stop at (`stops`, empty when nothing). With `unread` 0 the first four together are what
-  `grep -roh '"style":"dressed"' --include='*.json' <data>/scene-3/projects | wc -l` counts.
-  **The numbers after:** `scene-4/converted.json`, and the line `converted` in the service's log.
-- **Packages exported before.** A package with a person in it is refused on import, with the sentence that names the word; one
-  without a person is read as before. It is a file somebody keeps, so no start can change it.
-- The file goes in the release after, when the owner has deleted `scene-3`.
+**`scene-4` was made from `scene-3`** by the first start of release bd5c5697 (20 December 2026), which took a person's `style` out
+(its one value was "dressed"): out of every person in a scene, a named version, the scene of a saved assessment (its two digests made
+again) and what undo steps would bring back, with nothing lost (one record that `scene-3` held twice is in `scene-4` once). `scene-3`
+was deleted on the owner's yes on 21 December, and the conversion (`server/convert-store.ts` and its test) went with the release
+after. Going back before bd5c5697 is no longer possible. A package exported before with a person in it is refused on import, with
+the sentence that names the word; one without a person is read as before.
 
 **A release that needs a new store** does what these did: the first start makes the new folder from the one before, which it
 never writes, so the release before can start again on its own store; a file it cannot read stops it, and the deploy goes

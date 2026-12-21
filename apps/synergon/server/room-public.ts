@@ -1,7 +1,6 @@
 // The public Synergon server: the scene API (Workspace -> Project -> Scene) behind the loopback proxy, with the
 // sandbox's rate, size and stream limits. It reads only the library packaged with its release and writes its own
-// store under <data>/scene-4 (server/project-store.ts), made at its first start from the store of the releases before,
-// <data>/scene-3, which it never writes (server/convert-store.ts). Caddy maps /api/* to this process unchanged.
+// store under <data>/scene-4 (server/project-store.ts). Caddy maps /api/* to this process unchanged.
 //
 //   bun server/server.js --mode deployed|local [--port 4191] [--host 127.0.0.1] --data <dir> [--release <dir>]
 import { randomBytes } from "node:crypto";
@@ -10,7 +9,6 @@ import { basename, dirname, join, resolve } from "node:path";
 import { SCENE } from "@shared/components/scene";
 import { LIMITS } from "./limits.ts";
 import { createRoomApi, RESUME } from "./room-api.ts";
-import { convertStore } from "./convert-store.ts";
 import { FolderInUse, lockDataFolder } from "./data-lock.ts";
 import { STORE } from "./project-store.ts";
 import { openPublicRoomLibrary } from "./room-public-library.ts";
@@ -36,11 +34,9 @@ if (!opt("--revision") && existsSync(join(release, "version.json"))) try {
 const dataDir = opt("--data") ? resolve(opt("--data")!) : null;
 if (!dataDir) { console.error("--data <dir> is required"); process.exit(2); }
 
-// the store of the releases before, made once into this release's; then one server per data folder (server/data-lock.ts)
+// one server per data folder (server/data-lock.ts)
 const roomData = join(dataDir, STORE);
 try {
-  const converted = convertStore(dataDir, revision);
-  if (converted) console.log(JSON.stringify({ converted }));
   lockDataFolder(roomData);
 } catch (e) { console.error(e instanceof Error ? e.message : String(e)); process.exit(e instanceof FolderInUse ? 3 : 4); }
 const { catalog, files, health: libraryHealth } = openPublicRoomLibrary(release, roomData);

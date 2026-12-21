@@ -4125,3 +4125,6 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 - **03:00** — Step 7, its code: the name scan (C-15) walks the whole house, Leitbild's files as git lists them (4,574, none found), and
   fails when a file under any `private/` folder is tracked (tried: it fails). The moves of `private/` and `work/` into
   `apps/synergon` of the house's main checkout wait for the switch (step 8): until then the live release is made from the old checkout.
+- **03:30** — The store conversion goes: `server/convert-store.ts` and its test, now that `scene-3` is deleted on the server (the owner's
+  yes, 21 December). The server opens `scene-4` and nothing else; going back before bd5c5697 is no longer possible
+  ([the data folders](50-implementation/deployment.md#the-data-folders)). It rides in the release from the house.
