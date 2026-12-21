@@ -38,15 +38,6 @@ describe('Workspace Store', () => {
     reopened.close()
   })
 
-  test('renames and deletes without a default or archive state', () => {
-    const store = createWorkspaceStore(':memory:')
-    const workspace = store.create({ name: null, moduleIds: [] })
-    expect(store.rename(workspace.id, 'Exercise Alpha')?.name).toBe('Exercise Alpha')
-    expect(store.delete(workspace.id)).toBe(true)
-    expect(store.count()).toBe(0)
-    expect(store.get(workspace.id)).toBeUndefined()
-    store.close()
-  })
   test('creates a Workspace with a fixed id once, and a second create of that id fails', () => {
     const store = createWorkspaceStore(':memory:')
     const id = workspaceIdSchema.parse('ff425285-7069-458c-82f1-da40271b0d35')

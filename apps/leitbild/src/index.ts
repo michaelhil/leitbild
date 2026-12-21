@@ -33,6 +33,7 @@ const server = createWorkspaceHostServer({
   host,
   port: Number(process.env.PORT) || 3100,
   bindHost: process.env.BIND_HOST ?? '127.0.0.1',
+  manualPath: resolve(import.meta.dir, '../manual/llms.txt'),
 })
 
 let stopping = false

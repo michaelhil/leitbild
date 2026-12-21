@@ -1,14 +1,6 @@
 leitbild.app, leitbild.ai {
 	encode zstd gzip
 
-	# The Host's root redirect uses leitbild.app as its configured public origin.
-	# Keep visits to the new domain on leitbild.ai.
-	@aiRoot {
-		host leitbild.ai
-		path /
-	}
-	redir @aiRoot /workspaces 303
-
 	header {
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Content-Type-Options nosniff
@@ -16,10 +8,10 @@ leitbild.app, leitbild.ai {
 		-Server
 	}
 
-	# World sets its own frame-ancestors on every page it serves: an external
-	# screen's Run page may be framed by the sites World lists. Everything else
-	# is framed only by Leitbild itself.
-	@notWorld not path_regexp ^(?:/workspaces/[^/]+/world(?:/.*)?|/api/workspaces/[^/]+/world(?:/.*)?|/assets/world/.*|/map/.*)$
+	# World sets its own frame-ancestors on every page it serves: a session's
+	# page may be framed by the sites World lists. World also answers the scene
+	# requests (/api/scenes). Everything else is framed only by Leitbild itself.
+	@notWorld not path_regexp ^(?:/workspaces/[^/]+/world(?:/.*)?|/api/workspaces/[^/]+/world(?:/.*)?|/api/scenes(?:/.*)?|/assets/world/.*|/map/.*)$
 	header @notWorld {
 		X-Frame-Options SAMEORIGIN
 		Content-Security-Policy "frame-ancestors 'self'"
@@ -31,7 +23,7 @@ leitbild.app, leitbild.ai {
 		respond "Not found" 404
 	}
 
-	@world path_regexp world ^(?:/workspaces/[^/]+/world(?:/.*)?|/api/workspaces/[^/]+/world(?:/.*)?|/assets/world/.*|/map/.*)$
+	@world path_regexp world ^(?:/workspaces/[^/]+/world(?:/.*)?|/api/workspaces/[^/]+/world(?:/.*)?|/api/scenes(?:/.*)?|/assets/world/.*|/map/.*)$
 	handle @world {
 		reverse_proxy 127.0.0.1:4177
 	}

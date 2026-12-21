@@ -37,8 +37,6 @@ export interface WorkspaceStore {
   readonly get: (id: WorkspaceId) => Workspace | undefined
   /** A new Workspace; `id` is given only for a Workspace whose id is fixed (RESERVED_WORKSPACE), else one is drawn. */
   readonly create: (input: { readonly id?: WorkspaceId; readonly name: string | null; readonly moduleIds: ReadonlyArray<ModuleId> }) => Workspace
-  readonly rename: (id: WorkspaceId, name: string | null) => Workspace | undefined
-  readonly delete: (id: WorkspaceId) => boolean
   readonly setModuleState: (id: WorkspaceId, state: ModuleProvisioningState) => Workspace | undefined
   readonly close: () => void
 }
@@ -99,9 +97,7 @@ export const createWorkspaceStore = (path: string): WorkspaceStore => {
     FROM workspace_modules WHERE workspace_id = ? ORDER BY module_id
   `)
   const insertWorkspaceQuery = database.query('INSERT INTO workspaces (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)')
-  const updateWorkspaceQuery = database.query('UPDATE workspaces SET name = ?, updated_at = ? WHERE id = ?')
   const touchWorkspaceQuery = database.query('UPDATE workspaces SET updated_at = ? WHERE id = ?')
-  const deleteWorkspaceQuery = database.query('DELETE FROM workspaces WHERE id = ?')
   const upsertModuleStateQuery = database.query(`
     INSERT INTO workspace_modules (
       workspace_id, module_id, status, failure_code, failure_message, failure_retryable, updated_at
@@ -159,13 +155,6 @@ export const createWorkspaceStore = (path: string): WorkspaceStore => {
       name: input.name,
       moduleIds: input.moduleIds.map(moduleId => moduleIdSchema.parse(moduleId)),
     }),
-    rename: (id, name) => {
-      const parsedId = workspaceIdSchema.parse(id)
-      const timestamp = new Date().toISOString()
-      const result = updateWorkspaceQuery.run(name, timestamp, parsedId)
-      return result.changes === 0 ? undefined : get(parsedId)
-    },
-    delete: id => deleteWorkspaceQuery.run(workspaceIdSchema.parse(id)).changes > 0,
     setModuleState: (id, state) => {
       const parsedId = workspaceIdSchema.parse(id)
       if (get(parsedId) === undefined) return undefined

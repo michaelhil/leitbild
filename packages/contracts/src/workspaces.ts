@@ -42,13 +42,3 @@ export const workspaceSchema = z.object({
   })
 })
 export type Workspace = z.infer<typeof workspaceSchema>
-
-export const createWorkspaceInputSchema = z.object({
-  name: z.string().trim().min(1).max(256).nullable().optional(),
-}).strict()
-export type CreateWorkspaceInput = z.infer<typeof createWorkspaceInputSchema>
-
-export const renameWorkspaceInputSchema = z.object({
-  name: z.string().trim().min(1).max(256).nullable(),
-}).strict()
-export type RenameWorkspaceInput = z.infer<typeof renameWorkspaceInputSchema>
