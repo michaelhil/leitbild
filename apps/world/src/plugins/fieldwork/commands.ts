@@ -118,7 +118,7 @@ const intentFor = (context: CommandContext, kind: FieldworkCommandId, payload: u
       const input = parse(fieldworkCommandIds.taskCreate)
       const only = controllerOnly(context.viewer, 'Creating a task')
       if (only) return only
-      return ok({ kind: 'task.create', ...input, id: context.newId('task') })
+      return ok({ kind: 'task.create', ...input, id: input.id ?? context.newId('task') })
     }
     case fieldworkCommandIds.taskClose: {
       const input = parse(fieldworkCommandIds.taskClose)

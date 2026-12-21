@@ -31,7 +31,7 @@ export const weatherPluginView = {
     name: 'Weather',
     description:
       'Prescribed atmosphere and persistent heuristic ground conditions. Editable areas, timed changes and probes; no forecast feed or terrain hydrology.',
-    contributions: ['runtime', 'scene', 'presentation', 'creation', 'recording', 'observation'],
+    contributions: ['runtime', 'scene', 'presentation', 'creation', 'recording', 'observation', 'knowledge'],
   }),
   runtime: {
     runtimes: [

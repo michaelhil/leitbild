@@ -23,9 +23,9 @@ const fields = (schema: JsonSchema, path: string): Array<readonly [string, boole
 ]
 
 describe('Fieldwork Capability descriptions', () => {
-  test('seventeen Capabilities: six queries, eleven commands, none of the cut ids', () => {
-    expect(fieldworkCapabilities).toHaveLength(17)
-    expect(fieldworkCapabilities.filter(capability => capability.kind === 'query')).toHaveLength(6)
+  test('eighteen Capabilities: seven queries, eleven commands, none of the cut ids', () => {
+    expect(fieldworkCapabilities).toHaveLength(18)
+    expect(fieldworkCapabilities.filter(capability => capability.kind === 'query')).toHaveLength(7)
     const ids = fieldworkCapabilities.map(capability => capability.id)
     for (const cut of ['send', 'queue', 'step.remove', 'resume', 'clear', 'hold', 'plan.reorder']) expect(ids).not.toContain(`world.fieldwork.unit.${cut}`)
   })

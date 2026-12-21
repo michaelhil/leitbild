@@ -29,7 +29,6 @@ export interface ApiErrorBody {
 
 /** The most characters an error message carries: what the Host's Module failure envelope admits (contracts moduleFailureSchema). */
 export const ERROR_MESSAGE_MAX = 2_048
-const ISSUES_SHOWN = 5
 
 /** Text cut at a word boundary within `max` characters, an ellipsis saying so. */
 const clipped = (text: string, max: number): string => {
@@ -39,13 +38,11 @@ const clipped = (text: string, max: number): string => {
 }
 
 /**
- * A refusal's issues as one short reason a caller can act on: the first five by path and message, then "+N more
- * issues"; within ERROR_MESSAGE_MAX by construction (five lines of at most 342 characters and the count).
+ * A refusal's issues as one reason a caller can act on: every issue by path and message, joined. A door's message is cut
+ * within ERROR_MESSAGE_MAX (apiError); the whole list goes in the refusal's details.
  */
-export const issuesReason = (issues: ReadonlyArray<{ readonly path: string; readonly message: string }>): string => [
-  ...issues.slice(0, ISSUES_SHOWN).map(issue => `${clipped(issue.path === '' ? 'input' : issue.path, 120)}: ${clipped(issue.message, 220)}`),
-  ...(issues.length > ISSUES_SHOWN ? [`+${issues.length - ISSUES_SHOWN} more issues`] : []),
-].join('; ')
+export const issuesReason = (issues: ReadonlyArray<{ readonly path: string; readonly message: string }>): string =>
+  issues.map(issue => `${issue.path === '' ? 'input' : issue.path}: ${issue.message}`).join('; ')
 
 type ZodIssue = z.ZodError['issues'][number]
 const depth = (issues: ReadonlyArray<ZodIssue>): number => Math.max(0, ...issues.map(issue => issue.path.length))

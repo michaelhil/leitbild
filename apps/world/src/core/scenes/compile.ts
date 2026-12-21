@@ -32,7 +32,7 @@ import type { PluginRole, PluginSceneAction, PluginSceneKind, PluginSceneShare, 
 import { createSceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { formGiven } from './components.ts'
 import type { FormGiven, Texts } from './form.ts'
-import { sceneFormRefusal, textsOf, type StoredScene } from './stored.ts'
+import { sceneFormRefusal, textsOf, type SceneFault, type StoredScene } from './stored.ts'
 import { fieldsOf, lacking } from './words.ts'
 
 type Raw = Record<string, unknown>
@@ -168,18 +168,22 @@ export interface SceneCast {
   readonly pluginNamed: (id: string, where: string) => WorldPlugin
 }
 
-/** Who plays what in a scene, read with `form`: each thing with its settings in force. One no plugin plays is refused. */
+/** Who plays what in a scene, read with `form`: each thing with its settings in force. Those no plugin plays are refused
+ *  together. */
 export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   const byId = new Map(form.plugins.map(plugin => [plugin.descriptor.id, plugin]))
   const pluginNamed = (id: string, where: string): WorldPlugin => {
     const plugin = byId.get(id)
-    if (plugin === undefined) throw sceneFormRefusal(`${where}: there is no plugin ${id} here`)
+    if (plugin === undefined) throw sceneFormRefusal([{ code: 'no-plugin', text: `${where}: there is no plugin ${id} here` }])
     return plugin
   }
-  const playedAs = (is: string, where: string): { readonly plugin: WorldPlugin; readonly role: PluginRole } => {
+  const unplayed: SceneFault[] = []
+  const playedAs = (is: string, where: string): { readonly plugin: WorldPlugin; readonly role: PluginRole } | undefined => {
     const component = behind(scene, { is }).is, found = player(form.library, component, form.formPlugins)
-    if (found === undefined) throw sceneFormRefusal(`${where}: no plugin here plays ${component}`)
-    if ('finding' in found) throw sceneFormRefusal(`${where}: ${found.finding.text}`)
+    if (found === undefined || 'finding' in found) {
+      unplayed.push(found === undefined ? { code: 'not-played', text: `${where}: no plugin here plays ${component}` } : { code: found.finding.code, text: `${where}: ${found.finding.text}` })
+      return undefined
+    }
     const plugin = pluginNamed(found.player.id, where)
     return { plugin, role: plugin.plays![found.role]! }
   }
@@ -197,8 +201,10 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
     taken.add(name)
     return name
   }
-  const thingOf = (id: string, t: Thing, where: string, within?: string): Played => {
-    const { plugin, role } = playedAs(t.is, where), at = lonLatOf(t.at), own = role.own?.shape
+  const thingOf = (id: string, t: Thing, where: string, within?: string): Played | undefined => {
+    const played = playedAs(t.is, where)
+    if (played === undefined) return undefined
+    const { plugin, role } = played, at = lonLatOf(t.at), own = role.own?.shape
     const words = (its: boolean) => Object.fromEntries(Object.entries(t.set ?? {}).filter(([word]) => (own === undefined || Object.hasOwn(own, word)) === its))
     const ofKind = words(false), isKind = own !== undefined && Object.keys(own).length === 0
     const is = isKind ? ownKind(id) : Object.keys(ofKind).length === 0 ? t.is : ownKind(t.is)
@@ -214,7 +220,8 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   const things: Played[] = []
   const stand = (parts: Things, within?: string, at = 'parts') => {
     for (const [id, t] of Object.entries(parts)) {
-      things.push(thingOf(id, t, `${at}.${id}`, within))
+      const x = thingOf(id, t, `${at}.${id}`, within)
+      if (x !== undefined) things.push(x)
       if (t.parts !== undefined) stand(t.parts, id, `${at}.${id}.parts`)
     }
   }
@@ -223,12 +230,13 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   for (const [event, happening] of Object.entries(scene.events ?? {})) {
     happening.do.forEach((act, index) => {
       if ('add' in act) for (const [id, t] of Object.entries(act.add)) {
-        const where = `events.${event}.do.${index}.add.${id}`, { thing, ...played } = thingOf(id, t, where)
-        added.set(where, { ...played, thing: { ...thing, added: true } })
+        const where = `events.${event}.do.${index}.add.${id}`, x = thingOf(id, t, where)
+        if (x !== undefined) added.set(where, { ...x, thing: { ...x.thing, added: true } })
       }
     })
   }
-  const kept = Object.entries(scene.types ?? {}).map(([id, k]) => { const { plugin, role } = playedAs(id, `types.${id}`); return kindOf(id, { is: id }, plugin, role.as, k.set) })
+  const kept = Object.entries(scene.types ?? {}).flatMap(([id, k]) => { const played = playedAs(id, `types.${id}`); return played === undefined ? [] : [kindOf(id, { is: id }, played.plugin, played.role.as, k.set)] })
+  if (unplayed.length > 0) throw sceneFormRefusal(unplayed)
   for (const { plugin, thing } of [...things, ...added.values()]) {
     if (scene.types?.[thing.is] === undefined && !named.has(thing.is)) named.set(thing.is, kindOf(thing.is, { is: thing.is }, plugin, thing.as, undefined))
   }
@@ -252,16 +260,16 @@ const saidAt = ({ things, added, kept }: SceneCast, plugin: WorldPlugin, config:
  *  (PluginRole): a word it needs and nothing gives, a value its schema refuses, its place. Refused together, each where the
  *  scene says it, before anything is made of them. */
 const refuseUnfit = ({ things, added }: SceneCast): void => {
-  const unfit = [...things, ...added.values()].flatMap(({ role, thing, where }) => {
+  const unfit = [...things, ...added.values()].flatMap(({ role, thing, where }): SceneFault[] => {
     const lacks = role.settings === undefined ? [] : lacking(role.settings, thing.inForce), issues = role.settings?.safeParse(thing.inForce).error?.issues ?? []
     const needs = [...lacks, ...role.at === true && thing.at === undefined ? ['at { lon, lat }'] : []]
     return [
-      ...needs.length > 0 ? [`${where}: it needs ${needs.join(', ')}`] : [],
-      ...role.at !== true && thing.at !== undefined ? [`${where}.at: it has no place on the map; leave it out`] : [],
-      ...issues.filter(issue => !(issue.path.length === 1 && lacks.includes(String(issue.path[0])))).map(issue => `${[where, 'set', ...issue.path.map(String)].join('.')}: ${issue.message}`),
+      ...needs.length > 0 ? [{ code: 'needs', text: `${where}: it needs ${needs.join(', ')}` }] : [],
+      ...role.at !== true && thing.at !== undefined ? [{ code: 'no-place', text: `${where}.at: it has no place on the map; leave it out` }] : [],
+      ...issues.filter(issue => !(issue.path.length === 1 && lacks.includes(String(issue.path[0])))).map(issue => ({ code: issue.code, text: `${[where, 'set', ...issue.path.map(String)].join('.')}: ${issue.message}` })),
     ]
   })
-  if (unfit.length > 0) throw sceneFormRefusal(unfit.join('; '))
+  if (unfit.length > 0) throw sceneFormRefusal(unfit)
 }
 
 /** A cue of World's timeline. */
@@ -317,7 +325,7 @@ const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySe
 /** A scene's faults, refused in one sentence: a scene with one never begins, and nothing is made of it. */
 export const refuseFaults = (scene: Scene, form: FormGiven): void => {
   const found = faults(scene, form.answers).filter(finding => finding.level === 'error')
-  if (found.length > 0) throw sceneFormRefusal(found.map(finding => finding.text).join('; '))
+  if (found.length > 0) throw sceneFormRefusal(found.map(({ code, text }) => ({ code, text })))
 }
 
 /** The words of the form World does nothing with yet, by the table of the form that has them. */
@@ -345,7 +353,7 @@ const refuseUnread = (scene: Scene): void => {
     }
     if ('alter' in act) for (const [id, alteration] of Object.entries(act.alter)) said('alteration', alteration, `${where}.alter.${id}.`)
   })
-  if (unread.length > 0) throw sceneFormRefusal(unread.map(where => `${where}: World does nothing with it yet`).join('; '))
+  if (unread.length > 0) throw sceneFormRefusal(unread.map(where => ({ code: 'not-read', text: `${where}: World does nothing with it yet` })))
 }
 
 /**
@@ -355,32 +363,40 @@ const refuseUnread = (scene: Scene): void => {
  */
 export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: SceneCast = sceneCast(scene, form)): { readonly order: ReadonlyArray<WorldPlugin>; readonly pluginConfigs: Record<string, unknown> } => {
   const { things, kept, named } = cast, plugins = form.plugins
-  const order: WorldPlugin[] = [], include = (plugin: WorldPlugin) => { if (!order.includes(plugin)) order.push(plugin) }
+  const order: WorldPlugin[] = [], include = (plugin: WorldPlugin | undefined) => { if (plugin !== undefined && !order.includes(plugin)) order.push(plugin) }
+  // What names no plugin here, or one that does not take it, is refused together.
+  const unowned: SceneFault[] = []
+  const here = (id: string, where: string): WorldPlugin | undefined => {
+    const plugin = plugins.find(candidate => candidate.descriptor.id === id)
+    if (plugin === undefined) unowned.push({ code: 'no-plugin', text: `${where}: there is no plugin ${id} here` })
+    return plugin
+  }
   for (const { plugin } of things) include(plugin)
   const owner = new Map<string, WorldPlugin>()
   for (const word of Object.keys(scene.conditions)) {
     if (word === 'date') continue
     const owning = form.formPlugins.find(candidate => candidate.conditions !== undefined && Object.hasOwn(candidate.conditions, word))
-    if (owning === undefined) throw sceneFormRefusal(`conditions.${word}: no plugin here owns it`)
-    const plugin = cast.pluginNamed(owning.id, `conditions.${word}`)
-    owner.set(word, plugin); include(plugin)
+    if (owning === undefined) { unowned.push({ code: 'not-owned', text: `conditions.${word}: no plugin here owns it` }); continue }
+    const plugin = here(owning.id, `conditions.${word}`)
+    if (plugin !== undefined) { owner.set(word, plugin); include(plugin) }
   }
   for (const { plugin } of kept) include(plugin)
   const takers = (what: 'hostility' | 'wording') => plugins.filter(plugin => plugin.scene?.takes?.includes(what) === true)
   const hostility = Object.fromEntries(Object.entries(scene.sides ?? {}).flatMap(([id, side]) => side.hostile === undefined ? [] : [[id, side.hostile]]))
   if (Object.keys(hostility).length > 0) {
-    if (takers('hostility').length === 0) throw sceneFormRefusal(`sides.${Object.keys(hostility)[0]}.hostile: no plugin here fights`)
+    if (takers('hostility').length === 0) unowned.push({ code: 'not-owned', text: `sides.${Object.keys(hostility)[0]}.hostile: no plugin here fights` })
     takers('hostility').forEach(include)
   }
   for (const id of Object.keys(texts.wording ?? {})) {
-    const plugin = cast.pluginNamed(id, `told.wording.${id}`)
-    if (!takers('wording').includes(plugin)) throw sceneFormRefusal(`told.wording.${id}: no plugin here has page words`)
-    include(plugin)
+    const plugin = here(id, `told.wording.${id}`)
+    if (plugin !== undefined && !takers('wording').includes(plugin)) unowned.push({ code: 'not-owned', text: `told.wording.${id}: no plugin here has page words` })
+    else include(plugin)
   }
-  for (const id of Object.keys(texts.records ?? {})) include(cast.pluginNamed(id, `told.records.${id}`))
+  for (const id of Object.keys(texts.records ?? {})) include(here(id, `told.records.${id}`))
   for (const [event, happening] of Object.entries(scene.events ?? {})) {
-    for (const act of happening.do) if ('tell' in act && act.by !== undefined) include(cast.pluginNamed(act.by, `events.${event}`))
+    for (const act of happening.do) if ('tell' in act && act.by !== undefined) include(here(act.by, `events.${event}`))
   }
+  if (unowned.length > 0) throw sceneFormRefusal(unowned)
 
   // Each plugin's configuration: the conditions it owns, as they are, and what its share of the scene says.
   const shareOf = (plugin: WorldPlugin): PluginSceneShare => {
@@ -393,13 +409,15 @@ export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: 
       ...(wording !== undefined && { wording }),
     }
   }
-  const pluginConfigs: Raw = {}
+  // Each plugin's configuration parsed, the issues of every one refused together.
+  const pluginConfigs: Raw = {}, issues: z.ZodError['issues'] = []
   for (const plugin of order) {
     const owned = Object.fromEntries(Object.entries(scene.conditions).filter(([word]) => owner.get(word) === plugin))
     const config = { ...owned, ...plugin.scene?.config?.(shareOf(plugin)) }, parsed = plugin.sceneConfigSchema.safeParse(config)
-    if (!parsed.success) throw new z.ZodError(parsed.error.issues.map(issue => ({ ...issue, path: saidAt(cast, plugin, config, issue.path) })))
-    pluginConfigs[plugin.descriptor.id] = parsed.data
+    if (parsed.success) pluginConfigs[plugin.descriptor.id] = parsed.data
+    else issues.push(...parsed.error.issues.map(issue => ({ ...issue, path: saidAt(cast, plugin, config, issue.path) })))
   }
+  if (issues.length > 0) throw new z.ZodError(issues)
   return { order, pluginConfigs }
 }
 

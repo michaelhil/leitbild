@@ -40,7 +40,10 @@ describe('Fieldwork state discipline', () => {
     expect(transitions.map(entry => [entry.kind, entry.atMs, entry.kind === 'unit' ? entry.record.phase : entry.kind === 'task' ? entry.record.coverage.loads[0]?.covered : entry.kind])).toEqual([
       ['unit', start + 2_000, 'en-route'],
       ['unit', arrival, 'on-task'],
+      // The task it reached keeps when (world.fieldwork.outcomes).
+      ['task', arrival, 1],
     ])
+    expect(transitions[2]).toMatchObject({ record: { arrivedAtMs: [arrival] } })
     const previous = objectOf(sent, 'u1')
     const written = transitionObject(state, transitions[1]!, { at: isoAt(arrival), provenance: { source: 'simulator' }, previous })
     expect(written.spatial.position?.point).toEqual(pointOf(state, 'u1'))

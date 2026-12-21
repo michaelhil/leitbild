@@ -2,7 +2,7 @@ import { createWorldPluginDescriptor, type WorldPluginView } from '../../core/pl
 import { situationPluginId, situationRuntimeId } from './model.ts'
 
 export const situationMonitorPluginView: WorldPluginView = {
-  descriptor: createWorldPluginDescriptor({ id: situationPluginId, version: '1.0.0', name: 'Situation Monitor', description: 'Live external reports, geographic features, forecasts and on-demand media, with provenance and explicit freshness. Independent of simulation time and physics.', contributions: ['runtime', 'scene', 'presentation'] }),
+  descriptor: createWorldPluginDescriptor({ id: situationPluginId, version: '1.0.0', name: 'Situation Monitor', description: 'Live external reports, geographic features, forecasts and on-demand media, with provenance and explicit freshness. Independent of simulation time and physics.', contributions: ['runtime', 'scene', 'presentation', 'knowledge'] }),
   runtime: { runtimes: [{ id: situationRuntimeId, version: '1.0.0', label: 'External observations', kind: 'local', clock: 'live' }], defaultRuntimeId: situationRuntimeId },
   presentation: {
     categories: [],

@@ -153,11 +153,14 @@ describe('a refusal names the thing it is about', () => {
     expect(await added({ is: 'group', at, set: { category: 'Crews' } })).toBe('events.late.do.0.add.new.at: it has no place on the map; leave it out')
   })
 
-  test('an event that could not do what it says when it comes is refused: what another event brings is numbered then, and what is set up stays', async () => {
-    const at = { lon: 11.4, lat: 59.1 }, label = 'New', then = (...acts: readonly object[]) =>
-      refusal(sceneWith({ ...emergency, told: { version: 0 } }, { events: { late: { at: 5, do: [{ add: { new: { is: 'call', label, at, set: { icon: 'flag' } } } }] }, later: { at: 9, do: acts as never } } }))
-    expect(await then({ remove: ['new'] })).toBe('events.later.do.0: new gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead')
-    const group = Object.entries(emergency.arranged.parts).find(([, part]) => part.is === 'group')![0]
-    expect(await then({ remove: [group] })).toBe(`events.later.do.0: ${group} is part of how the scene is set up; no event can take it away`)
+  test('an event that could not do what it says when it comes is refused: a unit another event brings is numbered then, and what is set up stays', async () => {
+    const at = { lon: 11.4, lat: 59.1 }, label = 'New', group = Object.entries(emergency.arranged.parts).find(([, part]) => part.is === 'group')![0]
+    const then = (thing: Thing, ...acts: readonly object[]) =>
+      refusal(sceneWith({ ...emergency, told: { version: 0 } }, { events: { late: { at: 5, do: [{ add: { new: thing } }] }, later: { at: 9, do: acts as never } } }))
+    const call: Thing = { is: 'call', label, at, set: { icon: 'flag' } }, unit: Thing = { is: Object.entries(emergency.arranged.types!).find(([, kept]) => kept.is === 'ambulance')![0], label, at, set: { group: { to: group } } }
+    // A call an event brings keeps its name, so a later event may take it away.
+    expect(await then(call, { remove: ['new'] })).toBeUndefined()
+    expect(await then(unit, { remove: ['new'] })).toBe('events.later.do.0: new gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead')
+    expect(await then(call, { remove: [group] })).toBe(`events.later.do.0: ${group} is part of how the scene is set up; no event can take it away`)
   })
 })
