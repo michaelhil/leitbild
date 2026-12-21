@@ -180,7 +180,6 @@
   "apps/world/tests/shared-screens.test.ts": 3,
   "apps/world/tests/simulation-clock.test.ts": 3,
   "apps/world/tests/steady-plant-run.test.ts": 3,
-  "apps/world/tests/unwatched-hold.test.ts": 3,
   "apps/world/tests/vignette-answer-card.test.ts": 30,
   "apps/world/tests/vignette-core-trip.test.ts": 2,
   "apps/world/tests/vignette-drawing-floor.test.ts": 19,

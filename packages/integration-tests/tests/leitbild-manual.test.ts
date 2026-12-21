@@ -12,6 +12,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
+import { formGiven } from '../../../apps/world/src/core/scenes/components.ts'
 import { createSceneStore } from '../../../apps/world/src/core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -65,7 +66,7 @@ beforeAll(async () => {
   })
   const world = createWorldServer({
     workspaces, featuredDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: dataDir,
-    sceneStore: { store: createSceneStore({ dataDir, compileScene: compile, preparedScenes }), dataDir },
+    sceneStore: createSceneStore({ dataDir, compileScene: compile, form: formGiven(assembly.plugins), preparedScenes }),
   })
   cleanup.push(() => world.stop())
 

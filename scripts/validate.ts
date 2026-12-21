@@ -32,7 +32,6 @@ export const READS_THE_CLOCK: ReadonlyArray<string> = [
   'apps/world/tests/scene-wait.test.ts',
   'apps/world/tests/electric-grid-ac-flow.test.ts',
   'apps/world/tests/process-plant-ld01-real-unit.test.ts',
-  'apps/world/tests/unwatched-hold.test.ts',
   'packages/components/tests/marks.test.ts',
   'packages/integration-tests/tests/people-chat.test.ts',
   'packages/integration-tests/tests/procedure-evidence-context.test.ts',

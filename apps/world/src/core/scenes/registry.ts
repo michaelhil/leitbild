@@ -20,7 +20,7 @@ import {
   sceneRolesOf,
   sidedObjectAudienceIssue,
 } from '../model/index.ts'
-import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
+import { createSimulationClock,nowIso } from '../model/time.ts'
 import { scenePreviewFor,type ScenePreview } from '../scenes/authoring-preview.ts'
 import type { ResolvedSceneRuntime, SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import type { FormGiven } from '../scenes/form.ts'
@@ -1013,8 +1013,8 @@ export const createSceneRegistry = (config: {
     // maximum/playing solely because final persistence is still in flight.
     const runningMaximum = maximumPaceJobs.has(id) && cached?.acceleration?.status === 'running'
     const state = scenePlaybackStateSchema.parse({
-      playback: runningMaximum ? 'playing' : pausedAsShown(clock) ? 'paused' : 'playing',
-      pace: runningMaximum ? 'maximum' : pausedAsShown(clock) ? cached?.pace ?? 'realtime' : 'realtime',
+      playback: runningMaximum ? 'playing' : clock.paused ? 'paused' : 'playing',
+      pace: runningMaximum ? 'maximum' : clock.paused ? cached?.pace ?? 'realtime' : 'realtime',
       currentSimulationTime: clock.currentTime,
       updatedAt: runningMaximum ? cached?.acceleration?.updatedAt ?? clock.updatedAt : clock.updatedAt,
       maximumPace: maximumPaceAvailabilityFor(runtime.capabilities().runtimes),
@@ -1031,8 +1031,8 @@ export const createSceneRegistry = (config: {
     if (!summary.clock) throw new Error(`Scene clock is unavailable: ${id}`)
     const cached = executionStates.get(id) ?? await executionStoreFor(id).load()
     const state = scenePlaybackStateSchema.parse({
-      playback: pausedAsShown(summary.clock) ? 'paused' : 'playing',
-      pace: pausedAsShown(summary.clock) ? cached?.pace ?? 'realtime' : 'realtime',
+      playback: summary.clock.paused ? 'paused' : 'playing',
+      pace: summary.clock.paused ? cached?.pace ?? 'realtime' : 'realtime',
       currentSimulationTime: summary.clock.currentTime,
       updatedAt: summary.clock.updatedAt,
       maximumPace: await maximumPaceAvailability(id),
@@ -1237,8 +1237,8 @@ export const createSceneRegistry = (config: {
   }
 
   /**
-   * Another scene as this one stands: the same arrangement, named as asked or as this one, `from` this scene at this
-   * moment, which is its beginning (begins/), so its Reset returns there. It holds this scene's dashboards as they stand.
+   * Another scene as this one stands: the same arrangement, named as asked or as this one, `from` this scene (a session's
+   * copy: from its scene and version) at this moment, which is its beginning (begins/), so its Reset returns there. It holds this scene's dashboards as they stand.
    */
   const copyScene = async (sourceId: SceneId, rawInput: { readonly name?: string }) => {
     const input = sceneCopyInputSchema.parse(rawInput)
@@ -1251,8 +1251,10 @@ export const createSceneRegistry = (config: {
       const at = clock === undefined || startsAt === undefined ? undefined : Math.max(0, Math.round((Date.parse(clock.currentTime) - Date.parse(startsAt)) / 1000))
       const id = newSceneId()
       const paths = pathsOf(id)
-      // A new scene, made from the other as it stood: its record begins at version 0.
-      const stored = written({ ...sourceScene.arranged, label: input.name ?? sourceScene.arranged.label, from: { scene: sourceId, ...(at === undefined ? {} : { at }) } }, textsOf(sourceScene))
+      // A new scene, made from the other as it stood: its record begins at version 0. A copy of a session is another session
+      // of the same scene and version (Leitbild wiki, world/scenes-and-sessions.md), at the moment it was copied.
+      const made = sourceScene.arranged.from?.version === undefined ? { scene: sourceId } : sourceScene.arranged.from
+      const stored = written({ ...sourceScene.arranged, label: input.name ?? sourceScene.arranged.label, from: { scene: made.scene, ...(made.version === undefined ? {} : { version: made.version }), ...(at === undefined ? {} : { at }) } }, textsOf(sourceScene))
       return await beingMade(id, async () => {
         await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
           await writeScene(id, stored)

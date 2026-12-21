@@ -11,16 +11,13 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 import { behind, changed, isObj, player, rewritten, written, type Changes, type Scene, type Things } from '@shared/components'
-import { z, ZodError } from 'zod'
+import { z } from 'zod'
 import { COMPONENT_SITE } from '../external-screens.ts'
 import { sceneIdSchema, type CompiledScene } from '../model/index.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import type { FormGiven } from './form.ts'
-import { isSceneFormRefusal, readStoredScene, sceneDigest, scenePaths, storedSceneSchema, textsOf, writeStoredScene, type StoredScene } from './stored.ts'
-
-/** One fault of a record that was sent, at its place. */
-export interface SceneFault { readonly text: string; readonly code?: string }
+import { readStoredScene, sceneDigest, sceneFaultsOf, scenePaths, storedSceneSchema, textsOf, writeStoredScene, type SceneFault, type StoredScene } from './stored.ts'
 
 /** A request the store refuses: its HTTP status, a code and a sentence, and what the caller needs to go on. */
 export interface SceneStoreRefusal extends Error {
@@ -145,14 +142,10 @@ export const createSceneStore = (config: {
     return record
   }
 
-  /** What a compile refused, each fault a text; any other failure is not the record's and is thrown on. */
+  /** What a compile refused, every fault with its code, uncut; any other failure is not the record's and is thrown on. */
   const compileFaults = async (record: StoredScene): Promise<ReadonlyArray<SceneFault>> => {
     try { await config.compileScene(record); return [] }
-    catch (error) {
-      if (error instanceof ZodError) return error.issues.map(issue => ({ text: `${issue.path.join('.')}: ${issue.message}` }))
-      if (isSceneFormRefusal(error)) return [{ text: error.message }]
-      throw error
-    }
+    catch (error) { const faults = sceneFaultsOf(error); if (faults === null) throw error; return faults }
   }
 
   /** A scene with things, none of which a plugin here plays, is the other site's. */
@@ -175,7 +168,7 @@ export const createSceneStore = (config: {
       return { arranged: { ...arranged, id: scene, ...(from !== undefined && { from }) }, told: { ...textsOf(kept), version } }
     }
     const read = storedSceneSchema.safeParse(body)
-    if (!read.success) throw refusal(422, 'faults', 'The record has faults; nothing was stored', { faults: read.error.issues.map(issue => ({ text: issue.message })) })
+    if (!read.success) throw refusal(422, 'faults', 'The record has faults; nothing was stored', { faults: sceneFaultsOf(read.error) })
     const record = read.data
     if (record.told.version !== version) {
       throw refusal(409, 'version', `Scene ${scene} is at version ${version}, not ${record.told.version}: read it again, make your change again and send it again`, { version })

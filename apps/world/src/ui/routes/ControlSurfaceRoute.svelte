@@ -292,15 +292,16 @@
   let mapFocusRequested = false
   let planningGuideOpened = false
   const planningDemoHref = $derived.by(() => {
+    // The scene page of this session (Leitbild wiki, world/scenes-and-sessions.md): a session's arrangement carries its scene's id.
     const definition = guidanceScreen.guide?.planningDefinitionId
-    if (!definition || !sceneId) return null
-    const params = new URLSearchParams({ planning: 'demo', definition, scene: sceneId })
+    if (!definition || !sceneId || !sceneDefinition) return null
+    const params = new URLSearchParams({ scene: sceneDefinition.id, session: sceneId, planning: 'demo', definition })
     const current = new URLSearchParams(location.search)
     for (const key of ['agents', 'option']) {
       const value = idSchema.safeParse(current.get(key)).data
       if (value !== undefined) params.set(key, value)
     }
-    return `/workspaces/${encodeURIComponent(activeWorkspaceId())}?${params}`
+    return `/?${params}`
   })
   const structuredGuideVisible = $derived(Boolean(guidanceScreen.guide && !guidanceScreen.explored && (!guidanceScreen.guide.attemptId || guidanceScreen.guide.status === 'active')))
   const guidanceOverlayVisible = $derived(Boolean(sceneState?.guidance && guidancePreferences.mode === 'running' && guidancePreferences.dismissedId !== sceneState.guidance.id && (!structuredGuideVisible || timedCardRequested)))

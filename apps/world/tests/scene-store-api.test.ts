@@ -144,6 +144,15 @@ describe('a scene read and sent whole', () => {
     expect(await read(scene)).toEqual(now)
   }, 60_000)
 
+  test('a scene with more faults than five is refused with all of them, each with its code', async () => {
+    const { scene, token } = await copied(), now = await read(scene)
+    const lacking = Object.fromEntries(Array.from({ length: 7 }, (_, index) => [`x${index}`, { is: 'call', label: 'X' }]))
+    const refused = await call('PUT', `/api/scenes/${scene}`, { ...now, arranged: { ...now.arranged, parts: { ...now.arranged.parts, ...lacking } } }, token)
+    expect(refused).toMatchObject({ status: 422, body: { error: { code: 'faults' } } })
+    const faults = refused.body.error.details.faults as { text: string; code?: string }[]
+    expect(faults.filter(fault => fault.code === 'needs').map(fault => fault.text.split(':')[0])).toEqual(Object.keys(lacking).map(name => `parts.${name}`))
+  }, 60_000)
+
   test('a scene of things none of which World plays is 422 other_site, naming the other site; a mix is refused as faults', async () => {
     const { scene, token } = await copied(), now = await read(scene)
     const room = { arranged: { format: 'scene/1', id: scene, label: 'A control room', from: now.arranged.from, conditions: { date: '2026-09-03T08:00:00Z' }, parts: { desk: { is: 'desk-station' }, wall: { is: 'video-wall' } } }, told: { version: 0 } }
@@ -227,6 +236,12 @@ describe('sessions', () => {
     expect(await call('GET', `/api/scenes/${other.scene}/sessions/${session}`)).toMatchObject({ status: 404, body: { error: { code: 'session_not_found' } } })
     expect((await call('GET', `/api/scenes/${scene}/sessions/scene-nothing-here`)).status).toBe(404)
     expect(await call('POST', `/api/scenes/${scene}/sessions/${session}`)).toMatchObject({ status: 405 })
+  }, 60_000)
+
+  test('a copy of a session is another session of the same scene and version', async () => {
+    const { scene } = await copied(), { session } = await started(scene, { paused: true })
+    const copy = await (await scenes()).copy(session, { name: 'What-if' })
+    expect(await call('GET', `/api/scenes/${scene}/sessions/${copy.id}`)).toMatchObject({ status: 200, body: { scene, session: copy.id, from: { scene, version: 0, at: 0 } } })
   }, 60_000)
 
   test('maximum pace and background execution play in a session', async () => {

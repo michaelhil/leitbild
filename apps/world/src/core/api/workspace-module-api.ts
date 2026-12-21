@@ -75,7 +75,7 @@ const sceneWaitAnswerSchema = sceneWaitResultSchema.extend({
   nextUnavailable: z.string().optional(),
 })
 import { executionAdvanceInputSchema,executionSetInputSchema,sceneCopyInputSchema,scenePlaybackStateSchema } from '../scenes/execution.ts'
-import { carriesScript, isSceneFormRefusal, withoutScript, type GivenScene } from '../scenes/stored.ts'
+import { carriesScript, isSceneFormRefusal, sceneFaultsOf, withoutScript, type GivenScene } from '../scenes/stored.ts'
 import type { SceneRegistry } from '../scenes/registry.ts'
 import { aiRoleSceneRefusal, hiddenInRoleScene, isRoleGateRefusal, roleRequiredRefusal, roleSceneOpenCapabilityIds } from '../scenes/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -816,7 +816,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       let compiled
       try { compiled = await registry.preview(input.scene) }
       catch (error) {
-        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
+        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message, { faults: sceneFaultsOf(error) })
         throw error
       }
       return json({ result: compiled })
@@ -911,7 +911,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       if (ai && carriesScript(input.scene)) return apiError(403, 'scene_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
       try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, input.scene, input.seen, { keepsScript: ai })) }) }
       catch (error) {
-        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
+        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message, { faults: sceneFaultsOf(error) })
         if (error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_changed') return apiError(409, 'scene_changed', error.message)
         throw error
       }
@@ -1707,7 +1707,7 @@ export const handleWorldModuleApi = async (
       return apiError(409, 'scene_name_changed', error.message)
     }
     if (error instanceof SyntaxError) return apiError(400, 'invalid_json', error.message)
-    if (error instanceof z.ZodError) return apiError(400, zodErrorCode(error), zodReason(error))
+    if (error instanceof z.ZodError) return apiError(400, zodErrorCode(error), zodReason(error), { faults: sceneFaultsOf(error) })
     if (error instanceof CommandIdempotencyConflictError) return apiError(error.status, error.code, error.message)
     if (error instanceof Error && error.message.startsWith('World Module not provisioned:')) {
       return apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace')
