@@ -21,9 +21,9 @@ import {
   type WorldWorkspaceRuntimeRegistry,
 } from '../src/core/workspaces/runtime-registry.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
-import { sceneWith, testScene } from './fixtures/scene.ts'
+import { sceneWith } from './fixtures/scene.ts'
 import { createTestPluginRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
-import { actorIdSchema, sceneIdSchema } from '../src/core/model/ids.ts'
+import { actorIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
@@ -579,53 +579,36 @@ Action: Inspect «OTHER-STEP».
     expect(previewed.body?.result.view.center).toHaveLength(2)
     expect(previewed.body?.result.timeline).toEqual({ cueCount: 0, lastCueAtSeconds: null, cues: [] })
 
-    const authored = sceneWith(testScene('test-response'), { id: 'custom-authoring-test', label: 'Custom authoring test' })
+    // There is no door that makes a scene: a scene is made in the scene store (scene-store-api.ts).
     const createId = capabilityIdSchema.parse('world.scene.create')
-    const created = await call<{ result: { scene: { type: string; id: string }; title: string; uiPath: string } }>(
-      registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { scene: givenSceneOf(authored) }, access }),
-      },
-    )
-    expect(created.status).toBe(201)
-    const made = created.body!.result
-    expect(made).toMatchObject({ scene: { type: 'world.scene' }, title: authored.arranged.label })
-    expect(made.uiPath).toContain(`/world/scenes/${made.scene.id}`)
-    const scenes = registry.getLoaded(workspaceId)!.scenes
-    // A scene of one's own is a Resource, not a definition, and waits at its beginning, paused.
-    expect(moduleDefinitionCollectionSchema.parse((await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body)
-      .definitions.some(candidate => candidate.ref.id === authored.arranged.id)).toBe(false)
-    expect(await scenes.summary(sceneIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, preparedId: authored.arranged.id, from: null })
-    const scene = await scenes.load(sceneIdSchema.parse(made.scene.id))
-    expect(scene.snapshot().clock?.paused).toBe(true)
-    expect(scene.snapshot().objects.length).toBeGreaterThan(0)
+    const noCreate = await call<{ error: { code: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId: createId, input: { scene: givenSceneOf(halden) }, access }) })
+    expect([noCreate.status, noCreate.body?.error.code]).toEqual([404, 'capability_not_found'])
     // What the form has no place for is refused as the form's refusals are, with a sentence naming it; a door's input
     // without a scene is refused as a request is.
-    const create = async (input: unknown) => await call<{ error: { code: string; message: string } }>(
+    const preview = async (input: unknown) => await call<{ error: { code: string; message: string } }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId: createId, input, access }) },
+      `/internal/workspaces/${workspaceId}/capabilities/${previewId}/invoke`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId: previewId, input, access }) },
     )
     const { arranged, told } = givenSceneOf(sceneWith(halden, { id: 'restricted' }))
-    const refused = await create({ scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.scene.inspect'], objects: [] } }, told } })
+    const refused = await preview({ scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.scene.inspect'], objects: [] } }, told } })
     expect([refused.status, refused.body?.error.code]).toEqual([422, 'scene_form_refused'])
     expect(refused.body?.error.message).toStartWith('scene: "agentRestrictions" is not a word here')
-    expect((await create({ source: { arranged, told } })).status).toBe(400)
+    expect((await preview({ source: { arranged, told } })).status).toBe(400)
   })
 
-  test('discovers scene Definitions, starts an exact revision, and exposes agent-safe scene context', async () => {
+  test('lists scene Definitions without doors of their own, and exposes agent-safe scene context of a scene made from one', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
 
     const capabilities = await call(registry, `/internal/workspaces/${workspaceId}/capabilities`)
     expect(moduleCapabilityCollectionSchema.safeParse(capabilities.body).success).toBe(true)
-    expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
-      'world.prepared-scene.start',
-    )
+    // The prepared scenes' doors and the door that made a scene are gone: a scene is made in the scene store.
+    for (const gone of ['world.prepared-scene.read', 'world.prepared-scene.inspect', 'world.prepared-scene.start', 'world.scene.create']) {
+      expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).not.toContain(gone)
+    }
     expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
       'world.scene.delete',
     )
@@ -643,59 +626,28 @@ Action: Inspect «OTHER-STEP».
     const definitions = await call(registry, `/internal/workspaces/${workspaceId}/definitions`)
     const parsedDefinitions = moduleDefinitionCollectionSchema.parse(definitions.body)
     const compiled = parsedDefinitions.definitions.find(definition => definition.ref.id === 'test-response')!
-    expect(String(compiled.inspectionCapabilityId)).toBe('world.prepared-scene.inspect')
+    expect([compiled.capabilityIds, compiled.inspectionCapabilityId, compiled.primaryCapabilityId]).toEqual([[], undefined, undefined])
 
     const access = accessContextSchema.parse({
       workspaceId,
       requestId: newRequestId(),
       actor: { kind: 'ai', id: 'operator' },
     })
-    const createCapabilityId = capabilityIdSchema.parse('world.prepared-scene.start')
-    const inspectPreparedCapabilityId = capabilityIdSchema.parse('world.prepared-scene.inspect')
-    const preparedInspection = await call<{ result: unknown }>(
-      registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${inspectPreparedCapabilityId}/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceId,
-          capabilityId: inspectPreparedCapabilityId,
-          definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
-          input: {},
-          access,
-        }),
-      },
-    )
-    const parsedPreparedInspection = inspectionViewSchema.parse(preparedInspection.body?.result)
-    expect(parsedPreparedInspection.sections.map(section => section.id)).toContain('authored-definition')
-    expect(parsedPreparedInspection.sections.map(section => section.id)).toContain('assets')
-    // D13: a scene's timeline is hidden from an AI caller (agent-hidden-faults.test.ts holds a person's view).
-    expect(parsedPreparedInspection.sections.map(section => section.id)).not.toContain('timeline')
-
-    const created = await call<{ result: { id: string }; createdResources: Array<{ id: string }> }>(
-      registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${createCapabilityId}/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceId,
-          capabilityId: createCapabilityId,
-          definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
-          input: {},
-          access,
-        }),
-      },
-    )
-    expect(created.status).toBe(201)
+    for (const gone of ['world.prepared-scene.inspect', 'world.prepared-scene.start']) {
+      const refused = await call<{ error: { code: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${gone}/invoke`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId, capabilityId: gone, definition: { ...compiled.ref, revisionId: compiled.currentRevisionId }, input: {}, access }),
+      })
+      expect([gone, refused.status, refused.body?.error.code]).toEqual([gone, 404, 'capability_not_found'])
+    }
+    const createdId = (await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-response' })).id
 
     const resources = moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
     )
     const scene = resources.resources
       .find(resource => resource.ref.type === 'world.scene')
-    expect(String(scene?.ref.id)).toBe(created.body!.result.id)
+    expect(String(scene?.ref.id)).toBe(createdId)
     expect(scene?.title).toBe(compiled.title)
     expect(scene?.summary.find(item => item.key === 'started-at')?.kind).toBe('timestamp')
     expect(scene?.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
@@ -864,7 +816,7 @@ Action: Inspect «OTHER-STEP».
         }),
       },
     )
-    expect(read.body?.result.id).toBe(created.body?.result.id)
+    expect(read.body?.result.id).toBe(createdId)
 
     // A prepared scene offers no delete, and there is none: it is what World ships, not the Workspace's.
     expect(compiled.deleteCapabilityId).toBeUndefined()

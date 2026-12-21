@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { newWorkspaceId } from '@leitbild/contracts'
+import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 
 test('SIGTERM checkpoints a running Weather scene and restores it without clock regression', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-process-shutdown-'))
@@ -28,20 +28,17 @@ test('SIGTERM checkpoints a running Weather scene and restores it without clock 
   }
   try {
     let origin = await start()
-    const workspaceId = newWorkspaceId()
+    const workspaceId = RESERVED_WORKSPACE.id
     const root = `/internal/workspaces/${workspaceId}`
     expect((await fetch(origin + root, { method: 'PUT', body: JSON.stringify({ workspaceId }), headers: { 'Content-Type': 'application/json' } })).status).toBe(201)
-    const catalog = await (await fetch(origin + root + '/definitions')).json() as { definitions: Array<{ ref: object; currentRevisionId: string; title: string }> }
-    // A bundled scene that runs the Weather plugin (halden-weather-response went with the Ambulance plugin).
-    const definition = catalog.definitions.find(item => item.title === 'Halden: normal operation')!
     const invoke = (capabilityId: string, target: object) => fetch(`${origin}${root}/capabilities/${capabilityId}/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ workspaceId, capabilityId, ...target, input: {}, access: { workspaceId, requestId: crypto.randomUUID(), actor: { kind: 'human' }, client: { id: 'shutdown-test', kind: 'service' } } }),
     })
-    const started = await invoke('world.prepared-scene.start', { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
+    // A session of a shipped scene that runs the Weather plugin.
+    const started = await fetch(`${origin}/api/scenes/halden-normal-operation/sessions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
     expect(started.status).toBe(201)
-    const sceneId = (await started.json() as { result: { id: string } }).result.id
-    const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }
+    const { resource } = (await started.json() as { door: { resource: object } }).door
     await Bun.sleep(1200) // Cross a real Weather mechanics tick before signalling.
     child!.kill('SIGTERM')
     expect(await child!.exited).toBe(0)

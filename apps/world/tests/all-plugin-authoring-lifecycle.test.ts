@@ -76,9 +76,8 @@ test('all six owner selections survive discovered schema, preview, making a scen
       expect(preview.body.result.initialInventory.length).toBeGreaterThan(0)
     }
     expect(connections).toBe(0)
-    const made = await invoke('world.scene.create', { scene: written }, 'ai')
-    expect(made).toMatchObject({ status: 201 })
-    const scene = await registry.load(made.body.result.scene.id); await scene.setClock({ paused: true })
+    // Made as a person's scene is made (the scene store's session), then worked by the AI.
+    const scene = await registry.load((await registry.create({ scene: written, paused: true })).id)
     const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }
     // The scene is stored as it was given.
     expect(givenSceneOf((await registry.storedScene(scene.id))!)).toEqual(written)

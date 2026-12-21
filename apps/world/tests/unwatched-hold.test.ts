@@ -1,173 +1,102 @@
-import { describe, expect, test } from 'bun:test'
-import { RESERVED_WORKSPACE } from '@leitbild/contracts'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
-import { SHARED_SCREENS } from '../src/core/scenes/shared-screens.ts'
-import { sceneIdSchema, type SimulationClockState, type SceneId } from '../src/core/model/index.ts'
-import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
+import { describe, expect, jest, test } from 'bun:test'
+import { workspaceIdSchema } from '@leitbild/contracts'
+import type { SceneId } from '../src/core/model/index.ts'
+import { createRealtimeConnectionController, LET_GO_HIDDEN_MS, type RealtimeConnectionCallbacks } from '../src/ui/app/realtime-connection.ts'
+import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 
-// Each playing demo scene's step held World's one thread 72-127 ms a second, and a scene played as long as any page held
-// its socket, a tab nobody looked at included. A shared-screens scene none of whose screens is in sight now holds its
-// clock, marked as held for want of a watcher, and plays on the moment one is in sight. A person's pause is theirs.
+// A page out of sight: hidden for ten minutes it lets go of its session's channel, so a session nobody looks at closes
+// from memory and stands still (core/scenes/sessions.ts); seen again, it takes the channel again and catches up as after
+// a reconnect. A page hidden for less keeps its channel, and an alarm keeps sounding all that while.
+const workspaceId = workspaceIdSchema.parse('33333333-3333-4333-8333-333333333333')
+const sceneId = 'scene-let-go' as SceneId
+configureActiveWorkspace(workspaceId)
 
-const base32 = 'abcdefghijklmnopqrstuvwxyz234567'
-let serial = 0
-const externalId = (): SceneId => {
-  let n = ++serial + Math.floor(Math.random() * 1e9) * 1000
-  let name = ''
-  for (let index = 0; index < 26; index++) { name += base32[n % 32]; n = Math.floor(n / 32) }
-  return sceneIdSchema.parse(`scene-ext-${name}`)
+class FakeSocket {
+  static readonly CONNECTING = 0
+  static readonly OPEN = 1
+  static readonly CLOSED = 3
+  static made: FakeSocket[] = []
+  readyState = FakeSocket.CONNECTING
+  onopen: (() => void) | null = null
+  onclose: (() => void) | null = null
+  onerror: (() => void) | null = null
+  onmessage: ((event: { readonly data: string }) => void) | null = null
+  constructor(readonly url: string) { FakeSocket.made.push(this) }
+  send(): void {}
+  /** As a browser does, the close event comes after close() returns. */
+  close(): void { this.readyState = FakeSocket.CLOSED; queueMicrotask(() => this.onclose?.()) }
+  ready(): void { this.readyState = FakeSocket.OPEN; this.onopen?.(); this.onmessage?.({ data: JSON.stringify({ workspaceId, sceneId, snapshotSeq: 1, type: 'realtime.ready' }) }) }
 }
 
-const HOLD_MS = 30
-const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+const page = Object.assign(new EventTarget(), { visibilityState: 'visible' as 'hidden' | 'visible' })
+const seen = (state: 'hidden' | 'visible'): void => { page.visibilityState = state; page.dispatchEvent(new Event('visibilitychange')) }
+const open = (): FakeSocket[] => FakeSocket.made.filter(socket => socket.readyState !== FakeSocket.CLOSED)
 
-const withRegistry = async (work: (registry: SceneRegistry) => Promise<void>): Promise<void> => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-unwatched-hold-'))
-  const registry = createSceneRegistry({
-    dataDir, workspaceId: RESERVED_WORKSPACE.id,
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
-    runtimeAdapters: createTestPluginRuntimeAdapters(),
-    idleRuntimeCloseDelayMs: -1,
-    sharedScreens: { ...SHARED_SCREENS, unwatchedHoldDelayMs: HOLD_MS },
-  })
-  try { await work(registry) } finally {
-    await registry.shutdown()
-    await rm(dataDir, { recursive: true, force: true })
+const withController = async (startHidden: boolean, body: (heard: string[]) => Promise<void>): Promise<void> => {
+  const globals = globalThis as unknown as Record<string, unknown>
+  const saved = { WebSocket: globals.WebSocket, location: globals.location, window: globals.window, document: globals.document }
+  Object.assign(globals, { WebSocket: FakeSocket, location: { protocol: 'http:', host: 'world.test' }, window: new EventTarget(), document: page })
+  FakeSocket.made = []
+  page.visibilityState = startHidden ? 'hidden' : 'visible'
+  jest.useFakeTimers()
+  const connection = createRealtimeConnectionController()
+  try {
+    const heard: string[] = []
+    const callbacks: RealtimeConnectionCallbacks = {
+      onOpen: () => {}, onError: () => {}, onInvalidMessage: () => {},
+      onClose: () => { heard.push('closed') },
+      onReady: (_message, resumed) => { heard.push(resumed ? 'ready, resync' : 'ready') },
+      onEvent: () => {}, onRuntimeRealtime: () => {}, onRoleRefused: () => {},
+    }
+    connection.connect(sceneId, callbacks, null)
+    FakeSocket.made.at(-1)!.ready()
+    await body(heard)
+    connection.disconnect()
+    expect(open()).toEqual([])
+  } finally {
+    jest.useRealTimers()
+    Object.assign(globals, saved)
   }
 }
 
-const playing = async (registry: SceneRegistry): Promise<SceneId> => {
-  const id = externalId()
-  await registry.ensure(id, { preparedId: 'test-response' })
-  expect((await registry.load(id)).snapshot().clock?.paused).toBe(false)
-  return id
-}
-
-const clockOf = (registry: SceneRegistry, id: SceneId): SimulationClockState => registry.get(id)!.snapshot().clock!
-
-/** Waits until the scene's clock is as `wanted` says, at most a second. */
-const until = async (registry: SceneRegistry, id: SceneId, wanted: (clock: SimulationClockState) => boolean): Promise<SimulationClockState> => {
-  for (let waited = 0; waited < 1_000; waited += 5) {
-    const clock = clockOf(registry, id)
-    if (wanted(clock)) return clock
-    await sleep(5)
-  }
-  throw new Error(`the clock of ${id} never came to the state wanted: ${JSON.stringify(clockOf(registry, id))}`)
-}
-
-/**
- * Waits until the scene has announced `count` clock changes, at most a second: the clock is set before its change is
- * written and announced, so on a busy machine a read of the clock can come first.
- */
-const announced = async (changes: ReadonlyArray<unknown>, count: number): Promise<void> => {
-  for (let waited = 0; waited < 1_000 && changes.length < count; waited += 5) await sleep(5)
-}
-
-/** The clock changes the scene announces, with who made them. */
-const clockChanges = (registry: SceneRegistry, id: SceneId) => {
-  const seen: Array<{ readonly source: string; readonly paused: boolean; readonly unwatched: boolean }> = []
-  registry.get(id)!.subscribe(notification => {
-    for (const event of notification.events) if (event.type === 'clock.updated') seen.push({ source: event.provenance.source, paused: event.clock.paused, unwatched: event.clock.unwatched === true })
+describe('a page out of sight lets go of its session', () => {
+  test('hidden ten minutes, it closes its channel and tries no reconnect; seen again, it takes it again and resyncs', async () => {
+    await withController(false, async heard => {
+      seen('hidden')
+      jest.advanceTimersByTime(LET_GO_HIDDEN_MS - 1)
+      expect(open()).toHaveLength(1)
+      jest.advanceTimersByTime(1)
+      await Promise.resolve()
+      expect(open()).toEqual([])
+      // Let go on purpose: no close is told and no backoff runs, however long the page stays hidden.
+      jest.advanceTimersByTime(60 * 60_000)
+      expect([FakeSocket.made.length, heard]).toEqual([1, ['ready']])
+      seen('visible')
+      expect(open()).toHaveLength(1)
+      FakeSocket.made.at(-1)!.ready()
+      expect(heard).toEqual(['ready', 'ready, resync'])
+    })
   })
-  return seen
-}
 
-describe('a shared-screens scene nobody watches', () => {
-  test('holds its clock once no screen is in sight for the hold delay, and plays on at once when one is', async () => {
-    await withRegistry(async registry => {
-      const id = await playing(registry)
-      const changes = clockChanges(registry, id)
-      registry.watching(id, false)
-      const held = await until(registry, id, clock => clock.unwatched === true)
-      expect(held.paused).toBe(true)
-      // Held, its time stands.
-      await sleep(80)
-      expect(clockOf(registry, id).currentTime).toBe(held.currentTime)
-      expect(registry.isAdvancing(id)).toBe(false)
-      // Held is not paused: the execution read says playing, as the status line and the displays do.
-      expect((await registry.executionStatus(id)).playback).toBe('playing')
-      registry.watching(id, true)
-      const resumed = await until(registry, id, clock => !clock.paused)
-      expect(resumed.unwatched).toBeUndefined()
-      // It plays on from where it stood: only the moments since the play on have passed.
-      expect(Date.parse(resumed.currentTime) - Date.parse(held.currentTime)).toBeLessThan(40)
-      await announced(changes, 2)
-      expect(changes).toEqual([{ source: 'system', paused: true, unwatched: true }, { source: 'system', paused: false, unwatched: false }])
+  test('hidden for less, it keeps its channel; each hiding counts from its own start', async () => {
+    await withController(false, async () => {
+      for (let round = 0; round < 3; round++) {
+        seen('hidden')
+        jest.advanceTimersByTime(LET_GO_HIDDEN_MS - 1_000)
+        seen('visible')
+      }
+      jest.advanceTimersByTime(LET_GO_HIDDEN_MS * 2)
+      expect([FakeSocket.made.length, open().length]).toEqual([1, 1])
     })
-  }, 120_000)
+  })
 
-  test('out of sight for less than the hold delay, it plays on without a hold', async () => {
-    await withRegistry(async registry => {
-      const id = await playing(registry)
-      const changes = clockChanges(registry, id)
-      registry.watching(id, false)
-      await sleep(HOLD_MS / 3)
-      registry.watching(id, true)
-      await sleep(HOLD_MS * 4)
-      expect(clockOf(registry, id).paused).toBe(false)
-      expect(changes).toEqual([])
+  test('a page opened hidden lets go ten minutes after it opened', async () => {
+    await withController(true, async () => {
+      jest.advanceTimersByTime(LET_GO_HIDDEN_MS)
+      await Promise.resolve()
+      expect(open()).toEqual([])
+      seen('visible')
+      expect(open()).toHaveLength(1)
     })
-  }, 120_000)
-
-  test('a person\'s pause survives: one made before the hold, and one made while it is held', async () => {
-    await withRegistry(async registry => {
-      // Paused while watched, out of sight and in sight again: still paused, and the hold changed nothing.
-      const before = await playing(registry)
-      await registry.setExecution(before, { playback: 'paused' })
-      const changes = clockChanges(registry, before)
-      registry.watching(before, false)
-      await sleep(HOLD_MS * 4)
-      registry.watching(before, true)
-      await sleep(HOLD_MS * 2)
-      expect(clockOf(registry, before)).toMatchObject({ paused: true })
-      expect(clockOf(registry, before).unwatched).toBeUndefined()
-      expect(changes).toEqual([])
-      // Paused by a person while held: the pause is theirs, so a screen in sight does not play it on.
-      const during = await playing(registry)
-      registry.watching(during, false)
-      await until(registry, during, clock => clock.unwatched === true)
-      expect((await registry.setExecution(during, { playback: 'paused' })).playback).toBe('paused')
-      expect(clockOf(registry, during).unwatched).toBeUndefined()
-      registry.watching(during, true)
-      await sleep(HOLD_MS * 2)
-      expect(clockOf(registry, during).paused).toBe(true)
-    })
-  }, 120_000)
-
-  test('a person\'s play while it is held plays it and clears the hold', async () => {
-    await withRegistry(async registry => {
-      const id = await playing(registry)
-      registry.watching(id, false)
-      await until(registry, id, clock => clock.unwatched === true)
-      expect((await registry.setExecution(id, { playback: 'playing' })).playback).toBe('playing')
-      expect(clockOf(registry, id)).toMatchObject({ paused: false })
-      expect(clockOf(registry, id).unwatched).toBeUndefined()
-    })
-  }, 120_000)
-
-  test('held and closed, it loads held and plays on when a screen is in sight', async () => {
-    await withRegistry(async registry => {
-      const id = await playing(registry)
-      registry.watching(id, false)
-      const held = await until(registry, id, clock => clock.unwatched === true)
-      await registry.close(id)
-      // Loaded again, as for the next visitor, or after World restarted: held, not paused by a person.
-      expect((await registry.load(id)).snapshot().clock).toMatchObject({ paused: true, unwatched: true, currentTime: held.currentTime })
-      registry.watching(id, true)
-      await until(registry, id, clock => !clock.paused)
-    })
-  }, 120_000)
-
-  test('a Leitbild operator\'s own scene plays on with no screen in sight', async () => {
-    await withRegistry(async registry => {
-      const own = await registry.create({ preparedId: 'test-response' })
-      if (own.snapshot().clock?.paused === true) await registry.setExecution(own.id, { playback: 'playing' })
-      registry.watching(own.id, false)
-      await sleep(HOLD_MS * 4)
-      expect(own.snapshot().clock?.paused).toBe(false)
-    })
-  }, 120_000)
+  })
 })

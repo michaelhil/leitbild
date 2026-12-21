@@ -3,7 +3,6 @@ import { rm } from 'node:fs/promises'
 import {
   accessContextSchema,
   moduleCapabilityCollectionSchema,
-  moduleDefinitionCollectionSchema,
   moduleResourceCollectionSchema,
   newRequestId,
   newWorkspaceId,
@@ -21,7 +20,7 @@ import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts
 import { createRoleSceneWorkspaces, declaredRoles, openScene, roleAwareFixturePlugin, roleScene, weatherOverTheScene } from './fixtures/role-scenes.ts'
 import { sceneWith } from './fixtures/scene.ts'
 import { waitForCondition } from './helpers.ts'
-import { givenSceneOf, type GivenScene } from '../src/core/scenes/stored.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -76,14 +75,9 @@ describe('Role scenes through the Host broker', () => {
     }
     expect((await workspaces.withRuntime(workspaceId, async runtime => runtime.scenes.get(scene)))?.events().some(event => event.type === 'command.issued')).toBe(false)
 
-    // Prepared scenes are authoring material outside play: AI reads them and makes a scene of one.
-    const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
-      .definitions.find(definition => definition.ref.id === 'role-scene')!
-    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.prepared-scene.read', { actor: 'ai', definition: { id: 'role-scene', revisionId: prepared.currentRevisionId } })
-    expect(read.status).toBe(200)
-    expect(read.body.result.scene.arranged.roles).toEqual(roleScene.arranged.roles)
-    const made = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(roleScene, { id: 'own-role-scene', label: 'Role scene, revised' })) } })
-    expect(made.status).toBe(201)
+    // A scene with roles is authoring material outside play: AI checks one of its own.
+    const previewed = await invoke(workspaces, workspaceId, 'world.scene.preview', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(roleScene, { id: 'own-role-scene', label: 'Role scene, revised' })) } })
+    expect(previewed.status).toBe(200)
   })
 
   test('a person without a role reaches only the open scene controls', async () => {
@@ -121,14 +115,14 @@ describe('Role scenes through the Host broker', () => {
     expect(role.capabilityIds).toEqual(open.capabilityIds.filter(id => id !== 'world.scene.inspect'))
   })
 
-  test('saving a role scene names the refusal code of a non-role-aware plugin; AI restrictions have no place in a scene', async () => {
+  test('checking a role scene names the refusal code of a non-role-aware plugin; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePlugin, weatherPlugin])
     const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } }))
-    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'human', input: { scene: withWeather } })
+    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scene.preview', { actor: 'human', input: { scene: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_scene_plugin_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
     for (const { arranged, told } of [sceneWith(roleScene, { id: 'role-restricted' }), sceneWith(openScene, { id: 'open-restricted' })].map(givenSceneOf))
-      expect(await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
+      expect(await invoke(workspaces, workspaceId, 'world.scene.preview', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
         .toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining('"agentRestrictions" is not a word here') } } })
   })
 })

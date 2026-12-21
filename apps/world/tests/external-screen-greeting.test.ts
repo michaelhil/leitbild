@@ -3,15 +3,14 @@ import { RESERVED_WORKSPACE, newWorkspaceId } from '@leitbild/contracts'
 import { createScreenGreeting, GREETING_PROTOCOL, onUnusedEscape, parseSiteMessage, screenParentOrigin, statusText } from '../src/ui/external-screen/greeting.ts'
 import { readExternalScreen } from '../src/ui/external-screen/screen-address.ts'
 import { startRefusal, viewRefusal } from '../src/ui/external-screen/refusal-text.ts'
-import { SHARED_SCREENS_SENTENCES } from '../src/core/external-screens.ts'
-import { sharedScreensOtherScene, sharedScreensRealtimeOnly } from '../src/core/scenes/shared-screens.ts'
+import { startNamedSession } from '../src/ui/scene-client.ts'
 import { endDragsOnLeave } from '../src/ui/map/end-drags.ts'
 import { parseDisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { createViewHost, type ReceivedMessage } from '../src/ui/embed/view-host.ts'
 import { routeForSurface } from '../src/ui/surface-route.ts'
 import { themeAfterStorageChange, themeFromAddress, themeQuery, themeStorageKey } from '../src/ui/theme.ts'
 
-const scene = `scene-ext-${'o4rixhaipecaxyubndzqtwzkax'}`
+const scene = `scene-${crypto.randomUUID()}`
 const site = 'https://synergon.mightwork.ai'
 
 const fakeSite = () => {
@@ -48,8 +47,8 @@ describe('the greeting with the site that frames an external screen', () => {
     expect(uses).toEqual([false, true, false, false])
     greeting.leave()
     expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'leave' }, origin: site })
-    greeting.status('refused', SHARED_SCREENS_SENTENCES.realtimeOnly)
-    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', run: scene, view: 'dashboard', text: SHARED_SCREENS_SENTENCES.realtimeOnly })
+    greeting.status('refused', 'Leitbild could not open the simulation for this screen.')
+    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', run: scene, view: 'dashboard', text: 'Leitbild could not open the simulation for this screen.' })
     const told = posted.length
     greeting.status('refused', 'A later failure of the same start')
     expect(posted).toHaveLength(told)
@@ -137,28 +136,47 @@ describe('the greeting with the site that frames an external screen', () => {
 
 describe('an external screen\'s address', () => {
   const page = `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/${scene}`
-  test('names an item and view of the list, which name the surface; its theme is applied', () => {
-    expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=map&theme=dark' })).toMatchObject({ kind: 'screen', item: { item: 'offsite-power' }, view: { id: 'map', surface: 'map:scene' }, theme: 'dark' })
-    expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=unit-1' })).toMatchObject({ kind: 'screen', theme: null })
+  test('a session page that names its scene and a view of it, which names the surface; its theme is applied', () => {
+    expect(readExternalScreen({ pathname: page, search: '?scene=halden-offsite-power-restoration&view=map&theme=dark' }))
+      .toMatchObject({ kind: 'screen', scene: 'halden-offsite-power-restoration', view: { id: 'map', surface: 'map:scene' }, theme: 'dark' })
+    expect(readExternalScreen({ pathname: page, search: '?scene=halden-offsite-power-restoration&view=unit-1' })).toMatchObject({ kind: 'screen', view: { surface: 'display:halden-1' }, theme: null })
+    expect(readExternalScreen({ pathname: page, search: '?scene=halden-offsite-power-restoration' })).toMatchObject({ kind: 'screen', view: { id: 'dashboard' } })
+    // A scene the list does not name, a person's own: its dashboard.
+    const own = crypto.randomUUID()
+    expect(readExternalScreen({ pathname: page, search: `?scene=${own}&view=dashboard` })).toMatchObject({ kind: 'screen', scene: own, view: { surface: 'display:dashboard' } })
     expect(routeForSurface('map:scene')).toEqual({ kind: 'surface', surface: { kind: 'map' } })
     expect(routeForSurface('display:dashboard')).toEqual({ kind: 'surface', surface: { kind: 'dashboard' } })
     expect(routeForSurface('')).toEqual({ kind: 'unknown', text: '' })
   })
-  test('one that names nothing of the list is refused with a sentence; other scene pages are no external screens', () => {
-    expect(readExternalScreen({ pathname: page, search: '?item=nothing&view=map' })).toEqual({ kind: 'refused', reason: 'Leitbild has nothing to show under this name.' })
-    expect(readExternalScreen({ pathname: page, search: '?item=' })).toMatchObject({ kind: 'refused' })
-    // Leitbild's own shell opens an external scene's page with a surface and no item (after a top-level open): that is
-    // an ordinary surface page of the scene, not another site's screen.
+  test('a view the scene has not is refused with a sentence; other scene pages are no external screens', () => {
+    expect(readExternalScreen({ pathname: page, search: '?scene=halden-offsite-power-restoration&view=nope' })).toEqual({ kind: 'refused', reason: 'Halden: loss of offsite power has no view of this name.' })
+    expect(readExternalScreen({ pathname: page, search: `?scene=${crypto.randomUUID()}&view=map` })).toEqual({ kind: 'refused', reason: 'This scene has no view of this name.' })
+    // Leitbild's own page of a session names no scene: an ordinary page of the session, not another site's screen.
     expect(readExternalScreen({ pathname: page, search: '' })).toBeNull()
     expect(readExternalScreen({ pathname: page, search: '?surface=display%3Adashboard' })).toBeNull()
-    expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=nope' })).toMatchObject({ kind: 'refused' })
-    expect(readExternalScreen({ pathname: `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-${crypto.randomUUID()}`, search: '?item=offsite-power' })).toBeNull()
-    expect(readExternalScreen({ pathname: `/workspaces/${newWorkspaceId()}/world/scenes/${scene}`, search: '?item=offsite-power' })).toBeNull()
+    expect(readExternalScreen({ pathname: `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-${'a'.repeat(26)}`, search: '?scene=supply-run' })).toBeNull()
+    expect(readExternalScreen({ pathname: `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/supply-run`, search: '?scene=supply-run' })).toBeNull()
+    expect(readExternalScreen({ pathname: `/workspaces/${newWorkspaceId()}/world/scenes/${scene}`, search: '?scene=supply-run' })).toBeNull()
+  })
+  test('the page starts or joins the session it is the page of, as a session of the scene the address names', async () => {
+    const asked: Array<{ readonly url: string; readonly method: string | undefined; readonly body: unknown }> = []
+    const saved = globalThis.fetch
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      asked.push({ url, method: init?.method, body: JSON.parse(String(init?.body)) })
+      return asked.length === 1
+        ? Response.json({ scene: 'supply-run', session: scene }, { status: 201 })
+        : Response.json({ error: { code: 'session_of_another_scene', message: 'Another scene' } }, { status: 409 })
+    }) as unknown as typeof fetch
+    try {
+      await startNamedSession('supply-run', scene as never)
+      expect(asked).toEqual([{ url: '/api/scenes/supply-run/sessions', method: 'POST', body: { session: scene } }])
+      await expect(startNamedSession('another', scene as never)).rejects.toMatchObject({ code: 'session_of_another_scene' })
+    } finally { globalThis.fetch = saved }
   })
   test('the theme passes on to the display pages it frames', () => {
     expect(themeFromAddress('?theme=dark')).toBe('dark')
     expect(themeFromAddress('?theme=blue')).toBeNull()
-    expect(themeQuery('?item=x&theme=light')).toBe('?theme=light')
+    expect(themeQuery('?scene=x&theme=light')).toBe('?theme=light')
     expect(themeQuery('')).toBe('')
   })
   test('a choice made on a screen is kept apart from the reader\'s own, and every screen follows it', () => {
@@ -228,17 +246,14 @@ describe('operating an external screen', () => {
 })
 
 describe('what an external screen tells the site when it cannot show its view', () => {
-  test('a plain sentence for people, never a raw error; World\'s refusal sentences pass on as they are', () => {
-    expect(startRefusal('map', 'AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt')).toBe('The map could not load its tiles.')
-    expect(startRefusal('scene', 'scene join failed: 500')).toBe('Leitbild could not open the simulation for this screen.')
-    for (const sentence of Object.values(SHARED_SCREENS_SENTENCES)) expect(startRefusal('scene', sentence)).toBe(sentence)
-    expect(startRefusal('snapshot', undefined)).toBe('Leitbild could not load the simulation for this screen.')
+  test('a plain sentence for people, never a raw error', () => {
+    expect(startRefusal('map')).toBe('The map could not load its tiles.')
+    expect(startRefusal('scene')).toBe('Leitbild could not open the simulation for this screen.')
+    expect(startRefusal('snapshot')).toBe('Leitbild could not load the simulation for this screen.')
     expect(viewRefusal('display')).toBe('This display could not be shown.')
     expect(viewRefusal('surface')).toBe('This view is not available in this simulation.')
-    // The server refuses with exactly these sentences.
-    expect([sharedScreensOtherScene().message, sharedScreensRealtimeOnly().message]).toEqual(Object.values(SHARED_SCREENS_SENTENCES))
     for (const step of ['route', 'interface', 'scene', 'snapshot', 'map', 'objects', 'realtime', 'ready'] as const) {
-      const sentence = startRefusal(step, 'TypeError: x is undefined at /assets/world/index.js')
+      const sentence = startRefusal(step)
       expect(sentence).toMatch(/^[A-Z][^:/]*\.$/)
       expect(sentence.length).toBeLessThanOrEqual(140)
     }

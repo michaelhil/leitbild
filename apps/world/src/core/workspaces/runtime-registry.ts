@@ -6,7 +6,7 @@ import type { PluginRuntimeAdapter, PluginWorkspaceCapability } from '../../simu
 import type { CompiledScene } from '../model/index.ts'
 import type { SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { createSceneRegistry,type SceneRegistry } from '../scenes/registry.ts'
-import { SHARED_SCREENS } from '../scenes/shared-screens.ts'
+import { SESSIONS } from '../scenes/sessions.ts'
 import { listStoredScenes, type StoredScene } from '../scenes/stored.ts'
 import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan-out.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
@@ -83,8 +83,8 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       ...(config.workspaceCapabilities === undefined ? {} : { workspaceCapabilities: config.workspaceCapabilities }),
       ...(config.idleRuntimeCloseDelayMs === undefined ? {} : { idleRuntimeCloseDelayMs: config.idleRuntimeCloseDelayMs }),
       ...(config.procedureSourceService === undefined ? {} : { procedureSourceService: config.procedureSourceService }),
-      // The reserved Workspace holds the scenes other sites show on their screens, under its own policy.
-      ...(workspaceId === RESERVED_WORKSPACE.id ? { sharedScreens: SHARED_SCREENS } : {}),
+      // The reserved Workspace holds every session, under its own policy.
+      ...(workspaceId === RESERVED_WORKSPACE.id ? { sessions: SESSIONS } : {}),
     }),
   })
 

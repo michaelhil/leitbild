@@ -206,8 +206,8 @@ describe('the first request to a scene with sides', () => {
     // Every pattern the file matches is read here, with a method; the one other match finds the scene for its role check.
     expect(code.match(/\bpathname\.match\(/g)!.length - code.match(/url\.pathname\.match\(/g)!.length).toBe(new Set(routes.map(entry => entry.split(' ')[1])).size + 1)
     expect(code).not.toMatch(/(?<!\.)\bpathname(\.(?!match\()| [!=]==)/)
-    // A prepared scene as it compiles is the one route that reads no scene.
-    expect(routes.filter(entry => !entry.includes(` ${scene}`))).toEqual(['GET /prepared-scenes/([^/]+)'])
+    // Every route reads a scene.
+    expect(routes.filter(entry => !entry.includes(` ${scene}`))).toEqual([])
     expect(Object.keys(openRoutes).filter(entry => !routes.includes(entry))).toEqual([])
     expect(Object.keys(openCapabilities).sort()).toEqual([...roleSceneOpenCapabilityIds].sort())
     expect([...(await source('server.ts')).matchAll(/\/world\/(\w[\w-]*)/g)].map(([, word]) => word)).toEqual(['ws'])

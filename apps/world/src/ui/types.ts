@@ -14,10 +14,6 @@ export interface SceneResponse {
   readonly scene?: CompiledScene
 }
 
-export interface CompiledSceneResponse {
-  readonly scene: CompiledScene
-}
-
 export type CapabilityInvocationResponse =
   | { readonly kind: 'command'; readonly result: CommandResult; readonly replayed: boolean }
   | { readonly kind: 'query'; readonly result: unknown }

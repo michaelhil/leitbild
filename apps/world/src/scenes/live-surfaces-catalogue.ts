@@ -7,7 +7,7 @@ import featured from './featured.json'
 import listed from './listed.json'
 import { liveSurfaceListSchema, type LiveSurfaceItem, type LiveSurfaceView } from './live-surfaces.ts'
 
-// How the list of external screens (live-surfaces.ts) is made from the demo catalogue, on the server only: the
+// How the views of the shipped scenes a screen may show (live-surfaces.ts) are made from the demo catalogue, on the server only: the
 // screen's page imports the small generated list (live-surfaces.generated.json), never the scenes. After a
 // catalogue or scene change: `bun run scripts/live-surfaces.ts` in apps/world writes the list again; a test fails
 // until it is.
@@ -28,10 +28,7 @@ const read = ({ arranged }: StoredScene, form: FormGiven): Read => ({
   things: sceneCast(arranged, form).things.map(({ thing }) => ({ type: thing.as, id: thing.id, label: thing.label ?? thing.id })),
 })
 
-/** The item ids other sites already store, kept as they are. */
-const KEPT_ITEM_IDS: Readonly<Record<string, string>> = { 'halden-offsite-power-restoration': 'offsite-power' }
-
-/** Lower-case words of `text` joined by hyphens, as many whole words as fit an item id. */
+/** Lower-case words of `text` joined by hyphens, as many whole words as fit 32 characters. */
 const slug = (text: string): string => {
   let id = ''
   for (const word of text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)) {
@@ -41,9 +38,6 @@ const slug = (text: string): string => {
   }
   return id
 }
-
-/** An item's id: the one other sites store, else the words of its scene's title after any `place:` and before any `·`. */
-const itemIdOf = (preparedId: string, title: string): string => KEPT_ITEM_IDS[preparedId] ?? slug(title.split(':').at(-1)!.split('·')[0]!)
 
 const viewsOf = (scene: Read): Array<LiveSurfaceView> => {
   const items = scene.things
@@ -76,7 +70,7 @@ export const liveSurfaceItemsFor = (catalogue: ReadonlyArray<unknown>, scenes: R
     if (source === undefined) throw new Error(`The catalogue's scene ${entry.preparedId} is not bundled`)
     const scene = read(source, form)
     if (scene.roles) throw new Error(`The catalogue's scene ${entry.preparedId} declares roles; a screen of it would need a role set`)
-    return { item: itemIdOf(scene.id, scene.title), label: scene.title, preparedId: scene.id, views: viewsOf(scene) }
+    return { scene: scene.id, label: scene.title, views: viewsOf(scene) }
   }))
 
 /** The list the catalogue makes now, from the bundled scenes. */
@@ -89,20 +83,20 @@ export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => l
  */
 export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): void => {
   for (const item of items) {
-    const source = scenes.find(candidate => candidate.arranged.id === item.preparedId)
-    if (source === undefined) throw new Error(`Live surface item ${item.item} names a scene that is not bundled: ${item.preparedId}`)
+    const source = scenes.find(candidate => candidate.arranged.id === item.scene)
+    if (source === undefined) throw new Error(`Live surface ${item.scene} names a scene that is not bundled`)
     const scene = read(source, form), objectIds = new Set(scene.things.map(thing => thing.id))
     for (const view of item.views) {
       if (view.surface === 'map:scene') {
-        if (!scene.map) throw new Error(`Live surface ${item.item}/${view.id}: the scene has no map`)
+        if (!scene.map) throw new Error(`Live surface ${item.scene}/${view.id}: the scene has no map`)
         continue
       }
       if (view.surface === 'display:dashboard') continue
       const colon = view.surface.indexOf(':')
       const kind = view.surface.slice(0, colon)
       const objectId = view.surface.slice(colon + 1)
-      if (kind !== 'display' && kind !== 'procedures') throw new Error(`Live surface ${item.item}/${view.id}: ${view.surface} is no World surface`)
-      if (!objectIds.has(objectId)) throw new Error(`Live surface ${item.item}/${view.id}: the scene has no item ${objectId}`)
+      if (kind !== 'display' && kind !== 'procedures') throw new Error(`Live surface ${item.scene}/${view.id}: ${view.surface} is no World surface`)
+      if (!objectIds.has(objectId)) throw new Error(`Live surface ${item.scene}/${view.id}: the scene has no item ${objectId}`)
     }
   }
 }

@@ -387,18 +387,17 @@ describe('the wire oracle on a sided fixture scene', () => {
       const probe = `${scenePath}/capabilities/world.object.delete/invoke?roles=${encodeURIComponent(screen.roleIds.join(','))}`
       const refused = (entry: typeof screen.http[number]) => entry.url === probe && entry.status === 403
       expect(screen.http.filter(entry => !allowed(screen).test(entry.url) && !refused(entry))).toEqual([])
-      expect(screen.http.some(entry => entry.url.includes('/prepared-scenes/'))).toBe(false)
     }
     // The routes a side view never reaches, asked directly.
     const probe = async (suffix: string, init?: RequestInit) => {
       const separator = suffix.includes('?') ? '&' : '?'
-      const response = await oracle.originalFetch(`${oracle.base()}${suffix.startsWith('/prepared-scenes') ? `/api/workspaces/${oracle.workspaceId()}/world` : scenePath}${suffix}${separator}roles=blue-lead`, init)
+      const response = await oracle.originalFetch(`${oracle.base()}${scenePath}${suffix}${separator}roles=blue-lead`, init)
       return { suffix, status: response.status, code: ((await response.json()) as { error?: { code?: string } }).error?.code }
     }
     for (const [suffix, init] of [
       ['/events', undefined], ['/objects', undefined], ['/history', undefined], ['/procedures', undefined], ['/procedure-runs', undefined],
       ['/signals', { method: 'POST', body: JSON.stringify({ type: 'note', payload: {} }) }], ['/reset', { method: 'POST' }],
-      ['/copies', { method: 'POST', body: '{}' }], ['/prepared-scenes/sided-scene', undefined],
+      ['/copies', { method: 'POST', body: '{}' }],
     ] as const) expect(await probe(suffix, init)).toEqual({ suffix, status: 403, code: 'role_view_not_supported' })
     await expectNoLeak(red, 'red')
     await expectNoLeak(blue, 'blue')

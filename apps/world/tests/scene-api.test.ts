@@ -323,17 +323,11 @@ describe('Scene API', () => {
       expect((await registry.summary(created.body.id)).title).toBe('API copy')
     } finally { await registry.shutdown() }
   })
-  test('fetches the compiled scene an active scene UI needs', async () => {
+  test('a scene made from a prepared scene compiles to what an active scene UI needs', async () => {
     const registry = await createTestRegistry()
     try {
-      const fetched = await callRoute<{
-        readonly scene: {
-          readonly id: string
-          readonly plugins: readonly string[]
-          readonly initialObjects: ReadonlyArray<OperationalObject>
-        }
-      }>(registry, '/prepared-scenes/halden-normal-operation')
-      expect(fetched.status).toBe(200)
+      const made = await registry.create({ preparedId: 'halden-normal-operation', paused: true })
+      const fetched = { body: { scene: await registry.compiledSceneFor(made.id) } }
       // A prepared scene keeps no order of its plugins: they are a set.
       expect([...fetched.body.scene.plugins].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
       expect(fetched.body.scene.initialObjects.filter(object => object.pluginId === 'weather')).toHaveLength(2)

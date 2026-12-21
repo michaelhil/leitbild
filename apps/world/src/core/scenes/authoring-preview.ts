@@ -1,16 +1,8 @@
-import { relativeUiPathSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, objectIdSchema, type CompiledScene } from '../model/index.ts'
 import type { WorldPlugin } from '../plugins/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
-/** A scene made (world.scene.create): the scene, its name, its page and the digest its next arrange names. */
-export const sceneMadeSchema = z.object({
-  scene: workspaceResourceReferenceSchema,
-  title: z.string().min(1),
-  uiPath: relativeUiPathSchema,
-  digest: z.string().min(1),
-}).strict()
 /** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once. */
 export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean() }).strict()
 export const scenePreviewSchema = z.object({

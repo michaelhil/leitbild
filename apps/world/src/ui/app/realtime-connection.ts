@@ -60,6 +60,12 @@ export interface RuntimeInputRequest {
   readonly payload: unknown
 }
 
+/**
+ * How long a hidden page keeps its channel. Then it lets go, so a session nobody looks at closes from memory and stands
+ * still (core/scenes/sessions.ts); seen again, the page takes the channel again and catches up as after a reconnect.
+ */
+export const LET_GO_HIDDEN_MS = 10 * 60_000
+
 /** The wait before reconnect attempt `attempt` (from 1): 1 s, doubling, at most 30 s. */
 export const reconnectDelayMs = (attempt: number): number => Math.min(30_000, 1_000 * 2 ** (attempt - 1))
 
@@ -84,6 +90,10 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
   let failedAttempts = 0
   let retryTimer: ReturnType<typeof setTimeout> | null = null
   let stopWakeListening: (() => void) | null = null
+  // A page hidden LET_GO_HIDDEN_MS lets go of its channel until it is seen again.
+  let letGoTimer: ReturnType<typeof setTimeout> | null = null
+  let letGone = false
+  let stopFollowingSight: (() => void) | null = null
   let gate: PerspectiveGate = createPerspectiveGate()
   // The epoch a sent `role.set` left; null when no switch awaits its answer.
   let switchFromEpoch: number | null = null
@@ -112,7 +122,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
     stopWakeListening = null
   }
   const retryNow = (): void => {
-    if (wanted === null || socket !== null) return
+    if (wanted === null || socket !== null || letGone) return
     if (retryTimer !== null) clearTimeout(retryTimer)
     retryTimer = null
     open(wanted, true)
@@ -125,6 +135,40 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
     return () => {
       document.removeEventListener('visibilitychange', visible)
       window.removeEventListener('online', retryNow)
+    }
+  }
+
+  const letGo = (): void => {
+    letGoTimer = null
+    if (wanted === null || letGone) return
+    letGone = true
+    stopRetrying()
+    const held = socket
+    socket = null
+    socketId = null
+    switchFromEpoch = null
+    inputSession = undefined
+    held?.close()
+  }
+  const cancelLetGo = (): void => {
+    if (letGoTimer !== null) clearTimeout(letGoTimer)
+    letGoTimer = null
+  }
+  const followSight = (): (() => void) => {
+    const changed = (): void => {
+      if (document.visibilityState === 'hidden') { letGoTimer ??= setTimeout(letGo, LET_GO_HIDDEN_MS); return }
+      cancelLetGo()
+      if (!letGone || wanted === null) return
+      letGone = false
+      failedAttempts = 0
+      open(wanted, true)
+    }
+    changed()
+    document.addEventListener('visibilitychange', changed)
+    return () => {
+      document.removeEventListener('visibilitychange', changed)
+      cancelLetGo()
+      letGone = false
     }
   }
 
@@ -218,11 +262,15 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
       socket?.close()
       stopRetrying()
       failedAttempts = 0
+      stopFollowingSight?.()
       wanted = { id, callbacks, roleIds }
       open(wanted, false)
+      stopFollowingSight = followSight()
     },
     disconnect: (): void => {
       stopRetrying()
+      stopFollowingSight?.()
+      stopFollowingSight = null
       wanted = null
       failedAttempts = 0
       socket?.close()

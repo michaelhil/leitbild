@@ -4,7 +4,7 @@ import { SHARED_READ_SLACK_MS, sharedSceneRead } from '../src/ui/app/shared-scen
 import { createSharedSceneSocket, type SceneSocket, type SharedSceneSocketPorts } from '../src/ui/app/shared-scene-socket.ts'
 
 // The pages of one browser that show one scene share its live connection: one WebSocket, its messages passed on.
-const URL = 'wss://world.test/api/workspaces/w/world/ws?scene=scene-ext-a'
+const URL = 'wss://world.test/api/workspaces/w/world/ws?scene=scene-a'
 
 class FakeSocket implements SceneSocket {
   readyState = 0
@@ -259,7 +259,7 @@ describe('a scene\'s pages in one browser share its periodic reads', () => {
     const applied: Array<[string, number]> = []
     const wants = { a: true, b: true }
     const polls = (['a', 'b'] as const).map(name => createSharedPoll({
-      name: 'w:scene-ext-a:execution', everyMs: 1_000, read: async () => ++reads,
+      name: 'w:scene-a:execution', everyMs: 1_000, read: async () => ++reads,
       apply: value => { applied.push([name, value]) }, wanted: () => wants[name], ports: page(), timers,
     }))
     await settle()
@@ -300,9 +300,9 @@ describe('a scene\'s pages in one browser that join at once take one read of it'
   test('pages asking together get the one answer; the server is asked once', async () => {
     const { page } = browser()
     let reads = 0
-    const read = async (): Promise<string> => { reads += 1; await settle(); return '{"id":"scene-ext-a"}' }
-    const texts = await Promise.all([0, 1, 2].map(() => sharedSceneRead({ name: 'w:scene-ext-a:join', read, ports: page(), now: () => 0 })))
-    expect(texts).toEqual(['{"id":"scene-ext-a"}', '{"id":"scene-ext-a"}', '{"id":"scene-ext-a"}'])
+    const read = async (): Promise<string> => { reads += 1; await settle(); return '{"id":"scene-a"}' }
+    const texts = await Promise.all([0, 1, 2].map(() => sharedSceneRead({ name: 'w:scene-a:join', read, ports: page(), now: () => 0 })))
+    expect(texts).toEqual(['{"id":"scene-a"}', '{"id":"scene-a"}', '{"id":"scene-a"}'])
     expect(reads).toBe(1)
   })
 

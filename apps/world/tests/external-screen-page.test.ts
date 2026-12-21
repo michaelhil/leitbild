@@ -12,26 +12,26 @@ describe('the scene page as an external screen', () => {
   const window = source('ui/process-display/DisplayWindow.svelte')
   const frame = source('ui/process-display/DisplayFrame.svelte')
 
-  test('an external screen\'s scene is ensured first, then joined, so a new scene costs no failed join', () => {
+  test('an external screen\'s session is started or joined first, as a session of the scene its address names, then joined', () => {
     const join = route.slice(route.indexOf('const joinScene = async'), route.indexOf('const resetOpenScene = async'))
-    expect(join.match(/ensureExternalScene\(/g)).toHaveLength(1)
-    expect(join).toMatch(/if \(screenView !== null\) await ensureExternalScene\(id, screenView\.item\.item\)\s*try \{\s*\/\/[^\n]*\n\s*body = await \(sharesSceneConnection \? joinSceneShared\(id, browserSharedSceneSocketPorts\(\)\) : joinSceneClient\(id\)\)/)
+    expect(join.match(/startNamedSession\(/g)).toHaveLength(1)
+    expect(join).toMatch(/if \(screenView !== null\) await startNamedSession\(screenView\.scene, id\)\s*try \{\s*\/\/[^\n]*\n\s*body = await \(sharesSceneConnection \? joinSceneShared\(id, browserSharedSceneSocketPorts\(\)\) : joinSceneClient\(id\)\)/)
     expect(join).not.toContain("'scene_not_found'")
-    // No role picker: the item names the roles a screen plays.
+    // No role picker: the list names the roles a screen plays.
     expect(join).toMatch(/if \(externalScreen !== null\) throw err\s*if \(code !== 'role_required' && code !== 'unknown_role'\) throw err\s*await openRolePicker\(id\)/)
     expect(join).toContain('if (screenView !== null) requestedRoleIds = screenView.item.roles ?? null')
   })
 
   test('the site hears plain sentences, and live once the surface is ready even while it is out of sight', () => {
-    expect(route).toContain("screenGreeting?.status('refused', startRefusal(failed.id, failed.error))")
+    expect(route).toContain("screenGreeting?.status('refused', startRefusal(failed.id))")
     expect(route).toContain("screenGreeting?.status('refused', viewRefusal('display'))")
     expect(route).toContain("externalScreen?.kind === 'refused' ? externalScreen.reason : viewRefusal('surface')")
     expect(route.match(/status\('refused'/g)).toHaveLength(4)
     expect(route).toContain("if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)")
   })
 
-  test('opened on its own, an external screen ensures its scene before the Host\'s page opens it', () => {
-    expect(route).toMatch(/if \(screenView === null\) window\.location\.replace\(target\)\s*else void ensureExternalScene\(route\.sceneId, screenView\.item\.item\)\.then\(\s*\(\) => window\.location\.replace\(target\),/)
+  test('opened on its own, an external screen starts its session before the Host\'s page opens it', () => {
+    expect(route).toMatch(/if \(screenView === null\) window\.location\.replace\(target\)\s*else void startNamedSession\(screenView\.scene, route\.sceneId\)\.then\(\s*\(\) => window\.location\.replace\(target\),/)
   })
 
   test('the navigation and zoom of the display window show only while a person operates the screen', () => {

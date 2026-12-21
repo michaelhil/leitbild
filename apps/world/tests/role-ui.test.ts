@@ -283,8 +283,10 @@ class FakeSocket {
 describe('realtime connection in a role scene', () => {
   const withFakeSocket = async (body: (connection: ReturnType<typeof createRealtimeConnectionController>, seen: string[]) => Promise<void>): Promise<void> => {
     const globals = globalThis as unknown as Record<string, unknown>
-    const saved = { WebSocket: globals.WebSocket, location: globals.location, window: globals.window }
-    Object.assign(globals, { WebSocket: FakeSocket, location: { protocol: 'http:', host: 'world.test' }, window: globalThis })
+    const saved = { WebSocket: globals.WebSocket, location: globals.location, window: globals.window, document: globals.document }
+    // The connection follows whether its page is in sight (realtime-connection.ts).
+    const document = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+    Object.assign(globals, { WebSocket: FakeSocket, location: { protocol: 'http:', host: 'world.test' }, window: globalThis, document })
     const connection = createRealtimeConnectionController()
     try {
       const seen: string[] = []
