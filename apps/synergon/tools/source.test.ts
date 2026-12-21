@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { extraWords, privateWordsFile } from "./banned.ts";
-import { mainCheckout, placeOf, sourceTree, uncommitted } from "./source.ts";
+import { mainCheckout, placeOf, sourceCommit, sourceTree, uncommitted } from "./source.ts";
 import { ROOT } from "./timeline.ts";
 
 const T = realpathSync(mkdtempSync(join(tmpdir(), "synergon-source-")));
@@ -40,7 +40,9 @@ describe("a repository that holds the program beside another", () => {
     expect(placeOf(dir)).toEqual({ top, folder: "apps/program", files: ["apps/program", "packages/a", "packages/b", "package.json", "bun.lock"] });
     expect(mainCheckout(dir)).toBe(dir); expect(sourceTree("now", dir)).toBe(tree!);
     write(top, { "apps/other/a.ts": "2", "README.md": "new", "packages/c/a.ts": "new" });
+    const named = sourceCommit(dir); expect(named).toBe(git(top, "rev-parse", "--short", "HEAD"));
     expect(uncommitted(dir)).toEqual([]); expect(sourceTree("now", dir)).toBe(tree!); commit(top); expect(sourceTree("commit", dir)).toBe(tree!);
+    expect(sourceCommit(dir)).toBe(named);   // a commit of another program's files names no new release of this one
     for (const f of ["apps/program/a.ts", "packages/b/a.ts", "bun.lock"]) { write(top, { [f]: "2" }); expect(uncommitted(dir).length).toBe(1); const now = sourceTree("now", dir); expect(now).not.toBe(sourceTree("commit", dir)); commit(top); expect(sourceTree("commit", dir)).toBe(now); }
   });
   test("a worktree of it finds the program's folder in the main checkout, and the private word list there", () => {

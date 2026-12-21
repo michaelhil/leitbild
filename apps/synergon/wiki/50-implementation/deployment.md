@@ -146,7 +146,9 @@ stored in the repository.
    - the run reached its end with every row run (a run that stopped at its first failure names the rows it did not run) and
      every row passed, or the failed ones are named with `--force-check` after a `--run-on` run;
    - `dist/` is byte for byte the one that run built and tested, and `dist/version.json` says it was built from this clean
-     commit (the release carries its revision, so a check made before the commit never fits: run it again on the commit);
+     commit (the release carries its revision, so a check made before the commit never fits: run it again on the commit). The
+     revision is the last commit that changed Synergon's own files (its folder, the packages it uses, the root files of the install;
+     `tools/source.ts`), so a commit of Leitbild alone after the check neither renames the release nor asks for another check;
    - Bun and Chrome are the ones the check ran with.
 
    With the receipt, every link and image of the wiki site in that `dist/` must resolve (read only; what `bun run wiki build`

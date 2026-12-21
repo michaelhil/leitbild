@@ -1,10 +1,9 @@
 // What is being published: build time, source revision and the model's identity. `bun run dist` writes
 // this as dist/version.json; the viewer shows `short` in its More menu, the wiki shows it in its footer,
 // and `bun run deploy` compares the live file with the one it just built.
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { placeOf, uncommitted } from "./source.ts";
+import { placeOf, sourceCommit, uncommitted } from "./source.ts";
 import { ROOT } from "./timeline.ts";
 
 export interface Version {
@@ -61,9 +60,9 @@ export const WRITES: string[] = [];
 /** The commit the program's own files are at, and whether one of them is changed since (tools/source.ts). Without a repository: "uncommitted". */
 export function sourceRevision(): { revision: string; dirty: boolean; repository: boolean } {
   if (!placeOf()) return { revision: "uncommitted", dirty: false, repository: false };
-  const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" });
-  if (r.status !== 0) return { revision: "uncommitted", dirty: true, repository: true };   // a repository without a first commit
-  return { revision: r.stdout.trim(), dirty: uncommitted().length > 0, repository: true };
+  const revision = sourceCommit();   // the last commit of the program's own files (tools/source.ts)
+  if (!revision) return { revision: "uncommitted", dirty: true, repository: true };   // a repository without a first commit
+  return { revision, dirty: uncommitted().length > 0, repository: true };
 }
 
 export function currentVersion(opts: { buildDir?: string; asset?: string; built?: Date; label?: string } = {}): Version {

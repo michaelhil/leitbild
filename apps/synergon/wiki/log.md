@@ -4132,3 +4132,6 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
   scene-4, 37 editions) and Leitbild 3b9bea5f8, whose release holds exactly the files of the one before (Synergon's README now left out).
   Leitbild's main on GitHub holds Synergon since c9ff67155. Open: a release names the whole commit, so a Leitbild-only commit after
   Synergon's whole check needs another; it should be named by the last commit of Synergon's own files.
+- **07:20** — A release is named by the last commit of Synergon's own files (`sourceCommit`, tools/source.ts), not by the house's
+  HEAD: on 21 December the Leitbild-only fix 3b9bea5f8 after Synergon's whole check of c9ff67155 made the release refuse its own
+  checked site. Its tree and "nothing uncommitted" already counted only those files. Tested on a made-up house.

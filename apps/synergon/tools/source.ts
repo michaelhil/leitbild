@@ -36,6 +36,12 @@ export function placeOf(root = ROOT): Place | null {
   if (ask(root, ["ls-files", "--error-unmatch", "--", "package.json"]) === null) return null;
   return { top, folder, files: [folder, ...packagesOf(root, top), ...SHARED.filter((f) => existsSync(join(top, f)))] };
 }
+/** The last commit that changed the program's own files (short form), or null without one: what a release is named by, so that a
+ *  commit of another program after this one's whole check neither renames nor voids what that check built. */
+export function sourceCommit(root = ROOT): string | null {
+  const p = placeOf(root), full = p && ask(p.top, ["log", "-1", "--format=%H", "HEAD", "--", ...p.files])?.trim();
+  return full ? ask(p!.top, ["rev-parse", "--short", full])?.trim() || null : null;
+}
 /** The lines of `git status --porcelain` about the program's own files; none without a repository. */
 export function uncommitted(root = ROOT): string[] {
   const p = placeOf(root);
