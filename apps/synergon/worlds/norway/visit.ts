@@ -47,6 +47,9 @@ export async function edition(base: string) { const get = async (f: string) => {
 /** What a visitor reads when the squares stop coming: the fault's first line, not where in the program it was. */
 const lost = (why: string) => `The map stopped loading (${why.split("\n")[0]}). Please load the page again.`;
 export async function visit(files: { facts: string; heights: string; level: number; /** The builder's script. */ builder: string }, ways: Way[]) {
+  // the builders are started when the page opens, not at the first go: a new worker starts only while the page has nothing else to do, so made at
+  // the go it would wait for the world's textures (1.5 s) before it could take its first square (measured 21 December 2026)
+  const builders = crew(files.builder);
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T, gone = $("gone"); let vain: string | undefined, world: World | undefined; onVain((why) => { vain = why; });
   // files that stay without an answer are asked for on and on, and the page says which: over everything, whatever the visitor is at
   setInterval(() => { const why = vain ?? world?.country.waits; gone.hidden = !why; if (why) gone.textContent = `The connection to the map is lost. Trying again … (${why.replace(/^https?:\/\//, "")})`; }, 500);
@@ -72,7 +75,7 @@ export async function visit(files: { facts: string; heights: string; level: numb
     } catch (x) { if (turn === coming) { start.hidden = false; say((x as Error).message); } }
   }
   function make(e: number, n: number) {
-    const w = new World(files, crew(files.builder), [e, n]), c = w.renderer.domElement; for (const g of ways) g.see?.(w); c.tabIndex = 0; $("picture").append(c); addEventListener("resize", () => w.size()); let hold: [number, number] | undefined; c.style.touchAction = "none";
+    const w = new World(files, builders, [e, n]), c = w.renderer.domElement; for (const g of ways) g.see?.(w); c.tabIndex = 0; $("picture").append(c); addEventListener("resize", () => w.size()); let hold: [number, number] | undefined; c.style.touchAction = "none";
     c.onpointerdown = (p) => { hold = [p.clientX, p.clientY]; c.setPointerCapture(p.pointerId); }; c.onpointerup = c.onpointercancel = () => { hold = undefined; }; c.onpointermove = (p) => { if (!hold) return; dragged[0] -= (p.clientX - hold[0]) * .003; dragged[1] += (p.clientY - hold[1]) * .003; hold = [p.clientX, p.clientY]; };
     let last = performance.now(); const tick = (stamp: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (stamp - last) / 1000); last = stamp; if (!live) return; if (w.country.failed) { live = false; say(lost(w.country.failed)); return; } const down = keys.picture(), held = (k: string) => down.has(k) || down.has(ARROWS[k] ?? ""), on = (a: string, b: string) => Number(held(a)) - Number(held(b)), hands: Hands = { on: on("KeyW", "KeyS"), side: on("KeyD", "KeyA"), up: on("KeyE", "KeyQ"), fast: held("ShiftLeft") || held("ShiftRight"), look: [dragged[0], dragged[1]], down }; dragged[0] = dragged[1] = 0; let l = way.step(w, dt, hands); if (l.note !== undefined && help.textContent !== l.note) help.textContent = l.note; if (w.look(l.eye, l.aim, l.fov, l.roll)) { l = way.step(w, 0, { ...hands, look: [0, 0] }); w.look(l.eye, l.aim, l.fov, l.roll); } w.draw(); }; requestAnimationFrame(tick); return w;
   }

@@ -9,7 +9,7 @@ export interface Setting { value: number | boolean; min?: number; max?: number; 
 
 export const SETTINGS = {
   // the builders and what they fetch
-  builders: { value: 2, min: 1, max: 8, whole: true, what: "The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two).", shows: "rebuild" },
+  builders: { value: 2, min: 1, max: 8, whole: true, what: "The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go.", shows: "rebuild" },
   heightLevel: { value: 15, min: 10, max: 16, whole: true, what: "The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=).", shows: "rebuild" },
   heightTiles: { value: 16, min: 4, max: 128, whole: true, what: "Height tiles each builder keeps between squares, about 1 MB each.", shows: "rebuild" },
   // which squares are wanted

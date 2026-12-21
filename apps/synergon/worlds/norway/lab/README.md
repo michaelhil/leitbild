@@ -54,7 +54,7 @@ promise (`await` it in the console). The commands:
 
 Settings changed with `lab.set` are kept for the browser tab and taken again when the page loads. To repeat a session after a reload:
 copy `lab.log()` before, and give it to `lab.play` after. A command that failed is not in the log. A setting marked "after rebuild" set before
-the first `go` needs no rebuild.
+the first `go` needs no rebuild, but for `builders`: the builders start when the page opens.
 
 ## A batch from a script: `run.ts`
 
@@ -91,12 +91,12 @@ Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 
 ## Start-up and frame rate: `time.ts`, `lab.timing`, `lab.frames`
 
 ```
-bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--alone]
+bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--alone]
 ```
 
 One command for an experiment: change a line of the page, run it, read the table. It starts a lab server of its own with the heights kept on
 this Mac, opens the place `--runs` times (Lillehammer by car, three times, left out), each in a new headless, muted browser (`run.ts`), and
-runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`.
+runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`. `--set firstReach=1000` (repeatable) sets a setting before the go, as `lab.set` does, so that a setting is tried without an edit; the JSON names the settings set.
 It prints one line per run and the middle: first picture, settled, the three biggest parts of the first picture (of: making squares and
 making pieces in builder thread-seconds, the world, the street engine, the first draw, taking squares and pieces), frame time middle and
 95th percentile; above the table the tiles served and fetched and the graphics card. The full figures go to
@@ -213,7 +213,7 @@ after `lab.rebuild()`.
 <!-- settings: made by `bun worlds/norway/lab/table.ts` -->
 | Setting | Default | Range | Shows | What it does |
 |---|---|---|---|---|
-| builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). |
+| builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
 | heightTiles | 16 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |

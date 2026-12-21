@@ -4160,3 +4160,13 @@ Figures follow with the timing of both tries.
 **09:40** — The first picture after a go waits for what is in view nearer than the new setting `firstReach` (500 m) instead of the whole
 reach (1000 m); the rest of the reach comes after it, nearest first, as before (`Country.within`, ./visit.ts). At 1000 or more it behaves as
 before. Measured on 20 December with the reach itself at 500 m: Oslo by car 14.3 → 10.4 s. Figures of this try follow with the timing of both.
+
+## 2026-12-21 · Start-up try B repaired: the builders start when the page opens; `time.ts --set` (branch `drive-lab`, not released)
+
+**09:44** — Try B as first built gained nothing: the first squares were asked 0.07 s after the go, but came back only after the textures were
+painted. Measured in the lab page: a worker made just before 1.5 s of the page's own work first ran 1,504 ms later (classic and module alike), so
+a new worker starts only while the page has nothing else to do. The builders are now made when the page opens (./visit.ts), and are loaded by the
+time a place is picked; Hjerkinn by car with `firstReach` 1000: "the road's square stands" 0.87 → 0.07 s, first picture 4.85 s (one run, not a
+timing). The `builders` setting now shows only after `lab.rebuild()`, also before the first go.
+- **`time.ts --set <setting>=<value>`** (repeatable) sets settings before the go, so that a setting is tried without an edit.
+- The times of day of the two entries above are wrong: try B was made at about 09:01, try A at about 09:03.

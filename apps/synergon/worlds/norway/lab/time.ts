@@ -1,7 +1,7 @@
 // One command for a start-up or frame-rate experiment: opens one place a few times, each in a new headless, muted browser (./run.ts), against one
 // lab server of its own with the heights kept on this Mac (nothing from the internet once they are there), and prints a small table: seconds to the
 // first picture and to settled, the three biggest parts of the first picture, and the frame times after it. The full figures go to a JSON file.
-//   bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--alone]
+//   bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--alone]
 // It goes through the Mac's gate by itself: as a job ended after 3 minutes (enough for one place and three runs), or, with --alone, as the only job
 // on the Mac (for figures to compare with care; more than three runs need it). Each run: go, lab.timing(), lab.frames() (by car W held, in the
 // air straight on, on foot standing still), lab.errors().
@@ -12,8 +12,11 @@ import { GATE, KEPT_HEIGHTS, TIMINGS } from "./paths.ts"; import { serveLab } fr
 const PLACES: Record<string, [number, number]> = { Oslo: [261818, 6649428], Lillehammer: [255849, 6784009], Lom: [161735, 6872865], Hjerkinn: [216877, 6910964] };
 const MOVE: Record<string, string> = { drive: "drive", fly: "fly", walk: "still" }, SHORT_RUNS = 3;
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const USAGE = "bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--alone]";
+const USAGE = "bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--alone]";
 if (args.includes("--help")) { console.log(USAGE); process.exit(0); }
+/** Settings set before the go, as lab.set does (`--set firstReach=1000`, repeatable): an experiment with a setting needs no edit. */
+const sets = args.flatMap((a, i) => args[i - 1] === "--set" ? [a.split("=") as [string, string]] : []).map(([k, v]) => ["set", k, v === "true" ? true : v === "false" ? false : Number(v)] as const);
+if (sets.some(([, k, v]) => !k || (typeof v === "number" && !Number.isFinite(v)))) throw new Error("--set is <setting>=<number|true|false>");
 const name = opt("--place") ?? "Lillehammer", mode = opt("--mode") ?? "drive", runs = Number(opt("--runs") ?? SHORT_RUNS), seconds = Number(opt("--seconds") ?? 10), alone = args.includes("--alone");
 const at = PLACES[name] ?? (/^-?\d+(\.\d+)?,\d+(\.\d+)?$/.test(name) ? name.split(",").map(Number) as [number, number] : undefined);
 if (!at) throw new Error(`--place is ${Object.keys(PLACES).join(", ")} or east,north`); if (!Object.hasOwn(MOVE, mode)) throw new Error("--mode is drive, walk or fly");
@@ -31,7 +34,7 @@ const load = Math.round(loadavg()[0]! * 10) / 10, lab = await serveLab({ port: 0
 try {
   const t0 = performance.now(), s = () => ((performance.now() - t0) / 1000).toFixed(0); await lab.built;   // the car's library, before the first run, so that no run waits for it
   console.error(`time: lab server and car ready after ${s()} s`);
-  const batch = JSON.stringify([["go", at, mode], ["timing"], ["frames", { seconds, move: MOVE[mode] }], ["errors"]]);
+  const batch = JSON.stringify([...sets, ["go", at, mode], ["timing"], ["frames", { seconds, move: MOVE[mode] }], ["errors"]]);
   for (let k = 0; k < runs; k++) {
     // not spawnSync: the lab server runs in this process and must answer the browser meanwhile
     const r = Bun.spawn(["bun", join(import.meta.dir, "run.ts"), batch, "--url", lab.url, "--heights", "kept"], { stdin: "ignore", stdout: "pipe", stderr: "inherit" }), text = await new Response(r.stdout).text(), code = await r.exited;
@@ -54,5 +57,5 @@ console.log(`${name} (${at.join(", ")}), ${mode}, ${runs} run${runs > 1 ? "s" : 
 for (const r of table) console.log(r.map((v, c) => c === 0 ? v.padEnd(width[c]!) : v.padStart(width[c]!)).join("  "));
 for (const [k, r] of all.entries()) if (r.failed.length || r.errors.length) console.log(`run ${k + 1}: ${[...r.failed, ...r.errors.map((e) => JSON.stringify(e))].join("; ")}`);
 const out = resolve(opt("--out") ?? join(TIMINGS, `${new Date().toISOString().replace(/[:.]/g, "-")}-${name.replace(/[^\w-]+/g, "_")}-${mode}.json`));
-mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, JSON.stringify({ made: new Date().toISOString(), place: name, at, mode, seconds, alone, load, kept: lab.kept, columns: head, table: [...rows, mid], runs: all }, null, 1) + "\n");
+mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, JSON.stringify({ made: new Date().toISOString(), place: name, at, mode, sets: Object.fromEntries(sets.map(([, k, v]) => [k, v])), seconds, alone, load, kept: lab.kept, columns: head, table: [...rows, mid], runs: all }, null, 1) + "\n");
 console.log(`figures: ${out}`); if (all.some((r) => r.failed.length)) process.exitCode = 1;
