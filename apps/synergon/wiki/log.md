@@ -4135,3 +4135,28 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 - **07:20** — A release is named by the last commit of Synergon's own files (`sourceCommit`, tools/source.ts), not by the house's
   HEAD: on 21 December the Leitbild-only fix 3b9bea5f8 after Synergon's whole check of c9ff67155 made the release refuse its own
   checked site. Its tree and "nothing uncommitted" already counted only those files. Tested on a made-up house.
+
+## 2026-12-21 · Scene links, step 1: World keeps scenes of its own, with an edit token, and plays them in sessions
+
+- **14:50** — On the house's local branch `scene-links` (nothing pushed): World keeps scenes outside any Workspace, in
+  `scenes/<id>/` of its data folder. `POST /api/scenes` gives a v4 uuid and an edit token; `GET /api/scenes/<S>` gives the record;
+  `PUT /api/scenes/<S>` with `Edit-Token` sends the whole record at the version it was read (403, 409, 422 with every fault);
+  `POST /api/scenes/<S>/sessions` starts a session, a scene of the reserved Workspace with `from = {scene, version}`; maximum pace
+  is allowed there and still refused for screens' `scene-ext-` scenes. Commits 9628c3a1f and 87adc86ca; the page is
+  `world/scenes-and-sessions.md` on the Leitbild wiki's branch `scene-links`. Short checks: Leitbild 2 min 38 s and 3 min 40 s,
+  Synergon 7 min (the shared form's `from` gained `version`). The 11 new tests use the real plugins.
+- **14:51** — The local stack, World at its own port (the site sends `/api/scenes` to World only from step 1b), abridged:
+
+  ```
+  POST /api/scenes {}                              201 {"scene":"2d6bfa17-…","editToken":"$TOKEN","view":"/?scene=2d6bfa17-…"}
+  PUT  /api/scenes/2d6bfa17-… (supply run, v0)     200 {"version":1}
+  GET  /api/scenes/2d6bfa17-…                      {"id":"2d6bfa17-…","label":"Supply run","from":null,"version":1}
+  PUT  the same, unchanged                         200 {"version":1}
+  PUT  another label                               200 {"version":2}
+  PUT  the read of version 1 again                 409 version: "is at version 2, not 1: read it again, …"
+  PUT  without the token                           403 edit_token
+  POST /api/scenes/2d6bfa17-…/sessions {}, twice   201 scene-1221df6f-…, 201 scene-8f805f3e-…, both from version 2
+  GET  /api/scenes/2d6bfa17-…/sessions/scene-1221df6f-…          200 the same, read from its file
+  POST /api/workspaces/<reserved>/capabilities/world.scene.read/invoke (on the site)
+                                                   200 "Supply run, my copy", from version 2, playing
+  ```
