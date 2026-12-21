@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { unpacked } from "./project-package.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 

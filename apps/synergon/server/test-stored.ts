@@ -1,7 +1,7 @@
 // For tests only: the room document of the releases before plan 2b (synergon-scene/1), which some tests still read and write
 // scenes as, and the way between it and the one form a scene is stored in; a stored scene file's record read by hand; a
 // record's view as a test reads it. The product never imports this file and has no room document.
-import type { Link, Scene, Settings, Thing } from "../shared/components/src/scene.ts";
+import type { Link, Scene, Settings, Thing } from "@shared/components/scene";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { PersonState } from "../shared/person-state.ts";
 import type { JointValue } from "../shared/pose.ts";

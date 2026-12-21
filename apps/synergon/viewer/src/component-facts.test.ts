@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { KNOWN, number, quantity, sorted, spread } from "./component-facts.ts";
-import { CLASSES } from "../../shared/components/src/index.ts";
+import { CLASSES, COMMON } from "@shared/components";
 
 test("numbers keep four digits that mean something", () => {
   expect([20400, 0.787, 1485, 12.1, -0.00001, 4250].map(number)).toEqual(["20,400", "0.787", "1,485", "12.1", "-0.00001", "4,250"]);
@@ -18,7 +18,7 @@ test("units read as people write them", () => {
   expect(quantity({ value: "Forged steel" })).toBeUndefined();
 });
 test("every unit of the library's table has a sign a person reads", () => {
-  const units = Object.keys(Bun.TOML.parse(readFileSync(join(import.meta.dir, "../../shared/components/src/units.toml"), "utf8")));
+  const units = Object.keys(Bun.TOML.parse(readFileSync(join(COMMON, "..", "units.toml"), "utf8")));
   expect(units.length).toBeGreaterThan(50); expect(units.filter((u) => /[a-z)]\d|\.|\b1\/|^Ohm|^count|^dK/.test(quantity({ value: 3, unit: u })!.replace(/^[-\d,.]+/, "")))).toEqual([]);
   expect([["m2", "3 m²"], ["W/(m2.K)", "3 W/(m²·K)"], ["Ohm", "3 Ω"], ["A.h", "3 Ah"], ["bar(g)", "3 bar(g)"], ["MVA", "3 MVA"], ["ms", "3 ms"]].filter(([unit, read]) => quantity({ value: 3, unit: unit! }) !== read)).toEqual([]);
 });

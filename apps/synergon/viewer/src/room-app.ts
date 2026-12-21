@@ -20,7 +20,7 @@ import { inPlaces, viewScene, withRoom, type RoomView } from "../../shared/scene
 import type { Written } from "../../shared/scene-reader.ts";
 import { freeFloor } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
-import { compose } from '../../shared/components/src/place.ts';
+import { compose } from '@shared/components/place';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
 import { embeddable, frameAddress, type AppSource, type SceneContent } from '../../shared/room-content.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';

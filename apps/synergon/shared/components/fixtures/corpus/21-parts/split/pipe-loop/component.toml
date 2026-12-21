@@ -1,9 +1,0 @@
-label = "Pipe loop"
-[origin]
-made = "generated"
-class = "unsourced"
-evidence = "A test plant."
-[types.booster]
-is = "pump"
-[types.booster.properties]
-flow = "2 kg/s"

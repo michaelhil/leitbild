@@ -1,6 +1,6 @@
 # A representative horizontal cooling water pump: one double-suction impeller in a casing split along the shaft, with its motor, on one
 # welded base frame. Fictional: built from published sizes, not from photographs or from any one maker's drawing. Its facts (duty,
-# masses, materials, what must be off first) are the shared component's (shared/components/src/common/cooling-water-pump, with
+# masses, materials, what must be off first) are the shared component's (packages/components/src/common/cooling-water-pump, with
 # cooling-water-pump-rotor and cooling-water-pump-motor); the build does not read them; a test compares the sizes that are drawn too
 # (`fact` in params/).
 #

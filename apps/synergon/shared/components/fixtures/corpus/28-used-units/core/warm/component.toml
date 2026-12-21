@@ -1,7 +1,0 @@
-label = "Warm part"
-[origin]
-made = "agent"
-class = "assumed"
-evidence = "Made for this case."
-[properties]
-temperature = "343 degC"

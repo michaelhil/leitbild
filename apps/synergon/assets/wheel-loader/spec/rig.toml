@@ -1,4 +1,4 @@
-# A wheel loader of the 32-tonne class that bends in the middle. Its facts are the shared component's (shared/components/src/common/wheel-loader); the build
+# A wheel loader of the 32-tonne class that bends in the middle. Its facts are the shared component's (packages/components/src/common/wheel-loader); the build
 # does not read them; a test compares the sizes that are drawn too (`fact` in params/).
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the ground under the joint between the frames; X points forward, Y to the operator's left.

@@ -1,8 +1,0 @@
-label = "Empty"
-[origin]
-made = "agent"
-class = "document"
-evidence = ""
-checked = { by = "", on = "whenever" }
-[properties]
-x = "1 s"

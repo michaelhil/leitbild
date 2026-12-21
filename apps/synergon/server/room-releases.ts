@@ -1,5 +1,5 @@
 // Releases of the editions (component library step 4). Every build of an edition is frozen as a release of the shared
-// package (shared/components/src/release.ts): what the asset's component.toml and the build's lifted view say, a lock of every
+// package (packages/components/src/release.ts): what the asset's component.toml and the build's lifted view say, a lock of every
 // type it reaches, the GLB's checksum, the release format, and the build's own pin (<asset>@<version>#<build digest>) as its
 // second key (`build`), under its release id ("desk", "wall-display@3"). A scene names releases only and is read with the
 // library of today (server/scene-today.ts).
@@ -7,7 +7,7 @@
 // server/housekeeping.ts).
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { canonical, open, type Release } from "../shared/components/src/index.ts";
+import { canonical, open, type Release } from "@shared/components";
 import type { RoomEditions } from "../shared/room.ts";
 
 /** The folder of the releases beside an installation's builds. */

@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary, PART } from "../server/room-library.ts";
-import { COMMON, read } from "../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import { comesOut, type CardPart, type ComponentCard } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { BODIES } from "../shared/reach.ts";

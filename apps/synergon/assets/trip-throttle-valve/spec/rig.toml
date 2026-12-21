@@ -1,6 +1,6 @@
 # A representative trip-and-throttle valve of a turbine-driven feed pump, latched and shut, with its trip rod and the overspeed trip at a
 # stub of the turbine's shaft. Fictional: size from one maker's bulletin, inside from a training drawing of another, forces from a third. Its
-# facts (what each part does, what must be so before which step) are the shared component's (shared/components/src/common/
+# facts (what each part does, what must be so before which step) are the shared component's (packages/components/src/common/
 # trip-throttle-valve); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
 #
 # Every node is drawn in the model's frame: a node under a turning joint is set back by the joint's pivot.

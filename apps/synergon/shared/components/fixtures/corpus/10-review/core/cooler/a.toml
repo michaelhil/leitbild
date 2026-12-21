@@ -1,7 +1,0 @@
-label = "Cooler"
-[origin]
-made = "person"
-class = "document"
-evidence = "x"
-[properties]
-out = { unit = "K" }

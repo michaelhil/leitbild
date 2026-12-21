@@ -7,7 +7,7 @@ import { isPerson, openFile, saveFile, toScene, unpack, unwritten, uses, viewOf,
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { faults, today, open } from "../shared/components/src/index.ts";
+import { faults, today, open } from "@shared/components";
 import { releaseId, releaseOf, sceneReleases, type RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";

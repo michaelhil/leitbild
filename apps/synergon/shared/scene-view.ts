@@ -3,7 +3,7 @@
 // room) and the room's shape (shared/room-shape.ts); shared/scene-reader.ts makes it (viewScene). An asset is an AssetPlace
 // (a placed asset in room coordinates), with the build of today of its release; a person seated (seat), in a chair (sit)
 // or standing (stand).
-import type { Tree } from "./components/src/place.ts";
+import type { Tree } from "@shared/components/place";
 import { releaseOf, type AssetPlace, type RoomPerson, type RoomLighting, type RoomRelease } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
 import type { RoomPart, SceneConnection, TrayPart } from "./scene.ts";

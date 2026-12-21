@@ -81,7 +81,7 @@ import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
 import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
 import { findChrome } from "./render.ts";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { frameSrcMeta } from "../server/live-apps.ts";
 import { buildNorway, PAGE } from "../worlds/norway/release.ts";
 

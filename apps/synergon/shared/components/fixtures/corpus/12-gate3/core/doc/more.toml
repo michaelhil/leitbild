@@ -1,6 +1,0 @@
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[types.u.properties]
-x = "8 s"

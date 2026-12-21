@@ -1,3 +1,0 @@
-label = "Seat"
-[properties]
-h = { unit = "m", allowed = [0.1, 0.7] }

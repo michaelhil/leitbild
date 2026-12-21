@@ -1,6 +1,6 @@
 # A plate heat exchanger between the plant's closed cooling circuit and the water from outside. Fictional: built from one maker's
 # published frame drawing and data sheet, not from photographs. Its facts (duty, masses, what must be off first) are the shared
-# component's (shared/components/src/common/cooling-water-heat-exchanger); a test compares the sizes that are drawn too (`fact` in params/).
+# component's (packages/components/src/common/cooling-water-heat-exchanger); a test compares the sizes that are drawn too (`fact` in params/).
 #
 # Names: the part "movable-cover" is the node C_movable_cover; the connection "cooling-water-in" is at D_cooling_water_in.
 # The 185 plates are one part: 183 of them are one node (C_plate_pack); the last one, against the movable cover, is an end plate without

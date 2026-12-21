@@ -1,3 +1,3 @@
-# The 3-D shape of the shared component of the same name (shared/components/src/common): its facts are stated there, once. The actuator on
+# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once. The actuator on
 # top of it is a component of its own, drawn here too.
 roles = ["equipment"]

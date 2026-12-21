@@ -1,9 +1,9 @@
-// Driving: the third way of getting about (./visit.ts), the visitor's own car, alone. The street engine (Leitbild's, copied into shared/street
-// and never edited here) drives it through its public calls only: this page hands it the roads square by square, steps it ten times a second
+// Driving: the third way of getting about (./visit.ts), the visitor's own car, alone. The street engine (Leitbild's package, packages/street
+// in the house) drives it through its public calls only: this page hands it the roads square by square, steps it ten times a second
 // and draws the moment between the last two steps, at the height of the road the car is on (country.onRoad: a bridge's deck, a tunnel's
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // traffic and shared drives come from the server (coordinator, 18 December).
-import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "../../shared/street/src/index.ts";
+import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street";
 import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;

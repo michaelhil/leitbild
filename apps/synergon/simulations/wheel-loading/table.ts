@@ -3,7 +3,7 @@
 import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues, traced } from "../../generator/simulations.ts";
 import { buildEdition, editions } from "../../server/room-library.ts";
-import { COMMON, read } from "../../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import { nodesFromGlb } from "../../shared/kinematics.ts";
 import type { Fact } from "../../shared/component-card.ts";
 import type { Values } from "../../shared/simulation.ts";

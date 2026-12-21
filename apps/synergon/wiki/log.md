@@ -4107,3 +4107,13 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 - **01:00** — The whole check's first run in the house stopped at `tools/drive-sound.test.ts` ("nothing clicks"), which ran beside the
   other browser tool tests; alone it passed six of six, in the house and in the old place. It is now a row of its own, `drive sound`,
   run with nothing beside it, in the whole check and in `--short` ([sound and voice](50-implementation/sound-and-voice.md)).
+
+## 2026-12-21 · One home, step 4: one library
+
+- **02:10** — Synergon reads Leitbild's code where it is, in the house: 65 imports in 52 files take `@shared/components` (the package's
+  front door, or one module of it through its new `"./*"` export) and `@leitbild/street`; the component page reads the plant simulation's
+  types in `apps/world/src/plugins/process-plant/library`, those the solver knows by their kind, as the copy tool chose them. The copies
+  (`shared/components`, `shared/plant-types`, `shared/street`), `copied-from.json`, `tools/copy-library.ts` and the copy check (C-120,
+  retired) are gone. Proof: the component cards are byte for byte the same (72, 29 of them plant types), the first model is the same
+  (7a4db893), the site builds and passes its browser proof, Leitbild's boundary check knows Synergon (it uses packages, no app; no app
+  uses it). CLAUDE.md and the skill making-components say where the facts are now: one worktree, one commit, nothing to copy.

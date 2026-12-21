@@ -1,8 +1,0 @@
-label = "Mode use"
-is = "mode"
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[properties]
-mode = "fast"

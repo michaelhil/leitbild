@@ -1,6 +1,6 @@
 # A representative service water pump: upright, the motor on a discharge head above the floor, ten metres of column below it with the long
 # shaft inside, and the bowl assembly with four impellers at the foot. Fictional: built from published sizes, not from photographs or from
-# any one maker's drawing. Its facts are the shared components' (shared/components/src/common/service-water-pump, -motor, -column and
+# any one maker's drawing. Its facts are the shared components' (packages/components/src/common/service-water-pump, -motor, -column and
 # -bowls); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
 #
 # Names: a part of the pump called "discharge-head" is the node C_discharge_head here; a part of the motor, "stator", is C_stator under

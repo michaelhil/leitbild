@@ -8,7 +8,7 @@ import type { CardPart, ComponentCard } from "../shared/component-card.ts";
 import { after, effort, faults, type Job } from "../shared/job.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
 import { drivenJob, readJob, strangeJoints } from "./jobs.ts";
-import { COMMON, read } from "../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import type { Run, Simulation } from "../shared/simulation.ts";
 import { Lesson } from "../viewer/src/component-lesson.ts";
 

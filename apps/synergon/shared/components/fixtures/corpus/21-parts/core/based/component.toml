@@ -1,4 +1,0 @@
-label = "Based"
-is = "pump"
-[parts.motor]
-label = "Motor"

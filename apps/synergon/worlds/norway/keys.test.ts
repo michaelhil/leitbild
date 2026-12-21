@@ -1,5 +1,5 @@
 // What a picture sees of the keys (keys.ts), and what the car is told by it.
-import { expect, test } from "bun:test"; import { Hands } from "../../shared/street/src/hands.ts"; import { Keys } from "./keys.ts";
+import { expect, test } from "bun:test"; import { Hands } from "@leitbild/street"; import { Keys } from "./keys.ts";
 const KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyT", "KeyV", "KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft"];
 const seen = { allowsKmh: 50, kmh: 0, set: 10, side: undefined };
 

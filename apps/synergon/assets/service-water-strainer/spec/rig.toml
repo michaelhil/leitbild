@@ -1,7 +1,7 @@
 # The service water strainer behind a service water pump, with its cover (a shared component of its own) lifted off as one piece.
 # Fictional: built from one maker's published data sheet, section drawing and photograph of a 20 inch strainer, not from any one strainer.
 # Its facts (sizes, masses, materials, what must be off first) are the shared component's
-# (shared/components/src/common/service-water-strainer and service-water-strainer-cover); the build does not read them; a test compares the
+# (packages/components/src/common/service-water-strainer and service-water-strainer-cover); the build does not read them; a test compares the
 # sizes that are drawn too (`fact` in params/).
 #
 # Names: the part "swing-bolts" is the node C_swing_bolts, the connection "drain-clean" is at D_drain_clean. The 24 bolts are nodes of their

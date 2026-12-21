@@ -1,6 +1,6 @@
 // Synergon's answers about the components it draws itself; those with a model are asked in tools/scene-form.test.ts.
 import { expect, test } from "bun:test";
-import { faults } from "../shared/components/src/index.ts";
+import { faults } from "@shared/components";
 import { answers } from "./scene-answers.ts";
 import { NO_EDITIONS } from "../shared/room.ts";
 

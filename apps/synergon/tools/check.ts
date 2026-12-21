@@ -4,9 +4,9 @@
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
 // Runs every check of the build brief (section 10) and exits non-zero if one fails.
 // --fast skips the checks that need the headless browser (projection self-test, frame rate) and dist/.
-// --worlds: the short check for a commit ON A BRANCH that touches only worlds/norway, packages/ground, shared/street and shared/pose.ts (the owner's
+// --worlds: the short check for a commit ON A BRANCH that touches only worlds/norway, packages/ground, the street engine (the house's packages/street) and shared/pose.ts (the owner's
 // rule of 19 December 2026). Seven rows that exist anyway, a fixed selection, nothing worked out from the changed files: the type check, the tests of
-// shared (pose.ts), the digest of the copies of Leitbild's libraries (shared/street), the scan for banned names, the unit tests of the ground, of
+// shared (pose.ts), every asset's component.toml against the component package, the scan for banned names, the unit tests of the ground, of
 // Norway, and the Norway page (built alone, not from dist/). A partial run: its receipt never counts for a release or a push to
 // main, as with --fast and --asset; both keep the whole check. What other commits on a branch need is in CLAUDE.md.
 // --short: the check of every other commit ON A BRANCH (the owner's decision of 19 December 2026): a fixed list of rows that exist anyway (SHORT below),
@@ -37,7 +37,6 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { availableParallelism, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { COPIES, digested } from "./copy-library.ts";
 import { ROOT, timeline } from "./timeline.ts";
 import { build } from "../generator/build.ts";
 import { leftOut } from "../generator/light.ts";
@@ -241,16 +240,10 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
 // the Norway page opens dist/ in a whole run; --worlds and --short build it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
 const alone = worlds || short, page = alone ? "norway page (built alone)" : "norway page";
 if (!fast && !own) row(page, { needs: alone ? [] : ["editions", "dist"], estimate: 21, lane: "browser" }, browser(page, "../worlds/norway/check-page.ts", alone ? ["--fresh"] : []));
-// ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
-// package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
-// against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
-// Synergon reads (server/room-installed.ts).
-if (!own) row("components", { estimate: 0.2, reports: ["library copy", "components"] }, async () => {
-  for (const copy of COPIES) {
-    const dir = join(ROOT, copy), record = JSON.parse(readFileSync(join(dir, "copied-from.json"), "utf8")), { files, digest } = digested(dir), same = digest === record.sha256;
-    report(same, "library copy", same ? `${copy}: ${files.length} files as copied from Leitbild ${record.commit}` : `${copy} differs from Leitbild ${record.commit}: copy it again (bun tools/copy-library.ts <Leitbild checkout>)`);
-  }
-  const { read, check } = await import("../shared/components/src/index.ts"), { editions } = await import("../server/room-library.ts"), { KINDS } = await import("../shared/room.ts");
+// ---- 2c. the component library: every asset's component.toml, with no error from the component package (packages/components in the
+// house, which Leitbild uses too), and the role rules Synergon reads (server/room-installed.ts).
+if (!own) row("components", { estimate: 0.2 }, async () => {
+  const { read, check } = await import("@shared/components"), { editions } = await import("../server/room-library.ts"), { KINDS } = await import("../shared/room.ts");
   const assets = join(ROOT, "assets"), lib = read([assets]), ids = readdirSync(assets).filter((id) => existsSync(join(assets, id, "component.toml")));
   const problems = [...lib.findings.filter((f) => f.where.endsWith("/library.toml")), ...ids.flatMap((id) => check(lib, id))].filter((f) => f.level === "error").map((f) => `${f.where}  ${f.text}`);
   for (const asset of new Set(editions.map((e) => e.asset))) {
@@ -335,7 +328,7 @@ try {
 // asset's roles and finds no error, and every node of the manifest is a frame of it. An asset that no row of the editions table
 // builds from its own params and spec is refused: nothing would show it. Field by field against the build: generator/lift.test.ts.
 {
-  const { read, check, body } = await import("../shared/components/src/index.ts"), { editions: all, editionSources } = await import("../server/room-library.ts");
+  const { read, check, body } = await import("@shared/components"), { editions: all, editionSources } = await import("../server/room-library.ts");
   const own = (what: string) => join(ROOT, "assets", asset, what);
   const mine = all.some((e) => { const s = editionSources(e); return e.asset === asset && s.paramsDir === own("params") && s.specDir === own("spec"); });
   const lib = read([join(ROOT, "assets"), join(glbPath, "..", "lifted")]), b = body(lib, asset);

@@ -1,8 +1,0 @@
-label = "X"
-[origin]
-made = "agent"
-class = "document"
-evidence = "sheet"
-checked = { by = "A. Reviewer", on = 2026-12-09 }
-[properties]
-w = "1 m"

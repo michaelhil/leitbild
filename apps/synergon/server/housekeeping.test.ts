@@ -15,7 +15,7 @@ import { releaseInventory, servedAt } from "./room-installed.ts";
 import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { releasesFolder } from "./room-releases.ts";
-import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
+import { canonical, releaseDigest, type Release } from "@shared/components";
 import { byHand, inForm, isPerson, openFile, readStored, saveFile, unpack, unwritten, viewOf, written, type AssetPart, type PersonPart, type SceneDoc } from "./test-stored.ts";
 import { FLOOR, type SceneConnection } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";

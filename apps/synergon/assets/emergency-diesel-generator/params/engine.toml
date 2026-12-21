@@ -1,4 +1,4 @@
-# The engine: sizes in millimetres. "The facts" are the shared component's (shared/components/src/common/emergency-diesel-generator), whose
+# The engine: sizes in millimetres. "The facts" are the shared component's (packages/components/src/common/emergency-diesel-generator), whose
 # sources [1] to [7] are named there; "the picture" is the maker's picture of this set, [1], against its published height. Along a cylinder
 # means from the crankshaft's axis outward along the cylinder's line; across a row means square to it, outward positive.
 [fits]

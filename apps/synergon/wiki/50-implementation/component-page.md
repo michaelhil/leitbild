@@ -87,7 +87,6 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 |---|---|
 | `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work to see and reach, links to demos |
 | `tools/component-pictures.ts` | The gallery's pictures, photographed on the page itself |
-| `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
 | `viewer/src/component-address.ts` | Reads and writes the address |
 | `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; gallery, card, tools under the picture |
 | `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out; of what is faded only the nearest surface is drawn, so that a dense model stays clear), and the camera: what it is framed on, or where a hand has put it |
@@ -224,7 +223,7 @@ block as high as its highest point, which arm and chest may touch: near live par
 
 ## The types of the plant simulation
 
-`shared/plant-types` is a copy of the component types Leitbild's plant simulation solves. They have no shape, and so are not in the gallery. A card shows what the
+The component types Leitbild's plant simulation solves are read where Leitbild keeps them (`apps/world/src/plugins/process-plant/library` of the house), those the solver knows by their kind. They have no shape, and so are not in the gallery. A card shows what the
 simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
 (`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
 simulator's readings are left out.

@@ -1,7 +1,0 @@
-label = "Doc"
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[types.u]
-is = "lt"

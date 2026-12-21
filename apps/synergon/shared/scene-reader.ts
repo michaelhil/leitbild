@@ -1,9 +1,9 @@
-// What readers take of a scene in the one form of every program (shared/components/src/scene.ts): its view (the shapes of
+// What readers take of a scene in the one form of every program (packages/components/src/scene.ts): its view (the shapes of
 // shared/scene-view.ts), and beside it every room of the scene. A scene may hold none, one or several; "room", "walls" and
 // "openings" are the first one's, for readers that know of one only.
-import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
-import type { Told as PackageTold, Written as Stored } from "./components/src/written.ts";
-import { compose, relative, type Placed, type Pose } from "./components/src/place.ts";
+import { behind, things, type Link, type Scene, type Settings, type Thing } from "@shared/components/scene";
+import type { Told as PackageTold, Written as Stored } from "@shared/components/written";
+import { compose, relative, type Placed, type Pose } from "@shared/components/place";
 import { aimsOf } from "./person-aims.ts";
 import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
@@ -18,7 +18,7 @@ type Raw = Record<string, any>;
  *  screens (that belongs to what plays, not to what is arranged). */
 export interface Texts { readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
 /** What is told about a scene: how often it was edited (its version) and Synergon's texts. The scene's name is its
- *  arrangement's id and nowhere else (shared/components/src/written.ts). */
+ *  arrangement's id and nowhere else (packages/components/src/written.ts). */
 export type Told = PackageTold<Texts>;
 /** A scene as it is written to disk: as arranged, and what is told about it. */
 export type Written = Stored<Texts>;

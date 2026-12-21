@@ -1,7 +1,7 @@
 // Synergon's rules of a scene in the one form, those that need no library (formProblems), and the view of a scene (written
 // here as a room document, the tests' way: server/test-stored.ts).
 import { describe, expect, test } from "bun:test";
-import type { Scene } from "./components/src/scene.ts";
+import type { Scene } from "@shared/components/scene";
 import { formProblems } from "./scene-rules.ts";
 import { viewScene } from "./scene-reader.ts";
 import { catalogBuilds, type Builds } from "./scene-view.ts";

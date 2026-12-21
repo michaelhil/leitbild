@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { check, body, convert, declOf, find, read, resolve, type Body, type Comp, type Library } from "../shared/components/src/index.ts";
+import { check, body, convert, declOf, find, read, resolve, type Body, type Comp, type Library } from "@shared/components";
 import { matFromQuat, matMul, quatConj, quatFromAxisAngle, quatMul, translation, type Quat, type Vec3 } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { poseFromRest } from "../shared/pose.ts";

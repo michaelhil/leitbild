@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import { newRoom, RoomError, roomCommand, sceneView, type ContentCtx, type RoomRecord } from "../server/room-model.ts";
-import { apply, canonical, difference, edits, faults, things, today, type Answers, type Scene } from "../shared/components/src/index.ts";
+import { apply, canonical, difference, edits, faults, things, today, type Answers, type Scene } from "@shared/components";
 import type { LiveApp } from "../shared/room-content.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { formProblems } from "../shared/scene-rules.ts";

@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentCard } from "../shared/component-card.ts";
-import { convert, quantity, type Words } from "../shared/components/src/index.ts";
+import { convert, quantity, type Words } from "@shared/components";
 import { factOf, so, type Job, type JobStep, type When } from "../shared/job.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";

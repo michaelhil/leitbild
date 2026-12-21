@@ -7,7 +7,7 @@ import { join } from "node:path";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Reading, Simulation } from "../shared/simulation.ts";
-import { COMMON, read } from "../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import { ROOT } from "../tools/timeline.ts";
 import { moveParts } from "../viewer/src/component-view.ts";
 import { PlacedAsset, type RoomAsset } from "../viewer/src/room-assets-renderer.ts";

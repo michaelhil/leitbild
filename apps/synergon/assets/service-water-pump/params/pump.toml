@@ -1,6 +1,6 @@
 # The pump above the floor and where everything is: the floor plate, the discharge head, the stuffing box, the thrust bearing with its nut,
 # the coupling and its guards. Heights in millimetres above the top of the floor plate, down is minus.
-# "[1]" to "[5]" are the sources of the shared component (shared/components/src/common/service-water-pump), its own page numbers.
+# "[1]" to "[5]" are the sources of the shared component (packages/components/src/common/service-water-pump), its own page numbers.
 [stack]
 top_piece = { value = 900, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "critical", evidence = "Own choice, as the facts state: the short top piece of the column, from the floor plate down to the first section. Its length fits the pump to the basin." }
 sections = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Own choice, as the facts state: four sections of 1,525 mm bring the bowls 7 m down." }

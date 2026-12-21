@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {

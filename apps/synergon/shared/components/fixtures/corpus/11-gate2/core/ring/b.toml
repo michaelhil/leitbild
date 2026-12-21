@@ -1,6 +1,0 @@
-[origin]
-made = "agent"
-class = "document"
-evidence = "x"
-[properties]
-h = { value = "0.5 m", replaces = "a.toml" }

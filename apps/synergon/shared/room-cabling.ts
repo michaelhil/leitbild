@@ -15,7 +15,7 @@ import raw from "../assets/manikin/params/runtime-cabling.toml";
 import { stripRuntime } from "./runtime-params.ts";
 import type { AssetPlace, RoomPoint, RoomPort, RoomRelease } from "./room.ts";
 import { PART_ID, type RoomPart, type SceneConnection, type TrayPart } from "./scene.ts";
-import { socket } from "./components/src/place.ts";
+import { socket } from "@shared/components/place";
 
 export const CABLING = "cabling";
 type Num = { od: number; max: number };

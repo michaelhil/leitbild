@@ -1,6 +1,6 @@
 # An emergency diesel generator set of 3.2 MW: a V-engine of sixteen cylinders and its generator on one welded frame. Fictional: built from
 # published sizes and a maker's picture, not from photographs or from any one maker's drawing. Its facts are the shared component's
-# (shared/components/src/common/emergency-diesel-generator, and diesel-injector for the injector); the build does not read them; a test compares
+# (packages/components/src/common/emergency-diesel-generator, and diesel-injector for the injector); the build does not read them; a test compares
 # the sizes that are drawn too (`fact` in params/).
 #
 # Names: a part of the shared component called "head-covers" is the node C_head_covers here, and its connection "power-out" is at D_power_out.

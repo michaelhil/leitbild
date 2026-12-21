@@ -1,6 +1,6 @@
 // The words of a scene's rooms as the view gives them (shared/scene-view.ts): a room with its walls, doors and windows, a
 // cable way and a connection, in the shapes shared/room-shape.ts and the cabling layer work on, and the rules for ids. A
-// scene itself is in the one form of every program (shared/components/src/scene.ts); Synergon reads it with
+// scene itself is in the one form of every program (packages/components/src/scene.ts); Synergon reads it with
 // shared/scene-reader.ts. Every number in it is a stored fact; a number the scene leaves out is the rule's
 // (shared/room-shape.ts).
 

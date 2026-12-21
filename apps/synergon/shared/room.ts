@@ -9,8 +9,8 @@ import type { ChairAround } from "../viewer/src/person/chair-binding.ts";
 import type { ChairSeat, StandReport, StationReport } from "./person-report.ts";
 import type { Manifest } from "./manifest.ts";
 import type { KNode } from "./kinematics.ts";
-import type { Release } from "./components/src/release.ts";
-import { compose } from "./components/src/place.ts";
+import type { Release } from "@shared/components/release";
+import { compose } from "@shared/components/place";
 
 /** An opening in a wall. Without `wall`: the door on the south wall and the window on the north wall, the offset measured
  *  east from the west corner. With `wall` (a wall number of the outline, see shared/room-shape.ts): on that wall, the

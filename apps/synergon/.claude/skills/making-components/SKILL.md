@@ -11,16 +11,17 @@ description: >-
 
 # Making a component
 
-A component is one machine, shown on one page, `/components/#<id>`. Its **facts** live in Leitbild, the app beside this one,
-and are copied here. Its **shape**, **jobs** and **run** (a small simulation) are made here, in Synergon. The page shows each
+A component is one machine, shown on one page, `/components/#<id>`. Its **facts** live in Leitbild's component package
+(`packages/components` of the house, which both apps read). Its **shape**, **jobs** and **run** (a small simulation) are made here, in Synergon. The page shows each
 component as a **card**, built from its facts and its model. The example is `reactor-coolant-pump`. Open a file at the step that
 names it, not before. How the tools behave where they do not say so is in `traps.md`, beside this file, by step.
 
 - `<id>`: what the trade calls it, with hyphens (`vacuum-circuit-breaker`). No general word (`motor`), no name that
-  `shared/plant-types/` has.
-- `S`: your worktree of this repository. `L`: your worktree of Leitbild, whose checkout is `ChatGPT/Leitbild` beside this
-  repository's main folder. Each on a branch of its own, `bun install` once; commit in small steps, never push.
-- `work/<id>/` in S: scope, notes, reviews, your page server's data. Git ignores it.
+  Leitbild's plant simulation has (`apps/world/src/plugins/process-plant/library`).
+- `H`: your worktree of the house, the repository both apps live in (main checkout `ChatGPT/Leitbild`): Synergon is
+  `H/apps/synergon`, the facts are in `H/packages/components`. On a branch of its own, `bun install` once at its root; commit in
+  small steps, never push.
+- `work/<id>/` in `H/apps/synergon`: scope, notes, reviews, your page server's data. Git ignores it.
 
 **Always**
 
@@ -62,11 +63,11 @@ drawing. Not found in the time: stop and say so.
 - Masses: add up volumes, and hold the sum against a published total. A single mass stays uncertain by a third.
 - Sources disagree: state both. For the value that matters most, take the one that fits a published measurement.
 
-### 3. Facts, in L
+### 3. Facts, in H/packages/components
 
-**Open** `L/packages/components/GUIDE.md` (value forms in its first sections, then "Shared components"),
+**Open** `H/packages/components/GUIDE.md` (value forms in its first sections, then "Shared components"),
 `src/common/machine-part/component.toml` (what a part may state) and `src/common/reactor-coolant-pump/component.toml`.
-**Write** `src/common/<id>/component.toml`. Run the fact reader, `bun cli.ts check <id> --lib src/common` in `L/packages/components`,
+**Write** `src/common/<id>/component.toml`. Run the fact reader, `bun cli.ts check <id> --lib src/common` in `H/packages/components`,
 from the first lines on, and first on any fact sheet you are given.
 
 - Settle one set of values before anybody draws or computes. A value is a number, a space and a unit of `src/units.toml` or the
@@ -88,11 +89,10 @@ from the first lines on, and first on any fact sheet you are given.
 
 **Done** when the fact reader and `bun test` find nothing, a second agent has read the key values again in the sources, and it is committed.
 
-### 4. Copy to S
+### 4. Commit the facts
 
-Commit L, then `bun tools/copy-library.ts L` (it copies nothing while L has changes), then commit S. Never edit the copies,
-`shared/components` and `shared/plant-types`: change the fact in L, commit, copy again. When merging, merge L first; in S keep every
-row of `editions` in `server/room-library.ts`, take the other side's `copied-from.json`, then copy once more.
+Synergon reads the facts where they are: there is no copy. Commit them on your branch before the shape that uses them, or with it.
+When merging, keep every row of `editions` in `server/room-library.ts` from both sides.
 
 ### 5. Block out
 
@@ -246,14 +246,14 @@ Before the last round's pictures, merge the branch yours will be merged into.
 
 Then hand over the commits, the picture sheet, what is not known, both verdicts and two lines for `wiki/log.md`; a component has no
 wiki page. Who merges writes the log and runs the wiki and full checks (`CLAUDE.md`). A release, when the owner asks for one: Leitbild,
-then copy, then Synergon; say beforehand what users lose (with the pump: undo history, saved runs).
+then Synergon; say beforehand what users lose (with the pump: undo history, saved runs).
 
 ## The standard, and what blocks a merge
 
 | Must be true | Who says so |
 |---|---|
 | Key values, outside size and the weight of what is lifted come from a document; every other number says how it is known | second agent |
-| Each value has unit, class and evidence, each `document` its source | the fact reader and `bun test` in L |
+| Each value has unit, class and evidence, each `document` its source | the fact reader and `bun test` in `H/packages/components` |
 | An amount has a range; values fit together; what is not public stands as not known | engineer |
 | Solids are closed, and no part reaches 0.5 mm into another (not seen: overlaps inside one part; a model without `[ways]`) | check: solids |
 | Every part is drawn and every connection placed; what comes out has a mass and a free way | check: kit tests, ways out |

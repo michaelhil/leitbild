@@ -1,11 +1,11 @@
-// A scene is read with the library of today (shared/components/src/today.ts; owner, 2026-12-16: no old builds per scene): what a
+// A scene is read with the library of today (packages/components/src/today.ts; owner, 2026-12-16: no old builds per scene): what a
 // release gives a new name gets it wherever the scene says it, a number beyond a new limit is set to the limit, and what a
 // component no longer has goes out of the scene, that one thing and nothing beside it, and is said ("yes drop it"). A person
 // whose package lacks a posture, a tone or a body control gets the package's own (movePerson). Nothing is written by reading:
 // the file takes it at its next change. A release that would take something from a saved scene goes back before anyone opens
 // one (ProjectStore.loses). Pure.
 import { isDeepStrictEqual } from "node:util";
-import { today } from "../shared/components/src/index.ts";
+import { today } from "@shared/components";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";

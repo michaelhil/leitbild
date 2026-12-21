@@ -47,7 +47,7 @@ const isObj = (x: unknown): x is Raw => typeof x === "object" && x !== null && !
 const WORD = "style", LISTED = "set." + WORD;
 
 type Say = (what: "dressed" | "clay" | "none" | "lists") => void;
-/** The form's own places (shared/components/src/scene.ts and play.ts), and only those, without the word. A person's settings are
+/** The form's own places (packages/components/src/scene.ts and play.ts), and only those, without the word. A person's settings are
  *  the `set` of a thing (`is`: "person"), or of an alteration, which says no `is` and where null means the component's own.
  *  `say` counts: a setting taken out, by its value, or a name in a step's list. */
 function form(say: Say) {

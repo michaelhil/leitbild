@@ -42,7 +42,7 @@ export const VERSION = 5;
 /** A road's `street` bits (bake/streets.ts): left out of traffic; for whoever drives towards its last point (B) or its first (A), the only way
  *  on is, sooner or later, to turn round; towards B or A, a sign on its last 30 m says give way (or stop). */
 export const ALONE = 1, ENDS_B = 2, ENDS_A = 4, YIELD_B = 8, YIELD_A = 16;
-/** The roads the street engine drives (shared/street, roads.ts): the bake settles only these (bake/streets.ts), and the page hands only these
+/** The roads the street engine drives (packages/street, roads.ts): the bake settles only these (bake/streets.ts), and the page hands only these
  *  to the engine (drive.ts parcelOf). */
 export const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$/;
 

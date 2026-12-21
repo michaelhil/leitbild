@@ -1,4 +1,0 @@
-label = "Lengthy"
-is = "seat"
-[properties]
-height = { unit = "s" }

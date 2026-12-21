@@ -1,8 +1,0 @@
-label = "Seat mm"
-is = "seat"
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[properties]
-h = { value = "700 mm", allowed = [100, 700] }

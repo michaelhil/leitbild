@@ -5,7 +5,7 @@ import { createHash, getRandomValues } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";

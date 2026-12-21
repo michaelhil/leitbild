@@ -10,7 +10,7 @@ import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
 import { placeCommon } from "../server/scene-answers.ts";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { runtimeParams } from "./bundle.ts";
 import { demoFiles } from "./demo-files.ts";
 import { ROOT } from "./timeline.ts";

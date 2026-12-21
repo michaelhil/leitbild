@@ -1,9 +1,0 @@
-label = "Doc"
-[origin]
-made = "person"
-class = "guessed"
-evidence = "x"
-[types.one]
-is = "twofiles"
-[types.two]
-is = "twofiles"

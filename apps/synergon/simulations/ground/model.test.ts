@@ -2,7 +2,7 @@
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
-import { COMMON, convert, read } from "../../shared/components/src/index.ts";
+import { COMMON, convert, read } from "@shared/components";
 import type { Values } from "../../shared/simulation.ts";
 import { high, PLACE, type Where } from "../practice-place.ts";
 import { KINDS, STEP } from "./model.ts";

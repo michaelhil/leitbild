@@ -1,8 +1,8 @@
 // The way back from an edit: the changes that lead from the scene after it to the scene before it, worked out from the two in one
-// place, whatever the command did (shared/components/src/play.ts: edits, touched, standsOn). An edit can be taken back while
+// place, whatever the command did (packages/components/src/play.ts: edits, touched, standsOn). An edit can be taken back while
 // no later one stands on it; what comes back comes last in the order of things, which says nothing.
-import { apply, edits, free, standsOn, touched, type Touched } from "../shared/components/src/play.ts";
-import type { Edit } from "../shared/components/src/scene.ts";
+import { apply, edits, free, standsOn, touched, type Touched } from "@shared/components/play";
+import type { Edit } from "@shared/components/scene";
 import type { Told, Written } from "../shared/scene-reader.ts";
 import { plain } from "../shared/scene.ts";
 

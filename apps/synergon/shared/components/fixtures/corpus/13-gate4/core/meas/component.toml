@@ -1,7 +1,0 @@
-label = "Meas"
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[properties]
-h = { value = "20 s", allowed = [0, 10] }

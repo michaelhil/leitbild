@@ -1,5 +1,5 @@
 # Fuel: sizes in millimetres. An injector's are along its own axis from its tip. "The facts" are the diesel's and the injector's shared
-# components (shared/components/src/common); the injector's sizes are published nowhere, and its weight is computed from what is drawn here.
+# components (packages/components/src/common); the injector's sizes are published nowhere, and its weight is computed from what is drawn here.
 [injector]
 tilt = { value = 30, unit = "deg", class = "document", tier = "critical", evidence = "[6] p. 1 of the diesel's facts: 30 degrees from the cylinder's line; toward the free end, from the picture." }
 lower = { value = [130, 38], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts, not published: from the tip 130 of 38 thick." }

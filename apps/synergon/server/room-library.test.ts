@@ -6,7 +6,7 @@ import { join, posix } from "node:path";
 import ts from "typescript";
 import type { Manifest } from "../shared/manifest.ts";
 import { servedAt } from "./room-installed.ts";
-import type { Release } from "../shared/components/src/index.ts";
+import type { Release } from "@shared/components";
 import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-library.ts";
 import { answers } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";

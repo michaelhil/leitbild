@@ -1,12 +1,12 @@
-// Editing a scene in the one form (shared/components/src/scene.ts): a command's copy of what is arranged and what is told,
+// Editing a scene in the one form (packages/components/src/scene.ts): a command's copy of what is arranged and what is told,
 // where a thing is in the tree, putting one in at an index and taking it out, an asset's joints, the cabling in
 // the cabling layer's words, a person written as its thing. The commands (server/room-model.ts) change their copy with
 // these; the way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing
 // here reads the library or throws a command's refusal.
 
-import type { At } from "../shared/components/src/place.ts";
-import { apply } from "../shared/components/src/play.ts";
-import type { Link, Settings, Thing, Value } from "../shared/components/src/scene.ts";
+import type { At } from "@shared/components/place";
+import { apply } from "@shared/components/play";
+import type { Link, Settings, Thing, Value } from "@shared/components/scene";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
 import type { SceneContent, Show } from "../shared/room-content.ts";

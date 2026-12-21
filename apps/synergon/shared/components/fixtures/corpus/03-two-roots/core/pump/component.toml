@@ -1,9 +1,0 @@
-label = "Pump"
-roles = ["pump"]
-[origin]
-made = "generated"
-class = "unsourced"
-evidence = "Plant file."
-[properties]
-nominal-flow = "4250 kg/s"
-coastdown-time = "9 s"

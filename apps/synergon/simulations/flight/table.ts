@@ -2,7 +2,7 @@
 // Each line says what it knows: "held back", nothing in the model was set by it; "sum", it checks our arithmetic against the sheet's own, "program" our program against itself: neither says anything of the world.
 import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
-import { COMMON, read } from "../../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import type { Values } from "../../shared/simulation.ts";
 import { PLACE, type Where } from "../practice-place.ts";
 import { flight, G, lifting, open, thin, type Flyer, type State, type V } from "./model.ts";

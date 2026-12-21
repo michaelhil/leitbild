@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { canonical, things } from "../shared/components/src/index.ts";
+import { canonical, things } from "@shared/components";
 import { releaseOf, type AssetPlace } from "../shared/room.ts";
 import { aimModes } from "../shared/person-aims.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";

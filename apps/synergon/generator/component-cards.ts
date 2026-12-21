@@ -1,13 +1,13 @@
-// The component page's data: one card for each component of the library, from the library's own answers (shared/components) and,
+// The component page's data: one card for each component of the library, from the library's own answers (packages/components) and,
 // where a component has a 3-D model, from its description file. Generic: a component is known by its data only, and a part of the
 // library is the model's node of the same name (seal-package is C_seal_package).
-import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "../shared/components/src/index.ts";
+import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "@shared/components";
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Box, Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** An edition as built: its asset, the catalogue's release id, its lifted view (generator/lift.ts) and its description file. */
@@ -124,6 +124,10 @@ function simulated(lib: Library, id: string): ComponentCard | undefined {
   return { ...c, label: c.label.replace(/ [A-Z](?=[a-z])/g, (s) => s.toLowerCase()), about: "A building block of the plant simulation.", facts: facts.filter((f) => !f.each || f.unit) };
 }
 
+/** The plant simulation's component types: Leitbild's World keeps them, and the house holds both apps, so they are read where they are, at
+ *  build time. Only the types the solver knows by their kind; a whole plant is none. */
+const PLANT = join(ROOT, "..", "world", "src", "plugins", "process-plant", "library");
+const plantKinds = () => new Set(readdirSync(PLANT).filter((id) => { const f = join(PLANT, id, "component.toml"); return existsSync(f) && /process-plant = \{ kind = "/.test(readFileSync(f, "utf8")); }));
 /** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation.
  *  `only`: the editions are those of one asset, so the jobs of the others have no model here to be held against, and are left out. */
 export function componentCards(editions: readonly BuiltEdition[], only?: string): ComponentCard[] {
@@ -134,8 +138,8 @@ export function componentCards(editions: readonly BuiltEdition[], only?: string)
     if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;
     cards.push(card(common, id));
   }
-  const plant = read([join(ROOT, "shared", "plant-types")]);
-  for (const id of plant.comps.keys()) { const x = simulated(plant, id); if (!x || !x.facts.length) continue; if (cards.some((y) => y.id === id)) throw new Error(`two components are called ${id}`); cards.push(x); }
+  const plant = read([PLANT]), kinds = plantKinds();
+  for (const id of plant.comps.keys()) { if (!kinds.has(id)) continue; const x = simulated(plant, id); if (!x || !x.facts.length) continue; if (cards.some((y) => y.id === id)) throw new Error(`two components are called ${id}`); cards.push(x); }
   for (const x of cards) {
     const within = cards.flatMap((y) => y.parts.filter((p) => p.type === x.id).map((p) => ({ id: y.id, label: y.label, part: p.id })));
     if (within.length) x.within = within;

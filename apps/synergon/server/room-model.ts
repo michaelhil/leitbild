@@ -6,11 +6,11 @@ import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
 import { inNames, inPlaces, roomHolding, SOURCES, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
 import { FLOOR, PART_ID, plain, PART_ID_MAX, reserved, ROOM, wallId, type RoomPart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
-import { ends, IDENTITY, relative, tree, type At } from "../shared/components/src/place.ts";
+import { ends, IDENTITY, relative, tree, type At } from "@shared/components/place";
 
 import { answers } from "./scene-answers.ts";
 import type { Written } from "../shared/scene-reader.ts";
-import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
+import { faults, SCENE, type Scene } from "@shared/components/scene";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,

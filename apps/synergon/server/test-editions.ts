@@ -1,10 +1,10 @@
 // For tests only: the release store of a catalogue a test makes by hand (RoomRelease records with no library behind them).
-// Each build gets one release of its edition, frozen as the package freezes one (shared/components/src/release.ts): its
+// Each build gets one release of its edition, frozen as the package freezes one (packages/components/src/release.ts): its
 // type offers its frames (D_floor and every member of the build, at the origin) and its ports, and its joints as the build's lifted
 // view states them (generator/lift.ts: a frame with its joint, a property with its neutral and limits). The product never
 // imports this file; a test that needs the real releases loads the library (server/room-library.ts loadRoomLibrary).
 import { createHash } from "node:crypto";
-import { canonical, FORMAT, releaseDigest, type Release } from "../shared/components/src/index.ts";
+import { canonical, FORMAT, releaseDigest, type Release } from "@shared/components";
 import { releaseId, releaseOf, type RoomCatalog, type RoomEditions, type RoomRelease } from "../shared/room.ts";
 
 const releaseOfBuild = (r: RoomRelease) => releaseOf(r.id) || releaseId(r.asset, r.version);

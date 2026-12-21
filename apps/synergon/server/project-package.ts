@@ -10,7 +10,7 @@ import {
   type ProjectPackage,
   type ProjectSnapshot,
 } from "../shared/project.ts";
-import { faults, SCENE } from "../shared/components/src/scene.ts";
+import { faults, SCENE } from "@shared/components/scene";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { draftView, parseRoom, validateAsset, validatePeople } from "./room-model.ts";

@@ -1,3 +1,0 @@
-[units]
-degC-per-h = { of = "heating rate", factor = 1 }
-[roles.furnace]

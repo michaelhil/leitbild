@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
-import { COMMON, read } from "../../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import type { Settings, Values } from "../../shared/simulation.ts";
 import { arm, carries, given, hardest, holds, motor, push, simulation, type State } from "./model.ts";
 

@@ -240,6 +240,6 @@ after `lab.rebuild()`.
 - Moving traffic ("add cars"): the page has none yet.
 - An HTTP or MCP door, or a skill: one door only for now, `window.lab`, and the script client.
 - Recorded paths on a fixed clock, measuring runs, the sweeps (plan items 6, 7 of the lab's plan).
-- Settings for the street engine's own driving values (they live in Leitbild's engine, copied into `shared/street`), the plants' distances,
+- Settings for the street engine's own driving values (they live in Leitbild's engine, `packages/street` of the house), the plants' distances,
   the sky's colours, how files are asked for again (`packages/ground/ask.ts`, shared with the bake scripts).
 - A builder's failed request can reach `lab.errors()` of another lab tab of the same address (they share one channel).

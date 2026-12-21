@@ -30,7 +30,7 @@ a push to main and every release need the whole `bun run check`, once. `--short`
 the changed files (wiki/40-method/checks.md). The deploy runs no check of its own: it ships the clean commit whose receipt of
 a whole `bun run check` matches its files, its `dist/`, Bun and Chrome.
 
-A commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street` or `shared/pose.ts` needs `bun run check --worlds` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, the digest of the copied libraries, the banned-names scan and the worlds' page, about 1.5 minutes. It is a partial run: its receipt never counts for a push to main or a release, which keep the whole `bun run check`. `--short` runs all of it too.
+A commit on a branch that touches only `worlds/norway`, `packages/ground`, the street engine (`packages/street` of the house) or `shared/pose.ts` needs `bun run check --worlds` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, every asset's component.toml against the component package, the banned-names scan and the worlds' page, about 1.5 minutes. It is a partial run: its receipt never counts for a push to main or a release, which keep the whole `bun run check`. `--short` runs all of it too.
 
 ## Rules that are easy to break
 
@@ -43,8 +43,8 @@ A commit on a branch that touches only `worlds/norway`, `packages/ground`, `shar
   `component.toml`), never by its name, and never decides what a thing is from its part names; only the editions table in
   `server/room-library.ts` names assets, and `server/room-library.test.ts` fails on an asset name anywhere else (a fixed
   instance id spelled like an asset goes in `INSTANCE_IDS` in `server/room-model.ts`).
-- A real thing Leitbild uses too (so far the coolant pump with its motor and seal package, and the emergency ambulance) is described once, in `shared/components/src/common`.
-  Leitbild is the master: change the fact there, then `bun tools/copy-library.ts <its checkout>`. Never edit the copies (`shared/components`, `shared/plant-types`).
+- A real thing Leitbild uses too (so far the coolant pump with its motor and seal package, and the emergency ambulance) is described once, in Leitbild's component package:
+  `packages/components/src/common` of the house (`../../packages/components` from here). Both apps read it there; change a fact there, with what uses it.
 - After finishing a piece of work: update the wiki pages it affects, append to `wiki/log.md`,
   run `bun run wiki index`, `bun run wiki lint` and `bun run check --short` (or `--worlds`) before the commit;
   the whole `bun run check` before a push to main or a release.

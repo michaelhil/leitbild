@@ -1,7 +1,7 @@
 // The reader of scenes: none, one or several rooms, and a wall two of them share. That it gives every room of today the
 // view it has today is proven in tools/scene-form.test.ts.
 import { expect, test } from "bun:test";
-import type { Scene, Thing } from "./components/src/index.ts";
+import type { Scene, Thing } from "@shared/components";
 import { viewScene } from "./scene-reader.ts";
 
 const build = (release: string) => release + "#build", told = { version: 3 }, walls = (...ids: string[]) => ids.map((to) => ({ to })), wall: Thing = { is: "wall" };

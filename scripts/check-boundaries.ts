@@ -5,6 +5,8 @@ interface Boundary {
   readonly owner: string
   readonly root: string
   readonly forbidden: ReadonlyArray<RegExp>
+  /** Folders of the app that are no source of its own: packages installed, working files, a build. */
+  readonly skip?: RegExp
 }
 
 const repositoryRoot = resolve(import.meta.dir, '..')
@@ -12,15 +14,18 @@ const appImport = (names: string): RegExp => new RegExp(`(?:from\\s*|import\\s*)
 const packageImport = (names: string): RegExp => new RegExp(`(?:from\\s*|import\\s*)[('"\\x60]@leitbild/(?:${names})(?:/|['"\\x60])`)
 
 const boundaries: ReadonlyArray<Boundary> = [
-  { owner: 'Knowledge', root: resolve(repositoryRoot, 'packages/knowledge'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
-  { owner: 'World', root: resolve(repositoryRoot, 'apps/world'), forbidden: [appImport('agents|leitbild|planning'), packageImport('agents|host|planning')] },
-  { owner: 'Agents', root: resolve(repositoryRoot, 'apps/agents'), forbidden: [appImport('world|leitbild|planning'), packageImport('world|host|planning')] },
-  { owner: 'Planning', root: resolve(repositoryRoot, 'apps/planning'), forbidden: [appImport('world|agents|leitbild'), packageImport('world|agents|host')] },
-  { owner: 'Leitbild Host', root: resolve(repositoryRoot, 'apps/leitbild'), forbidden: [appImport('world|agents|planning'), packageImport('world|agents|planning')] },
-  { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning')] },
-  { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
-  { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
-  { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
+  { owner: 'Knowledge', root: resolve(repositoryRoot, 'packages/knowledge'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
+  { owner: 'World', root: resolve(repositoryRoot, 'apps/world'), forbidden: [appImport('agents|leitbild|planning|synergon'), packageImport('agents|host|planning')] },
+  { owner: 'Agents', root: resolve(repositoryRoot, 'apps/agents'), forbidden: [appImport('world|leitbild|planning|synergon'), packageImport('world|host|planning')] },
+  { owner: 'Planning', root: resolve(repositoryRoot, 'apps/planning'), forbidden: [appImport('world|agents|leitbild|synergon'), packageImport('world|agents|host')] },
+  { owner: 'Leitbild Host', root: resolve(repositoryRoot, 'apps/leitbild'), forbidden: [appImport('world|agents|planning|synergon'), packageImport('world|agents|planning')] },
+  { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning')] },
+  { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
+  { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
+  { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
+  // Synergon uses the packages and no app. Its component page reads the plant simulation's types as files where World keeps them
+  // (apps/synergon/generator/component-cards.ts, at build time): data, not code.
+  { owner: 'Synergon', root: resolve(repositoryRoot, 'apps/synergon'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning')], skip: /^(node_modules|work|private|dist)\// },
 ]
 
 const sourceGlob = new Bun.Glob('**/*.{ts,tsx,svelte}')
@@ -28,6 +33,7 @@ const scanBoundary = async (boundary: Boundary): Promise<ReadonlyArray<string>> 
   const violations: string[] = []
   if (!existsSync(boundary.root)) return violations
   for await (const localPath of sourceGlob.scan({ cwd: boundary.root, onlyFiles: true })) {
+    if (boundary.skip?.test(localPath)) continue
     const absolutePath = resolve(boundary.root, localPath)
     const content = await Bun.file(absolutePath).text()
     for (const forbidden of boundary.forbidden) {

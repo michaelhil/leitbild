@@ -39,7 +39,7 @@ assets/<asset>/
 ```
 
 `component.toml` is the asset's entry in the shared component library (the
-writer's guide is `shared/components/GUIDE.md`). It holds the asset's roles, for example `roles = ["display", "wall-mounted"]`,
+writer's guide is `packages/components/GUIDE.md` of the house). It holds the asset's roles, for example `roles = ["display", "wall-mounted"]`,
 and sometimes a `[carried.synergon]` table. Synergon's general code finds an asset by its roles alone and never by its
 name; only the editions table in `server/room-library.ts` names assets, and a test fails on a name anywhere else in the
 server, shared or viewer code. A furnished room's fixed instance ids that are spelled like an asset are the one other
@@ -82,7 +82,7 @@ is motion(v − neutral). For a ball joint, v = [roll, pitch, yaw] and motion(v)
 about x first, then pitch about y, then yaw about z, the fixed axes of the frame it is mounted in. That is not
 motion(v − neutral) unless the neutral is zero; a kit test poses every ball joint off neutral both ways.
 The [component page](../50-implementation/component-page.md) shows every number with its unit, limits, source and file;
-`bun shared/components/cli.ts show <asset> --lib assets --lib assets/<asset>/build/lifted` prints the same as text. The parameter
+`bun ../../packages/components/cli.ts show <asset> --lib assets --lib assets/<asset>/build/lifted` prints the same as text. The parameter
 files stay the authority. `bun run check` reads the view with `component.toml` (roots `assets/` and `build/lifted/`) and
 fails on any error, on a node of the manifest that is no frame, and on an asset that no edition builds (C-122); `generator/lift.test.ts`
 compares every edition's view with its build field by field. Units the loader knows and the library's table does not
@@ -90,7 +90,7 @@ compares every edition's view with its build field by field. Units the loader kn
 
 `build`, `check`, `render`, `tools/serve.ts` and `tools/clearance.ts` take `--asset <id>`; without it they mean `rig-b`.
 
-**A component of the shared library** (its facts are in `shared/components/src/common/<id>`) has an asset of the same id. Their names tie them
+**A component of the shared library** (its facts are in `packages/components/src/common/<id>` of the house) has an asset of the same id. Their names tie them
 together, with hyphens there and underscores here: the root is `C_<id>`, the part `spool-piece` is `C_spool_piece`, the connection
 `seal-injection` is `D_seal_injection`. Two parts that would be one node are refused.
 

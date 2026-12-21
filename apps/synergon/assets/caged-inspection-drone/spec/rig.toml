@@ -1,5 +1,5 @@
 # A caged inspection drone: four small rotors in rings, inside a ball of thin rods that takes every bump. Made for tanks and tunnels. Its facts are the shared component's
-# (shared/components/src/common/caged-inspection-drone); a size that is drawn too names its fact (`fact` in params/).
+# (packages/components/src/common/caged-inspection-drone); a size that is drawn too names its fact (`fact` in params/).
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the cage; X points forward, Y to the left.
 # Names: the component's part "camera-drum" is the node C_camera_drum. What turns at four places is one node for the kind (C_propeller) with one node a place right under it.

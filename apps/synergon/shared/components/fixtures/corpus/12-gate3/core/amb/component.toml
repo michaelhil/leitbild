@@ -1,8 +1,0 @@
-label = "Amb"
-is = "base"
-[origin]
-made = "person"
-class = "measured"
-evidence = "tape"
-[properties]
-x = { allowed = [0, 10] }

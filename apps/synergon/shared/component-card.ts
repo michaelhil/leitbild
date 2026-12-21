@@ -10,7 +10,7 @@ export interface Fact {
   /** The label was made from the code name: nobody wrote one. */
   coded?: true;
   value?: unknown; unit?: string; range?: number; allowed?: [number, number];
-  /** How it is known (shared/components CLASSES), and the sentence that says from where. */
+  /** How it is known (packages/components CLASSES), and the sentence that says from where. */
   known?: string; evidence?: string; file?: string;
   /** No value here: each plant states its own. */
   each?: true;

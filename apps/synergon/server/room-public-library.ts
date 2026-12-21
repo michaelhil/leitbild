@@ -9,7 +9,7 @@ import type { RoomRelease } from "../shared/room.ts";
 import { sync, writeFolder } from "./durable.ts";
 import { createRoomLibrary, loadInstalledRoomLibrary, readInstalledRelease, servedAt, type Roles } from "./room-installed.ts";
 import { openEditions, releasesFolder } from "./room-releases.ts";
-import type { Release } from "../shared/components/src/index.ts";
+import type { Release } from "@shared/components";
 
 type Pin = Pick<RoomRelease, "id" | "digest">;
 const pinFile = (id: string) => createHash("sha256").update(id).digest("hex") + ".json";

@@ -1,4 +1,0 @@
-label = "Narrow"
-is = "base"
-[properties]
-h = { allowed = [0, 0.4] }

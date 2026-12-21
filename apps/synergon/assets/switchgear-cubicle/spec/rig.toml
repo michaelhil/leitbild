@@ -1,6 +1,6 @@
 # One cubicle of a row of medium-voltage switchgear, with its vacuum breaker on a truck. Fictional: built from published sizes, not from
 # photographs or from any one maker's drawing. Its facts (ratings, masses, what must be off first, what stops a person) are those of the two
-# shared components (shared/components/src/common/switchgear-cubicle and medium-voltage-breaker); the build does not read them; a test
+# shared components (packages/components/src/common/switchgear-cubicle and medium-voltage-breaker); the build does not read them; a test
 # compares the sizes that are drawn too (`fact` in params/).
 #
 # Names: a part of the shared component called "breaker-door" is the node C_breaker_door here, and one of its connections called "cable" is

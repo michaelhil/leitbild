@@ -1,6 +1,6 @@
 # A representative motor-operated gate valve with its electric actuator, shut. Fictional: built from published sizes, not from photographs or
 # from any one maker's drawing. Its facts (duty, masses, materials, what must be off first) are the shared components'
-# (shared/components/src/common/motor-operated-gate-valve and valve-actuator); the build does not read them; a test compares the sizes
+# (packages/components/src/common/motor-operated-gate-valve and valve-actuator); the build does not read them; a test compares the sizes
 # that are drawn too (`fact` in params/).
 #
 # Names: a part of the shared component called "seat-rings" is the node C_seat_rings here, a part of the actuator "worm-gear" is

@@ -1,6 +1,6 @@
 // What a simulation needs, taken at build from the component's card and from the simulation's own facts (simulations/<name>/component.toml),
 // in the units it wants. A value that is missing, unusable or impossible stops the build: nothing is filled in.
-import { COMMON, convert, read, type Words } from "../shared/components/src/index.ts";
+import { COMMON, convert, read, type Words } from "@shared/components";
 import type { ComponentCard, Fact } from "../shared/component-card.ts";
 import { nodesFromGlb, worldFrames, type KNode } from "../shared/kinematics.ts";
 import { viewsOf, type ManifestJoint } from "../shared/manifest.ts";

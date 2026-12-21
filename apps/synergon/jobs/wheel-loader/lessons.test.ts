@@ -4,7 +4,7 @@ import { expect, setDefaultTimeout, test } from "bun:test";
 import { join } from "node:path";
 import { card, facts } from "../../generator/component-cards.ts";
 import { drivenJob, readJobs } from "../../generator/jobs.ts";
-import { COMMON, read } from "../../shared/components/src/index.ts";
+import { COMMON, read } from "@shared/components";
 import { open, simulation } from "../../simulations/wheel-loading/model.ts";
 import { cycle, ours } from "../../simulations/wheel-loading/table.ts";
 import { HAND } from "../../shared/simulation.ts";

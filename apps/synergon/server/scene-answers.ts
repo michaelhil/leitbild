@@ -1,4 +1,4 @@
-// What Synergon answers when a scene is checked (shared/components/src/scene.ts, faults) and brought to today (today.ts): the
+// What Synergon answers when a scene is checked (packages/components/src/scene.ts, faults) and brought to today (today.ts): the
 // shared package's answers (answers.ts) of one library, read by the package's one reader (reader.ts, read): the common
 // components (room, wall, person …) and every release this installation has, each a component of its own under its release
 // id ("desk", "desk@2"), as it was frozen. Synergon's plugin adds a lamp and what its screens show to every release with a
@@ -7,7 +7,7 @@
 // say themselves that their views are open (views = "open" in their component.toml): any view of them is taken.
 import { copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { answers as packageAnswers, COMMON, read, type Answers, type Plugin, type Release } from "../shared/components/src/index.ts";
+import { answers as packageAnswers, COMMON, read, type Answers, type Plugin, type Release } from "@shared/components";
 import { whole } from "../shared/scene-rules.ts";
 import { releaseOf, type RoomCatalog, type RoomEditions } from "../shared/room.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
@@ -16,7 +16,7 @@ import { catalogBuilds } from "../shared/scene-view.ts";
 const ADDED = { light: { holds: "table" }, shows: { holds: "table", by: "view" } } as const;
 
 /** Puts the components without a model (room, wall, person …) and the units they are read in beside a bundled server, in
- *  `server`, its folder: a bundle reads them from its own folder (shared/components/src/reader.ts, COMMON), and every scene is
+ *  `server`, its folder: a bundle reads them from its own folder (packages/components/src/reader.ts, COMMON), and every scene is
  *  read with them (scene-today.ts). */
 export function placeCommon(server: string): void {
   cpSync(COMMON, join(server, "common"), { recursive: true });

@@ -7,7 +7,7 @@ import { componentCards, type BuiltEdition } from "../generator/component-cards.
 import { addSimulations } from "../generator/simulations.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { writeFolder } from "./durable.ts";
-import { body, read, release, type Release } from "../shared/components/src/index.ts";
+import { body, read, release, type Release } from "@shared/components";
 import { releaseId } from "../shared/room.ts";
 import { createRoomLibrary, releaseInventory, type Roles } from "./room-installed.ts";
 import { openEditions, releasesFolder } from "./room-releases.ts";
@@ -66,7 +66,7 @@ export function editionSources({ asset, version }: { asset: string; version: str
   return { paramsDir: from("params"), specDir: from("spec") };
 }
 
-/** What each asset is, from its component.toml (shared/components): its roles, and what Synergon reads of it beside them
+/** What each asset is, from its component.toml (packages/components): its roles, and what Synergon reads of it beside them
  *  (its [carried.synergon] table). Keyed by asset, not by edition, so that kept builds of an edition dropped from the table
  *  still open. One file carries it beside the built files (room-roles.json, tools/room-dist.ts), since the public server
  *  never reads assets/. */

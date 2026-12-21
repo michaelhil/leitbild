@@ -1,7 +1,7 @@
 // How the component page writes values: units as people read them, and how each value is known. Pure, so it is tested without a page.
 import type { Fact } from "../../shared/component-card.ts";
 
-/** How a value is known, in a word or three, and what that means. The classes are the library's (shared/components CLASSES). */
+/** How a value is known, in a word or three, and what that means. The classes are the library's (packages/components CLASSES). */
 export const KNOWN: Record<string, { word: string; means: string; tone: "firm" | "fair" | "weak" | "choice" }> = {
   measured: { word: "Measured", means: "Measured on the real thing.", tone: "firm" },
   document: { word: "From a document", means: "Stated in a published document.", tone: "firm" },

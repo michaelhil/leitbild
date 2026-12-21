@@ -30,7 +30,7 @@ tags: [drones, component, simulation, fieldwork]
 | `supply-ground-vehicle` | boxes, pallets, water to where no van goes | 1,300 kg, 2,300 at most | 30 kWh, 25 km/h | carries a tonne over a field |
 | `scout-ground-vehicle` | first into a place where people should not go | 320 kg, 360 at most | 5.8 kWh, 10 km/h | raises its cameras to three metres and climbs steps |
 
-Every value, with its class, range and source, stands on the sheet of the component: in the panel of its page, or in `shared/components/src/common/<id>/component.toml`. Leitbild is the master of these sheets.
+Every value, with its class, range and source, stands on the sheet of the component: in the panel of its page, or in `packages/components/src/common/<id>/component.toml`, the sheets both apps read.
 
 ## What one can do with them
 

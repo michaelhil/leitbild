@@ -1,5 +1,5 @@
 # A survey aircraft that takes off upright: a long thin wing, two booms with four upright rotors, a roof-shaped tail that closes them, a short egg of a body with a
-# camera ball under its chin, and a bare engine with a propeller behind it. Its facts are the shared component's (shared/components/src/common/vtol-surveillance-aircraft);
+# camera ball under its chin, and a bare engine with a propeller behind it. Its facts are the shared component's (packages/components/src/common/vtol-surveillance-aircraft);
 # a size that is drawn too names its fact (`fact` in params/).
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the ground midway between the front and the rear lift rotors; X points forward, Y to the left.

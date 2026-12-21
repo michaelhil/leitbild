@@ -1,8 +1,0 @@
-label = "Protection system"
-properties = { readings = { required = true }, commands = {}, setpoints = {}, keyValues = {} }
-ports = {}
-carried = { process-plant = { kind = "nativeProtectionSystem" } }
-
-[origin]
-made = "generated"
-evidence = "The process-plant code registry: kind nativeProtectionSystem in graph/native-unit-component-definitions.ts. Generated; edit the code, not this file."

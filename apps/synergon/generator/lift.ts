@@ -1,4 +1,4 @@
-// The adapter: at every build, an asset's lifted view for the shared component library (shared/components).
+// The adapter: at every build, an asset's lifted view for the shared component library (packages/components).
 // Generic for every asset; the build output is the source, nothing here is committed. Beside the GLB it writes
 //   lifted/<asset>/<file>.toml  one per parameter file: every record as written, with value, unit, range, class and
 //                               evidence; a record that replaces one of an earlier file says so (`replaces`, the load order);
@@ -8,7 +8,7 @@
 //                               as three), the ports (their load and rating name parameter records), and the GLB's name and
 //                               checksum
 // `lifted` is a second library root beside assets/: read([assets, lifted]) gives the asset with its roles and its view;
-// `bun shared/components/cli.ts show <asset> --lib assets --lib <build folder>/lifted` prints it, every number with its limits and source.
+// `bun ../../packages/components/cli.ts show <asset> --lib assets --lib <build folder>/lifted` prints it, every number with its limits and source.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { quatMul, type Quat } from "../shared/math.ts";

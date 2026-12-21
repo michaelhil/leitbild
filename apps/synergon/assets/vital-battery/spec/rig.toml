@@ -1,5 +1,5 @@
 # The vital battery: sixty lead-acid cells on two stepped racks that face each other across an aisle. Fictional: built from published sizes, not
-# from photographs or from any one maker's drawing. Its facts are the shared component's (shared/components/src/common/vital-battery, and
+# from photographs or from any one maker's drawing. Its facts are the shared component's (packages/components/src/common/vital-battery, and
 # battery-cell for one cell); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
 #
 # Names: a part of the shared component called "row-cables" is the node C_row_cables here, and its connection "positive" is at D_positive.

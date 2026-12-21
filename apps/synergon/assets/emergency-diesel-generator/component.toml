@@ -1,4 +1,4 @@
-# The 3-D shape of the shared component of the same name (shared/components/src/common): its facts are stated there, once. One cylinder of
+# The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once. One cylinder of
 # the left row is drawn open (head, valves, piston and rods in the cut); its fuel injector is a component of its own (diesel-injector) and
 # is drawn here, open, once; the other fifteen are drawn from outside.
 roles = ["equipment"]

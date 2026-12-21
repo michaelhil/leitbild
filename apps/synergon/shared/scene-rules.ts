@@ -1,4 +1,4 @@
-// Synergon's own rules of a scene in the one form (shared/components/src/scene.ts) that need no library of assets: checked on
+// Synergon's own rules of a scene in the one form (packages/components/src/scene.ts) that need no library of assets: checked on
 // every write and on import, and a stored file that fails them opens read-only with the reason (DESIGN-v6 section 1). A
 // malformed file is reported, never thrown on. The package's check of the form (faults) says how a scene and its things are
 // written; Synergon answers it what the things it draws offer (room, wall, person …: their component.toml in the common
@@ -6,11 +6,11 @@
 // server/scene-answers.ts). These rules then say where each kind of thing may stand, the ids, how assets, people and
 // workstations are placed, the walls the rooms list and the cable ways a connection runs in. What needs the assets'
 // library (their joints, frames, ports and seats) the server checks against it.
-import { faults, refs, type Settings } from "./components/src/scene.ts";
-import { offers, type Offered } from "./components/src/offers.ts";
-import { tree } from "./components/src/place.ts";
-import { COMMON, read } from "./components/src/reader.ts";
-import { body } from "./components/src/sections.ts";
+import { faults, refs, type Settings } from "@shared/components/scene";
+import { offers, type Offered } from "@shared/components/offers";
+import { tree } from "@shared/components/place";
+import { COMMON, read } from "@shared/components/reader";
+import { body } from "@shared/components/sections";
 import { aimForm, aimsOf, aimTarget } from "./person-aims.ts";
 import { ROOM_PEOPLE_MAX as PEOPLE_MAX } from "./room.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";

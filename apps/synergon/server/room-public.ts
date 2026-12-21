@@ -7,7 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, statfsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { LIMITS } from "./limits.ts";
 import { createRoomApi, RESUME } from "./room-api.ts";
 import { convertStore } from "./convert-store.ts";

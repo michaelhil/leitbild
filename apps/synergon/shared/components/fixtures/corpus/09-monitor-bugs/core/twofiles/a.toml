@@ -1,7 +1,0 @@
-label = "Two files"
-[origin]
-made = "person"
-class = "document"
-evidence = "Sheet."
-[properties]
-width = "0.5 m"

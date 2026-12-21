@@ -21,7 +21,7 @@ import { buildNorway } from "../worlds/norway/release.ts";
 import { mainCheckout } from "./source.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
-import { SCENE } from "../shared/components/src/scene.ts";
+import { SCENE } from "@shared/components/scene";
 import { STORE } from "../server/project-store.ts";
 
 const TYPES: Record<string, string> = { ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif", ".webp": "image/webp", ".wasm": "application/wasm", ".ktx2": "image/ktx2", ".bin": "application/octet-stream" };
@@ -80,9 +80,9 @@ export function buildServer(out: string, entry = "server/room-public.ts"): { fil
     const r = spawnSync(process.execPath, ["build", entry, "--target=bun", `--outfile=${file}`, `--metafile=${meta}`], { cwd: ROOT, encoding: "utf8" });
     if (r.status !== 0) throw new Error(`bun build ${entry} failed:\n${(r.stderr || r.stdout).trim()}`);
     const inputs: Record<string, { imports: { path: string; original?: string; external?: boolean }[] }> = JSON.parse(readFileSync(meta, "utf8")).inputs;
-    // besides server/ and shared/: the person's seated and standing solvers, rig binding and body fit with their numbers (plain TypeScript, TOML and
+    // besides server/ and shared/: the component package (packages/components in the house, where Leitbild takes it from too); the person's seated and standing solvers, rig binding and body fit with their numbers (plain TypeScript, TOML and
     // JSON, no three.js at run time), which the person's commands run on the server (shared/person-model.ts)
-    const allowed = [/^(server|shared)\//, /^viewer\/src\/person\/((operator|standing|rig-binding|chair-binding|params|body-fit)\.ts|body-capsules\.json)$/, /^assets\/manikin\/params\/runtime[a-z-]*\.toml$/];
+    const allowed = [/^(server|shared)\//, /^\.\.\/\.\.\/packages\/components\/src\//, /^viewer\/src\/person\/((operator|standing|rig-binding|chair-binding|params|body-fit)\.ts|body-capsules\.json)$/, /^assets\/manikin\/params\/runtime[a-z-]*\.toml$/];
     const foreign = Object.keys(inputs).filter((p) => !allowed.some((r) => r.test(p)));
     const builtin = new Set(builtinModules);
     const externals = [...new Set(Object.values(inputs).flatMap((i) => i.imports.filter((x) => x.external).map((x) => x.original ?? x.path)))];
