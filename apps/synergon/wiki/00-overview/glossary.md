@@ -2,7 +2,7 @@
 title: Glossary
 tldr: Plain-language meanings of every technical term this wiki uses - from asset contract, blockout and camera solve to tier, triangulate and build folder - in one alphabetical table, each with the page where it matters most.
 status: living
-updated: 2026-12-17
+updated: 2026-12-21
 tags: [overview, glossary, reference]
 ---
 
@@ -74,8 +74,10 @@ tags: [overview, glossary, reference]
 | Document | A class: a value from a data sheet or drawing, such as a maker's published data (monitor size, pedal pitch); called vendor before 2026-12-09 | [filling gaps](../40-method/filling-gaps.md) |
 | Draw call, draw primitive | One instruction to the graphics chip to draw one piece of the model with one material. Fewer is faster; the model has 67 | [asset contract](../40-method/asset-contract.md) |
 | Drill | A planned test of re-adjustability: change parameters, enter a measured value, swap a purchased part, and rebuild. Not yet run | [ideas](../60-lessons/ideas.md#i-18) |
+| Edit token | The secret given once when a scene is made (`editToken`); sent as `Edit-Token`, it is what changes the scene. The edit link `/?scene=<S>#edit=<T>` carries it | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | Emergency stop (E-stop) | The red mushroom button on the right pod | |
 | Evidence (text) | The sentence in each parameter record saying where the value comes from | [filling gaps](../40-method/filling-gaps.md) |
+| Example (the) | The furnished control room every visitor's session is made from, named in `GET /api/health` under `examples` | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | Expected-motion table | A list in the spec of which nodes each joint must move. A check poses every joint and compares | [checks](../40-method/checks.md#c-12) |
 | Exposure, tone curve | How bright the rendered picture is and how bright colours are compressed so that whites do not clip | [asset renderer](../50-implementation/asset-renderer.md#the-exposure-correction) |
 | Eye point | A reference frame where an operator's eyes would be: three of them (small woman, median adult, tall man), derived from the seat reference | [measurement results](../50-implementation/measurement-results.md#the-owners-three-figures) |
@@ -130,7 +132,7 @@ tags: [overview, glossary, reference]
 | Pod | One of the two armrest units beside the seat: a white shell, a black top plate with a joystick and buttons, and an armrest pad. They move with the seat | [decomposition](../40-method/decomposition.md) |
 | Pose, pose function | A set of joint values; the one shared piece of code (`shared/pose.ts`) that turns a joint value into a movement, used by both generator and viewer | [asset renderer](../50-implementation/asset-renderer.md#one-pose-function) |
 | Progressive discovery | Look up only the capabilities and targets needed for a task. | [Remote commands](../80-reference/remote-commands.md#discover-only-what-the-task-needs) |
-| Project | The middle level: a named set of scenes with its record, named versions and saved assessments, which can be exported to another installation | [portable projects](../50-implementation/portable-projects.md) |
+| Project | Gone on 2026-12-21: a named set of scenes with named versions, exported to another installation. A scene now stands on its own | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | Provenance | Where a value comes from; recorded as class, basis and evidence | [filling gaps](../40-method/filling-gaps.md) |
 | Range (±) | The interval meant to contain the true value about nine times in ten; a judgment, not a computed confidence interval. No range may exclude a derivation not shown wrong | [measuring from photos](../40-method/measuring-from-photos.md#the-three-honest-classes-and-what--means) |
 | Render | An image of the model made by the viewer page | [tool reference](../80-reference/tools.md#render-sets) |
@@ -139,12 +141,13 @@ tags: [overview, glossary, reference]
 | Rig A, B, C1, C2 | Neutral names for the photographed stations: A in a van, B the reference rig that was modelled, C1 and C2 in a control room | [wiki conventions](../README.md) |
 | Round | One pass of shaping by the modellers followed by a review. Three rounds were run | [modelling rounds](../50-implementation/modeling-rounds.md) |
 | Role | What an asset can serve as, stated in its `component.toml` (`roles = ["display", "wall-mounted"]`). The first role is the kind it is placed as; `wall-mounted` and `freestanding` give a display its variant | [asset contract](../40-method/asset-contract.md#1-files-of-an-asset) |
-| Run (live content) | One running copy of an app item, shared by all screens that show it. Its name is worked out from the scene's id and a random key; *Restart* draws a new key, Undo brings the old run back | [live screen content](../50-implementation/live-screen-content.md) |
+| Run (live content) | One running copy of an app item, shared by all screens that show it: for Leitbild a session of the item's scene, its id worked out from the room's id and a random key; *Restart* draws a new key, Undo brings the old one back | [live screen content](../50-implementation/live-screen-content.md) |
 | Runtime control | A movement made during use, such as joystick deflection or pedal travel; would be driven by a signal in a simulator | [asset contract](../40-method/asset-contract.md#10-three-kinds-of-variable) |
 | Scale | The factor that turns photo measurements into metres; here set by the deck width of 1.50 m | [measurement results](../50-implementation/measurement-results.md#scale-and-closure) |
-| Scene | The lowest level and the thing you edit: a room, its placed assets and optionally a seated operator, with its own revision and undo. Opens at /workspaces/{scene} | [workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md) |
+| Scene | One file under an id, with an edit token: a room, its placed assets and people, with its own revision, versions and undo. A scene link (`/?scene=<S>`) starts a session; only the token changes the scene | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | Seat index point | A standardised reference point of a seat defined by ISO 5353 with a test device. Not available here; the model carries estimated seat references instead | [standards](../80-reference/standards.md) |
 | Seat reference (estimated) | Two reference frames where the seat surface meets the backrest: one fixed on the pedestal, one that moves with every seat adjustment | [standards](../80-reference/standards.md#what-the-asset-carries-instead) |
+| Session | One playing copy of one version of a scene, with no token: whoever has its link (`/?scene=<S>&session=<R>`) changes it. Unused for 7 days, it is deleted | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | Shape points | Named 3D points measured from the photos to support outlines and profiles (215 of them) | [measuring from photos](../40-method/measuring-from-photos.md) |
 | Show (live content) | What one screen shows: a source (an app item or a web page) and, for an app item, a view. The scene's `content` holds its sources and shows | [live screen content](../50-implementation/live-screen-content.md) |
 | Signature features | Three to five features that make a part recognisable; a modeller writes them down before shaping | [agent process](../40-method/agent-process.md#the-modellers-loop) |
@@ -169,5 +172,5 @@ tags: [overview, glossary, reference]
 | Viewer, asset renderer | The viewer is the page that shows a scene to people; the asset renderer is the tool page that makes every render of a single asset | [scene editor](../50-implementation/room-layout.md), [asset renderer](../50-implementation/asset-renderer.md) |
 | Viewer report (seen) | What an open browser says each live screen shows (a closed state such as showing or awaiting_click, with the run and view). Agents read it in `content.list` to check a change; it is a report, not proof | [live screen content](../50-implementation/live-screen-content.md) |
 | Web Mercator | The flat map projection of web maps, in metres. The ground function takes positions in it so every browser computes the same heights | [how the data is fused](../79-geo-data/fusion-architecture.md) |
-| Workspace | The top level of the hierarchy Workspace → Project → Scene: a named collection of projects. (Before 2026-11-27 the word meant one shared scene; that product is retired.) | [workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md) |
+| Workspace | Gone on 2026-12-21: the top of the hierarchy Workspace → Project → Scene. (Before 2026-11-27 the word meant one shared scene.) | [scenes and sessions](../50-implementation/scenes-and-sessions.md) |
 | z15 (zoom level) | Level 15 of the web map's tile pyramid: a tile is about 600 m across at 60° N. `facts` and the fine ground are stored in z15 tiles | [how the data is fused](../79-geo-data/fusion-architecture.md) |

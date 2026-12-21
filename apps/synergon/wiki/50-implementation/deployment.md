@@ -2,13 +2,13 @@
 title: Deployment
 tldr: A release is made by hand from a clean checkout of the commit to release, which is pushed to main only after its whole check passes; a push to GitHub runs the quick checks and deploys nothing. One whole bun run check on the clean commit builds the viewer, model, wiki and server into one release and leaves a receipt; bun run deploy ships against that receipt without checking again, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
 # Deployment
 
-The saved scenes are in one folder on the server, `scene-4`, in the one form of every program. A release that would take
+The saved scenes and sessions are in one folder on the server, `scene-5`, in the one form of every program. A release that would take
 something from a saved scene does not stay live: the deploy goes back by itself and says so. A release that changes what a
 saved file holds keeps its store in a folder of a new name, made at its first start from the one before, which it never
 writes: going back finds the store before as it was.
@@ -31,29 +31,28 @@ The script is `tools/deploy.ts`, its settings `deploy.config.json`; the checks i
 
 ## What the public site serves
 
-Since 2026-11-27 the public site serves one product, organised as Workspace → Project → Scene
-([workspaces, projects and scenes](workspaces-projects-scenes.md)). Caddy forwards `/api/*` unchanged to the
-service and rewrites `/workspaces/*` to the page of the release; the paths are the same as on a local installation.
+Since 2026-11-27 the public site serves one product; since the scene-links release it is organised as scenes and sessions
+([scenes and sessions](scenes-and-sessions.md)). Caddy forwards `/api/*` unchanged to the
+service; the paths are the same as on a local installation.
 The service (`server/room-public.ts`, bundled as `server/server.js`) runs only the scene API; it no longer contains
 the single-station server.
 
 | Address | Contents |
 |---|---|
 | `/`, `/llms.txt` | Homepage and the guide for agents |
-| `/workspaces/<scene>`, `/workspaces/` | Scene editor; without an ID the last scene of this browser, or a start screen |
-| `/api/workspaces`, `/api/workspaces/<id>` | The shared workspace; one workspace's projects and scenes |
+| `/?scene=<S>`, `/?scene=<S>&session=<R>`, `/?scene=<S>#edit=<T>` | Scene editor: a fresh session of a scene, a session joined, the scene itself with its token |
+| `/api/scenes`, `/api/scenes/<S>`, `/api/scenes/<S>/sessions[/<R>]`, `/api/scenes/<S>/versions[/<n>]` | Make, read and send scenes, start and read sessions, list and read versions (the contract with Leitbild) |
 | `/api/scenes/<scene>/state\|command\|live\|mcp\|discover\|meta\|content\|seen` | One scene: state, commands, live events, MCP; what its screens show and the viewers' reports of it ([live screen content](live-screen-content.md)) |
-| `/api/projects/command`, `/api/projects/mcp` | Create and rename workspaces, projects and scenes |
 | `/api/catalog`, `/api/library/<digest>/` | Installed editions and their verified, immutable dependency files; the people's files under the digest of the person packages (`peopleUrl` in the catalogue), so that a rig built again does not make browsers fetch them again. Since release B they lie in the release's `server/library/`, which Caddy never hands out: until then every file also answered under `/library/<digest>/`, without the server's limits |
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
-The public store lives under `/var/lib/synergon/scene-4` ([the data folders](#the-data-folders)).
-It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
+The public store lives under `/var/lib/synergon/scene-5` ([the data folders](#the-data-folders)).
+It holds the scenes, their versions and the sessions, and its `public-library-v1` archive holds
 the editions this release ships, and nothing else. A new edition is verified and installed atomically. A scene names only
 the components and editions of its things and is seen with the library of today; the builds this release does not ship are
-deleted once, at the start ([housekeeping](workspaces-projects-scenes.md#housekeeping)). Include `/var/lib/synergon` in
-backups. Local project packages, imports and customer requirements stay in their own local installation.
+deleted once, at the start ([housekeeping](scenes-and-sessions.md#housekeeping)). Include `/var/lib/synergon` in
+backups. Customer requirements stay in their own local installation.
 
 ## What is published
 
@@ -68,7 +67,7 @@ room plan, renders the seated operator in 3D and follows an original station lin
 and assessment exercise the public API. A second server starts from a release that omits the station
 edition and verifies saved room state, exact model bytes, solved eye measurement and the previous
 station database row. Production release probes read the station index and metadata only. They also
-verify the public room revision, catalog, commands, directory, screening source and project boundary.
+verify the public room revision, catalog, commands, the example, screening source and the scene's token boundary.
 
 The wiki site has navigation by section, a table of contents per page, the TL;DR highlighted, a status
 badge and the date of the last update, previous and next links, a search over titles and summaries,
@@ -207,7 +206,7 @@ stored in the repository.
    an error; the failed release stays on the server to be looked at. The link does **not** go back when the failed release may
    have written data that the previous one cannot read ([going back](#going-back)): it stays live, and the command says so
    and what to do. Whether there is a way back is asked, and printed, before the switch. Three more things are reported as
-   warnings only: `/wiki` redirects to `/wiki/`, the address of a workspace (`/workspaces/<id>`) gives the viewer page, and
+   warnings only: `/wiki` redirects to `/wiki/`, and
    the `X-Robots-Tag: noindex` header is sent.
 7. **Tidy up** (only after the checks passed): every release folder but the live one is deleted.
 8. **Report**: a summary on the screen and `dist/deploy-receipt.json` with the release, the previous
@@ -231,7 +230,7 @@ since then ([production state](#production-state)).
 
 **A failed deploy goes back by itself**, within the minute its checks take. The release before is still on the server
 then, and the new one has written no stored scene: its start only deletes the builds it does not ship
-([housekeeping](workspaces-projects-scenes.md#housekeeping)), and the release before installs its own again from its release
+([housekeeping](scenes-and-sessions.md#housekeeping)), and the release before installs its own again from its release
 folder when it starts.
 
 **Later, deploy the older commit again**: `git switch --detach <commit>` in a clean checkout, then `bun run deploy` (about ten
@@ -246,7 +245,7 @@ deleted on the owner's yes, each after the next was made from it.
 release stays live; deploy a fixed one. `reads` lists what a release can open in stored data that the one before could not (a
 scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. A new name goes
 out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). A release that
-keeps its store in a new folder needs no name: the release before never opens that folder (`scene-4` now). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
+keeps its store in a new folder needs no name: the release before never opens that folder (`scene-5` now). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
 `tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server. If a [page release](#the-norway-page-by-itself) came after
 that older commit, the deploy refuses it: revert instead.
 
@@ -262,19 +261,21 @@ reports a skipped edition, put the release folder right (deploy again) before an
 
 ## The data folders
 
-**One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-4` (`/var/lib/synergon/scene-4`; locally
-`work/synergon-data/scene-4`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
-beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and `WRITES`
-stay empty (the note in `tools/version.ts`). `scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and
-that the day before by e9b5b0b from `scene-1`, with nothing lost. Both older stores were deleted on the owner's yes, and the code
-that read them went with the commit after ([the log](../log.md)).
+**One store, named for what it holds** (`server/scene-store.ts`): `<data>/scene-5` (`/var/lib/synergon/scene-5`; locally
+`work/synergon-data/scene-5`), scenes and sessions in the one form of every program, `arranged` (what is arranged) and `told`
+(what is said beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and
+`WRITES` stay empty (the note in `tools/version.ts`). **`scene-5` was begun empty** with scene links (21 December 2026): its
+files are of another kind (a scene with its token and versions, no workspaces or projects), and nothing is carried over. The
+first start makes the example and prints its edit token once in the service's log (`journalctl -u synergon-server`). `scene-4`
+stays on disk, unread, until the owner says yes to deleting it; going back to the release before finds it as it was.
+`scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and that the day before by e9b5b0b from `scene-1`,
+with nothing lost; those stores were deleted on the owner's yes.
 
 **`scene-4` was made from `scene-3`** by the first start of release bd5c5697 (20 December 2026), which took a person's `style` out
 (its one value was "dressed"): out of every person in a scene, a named version, the scene of a saved assessment (its two digests made
 again) and what undo steps would bring back, with nothing lost (one record that `scene-3` held twice is in `scene-4` once). `scene-3`
 was deleted on the owner's yes on 21 December, and the conversion (`server/convert-store.ts` and its test) went with the release
-after. Going back before bd5c5697 is no longer possible. A package exported before with a person in it is refused on import, with
-the sentence that names the word; one without a person is read as before.
+after. Going back before bd5c5697 is no longer possible.
 
 **A release that needs a new store** does what these did: the first start makes the new folder from the one before, which it
 never writes, so the release before can start again on its own store; a file it cannot read stops it, and the deploy goes
@@ -282,22 +283,22 @@ back. Before the yes, the owner sees the counts of what goes, read from a copy o
 copy, every file compared (names with spaces too). Right before the switch the old store is copied beside itself with the
 administrator's login, at a quiet moment.
 
-**The deploy reads it.** The health says `data: "scene-4"`; `store.selfCheck.loses` (a saved scene that this release would
+**The deploy reads it.** The health says `data: "scene-5"` and names the example (`examples`), whose record must answer any origin (`Access-Control-Allow-Origin: *`); `store.selfCheck.loses` (a saved scene that this release would
 take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
 `store.house` says what the start deleted, `{deleted, stopped?}`.
 
 ### Left on purpose
 
-`/var/lib/synergon/scene-3`, once the release that makes `scene-4` is live: until the owner says yes to deleting it. Before that release
-`scene-3` stood there alone (looked at on 18 December 2026, after `scene-2` and its copy were deleted).
+`/var/lib/synergon/scene-4`, once the release that begins `scene-5` is live: until the owner says yes to deleting it. Nothing is
+migrated from it ([D-85](../20-decisions/decision-log.md#d-85)).
 
 ## Live screen content in a release
 
 Since release B of [live screen content](live-screen-content.md) (2026-11-28):
 
 - **The frame policy.** `bun run dist` inserts, right after `<head>` of the release's `index.html`, `<meta http-equiv="Content-Security-Policy" content="frame-src …">` with the app origins and public sites of `server/live-apps.json` (sorted). It sets nothing else: no `default-src`, no `child-src`, so workers, `blob:` and three.js are unaffected. The distribution's own check asserts the tag and that there is no other policy. The local server sends `frame-src https: http://127.0.0.1:* http://localhost:*` as a header on its pages instead.
-- **A live check.** The deploy checks that the homepage (and `workspaces/deploy-check` when that page answers 200) carries exactly the tag of the repository's `live-apps.json`. The dry run lists it among its "would check" lines.
-- **No outbound requests.** The public server may not open any connection to another host (its service already blocks it); `server/no-outbound.test.ts` fails on any network call in the server's code. App item lists are configuration, refreshed by hand with `bun run live-apps refresh <app>` and committed.
+- **A live check.** The deploy checks that the homepage carries exactly the tag of the repository's `live-apps.json`. The dry run lists it among its "would check" lines.
+- **No outbound requests.** The public server may not open any connection to another host (its service already blocks it); `server/no-outbound.test.ts` fails on any network call in the server's code. App item lists are configuration, written by hand (a Leitbild item is a scene by its id) and committed.
 - **The contract probe, by hand before a deploy.** `bun run live-apps check` reads the apps themselves: the list each serves equals the committed copy, its page's `frame-ancestors` names this site, and no page of the demo forbids framing ([the screen protocol](screen-protocol.md#the-contract-probe)). It is not part of `bun run check` or of the deploy's own checks, which must not depend on another site being up.
 - **Switching back.** `reads` and `writes` keep a failed deploy from going back to a release that cannot open what it stored ([going back](#going-back)).
 
@@ -329,17 +330,18 @@ The deploy script never reads or changes the web server's configuration. It expe
   as the forced command of every key of that account (next section);
 - a static file server that serves the folder `/srv/synergon/current` (following the link, looked up on
   every request) at the address path `/` (the root of `synergon.mightwork.ai`), serves `index.html` for a folder,
-  redirects a folder asked for without its trailing slash, serves the viewer page for `/workspaces/*`, and
-  answers 404 for `/server/*`;
+  redirects a folder asked for without its trailing slash, and answers 404 for `/server/*`;
 - preferably the header `X-Robots-Tag: noindex` (every page also carries the same instruction as a meta tag).
 
 The site block for the production server is `deploy/synergon.caddy` in this repository (Caddy; one file per
 site under `/etc/caddy/managed-sites/`). It serves the host name `synergon.mightwork.ai`: the viewer at `/`, the
 wiki at `/wiki/` and everything else in the release from `/srv/synergon/current`, with `X-Robots-Tag: noindex` and
-`Cache-Control: no-cache` on pages and data; `/api/*` goes to the server, `/server/*` answers 404, and
-`/workspaces/*` gives the viewer page ([the Caddy route](server-and-host-setup.md#the-caddy-route)), and `/maps/*` gives the map data
+`Cache-Control: no-cache` on pages and data; `/api/*` goes to the server (request bodies up to 1 MiB, a whole scene sent by PUT), `/server/*` answers 404
+([the Caddy route](server-and-host-setup.md#the-caddy-route)), and `/maps/*` gives the map data
 of `/worlds/norway/` from `/srv/synergon/data/maps`, outside every release ([below](#the-map-data-of-the-norway-page)). Caddy obtains
-the HTTPS certificate by itself. The setup script installs the file on the host; a deploy never changes it.
+the HTTPS certificate by itself. The setup script installs the file on the host; a deploy never changes it. **At the scene-links release** the file loses
+`/workspaces/*` and its body limit grows from 64 KiB to 1 MiB: this needs the host setup by an administrator, who installs the
+new file (`deploy/setup-server.sh --apply`) before or with that release; the deploy cannot do it.
 The bare domain `mightwork.ai` has its own file, `deploy/mightwork-apex.caddy`, which answers 404 for every address: nothing
 is served from it any more.
 

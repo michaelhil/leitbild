@@ -88,6 +88,6 @@ the start rather than after the fact.
 bun run rig script scenes/rig-lab.toml
 ```
 
-It makes a new workspace, project and scene on the local server (or `--project <id>` / `--server URL`). Change a number
+It makes a new scene on the local server (or `--server URL`), sends it an empty room, runs the steps and prints the scene's edit link. Change a number
 in the script and run it again; a refused step names itself and the server's reason. A tape value replaces an estimate
 there and in the table, with no code change.

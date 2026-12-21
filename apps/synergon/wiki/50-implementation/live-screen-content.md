@@ -1,8 +1,8 @@
 ---
 title: Live screen content
-tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (Leitbild scenarios, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
+tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-17
+updated: 2026-12-21
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -11,10 +11,10 @@ tags: [implementation, viewer, server, agents, security, live-content]
 ## TL;DR
 
 - **Every live screen shows a web page.** Synergon lays the page exactly over the screen and cuts a hole in it so you see the page through it; on a rig's **curved** monitor the page lies flat over the curve, a little larger than its outline, and the curve cuts the hole. Your own apps say how they are doing, so a screen says *Starting…* instead of going blank.
-- **The scene stores it** (`content`, beside the lighting): which item, view or page each screen shows. Undo, versions, transfer and the live channel apply, and it starts again whenever the scene is opened. The scenario itself runs in its app; Synergon stores only a random key from which the run's name is worked out.
-- **People** choose a scenario on the object (*Screens*), change one screen on its card (*Shows*, *View*), and operate a screen with *Use*. **Agents** do the same, live, with `simulation.start`, `simulation.stop`, `content.list`, `content.show`, `content.move`, `content.clear`, `content.restart` and `content.set`, and check what the open viewers really show.
+- **The scene stores it** (`content`, beside the lighting): which item, view or page each screen shows. Undo, versions and the live channel apply, and it starts again whenever the scene is opened. The simulation itself runs in its app, as a session of one of its scenes; Synergon stores only a random key from which that session's id is worked out.
+- **People** choose a simulation on the object (*Screens*), change one screen on its card (*Shows*, *View*), and operate a screen with *Use*. **Agents** do the same, live, with `simulation.start`, `simulation.stop`, `content.list`, `content.show`, `content.move`, `content.clear`, `content.restart` and `content.set`, and check what the open viewers really show.
 - **Screens that face the operator are offered**, the rigs' curved monitors included (step 2). A curved screen shows any page. Panels that face up are not offered.
-- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a new run of any app scenario (Leitbild's seven, Fieldwork's yard) or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
+- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a session of any app scene (Leitbild's seven, Fieldwork's yard) or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
 - **Safety:** one address check for every frame, a strict frame sandbox, apps only from their configured origins, other sites after one click per site per browser (except a short list of trusted sites), only the listed sites on the public site (YouTube, Vimeo and IFE; Fieldwork is an app), no outbound requests from Synergon's server.
 
 Decision: [D-61](../20-decisions/decision-log.md#d-61). Commands: [remote commands](../80-reference/remote-commands.md#live-screen-content). The contract with a framed page, for app authors: [the screen protocol](screen-protocol.md). Measurements: [what live screens cost](live-screen-cost.md). The design and its reviews are in the working folder of the feature, not published.
@@ -28,7 +28,7 @@ What a screen can show:
 
 | Kind | What | Example |
 |---|---|---|
-| App item | one **view** of an **item** from one of this installation's apps; the item runs once, in the app, and all its views show the same **run** | Leitbild's *Off-site power restoration* (`offsite-power`), views *Dashboard*, *Unit 1 overview*, …, *Map* |
+| App item | one **view** of an **item** from one of this installation's apps; the item runs once, in the app, and all its views show the same **run** | Leitbild's *Off-site power restoration* (`halden-offsite-power-restoration`, a Leitbild scene by its id), views *Dashboard*, *Unit 1 overview*, …, *Map* |
 | Web page | any page allowed on this installation; YouTube and Vimeo links become their privacy-enhanced players, muted and looping | a training clip on the wall display |
 
 Whether a screen is **offered** (can show content) comes from the release's own geometry (the model file's position bounds and the posed node frame), not from the manifest's box: flat (thinner than 2 mm) and not facing up (its normal's upward part at most 0.7); whether it is flat (thinner than 2 mm) decides how it is drawn. On the demo scene that offers, among others, the desk's five displays, the wall display, the rig's curved monitor and its touchscreen (it leans back, but its normal is only 0.51 up); the desk's keyboard panel ("faces up") is not offered.
@@ -37,9 +37,9 @@ Whether a screen is **offered** (can show content) comes from the release's own 
 
 ## What you see and do
 
-**A Leitbild scenario on the operator desk.** In the object list click *Operator desk*. Its panel shows **Screens** first and open, right under *Placement* (in *Show one asset*, at the top of the asset's controls). In *Shows* choose *Leitbild › Off-site power restoration*. The five flat displays say *Starting… (up to 30 s)*, then show the live displays, the most important on the largest screens. A note says "Off-site power restoration on 5 screens of Operator desk" with *Look* (turns the view to the desk) and *Undo*; when the desk's screens face away from the current view, the note says so ("(they face away from this view)"). The note hides by itself after 12 s or at the next edit. The keyboard's touch panel keeps its built-in picture. Under the menu: *Restart* and one status line ("Starting… on 2 of 5 screens", "Live on 5 screens" with a green dot, or the worst state with its action). To give the screens their built-in pictures back, choose *Built-in pictures* in the same menu; there is no separate Remove.
+**A Leitbild simulation on the operator desk.** In the object list click *Operator desk*. Its panel shows **Screens** first and open, right under *Placement* (in *Show one asset*, at the top of the asset's controls). In *Shows* choose *Leitbild › Off-site power restoration*. The five flat displays say *Starting… (up to 30 s)*, then show the live displays, the most important on the largest screens. A note says "Off-site power restoration on 5 screens of Operator desk" with *Look* (turns the view to the desk) and *Undo*; when the desk's screens face away from the current view, the note says so ("(they face away from this view)"). The note hides by itself after 12 s or at the next edit. The keyboard's touch panel keeps its built-in picture. Under the menu: *Restart* and one status line ("Starting… on 2 of 5 screens", "Live on 5 screens" with a green dot, or the worst state with its action). To give the screens their built-in pictures back, choose *Built-in pictures* in the same menu; there is no separate Remove.
 
-**Screens out of view still start.** A screen that is out of sight, facing away or off the edge still loads its page and goes live; only once the app has said it is live (or ended) is the page told to pause while unseen. So turning to the desk later shows a running scenario, not a fresh wait.
+**Screens out of view still start.** A screen that is out of sight, facing away or off the edge still loads its page and goes live; only once the app has said it is live (or ended) is the page told to pause while unseen. So turning to the desk later shows a running simulation, not a fresh wait.
 
 **The map on the wall.** Click the wall display's screen. Its card (titled *Screen*) has *Shows* (*Built-in picture*, the sources already in this scene under *In this scene*, each app's other items, *Web address…*) and, for an app item, *View*. Pick *Map*. A screen card that shows one view of an item with more views offers *Spread over all N screens of <asset>*, which distributes the item over that asset as above.
 
@@ -62,7 +62,7 @@ Whether a screen is **offered** (can show content) comes from the release's own 
 | The page has been reconnecting for 2 s (it said "waiting"; a shorter wait changes nothing) | the item's name and view, and *Reconnecting…* | *Reconnecting on 2 of 16 screens* (not counted as live) |
 | No greeting from an app page in 30 s, or a plain page not loaded in 20 s | *Not answering* | *Not answering* · *Retry* |
 | The app refused the view (busy, full, a part it cannot show in a frame) | *This view could not start.* | the same · *Retry* (reloads the screen), and *Restart* on the screen's card |
-| The app reports the run ended | *The scenario has ended.* | the same · *Restart* |
+| The app reports the run ended | *The scenario has ended.* (the app's words) | the same · *Restart* |
 | A site not yet accepted in this browser | the page's name and "Select it, then press Show" | *Content from <host>* · *Show* |
 | Not allowed on this installation (for example an imported address) | *Not allowed here* | *Not allowed here* |
 | More than 16 live screens | the item's name, dimmed | — |
@@ -90,7 +90,7 @@ A page is told to rest (`rate 0`, [the screen protocol](screen-protocol.md#rest-
 - **in a hidden tab**, at once; after two minutes there the frames are removed and come back through *Starting…*;
 - **when nobody has touched the viewer for 10 minutes** (no pointer, wheel, key or touch, no camera move, no screen in *Use*). A note at the top of the view then says *Live screens are resting. Move the pointer or tap to wake them.*; it has no button, lets clicks through and goes with the first input.
 
-An app may hold a scenario whose screens all rest: Leitbild holds a run's clock a few seconds after its last screen rests and resumes when one wakes, so a tab left open does not keep a simulation playing on the shared server. How each rule was built and measured: [resting and waking](live-screen-cost.md#resting-and-waking-2026-12-04).
+An app may hold a session whose screens all rest: Leitbild holds a run's clock a few seconds after its last screen rests and resumes when one wakes, so a tab left open does not keep a simulation playing on the shared server. How each rule was built and measured: [resting and waking](live-screen-cost.md#resting-and-waking-2026-12-04).
 
 ## Phones
 
@@ -111,14 +111,14 @@ At pixel ratio 1 the same 16 frames still need 2.5 GB in the page process (graph
 
 ## Simulations
 
-Since 2026-12-05 **every scene opens with its built-in pictures**, a new demo included: the lightest load for a browser, and nothing runs in an app until someone starts it. A demo scene still opens in the **lighting view** (the daylight dimmed so the screens and lamps light the room), and a reset (opening the demo again) brings the pictures back. Scenes that already show content keep it.
+Since 2026-12-05 **every scene opens with its built-in pictures**, a new session of the example included: the lightest load for a browser, and nothing runs in an app until someone starts it. The example still opens in the **lighting view** (the daylight dimmed so the screens and lamps light the room), and a fresh session brings the pictures back. Scenes that already show content keep it.
 
 **The Simulation section.** With no asset in focus, the side panel has a section *Simulation*:
 
-- for each app running in the scene: the app and scenario, the status line, the **Run code** (26 letters and digits, with *Copy*), *Restart* and *Stop*;
-- the menus *App* and *Scenario* (Leitbild's seven scenarios, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* lists the runs the app has open now, read by the browser from the item's `runs` address (a short code, the scenario, the simulated clock, the state and how many watch), and has a field for a pasted run code; picking a run joins it. An app without a `runs` address (Fieldwork today) is joined by its code.
+- for each app running in the scene: the app and its scene, the status line, *Restart* and *Stop*;
+- the menus *App* and *Scenario* (Leitbild's seven scenes, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes the id of a session of the app (`scene-` and a uuid, from that site's session link) and shows it on the screens.
 
-Start new and Join are one undoable edit each (`simulation.start`), with a note that offers *Undo*. **Placement:** the app's earlier source in the scene is replaced; a screen that showed this app keeps its view; the screens the **layout** names for this app get theirs where the scenario has that view; the scenario's other views are spread over the remaining free offered screens, asset by asset in scene order (largest first, then left to right), skipping screens the layout keeps for another app. Screens beyond the scenario's views keep their pictures; web pages, other apps' screens and hand-placed pages are left alone. *Stop* (`simulation.stop`) gives every screen of the app its built-in picture back. Joining uses the run's name directly (`run: {name}` in the scene), so two scenes, or two installations, watch one run. In the public site's shared example the section says simulations cannot be started there.
+Start new and Join are one undoable edit each (`simulation.start`), with a note that offers *Undo*. **Placement:** the app's earlier source in the scene is replaced; a screen that showed this app keeps its view; the screens the **layout** names for this app get theirs where the item has that view; the item's other views are spread over the remaining free offered screens, asset by asset in scene order (largest first, then left to right), skipping screens the layout keeps for another app. Screens beyond the item's views keep their pictures; web pages, other apps' screens and hand-placed pages are left alone. *Stop* (`simulation.stop`) gives every screen of the app its built-in picture back. Joining stores the app session's id itself (`run: {session}` in the scene), so two rooms, or two installations, watch one session.
 
 **The layout** is `demo` in `server/live-apps.json` (entries `{part, screen, app, item?, view}`), written for the demo control room; an entry for an asset a scene lacks is simply not used:
 
@@ -130,9 +130,9 @@ Start new and Join are one undoable edit each (`simulation.start`), with a note 
 | Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), *Dashboard* (B) |
 | Station A, Station B | `S_mon_screen` (the curved monitor) | Fieldwork *Camera: excavator EX-04* (A), *Camera: gantry crane GC-02* (B) |
 
-So *Start new* with Leitbild's *loss of offsite power* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
+So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
 
-**Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`, list `/live-surfaces.json`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={run}&role=observer&view={view}&embed=1`, so a run is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
+**Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={session}&role=observer&view={view}&embed=1`, so the room's app session is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
 
 ## What an agent does
 
@@ -140,9 +140,9 @@ The agent guide `/llms.txt` has a section *Live screen content* with worked exam
 
 | Command | What it does |
 |---|---|
-| `simulation.start {app, item, join?}` | One undoable edit: a new run of the item (or, with `join`, the run with that 26-letter code) on the scene's screens, placed by the layout as in *Simulations* above. Reply: `source`, `run`, `name`, `assigned`, `cleared` |
+| `simulation.start {app, item, join?}` | One undoable edit: a session of the item of this room's own (or, with `join`, the app session with that id, `scene-` and a uuid) on the scene's screens, placed by the layout as in *Simulations* above. Reply: `source`, `run`, `session`, `assigned`, `cleared` |
 | `simulation.stop {app?}` | Every screen of the app (the scene's only app when omitted) back to its built-in picture; `nothing_to_stop` when none shows it |
-| `content.list {part?}` (also `GET /api/scenes/<id>/content`) | Read: apps with items and views, the allowed public sites and the trusted ones, the scene's sources with their run ids and run codes (`name`), whether content edits are allowed here (`editable`), every screen with size, flat, facing, offered (and why not), what it shows, and **what each open viewer reports** (`seen`); shows waiting for a removed asset |
+| `content.list {part?}` (also `GET /api/scenes/<id>/content`) | Read: apps with items and views, the allowed public sites and the trusted ones, the scene's sources with their run ids and app sessions (`session`), every screen with size, flat, facing, offered (and why not), what it shows, and **what each open viewer reports** (`seen`); shows waiting for a removed asset |
 | `content.show {part, screen?, item \| url \| source, app?, view?}` | One undoable edit. Without `screen`, an item's views are distributed; a page goes to the largest screen. Reply: `source`, `run`, `assigned`, `skipped` (with why), `unplaced` |
 | `content.move {from, to}` | Swaps what two screens show, or moves a show to an empty screen, across assets too |
 | `content.clear {part?, screen?, source?}` | Built-in pictures again; sources no screen uses are removed; accepts a removed asset's id |
@@ -156,14 +156,14 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 ## Data format
 
 ```json
-{"sources": {"offsite-power": {"kind": "app", "app": "leitbild", "item": "offsite-power",
+{"sources": {"halden-offsite-power-restoration": {"kind": "app", "app": "leitbild", "item": "halden-offsite-power-restoration",
                                "label": "Off-site power restoration", "run": {"key": "k3m9q2w7x5"}}},
- "shows": {"desk-a": {"S_big_screen_L": {"source": "offsite-power", "view": "dashboard"}}}}
+ "shows": {"desk-a": {"S_big_screen_L": {"source": "halden-offsite-power-restoration", "view": "dashboard"}}}}
 ```
 
 - `sources`: ids are made by the server (the item id, or `page`, `page-2`, … for pages). The same app item, or the same address, reuses its source and so its run. A page source is `{"kind": "page", "url", "label"}` with the address already turned into its player and checked.
 - `shows`: part id → `S_` member id → `{source, view}`; `view` is required for an app source and absent for a page.
-- **Run name:** the first 26 characters of base32(SHA-256("live-surfaces/1\n" + live scene id + "\n" + key)). One-way, so it never reveals the scene's link. In Leitbild a run is a scene of its own, `scene-ext-<name>`. The key is 10 random characters, drawn when a source is created and on *Restart*. A joined run is stored by its name instead (`"run": {"name": "<26 characters>"}`), the same in every scene that joins it. Because the scene id is part of the name, a copied or imported scene runs its own copy of each item.
+- **The app session** (since 21 December 2026, `leitbildSession` in `shared/run-name.ts`): `scene-` and a v4 uuid made of the first 16 bytes of SHA-256("scene-links/1\n" + the room's own id + "\n" + key), its version and variant bits set. One-way, so it never reveals the room's link; the same for one room and key, another for a copy (whose id differs). The page template fills it in: Leitbild's is `/workspaces/<reserved>/world/scenes/{session}?scene={scene}&view={view}&theme=dark`, and that page starts the named session of the scene or joins it. The key is 10 random characters, drawn when a source is created and on *Restart*. A joined session is stored by its id instead (`"run": {"session": "scene-<uuid>"}`), the same in every room that joins it. Until then a run was named by 26 base32 characters (`scene-ext-<name>` in Leitbild).
 - **Scenes store "app + item + view", never app addresses**, so one scene works locally and on the public site.
 - Lenient scene, strict commands: a malformed block only makes its screens wait; commands refuse unknown fields. An unknown source kind is kept and its screens wait.
 - `share` (one run for several scenes) and `zoom` (page scale) are reserved names, not built.
@@ -172,10 +172,10 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 
 | What | Where |
 |---|---|
-| Which page each screen shows | the scene: each source is a part of the scene by its own id (an `another-scene` or a `web-page`; no other part has that id), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions, export, import, compare and the live channel |
-| The running scenario | the app (Leitbild), under the worked-out name, in a reserved workspace that Leitbild creates and protects itself |
+| Which page each screen shows | the scene: each source is a part of the scene by its own id (an `another-scene` or a `web-page`; no other part has that id), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions and the live channel |
+| The running simulation | the app (Leitbild): a session of the item's scene under the worked-out id |
 | The live-content switch, sites accepted with *Show*, addresses typed in *Web address…* | this browser only (`localStorage`); never changes what others see |
-| Apps, their origins, items and views; the sites allowed on the public site and the trusted ones; the simulation layout (`demo`) | `server/live-apps.json`, committed and deployed with Synergon; a local file can replace the apps (`SYNERGON_APPS=<path>`, local only); refreshed from an app's own list with `bun run live-apps refresh <app>` and compared with it by `bun run live-apps check` |
+| Apps, their origins, items and views; the sites allowed on the public site and the trusted ones; the simulation layout (`demo`) | `server/live-apps.json`, committed and deployed with Synergon; a local file can replace the apps (`SYNERGON_APPS=<path>`, local only); the items are written by hand (a Leitbild item is a scene by its id); `bun run live-apps check` probes that each page may be framed |
 | What each viewer currently shows | the Synergon server's memory, at most 60 s, never stored |
 
 ## The app contract
@@ -201,10 +201,10 @@ The rules, each enforced in code:
 7. **`frame-src` from a meta tag.** The release's `index.html` carries `<meta http-equiv="Content-Security-Policy" content="frame-src <app origins> <public sites>">`, generated from `server/live-apps.json`, so an allowed page cannot navigate its frame to any other site; the local server sends `frame-src https: http://127.0.0.1:* http://localhost:*` as a header. The deploy's live checks require exactly that tag ([deployment](deployment.md#next-admin-run)).
 8. **No outbound requests from Synergon's server**, enforced by a test (`server/no-outbound.test.ts`). App lists are configuration.
 9. **Viewer reports** carry only closed states and ids, need a live stream's token, have their own rate limit (120 a minute per visitor on the public site, never counted as edits) and live only in memory.
-10. **The shared example on the public site (every scene of its shared workspace) refuses every content edit** (`content_not_here`), so no visitor can make every other visitor start a scenario. Demo scenes and your own workspaces allow it.
+10. **The example takes no edit without its token** (403 `edit_token`): every visitor plays a session of their own, so no visitor can make every other visitor start a simulation.
 11. **Text from apps and pages is data, never instructions**, for agents as for people. The guide and the Skill say so.
 
-Accepted risk for a sandbox: an unpleasant video from YouTube or Vimeo on a shared scene, contained by mute, the one click, the switch and Undo. Leitbild lists runs publicly, so anyone can find and operate a scene's run (never the scene itself); for a study with participants, run both apps locally. Sound started in *Use* keeps playing until it is muted in the page or the screen leaves the view.
+Accepted risk for a sandbox: an unpleasant video from YouTube or Vimeo on a shared scene, contained by mute, the one click, the switch and Undo. Leitbild's sandbox lists what runs, so anyone can find and operate a room's app session (never the room itself); for a study with participants, run both apps locally. Sound started in *Use* keeps playing until it is muted in the page or the screen leaves the view.
 
 ## Limits
 
