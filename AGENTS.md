@@ -24,6 +24,13 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the Mac to itself. Run it once, on the commit that goes to `main` or is released, not before every commit. It leaves a receipt for exactly those files, and a deploy ships only files that have one and tests nothing again.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
+## Synergon (`apps/synergon`)
+
+- Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
+- It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
+- It may use `packages/components` and `packages/street`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
+- Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
+
 ## Concurrent agents
 
 - Several coding sessions and their subagents work in this repository concurrently and commit as the same Git user. Mark authorship with a `Co-Authored-By` trailer.
