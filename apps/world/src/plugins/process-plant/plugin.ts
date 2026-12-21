@@ -51,12 +51,15 @@ const STANDARD = 'pwr.standard'
 const ref = (name: unknown) => ({ ref: `${processPlantPluginId}.${String(name)}` })
 
 /** A plant of a scene as an item of the reference model: its settings in force, the loops among them, named as the
- *  plugin's catalog names them. */
+ *  plugin's catalog names them. Each of its variables it sets is a value it starts with, as its start-overrides'
+ *  valueOverrides say one, so the plugin takes a variable where the checker offers it (form-answers.ts). */
 const plantItem = (thing: PluginSceneThing): Record<string, unknown> => {
-  const { loops, start, 'start-overrides': overrides = {}, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = thing.inForce
+  const { loops, start, 'start-overrides': overrides = {}, automation = STANDARD, 'cooling-water': coolingWater, aiOperation, ...variables } = thing.inForce
+  const { valueOverrides, ...point } = processPlantStartOverridesSchema.parse(overrides), values = { ...valueOverrides, ...variables }
   return {
     type: 'plant', location: thing.at, model: { ref: processPlantPwrReferenceModelRef, parameters: { loopCount: loops } },
-    operatingPoint: { ...ref(start), ...processPlantStartOverridesSchema.parse(overrides) }, automation: ref(automation), ...(coolingWater !== undefined && { coolingWater }), ...rest,
+    operatingPoint: { ...ref(start), ...point, ...(Object.keys(values).length > 0 && { valueOverrides: values }) }, automation: ref(automation),
+    ...(coolingWater !== undefined && { coolingWater }), ...(aiOperation !== undefined && { aiOperation }),
     id: thing.id, label: thing.label,
   }
 }
@@ -145,7 +148,7 @@ export const processPlantPlugin: WorldPlugin = {
   workspaceCapabilities: processPlantWorkspaceCapabilities,
   physicalTargets: describeProcessPlantPhysicalTargets,
   guide: {
-    beforeStart: "A plant is a part of pwr. Set loops (2 to 6) when it differs, start (the operating point it starts at), automation, and start-overrides only to set values of that operating point otherwise. Each variable a scene sets is one a plant of its loops has; world.process-plant.models.describe gives what the model's parameters mean.",
+    beforeStart: "A plant is a part of pwr. Set loops (2 to 6) when it differs, start (the operating point it starts at), automation, and start-overrides only to set values of that operating point otherwise. Each variable a scene sets on a plant is one a plant of its loops has, and a value it starts with, as if set in start-overrides' valueOverrides; world.process-plant.models.describe gives what the model's parameters mean.",
     liveChanges: "While the scene plays, an event's alter sets a plant's variables, each a control written, and tell invokes one of its actions; its words give each variable's limits. aiOperation says whether an assistant operates the plant directly or proposes each change for review.",
     needsArranging: "Changing loops, start, start-overrides or automation changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its plants' saved state.",
     judging: "Judge a play by world.process-plant.alarms.history, every alarm and trip at its scene time, and world.process-plant.response.evaluate, the least, greatest and change of a variable over a stretch, with world.process-plant.assessments.evaluate for the state of each safety function.",
