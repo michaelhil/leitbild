@@ -4260,3 +4260,6 @@ wiki's world/scenes-and-sessions.md; Synergon's side is [scenes and sessions](50
   scene, as a send does (1 MiB on the public site).
 - **Old forms gone:** the `/state` route (the Read gives the same), the restore sentence, the old fixture fields; `appSession`,
   `server/scene-requests.ts`, the Join box's pattern and the words at the edit link of a scene not sent yet.
+- **The second whole checks passed** at `bde67f120` (wiki `24d5d90c`): Leitbild's validate, 10506 tests passed, 0 failed, 138 skipped,
+  1325 jobs in 15 min 10 s; Synergon's check, 0 failures, 1 warning (13 parameter records read by nothing), 1732.5 s. A local stack and a
+  local Synergon server then gave the requests, the page's one session, the edit links and the refusals as the contract says.
