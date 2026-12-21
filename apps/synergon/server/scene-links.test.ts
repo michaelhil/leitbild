@@ -11,7 +11,7 @@ import { newRoom } from "./room-model.ts";
 import { SceneStore } from "./scene-store.ts";
 import { sweepSessions } from "./housekeeping.ts";
 import { testEditions } from "./test-editions.ts";
-import { HEADERS } from "./test-scenes.ts";
+import { HEADERS } from "./scene-requests.ts";
 import { catalogUrl } from "../tools/scene-read.ts";
 import { LIMITS } from "./limits.ts";
 
@@ -131,6 +131,8 @@ describe("Read and Send", () => {
     const theirs = { arranged: { format: "scene/1", id: scene, label: "A run", conditions: {}, parts: { truck: { is: "fire-engine" }, base: { is: "station-house" } } }, told: { version: 0 } };
     const r = await s.put(scene, editToken, theirs);
     expect(r.status).toBe(422); expect(r.body.error.code).toBe("other_site"); expect(r.body.error.details).toEqual({ site: "https://leitbild.app" });
+    // the one setting of the other site (live-apps.json otherSite), which the page reads from the health answer
+    expect((await s.call("GET", "/api/health")).body.otherSite).toBe("https://leitbild.app");
     const mixed = s.room(scene, 0, w => { w.arranged.parts.truck = { is: "fire-engine" }; });
     const m = await s.put(scene, editToken, mixed);
     expect(m.status).toBe(422); expect(m.body.error.code).toBe("faults");
@@ -140,6 +142,10 @@ describe("Read and Send", () => {
     // the contract's 64 KB is a whole scene's 1 MB here (LIMITS.sceneBytes): a stored scene may be that large, and a send carries it whole
     const pub = site(true), other = await pub.sent(), big = (await pub.call("GET", "/api/scenes/" + other.scene)).body;
     expect((await pub.put(other.scene, other.editToken, { ...big, arranged: { ...big.arranged, about: "x".repeat(LIMITS.sceneBytes) } })).body.error.code).toBe("too_large");
+    // scene.write by command carries the same record: a body over 64 KB under the scene limit is taken there too
+    const write = { id: "scene.write", args: { record: { ...big, arranged: { ...big.arranged, label: "Wide", about: "x".repeat(100 * 1024) } } }, expectedVersion: big.told.version };
+    const wide = await pub.call("POST", "/api/scenes/" + other.scene + "/command", write, { "Edit-Token": other.editToken });
+    expect([wide.status, wide.body.ok]).toEqual([200, true]);
     expect((await s.put(scene, editToken, { ...read, history: [] })).body.error.code).toBe("invalid_request");
     expect((await s.call("DELETE", "/api/scenes/" + scene)).body.error.code).toBe("method_not_allowed");
     const bare = await s.api.fetch(new Request("http://localhost/api/scenes/" + scene, { method: "PUT", headers: { "Content-Type": "application/json", "Edit-Token": editToken }, body: JSON.stringify(read) }));
@@ -277,7 +283,6 @@ describe("The example and the lifecycle", () => {
   });
 });
 
-test("a check finds the catalogue beside a scene's Read address and beside its state", () => {
+test("a check finds the catalogue beside a scene's Read address", () => {
   expect(catalogUrl("http://127.0.0.1:4173/api/scenes/abc")).toBe("http://127.0.0.1:4173/api/catalog");
-  expect(catalogUrl("http://127.0.0.1:4173/api/scenes/abc/state")).toBe("http://127.0.0.1:4173/api/catalog");
 });

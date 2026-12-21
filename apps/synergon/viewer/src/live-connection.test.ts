@@ -3,7 +3,7 @@
 // Leitbild's "ready" is our `session` event, its WebSocket close is our EventSource error, its role set is
 // the version and session code the page puts into the URL of each attempt.
 import { test, expect, describe } from "bun:test";
-import { createConnection, reconnectDelayMs, STALE_HIDDEN_MS, type Env } from "./live-connection.ts";
+import { createConnection, LET_GO_HIDDEN_MS, reconnectDelayMs, STALE_HIDDEN_MS, type Env } from "./live-connection.ts";
 
 class FakeES {
   static made: FakeES[] = [];
@@ -124,6 +124,26 @@ describe("the live channel reconnects after a close the page did not ask for", (
     expect(FakeES.made[0].closedByPage).toBe(true);
     expect(s.latest().url).toBe("api/live?session=ABCDEFGH&since=7");
     s.latest().emit("session"); expect(s.seen.at(-1)).toBe("ready, resync");
+  });
+  test("a page hidden ten minutes lets go of its session: its stream closes and nothing reconnects until it is seen; hidden less, it keeps it", () => {
+    const s = setup();
+    s.latest().emit("session"); s.setVersion(4);
+    s.doc.visibilityState = "hidden"; s.doc.fire("visibilitychange");
+    s.advance(LET_GO_HIDDEN_MS - 1000);
+    expect([FakeES.made.length, s.latest().closedByPage]).toEqual([1, false]);
+    s.advance(1000);
+    expect(s.latest().closedByPage).toBe(true);
+    s.advance(60 * 60_000); s.win.fire("online");
+    expect(FakeES.made.length).toBe(1);                                 // let go: no attempt while hidden, not even online
+    s.doc.visibilityState = "visible"; s.doc.fire("visibilitychange");
+    expect(FakeES.made.length).toBe(2);
+    expect(s.latest().url).toBe("api/live?session=ABCDEFGH&since=4");
+    s.latest().emit("session"); expect(s.seen.at(-1)).toBe("ready, resync");
+    // hidden for less, the stream stays
+    s.doc.visibilityState = "hidden"; s.doc.fire("visibilitychange"); s.advance(LET_GO_HIDDEN_MS / 2);
+    s.doc.visibilityState = "visible"; s.doc.fire("visibilitychange"); s.advance(LET_GO_HIDDEN_MS);
+    expect(FakeES.made.length).toBe(3);                                 // hidden over 30 s: one fresh stream on becoming visible, and no let-go after
+    expect(FakeES.made[1]!.closedByPage && !FakeES.made[2]!.closedByPage).toBe(true);
   });
   test("each attempt carries what the page adopted last (session code, version)", () => {
     const s = setup();

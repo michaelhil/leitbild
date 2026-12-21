@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, symlinkSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { blockKey, RateWindow, visitorKey } from "./http-guards.ts";
-import type { Limits } from "./limits.ts";
+import { LIMITS, type Limits } from "./limits.ts";
 import { cleanName, isId, NameError } from "./names.ts";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "synergon-guards-"))), running: Bun.Subprocess[] = [];
@@ -85,14 +85,14 @@ describe("requests that never reach a command", () => {
   });
   test("only a random UUID reaches the store; every other scene address is 404", async () => {
     const s = await start(), scene = await s.scene();
-    expect((await fetch(s.base + "/api/scenes/" + scene + "/state")).status).toBe(200);
+    expect((await fetch(s.base + "/api/scenes/" + scene)).status).toBe(200);
     for (const id of [scene.toUpperCase(), scene + "0", "..%2f..%2fetc%2fpasswd", "%2e%2e", "constructor", "playground", "a".repeat(400), "00000000-0000-4000-8000-000000000000"])
-      for (const address of ["/api/scenes/" + id + "/state", "/api/scenes/" + id]) expect([address.slice(0, 80), (await fetch(s.base + address)).status]).toEqual([address.slice(0, 80), 404]);
+      for (const address of ["/api/scenes/" + id, "/api/scenes/" + id + "/meta"]) expect([address.slice(0, 80), (await fetch(s.base + address)).status]).toEqual([address.slice(0, 80), 404]);
     expect([isId(scene), isId(scene.toUpperCase()), isId(scene + "\n"), isId(null)]).toEqual([true, false, false, false]);
     await s.stop();
   });
-  test("a body too large, declared or sent in pieces; a body that does not arrive in time", async () => {
-    const s = await start({ bodyTimeoutMs: 300 }), scene = await s.scene(), path = "/api/scenes/" + scene + "/command", big = JSON.stringify({ id: "state", args: {}, pad: "x".repeat(65 * 1024) });
+  test("a body too large (a command takes a whole scene, as a send does), declared or sent in pieces; a body that does not arrive in time", async () => {
+    const s = await start({ bodyTimeoutMs: 300 }), scene = await s.scene(), path = "/api/scenes/" + scene + "/command", big = JSON.stringify({ id: "state", args: {}, pad: "x".repeat(LIMITS.sceneBytes) });
     expect((await s.send(path, big)).status).toBe(413);
     const pieces = new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < big.length; i += 8192) c.enqueue(new TextEncoder().encode(big.slice(i, i + 8192))); c.close(); } });
     expect((await fetch(s.base + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: pieces })).status).toBe(413);
@@ -153,6 +153,17 @@ describe("how much one sender may do", () => {
     expect([await create(full, "203.0.113.1"), await create(full, "203.0.113.2")]).toEqual([[201, undefined], [503, "full"]]);
     await full.stop();
   });
+  test("when the store is full, the least recently written session nobody has open goes first; a scene and an open session stay", async () => {
+    const s = await start({ scenesMax: 4 });                                                                         // the example, a, b and a scene
+    const a = await s.scene(), b = await s.scene(), watching = await stream(s, b, "192.0.2.201");
+    expect(watching.status).toBe(200);
+    expect(await s.status(s.send("/api/scenes", {}, "203.0.113.1"))).toEqual([201, undefined]);
+    const c = await s.scene();
+    const read = async (id: string) => (await fetch(s.base + "/api/scenes/" + id)).status;
+    expect([await read(a), await read(b), await read(c)]).toEqual([404, 200, 200]);
+    watching.close();
+    await s.stop();
+  });
 });
 
 test("a release switch: the server started through `current` exits when `current` moves, and the next start serves the new release with the same scenes", async () => {
@@ -169,7 +180,7 @@ test("a release switch: the server started through `current` exits when `current
   expect(await a.rest()).toContain(JSON.stringify({ release_changed: { from: at("a"), to: at("b") } }));
   const b = await start({}, { script, mode: "deployed", data });
   expect((await (await fetch(b.base + "/api/health")).json()).revision).toBe("b");
-  expect((await (await fetch(b.base + "/api/scenes/" + scene + "/state")).json()).told.version).toBe(1);
+  expect((await (await fetch(b.base + "/api/scenes/" + scene)).json()).told.version).toBe(1);
   await b.stop();
   // a server whose `current` already points elsewhere at its start leaves at once (--release names the link the unit watches)
   const stale = Bun.spawn([process.execPath, join(at("a"), "server", "server.js"), "--mode", "deployed", "--port", "0", "--data", data, "--release", current], { stdout: "pipe" });

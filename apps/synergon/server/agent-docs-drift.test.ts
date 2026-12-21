@@ -39,7 +39,7 @@ test("the guide gives the requests of scenes and sessions and the agent's senten
     "`GET /api/scenes?author=<text>`", "403 `header`", "403 `edit_token`", "409 `version`", "422 `faults`", "422 `other_site`", "409 `not_sent`", "Synergon names `https://leitbild.app`"])
     expect(guide).toContain(request);
   // the agent's sentences (the design's §3), Synergon's own among them, and the ready lines
-  for (const sentence of ["Three words: a scene (one file, with an id and an edit token), a component, and a session (one playing copy).", "Ask for a new scene.",
+  for (const sentence of ["Three words: a scene (one file, with an id and an edit token), a component, and a session (one playing copy).", "Ask for a new scene made from the example: `POST /api/scenes {\"from\": \"<examples>\"}`",
     "Send the whole file with the token.", "Test in sessions of your own", "After each send, tell the person to open the scene link again.",
     "Given only a scene id, offer a new scene made from it.", "If a site cannot play a scene, send it to the site it names.",
     "Build in a session by commands, then keep it with `PUT … {\"session\": R}`.", "Add each scene to `scenes.md`", "Give the person the edit link `/?scene=<S>#edit=<T>`",

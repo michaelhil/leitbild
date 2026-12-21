@@ -42,7 +42,7 @@ the single-station server.
 | `/`, `/llms.txt` | Homepage and the guide for agents |
 | `/?scene=<S>`, `/?scene=<S>&session=<R>`, `/?scene=<S>#edit=<T>` | Scene editor: a fresh session of a scene, a session joined, the scene itself with its token |
 | `/api/scenes`, `/api/scenes/<S>`, `/api/scenes/<S>/sessions[/<R>]`, `/api/scenes/<S>/versions[/<n>]` | Make, read and send scenes, start and read sessions, list and read versions (the contract with Leitbild) |
-| `/api/scenes/<scene>/state\|command\|live\|mcp\|discover\|meta\|content\|seen` | One scene: state, commands, live events, MCP; what its screens show and the viewers' reports of it ([live screen content](live-screen-content.md)) |
+| `/api/scenes/<scene>/command\|live\|mcp\|discover\|meta\|content\|seen` | One scene: commands, live events, MCP; what its screens show and the viewers' reports of it ([live screen content](live-screen-content.md)) |
 | `/api/catalog`, `/api/library/<digest>/` | Installed editions and their verified, immutable dependency files; the people's files under the digest of the person packages (`peopleUrl` in the catalogue), so that a rig built again does not make browsers fetch them again. Since release B they lie in the release's `server/library/`, which Caddy never hands out: until then every file also answered under `/library/<digest>/`, without the server's limits |
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
@@ -266,7 +266,9 @@ reports a skipped edition, put the release folder right (deploy again) before an
 (what is said beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and
 `WRITES` stay empty (the note in `tools/version.ts`). **`scene-5` was begun empty** with scene links (21 December 2026): its
 files are of another kind (a scene with its token and versions, no workspaces or projects), and nothing is carried over. The
-first start makes the example and prints its edit token once in the service's log (`journalctl -u synergon-server`). `scene-4`
+first start makes the example and prints its edit token once in the service's log (`journalctl -u synergon-server`); the token is
+kept at the head of the example's file, `scene-5/scenes/<id>.json` (`{"token": …, "record": …}`; `scene-5/examples.json` names the id).
+The example is made once: a later change of the demo's template reaches the public example only by a send with that token. `scene-4`
 stays on disk, unread, until the owner says yes to deleting it; going back to the release before finds it as it was.
 `scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and that the day before by e9b5b0b from `scene-1`,
 with nothing lost; those stores were deleted on the owner's yes.

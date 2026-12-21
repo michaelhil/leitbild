@@ -2,7 +2,7 @@
 // the screen state machine (with a fake clock), the message filter and the report schedule.
 import { describe, expect, test } from "bun:test";
 import { frameAddress, type AddressPolicy, type LiveApp, type SceneContent } from "../../shared/room-content.ts";
-import { leitbildSession } from "../../shared/run-name.ts";
+import { appSession } from "../../shared/run-name.ts";
 import { FRAMES, frameMode, homography, mapPoint, presenceOf, quadHolds, stackFrames, wakeOrder, type FrameFacts, type ScreenQuad } from "./room-frames.ts";
 import {
   acceptMessage, cleanText, isPhone, liveGuard, liveStartsOn, MessageGate, readableDetail, readMessage, reportBody, ReportSchedule, resolveShows, ScreenStatus, siteLabel,
@@ -115,10 +115,10 @@ describe("resolving the scene's shows", () => {
   const shows = resolveShows(content, sceneId, list, "http://127.0.0.1:4173", []);
   test("an app view gets the page of the room's session of the app; a screen not offered is left out", () => {
     const a = shows.find(s => s.key === "desk/S_a")!;
-    expect(a.href).toBe("http://localhost:43100/app/" + leitbildSession(sceneId, "abcdefghij") + "?scene=demo&view=map");
+    expect(a.href).toBe("http://localhost:43100/app/" + appSession(sceneId, "abcdefghij") + "?scene=demo&view=map");
     expect(a.origin).toBe("http://localhost:43100");
     expect(a.viewLabel).toBe("Map");
-    expect(a.run).toBe(leitbildSession(sceneId, "abcdefghij"));
+    expect(a.run).toBe(appSession(sceneId, "abcdefghij"));
     expect(shows.some(s => s.key === "desk/S_up")).toBe(false);
     expect(shows.some(s => s.part === "old")).toBe(false);
   });

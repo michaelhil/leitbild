@@ -9,7 +9,7 @@ import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
-import { exampleSession } from "./test-scenes.ts";
+import { exampleSession } from "./scene-requests.ts";
 
 let dir = "", catalog: RoomCatalog;
 beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), "person-report-")); catalog = (await loadRoomLibrary(join(dir, "build"))).catalog; }, 120_000);

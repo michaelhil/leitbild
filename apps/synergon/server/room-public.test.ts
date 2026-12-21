@@ -63,15 +63,17 @@ const newDemo = async (s: Server) => (await sessionOf(s, await examples(s))).bod
 const data = (name: string) => join(root, "data-" + name);
 
 describe("limits through every door", () => {
-  test.concurrent("one visitor makes ten scenes and sessions an hour, by either request; a refused request costs nothing; the example takes no edit without its token", async () => {
+  test.concurrent("one visitor makes ten scenes an hour, and starts sessions past that; a refused request costs nothing; the example takes no edit without its token", async () => {
     const s = await start(data("create")), who = "198.51.100.1", example = await examples(s);
     let made = 0, last: any;
-    for (let n = 0; n < 16; n++, await Bun.sleep(110)) {
-      const r = n % 2 ? await newScene(s, who) : await sessionOf(s, example, {}, who);
+    for (let n = 0; n < 12; n++, await Bun.sleep(110)) {
+      const r = await newScene(s, who);
       if (r.status === 201) made++; else last = r;
     }
     expect(made).toBe(LIMITS.createsPerHourPerVisitor);
     expect([last.status, last.body.error.code]).toEqual([429, "rate_limited"]);
+    // a session start is no creation: the eleventh of the hour is made
+    expect((await sessionOf(s, example, {}, who)).status).toBe(201);
     // a refused request costs nothing of the allowance
     const other = "198.51.101.1";
     expect((await sessionOf(s, example, { session: "not-a-uuid" }, other)).status).toBe(400);
@@ -157,7 +159,7 @@ describe("the live channel", () => {
     const snapshots = zipped.text.split("event: snapshot\ndata: ").slice(1).map(t => JSON.parse(t.split("\n\n")[0]!));
     expect(snapshots.map(x => x.told.version)).toEqual(Array.from({ length: 61 }, (_, n) => n));
     expect(snapshots.map(x => x.undoable)).toEqual([false, ...Array.from({ length: 60 }, () => true)]);
-    expect(snapshots.at(-1)).toEqual({ ...(await s.get("scenes/" + scene + "/state")).body, undoable: true });
+    expect(snapshots.at(-1)).toEqual({ ...(await s.get("scenes/" + scene)).body, undoable: true });
     expect(zipped.text.startsWith("retry: " + LIMITS.retryMs + "\nevent: viewer\n")).toBe(true);
     // stopping: the last words send the browser's own reconnect away until the next server is up
     await s.stop();
@@ -273,12 +275,12 @@ describe("damaged and newer files", () => {
       expect(store.selfCheck.done).toBe(true);
       expect([typeof store.selfCheck.unreadable, store.selfCheck.loses]).toEqual(["boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);
-      expect((await s.get("scenes/" + mine + "/state")).status).toBe(expected.scene ?? 200);
+      expect((await s.get("scenes/" + mine)).status).toBe(expected.scene ?? 200);
       if (what === "an empty scene file") expect(statSync(sceneFile()).size).toBe(0);   // left as it is, for whoever repairs it
       // the neighbour and everyone else go on
-      expect((await s.get("scenes/" + second + "/state")).status).toBe(200);
+      expect((await s.get("scenes/" + second)).status).toBe(200);
       const fresh = await newDemo(s);
-      expect((await s.get("scenes/" + fresh + "/state")).status).toBe(200);
+      expect((await s.get("scenes/" + fresh)).status).toBe(200);
       if (expected.repaired) for (const p of pins) expect(createHash("sha256").update(readFileSync(join(archive, p.digest, "model.glb"))).digest("hex")).toBe(createHash("sha256").update(readFileSync(join(releaseLibrary(release), p.digest, "model.glb"))).digest("hex"));
     } finally { await s.stop(); }
   }, 30_000);

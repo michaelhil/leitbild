@@ -31,7 +31,7 @@ export async function verifyRoomRestart(out: string, start: typeof startBuiltSer
     // a session of the example: the room a visitor gets, which every command changes
     const { examples } = await read("/api/health");
     const id: string = (await (await fetch(server.origin + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "x-synergon":"1", "content-type":"application/json" }, body: "{}" })).json()).session;
-    const scene = await read("/api/scenes/" + id + "/state");
+    const scene = await read("/api/scenes/" + id);
     const hosts: RoomRelease[] = (await read("/api/catalog")).releases;
     const placed = viewOf(scene, hosts);
     const seated = placed.people.find(p => p.seat !== undefined) as { id: string; seat: string };
@@ -58,7 +58,7 @@ export async function verifyRoomRestart(out: string, start: typeof startBuiltSer
     writeFileSync(join(next, "version.json"), JSON.stringify({...version, revision}));
     server = await start(next, settings);
     if ((await read("/api/health")).revision !== revision) throw new Error("second server did not load the replacement release");
-    const fresh = await read("/api/scenes/" + id + "/state"), again = (await read("/api/health")).examples;
+    const fresh = await read("/api/scenes/" + id), again = (await read("/api/health")).examples;
     const url = (await read("/api/catalog")).releases.find((r:RoomRelease)=>r.id===chair.id)?.modelUrl;
     const after = await eye(), changed = [
       url !== chair.modelUrl && `the chair's model (${chair.modelUrl} → ${url})`,

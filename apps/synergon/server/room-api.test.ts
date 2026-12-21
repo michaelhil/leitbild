@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { draftView, emptyRoom, ROOM_HISTORY } from "./room-model.ts";
-import { sessionOf } from "./test-scenes.ts";
+import { sessionOf } from "./scene-requests.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { unpack, written, type SceneDoc } from "./test-stored.ts";
 
@@ -41,7 +41,7 @@ function setup() {
   const create = async () => {
     const id = await sessionOf(req => api.fetch(req), emptyRoom("unsent", "Scene 1"));
     const path = "scenes/" + id;
-    const state = async () => unpack(await (await get(path + "/state")).json() as Written);
+    const state = async () => unpack(await (await get(path)).json() as Written);
     return {
       id, path, state, view: async () => viewOf(await state()),
       command: async (id: string, args = {}, expectedVersion?: number) =>
@@ -201,7 +201,7 @@ describe("room scenes", () => {
     expect((await ws.command("discover")).result.liveConnections).toBe(0);
     const again = (await app.get(ws.path + "/live")).body!.getReader();
     // one shape everywhere: GET state, every snapshot and the state command carry the scene as stored, arranged and told
-    const raw = await (await app.get(ws.path + "/state")).json() as Written;
+    const raw = await (await app.get(ws.path)).json() as Written;
     expect(await scene(again)).toEqual({ ...raw, undoable: true });   // the scene, and whether Undo has something to take back
     expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "rooms", "problems", "placed", "undoable"]]);
     await again.cancel();
@@ -232,7 +232,7 @@ describe("room scenes", () => {
     const at = (path: string, init?: RequestInit) => missing.fetch(new Request("http://localhost/api/" + ws.path + path, init));
     const command = async (id: string, args?: object) => (await (await at("/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id, args }) })).json()) as any;
     try {
-      const res = await at("/state");
+      const res = await at("");
       expect(res.status).toBe(200);
       expect(Object.keys(unpack((await res.json()) as Written).parts)).not.toContain("display");
       const meta = (await (await at("/meta")).json()) as { lost?: { what: string[] } };
@@ -287,7 +287,7 @@ describe("room scenes", () => {
     const path = join(app.dir, "scenes", ws.id + ".json"), stored = JSON.parse(readFileSync(path, "utf8"));
     const raw = JSON.stringify({ ...stored, record: { scene: { schema: "other/1" } } });
     writeFileSync(path, raw);
-    const response = await app.get(ws.path + "/state");
+    const response = await app.get(ws.path);
     expect(response.status).toBe(422);
     expect(((await response.json()) as any).error.code).toBe("unsupported_format");
     expect(readFileSync(path, "utf8")).toBe(raw);

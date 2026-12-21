@@ -281,7 +281,7 @@ if (import.meta.main) {
         await roomPage.evaluate("document.querySelector('.rm-mode-toggle[aria-pressed=\"false\"]')?.click()");
         seated = !!(await roomPage.waitFor("!!document.querySelector('[data-seated-host]')", "the operator and pinned geometry in the scene", process.env.CI ? 150000 : 60000).catch((e: any) => { errors.push("scene page: " + e.message); return false; }));
         // every person of the scene drawn (their files still loading when the stand-in stops would read as failed requests)
-        const people = (await readScene(`${origin}${base}api/scenes/${sceneId}/state`)).view.people.length;
+        const people = (await readScene(`${origin}${base}api/scenes/${sceneId}`)).view.people.length;
         if (seated) await roomPage.waitFor(`(document.querySelector('.rv-stage')?.dataset.people ?? '').split(' ').filter(Boolean).length >= ${people} && document.querySelector('.rv-stage').dataset.look === 'full'`, `all ${people} people of the scene drawn`, process.env.CI ? 150000 : 60000).catch((e: any) => { errors.push("scene page: " + e.message); });
         errors.push(...roomPage.errors.map(e => "room editor console: " + e));
         await roomPage.close();

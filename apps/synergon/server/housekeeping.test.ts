@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import type { Manifest } from "../shared/manifest.ts";
 import { releaseOf, sceneReleases } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { exampleSession } from "./test-scenes.ts";
+import { exampleSession } from "./scene-requests.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
@@ -163,8 +163,8 @@ describe("the housekeeping of a start", () => {
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
-    const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
-    const viewAt = async (id: string) => sceneView(await get("scenes/" + id + "/state"), lib.catalog);
+    const state = async (id: string) => unpack(await get("scenes/" + id));
+    const viewAt = async (id: string) => sceneView(await get("scenes/" + id), lib.catalog);
     /** A session of the example (the demo): a room every command changes. */
     const session = () => exampleSession(req => api.fetch(req)), scene = await session();
     const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);

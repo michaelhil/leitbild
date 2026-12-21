@@ -24,7 +24,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const fetch = (req: Request) => api.fetch(req);
 const runAndCheck = async (script: Script) => {
   const done = await runScript(script, fetch, "http://localhost");
-  const state = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written, doc = unpack(state) as any;
+  const state = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene))).json() as Written, doc = unpack(state) as any;
   expect(formProblems(state.arranged)).toEqual([]);
   return { done, doc };
 };

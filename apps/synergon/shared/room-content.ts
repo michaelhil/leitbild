@@ -44,6 +44,9 @@ export interface Show { source: string; view?: string }  // view ^[A-Za-z0-9._:-
 
 export interface LiveApps {
   format: "live-surfaces/1"; apps: LiveApp[]; publicSites: string[];
+  /** The other site, which plays the scenes this one does not: a scene of its things is refused here with its address, and the page
+   *  forwards a scene this site does not hold there. */
+  otherSite: string;
   /** Public sites whose pages load at once, without the one click per site per browser (a subset of publicSites). */
   trustedSites?: string[];
   /** The layout a simulation uses (simulation.start): which view of an app goes on which screen, where the item has it. A

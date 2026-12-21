@@ -18,6 +18,9 @@
 export const reconnectDelayMs = (attempt: number) => Math.min(30_000, 1000 * 2 ** Math.max(0, attempt - 1));
 /** a page hidden longer than this reconnects when it becomes visible, whatever its stream says */
 export const STALE_HIDDEN_MS = 30_000;
+/** a page hidden this long lets go of its session (the contract's "How long things last"): its stream closes, so the session counts
+ *  as nobody's and may be swept or given up for room; seen again, the page takes the stream again */
+export const LET_GO_HIDDEN_MS = 10 * 60_000;
 
 interface ES { readyState: number; onerror: ((e: any) => void) | null; addEventListener(name: string, f: (m: any) => void): void; close(): void }
 export interface Env {
@@ -42,9 +45,9 @@ const NAMES = ['session', 'snapshot', 'applied', 'view', 'trace', 'workspace', '
 
 /** `names`: the events this stream has, the first of them the one that makes it ready (the retired single station's when absent). */
 export function createConnection(h: Handlers, env: Env, names: readonly string[] = NAMES) {
-  let es: ES | null = null, ready = false, attempt = 0, timer: unknown = null, stopped = false, everReady = false, hiddenSince = 0;
+  let es: ES | null = null, ready = false, attempt = 0, timer: unknown = null, stopped = false, everReady = false, hiddenSince = 0, letGo: unknown = null, letGone = false;
   function open() {
-    if (stopped) return;
+    if (stopped || letGone) return;
     if (timer !== null) { env.clearTimeout(timer); timer = null; }
     const me = new env.EventSource(h.url()), resumed = everReady, openedAt = env.now();
     es = me; ready = false;
@@ -68,7 +71,7 @@ export function createConnection(h: Handlers, env: Env, names: readonly string[]
   function drop() {
     if (es) { try { es.close(); } catch { /* closed */ } es = null; }
     ready = false;
-    if (stopped || timer !== null) return;
+    if (stopped || letGone || timer !== null) return;
     attempt++;
     const inMs = reconnectDelayMs(attempt);
     h.closed?.({ attempt, inMs });
@@ -76,8 +79,16 @@ export function createConnection(h: Handlers, env: Env, names: readonly string[]
   }
   /** a wake: try at once when no stream is open and none is being opened */
   function wake() { if (!stopped && !es) open(); }
+  /** hidden for LET_GO_HIDDEN_MS: the stream closes and nothing reconnects until the page is seen again */
+  function release() {
+    letGo = null; letGone = true; ready = false;
+    if (timer !== null) { env.clearTimeout(timer); timer = null; }
+    if (es) { try { es.close(); } catch { /* closed */ } es = null; }
+  }
   const onVisible = () => {
-    if (env.document.visibilityState !== 'visible') { hiddenSince = env.now(); return; }
+    if (env.document.visibilityState !== 'visible') { hiddenSince = env.now(); if (letGo === null && !letGone) letGo = env.setTimeout(release, LET_GO_HIDDEN_MS); return; }
+    if (letGo !== null) { env.clearTimeout(letGo); letGo = null; }
+    letGone = false;
     const long = hiddenSince && env.now() - hiddenSince > STALE_HIDDEN_MS;
     hiddenSince = 0;
     if (long && es && ready) { try { es.close(); } catch { /* closed */ } es = null; ready = false; open(); }
@@ -90,6 +101,7 @@ export function createConnection(h: Handlers, env: Env, names: readonly string[]
     disconnect() {
       stopped = true;
       if (timer !== null) { env.clearTimeout(timer); timer = null; }
+      if (letGo !== null) { env.clearTimeout(letGo); letGo = null; }
       if (es) { try { es.close(); } catch { /* closed */ } es = null; }
       env.document.removeEventListener('visibilitychange', onVisible); env.window.removeEventListener('online', onOnline);
     },

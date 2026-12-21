@@ -7,8 +7,6 @@
 // A scene this site does not hold is asked of the other site, and opened there with the same query and fragment. No DOM here: the
 // page passes in what it needs (room-app.ts), and the tests a fake.
 
-/** The other site, which plays the scenes this one does not. */
-export const OTHER_SITE = "https://leitbild.app";
 export const LAPSED = "That session had ended; this is a fresh one.";
 /** Where this tab keeps a scene's edit token. */
 export const tokenKey = (scene: string) => "edit-token:" + scene;
@@ -42,11 +40,15 @@ export interface Page {
   storage: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null;
   /** resolves once the page is visible and not being prerendered */
   visible(): Promise<void>;
+  /** the other site, which plays the scenes this one does not (GET /api/health, otherSite) */
+  otherSite(): Promise<string>;
 }
 interface Refused { error?: { code?: string; message?: string } }
 interface SessionAnswer { session: string; from: { scene: string; version: number }; view: string }
 
 const NOT_SENT = { say: "Nothing has been sent to this scene yet.", text: "Its author has not sent it yet. Open the link again once they have." };
+/** The same at the edit link, which only the author holds. */
+const NOT_SENT_EDIT = { say: NOT_SENT.say, text: "Send the scene's file first; this link then opens it." };
 const sessions = (scene: string) => "/api/scenes/" + encodeURIComponent(scene) + "/sessions";
 
 export async function openAddress(page: Page): Promise<Outcome> {
@@ -68,11 +70,12 @@ export async function openAddress(page: Page): Promise<Outcome> {
   /** A refusal of this site: the other site asked, or the sentence of the page. */
   async function refused(answer: { status: number; json: unknown }): Promise<Outcome> {
     const code = (answer.json as Refused | null)?.error?.code;
-    if (code === "not_sent") return NOT_SENT;
+    if (code === "not_sent") return token && !session ? NOT_SENT_EDIT : NOT_SENT;
     if (code !== "scene_not_found") throw new Error((answer.json as Refused | null)?.error?.message || "The server could not open this scene.");
-    const there = await get(OTHER_SITE + "/api/scenes/" + encodeURIComponent(scene)).catch(() => null);
-    if (there && (there.status === 200 || (there.json as Refused | null)?.error?.code === "not_sent")) return { go: OTHER_SITE + "/" + whole };
-    return { say: "There is no such scene.", text: "Neither this site nor " + new URL(OTHER_SITE).host + " holds scene " + scene + ". Its link may be mistyped.", gone: scene };
+    const other = await page.otherSite();
+    const there = await get(other + "/api/scenes/" + encodeURIComponent(scene)).catch(() => null);
+    if (there && (there.status === 200 || (there.json as Refused | null)?.error?.code === "not_sent")) return { go: other + "/" + whole };
+    return { say: "There is no such scene.", text: "Neither this site nor " + new URL(other).host + " holds scene " + scene + ". Its link may be mistyped.", gone: scene };
   }
   const opened = (a: SessionAnswer, notice?: string): Outcome => ({ open: { id: a.session, scene, session: a.session, version: a.from.version, ...(notice ? { notice } : {}) } });
   // the edit link: the scene itself

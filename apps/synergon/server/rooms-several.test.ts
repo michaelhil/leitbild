@@ -237,7 +237,7 @@ describe("a scene without a room", () => {
 
 describe("a stored scene keeps its walls' ids", () => {
   test("the demo as the store holds it: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
-    // server/fixtures/scene-demo.json: the demo's scene file as the store holds it since 17 December 2026
+    // server/fixtures/scene-demo.json: the demo's scene file as the store holds it (a session's: no token, its record)
     const made = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-demo.json"), "utf8")).record;
     const r = parseRoom(JSON.stringify(made)), n = v(r).rooms[0]!.walls.length;
     expect([n, v(r).rooms.length]).toEqual([8, 1]);

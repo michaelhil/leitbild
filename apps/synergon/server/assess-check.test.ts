@@ -27,7 +27,7 @@ import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, roomCommand, RoomError } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
-import { exampleSession } from "./test-scenes.ts";
+import { exampleSession } from "./scene-requests.ts";
 
 const GOLDEN = join(import.meta.dir, "fixtures", "viewing-check-demo.txt");
 const VERT = "nureg0700r4.11.3.1.2-1", HORIZ = "nureg0700r4.11.3.1.2-2", DIST = "nureg0700r4.11.3.1.2-3", WALL_DIST = "nureg0700r4.12.1.1.3.1-2", WALL_ANGLE = "nureg0700r4.12.1.1.3.1-3";
@@ -624,7 +624,7 @@ test("through the scene API: answered on both installations, never an edit, noth
       const post = async (path: string, body: unknown) => (await api.fetch(new Request(origin + path, { method: "POST", headers, body: JSON.stringify(body) }))).json() as Promise<any>;
       const id = await exampleSession(req => api.fetch(req), origin);
       expect((await get("/api/commands")).commands.map((c: { id: string }) => c.id)).toContain("assessment.check");
-      const before = files(dir), state = await get("/api/scenes/" + id + "/state");
+      const before = files(dir), state = await get("/api/scenes/" + id);
       const reply = await post("/api/scenes/" + id + "/command", { id: "assessment.check", args: { viewer: "station-b", target: "station-b/S_mon_screen" } });
       expect(reply).toMatchObject({ ok: true, version: state.told.version, recorded: null, result: { schema: "synergon-check/1", counts: { findings: 3 } } });
       expect(reply.result.text).toStartWith("seat 2 → seat 2/S_mon_screen · ");
@@ -641,7 +641,7 @@ test("through the scene API: answered on both installations, never an edit, noth
       expect(called.result).toMatchObject({ isError: false, structuredContent: { ok: true, recorded: null, result: { counts: { findings: 1 } } } });
       // nothing written, nothing recorded, the scene as it was
       expect(files(dir)).toEqual(before);
-      expect(await get("/api/scenes/" + id + "/state")).toEqual(state);
+      expect(await get("/api/scenes/" + id)).toEqual(state);
       expect((await post("/api/scenes/" + id + "/command", { id: "history.list" })).result.entries).toEqual([]);
       // the screening commands answer as before, and know nothing of the new one
       const profiles = await post("/api/scenes/" + id + "/command", { id: "assessment.profiles" });

@@ -1509,7 +1509,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   const a = args as Args, scene = sceneView(record, catalog);
   const reply = (result: unknown, next = record) => ({ record: next, result, recorded: next === record ? null : next.told.version, live: false });
   switch (wire.id) {
-    // the scene as stored, in the form (arranged and told, as GET …/state gives it), and where its assets and people are in
+    // the scene as stored, in the form (arranged and told, as the Read GET /api/scenes/<id> gives it), and where its assets and people are in
     // the room (DESIGN-v6 section 6): a flat list for agents
     case "state": return reply({ arranged: record.arranged, told: record.told, rooms: roomList(scene), problems: scene.problems, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
     case "history.list": {
@@ -2001,7 +2001,7 @@ function otherSite(arranged: unknown, catalog: RoomCatalog, ctx: ContentCtx): Ro
   const walk = (parts: Record<string, unknown>) => { for (const t of Object.values(parts)) if (plainObject(t)) { kinds.push(String(t.is)); if (plainObject(t.parts)) walk(t.parts); } };
   walk(arranged.parts);
   if (!kinds.length || kinds.some(is => names?.(is) !== undefined)) return null;
-  const site = ctx.content.apps.apps[0]?.origin ?? "";
+  const site = ctx.content.apps.otherSite;
   return new RoomError("other_site", "This site plays none of these things (" + [...new Set(kinds)].slice(0, 8).join(", ") + "): ask " + site + " for a new scene and send the file there.",
     "POST " + site + "/api/scenes {} gives a scene there.", undefined, { site });
 }

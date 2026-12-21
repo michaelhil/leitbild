@@ -62,7 +62,7 @@ export function base32(bytes: Uint8Array): string {
 
 /** The app's session of a source: "scene-" and a lower-case v4 uuid from sha256(utf8("scene-links/1\n" + sceneId + "\n" +
  *  key)), its first 16 bytes with the version (4) and variant (10) bits set. sceneId is the scene's or session's own id. */
-export function leitbildSession(sceneId: string, key: string): string {
+export function appSession(sceneId: string, key: string): string {
   const b = sha256(new TextEncoder().encode("scene-links/1\n" + sceneId + "\n" + key)).slice(0, 16);
   b[6] = (b[6]! & 0x0f) | 0x40; b[8] = (b[8]! & 0x3f) | 0x80;
   const hex = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -74,7 +74,7 @@ export function sourceSession(sceneId: string, run: unknown): string | null {
   if (!run || typeof run !== "object") return null;
   const r = run as { key?: unknown; session?: unknown };
   if (typeof r.session === "string") return LIVE_PATTERNS.session.test(r.session) ? r.session : null;
-  return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? leitbildSession(sceneId, r.key) : null;
+  return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? appSession(sceneId, r.key) : null;
 }
 
 /** A fresh run key: 10 base32 characters from crypto.getRandomValues (each byte's low 5 bits, so uniform). */

@@ -151,9 +151,9 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   }
   const apply = (command: string, args = {}) => call("scenes/" + id + "/command", { id: command, args });
   // a wider room (the demo's people and assets stay inside it; a narrower one could be refused for leaving them outside)
-  const width = (state: any): number => state.arranged.parts.room.set.width, wider = width(await call("scenes/" + id + "/state")) + 1;
+  const width = (state: any): number => state.arranged.parts.room.set.width, wider = width(await call("scenes/" + id)) + 1;
   const moved = await apply("room.set", { width: wider });
-  const saved = await call("scenes/" + id + "/state");
+  const saved = await call("scenes/" + id);
   if (!moved.ok || saved.told.version !== 1 || width(saved) !== wider) throw new Error("public room edit was not persisted");
   const profile = await apply("assessment.profiles");
   if (!profile.ok || !profile.result.profiles?.length || profile.result.profiles.some((p: {id:string}) => p.id === "customer-layout"))
@@ -174,7 +174,7 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
     .match(/\b(compliant|compliance|complies|pass|passed|passes|fail|failed|meets|satisfies|acceptable|approved|requirement|verified)\b/i);
   const loose = judging(viewing.result);
   if (loose) throw new Error("the public viewing check's reply uses the word " + loose[0]);
-  if ((await call("scenes/" + id + "/state")).told.version !== saved.told.version) throw new Error("the viewing check changed the scene");
+  if ((await call("scenes/" + id)).told.version !== saved.told.version) throw new Error("the viewing check changed the scene");
   const display = (await call("catalog")).releases.find((r: { kind: string }) => r.kind === "display");
   // the demo has three targets for a seat (its main display and two displays): two more displays make five
   // (the first of them with an id a visitor might choose: an id is named in the data, never in a sentence)

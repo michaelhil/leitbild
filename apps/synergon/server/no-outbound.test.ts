@@ -10,7 +10,7 @@ const SERVER = import.meta.dir;
 /** Files exempt from the scan, with the reason. No server code is. */
 const ALLOWED: Record<string, string> = {
   "test-support.ts": "a helper of the tests (their live-stream reader), never part of a server",
-  "test-scenes.ts": "a helper of the tests and tools (scenes and sessions made through the requests, on the fetch it is given), never part of a server",
+  "scene-requests.ts": "a helper of the tests and tools (scenes and sessions made through the requests, on the fetch it is given), never part of a server",
 };
 /** An import (static, dynamic or require) of a Node networking module. */
 const module = (names: string) => new RegExp(`(?:from\\s*|import\\s*\\(\\s*|require\\s*\\(\\s*|import\\s+)["'](?:node:)?(?:${names})["']`);

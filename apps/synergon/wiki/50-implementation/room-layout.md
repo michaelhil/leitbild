@@ -141,7 +141,7 @@ The homepage links to `/llms.txt`, the guide written for AI agents acting on the
 | Operation | Interface |
 |---|---|
 | Make or read a scene, start a session | `POST /api/scenes`, `GET /api/scenes/{id}`, `POST /api/scenes/{id}/sessions` ([scenes and sessions](scenes-and-sessions.md)); `GET /api/health` names the example (`examples`) |
-| Read the scene revision and objects | GET `/api/scenes/{id}/state` |
+| Read the scene revision and objects | GET `/api/scenes/{id}` |
 | Read name, revision, live viewers and where a session came from | GET `/api/scenes/{id}/meta` |
 | Resolve names or inspect one placement | GET `/api/scenes/{id}/discover?query=monitor` or supply `part` |
 | Inspect installed pins or command schemas | GET `/api/catalog` or GET `/api/commands` |

@@ -3,7 +3,10 @@
 // session gives a fresh one with the notice, the edit link opens the scene itself and keeps its token in this tab, and a scene this
 // site does not hold is asked of the other site.
 import { describe, expect, test } from "bun:test";
-import { LAPSED, OTHER_SITE, openAddress, readAddress, tokenKey, whenVisible, type Page } from "./scene-address.ts";
+import { LAPSED, openAddress, readAddress, tokenKey, whenVisible, type Page } from "./scene-address.ts";
+
+/** The other site, as GET /api/health names it. */
+const OTHER_SITE = "https://other.example";
 
 const S = "5b0f2a7e-3c1d-4e8f-9a6b-1c2d3e4f5a6b", R = "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b", R2 = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
 const T = "7c6b5a4f-3e2d-4c1b-9a0f-8e7d6c5b4a3f";
@@ -48,7 +51,7 @@ function site(o: { scenes: Record<string, number | null>; sessions?: Record<stri
 /** A page at this address: what it put in the address bar, what it kept in this tab, and when it became visible. */
 function page(address: string, fetch: Page["fetch"], o: { kept?: Record<string, string>; visible?: Promise<void> } = {}) {
   const [search = "", hash = ""] = address.replace(/^\//, "").split(/(?=#)/), shown: string[] = [], kept = new Map(Object.entries(o.kept ?? {}));
-  const p: Page = { fetch, search, hash, replace: a => { shown.push(a); }, storage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } }, visible: () => o.visible ?? Promise.resolve() };
+  const p: Page = { fetch, search, hash, replace: a => { shown.push(a); }, storage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } }, visible: () => o.visible ?? Promise.resolve(), otherSite: async () => OTHER_SITE };
   return { p, shown, kept };
 }
 
@@ -127,7 +130,7 @@ describe("the edit link", () => {
   });
   test("an edit link of a scene not sent yet says so", async () => {
     const s = site({ scenes: { [S]: null } });
-    expect(await openAddress(page("/?scene=" + S + "#edit=" + T, s.fetch).p)).toMatchObject({ say: "Nothing has been sent to this scene yet." });
+    expect(await openAddress(page("/?scene=" + S + "#edit=" + T, s.fetch).p)).toEqual({ say: "Nothing has been sent to this scene yet.", text: "Send the scene's file first; this link then opens it." });
   });
 });
 

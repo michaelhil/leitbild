@@ -1,5 +1,5 @@
 // The scene editor. The same command endpoint and event stream serve the UI and remote clients.
-import { API, apiRoot, examplesScene } from './room-paths.ts';
+import { API, apiRoot, examplesScene, otherSite } from './room-paths.ts';
 import { floorBox, roomName } from './room-floor.ts';
 import { earlyFetch } from './room-early.ts';
 import { h, link } from './dom.ts';
@@ -26,7 +26,7 @@ import { freeFloor } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { compose } from '@shared/components/place';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
-import { embeddable, frameAddress, type AppSource, type SceneContent } from '../../shared/room-content.ts';
+import { embeddable, frameAddress, LIVE_PATTERNS, type AppSource, type SceneContent } from '../../shared/room-content.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';
 import { CABLING, shownRelease } from './room-cabling.ts';
 import { DESIGN, ROOM_OBJECT } from '../../shared/room-design-names.ts';
@@ -39,7 +39,7 @@ interface Distance { metres: number; from: RoomRef & { point: RoomPoint }; to: R
 interface Span { metres: number; edges: [string, string] }
 /** measure.clearance: the nearest door's (`door`, its id) approach and clear opening. */
 interface Clearance extends Span { opening: Span; door?: string; name?: string; wall?: string; room?: string; doors?: unknown[] }
-/** A scene of the live stream: the scene as `/state` gives it, arranged and told (the page derives its view). `undoable`: whether
+/** A scene of the live stream: the scene as its Read gives it, arranged and told (the page derives its view). `undoable`: whether
  *  something can be undone. */
 type Snapshot = Written & { undoable?: boolean };
 /** What went out of the scene because its components no longer have it, at the revision `version`. */
@@ -91,7 +91,7 @@ export async function startRoomApp() {
     let storage: Storage | null = null;
     try { storage = sessionStorage; } catch { /* storage blocked: the edit link edits for this opening only */ }
     const outcome = await openAddress({ fetch: earlyFetch, search: location.search, hash: location.hash, storage,
-      replace: address => history.replaceState(history.state, '', address), visible: () => whenVisible(document as Document & { prerendering?: boolean }) });
+      replace: address => history.replaceState(history.state, '', address), visible: () => whenVisible(document as Document & { prerendering?: boolean }), otherSite });
     if ('go' in outcome) { location.replace(outcome.go); return; }
     if ('say' in outcome) {
       if (outcome.gone) forgetScene(outcome.gone);
@@ -1402,8 +1402,6 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   // ---- the scene's simulation: an app's item (scenario) on the scene's screens, a fresh session of it or one joined
   /** What the Simulation section has chosen (kept across rebuilds of the panel). */
   const simulation = { app: '', item: '', join: false, session: '' };
-  /** A session of the other site a person gives the screens by its id (the contract's "Screens on another site"). */
-  const OTHER_SESSION = /^scene-[0-9a-f-]{36}$/;
   function simulationSection(): HTMLElement[] {
     const l = content.list();
     const apps = (l?.apps ?? []).filter(a => a.items.length);
@@ -1437,7 +1435,8 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     form.addEventListener('submit', e => {
       e.preventDefault();
       const session = input.value.trim().toLowerCase();
-      if (!OTHER_SESSION.test(session)) { tell('A session id is scene- and 36 letters, digits and dashes, as in the session link of ' + app.label + ' (…&session=scene-…).', true); return; }
+      // a session of the other site a person gives the screens by its id (the contract's "Screens on another site")
+      if (!LIVE_PATTERNS.session.test(session)) { tell('A session id is scene- and a uuid: the session id another room\'s Simulation section shows (…&session=scene-…).', true); return; }
       startSimulation(app.id, simulation.item, session);
     });
     joinBox.replaceChildren(h('p', 'rm-help', 'Show a session of ' + app.label + ' that is open elsewhere: paste its id.'), form);

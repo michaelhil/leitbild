@@ -16,7 +16,7 @@ import { editionRelease, editions, loadRoomLibrary } from "./room-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
 import type { SceneConnection } from "../shared/scene.ts";
 import { openEditions } from "./room-releases.ts";
-import { exampleSession } from "./test-scenes.ts";
+import { exampleSession } from "./scene-requests.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));
@@ -218,8 +218,8 @@ describe("a store", () => {
     const file = (id: string) => join(dir, "scenes", id + ".json");
     const stored = (id: string) => openFile(file(id));
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
-    const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
-    const viewAt = async (id: string) => viewOf(await get("scenes/" + id + "/state"), lib.catalog);
+    const state = async (id: string) => unpack(await get("scenes/" + id));
+    const viewAt = async (id: string) => viewOf(await get("scenes/" + id), lib.catalog);
     return { dir, lib, api, post, get, state, viewAt, session, scene, file, stored };
   }
   /** Everything the public health says of the start and the stored data, as it is asked every 2 ms until `until`. */

@@ -1,7 +1,7 @@
 // Command-line client for the same command catalogue and scene writer as the viewer. A scene command needs --scene (an
 // id, or a link /?scene=<S>, /?scene=<S>&session=<R> or /?scene=<S>#edit=<T>); a change to a scene, not a session, needs
 // its edit token (--edit-token, or the #edit= of the link).
-import { at } from "../server/test-scenes.ts";
+import { at } from "../server/scene-requests.ts";
 const words = process.argv.slice(2);
 function option(key: string): string | undefined {
   const at = words.indexOf(key);

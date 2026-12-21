@@ -1,5 +1,5 @@
 import { configureOperator,operatorOptions } from "./room-person-controls.ts";
-// Exact-release resolver shared by the local editor, portable projects and the production runtime.
+// Exact-release resolver shared by the local editor and the production runtime.
 // All geometry, measurements and downloads are derived from the same verified file inventory.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";

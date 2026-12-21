@@ -111,7 +111,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   // Live screen content: what each open viewer reports per screen, by its stream's private token (memory only).
   const seen = new Map<string, SeenStore>(), lastSeen = new Map<string, number>();
   const viewersOf = (id: string) => listeners.get(id)?.send.size ?? 0;
-  /** A change as every viewer gets it: the whole scene as `/state` gives it (arranged and told; the page derives its view), and
+  /** A change as every viewer gets it: the whole scene as its Read gives it (arranged and told; the page derives its view), and
    *  `undoable`, whether Undo has something to take back now. */
   const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.told.version + "\nevent: snapshot\ndata: " + JSON.stringify({ arranged: record.arranged, told: record.told, undoable: canUndo(record) }) + "\n\n", true);
   const ends = new Set<() => void>();
@@ -359,17 +359,18 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       || (data.paused !== undefined && typeof data.paused !== "boolean") || (data.session !== undefined && !isSessionId(data.session)))
       throw invalidRequest("Send {} or any of {\"version\": <n>, \"paused\": true, \"session\": \"<a lower-case v4 uuid>\"}.");
     check(req, "write");
-    const made = store.session(id, { version: data.version as number | undefined, session: data.session as string | undefined }, allowCreate && (() => allowCreate(req)));
+    // A session start is a write, not a creation: the creation allowance is for scenes; the store's limit and the sweep bound sessions.
+    const made = store.session(id, { version: data.version as number | undefined, session: data.session as string | undefined });
     return json(sessionAnswer(id, made.session, made.from), made.made ? 201 : 200);
   }
   async function fetch(req: Request): Promise<Response> {
     const url = new URL(req.url), path = url.pathname.replace(/\/$/, "");
-    const m = /^\/api\/scenes\/([^/]+)(?:\/(state|command|live|mcp|discover|meta|content|seen|sessions|versions)(?:\/([^/]+))?)?$/.exec(path);
+    const m = /^\/api\/scenes\/([^/]+)(?:\/(command|live|mcp|discover|meta|content|seen|sessions|versions)(?:\/([^/]+))?)?$/.exec(path);
     // a page of another site may ask whether this one holds a scene (the contract's forwarding)
     const anyOrigin = !!m && m[2] === undefined && req.method === "GET";
     try {
       if (!anyOrigin && req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
-      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, examples: store.examples, store: health() });
+      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, examples: store.examples, otherSite: apps.otherSite, store: health() });
       if (path === "/api/catalog") return req.method === "GET" ? json({ releases: catalog.releases }) : method();
       if (path === "/api/commands") return req.method === "GET" ? json({ commands: roomCommands }) : method();
       if ((req.method === "POST" || req.method === "PUT") && !path.endsWith("/mcp") && req.headers.get("x-synergon") !== "1") return fail(403, "header", "Supply the X-Synergon: 1 header.");
@@ -385,7 +386,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         return json(store.version(id, Number(sub)));
       }
       if (action === undefined && req.method === "PUT") return await send(req, id);
-      if (action === undefined || action === "state" || action === "live" || action === "discover" || action === "meta" || action === "content") {
+      if (action === undefined || action === "live" || action === "discover" || action === "meta" || action === "content") {
         if (req.method !== "GET") return method();
         const record = read(id);
         const liveConnections = viewersOf(id);
@@ -401,7 +402,8 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       }
       if (req.method !== "POST") return method();
       if (action === "seen") return report(id, await body(req, LIVE.maxReportBytes));
-      const data = await body(req);
+      // a command may be scene.write, which carries a whole record as a PUT does: the same limit
+      const data = await body(req, publicMode ? LIMITS.sceneBytes : LIMITS.sendBytesLocal);
       const kind = action === "mcp" ? mcpKind(data, roomCommands, sceneKind) : sceneKind(obj(data) ? data.id : undefined);
       check(req, kind);
       if (!store.has(id)) throw notFound(id);
@@ -430,6 +432,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   const health = () => ({ ...store.health(), house });
   return { fetch, /** what was left out because it could not be read, as counts */ health,
     /** The furnished example every visitor's session is made from. */ examples: store.examples,
+    /** The other site, which plays the scenes this one does not. */ otherSite: apps.otherSite,
     selfCheck: () => store.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
     close() { closed = true; clearInterval(daily); for (const stop of [...ends]) stop(); unlock(); } };
 }

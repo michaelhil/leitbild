@@ -145,7 +145,7 @@ export function validateAssessmentAttachment(data:unknown,sceneIds:string[]):str
 interface Store {read:()=>unknown;write:(data:AssessmentAttachment)=>void}
 interface Options {standardsPath?:string;publicMode?:boolean}
 type Args=Partial<Settings>&{expectedSettingsPin?:string;saveName?:string;id?:string;evidence?:Evidence[];observation?:string};
-/** `scene`: the open scene as it is stored, its arrangement's id the portable one (what a saved run names and stores). */
+/** `scene`: the open scene as it is stored, its arrangement's id the scene's own (what a saved run names and stores). */
 export function assessmentCommand(scene:Written,catalog:RoomCatalog,wire:RoomWire,store:Store,options:Options={}) {
   const sceneId=scene.arranged.id, revision=scene.told.version;
   const spec=assessmentCommands.find(c=>c.id===wire.id);

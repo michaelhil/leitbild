@@ -1,7 +1,7 @@
 // Scene scripts: a TOML file of command steps run, in order, into a new scene that starts as the empty room
 // (scenes/README.md). The scene is sent first, then every step is a command with its edit token.
 import { emptyRoom } from "../server/room-model.ts";
-import { ask, type Fetch } from "../server/test-scenes.ts";
+import { ask, type Fetch } from "../server/scene-requests.ts";
 export interface Step { id: string; args?: Record<string, unknown> }
 export interface Script { name?: string; step?: Step[] }
 export class ScriptRefusal extends Error {}

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { FLOOR } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
-import { exampleSession } from "./test-scenes.ts";
+import { exampleSession } from "./scene-requests.ts";
 import { LIMITS } from "./limits.ts";
 import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 
@@ -100,7 +100,7 @@ describe("the undo history of a stored scene", () => {
     const s = await publicScene(), start = s.stored();
     let r: RoomRecord = readStored(start.record);
     for (let n = 0; n < 190; n++) r = edit(r, 6, n);
-    writeFileSync(s.file, JSON.stringify({ ...start, sourceRevision: r.told.version, record: inForm(fileOf(r)) }));
+    writeFileSync(s.file, JSON.stringify({ ...start, record: inForm(fileOf(r)) }));
     expect(statSync(s.file).size).toBeGreaterThan(1024 * 1024);
     expect((await s.command("undo")).ok).toBe(true);
     expect((await s.command("layer.set", { raised_floor: { void: 0.3 } })).ok).toBe(true);

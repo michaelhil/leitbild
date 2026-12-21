@@ -4247,3 +4247,16 @@ wiki's world/scenes-and-sessions.md; Synergon's side is [scenes and sessions](50
   toggle before the 3D view had opened, a headset in the Examples scene's lighting view). All fixed and run again; the
   [screen protocol](50-implementation/screen-protocol.md) says sessions. Not released: the release (the public sites, the Caddy file, the
   Examples scene's token) comes after a trial.
+
+## 2026-12-21 · Scene links: the review's findings fixed (branch `scene-release`, not released)
+
+- **A session start is no longer a scene's making.** Opening a scene link used up the public site's 200 makings a day; now only
+  `POST /api/scenes` counts. When the store is full, the least recently *written* session nobody has open goes first, tested; a stored
+  version never changes again; a first send is held to the public scene limit too.
+- **One other site.** `otherSite` in `server/live-apps.json` (locally `SYNERGON_OTHER_SITE`) is the site a scene of its things is refused
+  to and the page forwards to; `GET /api/health` gives it to the page. The constant in the page and the first app's origin went.
+- **A hidden page lets go.** After 10 minutes hidden the page closes its stream, so its session can be swept or given up for room.
+- **The guide starts from the example** (`POST /api/scenes {"from": "<examples>"}`), and `not_sent` says so too. A command takes a whole
+  scene, as a send does (1 MiB on the public site).
+- **Old forms gone:** the `/state` route (the Read gives the same), the restore sentence, the old fixture fields; `appSession`,
+  `server/scene-requests.ts`, the Join box's pattern and the words at the edit link of a scene not sent yet.

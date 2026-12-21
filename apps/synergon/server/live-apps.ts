@@ -75,7 +75,7 @@ export function checkApp(a: unknown, where: string, isPublic: boolean): LiveApp 
 /** The whole settings block, strictly. Throws an Error naming the first problem. */
 export function checkLiveApps(x: unknown, isPublic: boolean): LiveApps {
   if (!plain(x)) throw new Error("live apps: an object");
-  only(x, "live apps", ["format", "apps", "publicSites"], ["trustedSites", "demo"]);
+  only(x, "live apps", ["format", "apps", "publicSites", "otherSite"], ["trustedSites", "demo"]);
   if (x.format !== "live-surfaces/1") throw new Error("live apps: format must be live-surfaces/1");
   if (!Array.isArray(x.apps)) throw new Error("live apps: apps must be a list");
   const apps = x.apps.map((a, n) => checkApp(a, "apps[" + n + "]", isPublic));
@@ -109,14 +109,15 @@ export function checkLiveApps(x: unknown, isPublic: boolean): LiveApps {
       return { part: e.part as string, screen: e.screen as string, app: e.app as string, ...(e.item !== undefined ? { item: e.item as string } : {}), view: e.view as string };
     });
   }
-  return { format: "live-surfaces/1", apps, publicSites, ...(trustedSites ? { trustedSites } : {}), ...(demo ? { demo } : {}) };
+  const otherSite = origin(x.otherSite, "otherSite", isPublic);
+  return { format: "live-surfaces/1", apps, publicSites, otherSite, ...(trustedSites ? { trustedSites } : {}), ...(demo ? { demo } : {}) };
 }
 
 /**
  * The settings of this installation: the committed file (or `file`), with `apps` replacing its apps (tests), or else
- * SYNERGON_APPS replacing them on a local installation; `demo` replaces the simulation layout, which otherwise keeps
- * only the entries of the apps there are. `public` (the public server) refuses loopback origins and ignores
- * SYNERGON_APPS. Throws at start-up on a bad file.
+ * SYNERGON_APPS replacing them on a local installation, and SYNERGON_OTHER_SITE the other site there; `demo` replaces the
+ * simulation layout, which otherwise keeps only the entries of the apps there are. `public` (the public server) refuses
+ * loopback origins and ignores both variables. Throws at start-up on a bad file.
  */
 export function loadLiveApps(o: { file?: string; apps?: LiveApp[]; demo?: LayoutShow[]; public?: boolean } = {}): LiveApps {
   const isPublic = o.public === true;
@@ -128,7 +129,8 @@ export function loadLiveApps(o: { file?: string; apps?: LiveApp[]; demo?: Layout
     catch (e) { throw new Error("SYNERGON_APPS=" + process.env.SYNERGON_APPS + ": " + (e instanceof Error ? e.message : String(e))); }
     if (!Array.isArray(apps)) throw new Error("SYNERGON_APPS names a file that must hold a JSON array of apps");
   }
-  const settings = checkLiveApps(plain(base) ? { ...base, apps, ...(o.demo ? { demo: o.demo } : {}) } : base, isPublic);
+  const other = !isPublic && process.env.SYNERGON_OTHER_SITE ? { otherSite: process.env.SYNERGON_OTHER_SITE } : {};
+  const settings = checkLiveApps(plain(base) ? { ...base, apps, ...other, ...(o.demo ? { demo: o.demo } : {}) } : base, isPublic);
   const ids = new Set(settings.apps.map(a => a.id));
   if (settings.demo) settings.demo = settings.demo.filter(e => ids.has(e.app));
   return settings;

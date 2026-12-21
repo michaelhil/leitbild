@@ -174,7 +174,7 @@ function steady<T>(f: () => T): T {
 }
 const APP: LiveApp = { id: "fixture-app", label: "Fixture app", origin: "https://app.example.org",
   items: [{ id: "process-one", label: "Process one", page: "/w/runs/{session}?scene={scene}&view={view}", views: ["dashboard", "map", "grid"].map((id) => ({ id, label: id })) }] };
-const proofCtx = (): ContentCtx => ({ content: { apps: { format: "live-surfaces/1", apps: [APP], publicSites: [] }, mode: "local", self: "http://127.0.0.1:4173" }, seen: new Map() });
+const proofCtx = (): ContentCtx => ({ content: { apps: { format: "live-surfaces/1", apps: [APP], publicSites: [], otherSite: "https://other.example" }, mode: "local", self: "http://127.0.0.1:4173" }, seen: new Map() });
 
 /** Every editing command on the demo, its arguments read from the scene as it stands. */
 function everyCommand(): [string, (r: RoomRecord) => object, boolean?][] {

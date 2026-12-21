@@ -14,7 +14,7 @@ import { FLOOR } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { emptyRoom, newRoom, parseRoom, recordOf, storedRecord, roomCommand, type RoomRecord } from "./room-model.ts";
 import { wayBack } from "./scene-back.ts";
-import { ask, newScene, sessionOf } from "./test-scenes.ts";
+import { ask, newScene, sessionOf } from "./scene-requests.ts";
 
 function release(asset: string, member: string, station: boolean): RoomRelease {
   const digest = (station ? "a" : "b").repeat(64);
@@ -57,7 +57,7 @@ function installation() {
     session: () => sessionOf(fetch, emptyRoom("unsent", "Lit layout")),
     room: async (ws: string, id: string, args: object = {}) => (await ok("scenes/" + ws + "/command", { id, args })).result,
     tryRoom: (ws: string, id: string, args: object = {}) => post("scenes/" + ws + "/command", { id, args }),
-    state: async (ws: string) => unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + ws + "/state"))).json() as Written),
+    state: async (ws: string) => unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + ws))).json() as Written),
     /** Writes `content` into the stored scene as Release B would: one `content` history entry, a new revision. */
     writeContent(ws: string, content: unknown) {
       // a stored file's record holds the scene of parts under scene
@@ -66,7 +66,7 @@ function installation() {
       const next = { ...record.scene, version, content: content as SceneContent };
       record.history.push({ version, command: "content.set", key: "content", back: wayBack(written(next), written(record.scene)) });
       record.scene = next;
-      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
+      writeFileSync(file, JSON.stringify({ ...doc, record: inForm(record) }));
     },
   };
 }

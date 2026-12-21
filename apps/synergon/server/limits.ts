@@ -1,7 +1,8 @@
 // Limits of the synergon server, in one place. The guards apply in deployed mode only (step-1 design,
 // "D1 guards in step 1"); a local server has none. Values from PLAN-v7 D1 unless noted.
 export const LIMITS = {
-  /** PLAN-v7 D1 "Request size": a command body is at most 64 kB (Caddy enforces the same with request_body). */
+  /** PLAN-v7 D1 "Request size": the body of a scene's making or a session's start is at most 64 kB; a send and a command (scene.write
+   *  carries a whole record) take sceneBytes. Caddy lets 1 MiB through (deploy/synergon.caddy, request_body). */
   bodyBytes: 64 * 1024,
   /** PLAN-v7 D1 "Live connections": 6 live streams per visitor ... */
   streamsPerVisitor: 6,

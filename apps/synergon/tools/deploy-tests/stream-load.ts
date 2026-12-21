@@ -83,7 +83,7 @@ await sleep(1500);
 console.log(`${STREAMS} streams asked for, ${taken} taken, ${refused} refused; ${rss().toFixed(0)} MB`);
 
 // full-pose edits: every movable joint of the scene's station in one pose.apply, spread over 50 visitors (each well under 60 a minute)
-const scene = await api(`scenes/${WS}/state`), releases: any[] = (await api("catalog")).releases;
+const scene = await api(`scenes/${WS}`), releases: any[] = (await api("catalog")).releases;
 const host: any = viewOf(scene, releases).assets.find((i) => releases.find((r) => r.id === i.release)?.kind === "station");
 const movable = releases.find((r) => r.id === host.release).joints.filter((j: any) => j.type !== "ball" && !j.locked);
 let sent = 0, ok = 0, peak = 0, k = 0, peakTcp = 0, slowHealth = 0;

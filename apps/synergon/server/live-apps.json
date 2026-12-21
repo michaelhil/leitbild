@@ -1,5 +1,6 @@
 {
   "format": "live-surfaces/1",
+  "otherSite": "https://leitbild.app",
   "apps": [
     {
       "id": "leitbild",
