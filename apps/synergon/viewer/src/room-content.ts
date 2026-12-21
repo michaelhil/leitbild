@@ -5,7 +5,7 @@ import {
   appPage, appRunId, frameAddress, LIVE, LIVE_PATTERNS,
   type LiveApp, type SceneContent, type SeenReport, type SeenState, type Show,
 } from "../../shared/room-content.ts";
-import { sourceRunName } from "../../shared/run-name.ts";
+import { sourceSession } from "../../shared/run-name.ts";
 
 /** GET /api/scenes/<id>/content (§3.7). */
 export interface ContentListScreen {
@@ -13,10 +13,10 @@ export interface ContentListScreen {
   facing: "up" | "operator"; offered: boolean; why?: string; shows: Show | null;
   seen: { viewer: string; state: SeenState; run?: string; view?: string; at: string }[];
 }
-export interface ContentListSource { id: string; kind: "app" | "page"; app?: string; item?: string; label: string; run?: string; name?: string | null; url?: string; screens: number }
+export interface ContentListSource { id: string; kind: "app" | "page"; app?: string; item?: string; label: string; run?: string; session?: string | null; url?: string; screens: number }
 export interface ContentListResult {
   version: number; mode: "public" | "local"; viewers: number; apps: LiveApp[]; publicSites: string[];
-  /** false where the server refuses content edits (the shared example on the public site) */
+  /** never sent any more (every scene takes edits with its token, a session without); room-app.ts still reads it, until synergon-viewer removes it */
   editable?: boolean;
   /** public sites whose pages load at once, without the click (absent from an older server) */
   trustedSites?: string[];
@@ -88,7 +88,7 @@ export function resolveShows(content: SceneContent | undefined, sceneId: string,
         const label = item?.label ?? (typeof source.label === "string" ? source.label : show.source);
         const head = { ...base, kind: "app" as const, label, view, viewLabel, app: app?.label };
         if (!app || !item) { out.push({ ...head, refused: "this app or item is not set up here" }); continue; }
-        const name = sourceRunName(sceneId, source.run);
+        const name = sourceSession(sceneId, source.run);
         if (!name) { out.push({ ...head, refused: "no run" }); continue; }
         const page = appPage(app, item, view, name);
         if (!page.ok) { out.push({ ...head, refused: page.why }); continue; }

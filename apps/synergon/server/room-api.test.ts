@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { draftView, ROOM_HISTORY } from "./room-model.ts";
+import { draftView, emptyRoom, ROOM_HISTORY } from "./room-model.ts";
+import { sessionOf } from "./test-scenes.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { unpack, written, type SceneDoc } from "./test-stored.ts";
 
@@ -36,10 +37,9 @@ function setup() {
   const get = (url: string) => api.fetch(new Request("http://localhost/api/" + url));
   const post = (url: string, data: unknown) => api.fetch(new Request("http://localhost/api/" + url, { method: "POST",
     headers: { "Content-Type": "application/json", "X-Synergon": "1" }, body: JSON.stringify(data) }));
+  /** A session of a new scene first sent as the empty room: every command changes it without a token. */
   const create = async () => {
-    const response = await post("projects/command", { id: "workspace.create", args: { name: "New layout" } });
-    expect(response.status).toBe(200);
-    const { scene: id } = await response.json() as { scene: string };
+    const id = await sessionOf(req => api.fetch(req), emptyRoom("unsent", "Scene 1"));
     const path = "scenes/" + id;
     const state = async () => unpack(await (await get(path + "/state")).json() as Written);
     return {
@@ -58,16 +58,15 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe("room workspace", () => {
+describe("room scenes", () => {
   test("first-run example, empty creation, exact pins, ordinary names and part-qualified discovery", async () => {
     const app = setup(), ws = await app.create();
-    const index = await (await app.get("workspaces")).json() as any;
-    expect(index.workspaces.map((w: any) => w.name)).toEqual(["My workspace", "New layout"]);
-    const tree = await (await app.get("workspaces/" + index.workspaces[0].id)).json() as any;
-    expect(tree.projects.map((p: any) => [p.name, p.scenes.map((s: any) => s.name)])).toEqual([["Examples", ["Control room"]]]);
-    const demo = viewOf(unpack(await (await app.get("scenes/" + tree.projects[0].scenes[0].id + "/state")).json() as Written));
+    const { examples } = await (await app.get("health")).json() as any;
+    const example = await (await app.get("scenes/" + examples)).json() as Written;
+    expect(example.arranged.label).toBe("Control room");
+    const demo = viewOf(unpack(example));
     const meta = await (await app.get(ws.path + "/meta")).json() as any;
-    expect([meta.workspace.name, meta.project.name, meta.name]).toEqual(["New layout", "My project", "Scene 1"]);
+    expect([meta.id, meta.name, meta.version, typeof meta.from.scene]).toEqual([ws.id, "Scene 1", 0, "string"]);
     expect(demo.assets.map(i => i.release)).toEqual([station.id, station.id, display.id, wall.id]);
     expect(demo.people[0]?.seat).toBe("station-a");
     expect((await ws.view()).assets).toEqual([]);
@@ -246,29 +245,6 @@ describe("room workspace", () => {
     expect((await ws.view()).assets.map(a => a.id)).toEqual(["station"]);
   });
 
-  test("the demo is a furnished scene per browser, reset each time it is opened and never listed", async () => {
-    const app = setup();
-    const call = async (args: object) => (await app.post("projects/command", { id: "demo.open", args })).json() as Promise<any>;
-    const first = await call({});
-    expect(first.reset).toBe(false);
-    const path = "scenes/" + first.scene;
-    const fresh = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
-    expect(fresh.assets.length).toBe(4);
-    const removed = await (await app.post(path + "/command", { id: "parts.remove", args: { part: fresh.assets.at(-1)!.id } })).json() as any;
-    expect(removed.ok).toBe(true);
-    const again = await call({ scene: first.scene });
-    expect([again.scene, again.reset]).toEqual([first.scene, true]);
-    const reset = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
-    expect([reset.assets.length, reset.version]).toEqual([4, 2]);
-    expect((await (await app.get(path + "/meta")).json() as any).workspace.name).toBe("Demo");
-    const demoWorkspace = (await (await app.get(path + "/meta")).json() as any).workspace.id;
-    await call({});
-    expect(((await (await app.get("workspaces/" + demoWorkspace)).json()) as any).projects).toEqual([]);
-    expect(((await (await app.get("workspaces")).json()) as any).workspaces.map((w: any) => w.name)).not.toContain("Demo");
-    const other = await app.create();
-    expect((await call({ scene: other.id })).error.code).toBe("not_demo");
-  });
-
   test("lighting is part of the scene: patched, validated, per asset and undoable", async () => {
     const app = setup(), ws = await app.create();
     expect((await ws.state()).lighting).toBeUndefined();
@@ -308,8 +284,7 @@ describe("room workspace", () => {
 
   test("unsupported scene format fails without rewriting the file", async () => {
     const app = setup(), ws = await app.create();
-    const file = (readdirSync(join(app.dir, "projects"), { recursive: true }) as string[]).find(f => f.endsWith(ws.id + ".json"))!;
-    const path = join(app.dir, "projects", file), stored = JSON.parse(readFileSync(path, "utf8"));
+    const path = join(app.dir, "scenes", ws.id + ".json"), stored = JSON.parse(readFileSync(path, "utf8"));
     const raw = JSON.stringify({ ...stored, record: { scene: { schema: "other/1" } } });
     writeFileSync(path, raw);
     const response = await app.get(ws.path + "/state");
@@ -337,25 +312,5 @@ describe("room workspace", () => {
     expect((await measure()).opening.metres).toBeCloseTo(.95);
     await ws.command("undo", { version: 4 });
     expect((await measure()).opening.metres).toBeCloseTo(1.2);
-  });
-});
-
-describe("link.for: one address for a workspace, project or scene", () => {
-  test("each kind resolves to a scene; the newest scene wins; an unknown id is refused; the answer carries the absolute address", async () => {
-    const { post, dir } = setup();
-    const made = await (await post("projects/command", { id: "workspace.create", args: { name: "Partners" } })).json() as { workspace: string; project: string; scene: string };
-    const link = (id: string) => post("projects/command", { id: "link.for", args: { id } });
-    const scene = await (await link(made.scene)).json() as any;
-    expect(scene).toMatchObject({ kind: "scene", url: "http://localhost/workspaces/" + made.scene, opens: { scene: { id: made.scene }, project: { id: made.project }, workspace: { id: made.workspace, name: "Partners" } } });
-    const newer = (await (await post("projects/command", { id: "project.scene", args: { project: made.project, name: "Option B", template: "empty" } })).json() as any).scene as string;
-    const find = (d: string): string | undefined => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) { const r = find(p); if (r) return r; } else if (e.name === newer + ".json") return p; } };
-    const stored = find(dir)!, later = new Date(Date.now() + 60_000);
-    expect(stored).toBeTruthy();
-    utimesSync(stored, later, later);
-    for (const [id, kind] of [[made.project, "project"], [made.workspace, "workspace"]]) {
-      const r = await (await link(id)).json() as any;
-      expect([r.kind, r.opens.scene.id, r.url]).toEqual([kind, newer, "http://localhost/workspaces/" + id]);
-    }
-    expect((await link("11111111-1111-4111-8111-111111111111")).status).toBe(404);
   });
 });

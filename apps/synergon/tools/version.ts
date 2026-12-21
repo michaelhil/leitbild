@@ -41,14 +41,12 @@ export interface Version {
  *  still be live reads them.) No start converts a stored scene: one is written in the form of today only at its next change
  *  (server/housekeeping.ts deletes only builds this release does not ship), so that a failed deploy can go back.
  *
- *  Not every new field needs a name. The releases a scene or a named version names (`pins` in its file, component library
- *  step 4) are none: the release before reads such a file as one without them, opens and restores it, and writes a scene back
- *  without them; it is then read by its builds' own pins and named again at the next round. One thing that release cannot do
- *  with them: a package it exports of such a project carries its named versions' `pins`, which its own import refuses (step 4's
- *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
+ *  Not every new field needs a name. The releases a scene names (`pins` in its file, component library step 4) are none: the
+ *  release before reads such a file as one without them and writes a scene back without them; it is then read by its builds'
+ *  own pins and named again at the next round.
  *
  *  One exception without a name (step 5, rooms made of parts; decision D-61's notes): a release may keep its store in a folder the
- *  release before never opens, named for what it holds (server/project-store.ts), made at its first start from the store before,
+ *  release before never opens, named for what it holds (server/scene-store.ts), made at its first start from the store before,
  *  which it never writes; the release before then finds its own store as it left it. <data>/scene-4 is made so from
  *  <data>/scene-3 (by code that went after, 20 December 2026), as that was on 17 December 2026 by release a49bb48 from scene-2. So a person without
  *  `style`, the saved assessments of synergon-assessment/2, a thing named by its release, sources by their own id and

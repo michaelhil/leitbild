@@ -11,26 +11,25 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
 import { newRoom, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
 import { createRoomApi } from "./room-api.ts";
-import { DEFAULT_WORKSPACE } from "./project-store.ts";
 import { placeCommon } from "./scene-answers.ts";
 import { LiveReader } from "./test-support.ts";
+import { at as atOrigin, exampleSession } from "./test-scenes.ts";
 import { roomToolList } from "../shared/room-commands.ts";
-import { describeChange, refreshed } from "../tools/live-apps.ts";
 import type { AssetPlace } from "../shared/room.ts";
 import { Refusal } from "../shared/schema.ts";
 import { unwritten, written } from "./test-stored.ts";
 import {
-  appPage, appRunId, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
+  appPage, appRunId, distribute, embeddable, frameAddress, LIVE, LIVE_PATTERNS, orderScreens, screenWhy, validateContent,
   type AddressPolicy, type ContentContext, type LiveApp, type LiveApps, type SurfaceInfo,
 } from "../shared/room-content.ts";
-import { base32, newKey, runName, sha256 } from "../shared/run-name.ts";
+import { base32, leitbildSession, newKey, sha256 } from "../shared/run-name.ts";
 
 const SELF = "https://synergon.mightwork.ai";
 const NOCOOKIE = "https://www.youtube-nocookie.com", VIMEO = "https://player.vimeo.com";
 const VIEWS = ["dashboard", "unit-1", "unit-2", "procedures-1", "grid", "map"];
 const app: LiveApp = {
-  id: "fixture-app", label: "Fixture app", origin: "https://app.example.org", list: "/api/list",
-  items: [{ id: "process-one", label: "Process one", page: "/w/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+  id: "fixture-app", label: "Fixture app", origin: "https://app.example.org",
+  items: [{ id: "process-one", label: "Process one", page: "/w/scenes/{session}?scene={scene}&view={view}&theme=dark",
     views: VIEWS.map((id) => ({ id, label: id })) }],
 };
 const loopApp: LiveApp = { ...app, id: "loop-app", origin: "http://127.0.0.1:43100" };
@@ -161,31 +160,31 @@ describe("embeddable", () => {
 });
 
 describe("appPage and appRunId", () => {
-  const item = app.items[0]!, name = runName("00000000-0000-4000-8000-000000000000", "abcdefghij");
-  test("fills run, item and view and stays on the app's origin", () => {
+  const item = app.items[0]!, name = leitbildSession("00000000-0000-4000-8000-000000000000", "abcdefghij");
+  test("fills session, scene and view and stays on the app's origin", () => {
     expect(appPage(app, item, "unit-1", name))
-      .toEqual({ ok: true, href: "https://app.example.org/w/scenes/scene-ext-" + name + "?item=process-one&view=unit-1&theme=dark" });
+      .toEqual({ ok: true, href: "https://app.example.org/w/scenes/" + name + "?scene=process-one&view=unit-1&theme=dark" });
   });
   test("item and view are encoded", () => {
     const odd = { ...item, id: "a&b", views: [{ id: "x:y", label: "x" }] };
     const r = appPage({ ...app, items: [odd] }, odd, "x:y", name);
-    expect(r.ok && r.href).toBe("https://app.example.org/w/scenes/scene-ext-" + name + "?item=a%26b&view=x%3Ay&theme=dark");
+    expect(r.ok && r.href).toBe("https://app.example.org/w/scenes/" + name + "?scene=a%26b&view=x%3Ay&theme=dark");
   });
   test("refusals", () => {
     expect(appPage(app, item, "unit-1", "short").ok).toBe(false);
     expect(appPage(app, item, "unit-1", name.toUpperCase()).ok).toBe(false);
     expect(appPage(app, item, "nope", name).ok).toBe(false);
     expect(appPage(app, { ...item, id: "other" }, "unit-1", name).ok).toBe(false);
-    for (const page of ["//evil.example/{run}", "https://evil.example/{run}", "/a\\b/{run}", "/x@evil.example/{run}", ""]) {
+    for (const page of ["//evil.example/{session}", "https://evil.example/{session}", "/a\\b/{session}", "/x@evil.example/{session}", ""]) {
       const bad = { ...item, page };
       expect(appPage({ ...app, items: [bad] }, bad, "unit-1", name).ok).toBe(false);
     }
   });
-  test("the app-side run id is the segment that held {run}", () => {
-    expect(appRunId(item, name)).toBe("scene-ext-" + name);
-    expect(appRunId({ ...item, page: "/play?run={run}&view={view}" }, name)).toBe(name);
-    expect(appRunId({ ...item, page: "/r/{item}-{run}/{view}" }, name)).toBe("process-one-" + name);
-    expect(appRunId({ ...item, page: "/r/{run}-{view}" }, name)).toBeNull();
+  test("the app-side run id is the segment that held {session}", () => {
+    expect(appRunId(item, name)).toBe(name);
+    expect(appRunId({ ...item, page: "/play?run={session}&view={view}" }, name)).toBe(name);
+    expect(appRunId({ ...item, page: "/r/{scene}-{session}/{view}" }, name)).toBe("process-one-" + name);
+    expect(appRunId({ ...item, page: "/r/{session}-{view}" }, name)).toBeNull();
     expect(appRunId({ ...item, page: "/r/static" }, name)).toBeNull();
   });
 });
@@ -236,7 +235,7 @@ describe("validateContent", () => {
     ["a bad key", mutate((c) => { c.sources["process-one"].run.key = "ABCDEFGHIJ"; }), "run.key"],
     ["a key of 9", mutate((c) => { c.sources["process-one"].run.key = "abcdefghi"; }), "run.key"],
     ["an extra run field", mutate((c) => { c.sources["process-one"].run.share = "x"; }), "unknown field share"],
-    ["a key beside a name", mutate((c) => { c.sources["process-one"].run.name = "abcdefghijklmnopqrstuvwxyz"; }), "unknown field key"],
+    ["a key beside a session", mutate((c) => { c.sources["process-one"].run.session = "scene-00000000-0000-4000-8000-000000000000"; }), "unknown field key"],
     ["an empty label", mutate((c) => { c.sources.page.label = " "; }), "label"],
     ["a label with a newline", mutate((c) => { c.sources.page.label = "a\nb"; }), "label"],
     ["a label with a bidi override", mutate((c) => { c.sources.page.label = "a‮b"; }), "label"],
@@ -336,21 +335,30 @@ describe("distribute", () => {
   });
 });
 
-describe("run names", () => {
+describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screens on another site)", () => {
   const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
   const node = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
   const utf8 = (s: string) => new TextEncoder().encode(s);
-  test("the pinned vectors", () => {
-    expect(runName("00000000-0000-4000-8000-000000000000", "abcdefghij")).toBe("o4rixhaipecaxyubndzqtwzkax");
-    expect(runName("0b6f1c2e-3d4a-4b5c-8d6e-7f8091a2b3c4", "k3m9q2w7x5")).toBe("q5pybqqv3hf54fxnde6usf4bhv");
-  });
-  test("runName is the formula of §3.2", () => {
+  test("leitbildSession is scene- and a v4 uuid of sha256(\"scene-links/1\\n\" + id + \"\\n\" + key)", () => {
     const want = (id: string, key: string) => {
-      const digest = createHash("sha256").update("live-surfaces/1\n" + id + "\n" + key, "utf8").digest();
-      return base32(new Uint8Array(digest)).slice(0, 26);
+      const b = createHash("sha256").update("scene-links/1\n" + id + "\n" + key, "utf8").digest().subarray(0, 16);
+      b[6] = (b[6]! & 0x0f) | 0x40; b[8] = (b[8]! & 0x3f) | 0x80;
+      const h = b.toString("hex");
+      return "scene-" + [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
     };
-    expect(runName("b1e2", "zzzzzzzzzz")).toBe(want("b1e2", "zzzzzzzzzz"));
-    expect(runName("b1e2", "zzzzzzzzzz")).toMatch(/^[a-z2-7]{26}$/);
+    expect(leitbildSession("b1e2", "zzzzzzzzzz")).toBe(want("b1e2", "zzzzzzzzzz"));
+    expect(leitbildSession("b1e2", "zzzzzzzzzz")).toMatch(LIVE_PATTERNS.session);
+  });
+  test("one session and key give one app session; a copy (another id) or another key gives another", () => {
+    const r = "0b6f1c2e-3d4a-4b5c-8d6e-7f8091a2b3c4", copy = "1b6f1c2e-3d4a-4b5c-8d6e-7f8091a2b3c4";
+    expect(leitbildSession(r, "k3m9q2w7x5")).toBe(leitbildSession(r, "k3m9q2w7x5"));
+    expect(leitbildSession(copy, "k3m9q2w7x5")).not.toBe(leitbildSession(r, "k3m9q2w7x5"));
+    expect(leitbildSession(r, "k3m9q2w7x6")).not.toBe(leitbildSession(r, "k3m9q2w7x5"));
+  });
+  test("it fills the page template", () => {
+    const s = leitbildSession("0b6f1c2e-3d4a-4b5c-8d6e-7f8091a2b3c4", "k3m9q2w7x5"), leitbild = loadLiveApps({ public: true }).apps.find(a => a.id === "leitbild")!;
+    const item = leitbild.items[0]!, page = appPage(leitbild, item, item.views[0]!.id, s);
+    expect(page.ok && page.href).toBe(leitbild.origin + "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/" + s + "?scene=" + item.id + "&view=" + item.views[0]!.id + "&theme=dark");
   });
   test("sha256 of \"\" and \"abc\" against node:crypto", () => {
     expect(hex(sha256(utf8("")))).toBe(node(utf8("")));
@@ -394,7 +402,7 @@ afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 const LOCAL_SELF = "http://127.0.0.1:4173";
 const ctxOf = (o: Partial<ContentCtx> & { mode?: "public" | "local" } = {}): ContentCtx => ({
-  content: { apps, mode: o.mode ?? "local", self: o.mode === "public" ? SELF : LOCAL_SELF }, seen: o.seen ?? new Map(), publicExample: o.publicExample ?? false,
+  content: { apps, mode: o.mode ?? "local", self: o.mode === "public" ? SELF : LOCAL_SELF }, seen: o.seen ?? new Map(),
 });
 /** A demo scene driven through roomCommand, as the store would: each reply's record replaces the last. */
 function demo(context = ctxOf()) {
@@ -449,7 +457,7 @@ describe("content.show", () => {
     expect(r.assigned.every((a: any) => a.previous === null && a.part === "desk-a")).toBe(true);
     expect(r.skipped).toEqual([{ part: "desk-a", screen: "S_keyboard_touch", why: "faces up" }]);
     expect(r.unplaced).toEqual(["map"]);
-    expect(r.run).toBe("scene-ext-" + runName(SCENE, keyOf(d, "process-one")));
+    expect(r.run).toBe(leitbildSession(SCENE, keyOf(d, "process-one")));
     expect(d.record.told.version).toBe(1);
     expect(d.record.history.at(-1)!.key).toBe("content");
     // A page on the left big screen: the reply names what it showed before.
@@ -556,7 +564,7 @@ describe("content.move, content.clear, content.restart", () => {
     const r = d.run("content.restart", { source: "process-one" });
     const second = keyOf(d, "process-one");
     expect(second).not.toBe(first);
-    expect(r).toEqual({ source: "process-one", run: "scene-ext-" + runName(SCENE, second), previous: "scene-ext-" + runName(SCENE, first) });
+    expect(r).toEqual({ source: "process-one", run: leitbildSession(SCENE, second), previous: leitbildSession(SCENE, first) });
     d.run("undo");
     expect(keyOf(d, "process-one")).toBe(first);
     d.run("content.restart", { source: "process-one" });
@@ -665,11 +673,11 @@ describe("content.list", () => {
     const d = demo(ctxOf({ seen }));
     d.run("content.show", { part: "desk-a", item: "process-one" });
     const list = d.run("content.list", { part: "desk-a" });
-    expect(Object.keys(list)).toEqual(["version", "mode", "viewers", "editable", "apps", "publicSites", "trustedSites", "sources", "screens", "waiting"]);
+    expect(Object.keys(list)).toEqual(["version", "mode", "viewers", "apps", "publicSites", "trustedSites", "sources", "screens", "waiting"]);
     expect(list).toMatchObject({ version: 1, mode: "local", viewers: 2, publicSites: [NOCOOKIE, VIMEO] });
     expect(list.apps[0]).toEqual({ id: app.id, label: app.label, origin: app.origin, items: app.items });
     expect(list.sources).toEqual([{ id: "process-one", kind: "app", app: app.id, item: "process-one", label: "Process one",
-      run: "scene-ext-" + runName(SCENE, keyOf(d, "process-one")), name: runName(SCENE, keyOf(d, "process-one")), screens: 5 }]);
+      run: leitbildSession(SCENE, keyOf(d, "process-one")), session: leitbildSession(SCENE, keyOf(d, "process-one")), screens: 5 }]);
     const big = list.screens.find((s: any) => s.screen === "S_big_screen_L"), keyboard = list.screens.find((s: any) => s.screen === "S_keyboard_touch");
     expect(big).toMatchObject({ part: "desk-a", label: "Large display, left", size: [1.086, 0.608], flat: true, facing: "operator", offered: true,
       shows: { source: "process-one", view: "dashboard" } });
@@ -685,17 +693,6 @@ describe("content.list", () => {
     d.record = { ...d.record, ...written({ ...unwritten(d.record), content: { sources: [], shows: 3 } as never }) };
     expect(d.run("content.list").sources).toEqual([]);
     expect(at(d.run("content.show", { part: "wall-display", url: "https://example.org/" }))).toEqual([["S_screen", undefined]]);
-  });
-});
-
-describe("the shared example on the public site", () => {
-  test("every content edit is refused with content_not_here; content.list still answers", () => {
-    const d = demo(ctxOf({ mode: "public", publicExample: true }));
-    for (const [id, args] of [["content.show", { part: "desk-a", url: "https://player.vimeo.com/video/1" }], ["content.clear", { part: "desk-a" }],
-      ["content.restart", { source: "x" }], ["content.move", { from: { part: "desk-a", screen: "S_big_screen_L" }, to: { part: "desk-a", screen: "S_big_screen_R" } }]] as const)
-      expect(d.refused(id, args)).toEqual({ code: "content_not_here", message: "Live screen content is not available in the shared example. Open your own demo, or make a workspace." });
-    expect(d.refused("content.set", { content: { sources: {}, shows: {} } }, 0).code).toBe("content_not_here");
-    expect(d.run("content.list").mode).toBe("public");
   });
 });
 
@@ -742,29 +739,6 @@ describe("live apps settings", () => {
   });
 });
 
-describe("the refresh tool (bun run live-apps refresh)", () => {
-  const file = JSON.stringify({ format: "live-surfaces/1", apps: [app], publicSites: [NOCOOKIE] }, null, 2) + "\n";
-  test("replaces one app's items, keeps its origin and list, and says what changed", () => {
-    const answer = { format: "live-surfaces/1", label: "Fixture", items: [{ ...app.items[0], views: [{ id: "map", label: "Map" }, { id: "dashboard", label: "Board" }] }] };
-    const r = refreshed(file, app.id, answer), next = JSON.parse(r.text);
-    expect(next.apps[0]).toMatchObject({ id: app.id, origin: app.origin, list: app.list });
-    expect(next.apps[0].items[0].views.map((v: any) => v.id)).toEqual(["map", "dashboard"]);
-    expect(describeChange(r.before, r.after)).toContain("- view process-one/grid");
-    expect(describeChange(r.before, r.after)).toContain("~ view process-one/dashboard label: dashboard → Board");
-    expect(refreshed(r.text, app.id, answer).text).toBe(r.text);
-  });
-  test("refuses a wrong answer, an unknown app and a template that leaves the origin", () => {
-    expect(() => refreshed(file, app.id, { items: [] })).toThrow(/format/);
-    expect(() => refreshed(file, "other", { format: "live-surfaces/1", items: app.items })).toThrow(/no app other/);
-    expect(() => refreshed(file, app.id, { format: "live-surfaces/1", items: [{ ...app.items[0], page: "//evil.example/{run}" }] })).toThrow(/template/);
-  });
-  test("ignores an item field it does not know and keeps it out of the committed list (screen protocol: additive only); keeps runs", () => {
-    const r = refreshed(file, app.id, { format: "live-surfaces/1", items: [{ ...app.items[0], runs: "/runs", scenarioId: "internal" }] });
-    expect(r.text).not.toContain("scenarioId");
-    expect(r.text).toContain("\"runs\": \"/runs\"");
-  });
-});
-
 // ---- over HTTP: routes, the viewer token, reports, MCP ------------------------------------------------------------
 
 describe("routes, viewer reports and MCP", () => {
@@ -773,10 +747,7 @@ describe("routes, viewer reports and MCP", () => {
   const post = (path: string, body: unknown) => fetch(origin + "/api/" + path, { method: "POST", headers, body: JSON.stringify(body) });
   const command = async (scene: string, id: string, args: object = {}, expectedVersion?: number) =>
     (await post("scenes/" + scene + "/command", { id, args, expectedVersion })).json() as Promise<any>;
-  const newDemo = async () => {
-    const made = await (await post("projects/command", { id: "workspace.create", args: { name: "Live", template: "demo" } })).json() as any;
-    return made.scene as string;
-  };
+  const newDemo = () => exampleSession(atOrigin(origin), origin);
   beforeAll(() => {
     api = createRoomApi({ dataDir: join(work, "http"), catalog: lib.catalog, apps });
     server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: req => api.fetch(req) });
@@ -854,17 +825,17 @@ describe("routes, viewer reports and MCP", () => {
     } finally { reader.close(); }
   });
 
-  test("on a public server the shared example refuses content edits; a demo scene accepts them", async () => {
+  test("on a public server the example refuses a content edit without its token; a session of it accepts one", async () => {
     const dir = join(work, "public-api");
     const pub = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode: true, apps });
     try {
       const call = async (path: string, body?: unknown) => (await pub.fetch(new Request("https://synergon.example/api/" + path, body === undefined ? {} :
         { method: "POST", headers, body: JSON.stringify(body) }))).json() as Promise<any>;
-      const tree = await call("workspaces/" + DEFAULT_WORKSPACE), example = tree.projects[0].scenes[0].id;
+      const example = pub.examples;
       const refused = await call("scenes/" + example + "/command", { id: "content.show", args: { part: "desk-a", url: "https://player.vimeo.com/video/1" } });
-      expect(refused.error.code).toBe("content_not_here");
+      expect(refused.error.code).toBe("edit_token");
       expect((await call("scenes/" + example + "/content")).mode).toBe("public");
-      const own = (await call("projects/command", { id: "demo.open", args: {} })).scene.id ?? (await call("projects/command", { id: "demo.open", args: {} })).scene;
+      const own = await exampleSession(req => pub.fetch(req), "https://synergon.example");
       const ok = await call("scenes/" + own + "/command", { id: "content.show", args: { part: "desk-a", url: "https://player.vimeo.com/video/1" } });
       expect(ok.ok).toBe(true);
       // Synergon's own origin is never framed.
@@ -890,8 +861,8 @@ describe("the public server's report budget", () => {
       const reader = p.stdout.getReader();
       let text = "";
       while (!text.includes("listening")) { const { value, done } = await reader.read(); if (done) break; text += new TextDecoder().decode(value); }
-      const port = JSON.parse(text.trim().split("\n")[0]).listening, base = "http://127.0.0.1:" + port + "/api/";
-      const tree = await (await fetch(base + "workspaces/" + DEFAULT_WORKSPACE)).json() as any, scene = tree.projects[0].scenes[0].id;
+      const port = Number(/"listening":(\d+)/.exec(text)![1]), base = "http://127.0.0.1:" + port + "/api/";
+      const scene = await exampleSession(atOrigin(base.slice(0, -"/api/".length)), base.slice(0, -"/api/".length));
       const live = new LiveReader(base + "scenes/" + scene + "/live");
       try {
         const token = (await live.waitFor(e => e.event === "viewer")).data.viewer;
@@ -913,13 +884,13 @@ describe("the public server's report budget", () => {
 describe("simulation.start and simulation.stop", () => {
   // a second app with camera views, and the layout: the desk and the wall for the fixture app, the curved monitor for the cameras
   const cams: LiveApp = { id: "cams", label: "Cams", origin: "https://cams.example.org",
-    items: [{ id: "yard", label: "Yard", page: "/?room={run}&view={view}&embed=1", views: ["wall", "cam-1", "cam-2"].map(id => ({ id, label: id })) }] };
+    items: [{ id: "yard", label: "Yard", page: "/?room={session}&view={view}&embed=1", views: ["wall", "cam-1", "cam-2"].map(id => ({ id, label: id })) }] };
   const two: LiveApp = { ...app, items: [...app.items, { id: "process-two", label: "Process two", page: app.items[0]!.page, views: ["dashboard", "map"].map(id => ({ id, label: id })) }] };
   const fixture = (part: string, screen: string, view: string) => ({ part, screen, app: app.id, item: "process-one", view });
   const layout: LiveApps = { ...apps, apps: [two, cams], demo: [fixture("desk-a", "S_big_screen_L", "map"), fixture("desk-a", "S_big_screen_R", "dashboard"),
     fixture("desk-a", "S_small_screen_1", "unit-1"), fixture("wall-display", "S_screen", "map"),
     { part: "station-a", screen: "S_mon_screen", app: "cams", view: "cam-1" }] };
-  const ctx = (o: Partial<ContentCtx> = {}): ContentCtx => ({ content: { apps: layout, mode: "local", self: LOCAL_SELF }, seen: new Map(), publicExample: false, ...o });
+  const ctx = (o: Partial<ContentCtx> = {}): ContentCtx => ({ content: { apps: layout, mode: "local", self: LOCAL_SELF }, seen: new Map(), ...o });
   const shows = (d: ReturnType<typeof demo>) => Object.fromEntries(Object.entries(d.content?.shows ?? {}).flatMap(([i, s]) => Object.entries(s).map(([k, v]) => [i + "/" + k, v.source + ":" + (v.view ?? "")])));
 
   test("a furnished scene starts with built-in pictures", () => {
@@ -937,8 +908,8 @@ describe("simulation.start and simulation.stop", () => {
     // the views left (unit-2, procedures-1, grid) go to free screens once each
     const rest = Object.values(s).filter(v => !["process-one:map", "process-one:dashboard", "process-one:unit-1"].includes(v));
     expect(rest.sort()).toEqual(["process-one:grid", "process-one:procedures-1", "process-one:unit-2"]);
-    expect(r.name).toMatch(/^[a-z2-7]{26}$/);
-    expect(r.run).toBe("scene-ext-" + r.name);
+    expect(r.session).toMatch(LIVE_PATTERNS.session);
+    expect(r.run).toBe(r.session);
     expect(r).toMatchObject({ source: "process-one", cleared: [] });
     expect(d.record.history.length).toBe(1);
     d.run("undo");
@@ -960,12 +931,12 @@ describe("simulation.start and simulation.stop", () => {
     expect(r.cleared.length).toBe(Object.values(before).filter(v => v.startsWith("process-one")).length - 3);
     expect(Object.keys(d.content!.sources).sort()).toEqual(["page", "process-two", "yard"]);
   });
-  test("join: the source names the run; content.list gives its code; restart makes a run of this scene again", () => {
-    const d = demo(ctx()), code = "abcdefghijklmnopqrstuvwxyz";
+  test("join: the source names the app's session; content.list gives it; restart makes a session of this scene's own again", () => {
+    const d = demo(ctx()), code = leitbildSession("another room", "abcdefghij");
     const r = d.run("simulation.start", { app: "cams", item: "yard", join: code });
-    expect(r).toMatchObject({ name: code, run: code });
-    expect(d.content!.sources.yard).toMatchObject({ run: { name: code } });
-    expect(d.run("content.list").sources).toContainEqual(expect.objectContaining({ id: "yard", name: code }));
+    expect(r).toMatchObject({ session: code, run: code });
+    expect(d.content!.sources.yard).toMatchObject({ run: { session: code } });
+    expect(d.run("content.list").sources).toContainEqual(expect.objectContaining({ id: "yard", session: code }));
     expect(d.refused("simulation.start", { app: "cams", item: "yard", join: "short" }).code).toBe("invalid_args");
     expect(d.refused("simulation.start", { app: "cams", item: "nothing" }).code).toBe("unknown_item");
     expect(d.refused("simulation.start", { app: "nothing", item: "yard" }).code).toBe("unknown_app");
@@ -985,39 +956,31 @@ describe("simulation.start and simulation.stop", () => {
     expect(d.content).toBeUndefined();
     expect(d.refused("simulation.stop").code).toBe("nothing_to_stop");
   });
-  test("refused in the shared example on the public site; content.list says so", () => {
-    const d = demo(ctx({ publicExample: true }));
-    expect(d.refused("simulation.start", { app: "cams", item: "yard" }).code).toBe("content_not_here");
-    expect(d.run("content.list").editable).toBe(false);
-    expect(demo(ctx()).run("content.list").editable).toBe(true);
-  });
-  test("validateContent takes a joined run's name, and refuses a bad one", () => {
+  test("validateContent takes a joined session, and refuses a bad one", () => {
     const c = (run: unknown) => ({ sources: { s: { kind: "app", app: "cams", item: "yard", label: "Yard", run } }, shows: {} });
-    expect(validateContent(c({ name: "abcdefghijklmnopqrstuvwxyz" }), ctx().content).sources.s).toMatchObject({ run: { name: "abcdefghijklmnopqrstuvwxyz" } });
-    expect(() => validateContent(c({ name: "ABC" }), ctx().content)).toThrow(/run.name/);
-    expect(() => validateContent(c({ name: "abcdefghijklmnopqrstuvwxyz", key: "abcdefghij" }), ctx().content)).toThrow(/unknown field key/);
+    const s = leitbildSession("another room", "abcdefghij");
+    expect(validateContent(c({ session: s }), ctx().content).sources.s).toMatchObject({ run: { session: s } });
+    expect(() => validateContent(c({ session: "abcdefghijklmnopqrstuvwxyz" }), ctx().content)).toThrow(/run.session/);
+    expect(() => validateContent(c({ session: s, key: "abcdefghij" }), ctx().content)).toThrow(/unknown field key/);
   });
-  test("the committed settings: every Leitbild item with its runs list, Fieldwork an app of 31 views and no longer a public site; the layout names views the apps offer", () => {
+  test("the committed settings: every Leitbild item a scene of World by its id, with the page of a session; Fieldwork an app of 31 views and no longer a public site; the layout names views the apps offer", () => {
     const committed = loadLiveApps({ public: true });
     const leitbild = committed.apps.find(a => a.id === "leitbild")!, fieldwork = committed.apps.find(a => a.id === "fieldwork")!;
-    expect(leitbild.items[0]!.id).toBe("offsite-power");
+    expect(leitbild.items[0]!.id).toBe("halden-offsite-power-restoration");
     expect(leitbild.items.length).toBe(7);
-    expect(leitbild.items.every(i => i.runs === "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes")).toBe(true);
-    expect(fieldwork).toMatchObject({ origin: "https://fieldwork.mightwork.ai", list: "/live-surfaces.json" });
+    expect(leitbild.items.every(i => i.page === "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark")).toBe(true);
+    expect(committed.apps.every(a => !("list" in a) && a.items.every(i => !("runs" in i)))).toBe(true);
+    expect(fieldwork).toMatchObject({ origin: "https://fieldwork.mightwork.ai" });
     expect(fieldwork.items.map(i => [i.id, i.views.length])).toEqual([["quarry-yard", 31]]);
     expect(committed.publicSites).not.toContain(fieldwork.origin);
     for (const e of committed.demo!) expect(committed.apps.find(a => a.id === e.app)?.items.find(i => i.id === e.item)?.views.some(v => v.id === e.view)).toBe(true);
     expect(committed.demo!.filter(e => e.screen === "S_mon_screen").map(e => [e.part, e.app, e.view])).toEqual([["station-a", "fieldwork", "camera:EX-04"], ["station-b", "fieldwork", "camera:GC-02"]]);
   });
-  test("settings refuse a malformed layout, and a runs path that leaves the app", () => {
+  test("settings refuse a malformed layout", () => {
     const bad = (demo: unknown) => () => checkLiveApps({ format: "live-surfaces/1", apps: [], publicSites: [], demo }, true);
     expect(bad("leitbild")).toThrow(/demo/);
     expect(bad([{ part: "desk-a", screen: "S_x", app: "a" }])).toThrow(/missing view/);
     expect(bad([{ part: "desk-a", screen: "S_x", app: "a", view: "v", url: "https://x.org" }])).toThrow(/unknown field url/);
     expect(bad([{ part: "desk-a", screen: "S_x", app: "a", view: 3 }])).toThrow(/non-empty string/);
-    const runs = (path: string) => () => checkLiveApps({ format: "live-surfaces/1", apps: [{ ...app, items: [{ ...app.items[0]!, runs: path }] }], publicSites: [] }, true);
-    expect(runs("//evil.example/runs")).toThrow(/runs/);
-    expect(runs("https://evil.example/runs")).toThrow(/runs/);
-    expect(runs("/api/runs")).not.toThrow();
   });
 });

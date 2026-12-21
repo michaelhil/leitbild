@@ -1,4 +1,5 @@
 // The contract probe of `bun run live-apps check`: the framing rule, and the probe against stand-in answers (no network).
+import { appPage } from "../shared/room-content.ts";
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { FILE, framing, probe } from "./live-apps.ts";
@@ -27,23 +28,24 @@ describe("framing: may this site frame the page?", () => {
   });
 });
 
-describe("probe: the list and the framing header of each app", () => {
-  const answers = (items: unknown, pageHeaders: Record<string, string>) => async (url: string) =>
-    url === new URL(app.list!, app.origin).href ? Response.json({ format: "live-surfaces/1", label: "x", items })
-      : new Response("<html>", { headers: pageHeaders });
-  test("passes when the list is the committed one and the page names the site", async () => {
-    const lines = await probe(settings, SITE, answers(app.items, { "content-security-policy": "frame-ancestors 'self' " + SITE }));
+describe("probe: the framing header of each app", () => {
+  const answers = (pageHeaders: Record<string, string>) => async () => new Response("<html>", { headers: pageHeaders });
+  test("passes when the page names the site", async () => {
+    const lines = await probe(settings, SITE, answers({ "content-security-policy": "frame-ancestors 'self' " + SITE }));
     expect(lines.filter(l => !l.ok)).toEqual([]);
-    expect(lines.length).toBe(2);
+    expect(lines.length).toBe(1);
   });
-  test("fails on a changed list (a view or the runs path) and an app page that does not name the site", async () => {
-    const changed = [{ ...app.items[0]!, runs: "/elsewhere", views: app.items[0]!.views.slice(1) }];
-    const lines = await probe(settings, SITE, answers(changed, {}));
-    expect(lines[0]).toMatchObject({ ok: false }); expect(lines[0]!.detail).toMatch(/runs: .*elsewhere.*difference\(s\).*refresh|difference\(s\).*runs.*refresh/);
-    expect(lines[1]).toMatchObject({ ok: false }); expect(lines[1]!.detail).toMatch(/no frame-ancestors/);
+  test("fails on an app page that does not name the site", async () => {
+    const lines = await probe(settings, SITE, answers({}));
+    expect(lines[0]).toMatchObject({ ok: false }); expect(lines[0]!.detail).toMatch(/no frame-ancestors/);
   });
   test("a site that is down is a failed line, not a crash", async () => {
     const lines = await probe(settings, SITE, async () => { throw new Error("connection refused"); });
     expect(lines.every(l => !l.ok && l.detail === "connection refused")).toBe(true);
+  });
+  test("an item's page fills the session, the scene id and the view", () => {
+    const item = app.items[0]!, s = "scene-00000000-0000-4000-8000-000000000000";
+    const page = appPage(app, item, item.views[0]!.id, s);
+    expect(page.ok && page.href).toBe(app.origin + item.page.replace("{session}", s).replace("{scene}", item.id).replace("{view}", item.views[0]!.id));
   });
 });

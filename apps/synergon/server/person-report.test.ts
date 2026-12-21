@@ -9,6 +9,7 @@ import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+import { exampleSession } from "./test-scenes.ts";
 
 let dir = "", catalog: RoomCatalog;
 beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), "person-report-")); catalog = (await loadRoomLibrary(join(dir, "build"))).catalog; }, 120_000);
@@ -158,7 +159,7 @@ describe("in a chair, standing, and who is named", () => {
     const data = join(dir, "api"), api = createRoomApi({ dataDir: data, catalog }), base = "http://localhost", send = (path: string, body: unknown) =>
       api.fetch(new Request(base + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1" }, body: JSON.stringify(body) })).then(r => r.json()) as Promise<any>;
     try {
-      const { scene } = await send("/api/projects/command", { id: "demo.open", args: {} }), path = "/api/scenes/" + scene;
+      const scene = await exampleSession(req => api.fetch(req)), path = "/api/scenes/" + scene;
       const http = await send(path + "/command", { id: "person.report", args: { person: "operator-a", numbers: true } });
       expect([http.ok, http.recorded]).toEqual([true, null]);
       expect(http.result.people[0].numbers.reach.left_grip.share_of_arm).toBeGreaterThan(0.5);
@@ -175,7 +176,7 @@ describe("in a chair, standing, and who is named", () => {
       for (const publicMode of [true, false]) {
         const api = createRoomApi({ dataDir: join(dir, "allowance-" + publicMode), catalog, publicMode, visitorOf: r => r.headers.get("x-who") ?? undefined });
         const send = (path: string, body: unknown, who = "a") => api.fetch(new Request("http://localhost" + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1", "x-who": who }, body: JSON.stringify(body) })).then(r => r.json()) as Promise<any>;
-        const { scene } = await send("/api/projects/command", { id: "demo.open", args: {} }), ask = async (args: object, who?: string) => (await send("/api/scenes/" + scene + "/command", { id: "person.report", args }, who)).error?.code ?? "ok";
+        const scene = await exampleSession(req => api.fetch(req)), ask = async (args: object, who?: string) => (await send("/api/scenes/" + scene + "/command", { id: "person.report", args }, who)).error?.code ?? "ok";
         expect(await ask({})).toBe("ok");                                                                                  // seven people
         expect([await ask({ person: ["operator-a", "operator-b"] }), await ask({ person: "operator-a" }), await ask({}, "b")]).toEqual(["ok", publicMode ? "rate_limited" : "ok", "ok"]);
         api.close();

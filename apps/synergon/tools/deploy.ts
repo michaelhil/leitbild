@@ -33,8 +33,7 @@
 //       <publicUrl>server/server.js does not answer 200 (the server's code is in the release but never served); and for
 //       a release with a server (version.json has a `server` entry) <publicUrl>api/health reports the deployed revision
 //       within 20 s, polled every second (any 404 or other answer after 20 s fails and switches back), then, read only,
-//       the scene API: the health's format, GET api/workspaces (the shared workspace), its tree with a scene, that
-//       scene's meta, api/catalog (the editions pinned in version.json), api/commands, llms.txt and the homepage's
+//       the scene API: the health's format and its example, that scene's record (answered to any origin) and meta, api/catalog (the editions pinned in version.json), api/commands, llms.txt and the homepage's
 //       release-entry (sceneChecks; a release from before the scene API, returned to, is checked by its health). Before the
 //       switch, a release with a server first asks <publicUrl>api/health: a 404 means the web server has no route for
 //       the API, hence no 404 rule for server/ either, and the deploy stops before the upload (run setup-server.sh
@@ -199,13 +198,10 @@ export async function verifySite(cfg: Config, expect: { version: any; glb: { pat
   });
   await html("viewer page", u);
   // live screen content: a release limits what its frames may load with the meta tag made from server/live-apps.json, on the homepage and on a scene's page alike, and with no other policy
-  await attempt("frame-src meta tag of server/live-apps.json (homepage and workspaces/<id>)", u, true, async () => {
-    for (const p of ["", "workspaces/deploy-check"]) {
-      const r = await get(u + p + bust), body = await r.text();
-      if (p && r.status !== 200) continue;   // a scene's page that is not the viewer page has its own (warning) check below
-      if (body.split("Content-Security-Policy").length !== 2 || !body.includes(frameSrcMeta())) return `${u + p} does not carry exactly ${frameSrcMeta()}`;
-    }
-    return true;
+  // (a scene's page is the homepage's file: /?scene=<S>)
+  await attempt("frame-src meta tag of server/live-apps.json (the homepage, which is every scene's page)", u, true, async () => {
+    const body = await (await get(u + bust)).text();
+    return body.split("Content-Security-Policy").length !== 2 || !body.includes(frameSrcMeta()) ? `${u} does not carry exactly ${frameSrcMeta()}` : true;
   });
   await attempt("version.json is the expected one", u + "version.json" + bust, true, async () => {
     const r = await get(u + "version.json" + bust);
@@ -250,11 +246,6 @@ export async function verifySite(cfg: Config, expect: { version: any; glb: { pat
       return r.status >= 301 && r.status <= 308 && new URL(to, base).href === u ? true : `HTTP ${r.status}${to ? ` to ${to}` : ""}`;
     });
   }
-  // a scene's address is a page of the viewer (the web server hands out index.html for workspaces/*)
-  await attempt("workspaces/<scene id> gives the viewer page", u + "workspaces/deploy-check", false, async () => {
-    const r = await get(u + "workspaces/deploy-check"), type = r.headers.get("content-type") ?? "", body = await r.text();
-    return r.status === 200 && type.includes("text/html") && /<html/i.test(body) ? true : `HTTP ${r.status}${type ? `, ${type}` : ""}`;
-  });
   await attempt("wiki without the trailing slash redirects to wiki/", u + "wiki", false, async () => {
     const r = await get(u + "wiki", { redirect: "manual" }), to = r.headers.get("location") ?? "";
     return r.status >= 301 && r.status <= 308 && new URL(to, u + "wiki").href === u + "wiki/" ? true : `HTTP ${r.status}${to ? ` to ${to} (resolves to ${new URL(to, u + "wiki").href})` : ""}`;
@@ -313,14 +304,14 @@ export const ROOM_FORMAT = SCENE;
  *  stored scene and named version once, 20 ms apart (LIMITS.selfCheckPauseMs): 112 scenes take about 3 s, so this ceiling is
  *  for some 20 000 of them. */
 export const SELF_CHECK_MS = 600_000;
-/** What a server's health says of its stored data (server/project-store.ts health and selfCheck, server/room-public-library.ts):
- *  every count of what it could not read (`store.skipped`), what its own look at every stored scene and named version found
+/** What a server's health says of its stored data (server/scene-store.ts health and selfCheck, server/room-public-library.ts):
+ *  every count of what it could not read (`store.skipped`), what its own look at every stored scene and session found
  *  (`store.selfCheck`: unreadable, losing something to this release) and the stored releases it skipped. Each count must be 0
  *  (or false, where the public site says yes or no).
  *  `all` (the release being deployed): every count must be there too, one missing is wrong. Otherwise (the release switched back to after a failed deploy) a count it does not report is named and does not
  *  fail: a release made before the count was there cannot report it. `done`: the look at every scene is over. */
-/** The kinds of file the store counts when it cannot read one (server/project-store.ts health `skipped`). */
-const SKIPPED_KINDS = ["projects", "scenes", "workspaces"];
+/** The kinds of file the store counts when it cannot read one (server/scene-store.ts health `skipped`). */
+const SKIPPED_KINDS = ["scenes"];
 export function storedData(h: any, all = false): { done: boolean; wrong: string[]; unreported: string[] } {
   const c = h?.store?.selfCheck, skipped = h?.store?.skipped, wrong: string[] = [], unreported: string[] = [];
   const counts: [string, unknown][] = [
@@ -348,8 +339,8 @@ async function judgeStored(u: string, ms: number, ready: (h: any) => boolean, wh
     if (Date.now() - t >= ms) return `${what} was not done after ${Math.round(ms / 1000)} s`;
   }
 }
-/** The public scene API, read only: health format, the stored data as this release reads it, the shared workspace and one of its
- *  scenes, the installed editions, the command catalogue, the agent guide and the homepage. Every check is required. */
+/** The public scene API, read only: health format, the stored data as this release reads it, the example and its record, the
+ *  installed editions, the command catalogue, the agent guide and the homepage. Every check is required. */
 async function sceneChecks(u: string, server: { format: string; releases: { id: string; digest: string }[]; commands?: string[] }, all: boolean, selfCheckMs = SELF_CHECK_MS): Promise<Check[]> {
   const out: Check[] = [];
   const read = async (url: string) => {
@@ -366,26 +357,22 @@ async function sceneChecks(u: string, server: { format: string; releases: { id: 
     const h = await read(u + "api/health");
     return h.format === server.format ? true : `reports format ${h.format}`;
   });
-  // the server's own look at every stored scene and version (server/project-store.ts selfCheck), what it could not read, and the
+  // the server's own look at every stored scene and session (server/scene-store.ts selfCheck), what it could not read, and the
   // release store (component library step 4): every count it reports 0 (storedData)
   await check("server: every stored scene opens and can be edited, every stored release verifies", u + "api/health", () => judgeStored(u, selfCheckMs, h => storedData(h).done, "the stored data's check", h => storedData(h, all)));
-  let ws = "", scene = "";
-  const listed = await check("server: api/workspaces lists the shared workspace", u + "api/workspaces", async () => {
-    const body = await read(u + "api/workspaces");
-    if (!Array.isArray(body?.workspaces)) return "HTTP 200 but not a list of workspaces";
-    if (body.workspaces.length !== 1 || typeof body.workspaces[0]?.id !== "string") return `expected the shared workspace alone, got ${body.workspaces.length} workspace(s)`;
-    ws = body.workspaces[0].id;
-    return true;
+  // the example every visitor's session is made from; its record answers to any origin (the contract's Read). A release from
+  // before scene links (switched back to) has none: said, not failed.
+  let scene = "";
+  const named = await check("server: api/health names the example, whose record answers to any origin", u + "api/health", async () => {
+    scene = (await read(u + "api/health")).examples ?? "";
+    if (!scene) return all ? "the health names no example (the server makes one at its first start)" : { note: "a release before scene links: no example" };
+    const r = await get(u + "api/scenes/" + encodeURIComponent(scene)), record: any = r.status === 200 ? await r.json().catch(() => null) : (await r.arrayBuffer(), null);
+    if (record?.arranged?.id !== scene) return `api/scenes/<example> answered HTTP ${r.status} without the example's record`;
+    return r.headers.get("access-control-allow-origin") === "*" ? true : "the record is not answered to any origin (Access-Control-Allow-Origin: *)";
   });
-  if (listed) await check("server: the shared workspace's tree has a scene", u + "api/workspaces/" + ws, async () => {
-    const tree = await read(u + "api/workspaces/" + encodeURIComponent(ws));
-    if (tree?.id !== ws || !Array.isArray(tree?.projects)) return "not the tree of the shared workspace";
-    scene = tree.projects.flatMap((p: any) => Array.isArray(p?.scenes) ? p.scenes : [])[0]?.id ?? "";
-    return scene ? true : "the shared workspace holds no scene (the server makes one at its first start)";
-  });
-  if (scene) await check("server: scene metadata names its workspace", u + "api/scenes/" + scene + "/meta", async () => {
+  if (named && scene) await check("server: the example's metadata", u + "api/scenes/" + scene + "/meta", async () => {
     const meta = await read(u + "api/scenes/" + encodeURIComponent(scene) + "/meta");
-    return meta?.id === scene && meta?.workspace?.id === ws && typeof meta?.project?.id === "string" ? true : "metadata does not match the scene";
+    return meta?.id === scene && typeof meta?.version === "number" ? true : "metadata does not match the scene";
   });
   await check("server: installed public room editions", u + "api/catalog", async () => {
     const { releases } = await read(u + "api/catalog");
@@ -422,16 +409,16 @@ const failedRequired = (checks: Check[]) => checks.filter((c) => !c.ok && c.requ
 function printPlannedChecks(cfg: Config, glbPath: string, pages: string[], source: string, server: { revision: string } | null) {
   const u = cfg.publicUrl;
   for (const [what, url] of [["200, HTML", u], [`equals ${source}`, u + "version.json"], [`size and SHA-256 given in ${source}`, u + glbPath], ["200, HTML", u + "wiki/"], ...pages.map((p) => ["200, HTML", u + "wiki/" + p]), ["anything but 200 (the server's code is never served)", u + "server/server.js"], ["anything but 200 (also without the file name)", u + "server/"], ["anything but 200 (also without the slash)", u + "server"]]) say(`  would check: GET ${url}  → ${what}`);
-  say(`  would check: GET ${u} and ${u}workspaces/deploy-check  → exactly the meta tag ${frameSrcMeta()} `);
+  say(`  would check: GET ${u}  → exactly the meta tag ${frameSrcMeta()} `);
   if (server) say(`  would check: GET ${u}api/health  → revision ${server.revision} within 20 s, asked every second (404 at once, or 502 or another revision after 20 s: a failure)`);
   if (server) {
-    for (const [what, url] of [[`format ${ROOM_FORMAT}`, u + "api/health"], ["the shared workspace alone", u + "api/workspaces"], ["its projects, at least one scene", u + "api/workspaces/<shared id>"],
-      ["the scene's workspace and project", u + "api/scenes/<scene id>/meta"], [`the editions pinned in ${source}, files under /api/library/`, u + "api/catalog"],
+    for (const [what, url] of [[`format ${ROOM_FORMAT} and an example`, u + "api/health"], ["the example's record, Access-Control-Allow-Origin: *", u + "api/scenes/<example>"],
+      ["the example's metadata", u + "api/scenes/<example>/meta"], [`the editions pinned in ${source}, files under /api/library/`, u + "api/catalog"],
       [`exactly the command ids of ${source}'s server.commands (a release without them: instances.move and assessment.run), no project.* command`, u + "api/commands"], ["describes /api/scenes/", u + "llms.txt"], ["loads /release-entry.js?v=<tag>", u], ["200 with the criteria", u + "standards/workstation-screening.md"]])
       say(`  would check: GET ${url}  → ${what} (read only)`);
   }
   else say(`  (no api/health check: ${source} has no server entry)`);
-  for (const [what, url] of [...(new URL(u).pathname !== "/" ? [["redirect to " + u + " (warning only)", u.replace(/\/$/, "")]] : []), ["the viewer page, 200 HTML (warning only)", u + "workspaces/deploy-check"], ["redirect to wiki/ (warning only)", u + "wiki"], ["X-Robots-Tag noindex (warning only)", u]]) say(`  would check: GET ${url}  → ${what}`);
+  for (const [what, url] of [...(new URL(u).pathname !== "/" ? [["redirect to " + u + " (warning only)", u.replace(/\/$/, "")]] : []), ["redirect to wiki/ (warning only)", u + "wiki"], ["X-Robots-Tag noindex (warning only)", u]]) say(`  would check: GET ${url}  → ${what}`);
 }
 
 // ------------------------------------------------------------------------------------------------ the way back of a failed deploy

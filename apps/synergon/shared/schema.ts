@@ -1,4 +1,4 @@
-// A small validator for the argument schemas of the commands (shared/room-commands.ts, shared/project-commands.ts). It covers
+// A small validator for the argument schemas of the commands (shared/room-commands.ts). It covers
 // only the subset the commands use: object (with required keys and no others), map (string → value),
 // number and integer (with range), string (with enum or pattern), boolean, array, and a choice
 // between alternatives. The schemas are written in JSON Schema spelling (a map is an object whose

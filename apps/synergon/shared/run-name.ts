@@ -1,6 +1,7 @@
-// The run name of an app source (§3.2): worked out from the live scene id and the source's random key, so nothing
-// secret is stored and a block copied into another scene never joins the first scene's runs. Synchronous and pure JS
-// on purpose: crypto.subtle is asynchronous and absent on plain-HTTP LAN pages. Identical in server and viewer.
+// The session an app source's screens show (the Leitbild wiki's world/scenes-and-sessions.md, "Screens on another site"):
+// worked out from the scene's or session's own id and the source's random key, so nothing secret is stored, everyone in one
+// session sees one session of the app, and a copied room never joins the first room's sessions. Synchronous and pure JS on
+// purpose: crypto.subtle is asynchronous and absent on plain-HTTP LAN pages. Identical in server and viewer.
 import { LIVE, LIVE_PATTERNS } from "./room-content.ts";
 
 const K = new Uint32Array([
@@ -59,9 +60,27 @@ export function base32(bytes: Uint8Array): string {
   return out;
 }
 
-/** base32(sha256(utf8("live-surfaces/1\n" + sceneId + "\n" + key))).slice(0, 26). sceneId is the live scene id. */
+/** The app's session of a source: "scene-" and a lower-case v4 uuid from sha256(utf8("scene-links/1\n" + sceneId + "\n" +
+ *  key)), its first 16 bytes with the version (4) and variant (10) bits set. sceneId is the scene's or session's own id. */
+export function leitbildSession(sceneId: string, key: string): string {
+  const b = sha256(new TextEncoder().encode("scene-links/1\n" + sceneId + "\n" + key)).slice(0, 16);
+  b[6] = (b[6]! & 0x0f) | 0x40; b[8] = (b[8]! & 0x3f) | 0x80;
+  const hex = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  return "scene-" + hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
+/** The app session an app source's screens show (`AppSource.run`): worked out from the scene's own id and its key, or the
+ *  session it joined (one a person gave it); null when the stored run is neither. */
+export function sourceSession(sceneId: string, run: unknown): string | null {
+  if (!run || typeof run !== "object") return null;
+  const r = run as { key?: unknown; session?: unknown };
+  if (typeof r.session === "string") return LIVE_PATTERNS.session.test(r.session) ? r.session : null;
+  return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? leitbildSession(sceneId, r.key) : null;
+}
+
+/** The 26-letter run name of the releases before scene links, left for the page's join code until it goes (then the
+ *  integrator deletes this and sourceRunName). */
 export function runName(sceneId: string, key: string): string {
-  return base32(sha256(new TextEncoder().encode("live-surfaces/1\n" + sceneId + "\n" + key))).slice(0, LIVE.nameLength);
+  return base32(sha256(new TextEncoder().encode("live-surfaces/1\n" + sceneId + "\n" + key))).slice(0, 26);
 }
 
 /** A fresh run key: 10 base32 characters from crypto.getRandomValues (each byte's low 5 bits, so uniform). */
@@ -72,11 +91,10 @@ export function newKey(): string {
   return out;
 }
 
-/** The run name of an app source's run (`AppSource.run`): worked out from the live scene id and its key, or the name it
- *  joined (another scene's run, or one the app lists); null when the stored run is neither. */
+/** The run name of the releases before scene links (runName), left for the page's join code until it goes. */
 export function sourceRunName(sceneId: string, run: unknown): string | null {
   if (!run || typeof run !== "object") return null;
   const r = run as { key?: unknown; name?: unknown };
-  if (typeof r.name === "string") return LIVE_PATTERNS.name.test(r.name) ? r.name : null;
+  if (typeof r.name === "string") return /^[a-z2-7]{26}$/.test(r.name) ? r.name : null;
   return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? runName(sceneId, r.key) : null;
 }

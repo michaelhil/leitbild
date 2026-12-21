@@ -27,6 +27,7 @@ import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, roomCommand, RoomError } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
+import { exampleSession } from "./test-scenes.ts";
 
 const GOLDEN = join(import.meta.dir, "fixtures", "viewing-check-demo.txt");
 const VERT = "nureg0700r4.11.3.1.2-1", HORIZ = "nureg0700r4.11.3.1.2-2", DIST = "nureg0700r4.11.3.1.2-3", WALL_DIST = "nureg0700r4.12.1.1.3.1-2", WALL_ANGLE = "nureg0700r4.12.1.1.3.1-3";
@@ -450,8 +451,7 @@ test("the allowance counts what has to be solved: other checks or another varian
       const api = createRoomApi({ dataDir: join(dir, String(known)), catalog, publicMode: true, example: "small", ...(known ? { visitorOf: (req: Request) => req.headers.get("x-test-visitor") ?? undefined } : {}) });
       const origin = "http://127.0.0.1:4173", post = async (path: string, body: unknown, who = "a") =>
         (await api.fetch(new Request(origin + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", "x-test-visitor": who }, body: JSON.stringify(body) }))).json() as Promise<any>;
-      const list = await (await api.fetch(new Request(origin + "/api/workspaces"))).json() as any, tree = await (await api.fetch(new Request(origin + "/api/workspaces/" + list.workspaces[0].id))).json() as any;
-      const command = "/api/scenes/" + tree.projects[0].scenes[0].id + "/command", answers: boolean[] = [];
+      const command = "/api/scenes/" + await exampleSession(req => api.fetch(req), origin) + "/command", answers: boolean[] = [];
       for (let n = 0; n <= own; n++) {
         expect((await post(command, { id: "parts.move", args: { part: "display-a", x: 2 + n * 0.01 } })).ok).toBe(true);
         const reply = await post(command, { id: "assessment.check" });
@@ -622,7 +622,7 @@ test("through the scene API: answered on both installations, never an edit, noth
       const origin = "http://127.0.0.1:4173", headers = { "content-type": "application/json", "x-synergon": "1" };
       const get = async (path: string) => (await api.fetch(new Request(origin + path))).json() as Promise<any>;
       const post = async (path: string, body: unknown) => (await api.fetch(new Request(origin + path, { method: "POST", headers, body: JSON.stringify(body) }))).json() as Promise<any>;
-      const tree = await get("/api/workspaces/" + (await get("/api/workspaces")).workspaces[0].id), id = tree.projects[0].scenes[0].id as string;
+      const id = await exampleSession(req => api.fetch(req), origin);
       expect((await get("/api/commands")).commands.map((c: { id: string }) => c.id)).toContain("assessment.check");
       const before = files(dir), state = await get("/api/scenes/" + id + "/state");
       const reply = await post("/api/scenes/" + id + "/command", { id: "assessment.check", args: { viewer: "station-b", target: "station-b/S_mon_screen" } });

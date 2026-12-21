@@ -3,7 +3,7 @@
 // guide, immutable library editions, the rig's model (checked by the deploy), the wiki and the public screening
 // source. server/server.js is the public scene API (server/room-public.ts). Caddy refuses the server/ tree. The
 // local proxy below mirrors these routes. Unless --no-verify is given, exercise the installed bundle in Chromium
-// and test release replacement with disposable scene data. Private project stores are outside this build.
+// and test release replacement with disposable scene data. Stored scenes are outside this build.
 // version.json's server block names the scene commands the release serves (`commands`, read by the deploy's checks of a
 // release, and of the release a failed deploy goes back to).
 // The asset renderer (viewer/index.html, tools/serve.ts) is a tool and not in the release.
@@ -22,12 +22,12 @@ import { mainCheckout } from "./source.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
 import { SCENE } from "@shared/components/scene";
-import { STORE } from "../server/project-store.ts";
+import { STORE } from "../server/scene-store.ts";
 
 const TYPES: Record<string, string> = { ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif", ".webp": "image/webp", ".wasm": "application/wasm", ".ktx2": "image/ktx2", ".bin": "application/octet-stream" };
 
 /** Static file server for `dir` under the path `base`, behaving like the production web server (deploy/synergon.caddy): index.html for a folder, a
- *  redirect when the folder's slash is missing, 404 otherwise; the viewer page (index.html) for `<base>workspaces/*`; 404 for the server's folder `server/`; and, given `api` (the origin of a running Synergon
+ *  redirect when the folder's slash is missing, 404 otherwise; 404 for the server's folder `server/`; and, given `api` (the origin of a running Synergon
  *  server), `<base>api/*` forwarded to it as `/api/*`, the answer streamed as it arrives. Every answer is logged; requests carrying the header
  *  `x-synergon-probe` (deliberate checks) are marked as probes. */
 export function serveFolder(dir: string, base = "/", opts: { api?: string; idleTimeout?: number } = {}) {
@@ -60,7 +60,7 @@ export function serveFolder(dir: string, base = "/", opts: { api?: string; idleT
     }
     // the maps lie beside the releases (Caddy: /maps/): the small edition stands in for any
     if (path.startsWith("/maps/norway-") && path.endsWith("/edition.json")) return answer(200, Bun.file(join(ROOT, "worlds", "norway", "fixtures", "edition.json")));
-    let file = normalize(join(dir, rest.startsWith("workspaces/") ? "index.html" : path.slice(base.length)));   // a workspace's address is a page of the viewer
+    let file = normalize(join(dir, path.slice(base.length)));
     if (file !== dir && !file.startsWith(dir + sep)) return answer(404, "not found");
     if (existsSync(file) && statSync(file).isDirectory()) {
       if (!path.endsWith("/")) return answer(301, null, { location: path + "/" });
@@ -219,8 +219,8 @@ if (import.meta.main) {
     const { server, log, origin, base } = serveFolder(out, "/", { api: api?.origin, idleTimeout });
     const errors: string[] = [];
     let sceneId = "", seated = false, homeSummary = "homepage not checked";
-    // the server, through the proxy as the browser reaches it: health, the shared workspace and its tree, a scene's
-    // live channel, writes on a throwaway workspace, and its own code not served
+    // the server, through the proxy as the browser reaches it: health, the example and its record, a scene's
+    // live channel, writes in a throwaway scene and session, and its own code not served
     if (api) {
       try { await verifyDisposableRoom(origin, version.server!); } catch (e: any) { errors.push(`server: ${e.message}`); }
       try {
@@ -233,12 +233,10 @@ if (import.meta.main) {
         else if (health.data !== STORE) errors.push(`server: health reports the data folder ${health.data}, expected ${STORE}`);
         const commands: any = await (await fetch(`${origin}${base}api/commands`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null);
         if (JSON.stringify((commands?.commands ?? []).map((c: any) => c.id).sort()) !== JSON.stringify([...version.server!.commands].sort())) errors.push("server: api/commands differs from version.json's server.commands");
-        const wsList: any = await (await fetch(`${origin}${base}api/workspaces`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null);
-        const shared = wsList?.workspaces?.[0];
-        if (wsList?.workspaces?.length !== 1 || !shared?.id) errors.push(`server: ${base}api/workspaces should list the shared workspace alone, it lists ${JSON.stringify(wsList?.workspaces ?? null)}`);
-        const tree: any = shared?.id ? await (await fetch(`${origin}${base}api/workspaces/${shared.id}`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null) : null;
-        sceneId = tree?.projects?.flatMap((p: any) => p.scenes ?? [])[0]?.id ?? "";
-        if (!sceneId) errors.push(`server: the shared workspace's tree has no scene on a fresh data folder (${JSON.stringify(tree).slice(0, 200)})`);
+        // the example a fresh data folder makes, and that the scene record answers to anyone (the contract's Read)
+        sceneId = typeof health?.examples === "string" ? health.examples : "";
+        const example: any = sceneId ? await (await fetch(`${origin}${base}api/scenes/${sceneId}`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null) : null;
+        if (example?.arranged?.id !== sceneId || !sceneId) errors.push(`server: health names no example, or ${base}api/scenes/<example> does not answer its record (${JSON.stringify(example).slice(0, 200)})`);
         const live = await fetch(`${origin}${base}api/scenes/${sceneId}/live`, { signal: AbortSignal.timeout(10000) });
         const type = live.headers.get("content-type") ?? "", ev = live.ok && type.includes("text/event-stream") ? await waitEvent(live, "snapshot", 5000) : null;
         if (!live.ok || !type.includes("text/event-stream")) errors.push(`server: ${base}api/scenes/<id>/live answered HTTP ${live.status} (${type || "no content-type"}), expected an event stream`);
@@ -248,17 +246,17 @@ if (import.meta.main) {
           const r = await fetch(`${origin}${base}${p}`, { ...probe, redirect: "manual" }), body = await r.text();
           if (r.status !== 404 || body.includes("listening")) errors.push(`server: ${base}${p} answered HTTP ${r.status}; the server's code must never be served`);
         }
-        serverSummary = `server ${health?.revision ?? "?"} (${health?.format ?? "?"}) answered health, listed ${shared?.name ?? "no workspace"} and streamed ${ev?.seen.join(", ") || "nothing"} through ${base}api/; ${base}server/ refused`;
+        serverSummary = `server ${health?.revision ?? "?"} (${health?.format ?? "?"}) answered health, read the example ${example?.arranged?.label ?? "?"} and streamed ${ev?.seen.join(", ") || "nothing"} through ${base}api/; ${base}server/ refused`;
       } catch (e: any) { errors.push(`server: ${e.message}`); }
     }
     const { Browser } = await import("./render.ts");
     const browser = await Browser.launch();
     try {
-      // 1. the homepage: release-entry, the story carousel and the Workspaces menu, the agent guide, no 3D engine,
-      //    and every link on it answers (the proxy serves index.html only under /workspaces/)
+      // 1. the homepage: release-entry, the story carousel, the agent guide, no 3D engine, and every link on it answers
+      //    (the proxy serves index.html for / only, as Caddy does)
       const land = await browser.page(origin + base);
       await land.viewport(1280, 900);
-      await land.waitFor("document.querySelectorAll('#home-story .home-slide').length > 1 && /workspaces/i.test(document.querySelector('header')?.textContent ?? '')", "the homepage's carousel and Workspaces menu");
+      await land.waitFor("document.querySelectorAll('#home-story .home-slide').length > 1", "the homepage's carousel");
       const about = await land.evaluate(`(async () => {
         const guide = document.querySelector('link[rel=help]')?.href;
         const links = [...new Set([...document.querySelectorAll('a[href]')].map(a => a.href).filter(h => h.startsWith(location.origin + '/') && !h.includes('#')))];
@@ -270,13 +268,13 @@ if (import.meta.main) {
       if (about.scripts > 40_000 || about.canvas) errors.push(`homepage: loads ${about.scripts} bytes of script${about.canvas ? " and a canvas" : ""}; it must load without the 3D engine`);
       const dead: string[] = [];
       for (const href of about.links as string[]) { const r = await fetch(href, { headers: { "x-synergon-probe": "1" } }); await r.arrayBuffer(); if (!r.ok) dead.push(`${new URL(href).pathname} (HTTP ${r.status})`); }
-      if (dead.length) errors.push(`homepage: link(s) that do not answer through the proxy (it serves index.html only under /workspaces/, as Caddy does): ${dead.join(", ")}`);
-      homeSummary = `homepage with the carousel, the Workspaces menu and ${about.links.length - dead.length} of ${about.links.length} links answering`;
+      if (dead.length) errors.push(`homepage: link(s) that do not answer through the proxy (it serves index.html for / only, as Caddy does): ${dead.join(", ")}`);
+      homeSummary = `homepage with the carousel and ${about.links.length - dead.length} of ${about.links.length} links answering`;
       errors.push(...land.errors.map(e => "homepage console: " + e));
       await land.close();
-      // 2. a scene page opens the room editor, then the operator in 3D on the pinned geometry
+      // 2. the example's page (/?scene=<example>, a fresh session of it) opens the room editor, then the operator in 3D on the pinned geometry
       if (sceneId) {
-        const roomPage = await browser.page(`${origin}${base}workspaces/${sceneId}`);
+        const roomPage = await browser.page(`${origin}${base}?scene=${sceneId}`);
         await roomPage.viewport(1600, 1000);
         // the page opens in the 3D view, and the hidden floor plan is drawn only when it is shown (2026-12-02)
         await roomPage.waitFor("document.querySelector('#room-controls') && (document.querySelector('.rv-plan [data-instance]') || document.querySelector('.rv-orbit')?.dataset.objects)", "the room editor on a scene page");

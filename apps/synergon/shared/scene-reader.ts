@@ -14,9 +14,10 @@ import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type Tra
 import type { SceneView, ViewAsset } from "./scene-view.ts";
 
 type Raw = Record<string, any>;
-/** Synergon's texts about a scene, kept beside it: its design decisions, and which run of another scene plays on its
- *  screens (that belongs to what plays, not to what is arranged). */
-export interface Texts { readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
+/** Synergon's texts about a scene, kept beside it: its design decisions, which session of another scene plays on its
+ *  screens (that belongs to what plays, not to what is arranged), and its notes: an open table of texts (author, brief,
+ *  checks), which only a send changes (the Leitbild wiki's world/scenes-and-sessions.md, told.notes). */
+export interface Texts { readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>>; readonly notes?: Readonly<Record<string, string>> }
 /** What is told about a scene: how often it was edited (its version) and Synergon's texts. The scene's name is its
  *  arrangement's id and nowhere else (packages/components/src/written.ts). */
 export type Told = PackageTold<Texts>;

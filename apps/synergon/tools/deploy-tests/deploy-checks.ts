@@ -19,23 +19,22 @@ let pass = 0, fail = 0;
 const expect = (what: string, cond: boolean, detail = "") => { cond ? pass++ : fail++; console.log(`  ${cond ? "ok  " : "FAIL"} ${what}${!cond && detail ? `: ${detail}` : ""}`); };
 
 /** A stand-in Synergon server: answers /api/health with `status` and `revision()`, and the read-only scene API that the checks of the live
- *  site ask besides the health: the shared workspace, its tree, one scene's meta, the catalog and the command catalogue. `workspaces` false:
- *  no hierarchy (404), as the server of a release before it. `stored`: its health's counts of the stored data (default: all 0,
+ *  site ask besides the health: the example's record and meta, the catalog and the command catalogue. `scenes` false: no example and
+ *  no scene record (404), as the server of a release before scene links. `stored`: its health's counts of the stored data (default: all 0,
  *  every count reported, the check of the stored data done). */
-const WS = "00000000-0000-4000-8000-000000000001", PROJECT = "6f1c2a3e-5b7d-4c9a-8e0f-1a2b3c4d5e6f", SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
+const SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
 // the public site's health: no count that grows with the store, yes or no instead (selfCheck.loses, unreadable); a local
 // server gives the numbers
-const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false }, selfCheck: { unreadable: false, loses: false, done: true }, house: { deleted: 0 } } };
-function fakeApi(status: () => number, revision: () => string, workspaces = true, stored: object = STORED) {
+const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { scenes: false }, selfCheck: { unreadable: false, loses: false, done: true }, house: { deleted: 0 } } };
+function fakeApi(status: () => number, revision: () => string, scenes = true, stored: object = STORED) {
   return Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) {
     const p = new URL(req.url).pathname;
-    if (p === "/api/health") return Response.json({ ok: true, revision: revision(), format: version.server?.format, mode: "deployed", ...stored }, { status: status() });
+    if (p === "/api/health") return Response.json({ ok: true, revision: revision(), format: version.server?.format, mode: "deployed", ...(scenes && { examples: SCENE }), ...stored }, { status: status() });
     if (p === "/api/catalog") return Response.json({ releases: version.server?.releases.map((r: { id: string; digest: string }) => ({ ...r, modelUrl: `/api/library/${r.digest}/model.glb` })) });
     if (p === "/api/commands") return Response.json({ commands: (version.server?.commands ?? []).map((id: string) => ({id})) });
-    if (!workspaces) return new Response("not found", { status: 404 });
-    if (p === "/api/workspaces") return Response.json({ workspaces: [{ id: WS, name: "Shared" }] });
-    if (p === `/api/workspaces/${WS}`) return Response.json({ id: WS, name: "Shared", projects: [{ id: PROJECT, name: "Control room", scenes: [{ id: SCENE, name: "Control room" }] }] });
-    if (p === `/api/scenes/${SCENE}/meta`) return Response.json({ id: SCENE, name: "Control room", version: 0, liveConnections: 0, workspace: { id: WS, name: "Shared" }, project: { id: PROJECT, name: "Control room" } });
+    if (!scenes) return new Response("not found", { status: 404 });
+    if (p === `/api/scenes/${SCENE}`) return Response.json({ arranged: { id: SCENE }, told: { version: 0 } }, { headers: { "access-control-allow-origin": "*" } });
+    if (p === `/api/scenes/${SCENE}/meta`) return Response.json({ id: SCENE, name: "Control room", version: 0, liveConnections: 0 });
     return new Response("not found", { status: 404 });
   } });
 }
@@ -124,13 +123,13 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
   expect("it is the only failure", r.failed.length === 1, r.failed.map((x) => x.what).join("; "));
   files.stop(true);
 }
-// 7. a server that answers its health but has no workspace hierarchy (a release before it): the deploy must not call it good
+// 7. a server that answers its health but names no example (a release before scene links): the deploy must not call it good
 {
   const api = fakeApi(() => 200, () => version.revision, false);
   const s = serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` });
-  const r = await run("7. a server without the workspace hierarchy", s, version);
-  const w = r.get("server: api/workspaces");
-  expect("the list of workspaces fails and is required", w?.ok === false && w.required && /HTTP 404/.test(w.detail), w?.detail);
+  const r = await run("7. a server without scene links", s, version);
+  const w = r.get("server: api/health names the example");
+  expect("the example's check fails and is required", w?.ok === false && w.required && /no example/.test(w.detail), w?.detail);
   expect("health itself is fine", r.get("server: api/health reports revision")?.ok === true);
   s.server.stop(true); api.stop(true);
 }
@@ -139,22 +138,22 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
   const asked: string[] = [], inner = fakeApi(() => 200, () => version.revision), api = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) { asked.push(`${req.method} ${new URL(req.url).pathname}`); return inner.fetch(req); } });
   const s = serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` });
   const r = await run("8. what the checks ask of the server", s, version);
-  const names = ["server: api/health reports the format", "server: every stored scene opens", "server: api/workspaces", "server: the shared workspace's tree", "server: scene metadata", "server: installed public room editions", "server: public scene command catalogue", "agent guide, homepage"];
-  expect("the hierarchy, a scene's meta, catalog, commands and guide are checked and ok", names.every((n) => r.get(n)?.ok === true), r.checks.map((c) => `${c.what}: ${c.detail}`).join("; "));
+  const names = ["server: api/health reports the format", "server: every stored scene opens", "server: api/health names the example", "server: the example's metadata", "server: installed public room editions", "server: public scene command catalogue", "agent guide, homepage"];
+  expect("the example's record and meta, catalog, commands and guide are checked and ok", names.every((n) => r.get(n)?.ok === true), r.checks.map((c) => `${c.what}: ${c.detail}`).join("; "));
   expect("all required checks pass", r.failed.length === 0, r.failed.map((c) => c.what + ": " + c.detail).join("; "));
   expect("the deploy only reads", asked.every((a) => a.startsWith("GET ")), asked.join(", "));
   expect("no scene is opened live or edited", !asked.some((a) => /\/(live|command|mcp|state)$/.test(a)), asked.join(", "));
   expect("no removed address is asked", !asked.some((a) => a.includes("/api/room") || ["/api/live", "/api/command", "/api/mcp"].some((p) => a.endsWith(" " + p))), asked.join(", "));
   s.server.stop(true); api.stop(true); inner.stop(true);
 }
-// 9. the stored data: a scene that would lose something to this release, or a project the server could not read fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
+// 9. the stored data: a scene that would lose something to this release, or one the server could not read fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
 // is judged by what it reports
 // the public site says yes or no of what it could not read; e8c2690 gave numbers, which the switch back still reads
 const E8C2690 = { library: { editions: 12, kept: 0, skipped: { editions: 0, receipts: 0 }, repaired: 0 }, store: { skipped: { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, selfCheck: { unreadable: 0, missingEdition: 0, done: true } } };
 for (const [name, stored, ok, detail, back] of [
   ["a stored scene that would lose something", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, loses: true } } }, false, "store.selfCheck.loses true"],
-  ["a project.json the server could not read", { ...STORED, store: { ...STORED.store, skipped: { ...STORED.store.skipped, projects: true } } }, false, "store.skipped.projects true"],
-  ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.projects not reported, store.skipped.scenes not reported, store.skipped.workspaces not reported"],
+  ["a scene file the server could not read", { ...STORED, store: { ...STORED.store, skipped: { scenes: true } } }, false, "store.skipped.scenes true"],
+  ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.scenes not reported"],
   ["stored scenes that could not be read", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, unreadable: true } } }, false, "store.selfCheck.unreadable true"],
   ["the health of e8c2690, switched back to, with a scene it could not read", { ...E8C2690, store: { ...E8C2690.store, skipped: { ...E8C2690.store.skipped, scenes: 2 } } }, false, "store.skipped.scenes 2", true],
   ["the health of e8c2690, switched back to", E8C2690, true, "ok; not reported by this release: store.selfCheck.loses, library.releases.skipped", true],

@@ -1,6 +1,7 @@
-// The scene API of both installations. Workspace -> Project -> Scene, all in one folder-based store
-// (server/project-store.ts). A scene is the live layout: room, placed assets, optional seated operator, undo history.
-// An edit and its bounded undo history are written together in one synchronous step.
+// The scene API of both installations: scenes, each with its edit token, and their sessions, one file each
+// (server/scene-store.ts), and the requests both sites answer (the Leitbild wiki's world/scenes-and-sessions.md). A scene is
+// the live layout: room, placed assets, people, undo history. An edit and its bounded undo history are written together in
+// one synchronous step.
 import { createHash, getRandomValues } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
@@ -10,19 +11,15 @@ import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
 import { RoomError, canUndo, demoParts, roomCommand, sceneView, type ContentCtx, type RoomRecord, type RoomWire, type SeenStore } from "./room-model.ts";
+import { blank, isSessionId, notFound, notSent, SceneError, SceneStore, type Opened } from "./scene-store.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { LIVE, LIVE_PATTERNS, SEEN_STATES, type LiveApps, type SeenReport } from "../shared/room-content.ts";
 import { loadLiveApps } from "./live-apps.ts";
-import { PROJECT_BODY_BYTES } from "../shared/project.ts";
-import { projectCommands } from "../shared/project-commands.ts";
-import { ProjectError } from "./project-package.ts";
-import { DEFAULT_WORKSPACE, ProjectStore } from "./project-store.ts";
-import { projectCommand, projectMcp } from "./project-api.ts";
 import { roomMcp } from "./room-mcp.ts";
 import { LiveEncoder, LiveEvent } from "./live-stream.ts";
 import { takes } from "./compress.ts";
 import { lockDataFolder } from "./data-lock.ts";
-import { keepHouse } from "./housekeeping.ts";
+import { keepHouse, sweepSessions } from "./housekeeping.ts";
 
 
 interface RoomApiOptions {
@@ -42,18 +39,15 @@ interface RoomApiOptions {
   visitorOf?: (req: Request) => string | undefined;
   /** The apps and allowed sites of live screen content; the committed server/live-apps.json when absent. */
   apps?: LiveApps;
-  /** What a new installation's furnished example and its demo.open are: the demo (a control room, the default) or the
-   *  small room (on the server of a check written for the small room's layout). */
+  /** What a new installation's furnished example is, the scene every visitor's session is made from: the demo (a control
+   *  room, the default) or the small room (on the server of a check written for the small room's layout). */
   example?: "demo" | "small";
   /** The site's release, told to every page that connects: a page that reconnects to another one runs code whose files are gone. */
   revision?: string;
 }
 /** Commands that answer and store nothing, though they are posted. The assessment commands that may save stay edits. */
-const STORES = new Set(["assessment.configure", "assessment.run", "assessment.replay"]), PROJECT_READS = new Set(["project.list", "link.for", "project.open", "project.compare", "project.export"]);
+const STORES = new Set(["assessment.configure", "assessment.run", "assessment.replay"]);
 const sceneKind = (id: unknown): "read" | "write" => { const c = roomCommands.find(c => c.id === id); return c && !c.edit && !STORES.has(c.id) ? "read" : "write"; };
-/** A link.for answer carries the absolute address, built on the origin the request came to. */
-const withOrigin = (result: unknown, origin: string) => result && typeof result === "object" && "path" in result && "kind" in result ? { url: origin + String((result as { path: string }).path), ...result } : result;
-const projectKind = (id: unknown): "read" | "write" => PROJECT_READS.has(String(id)) ? "read" : "write";
 /** An MCP message by the tool it calls (its name with underscores); every other message (initialize, tools/list, ping) reads. */
 const mcpKind = (data: unknown, ids: readonly { id: string }[], kind: (id: unknown) => "read" | "write"): "read" | "write" => {
   if (!obj(data) || data.method !== "tools/call") return "read";
@@ -68,8 +62,17 @@ const RESTARTING = new LiveEvent(": restarting\nretry: " + LIMITS.restartRetryMs
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 /** What the resume token of an ended stream looks like as an event ID, beside the scene versions the snapshots carry. */
 export const RESUME = "end.";
-const fail = (status: number, code: string, message: string, hint = "") => json({ ok: false, error: { code, message, hint } }, status);
-const method = () => fail(405, "method", "Method unavailable for this route.");
+const fail = (status: number, code: string, message: string, hint = "", details?: Record<string, unknown>) => json({ ok: false, error: { code, message, hint, ...(details && { details }) } }, status);
+const method = () => fail(405, "method_not_allowed", "Method unavailable for this route.");
+const invalidRequest = (message: string) => new SceneError(400, "invalid_request", message);
+/** The refusal of a write to a scene without its edit token. */
+const editToken = (id: string) => new SceneError(403, "edit_token", "Scene " + id + " is changed with its edit token.",
+  "Send it in the Edit-Token header; without it, make a scene of your own from this one: POST /api/scenes {\"from\": \"" + id + "\"}, or start a session of it: POST /api/scenes/" + id + "/sessions {}.");
+/** How a session is played: any room command on it. */
+const door = (session: string) => ({ invoke: "POST /api/scenes/" + session + "/command" });
+const sessionAnswer = (scene: string, session: string, from: { scene: string; version: number }) => ({ scene, session, from, door: door(session), view: "/?scene=" + scene + "&session=" + session });
+/** The HTTP status of a refused whole write (scene.write through PUT). */
+const writeStatus = (code: string) => code === "version" ? 409 : code === "faults" || code === "other_site" ? 422 : 400;
 const obj = (a: unknown): a is Record<string, unknown> => !!a && typeof a === "object" && !Array.isArray(a);
 class RequestError extends Error { constructor(public status: number, public code: string, message: string) { super(message); } }
 
@@ -77,7 +80,7 @@ async function body(req: Request, limit: number = LIMITS.bodyBytes): Promise<unk
   if (req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json")
     throw new RequestError(415, "content_type", "Send an application/json request body.");
   const reader = req.body?.getReader();
-  if (!reader) throw new RequestError(400, "json", "Missing JSON body.");
+  if (!reader) throw new RequestError(400, "invalid_request", "Missing JSON body.");
   let length = 0, timedOut = false;
   const pieces: Uint8Array[] = [];
   const timer = setTimeout(() => { timedOut = true; void reader.cancel().catch(() => {}); }, LIMITS.bodyTimeoutMs);
@@ -94,7 +97,7 @@ async function body(req: Request, limit: number = LIMITS.bodyBytes): Promise<unk
       pieces.push(value);
     }
     try { return JSON.parse(Buffer.concat(pieces).toString("utf8")); }
-    catch { throw new RequestError(400, "json", "Malformed JSON body."); }
+    catch { throw new RequestError(400, "invalid_request", "Malformed JSON body."); }
   } finally { clearTimeout(timer); reader.releaseLock(); }
 }
 
@@ -149,7 +152,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
           clearInterval(heartbeat);
           viewersHere.send.delete(put); if (!viewersHere.send.size && listeners.get(room.id) === viewersHere) listeners.delete(room.id);
           viewers.delete(token); lastSeen.delete(token); if (!viewers.size) seen.delete(room.id);
-          ends.delete(restart); req.signal.removeEventListener("abort", left);
+          ends.delete(restart); req.signal.removeEventListener("abort", left); store.used(room.id);
           if (why === "left") liveLimit?.left(req);
           if (why === "left" || why === "slow") queue.length = 0;
           if (why !== "left") {
@@ -164,6 +167,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
           over = true; wake?.();
         };
         ends.add(restart); req.signal.addEventListener("abort", left, { once: true });
+        store.used(room.id);
         if (req.signal.aborted) { left(); return; }
         group.send.add(put);
         // The same scene as the viewers already here have: the same event, so that the next change is compressed once for all.
@@ -189,18 +193,12 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     const e = group.last = snapshot(record);
     for (const send of [...group.send]) send(e);
   }
-  const projects = new ProjectStore(dataDir, catalog, publish, publicMode, example);
-  if (projects.empty()) {
-    // A new installation opens with one furnished example when the library has the parts for it.
-    const demo = !!demoParts(catalog);
-    void projects.run("project.create", { workspace: DEFAULT_WORKSPACE, name: "Examples", sceneName: "Control room", template: demo ? example : "empty" });
-  }
-  const missing = () => new RequestError(404, "no_scene", "Unknown scene.");
-  /** A scene of this server, as everybody sees it: read with the library of today (server/scene-today.ts). */
-  const opened = (id: string) => {
-    if (!projects.owns(id)) throw missing();
-    return projects.open(id);
-  };
+  const store = new SceneStore(dataDir, catalog, publicMode, demoParts(catalog) ? example : "empty", id => viewersOf(id) > 0);
+  // sessions nobody used for a week go, now and once a day (server/housekeeping.ts)
+  sweepSessions(store);
+  const daily = setInterval(() => sweepSessions(store), 86_400_000); daily.unref?.();
+  /** A scene of this server something has been sent to, as everybody sees it: read with the library of today (server/scene-today.ts). */
+  const opened = (id: string): Opened & { record: RoomRecord } => { const o = store.open(id); if (!o.record) throw notSent(id); return o as Opened & { record: RoomRecord }; };
   const read = (id: string) => opened(id).record;
   // Live lighting values (a simulation's): at most 10 a second per scene.
   const liveHits = new Map<string, number[]>();
@@ -218,8 +216,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       throw new RoomError("rate_limited", "The public site has worked out enough people's reports for this minute.", "Ask again in a minute, name one person, or use a local installation.");
   };
   /** The content context of one request: the settings, public or local, Synergon's own origin, the scene's reports. */
-  const contentCtx = (id: string, self: string): ContentCtx => ({ content: { apps, mode: publicMode ? "public" : "local", self },
-    seen: seen.get(id) ?? new Map(), publicExample: publicMode && projects.location(id).workspace.id === DEFAULT_WORKSPACE });
+  const contentCtx = (id: string, self: string): ContentCtx => ({ content: { apps, mode: publicMode ? "public" : "local", self }, seen: seen.get(id) ?? new Map() });
   const change = (id: string, wire: RoomWire, self: string, visitor?: string) => {
     const stored = opened(id), current = stored.record;   // read once: the edit below is written against it in the same step
     try {
@@ -228,7 +225,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       if (publicMode && wire.id === "person.report") mayReport(sceneView(current, catalog), wire.args, visitor);
       const { record, result, recorded, live } = roomCommand(current, catalog, wire, viewersOf(id), contentCtx(id, self));
       const changed = recorded !== null || (live && record !== current);
-      return { changed: changed ? projects.save(stored, record) : null, receipt: { ok: true, version: record.told.version, recorded, result } };
+      return { changed: changed ? store.save(stored, record) : null, receipt: { ok: true, version: record.told.version, recorded, result } };
     } catch (e) {
       if (!(e instanceof RoomError)) throw e;
       return { changed: null, receipt: { ok: false, version: current.told.version, error: e.wire() } };
@@ -238,7 +235,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   let viewingCheck: ReturnType<typeof import("./assess.ts").createViewingCheck> | undefined;
   const run = async (id: string, wire: RoomWire, self: string, visitor?: string) => {
     if (wire.id === "assessment.check") {
-      // Reads the scene and answers: nothing is stored, no edit is recorded, and the project's saved assessments are not read.
+      // Reads the scene and answers: nothing is stored, no edit is recorded, and the scene's saved assessments are not read.
       const { createViewingCheck } = await import("./assess.ts");
       const record = read(id);
       try {
@@ -254,10 +251,10 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       // Reading, evaluating and saving form one synchronous step after optional module loading.
       {
         const record = read(id);
-        const storage = { read: () => projects.readAssessment(id), write: (attachment: unknown) => projects.writeAssessment(id, attachment) };
+        const storage = { read: () => store.readAssessment(id), write: (attachment: unknown) => store.writeAssessment(id, attachment) };
         try {
-          // a saved run stores the scene as it is stored, under its portable id (shared/assessment.ts RunInputs)
-          const scene = { arranged: { ...record.arranged, id: projects.portableId(id) }, told: record.told };
+          // a saved run stores the scene as it is stored (shared/assessment.ts RunInputs)
+          const scene = { arranged: record.arranged, told: record.told };
           const result = assessmentCommand(scene,catalog,wire,storage,{ standardsPath,publicMode });
           return {ok:true,version:record.told.version,recorded:null,result};
         } catch (e) {
@@ -273,13 +270,13 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
 
   /** POST .../seen: one viewer's whole report, closed states and ids only (§3.8). Never an edit, never stored. */
   function report(id: string, data: unknown): Response {
-    if (!projects.owns(id)) throw missing();
+    opened(id);
     if (!obj(data) || Object.keys(data).some(k => k !== "viewer" && k !== "screens") || typeof data.viewer !== "string" || !obj(data.screens))
       return fail(400, "invalid_report", "Send {viewer, screens: {\"<part>/<S_ id>\": {state, run?, view?}}}.");
     const viewer = seen.get(id)?.get(data.viewer);
     if (!viewer) return fail(404, "no_viewer", "No open live stream has this viewer token.", "Open the scene's live stream and use the token of its viewer event.");
     const entries = Object.entries(data.screens);
-    const shows = sceneView(projects.read(id), catalog).content;
+    const shows = sceneView(read(id), catalog).content;
     const reports: Record<string, SeenReport> = {};
     for (const [key, value] of entries) {
       const [part, screen, extra] = key.split("/");
@@ -306,61 +303,121 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     const refused = admit?.(req, kind);
     if (refused) throw new RequestError(refused.status, refused.code, refused.message);
   };
+  /** The whole write of a scene through PUT: the record sent, or a session's record as it stands; refused as the contract says. */
+  async function send(req: Request, id: string): Promise<Response> {
+    const data = await body(req, publicMode ? LIMITS.sceneBytes : LIMITS.sendBytesLocal);
+    check(req, "write");
+    if (!store.has(id)) throw notFound(id);
+    const token = store.tokenOf(id);
+    if (!token || req.headers.get("edit-token") !== token) throw editToken(id);
+    if (!obj(data)) throw invalidRequest("Send the whole record {arranged, told}, or {\"session\": \"<session id>\"}.");
+    const o = store.open(id), current = o.record ?? blank(id), now = current.told.version;
+    let record: unknown, expected = now;
+    if ("session" in data) {
+      if (Object.keys(data).length !== 1 || !isSessionId(data.session)) throw invalidRequest("Send {\"session\": \"<session id>\"} and nothing else.");
+      const session = data.session, from = store.fromOf(session);
+      if (from?.scene !== id) throw new SceneError(404, "session_not_found", session + " is no session of scene " + id + ".", "GET /api/scenes/" + id + "/sessions/<session> reads one.");
+      if (now > from.version) throw new SceneError(409, "version", "Scene " + id + " has moved past version " + from.version + ", which session " + session + " was made from: start a session of the newest version and make the change there again.", "POST /api/scenes/" + id + "/sessions {}.", { version: now });
+      const r = store.read(session), { from: _, ...arranged } = r.arranged;
+      record = { arranged: { ...arranged, id, ...(current.arranged.from && { from: current.arranged.from }) }, told: { ...r.told, version: now } };
+    } else {
+      if (Object.keys(data).some(k => k !== "arranged" && k !== "told")) throw invalidRequest("Send the whole record {arranged, told} and nothing else.");
+      const v = obj(data.told) ? data.told.version : undefined;
+      if (Number.isSafeInteger(v)) expected = v as number;
+      record = data;
+    }
+    const { record: next, recorded } = roomCommand(current, catalog, { id: "scene.write", args: { record }, expectedVersion: expected }, viewersOf(id), contentCtx(id, new URL(req.url).origin));
+    if (recorded !== null) publish(store.save(o, next));
+    return json({ scene: id, version: next.told.version });
+  }
+  /** New scene and List by author. */
+  async function scenes(req: Request, url: URL): Promise<Response> {
+    if (req.method === "GET") {
+      const author = url.searchParams.get("author");
+      if (author === null || [...url.searchParams.keys()].some(k => k !== "author")) throw invalidRequest("List by author: GET /api/scenes?author=<text>.");
+      return json({ scenes: store.byAuthor(author) });
+    }
+    if (req.method !== "POST") return method();
+    const data = await body(req);
+    if (!obj(data) || Object.keys(data).some(k => k !== "from") || (data.from !== undefined && typeof data.from !== "string")) throw invalidRequest("Send {} or {\"from\": \"<scene id>\"}.");
+    check(req, "write");
+    if (data.from !== undefined && !store.has(data.from)) throw notFound(data.from);
+    const made = store.create(data.from, allowCreate && (() => allowCreate(req)));
+    return json({ ...made, view: "/?scene=" + made.scene, edit: "/?scene=" + made.scene + "#edit=" + made.editToken }, 201);
+  }
+  /** Start a session (or start or join a named one), and Read a session. */
+  async function sessions(req: Request, id: string, session: string | undefined): Promise<Response> {
+    if (session !== undefined) {
+      if (req.method !== "GET") return method();
+      const from = store.fromOf(session);
+      if (from?.scene !== id) throw new SceneError(404, "session_not_found", "Scene " + id + " has no session " + session + ": it has lapsed, or it is a session of another scene.", "POST /api/scenes/" + id + "/sessions {} starts a fresh one.");
+      return json(sessionAnswer(id, session, from));
+    }
+    if (req.method !== "POST") return method();
+    const data = await body(req);
+    if (!obj(data) || Object.keys(data).some(k => !["version", "paused", "session"].includes(k)) || (data.version !== undefined && !Number.isSafeInteger(data.version))
+      || (data.paused !== undefined && typeof data.paused !== "boolean") || (data.session !== undefined && !isSessionId(data.session)))
+      throw invalidRequest("Send {} or any of {\"version\": <n>, \"paused\": true, \"session\": \"<a lower-case v4 uuid>\"}.");
+    check(req, "write");
+    const made = store.session(id, { version: data.version as number | undefined, session: data.session as string | undefined }, allowCreate && (() => allowCreate(req)));
+    return json(sessionAnswer(id, made.session, made.from), made.made ? 201 : 200);
+  }
   async function fetch(req: Request): Promise<Response> {
     const url = new URL(req.url), path = url.pathname.replace(/\/$/, "");
+    const m = /^\/api\/scenes\/([^/]+)(?:\/(state|command|live|mcp|discover|meta|content|seen|sessions|versions)(?:\/([^/]+))?)?$/.exec(path);
+    // a page of another site may ask whether this one holds a scene (the contract's forwarding)
+    const anyOrigin = !!m && m[2] === undefined && req.method === "GET";
     try {
-      if (req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
-      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, store: health() });
+      if (!anyOrigin && req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
+      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, examples: store.examples, store: health() });
       if (path === "/api/catalog") return req.method === "GET" ? json({ releases: catalog.releases }) : method();
       if (path === "/api/commands") return req.method === "GET" ? json({ commands: roomCommands }) : method();
-      if (req.method === "POST" && !path.endsWith("/mcp") && req.headers.get("x-synergon") !== "1") return fail(403, "header", "Supply the X-Synergon: 1 header.");
-      if (path === "/api/projects") return req.method === "GET" ? json({projects:projects.listed()}) : method();
-      if (path === "/api/projects/commands") return req.method === "GET" ? json({commands:projectCommands}) : method();
-      if (path === "/api/projects/command" || path === "/api/projects/mcp") {
-        if (req.method !== "POST") return method();
-        const data = await body(req, publicMode ? LIMITS.bodyBytes : PROJECT_BODY_BYTES);
-        const mcp = path.endsWith("/mcp"), allow = allowCreate && (() => allowCreate(req));
-        check(req, mcp ? mcpKind(data, projectCommands, projectKind) : projectKind(obj(data) ? data.id : undefined));
-        return mcp ? await projectMcp(projects, data, allow) : json(withOrigin(await projectCommand(projects, data, allow), url.origin));
-      }
-      if (path === "/api/workspaces") {
+      if ((req.method === "POST" || req.method === "PUT") && !path.endsWith("/mcp") && req.headers.get("x-synergon") !== "1") return fail(403, "header", "Supply the X-Synergon: 1 header.");
+      if (path === "/api/scenes") return await scenes(req, url);
+      if (!m || !isId(m[1])) throw notFound(m?.[1] ?? path.slice(1));
+      const [, id, action, sub] = m;
+      if (action === "sessions") return await sessions(req, id, sub);
+      if (sub !== undefined && action !== "versions") throw notFound(id);
+      if (action === "versions") {
         if (req.method !== "GET") return method();
-        // The public sandbox lists only the shared workspace; others open by their own links.
-        const all = projects.workspaces();
-        return json({ workspaces: publicMode ? all.filter(w => w.id === DEFAULT_WORKSPACE) : all });
+        if (sub === undefined) return json({ scene: id, versions: store.versions(id) });
+        if (!/^\d+$/.test(sub)) throw new SceneError(404, "version_not_found", "Scene " + id + " has no version " + sub + ".");
+        return json(store.version(id, Number(sub)));
       }
-      const w = /^\/api\/workspaces\/([^/]+)$/.exec(path);
-      if (w) {
-        if (req.method !== "GET") return method();
-        if (!isId(w[1])) throw missing();
-        return json(projects.tree(w[1]));
-      }
-      const m = /^\/api\/scenes\/([^/]+)(?:\/(state|command|live|mcp|discover|meta|content|seen))?$/.exec(path);
-      if (!m || !isId(m[1])) throw missing();
-      const [, id, action = "state"] = m;
-      if (action === "state" || action === "live" || action === "discover" || action === "meta" || action === "content") {
+      if (action === undefined && req.method === "PUT") return await send(req, id);
+      if (action === undefined || action === "state" || action === "live" || action === "discover" || action === "meta" || action === "content") {
         if (req.method !== "GET") return method();
         const record = read(id);
         const liveConnections = viewersOf(id);
         // what its components no longer have went out of it, and its page says so
-        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.arranged.label, version:record.told.version, liveConnections, ...projects.location(id), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
-        if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) },liveConnections).result);
+        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost), from = store.fromOf(id); return json({ id, name: record.arranged.label, version: record.told.version, liveConnections, ...(from && { from }), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } }) }); }
+        if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) }, liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
+        if (action === "live") return live(req, record);
         // the scene as it is stored, in the form (arranged and told); the page derives its view (shared/scene-reader.ts)
-        return action === "live" ? live(req, record) : json({ arranged: record.arranged, told: record.told });
+        const answer = json({ arranged: record.arranged, told: record.told });
+        if (action === undefined) answer.headers.set("access-control-allow-origin", "*");
+        return answer;
       }
       if (req.method !== "POST") return method();
       if (action === "seen") return report(id, await body(req, LIVE.maxReportBytes));
       const data = await body(req);
-      check(req, action === "mcp" ? mcpKind(data, roomCommands, sceneKind) : sceneKind(obj(data) ? data.id : undefined));
-      if (action === "mcp") { if (!projects.owns(id)) throw missing(); return await roomMcp(data, wire => run(id, wire, url.origin, visitorOf?.(req))); }
+      const kind = action === "mcp" ? mcpKind(data, roomCommands, sceneKind) : sceneKind(obj(data) ? data.id : undefined);
+      check(req, kind);
+      if (!store.has(id)) throw notFound(id);
+      // a scene with a token is changed only with it; a session has none, so anyone with its id plays it
+      const token = store.tokenOf(id);
+      if (kind === "write" && token && req.headers.get("edit-token") !== token) throw editToken(id);
+      if (action === "mcp") { opened(id); return await roomMcp(data, wire => run(id, wire, url.origin, visitorOf?.(req))); }
       if (!obj(data) || typeof data.id !== "string" || Object.keys(data).some(k => !["id", "args", "expectedVersion"].includes(k)))
         return fail(400, "invalid_command", "Send {id,args,expectedVersion?}.");
       return json(await run(id, { id: data.id, args: data.args, expectedVersion: data.expectedVersion }, url.origin, visitorOf?.(req)));
     } catch (e) {
-      if (e instanceof ProjectError) return fail(e.status,e.code,e.message,e.hint);
+      const answer = (r: Response) => { if (anyOrigin) r.headers.set("access-control-allow-origin", "*"); return r; };
+      if (e instanceof SceneError) return answer(fail(e.status, e.code, e.message, e.hint, e.details));
       if (e instanceof RequestError) return fail(e.status, e.code, e.message);
       if (e instanceof NameError) return fail(400, "invalid_name", e.message);
+      if (e instanceof RoomError && req.method === "PUT") return fail(writeStatus(e.code), e.code, e.message, e.hint, e.details);
       if (e instanceof RoomError) return json({ ok: false, error: e.wire() }, ["unsupported_format", "invalid_scene", "missing_release"].includes(e.code) ? 422 : 400);
       console.error("room:", e);
       return fail(500, "internal", "The room request could not be completed.");
@@ -368,10 +425,11 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   }
   let closed = false;
   // The public health says no count that grows with how much the site holds (how much it is used is nobody's business): of the
-  // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are those of the builds
+  // store, yes or no, also of what could not be read (server/scene-store.ts health); its only numbers are those of the builds
   // and releases (house.deleted, library). It hides counts, not timing: how long the check takes grows with the store.
-  const health = () => ({ ...projects.health(), house });
+  const health = () => ({ ...store.health(), house });
   return { fetch, /** what was left out because it could not be read, as counts */ health,
-    selfCheck: () => projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
-    close() { closed = true; for (const stop of [...ends]) stop(); unlock(); } };
+    /** The furnished example every visitor's session is made from. */ examples: store.examples,
+    selfCheck: () => store.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
+    close() { closed = true; clearInterval(daily); for (const stop of [...ends]) stop(); unlock(); } };
 }

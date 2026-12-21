@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import type { Manifest } from "../shared/manifest.ts";
 import { releaseOf, sceneReleases } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
+import { exampleSession } from "./test-scenes.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
@@ -164,10 +165,10 @@ describe("the housekeeping of a start", () => {
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
     const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
     const viewAt = async (id: string) => sceneView(await get("scenes/" + id + "/state"), lib.catalog);
-    const project = (id: string, args: object = {}) => post("projects/command", { id, args });
-    const made = await project("workspace.create", { template: "demo" }), scene: string = made.scene;
+    /** A session of the example (the demo): a room every command changes. */
+    const session = () => exampleSession(req => api.fetch(req)), scene = await session();
     const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
-    const file = (id: string) => under(join(dir, "projects")).find(f => f.endsWith("scenes/" + id + ".json"))!;
+    const file = (id: string) => join(dir, "scenes", id + ".json");
     /** The scene as a release before might have stored it: station-a with an adjustment its component no longer has. Returns
      *  its scene of parts as the file holds it. */
     const aged = (id: string) => {
@@ -175,7 +176,7 @@ describe("the housekeeping of a start", () => {
       d.record.scene.parts["station-a"].pose.J_gone = 0.1;
       saveFile(file(id), d); return unwritten(readStored(d.record));
     };
-    return { dir, lib, rig, desk, get, post, state, viewAt, project, made, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
+    return { dir, lib, rig, desk, get, post, state, viewAt, session, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
       restart() { api.close(); api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode }); }, close() { api.close(); } };
   }
   /** The release records in the archive's release store. */
@@ -195,9 +196,9 @@ describe("the housekeeping of a start", () => {
     // what the public health page says: how many builds went, nothing of the scenes
     expect((await s.get("health")).store.house).toEqual({ deleted: 2 });
     s.aged(s.scene);
-    const files = s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), kept = records(s);
+    const files = s.under(join(s.dir, "scenes")).map(f => readFileSync(f, "utf8")), kept = records(s);
     s.restart();
-    expect(s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8"))).toEqual(files);
+    expect(s.under(join(s.dir, "scenes")).map(f => readFileSync(f, "utf8"))).toEqual(files);
     expect([(await s.get("health")).store.house, records(s)]).toEqual([{ deleted: 0 }, kept]);
     s.close();
   }, 60_000);
@@ -243,7 +244,7 @@ describe("the housekeeping of a start", () => {
     const command = (id: string, args: object = {}) => s.post("scenes/" + s.scene + "/command", { id, args });
     const saved = await command("assessment.run", { saveName: "Before" });
     expect(saved.ok).toBe(true);
-    const file = s.under(join(s.dir, "projects")).find(f => f.endsWith("assessment.json"))!, text = readFileSync(file, "utf8");
+    const file = join(s.dir, "assessments", s.scene + ".json"), text = readFileSync(file, "utf8");
     expect(text).not.toContain(s.rig.digest);
     s.aged(s.scene); s.restart();
     expect(readFileSync(file, "utf8")).toBe(text);
@@ -251,25 +252,10 @@ describe("the housekeeping of a start", () => {
     expect([replayed.ok, replayed.result.report, replayed.result.same]).toEqual([true, saved.result.report, true]);
     s.close();
   }, 60_000);
-  test("a named version is read as a scene is: a package carries it as today's library reads it, its file is left as it is, and it can be restored", async () => {
-    const s = await installation(false, true);
-    await s.project("project.save", { project: s.made.project, scene: s.scene, name: "Then" });
-    s.aged(s.scene);
-    const version = s.under(join(s.dir, "projects")).find(f => f.includes("/versions/"))!, v = byHand(JSON.parse(readFileSync(version, "utf8")));
-    v.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(version, JSON.stringify(inForm(v)));
-    const pack = await s.project("project.export", { project: s.made.project });
-    expect([Object.keys(pack).sort(), JSON.stringify(pack.project.versions).includes("J_gone")]).toEqual([["format", "project"], false]);
-    s.restart();
-    expect(readFileSync(version, "utf8")).toContain("J_gone");
-    const open = await s.project("project.open", { project: s.made.project }), state = await s.state(s.scene);
-    expect((await s.project("project.restore", { project: s.made.project, version: open.versions[0].id, expectedVersion: state.version })).error).toBeUndefined();
-    expect(JSON.stringify((await s.state(s.scene)).parts).includes("J_gone")).toBe(false);
-    s.close();
-  }, 120_000);
   test("what a component no longer has is said before anything is written: in the start's count, on the scene's page, then in its history at its next change", async () => {
-    const s = await installation(), second = (await s.project("project.scene", { project: s.made.project, template: "demo" })).scene as string;
+    const s = await installation(), second = await s.session();
     s.aged(s.scene); s.restart();
-    const files = () => s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), before = files();
+    const files = () => s.under(join(s.dir, "scenes")).map(f => readFileSync(f, "utf8")), before = files();
     // the look at the start says so, before anything is written: a deploy goes back on it
     await s.api().selfCheck();
     expect([(await s.get("health")).store.selfCheck, files()]).toEqual([expect.objectContaining({ loses: 1, done: true }), before]);

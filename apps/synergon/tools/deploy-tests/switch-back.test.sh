@@ -45,26 +45,25 @@ switch_to() { ln -sfn "$T/srv/synergon/releases/$1" "$T/srv/synergon/current"; }
 live() { basename "$(readlink "$T/srv/synergon/current")"; }
 
 # the site: like Caddy, with the API answered by a stand-in that reports the live release's revision and answers the
-# read-only scene API (the shared workspace, its tree, a scene's meta, the catalog, the commands: the checks a deploy
+# read-only scene API (the example, its record and meta, the catalog, the commands: the checks a deploy
 # makes of a server, tools/deploy.ts)
 cat >"$T/site.ts" <<EOF
 import { serveFolder } from "$REPO/tools/dist.ts";
 import { readFileSync } from "node:fs";
-const WS = { id: "00000000-0000-4000-8000-000000000001", name: "Shared" }, PROJECT = "6f1c2a3e-5b7d-4c9a-8e0f-1a2b3c4d5e6f", SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
+const SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
 const live = () => JSON.parse(readFileSync("$T/srv/synergon/current/version.json", "utf8"));
 const api = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: (req) => {
   const path = new URL(req.url).pathname;
   if (path === "/api/health" && live().broken) return new Response("a release that fails its checks", { status: 404 });
   // the release switched back to (1111111) answers as the server of e8c2690 (2026-12-09), the release before the stored data
   // names its releases: without selfCheck.readOnly and library.releases, which the checks then name as not reported. A release
-  // deployed must report every count, and answers as this one does (its first start, before any round).
-  const skipped = { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, told = { projects: false, scenes: false, workspaces: false, embedded: false };
+  // deployed must report every count, and answers as this one does (its first start, before any round), with its example.
+  const skipped = { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, told = { scenes: false };
   if (path === "/api/health") return Response.json({ ok: true, revision: live().revision, mode: "public", public: true, format: live().server?.format,
     ...(live().revision === "1111111" ? { library: { editions: 12, kept: 0, skipped: { editions: 0, receipts: 0 }, repaired: 0 }, store: { skipped, selfCheck: { unreadable: 0, missingEdition: 0, done: true } } }
-      : { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: told, selfCheck: { unreadable: false, missingEdition: false, readOnly: false, loses: false, round: 0, done: true } } }) });
-  if (path === "/api/workspaces") return Response.json({ workspaces: [WS] });
-  if (path === "/api/workspaces/" + WS.id) return Response.json({ ...WS, projects: [{ id: PROJECT, name: "Control room", scenes: [{ id: SCENE, name: "Control room" }] }] });
-  if (path === "/api/scenes/" + SCENE + "/meta") return Response.json({ id: SCENE, name: "Control room", version: 0, liveConnections: 0, workspace: WS, project: { id: PROJECT, name: "Control room" } });
+      : { examples: SCENE, library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: told, selfCheck: { unreadable: false, missingEdition: false, readOnly: false, loses: false, round: 0, done: true } } }) });
+  if (path === "/api/scenes/" + SCENE) return Response.json({ arranged: { id: SCENE }, told: { version: 0 } }, { headers: { "access-control-allow-origin": "*" } });
+  if (path === "/api/scenes/" + SCENE + "/meta") return Response.json({ id: SCENE, name: "Control room", version: 0, liveConnections: 0 });
   if (path === "/api/catalog") return Response.json({ releases: (live().server?.releases ?? []).map((r) => ({ ...r, modelUrl: "/api/library/" + r.digest + "/model.glb" })) });
   // the commands of the live release: its version.json's list (a step 5 release), or today's form's (instances.move)
   if (path === "/api/commands") return Response.json({ commands: (live().server?.commands ?? ["instances.move", "assessment.run"]).map((id) => ({ id })) });

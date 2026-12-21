@@ -1,5 +1,5 @@
 // Build the public release: the homepage, the room editor, the agent guide, the built-in asset editions and the
-// public screening source. The local room service, its data directory and project stores are never opened by this build.
+// public screening source. The local room service and its data directory are never opened by this build.
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -133,21 +133,21 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
     if (!response.ok) throw new Error("room smoke: " + path + " HTTP " + response.status + " " + (await response.text()).slice(0, 400));
     return response.json();
   }
-  const project = (id: string, args = {}) => fetch(endpoint + "projects/command", { method: "POST", headers, body: JSON.stringify({ id, args }) });
-  const made = await project("workspace.create", { name: "Release check (temporary)", template: "demo" });
+  // a new scene made from the example (it holds the token), and a session of it where the visitor's edits go
+  const { examples } = await call("health");
+  const made = await fetch(endpoint + "scenes", { method: "POST", headers, body: JSON.stringify({ from: examples }) });
   const created = made.ok ? await made.json() : await made.text();
-  if (typeof created?.scene !== "string" || typeof created.workspace !== "string") throw new Error("public workspace.create failed: HTTP " + made.status + " " + JSON.stringify(created).slice(0, 400));
-  const { workspace: ws, scene: id } = created;
-  const tree = await call("workspaces/" + ws);
-  if (!tree.projects?.some((p: { scenes: { id: string }[] }) => p.scenes.some(s => s.id === id))) throw new Error("the new workspace's tree lacks its scene");
-  const meta = await call("scenes/" + id + "/meta");
-  if (meta.workspace?.id !== ws || typeof meta.project?.id !== "string") throw new Error("scene meta does not name its workspace and project");
-  // A visitor's workspace opens only from its own links: no public listing may name it, its projects or its scenes.
-  const listed = await call("workspaces");
-  if (listed.workspaces.some((w: { id: string }) => w.id === ws)) throw new Error("the public workspace list shows a visitor's workspace");
-  for (const [what, answer] of [["GET /api/projects", await fetch(endpoint + "projects", { headers })], ["project.list", await project("project.list")]] as const) {
-    const text = await answer.text();
-    if (answer.ok && (text.includes(ws) || text.includes(meta.project.id))) throw new Error(what + " lists a visitor's workspace and project on the public server");
+  if (made.status !== 201 || typeof created?.scene !== "string" || typeof created.editToken !== "string") throw new Error("POST /api/scenes {from} failed: HTTP " + made.status + " " + JSON.stringify(created).slice(0, 400));
+  const { scene, editToken } = created;
+  const meta = await call("scenes/" + scene + "/meta");
+  if (meta.id !== scene || meta.from?.scene !== examples || meta.version !== 0) throw new Error("scene meta does not name the scene and where it came from: " + JSON.stringify(meta).slice(0, 300));
+  const id = (await call("scenes/" + scene + "/sessions", {})).session as string;
+  // the scene itself takes no edit without its token; the routes of workspaces and projects are gone
+  const bare = await fetch(endpoint + "scenes/" + scene + "/command", { method: "POST", headers, body: JSON.stringify({ id: "room.set", args: { width: 9 } }) });
+  if (bare.status !== 403) throw new Error("a scene took a command without its edit token (HTTP " + bare.status + ")");
+  for (const path of ["workspaces", "projects", "projects/command"]) {
+    const gone = await fetch(endpoint + path, { headers });
+    if (gone.status !== 404) throw new Error("GET /api/" + path + " answered HTTP " + gone.status + "; the route is gone");
   }
   const apply = (command: string, args = {}) => call("scenes/" + id + "/command", { id: command, args });
   // a wider room (the demo's people and assets stay inside it; a narrower one could be refused for leaving them outside)
@@ -187,15 +187,10 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   const fourth = await apply("parts.add", { release: display.id, part: "release-check-display-2", x: 1, y: 2 });
   const capped = await apply("assessment.check");
   if (!third.ok || !fourth.ok || capped.ok || capped.error?.code !== "public_limit") throw new Error("the public viewing check did not refuse a fifth target for one seat: " + JSON.stringify(capped.error ?? capped.result?.counts));
-  for (const [local, args] of Object.entries({
-    "project.record": { project: meta.project.id, markdown: "# Check\n", previous: "" }, "project.save": { project: meta.project.id, scene: id, name: "Check" },
-    "project.export": { project: meta.project.id }, "project.import": { package: {} },
-  })) {
-    const refused = await project(local, args);
-    if (refused.status !== 403) throw new Error("public server accepted the local command " + local + " (HTTP " + refused.status + ")");
-  }
-  const commands = await call("commands");
-  if (commands.commands.some((c: {id:string})=> c.id.startsWith("project."))) throw new Error("project commands in the scene command catalogue");
+  // the session is kept as the scene's next version
+  const kept = await fetch(endpoint + "scenes/" + scene, { method: "PUT", headers: { ...headers, "edit-token": editToken }, body: JSON.stringify({ session: id }) });
+  const keptBody = kept.ok ? await kept.json() as { version: number } : null;
+  if (!keptBody || keptBody.version !== 1 || width(await call("scenes/" + scene)) !== wider) throw new Error("PUT {session} did not keep the session as the scene's version 1: HTTP " + kept.status);
   const { releases } = await call("catalog");
   if (!room.releases.every(pin => releases.some((r: {id:string}) => r.id === pin.id))) throw new Error("public catalog pin mismatch");
   const pinned = releases.find((r: { modelUrl: string }) => r.modelUrl);
@@ -209,5 +204,5 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   for (const file of ["standards/workstation-screening.md", "wiki/85-standards/workstation-screening.html", "standards/checks/nureg0700r4.11.3.1.2-1.md", "wiki/85-standards/checks/nureg0700r4.11.3.1.2-1.html"]) {
     if (!(await fetch(origin + "/" + file)).ok) throw new Error("missing screening source " + file);
   }
-  return { workspace: ws, scene: id };
+  return { scene, session: id };
 }

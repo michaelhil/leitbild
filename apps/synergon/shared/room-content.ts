@@ -7,7 +7,7 @@ import { LOOPBACK } from "./loopback.ts";
 
 /** The feature's constants, in one place for the server (the viewer's own are at the top of its frame layer). */
 export const LIVE = {
-  maxUrl: 2048, keyLength: 10, nameLength: 26,
+  maxUrl: 2048, keyLength: 10,
   layoutWidth: 1280,              // CSS px of every frame's layout, at the screen's aspect
   readyTimeoutMs: 30_000, loadTimeoutMs: 20_000, hiddenTabMs: 120_000,
   quietMs: 2_000,                 // a shown page that says waiting keeps its picture this long, then gets the Reconnecting… plate
@@ -23,7 +23,7 @@ export const LIVE_PATTERNS = {
   app: /^[a-z0-9][a-z0-9-]{0,31}$/,             // app and item ids in the settings
   source: /^[a-z][a-z0-9-]{0,31}$/,             // source id: a source is a part of the scene, so its id is a part id
   key: /^[a-z2-7]{10}$/,                         // run key (base32)
-  name: /^[a-z2-7]{26}$/,                        // run name (base32)
+  session: /^scene-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,   // an app's session (shared/run-name.ts)
   view: /^[A-Za-z0-9._:-]{1,64}$/,               // view id
   run: /^[A-Za-z0-9_-]{1,64}$/,                  // app-side run id (reports, status messages)
   part: /^[a-z0-9][a-z0-9_-]{0,79}$/,            // part id (as parts.add names a part)
@@ -35,9 +35,9 @@ export interface SceneContent {
   shows: Record<string, Record<string, Show>>;            // part id → S_ member id → show
 }
 export type ContentSource = AppSource | PageSource;
-/** An app item's run: a random key the run's name is worked out from (a run of this scene), or a run's name itself
- *  (one joined from elsewhere: another scene's run, or one the app lists). */
-export type RunRef = { key: string } | { name: string };                                                    // key ^[a-z2-7]{10}$, name ^[a-z2-7]{26}$
+/** An app item's session: a random key the session's id is worked out from (a session of this scene's own), or a session's
+ *  id itself (one a person gave it to join). */
+export type RunRef = { key: string } | { session: string };                                                 // key ^[a-z2-7]{10}$, session LIVE_PATTERNS.session
 export interface AppSource  { kind: "app";  app: string; item: string; label: string; run: RunRef }
 export interface PageSource { kind: "page"; url: string; label: string }                                     // url passed frameAddress
 export interface Show { source: string; view?: string }  // view ^[A-Za-z0-9._:-]{1,64}$, required iff the source is an app source
@@ -52,9 +52,10 @@ export interface LiveApps {
 }
 /** One screen of the simulation layout. `item` says which item the entry was written for; it is not read. */
 export interface LayoutShow { part: string; screen: string; app: string; item?: string; view: string }
-export interface LiveApp  { id: string; label: string; origin: string; list?: string; items: LiveItem[] }
-/** `runs`: a path on the app's origin that lists its loaded runs (`[{name, item, started, clock, state, watchers}]`), fetched
- *  by the browser for *Join*. */
+export interface LiveApp  { id: string; label: string; origin: string; items: LiveItem[] }
+/** An item is a scene of the app, by its id, with the views a screen may show of it. `page` is the template of a view's
+ *  address: `{session}`, `{scene}` (the item's id) and `{view}` are filled in. `runs` is given by no app any more; it stays
+ *  while the page's join picker reads it. */
 export interface LiveItem { id: string; label: string; page: string; runs?: string; views: { id: string; label: string }[] }
 
 export type SeenState = "starting" | "showing" | "waiting" | "ended" | "refused" | "not_answering"
@@ -179,13 +180,13 @@ export function templateOk(page: string): boolean {
 }
 
 /** The address of an app view, or a refusal (§3.5). Run it through `frameAddress` with `app` before framing it. */
-export function appPage(app: LiveApp, item: LiveItem, view: string, runName: string): { ok: true; href: string } | { ok: false; why: string } {
+export function appPage(app: LiveApp, item: LiveItem, view: string, session: string): { ok: true; href: string } | { ok: false; why: string } {
   const no = (why: string) => ({ ok: false as const, why });
-  if (!LIVE_PATTERNS.name.test(runName)) return no("not a run name");
+  if (!LIVE_PATTERNS.session.test(session)) return no("not a session id");
   if (!app.items.some((i) => i.id === item.id)) return no(item.id + " is not an item of " + app.label);
   if (!item.views.some((v) => v.id === view)) return no(view + " is not a view of " + item.label);
   if (!templateOk(item.page)) return no("the page template of " + item.label + " is not allowed");
-  const filled = item.page.replaceAll("{run}", runName).replaceAll("{item}", encodeURIComponent(item.id))
+  const filled = item.page.replaceAll("{session}", session).replaceAll("{scene}", encodeURIComponent(item.id))
     .replaceAll("{view}", encodeURIComponent(view));
   let u: URL;
   try { u = new URL(filled, app.origin); } catch { return no("the page template of " + item.label + " does not make an address"); }
@@ -195,23 +196,23 @@ export function appPage(app: LiveApp, item: LiveItem, view: string, runName: str
 
 /**
  * The app-side run id (§3.6): the item's page template filled, then the path segment or query value that contained
- * `{run}` (for Leitbild `scene-ext-<name>`). Null when the template has no `{run}`, the segment also depends on the
- * view, or the result is not a valid run id.
+ * `{session}` (for Leitbild the session id itself). Null when the template has no `{session}`, the segment also depends on
+ * the view, or the result is not a valid run id.
  */
-export function appRunId(item: LiveItem, runName: string): string | null {
+export function appRunId(item: LiveItem, session: string): string | null {
   const [path = "", query = ""] = item.page.split("#")[0]!.split("?");
   const pieces = [...path.split("/"), ...query.split("&").map((kv) => kv.slice(kv.indexOf("=") + 1))];
-  const raw = pieces.find((s) => s.includes("{run}"));
+  const raw = pieces.find((s) => s.includes("{session}"));
   if (raw === undefined || raw.includes("{view}")) return null;
   let id: string;
-  try { id = decodeURIComponent(raw.replaceAll("{run}", runName).replaceAll("{item}", encodeURIComponent(item.id))); } catch { return null; }
+  try { id = decodeURIComponent(raw.replaceAll("{session}", session).replaceAll("{scene}", encodeURIComponent(item.id))); } catch { return null; }
   return LIVE_PATTERNS.run.test(id) ? id : null;
 }
 
 // ---- strict validation (§3.6 content.set) ----------------------------------------------------------------------
 
 const refuse = (where: string, what: string) => new Refusal("invalid_content", where + ": " + what,
-  "Read content.list for the apps, items, views and allowed sites; sources need kind, label and (app) app, item, run.key or run.name or (page) url; every show names a source, and a view only for app sources.");
+  "Read content.list for the apps, items, views and allowed sites; sources need kind, label and (app) app, item, run.key or run.session or (page) url; every show names a source, and a view only for app sources.");
 
 function onlyKeys(x: Record<string, unknown>, where: string, required: string[], optional: string[] = []) {
   for (const k of required) if (!(k in x)) throw refuse(where, "missing " + k);
@@ -244,12 +245,12 @@ export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
       if (!app) throw refuse(where, "no app " + JSON.stringify(s.app) + " in this installation");
       const item = app.items.find((i) => i.id === s.item);
       if (!item) throw refuse(where, "no item " + JSON.stringify(s.item) + " in " + app.label);
-      if (!plain(s.run)) throw refuse(where, "run must be { key } or { name }");
+      if (!plain(s.run)) throw refuse(where, "run must be { key } or { session }");
       let run: RunRef;
-      if ("name" in s.run) {
-        onlyKeys(s.run, where + ".run", ["name"]);
-        if (typeof s.run.name !== "string" || !LIVE_PATTERNS.name.test(s.run.name)) throw refuse(where + ".run.name", "26 characters of a–z and 2–7");
-        run = { name: s.run.name };
+      if ("session" in s.run) {
+        onlyKeys(s.run, where + ".run", ["session"]);
+        if (typeof s.run.session !== "string" || !LIVE_PATTERNS.session.test(s.run.session)) throw refuse(where + ".run.session", "a session id: scene- and a lower-case v4 uuid");
+        run = { session: s.run.session };
       } else {
         onlyKeys(s.run, where + ".run", ["key"]);
         if (typeof s.run.key !== "string" || !LIVE_PATTERNS.key.test(s.run.key)) throw refuse(where + ".run.key", "10 characters of a–z and 2–7");

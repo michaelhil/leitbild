@@ -8,7 +8,7 @@ import { appPage, LIVE, LIVE_PATTERNS, templateOk, type LayoutShow, type LiveApp
 
 const LOOPBACK = ["127.0.0.1", "localhost", "[::1]"];
 const plain = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
-const SAMPLE_RUN = "a".repeat(LIVE.nameLength);
+const SAMPLE_SESSION = "scene-00000000-0000-4000-8000-000000000000";
 
 function label(x: unknown, where: string): string {
   if (typeof x !== "string" || !x.trim() || x.length > LIVE.maxLabel || /[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/.test(x))
@@ -23,8 +23,6 @@ function only(x: Record<string, unknown>, where: string, required: string[], opt
   for (const k of required) if (!(k in x)) throw new Error(where + ": missing " + k);
   for (const k of Object.keys(x)) if (!required.includes(k) && !optional.includes(k)) throw new Error(where + ": unknown field " + k);
 }
-/** A path on the app's origin (an app's `list`, an item's `runs`). */
-const pathOk = (x: unknown): x is string => typeof x === "string" && x.startsWith("/") && templateOk(x);
 /** An exact origin: https, or (not on the public site) http on a loopback host; nothing after the port. */
 function origin(x: unknown, where: string, isPublic: boolean): string {
   let u: URL;
@@ -35,7 +33,7 @@ function origin(x: unknown, where: string, isPublic: boolean): string {
   return u.origin;
 }
 
-/** One app item list (`items` of a LiveApp), as the refresh tool also reads it from an app's `list` answer. */
+/** One app's items (`items` of a LiveApp): each a scene of the app by its id, with its views. */
 export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "origin">, where = "apps." + app.id + ".items"): LiveItem[] {
   if (!Array.isArray(items) || !items.length) throw new Error(where + ": a non-empty list");
   const seen = new Set<string>();
@@ -49,9 +47,8 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
     seen.add(it.id);
     if (typeof it.page !== "string" || !templateOk(it.page)) throw new Error(at + ".page: a template relative to the app's origin, without a leading //, \\ or @");
     if (!Array.isArray(it.views) || !it.views.length) throw new Error(at + ".views: a non-empty list");
-    if (it.runs !== undefined && !pathOk(it.runs)) throw new Error(at + ".runs: a path on the app's origin");
     const views = new Set<string>();
-    const item: LiveItem = { id: it.id, label: label(it.label, at + ".label"), page: it.page, ...(it.runs !== undefined ? { runs: it.runs as string } : {}), views: it.views.map((v, k) => {
+    const item: LiveItem = { id: it.id, label: label(it.label, at + ".label"), page: it.page, views: it.views.map((v, k) => {
       const vat = at + ".views[" + k + "]";
       if (!plain(v)) throw new Error(vat + ": an object");
       need(v, vat, ["id", "label"]);
@@ -60,7 +57,7 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
       views.add(v.id);
       return { id: v.id, label: label(v.label, vat + ".label") };
     }) };
-    const page = appPage({ ...app, items: [item] }, item, item.views[0]!.id, SAMPLE_RUN);
+    const page = appPage({ ...app, items: [item] }, item, item.views[0]!.id, SAMPLE_SESSION);
     if (!page.ok) throw new Error(at + ".page: " + page.why);
     return item;
   });
@@ -69,12 +66,10 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
 /** One app entry. */
 export function checkApp(a: unknown, where: string, isPublic: boolean): LiveApp {
   if (!plain(a)) throw new Error(where + ": an object");
-  only(a, where, ["id", "label", "origin", "items"], ["list"]);
+  only(a, where, ["id", "label", "origin", "items"]);
   if (typeof a.id !== "string" || !LIVE_PATTERNS.app.test(a.id)) throw new Error(where + ".id: 1–32 lower-case letters, digits or '-'");
   const head = { id: a.id, label: label(a.label, where + ".label"), origin: origin(a.origin, where + ".origin", isPublic) };
-  if (a.list !== undefined && !pathOk(a.list))
-    throw new Error(where + ".list: a path on the app's origin");
-  return { ...head, ...(a.list !== undefined ? { list: a.list as string } : {}), items: checkItems(a.items, head, where + ".items") };
+  return { ...head, items: checkItems(a.items, head, where + ".items") };
 }
 
 /** The whole settings block, strictly. Throws an Error naming the first problem. */

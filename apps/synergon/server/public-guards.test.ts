@@ -37,7 +37,11 @@ async function start(limits: Partial<Limits> = {}, o: { script?: string; mode?: 
   const send = (path: string, body: unknown, ip = "203.0.113.9", headers: Record<string, string> = {}) => fetch(base + path, { method: "POST",
     headers: { "content-type": "application/json", "x-synergon": "1", "x-forwarded-for": ip, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
   const status = async (r: Promise<Response>) => { const a = await r; return [a.status, (await a.json().catch(() => null))?.error?.code]; };
-  const scene = async () => (await (await send("/api/projects/command", { id: "workspace.create", args: {} }, "192.0.2.200")).json()).scene as string;
+  // a session of the example: a room every command may change
+  const scene = async () => {
+    const { examples } = await (await fetch(base + "/api/health")).json() as { examples: string };
+    return (await (await send("/api/scenes/" + examples + "/sessions", {}, "192.0.2.200")).json()).session as string;
+  };
   return { p, port, base, send, status, scene, rest: async () => { while (await hear()); return said; }, stop: async () => { p.kill(); await p.exited; } };
 }
 type Server = Awaited<ReturnType<typeof start>>;
@@ -58,7 +62,7 @@ describe("requests that never reach a command", () => {
     const raw = (headers: Record<string, string>, body = JSON.stringify(good)) => s.status(fetch(s.base + path, { method: "POST", headers, body }));
     expect(await raw({ "content-type": "application/json" })).toEqual([403, "header"]);
     expect(await raw({ "x-synergon": "1", "content-type": "text/plain" })).toEqual([415, "content_type"]);
-    expect(await raw({ "x-synergon": "1", "content-type": "application/json" }, "{not json")).toEqual([400, "json"]);
+    expect(await raw({ "x-synergon": "1", "content-type": "application/json" }, "{not json")).toEqual([400, "invalid_request"]);
     for (const wrong of [{}, [], { id: 5 }, { ...good, session: "x" }]) expect(await s.status(s.send(path, wrong))).toEqual([400, "invalid_command"]);
     expect((await fetch(s.base + path)).status).toBe(405);
     expect(await s.status(fetch(s.base + "/api/health", { headers: { host: "rebound.example:4173" } }))).toEqual([403, "host"]);
@@ -79,11 +83,11 @@ describe("requests that never reach a command", () => {
     expect((await fetch(s.base + path)).status).toBe(405);
     await s.stop();
   });
-  test("only a random UUID reaches the store; every other scene or workspace address is 404", async () => {
+  test("only a random UUID reaches the store; every other scene address is 404", async () => {
     const s = await start(), scene = await s.scene();
     expect((await fetch(s.base + "/api/scenes/" + scene + "/state")).status).toBe(200);
     for (const id of [scene.toUpperCase(), scene + "0", "..%2f..%2fetc%2fpasswd", "%2e%2e", "constructor", "playground", "a".repeat(400), "00000000-0000-4000-8000-000000000000"])
-      for (const address of ["/api/scenes/" + id + "/state", "/api/workspaces/" + id]) expect([address.slice(0, 80), (await fetch(s.base + address)).status]).toEqual([address.slice(0, 80), 404]);
+      for (const address of ["/api/scenes/" + id + "/state", "/api/scenes/" + id]) expect([address.slice(0, 80), (await fetch(s.base + address)).status]).toEqual([address.slice(0, 80), 404]);
     expect([isId(scene), isId(scene.toUpperCase()), isId(scene + "\n"), isId(null)]).toEqual([true, false, false, false]);
     await s.stop();
   });
@@ -140,13 +144,13 @@ describe("how much one sender may do", () => {
     }
   });
   test("new scenes: per network block and hour, in all per day, and in all on the server", async () => {
-    const create = (s: Server, ip: string) => s.status(s.send("/api/projects/command", { id: "workspace.create", args: {} }, ip));
-    const s = await start({ workspacesPerHourPerBlock: 2, workspacesPerDayTotal: 3 });
+    const create = (s: Server, ip: string) => s.status(s.send("/api/scenes", {}, ip));
+    const s = await start({ createsPerHourPerBlock: 2, createsPerDayTotal: 3 });
     const ips = ["203.0.113.1", "203.0.113.2", "203.0.113.3", "198.51.100.1", "192.0.2.1"], got: unknown[] = []; for (const ip of ips) got.push(await create(s, ip));
-    expect(got).toEqual([[200, undefined], [200, undefined], [429, "rate_limited"], [200, undefined], [429, "rate_limited"]]);
+    expect(got).toEqual([[201, undefined], [201, undefined], [429, "rate_limited"], [201, undefined], [429, "rate_limited"]]);
     await s.stop();
-    const full = await start({ workspacesMax: 2 });                                                                       // the shared example is the first
-    expect([await create(full, "203.0.113.1"), await create(full, "203.0.113.2")]).toEqual([[200, undefined], [503, "full"]]);
+    const full = await start({ scenesMax: 2 });                                                                       // the shared example is the first
+    expect([await create(full, "203.0.113.1"), await create(full, "203.0.113.2")]).toEqual([[201, undefined], [503, "full"]]);
     await full.stop();
   });
 });

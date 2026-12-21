@@ -1,5 +1,5 @@
 // A deployed-mode restart using two disposable release folders and one data folder. The first release seeds the
-// shared workspace; the second is a later release that ships the same library under a new revision. The scene, the
+// example and a session of it; the second is a later release that ships the same library under a new revision. The session, the
 // seated operator's chair with its model's bytes, and the operator's eyes must survive, and the live-site checks of
 // tools/deploy.ts must pass against the first release. What a release that drops an edition does to a scene is the
 // library's rule of today (a scene follows it and says what went): server/unseen-edition.test.ts and the housekeeping tests.
@@ -28,9 +28,9 @@ export async function verifyRoomRestart(out: string, start: typeof startBuiltSer
       if (failed.length) throw new Error(failed.map(c=>c.what + ": " + c.detail).join("; "));
     } finally {proxy.server.stop(true);}
     const read = async (path: string) => (await fetch(server!.origin + path)).json();
-    const shared = (await read("/api/workspaces")).workspaces[0];
-    const tree = await read("/api/workspaces/" + shared.id);
-    const id: string = tree.projects.flatMap((p: {scenes:{id:string}[]}) => p.scenes)[0].id;
+    // a session of the example: the room a visitor gets, which every command changes
+    const { examples } = await read("/api/health");
+    const id: string = (await (await fetch(server.origin + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "x-synergon":"1", "content-type":"application/json" }, body: "{}" })).json()).session;
     const scene = await read("/api/scenes/" + id + "/state");
     const hosts: RoomRelease[] = (await read("/api/catalog")).releases;
     const placed = viewOf(scene, hosts);
@@ -58,12 +58,12 @@ export async function verifyRoomRestart(out: string, start: typeof startBuiltSer
     writeFileSync(join(next, "version.json"), JSON.stringify({...version, revision}));
     server = await start(next, settings);
     if ((await read("/api/health")).revision !== revision) throw new Error("second server did not load the replacement release");
-    const fresh = await read("/api/scenes/" + id + "/state"), again = await read("/api/workspaces/" + shared.id);
+    const fresh = await read("/api/scenes/" + id + "/state"), again = (await read("/api/health")).examples;
     const url = (await read("/api/catalog")).releases.find((r:RoomRelease)=>r.id===chair.id)?.modelUrl;
     const after = await eye(), changed = [
       url !== chair.modelUrl && `the chair's model (${chair.modelUrl} → ${url})`,
       JSON.stringify(fresh) !== JSON.stringify(scene) && `its scene (${firstDifference(scene, fresh)})`,
-      JSON.stringify(again) !== JSON.stringify(tree) && `the shared workspace (${firstDifference(tree, again)})`,
+      again !== examples && `the example (${examples} → ${again})`,
       before !== after && `the operator's eyes (${before} → ${after} m)`,
     ].filter(Boolean);
     if (changed.length) throw new Error("changed across restart: " + changed.join("; "));

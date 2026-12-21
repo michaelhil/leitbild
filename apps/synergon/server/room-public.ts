@@ -1,6 +1,6 @@
-// The public Synergon server: the scene API (Workspace -> Project -> Scene) behind the loopback proxy, with the
+// The public Synergon server: the scene API (scenes and their sessions) behind the loopback proxy, with the
 // sandbox's rate, size and stream limits. It reads only the library packaged with its release and writes its own
-// store under <data>/scene-4 (server/project-store.ts). Caddy maps /api/* to this process unchanged.
+// store under <data>/scene-5 (server/scene-store.ts). Caddy maps /api/* to this process unchanged.
 //
 //   bun server/server.js --mode deployed|local [--port 4191] [--host 127.0.0.1] --data <dir> [--release <dir>]
 import { randomBytes } from "node:crypto";
@@ -10,7 +10,7 @@ import { SCENE } from "@shared/components/scene";
 import { LIMITS } from "./limits.ts";
 import { createRoomApi, RESUME } from "./room-api.ts";
 import { FolderInUse, lockDataFolder } from "./data-lock.ts";
-import { STORE } from "./project-store.ts";
+import { STORE } from "./scene-store.ts";
 import { openPublicRoomLibrary } from "./room-public-library.ts";
 import { blockKey, LOCAL_HOSTS, RateWindow, visitorKey } from "./http-guards.ts";
 import { loadLiveApps } from "./live-apps.ts";
@@ -44,9 +44,9 @@ const reads = new RateWindow(LIMITS.queriesPerMinutePerVisitor, 60_000);
 const writes = new RateWindow(LIMITS.editsPerMinutePerVisitor, 60_000);
 const blockWrites = new RateWindow(LIMITS.editsPerSecondPerBlock, 1_000);
 const allWrites = new RateWindow(LIMITS.editsPerSecondTotal, 1_000);
-const creates = new RateWindow(LIMITS.workspacesPerHourPerVisitor, 3_600_000);
-const blockCreates = new RateWindow(LIMITS.workspacesPerHourPerBlock, 3_600_000);
-const allCreates = new RateWindow(LIMITS.workspacesPerDayTotal, 86_400_000);
+const creates = new RateWindow(LIMITS.createsPerHourPerVisitor, 3_600_000);
+const blockCreates = new RateWindow(LIMITS.createsPerHourPerBlock, 3_600_000);
+const allCreates = new RateWindow(LIMITS.createsPerDayTotal, 86_400_000);
 // Viewer reports of live screen content (POST .../seen) have their own budget: they are never edits.
 const reports = new RateWindow(LIVE.seenPublicPerMinute, 60_000);
 // Commands that only read are posted too (assessment.check, measures, content.list, discover, state). They have a budget of
@@ -120,7 +120,7 @@ async function handle(req: Request, ip: string): Promise<Response> {
   const visitor = visitorKey(ip, req.headers.get("x-forwarded-for")), block = blockKey(visitor);
   if (req.method === "GET" || req.method === "HEAD") {
     if (!reads.hit(visitor)) return fail(429, "rate_limited", "Too many reads. Try again in a minute.");
-    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE, data: STORE, library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
+    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE, data: STORE, examples: api.examples, library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
   } else if (req.method === "POST" && path.endsWith("/seen")) {
     if (!reports.hit(visitor)) return fail(429, "rate_limited", "Too many viewer reports. Try again in a minute.");
   } else if (!reads.hit(visitor) || !posts.hit(block) || !allPosts.hit("*")) return fail(429, "rate_limited", "Too many requests. Try again in a minute.");
@@ -145,7 +145,7 @@ async function handle(req: Request, ip: string): Promise<Response> {
 const server = Bun.serve({
   // reusePort false: with it, two servers share a port without a word and the newer one takes every request (campaign B4)
   port: Number(opt("--port") ?? 4173), hostname: opt("--host") ?? "127.0.0.1", development: false, reusePort: false,
-  idleTimeout: LIMITS.idleTimeoutS, maxRequestBodySize: LIMITS.bodyBytes,
+  idleTimeout: LIMITS.idleTimeoutS, maxRequestBodySize: LIMITS.sceneBytes,
   async fetch(req, s) {
     try { return await handle(req, s.requestIP(req)?.address ?? ""); }
     catch (e) { console.error(e); return fail(500, "internal", "The request could not be completed."); }

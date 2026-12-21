@@ -31,11 +31,12 @@ const ROOT = join(import.meta.dir, "..", ".."), data = str("--data") ?? mkdtempS
 const bundle = str("--bundle") ?? join(ROOT, "dist", "server", "server.js");
 if (!existsSync(bundle)) { console.error(`no ${bundle}: run bun run dist first, or pass --bundle <release>/server/server.js`); process.exit(2); }
 const srv = Bun.spawn([process.execPath, bundle, "--mode", "deployed", "--port", "0", "--data", data, "--revision", "load"], { stdout: "pipe", stderr: "inherit" });
-const port: number = JSON.parse(new TextDecoder().decode((await srv.stdout.getReader().read()).value)).listening;
-// the scene the load goes to: the furnished scene the server made in the shared workspace of its empty data folder
-const api = (path: string) => fetch(`http://127.0.0.1:${port}/api/${path}`).then((r) => r.json()) as Promise<any>;
-const shared = (await api("workspaces")).workspaces[0].id;
-const WS: string = (await api(`workspaces/${shared}`)).projects.flatMap((p: any) => p.scenes)[0].id;
+// the first start prints the example's edit token before it listens: read until the listening line
+let said = "", port = 0; const out = srv.stdout.getReader();
+while (!port) { const { value, done } = await out.read(); if (done) throw new Error("the server ended before listening: " + said); said += new TextDecoder().decode(value); port = Number(/"listening":(\d+)/.exec(said)?.[1] ?? 0); }
+// the room the load goes to: a session of the example the server made in its empty data folder
+const api = (path: string, body?: unknown) => fetch(`http://127.0.0.1:${port}/api/${path}`, body === undefined ? undefined : { method: "POST", headers: { "x-synergon": "1", "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json()) as Promise<any>;
+const WS: string = (await api(`scenes/${(await api("health")).examples}/sessions`, {})).session;
 const rss = () => Number(spawnSync("ps", ["-o", "rss=", "-p", String(srv.pid)], { encoding: "utf8" }).stdout.trim()) / 1024;
 const cpu = () => spawnSync("ps", ["-o", "%cpu=", "-p", String(srv.pid)], { encoding: "utf8" }).stdout.trim();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
