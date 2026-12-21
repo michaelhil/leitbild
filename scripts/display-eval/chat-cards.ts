@@ -133,7 +133,7 @@ if (import.meta.main) {
   let galleryShot = false
   try {
     for (const [index, row] of rooms.entries()) {
-      await page.goto(`${origin}/workspaces/${workspaceId}?agents=${encodeURIComponent(row.roomId)}`)
+      await page.goto(`${origin}/workspaces/${workspaceId}/agents?room=${encodeURIComponent(row.roomId)}&view=focused`)
       await page.until('lb.documents().some(d => d.doc && d.doc.querySelector && d.doc.querySelector("[data-live-view], [data-cites]"))', 60_000).catch(() => undefined)
       await sleep(2_500)
       const read = await page.eval<CardRead>(READ)

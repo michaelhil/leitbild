@@ -26,7 +26,7 @@ const descriptor = moduleCapabilityDescriptorSchema.parse({
 const workspaceId = '11111111-1111-4111-8111-111111111111'
 
 const definitionDescriptor = moduleCapabilityDescriptorSchema.parse({
-  id: 'world.prepared-scene.start',
+  id: 'world.example.start',
   moduleId: 'world',
   kind: 'command',
   scope: { kind: 'definition', definitionType: 'world.prepared-scene' },

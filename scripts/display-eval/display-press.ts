@@ -200,12 +200,12 @@ export const sizeSpec = (name: string): SizeSpec => {
   return { name, width: Number(match[1]), height: Number(match[2]), chat: match[3] !== undefined }
 }
 
-/** Opens the Workspace page on a scene at a size, the chat when the size asks for it, and the unit's overview from the
+/** Opens World's page of a session at a size, the chat when the size asks for it, and the unit's overview from the
  * rail; resolves once the display has drawn its values and held still. */
 export const openOverview = async (page: Page, config: { readonly origin: string; readonly workspaceId: string; readonly sceneId: string; readonly unit: string; readonly size: SizeSpec }): Promise<Screen> => {
   const { openUnitDisplay, readDisplay } = await import('./display-dom.ts')
   await page.size(config.size.width, config.size.height)
-  await page.goto(`${config.origin}/workspaces/${config.workspaceId}?world=${encodeURIComponent(config.sceneId)}`)
+  await page.goto(`${config.origin}/workspaces/${config.workspaceId}/world/scenes/${encodeURIComponent(config.sceneId)}`)
   await page.waitFor({ sel: 'button', text: `Open process display for ${config.unit}` }, 120_000)
   await sleep(1_500)
   if (config.size.chat) {

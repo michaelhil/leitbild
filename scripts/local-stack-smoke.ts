@@ -1,4 +1,6 @@
 import { workspaceResourceCatalogSchema } from '../packages/contracts/src/index.ts'
+import type { StoredScene } from '../apps/world/src/core/scenes/stored.ts'
+import { sessionOfRecord, SESSIONS_WORKSPACE } from './display-eval/stack-api.ts'
 
 /** Deterministic integration smoke, not a numerical, maps or LLM qualification.
  * Every operation goes through the public proxy and real production services. */
@@ -25,59 +27,54 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
   await request('/health')
   const knowledge = await request(`/api/knowledge/read?path=index.md&revision=${encodeURIComponent(knowledgeRevision)}`)
   if (knowledge.revision !== knowledgeRevision || !knowledge.content) throw new Error('Host knowledge does not match the prepared publication')
-  const { workspace } = await request('/api/workspaces', { name: 'Local stack smoke' })
+  // Every session lives in the one Workspace the Host keeps.
+  const { workspace } = await request(`/api/workspaces/${SESSIONS_WORKSPACE}`)
   const base = `/api/workspaces/${workspace.id}`
   const invoke = (id: string, body: unknown) => request(`${base}/capabilities/${id}/invoke`, body)
-  try {
-    if (workspace.modules.length !== 3 || ['world', 'agents', 'planning'].some(id => !workspace.modules.some((module: { moduleId: string; status: string }) => module.moduleId === id && module.status === 'ready'))) throw new Error('Research Workspace Modules were not provisioned')
-    const catalog = await request(`${base}/capabilities`)
-    if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'agents.assistance.open')) throw new Error('Agents discovery unavailable')
-    if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'planning.plan.create')) throw new Error('Planning discovery unavailable')
-    const planningUi = await fetch(`${origin}/workspaces/${workspace.id}/planning`)
-    if (!planningUi.ok || !(await planningUi.text()).includes('/assets/planning/')) throw new Error('Built Planning UI unavailable through the public proxy')
-    const authored = await invoke('world.scene.create', { input: { scene: { arranged: {
-      format: 'scene/1', id: 'local-stack-weather', label: 'Local stack weather', conditions: { date: '2026-01-01T12:00:00Z' },
-      parts: { 'local': { is: 'weather-probe', label: 'Local weather', at: { lon: 10.75, lat: 59.91 } } }, opens: { lon: 10.75, lat: 59.91, zoom: 8 },
-    } } } })
-    const resource = authored.result.scene
-    await invoke('world.scene.execution.set', { resource, input: { playback: 'paused' } })
-    const before = (await invoke('world.scene.execution.read', { resource, input: {} })).result
-    if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Scene execution unavailable')
-    const procedureCatalog = (await invoke('world.procedure.catalog.list', { resource, input: { sourceId: 'leitbild' } })).result
-    const entry = procedureCatalog.procedures.find((item: { procedureId: string }) => item.procedureId === 'E-0')
-    if (procedureCatalog.source.revision !== knowledgeRevision || entry?.sourcePath !== 'world/plugins/process-plant/procedures/E-0.md') {
-      throw new Error('World procedure catalog does not match the prepared PWR publication')
-    }
-    const procedure = (await invoke('world.procedure.document.read', { resource, input: {
-      sourceId: entry.sourceId, procedureId: entry.procedureId, sourcePath: entry.sourcePath, sourceRevision: knowledgeRevision,
-    } })).result
-    if (procedure.source.revision !== knowledgeRevision || procedure.sourcePath !== entry.sourcePath || !procedure.steps.length) {
-      throw new Error('World did not return the exact prepared E-0 procedure')
-    }
-    const context = (await invoke('world.scene.context', { resource, input: {} })).result
-    if (!context) throw new Error('Scene context unavailable')
-    const ready = await firstFrame(`${base}/world/ws?scene=${resource.id}`)
-    if (ready.type !== 'realtime.ready' || ready.sceneId !== resource.id || ready.workspaceId !== workspace.id) throw new Error('Wrong World WebSocket scope/readiness')
-    const { resources } = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
-    if (!resources.some(item => item.ref.type === 'world.scene' && item.ref.id === resource.id)) throw new Error('The scene was not discoverable')
-    const assistance = await invoke('agents.assistance.open', {
-      input: { scope: { kind: 'resource', resource }, title: 'Local weather assistant', focusedSubjects: [resource] },
-      actor: { kind: 'human', id: 'local-smoke', displayName: 'Local smoke' },
-    })
-    const roomId = assistance.result.resource.id
-    const snapshot = await firstFrame(`${base}/agents/ws?room=${roomId}`)
-    if (snapshot.type !== 'snapshot' || snapshot.rooms.length !== 1 || snapshot.rooms[0].id !== roomId || !snapshot.agents.some((agent: { kind: string }) => agent.kind === 'ai')) throw new Error('Assistant did not initialize in its scoped room')
-    const copied = await invoke('world.scene.copy', { resource, input: { name: 'Local weather copy' } })
-    const copy = { ...resource, id: copied.result.id }
-    const after = (await invoke('world.scene.execution.read', { resource: copy, input: {} })).result
-    if (after.playback !== 'paused' || after.currentSimulationTime !== before.currentSimulationTime) throw new Error('Copy did not preserve paused time')
-    await invoke('world.scene.delete', { resource: copy, input: {} })
-    await invoke('world.scene.delete', { resource, input: {} })
-    const remaining = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
-    if (remaining.resources.some(item => item.ref.type === 'world.scene')) throw new Error('Scene deletion incomplete')
-  } finally {
-    await request(base, undefined, 'DELETE')
+  if (workspace.modules.length !== 3 || ['world', 'agents', 'planning'].some(id => !workspace.modules.some((module: { moduleId: string; status: string }) => module.moduleId === id && module.status === 'ready'))) throw new Error('Research Workspace Modules were not provisioned')
+  const catalog = await request(`${base}/capabilities`)
+  if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'agents.assistance.open')) throw new Error('Agents discovery unavailable')
+  if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'planning.plan.create')) throw new Error('Planning discovery unavailable')
+  const planningUi = await fetch(`${origin}/workspaces/${workspace.id}/planning`)
+  if (!planningUi.ok || !(await planningUi.text()).includes('/assets/planning/')) throw new Error('Built Planning UI unavailable through the public proxy')
+  // A new scene, sent whole through the public proxy, and a paused session of it.
+  const { session } = await sessionOfRecord(origin, { arranged: {
+    format: 'scene/1', id: 'local-stack-weather', label: 'Local stack weather', conditions: { date: '2026-01-01T12:00:00Z' },
+    parts: { 'local': { is: 'weather-probe', label: 'Local weather', at: { lon: 10.75, lat: 59.91 } } }, opens: { lon: 10.75, lat: 59.91, zoom: 8 },
+  }, told: { version: 0 } } as unknown as StoredScene)
+  const resource = { workspaceId: workspace.id, moduleId: 'world', type: 'world.scene', id: session }
+  const before = (await invoke('world.scene.execution.read', { resource, input: {} })).result
+  if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Scene execution unavailable')
+  const procedureCatalog = (await invoke('world.procedure.catalog.list', { resource, input: { sourceId: 'leitbild' } })).result
+  const entry = procedureCatalog.procedures.find((item: { procedureId: string }) => item.procedureId === 'E-0')
+  if (procedureCatalog.source.revision !== knowledgeRevision || entry?.sourcePath !== 'world/plugins/process-plant/procedures/E-0.md') {
+    throw new Error('World procedure catalog does not match the prepared PWR publication')
   }
-  const list = await request('/api/workspaces')
-  if (list.workspaces.some((item: { id: string }) => item.id === workspace.id)) throw new Error('Workspace deletion incomplete')
+  const procedure = (await invoke('world.procedure.document.read', { resource, input: {
+    sourceId: entry.sourceId, procedureId: entry.procedureId, sourcePath: entry.sourcePath, sourceRevision: knowledgeRevision,
+  } })).result
+  if (procedure.source.revision !== knowledgeRevision || procedure.sourcePath !== entry.sourcePath || !procedure.steps.length) {
+    throw new Error('World did not return the exact prepared E-0 procedure')
+  }
+  const context = (await invoke('world.scene.context', { resource, input: {} })).result
+  if (!context) throw new Error('Scene context unavailable')
+  const ready = await firstFrame(`${base}/world/ws?scene=${resource.id}`)
+  if (ready.type !== 'realtime.ready' || ready.sceneId !== resource.id || ready.workspaceId !== workspace.id) throw new Error('Wrong World WebSocket scope/readiness')
+  const { resources } = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
+  if (!resources.some(item => item.ref.type === 'world.scene' && item.ref.id === resource.id)) throw new Error('The scene was not discoverable')
+  const assistance = await invoke('agents.assistance.open', {
+    input: { scope: { kind: 'resource', resource }, title: 'Local weather assistant', focusedSubjects: [resource] },
+    actor: { kind: 'human', id: 'local-smoke', displayName: 'Local smoke' },
+  })
+  const roomId = assistance.result.resource.id
+  const snapshot = await firstFrame(`${base}/agents/ws?room=${roomId}`)
+  if (snapshot.type !== 'snapshot' || snapshot.rooms.length !== 1 || snapshot.rooms[0].id !== roomId || !snapshot.agents.some((agent: { kind: string }) => agent.kind === 'ai')) throw new Error('Assistant did not initialize in its scoped room')
+  const copied = await invoke('world.scene.copy', { resource, input: { name: 'Local weather copy' } })
+  const copy = { ...resource, id: copied.result.id }
+  const after = (await invoke('world.scene.execution.read', { resource: copy, input: {} })).result
+  if (after.playback !== 'paused' || after.currentSimulationTime !== before.currentSimulationTime) throw new Error('Copy did not preserve paused time')
+  await invoke('world.scene.delete', { resource: copy, input: {} })
+  await invoke('world.scene.delete', { resource, input: {} })
+  const remaining = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
+  if (remaining.resources.some(item => item.ref.type === 'world.scene' && [resource.id, copy.id].includes(item.ref.id))) throw new Error('Scene deletion incomplete')
 }

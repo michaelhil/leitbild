@@ -79,10 +79,10 @@ describe('Inspection View contracts', () => {
       ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'exercise' },
       title: 'Exercise',
       currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.prepared-scene.inspect'],
-      inspectionCapabilityId: 'world.prepared-scene.inspect',
+      capabilityIds: ['world.example.inspect'],
+      inspectionCapabilityId: 'world.example.inspect',
     })
-    expect(String(definition.inspectionCapabilityId)).toBe('world.prepared-scene.inspect')
+    expect(String(definition.inspectionCapabilityId)).toBe('world.example.inspect')
     expect(() => moduleDefinitionDescriptorSchema.parse({
       ...definition,
       capabilityIds: [],

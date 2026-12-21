@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
+import { moduleRegistrationSchema, RESERVED_WORKSPACE, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
 import { embeddedViewPath } from '@leitbild/contracts/embedded-view-route'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
@@ -88,7 +88,7 @@ const startChain = async () => {
       moduleRegistrationSchema.parse({ moduleId: 'agents', internalBaseUrl: `http://127.0.0.1:${agentsServer.port}`, manifestPath: '/.well-known/workspace-module' }),
     ] }),
   })
-  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
   cleanup.push(() => hostServer.stop(true))
   const baseUrl = `http://127.0.0.1:${hostServer.port}`
   const deployment = createDeploymentRuntime()
@@ -99,15 +99,9 @@ const startChain = async () => {
   deployment.sharedToolRegistry.register(createGetTimeTool())
   agentsRegistry = createAgentsWorkspaceRuntimeRegistry({ deployment, moduleState: agentsState, workspaceHostUrl: baseUrl, idleMs: 1_000_000 })
 
-  const { workspace } = await (await fetch(`${baseUrl}/api/workspaces`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Vignette card chain' }),
-  })).json() as { workspace: { id: string } }
-  const { definitions } = await json<{ definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }> }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`))
-  const prepared = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-response')!
-  const started = await json<{ result: { id: string } }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ definition: { ...prepared.ref, revisionId: prepared.currentRevisionId }, input: {} }),
-  }))
+  // The session lives in the one Workspace, made as World makes a session of a prepared scene.
+  const workspace = await host.ensureReserved()
+  const started = { result: { id: String(await worldRegistry.withRuntime(RESERVED_WORKSPACE.id, async runtime => (await runtime.scenes.create({ preparedId: 'test-response' })).id)) } }
   const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
   const scene = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.result.id)!
   const opened = await json<{ result: { resource: { id: string } } }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.assistance.open/invoke`, {

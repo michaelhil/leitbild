@@ -20,11 +20,11 @@ const workspaceId = newWorkspaceId()
 const moduleId = moduleIdSchema.parse('world')
 const readId = capabilityIdSchema.parse('world.scene.read')
 const writeId = capabilityIdSchema.parse('world.scene.write')
-const inspectDefinitionId = capabilityIdSchema.parse('world.prepared-scene.inspect')
+const inspectDefinitionId = capabilityIdSchema.parse('world.example.inspect')
 const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.scene', id: 'scene-01' })
 const otherScene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.scene', id: 'scene-02' })
 const definition = workspaceDefinitionRevisionReferenceSchema.parse({
-  workspaceId, moduleId, type: 'world.prepared-scene', id: 'scene-01', revisionId: 'revision-01',
+  workspaceId, moduleId, type: 'world.example', id: 'scene-01', revisionId: 'revision-01',
 })
 const sceneTarget = { kind: 'resource' as const, ref: scene }
 const now = new Date().toISOString()

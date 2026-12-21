@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  createWorkspaceInputSchema,
   coreModuleIds,
   featuredDefinitionCatalogSchema,
   moduleFeaturedDefinitionCollectionSchema,
@@ -31,12 +30,6 @@ describe('Workspace', () => {
     })
     expect(workspace.name).toBeNull()
     expect(workspace.modules).toEqual([])
-  })
-
-  test('keeps Module selection out of Workspace creation', () => {
-    const input = createWorkspaceInputSchema.parse({ name: null })
-    expect(input).toEqual({ name: null })
-    expect(() => createWorkspaceInputSchema.parse({ moduleIds: ['world'] })).toThrow()
   })
 
   test('rejects duplicate Module provisioning state', () => {
@@ -222,7 +215,7 @@ describe('dynamic Resource and Capability discovery', () => {
       ref: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'halden' },
       title: 'Halden',
       currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.prepared-scene.start'],
+      capabilityIds: ['world.example.start'],
     })
     expect(String(definition.ref.id)).toBe('halden')
     expect(String(definition.currentRevisionId)).toBe('revision-0123456789abcdef0123456789abcdef')
@@ -362,7 +355,7 @@ describe('dynamic Resource and Capability discovery', () => {
     const workspaceId = newWorkspaceId()
     const base = {
       workspaceId,
-      capabilityId: 'world.prepared-scene.start',
+      capabilityId: 'world.example.start',
       definition: {
         workspaceId,
         moduleId: 'world',

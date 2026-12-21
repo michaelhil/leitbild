@@ -10,7 +10,7 @@ const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../apps/p
 const stack = await createPlanningStack()
 afterAll(() => stack.close())
 // A person starts the Definition's World scene through Host's normal launch (A1); Planning never does.
-const sceneId = await stack.start('world.prepared-scene', supplyRun.settings.prepared!.id, 'world.prepared-scene.start')
+const sceneId = await stack.session(supplyRun.settings.prepared!.id)
 
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
 const one = async (room: ReturnType<typeof stack.room>, call: Record<string, unknown>) => {

@@ -5,12 +5,10 @@ import { tmpdir } from 'node:os'
 import {
   featuredDefinitionCatalogSchema,
   moduleRegistrationSchema,
-  workspaceCapabilityCatalogSchema,
-  workspaceDefinitionCatalogSchema,
+  RESERVED_WORKSPACE,
   workspaceActivityCatalogSchema,
   workspaceIdSchema,
   workspaceResourceCatalogSchema,
-  workspaceSchema,
 } from '@leitbild/contracts'
 import { sceneIdSchema } from '../../../apps/world/src/core/model/index.ts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
@@ -18,6 +16,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
+import { createSceneStore } from '../../../apps/world/src/core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
@@ -36,13 +35,17 @@ import {
   type WorkspaceRuntimeRegistry as AgentsWorkspaceRuntimeRegistry,
 } from '../../../apps/agents/src/core/workspaces/runtime-registry.ts'
 import { createWorkspaceHost } from '../../../apps/leitbild/src/host.ts'
-import { cardCapability } from '../../../apps/leitbild/src/ui/card-actions.ts'
 import { createModuleGateway } from '../../../apps/leitbild/src/module-gateway.ts'
 import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
 const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)
+
+type WorldRegistry = ReturnType<typeof createWorldWorkspaceRuntimeRegistry>
+/** A session of a prepared scene in the one Workspace, made in process as World's scene requests make it. */
+const sessionOf = async (registry: WorldRegistry, preparedId: string): Promise<string> =>
+  (await registry.withRuntime(RESERVED_WORKSPACE.id, async runtime => await runtime.scenes.create({ preparedId }))).id
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -130,7 +133,7 @@ describe('Workspace Host with real Modules', () => {
         ],
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
@@ -147,16 +150,9 @@ describe('Workspace Host with real Modules', () => {
       idleMs: 1_000_000,
     })
 
-    const createdResponse = await fetch(`${baseUrl}/api/workspaces`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Combined Lab' }),
-    })
-    expect(createdResponse.status).toBe(201)
-    const workspace = (await createdResponse.json() as {
-      workspace: { id: string; modules: Array<{ moduleId: string; status: string }> }
-    }).workspace
-    expect(workspace.modules.map(module => [module.moduleId, module.status])).toEqual([
+    // Every session lives in the one Workspace the Host keeps.
+    const workspace = await host.ensureReserved()
+    expect(workspace.modules.map(module => [String(module.moduleId), module.status])).toEqual([
       ['agents', 'ready'],
       ['world', 'ready'],
     ])
@@ -179,26 +175,7 @@ describe('Workspace Host with real Modules', () => {
       })).status).toBe(404)
     }
 
-    const definitionCatalog = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`)
-    expect(definitionCatalog.status).toBe(200)
-    const scene = (await definitionCatalog.json() as {
-      definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }>
-    }).definitions.find(
-      (definition) => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'halden-normal-operation',
-    )!
-    const createSceneResponse = await fetch(
-      `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          definition: { ...scene.ref, revisionId: scene.currentRevisionId },
-          input: {},
-        }),
-      },
-    )
-    expect(createSceneResponse.status).toBe(200)
-    const sceneId = (await createSceneResponse.json() as { result: { id: string } }).result.id
+    const sceneId = await sessionOf(worldRegistry, 'halden-normal-operation')
     const agentsRuntime = await leitbildRegistry.getOrLoad(workspaceIdSchema.parse(workspace.id))
     expect(agentsRuntime.rooms.listAllRooms()).toHaveLength(0)
     expect(agentsRuntime.team.listByKind('ai')).toHaveLength(0)
@@ -403,24 +380,11 @@ describe('Workspace Host with real Modules', () => {
     expect(afterWeather.success).toBe(true)
     expect((afterWeather.data as { state: { surface: { ice: number } } }).state.surface.ice).toBeCloseTo(0.8, 1)
 
-    // A Fieldwork scene starts through the Host broker like any built-in
-    // Scene: the open-mode supply-run, where every caller plays everything.
+    // A session of a Fieldwork scene: the open-mode supply-run, where every caller plays everything.
     // The Workspace-scoped Assistant discovers its tasks, asks for a
     // recommendation, sends it, sees the task served, and a second send of the
     // same unit is refused with the plugin's code and words.
-    const fieldworkCatalog = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`)
-    expect(fieldworkCatalog.status).toBe(200)
-    const supplyScene = (await fieldworkCatalog.json() as {
-      definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }>
-    }).definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
-    expect(supplyScene).toBeDefined()
-    const supplyStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...supplyScene.ref, revisionId: supplyScene.currentRevisionId }, input: {} }),
-    })
-    expect(supplyStart.status).toBe(200)
-    const supplySceneId = (await supplyStart.json() as { result: { id: string } }).result.id
+    const supplySceneId = await sessionOf(worldRegistry, 'supply-run')
     const workspaceAssistantContext = { callerId: generalAssistant.id, callerName: generalAssistant.name, roomId: assistantRoomId }
     const supplyTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.scene', id: supplySceneId } }
     const onSupplyRun = async (operationId: string, input: unknown) => {
@@ -452,15 +416,7 @@ describe('Workspace Host with real Modules', () => {
 
     // Human role exercises remain available; the ordinary AI path must still
     // refuse them rather than silently acquiring another side's picture.
-    const rolesCatalog = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
-    const rolesScene = rolesCatalog.definitions.find(definition => definition.ref.id === 'halden-border')!
-    expect(rolesScene).toBeDefined()
-    const roleStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...rolesScene.ref, revisionId: rolesScene.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
-    })
-    expect(roleStart.status).toBe(200)
-    const roleSceneId = (await roleStart.json() as { result: { id: string } }).result.id
+    const roleSceneId = await sessionOf(worldRegistry, 'halden-border')
     const roleTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.scene', id: roleSceneId } }
     const roleRead = await invoke!.execute({ calls: [{ key: 'role-read', operationId: 'world.scene.read', target: roleTarget, input: {} }] }, workspaceAssistantContext)
     expect(roleRead).toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('ai_role_scene_unsupported') }] } })
@@ -488,13 +444,9 @@ describe('Workspace Host with real Modules', () => {
     expect((await resourcesAfterDelete.json() as {
       resources: Array<{ ref: { type: string; id: string } }>
     }).resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)).toBe(false)
-
-    expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}`, { method: 'DELETE' })).status).toBe(204)
-    expect(await worldRegistry.list()).toEqual([])
-    expect(await leitbildState.has(workspaceIdSchema.parse(workspace.id))).toBe(false)
   }, 120_000)
 
-  test('starts every featured demo and listed scene in a new Workspace through that Workspace\'s own Definition and primary Capability', async () => {
+  test('starts a session of every featured demo and listed scene at its scene link\'s request', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'workspace-featured-world-'))
     const agentsHome = await mkdtemp(join(tmpdir(), 'workspace-featured-agents-'))
     const originalLeitbildHome = process.env.LEITBILD_HOME
@@ -510,7 +462,8 @@ describe('Workspace Host with real Modules', () => {
       await rm(dataDir, { recursive: true, force: true })
     })
 
-    // Every demo World features, and every scene it lists beside them, must start this way.
+    // Every demo World features, and every scene it lists beside them, must start this way: a scene link's page asks
+    // World for a session (`POST /api/scenes/<S>/sessions`), and it plays.
     const featuredDefinitions = builtinFeaturedSceneDefinitions
     expect(featuredDefinitions.definitions.length).toBeGreaterThan(0)
     expect(featuredDefinitions.listed.length).toBeGreaterThan(0)
@@ -534,6 +487,7 @@ describe('Workspace Host with real Modules', () => {
       port: 0,
       uiDistPath: dataDir,
       mapArtifacts: { rootDir: join(dataDir, 'maps') },
+      sceneStore: { store: createSceneStore({ dataDir, compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }), preparedScenes: builtinScenes }), dataDir },
     })
     cleanup.push(() => worldServer.stop())
     const agentsState = createAgentsModuleState()
@@ -562,7 +516,7 @@ describe('Workspace Host with real Modules', () => {
         requestTimeoutMs: 120_000,
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
@@ -574,36 +528,18 @@ describe('Workspace Host with real Modules', () => {
     expect(host.list()).toEqual([])
     expect(await worldRegistry.list()).toEqual([])
 
+    // The Host keeps the one Workspace every session lives in.
+    await host.ensureReserved()
     for (const featured of [...catalog.definitions, ...catalog.listed]) {
-      // 2. A new Workspace, with every core Module ready.
-      const created = await fetch(`${baseUrl}/api/workspaces`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'New Workspace' }),
+      // 2. The scene link's one request: a session, playing.
+      const opened = await fetch(`http://127.0.0.1:${worldServer.port}/api/scenes/${encodeURIComponent(featured.definition.id)}/sessions`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
       })
-      expect(created.status).toBe(201)
-      const workspace = workspaceSchema.parse((await created.json() as { workspace: unknown }).workspace)
-      expect(workspace.modules.every(state => state.status === 'ready')).toBe(true)
+      expect(opened.status, featured.definition.id).toBe(201)
+      const sceneId = ((await opened.json()) as { session: string }).session
 
-      // 3. That Workspace's own Definition, matched by identity and exact revision.
-      const moduleId = featured.definition.moduleId
-      const definitions = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=${moduleId}`)).json())
-      const capabilities = workspaceCapabilityCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities?moduleId=${moduleId}`)).json())
-      const descriptor = definitions.definitions.find(definition =>
-        definition.ref.moduleId === moduleId && definition.ref.type === featured.definition.type && definition.ref.id === featured.definition.id)
-      expect(descriptor?.currentRevisionId).toBe(featured.revisionId)
-
-      // 4. Its published primary Capability, never a guessed id.
-      const primary = cardCapability(descriptor!, 'primary', capabilities.capabilities)
-      expect(primary).toBeDefined()
-      const invoked = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/${primary!.id}/invoke`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ definition: { ...descriptor!.ref, revisionId: featured.revisionId }, input: { playback: 'playing' }, actor: { kind: 'human' } }),
-      })
-      expect(invoked.status).toBe(200)
-      const sceneId = (await invoked.json() as { result: { id: string } }).result.id
-
-      // 5. The scene plays immediately or as soon as its first player takes a role.
-      const { scenes: registry } = await worldRegistry.getOrLoad(workspace.id)
+      // 3. The scene plays immediately or as soon as its first player takes a role.
+      const { scenes: registry } = await worldRegistry.getOrLoad(RESERVED_WORKSPACE.id)
       const runtime = await registry.load(sceneIdSchema.parse(sceneId))
       if (registry.loadedCompiledScene(runtime.id).roles?.length) {
         expect(runtime.snapshot().clock?.paused).toBe(true)
@@ -611,13 +547,13 @@ describe('Workspace Host with real Modules', () => {
       }
       expect(runtime.snapshot().clock?.paused, featured.definition.id).toBe(false)
 
-      // 6. The scene exists in that Workspace.
-      const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources?moduleId=${moduleId}`)).json())
+      // 4. The session is in the one Workspace, through the Host.
+      const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${RESERVED_WORKSPACE.id}/resources?moduleId=world`)).json())
       expect(resources.resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)).toBe(true)
     }
   }, 300_000)
 
-  test('says which Workspaces have simulations running, from the real Modules through the Host, until they are paused or deleted', async () => {
+  test('says which Workspaces have simulations running, from the real Modules through the Host, until they are paused', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'workspace-activity-world-'))
     const agentsHome = await mkdtemp(join(tmpdir(), 'workspace-activity-agents-'))
     const originalLeitbildHome = process.env.LEITBILD_HOME
@@ -676,7 +612,7 @@ describe('Workspace Host with real Modules', () => {
         ],
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
     const activityOf = async (workspaceId: string) => {
@@ -688,25 +624,11 @@ describe('Workspace Host with real Modules', () => {
       return catalog.workspaces.find(workspace => workspace.workspaceId === workspaceId)?.items.map(item => ({ ...item, moduleId: String(item.moduleId) }))
     }
 
-    const created = await fetch(`${baseUrl}/api/workspaces`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Activity' }),
-    })
-    expect(created.status).toBe(201)
-    const workspace = workspaceSchema.parse((await created.json() as { workspace: unknown }).workspace)
+    const workspace = await host.ensureReserved()
     expect(await activityOf(workspace.id)).toBeUndefined()
 
-    // A scene starts through the scene's own published primary Capability.
-    const definitions = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
-    const capabilities = workspaceCapabilityCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities?moduleId=world`)).json())
-    const prepared = definitions.definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
-    const start = cardCapability(prepared, 'primary', capabilities.capabilities)!
-    const started = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/${start.id}/invoke`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...prepared.ref, revisionId: prepared.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
-    })
-    expect(started.status).toBe(200)
-    const sceneId = (await started.json() as { result: { id: string } }).result.id
+    // A session of a scene starts in the one Workspace.
+    const sceneId = await sessionOf(worldRegistry, 'supply-run')
     expect(await activityOf(workspace.id)).toEqual([
       { moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false },
     ])
@@ -734,10 +656,5 @@ describe('Workspace Host with real Modules', () => {
     })
     expect(paused.status).toBe(200)
     expect(await activityOf(workspace.id)).toEqual([{ moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false }])
-
-    // Deleted, the Workspace and what it held are gone from the answer.
-    expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}`, { method: 'DELETE' })).status).toBe(204)
-    expect(await activityOf(workspace.id)).toBeUndefined()
-    expect(await worldRegistry.list()).toEqual([])
   }, 120_000)
 })
