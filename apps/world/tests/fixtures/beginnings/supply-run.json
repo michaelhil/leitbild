@@ -193,6 +193,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "shelter-request",
               "label": "R-2 Shelter",
               "at": {
                 "type": "Point",
@@ -218,6 +219,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
+              "id": "pumping-station-bulk",
               "label": "U-2 Pumping station fuel",
               "at": {
                 "type": "Point",
@@ -292,6 +294,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "ferry-request",
               "label": "R-3 Ferry quay",
               "at": {
                 "type": "Point",
@@ -317,6 +320,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "church-request",
               "label": "R-4 Church hall",
               "at": {
                 "type": "Point",
@@ -342,6 +346,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "scout-camp-request",
               "label": "R-5 Scout camp",
               "at": {
                 "type": "Point",
@@ -367,6 +372,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "farm-shop-request",
               "label": "R-6 Farm shop",
               "at": {
                 "type": "Point",
@@ -392,6 +398,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
+              "id": "clinic-bulk",
               "label": "U-3 Clinic generator",
               "at": {
                 "type": "Point",
@@ -417,6 +424,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "care-home-request",
               "label": "R-7 Care home",
               "at": {
                 "type": "Point",
@@ -442,6 +450,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "library-request",
               "label": "R-8 Library",
               "at": {
                 "type": "Point",
@@ -467,6 +476,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "school-request",
               "label": "R-9 School",
               "at": {
                 "type": "Point",
@@ -492,6 +502,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "harbour-request",
               "label": "R-10 Guest harbour",
               "at": {
                 "type": "Point",
@@ -517,6 +528,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "marina-request",
               "label": "R-11 Marina",
               "at": {
                 "type": "Point",
@@ -542,6 +554,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
+              "id": "community-centre-bulk",
               "label": "U-4 Community centre water tank",
               "at": {
                 "type": "Point",
@@ -567,6 +580,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "youth-club-request",
               "label": "R-12 Youth club",
               "at": {
                 "type": "Point",
@@ -592,6 +606,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "allotments-request",
               "label": "R-13 Allotments",
               "at": {
                 "type": "Point",
@@ -617,6 +632,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
+              "id": "bus-depot-request",
               "label": "R-14 Bus depot",
               "at": {
                 "type": "Point",

@@ -833,6 +833,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-1",
               "label": "C-1 Brekke",
               "at": {
                 "type": "Point",
@@ -863,6 +864,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "accident",
+              "id": "call-2",
               "label": "C-2 Rv21 Tistedal",
               "at": {
                 "type": "Point",
@@ -892,6 +894,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
+              "id": "screen-north",
               "label": "Screen the Ystehede road",
               "at": {
                 "type": "Point",
@@ -918,6 +921,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-3",
               "label": "C-3 Busterud",
               "at": {
                 "type": "Point",
@@ -1094,6 +1098,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
+              "id": "hold-knut",
               "label": "Hold Objective KNUT",
               "at": {
                 "type": "Point",
@@ -1120,6 +1125,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "building-fire",
+              "id": "call-4",
               "label": "C-4 Rød",
               "at": {
                 "type": "Point",
@@ -1176,6 +1182,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
+              "id": "guard-north",
               "label": "Guard the Ystehede road",
               "at": {
                 "type": "Point",
@@ -1202,6 +1209,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-5",
               "label": "C-5 Idd",
               "at": {
                 "type": "Point",
@@ -1232,6 +1240,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
+              "id": "call-6",
               "label": "C-6 Sentrum",
               "at": {
                 "type": "Point",
@@ -1378,6 +1387,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-7",
               "label": "C-7 Gimle",
               "at": {
                 "type": "Point",
@@ -1408,6 +1418,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-8",
               "label": "C-8 Hollenderhaven",
               "at": {
                 "type": "Point",
@@ -1437,6 +1448,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
+              "id": "block-bridge",
               "label": "Block the Tistedal bridge",
               "at": {
                 "type": "Point",
@@ -1553,6 +1565,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-9",
               "label": "C-9 KNUT farm",
               "at": {
                 "type": "Point",
@@ -1583,6 +1596,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
+              "id": "call-10",
               "label": "C-10 Torpum",
               "at": {
                 "type": "Point",
@@ -1609,6 +1623,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "accident",
+              "id": "call-11",
               "label": "C-11 E6 Svingen",
               "at": {
                 "type": "Point",
@@ -1638,6 +1653,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "grass-fire",
+              "id": "call-12",
               "label": "C-12 Svinesund road",
               "at": {
                 "type": "Point",
@@ -1664,6 +1680,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
+              "id": "rescreen",
               "label": "Screen the Tistedal heights",
               "at": {
                 "type": "Point",
@@ -1690,6 +1707,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-13",
               "label": "C-13 Remmen",
               "at": {
                 "type": "Point",
@@ -1737,6 +1755,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
+              "id": "call-14",
               "label": "C-14 Brattås",
               "at": {
                 "type": "Point",
@@ -1763,6 +1782,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
+              "id": "screen-border",
               "label": "Screen the border road",
               "at": {
                 "type": "Point",
@@ -1789,6 +1809,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-15",
               "label": "C-15 Tistedal school",
               "at": {
                 "type": "Point",
@@ -1819,6 +1840,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
+              "id": "relieve-screen",
               "label": "Screen east of Tistedal again",
               "at": {
                 "type": "Point",
@@ -1845,6 +1867,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-16",
               "label": "C-16 Ørbekk",
               "at": {
                 "type": "Point",
@@ -1904,6 +1927,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-17",
               "label": "C-17 Bakke",
               "at": {
                 "type": "Point",
@@ -1934,6 +1958,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "block",
+              "id": "block-north",
               "label": "Block Rv21 north of KNUT",
               "at": {
                 "type": "Point",
@@ -2014,6 +2039,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-18",
               "label": "C-18 Ystehede road",
               "at": {
                 "type": "Point",
@@ -2043,6 +2069,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
+              "id": "relieve-knut",
               "label": "Relieve Objective KNUT",
               "at": {
                 "type": "Point",
@@ -2069,6 +2096,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "call-19",
               "label": "C-19 Ystehede school",
               "at": {
                 "type": "Point",
@@ -2098,6 +2126,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
+              "id": "screen-heights",
               "label": "Screen the Tistedal heights again",
               "at": {
                 "type": "Point",

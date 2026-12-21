@@ -16,6 +16,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
+import { formGiven } from '../../../apps/world/src/core/scenes/components.ts'
 import { createSceneStore } from '../../../apps/world/src/core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -487,7 +488,7 @@ describe('Workspace Host with real Modules', () => {
       port: 0,
       uiDistPath: dataDir,
       mapArtifacts: { rootDir: join(dataDir, 'maps') },
-      sceneStore: { store: createSceneStore({ dataDir, compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }), preparedScenes: builtinScenes }), dataDir },
+      sceneStore: createSceneStore({ dataDir, compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }), form: formGiven(worldAssembly.plugins), preparedScenes: builtinScenes }),
     })
     cleanup.push(() => worldServer.stop())
     const agentsState = createAgentsModuleState()

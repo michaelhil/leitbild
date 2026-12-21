@@ -420,6 +420,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-accident",
+              "id": "busterud-crash",
               "label": "C-2 Busterud crash",
               "at": {
                 "type": "Point",
@@ -448,6 +449,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "building-fire",
+              "id": "guest-harbour-fire",
               "label": "C-3 Guest harbour kitchen fire",
               "at": {
                 "type": "Point",
@@ -473,6 +475,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "rodsberg-ankle",
               "label": "C-4 Rødsberg ankle",
               "at": {
                 "type": "Point",
@@ -502,6 +505,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "fortress-chest-pain",
               "label": "C-5 Fortress chest pain",
               "at": {
                 "type": "Point",
@@ -531,6 +535,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-hazard",
+              "id": "tree-on-road",
               "label": "C-6 Tree on the road",
               "at": {
                 "type": "Point",
@@ -556,6 +561,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "public-order",
+              "id": "torget-fight",
               "label": "C-7 Torget fight",
               "at": {
                 "type": "Point",
@@ -581,6 +587,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "os-fall",
               "label": "C-8 Os fall",
               "at": {
                 "type": "Point",
@@ -610,6 +617,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
+              "id": "harbour-car-fire",
               "label": "C-9 Guest harbour car fire",
               "at": {
                 "type": "Point",
@@ -635,6 +643,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
+              "id": "mall-shoplifter",
               "label": "C-10 Mall shoplifter",
               "at": {
                 "type": "Point",
@@ -660,6 +669,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
+              "id": "tosterod-grass-fire",
               "label": "C-11 Tosterød grass fire",
               "at": {
                 "type": "Point",
@@ -685,6 +695,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "sauoy-cut",
               "label": "C-12 Sauøy cut hand",
               "at": {
                 "type": "Point",
@@ -714,6 +725,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "tistedal-arrest",
               "label": "C-13 Tistedal cardiac arrest",
               "at": {
                 "type": "Point",
@@ -743,6 +755,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-accident",
+              "id": "tistedal-road-crash",
               "label": "C-14 Tistedal road collision",
               "at": {
                 "type": "Point",
@@ -771,6 +784,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "gimle-fever",
               "label": "C-15 Gimle fever",
               "at": {
                 "type": "Point",
@@ -799,6 +813,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-hazard",
+              "id": "loose-cows",
               "label": "C-16 Cows on the road",
               "at": {
                 "type": "Point",
@@ -824,6 +839,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
+              "id": "kiosk-break-in",
               "label": "C-17 Kiosk break-in",
               "at": {
                 "type": "Point",
@@ -849,6 +865,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "station-allergy",
               "label": "C-18 Station allergic reaction",
               "at": {
                 "type": "Point",
@@ -877,6 +894,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
+              "id": "harbour-steps-fall",
               "label": "C-19 Harbour steps fall",
               "at": {
                 "type": "Point",
@@ -906,6 +924,7 @@
             "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
+              "id": "allotment-shed-fire",
               "label": "C-20 Allotment shed fire",
               "at": {
                 "type": "Point",

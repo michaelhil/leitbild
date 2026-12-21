@@ -15,6 +15,7 @@ import { sceneIdSchema } from '../../../apps/world/src/core/model/ids.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
+import { formGiven } from '../../../apps/world/src/core/scenes/components.ts'
 import { createSceneStore } from '../../../apps/world/src/core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -64,7 +65,7 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
   })
   const server = createWorldServer({
     workspaces, featuredDefinitions: builtinFeaturedSceneDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') },
-    sceneStore: { store: createSceneStore({ dataDir, compileScene: compile, preparedScenes: builtinScenes }), dataDir },
+    sceneStore: createSceneStore({ dataDir, compileScene: compile, form: formGiven(assembly.plugins), preparedScenes: builtinScenes }),
   })
   cleanup.push(async () => { await server.stop(); await workspaces.shutdown() })
   return { port: server.port, workspaces }
