@@ -4117,3 +4117,8 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
   retired) are gone. Proof: the component cards are byte for byte the same (72, 29 of them plant types), the first model is the same
   (7a4db893), the site builds and passes its browser proof, Leitbild's boundary check knows Synergon (it uses packages, no app; no app
   uses it). CLAUDE.md and the skill making-components say where the facts are now: one worktree, one commit, nothing to copy.
+- **02:40** — Step 6: GitHub reads workflows only at the root, so Synergon's moved there as `.github/workflows/synergon.yml`; it runs
+  for a push that changes Synergon's folder, the two packages it uses or the root files of the install, in `apps/synergon`. Leitbild's
+  `ci.yml` leaves a change only in `apps/synergon` to it. Locally the split was made in step 3 (Leitbild's checks leave this folder to
+  this check); Leitbild's receipt and clean-tree rule now leave it out too, so a Synergon change neither voids a Leitbild receipt nor
+  holds up a Leitbild release ([deployment](50-implementation/deployment.md)).

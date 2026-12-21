@@ -1,9 +1,12 @@
 name: CI
 
+# Synergon (apps/synergon) has a workflow of its own, synergon.yml: a change only there runs that one, not this.
 on:
   push:
     branches: [main]
+    paths-ignore: ['apps/synergon/**']
   pull_request:
+    paths-ignore: ['apps/synergon/**']
 
 permissions:
   contents: read

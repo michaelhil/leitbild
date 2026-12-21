@@ -1,4 +1,5 @@
-# Every push, to any branch including main: the quick checks (types, unit and server tests, the model's checks, wiki
+# Synergon (apps/synergon). Every push, to any branch including main, that changes what Synergon is made of (its folder, the
+# packages it uses, the root files that decide the install; tools/source.ts): the quick checks (types, unit and server tests, the model's checks, wiki
 # lint, banned names) without the headless-browser checks (`bun run check --fast --run-on`: every row, so a push that breaks two things shows both). GitHub's runner has no GPU and
 # draws WebGL in software, many times slower than a desktop, so the browser checks are run where releases are made:
 # the full `bun run check` runs locally before a release, and `bun run deploy` ships against its receipt (decision D-62,
@@ -9,17 +10,26 @@
 # `git ls-remote https://github.com/<action> 'refs/tags/<tag>' 'refs/tags/<tag>^{}'` (the ^{} line is the commit
 # of an annotated tag).
 
-name: Check
+name: Synergon
 
 on:
   push:
+    paths:
+      - apps/synergon/**
+      - packages/components/**
+      - packages/street/**
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - .bun-version
+      - .github/workflows/synergon.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  group: synergon-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,7 +54,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build the model
+        working-directory: apps/synergon
         run: bun run build
 
       - name: Quick checks
+        working-directory: apps/synergon
         run: bun run check --fast --run-on
