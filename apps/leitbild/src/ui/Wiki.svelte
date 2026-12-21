@@ -312,7 +312,7 @@
   ><title>{document?.title ?? 'Knowledge'} · Leitbild.ai</title></svelte:head
 >
 <header class="wiki-header">
-  <Wordmark href="/workspaces" tone="dark" mark label="Leitbild.ai home" /><span class="header-label"
+  <Wordmark href="/" tone="dark" mark label="Leitbild.ai home" /><span class="header-label"
     >Knowledge & reference</span
   >
   <form

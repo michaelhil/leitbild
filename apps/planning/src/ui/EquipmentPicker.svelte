@@ -71,19 +71,19 @@
     <button type="button" class="primary" disabled={busy} onclick={() => onLink(beside)}>Link this scene</button>
   {:else if settings.scene === null}
     <p>Planning reads values from a simulation you start in World. It never starts, pauses or changes one.</p>
-    {#if matching.length === 0 && scene !== undefined}<p class="hint">No “{scene.title}” simulation is running yet. Start it from its card on the Workspace page, then come back.</p>{/if}
+    {#if matching.length === 0 && scene !== undefined}<p class="hint">No “{scene.title}” simulation is running yet. Open its scene link, then come back.</p>{/if}
     <div class="actions">
-      <button type="button" onclick={onOpenWorkspace}>Open the Workspace</button>
+      <button type="button" onclick={onOpenWorkspace}>Open the scene</button>
       <button type="button" disabled={busy} onclick={onFindScenes}>Look for running simulations again</button>
     </div>
-    {#if scenes.length === 0}<p class="hint">No simulation is running in this Workspace yet.</p>{/if}
+    {#if scenes.length === 0}<p class="hint">No simulation is running here yet.</p>{/if}
     {#if scenes.length > 0}
       <form class="mini-form" onsubmit={(event) => { event.preventDefault(); if (chosenScene !== '') onLink(chosenScene) }}>
         <fieldset>
           <legend>Link the running simulation</legend>
           {#each matching as scene (scene.id)}<label class="inline"><input type="radio" bind:group={chosenScene} value={scene.id} /> {scene.title} <small>{scene.status}</small></label>{/each}
           {#if others.length > 0}
-            {#if scene !== undefined}<p class="hint">Other simulations in this Workspace:</p>{/if}
+            {#if scene !== undefined}<p class="hint">Other simulations running here:</p>{/if}
             {#each others as scene (scene.id)}<label class="inline"><input type="radio" bind:group={chosenScene} value={scene.id} /> {scene.title} <small>{scene.status}</small></label>{/each}
           {/if}
         </fieldset>
@@ -97,7 +97,7 @@
       <p class="linked-elsewhere">{linkedScene === null ? 'This plan is linked to another simulation, not to this scene.' : `This plan is linked to “${linkedScene}”, not to this scene.`}</p>
       {#if linkedScene !== null}<button type="button" disabled={busy} onclick={() => onOpenBeside(other)}>Open this plan beside “{linkedScene}”</button>{/if}
     {/if}
-    <p><MarkTag mark={{ shape: '◉', word: 'Linked' }} tone="world" /> {linkedScene ?? 'A simulation in this Workspace'}.
+    <p><MarkTag mark={{ shape: '◉', word: 'Linked' }} tone="world" /> {linkedScene ?? 'A simulation running here'}.
       {latestRead !== null ? `Values describe simulation time ${context.format.when(latestRead)}.` : context.inputs.world.refreshedAt === null ? 'Its values are not read yet.' : 'Values read; this plan names no World items yet.'}</p>
     <button type="button" disabled={busy} onclick={onRefresh}>Read the World values again</button>
   {/if}

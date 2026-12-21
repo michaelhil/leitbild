@@ -1,30 +1,22 @@
 <script lang="ts">
-  // The landing page at /workspaces (plan v2 §2–§3): top bar, hero with the
-  // owner's tagline and a 6-slide carousel, the map credit and the footer.
-  // It owns the modal deep links (?demos, ?scenes, ?guide, ?manage) and
-  // loads each modal on demand. It selects no Workspace; the remembered one is
-  // only a hint.
+  // The landing page at / (plan v2 §2–§3): top bar, hero with the owner's
+  // tagline and a 6-slide carousel, the scenes this browser opened, the map
+  // credit and the footer. It owns the modal deep links (?demos, ?scenes,
+  // ?guide) and loads each modal on demand. A demo is a scene link.
   import { onMount, type Component } from 'svelte'
-  import type { Workspace } from '@leitbild/contracts'
   import { version } from '../../package.json'
   import Carousel from './Carousel.svelte'
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import Wordmark from './Wordmark.svelte'
-  import WorkspaceSwitcher from './WorkspaceSwitcher.svelte'
-  import { createDemoLauncher } from './demo-launch.ts'
-  import { workspacePath } from './launch-destination.ts'
-  import { createWorkspaceApi, rememberedWorkspace, workspaceLabel } from './launch-workspace.ts'
   import {
     CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, HERO_SLIDES,
     LANDING_TITLE, LICENCE_LINK, PLAIN_LINE, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
   } from './landing-content.ts'
   import { createModalUrl, isDemosModalRoute, modalRouteUrl, NO_MODAL, type ModalCloseReason, type ModalRoute } from './modal-url.ts'
-  import { browserWorkspaceMemory } from './workspace-memory.ts'
+  import { browserRecentScenes, recentHref } from './recent-scenes.ts'
 
-  const memory = browserWorkspaceMemory()
-  const api = createWorkspaceApi()
-  const launcher = createDemoLauncher()
+  const recent = browserRecentScenes().recent()
   const modalUrl = createModalUrl(window)
 
   // Hero images, by file stem and width.
@@ -34,23 +26,14 @@
     return { src: urls.get(960) ?? '', srcset: heroSrcset(urls) }
   }
 
-  // The remembered Workspace is a hint: checked with the Host, never a redirect.
-  let hinted = $state(memory.remembered() !== null)
-  let remembered = $state<Workspace | null>(null)
-  let rememberedNotice = $state<string | null>(null)
-  let stopped = $state('')
-
   let route = $state<ModalRoute>(modalUrl.route())
   let demosOpen = $state(false)
   let guideOpen = $state(false)
-  let manageOpen = $state(false)
   let menuOpen = $state(false)
   let DemosModal = $state<Component<any> | null>(null)
   let GuideModal = $state<Component<any> | null>(null)
-  let ManageWorkspaces = $state<Component<any> | null>(null)
   let tryButton = $state<HTMLElement | null>(null)
   let guideButton = $state<HTMLElement | null>(null)
-  let manageLink = $state<HTMLElement | null>(null)
 
   let current = $state(0)
   let shown = $state(new Set<number>([0]))
@@ -60,32 +43,13 @@
 
   $effect(() => { demosOpen = isDemosModalRoute(route) })
   $effect(() => { guideOpen = route.kind === 'guide' })
-  $effect(() => { manageOpen = route.kind === 'manage' })
   $effect(() => {
     if (isDemosModalRoute(route) && !DemosModal) void import('./DemosModal.svelte').then(module => { DemosModal = module.default })
     if (route.kind === 'guide' && !GuideModal) void import('./GuideModal.svelte').then(module => { GuideModal = module.default })
-    if (route.kind === 'manage' && !ManageWorkspaces) void import('./ManageWorkspaces.svelte').then(module => { ManageWorkspaces = module.default })
   })
-
-  const refreshRemembered = (): void => {
-    rememberedWorkspace({ api, memory }).then(result => {
-      remembered = result.workspace
-      rememberedNotice = result.notice
-    }, error => { console.error('Remembered Workspace check failed', error) })
-  }
-  // A launch that stopped or failed may have created (and remembered) a Workspace: offer to continue there.
-  const onDemosClosed = (reason: ModalCloseReason): void => {
-    onModalClose(reason)
-    const id = memory.remembered()
-    if (id !== null && id !== remembered?.id) {
-      hinted = true
-      refreshRemembered()
-    }
-  }
 
   /** Opening a modal pushes its parameter. */
   const openRoute = (next: ModalRoute): void => {
-    stopped = ''
     modalUrl.open(next)
     route = next
   }
@@ -101,16 +65,6 @@
     modalUrl.close()
     route = NO_MODAL
   }
-  // Manage Workspaces may have deleted the remembered one: "Continue in …" follows.
-  const onManageClosed = (reason: ModalCloseReason): void => {
-    onModalClose(reason)
-    hinted = memory.remembered() !== null
-    if (hinted && memory.remembered() !== remembered?.id) refreshRemembered()
-    if (!hinted) {
-      remembered = null
-      rememberedNotice = null
-    }
-  }
   const fromMenu = (next: ModalRoute) => (): void => {
     menuOpen = false
     openRoute(next)
@@ -121,7 +75,6 @@
     const unsubscribe = modalUrl.subscribe(next => {
       route = next
     })
-    if (hinted) refreshRemembered()
     // The next slide's image loads after the page has loaded and gone idle (C12).
     const whenIdle = (): void => {
       const request = (window as Window & { requestIdleCallback?: (callback: () => void) => number }).requestIdleCallback
@@ -161,9 +114,7 @@
 <a class="lb-skip-link" href="#main">Skip to content</a>
 
 <header class="bar">
-  <Wordmark tone="dark" mark href="/workspaces" label="Leitbild.ai home" />
-  <span class="sep" aria-hidden="true"></span>
-  <WorkspaceSwitcher current={remembered} {api} {memory} onmanage={() => openRoute({ kind: 'manage' })} />
+  <Wordmark tone="dark" mark href="/" label="Leitbild.ai home" />
   <nav class="nav" aria-label="Main">
     <div class="wide">
       <a class="nav-link" href={routeHref({ kind: 'guide', page: 'start', card: null })} aria-haspopup="dialog"
@@ -193,17 +144,16 @@
           <a bind:this={guideButton} class="lb-btn lb-btn-lg" href={routeHref({ kind: 'guide', page: 'start', card: null })} aria-haspopup="dialog"
             onclick={onRouteClick({ kind: 'guide', page: 'start', card: null })}><Icon name="compass" />Getting started</a>
         </div>
-        {#if hinted}
-          <!-- Reserved while the hint is checked, so nothing below it moves (C12 CLS). -->
-          <div class="return">
-            {#if remembered}
-              <a class="return-link" href={workspacePath(remembered.id)}>Continue in <b>{workspaceLabel(remembered)}</b><Icon name="arrow" size={16} /></a>
-            {:else if rememberedNotice}
-              <p class="return-note" role="status">{rememberedNotice}</p>
-            {/if}
-          </div>
+        {#if recent.length > 0}
+          <section class="recent" aria-labelledby="recent-title">
+            <h2 id="recent-title">Recent scenes in this browser</h2>
+            <ul>
+              {#each recent as entry (entry.scene)}
+                <li><a class="return-link" href={recentHref(entry)}><b>{entry.label ?? entry.scene}</b><Icon name="arrow" size={16} /></a></li>
+              {/each}
+            </ul>
+          </section>
         {/if}
-        <p class="stopped" role="status">{stopped}</p>
         <ul class="facts">
           {#each FACTS as fact (fact)}<li><Icon name="ok" size={15} />{fact}</li>{/each}
         </ul>
@@ -221,7 +171,6 @@
   <a href={LICENCE_LINK.href}>{LICENCE_LINK.label}</a>
   <a href={CREDIT_LINK.href}>Data credits</a>
   <a href="/wiki">Wiki</a>
-  <a bind:this={manageLink} href={routeHref({ kind: 'manage' })} aria-haspopup="dialog" onclick={onRouteClick({ kind: 'manage' })}>Manage Workspaces</a>
   <span class="foot-note">{FOOTER_NOTE}</span>
 </footer>
 
@@ -236,13 +185,9 @@
 
 {#if DemosModal}
   <DemosModal bind:open={demosOpen} demo={route.kind === 'demos' ? route.demo : null} view={route.kind === 'scenes' ? 'scenes' : 'demos'}
-    {launcher} {remembered} {api} {memory} onclose={onDemosClosed} fallbackFocus={() => tryButton}
+    onclose={onModalClose} fallbackFocus={() => tryButton}
     ondemochange={(key: string) => { if (isDemosModalRoute(route)) modalUrl.replace({ kind: 'demos', demo: key }) }}
-    onviewchange={(next: ModalRoute) => { if (isDemosModalRoute(route)) modalUrl.replace(next) }}
-    onstopped={(text: string | null) => { stopped = text ?? '' }} />
-{/if}
-{#if ManageWorkspaces}
-  <ManageWorkspaces bind:open={manageOpen} {api} {memory} onclose={onManageClosed} fallbackFocus={() => manageLink} />
+    onviewchange={(next: ModalRoute) => { if (isDemosModalRoute(route)) modalUrl.replace(next) }} />
 {/if}
 {#if GuideModal}
   <GuideModal bind:open={guideOpen} page={route.kind === 'guide' ? route.page : 'start'} card={route.kind === 'guide' ? route.card : null}
@@ -259,7 +204,6 @@
   /* Top bar (56 px; VISUAL-SPEC §3.2). */
   .bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: var(--lb-s3); height: var(--lb-topbar-h);
     padding: 0 var(--lb-gutter); border-bottom: 1px solid #0d150f; background: var(--lb-brand-900); color: var(--lb-on-dark); }
-  .sep { width: 1px; height: 24px; background: var(--lb-on-dark-line); }
   .nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
   .wide { display: flex; align-items: center; gap: 2px; }
   .nav-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 .75rem; border: 0; border-radius: var(--lb-r-sm);
@@ -289,16 +233,15 @@
   .tagline strong { color: var(--lb-ink); font-weight: 650; }
   .plain { margin: 0; color: var(--lb-ink-2); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
   .ctas { display: flex; flex-wrap: wrap; gap: var(--lb-s3); }
-  .return { min-height: 44px; }
+  .recent { display: grid; gap: 8px; }
+  .recent h2 { margin: 0; color: var(--lb-ink-2); font-size: var(--lb-fs-small); font-weight: 650; }
+  .recent ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .return-link { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 14px; border: 1px solid var(--lb-line);
     border-radius: var(--lb-r-lg); background: rgba(255, 255, 255, .75); color: var(--lb-ink); font-size: .9rem; text-decoration: none; }
   .return-link:hover { border-color: var(--lb-line-strong); background: #fff; }
   .return-link:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
   .return-link b { font-weight: 650; }
   .return-link :global(svg) { color: var(--lb-ink-3); }
-  .return-note { margin: 0; padding-top: 10px; color: var(--lb-ink-2); font-size: var(--lb-fs-small); }
-  .stopped { margin: 0; color: var(--lb-ink-2); font-size: var(--lb-fs-small); }
-  .stopped:empty { display: none; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; color: var(--lb-ink-3); font-size: var(--lb-fs-small); }
   .facts li { display: inline-flex; align-items: center; gap: 6px; }
   .facts :global(svg) { color: var(--lb-ok); }
@@ -343,7 +286,6 @@
   }
   @media (max-width: 700px) {
     .bar { --lb-topbar-h: 52px; gap: 8px; }
-    .sep { display: none; }
     .caption { min-height: 0; padding: 14px 16px 6px; }
     .caption h2 { font-size: 1.0625rem; }
     .caption p { font-size: .875rem; }

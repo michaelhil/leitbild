@@ -1,6 +1,5 @@
-// The L2 rule as Host applies it to cards (apps/leitbild/src/ui/card-actions.ts; checked there by the
-// integration test): a primary or delete card Capability is a command of the right risk and scope that
-// takes no required input. The revision travels in the envelope expectedRevision.
+// The L2 rule for a plan's cards (checked through Host by packages/integration-tests/tests/planning-cards.test.ts):
+// a primary or delete card Capability is a command of the right risk and scope that takes no required input. The revision travels in the envelope expectedRevision.
 import { afterAll, describe, expect, test } from 'bun:test'
 import { createHarness } from './fixtures/harness.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'

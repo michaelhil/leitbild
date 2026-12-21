@@ -6,7 +6,7 @@
 // to the person. The surface string itself is never read.
 
 import { workspaceSurfacePlaceMessageSchema, type WorkspaceSurface } from '@leitbild/contracts'
-import { firstIssue } from '../view-relay.ts'
+import { firstIssue } from './view-relay.ts'
 
 const PLACE_MESSAGE_TYPE = 'leitbild:surface-place'
 

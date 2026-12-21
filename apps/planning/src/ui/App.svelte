@@ -8,9 +8,9 @@
   import PlanScreen from './PlanScreen.svelte'
   import ScheduleView from './ScheduleView.svelte'
 
-  // Planning inside the Workspace page: /workspaces/<id>/planning shows the plans; ?plan=<id> one plan.
-  // ?scene=<id> without ?demo shows them beside that scene. Moving between them goes through the Workspace URL,
-  // so the Host keeps the selection in its own path.
+  // Planning on the scene page: /workspaces/<id>/planning shows the plans; ?plan=<id> one plan.
+  // ?session=<id> without ?demo shows them beside that session, and ?scene=<id> names the scene page it is on.
+  // Moving between them goes through the scene page's address, so the Host keeps the selection in its own.
   const match = location.pathname.match(/^\/workspaces\/([^/]+)\/planning(?:\/embed\/planning\.schedule)?$/)
   if (!match?.[1]) throw new Error('Planning opens inside a Workspace')
   const workspaceId = decodeURIComponent(match[1])
@@ -19,7 +19,6 @@
   const { plan: planId, demo, demoScene, besideScene } = query
   const client = createPlanningClient(workspaceId)
   const host = window.parent === window ? window : window.parent
-  const workspacePath = `/workspaces/${encodeURIComponent(workspaceId)}`
   const addresses = createHostAddresses(workspaceId, query)
   const workspaceHref = addresses.workspace
   const worldHref = addresses.world
@@ -44,11 +43,11 @@
   {@const scene = demoScene}
   <MaintenanceDemo {client} {scene} initialOption={query.option}
     worldHref={(objectId, elementId, option) => worldHref(scene, objectId, elementId, option)} planHref={workspaceHref}
-    onAgent={(room, option) => go(`${workspacePath}?${new URLSearchParams({ planning: 'demo', definition: maintenanceDefinitionId, scene, agents: room.id, option })}`)} />
+    onAgent={(room, option) => go(`/?${new URLSearchParams({ ...(query.scene === null ? {} : { scene: query.scene }), session: scene, planning: 'demo', definition: maintenanceDefinitionId, agents: room.id, option })}`)} />
 {:else if demo !== null}
-  <p class="loading" role="alert">Open this planning demonstration from its World map. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
+  <p class="loading" role="alert">Open this planning demonstration from its World map. <a href="/" target="_top">Open Leitbild</a></p>
 {:else if query.unreadableScene}
-  <p class="loading" role="alert">This address names a scene Planning cannot open. Open the scene again from the Workspace page. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
+  <p class="loading" role="alert">This address names a session Planning cannot open. Open the scene again from its link. <a href="/" target="_top">Open Leitbild</a></p>
 {:else if planId === null}
   <Library {client} scene={besideScene} onOpen={(plan) => go(workspaceHref(plan))} />
 {:else}

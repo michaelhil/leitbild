@@ -11,16 +11,20 @@
   import { workspaceSubjectFocusMessage } from './workspace-focus.ts'
   import { isCurrentResourceCatalogChange } from './resource-catalog-message.ts'
   import { acceptedWorkspaceOpen } from './workspace-open-message.ts'
-  import { readSurfacePlace } from './screens/surface-place.ts'
+  import { readSurfacePlace } from './surface-place.ts'
 
   interface Props {
     readonly workspaceId: string
+    /** The scene the page shows: Planning may ask to show another address of it in place. */
+    readonly scene: string
     readonly worldSceneId: string | null
     readonly worldFocus?: string | null
     readonly worldElement?: string | null
     readonly worldOption?: string | null
     /** One surface of the scene's page, a string World owns: forwarded into its frame as it is. */
     readonly worldSurface?: string | null
+    /** `roles=<set>` from the page's own address: forwarded into World's frame as it is. */
+    readonly worldRoles?: string | null
     /** Planning's frame; beside a scene it shows the scene's plans in place of the simulation, whose frame stays loaded behind them. */
     readonly planningPath?: string | null
     readonly planningResource?: WorkspaceResourceReference | null
@@ -45,7 +49,7 @@
     readonly sceneAssistantAvailable: boolean
     /** Shows the shown scene's Assistant room, creating it where none serves the scene; it never hides the room. */
     readonly onOpenSceneAssistant: (signal?: AbortSignal, assertDelivery?: () => void) => Promise<SceneAssistantResolution>
-    /** The World page asked to show one of the scene's surfaces on another screen (screens/surface-place.ts). */
+    /** The World page asked to show one of the scene's surfaces on another screen (surface-place.ts). */
     readonly onPlaceSurface: (surface: WorkspaceSurface) => void
     readonly onError: (message: string) => void
     /** The World pane, for overlays anchored to it (the people chat); null without a scene. */
@@ -59,7 +63,7 @@
   const minimumOpenShare = 20
 
   let {
-    workspaceId, worldSceneId, worldFocus = null, worldElement = null, worldOption = null, worldSurface = null, planningPath = null, planningResource = null, resources, rereadResources, onResourceCatalogChange, focusedSubjects, agentsRoomId, agentsVisible, onShowAgents, sceneRefusal, onOpenScene,
+    workspaceId, scene, worldSceneId, worldFocus = null, worldElement = null, worldOption = null, worldSurface = null, worldRoles = null, planningPath = null, planningResource = null, resources, rereadResources, onResourceCatalogChange, focusedSubjects, agentsRoomId, agentsVisible, onShowAgents, sceneRefusal, onOpenScene,
     onShowSimulation, onOpenAddress, sceneAssistantAvailable, onOpenSceneAssistant, onPlaceSurface, onError, worldPane = $bindable(null),
   }: Props = $props()
   let splitPercent = $state(initialSplit)
@@ -82,6 +86,7 @@
       ...(agentsRoomId === null || !agentsVisible ? {} : { agents: agentsRoomId }),
     }),
     ...(worldSurface === null ? {} : { [WORKSPACE_SURFACE_PARAMETER]: worldSurface }),
+    ...(worldRoles === null ? {} : { roles: worldRoles }),
   }).toString())
   // The process display window asked for the whole area and the chat was collapsed for it.
   let windowMaximised = $state(false)
@@ -242,7 +247,7 @@
     })) onResourceCatalogChange()
     // The shown Planning page moves in place, so the scene's simulation behind it is not loaded again.
     const address = acceptedWorkspaceOpen(event, {
-      origin: location.origin, source: planningPath === null ? null : planningFrame?.contentWindow ?? null, workspaceId,
+      origin: location.origin, source: planningPath === null ? null : planningFrame?.contentWindow ?? null, scene,
     })
     if (address !== null) onOpenAddress(address)
     const place = readSurfacePlace(event.data, { fromWorld: event.source === worldFrame?.contentWindow, workspaceId, sceneId: worldSceneId })

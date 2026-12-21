@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { moduleResourceDescriptorSchema, newWorkspaceId, workspaceResourceReferenceSchema } from '@leitbild/contracts'
-import { roomScopeKind, roomScopedToScene, roomSelectsScene, roomServesScene, sceneDeclaresRoles, sameResource } from '../src/ui/scene-room-scope.ts'
+import { roomSelectsScene, roomServesScene, sceneDeclaresRoles, sameResource } from '../src/ui/scene-room-scope.ts'
 
 const workspaceId = newWorkspaceId()
 const observedAt = new Date().toISOString()
@@ -11,28 +11,20 @@ const scene = moduleResourceDescriptorSchema.parse({
   links: [],
   capabilityIds: [], summary: [], observedAt,
 })
-const room = (subjectLinks: unknown[], inWorkspace: string = workspaceId) => moduleResourceDescriptorSchema.parse({
-  ref: { workspaceId: inWorkspace, moduleId: 'agents', type: 'agents.room', id: crypto.randomUUID() },
+const room = (subjectLinks: unknown[]) => moduleResourceDescriptorSchema.parse({
+  ref: { workspaceId, moduleId: 'agents', type: 'agents.room', id: crypto.randomUUID() },
   title: 'Assistant', links: subjectLinks, capabilityIds: [], summary: [], observedAt,
 })
 const agentLink = { rel: 'member', ref: { workspaceId, moduleId: 'agents', type: 'agents.agent', id: 'assistant' } }
 
 describe('Scene Room scope', () => {
-  test('a Workspace-scoped Room selects every scene of its Workspace, not of another', () => {
-    const workspaceRoom = room([agentLink])
-    expect(roomScopeKind(workspaceRoom)).toBe('workspace')
-    expect(roomSelectsScene(workspaceRoom, scene)).toBe(true)
-    expect(roomScopedToScene(workspaceRoom, scene)).toBe(false)
-    const unrelated = moduleResourceDescriptorSchema.parse({ ...scene, ref: { ...scene.ref, id: 'unrelated' } })
-    expect(roomSelectsScene(workspaceRoom, unrelated)).toBe(true)
-    expect(roomSelectsScene(room([], newWorkspaceId()), scene)).toBe(false)
+  test('a Workspace-scoped Room serves no session: every session lives in the one Workspace', () => {
+    expect(roomSelectsScene(room([agentLink]), scene)).toBe(false)
   })
 
-  test('a Resource-scoped Room selects exactly the scene it names', () => {
+  test('a Room scoped to a session serves exactly that session', () => {
     const sceneRoom = room([{ rel: 'scope-resource', ref: sceneRef }, agentLink])
-    expect(roomScopeKind(sceneRoom)).toBe('resource')
     expect(roomSelectsScene(sceneRoom, scene)).toBe(true)
-    expect(roomScopedToScene(sceneRoom, scene)).toBe(true)
     const sibling = moduleResourceDescriptorSchema.parse({ ...scene, ref: { ...scene.ref, id: 'sibling' } })
     expect(roomSelectsScene(sceneRoom, sibling)).toBe(false)
     // Another Resource sharing the scene's id is not the scene.
@@ -58,16 +50,12 @@ describe('Scene Assistant', () => {
     expect(sceneDeclaresRoles(viewers)).toBe(false)
   })
 
-  test('no Room stays beside a role scene, not even a Workspace-scoped Room that selects every scene', () => {
+  test('no Room stays beside a role scene', () => {
     const roleScene = moduleResourceDescriptorSchema.parse({ ...scene, summary: [{ key: 'roles', label: 'Roles', kind: 'count', value: 5 }] })
-    // The Workspace Assistant, or ?agents=<room> in the URL, names a Room whose scope is the Workspace.
-    const workspaceRoom = room([agentLink])
-    expect(roomScopeKind(workspaceRoom)).toBe('workspace')
-    expect(roomSelectsScene(workspaceRoom, roleScene)).toBe(true)
-    expect(roomServesScene(workspaceRoom, roleScene)).toBe(false)
-    expect(roomServesScene(room([{ rel: 'scope-resource', ref: sceneRef }, agentLink]), roleScene)).toBe(false)
-    // A scene without roles keeps the Rooms whose scope contains it, and only those.
-    expect(roomServesScene(workspaceRoom, scene)).toBe(true)
+    const sceneRoom = room([{ rel: 'scope-resource', ref: sceneRef }, agentLink])
+    expect(roomServesScene(sceneRoom, roleScene)).toBe(false)
+    expect(roomServesScene(sceneRoom, scene)).toBe(true)
+    expect(roomServesScene(room([agentLink]), scene)).toBe(false)
     const sibling = workspaceResourceReferenceSchema.parse({ ...sceneRef, id: 'sibling' })
     expect(roomServesScene(room([{ rel: 'scope-resource', ref: sibling }]), scene)).toBe(false)
   })

@@ -7,7 +7,7 @@
   import { tick, untrack } from 'svelte'
   import Icon from './Icon.svelte'
   import PersonAvatar from './PersonAvatar.svelte'
-  import { switcherKeyTarget } from './workspace-switcher.ts'
+  import { listKeyTarget } from './list-keys.ts'
   import { composingKeystroke } from './ime.ts'
   import {
     badgeText, isDefaultName, isolate, NAME_TEXT, nameCounterText, nameProblem, normaliseName, pillText, previewText, rowLabel, STORAGE_BLOCKED_TEXT,
@@ -154,7 +154,7 @@
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLInputElement) return
     const items = navItems()
-    const target = switcherKeyTarget(event.key, items.indexOf(document.activeElement as HTMLElement), items.length)
+    const target = listKeyTarget(event.key, items.indexOf(document.activeElement as HTMLElement), items.length)
     if (target === null) return
     event.preventDefault()
     items[target]?.focus()

@@ -4,7 +4,6 @@
   // a labelled region; paging resets it and focuses the chapter heading. Images
   // open in an in-modal lightbox. Page 6 hands a question to the Assistant.
   // Text lives in guide-content.ts, the Ask rules in guide-ask.ts.
-  import type { Workspace } from '@leitbild/contracts'
   import { tick, untrack } from 'svelte'
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
@@ -12,19 +11,16 @@
   import { openAssistantConversation } from './assistant-handoff.ts'
   import { errorDiagnostic, plainError } from './error-text.ts'
   import {
-    ANSWER_TIME_TEXT, askDestination, askProgress, destinationName, guideConversationUrl, guideHandoffRequest,
-    INITIAL_ASK_PROGRESS, questionError, questionText, type AskDestination, type AskProgress, type GuideQuestion,
+    ANSWER_TIME_TEXT, askProgress, guideHandoffRequest, INITIAL_ASK_PROGRESS, questionError, questionText,
+    type AskProgress, type GuideQuestion,
   } from './guide-ask.ts'
   import {
     chapterEyebrow, GUIDE_MAP_CREDIT, GUIDE_PAGE_IDS, GUIDE_PAGES, guideCard, guideWikiHref, QUESTION_MAX_LENGTH,
     type GuideCard, type GuidePageId, type GuideShotId,
   } from './guide-content.ts'
   import { GUIDE_DIAGRAMS, GUIDE_SHOTS, guideShotSrcset } from './guide-images.ts'
-  import { workspacePath } from './launch-destination.ts'
-  import { createWorkspaceApi, isWorkspaceNotReady, rememberedWorkspace, workspaceLabel } from './launch-workspace.ts'
   import { demosHref, type ModalCloseReason } from './modal-url.ts'
   import { pageIndex, pagerKeyIntent, pagerView } from './pager.ts'
-  import { browserWorkspaceMemory } from './workspace-memory.ts'
 
   interface Props {
     /** $bindable: true opens the guide, false closes it. */
@@ -37,7 +33,7 @@
     onpagechange?: (page: GuidePageId) => void
     /**
      * "Try …": the caller swaps to the Demos modal (`world:<id>`, or null for its first slide).
-     * Without it, the link navigates to `/workspaces?demos=…`.
+     * Without it, the link navigates to `/?demos=…`.
      */
     ontrydemo?: (demo: string | null) => void
     /** Footer "Close" reports 'close-button', like ×. */
@@ -48,8 +44,6 @@
   let { open = $bindable(), page = 'start', card = null, onpagechange, ontrydemo, onclose, fallbackFocus }: Props = $props()
 
   const ids = GUIDE_PAGE_IDS
-  const api = createWorkspaceApi()
-  const memory = browserWorkspaceMemory()
 
   let modal = $state<{ element(): HTMLDialogElement | null } | null>(null)
   let region = $state<HTMLElement | null>(null)
@@ -90,7 +84,6 @@
     contentsOpen = false
     const shown = GUIDE_PAGES[target]!
     if (shown.kind === 'chapter') lastChapterTitle = shown.title
-    else void loadRemembered()
     await tick()
     region?.scrollTo({ top: 0 })
     // After the Modal has focused its title on open.
@@ -180,56 +173,29 @@
   // ---- Ask page ----
   let questionValue = $state('')
   let questionMessage = $state<string | null>(null)
-  let remembered = $state<Workspace | null | undefined>(undefined)
-  let rememberedFailed = $state(false)
-  let rememberedNotice = $state<string | null>(null)
-  let forceNew = $state(false)
-  const destination = $derived<AskDestination>(rememberedFailed ? { kind: 'unknown' } : askDestination(remembered, forceNew))
-
-  type AskError = { readonly text: string; readonly retry: boolean; readonly workspace: Workspace | null; readonly notReady: boolean }
+  type AskError = { readonly text: string; readonly retry: boolean }
   let asking = $state<{ question: GuideQuestion; progress: AskProgress; error: AskError | null } | null>(null)
   let askController: AbortController | null = null
-  let askWorkspace: Workspace | null = null
   let progressHeading = $state<HTMLElement | null>(null)
   let firstErrorAction = $state<HTMLElement | null>(null)
   let questionInput = $state<HTMLInputElement | null>(null)
   let status = $state('')
 
-  let rememberedLoading = false
-  const loadRemembered = async (): Promise<void> => {
-    if (remembered !== undefined || rememberedLoading) return
-    rememberedLoading = true
-    try {
-      const result = await rememberedWorkspace({ api, memory })
-      remembered = result.workspace
-      rememberedNotice = result.notice
-    }
-    catch (cause) {
-      console.error(errorDiagnostic(cause))
-      rememberedFailed = true
-    }
-    finally { rememberedLoading = false }
-  }
-
-  const ask = async (question: GuideQuestion, retryModule: Workspace | null = null): Promise<void> => {
+  const ask = async (question: GuideQuestion): Promise<void> => {
     askController?.abort()
     const controller = new AbortController()
     askController = controller
-    askWorkspace = null
     asking = { question, progress: INITIAL_ASK_PROGRESS, error: null }
     status = ''
     await tick()
     progressHeading?.focus()
     try {
-      if (retryModule) await api.retryModule(retryModule.id, 'agents', controller.signal)
-      const chosen = retryModule ?? (forceNew ? null : remembered ?? null)
       const handoff = await openAssistantConversation(
-        guideHandoffRequest(question, { workspaceId: chosen?.id ?? null, forceNewWorkspace: forceNew && !retryModule }),
+        guideHandoffRequest(question),
         {
-          api, memory, now: () => new Date(), fetch: (input, init) => fetch(input, init), signal: controller.signal,
+          fetch: (input, init) => fetch(input, init), signal: controller.signal,
           onstep: step => {
             if (controller.signal.aborted || !asking) return
-            if ('workspace' in step) askWorkspace = step.workspace
             asking.progress = askProgress(asking.progress, step)
             status = asking.progress.status
           },
@@ -237,19 +203,13 @@
       )
       if (controller.signal.aborted) return
       status = 'Opening the conversation…'
-      location.assign(guideConversationUrl(handoff.destination))
+      location.assign(handoff.destination)
     }
     catch (cause) {
       if (controller.signal.aborted || !asking) return
       console.error(errorDiagnostic(cause))
-      if (isWorkspaceNotReady(cause)) {
-        asking.error = { text: cause.message, retry: true, workspace: cause.workspace, notReady: true }
-      }
-      else {
-        const plain = plainError(cause)
-        // The conversation may exist already: open the Workspace instead of asking twice.
-        asking.error = { text: plain.text, retry: plain.action !== 'check', workspace: askWorkspace, notReady: false }
-      }
+      const plain = plainError(cause)
+      asking.error = { text: plain.text, retry: plain.action !== 'check' }
       await tick()
       firstErrorAction?.focus()
     }
@@ -273,7 +233,7 @@
 
   const retryAsk = (): void => {
     if (!asking?.error) return
-    void ask(asking.question, asking.error.notReady ? asking.error.workspace : null)
+    void ask(asking.question)
   }
 
   const backToQuestions = async (): Promise<void> => {
@@ -290,10 +250,6 @@
     contentsOpen = false
     questionValue = ''
     questionMessage = null
-    remembered = undefined
-    rememberedFailed = false
-    rememberedNotice = null
-    forceNew = false
     asking = null
     status = ''
   }
@@ -389,14 +345,6 @@
           <p class="hint" id="guide-question-hint">{QUESTION_MAX_LENGTH} characters max</p>
         </form>
         <div class="ask-lines">
-          {#if rememberedNotice}<p class="notice-line">{rememberedNotice}</p>{/if}
-          {#if destination.kind === 'remembered'}
-            <p>A new conversation opens in <strong>{destinationName(destination.workspace)}</strong> · <button class="link-button" type="button" onclick={() => { forceNew = true }}>Use a new Workspace instead</button></p>
-          {:else if destination.kind === 'new'}
-            <p>A new Workspace is created for this conversation.{#if destination.instead} · <button class="link-button" type="button" onclick={() => { forceNew = false }}>Use {destinationName(destination.instead)} instead</button>{/if}</p>
-          {:else if destination.kind === 'checking'}
-            <p aria-hidden="true">&nbsp;</p>
-          {/if}
           <p>{ANSWER_TIME_TEXT}</p>
         </div>
       {:else}
@@ -417,9 +365,6 @@
             <div class="error-actions">
               {#if asking.error.retry}
                 <button class="lb-btn lb-btn-primary" type="button" bind:this={firstErrorAction} onclick={retryAsk}>Try again</button>
-                {#if asking.error.workspace}<a class="lb-btn" href={workspacePath(asking.error.workspace.id)}>Open {workspaceLabel(asking.error.workspace)}</a>{/if}
-              {:else if asking.error.workspace}
-                <a class="lb-btn lb-btn-primary" href={workspacePath(asking.error.workspace.id)} bind:this={firstErrorAction}>Open {workspaceLabel(asking.error.workspace)}</a>
               {/if}
               <button class="lb-btn lb-btn-quiet" type="button" onclick={backToQuestions}>Back to the questions</button>
             </div>
@@ -584,10 +529,6 @@
   .field-error { margin: 0; color: var(--lb-danger); font-size: var(--lb-fs-small); font-weight: 600; }
   .ask-lines { display: grid; gap: 4px; color: var(--lb-ink-3); font-size: var(--lb-fs-small); line-height: 1.45; }
   .ask-lines p { margin: 0; }
-  .ask-lines strong { color: var(--lb-ink); font-weight: 650; }
-  .notice-line { color: var(--lb-warn); font-weight: 600; }
-  .link-button { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--lb-accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-  .link-button:focus-visible { outline: 2px solid var(--lb-focus); outline-offset: 2px; }
   .progress { display: grid; gap: 12px; padding: 18px; border: 1px solid var(--lb-line); border-radius: var(--lb-r-lg); background: var(--lb-surface); }
   .progress h4 { margin: 0; font-size: var(--lb-fs-h3); }
   .progress h4:focus { outline: none; }

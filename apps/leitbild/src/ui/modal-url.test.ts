@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createModalUrl, demoKey, demosHref, guideHref, isDemosModalRoute, manageHref, modalRouteUrl, readModalRoute, type ModalUrlPort } from './modal-url.ts'
+import { createModalUrl, demoKey, demosHref, guideHref, isDemosModalRoute, modalRouteUrl, readModalRoute, type ModalUrlPort } from './modal-url.ts'
 
 /** A tiny in-memory history with popstate, like the browser's. */
 const fakeWindow = (href: string) => {
@@ -56,60 +56,50 @@ describe('modal deep links', () => {
   })
 
   test('writes ?scenes in place of ?demos, and removes it with the modal', () => {
-    const base = 'https://leitbild.app/workspaces?x=1&demos=world%3Ahalden-emergency#top'
-    expect(modalRouteUrl({ kind: 'scenes' }, base)).toBe('/workspaces?x=1&scenes#top')
-    expect(modalRouteUrl({ kind: 'demos', demo: 'world:halden-emergency' }, 'https://leitbild.app/workspaces?scenes'))
-      .toBe('/workspaces?demos=world%3Ahalden-emergency')
-    expect(modalRouteUrl({ kind: 'none' }, 'https://leitbild.app/workspaces?scenes&x=1')).toBe('/workspaces?x=1')
-    expect(modalRouteUrl({ kind: 'guide', page: 'start', card: null }, 'https://leitbild.app/workspaces?scenes')).toBe('/workspaces?guide=start')
-  })
-
-  test('reads and writes ?manage for Manage Workspaces, after the other modals', () => {
-    expect(readModalRoute('?manage')).toEqual({ kind: 'manage' })
-    expect(readModalRoute('?manage=x&world=run')).toEqual({ kind: 'manage' })
-    expect(readModalRoute('?demos&manage')).toEqual({ kind: 'demos', demo: null })
-    expect(isDemosModalRoute({ kind: 'manage' })).toBe(false)
-    expect(modalRouteUrl({ kind: 'manage' }, 'https://leitbild.app/workspaces?x=1&guide=start#top')).toBe('/workspaces?x=1&manage#top')
-    expect(modalRouteUrl({ kind: 'none' }, 'https://leitbild.app/workspaces?manage&x=1')).toBe('/workspaces?x=1')
-    expect(manageHref()).toBe('/workspaces?manage')
+    const base = 'https://leitbild.app/?x=1&demos=world%3Ahalden-emergency#top'
+    expect(modalRouteUrl({ kind: 'scenes' }, base)).toBe('/?x=1&scenes#top')
+    expect(modalRouteUrl({ kind: 'demos', demo: 'world:halden-emergency' }, 'https://leitbild.app/?scenes'))
+      .toBe('/?demos=world%3Ahalden-emergency')
+    expect(modalRouteUrl({ kind: 'none' }, 'https://leitbild.app/?scenes&x=1')).toBe('/?x=1')
+    expect(modalRouteUrl({ kind: 'guide', page: 'start', card: null }, 'https://leitbild.app/?scenes')).toBe('/?guide=start')
   })
 
   test('writes one namespace per parameter and keeps other parameters', () => {
-    const base = 'https://leitbild.app/workspaces?x=1&guide=start&card=what#top'
-    expect(modalRouteUrl({ kind: 'demos', demo: null }, base)).toBe('/workspaces?x=1&demos#top')
+    const base = 'https://leitbild.app/?x=1&guide=start&card=what#top'
+    expect(modalRouteUrl({ kind: 'demos', demo: null }, base)).toBe('/?x=1&demos#top')
     expect(modalRouteUrl({ kind: 'demos', demo: demoKey({ moduleId: 'world', id: 'nordland-corridor-security' }) }, base))
-      .toBe('/workspaces?x=1&demos=world%3Anordland-corridor-security#top')
-    expect(modalRouteUrl({ kind: 'none' }, base)).toBe('/workspaces?x=1#top')
-    expect(guideHref()).toBe('/workspaces?guide=start')
-    expect(guideHref('more', 'inspect')).toBe('/workspaces?guide=more&card=inspect')
-    expect(demosHref()).toBe('/workspaces?demos')
+      .toBe('/?x=1&demos=world%3Anordland-corridor-security#top')
+    expect(modalRouteUrl({ kind: 'none' }, base)).toBe('/?x=1#top')
+    expect(guideHref()).toBe('/?guide=start')
+    expect(guideHref('more', 'inspect')).toBe('/?guide=more&card=inspect')
+    expect(demosHref()).toBe('/?demos')
   })
 })
 
 describe('modal history', () => {
   test('opening pushes, paging replaces, × goes back to the landing entry', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces')
+    const port = fakeWindow('https://leitbild.app/')
     const modals = createModalUrl(port)
     modals.open({ kind: 'guide', page: 'start', card: null })
     modals.replace({ kind: 'guide', page: 'world', card: null })
     expect(port.entries.map(entry => new URL(entry.href).search)).toEqual(['', '?guide=world'])
     modals.close()
-    expect(port.location.href).toBe('https://leitbild.app/workspaces')
+    expect(port.location.href).toBe('https://leitbild.app/')
     expect(modals.route()).toEqual({ kind: 'none' })
   })
 
   test('guide "Try …" replaces ?guide with ?demos, so modals never stack', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces')
+    const port = fakeWindow('https://leitbild.app/')
     const modals = createModalUrl(port)
     modals.open({ kind: 'guide', page: 'world', card: null })
     modals.replace({ kind: 'demos', demo: 'world:nordland-corridor-security' })
     expect(port.entries).toHaveLength(2)
     modals.close()
-    expect(port.location.href).toBe('https://leitbild.app/workspaces')
+    expect(port.location.href).toBe('https://leitbild.app/')
   })
 
   test('switching between the demos and More scenes replaces, so Back still closes the modal', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces')
+    const port = fakeWindow('https://leitbild.app/')
     const modals = createModalUrl(port)
     modals.open({ kind: 'demos', demo: null })
     modals.replace({ kind: 'scenes' })
@@ -118,28 +108,28 @@ describe('modal history', () => {
     modals.replace({ kind: 'scenes' })
     expect(port.entries.map(entry => new URL(entry.href).search)).toEqual(['', '?scenes'])
     modals.close()
-    expect(port.location.href).toBe('https://leitbild.app/workspaces')
+    expect(port.location.href).toBe('https://leitbild.app/')
   })
 
   test('a deep-linked More scenes list closes by replacing', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces?scenes')
+    const port = fakeWindow('https://leitbild.app/?scenes')
     const modals = createModalUrl(port)
     expect(modals.route()).toEqual({ kind: 'scenes' })
     modals.close()
     expect(port.entries).toHaveLength(1)
-    expect(port.location.href).toBe('https://leitbild.app/workspaces')
+    expect(port.location.href).toBe('https://leitbild.app/')
   })
 
   test('a deep-linked modal closes by replacing, never leaving the site', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces?demos=world:halden-emergency')
+    const port = fakeWindow('https://leitbild.app/?demos=world:halden-emergency')
     const modals = createModalUrl(port)
     modals.close()
     expect(port.entries).toHaveLength(1)
-    expect(port.location.href).toBe('https://leitbild.app/workspaces')
+    expect(port.location.href).toBe('https://leitbild.app/')
   })
 
   test('Back and Forward report the route so the page can close and reopen the modal', () => {
-    const port = fakeWindow('https://leitbild.app/workspaces')
+    const port = fakeWindow('https://leitbild.app/')
     const modals = createModalUrl(port)
     const seen: string[] = []
     const unsubscribe = modals.subscribe(route => seen.push(route.kind))

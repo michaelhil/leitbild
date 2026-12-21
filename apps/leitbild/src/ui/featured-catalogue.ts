@@ -1,12 +1,12 @@
 // The Modules' featured demos (plan v2 §5, §6) and the scenes they list
-// beside them, shared by the landing's Demos modal and its More scenes list,
-// the Start demo flow and the Workspace page. The Host keeps no demo or
+// beside them, for the landing's Demos modal and its More scenes list. Each
+// starts through its scene link, `/?scene=<prepared id>`. The Host keeps no demo or
 // scene list: it reads GET /api/featured-definitions, which each Module
 // publishes for itself, and validates it with the contract (loaded lazily, so
 // the landing's first paint carries no zod).
 
 import type { FeaturedDefinitionCatalog, ModuleFeaturedDefinition, ModuleListedDefinition } from '@leitbild/contracts'
-import { readHostJson } from './launch-workspace.ts'
+import { readHostJson } from './host-json.ts'
 import { demoKey } from './modal-url.ts'
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
@@ -51,6 +51,9 @@ export const listedView = (catalogue: FeaturedDefinitionCatalog, moduleId = 'wor
   const outcome = catalogue.modules.find(item => item.moduleId === moduleId)
   return { scenes, empty: outcome?.status === 'failed' ? SCENES_UNAVAILABLE_TEXT : NO_SCENES_TEXT }
 }
+
+/** A demo's or a listed scene's scene link: the scene page starts a session of it once it shows. */
+export const sceneHref = (definition: { readonly id: string }): string => `/?${new URLSearchParams({ scene: definition.id })}`
 
 /** Where `?demos=<key>` opens: that demo's index, or the first with a notice for an unknown key. */
 export const deepLinkedDemo = (demos: ReadonlyArray<ModuleFeaturedDefinition>, key: string | null): {
