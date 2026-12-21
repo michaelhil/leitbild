@@ -3,6 +3,7 @@ import { builtinWorldStartup } from './builtin-startup.ts'
 import { createGuidePromptEvidenceReader } from './core/guides/prompt-evidence.ts'
 import { createServer } from './core/api/server.ts'
 import { compileScene } from './core/scenes/compile.ts'
+import { createSceneStore } from './core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from './core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from './core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from './core/workspaces/runtime-registry.ts'
@@ -23,13 +24,14 @@ if (workspaceHostUrl === undefined) {
   throw new Error('WORKSPACE_HOST_URL is required: World is entered through the Workspace Host')
 }
 const moduleState = createWorldModuleState({ dataDir })
+const compile = (stored: Parameters<typeof compileScene>[0]) => compileScene(stored, worldPlugins, { routing })
 const workspaces = createWorldWorkspaceRuntimeRegistry({
   dataDir,
   readGuidePromptEvidence: createGuidePromptEvidenceReader(workspaceHostUrl),
   moduleState,
   sceneRuntimeResolver,
   preparedScenes,
-  compileScene: stored => compileScene(stored, worldPlugins, { routing }),
+  compileScene: compile,
   runtimeAdapters: assembly.runtimeAdapters,
   workspaceCapabilities: worldPlugins.flatMap(plugin => plugin.workspaceCapabilities ?? []),
   procedureSourceService: createConfiguredProcedureSourceService({ dataDir }),
@@ -37,6 +39,7 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
 
 const server = createServer({
   workspaces, featuredDefinitions, workspaceHostUrl, externalScreens,
+  sceneStore: { store: createSceneStore({ dataDir, compileScene: compile, preparedScenes }), dataDir },
 })
 const stopExternalSceneSweep = startExternalSceneSweep({ workspaces })
 

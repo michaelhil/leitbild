@@ -31,6 +31,8 @@ import { handleWorldActivity, handleWorldFeaturedDefinitions, handleWorldModuleA
 import { frameAncestorsFor } from '../external-screens.ts'
 import { sharedScreensStatus } from '../scenes/shared-screens.ts'
 import { createExternalScreensApi, type ExternalScreens } from './external-screens-api.ts'
+import { createSceneStoreApi } from './scene-store-api.ts'
+import type { SceneStore } from '../scenes/scene-store.ts'
 
 const capabilityInvokePath = /\/capabilities\/[^/]+\/invoke$/
 const workspaceLifecyclePath = /^\/internal\/workspaces\/[^/]+$/
@@ -48,6 +50,8 @@ interface ServerConfig {
   readonly workspaceHostUrl?: string
   /** What other sites' screens may show (scenes/live-surfaces.ts); absent, World offers no external screens. */
   readonly externalScreens?: ExternalScreens
+  /** World's store of scenes and the data folder its sessions are read from (scene-store-api.ts); absent, World offers none. */
+  readonly sceneStore?: { readonly store: SceneStore; readonly dataDir: string }
 }
 
 interface WSData {
@@ -203,6 +207,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
   const mapArtifacts = config.mapArtifacts ?? createMapArtifactConfigFromEnv()
   const realtimeByWorkspace = new Map<WorkspaceId, { runtime: WorldWorkspaceRuntime; realtime: SceneRealtimeManager<ServerWebSocket<WSData>> }>()
   const externalScreensApi = config.externalScreens === undefined ? null : createExternalScreensApi({ workspaces: config.workspaces, screens: config.externalScreens })
+  const sceneStoreApi = config.sceneStore === undefined ? null : createSceneStoreApi({ ...config.sceneStore, workspaces: config.workspaces })
 
   const realtimeFor = (workspaceRuntime: WorldWorkspaceRuntime): SceneRealtimeManager<ServerWebSocket<WSData>> => {
     for (const [id, entry] of realtimeByWorkspace) {
@@ -388,6 +393,10 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           if (err instanceof Error && 'code' in err && err.code === 'storage_budget_exceeded') return secure(apiError(507, 'storage_budget_exceeded', err.message))
           throw err
         }
+      }
+      if (sceneStoreApi !== null) {
+        const sceneStoreResponse = await sceneStoreApi(req, url)
+        if (sceneStoreResponse) return secure(sceneStoreResponse)
       }
       const activityResponse = await handleWorldActivity(req, url, config.workspaces)
       if (activityResponse) return secure(activityResponse)
