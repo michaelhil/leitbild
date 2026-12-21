@@ -19,6 +19,10 @@ export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/knowledge',
   'packages/components',
 ] as const
+/** Workspaces in the lockfile that Leitbild's release leaves out, manifest and all: apps released by themselves to a site of their own
+ *  (Synergon: `bun run deploy` in apps/synergon). The frozen install takes the same packages without them (tried 20 December 2026: 328 either
+ *  way; with Synergon's manifest 330 and 24 MB more). */
+export const RELEASED_BY_THEMSELVES_WORKSPACE_PATHS = ['apps/synergon'] as const
 /** Workspaces in the lockfile that no production app uses: only their manifests go along, so the install matches the lockfile. The street
  *  engine joins the production dependencies when World steps the street. */
 export const INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS = [
