@@ -17,7 +17,7 @@
     mark?: boolean
     /** Below 560 px only the "L" mark shows; the word stays as the accessible text. For a crowded bar. */
     compact?: boolean
-    /** Renders a link, e.g. "/workspaces". */
+    /** Renders a link, e.g. "/". */
     href?: string
     /** Accessible name for the link when it should say more, e.g. "Leitbild.ai home". */
     label?: string

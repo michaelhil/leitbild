@@ -35,7 +35,7 @@ const gateway = (): ModuleGateway => ({
     moduleId === 'world' ? {
       ref: { workspaceId, moduleId, type: 'world.prepared-scene', id: 'test-scene' },
       title: 'Test scene', currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
-      capabilityIds: ['world.prepared-scene.start'],
+      capabilityIds: ['world.example.start'],
     } : {
       ref: { workspaceId, moduleId, type: 'agents.room-definition', id: 'halden-integrated-control-room' },
       title: 'Halden Integrated Control Room', currentRevisionId: 'revision-0123456789abcdef0123456789abcdef',
@@ -63,11 +63,11 @@ const gateway = (): ModuleGateway => ({
   }] : [] }) }),
 })
 
-const startHost = (uiDistPath?: string, modules: ModuleGateway = gateway()) => {
+const startHost = (uiDistPath?: string, modules: ModuleGateway = gateway(), manualPath = '/nonexistent/llms.txt') => {
   const store = createWorkspaceStore(':memory:')
   stores.push(store)
   const host = createWorkspaceHost({ store, modules })
-  const server = createWorkspaceHostServer({ host, port: 0, bindHost: '127.0.0.1', ...(uiDistPath === undefined ? {} : { uiDistPath }) })
+  const server = createWorkspaceHostServer({ host, port: 0, bindHost: '127.0.0.1', manualPath, ...(uiDistPath === undefined ? {} : { uiDistPath }) })
   servers.push(server)
   return { host, baseUrl: `http://127.0.0.1:${server.port}` }
 }
@@ -76,7 +76,7 @@ describe('Leitbild server', () => {
   test('retired private setup and internal invocation routes never reach Modules', async () => {
     let calls = 0
     const { host, baseUrl } = startHost(undefined, { ...gateway(), invoke: async () => { calls++; return { ok: true, value: { result: null } } } })
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     for (const path of [
       '/internal',
       `/internal/workspaces/${workspace.id}/capabilities/world.context.read/invoke`,
@@ -97,7 +97,7 @@ describe('Leitbild server', () => {
 
   test('revalidates capability catalogs with an exact content ETag', async () => {
     const {host,baseUrl}=startHost()
-    const workspace=await host.create({name:null})
+    const workspace=await host.ensureReserved()
     const url=`${baseUrl}/api/workspaces/${workspace.id}/capabilities`
     const first=await fetch(url)
     const etag=first.headers.get('etag')
@@ -135,7 +135,7 @@ describe('Leitbild server', () => {
         ] })) }) }
         : { ok: false, failure: { code: 'module_unavailable', message: 'Lost the connection to the AI agents. Reload to reconnect.', retryable: true } },
     })
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     const response = await fetch(`${baseUrl}/api/workspace-activity`)
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
@@ -149,21 +149,63 @@ describe('Leitbild server', () => {
     expect((await fetch(`${baseUrl}/api/workspace-activity`, { method: 'POST' })).status).toBe(404)
   })
 
-  test('shows onboarding for zero Workspaces without implicit creation', async () => {
-    const { host, baseUrl } = startHost()
-    const response = await fetch(`${baseUrl}/`, { redirect: 'manual' })
-    expect(response.status).toBe(303)
-    expect(response.headers.get('location')).toBe('/workspaces')
-    expect(response.headers.get('set-cookie')).toBeNull()
-    expect(host.list()).toHaveLength(0)
+  const builtUi = async (): Promise<string> => {
+    const uiDistPath = await mkdtemp(join(tmpdir(), 'leitbild-host-ui-'))
+    await writeFile(join(uiDistPath, 'index.html'), '<!doctype html><title>Leitbild</title>')
+    return uiDistPath
+  }
+
+  test('the root serves the page, on leitbild.ai too: the Landing page, or the scene page when the address has a scene', async () => {
+    const uiDistPath = await builtUi()
+    try {
+      const { host, baseUrl } = startHost(uiDistPath)
+      for (const [path, headers] of [['/', {}], ['/?guide=start', { Host: 'leitbild.ai' }], ['/?scene=supply-run', {}], ['/?scene=supply-run&session=scene-1', { Host: 'leitbild.ai' }]] as const) {
+        const response = await fetch(`${baseUrl}${path}`, { redirect: 'manual', headers })
+        expect([path, response.status, response.headers.get('content-type'), response.headers.get('cache-control')]).toEqual([path, 200, 'text/html; charset=utf-8', 'no-store'])
+        expect(await response.text()).toContain('<title>Leitbild</title>')
+        expect(response.headers.get('set-cookie')).toBeNull()
+      }
+      expect(host.list()).toHaveLength(0)
+    } finally { await rm(uiDistPath, { recursive: true, force: true }) }
   })
 
-  test('opens the landing page from root even when exactly one Workspace exists', async () => {
-    const { host, baseUrl } = startHost()
-    await host.create({ name: null })
-    const response = await fetch(`${baseUrl}/?guide=start`, { redirect: 'manual', headers: { Host: 'leitbild.ai' } })
-    expect(response.status).toBe(303)
-    expect(response.headers.get('location')).toBe('/workspaces')
+  test('a GET of a scene link creates no session: no Module is asked anything, and the reserved Workspace lists what it listed', async () => {
+    const uiDistPath = await builtUi()
+    try {
+      const calls: string[] = []
+      const modules = gateway()
+      const counted: ModuleGateway = {
+        ...modules,
+        invoke: async (moduleId, invocation) => { calls.push(`invoke ${moduleId}`); return modules.invoke(moduleId, invocation) },
+        resources: async (moduleId, workspaceId) => { calls.push(`resources ${moduleId}`); return modules.resources(moduleId, workspaceId) },
+      }
+      const { host, baseUrl } = startHost(uiDistPath, counted)
+      const reserved = await host.ensureReserved()
+      const before = await (await fetch(`${baseUrl}/api/workspaces/${reserved.id}/resources`)).json()
+      calls.length = 0
+      for (const path of ['/?scene=supply-run', '/?scene=supply-run&session=scene-1', '/?scene=supply-run']) {
+        expect((await fetch(`${baseUrl}${path}`)).status).toBe(200)
+      }
+      expect(calls).toEqual([])
+      expect(await (await fetch(`${baseUrl}/api/workspaces/${reserved.id}/resources`)).json()).toEqual(before)
+    } finally { await rm(uiDistPath, { recursive: true, force: true }) }
+  })
+
+  test('serves the manual at /llms.txt as plain text, read again on every request', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'leitbild-manual-'))
+    try {
+      const manualPath = join(folder, 'llms.txt')
+      await writeFile(manualPath, 'Leitbild manual, first words\n')
+      const { baseUrl } = startHost(undefined, gateway(), manualPath)
+      const response = await fetch(`${baseUrl}/llms.txt`)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8')
+      expect(response.headers.get('cache-control')).toBe('no-cache')
+      expect(await response.text()).toBe('Leitbild manual, first words\n')
+      await writeFile(manualPath, 'Leitbild manual, changed\n')
+      expect(await (await fetch(`${baseUrl}/llms.txt`)).text()).toBe('Leitbild manual, changed\n')
+      expect((await fetch(`${baseUrl}/llms.txt`, { method: 'POST' })).status).toBe(404)
+    } finally { await rm(folder, { recursive: true, force: true }) }
   })
 
   test('serves built images and fonts with their own content types', async () => {
@@ -184,44 +226,31 @@ describe('Leitbild server', () => {
     } finally { await rm(uiDistPath, { recursive: true, force: true }) }
   })
 
-  test('supports create, rename, read, and complete delete', async () => {
-    const { baseUrl } = startHost()
-    const createdResponse = await fetch(`${baseUrl}/api/workspaces`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}),
-    })
-    expect(createdResponse.status).toBe(201)
-    const created = (await createdResponse.json() as { workspace: { id: string; name: string | null; modules: unknown[] } }).workspace
-    expect(created.name).toBeNull()
-    expect(created.modules).toHaveLength(2)
-
-    const renamedResponse = await fetch(`${baseUrl}/api/workspaces/${created.id}`, {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Exercise Alpha' }),
-    })
-    expect((await renamedResponse.json() as { workspace: { name: string } }).workspace.name).toBe('Exercise Alpha')
-    expect((await fetch(`${baseUrl}/api/workspaces/${created.id}`)).status).toBe(200)
-    expect((await fetch(`${baseUrl}/api/workspaces/${created.id}`, { method: 'DELETE' })).status).toBe(204)
-    expect((await fetch(`${baseUrl}/api/workspaces/${created.id}`)).status).toBe(404)
-  })
-
-  test('the reserved Workspace answers, and its rename and delete are refused with workspace_reserved', async () => {
-    const { host, baseUrl } = startHost()
-    const reserved = await host.ensureReserved()
-    expect(reserved).toMatchObject({ id: RESERVED_WORKSPACE.id, name: RESERVED_WORKSPACE.name })
-    expect((await fetch(`${baseUrl}/api/workspaces/${reserved.id}`)).status).toBe(200)
-    const renamed = await fetch(`${baseUrl}/api/workspaces/${reserved.id}`, {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Mine now' }),
-    })
-    expect(renamed.status).toBe(403)
-    expect(await renamed.json()).toMatchObject({ error: { code: 'workspace_reserved' } })
-    const deleted = await fetch(`${baseUrl}/api/workspaces/${reserved.id}`, { method: 'DELETE' })
-    expect(deleted.status).toBe(403)
-    expect(await deleted.json()).toMatchObject({ error: { code: 'workspace_reserved' } })
-    expect(host.get(reserved.id)?.name).toBe(RESERVED_WORKSPACE.name)
+  test('the reserved Workspace is the only one: it is read, and no Workspace is made, renamed or deleted, and no Workspace page is served', async () => {
+    const uiDistPath = await builtUi()
+    try {
+      const { host, baseUrl } = startHost(uiDistPath)
+      const reserved = await host.ensureReserved()
+      expect(reserved).toMatchObject({ id: RESERVED_WORKSPACE.id, name: RESERVED_WORKSPACE.name })
+      expect((await fetch(`${baseUrl}/api/workspaces/${reserved.id}`)).status).toBe(200)
+      const json = { headers: { 'Content-Type': 'application/json' } }
+      for (const [method, path, body] of [
+        ['POST', '/api/workspaces', '{}'], ['POST', '/api/workspaces', '{"name":"Exercise Alpha"}'],
+        ['PATCH', `/api/workspaces/${reserved.id}`, '{"name":"Mine now"}'], ['DELETE', `/api/workspaces/${reserved.id}`, undefined],
+      ] as const) {
+        const response = await fetch(`${baseUrl}${path}`, { method, ...json, ...(body === undefined ? {} : { body }) })
+        expect([method, path, response.status]).toEqual([method, path, 404])
+        expect(await response.json()).toMatchObject({ error: { code: 'route_not_found' } })
+      }
+      for (const path of ['/workspaces', `/workspaces/${reserved.id}`]) expect([path, (await fetch(`${baseUrl}${path}`)).status]).toEqual([path, 404])
+      expect(host.list().map(workspace => workspace.id)).toEqual([RESERVED_WORKSPACE.id])
+      expect(host.get(reserved.id)?.name).toBe(RESERVED_WORKSPACE.name)
+    } finally { await rm(uiDistPath, { recursive: true, force: true }) }
   })
 
   test('does not expose user-controlled Module provisioning routes', async () => {
     const { host, baseUrl } = startHost()
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}/modules/world`, { method: 'DELETE' })).status).toBe(404)
   })
 
@@ -236,30 +265,11 @@ describe('Leitbild server', () => {
       await Bun.sleep(12_000)
       return { ok: true, value: { result: { reason: 'timeout' } } }
     } })
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     const response = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.wait/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input: {}, actor: { kind: 'ai', id: 'waiter' } }),
     })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ result: { reason: 'timeout' } })
-  }, 120_000)
-
-  // Bun's 10 s idle timeout does not cut off a server running inside bun test,
-  // but does one in a process of its own, as the Host runs: so a child process.
-  test('answers a Workspace delete whose Module removal takes longer than Bun\'s 10 s idle limit', async () => {
-    const child = Bun.spawn([process.execPath, join(import.meta.dir, 'fixtures', 'slow-workspace-delete.ts')], { stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })
-    try {
-      const reader = child.stdout.getReader()
-      let output = ''
-      while (!/ready (\{.*\})/.test(output)) {
-        const { value, done } = await reader.read()
-        if (done) throw new Error(`Fixture exited before listening: ${output}`)
-        output += new TextDecoder().decode(value)
-      }
-      const { port, workspaceId } = JSON.parse(/ready (\{.*\})/.exec(output)![1]!) as { port: number; workspaceId: string }
-      const response = await fetch(`http://127.0.0.1:${port}/api/workspaces/${workspaceId}`, { method: 'DELETE' })
-      expect(response.status).toBe(204)
-      expect((await fetch(`http://127.0.0.1:${port}/api/workspaces/${workspaceId}`)).status).toBe(404)
-    } finally { child.kill(); await child.exited }
   }, 120_000)
 })

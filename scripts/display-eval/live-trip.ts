@@ -129,7 +129,7 @@ const runSize = async (config: {
   const polls: Poll[] = []
   const shots: Record<string, string> = {}
   try {
-    await page.goto(`${config.origin}/workspaces/${config.workspaceId}?world=${encodeURIComponent(copy)}`)
+    await page.goto(`${config.origin}/workspaces/${config.workspaceId}/world/scenes/${encodeURIComponent(copy)}`)
     await page.waitFor({ sel: 'button', text: `Open process display for ${unit}` }, 120_000)
     if (size.chat) {
       await page.click({ sel: 'button', text: 'Open Leitbild Assistant' })

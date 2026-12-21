@@ -1,11 +1,41 @@
 /** The few Host and World routes the display acceptance and performance scripts call on a loopback stack, as a
  * person's page calls them: Workspace Capabilities, scene presence, the display routes. */
+import { RESERVED_WORKSPACE } from '../../packages/contracts/src/index.ts'
+import type { StoredScene } from '../../apps/world/src/core/scenes/stored.ts'
 import { decodeSample } from '../../apps/world/src/features/displays/compose/wire.ts'
 
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms))
 const actor = { kind: 'human', id: 'display-eval', displayName: 'Display evaluation' }
 
-export const createStackApi = (origin: string, workspaceId: string) => {
+/** Every session lives in the one Workspace. */
+export const SESSIONS_WORKSPACE = RESERVED_WORKSPACE.id
+
+const sceneRequest = async (origin: string, path: string, method: string, body: unknown, headers: Record<string, string> = {}): Promise<any> => {
+  const response = await fetch(origin + path, {
+    method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', ...headers }, signal: AbortSignal.timeout(600_000),
+  })
+  const text = await response.text()
+  if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${text.slice(0, 600)}`)
+  return JSON.parse(text)
+}
+
+/** A session of scene `scene`, paused at its beginning, as a scene link's page asks World for one. */
+export const startSession = async (origin: string, scene: string): Promise<string> =>
+  (await sceneRequest(origin, `/api/scenes/${encodeURIComponent(scene)}/sessions`, 'POST', { paused: true })).session
+
+/** A new scene holding this record, sent whole with its edit token, and a paused session of it. */
+export const sessionOfRecord = async (origin: string, record: StoredScene): Promise<{ readonly scene: string; readonly session: string }> => {
+  const { scene, editToken } = await sceneRequest(origin, '/api/scenes', 'POST', {})
+  const { from: _from, ...arranged } = record.arranged
+  await sceneRequest(origin, `/api/scenes/${scene}`, 'PUT', { ...record, arranged: { ...arranged, id: scene }, told: { ...record.told, version: 0 } }, { 'Edit-Token': editToken })
+  return { scene, session: await startSession(origin, scene) }
+}
+
+/** The scene page of a session. */
+export const scenePage = (origin: string, scene: string, session: string, words: Record<string, string> = {}): string =>
+  `${origin}/?${new URLSearchParams({ scene, session, ...words })}`
+
+export const createStackApi = (origin: string, workspaceId: string = SESSIONS_WORKSPACE) => {
   const request = async (path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<any> => {
     const response = await fetch(origin + path, {
       method, ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }),
@@ -35,17 +65,8 @@ export const createStackApi = (origin: string, workspaceId: string) => {
     rename: async (sceneId: string, name: string) => onScene(sceneId, 'world.scene.rename', { name, expectedTitle: (await presence(sceneId)).title }),
     /** An independent paused copy at the scene's instant. */
     copy: async (sceneId: string, name: string): Promise<string> => createdScene(await onScene(sceneId, 'world.scene.copy', { name })),
-    /** Starts a featured demo through its Definition's published Capability, as the Host's Start demo does; paused. */
-    launchFeatured: async (definitionId: string): Promise<string> => {
-      const featured = await request('/api/featured-definitions')
-      const demo = featured.definitions.find((entry: any) => entry.definition?.id === definitionId)
-      if (!demo) throw new Error(`featured definition ${definitionId} missing`)
-      const { definitions } = await request(`${ws}/definitions?moduleId=world`)
-      const descriptor = definitions.find((entry: any) => entry.ref.moduleId === 'world' && entry.ref.id === definitionId)
-      const sceneId = createdScene(await invoke(descriptor.primaryCapabilityId, {}, { definition: { ...descriptor.ref, revisionId: demo.revisionId } }))
-      await onScene(sceneId, 'world.scene.execution.set', { playback: 'paused' })
-      return sceneId
-    },
+    /** A paused session of a featured demo, as its scene link starts one. */
+    launchFeatured: (scene: string): Promise<string> => startSession(origin, scene),
     /** Advances `minutes` of scene time at maximum pace and waits until it stands paused there. */
     advance: async (sceneId: string, minutes: number, onProgress?: (at: string) => void): Promise<string> => {
       const target = await simulationMs(sceneId) + minutes * 60_000

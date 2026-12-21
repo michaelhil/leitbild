@@ -91,10 +91,6 @@ export const focusedListing = (listing: EmbeddedViewListing, at: string | undefi
 /** What this page tells an inline display once the Host relays for it: what it opens reaches the window. */
 export const inlineHostAnnouncement = (): EmbeddedViewHostMessage => ({ type: 'leitbild:view-host' })
 
-/** Where a display opens when this page is not inside the Host: the Workspace page with this room, never a scene. */
-export const workspaceRoomHref = (workspaceId: string, roomId: string): string =>
-  `/workspaces/${encodeURIComponent(workspaceId)}?${new URLSearchParams({ agents: roomId })}`
-
 export interface ViewListPublisherDeps {
   readonly post: (message: EmbeddedViewsMessage) => void
   /** How long a list that adds or reorders displays must hold before it is posted. */

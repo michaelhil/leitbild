@@ -195,7 +195,7 @@ export const attentionCards = (model: PlanModel, context: Context, wallNowMs: nu
         : `Start the “${scene.title}” simulation in World, then link it here.`,
       text: 'Planning reads World values; it never starts, pauses or changes a simulation. Until one is linked, World values show as not read yet.',
       steps: [
-        scene === undefined ? 'Open the Workspace and start a simulation.' : `Open the Workspace and start “${scene.title}” from its card.`,
+        scene === undefined ? 'Open a scene from Leitbild\'s Demos to start a session.' : `Open “${scene.title}” from Leitbild's Demos to start a session.`,
         'Come back here and choose Link the running simulation.',
         'Read the World values.',
       ],

@@ -1,8 +1,4 @@
-import type {
-  ModuleResourceDescriptor,
-  WorkspaceResourceReference,
-  WorkspaceRoomScope,
-} from '@leitbild/contracts'
+import type { ModuleResourceDescriptor, WorkspaceResourceReference } from '@leitbild/contracts'
 
 export const sameResource = (left: WorkspaceResourceReference, right: WorkspaceResourceReference): boolean =>
   left.workspaceId === right.workspaceId
@@ -20,35 +16,18 @@ export const sameResource = (left: WorkspaceResourceReference, right: WorkspaceR
  */
 export const sceneDeclaresRoles = (scene: ModuleResourceDescriptor): boolean => scene.summary.some(item => item.key === 'roles')
 
-const scopeLinks = (room: ModuleResourceDescriptor) => room.links.filter(link => link.rel.startsWith('scope-'))
-
 /**
- * A Room's scope kind as its catalog links publish it. Agents publishes no
- * scope link for a Workspace scope and one `scope-resource` link for a
- * Resource scope.
+ * Whether a Room serves beside this session: it is scoped to exactly this session (`scope-resource`). Every session
+ * lives in the one Workspace, so a Workspace-scoped Room (a wiki or guide conversation) spans all of them and serves
+ * none; a scope link other than the session's own selects none either.
  */
-export const roomScopeKind = (room: ModuleResourceDescriptor): WorkspaceRoomScope['kind'] =>
-  scopeLinks(room).length === 0 ? 'workspace' : 'resource'
+export const roomSelectsScene = (room: ModuleResourceDescriptor, scene: ModuleResourceDescriptor): boolean =>
+  room.ref.workspaceId === scene.ref.workspaceId
+  && room.links.some(link => link.rel === 'scope-resource' && sameResource(link.ref, scene.ref))
 
 /**
- * Whether a Room may serve beside this scene: its scope must contain the scene.
- * A scope link other than the scene's own `scope-resource` selects no scene.
- */
-export const roomSelectsScene = (room: ModuleResourceDescriptor, scene: ModuleResourceDescriptor): boolean => {
-  if (room.ref.workspaceId !== scene.ref.workspaceId) return false
-  const scope = scopeLinks(room)
-  return scope.length === 0 || scope.some(link => link.rel === 'scope-resource' && sameResource(link.ref, scene.ref))
-}
-
-/** Whether a Room is scoped to exactly this scene. */
-export const roomScopedToScene = (room: ModuleResourceDescriptor, scene: ModuleResourceDescriptor): boolean =>
-  roomScopeKind(room) === 'resource' && roomSelectsScene(room, scene)
-
-/**
- * Whether a Room may stay open beside this scene: the scene must offer a scene
- * Assistant, having no roles, and the Room's scope must contain it. A
- * Workspace-scoped Room selects every scene of its Workspace, a role scene too,
- * so the Host keeps a Room beside a scene only when this holds.
+ * Whether a Room may stay open beside this session: the session must offer a scene Assistant, having no roles,
+ * and the Room must be scoped to it.
  */
 export const roomServesScene = (room: ModuleResourceDescriptor, scene: ModuleResourceDescriptor): boolean =>
   !sceneDeclaresRoles(scene) && roomSelectsScene(room, scene)

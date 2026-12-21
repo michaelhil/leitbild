@@ -1,6 +1,6 @@
 <script lang="ts">
   // The scene bar's "Simulation | Plans" switch (scene-view.ts): a labelled group of two buttons, the shown view
-  // pressed. At phone width it does not show; the scene's More menu offers the other view instead (App.svelte).
+  // pressed. At phone width it does not show; the scene page's More menu offers the other view instead (ScenePage.svelte).
   import type { SceneView } from './scene-view.ts'
 
   let { shown, onswitch }: {

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { FeaturedDefinitionCatalog, ModuleFeaturedDefinition, ModuleListedDefinition } from '@leitbild/contracts'
 import {
   catalogueView, deepLinkedDemo, DEEP_LINK_NOT_FEATURED_TEXT, demoTagIcon, DEMOS_UNAVAILABLE_TEXT, FEATURED_PATH, listedView, NO_DEMOS_TEXT,
-  NO_SCENES_TEXT, readFeaturedCatalogue, SCENES_UNAVAILABLE_TEXT,
+  NO_SCENES_TEXT, readFeaturedCatalogue, SCENES_UNAVAILABLE_TEXT, sceneHref,
 } from './featured-catalogue.ts'
 import { fakeFetch, hostError, json } from './host-fetch-fake.test-support.ts'
 
@@ -85,6 +85,11 @@ describe('the featured catalogue on the Demos surfaces', () => {
     expect(listedView(catalogue([], 'failed') as FeaturedDefinitionCatalog)).toEqual({ scenes: [], empty: SCENES_UNAVAILABLE_TEXT })
     expect(catalogueView(catalogue([], 'ready', [listedItem()]) as FeaturedDefinitionCatalog)).toEqual({ demos: [], empty: NO_DEMOS_TEXT })
     expect(catalogueView(catalogue([featured()], 'ready', []) as FeaturedDefinitionCatalog).empty).toBeNull()
+  })
+
+  test('a demo card and a listed scene link to their scene by its prepared id, and the link starts nothing', () => {
+    expect(sceneHref(featured().definition)).toBe('/?scene=halden-offsite-power-restoration')
+    expect(sceneHref({ id: 'a b&c' })).toBe('/?scene=a+b%26c')
   })
 
   test('tag chips get a device, players, time or domain icon', () => {

@@ -6,7 +6,7 @@ import { createKnowledge } from '../../knowledge/src/index.ts'
 import type { SceneId } from '../../../apps/world/src/core/model/ids.ts'
 import { createProcedureSourceService } from '../../../apps/world/src/features/procedures/source.ts'
 import { loadSkills } from '../../../apps/agents/src/skills/loader.ts'
-import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
+import { moduleRegistrationSchema, RESERVED_WORKSPACE, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
@@ -145,7 +145,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
         ],
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
@@ -248,16 +248,13 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     deployment.sharedToolRegistry.register(createPlaceResolveTool())
     deployment.sharedToolRegistry.register(createSampleChangesTool())
     agentsRegistry = createAgentsWorkspaceRuntimeRegistry({ deployment, moduleState: agentsState, workspaceHostUrl: baseUrl, idleMs: 1_000_000 })
-    const { workspace } = await json<{ workspace: { id: string } }>(await fetch(`${baseUrl}/api/workspaces`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Guarded procedure workflow' }),
-    }))
+    // The session lives in the one Workspace, made as World makes a session of a prepared scene.
+    const workspace = await host.ensureReserved()
     const invoke = async <T>(capabilityId: string, body: Record<string, unknown>): Promise<T> =>
       (await json<{ result: T }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       }))).result
-    const { definitions } = await json<{ definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }> }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`))
-    const scene = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-plant')!
-    const started = await invoke<{ id: string }>('world.prepared-scene.start', { definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {} })
+    const started = { id: String(await worldRegistry.withRuntime(RESERVED_WORKSPACE.id, async runtime => (await runtime.scenes.create({ preparedId: 'test-plant' })).id)) }
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const resource = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }

@@ -643,7 +643,7 @@ const t11 = async (ctx: Ctx, sizeName = '1920x1080'): Promise<TaskResult> => {
   await ctx.api.load(sceneId)
   const { page } = ctx
   await page.size(size.width, size.height)
-  await page.goto(`${ctx.origin}/workspaces/${ctx.workspaceId}?world=${encodeURIComponent(sceneId)}`)
+  await page.goto(`${ctx.origin}/workspaces/${ctx.workspaceId}/world/scenes/${encodeURIComponent(sceneId)}`)
   await page.waitFor({ sel: 'button', text: `Open process display for ${ctx.unit}` }, 120_000)
   if (size.chat) {
     await page.click({ sel: 'button', text: 'Open Leitbild Assistant' })

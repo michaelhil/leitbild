@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { moduleRegistrationSchema, workspaceIdSchema, workspaceSchema } from '@leitbild/contracts'
+import { moduleRegistrationSchema, RESERVED_WORKSPACE, workspaceIdSchema } from '@leitbild/contracts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
@@ -15,7 +14,6 @@ import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
 import { handleAgentsModuleApi } from '../../../apps/agents/src/api/workspace-module-api.ts'
 import { CAPABILITY_INVOKE_IDLE_SECONDS, isCapabilityInvokeRequest } from '../../../apps/agents/src/api/capability-invoke-timeout.ts'
 import { createDeploymentRuntime } from '../../../apps/agents/src/core/deployment-runtime.ts'
-import { workspaceModulePaths } from '../../../apps/agents/src/core/paths.ts'
 import { createAgentsModuleState } from '../../../apps/agents/src/core/workspaces/module-state.ts'
 import { createWorkspaceRuntimeRegistry as createAgentsWorkspaceRuntimeRegistry } from '../../../apps/agents/src/core/workspaces/runtime-registry.ts'
 import { createWorkspaceHost } from '../../../apps/leitbild/src/host.ts'
@@ -110,16 +108,13 @@ const startPlatform = async () => {
       ],
     }),
   })
-  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
   cleanup.push(() => hostServer.stop(true))
   const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
-  const created = await fetch(`${baseUrl}/api/workspaces`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'People Lab' }),
-  })
-  expect(created.status).toBe(201)
-  const workspace = workspaceSchema.parse((await created.json() as { workspace: unknown }).workspace)
-  const workspaceId = workspaceIdSchema.parse(workspace.id)
+  // People meet in the one Workspace every session lives in.
+  await host.ensureReserved()
+  const workspaceId = workspaceIdSchema.parse(RESERVED_WORKSPACE.id)
 
   // What the Host UI sends: a Workspace-scoped invocation by a human, the token in the input.
   const invoke = async (
@@ -237,24 +232,5 @@ describe('People and direct chat through the Host', () => {
     // took just so long; then it is held once more.
     if (first.presenceWarming && !held.answer.presenceWarming) held = await hold(held.answer)
     expect(held.ms).toBeGreaterThan(11_000)
-  }, 120_000)
-
-  test('deleting the Workspace answers a pending sync and removes the People file', async () => {
-    const { baseUrl, workspaceId, joinPerson, sync, invoke, scene } = await startPlatform()
-    const anna = await joinPerson()
-    const screen = crypto.randomUUID()
-    const first = await sync(anna.token, screen)
-    const peopleFile = workspaceModulePaths(workspaceId).agents.people
-    expect(existsSync(peopleFile)).toBe(true)
-    const pending = invoke('agents.people.sync', {
-      token: anna.token, screen, viewing: scene, waitMs: 20_000, after: first.cursor, storeId: first.storeId, view: first.view,
-    })
-    await Bun.sleep(150)
-    const started = performance.now()
-    const deleted = await fetch(`${baseUrl}/api/workspaces/${workspaceId}`, { method: 'DELETE' })
-    expect(deleted.status).toBe(204)
-    await pending
-    expect(performance.now() - started).toBeLessThan(3_000)
-    expect(existsSync(peopleFile)).toBe(false)
   }, 120_000)
 })

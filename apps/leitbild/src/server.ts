@@ -3,11 +3,9 @@ import { z } from 'zod'
 import {
   accessContextSchema,
   capabilityIdSchema,
-  createWorkspaceInputSchema,
   moduleIdSchema,
   newRequestId,
   platformError,
-  renameWorkspaceInputSchema,
   workspaceIdSchema,
   workspaceCapabilityInvocationRequestSchema,
 } from '@leitbild/contracts'
@@ -29,8 +27,10 @@ const contentTypeFor = (path: string): string => {
   return 'application/octet-stream'
 }
 
+// The page at `/` is the Landing page, or the scene page when the address has `scene` (ui/main.ts decides);
+// a GET of it only serves the file, so a link preview or a crawler starts no session.
 const serveUi = async (pathname: string, uiDistPath: string): Promise<Response | null> => {
-  const applicationRoute = pathname === '/wiki' || pathname === '/workspaces' || /^\/workspaces\/[^/]+$/.test(pathname)
+  const applicationRoute = pathname === '/' || pathname === '/wiki'
   const relativePath = applicationRoute ? '/index.html' : pathname
   if (!relativePath.startsWith('/assets/') && relativePath !== '/index.html' && relativePath !== '/favicon.ico') return null
   const filePath = normalize(`${uiDistPath}${relativePath}`)
@@ -79,7 +79,6 @@ const parseJson = async (request: Request): Promise<unknown> => {
 
 // Bun drops a request idle for 10 s. A Module Capability may answer later than
 // that (World's run wait holds up to 20 s); the gateway gives a Module 30 s.
-// Deleting a Workspace waits on every Module's removal under the same budget.
 const capabilityInvokeIdleSeconds = 35
 
 export const createWorkspaceHostServer = (config: {
@@ -87,6 +86,8 @@ export const createWorkspaceHostServer = (config: {
   readonly port?: number
   readonly bindHost?: string
   readonly uiDistPath?: string
+  /** The manual served at `GET /llms.txt` (apps/leitbild/manual/llms.txt). */
+  readonly manualPath: string
 }) => {
   const uiDistPath = resolve(config.uiDistPath ?? `${import.meta.dir}/ui/dist`)
   return Bun.serve({
@@ -99,10 +100,9 @@ export const createWorkspaceHostServer = (config: {
           return Response.json({ status: 'ok', workspaces: config.host.list().length })
         }
 
-        // The root always opens the landing page; it never picks a Workspace.
-        // The Location is host-relative so every public domain stays on itself.
-        if (url.pathname === '/' && request.method === 'GET') {
-          return new Response(null, { status: 303, headers: { Location: '/workspaces' } })
+        // The manual agents read first (contract: The manual), always as it is on disk.
+        if (url.pathname === '/llms.txt' && request.method === 'GET') {
+          return new Response(Bun.file(config.manualPath), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } })
         }
 
         const uiResponse = request.method === 'GET' ? await serveUi(url.pathname, uiDistPath) : null
@@ -122,10 +122,6 @@ export const createWorkspaceHostServer = (config: {
         }
         if (url.pathname === '/api/workspaces' && request.method === 'GET') {
           return Response.json({ workspaces: config.host.list() })
-        }
-        if (url.pathname === '/api/workspaces' && request.method === 'POST') {
-          const input = createWorkspaceInputSchema.parse(await parseJson(request))
-          return Response.json({ workspace: await config.host.create(input) }, { status: 201 })
         }
 
         const invocationMatch = url.pathname.match(/^\/api\/workspaces\/([^/]+)\/capabilities\/([^/]+)\/invoke$/)
@@ -183,15 +179,6 @@ export const createWorkspaceHostServer = (config: {
           if (request.method === 'GET') {
             const workspace = config.host.get(workspaceId)
             return workspace ? Response.json({ workspace }) : jsonError(404, 'workspace_not_found', 'Workspace not found')
-          }
-          if (request.method === 'PATCH') {
-            const input = renameWorkspaceInputSchema.parse(await parseJson(request))
-            return Response.json({ workspace: config.host.rename(workspaceId, input) })
-          }
-          if (request.method === 'DELETE') {
-            server.timeout(request, capabilityInvokeIdleSeconds)
-            await config.host.delete(workspaceId)
-            return new Response(null, { status: 204 })
           }
         }
         return jsonError(404, 'route_not_found', 'Route not found')

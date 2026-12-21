@@ -85,7 +85,7 @@ const createModule = (moduleId: ModuleId) => {
       if (definitions) {
         const workspaceId = decodeURIComponent(definitions[1] ?? '')
         const item = moduleId === 'world'
-          ? { type: 'world.prepared-scene', id: 'test-scene', title: 'Test scene', capabilityId: 'world.prepared-scene.start' }
+          ? { type: 'world.prepared-scene', id: 'test-scene', title: 'Test scene', capabilityId: 'world.example.start' }
           : { type: 'agents.room-definition', id: 'halden-integrated-control-room', title: 'Halden Integrated Control Room', capabilityId: 'agents.room-definition.start' }
         return Response.json({ definitions: [{
           ref: { workspaceId, moduleId, type: item.type, id: item.id },
@@ -96,7 +96,7 @@ const createModule = (moduleId: ModuleId) => {
       }
       if (new RegExp(`^/internal/${moduleId}/workspaces/[^/]+/capabilities$`).test(url.pathname)) {
         const startCapability = moduleId === 'world' ? {
-          id: 'world.prepared-scene.start', moduleId, kind: 'command',
+          id: 'world.example.start', moduleId, kind: 'command',
           scope: { kind: 'definition', definitionType: 'world.prepared-scene' },
           title: 'Start scene', description: 'Starts the selected scene.',
           risk: 'write', idempotent: false, inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
@@ -171,15 +171,15 @@ describe('Leitbild Workspace Host', () => {
   test('a Module command deadline reports unknown outcome rather than promising a safe retry', async () => {
     const { modules, host, store } = createFixture()
     try {
-      const workspace = await host.create({ name: null })
+      const workspace = await host.ensureReserved()
       const gateway = createModuleGateway({ registrations: modules.map(item => item.registration), requestTimeoutMs: 50 })
       const world = modules.find(item => item.registration.moduleId === 'world')!
       await gateway.resources(world.registration.moduleId, workspace.id)
       world.state.invokeDelayMs = 200
       const result = await gateway.invoke(world.registration.moduleId, {
         workspaceId: workspace.id,
-        capabilityId: capabilityIdSchema.parse('world.prepared-scene.start'),
-        definition: { workspaceId: workspace.id, moduleId: world.registration.moduleId, type: 'world.prepared-scene', id: 'test-scene', revisionId: 'revision-0123456789abcdef0123456789abcdef' } as never,
+        capabilityId: capabilityIdSchema.parse('world.scene.execution.set'),
+        resource: { workspaceId: workspace.id, moduleId: world.registration.moduleId, type: 'world.scene', id: 'scene-1' } as never,
         input: {},
         access: accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'timeout-test' } }),
       })
@@ -197,16 +197,13 @@ describe('Leitbild Workspace Host', () => {
       code: 'module_unavailable', message: 'Lost the connection to the simulation. Reload to reconnect.', details: { cause: raw },
     } })
   })
-  test('provisions every core Module and owns the complete lifecycle', async () => {
+  test('provisions every core Module in the one Workspace', async () => {
     const { modules, host, store } = createFixture()
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     expect(workspace.modules.map(item => [String(item.moduleId), item.status])).toEqual([
       ['agents', 'ready'], ['world', 'ready'],
     ])
     expect(modules.every(item => item.state.workspaces.has(workspace.id))).toBe(true)
-    expect(host.rename(workspace.id, { name: 'Exercise Alpha' }).name).toBe('Exercise Alpha')
-    await host.delete(workspace.id)
-    expect(host.get(workspace.id)).toBeUndefined()
     store.close()
   })
 
@@ -214,7 +211,7 @@ describe('Leitbild Workspace Host', () => {
     const { modules, host, store } = createFixture()
     const world = modules.find(item => item.registration.moduleId === 'world')!
     world.state.available = false
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     expect(workspace.modules.find(item => item.moduleId === 'world')).toMatchObject({ status: 'provision_failed' })
     world.state.available = true
     expect((await host.retryModule(workspace.id, world.registration.moduleId)).modules.find(item => item.moduleId === 'world')?.status).toBe('ready')
@@ -235,7 +232,7 @@ describe('Leitbild Workspace Host', () => {
     } finally { store.close() }
   })
 
-  test('the reserved Workspace survives a restart on the same store and refuses rename and delete', async () => {
+  test('the reserved Workspace survives a restart on the same store', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-reserved-'))
     const path = join(directory, 'workspaces.sqlite')
     const modules = coreModuleIds.map(createModule)
@@ -248,8 +245,6 @@ describe('Leitbild Workspace Host', () => {
       const host = createWorkspaceHost({ store, modules: gateway })
       const restarted = await host.ensureReserved()
       expect(restarted.createdAt).toBe(created.createdAt)
-      expect(() => host.rename(RESERVED_WORKSPACE.id, { name: 'Other' })).toThrow(expect.objectContaining({ status: 403, code: 'workspace_reserved' }))
-      await expect(host.delete(RESERVED_WORKSPACE.id)).rejects.toMatchObject({ status: 403, code: 'workspace_reserved' })
       expect(host.get(RESERVED_WORKSPACE.id)?.name).toBe(RESERVED_WORKSPACE.name)
       expect(modules.every(item => item.state.workspaces.has(RESERVED_WORKSPACE.id))).toBe(true)
     } finally { store.close(); await rm(directory, { recursive: true, force: true }) }
@@ -284,12 +279,12 @@ describe('Leitbild Workspace Host', () => {
 
   test('aggregates and invokes dynamically discovered capabilities', async () => {
     const { modules, host, store } = createFixture()
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     const resources = await host.resources(workspace.id)
     expect(resources.resources.map(resource => String(resource.ref.id))).toEqual(['scene-01'])
     const catalog = await host.capabilities(workspace.id)
     expect(catalog.capabilities.map(item => String(item.id))).toEqual([
-      'agents.room-definition.start', 'world.prepared-scene.start', 'world.scene.read', 'world.scene.context',
+      'agents.room-definition.start', 'world.example.start', 'world.scene.read', 'world.scene.context',
     ])
     // What a Module declares its results publish passes through unchanged.
     expect(catalog.capabilities.find(item => item.id === 'world.scene.read')?.publishes).toEqual(['embedded-view'])
@@ -297,7 +292,7 @@ describe('Leitbild Workspace Host', () => {
     // So does where a Module declares its input names a Resource, another Module's included; an undeclared one gains nothing.
     expect(JSON.stringify(catalog.capabilities.find(item => item.id === 'agents.room-definition.start')?.resourceInputs))
       .toBe(JSON.stringify([{ path: 'about[].run', moduleId: 'world', type: 'world.scene' }]))
-    expect(catalog.capabilities.find(item => item.id === 'world.prepared-scene.start')).not.toHaveProperty('resourceInputs')
+    expect(catalog.capabilities.find(item => item.id === 'world.example.start')).not.toHaveProperty('resourceInputs')
     const result = await host.invoke(
       workspace.id,
       capabilityIdSchema.parse('world.scene.read'),
@@ -311,7 +306,7 @@ describe('Leitbild Workspace Host', () => {
 
   test('queries one Module when discovery supplies an exact Module filter', async () => {
     const { host, store } = createFixture()
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     const agentsId = moduleIdSchema.parse('agents')
     const catalog = await host.capabilities(workspace.id, agentsId)
     expect(catalog.modules.map(item => item.moduleId)).toEqual([agentsId])
@@ -326,7 +321,7 @@ describe('Leitbild Workspace Host', () => {
     try {
       const world = modules.find(item => item.registration.moduleId === 'world')!
       world.state.available = false
-      const workspace = await host.create({ name: null })
+      const workspace = await host.ensureReserved()
       let queries = 0
       world.state.catalogueReply = () => { queries++; return new Response('unavailable', { status: 503 }) }
       for (const query of [host.definitions, host.resources, host.capabilities]) {
@@ -349,7 +344,7 @@ describe('Leitbild Workspace Host', () => {
     const { modules, host, store } = createFixture()
     try {
       const world = modules.find(item => item.registration.moduleId === 'world')!
-      const workspace = await host.create({ name: null })
+      const workspace = await host.ensureReserved()
       const foreign = newWorkspaceId()
       const definitions = (await host.definitions(workspace.id, world.registration.moduleId)).definitions
       const resources = (await host.resources(workspace.id, world.registration.moduleId)).resources
@@ -368,7 +363,7 @@ describe('Leitbild Workspace Host', () => {
 
   test('preserves a Module capability error across the Host boundary', async () => {
     const { modules, host, store } = createFixture()
-    const workspace = await host.create({ name: null })
+    const workspace = await host.ensureReserved()
     const world = modules.find(item => item.registration.moduleId === 'world')!
     world.state.invokeFailure = {
       status: 409,
@@ -473,8 +468,8 @@ describe('Leitbild Workspace Host', () => {
   test('merges every Module\'s activity per known Workspace, in installed-Module order, with one outcome per Module', async () => {
     const { modules, host, store } = createFixture()
     try {
-      const first = await host.create({ name: 'First' })
-      const second = await host.create({ name: 'Second' })
+      const first = store.create({ name: 'First', moduleIds: [] })
+      const second = store.create({ name: 'Second', moduleIds: [] })
       // Workspaces come in the store's listing order (created_at, then id).
       // Two creates can share a millisecond, so expect that order, not creation order.
       const listing: ReadonlyArray<string> = store.list().map(workspace => workspace.id)
@@ -515,21 +510,6 @@ describe('Leitbild Workspace Host', () => {
         [second.id, ['world:simulations-running', 'world:simulations']],
       ], row => row[0] as string))
 
-      await host.delete(second.id)
-      world.state.activity = { workspaces: [] }
-      agents.state.activityStatus = undefined
-      expect(await host.activity()).toEqual({ modules: coreModuleIds.map(moduleId => ({ moduleId, status: 'ready' })), workspaces: [
-        { workspaceId: first.id, items: [{ moduleId: 'agents', ...answering }] },
-      ] } as never)
     } finally { store.close() }
-  })
-
-  test('keeps a Workspace visible when any Module cleanup fails', async () => {
-    const { modules, host, store } = createFixture()
-    const workspace = await host.create({ name: null })
-    modules[0]!.state.failLeave = true
-    await expect(host.delete(workspace.id)).rejects.toMatchObject({ code: 'workspace_delete_incomplete' })
-    expect(host.get(workspace.id)).toBeDefined()
-    store.close()
   })
 })

@@ -6,7 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
-  moduleRegistrationSchema, planningFactsOutputSchema, workspaceDefinitionCatalogSchema, workspaceIdSchema,
+  moduleRegistrationSchema, planningFactsOutputSchema, RESERVED_WORKSPACE, workspaceDefinitionCatalogSchema, workspaceIdSchema,
   type WorkspaceId, type WorkspaceRoomScope,
 } from '@leitbild/contracts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
@@ -15,6 +15,7 @@ import { sceneIdSchema } from '../../../apps/world/src/core/model/ids.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPlugins } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
+import { createSceneStore } from '../../../apps/world/src/core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from '../../../apps/world/src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
@@ -50,6 +51,7 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
   const uiDir = await temporary(cleanup, 'world-ui')
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
+  const compile = (stored: Parameters<typeof compileScene>[0]) => compileScene(stored, assembly.plugins, { routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
     // Scenes stay loaded for the whole test, so sceneEvents reads the journal a long journey started with: an idle
@@ -57,10 +59,13 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
     idleRuntimeCloseDelayMs: -1,
     sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: assembly.plugins }),
     preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, assembly.plugins, { routing }),
+    compileScene: compile,
     runtimeAdapters: assembly.runtimeAdapters,
   })
-  const server = createWorldServer({ workspaces, featuredDefinitions: builtinFeaturedSceneDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') } })
+  const server = createWorldServer({
+    workspaces, featuredDefinitions: builtinFeaturedSceneDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') },
+    sceneStore: { store: createSceneStore({ dataDir, compileScene: compile, preparedScenes: builtinScenes }), dataDir },
+  })
   cleanup.push(async () => { await server.stop(); await workspaces.shutdown() })
   return { port: server.port, workspaces }
 }
@@ -139,15 +144,26 @@ export const createPlanningStack = async (options: {
   cleanup.push(() => workspaceStore.close())
   const registration = (moduleId: string, port: number | undefined) => moduleRegistrationSchema.parse({ moduleId, internalBaseUrl: `http://127.0.0.1:${port}`, manifestPath: '/.well-known/workspace-module' })
   const host = createWorkspaceHost({ store: workspaceStore, modules: createModuleGateway({ registrations: [registration('world', world.port), registration('agents', agents.port), registration('planning', planning.port)] }) })
-  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0 })
+  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
   cleanup.push(() => hostServer.stop(true))
   hostUrl = `http://127.0.0.1:${hostServer.port}`
   agents.attach()
 
-  const created = await fetch(`${hostUrl}/api/workspaces`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Planning' }) })
-  const workspaceId: WorkspaceId = workspaceIdSchema.parse(((await created.json()) as { workspace: { id: string } }).workspace.id)
+  // Every session lives in the one Workspace the Host keeps.
+  await host.ensureReserved()
+  const workspaceId: WorkspaceId = workspaceIdSchema.parse(RESERVED_WORKSPACE.id)
+  const worldUrl = `http://127.0.0.1:${world.port}`
 
-  /** Starts a Definition through Host's normal launch, as a person does from the Workspace page. */
+  /** Starts a session of a scene, paused at its beginning, as World's scene requests do (`POST /api/scenes/<S>/sessions`). */
+  const session = async (scene: string): Promise<string> => {
+    const response = await fetch(`${worldUrl}/api/scenes/${encodeURIComponent(scene)}/sessions`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paused: true }),
+    })
+    if (response.status !== 201) throw new Error(`No session of ${scene}: ${await response.text()}`)
+    return ((await response.json()) as { session: string }).session
+  }
+
+  /** Starts a Definition through Host's capability call (a plan Definition). */
   const start = async (type: string, id: string, capabilityId: string): Promise<string> => {
     const catalog = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${hostUrl}/api/workspaces/${workspaceId}/definitions`)).json())
     const definition = catalog.definitions.find(entry => entry.ref.type === type && entry.ref.id === id)!
@@ -172,7 +188,7 @@ export const createPlanningStack = async (options: {
     }
   }
   return {
-    hostUrl, worldUrl: `http://127.0.0.1:${world.port}`, workspaceId, store, room, start,
+    hostUrl, worldUrl, workspaceId, store, room, start, session,
     /** How many events World's own journal holds for a scene of this Workspace. */
     sceneEvents: (sceneId: string): number => world.workspaces.getLoaded(workspaceId)!.scenes.get(sceneIdSchema.parse(sceneId))!.events().length,
     close: async () => { for (const step of cleanup.reverse()) await step() },

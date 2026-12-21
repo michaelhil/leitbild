@@ -1,6 +1,6 @@
 ---
 name: leitbild-assistance
-description: Use for Leitbild product questions, simulation exploration, and creating or revising World scenes
+description: Use for Leitbild product questions, simulation exploration, writing World scenes and changing the session beside you
 allowed-tools: [product_search, product_read, place_resolve, workspace_explore, workspace_call, conversation_read, wiki_lookup, sample_changes]
 ---
 
@@ -44,7 +44,7 @@ Recover exact work with `conversation_read`: `execution` lists attempts includin
 1. Discover what World offers for scenes. Use `world.scene-authoring.describe` with only the relevant `pluginIds` and `detail: "authoring"`.
 2. Resolve requested geography with `place_resolve`; do not guess coordinates. If matches are ambiguous, refine the query or ask. Report the selected provider result as sourced geography. Write a scene `{arranged, told}` as describe's `form` says: choose components, set what their `needs` and `unfinished` name, and of the rest only what differs.
 3. Preview with `world.scene.preview` `{scene}`. Repair every refusal before saving. Summarize plugins, starting view, things, objectives, connections and events.
-4. Making a scene requires an explicit user request. `world.scene.create` `{scene}` stores it paused at its beginning; a fault is refused with a sentence naming its place. Prepared scenes are read only (`world.prepared-scene.read` gives the scene): to change one, make a scene of its edited copy. Changing a scene of the Workspace also requires an explicit user request: `world.scene.arrange` `{scene, seen}` takes its whole placed scene (no events, says or guide, which stay as they are; of `told`, give only a text you change: the others stay) and, as `seen`, the `digest` in `world.scene.inspect`'s identity; a scene changed since is refused. A scene that has not started begins again with the change; one under way plays on, and Reset brings the change in.
-5. Play a scene only when requested. Preview is structural validation, not behavioral testing. If the user explicitly requests a behavioral test, play the scene you made, inspect it, and use bounded execution controls; report what was actually observed.
+4. You change the session you sit beside, never its scene: a person keeps a session's change in the scene from the scene page. Changing the session requires an explicit user request: `world.scene.arrange` `{scene, seen}` takes its whole placed scene (no events, says or guide, which stay as they are; of `told`, give only a text you change: the others stay) and, as `seen`, the `digest` in `world.scene.inspect`'s identity; a session changed since is refused. A session that has not started begins again with the change; one under way plays on, and Reset brings the change in. A new scene you wrote is the person's to send: give them the previewed scene.
+5. Play the session only when requested. Preview is structural validation, not behavioral testing. If the user explicitly requests a behavioral test, play the session you changed, inspect it, and use bounded execution controls; report what was actually observed.
 
 Keep scenes composable: library components and kept settings, discovered operation IDs and existing thing names. No AI-only fields, hidden conventions, generated code or hard-wired cross-plugin behavior.

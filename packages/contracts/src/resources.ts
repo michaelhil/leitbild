@@ -348,11 +348,11 @@ export const resourceCatalogChangedMessageSchema = z.object({
 }).strict()
 
 // A Module page shown in a Host frame asks the Host to show another address of
-// the same Workspace in place, as one history entry, instead of loading the
+// the same scene page in place, as one history entry, instead of loading the
 // Host page again (which would also reload the frames beside it). The Host
-// accepts it only from the frame it shows and only for its own Workspace.
+// accepts it only from the frame it shows and only for its own scene.
 export const workspaceOpenMessageSchema = z.object({
   type: z.literal('leitbild:workspace-open'),
-  address: z.string().max(2048).regex(/^\/workspaces\/[^/?#]+(\?[^#]*)?$/, 'A Workspace address: /workspaces/<id> with an optional query'),
+  address: z.string().max(2048).regex(/^\/\?[^#]*$/, 'A scene page address: /?scene=<id> and its other words'),
 }).strict()
 export type WorkspaceOpenMessage = z.infer<typeof workspaceOpenMessageSchema>

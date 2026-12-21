@@ -20,5 +20,5 @@ export const sceneViewAddress = (href: string, view: SceneView): URL => {
 /** The scene's More menu item at phone width, where the switch itself does not show: it switches to the other view. */
 export const sceneViewMenuLabel = (shown: SceneView): string => shown === 'plans' ? 'Show the simulation' : 'Show plans'
 
-/** At this width and below the scene's bar shows the More menu item instead of the switch (as App.svelte's stylesheet). */
+/** At this width and below the scene's bar shows the More menu item instead of the switch (as ScenePage.svelte's stylesheet). */
 export const SCENE_VIEW_SWITCH_NARROW = '(max-width: 760px)'

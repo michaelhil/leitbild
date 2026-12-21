@@ -2,11 +2,9 @@ import {
   RESERVED_WORKSPACE,
   capabilityIdSchema,
   coreModuleIds,
-  createWorkspaceInputSchema,
   featuredDefinitionCatalogSchema,
   moduleIdSchema,
   moduleProvisioningStateSchema,
-  renameWorkspaceInputSchema,
   workspaceCapabilityCatalogSchema,
   workspaceDefinitionCatalogSchema,
   workspaceDefinitionRevisionReferenceSchema,
@@ -16,13 +14,11 @@ import {
   workspaceResourceReferenceSchema,
   type AccessContext,
   type CapabilityId,
-  type CreateWorkspaceInput,
   type FeaturedDefinitionCatalog,
   type InvokeCapabilityInput,
   type ModuleId,
   type ModuleProvisioningState,
   type ModuleQueryOutcome,
-  type RenameWorkspaceInput,
   type Workspace,
   type WorkspaceActivityCatalog,
   type WorkspaceActivityEntry,
@@ -38,9 +34,6 @@ import type { WorkspaceStore } from './store.ts'
 export interface WorkspaceHost {
   readonly list: () => ReadonlyArray<Workspace>
   readonly get: (id: WorkspaceId) => Workspace | undefined
-  readonly create: (input: CreateWorkspaceInput) => Promise<Workspace>
-  readonly rename: (id: WorkspaceId, input: RenameWorkspaceInput) => Workspace
-  readonly delete: (id: WorkspaceId) => Promise<void>
   readonly retryModule: (id: WorkspaceId, moduleId: ModuleId) => Promise<Workspace>
   readonly definitions: (id: WorkspaceId, moduleId?: ModuleId) => Promise<WorkspaceDefinitionCatalog>
   readonly resources: (id: WorkspaceId, moduleId?: ModuleId) => Promise<WorkspaceResourceCatalog>
@@ -55,9 +48,9 @@ export interface WorkspaceHost {
   readonly invoke: (id: WorkspaceId, capabilityId: CapabilityId, input: InvokeCapabilityInput, access: AccessContext, signal?: AbortSignal) => Promise<import('@leitbild/contracts').ModuleCapabilityInvocationResult>
   readonly installedModuleIds: () => ReadonlyArray<ModuleId>
   /**
-   * Creates the reserved Workspace (RESERVED_WORKSPACE) when it is missing and
-   * provisions every installed Module it does not have ready, the way `create`
-   * does. Safe to call again: a ready Workspace is left as it is.
+   * Creates the reserved Workspace (RESERVED_WORKSPACE), the only one, when it is
+   * missing and provisions every installed Module it does not have ready. Safe to
+   * call again: a ready Workspace is left as it is.
    */
   readonly ensureReserved: () => Promise<Workspace>
 }
@@ -86,12 +79,6 @@ export const createWorkspaceHost = (config: {
     const workspace = config.store.get(id)
     if (!workspace) throw hostError({ status: 404, code: 'workspace_not_found', message: 'Workspace not found' })
     return workspace
-  }
-
-  const refuseReserved = (id: WorkspaceId, action: string): void => {
-    if (id === RESERVED_WORKSPACE.id) {
-      throw hostError({ status: 403, code: 'workspace_reserved', message: `The ${RESERVED_WORKSPACE.name} Workspace is kept by Leitbild and cannot be ${action}` })
-    }
   }
 
   const requireInstalledModule = (moduleId: ModuleId): void => {
@@ -194,45 +181,6 @@ export const createWorkspaceHost = (config: {
   return {
     list: config.store.list,
     get: config.store.get,
-    create: async rawInput => {
-      const input = createWorkspaceInputSchema.parse(rawInput)
-      const workspace = config.store.create({ name: input.name ?? null, moduleIds: installedModuleIds })
-      await Promise.all(installedModuleIds.map(moduleId => provision(workspace.id, moduleId)))
-      return requireWorkspace(workspace.id)
-    },
-    rename: (rawId, rawInput) => {
-      const id = workspaceIdSchema.parse(rawId)
-      requireWorkspace(id)
-      refuseReserved(id, 'renamed')
-      const input = renameWorkspaceInputSchema.parse(rawInput)
-      return config.store.rename(id, input.name)!
-    },
-    delete: async rawId => {
-      const id = workspaceIdSchema.parse(rawId)
-      const workspace = requireWorkspace(id)
-      refuseReserved(id, 'deleted')
-      for (const item of workspace.modules) {
-        config.store.setModuleState(id, provisioningState(item.moduleId, 'removing'))
-      }
-      const results = await Promise.all(workspace.modules.map(async item => ({
-        moduleId: item.moduleId,
-        result: await config.modules.remove(item.moduleId, id),
-      })))
-      const failures = results.filter(item => !item.result.ok)
-      if (failures.length > 0) {
-        for (const item of failures) {
-          if (!item.result.ok) config.store.setModuleState(id, provisioningState(item.moduleId, 'remove_failed', item.result))
-        }
-        throw hostError({
-          status: 502,
-          code: 'workspace_delete_incomplete',
-          message: 'One or more Modules could not remove their Workspace state',
-          retryable: failures.some(item => !item.result.ok && item.result.failure.retryable),
-          details: { moduleIds: failures.map(item => item.moduleId) },
-        })
-      }
-      config.store.delete(id)
-    },
     retryModule: async (rawId, rawModuleId) => {
       const id = workspaceIdSchema.parse(rawId)
       const moduleId = moduleIdSchema.parse(rawModuleId)

@@ -20,6 +20,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
+import { scenePage, SESSIONS_WORKSPACE, startSession } from './display-eval/stack-api.ts'
 
 export const procedureProbeUsage = 'bun scripts/agent-procedure-probe.ts <local-origin> <new-evidence-directory> [--case normal|loop|si|all] [--run] [--model openai/gpt-6-sol] [--patience-minutes 30] [--loop-settle-seconds 60]'
 type ProbeCase = 'normal' | 'loop' | 'si'
@@ -120,7 +121,6 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
     if (!response.ok) throw Error(`${response.status} ${path}: ${JSON.stringify(value)}`)
     return value
   }
-  const resourceOf = (receipt: any) => receipt.createdResources?.find((item: any) => item.type === 'world.scene') ?? receipt.result?.resource
   const scenes = { normal: 'halden-normal-operation', loop: 'halden-offsite-power-restoration', si: 'halden-normal-operation' }
   const results: any[] = []
 
@@ -129,8 +129,8 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
     results.push(record)
     const checkpoint = async () => { await save(kind + '-rehearsal', record); await save('summary', results) }
     try {
-      record.workspace = (await request('/api/workspaces', { name: `E-0 criterion rehearsal · ${kind}` })).workspace
-      const workspaceId = record.workspace.id, invoke = (operationId: string, input: unknown, target: any = { resource: record.resource }) => request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
+      // Every session lives in the one Workspace.
+      const workspaceId = SESSIONS_WORKSPACE, invoke = (operationId: string, input: unknown, target: any = { resource: record.resource }) => request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
       await checkpoint()
       const waitForPreparation = async (phase: string, target: string) => {
         record.preparation = { phase, targetSimulationTime: target }
@@ -146,15 +146,9 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
         record.preparation.completed = true
         await checkpoint()
       }
-      const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-      const descriptor = definitions.find((entry: any) => entry.ref.type === 'world.prepared-scene' && entry.ref.id === scenes[kind])
-      if (!descriptor) throw Error(`Scene missing: ${scenes[kind]}`)
-      const definition = { ...descriptor.ref, revisionId: descriptor.currentRevisionId }
       // Human-only setup discovers the scene fault time; none of this script/timeline enters the AI request.
-      record.sceneScene = (await invoke('world.prepared-scene.read', {}, { definition })).result.scene
-      record.resource = resourceOf(await invoke('world.prepared-scene.start', {}, { definition }))
-      if (!record.resource) throw Error('Scene launch returned no scene Resource')
-      await invoke('world.scene.execution.set', { playback: 'paused' })
+      record.sceneScene = await request(`/api/scenes/${scenes[kind]}`, undefined, 'GET')
+      record.resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: await startSession(origin, scenes[kind]) }
       if (kind === 'loop') {
         const events: any[] = Object.values(record.sceneScene.arranged.events ?? {})
         const faultEvents = events.filter(event => event.do.some((act: any) => act.tell === 'open-branch'))
@@ -202,7 +196,7 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
       record.agentConfig = await request(agentPath)
       if (record.agentConfig.model !== model || record.agentConfig.reasoningEffort !== 'medium' || !record.agentConfig.skills.includes('procedure-runner')) throw Error('Exact model/skill settings did not take effect')
       if (record.agentConfig.modelInfo?.source === 'no_eligible_route') throw Error('Requested model has no eligible route')
-      record.url = `${origin}/workspaces/${workspaceId}?world=${record.resource.id}`
+      record.url = scenePage(origin, scenes[kind], record.resource.id)
       record.prompt = 'Run E-0 on Unit 2. Work through the procedure and report the result of every step in chat. Continue autonomously where the readings and controls allow it, and clearly tell me if you need my input.'
       record.prepared = true
       await checkpoint()

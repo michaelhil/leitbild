@@ -2,7 +2,7 @@
 
 These rules apply across the repository. Module-local `AGENTS.md` files may add stricter domain rules but may not weaken these platform boundaries.
 
-- The Leitbild Host is the only public product entry point and the sole owner of Workspace identity, display metadata, and core Module provisioning state.
+- The Leitbild Host is the only public product entry point, except World's scene requests `/api/scenes`, and the sole owner of Workspace identity, display metadata, and core Module provisioning state.
 - A Module owns its domain state and behavior. The Host must not own Rooms, Agents, prepared scenes, scenes, plugin configuration, projections, or runtime-private state.
 - Modules communicate through `packages/contracts`; they never import another Module's implementation.
 - The contracts package contains identifiers and validated wire schemas, not shared business logic, persistence services, runtime implementations, or UI components.
@@ -11,10 +11,10 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - A Binding is allowed only for continuous system behavior that must persist without an Agent choosing on every action.
 - Plugins belong to exactly one Module. Do not create a universal plugin runtime.
 - Plugin descriptors declare provenance and contribution identities; exact callable operations belong to the owning Module's Capability Registry. Do not derive vague plugin capabilities from contribution kinds.
-- The Host launches Module Definitions only through their published Capabilities. Do not add a separate Host-owned demo catalog or hidden cross-Module launch logic.
+- The Host launches Module Definitions only through their published Capabilities; the Host's scene page starts a session through World's scene requests. Do not add a separate Host-owned demo catalog or hidden cross-Module launch logic.
 - Definitions, Resources, and Capabilities are the common orchestration model. Modules own Definition schemas and compilation, Resource state, Capability handlers, and ongoing automation. A Module may hand the expansion of library types in its Definitions to the shared component library package (`packages/components`); the Module still owns its schema, its compilation and the expanded result.
 - Reusable composition fragments belong to one Module. Do not add a universal fragment runtime, arbitrary inheritance, merge-patch language, or cross-Module fragment. The one exception is the shared component library in `packages/components`: one base per type, a use states only its differences, and the owning Module expands it when a Revision is published, so stored Revisions stay self-contained. The package is a pure model and reader with no Module state, runtime or app types. A change to it also lands in Synergon's checked copy. Its earlier names (`was`) and `follow` (an explicit conversion between releases that counts what it changed) are the one named exception to the rule below against aliases and migrations; a Module uses them only with the owner's word.
-- Workspace identity is carried in canonical URL paths. Cookies must not select or override a Workspace.
+- Workspace identity is carried in canonical URL paths; a scene or session link carries no Workspace: sessions live in the reserved one. Cookies must not select or override a Workspace.
 - Expensive Module runtimes remain lazy even though all core Modules are provisioned for every Workspace.
 - Use Bun 1.4.0 and TypeScript. Prefer functional modules, factory functions, explicit ports, and validated boundaries.
 - The owner-authorized offline Process Plant numerical kernel in `apps/world/native/process-plant` is a narrow Rust/native exception. Bun owns its admission/provenance tooling. It is not registered or installed as the live LD-01 runtime; construction remains separately gated.

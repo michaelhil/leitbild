@@ -29,7 +29,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
+import { sessionOfRecord, SESSIONS_WORKSPACE, startSession } from './stack-api.ts'
 import { allCases, devCases, fixtureScene, loadCaseModule, sceneRequests, smokeCases, type EvalCase, type CaseRun } from './cases.ts'
 import { vignetteEvidenceOf, scoreKey, addedEvidenceUse, answerProse, type ComposeRecord, type KeyResult } from './decisive.ts'
 import { correctionsIn, type Correction } from './corrections.ts'
@@ -89,26 +89,17 @@ const actor = { kind: 'human', id: 'display-probe', displayName: 'Display probe'
 const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
   request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
 
-// One Workspace and one paused seed scene per case and output directory; every case works on its own copy.
+// One paused seed session per case and output directory, in the one Workspace; every case works on its own copy.
 const seedFile = Bun.file(join(directory, 'seed.json'))
 const seeds: { workspaceId: string; scenes: Record<string, Record<string, string>> } = await seedFile.exists() ? await seedFile.json()
-  : { workspaceId: (await request('/api/workspaces', { name: 'Operator display evaluation (local)' })).workspace.id, scenes: {} }
+  : { workspaceId: SESSIONS_WORKSPACE, scenes: {} }
 const { workspaceId } = seeds
 const seedOf = async (id: string): Promise<Record<string, string>> => {
   if (seeds.scenes[id] !== undefined) return seeds.scenes[id]!
-  // A repository fixture is saved in this Workspace only: it is never a product scene.
-  const fixture = await fixtureScene(id), scene = fixture === null ? null : givenSceneOf(fixture)
-  // A fixture is made a scene of its own; a prepared scene is started.
-  const start = async () => {
-    const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-    const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === id)
-    if (!definition) throw new Error(`Prepared scene ${id} is absent`)
-    return await invoke(workspaceId, 'world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
-  }
-  const launched = scene === null ? await start() : await invoke(workspaceId, 'world.scene.create', { scene })
-  const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.scene') ?? launched.result?.resource
-  if (!resource) throw new Error('Launch did not return a scene reference')
-  await invoke(workspaceId, 'world.scene.execution.set', { playback: 'paused' }, { resource })
+  // A repository fixture is sent as a new scene of its own, never a product scene; a prepared scene's session is started.
+  const fixture = await fixtureScene(id)
+  const session = fixture === null ? await startSession(origin, id) : (await sessionOfRecord(origin, fixture)).session
+  const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: session }
   seeds.scenes[id] = resource
   await save('seed', seeds)
   return resource

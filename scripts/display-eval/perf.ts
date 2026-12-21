@@ -204,7 +204,7 @@ const measure = async (origin: string, workspaceId: string, sceneId: string, out
       // A context can close before the call lands; the late check in shownSince covers that frame.
       if (context.origin === origin && context.auxData?.isDefault === true) void page.send('Runtime.evaluate', { expression: INSTRUMENT, contextId: context.id }).catch(() => undefined)
     })
-    await page.goto(`${origin}/workspaces/${workspaceId}?world=${encodeURIComponent(sceneId)}`)
+    await page.goto(`${origin}/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(sceneId)}`)
     await page.waitFor({ sel: 'button', text: 'Open process display for Halden Unit 1' }, 120_000)
     await page.click({ sel: 'button', text: 'Open Leitbild Assistant' })
     await page.until(`lb.documents().some(d => d.frame && /\\/agents/.test(d.frame.getAttribute('src') || '') && lb.shown(d.frame))`, 60_000)

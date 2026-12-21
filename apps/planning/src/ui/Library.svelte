@@ -165,7 +165,7 @@
       <h2 id="new-for-run-title">New plan for this scene</h2>
       <p class="hint scene-offer" aria-live="polite">{sceneOfferText(offer)}</p>
       {#if besideScene === null}
-        <p class="error" role="alert">Planning cannot find this scene in the Workspace, so it cannot start a plan for it. Open the scene again from the Workspace page.</p>
+        <p class="error" role="alert">Planning cannot find this scene in the Workspace, so it cannot start a plan for it. Open the scene again from its link.</p>
       {:else}
         {@render choices()}
       {/if}

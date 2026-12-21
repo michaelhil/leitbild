@@ -15,6 +15,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
+import { SESSIONS_WORKSPACE, startSession } from './display-eval/stack-api.ts'
 
 interface Case {
   readonly id: string
@@ -83,8 +84,8 @@ const request = async (path: string, body?: unknown, method = 'POST'): Promise<a
 const save = (name: string, value: unknown) => Bun.write(join(directory, `${name}.json`), JSON.stringify(value, null, 2))
 const actor = { kind: 'human', id: 'model-probe', displayName: 'Model probe' }
 
-const { workspace } = await request('/api/workspaces', { name: 'Model probe' })
-const workspaceId = workspace.id as string
+// Every session lives in the one Workspace.
+const workspaceId: string = SESSIONS_WORKSPACE
 const agentsPath = `/api/workspaces/${workspaceId}/agents`
 const invoke = (operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
   request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
@@ -94,11 +95,7 @@ const sceneOf = (outcome: any): Record<string, string> => {
   return resource
 }
 
-const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-normal-operation')
-if (!definition) throw new Error('Expected prepared Halden scene is absent')
-const seed = sceneOf(await invoke('world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
-await invoke('world.scene.execution.set', { playback: 'paused' }, { resource: seed })
+const seed: Record<string, string> = { workspaceId, moduleId: 'world', type: 'world.scene', id: await startSession(origin, 'halden-normal-operation') }
 
 const advance = async (resource: Record<string, string>, minutes: number): Promise<void> => {
   const presence = () => request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/presence`)

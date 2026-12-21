@@ -1,6 +1,6 @@
 // A scene's plan from the Assistant Room beside that scene, with no model: the real Host, World, Agents and
 // Planning Modules, and the Agents workspace tools called as an Assistant's turn calls them. Each Room here has
-// the Scope the Host gives the ordinary Ask beside a scene (App.svelte openSceneAssistantRoom): the scene itself.
+// the Scope the scene page gives the Assistant beside a session (ScenePage.svelte): the session itself.
 //
 // The cases share one stack and one Workspace and run in file order; the maintenance cases continue on the
 // Run and plan the first one makes. Every search and call is made one at a time.
@@ -89,7 +89,7 @@ let copyRoom: Room
 let copyPlanId = ''
 
 test('beside a fresh maintenance scene the guided plan Definition is in scope, and creating through the tools returns that scene\'s plan', async () => {
-  sceneId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  sceneId = await stack.session('nuclear-maintenance-planning')
   room = sceneRoom('room-maintenance', sceneId)
 
   const before = await room.listed()
@@ -224,7 +224,7 @@ test('a what-if copy gets its own plan, and a Room scoped to the copy alone neit
 
 test('a Room scoped to the copy alone cannot name another scene in a call\'s input: neither to open its plan nor to link a plan to it', async () => {
   // Another maintenance scene, with no plan yet.
-  const strangerId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const strangerId = await stack.session('nuclear-maintenance-planning')
   const definition = planDefinitions(await copyRoom.listed())[0]!.target
   const stored = async () => ({
     ids: (await stack.store.list(workspaceId)).plans.map(plan => plan.id).toSorted(),
@@ -292,7 +292,7 @@ test('an open refused for a stopped backup pump returns the refusal and leaves t
 }, TIMEOUT_MS)
 
 test('beside a scene no plan is about, no plan Definition is in scope and planning.plan.create cannot be called', async () => {
-  const gridScene = await stack.start('world.prepared-scene', 'halden-normal-operation', 'world.prepared-scene.start')
+  const gridScene = await stack.session('halden-normal-operation')
   const gridRoom = sceneRoom('room-normal-operation', gridScene)
   const listing = await gridRoom.listed()
   expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.prepared-scene/halden-normal-operation'])

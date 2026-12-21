@@ -33,10 +33,19 @@ test('leitbild.app sets the framing headers on every path but World\'s, which se
   const world = single(/^\s*@world path_regexp world (.+)$/gm)
   expect(single(/^\s*@notWorld not path_regexp (.+)$/gm)).toBe(world)
   const routedToWorld = new RegExp(world)
-  for (const path of [`/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-${'a'.repeat(26)}`, `/workspaces/${RESERVED_WORKSPACE.id}/world/embed/vignette`, '/assets/world/index.js', '/map/style.json']) {
+  const session = `scene-${crypto.randomUUID()}`
+  for (const path of [
+    `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/${session}`, `/workspaces/${RESERVED_WORKSPACE.id}/world/embed/vignette`, '/assets/world/index.js', '/map/style.json',
+    '/api/scenes', `/api/scenes/${crypto.randomUUID()}`, '/api/scenes/supply-run/sessions', `/api/scenes/supply-run/sessions/${session}`, '/api/scenes/supply-run/versions/2',
+  ]) {
     expect(routedToWorld.test(path)).toBe(true)
   }
-  for (const path of ['/workspaces', `/workspaces/${RESERVED_WORKSPACE.id}`, '/wiki', '/api/workspaces', '/assets/index.js', `/workspaces/${RESERVED_WORKSPACE.id}/agents`]) {
+  for (const path of ['/', '/llms.txt', '/wiki', '/api/workspaces', '/api/scenesx', '/assets/index.js', `/workspaces/${RESERVED_WORKSPACE.id}/agents`]) {
     expect(routedToWorld.test(path)).toBe(false)
   }
+})
+
+test('leitbild.ai serves the root as leitbild.app does: no redirect, so a scene link opens there too', () => {
+  expect(site).toStartWith('leitbild.app, leitbild.ai {')
+  expect(site).not.toContain('redir')
 })

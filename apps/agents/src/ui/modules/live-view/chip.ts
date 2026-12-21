@@ -296,36 +296,28 @@ export const showRefused = (host: HTMLElement, code: string, message: string): v
   show(host, 'refused', chip)
 }
 
-/** Outside the Host no window shows displays: link to the Workspace page with this room; Inline still shows the display here. */
-export const showUnhosted = (host: HTMLElement, listing: EmbeddedViewListing, href: string, actions: ChipActions, card?: ChipCard, context: ChipContext = { proposal: false }): void => {
+/** Outside the Host no window shows displays, and this page knows no scene page to send the reader to: the chip says
+ * where its display opens (beside a session, on the scene page); Inline still shows the display here. */
+export const showUnhosted = (host: HTMLElement, listing: EmbeddedViewListing, actions: ChipActions, card?: ChipCard, context: ChipContext = { proposal: false }): void => {
   const title = listing.envelope.title
   const { kind, subtitle } = wording(listing)
-  const destinationText = kind === 'live display' ? 'Process displays open in the Leitbild workspace' : `${subtitle} · open in the Leitbild workspace`
-  const link = (className: string): HTMLAnchorElement => {
-    const anchor = element('a', className)
-    anchor.href = href
-    anchor.target = '_top'
-    anchor.setAttribute('aria-label', `Open ${kind} in the workspace: ${title}`)
-    return anchor
-  }
+  const destinationText = kind === 'live display' ? 'Process displays open beside a session, on its scene page' : `${subtitle} · opens beside a session, on its scene page`
   offer(host, 'unhosted', listing, actions, card, context, {
-    frozen: (() => { const anchor = link(SECONDARY); anchor.append('Open workspace', icon('external-link', { size: 14 })); return anchor })(),
+    frozen: (() => { const note = element('span', 'text-xs text-text-muted'); note.append('Opens beside a session'); return note })(),
     chip: () => {
-      const chip = link(`${CHIP} ${INTERACTIVE} text-text`)
+      const chip = element('div', `${CHIP} text-text`)
       const refused = card !== undefined && 'refused' in card ? card.refused : undefined
-      const action = element('span', 'shrink-0 inline-flex items-center gap-1 text-xs font-medium text-accent')
-      action.append('Open workspace', icon('external-link', { size: 14 }))
-      chip.append(leadingIcon('monitor-cog', 'text-accent'), lines(title, refused === undefined ? destinationText : refused, { titleTooltip: true, wrapSubtitle: false }), action)
+      chip.append(leadingIcon('monitor-cog', 'text-accent'), lines(title, refused === undefined ? destinationText : refused, { titleTooltip: true, wrapSubtitle: false }))
       return chip
     },
   })
 }
 
-/** Once the Host has announced itself, every chip that linked to the Workspace page opens the display instead. */
+/** Once the Host has announced itself, every chip that showed outside it opens the display instead. */
 export const promoteUnhostedChips = (root: ParentNode, actions: ChipActions): void => {
   for (const host of root.querySelectorAll<HTMLElement>('[data-live-view="unhosted"]')) {
     const listing = chipListings.get(host)
-    if (listing === undefined) throw new Error('A display chip linking to the Workspace page lost its listing')
+    if (listing === undefined) throw new Error('A display chip shown outside the Host lost its listing')
     showAvailable(host, listing, actions)
   }
 }

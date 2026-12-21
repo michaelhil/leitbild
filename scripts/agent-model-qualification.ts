@@ -10,6 +10,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import type { MessageAttachment } from '../apps/agents/src/core/types/messaging.ts'
+import { scenePage, SESSIONS_WORKSPACE, startSession } from './display-eval/stack-api.ts'
 
 export const qualificationCases = {
   'single-value': 'What is the current generator electrical output of Unit 2? Give the value and unit from live evidence. Do not change anything.',
@@ -109,7 +110,8 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     }
   }
   try {
-    record.workspaceId = (await request('/api/workspaces', { name: `Model qualification · ${caseId} · ${model}` })).workspace.id
+    // A session of the published normal-operation scene, in the one Workspace every session lives in.
+    record.workspaceId = SESSIONS_WORKSPACE
     await save()
     const wp = `/api/workspaces/${record.workspaceId}`
     const invoke = async (operationId: string, input: unknown, target: any = { resource: record.resource }) => {
@@ -118,14 +120,9 @@ export const runQualification = async (options: QualificationOptions): Promise<a
       return receipt
     }
     record.operationCatalog = (await request(wp + '/capabilities')).capabilities.map(({ id, kind, risk }: any) => ({ id, kind, risk }))
-    const definition = (await request(wp + '/definitions')).definitions.find((entry: any) => entry.ref.moduleId === 'world' && entry.ref.id === 'halden-normal-operation')
-    if (!definition) throw Error('Published normal-operation scene absent')
-    record.definition = { ...definition.ref, revisionId: definition.currentRevisionId }
-    const launched = await invoke('world.prepared-scene.start', {}, { definition: record.definition })
-    record.resource = launched.createdResources?.find((entry: any) => entry.type === 'world.scene') ?? launched.result?.resource
-    if (!record.resource) throw Error('No scene returned')
+    record.scene = 'halden-normal-operation'
+    record.resource = { workspaceId: SESSIONS_WORKSPACE, moduleId: 'world', type: 'world.scene', id: await startSession(origin, record.scene) }
     await save()
-    await invoke('world.scene.execution.set', { playback: 'paused' })
     pauseOwnedScene = () => invoke('world.scene.execution.set', { playback: 'paused' })
     if (caseId === 'procedure-takeover') {
       record.humanProcedureStart = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId: 'halden-2' } })
@@ -159,7 +156,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     record.profile = await request(agentPath)
     if (record.profile.model !== routedModel || (record.profile.reasoningEffort ?? null) !== options.effort) throw Error('Exact model settings not applied')
     if (record.profile.modelInfo?.source === 'no_eligible_route') throw Error('No eligible model route')
-    record.url = `${origin}/workspaces/${record.workspaceId}?world=${record.resource.id}`
+    record.url = scenePage(origin, record.scene, record.resource.id)
     record.preparedAt = new Date().toISOString()
     await save()
     console.log(JSON.stringify({ caseId, prepared: true, runModel: options.runModel, model, url: record.url, directory }))

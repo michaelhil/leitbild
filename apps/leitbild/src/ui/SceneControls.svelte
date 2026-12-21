@@ -1,11 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { ModuleCapabilityDescriptor, ModuleResourceDescriptor } from '@leitbild/contracts'
-  import ConfirmDialog from './ConfirmDialog.svelte'
   import Icon from './Icon.svelte'
   import MoreMenu, { type MoreMenuItem } from './MoreMenu.svelte'
   import { jsonRequest, request } from './api.ts'
-  import { catalogDeleteBody, catalogDeleteItem, catalogNoun, createCatalogRemover, type CatalogDeleteItem } from './catalog-delete.ts'
   import { createRecoverableError } from './recoverable-error.ts'
   import { simulationTimeLabel } from './simulation-time.ts'
 
@@ -40,18 +38,16 @@
     readonly workspaceId: string
     readonly resource: ModuleResourceDescriptor
     readonly capabilities: ReadonlyArray<ModuleCapabilityDescriptor>
-    /** `replace`: the open scene was deleted, so Back must not return to it. */
-    readonly onSwitch: (sceneId: string, replace?: boolean) => void
-    readonly onClose: () => void
+    /** Reads the session's Workspace again: a session that answers 404 has lapsed, and the page says so. */
     readonly refreshResources: () => Promise<void>
     readonly reportError: (message: string) => void
     /** Takes back an error reported here once its cause is gone, where the page still shows it. */
     readonly retractError: (message: string) => void
-    /** The page's own entries for the More menu, shown before Delete. */
+    /** The page's own entries for the More menu. */
     readonly moreItems?: ReadonlyArray<MoreMenuItem>
   }
 
-  let { workspaceId, resource, capabilities, onSwitch, onClose, refreshResources, reportError, retractError, moreItems = [] }: Props = $props()
+  let { workspaceId, resource, capabilities, refreshResources, reportError, retractError, moreItems = [] }: Props = $props()
   let execution = $state<ExecutionState | null>(null)
   let actionBusy = $state(false)
   let actionError = $state('')
@@ -60,17 +56,10 @@
   /** One-tap durations, so a touch screen needs no keyboard. */
   const quickMinutes = [1, 2, 5] as const
   let onComplete = $state<'pause' | 'play-realtime'>('pause')
-  let copyName = $state('')
   let wallNow = $state(Date.now())
-  let copyDialog = $state<HTMLDialogElement | null>(null)
   let timerDialog = $state<HTMLDialogElement | null>(null)
   let paceDialog = $state<HTMLDialogElement | null>(null)
-  let notice = $state('')
-  let noticeTimer: ReturnType<typeof setTimeout> | null = null
   let refreshToken = 0
-  let deleteTargets = $state<ReadonlyArray<CatalogDeleteItem>>([])
-  let confirmingDelete = $state(false)
-  let moreMenu = $state<{ focus(): void } | null>(null)
   /** A 404 asked the Workspace's list once whether this scene still exists; a second one is reported. */
   let goneChecked = false
   // The scene's clock is read every second: a failed read is reported while it fails and taken back once a read succeeds.
@@ -93,9 +82,8 @@
       goneChecked = false
       readFailure.recovered()
     } catch (cause) {
-      // While a delete runs, its dialog reports the outcome.
-      if (token !== refreshToken || confirmingDelete) return
-      // A scene deleted elsewhere answers 404: reading the Workspace's Resources again closes it on this page.
+      if (token !== refreshToken) return
+      // A session that has lapsed answers 404: reading the Workspace's Resources again lets the page say so.
       if ((cause as { status?: unknown }).status === 404 && !goneChecked) {
         goneChecked = true
         void refreshResources().catch(refreshCause => reportError(refreshCause instanceof Error ? refreshCause.message : String(refreshCause)))
@@ -115,25 +103,6 @@
     } finally {
       actionBusy = false
     }
-  }
-  const showNotice = (message: string): void => {
-    if (noticeTimer !== null) clearTimeout(noticeTimer)
-    notice = message
-    noticeTimer = setTimeout(() => { notice = ''; noticeTimer = null }, 2_000)
-  }
-  const openCopyDialog = (): void => {
-    // A copy is a scene of its own; it starts with the name of the scene it is made from.
-    copyName = resource.title
-    copyDialog?.showModal()
-  }
-  const createCopy = (): void => {
-    void runAction(async () => {
-      const response = await invoke<{ readonly id: string; readonly title: string }>(resource.ref, 'world.scene.copy', copyName.trim() === '' ? {} : { name: copyName.trim() })
-      await refreshResources()
-      copyDialog?.close()
-      onSwitch(response.result.id)
-      showNotice(`You are now in ${response.result.title}`)
-    })
   }
   const setExecution = (input: { readonly playback?: ExecutionState['playback']; readonly pace?: ExecutionState['pace'] }): void => {
     void runAction(async () => {
@@ -169,26 +138,6 @@
     })
   }
   const advanceByDuration = (): void => advanceBy(minutes)
-  // Each scene is deleted through the delete Capability its own descriptor names.
-  const removeScene = $derived(createCatalogRemover(workspaceId))
-  const deletableScene = (member: ModuleResourceDescriptor): CatalogDeleteItem | null => catalogDeleteItem(member, capabilities)
-  const askDelete = (member: ModuleResourceDescriptor): void => {
-    const item = deletableScene(member)
-    if (!item) return
-    deleteTargets = [item]
-    confirmingDelete = true
-  }
-  /**
-   * Deleting the open scene goes back to the Workspace page, in place of the
-   * deleted scene's address so Back does not return to it.
-   */
-  const scenesDeleted = async (removed: ReadonlyArray<CatalogDeleteItem>): Promise<void> => {
-    if (removed.length === 0) return
-    if (removed.some(item => item.subject.ref.id === resource.ref.id)) return onClose()
-    await refreshResources().catch(cause => reportError(cause instanceof Error ? cause.message : String(cause)))
-  }
-  // A closed confirmation returns to the scene actions.
-  const focusAfterDelete = (): void => { moreMenu?.focus() }
   const displayTime = $derived(simulationTimeLabel(execution, wallNow))
 
   $effect(() => {
@@ -201,7 +150,6 @@
     return () => {
       clearInterval(clockTicker)
       clearInterval(poll)
-      if (noticeTimer !== null) clearTimeout(noticeTimer)
     }
   })
 </script>
@@ -212,24 +160,13 @@
   <span class:fast={execution?.pace === 'maximum'} class="clock" title={execution?.playback === 'playing' && execution?.pace === 'maximum' ? `Playing at ${execution.acceleration?.measuredSpeed.toFixed(1) ?? '0.0'}× measured` : execution?.pace === 'maximum' ? 'Paused with maximum pace armed' : execution?.playback === 'paused' ? 'Simulation paused' : 'Simulation playing in realtime'}>{displayTime}{#if execution?.pace === 'maximum'}<small>{execution.playback === 'playing' ? `${execution.acceleration?.measuredSpeed.toFixed(1) ?? '0.0'}×` : 'MAX armed'}</small>{/if}</span>
   <button class="advance" class:active={execution?.acceleration?.kind === 'timed' && ['running', 'paused'].includes(execution.acceleration.status)} type="button" disabled={actionBusy || !capabilityAvailable('world.scene.execution.advance') || execution?.maximumPace.available === false} onclick={() => timerDialog?.showModal()} title={execution?.maximumPace.available === false ? execution.maximumPace.reason ?? 'Maximum pace unavailable' : 'Fast-forward for a fixed number of simulated minutes'} aria-label="Advance simulation by a fixed duration">Advance…</button>
   {#snippet moreTrigger()}<span class="more-label">More</span><Icon name="dots" size={16} />{/snippet}
-  <div class="scene-more"><MoreMenu bind:this={moreMenu} label="More scene actions" trigger={moreTrigger} tone="dark" triggerClass="scene-more-trigger" items={[
-    { label: 'Copy this scene', disabled: actionBusy || !capabilityAvailable('world.scene.copy'), onselect: openCopyDialog },
-    { label: execution?.pace === 'maximum' ? 'Switch to realtime pace' : 'Run at maximum pace', title: execution?.pace === 'maximum' ? 'Resume realtime pace' : execution?.maximumPace.available === false ? execution.maximumPace.reason ?? 'Maximum pace unavailable' : 'Run continuously as fast as the simulation allows', disabled: !execution || actionBusy || !capabilityAvailable('world.Run.execution.set') || !execution.maximumPace.available && execution.pace !== 'maximum', onselect: togglePace },
+  <div class="scene-more"><MoreMenu label="More scene actions" trigger={moreTrigger} tone="dark" triggerClass="scene-more-trigger" items={[
+    { label: execution?.pace === 'maximum' ? 'Switch to realtime pace' : 'Run at maximum pace', title: execution?.pace === 'maximum' ? 'Resume realtime pace' : execution?.maximumPace.available === false ? execution.maximumPace.reason ?? 'Maximum pace unavailable' : 'Run continuously as fast as the simulation allows', disabled: !execution || actionBusy || !capabilityAvailable('world.scene.execution.set') || !execution.maximumPace.available && execution.pace !== 'maximum', onselect: togglePace },
     ...moreItems,
-    { label: 'Delete this scene', danger: true, disabled: deletableScene(resource) === null, onselect: () => askDelete(resource) },
   ]} /></div>
 </div>
 {#if actionError}<div class="control-error" role="alert">{actionError}</div>{/if}
-<ConfirmDialog bind:open={confirmingDelete} items={deleteTargets} noun={catalogNoun(deleteTargets)} body={catalogDeleteBody(deleteTargets)}
-  remove={removeScene} onfinished={scenesDeleted} returnFocus={focusAfterDelete} />
-{#if notice}<div class="switch-notice" role="status">{notice}</div>{/if}
 
-<dialog class="control-dialog" bind:this={copyDialog}>
-  <header><div><small>Independent scene</small><h2>Copy {resource.title}</h2></div><button class="close" type="button" onclick={() => copyDialog?.close()} aria-label="Close">×</button></header>
-  <label>Copy name <span>(optional)</span><input maxlength="120" bind:value={copyName} /></label>
-  <div class="actions"><button class="primary" type="button" disabled={actionBusy} onclick={createCopy}>{actionBusy ? 'Copying…' : 'Create copy'}</button></div>
-  <p class="hint">The copy starts paused at the current simulation boundary. It can then run or fast-forward independently.</p>
-</dialog>
 
 <dialog class="control-dialog" bind:this={timerDialog}>
   <header><div><small>Simulation time</small><h2>Fast-forward by duration</h2></div><button class="close" type="button" onclick={() => timerDialog?.close()} aria-label="Close">×</button></header>
@@ -267,10 +204,9 @@
      it shortens instead, with the whole title on hover. */
   @media (max-width: 1100px) { .scene-title { max-width: 140px; } }
   .control-error { position: fixed; z-index: 120; top: 3rem; right: 1rem; max-width: min(440px, calc(100vw - 2rem)); padding: .65rem .8rem; border-radius: 8px; color: #fff; background: #8e302b; box-shadow: 0 8px 24px #0005; font-size: .78rem; }
-  .switch-notice { position: fixed; z-index: 140; top: 50%; left: 50%; translate: -50% -50%; max-width: min(520px, calc(100vw - 2rem)); padding: 1.1rem 1.4rem; border: 1px solid #8da596; border-radius: 12px; color: #f5fff6; background: #15241ddb; box-shadow: 0 20px 60px #0007; backdrop-filter: blur(8px); font-size: 1rem; font-weight: 700; text-align: center; pointer-events: none; }
   .control-dialog { width: min(500px, calc(100vw - 2rem)); padding: 0; border: 1px solid #aeb9ad; border-radius: 14px; color: #172019; background: #f6f8f4; box-shadow: 0 24px 70px #0006; } .control-dialog::backdrop { background: #0a100b99; backdrop-filter: blur(2px); }
   .control-dialog > header { padding: 1rem 1.1rem; display: flex; align-items: start; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #d5ddd3; } .control-dialog h2 { margin: .1rem 0 0; font-size: 1.05rem; }
-  .control-dialog header small, .hint, .progress span, .control-dialog label span { color: #687269; } .control-dialog > :not(header) { margin-left: 1.1rem; margin-right: 1.1rem; } .control-dialog > :last-child { margin-bottom: 1.1rem; }
+  .control-dialog header small, .hint, .progress span { color: #687269; } .control-dialog > :not(header) { margin-left: 1.1rem; margin-right: 1.1rem; } .control-dialog > :last-child { margin-bottom: 1.1rem; }
   .control-dialog .close { min-width: 32px; min-height: 32px; padding: 0; border-color: #b8c1b6; color: #334139; background: #fff; font-size: 1.2rem; }
   .control-dialog > label { margin-top: 1rem; display: grid; gap: .35rem; color: #4c584e; font-size: .82rem; font-weight: 650; } .control-dialog > label input { width: 100%; min-height: 38px; padding: .55rem .65rem; border: 1px solid #bdc7bb; border-radius: 7px; background: #fff; font: inherit; }
   fieldset { margin-top: 1rem !important; padding: .7rem .8rem; display: flex; gap: 1rem; border: 1px solid #cbd5c9; border-radius: 8px; } fieldset legend { padding: 0 .25rem; color: #4c584e; font-size: .78rem; font-weight: 650; } label.choice { display: flex; align-items: center; gap: .35rem; font-size: .8rem; }

@@ -11,7 +11,7 @@
   } = $props()
 
   const actionWords: Readonly<Record<CardAction, string>> = {
-    'open-workspace': 'Open the Workspace',
+    'open-workspace': 'Open the scene',
     'link-scene': 'Link the running simulation',
     'link-this-scene': 'Link this scene',
     refresh: 'Read the World values',

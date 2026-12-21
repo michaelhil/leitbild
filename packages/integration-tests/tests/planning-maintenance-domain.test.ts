@@ -11,7 +11,7 @@ const client = createPlanningClient(stack.workspaceId, transport)
 const definition = (await client.definitions()).definitions.find(item => item.ref.id === 'nuclear-maintenance-planning')!
 
 test('the campaign reads actual equipment basis and computes the two-day crew trade at both product budgets', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const journal = stack.sceneEvents(scene)
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id
@@ -73,7 +73,7 @@ test('the campaign reads actual equipment basis and computes the two-day crew tr
 }, 120_000)
 
 test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but reject a changed backup condition', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id, revision = created.result.plan.revision
   const invoke = async (operationId: string, moduleId: string, type: string, id: string, input: unknown) => {
@@ -141,7 +141,7 @@ test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but r
 }, 120_000)
 
 test('pinned schedule rejects an actual row replacement even on the same input revision', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id, revision = created.result.plan.revision
   const generated = await client.generate(planId, revision, { variants: [{ label: 'With HX contractor', buy: ['extra-maintenance-crew'] }] })
@@ -181,7 +181,7 @@ test('pinned schedule rejects an actual row replacement even on the same input r
 }, 120_000)
 
 test('a published refusal pins its exact reference or no reference across independent deadline questions', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id, revision = created.result.plan.revision
   const generate = async (label: string, finishBy: string, buy: string[]) => client.generate(planId, revision, { keep: true, variants: [{
@@ -234,7 +234,7 @@ test('a published refusal pins its exact reference or no reference across indepe
 }, 120_000)
 
 for (const component of ['componentCoolingWaterPumpB', 'serviceWaterPumpB']) test(`a stopped ${component} refuses reopening rather than copying a stale running precheck`, async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const invoke = async (operationId: string, input: unknown) => {
     const response = await transport(`/api/workspaces/${stack.workspaceId}/capabilities/${operationId}/invoke`, {
@@ -259,7 +259,7 @@ for (const component of ['componentCoolingWaterPumpB', 'serviceWaterPumpB']) tes
 }, 60_000)
 
 test('an unsaved one-hour cleaning estimate misses the NDE appointment and reports the checked deadline violation', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id, revision = created.result.plan.revision
   const generated = await client.generate(planId, revision, { seconds: 5, variants: [{ label: 'With HX contractor', buy: ['extra-maintenance-crew'] }] })
@@ -280,7 +280,7 @@ test('an unsaved one-hour cleaning estimate misses the NDE appointment and repor
 }, 120_000)
 
 test('arbitrary deadlines retain real proofs and publish the exact option with a checked reference', async () => {
-  const scene = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const scene = await stack.session('nuclear-maintenance-planning')
   const created = await client.createDemo(definition, scene)
   const planId = created.result.plan.id, revision = created.result.plan.revision
   await client.generate(planId, revision, { variants: [{ label: 'Existing crews', buy: [] }, { label: 'With HX contractor', buy: ['extra-maintenance-crew'] }] })
