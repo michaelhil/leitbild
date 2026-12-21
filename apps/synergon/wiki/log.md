@@ -4147,3 +4147,10 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 - **Proof:** `check --worlds` passed (26.7 s); `time.ts --place Lillehammer` from the worktree with no setting: first picture 9.52 s, settled
   13.20 s (3 runs, Mac load 6), 273 height tiles from this Mac, none fetched; one pair against `main`: the same picture on both sides; a sweep of
   32 squares of the trial map in 130 s; the lab on port 4181 went to Lillehammer by car in 10.1 s without an error.
+
+## 2026-12-21 · Start-up try B: the builders start before the textures are painted (branch `drive-lab`, not released)
+
+**09:15** — Owner: "yes, start the two start-up tries". The surface textures and the leaf sheet are made as textures at once and painted
+by `paint()` (./look.ts `tiles`, ./plants.ts `leafSheet`); the world sets its builders going and asks for the first squares round the place
+before it paints them (about 1.5 s on the page), so the builders no longer stand idle meanwhile. Nothing is drawn before the paint is done.
+Figures follow with the timing of both tries.
