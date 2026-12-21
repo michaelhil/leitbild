@@ -42,9 +42,10 @@ const quiet = (p: Page, ms: number) => p.evaluate(`(async()=>{let n=0;const raf=
   const r0=window.__synergonView.counts().renders;await new Promise(r=>setTimeout(r,${ms}));window.requestAnimationFrame=raf;
   return {frames:n,renders:window.__synergonView.counts().renders-r0};})()`);
 try {
-  const workspaces = ((await (await fetch(site + "/api/workspaces")).json()) as any).workspaces as { id: string }[];
-  const tree = (await (await fetch(site + "/api/workspaces/" + workspaces[0].id)).json()) as any;
-  const page = await browser.page(site + "/workspaces/" + tree.projects[0].scenes[0].id);
+  // a session of the site's Examples scene
+  const { examples } = (await (await fetch(site + "/api/health")).json()) as { examples: string };
+  const { view } = (await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json()) as { view: string };
+  const page = await browser.page(site + view);
   await page.viewport(1280, 880);
   await wait(page, "document.querySelector('.rw-toolbar') && document.querySelector('.rv-stage')?.dataset.view==='3d' && window.__synergonView?.counts()?.renders>0", "the 3D view");
   // everything loaded and drawn: no frame for a while

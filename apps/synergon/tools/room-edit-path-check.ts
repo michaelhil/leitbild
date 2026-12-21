@@ -11,6 +11,9 @@
 //   labels         no name tag is written while labels are hidden
 //   pixel ratio    the picture follows the screen's
 //   Add object     the page sends no place: the server puts it on free floor, and a room without any is said in words
+//   edit link      the page opens a scene of one's own made from the Examples scene at its edit link: a change by mouse is stored in
+//                  the scene and Undo takes it back, the scene link then opens a session of the newest version, and no address the
+//                  page shows or asks for holds the token
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,10 +24,13 @@ import { serveRoom } from "./room-serve.ts";
 
 const temp = mkdtempSync(join(tmpdir(), "synergon-edit-path-"));
 const service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.origin;
-const post = async (path: string, body: unknown) => (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) })).json() as any;
-const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} }), api = "/api/scenes/" + scene;
-const read = async () => (await readScene(site + api + "/state")).view as any;
-const edit = async (id: string, args: object) => { const r = await post(api + "/command", { id, args }); assert(r.ok, id + " " + JSON.stringify(r)); return r.version as number; };
+const post = async (path: string, body: unknown, token?: string) => (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", ...(token ? { "edit-token": token } : {}) }, body: JSON.stringify(body) })).json() as any;
+// a scene of one's own, made from the site's Examples scene; the page opens it at its edit link, so it edits the scene itself
+const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+const { scene, editToken: token, edit: editLink } = await post("/api/scenes", { from: examples }) as { scene: string; editToken: string; edit: string }, api = "/api/scenes/" + scene;
+const made = await (await fetch(site + api)).json() as { arranged: unknown; told: { version: number } };
+const read = async () => (await readScene(site + api)).view as any;
+const edit = async (id: string, args: object) => { const r = await post(api + "/command", { id, args }, token); assert(r.ok, id + " " + JSON.stringify(r)); return r.version as number; };
 const browser = await Browser.launch();
 
 /** Counted from the page's start: what waits for the graphics chip, shader programs linked. (A read into a buffer does not wait.) */
@@ -51,7 +57,7 @@ try {
   const page = await browser.page("about:blank");
   await page.call("Page.addScriptToEvaluateOnNewDocument", { source: COUNT });
   await page.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
-  await page.call("Page.navigate", { url: site + "/workspaces/" + scene + "?person_idle=0" });
+  await page.call("Page.navigate", { url: site + editLink.replace("#", "&person_idle=0#") });
   await until(page, "seven people", "document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 7 && document.querySelector('.rv-stage').dataset.look === 'full'", 120_000);
   await still(page);
 
@@ -86,8 +92,11 @@ try {
     assert(k < 0 && kept.length === anew.length, `${who} selected, after "${what}": the kept panel shows ${JSON.stringify(kept.slice(Math.max(0, k - 2), k + 2))}, one built anew ${JSON.stringify(anew.slice(Math.max(0, k - 2), k + 2))}`);
     compared++;
   };
-  /** the demo as it opens, whatever the edits before made of it */
-  const fresh = async () => { await post("/api/projects/command", { id: "demo.open", args: { scene } }); v = (await read()).version; await revision(page, v); };
+  /** the scene as it was made, whatever the edits before made of it: its first record sent again (the contract's Send) */
+  const fresh = async () => {
+    const r = await fetch(site + api, { method: "PUT", headers: { "content-type": "application/json", "x-synergon": "1", "edit-token": token }, body: JSON.stringify({ ...made, told: { ...made.told, version: (await read()).version } }) });
+    assert.equal(r.status, 200, "the scene sent again: " + await r.text()); v = (await read()).version; await revision(page, v);
+  };
   const choices: [string, () => Promise<unknown>][] = [["nothing", () => row(page, "Room envelope")], [label("station-a"), () => row(page, label("station-a"))], [label(chair), () => row(page, label(chair))], [standing.label, () => row(page, standing.label)]];
   for (const [who, choose] of choices) {
     await fresh(); await choose(); await open(); await same("selected", who);
@@ -155,14 +164,22 @@ try {
   const held = await counts(page);
   await drag(); await mouse(page, "mouseReleased", slider.x + slider.to * slider.w * .25, slider.y, 0);
   await revision(page, version + 1); await still(page);
+  assert.equal((await read()).version, version + 1, "the drag at the edit link is stored in the scene");
   const after = await counts(page);
   assert(after.waits > held.waits, "after the release the seat's sink map is drawn anew"); assert.equal(await canvas(page), 2, "sharp after the release");
   const other = await browser.page("about:blank"); await other.call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
-  await other.call("Page.navigate", { url: site + "/workspaces/" + scene + "?person_idle=0" });
+  await other.call("Page.navigate", { url: site + "/?scene=" + scene + "&person_idle=0" });
   await until(other, "the people in a new page", "document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 7 && document.querySelector('.rv-stage').dataset.look === 'full'", 120_000);
   const here = JSON.parse(await body()), there = (await other.evaluate(`window.__synergonView.bodies().find(b => b.id === '${operator}')`)) as any;
   for (const k of ["chest", "head", "hand", "foot"]) here[k].forEach((x: number, i: number) => assert(Math.abs(x - there[k][i]) < 1e-5, `${k} after the drag ${x}, in a new page ${there[k][i]}`));
+  assert.match(await other.evaluate("location.search") as string, new RegExp("[?&]session=[0-9a-f-]{36}"), "the scene link opens a session");
   await other.close();
+  // Undo at the edit link takes the drag out of the scene
+  await page.evaluate("document.querySelector('[aria-label=\"Undo latest change\"]').click()");
+  await revision(page, version + 2); await still(page);
+  assert.equal((await read()).version, version + 2, "Undo at the edit link is stored in the scene");
+  assert.equal(await body(), before, "Undo brings back the figure of before the drag");
+  assert.equal(await page.evaluate(`[location.href, ...performance.getEntriesByType('resource').map(e => e.name)].some(u => u.includes(${JSON.stringify(token)}))`), false, "an address of the page holds the edit token");
 
   // ---- the screen's pixel ratio changed under the page (the browser's zoom, which changes the size too; headless Chrome's
   // emulation of a new ratio alone gives a page no signal at all, so the move to another monitor is not tested here)
@@ -216,7 +233,7 @@ try {
   assert.equal((await read()).version, had.version + 1, "a refused object was added");
 
   assert.deepEqual(page.errors.filter(e => !/favicon|ERR_|net::/i.test(e)).slice(0, 3), [], "the page logged errors or warnings");
-  console.log(`edit and drag path: ${compared} kept panels the same as built anew; a drag of ${firstDrag.renders} drawings with ${firstDrag.waits} waits for the graphics chip and no new shader, sharp and with its sink map when it rests; shadow maps kept for selection, labels, grid, colours and design mode, whose edits and outlines build no shader; no name tags while hidden; the pixel ratio follows the screen; an added object takes the server's free place, and a room without one says so`);
+  console.log(`edit and drag path: ${compared} kept panels the same as built anew; a drag of ${firstDrag.renders} drawings with ${firstDrag.waits} waits for the graphics chip and no new shader, sharp and with its sink map when it rests; shadow maps kept for selection, labels, grid, colours and design mode, whose edits and outlines build no shader; no name tags while hidden; the pixel ratio follows the screen; an added object takes the server's free place, and a room without one says so; at the edit link a drag is stored in the scene and Undo takes it out, and no address holds the token`);
 } finally {
   await browser.close(); service.close(); rmSync(temp, { recursive: true, force: true });
 }

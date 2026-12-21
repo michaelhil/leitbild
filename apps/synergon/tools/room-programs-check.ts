@@ -60,12 +60,16 @@ async function posed(page: Page, what: string) {
 }
 /** The view's graphics context lost and given back: `ms` after the page was told, at once for 0. */
 const lose = (page: Page, ms: number) => page.evaluate(`(async () => { const c = document.querySelector('.rv-orbit canvas'), x = window.__lose ??= c.getContext('webgl2').getExtension('WEBGL_lose_context'), told = new Promise(r => c.addEventListener('webglcontextlost', r, { once: true })); x.loseContext(); await told; await new Promise(r => setTimeout(r, ${ms})); x.restoreContext(); })()`);
+/** `scene`: a session of the Examples scene (demo()), opened at its session link. */
 async function open(scene: string, slow = 0, query = "", script = "") {
   const page = await browser.page("about:blank"); await page.viewport(1280, 860);
-  await page.call("Page.addScriptToEvaluateOnNewDocument", { source: HOOK(slow) }); await page.call("Page.addScriptToEvaluateOnNewDocument", { source: POSES + ";" + script }); await page.call("Page.navigate", { url: `${site}/workspaces/${scene}?person_idle=0${query}` });
+  await page.call("Page.addScriptToEvaluateOnNewDocument", { source: HOOK(slow) }); await page.call("Page.addScriptToEvaluateOnNewDocument", { source: POSES + ";" + script }); await page.call("Page.navigate", { url: `${site}/?scene=${examples}&session=${scene}&person_idle=0${query}` });
   return page;
 }
-const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
+/** A session of the site's Examples scene: the demo, fresh. */
+const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+const demo = async () => (await post("/api/scenes/" + examples + "/sessions", {})).session as string;
+const scene = await demo();
 let numbers = "";
 const CASES: Record<string, () => Promise<void>> = {
   /** a first visit, the driver slow: the room in the first look, then the people, then the fade */
@@ -85,7 +89,7 @@ const CASES: Record<string, () => Promise<void>> = {
   },
   /** two who look at each other, the graphics context lost and given back while they are built */
   lost: async () => {
-    const other = await post("/api/projects/command", { id: "demo.open", args: {} }), set = (person: string, aims: object) => post(`/api/scenes/${other.scene}/command`, { id: "person.set", args: { person, aims } });
+    const other = { scene: await demo() }, set = (person: string, aims: object) => post(`/api/scenes/${other.scene}/command`, { id: "person.set", args: { person, aims } });
     await set("standing-1", { look: { person: "standing-2" } }); await set("standing-2", { look: { person: "standing-1" } });
     for (const [people, ms] of [[0, 0], [2, 0], [1, 1000]] as const) {
       const pair = await open(other.scene, SLOW_MS), what = `a context lost with ${people} people there and given back ${ms ? "a second later" : "at once"}`;
@@ -98,8 +102,8 @@ const CASES: Record<string, () => Promise<void>> = {
   /** somebody stands up, and another edit comes before the program for that is there */
   edits: async () => {
     // (alone in the room: whoever stands needs the shadow on the floor, which nobody there had)
-    const { scene: alone } = await post("/api/projects/command", { id: "demo.open", args: {} }), command = (id: string, args: object) => post(`/api/scenes/${alone}/command`, { id, args });
-    const all = (await readScene(`${site}/api/scenes/${alone}/state`)).view; for (const p of all.people) if (p.id !== "operator-a") await command("person.remove", { person: p.id });
+    const alone = await demo(), command = (id: string, args: object) => post(`/api/scenes/${alone}/command`, { id, args });
+    const all = (await readScene(`${site}/api/scenes/${alone}`)).view; for (const p of all.people) if (p.id !== "operator-a") await command("person.remove", { person: p.id });
     const ONE = "document.querySelector('.rv-stage')?.dataset.people === 'operator-a' && document.querySelector('.rv-stage').dataset.look === 'full'", page = await open(alone);
     await page.waitFor(ONE, "one person and the full look", 60_000); await page.evaluate("window.__slow = 900");
     await command("person.set", { person: "operator-a", stand: { x: 6, y: 6, heading: 90 } }); await Bun.sleep(350); const chair = all.byId.get("display-a")!; await command("parts.move", { part: "display-a", x: chair.x + .1 });
@@ -133,7 +137,7 @@ const CASES: Record<string, () => Promise<void>> = {
   /** counts, and what a change of the light or another desk builds; the context lost in the full look; a returning visitor */
   counts: async () => {
     // (the wall display's model comes late: whoever looks and points at it waits for it)
-    const state = (await readScene(`${site}/api/scenes/${scene}/state`)).view, release = (id: string) => state.byId.get(id)!.release, wall = release("wall-display").split("#")[1]!;
+    const state = (await readScene(`${site}/api/scenes/${scene}`)).view, release = (id: string) => state.byId.get(id)!.release, wall = release("wall-display").split("#")[1]!;
     const page = await open(scene, 0, "", `(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (String(u.url ?? u).includes("${wall}/model.glb")) { window.__late = true; await new Promise(d => setTimeout(d, 3000)); } return r; }; })()`);
     await page.waitFor(FULL, "the demo", 120_000); assert(await page.evaluate("window.__late"), "the wall display's model was not held back"); await still(page);
     const p = await programs(page), { linked, drawn } = p.before;
@@ -161,7 +165,7 @@ const CASES: Record<string, () => Promise<void>> = {
   /** design mode: one program for its six looks, one for their edge lines and two for its outlines, none for its edits, outlines or the badges-only look,
    *  a badge over each object, outlines drawn, the same picture after it is off */
   design: async () => {
-    const { scene: own } = await post("/api/projects/command", { id: "demo.open", args: {} }), command = (id: string, args: object) => post(`/api/scenes/${own}/command`, { id, args });
+    const own = await demo(), command = (id: string, args: object) => post(`/api/scenes/${own}/command`, { id, args });
     const page = await open(own); await page.waitFor(FULL, "the demo", 120_000); await still(page);
     const picture = "(() => { const f = window.__synergonView.frame(), o = []; for (let i = 0; i < f.px.length; i += 4 * 997) o.push(f.px[i], f.px[i + 1], f.px[i + 2]); return o; })()";
     const worn = "(() => { let n = 0; window.__synergonView.scene().traverse(o => { if (o.isMesh && /^design-/.test(o.material.name)) n++; }); return n; })()";
@@ -192,7 +196,7 @@ const CASES: Record<string, () => Promise<void>> = {
     const memory = "JSON.stringify((({ geometries, textures }) => ({ geometries, textures }))(window.__synergonView.families().memory))", held = await page.evaluate(memory);
     for (let k = 0; k < 10; k++) { await page.evaluate(button + ".click()"); await page.waitFor(worn + " > 100", "design mode on again", 10_000); await page.evaluate(button + ".click()"); await page.waitFor(worn + " === 0", "design mode off again", 10_000); }
     await still(page); assert.equal(await page.evaluate(memory), held, "geometries and textures after design mode was switched on and off ten times");
-    const desk = (await readScene(`${site}/api/scenes/${own}/state`)).view.byId.get("desk-a")!.release;
+    const desk = (await readScene(`${site}/api/scenes/${own}`)).view.byId.get("desk-a")!.release;
     await page.evaluate(button + ".click()"); await page.waitFor(worn + " > 100", "design mode on", 10_000);
     await command("parts.add", { release: desk, part: "desk-e", x: 6.6, y: 8.5 }); await page.waitFor("document.querySelector('.rv-orbit').dataset.objects.split(' ').includes('desk-e')", "a desk added", 30_000); await still(page);
     assert.equal((await programs(page)).linked - on, 0, "programs linked by a desk added while design mode is on");

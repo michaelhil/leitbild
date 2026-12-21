@@ -80,7 +80,7 @@ async function publicServer(): Promise<string> {
   const calls: string[] = [], opened: { query: string; status: number; at: number }[] = []; let ended = 0;
   const site = Bun.serve({ port: 0, hostname: "127.0.0.1", reusePort: false, idleTimeout: 0, async fetch(req) {
     const u = new URL(req.url);
-    if (!u.pathname.startsWith("/api/")) { const f = join(release, /^\/(workspaces\/.*)?$/.test(u.pathname) ? "index.html" : u.pathname); return existsSync(f) ? new Response(Bun.file(f)) : new Response("Not found", { status: 404 }); }
+    if (!u.pathname.startsWith("/api/")) { const f = join(release, u.pathname === "/" ? "index.html" : u.pathname); return existsSync(f) ? new Response(Bun.file(f)) : new Response("Not found", { status: 404 }); }
     const live = u.pathname.endsWith("/live"), body = req.method === "POST" ? await req.text() : undefined;
     if (u.pathname.endsWith("/command")) calls.push(JSON.parse(body!).id);
     const headers = new Headers(req.headers); headers.set("host", "127.0.0.1:" + port); headers.set("x-forwarded-for", VISITOR); if (headers.get("origin")) headers.set("origin", "http://127.0.0.1:" + port);
@@ -96,11 +96,13 @@ async function publicServer(): Promise<string> {
   try {
     let from = 0;      // every edit from an address of its own: the limits per visitor are not what is tested
     const send = async (path: string, body: unknown) => { from++; return await (await fetch("http://127.0.0.1:" + port + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", "x-forwarded-for": `10.1.${from}.1` }, body: JSON.stringify(body) })).json() as any; };
-    const { scene } = await send("/api/projects/command", { id: "demo.open", args: {} }), path = "/api/scenes/" + scene;
-    const state = (await readScene("http://127.0.0.1:" + port + path + "/state")).view, item = state.byId.get("display-a")!;
+    // a session of the public server's Examples scene
+    const { examples } = await (await fetch("http://127.0.0.1:" + port + "/api/health")).json() as { examples: string };
+    const { session: scene, view } = await send("/api/scenes/" + examples + "/sessions", {}), path = "/api/scenes/" + scene;
+    const state = (await readScene("http://127.0.0.1:" + port + path)).view, item = state.byId.get("display-a")!;
     let n = 0; const move = async () => { const r = await send(path + "/command", { id: "parts.move", args: { part: item.id, x: item.x - .001 * ++n } }); assert(r.ok, JSON.stringify(r)); return r.version as number; };
     // in the plan: this is about the stream, not the picture
-    const page = await browser.page("http://127.0.0.1:" + site.port + "/workspaces/" + scene + "#" + new URLSearchParams({ view: JSON.stringify({ mode: "plan", selected: null, member: null }) })); await page.viewport(1200, 800);
+    const page = await browser.page("http://127.0.0.1:" + site.port + view + "#" + new URLSearchParams({ view: JSON.stringify({ mode: "plan", selected: null, member: null }) })); await page.viewport(1200, 800);
     const revision = (v: number, ms = 20_000) => page.waitFor(`document.querySelector('.rm-version')?.textContent === 'Revision ${v}'`, "revision " + v + " on the public server", ms);
     const undoOff = () => page.evaluate("document.querySelector('[title=\"Undo latest change\"]').disabled") as Promise<boolean>;
     const live = () => page.waitFor("document.querySelector('.rm-live')?.textContent === 'Live'", "Live on the public server", 40_000);
@@ -124,9 +126,8 @@ async function publicServer(): Promise<string> {
     await page.evaluate(reload + ".click()"); await page.waitFor("window.before === undefined && document.querySelector('.rm-live')?.textContent === 'Live'", "the page loaded again", 40_000); await revision(missed);
     assert.equal(await page.evaluate("!!" + reload), false, "the new page is of the new release");
     assert.deepEqual(opened.slice(2).map(o => o.query).filter(Boolean), [], "a resume token was sent twice");
-    // a scene whose revision is not 0 and which has nothing to undo: known from the first event, at the page's own revision
-    await send("/api/projects/command", { id: "demo.open", args: { scene } }); await revision(missed + 1); assert.equal(await undoOff(), true, "Undo after the demo was reset");
-    calls.length = 0; await page.call("Page.reload"); await live(); await revision(missed + 1); await page.waitFor("document.querySelector('[title=\"Undo latest change\"]').disabled", "Undo not offered from the first event", 5000);
+    // what can be undone is known from the first event, at the page's own revision
+    calls.length = 0; await page.call("Page.reload"); await live(); await revision(missed); await page.waitFor("!document.querySelector('[title=\"Undo latest change\"]').disabled", "Undo offered from the first event", 5000);
     assert.deepEqual(calls.filter(c => c === "state"), [], "a page that opens asks what can be undone");
     assert.deepEqual(page.errors.filter(e => !/favicon|ERR_|net::|502|Failed to load resource/i.test(e)).slice(0, 3), [], "the page logged errors or warnings on the public server");
     await page.close();
@@ -134,14 +135,15 @@ async function publicServer(): Promise<string> {
   } finally { others.abort(); site.stop(true); (process_ as Bun.Subprocess | null)?.kill("SIGKILL"); }
 }
 try {
-  const workspace = ((await (await fetch(service.url.origin + "/api/workspaces")).json()) as any).workspaces[0].id;
-  const scene = ((await (await fetch(service.url.origin + "/api/workspaces/" + workspace)).json()) as any).projects[0].scenes[0].id, api = "/api/scenes/" + scene;
-  const state = async () => (await readScene(service!.url.origin + api + "/state")).view;
+  // a session of the site's Examples scene
+  const { examples } = ((await (await fetch(service.url.origin + "/api/health")).json()) as { examples: string });
+  const { session: scene, view } = await post("/api/scenes/" + examples + "/sessions", {}), api = "/api/scenes/" + scene;
+  const state = async () => (await readScene(service!.url.origin + api)).view;
   const edit = async (id: string, args: object) => { const r = await post(api + "/command", { id, args }); assert(r.ok, JSON.stringify(r)); return r.version as number; };
   // a release that nothing in the scene uses, not known to the page when it opens
   const used = new Set((await state()).assets.map(i => i.release));
   hidden = ((await (await fetch(service.url.origin + "/api/catalog")).json()) as any).releases.find((r: any) => !r.layer && !used.has(r.id) && r.kind === "display").id;
-  const page = await browser.page(site + "/workspaces/" + scene); await page.viewport(1280, 860);
+  const page = await browser.page(site + view); await page.viewport(1280, 860);
   const revision = (v: number, ms = 20_000) => page.waitFor(`document.querySelector('.rm-version')?.textContent === 'Revision ${v}'`, "revision " + v, ms);
   const says = (text: string, ms = 20_000) => page.waitFor(`document.querySelector('.rm-live')?.textContent === '${text}'`, text, ms);
   const undo = () => page.evaluate("document.querySelector('[title=\"Undo latest change\"]').disabled") as Promise<boolean>;

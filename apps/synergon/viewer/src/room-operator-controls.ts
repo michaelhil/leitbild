@@ -3,6 +3,7 @@ import type { SceneView } from "../../shared/scene-view.ts";
 import type { OperatorOptions } from "../../shared/room-person.ts";
 import type { SliderSpec } from "./room-slider.ts";
 import { h } from "./dom.ts";
+import { commandHeaders } from "./edit-link.ts";
 import { floorBox } from "./room-floor.ts";
 import { action,field,select } from "./room-controls.ts";
 
@@ -21,7 +22,7 @@ function choices(c:Context,who:Record<string,string>,sex:string) {
   const key=[c.apiRoot,JSON.stringify(who),sex].join("/");
   let existing=definitions.get(key);
   if (!existing) {
-    existing=fetch(c.apiRoot+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Synergon":"1"},body:JSON.stringify({id:"person.options",args:{...who,sex}})})
+    existing=fetch(c.apiRoot+"/command",{method:"POST",headers:commandHeaders(),body:JSON.stringify({id:"person.options",args:{...who,sex}})})
       .then(async r=>{ const data=await r.json(); if(!r.ok||!data.ok)throw new Error(data.error?.message??"Cannot load operator controls.");return data.result as OperatorOptions; })
       .catch(e=>{definitions.delete(key);throw e;});
     definitions.set(key,existing);

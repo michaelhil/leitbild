@@ -7,9 +7,10 @@ import { h,link } from "./dom.ts";
 import { action,field,section,select } from "./room-controls.ts";
 import type { RoomMeasurement } from "./room-view.ts";
 import { PUBLIC_ROOM } from "./room-paths.ts";
+import { commandHeaders, refusalText } from "./edit-link.ts";
 
 interface PanelOptions {
-  workspaceId:string;apiRoot:string;getScene:()=>SceneView;showMeasurement:(value:RoomMeasurement|null)=>void;
+  apiRoot:string;getScene:()=>SceneView;showMeasurement:(value:RoomMeasurement|null)=>void;
   /** the drawing: where a viewing-check finding's card floats */
   stage:HTMLElement;
   /** the viewing check's selection (a finding and one of its eyes), or null, and what the room draws of the check with
@@ -60,10 +61,10 @@ export function createAssessmentPanel({apiRoot,getScene,showMeasurement,stage,sh
   let boundRevision=-1;
 
   async function command<T>(id:string,args:object,expectedVersion?:number):Promise<T> {
-    const response=await fetch(apiRoot+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Synergon":"1","X-Synergon-Client":"person"},
+    const response=await fetch(apiRoot+"/command",{method:"POST",headers:commandHeaders(),
       body:JSON.stringify({id,args,...(expectedVersion===undefined?{}:{expectedVersion})})});
     const receipt=await response.json();
-    if(!response.ok || !receipt.ok) throw new Error(receipt?.error?.message??"Assessment request failed.");
+    if(!response.ok || !receipt.ok) throw new Error(refusalText(receipt?.error,"Assessment request failed."));
     return receipt.result;
   }
   async function perform(job:()=>Promise<void>) {

@@ -8,14 +8,20 @@
   <link rel="icon" href="data:,">
   <title>Synergon · Room layout</title>
   <script>/* A scene page asks for its data, and for the scripts named in data-preload (the release adds them), while its
-   scripts load; viewer/src/room-early.ts takes the data's answers. The homepage fetches the same scripts once it has
-   loaded, at low priority, so that Open demo finds them in the cache. Every page is this file: where an app opens
-   (the addresses of release-entry.js), the homepage below is not shown while the app's scripts load. */
-if(/^\/(?:workspaces|projects)(?:\/|$)|^\/components\/$/.test(location.pathname))document.documentElement.className="opening";
-(()=>{const m=/^\/workspaces\/([^/]+)\/?$/.exec(location.pathname),pre=(document.currentScript?.dataset.preload??"").split(" ").filter(Boolean);
+   scripts load; viewer/src/room-early.ts takes the data's answers. Its data is known before the page runs at a session link
+   (the session) and at the edit link (the scene itself); a scene link starts its session first (scene-address.ts), so only
+   the catalogue and the health are asked for there. The homepage fetches the same scripts once it has loaded, at low
+   priority, so that Open demo finds them in the cache. Every page is this file: where an app opens (the addresses of
+   release-entry.js), the homepage below is not shown while the app's scripts load. */
+(()=>{const q=new URLSearchParams(location.search),scene=location.pathname==="/"&&q.get("scene"),pre=(document.currentScript?.dataset.preload??"").split(" ").filter(Boolean);
+if(scene||location.pathname==="/components/")document.documentElement.className="opening";
 const add=rel=>{for(const href of pre){const l=document.createElement("link");l.rel=rel;l.href=href;document.head.append(l);}};
-if(location.pathname==="/")addEventListener("load",()=>setTimeout(()=>add("prefetch"),300),{once:true});if(!m)return;add("modulepreload");let id;try{id=encodeURIComponent(decodeURIComponent(m[1]));}catch{return;}
-const e=window.__synergonEarly=new Map(),s="/api/scenes/"+id;for(const u of[s+"/state",s+"/meta",s+"/content","/api/catalog","/api/health"]){const r=fetch(u,{cache:"no-store"});r.catch(()=>{});e.set(u,r);}})();</script>
+if(location.pathname==="/"&&!scene)addEventListener("load",()=>setTimeout(()=>add("prefetch"),300),{once:true});if(!scene)return;add("modulepreload");
+let kept=null;try{kept=sessionStorage.getItem("edit-token:"+scene);}catch{}
+const session=q.get("session"),own=session??(/(?:^#|&)edit=/.test(location.hash)||kept?scene:null),api="/api/scenes/",urls=["/api/catalog","/api/health"];
+if(session)urls.push(api+encodeURIComponent(scene)+"/sessions/"+encodeURIComponent(session));
+if(own){const s=api+encodeURIComponent(own);urls.push(s,s+"/meta",s+"/content");}
+const e=window.__synergonEarly=new Map();for(const u of urls){const r=fetch(u,{cache:"no-store"});r.catch(()=>{});e.set(u,r);}})();</script>
   <style>
     .opening .room-home>*{display:none}.opening .room-home::before{content:"Opening…";position:fixed;inset:0;display:grid;place-items:center;color:#68756b;animation:opening 0s .6s both}@keyframes opening{from{visibility:hidden}}
     .room-home{margin:0;background:#f3f4f0;color:#243338;font:16px/1.5 system-ui,sans-serif;min-height:100svh}
@@ -33,24 +39,14 @@ const e=window.__synergonEarly=new Map(),s="/api/scenes/"+id;for(const u of[s+"/
     .room-home .hy-trigger::-webkit-details-marker{display:none}.room-home .hy-trigger:hover,.room-home .hy-menu[open]>.hy-trigger{background:#e8eee8}
     .room-home .hy-label{min-width:0;max-width:16rem;overflow:hidden;text-overflow:ellipsis}
     .room-home .hy .rm-icon{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-    .room-home .hy-trigger .rm-icon{color:#68756b}.room-home .hy-sep{color:#9aa69c;flex:none}
+    .room-home .hy-trigger .rm-icon{color:#68756b}
     .room-home .hy-list{position:absolute;z-index:5;top:calc(100% + 6px);left:0;min-width:260px;max-width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:6px;background:#fbfcf8;border:1px solid #cdd5ca;border-radius:8px;box-shadow:0 8px 24px #243a2f26}
     .room-home .hy-item{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:.95rem;text-align:left;color:#243338;text-decoration:none;cursor:pointer}
     .room-home .hy-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .room-home .hy-item:hover,.room-home .hy-item:focus-visible{background:#e8eee8;outline:none}.room-home .hy-item[aria-current]{font-weight:600;color:#214f40}
     .room-home .hy-item[aria-current] .rm-icon{color:#2f6a5f}.room-home .hy .hy-action{color:#22534e}.room-home .hy-action .rm-icon{color:#2f6a5f}
-    .room-home .hy-play{flex:none;display:inline-flex;align-items:center;gap:.3rem;height:30px;margin-left:.5rem;padding:0 .8rem 0 .6rem;border:0;border-radius:15px;background:#23534d;color:#fff;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
-    .room-home .hy-play svg{width:14px;height:14px;fill:currentColor}.room-home .hy-play:hover{background:#173f3a}.room-home .hy-play[hidden]{display:none}
-    .room-home .hy-play:focus-visible{outline:2px solid #2f6a5f;outline-offset:2px}
     .room-home .home-error{margin-top:1rem;font-size:.95rem;color:#864330}
     .room-home .hy-divider{border-top:1px solid #dde3d9;margin:5px 2px}.room-home .hy-note{font-size:.9rem;color:#68756b;padding:6px 8px;margin:0;max-width:none}
-    .room-home .dlg{width:min(380px,calc(100vw - 28px));padding:24px;border:1px solid #c8d1c3;border-radius:10px;background:#fbfcf8;color:#243338;box-shadow:0 8px 40px #20332c33}
-    .room-home .dlg::backdrop{background:#1a322747}.room-home .dlg h2{margin:0 0 18px;font-size:20px;font-weight:600;letter-spacing:-.02em}
-    .room-home .dlg-field{display:grid;gap:5px;font-size:.9rem;color:#4d5b52}
-    .room-home .dlg input{font:inherit;font-size:1rem;color:#243338;min-height:38px;padding:6px 10px;border:1px solid #c5d0c4;border-radius:5px;background:#fff}
-    .room-home .dlg-acts{margin-top:20px;display:flex;gap:8px;justify-content:flex-end}.room-home .dlg-err{color:#864330;margin:8px 0;font-size:.95rem}
-    .room-home .dlg-acts button{font:inherit;min-height:38px;padding:6px 14px;background:#fff;border:1px solid #cbd4c9;border-radius:5px;color:#243338;cursor:pointer}
-    .room-home .dlg-acts .primary{background:#23534d;border-color:#23534d;color:#fff}
     .home-story{position:relative;border:1px solid #d3dacf;border-radius:14px;background:#fff;box-shadow:0 10px 30px #243a2f1c;overflow:hidden}
     .home-viewport{display:grid}.home-slide{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
     .home-slide.on{opacity:1;visibility:visible;transition:opacity .35s ease}.home-slide:not(.on) figcaption{visibility:hidden}
@@ -70,13 +66,13 @@ const e=window.__synergonEarly=new Map(),s="/api/scenes/"+id;for(const u of[s+"/
     .rotating .home-dot[aria-current=true]::after{animation:home-progress 6s linear forwards}
     .home-credits{grid-column:1/-1;font-size:.8rem;color:#68756b}.home-credits a{color:inherit}
     @keyframes home-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-    .home-control:focus-visible,.home-dot:focus-visible,.room-home .hy-trigger:focus-visible,.room-home .dlg :focus-visible{outline:2px solid #2f6a5f;outline-offset:2px}
+    .home-control:focus-visible,.home-dot:focus-visible,.room-home .hy-trigger:focus-visible{outline:2px solid #2f6a5f;outline-offset:2px}
     .room-home .hy-item:focus-visible{box-shadow:inset 0 0 0 2px #2f6a5f}
-    @media(max-width:600px){.home-bar>div{position:relative;gap:.6rem;height:auto;min-height:52px;padding:5px 0}.home-bar>div>a[href="/wiki/"]{display:none}.home-hero-wiki{display:inline!important}.room-home .hy-label{max-width:none}.room-home .hy-home{flex-wrap:wrap;row-gap:2px}.room-home .hy-home{padding-right:40px}.room-home .hy-play{position:absolute;right:0;top:50%;transform:translateY(-50%);width:30px;margin:0;padding:0;justify-content:center}.room-home .hy-play span{display:none}.room-home .hy-play svg{margin-left:2px}.room-home .hy-home{gap:0;margin-left:-.3rem;font-size:15px}
-      .room-home .hy-menu{position:static}.room-home .hy-scene{flex-shrink:0}.room-home .hy-list{left:0;right:0;max-width:none;min-width:0}
-      .room-home .hy-trigger{gap:.1rem;padding:.35rem .3rem}.room-home .hy .hy-trigger .rm-icon{width:12px;height:12px}.room-home .hy-sep{padding:0 .1rem}}
+    @media(max-width:600px){.home-bar>div{position:relative;gap:.6rem;height:auto;min-height:52px;padding:5px 0}.home-bar>div>a[href="/wiki/"]{display:none}.home-hero-wiki{display:inline!important}.room-home .hy-label{max-width:none}.room-home .hy-home{flex-wrap:wrap;row-gap:2px}.room-home .hy-home{gap:0;margin-left:-.3rem;font-size:15px}
+      .room-home .hy-menu{position:static}.room-home .hy-list{left:0;right:0;max-width:none;min-width:0}
+      .room-home .hy-trigger{gap:.1rem;padding:.35rem .3rem}.room-home .hy .hy-trigger .rm-icon{width:12px;height:12px}}
     @media(max-width:900px){.room-home main{grid-template-columns:1fr;gap:2rem;padding-top:2rem}.home-dot{padding:0}.home-dot span{display:none}.home-dot::before,.home-dot::after{top:16px;height:4px}}
   </style>
 </head>
-<body class="room-home"><header class="home-bar"><div><span id="home-location"></span><a href="/wiki/">Wiki</a></div></header><main><div><h1>Synergon</h1><p>Design and evaluate work environments. Model a workplace from photos, arrange it in a room, seat an operator and measure the layout.</p><nav><a id="home-demo" href="/workspaces/">Open demo</a><a href="/components/">Components</a><a href="/llms.txt">Agent guide</a><a class="home-hero-wiki" href="/wiki/" style="display:none">Wiki</a></nav></div><section id="home-story" class="home-story" aria-label="How Synergon works"></section></main><script type="module" src="/room-entry.js"></script></body>
+<body class="room-home"><header class="home-bar"><div><span id="home-location"></span><a href="/wiki/">Wiki</a></div></header><main><div><h1>Synergon</h1><p>Design and evaluate work environments. Model a workplace from photos, arrange it in a room, seat an operator and measure the layout.</p><nav><a id="home-demo" href="/">Open demo</a><a href="/components/">Components</a><a href="/llms.txt">Agent guide</a><a class="home-hero-wiki" href="/wiki/" style="display:none">Wiki</a></nav></div><section id="home-story" class="home-story" aria-label="How Synergon works"></section></main><script type="module" src="/room-entry.js"></script></body>
 </html>

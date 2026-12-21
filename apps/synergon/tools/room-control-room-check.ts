@@ -36,14 +36,17 @@ async function wait(page: Page, test: string, ms = 120_000) {
 const mouse = (page: Page, type: string, x: number, y: number, buttons = 1, modifiers = 0) => page.call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1, modifiers });
 const post = async (path: string, body: object) => (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify(body) })).json() as Promise<any>;
 try {
-  const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
-  const read = () => readScene(site + "/api/scenes/" + scene + "/state");
+  // the demo as a visitor opens it: the scene link of the site's Examples scene, which starts a session of its own
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const page = await browser.page(site + "/?scene=" + examples);
+  await wait(page, "/^[0-9a-f-]{36}$/.test(new URLSearchParams(location.search).get('session') ?? '')");
+  const scene = new URLSearchParams(await page.evaluate("location.search") as string).get("session")!;
+  const read = () => readScene(site + "/api/scenes/" + scene);
   const state = await read(), room = state.view.room!, people: { id: string; seat?: string; sit?: object; stand?: object }[] = state.view.people;
   assert.equal(room.outline!.length, 8, "the demo's room has eight walls");
   assert.equal(windowOf(state.view), undefined, "the demo's room has no window");
   assert.deepEqual(state.view.assets.filter((i: any) => /^(wall-display|supervisor-desk|desk-[ab]|station-[ab]|chair-[abs])$/.test(i.id)).map((i: any) => i.id).sort(),
     ["chair-a", "chair-b", "chair-s", "desk-a", "desk-b", "station-a", "station-b", "supervisor-desk", "wall-display"]);
-  const page = await browser.page(site + "/workspaces/" + scene);
   await page.viewport(1440, 900);
   await wait(page, `(document.querySelector('.rv-stage')?.dataset.people ?? '').split(' ').filter(Boolean).length === ${people.length} && document.querySelector('.rv-stage').dataset.look === 'full'`);
   assert.deepEqual((await page.evaluate("document.querySelector('.rv-stage').dataset.people")).split(" ").sort(), people.map(p => p.id).sort());

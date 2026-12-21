@@ -2,7 +2,8 @@
 // it credits the people's clothes; and it fetches what "Open demo" will load, once the page is idle: exactly the files of one load
 // of the demo, each once and not again on the next visit; the demo then takes them from the browser's cache: the models and the
 // people's first parts for its first full picture, the top parts of their textures once that stands. Not on a touch screen and not
-// when the browser asks to save data. And where an app opens, the homepage, which is in the same file, is never seen before it.
+// when the browser asks to save data. "Open demo" opens the scene link of the site's Examples scene, which starts a session and
+// puts its link in the address bar. And where an app opens, the homepage, which is in the same file, is never seen before it.
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,8 +47,11 @@ try {
   const ahead = (await loaded(page)).filter(e => list.includes(e.path));
   assert.deepEqual(ahead.map(e => e.path).sort(), [...list].sort(), "each listed file once, nothing else");
 
-  // the demo: what it asks for is what was fetched
+  // the demo: the Examples scene's link, then a session of it; what it asks for is what was fetched
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  await page.waitFor(`document.getElementById('home-demo').getAttribute('href') === ${JSON.stringify("/?scene=" + examples)}`, "Open demo's scene link");
   await page.evaluate("document.getElementById('home-demo').click()");
+  await page.waitFor(`new URLSearchParams(location.search).get('scene') === ${JSON.stringify(examples)} && /^[0-9a-f-]{36}$/.test(new URLSearchParams(location.search).get('session') ?? '')`, "the session link in the address bar");
   await page.waitFor("document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 7 && document.querySelector('.rv-stage').dataset.operatorDetail === 'full' && document.querySelector('.rv-stage').dataset.look === 'full'", "the demo", 120_000);
   // the whole-room view needs no whole texture; the top parts of the people's textures follow when the page is idle, and are not
   // in the homepage's list (a visitor who only reads does not fetch them)
@@ -62,9 +66,9 @@ try {
   assert.equal(wire, 0, "library files that the demo fetched again, bytes");
 
   // while an app's script is still on its way: not the homepage, but a word, and that only after a moment
-  for (const [path, home] of [["/", true], ["/components/", false], ["/workspaces/", false], ["/workspaces/any", false], ["/projects/", false]] as const) {
+  for (const [path, home] of [["/", true], ["/components/", false], ["/?scene=any", false]] as const) {
     const page = await browser.page("about:blank"); await page.call("Network.enable"); await page.call("Network.setBlockedURLs", { urls: [site + "/room-entry.js*"] });
-    await page.call("Page.navigate", { url: site + path }); await page.waitFor("document.readyState === 'complete' && location.pathname === " + JSON.stringify(path), path);
+    await page.call("Page.navigate", { url: site + path }); await page.waitFor("document.readyState === 'complete' && location.pathname + location.search === " + JSON.stringify(path), path);
     assert.equal(await page.evaluate("document.body.innerText.trim() !== ''"), home, path + (home ? ": no homepage" : ": the homepage is seen before the app"));
     await page.waitFor("document.getAnimations({ subtree: true }).every((a) => a.playState === 'finished')", "the word's moment", 5000); assert.equal(await page.evaluate("(() => { const s = getComputedStyle(document.body, '::before'); return s.content !== 'none' && s.visibility === 'visible'; })()"), !home, path + ": the word that something is opening"); await page.close();
   }

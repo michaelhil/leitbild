@@ -21,9 +21,11 @@ async function wait(page: Page, test: string, ms = 120_000) {
 }
 const post = async (path: string, body: object) => (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify(body) })).json() as Promise<any>;
 try {
-  const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
+  // a session of the site's Examples scene
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { session: scene, view } = await post("/api/scenes/" + examples + "/sessions", {});
   // ?movingRatio=1 at device pixel ratio 1: a moving camera draws at the still ratio, so its picture can be compared
-  const page = await browser.page(site + "/workspaces/" + scene + "?movingRatio=1");
+  const page = await browser.page(site + view + "&movingRatio=1");
   await page.viewport(1280, 880);
   await wait(page, "document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 4 && document.querySelector('.rv-stage').dataset.look === 'full'");
   const shown = (await page.evaluate("document.querySelector('.rv-stage').dataset.people")).split(" ").sort();
@@ -64,7 +66,7 @@ try {
   await page.evaluate("document.querySelector('.rm-mode-toggle').click()");
   await wait(page, "document.querySelector('.rv-stage').dataset.view === 'plan' && document.querySelectorAll('[data-person]').length === 2");
   assert.equal(await page.evaluate("document.querySelectorAll('.rv-operator-marker').length"), 2);
-  const releases = await releasesAt(site + "/api/catalog"), people = async () => (await readScene(site + "/api/scenes/" + scene + "/state", releases)).view.people;
+  const releases = await releasesAt(site + "/api/catalog"), people = async () => (await readScene(site + "/api/scenes/" + scene, releases)).view.people;
   const before = (await people()).find(p => p.id === "standing-2")!.stand!;
   const [x, y] = await page.evaluate("(() => { const b = document.querySelector('[data-person=\"standing-2\"] .rv-person-head').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()") as [number, number];
   const mouse = (type: string, px: number, py: number) => page.call("Input.dispatchMouseEvent", { type, x: px, y: py, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
@@ -75,7 +77,7 @@ try {
   // the person's own panel opens on it
   await wait(page, "[...document.querySelectorAll('.rm-kicker')].some(k => k.textContent === 'Standing person')", 10_000);
   // a person added and removed by command reaches the open view
-  const st = await (await fetch(site + "/api/scenes/" + scene + "/state")).json() as any;
+  const st = await (await fetch(site + "/api/scenes/" + scene)).json() as any;
   const added = await post("/api/scenes/" + scene + "/command", { id: "person.add", args: { person: "visitor", stand: { x: 1.5, y: 1.5, heading: 90 } }, expectedVersion: st.told.version });
   assert(added.ok, JSON.stringify(added.error));
   await page.evaluate("document.querySelector('.rm-mode-toggle').click()");
@@ -103,7 +105,7 @@ try {
   await wait(page, "window.__synergonView.assessment().orbit?.summary === true", 30_000);
   assert.deepEqual(await drawn(), { shown: true, finding: null, orbit: { shown: true, finding: null, summary: true, eyes: 10, labels: [], objects: [] }, plan: { eyes: 0, limits: 0 } }, "the quiet summary in the 3D view");
   assert.deepEqual(await page.evaluate("[document.querySelectorAll('svg.as-room .as-eye').length, document.querySelectorAll('svg.as-room .as-eye.as-eye-outside').length, document.querySelector('svg.as-room .as-room-stamp').textContent, !!window.__synergonView.scene().getObjectByName('assessment')]"),
-    [10, 2, "Viewing check, model only · draft checks · scene version " + (await (await fetch(site + "/api/scenes/" + scene + "/state")).json() as any).told.version, true]);
+    [10, 2, "Viewing check, model only · draft checks · scene version " + (await (await fetch(site + "/api/scenes/" + scene)).json() as any).told.version, true]);
   // three states, as the reply has them, by the figure's own marks: an eye too close to call in a finding is a ring and
   // is named so (it was drawn and named like an eye with no check outside)
   assert.deepEqual(await page.evaluate("[...document.querySelectorAll('svg.as-room .as-eye.as-eye-close title')].map(t => t.textContent)"),
@@ -298,7 +300,7 @@ try {
     const receipt = await answer.json();
     if (window.__mangle === "schema") receipt.result.schema = "synergon-check/2"; else delete receipt.result.findings[0].figure;
     return new Response(JSON.stringify(receipt), { headers: { "content-type": "application/json" } }); }; }` });
-  await newer.call("Page.navigate", { url: site + "/workspaces/" + scene });
+  await newer.call("Page.navigate", { url: site + view });
   await newer.viewport(1280, 880);
   await wait(newer, "document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 4 && document.querySelector('.rv-stage').dataset.look === 'full'");
   const pressNewer = (text: string) => newer.evaluate(`[...document.querySelectorAll('button')].find(b => b.textContent === ${JSON.stringify(text)}).click()`);
@@ -337,7 +339,7 @@ try {
   assert(layerScript, "the 3D layer's script among the page's scripts");
   const blip = await browser.page("about:blank");
   await blip.call("Network.enable"); await blip.call("Network.setBlockedURLs", { urls: [site + layerScript] });
-  await blip.call("Page.navigate", { url: site + "/workspaces/" + scene });
+  await blip.call("Page.navigate", { url: site + view });
   await blip.viewport(1280, 880);
   await wait(blip, "document.querySelector('.rv-stage')?.dataset.people?.split(' ').length === 4 && document.querySelector('.rv-stage').dataset.look === 'full'");
   await blip.evaluate("[...document.querySelectorAll('button')].find(b => b.textContent === 'Assessment').click()");

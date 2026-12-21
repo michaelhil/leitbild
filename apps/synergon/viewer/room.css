@@ -175,11 +175,6 @@
 .rm-directory-main { max-width: 570px; margin: clamp(50px, 12vh, 110px) auto 30px; }
 .rm-directory h1 { margin-bottom: 22px; font: 500 clamp(35px, 4vw, 54px)/1.1 Georgia, serif; letter-spacing: -.055em; }
 .rm-directory .rm-error { margin: 10px 0 16px; color: #784d34; }
-.rm-directory-list { margin-top: 26px; }
-.rm-directory-row { display: flex; align-items: center; gap: 13px; padding: 15px 3px; border-top: 1px solid var(--rm-faint); text-decoration: none; color: var(--rm-ink); font-weight: 560; }
-.rm-directory-row:hover { color: var(--rm-accent); }
-.rm-directory-row span { flex: 1; }
-.rm-directory-row .rm-icon:last-child { width: 15px; }
 .rm-link { margin-left: 12px; color: var(--rm-accent); }
 .rm-about { display: block; padding: 10px 0; color: var(--rm-accent); font-size: 13px; text-underline-offset: 2px; }
 .room-app .dlg { width: min(360px, calc(100vw - 28px)); padding: 24px; border: 1px solid #c8d1c3; border-radius: 9px; background: var(--rm-paper); color: var(--rm-ink); box-shadow: 0 8px 40px #20332c33; }
@@ -212,12 +207,8 @@
   .rm-panel-foot { min-height: 43px; padding-top: 4px; padding-bottom: 4px; }
 }
 
-/* The start screen and the page for a missing scene. */
+/* The page for a scene there is nothing to open of. */
 .rm-start .rm-start-text { max-width: 44ch; margin: -6px 0 26px; font-size: 15px; line-height: 1.55; color: var(--rm-muted); }
-.rm-start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
-.rm-start-row .rm-link { margin: 0; font-size: 14px; }
-.rm-button.rm-start-button { min-height: 44px; padding: 10px 24px; font-size: 15px; }
-.rm-start-actions .rm-error { margin-top: 14px; }
 .rm-tabs button { min-width:0; }
 
 .rm-component-card { padding:18px 20px; background:var(--rm-paper); color:var(--rm-ink); }
@@ -256,7 +247,7 @@
 .rm-direction-pad i {position:absolute;width:11px;height:11px;border-radius:50%;background:var(--rm-accent);transform:translate(-50%,-50%);pointer-events:none}
 
 .rm-home-symbol {font-size:0;gap:0}
-/* The panel's top line: the logo (home), then the menus of workspace, project and scene and the view's scope, which open
+/* The panel's top line: the logo (home), then the My scenes menu and the view's scope, which open
    across the panel's width. In a line too short for all their names, the short ones stay whole and the longest give way:
    a grid of columns that each grow to their name, the space shared out evenly until a name has all it needs. */
 .rm-brand-row .rm-home-symbol .rm-icon {width:21px;height:21px;stroke-width:2.4}
@@ -491,10 +482,8 @@
 .rm-sim { display: grid; gap: 8px; }
 .rm-sim-run { display: grid; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--rm-line, #dfe3dc); }
 .rm-sim-row { display: flex; gap: 8px; align-items: center; }
-.rm-sim-code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .rm-sim-join { display: grid; gap: 4px; }
 .rm-sim-join[hidden] { display: none; }
-.rm-sim-pick { justify-content: flex-start; text-align: left; font-size: 12px; }
 .rm-sim-join-toggle[aria-pressed=true] { background: var(--rm-tint); border-color: #9fbaa8; color: var(--rm-accent); }
 /* Design mode in the Layout panel (room-design-panel.ts); its colours are the --dm-* properties of room-view.css. */
 /* The review's head stays at the top while the panel scrolls: the count, the look, Review settings, the filter. */

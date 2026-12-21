@@ -16,9 +16,9 @@ const sceneAt = async (url: string): Promise<OpenScene> => { const { saved, view
 type Point = { x: number; y: number };
 const inspector = ".rm-scroll .rm-component-card";
 const element = (selector: string) => `document.querySelector(${JSON.stringify(selector)})`;
-// A scene page is /workspaces/{id}; its API is /api/scenes/{id}. A link without a view opens in 3D, so the
-// floor-plan checks open a link that asks for the plan.
-const sceneApi = (path: string) => path.replace(/^\/workspaces\//, "/api/scenes/");
+// The page is a session link, /?scene={scene}&session={id}; the session's API is /api/scenes/{id}. A link without a view
+// opens in 3D, so the floor-plan checks open a link that asks for the plan.
+const sceneApi = (path: string) => "/api/scenes/" + new URLSearchParams(path.slice(path.indexOf("?"))).get("session");
 const planView = "#" + new URLSearchParams({ view: JSON.stringify({ mode: "plan", selected: null, member: null }) });
 
 async function pointer(page: Page, type: string, at: Point, count = 1) {
@@ -446,7 +446,7 @@ async function checkOrbitPicks(browser: Browser, base: string, path: string, sce
     },
   };
   // person_idle=0: this check compares the operator's pixels exactly (the motion has a check of its own, room-people-motion-check.ts)
-  const page = await browser.page(base + path + "?person_idle=0#" + new URLSearchParams({ view: JSON.stringify(view) }));
+  const page = await browser.page(base + path + "&person_idle=0#" + new URLSearchParams({ view: JSON.stringify(view) }));
   await page.viewport(1440, 900);
   await page.waitFor(
     element('.rv-stage[data-seated-host="station-a"] .rv-orbit[data-objects~="station-b"]'),
@@ -509,7 +509,7 @@ async function checkOrbitPicks(browser: Browser, base: string, path: string, sce
     assert.equal(await page.evaluate(element(inspector) + ".dataset.instance"), station.id);
     return point;
   }
-  const read = () => sceneAt(base + sceneApi(path) + "/state");
+  const read = () => sceneAt(base + sceneApi(path));
   const seat = await pickDatum(b, "C_seat_pan", "C_seat_pan");
   const seatPixels = canvasStamp(seat, Math.ceil(scale * 0.9));
   await heldSeatSlider(page, read, inspector, seatPixels, "commit");
@@ -618,13 +618,10 @@ try {
   service = await serveRoom({ port: 0, dataDir: temp, example: "small" });
   const base = service.url.origin,
     port = Number(service.url.port);
-  const { workspaces } = (await (await fetch(base + "/api/workspaces")).json()) as { workspaces: { id: string }[] };
-  const tree = (await (await fetch(base + "/api/workspaces/" + workspaces[0].id)).json()) as {
-    projects: { scenes: { id: string; name: string }[] }[];
-  };
-  const id = tree.projects.flatMap((p) => p.scenes).find((s) => s.name === "Control room")!.id,
-    path = "/workspaces/" + id;
-  const state = () => sceneAt(base + sceneApi(path) + "/state");
+  // a session of the site's Examples scene (the small control room), at its session link
+  const { examples } = (await (await fetch(base + "/api/health")).json()) as { examples: string };
+  const { view: path } = (await (await fetch(base + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1" }, body: "{}" })).json()) as { view: string };
+  const state = () => sceneAt(base + sceneApi(path));
   browser = await Browser.launch();
   const page = await browser.page(base + path + planView);
   await page.viewport(1440, 900);

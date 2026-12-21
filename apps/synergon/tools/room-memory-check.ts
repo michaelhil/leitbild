@@ -40,11 +40,13 @@ const service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.
 const post = async (path: string, body: object) => { const r = await (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify(body) })).json() as any; assert(r.ok ?? r.scene, JSON.stringify(r).slice(0, 300)); return r; };
 interface Held { pictures: { pictures: number; gone: number; empty: number }; decoders: { running: boolean; starts: number } | null }
 try {
-  const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
+  // the demo: a session of the site's Examples scene
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { session: scene, view } = await post("/api/scenes/" + examples + "/sessions", {});
   const page = await browser.page("about:blank");
   await page.call("Page.addScriptToEvaluateOnNewDocument", { source: HOOK });
   await page.viewport(1280, 880);
-  await page.call("Page.navigate", { url: `${site}/workspaces/${scene}?person_idle=0&decoders_keep=${KEEP_S}` });
+  await page.call("Page.navigate", { url: `${site}${view}&person_idle=0&decoders_keep=${KEEP_S}` });
   const held = () => page.evaluate("window.__synergonView.memory()") as Promise<Held>;
   const workers = () => page.evaluate("({ made: window.__held.made, ended: window.__held.ended })") as Promise<{ made: number; ended: number }>;
   /** Everybody placed, with the textures the view needs, and nothing drawn any more. */
@@ -89,7 +91,7 @@ try {
   /** Where a point of the room's scene (three's frame) is on the screen. */
   const onScreen = (point: string) => page.evaluate(`(() => { const p = (${point}), c = document.querySelector('.rv-orbit canvas').getBoundingClientRect(); if (!p) return null; p.project(window.__camera); return [c.left + (p.x + 1) / 2 * c.width, c.top + (1 - p.y) / 2 * c.height]; })()`) as Promise<[number, number] | null>;
   const personAt = (id: string) => onScreen(`(() => { let at = null; window.__synergonView.scene().traverse(o => { if (o.name === 'person' && (o.userData.roomPerson ?? o.userData.roomOperator) === ${JSON.stringify(id)}) o.traverse(b => { if (b.isBone && b.name === 'spine_03') at = b.getWorldPosition(b.position.clone()); }); }); return at; })()`);
-  const people = (await readScene(`${site}/api/scenes/${scene}/state`)).view.people as { id: string; seat?: string; stand?: object }[];
+  const people = (await readScene(`${site}/api/scenes/${scene}`)).view.people as { id: string; seat?: string; stand?: object }[];
   const standing = people.find(p => p.stand)!, at = await personAt(standing.id);
   assert(at, "the standing person's chest was not found in the scene");
   await click(at[0], at[1]);
@@ -149,11 +151,11 @@ try {
   // ---- a scene of one's own opens in daylight: the ceiling's shadow map is never drawn, and must not be made (three samples its
   // own empty depth texture then; a map made before it is drawn into leaves the shadow sampler with a colour texture, and in Chrome
   // every draw that samples it fails: the room was drawn empty)
-  const own = (await post("/api/projects/command", { id: "project.create", args: { name: "Daylight room", template: "demo" } })).scene as string;      // the demo's room, as one's own
+  const own = (await post("/api/scenes", { from: examples })).scene as string;      // the demo's room, as one's own
   const day = await browser.page("about:blank");
   await day.call("Page.addScriptToEvaluateOnNewDocument", { source: HOOK });
   await day.viewport(1280, 880);
-  await day.call("Page.navigate", { url: `${site}/workspaces/${own}?person_idle=0` });
+  await day.call("Page.navigate", { url: `${site}/?scene=${own}&person_idle=0` });      // its scene link: a session of its own
   await day.waitFor("(() => { const s = document.querySelector('.rv-stage'); return s?.dataset.look === 'full' && s.dataset.operatorDetail === 'full'; })()", "a scene of one's own in its full look", 120_000);
   await day.waitFor("(async () => { const n = window.__synergonView.counts().renders; await new Promise(r => setTimeout(r, 500)); return window.__synergonView.counts().renders === n; })()", "a scene of one's own, at rest", 60_000);
   const daylight = await day.evaluate(`(() => { const v = window.__synergonView, f = v.frame(); let bare = 0, n = 0;
