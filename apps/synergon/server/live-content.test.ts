@@ -847,7 +847,7 @@ describe("routes, viewer reports and MCP", () => {
 
 describe("the public server's report budget", () => {
   const headers = { "content-type": "application/json", "x-synergon": "1" };
-  test("70 viewer reports in a minute leave all 60 edits of the minute", async () => {
+  test("70 viewer reports in a minute leave all 60 writes of the minute (the session's making is the first)", async () => {
     const release = join(work, "release"), data = join(work, "public-data");
     mkdirSync(join(release, "server"), { recursive: true });
     const built = spawnSync(["bun", "build", join(ROOT_DIR, "server", "room-public.ts"), "--target", "bun", "--outfile", join(release, "server", "server.js")]);
@@ -872,10 +872,11 @@ describe("the public server's report budget", () => {
         expect(statuses.slice(1).every(s => s === 429)).toBe(true);   // the per-viewer second, not the edit budget
         const edits = [];
         // Spaced under the block's 10 edits a second, so that only the minute's budget can refuse.
-        for (let n = 0; n < 61; n++, await Bun.sleep(105)) edits.push((await fetch(base + "scenes/" + scene + "/command", { method: "POST", headers,
+        // the session's making was the minute's first write: 59 edits are left, and none went to the reports
+        for (let n = 0; n < 60; n++, await Bun.sleep(105)) edits.push((await fetch(base + "scenes/" + scene + "/command", { method: "POST", headers,
           body: JSON.stringify({ id: "room.set", args: { width: 8 + (n + 1) / 100 } }) })).status);
-        expect(edits.slice(0, 60).every(s => s === 200)).toBe(true);
-        expect(edits[60]).toBe(429);
+        expect(edits.slice(0, 59).every(s => s === 200)).toBe(true);
+        expect(edits[59]).toBe(429);
       } finally { live.close(); }
     } finally { p.kill(); await p.exited; }
   }, 60_000);
