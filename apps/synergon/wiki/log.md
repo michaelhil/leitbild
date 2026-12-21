@@ -4218,3 +4218,19 @@ about half an hour).
   and identical to the bit on the fixtures, four real squares and 58,895 recorded real calls (13.5 million cells).
 - **Each builder keeps 48 height tiles, not 16** (`settings.ts`, about 32 MB more each): Oslo fetched 61 tiles instead of 77.
 - The sweep's measure on seven squares (heights kept on this Mac) and the pictures did not change.
+
+## 2026-12-21 · Norway page quick wins Q1, Q8, Q9: every program made before the first picture, the sun's shadow only while it changes
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 5 hours)
+- **Every program before the first picture** (`world.ts` `compile`, `view.ts` `warm`): the programs of every kind of material, the sun's
+  shadow's depth programs included, are linked by the graphics card in parallel while the textures are painted, and the stand-in meshes
+  leave the scene then. Oslo by car: the first draw
+  takes 78–83 ms instead of 350–480 ms; on foot at Lillehammer 60 ms instead of 557 ms. No program is made while driving any more (before:
+  five, 10–12 ms of waits).
+- **The sun's shadow only while something in it changes** (`world.ts` `draw`): every second picture while the eye, the sun, the square the
+  shadow covers, a piece or the plants chosen change, at once after a jump or a lost graphics context, and not at all standing still
+  (before: every second picture always, 117–150 redraws in 5 s standing). A newly arrived piece has its shadow within one picture; a settled
+  picture is the same, pixel for pixel, as one drawn after forcing a fresh shadow.
+- **The wood of plants draws from its leaves' matrices** (`plants.ts`): one upload instead of two, about 250 kB less in Oslo each time the
+  plants are chosen again.
+- Pictures against 0081a65cd are identical to the pixel; `check --worlds` passes. Details: `work/drive-lab/perf/qw-shaders.md` (not committed).

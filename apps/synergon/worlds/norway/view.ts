@@ -25,7 +25,7 @@ interface Slot { half: boolean; live: THREE.Material[]; come: { value: number };
 // The distances of full and middle detail, and how long a fade lasts, are settings (fullAsk, fullDrop, gardenAsk, gardenDrop, fade: ./settings.ts).
 export class Pieces {
   private held: Held[] = []; private coming: { piece: Piece; s: Shown; at: number }[] = []; private slots: Slot[]; private shared: Record<string, THREE.Material>; private first: Record<string, THREE.Material[]>; private before = 0; private still = false; private from = new THREE.Vector3(1e9, 0, 0); private frame?: THREE.Frustum; private above = 0;
-  /** Which builders are at a piece. */ private readonly busy: boolean[]; /** Nobody sees the picture yet: a piece is shown at once, without a fade. */ unseen = false; made = 0; slowest = 0; /** Pieces still coarser than they should be, well inside their distance, when last looked at. */ late = 0; /** For films and pictures: the time to go by. */ clock?: number; /** Milliseconds a fade lasts. */ last = settings.fade; /** The ground is drawn after what stands on it. */ landLast = true;
+  /** Which builders are at a piece. */ private readonly busy: boolean[]; /** Nobody sees the picture yet: a piece is shown at once, without a fade. */ unseen = false; made = 0; slowest = 0; /** Pieces still coarser than they should be, well inside their distance, when last looked at. */ late = 0; /** For films and pictures: the time to go by. */ clock?: number; /** Milliseconds a fade lasts. */ last = settings.fade; /** The ground is drawn after what stands on it. */ landLast = true; /** Something it draws has come, gone, moved or faded since the world last looked (./world.ts `draw`: the sun's shadow is drawn anew). */ changed = false;
   constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask, by: number) => void, private readonly m: Mats, crew: number) {
     this.busy = Array.from({ length: crew }, () => false);
     const f: Record<string, () => THREE.Material> = { solid: m.solid, glass: m.glass, decals: m.decal, cars: m.car }, dark = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), pair = (g: () => THREE.Material): [THREE.Material, THREE.Material] => [m.blend(g(), 0), m.blend(g(), 1)];
@@ -34,12 +34,16 @@ export class Pieces {
   }
   /** Which builders are at a piece. */
   get working(): readonly boolean[] { return this.busy; }
-  /** Every kind of material once, drawn as nothing, so that no shader is made while somebody is moving. */
-  warm() {
+  /** Every kind of material once, and `also` those of the world's own (water), each on a mesh drawn as nothing: the world makes their programs from these
+   *  before anything is drawn and takes them out again (./world.ts `compile`), so that no shader is made while somebody is moving. */
+  warm(also: THREE.Material[]): THREE.Mesh[] {
     const g = this.geometry({ pos: new Float32Array(9), nor: new Int8Array(12), uv: new Float32Array(6), col: new Uint8Array(12), how: new Uint16Array(12), idx: new Uint16Array([0, 1, 2]) }), t = (f: THREE.PixelFormat, n: number) => Object.assign(new THREE.DataTexture(new Uint16Array(n), 1, 1, f, THREE.HalfFloatType), { needsUpdate: true }); g.setDrawRange(0, 0);
     const road = t(THREE.RGBAFormat, 4), at = new THREE.Vector3(0, 0, 1), o = { road, cut: t(THREE.RedFormat, 1), at }, ground: Ground = { i: 0, j: 0, by: 0, mid: new THREE.Vector2(), wide: road, at, relief: road }, z = this.slots[0]!, { near, far, blend, nearest } = this.m, lands = [far(ground), blend(far(ground), 0), ...[true, false].flatMap((lower) => [near(ground, { ...o, lower }), blend(near(ground, { ...o, lower }), 0), nearest(blend(near(ground, { ...o, lower }), 0), true)])];
-    for (const m of [...Object.values(this.shared), ...Object.values(z.mats).flat(), ...Object.values(this.first).flat(), ...lands]) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; if (m === z.mats.solid![0]) q.customDepthMaterial = z.depth[0]; q.userData.kind = "warm"; this.scene.add(q); }
-    for (const m of [this.shared.cars!, ...z.mats.cars!, ...this.first.cars!]) { const q = new THREE.InstancedMesh(this.m.bodies[0]!, m, 1); q.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); q.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; if (m === z.mats.cars![0]) q.customDepthMaterial = z.depth[0]; q.userData.kind = "warm"; this.scene.add(q); }   // copies of a body have shaders of their own
+    const out: THREE.Mesh[] = [], copy = (shape: THREE.BufferGeometry, m: THREE.Material) => { const q = new THREE.InstancedMesh(shape, m, 1); q.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); q.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3); return q; };
+    for (const m of [...Object.values(this.shared), ...Object.values(z.mats).flat(), ...Object.values(this.first).flat(), ...lands, ...also]) { const q = new THREE.Mesh(g, m); q.castShadow = q.receiveShadow = true; if (m === z.mats.solid![0]) q.customDepthMaterial = z.depth[0]; out.push(q); }
+    for (const m of [this.shared.cars!, ...z.mats.cars!, ...this.first.cars!]) { const q = copy(this.m.bodies[0]!, m); q.castShadow = q.receiveShadow = true; if (m === z.mats.cars![0]) q.customDepthMaterial = z.depth[0]; out.push(q); }   // copies of a body have shaders of their own
+    { const q = copy(this.m.tuft, this.m.grass); q.receiveShadow = true; out.push(q); }   // the grass by the kerbs: copies too, casting no shadow
+    for (const q of out) { q.frustumCulled = false; q.userData.kind = "warm"; this.scene.add(q); } return out;
   }
   private geometry(a: Arrays) { const g = shapeOf(a); if (a.split) g.userData.split = a.split; return g; }
   /** Shapes with triangles drawn only while the eye is inside a tunnel's tube, or only while it is outside every one (./tunnel.ts). */
@@ -48,15 +52,15 @@ export class Pieces {
   /** A mesh sent to the graphics card as nothing is drawn from now on. */
   private whole(o: THREE.Mesh) { if (o instanceof THREE.InstancedMesh) o.count = o.instanceMatrix.count; else if (o.geometry.userData.split) this.range(o.geometry); else o.geometry.setDrawRange(0, Infinity); o.frustumCulled = true; }
   /** Whether the eye is inside a tunnel's tube now. */
-  tube(inside: boolean) { if (inside === this.inTube) return; this.inTube = inside; for (const g of this.splits) this.range(g); }
+  tube(inside: boolean) { if (inside === this.inTube) return; this.inTube = inside; this.changed = true; for (const g of this.splits) this.range(g); }
   add(ground: Ground) { const of: Held = { ground, land: this.m.far(ground), pieces: [] }; of.pieces = Array.from({ length: ACROSS * ACROSS }, (_, k) => ({ of, a: k % ACROSS, b: Math.floor(k / ACROSS), d: 0, want: 0 as Level })); this.held.push(of); this.still = false; }
   remove(i: number, j: number) {
-    const k = this.held.findIndex((h) => h.ground.i === i && h.ground.j === j), of = this.held[k]; if (!of) return; this.held.splice(k, 1);
+    const k = this.held.findIndex((h) => h.ground.i === i && h.ground.j === j), of = this.held[k]; if (!of) return; this.held.splice(k, 1); this.changed = true;
     for (const z of this.slots) if (z.fade?.piece.of === of) { this.drop(z.fade.old); z.fade = undefined; z.live = []; } this.coming = this.coming.filter((c) => { if (c.piece.of !== of) return true; this.drop(c.s); return false; });
     for (const p of of.pieces) this.drop(p.now); of.land.dispose();
   }
   /** The scene's middle has been laid elsewhere: every square's own middle has moved with it. */
-  moved() { for (const h of this.held) for (const p of h.pieces) for (const s of [p.now, ...this.coming.filter((c) => c.piece === p).map((c) => c.s), ...this.slots.filter((z) => z.fade?.piece === p).map((z) => z.fade!.old)]) if (s) { s.lay?.(); for (const o of s.meshes) for (const q of [o, o.userData.first as THREE.Mesh | undefined]) if (q) this.place(q, h.ground, o.userData.down); } this.from.set(1e9, 0, 0); }
+  moved() { this.changed = true; for (const h of this.held) for (const p of h.pieces) for (const s of [p.now, ...this.coming.filter((c) => c.piece === p).map((c) => c.s), ...this.slots.filter((z) => z.fade?.piece === p).map((z) => z.fade!.old)]) if (s) { s.lay?.(); for (const o of s.meshes) for (const q of [o, o.userData.first as THREE.Mesh | undefined]) if (q) this.place(q, h.ground, o.userData.down); } this.from.set(1e9, 0, 0); }
   private place(o: THREE.Object3D, g: Ground, down = o.userData.down as number | undefined) { o.matrix.setPosition(g.mid.x, -(down ?? 0), g.mid.y); o.matrixWorldNeedsUpdate = true; }
   /** A piece from a builder. */
   take(q: Square, i: number, j: number, by: number) {
@@ -91,7 +95,7 @@ export class Pieces {
   see(frame: THREE.Frustum | undefined, above: number) { this.frame = frame; this.above = above; }
   /** Once a picture. Never builds anything itself. */
   update(camera: THREE.Camera) {
-    const now = this.clock ?? performance.now(), passed = this.unseen ? this.last : Math.max(0, Math.min(100, now - this.before)); this.before = now; const e = camera.position;
+    const now = this.clock ?? performance.now(), passed = this.unseen ? this.last : Math.max(0, Math.min(100, now - this.before)); this.before = now; const e = camera.position; if (this.coming.length || this.slots.some((z) => z.fade)) this.changed = true;
     for (const z of this.slots) { const q = z.fade; if (!q) continue; q.t += passed; const f = Math.min(1, q.t / this.last); z.come.value = f; z.go.value = -Math.max(1e-4, f); if (f >= .5 && !z.half) { z.half = true; z.live = []; this.paint(q.s, undefined, z, 0); this.paint(q.old, 1, z, 1); } for (const m of z.live) m.opacity = z.half ? 2 - 2 * f : 2 * f; if (f >= 1) { this.paint(q.s); this.drop(q.old); z.fade = undefined; } }
     let sent = false; for (let n = 0; n < this.coming.length; n++) { const c = this.coming[n]!, tile = c.piece;
       if (!tile.now || this.unseen) { for (const o of c.s.meshes.slice(c.at)) this.scene.add(o); for (const o of c.s.meshes.slice(0, c.at)) this.whole(o); this.drop(tile.now); tile.now = c.s; this.coming.splice(n--, 1); continue; }
