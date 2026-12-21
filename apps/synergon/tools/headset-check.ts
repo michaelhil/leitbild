@@ -130,9 +130,10 @@ const CODE = `(async () => { const all = [...new Set(performance.getEntriesByTyp
 const errors = (p: Page) => p.errors.filter((e) => !/favicon/.test(e));
 
 try {
-  const workspaces = ((await (await fetch(site + "/api/workspaces")).json()) as any).workspaces as { id: string }[];
-  const tree = (await (await fetch(site + "/api/workspaces/" + workspaces[0]!.id)).json()) as any;
-  const scene = site + "/workspaces/" + tree.projects[0].scenes[0].id;
+  // a session of the site's Examples scene, at its session link
+  const { examples } = (await (await fetch(site + "/api/health")).json()) as { examples: string };
+  const made = (await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json()) as { session: string; view: string };
+  const scene = site + made.view;
 
   // without a headset nothing is offered
   {
@@ -159,7 +160,7 @@ try {
   assert(flat(start, from.at) < .001 && heading(await look(page), from.look) < .001, "standing: the wearer does not start where the view says, facing as it does");
   assert(Math.abs(start[1]! - 1.6) < .01, "standing: the eyes are not at the wearer's height above the floor (" + start[1] + ")");
   // nobody starts inside a thing or a person
-  const releases = await releasesAt(site + "/api/catalog"), { view } = await readScene(site + "/api/scenes/" + tree.projects[0].scenes[0].id + "/state", releases);
+  const releases = await releasesAt(site + "/api/catalog"), { view } = await readScene(site + "/api/scenes/" + made.session, releases);
   assert(freeFloor(view, releases, .499)(start[0]!, -start[2]!), "standing: the wearer starts in or against an object or a person (" + start + ")");
   const first = await seen(page, "scene-vr.png");
   assert.equal(first.clear, 0, "virtual reality left part of the picture clear");

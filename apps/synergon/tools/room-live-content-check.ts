@@ -4,8 +4,8 @@
 // agent commands without reloading frames, Restart and Undo, the loading rule, Not answering, the viewers' reports,
 // the Settings switch, Save picture without tab capture, a lost graphics context, the crash guard; and first and last,
 // the Simulation section: the scene opens with its built-in pictures, Start new puts the item's views on the screens
-// (the layout's first; the rig's curved monitor shows the real page as a flat frame over the curve), Join lists the
-// app's runs and joins one, Stop gives every screen its picture back. Prints `ok <step>` or `FAIL <step>: …`; exit
+// (the layout's first; the rig's curved monitor shows the real page as a flat frame over the curve), Join shows a session of
+// the app given by its id, Stop gives every screen its picture back. Prints `ok <step>` or `FAIL <step>: …`; exit
 // code 1 on any failure.
 //   bun tools/room-live-content-check.ts
 // As on the CI runner (software WebGL; 8 to 15 min): CI=1 SYNERGON_CHROME_FLAGS="--use-angle=swiftshader
@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { readScene } from "./scene-read.ts";
-import { RUN, startLiveProvider } from "./live-provider.ts";
+import { startLiveProvider } from "./live-provider.ts";
 import { FRAMES } from "../viewer/src/room-frames.ts";
 
 const t0 = performance.now();
@@ -156,14 +156,15 @@ async function holesDrawn(p: Page, keys: string[]) {
 const loads = async (p: Page) => Object.values(await debug(p)).reduce((n, e) => n + e.loads, 0);
 
 try {
-  const workspaces = (await (await fetch(site + "/api/workspaces")).json() as { workspaces: { id: string }[] }).workspaces;
-  const tree = await (await fetch(site + "/api/workspaces/" + workspaces[0]!.id)).json() as { projects: { scenes: { id: string }[] }[] };
-  const sceneId = tree.projects[0]!.scenes[0]!.id, api = site + "/api/scenes/" + sceneId;
+  // a session of the site's Examples scene, at its session link
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { session: sceneId, view: link } = await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json() as { session: string; view: string };
+  const api = site + "/api/scenes/" + sceneId;
   const command = async (id: string, args: object) => await (await fetch(api + "/command", { method: "POST",
     headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id, args }) })).json() as { ok: boolean; version: number; result: any; error?: any };
   const contentList = async () => await (await fetch(api + "/content")).json() as { screens: { part: string; screen: string; seen: { viewer: string; state: string; run?: string }[] }[] };
   // person_idle=0: this check counts what live content alone redraws (moving people have room-people-motion-check.ts)
-  const A = await browsers[0]!.page(site + "/workspaces/" + sceneId + "?liveTimeouts=fast&person_idle=0");
+  const A = await browsers[0]!.page(site + link + "&liveTimeouts=fast&person_idle=0");
   await A.viewport(1280, 860);
   if (process.env.THROTTLE) await A.call("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE) });
   const ready = "!!document.querySelector('.rv-orbit canvas') && document.querySelector('.rv-orbit').dataset.objects?.split(' ').length >= 5 && !!window.__synergonLive";
@@ -172,7 +173,7 @@ try {
   await drawn(A, seated);
   await watchNotices(A);
   // 0. a scene opens with its built-in pictures: no source, no frame, no live screen
-  const opened = (await readScene(api + "/state")).view.content;
+  const opened = (await readScene(api)).view.content;
   step(!opened?.sources || Object.keys(opened.sources).length === 0, "a new scene opens with the built-in pictures: no source, no frame",
     `${JSON.stringify(opened ?? null).slice(0, 120)}; frames ${await A.evaluate("document.querySelectorAll('.rv-frames iframe').length")}, live ${Object.keys(await debug(A)).length}`);
   await A.evaluate("window.__keys = []; addEventListener('keydown', e => __keys.push(e.key))");
@@ -363,7 +364,7 @@ try {
   await until(A, `document.querySelector('.rv-orbit').dataset.camera !== 'operator'`, 3000);
 
   // 6. a second browser follows content.move and parts.move within 2 s; no frame reloads in either
-  const B = await browsers[1]!.page(site + "/workspaces/" + sceneId + "?person_idle=0");
+  const B = await browsers[1]!.page(site + link + "&person_idle=0");
   if (process.env.THROTTLE) await B.call("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE) });
   await B.viewport(1280, 860);
   if (!await until(B, ready, 30_000)) throw new Error("the second browser did not open the scene");
@@ -531,7 +532,7 @@ try {
 
   // 14. Simulation, from the panel's section: Start new puts the item's views on the screens, the layout's first: the
   // rig's curved monitor shows view one as the real page, a flat frame on the curve's chord that covers the curve's
-  // outline (the curved screen cuts its hole); Join lists the app's runs and joins one; Stop gives the pictures back.
+  // outline (the curved screen cuts its hole); Join shows a session given by its id; Stop gives the pictures back.
   await B.close();
   await fetch(api + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" },
     body: JSON.stringify({ id: "content.set", args: { content: { sources: {}, shows: {} } }, expectedVersion: (await command("state", {})).result.told.version }) });
@@ -587,18 +588,19 @@ try {
   step(!!real && !!cover && cover.own >= 20 && cover.inside === cover.own,
     "the rig's curved monitor shows the real page: a frame over the curve (hole cut, displayed), covering every visible point of the curve",
     `${real ? "showing" : JSON.stringify((await debug(A))[mon])}; ${cover ? cover.inside + " of " + cover.own + " curve points inside the frame" : "no corners or frame"}`);
-  // Join: the app's runs listed by the browser (short code, scenario, clock, state, watchers); picking one joins it
+  // Join: a session of the app open elsewhere, given by its id (as in that site's session link), shown on the screens
+  const JOINED = "scene-0f1e2d3c-4b5a-4968-8776-655443322110";
   await scenePanel();
   await press(A, simButton("Join"));
-  const row = await until<string>(A, `[...((${sim})?.querySelectorAll('.rm-sim-pick') ?? [])].map(b => b.textContent).find(t => /Demo item/.test(t)) || null`, 6000);
+  const box = await until<boolean>(A, `!!(${sim})?.querySelector('input[aria-label="Session to join"]')`, 6000);
   await watchNotices(A);
-  await press(A, `(${sim}).querySelector('.rm-sim-pick')`);
+  await A.evaluate(`(() => { const i = (${sim}).querySelector('input[aria-label="Session to join"]'); i.value = ${JSON.stringify(JOINED)}; i.dispatchEvent(new Event('input')); i.form.requestSubmit(); })()`);
   const joined = await noticed(A, /Joined Demo item/, 6000);
   const src14 = (await (await fetch(api + "/content")).json() as { sources: { name?: string }[] }).sources;
-  const rejoined = await until(A, `(() => { const d = window.__synergonLive()['${mon}']; return d && d.framed && d.state === 'showing' && (d.href ?? '').includes('run=${RUN}'); })()`, 10_000);
-  step(!!row && /09:15/.test(row) && /2 watching/.test(row) && !!joined && src14.length === 1 && src14[0]!.name === RUN && !!rejoined,
-    "Simulation › Join lists the app's runs and joins the one picked (the screens load that run)",
-    `row ${JSON.stringify(row)}; ${(joined ?? "no notice").replace(/\s+/g, " ")}; sources ${JSON.stringify(src14.map(x => x.name))}`);
+  const rejoined = await until(A, `(() => { const d = window.__synergonLive()['${mon}']; return d && d.framed && d.state === 'showing' && (d.href ?? '').includes(${JSON.stringify(JOINED)}); })()`, 10_000);
+  step(!!box && !!joined && src14.length === 1 && !!rejoined,
+    "Simulation › Join shows the session given by its id (the screens load that session)",
+    `${(joined ?? "no notice").replace(/\s+/g, " ")}; sources ${JSON.stringify(src14.map(x => x.name))}`);
   // Stop: every screen of the app back to its picture
   await watchNotices(A);
   await press(A, simButton("Stop"));
@@ -610,7 +612,7 @@ try {
   // a page that uses too much memory and loading it again) comes back with live content off, the switch unticked and
   // the status line saying why; ticked again, the frames return; an ordinary reload then keeps them
   await command("content.show", { part: "desk-a", app: "fake", item: "demo" });
-  const C = await browsers[1]!.page(site + "/workspaces/" + sceneId + "?liveTimeouts=fast");
+  const C = await browsers[1]!.page(site + link + "&liveTimeouts=fast");
   await C.viewport(1280, 860);
   const showingC = `(() => { const d = window.__synergonLive?.(); return !!d && Object.values(d).some(x => x.state === 'showing' && x.framed); })()`;
   const liveC = await until(C, showingC, 30_000);

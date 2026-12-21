@@ -34,8 +34,10 @@ const open = async (url: string) => {
 const near = async (page: Page, id: string) => page.evaluate(`(() => { const v = window.__synergonView, e = v.people().find(p => p.id === ${JSON.stringify(id)}).eyes; v.eye([e[0] + 1.1, e[1] + 1.1, e[2] + .25], [e[0], e[1], e[2] - .25], 45); })()`);
 const spread = (list: number[][]) => Math.hypot(...[0, 1, 2].map(k => Math.max(...list.map(p => p[k]!)) - Math.min(...list.map(p => p[k]!)))) * 1000;
 try {
-  const { scene } = await (await fetch(site + "/api/projects/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify({ id: "demo.open", args: {} }) })).json() as any;
-  const url = site + "/workspaces/" + scene, page = await open(url), still = await bodies(page), skin = await skins(page);
+  // a session of the site's Examples scene
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { view } = await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: "{}" })).json() as any;
+  const url = site + view, page = await open(url), still = await bodies(page), skin = await skins(page);
   assert.deepEqual(still.filter(b => b.moving).map(b => b.id), [], "nobody moves in the whole-room view");
   assert.equal(await renders(page, 1500), 0, "the whole-room view at rest draws nothing");
   const said: string[] = [];
@@ -76,7 +78,7 @@ try {
   await wait(page, "window.__synergonView.motion().moving.length === 0", 5000);
   assert.deepEqual(await skins(page), skin, "the skin of everybody, the fingers too, is the still pose's again");
   for (const b of await bodies(page)) { const a = still.find(s => s.id === b.id)!; for (const k of ["chest", "head", "foot", "eyes"] as const) b[k].forEach((x, i) => assert(Math.abs(x - a[k][i]!) < 1e-6, `${b.id}: ${k} is ${x}, the still pose has ${a[k][i]}`)); }
-  const off = await open(url + "?person_idle=0");
+  const off = await open(url + "&person_idle=0");
   await near(off, "supervisor"); await Bun.sleep(1500);
   assert.equal(await renders(off, 1500), 0, "?person_idle=0: still near a person");
   assert.deepEqual((await off.evaluate("window.__synergonView.motion()")).moving, []);

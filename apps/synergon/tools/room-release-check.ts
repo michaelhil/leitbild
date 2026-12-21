@@ -22,7 +22,7 @@ const site = Bun.serve({ port: 0, hostname: "127.0.0.1", reusePort: false, idleT
     return health === "down" ? new Response("bad gateway", { status: 502 }) : Response.json({ ok: true, revision: live }, { headers: { "cache-control": "no-store" } });
   }
   if (path.startsWith("/api/")) return new Response("Not found", { status: 404 });
-  if (path === "/" || path.startsWith("/workspaces/")) return new Response(html.replace(tag, tag.replace("one", page(++loads))), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+  if (path === "/") return new Response(html.replace(tag, tag.replace("one", page(++loads))), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
   const file = join(release, path); return existsSync(file) ? new Response(Bun.file(file)) : new Response("Not found", { status: 404 });
 } });
 const browser = await Browser.launch(), origin = `http://127.0.0.1:${site.port}`;
@@ -34,7 +34,7 @@ async function open(path: string, what: string) {
 }
 const shown = `document.querySelector('meta[name="synergon-release"]').content`;
 try {
-  for (const path of ["/", "/workspaces/0b1c2d3e-0000-4000-8000-000000000000"]) {
+  for (const path of ["/", "/?scene=0b1c2d3e-0000-4000-8000-000000000000"]) {
     page = () => "one"; live = "one"; health = "ok";
     let r = await open(path, "same release"); assert.equal(r.loads, 1, path + ": a page of the live release was loaded again"); await r.tab.close();
     page = n => n === 1 ? "one" : "two"; live = "two";

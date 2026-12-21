@@ -20,15 +20,17 @@ const browser = await Browser.launch();
 const post = async (path: string, body: object) => (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify(body) })).json() as Promise<any>;
 interface Held { name: string; people: number; whole: boolean }
 try {
-  const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
+  // a session of the site's Examples scene
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { session: scene, view } = await post("/api/scenes/" + examples + "/sessions", {});
   const command = async (id: string, args: object) => { const r = await post(`/api/scenes/${scene}/command`, { id, args }); assert(r.ok !== false && !r.error, `${id} ${JSON.stringify(args)}: ${JSON.stringify(r).slice(0, 300)}`); return r; };
   /** The scene in a page of its own; people hold still (the pixels of two moments are compared). */
   const open = async (query = "") => {
     const page = await browser.page("about:blank");
     await page.call("Page.addScriptToEvaluateOnNewDocument", { source: "performance.setResourceTimingBufferSize(3000)" });
     await page.viewport(1280, 880);
-    await page.call("Page.navigate", { url: `${site}/workspaces/${scene}?person_idle=0${query}` });
-    await settled(page, (await readScene(`${site}/api/scenes/${scene}/state`)).view.people.length);
+    await page.call("Page.navigate", { url: `${site}${view}&person_idle=0${query}` });
+    await settled(page, (await readScene(`${site}/api/scenes/${scene}`)).view.people.length);
     return page;
   };
   /** Everybody placed, with the textures the view needs, and nothing drawn any more. */

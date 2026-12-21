@@ -114,7 +114,8 @@ const initScript = (s3tcOnly: boolean) => `(() => {
 })();`;
 
 type Shot = { name: string; means: number[]; errors: unknown[]; format: string; png?: Buffer };
-async function draw(browser: Browser, name: string, site: string, scene: string, s3tcOnly: boolean): Promise<Shot[]> {
+/** `session`: the session link every browser joins. */
+async function draw(browser: Browser, name: string, site: string, session: string, s3tcOnly: boolean): Promise<Shot[]> {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await seal(ctx);
   await ctx.addInitScript(initScript(s3tcOnly));
@@ -122,7 +123,7 @@ async function draw(browser: Browser, name: string, site: string, scene: string,
   try {
     // still people: since 2026-12-02 they breathe and look about near the camera, and this compares pictures taken at different
     // moments (moving: up to 72 levels and 5.9 % of the blocks, failed 2 of 4 runs; still: at most 1 level in every run)
-    await p.goto(`${site}/workspaces/${scene}?person_idle=0`);
+    await p.goto(`${site}${session}&person_idle=0`);
     await p.waitForFunction(() => (document.querySelector(".rv-stage") as HTMLElement | null)?.dataset.people?.split(" ").filter(Boolean).length === 4, null, { timeout: 240_000 });
     await p.waitForFunction(() => (document.querySelector(".rv-stage") as HTMLElement).dataset.look === "full", null, { timeout: 120_000 });
     await p.evaluate(() => { const n = document.querySelector(".rm-notice") as HTMLElement | null; if (n) n.hidden = true; });
@@ -166,7 +167,9 @@ const gpu = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu"
 for (const signal of ["SIGTERM", "SIGHUP"] as const) process.on(signal, () => setTimeout(() => process.exit(143), 3000));
 let chrome: Browser | null = null, fox: Browser | null = null, kit: Browser | null = null;
 try {
-  const { scene } = await (await fetch(site + "/api/projects/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: JSON.stringify({ id: "demo.open", args: {} }) })).json() as { scene: string };
+  // one session of the site's Examples scene, joined in every browser
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { view: scene } = await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: "{}" })).json() as { view: string };
   chrome = await chromium.launch({ headless: true, executablePath: findChrome(), args: [...gpu, ...CHROME_ARGS], ...SEALED });
   for (const w of await sealed(chrome, site)) problems.push(`Chrome not sealed: ${w}`);
   const ref = await draw(chrome, "Chrome", site, scene, false), s3tc = await draw(chrome, "Chrome with Firefox's texture formats", site, scene, true);

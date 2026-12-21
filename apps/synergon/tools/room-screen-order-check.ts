@@ -46,8 +46,9 @@ type Read = { key: string; over: string[]; rgb: [number, number, number] }[];
 const shows = ([r, g, b]: [number, number, number]) => r > 60 && r > 3 * g && r > 3 * b ? "red" : g > 40 && g > 3 * r && g > 3 * b ? "green" : Math.max(r, g, b) - Math.min(r, g, b) < 40 ? "clear" : `rgb ${r},${g},${b}`;
 
 try {
-  const workspace = (await (await fetch(site + "/api/workspaces")).json() as { workspaces: { id: string }[] }).workspaces[0]!.id;
-  const scene = (await (await fetch(site + "/api/workspaces/" + workspace)).json() as { projects: { scenes: { id: string }[] }[] }).projects[0]!.scenes[0]!.id;
+  // a session of the site's Examples scene
+  const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
+  const { session: scene, view } = await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json() as { session: string; view: string };
   const command = async (id: string, args: object) => {
     const r = await (await fetch(site + "/api/scenes/" + scene + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id, args }) })).json() as { ok: boolean; result: any; error?: unknown };
     if (!r.ok) throw new Error(id + " " + JSON.stringify(args) + ": " + JSON.stringify(r.error));
@@ -58,7 +59,7 @@ try {
   for (const [key, view] of Object.entries(SHOWS)) { const [part, screen] = key.split("/"); await command("content.show", { part, screen, app: "fake", item: "demo", view }); }
   // no people: what they hide is the 3D view's own depth (tested elsewhere), and picking through them takes minutes
   for (const { id } of (await command("state", {})).placed.people as { id: string }[]) await command("person.remove", { person: id });
-  const page = await browser.page(`${site}/workspaces/${scene}?liveTimeouts=fast`);
+  const page = await browser.page(`${site}${view}&liveTimeouts=fast`);
   await page.viewport(1280, 860);
   await page.waitFor("document.querySelector('.rv-stage')?.dataset.look === 'full'", "the full look", 120_000);
   await page.waitFor(`(() => { const d = window.__synergonLive(); return ${JSON.stringify(Object.keys(SHOWS))}.every(k => d[k]?.state === 'showing'); })()`, "every page showing", 60_000);
