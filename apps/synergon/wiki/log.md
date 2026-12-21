@@ -4228,3 +4228,22 @@ work). Middle of the runs, first picture / settled, seconds. "B alone" is both c
   before, it counted partly as zeros. Tried by stopping a run's own browser.
 - **`lab/flags.ts`**: `time.ts`, `run.ts`, `pair.ts`, `serve.ts` and `sweep.ts` read their command lines the same way: `--help` shows the usage
   and runs nothing, an unknown flag, one without its value or one given twice is refused with the usage (a sweep took `--help` for a go).
+
+## 2026-12-21 · Scene links built whole: six branches in one, wired and checked (branch `scene-release`, not released)
+
+**22:11** — The scene links build put together (agent work: six builders, then the integrator; about 9 hours). The house's branch
+`scene-release` is `scene-links` with main (0081a65cd) and the six builders' branches merged in turn: `sl-world-answers`, `sl-world-scenes`,
+`sl-leitbild-pages`, `sl-manual`, `sl-synergon-server`, `sl-synergon-viewer`, each without a conflict. The Leitbild wiki's branch of the same
+name has `sl-world-scenes`, `sl-world-answers` and `sl-leitbild-pages`. `sl-scene-text` waits for a later gate. The contract is the Leitbild
+wiki's world/scenes-and-sessions.md; Synergon's side is [scenes and sessions](50-implementation/scenes-and-sessions.md).
+- **Wired across the branches:** a send (`PUT /api/scenes/<id>`, and a session sent to its scene) answers `{scene, version, changes}`, the
+  changes worked out by the shared `changed(was, now)`; the scene's notes are checked once, by the shared reader; the old run names,
+  `shared/project.ts`, `shared/project-commands.ts`, `LiveItem.runs` and the content list's `editable` went with their last readers; each
+  running simulation shows its Leitbild session id; component cards link demos at `/?demos=`.
+- **The first whole checks** found what no builder could run alone. Leitbild's validate (10497 tests passed, 27 failed, 18 min): two
+  integration stacks built World's scene store the old way, and three fieldwork beginnings now hold each call's name. Synergon's check
+  (7 failures, 31 min): `meta` did not say where a scene made from another came from; My scenes did not open on an arrow key; the fake app
+  of the live-content checks still used `{run}`; three browser checks waited for the wrong thing (Undo by a label it never had, the 2D/3D
+  toggle before the 3D view had opened, a headset in the Examples scene's lighting view). All fixed and run again; the
+  [screen protocol](50-implementation/screen-protocol.md) says sessions. Not released: the release (the public sites, the Caddy file, the
+  Examples scene's token) comes after a trial.
