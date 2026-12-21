@@ -4128,3 +4128,7 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 - **03:30** — The store conversion goes: `server/convert-store.ts` and its test, now that `scene-3` is deleted on the server (the owner's
   yes, 21 December). The server opens `scene-4` and nothing else; going back before bd5c5697 is no longer possible
   ([the data folders](50-implementation/deployment.md#the-data-folders)). It rides in the release from the house.
+- **06:40** — **Released from the house** (the owner's yes): Synergon 20261221T005108Z-c9ff67155 (22 live checks, health c9ff67155,
+  scene-4, 37 editions) and Leitbild 3b9bea5f8, whose release holds exactly the files of the one before (Synergon's README now left out).
+  Leitbild's main on GitHub holds Synergon since c9ff67155. Open: a release names the whole commit, so a Leitbild-only commit after
+  Synergon's whole check needs another; it should be named by the last commit of Synergon's own files.
