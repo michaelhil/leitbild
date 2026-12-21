@@ -42,7 +42,7 @@ describe('the plan screen beside a scene', () => {
     const html = picker(linkedTo(null), 'scene-1')
     expect(buttons(html)).toEqual(['Link this scene'])
     expect(words(html)).toContain('Link this scene to read its values into the plan.')
-    for (const gone of ['Supply run, Tuesday', 'Link the running simulation', 'Open the Workspace', 'Look for running simulations again']) expect(words(html)).not.toContain(gone)
+    for (const gone of ['Supply run, Tuesday', 'Link the running simulation', 'Open the scene', 'Look for running simulations again']) expect(words(html)).not.toContain(gone)
     // Its attention card links this scene in one step too.
     const model = linkedTo(null)
     const card = attentionCards(model, contextOf(model), Date.now(), true)[0]!
@@ -52,7 +52,7 @@ describe('the plan screen beside a scene', () => {
 
   test('beside no scene an unlinked plan is as before', () => {
     const html = picker(linkedTo(null), null)
-    expect(buttons(html)).toEqual(['Open the Workspace', 'Look for running simulations again', 'Link and read its values'])
+    expect(buttons(html)).toEqual(['Open the scene', 'Look for running simulations again', 'Link and read its values'])
     expect(words(html)).toContain('Supply run, Tuesday')
     const model = linkedTo(null)
     expect(attentionCards(model, contextOf(model))[0]!.actions).toEqual(['open-workspace', 'link-scene'])

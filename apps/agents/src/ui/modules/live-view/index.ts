@@ -22,7 +22,6 @@ import {
   inlineHostAnnouncement,
   inlineOpenRequest,
   isViewHostAnnouncement,
-  workspaceRoomHref,
   type ViewHostMessage,
 } from './host-link.ts'
 import { fitInline, inlineFrameWindows, relayInlineOpens } from './inline.ts'
@@ -110,7 +109,7 @@ const settleChip = async (host: HTMLElement, roomId: string, turnId: string, bod
   const card: ChipCard | undefined = read.kind === 'refused' ? { refused: read.message } : entry === undefined ? undefined : frozenCard(entry.card, citedKeys(message.content))
   const context = { proposal: proposedInTurn(message) }
   if (hosted) showAvailable(host, listing, chipActions, card, context)
-  else showUnhosted(host, listing, workspaceRoomHref(currentWorkspaceId(), roomId), chipActions, card, context)
+  else showUnhosted(host, listing, chipActions, card, context)
 }
 
 // Each ⟦k⟧ of a posted answer becomes a chip for the line it cites, from the answer's own turn.
@@ -146,7 +145,7 @@ const citedBoards = async (container: HTMLElement, cards: TurnCardList, presente
     container.append(host)
     const frozen = frozenCard(card, cited, WINDOW_ONLY_MARK)
     if (hosted) showAvailable(host, listing, chipActions, frozen, { proposal: false })
-    else showUnhosted(host, listing, workspaceRoomHref(currentWorkspaceId(), answer.roomId), chipActions, frozen, { proposal: false })
+    else showUnhosted(host, listing, chipActions, frozen, { proposal: false })
     // Where a window shows displays, the cited line's part opens there; outside the Host the line alone shows.
     boards.set(viewRef, at => { if (hosted) openView(focusedListing(listing, at)) })
   }

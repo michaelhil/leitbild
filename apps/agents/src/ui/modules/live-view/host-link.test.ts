@@ -10,7 +10,6 @@ import {
   isViewHostAnnouncement,
   viewOpenMessage,
   viewSubjectOpenMessage,
-  workspaceRoomHref,
 } from './host-link.ts'
 import type { ViewFence } from './listing.ts'
 import type { ViewResolution } from './resolve.ts'
@@ -86,11 +85,6 @@ describe('messages Agents builds for the Host', () => {
     const message = viewSubjectOpenMessage(scene, 'halden-2#auxFeedwaterValveA', 'Review: THROTTLE to 40 % AFW-A-CV')
     expect(embeddedViewSubjectOpenMessageSchema.parse(message)).toEqual({ type: 'leitbild:view-subject-open', resource: scene, subject: 'halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
     expect(() => viewSubjectOpenMessage(scene, 'halden-2', 'Review')).toThrow()
-  })
-
-  test('outside the Host a display links to the Workspace page with this room, never a scene', () => {
-    expect(workspaceRoomHref(workspaceId, 'room/1 & 2')).toBe(`/workspaces/${workspaceId}?agents=room%2F1+%26+2`)
-    expect(new URL(workspaceRoomHref(workspaceId, 'room-1'), 'https://leitbild.app').searchParams.has('world')).toBe(false)
   })
 })
 

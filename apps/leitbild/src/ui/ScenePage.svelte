@@ -46,9 +46,10 @@
   const encodedWorkspace = encodeURIComponent(workspaceId)
   // The page's own address as it arrived: the other site, if it holds the scene, gets the same query and fragment.
   const arrived = { query: location.search, hash: location.hash }
-  let address = $state(readSceneAddress(location.search) as SceneAddress)
+  const arrivedAddress = readSceneAddress(location.search) as SceneAddress
+  let address = $state(arrivedAddress)
   const tabStorage = (() => { try { return sessionStorage } catch { return null } })()
-  const edit = takeEditToken(address.scene, location.hash, tabStorage)
+  const edit = takeEditToken(arrivedAddress.scene, location.hash, tabStorage)
   // The edit token never stays in the address bar.
   if (edit.hash !== location.hash) history.replaceState(history.state, '', `${location.pathname}${location.search}${edit.hash}`)
 

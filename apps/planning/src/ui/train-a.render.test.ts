@@ -41,7 +41,7 @@ describe('Train A on the plan screen', () => {
     expect(card).toBeGreaterThan(attention)
     expect(text.slice(attention, card)).not.toContain('Generate makes')
     expect(text).toContain('it never starts, pauses or changes a simulation')
-    expect(text).toContain('Open the Workspace')
+    expect(text).toContain('Open the scene')
     expect(text).toContain('Link the running simulation')
   })
 
