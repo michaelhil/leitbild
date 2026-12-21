@@ -77,24 +77,10 @@ export function sourceSession(sceneId: string, run: unknown): string | null {
   return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? leitbildSession(sceneId, r.key) : null;
 }
 
-/** The 26-letter run name of the releases before scene links, left for the page's join code until it goes (then the
- *  integrator deletes this and sourceRunName). */
-export function runName(sceneId: string, key: string): string {
-  return base32(sha256(new TextEncoder().encode("live-surfaces/1\n" + sceneId + "\n" + key))).slice(0, 26);
-}
-
 /** A fresh run key: 10 base32 characters from crypto.getRandomValues (each byte's low 5 bits, so uniform). */
 export function newKey(): string {
   const r = crypto.getRandomValues(new Uint8Array(LIVE.keyLength));
   let out = "";
   for (const byte of r) out += ALPHABET[byte & 31];
   return out;
-}
-
-/** The run name of the releases before scene links (runName), left for the page's join code until it goes. */
-export function sourceRunName(sceneId: string, run: unknown): string | null {
-  if (!run || typeof run !== "object") return null;
-  const r = run as { key?: unknown; name?: unknown };
-  if (typeof r.name === "string") return /^[a-z2-7]{26}$/.test(r.name) ? r.name : null;
-  return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? runName(sceneId, r.key) : null;
 }

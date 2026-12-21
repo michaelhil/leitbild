@@ -326,9 +326,9 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       if (Number.isSafeInteger(v)) expected = v as number;
       record = data;
     }
-    const { record: next, recorded } = roomCommand(current, catalog, { id: "scene.write", args: { record }, expectedVersion: expected }, viewersOf(id), contentCtx(id, new URL(req.url).origin));
+    const { record: next, recorded, result } = roomCommand(current, catalog, { id: "scene.write", args: { record }, expectedVersion: expected }, viewersOf(id), contentCtx(id, new URL(req.url).origin));
     if (recorded !== null) publish(store.save(o, next));
-    return json({ scene: id, version: next.told.version });
+    return json({ scene: id, version: next.told.version, changes: (result as { changes: unknown }).changes });
   }
   /** New scene and List by author. */
   async function scenes(req: Request, url: URL): Promise<Response> {

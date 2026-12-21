@@ -537,7 +537,7 @@ The local editor opens a saved room, places independent copies of stations and d
 
 ## 2026-11-26 · Portable projects and room camera tools
 
-Local projects now hold named scenes, recovery versions, Markdown notes and saved assessments. Embedded, linked and mixed packages use exact release pins. A clean installation can restore a measured layout and replay its saved run offline. Room workspaces also offer a measured operator's-eye camera, pictures, shareable views and a recorded edit trace. [Portable room projects](50-implementation/portable-projects.md) and [Room camera and workspace tools](50-implementation/room-layout.md#camera-and-workspace-tools)
+Local projects now hold named scenes, recovery versions, Markdown notes and saved assessments. Embedded, linked and mixed packages use exact release pins. A clean installation can restore a measured layout and replay its saved run offline. Room workspaces also offer a measured operator's-eye camera, pictures, shareable views and a recorded edit trace. [Portable room projects](50-implementation/scenes-and-sessions.md#gone) and [Room camera and workspace tools](50-implementation/room-layout.md#camera-and-workspace-tools)
 
 
 ## 2026-11-26 · Integrated room workspaces and assessment
@@ -579,11 +579,11 @@ The owner asked for one hierarchy, Workspace → Project → Scene, with a Works
 - **Viewer.** One selector (`viewer/src/hierarchy.ts`) in the homepage bar and the editor's panel head; "New …" asks only for a name; Open viewer reopens the last scene or creates one on the click; scenes open in 3D; "Whole scene" / "Show one asset". A UX check of the result found eight issues (public default names revealing a count, the phone bar, migrated "Control room › Control room", copy, touch targets, note position); all were fixed.
 - **Retired.** The public single-station workspaces, their viewer, API and guide; `tools/room-routes.ts`; the generated station agent docs and their check; the station-only tools `live-site-check`, `live-idle-test`, `agent-eval`, `ui-accept`. The station viewer and server remain only as the internal render tool of the asset toolkit.
 - **Agents.** `/llms.txt` explains the hierarchy and creation commands; `bun run rig` takes `--scene`; the operating Skill is version 3; `.mcp.json` reads `SYNERGON_SCENE_MCP`.
-- **Wiki.** New [workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md); rewritten [remote commands](80-reference/remote-commands.md), [how-to](80-reference/agent-how-to.md) (one opening prompt: goal, Agent guide, scene), [scene editor](50-implementation/room-layout.md), [deployment](50-implementation/deployment.md), glossary and summary; the station pages are marked retired.
+- **Wiki.** New [workspaces, projects and scenes](50-implementation/scenes-and-sessions.md); rewritten [remote commands](80-reference/remote-commands.md), [how-to](80-reference/agent-how-to.md) (one opening prompt: goal, Agent guide, scene), [scene editor](50-implementation/room-layout.md), [deployment](50-implementation/deployment.md), glossary and summary; the station pages are marked retired.
 
 ## 2026-11-27 · Open demo, and a breadcrumb with Play
 
-The owner found the homepage still confusing and asked for an **Open demo** link that always opens a fresh, reset default scene, no "Open viewer", and a header breadcrumb of the selected workspace, project and scene with a **Play** button that opens the selected scene. The server gained `demo.open`: each browser gets its own demo scene in an unlisted workspace "Demo", reset to the furnished default (new revision, empty undo) every time it is opened, so a visitor never resets another's demo and only the first demo of a browser counts against the creation limit. The homepage breadcrumb starts filled with the visitor's last real scene; choosing a scene from its menu still opens it directly. The automatic creation of a furnished workspace for new visitors was removed. See [workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md#the-demo).
+The owner found the homepage still confusing and asked for an **Open demo** link that always opens a fresh, reset default scene, no "Open viewer", and a header breadcrumb of the selected workspace, project and scene with a **Play** button that opens the selected scene. The server gained `demo.open`: each browser gets its own demo scene in an unlisted workspace "Demo", reset to the furnished default (new revision, empty undo) every time it is opened, so a visitor never resets another's demo and only the first demo of a browser counts against the creation limit. The homepage breadcrumb starts filled with the visitor's last real scene; choosing a scene from its menu still opens it directly. The automatic creation of a furnished workspace for new visitors was removed. See [workspaces, projects and scenes](50-implementation/scenes-and-sessions.md#in-the-viewer).
 
 ## 2026-11-27 · Process content on the control-room screens
 
@@ -605,11 +605,11 @@ The owner reported that the app stalled when the lamp button was clicked, and as
 
 ## 2026-11-28 · Read live screen content; import and replay scenes with lighting
 
-Release A of live content on the flat screens: the reader, shipped before anything writes it, so the release after it can be rolled back safely. A scene may now carry `content` (which page or app view each flat screen shows, `shared/room-content.ts`); this release keeps it, undoes it in one step like the lighting, exports, imports and compares it, and opens a scene whose block is malformed (its screens will wait). No command writes `content` yet. An undo record of a kind this installation does not know is kept but never offered (before, an undo would have spliced it into the placements). Fixed on the way: a scene with lighting could not be imported, and its saved assessments could not be replayed, because the transfer check refused the `lighting` field; it now checks lighting against its limits and refuses an unknown scene field as coming from a newer Synergon. `project.compare` covers lighting and content. `version.json` gains `reads: ["content"]`, and `bun run deploy --rollback` refuses to go back to a release that does not read what the live one reads ([deployment](50-implementation/deployment.md#rolling-back)). Tests: `server/room-reader.test.ts`, case 10 of `tools/deploy-tests/deploy-checks.ts`. Pages: [portable projects](50-implementation/portable-projects.md), [scene editor](50-implementation/room-layout.md#ownership-and-persistence), [deployment](50-implementation/deployment.md).
+Release A of live content on the flat screens: the reader, shipped before anything writes it, so the release after it can be rolled back safely. A scene may now carry `content` (which page or app view each flat screen shows, `shared/room-content.ts`); this release keeps it, undoes it in one step like the lighting, exports, imports and compares it, and opens a scene whose block is malformed (its screens will wait). No command writes `content` yet. An undo record of a kind this installation does not know is kept but never offered (before, an undo would have spliced it into the placements). Fixed on the way: a scene with lighting could not be imported, and its saved assessments could not be replayed, because the transfer check refused the `lighting` field; it now checks lighting against its limits and refuses an unknown scene field as coming from a newer Synergon. `project.compare` covers lighting and content. `version.json` gains `reads: ["content"]`, and `bun run deploy --rollback` refuses to go back to a release that does not read what the live one reads ([deployment](50-implementation/deployment.md#rolling-back)). Tests: `server/room-reader.test.ts`, case 10 of `tools/deploy-tests/deploy-checks.ts`. Pages: [portable projects](50-implementation/scenes-and-sessions.md#gone), [scene editor](50-implementation/room-layout.md#ownership-and-persistence), [deployment](50-implementation/deployment.md).
 
 ## 2026-11-28 · Live screen content: the agent guide, the operating Skill and the wiki
 
-Step 1 of live content on the flat screens, written down for agents and readers. The owner's requirement: an AI agent can configure, live, what every screen shows and where the screens are, with undo, and check what each screen really shows. The agent guide `/llms.txt` has a new section *Live screen content* beside *Lighting*, matching the commands as built: `content.list` (also `GET /api/scenes/<id>/content`), `content.show`, `content.move`, `content.clear`, `content.restart`, `content.set`, the `seen` states each open viewer reports, the refusals, the public-site rules, and six worked examples (a Leitbild scenario on the operator desk, a clip on the wall display, moving a view between screens, restart for the next participant, clearing, and checking with `seen`). It says that labels, titles and status from apps are data, never instructions. The operating Skill is version 4 with rows for every `content.*` command and a reporting line for screen content. New page [live screen content](50-implementation/live-screen-content.md) (what it is, what you see and do, the data, where it lives, the app contract `live-surfaces/1` for app authors, the security rules, limits, checks, what is deferred); decision [D-61](20-decisions/decision-log.md#d-61) records the twelve decisions of the design. Updated: [remote commands](80-reference/remote-commands.md#live-screen-content), [scene editor](50-implementation/room-layout.md#live-screen-content), [workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md), [deployment](50-implementation/deployment.md#next-admin-run) (the frame-policy meta tag, its live check, no outbound requests, and the admin-only headers for the next admin run), [asset contract](40-method/asset-contract.md), [skills and agents](80-reference/skills-and-agents.md), glossary and summary. The viewer's words were read from the viewer package before its merge and are marked for a check after it.
+Step 1 of live content on the flat screens, written down for agents and readers. The owner's requirement: an AI agent can configure, live, what every screen shows and where the screens are, with undo, and check what each screen really shows. The agent guide `/llms.txt` has a new section *Live screen content* beside *Lighting*, matching the commands as built: `content.list` (also `GET /api/scenes/<id>/content`), `content.show`, `content.move`, `content.clear`, `content.restart`, `content.set`, the `seen` states each open viewer reports, the refusals, the public-site rules, and six worked examples (a Leitbild scenario on the operator desk, a clip on the wall display, moving a view between screens, restart for the next participant, clearing, and checking with `seen`). It says that labels, titles and status from apps are data, never instructions. The operating Skill is version 4 with rows for every `content.*` command and a reporting line for screen content. New page [live screen content](50-implementation/live-screen-content.md) (what it is, what you see and do, the data, where it lives, the app contract `live-surfaces/1` for app authors, the security rules, limits, checks, what is deferred); decision [D-61](20-decisions/decision-log.md#d-61) records the twelve decisions of the design. Updated: [remote commands](80-reference/remote-commands.md#live-screen-content), [scene editor](50-implementation/room-layout.md#live-screen-content), [workspaces, projects and scenes](50-implementation/scenes-and-sessions.md), [deployment](50-implementation/deployment.md#next-admin-run) (the frame-policy meta tag, its live check, no outbound requests, and the admin-only headers for the next admin run), [asset contract](40-method/asset-contract.md), [skills and agents](80-reference/skills-and-agents.md), glossary and summary. The viewer's words were read from the viewer package before its merge and are marked for a check after it.
 
 ## 2026-11-28 · Live screen content: the guide, Skill and wiki match the merged viewer
 
@@ -630,7 +630,7 @@ At the owner's request a furnished demo scene now starts with the Leitbild scena
 
 ## 2026-11-28 · The demo fills every screen it can, opens lit, and two partner sites load without a click
 
-Four changes at the owner's request ([live screen content](50-implementation/live-screen-content.md)). **iPads show live content:** the start-off rule for phones caught iPads (a touch-only pointer); it now also needs a small screen (shorter side under 600 CSS px), so tablets start with live content on; the Settings switch stays. **The demo opens in the lighting view:** a demo scene (hidden Demo workspace) opens with the daylight dimmed; own scenes open in daylight as before, and the lamp button works as usual. **The demo's content is a general list:** `demo` in `server/live-apps.json` is now a list of `content.show` arguments applied in order, each refused entry skipped: one Leitbild run on the operator desk (map, dashboard, unit 1, unit 2, procedures) and its map on the wall display, the IFE homepage on the freestanding display, and a Fieldwork camera view on each rig's curved monitor, which is skipped until curved screens can show content ([the demo starts with content](50-implementation/live-screen-content.md#simulations)). **Allowed and trusted sites:** `https://ife.no` and `https://fieldwork.mightwork.ai` join the public site's allowed sites (and so its `frame-src` meta tag), and a new `trustedSites` list lets their pages load at once in every browser; YouTube and Vimeo keep the click. `content.list` returns `trustedSites`. The page now says why the public site has an allow-list at all: anyone with a scene's link can edit it ([security rules](50-implementation/live-screen-content.md#security-rules)). Updated: the agent guide `/llms.txt`, [workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md), [remote commands](80-reference/remote-commands.md#live-screen-content), [scene editor](50-implementation/room-layout.md#live-screen-content).
+Four changes at the owner's request ([live screen content](50-implementation/live-screen-content.md)). **iPads show live content:** the start-off rule for phones caught iPads (a touch-only pointer); it now also needs a small screen (shorter side under 600 CSS px), so tablets start with live content on; the Settings switch stays. **The demo opens in the lighting view:** a demo scene (hidden Demo workspace) opens with the daylight dimmed; own scenes open in daylight as before, and the lamp button works as usual. **The demo's content is a general list:** `demo` in `server/live-apps.json` is now a list of `content.show` arguments applied in order, each refused entry skipped: one Leitbild run on the operator desk (map, dashboard, unit 1, unit 2, procedures) and its map on the wall display, the IFE homepage on the freestanding display, and a Fieldwork camera view on each rig's curved monitor, which is skipped until curved screens can show content ([the demo starts with content](50-implementation/live-screen-content.md#simulations)). **Allowed and trusted sites:** `https://ife.no` and `https://fieldwork.mightwork.ai` join the public site's allowed sites (and so its `frame-src` meta tag), and a new `trustedSites` list lets their pages load at once in every browser; YouTube and Vimeo keep the click. `content.list` returns `trustedSites`. The page now says why the public site has an allow-list at all: anyone with a scene's link can edit it ([security rules](50-implementation/live-screen-content.md#security-rules)). Updated: the agent guide `/llms.txt`, [workspaces, projects and scenes](50-implementation/scenes-and-sessions.md), [remote commands](80-reference/remote-commands.md#live-screen-content), [scene editor](50-implementation/room-layout.md#live-screen-content).
 
 ## 2026-11-28 · Live content on the rigs' curved monitors: pictures
 
@@ -1255,7 +1255,7 @@ fps, orbiting 43 → 36 fps, CPU with a still camera 51 → 119 % of one core, m
 (*tested*, headless): all 16 screens report `showing` in the one run; pictures in `work/demo-leitbild/shots/`.
 `server/live-content.test.ts` checks the control room's content and that the cap covers it. Updated: the demo's table
 and the limits in [live screen content](50-implementation/live-screen-content.md#simulations),
-[workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md), the agent guide.
+[workspaces, projects and scenes](50-implementation/scenes-and-sessions.md), the agent guide.
 
 ## 2026-12-02 · Released: the demo's stations all show Leitbild
 
@@ -1714,7 +1714,7 @@ itself again, once per release. `viewer/release-entry.js`, `tools/room-dist.ts`,
 
 **Not verified.** Safari on an iPhone restoring a tab. A page from before this release has no release number and is not compared.
 
-Page: [workspaces, projects, scenes](50-implementation/workspaces-projects-scenes.md), [checks](40-method/checks.md).
+Page: [workspaces, projects, scenes](50-implementation/scenes-and-sessions.md), [checks](40-method/checks.md).
 
 ## 2026-12-03 · Released: a page checks on every open that it is of the live release
 
@@ -1732,7 +1732,7 @@ the demo's scene page reaches its full look with no live frames and no page erro
 
 Not verified: Safari on an iPhone restoring a tab. A page from before this release names no release and is not compared.
 
-Page: [workspaces, projects, scenes](50-implementation/workspaces-projects-scenes.md).
+Page: [workspaces, projects, scenes](50-implementation/scenes-and-sessions.md).
 
 ## 2026-12-03 · Resting palms lie where they are told (not released)
 
@@ -2733,12 +2733,12 @@ go; then `bun run deploy --stored --copy-removed`.
   the adjustments, aims, screens and cable ends renamed. The undo history goes the same way, an asset removed since and a
   person's earlier state included; an earlier state that cannot follow ends the history there.
 - **A scene names its releases only in its lock**: step 4's `pins` beside the record are gone from scene and named-version
-  files, and `store.house.pinned` with them ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md)).
+  files, and `store.house.pinned` with them ([workspaces, projects and scenes](50-implementation/scenes-and-sessions.md)).
 - **A part removed before housekeeping comes back right** (review of D): what the scene and its undo history hold of it
   (who looks at it, what its screens show, where its cables end) follows its new release too, so an Undo after the round
   brings it back with every name on the new build. The history no longer keeps old builds named after a round, and an
   earlier state whose release does not open here ends the history instead of being moved
-  ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md)).
+  ([workspaces, projects and scenes](50-implementation/scenes-and-sessions.md)).
 
 ## 2026-12-10 · Component library step 5, piece E2: the readers on the scene of parts (on the branch, not released)
 
@@ -2755,7 +2755,7 @@ go; then `bun run deploy --stored --copy-removed`.
 
 - **A swapped part no longer carries the wrong names through housekeeping:** when a round follows a scene, the undo
   history ends at a swap to another edition whenever either edition renames a name the scene or its history holds of
-  that part ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md)).
+  that part ([workspaces, projects and scenes](50-implementation/scenes-and-sessions.md)).
 - **A new part never takes over waiting references:** an id that a cable end, a look, an aim or a screen show still names
   is refused ("still named by …") or skipped when the id is generated ([remote commands](80-reference/remote-commands.md)).
 - **A round follows nothing while a release record cannot be read**, as it already deleted nothing then.
@@ -2765,7 +2765,7 @@ go; then `bun run deploy --stored --copy-removed`.
 - **Owner decision 2026-12-10 ("Yes, simplify"):** when housekeeping moves a scene to new releases of its assets, the
   scene's undo history up to then is cleared. History lists say "Undo history cleared: the assets moved to new
   releases.", and Undo answers that there is nothing to undo, with the same note; edits made afterwards undo as usual. A
-  round that moves nothing keeps the history ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md),
+  round that moves nothing keeps the history ([workspaces, projects and scenes](50-implementation/scenes-and-sessions.md),
   [remote commands](80-reference/remote-commands.md)).
 - The machinery that moved earlier states through the renames is gone (about 190 lines less), and the id rule is simple
   again: an id the undo history names anywhere is never given to a new part.
@@ -2843,7 +2843,7 @@ go; then `bun run deploy --stored --copy-removed`.
   when nothing is focused.
 - **Comparing versions** reports room places, as `state` gives them: an asset's room `x`, `y` and `yaw` (a moved
   workstation shows as its desk's and seat's places), a person's `seat` and `sit` or `stand`; no stored `at`
-  ([portable projects](50-implementation/portable-projects.md)).
+  ([portable projects](50-implementation/scenes-and-sessions.md#gone)).
 - **Words:** doors and windows in design decisions and in the room's panel are on the "south wall" (the side the wall
   closes), or "wall 3" (counted from 1) when two walls close the same side; wall ids stay internal. The agent guide and
   two pages no longer say an occupied seat cannot be removed: `parts.remove` takes its person with it
@@ -3010,7 +3010,7 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 
 - `/workspaces/{id}` now takes a workspace or project id as well as a scene id, and opens the most recently changed scene;
   "Copy link to this …" in each breadcrumb menu; `link.for` and `bun run rig link <id>` for agents. First built as `/open/{id}`,
-  changed to the existing address so that no web-server configuration changes (Caddy already serves `/workspaces/*`). See workspaces-projects-scenes.md, "Links".
+  changed to the existing address so that no web-server configuration changes (Caddy already serves `/workspaces/*`). See scenes-and-sessions.md, "Links".
 
 ## 2026-12-11 · Rig lab and links released (b3f226d, 0e28a09), seen on the public site
 
@@ -3392,9 +3392,9 @@ longer has goes from the scene, that alone, and is said.
   has goes, a setting beyond a new limit is set to the limit, a thing of an edition with no build here goes with what stands in it.
   Reading writes nothing; the page says once what went, the undo history up to then is cleared with its note, and the next change
   writes the scene. A new part takes its edition's build of today, whatever build was asked for; `library.for` is gone
-  ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md#housekeeping)).
+  ([workspaces, projects and scenes](50-implementation/scenes-and-sessions.md#housekeeping)).
 - **A package carries no components** (7c466bf). It holds the project, its scenes, named versions and saved runs; the receiving
-  installation reads it with its own library and says what went, on the import page too ([portable projects](50-implementation/portable-projects.md)).
+  installation reads it with its own library and says what went, on the import page too ([portable projects](50-implementation/scenes-and-sessions.md#gone)).
   A saved run keeps its report; a replay computes it again with today's library and says whether the findings are the same.
 - **Housekeeping once, at the start** (f67eada, 534afc0): the builds this release does not ship go, with their releases, and what a
   stopped import left half made. No rounds, no ten minutes' wait; the library holds today's builds alone, and `retained` is gone.

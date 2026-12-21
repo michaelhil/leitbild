@@ -73,13 +73,13 @@ describe("New scene", () => {
 });
 
 describe("Read and Send", () => {
-  test("a read followed by an unchanged send keeps the version; an edited send is one higher", async () => {
+  test("a read followed by an unchanged send keeps the version and changes nothing; an edited send is one higher and says what changed", async () => {
     const s = site(), { scene, editToken } = await s.sent();
     const read = (await s.call("GET", "/api/scenes/" + scene)).body;
     expect(read.told.version).toBe(1);
-    expect((await s.put(scene, editToken, read)).body).toEqual({ scene, version: 1 });
-    const edited = structuredClone(read); edited.arranged.about = "A room to try the contract";
-    expect((await s.put(scene, editToken, edited)).body).toEqual({ scene, version: 2 });
+    expect((await s.put(scene, editToken, read)).body).toEqual({ scene, version: 1, changes: { came: [], gone: [], other: [] } });
+    const edited = structuredClone(read); edited.arranged.about = "A room to try the contract"; edited.told.notes = { author: "A. Tester" };
+    expect((await s.put(scene, editToken, edited)).body).toEqual({ scene, version: 2, changes: { came: ["told.notes"], gone: [], other: ["about"] } });
     expect((await s.call("GET", "/api/scenes/" + scene)).body.arranged.about).toBe("A room to try the contract");
   });
   test("a read is the record exactly as stored, with no-store, and never the token", async () => {
@@ -217,11 +217,11 @@ describe("Send a session to the scene", () => {
   test("the session's record becomes the scene's next version, with the scene's own id and from; unchanged keeps it", async () => {
     const s = site(), { scene, editToken } = await s.sent(), r = (await s.call("POST", "/api/scenes/" + scene + "/sessions", {})).body.session;
     await s.call("POST", "/api/scenes/" + r + "/command", { id: "parts.add", args: { release: "desk", part: "d1", x: 2, y: 2 } });
-    expect((await s.put(scene, editToken, { session: r })).body).toEqual({ scene, version: 2 });
+    expect((await s.put(scene, editToken, { session: r })).body).toEqual({ scene, version: 2, changes: { came: ["d1"], gone: [], other: [] } });
     const read = (await s.call("GET", "/api/scenes/" + scene)).body;
     expect(read.arranged.id).toBe(scene); expect(read.arranged.from).toBeUndefined(); expect(read.arranged.parts.d1.is).toBe("desk");
     const again = (await s.call("POST", "/api/scenes/" + scene + "/sessions", {})).body.session;
-    expect((await s.put(scene, editToken, { session: again })).body).toEqual({ scene, version: 2 });
+    expect((await s.put(scene, editToken, { session: again })).body).toEqual({ scene, version: 2, changes: { came: [], gone: [], other: [] } });
   });
   test("404 session_not_found for no session of S; 409 version when the scene moved past it; 403 without the token", async () => {
     const s = site(), a = await s.sent(), b = await s.sent(), r = (await s.call("POST", "/api/scenes/" + a.scene + "/sessions", {})).body.session;

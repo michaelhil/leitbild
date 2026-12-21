@@ -40,7 +40,7 @@
   const shown = $derived(scene === null ? definitions : besideScene === null ? [] : definitionsForScene(definitions, besideScene))
   const blank = $derived(shown.find(definition => definition.ref.id === blankDefinitionId))
   const demos = $derived(shown.filter(definition => definition.ref.id !== blankDefinitionId))
-  const worldDemoHref = (definition: ModuleDefinitionDescriptor): string => `/workspaces?${new URLSearchParams({ demos: `world:${definition.ref.id}` })}`
+  const worldDemoHref = (definition: ModuleDefinitionDescriptor): string => `/?${new URLSearchParams({ demos: `world:${definition.ref.id}` })}`
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
   // Beside a scene whose values carry a simulation time, a new plan's window starts there; otherwise tomorrow at 07:00.
   const sceneWindow = $derived(offer.state === 'read' && offer.simulationAt !== null ? windowBesideScene(offer.simulationAt) : null)

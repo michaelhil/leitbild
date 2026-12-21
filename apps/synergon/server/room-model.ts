@@ -12,6 +12,7 @@ import { answers } from "./scene-answers.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { faults, SCENE, type Scene } from "@shared/components/scene";
 import { writtenFaults } from "@shared/components/written";
+import { changed } from "@shared/components/changed";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
@@ -1977,10 +1978,8 @@ export function wholeFaults(record: RoomRecord, sent: unknown, catalog: RoomCata
   const out: { text: string; code?: string }[] = [], add = (code: string, text: string) => void out.push({ text, code });
   for (const f of writtenFaults(sent, answers(catalog))) if (!WAITING.has(f.code)) add(f.code, f.text);
   if (!plainObject(sent) || !plainObject(sent.arranged) || !plainObject(sent.told)) return out;
-  const { arranged, told } = sent as unknown as Written, notes = (told as { notes?: unknown }).notes;
+  const { arranged, told } = sent as unknown as Written;
   for (const k of Object.keys(told)) if (!TOLD_WORDS.includes(k)) add("unknown-key", "told: \"" + k + "\" is not a word here; the words are " + TOLD_WORDS.join(", "));
-  if (notes !== undefined && !plainObject(notes)) add("bad-notes", "told.notes: is a table of texts");
-  if (plainObject(notes)) for (const [k, v] of Object.entries(notes)) if (typeof v !== "string") add("bad-notes", "told.notes." + k + ": is a text");
   if (arranged.id !== record.arranged.id) add("bad-id", "arranged.id: is " + JSON.stringify(record.arranged.id) + ", the scene's own id");
   if (!isDeepStrictEqual(arranged.from, record.arranged.from)) add("bad-from", "arranged.from: is as it was read (" + JSON.stringify(record.arranged.from ?? null) + "); only the site writes it");
   if (out.length) return out;
@@ -2007,7 +2006,8 @@ function otherSite(arranged: unknown, catalog: RoomCatalog, ctx: ContentCtx): Ro
     "POST " + site + "/api/scenes {} gives a scene there.", undefined, { site });
 }
 /** scene.write: the whole record, refused with every fault at once, stored as one undoable edit at the next version; the
- *  same version when it changes nothing. `expectedVersion` is the version it was read at. */
+ *  same version when it changes nothing. It answers what changed (packages/components changed.ts). `expectedVersion` is
+ *  the version it was read at. */
 function sceneWrite(record: RoomRecord, catalog: RoomCatalog, wire: RoomWire, ctx: ContentCtx,
   reply: (result: unknown, next?: RoomRecord) => { record: RoomRecord; result: unknown; recorded: number | null; live: boolean }) {
   const now = record.told.version, sent = (wire.args as { record?: unknown }).record;
@@ -2017,10 +2017,10 @@ function sceneWrite(record: RoomRecord, catalog: RoomCatalog, wire: RoomWire, ct
   const found = wholeFaults(record, sent, catalog, ctx);
   if (found.length) throw new RoomError("faults", "The scene is not stored: " + found.length + (found.length === 1 ? " fault" : " faults") + " (error.details.faults lists them): " + found[0]!.text, "Change the file so that none is left, and send it again.", undefined, { faults: found });
   const { arranged, told } = sent as unknown as Written, was: Written = { arranged: record.arranged, told: record.told };
-  if (isDeepStrictEqual({ arranged, told: { ...told, version: now } }, was)) return reply({ scene: record.arranged.id, version: now });
-  const version = now + 1, next: Written = { arranged, told: { ...told, version } };
+  if (isDeepStrictEqual({ arranged, told: { ...told, version: now } }, was)) return reply({ scene: record.arranged.id, version: now, changes: { came: [], gone: [], other: [] } });
+  const version = now + 1, next: Written = { arranged, told: { ...told, version } }, changes = changed(was, next);
   // the first send of a new scene has nothing before it to go back to
-  if (!Object.keys(record.arranged.parts).length && record.arranged.label === "" && now === 0) return reply({ scene: arranged.id, version }, recordOf(next, [], version));
+  if (!Object.keys(record.arranged.parts).length && record.arranged.label === "" && now === 0) return reply({ scene: arranged.id, version, changes }, recordOf(next, [], version));
   const change: Change = { command: "scene.write", version, key: "scene", back: wayBack(next, record) };
-  return reply({ scene: arranged.id, version }, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
+  return reply({ scene: arranged.id, version, changes }, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
 }

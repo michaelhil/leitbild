@@ -73,7 +73,7 @@ const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, wo
       await route.fulfill({ response: await route.fetch({ url: new URL(source.pathname + source.search, mapOrigin).href }) })
     })
   }
-  await page.goto(`/workspaces?demos=world%3A${demo}`)
+  await page.goto(`/?demos=world%3A${demo}`)
   const carousel = page.getByRole('dialog')
   await expect(carousel.getByRole('heading', { name: 'Nuclear maintenance and outage planning' })).toBeVisible()
   const [created] = await Promise.all([

@@ -1414,7 +1414,10 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       if (src.kind !== 'app') continue;
       const app = apps.find(a => a.id === src.app);
       const keys = () => Object.entries(sceneContent().shows).flatMap(([i, screens]) => Object.entries(screens).filter(([, v]) => v.source === id).map(([k]) => screenKey(i, k)));
+      // the app's session the screens show, for another room to join by its id
+      const session = l.sources.find(x => x.id === id)?.session;
       body.append(h('div', 'rm-sim-run', h('strong', null, (app?.label ?? src.app) + ' · ' + src.label),
+        ...(session ? [h('div', 'rm-sim-session', 'Session ' + session)] : []),
         statusLine(keys),
         h('div', 'rm-live-actions', action('Restart', () => restart(id), undefined, 'rm-text-action'),
           action('Stop', () => stopSimulation(src.app, src.label), undefined, 'rm-text-action'))));

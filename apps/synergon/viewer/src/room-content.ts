@@ -16,8 +16,6 @@ export interface ContentListScreen {
 export interface ContentListSource { id: string; kind: "app" | "page"; app?: string; item?: string; label: string; run?: string; session?: string | null; url?: string; screens: number }
 export interface ContentListResult {
   version: number; mode: "public" | "local"; viewers: number; apps: LiveApp[]; publicSites: string[];
-  /** never sent any more (every scene takes edits with its token, a session without); room-app.ts still reads it, until synergon-viewer removes it */
-  editable?: boolean;
   /** public sites whose pages load at once, without the click (absent from an older server) */
   trustedSites?: string[];
   sources: ContentListSource[]; screens: ContentListScreen[];

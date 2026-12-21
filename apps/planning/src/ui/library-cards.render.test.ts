@@ -35,7 +35,7 @@ describe('the library cards', () => {
     for (const definition of guided) {
       const card = cardOf(cards, definition)
       expect(buttons(card)).toEqual([])
-      expect(links(card)).toEqual([{ href: `/workspaces?demos=world%3A${definition.ref.id}`, text: 'Open World demo' }])
+      expect(links(card)).toEqual([{ href: `/?demos=world%3A${definition.ref.id}`, text: 'Open World demo' }])
     }
   })
 

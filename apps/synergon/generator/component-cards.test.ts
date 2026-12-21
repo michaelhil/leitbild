@@ -62,7 +62,7 @@ test("a type of the plant simulation shows what it falls back on and what a plan
 });
 
 test("a component that runs in another app's plant links to it there", () => {
-  const runs = cards.flatMap((c) => c.runs ?? []); expect(runs.length).toBeGreaterThan(0); for (const r of runs) expect(r.href).toMatch(/^https:\/\/[a-z.]+\/workspaces\?demos=world%3A[a-z-]+$/);
+  const runs = cards.flatMap((c) => c.runs ?? []); expect(runs.length).toBeGreaterThan(0); for (const r of runs) expect(r.href).toMatch(/^https:\/\/[a-z.]+\/\?demos=world%3A[a-z-]+$/);
 });
 
 test("a card's model is in the catalogue, and its parts are nodes of it", () => {

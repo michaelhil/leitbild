@@ -22,7 +22,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 - **The edit link.** `/?scene=S#edit=T` opens the scene itself. The page takes the token out of the address bar and keeps it in the tab (`sessionStorage`), so a reload keeps editing; every write sends it as `Edit-Token`. A refusal (403 `edit_token`) says that the change was not kept and offers the scene link for a session of one's own. The server never receives the fragment.
 - **My scenes** replaces the Workspace › Project › Scene menus: the scenes this browser opened, each a link to the session it last showed (at most 12). In the editor its trigger reads the name and version (and "editing" at the edit link), and the menu copies the scene link.
 - **Open demo** is the scene link of the example. Each click gives a fresh session, so the example never changes; it opens in the lighting view.
-- **Simulation › Join** takes the id of a Leitbild session (`scene-` and a uuid) and shows it on the screens ([live screen content](live-screen-content.md#simulations)).
+- **Simulation › Join** takes the id of a Leitbild session (`scene-` and a uuid) and shows it on the screens ([live screen content](live-screen-content.md#simulations)). Each simulation that runs shows its own session's id, for another room to join.
 
 ## The requests (summary)
 
@@ -31,8 +31,8 @@ tags: [implementation, server, viewer, scenes, sessions]
 | `POST /api/scenes {}` | 201 `{scene, editToken, view, edit}`; only the token is stored until the first send |
 | `POST /api/scenes {"from": S}` | 201, the other scene's record at version 0, `arranged.from = {scene, version}` |
 | `GET /api/scenes/<S>` | the record as stored, never the token; `Access-Control-Allow-Origin: *` |
-| `PUT /api/scenes/<S>` with `Edit-Token` | the command `scene.write`: every check at once; 200 `{scene, version}` (`changes` comes when the integrator wires it), 409 `version`, 422 `faults` (`error.details.faults`), 422 `other_site` (`error.details.site` = `https://leitbild.app`, from `server/live-apps.json`) |
-| `PUT /api/scenes/<S> {"session": R}` | the session's record becomes the scene's next version |
+| `PUT /api/scenes/<S>` with `Edit-Token` | the command `scene.write`: every check at once; 200 `{scene, version, changes}`, `changes` = `{came, gone, other}`, each a list of paths (`packages/components` `changed.ts`; empty when nothing changed), 409 `version`, 422 `faults` (`error.details.faults`), 422 `other_site` (`error.details.site` = `https://leitbild.app`, from `server/live-apps.json`) |
+| `PUT /api/scenes/<S> {"session": R}` | the session's record becomes the scene's next version; the same answer |
 | `POST /api/scenes/<S>/sessions {version?, paused?, session?}` | 201 `{scene, session, from, door, view}`; a named session that exists is joined (200). `paused` changes nothing: nothing plays in a room |
 | `GET /api/scenes/<S>/sessions/<R>`, `/versions`, `/versions/<n>`, `GET /api/scenes?author=` | read a session, list and read versions, list scenes by `told.notes.author` |
 

@@ -54,9 +54,8 @@ export interface LiveApps {
 export interface LayoutShow { part: string; screen: string; app: string; item?: string; view: string }
 export interface LiveApp  { id: string; label: string; origin: string; items: LiveItem[] }
 /** An item is a scene of the app, by its id, with the views a screen may show of it. `page` is the template of a view's
- *  address: `{session}`, `{scene}` (the item's id) and `{view}` are filled in. `runs` is given by no app any more; it stays
- *  while the page's join picker reads it. */
-export interface LiveItem { id: string; label: string; page: string; runs?: string; views: { id: string; label: string }[] }
+ *  address: `{session}`, `{scene}` (the item's id) and `{view}` are filled in. */
+export interface LiveItem { id: string; label: string; page: string; views: { id: string; label: string }[] }
 
 export type SeenState = "starting" | "showing" | "waiting" | "ended" | "refused" | "not_answering"
   | "awaiting_click" | "not_allowed" | "off";
