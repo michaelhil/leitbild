@@ -110,6 +110,7 @@ test('production artifact excludes development-only files', () => {
   expect(isProductionSourcePath('world', 'tests/api.test.ts')).toBe(false)
   expect(isProductionSourcePath('host', 'deploy/backup/backup-production.sh')).toBe(false)
   expect(isProductionSourcePath('host', 'deploy/Caddyfile')).toBe(true)
+  expect(isProductionSourcePath('host', 'manual/llms.txt')).toBe(true)
   expect(isProductionSourcePath('host', 'deploy/leitbild-planning.service')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/index.ts')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/ui/dist/index.html')).toBe(true)

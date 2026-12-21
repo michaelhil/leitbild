@@ -14,7 +14,7 @@ const unitCommand = async (page: Page, command: string, click: () => Promise<voi
   return response.request().postDataJSON()
 }
 
-// Each smoke test owns and removes the Workspace it created.
+// Each smoke test plays a fresh session of the dispatch demo, started by its scene link; a session lapses by itself.
 const withDispatchDemo = async (page: Page, play: (world: FrameLocator, panel: Locator) => Promise<void>): Promise<void> => {
   const mapOrigin = process.env.LEITBILD_E2E_MAP_ORIGIN
   if (mapOrigin) {
@@ -23,28 +23,20 @@ const withDispatchDemo = async (page: Page, play: (world: FrameLocator, panel: L
       await route.fulfill({ response: await route.fetch({ url: new URL(source.pathname + source.search, mapOrigin).href }) })
     })
   }
-  await page.goto('/workspaces')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Stop automatic slide show' }).click()
   await page.getByRole('tab', { name: /Dispatch by touch/ }).click()
   await page.getByRole('link', { name: 'Try the dispatch demo' }).click()
-
-  const [created] = await Promise.all([
+  await Promise.all([
     page.waitForResponse(response => response.status() === 201
       && response.request().method() === 'POST'
-      && new URL(response.url()).pathname === '/api/workspaces'),
-    page.getByRole('dialog').getByRole('button', { name: 'Start demo' }).click(),
+      && /^\/api\/scenes\/[^/]+\/sessions$/.test(new URL(response.url()).pathname)),
+    page.getByRole('dialog').getByRole('link', { name: 'Start demo' }).click(),
   ])
-  const { workspace } = await created.json() as { workspace: { id: string } }
-  try {
-    const world = page.frameLocator('iframe[title="World simulations"]')
-    const panel = world.getByRole('region', { name: 'Dispatch' })
-    await expect(panel).toBeVisible({ timeout: 90_000 })
-    await play(world, panel)
-  } finally {
-    if (!page.isClosed()) await page.goto('about:blank')
-    const response = await page.request.delete(`/api/workspaces/${encodeURIComponent(workspace.id)}`)
-    expect(response.ok()).toBe(true)
-  }
+  const world = page.frameLocator('iframe[title="World simulations"]')
+  const panel = world.getByRole('region', { name: 'Dispatch' })
+  await expect(panel).toBeVisible({ timeout: 90_000 })
+  await play(world, panel)
 }
 
 test('the dispatch demo sends a suggested unit from its call card', async ({ page }) => {

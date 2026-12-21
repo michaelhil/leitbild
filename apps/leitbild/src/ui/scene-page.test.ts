@@ -16,6 +16,7 @@ const world = (scenes: Record<string, { version: number; label?: string } | 'not
     calls.push({ method, path: input, body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined, headers })
     if (input.startsWith(OTHER_SITE)) {
       const id = decodeURIComponent(input.slice(`${OTHER_SITE}/api/scenes/`.length))
+      if (id.startsWith('unsent-')) return error(404, 'not_sent', `Nothing has been sent to scene ${id} yet`)
       return other.includes(id) ? Response.json({ arranged: { id }, told: { version: 1 } }) : error(404, 'scene_not_found', `No scene ${id}`)
     }
     const [, scene, , session] = input.match(/^\/api\/scenes\/([^/]+)(\/sessions(?:\/([^/]+))?)?$/)!.map(part => part === undefined ? part : decodeURIComponent(part))
@@ -132,6 +133,9 @@ describe('the scene page', () => {
     expect(site.calls.map(call => `${call.method} ${call.path}`)).toEqual(['POST /api/scenes/room-7/sessions', `GET ${OTHER_SITE}/api/scenes/room-7`])
     expect(await openScene(address('?scene=nowhere&session=scene-1'), { fetch: site.fetch, query: '?scene=nowhere', hash: '' }))
       .toEqual({ kind: 'refused', text: NO_SUCH_SCENE_TEXT })
+    // A scene the other site holds but has not been sent yet is still that site's.
+    expect(await openScene(address('?scene=unsent-1'), { fetch: site.fetch, query: '?scene=unsent-1', hash: '#edit=t' }))
+      .toEqual({ kind: 'elsewhere', href: `${OTHER_SITE}/?scene=unsent-1#edit=t` })
   })
 
   test('a scene not sent yet says so in one sentence, and any other refusal in its own words', async () => {

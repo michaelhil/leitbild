@@ -92,6 +92,17 @@ export const startNamedSession = async (scene: string, session: SceneId): Promis
   await readJsonResponse(response, 'The screen\'s session could not be started')
 }
 
+/** The scene a session was made from: its stored arrangement's id, read without loading the session. */
+export const sceneOfSession = async (session: SceneId): Promise<string> => {
+  const response = await fetch(workspaceApiPath(`/scenes/${encodeURIComponent(session)}/arrangement`), { cache: 'no-store' })
+  const body = await readJsonResponse<{ readonly scene: { readonly arranged: { readonly id: string } } }>(response, 'The session could not be read')
+  return body.scene.arranged.id
+}
+
+/** A session's link on the Host's scene page, with the page's other words (focus, surface). */
+export const sessionLink = (scene: string, session: SceneId, words: Readonly<Record<string, string>>): string =>
+  `/?${new URLSearchParams({ scene, session, ...words })}`
+
 export const syncSceneSnapshot = async (
   sceneId: SceneId,
 ): Promise<SceneResponse> => {

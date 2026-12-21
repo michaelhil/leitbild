@@ -24,7 +24,7 @@ export const NAME_TEXT = {
   empty: 'Enter a name.',
   tooLong: `Use ${NAME_MAX} characters or fewer.`,
   invalidCharacters: 'This name has characters that can’t be used. Try another name.',
-  taken: (name: string): string => `“${isolate(name)}” is already taken in this Workspace. Try another name.`,
+  taken: (name: string): string => `“${isolate(name)}” is already taken. Try another name.`,
   rateLimited: 'Too many name changes. Try again in a minute.',
   reconnecting: 'Can’t save while reconnecting. Try again in a moment.',
   failed: 'Couldn’t save your name. Try again.',

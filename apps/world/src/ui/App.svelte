@@ -14,11 +14,6 @@
     try {
       const route = parseControlSurfaceRoute(location.pathname)
       configureActiveWorkspace(route.workspaceId)
-      if (route.mode === 'workspace-home') {
-        const module = await import('./routes/WorldHomeRoute.svelte')
-        Route = module.default
-        return
-      }
       const module = await import('./routes/ControlSurfaceRoute.svelte')
       Route = module.default
     } catch (err) {

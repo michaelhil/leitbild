@@ -145,7 +145,9 @@ export const openScene = async (address: SceneAddress, ports: {
   if (opened === null) {
     const started = await read(await ports.fetch(`${path(address.scene)}/sessions`, json({})))
     if (started.refusal?.code === 'scene_not_found') {
-      const there = await ports.fetch(`${other}${path(address.scene)}`).then(response => response.ok, () => false)
+      // The other site holds the scene when it reads it, or when nothing has been sent to it there yet.
+      const there = await ports.fetch(`${other}${path(address.scene)}`).then(async response =>
+        response.ok || (response.status === 404 && (await read(response)).refusal?.code === 'not_sent'), () => false)
       return there ? { kind: 'elsewhere', href: `${other}/${ports.query}${ports.hash}` } : { kind: 'refused', text: NO_SUCH_SCENE_TEXT }
     }
     if (started.refusal?.code === 'not_sent') return { kind: 'refused', text: NOT_SENT_TEXT }

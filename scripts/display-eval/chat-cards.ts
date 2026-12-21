@@ -1,6 +1,6 @@
 /** Chat answers' display cards as a person reads them (plan v5 §5.5 "Chat card at 480 px: values visible, toggle
  * ≤ 32 px"; §5.4 T7 "every cited key resolves"; W7.1). Reads the answers a probe run recorded (probe.ts rows and its
- * seed.json: the Workspace and each answer's room), opens each room (/workspaces/<ws>?agents=<room>) at 480 px wide, and judges:
+ * seed.json: the Workspace and each answer's room), opens each room beside its session, on its scene page, at 480 px wide, and judges:
  *   card-480   each frozen card ([data-live-card]): its shown lines' labels and values whole inside the card, none cut;
  *              the Inline toggle ([data-inline]) at most 32 × 32 px
  *   T7         each key the answer cites ([data-cites]) is a button that opens its card at its line: the line

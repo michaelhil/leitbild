@@ -45,6 +45,8 @@
     syncSceneSnapshot as syncSceneSnapshotClient,
     worldApiErrorCode,
     startNamedSession,
+    sceneOfSession,
+    sessionLink,
   } from '../scene-client.ts'
   import { readExternalScreen } from '../external-screen/screen-address.ts'
   import { createScreenGreeting, onUnusedEscape, screenParentOrigin, type ScreenGreeting } from '../external-screen/greeting.ts'
@@ -2125,14 +2127,15 @@
       }
     }
     if (window.self === window.top) {
-      const search = new URLSearchParams({ world: route.sceneId })
-      if (routeFocus !== null) search.set('focus', routeFocus)
-      if (externalScreen === null || screenView !== null) for (const [name, value] of Object.entries(surfaceRouteQuery(surfaceRoute))) search.set(name, value)
-      const target = `/workspaces/${encodeURIComponent(route.workspaceId)}?${search}`
-      // An external screen opened on its own starts its session first, so the Host's page opens a scene that exists.
-      if (screenView === null) window.location.replace(target)
-      else void startNamedSession(screenView.scene, route.sceneId).then(
-        () => window.location.replace(target),
+      // Opened on its own, a session shows on its scene page, the session link /?scene=<S>&session=<R> (contract
+      // world/scenes-and-sessions.md, "The addresses"). An external screen starts its session first, so the page joins one that exists.
+      const session = route.sceneId
+      const words: Record<string, string> = routeFocus === null ? {} : { focus: routeFocus }
+      if (externalScreen === null || screenView !== null) Object.assign(words, surfaceRouteQuery(surfaceRoute))
+      const view = screenView
+      const scene = view === null ? sceneOfSession(session) : startNamedSession(view.scene, session).then(() => view.scene)
+      void scene.then(
+        id => window.location.replace(sessionLink(id, session, words)),
         (err: unknown) => failStep('route', err),
       )
       return () => {

@@ -141,7 +141,7 @@ describe('media (a11y should-fix 9)', () => {
     const folder = join(import.meta.dir, 'assets', 'guide')
     for (const shot of GUIDE_SHOT_IDS) for (const width of GUIDE_SHOT_WIDTHS) expect(existsSync(join(folder, `${shot}-${width}.webp`)), `${shot}-${width}`).toBe(true)
     const diagrams = cards.flatMap(card => card.media?.kind === 'diagram' ? [card.media.diagram] : [])
-    expect(diagrams.sort()).toEqual(['discovery', 'workspaces'])
+    expect(diagrams.sort()).toEqual(['discovery', 'sessions'])
     for (const diagram of diagrams) expect(existsSync(join(folder, `${diagram}.svg`)), diagram).toBe(true)
   })
 })

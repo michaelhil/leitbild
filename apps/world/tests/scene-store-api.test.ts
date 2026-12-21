@@ -5,7 +5,7 @@
 // (core/api/scene-store-api.ts).
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { RESERVED_WORKSPACE } from '@leitbild/contracts'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
@@ -15,7 +15,9 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createSceneStore } from '../src/core/scenes/scene-store.ts'
+import { scenePaths } from '../src/core/scenes/stored.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
+import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import type { SceneId } from '../src/core/model/index.ts'
@@ -83,6 +85,7 @@ describe('a new scene', () => {
     expect(editToken).toMatch(UUID)
     expect(await call('GET', `/api/scenes/${scene}`)).toMatchObject({ status: 404, body: { error: { code: 'not_sent', message: `Nothing has been sent to scene ${scene} yet` } } })
     expect(await call('POST', `/api/scenes/${scene}/sessions`, {})).toMatchObject({ status: 409, body: { error: { code: 'not_sent' } } })
+    expect(await call('POST', `/api/scenes/${scene}/sessions`, { version: 0 })).toMatchObject({ status: 409, body: { error: { code: 'not_sent' } } })
     expect(await call('POST', '/api/scenes', { from: scene })).toMatchObject({ status: 404, body: { error: { code: 'not_sent' } } })
   })
 
@@ -227,6 +230,20 @@ describe('sessions', () => {
     }
   }, 60_000)
 
+  test('a named session that no longer loads is made again under its name', async () => {
+    const { scene } = await copied(), name = newSessionId()
+    await started(scene, { session: name, paused: true })
+    await workspaces.close(RESERVED_WORKSPACE.id)
+    // Its record no longer compiles and it has no saved moment to go on from, so it cannot load.
+    const paths = scenePaths(worldWorkspacePaths(dataDir, RESERVED_WORKSPACE.id).scenes, name as SceneId)
+    const broken = JSON.parse(await readFile(paths.scene, 'utf8'))
+    for (const part of Object.values(broken.arranged.parts) as { is: string }[]) part.is = 'no-such-component'
+    await writeFile(paths.scene, JSON.stringify(broken))
+    await rm(paths.now, { recursive: true, force: true })
+    expect((await started(scene, { session: name, paused: true })).session).toBe(name as SceneId)
+    expect((await (await scenes()).load(name as SceneId)).failure()).toBeNull()
+  }, 60_000)
+
   test('a session is read without loading anything; one of another scene is not found', async () => {
     const { scene } = await copied(), { session } = await started(scene, { paused: true })
     const other = await copied()
@@ -293,6 +310,10 @@ describe('the list by author', () => {
     const listed = await call('GET', `/api/scenes?author=${encodeURIComponent(author)}`)
     expect(listed).toMatchObject({ status: 200, body: { scenes: [{ scene: second, label: 'Second', version: 1, view: `/?scene=${second}` }, { scene: first, label: 'First', version: 1, view: `/?scene=${first}` }] } })
     expect(listed.body.scenes).toHaveLength(2)
+    // A copy keeps the notes but not their author, until its own author sends it.
+    const copy = await call('POST', '/api/scenes', { from: first })
+    expect((await read(copy.body.scene)).told.notes?.author).toBeUndefined()
+    expect((await call('GET', `/api/scenes?author=${encodeURIComponent(author)}`)).body.scenes).toHaveLength(2)
     expect(await call('GET', '/api/scenes')).toMatchObject({ status: 400, body: { error: { code: 'invalid_request' } } })
   }, 60_000)
 })

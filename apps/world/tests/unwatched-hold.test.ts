@@ -4,9 +4,10 @@ import type { SceneId } from '../src/core/model/index.ts'
 import { createRealtimeConnectionController, LET_GO_HIDDEN_MS, type RealtimeConnectionCallbacks } from '../src/ui/app/realtime-connection.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 
-// A page out of sight: hidden for ten minutes it lets go of its session's channel, so a session nobody looks at closes
-// from memory and stands still (core/scenes/sessions.ts); seen again, it takes the channel again and catches up as after
-// a reconnect. A page hidden for less keeps its channel, and an alarm keeps sounding all that while.
+// A page out of sight, the browser's half: hidden for ten minutes it lets go of its session's channel; seen again, it
+// takes the channel again and catches up as after a reconnect. A page hidden for less keeps its channel, and an alarm
+// keeps sounding all that while. That a session with nothing holding it then closes from memory after the idle delay is
+// the server's half, tested in runtime-lifecycle-regressions.test.ts ("API-only run lifetime honors idle policy").
 const workspaceId = workspaceIdSchema.parse('33333333-3333-4333-8333-333333333333')
 const sceneId = 'scene-let-go' as SceneId
 configureActiveWorkspace(workspaceId)

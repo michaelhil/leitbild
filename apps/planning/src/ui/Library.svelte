@@ -148,7 +148,7 @@
     <p class="loading">Loading plans…</p>
   {:else if scene === null || grouped === null}
     {@render choices()}
-    <h2>Plans in this Workspace</h2>
+    <h2>Plans</h2>
     {#if plans.length === 0}<p class="hint">No plans yet.</p>{/if}
     <ul class="plan-list">
       {#each plans as plan (plan.ref.id)}{@render planItem(plan)}{/each}

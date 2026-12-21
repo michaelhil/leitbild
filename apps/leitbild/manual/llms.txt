@@ -47,7 +47,7 @@ set -- -sS -X "$m" -H 'Content-Type: application/json' -H 'X-Synergon: 1' -o "$o
 [ "$m" = PUT ] && [ -f scene.key ] && set -- "$@" -H "Edit-Token: $(cat scene.key)"
 [ -n "$b" ] && set -- "$@" --data-binary "@$b"
 code=$(curl "$@" "$SITE$p"); echo "$(date +%T) $m $p $code" >> answers/log.txt
-head -c 20000 "$out"; echo; echo "[HTTP $code] kept in $out"; [ "$code" -lt 400 ]
+head -c 20000 "$out" 2>/dev/null; echo; echo "[HTTP $code] kept in $out"; [ "$code" -ge 200 ] && [ "$code" -lt 400 ]
 ```
 
 ### The skill, for people who use Leitbild often
@@ -115,7 +115,7 @@ A send whose scene has at least one thing, and none that this site plays, is ref
 1. **The brief and the checks first.** Before writing the scene, write three to six checks in `told.notes.checks`: what is measured, with which read, the number that passes. Put the person's words in `told.notes.brief` and their name in `told.notes.author`.
 2. **Learn the words** (Discovery, below). Start from the closest shipped scene when one is close: `POST /api/scenes {"from": "<its id>"}` gives a scene of your own holding it.
 3. **Write and send.** Send the whole file with the token. Refused as an old version: read again, edit again, send again. On 422 read every fault in `error.details.faults`, fix them all, and send again. Then `GET` the scene and save it as `scene.json`, so your file is the stored record and its `told.version`.
-4. **Test in sessions of your own, and give the person your build session's link first.** Two fixed plays a round, each in a fresh session of the newest version at maximum pace:
+4. **Test in sessions of your own, and give the person the link of the first one you start.** Two fixed plays a round, each in a fresh session of the newest version at maximum pace:
    - **Nobody plays.** Start a session with `{"paused": true}`, advance it to its end (Playing a session, below), read the changes, and count the scripted acts that failed: `jq '[.result.events[] | select(.type == "scene.cue.action" and .outcome == "failed") | .cueId]'`. Any failed act means the scene is broken: a scene the server accepted can still be dead at run time. With nobody playing, at least one objective should be missed.
    - **A fixed play script**, written once from the plugin's guidance and kept as a file in the folder: the same orders at the same scene times every round, never turn by turn. With it, every objective should be met.
    A session someone gives you is theirs: read it, never command it.
@@ -131,7 +131,7 @@ Given only a scene id, offer a new scene made from it (`POST /api/scenes {"from"
 Every call goes through the session's door:
 
 - `world.scene.execution.set`, input `{"pace": "maximum", "playback": "playing"}`: plays as fast as World can.
-- `world.scene.execution.advance`, input `{"minutes": 30}`: plays that many minutes of scene time at maximum pace, then pauses.
+- `world.scene.execution.advance`, input `{"minutes": 30}`: plays that many minutes of scene time at maximum pace, then pauses. Its answer gives `result.acceleration.targetSimulationTime`: wait until that.
 - `world.scene.wait`, input `{"simulationSeconds": 600}` or `{"untilSimulationTime": "<ISO time>"}`: waits up to 20 s of wall time; on a timeout, wait again for the same target. Its answer gives `simulationTime`.
 - `world.scene.execution.read`, input `{}`: pace, playback and scene time.
 - `world.scene.changes`, input `{"afterSequence": 0, "limit": 500}`: what happened, in order: every event's acts with their `outcome`. Page on with `nextSequence` while `hasMore`. The answers are large: keep them in files and read them with `jq`.

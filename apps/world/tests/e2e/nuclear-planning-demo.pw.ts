@@ -1,6 +1,7 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 
 const demo = 'nuclear-maintenance-planning'
 const completionTitle = 'Restore, test and accept the A cooling train'
@@ -62,7 +63,7 @@ const captureRoomEvidence = async (page: Page, workspace: string, playFailed = f
   }
 }
 
-// A fresh public Workspace exercises the same launch path as the carousel.
+// A fresh session, started by the carousel's scene link, exercises the same launch path as a visitor.
 // Provider work is opt-in for routine smoke runs, but must be run explicitly
 // when qualifying a release that changes this demonstration's agent journey.
 const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, workspace: string, scene: string) => Promise<void>) => {
@@ -76,35 +77,26 @@ const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, wo
   await page.goto(`/?demos=world%3A${demo}`)
   const carousel = page.getByRole('dialog')
   await expect(carousel.getByRole('heading', { name: 'Nuclear maintenance and outage planning' })).toBeVisible()
-  const [created] = await Promise.all([
+  const [started] = await Promise.all([
     page.waitForResponse(response => response.status() === 201
       && response.request().method() === 'POST'
-      && new URL(response.url()).pathname === '/api/workspaces'),
-    carousel.getByRole('button', { name: 'Start demo', exact: true }).click(),
+      && new URL(response.url()).pathname === `/api/scenes/${demo}/sessions`),
+    carousel.getByRole('link', { name: 'Start demo', exact: true }).click(),
   ])
-  const { workspace } = await created.json() as { workspace: { id: string } }
+  const { session: scene } = await started.json() as { session: string }
+  const workspace = { id: RESERVED_WORKSPACE.id }
   let playFailed = false
   let playFailure: unknown
   try {
-    const qaName = `QA nuclear planning verification ${evidenceScene} ${test.info().title.replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 90)}`
-    const renamed = await page.request.patch(`/api/workspaces/${encodeURIComponent(workspace.id)}`, { data: { name: qaName } })
-    const renameText = await renamed.text()
-    await saveEvidence('workspace-label', { workspace: workspace.id, name: qaName, status: renamed.status(), body: renameText })
-    const renameBody = JSON.parse(renameText)
-    expect(renamed.ok()).toBe(true)
-    expect(renameBody.workspace).toMatchObject({ id: workspace.id, name: qaName })
     const world = page.frameLocator('iframe[title="World simulations"]')
     await expect(world.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 90_000 })
     const compare = world.getByRole('link', { name: 'Compare maintenance schedules', exact: true })
     await expect(compare).toBeVisible({ timeout: 90_000 })
-    const scene = new URL(page.url()).searchParams.get('world')
-    expect(scene).toBeTruthy()
     await compare.click()
     const planning = page.frameLocator('iframe[title="Planning"]')
     await expect(planning.getByRole('heading', { name: 'Nuclear maintenance planning', exact: true })).toBeVisible()
-    await expect(page.locator('.workspace-name')).toHaveText(qaName)
     await expect(planning.getByRole('button', { name: /^Existing crews\b/ })).toBeVisible({ timeout: 30_000 })
-    await play(planning, workspace.id, scene!)
+    await play(planning, workspace.id, scene)
   } catch (error) {
     playFailed = true
     playFailure = error
@@ -114,20 +106,12 @@ const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, wo
       try { await work() } catch (error) { finalizationErrors.push({ stage, error }) }
     }
     await finalize('capture evidence', () => captureRoomEvidence(page, workspace.id, playFailed))
-    await finalize('leave Workspace', async () => { if (!page.isClosed()) await page.goto('about:blank') })
-    await finalize('delete owned Workspace', async () => {
-      const deleted = await page.request.delete(`/api/workspaces/${encodeURIComponent(workspace.id)}`)
-      const text = await deleted.text()
-      await saveEvidence('workspace-cleanup', { workspace: workspace.id, status: deleted.status(), body: text })
-      const body = text === '' ? null : JSON.parse(text)
-      const alreadyGone = deleted.status() === 404 && body?.error?.code === 'workspace_not_found'
-      expect(deleted.ok() || alreadyGone).toBe(true)
-    })
+    await finalize('leave the session', async () => { if (!page.isClosed()) await page.goto('about:blank') })
     if (finalizationErrors.length > 0) {
       const details = finalizationErrors.map(({ stage, error }) => ({ stage, error: error instanceof Error ? { name: error.name, message: error.message, stack: error.stack } : String(error) }))
       test.info().annotations.push({ type: 'finalization errors', description: JSON.stringify(details) })
       await saveEvidence('finalization-errors', details).catch(error => console.error('Could not retain finalization errors', error))
-      if (!playFailed) throw new AggregateError(finalizationErrors.map(entry => entry.error), 'Nuclear demo evidence capture or cleanup failed')
+      if (!playFailed) throw new AggregateError(finalizationErrors.map(entry => entry.error), 'Nuclear demo evidence capture failed')
     }
   }
   if (playFailed) throw playFailure

@@ -32,7 +32,7 @@ describe('names', () => {
 
   test('a name inside a sentence is isolated, so a right-to-left name cannot reorder it', () => {
     expect(isolate('בן')).toBe('\u2068בן\u2069')
-    expect(NAME_TEXT.taken('בן')).toBe('“\u2068בן\u2069” is already taken in this Workspace. Try another name.')
+    expect(NAME_TEXT.taken('בן')).toBe('“\u2068בן\u2069” is already taken. Try another name.')
   })
 
   test('the avatar tone is stable per id and within the six tones', () => {

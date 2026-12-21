@@ -132,6 +132,8 @@ export const isProductionSourcePath = (workspace: 'host' | 'world' | 'agents' | 
     return path === 'package.json'
       || path.startsWith('src/')
       || path.startsWith('scripts/')
+      // The agents' manual, served at /llms.txt.
+      || path === 'manual/llms.txt'
       || path === 'deploy/Caddyfile'
       || path === 'deploy/sites/leitbild.caddy'
       || /^deploy\/leitbild-(?:host|world|agents|planning)\.service$/.test(path)

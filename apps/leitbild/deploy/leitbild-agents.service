@@ -15,6 +15,8 @@ Environment=LEITBILD_HOME=/var/lib/leitbild/agents
 Environment=WORKSPACE_HOST_URL=http://127.0.0.1:3100
 Environment=LEITBILD_SECURE_COOKIES=1
 Environment=LEITBILD_MAX_LOADED_WORKSPACES=128
+# Every conversation sits in the one Workspace of sessions: it may take all of Agents' 8 GB.
+Environment=LEITBILD_WORKSPACE_MAX_BYTES=8589934592
 EnvironmentFile=-/etc/leitbild/agents.env
 ExecStart=/opt/leitbild/runtime/bun run src/main.ts
 Restart=on-failure

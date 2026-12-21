@@ -191,8 +191,8 @@ describe("the form's own words", () => {
     // A table whose words it lists, in the form's order.
     for (const table of ['thing', 'kept', 'connection', 'side', 'event', 'alteration'] as const) expect(sceneFormWords).toContain(`{ ${read(table).join(', ')} }`)
     expect(sceneFormWords).toContain(`told: ${told[0]}`)
-    // What World says itself is left out by name.
-    expect(sceneFormWords).toContain('leave out from and told.version')
+    // Where World writes from and told.version itself, and where a send keeps them.
+    expect(sceneFormWords).toContain('A scene sent to /api/scenes keeps told.version and arranged.from as they were read')
   })
 
   test('is short enough to give whole, beside every plugin', () => {

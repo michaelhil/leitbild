@@ -265,9 +265,15 @@ describe('the answers hold the words the manual tells an agent to read', () => {
   test('a dispatch play is measured with the outcome read, in scene time', async () => {
     const { scene } = await sentScene()
     const { door } = (await ask('POST', `/api/scenes/${scene}/sessions`, { paused: true })).json
+    const advanced = await invoke('world.scene.execution.advance', { minutes: 10 }, door.resource)
+    await invoke('world.scene.wait', { untilSimulationTime: advanced.json.result.acceleration.targetSimulationTime }, door.resource)
     const outcomes = await invoke('world.fieldwork.outcomes', {}, door.resource)
     expect(outcomes.status).toBe(200)
+    const { calls, totals } = structuredClone(outcomes.json.result) as { calls: { createdS: number }[]; totals: Record<string, number> }
     expect(outcomes.json.result).toMatchObject({ calls: expect.any(Array), totals: { calls: expect.any(Number), closed: expect.any(Number), neverReached: expect.any(Number), ordersRefused: expect.any(Number) } })
+    // The play counted: calls came within the ten minutes played.
+    expect(totals.calls).toBeGreaterThan(0)
+    expect(calls.some(call => call.createdS >= 0 && call.createdS <= 600)).toBe(true)
   })
 
   test('describe gives the form and each plugin, and the shipped scenes are listed and read', async () => {

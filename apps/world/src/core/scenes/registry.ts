@@ -144,13 +144,6 @@ export interface SceneRegistryStatus {
   readonly leases: ReadonlyArray<SceneLeaseSummary>
 }
 
-/** The scenes a Workspace holds in memory now, and which of them advance. */
-export interface SceneRegistryActivity {
-  readonly loadedSceneIds: ReadonlyArray<SceneId>
-  /** Loaded scenes whose clock plays, or that a maximum-pace job is still advancing. */
-  readonly advancingSceneIds: ReadonlyArray<SceneId>
-}
-
 /** Arms one idle-close countdown and returns its disarm; the countdown's close settles when the scene is closed or kept. */
 export type IdleRuntimeCloseTimer = (closeIfIdle: () => Promise<void>, delayMs: number) => () => void
 
@@ -256,7 +249,6 @@ export interface SceneRegistry {
    * The loaded scenes and those advancing, read from memory alone: it loads no
    * scene, does no I/O and touches no lease or idle-close countdown.
    */
-  readonly activity: () => SceneRegistryActivity
   readonly acquireLease: (id: SceneId, kind: SceneLeaseKind) => () => void
   readonly setBackgroundExecution: (id: SceneId, enabled: boolean) => Promise<SceneLeaseSummary>
   readonly leaseSummary: (id: SceneId) => SceneLeaseSummary
@@ -1256,7 +1248,7 @@ export const createSceneRegistry = (config: {
       const made = sourceScene.arranged.from?.version === undefined ? { scene: sourceId } : sourceScene.arranged.from
       const stored = written({ ...sourceScene.arranged, label: input.name ?? sourceScene.arranged.label, from: { scene: made.scene, ...(made.version === undefined ? {} : { version: made.version }), ...(at === undefined ? {} : { at }) } }, textsOf(sourceScene))
       return await beingMade(id, async () => {
-        await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
+        await withRoomFor(id, 32 * 1024 * 1024, async () => {
           await writeScene(id, stored)
           await createSceneSnapshotStore({ sceneId: id, path: paths.beginsSnapshot }).save({
             ...checkpoint.snapshot,
@@ -1578,14 +1570,6 @@ export const createSceneRegistry = (config: {
     return !clock.paused
   }
 
-  const activity = (): SceneRegistryActivity => {
-    const loadedScenes = [...scenes]
-    return {
-      loadedSceneIds: loadedScenes.map(([id]) => id),
-      advancingSceneIds: loadedScenes.filter(([id, runtime]) => advances(id, runtime)).map(([id]) => id),
-    }
-  }
-
   /** Scene `id` for /health/details (SceneHealth): none of its files is read. */
   const sceneHealth = async (id: SceneId): Promise<SceneHealth> => {
     let snapshotBytes: number | null = null
@@ -1702,7 +1686,6 @@ export const createSceneRegistry = (config: {
     enter,
     enterAwake,
     status,
-    activity,
     acquireLease,
     compiledSceneFor: async id => {
       const loaded = loadedCompiledScenes.get(id)

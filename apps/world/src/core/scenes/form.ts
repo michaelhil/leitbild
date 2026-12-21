@@ -59,7 +59,7 @@ export const sceneFormWords = [
   'events: by name, each { at, label, do }: at in seconds from the beginning; do lists acts, each one of { add: { <name>: thing } }, { alter: { <name>: { set } } } (null gives back the component\'s value), { remove: [names] }, { write: { conditions } } and { tell, to: "<thing>" } or { tell, by: "<plugin>" }, with with: what it is told.',
   'opens: where the map opens, { lon, lat, zoom }.',
   'told: objectives, a list of texts; says, what is said at an event, each { event, at, label, place, guidance }; guide, the steps of a guide; records, what a plugin records, by plugin; wording, the words of a plugin\'s pages, by plugin; notes, texts by word: author, brief, checks.',
-  'World says itself which scene a copy was made from and which version its texts are: leave out from and told.version.',
+  'A scene sent to /api/scenes keeps told.version and arranged.from as they were read; a scene given at a door (preview, arrange) leaves them out: World writes them.',
 ].join('\n')
 
 /**

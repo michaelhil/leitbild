@@ -40,7 +40,7 @@ describe('the Library beside a scene', () => {
     // The unlinked plans are folded; a plan linked to another scene is not listed here.
     expect(html).toMatch(/<details class="beside-group unlinked[^"]*"><summary[^>]*>Unlinked plans \(1\)<\/summary>/)
     expect(text).not.toContain('Week 47 for another scene')
-    expect(text).not.toContain('Plans in this Workspace')
+    expect(html).not.toContain('<h2>Plans</h2>')
   })
 
   test('a Supply run scene offers the blank plan and Supply run, each started for this scene; nothing else, and no World demo link', () => {
@@ -92,11 +92,11 @@ describe('the Library beside a scene', () => {
     expect(alone).toContain('Create the plan Cancel')
   })
 
-  test('beside no scene the Library is as before: every card, and every plan in the Workspace', () => {
+  test('beside no scene the Library is as before: every card, and every plan', () => {
     const html = render([sceneResource('scene-1', 'Train A work week', 'nuclear-maintenance-planning'), ...plans], read, null)
     const text = words(html)
     expect(cards(html)).toHaveLength(published.length)
-    expect(text).toContain('Plans in this Workspace')
+    expect(html).toContain('<h2>Plans</h2>')
     for (const plan of plans) expect(text).toContain(plan.title)
     expect(text).not.toContain('New plan for this scene')
     expect(text).not.toContain('Planning can read')

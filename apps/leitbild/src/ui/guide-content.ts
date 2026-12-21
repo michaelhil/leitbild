@@ -16,7 +16,7 @@ export type GuideShotId = typeof GUIDE_SHOT_IDS[number]
 export const GUIDE_SHOT_WIDTHS = [720, 1200] as const
 
 /** Simple diagrams drawn for the guide (`assets/guide/<id>.svg`). */
-export type GuideDiagramId = 'workspaces' | 'discovery'
+export type GuideDiagramId = 'sessions' | 'discovery'
 
 export type GuideMedia =
   | { readonly kind: 'shot'; readonly shot: GuideShotId; readonly alt: string }
@@ -118,11 +118,11 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
         wiki: [wiki('index.md#who-it-is-for', 'Who it is for')],
       },
       {
-        id: 'workspaces', title: 'Workspaces',
-        body: 'A Workspace holds the scenes you can start, your running simulations (scenes) and your AI conversations. There are no accounts: anyone can create one, and each has its own address to bookmark or share. Workspaces are public: anyone can see, open, change or delete them.',
-        why: 'An experiment’s scenes and conversations stay together under one link.',
-        media: { kind: 'diagram', diagram: 'workspaces', alt: 'A Workspace at its own address holds World (scenes, what-if copies) and Agents (conversations, the Assistant, your AI agents).' },
-        action: { kind: 'demo', label: 'Try a demo', demo: null, helper: 'A demo creates a Workspace for you.' },
+        id: 'sessions', title: 'Scenes and sessions',
+        body: 'A scene is a simulation as written; each opening of its link starts a session, a playing copy of your own. Everyone at a session link sees that one session, live. There are no accounts: sessions are public, and one unused for 7 days is deleted.',
+        why: 'One link shares a running simulation, and its conversations go with it.',
+        media: { kind: 'diagram', diagram: 'sessions', alt: 'A session at its own link holds World (one version of a scene, one clock for all) and Agents (conversations, the Assistant, your AI agents).' },
+        action: { kind: 'demo', label: 'Try a demo', demo: null },
         wiki: [wiki('getting-started.md', 'Getting started'), wiki('user-interface/index.md', 'User interface')],
       },
     ],
@@ -273,7 +273,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
   {
     kind: 'ask', id: 'ask', title: 'Ask the Leitbild Assistant', subtitle: 'Anything this guide does not cover',
     heading: 'If you want to know more, ask the Leitbild Assistant',
-    intro: 'It answers from the Leitbild wiki, the product’s source and your Workspace’s simulations, and shows what it used.',
+    intro: 'It answers from the Leitbild wiki, the product’s source and the simulations running, and shows what it used.',
     prompts: [
       {
         label: 'What can I try in my first ten minutes?',

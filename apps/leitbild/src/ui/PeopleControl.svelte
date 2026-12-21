@@ -392,7 +392,7 @@
           <span class="you-name" dir="auto" title={people.me.name}>{people.me.name}</span>
           <button bind:this={editButton} class="icon-btn" type="button" data-nav aria-label="Edit your name" title="Edit your name" onclick={() => void startEdit()}><Icon name="edit" size={18} /></button>
         </div>
-        <p class="you-meta" class:ok={savedFlash}>{#if !savedFlash && people.preferredNameTaken !== null}“<bdi>{people.preferredNameTaken}</bdi>” is taken in this Workspace, so you’re <bdi>{people.me.name}</bdi> here.{:else}{metaText}{/if}</p>
+        <p class="you-meta" class:ok={savedFlash}>{#if !savedFlash && people.preferredNameTaken !== null}“<bdi>{people.preferredNameTaken}</bdi>” is taken, so you’re <bdi>{people.me.name}</bdi> here.{:else}{metaText}{/if}</p>
       {/if}
       {#if people.storage === 'page'}<p class="you-meta storage-note">{STORAGE_BLOCKED_TEXT}</p>{/if}
     </section>

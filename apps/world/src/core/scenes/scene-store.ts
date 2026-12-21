@@ -105,13 +105,20 @@ export const createSceneStore = (config: {
     return await readStoredScene(paths(scene).record)
   }
 
+  const withoutAuthor = (texts: ReturnType<typeof textsOf>): ReturnType<typeof textsOf> => {
+    if (texts.notes?.author === undefined) return texts
+    const { author: _, ...notes } = texts.notes
+    return { ...texts, notes }
+  }
+
   const create = async (from?: string): Promise<{ readonly scene: string; readonly editToken: string }> => {
     const source = from === undefined ? undefined : await read(from)
     if (source === null) throw refusal(404, 'not_sent', `Nothing has been sent to scene ${from} yet`)
     const scene = randomUUID(), editToken = randomUUID(), at = paths(scene)
     await mkdir(at.folder, { recursive: true })
     await writeFile(at.token, `${editToken}\n`, { flag: 'wx' })
-    if (source !== undefined) await store(scene, written({ ...source.arranged, id: scene, from: { scene: from!, version: source.told.version } }, textsOf(source)))
+    // A copy is its maker's: it keeps the notes but not their author, so it lists under nobody until its author sends it.
+    if (source !== undefined) await store(scene, written({ ...source.arranged, id: scene, from: { scene: from!, version: source.told.version } }, withoutAuthor(textsOf(source))))
     return { scene, editToken }
   }
 

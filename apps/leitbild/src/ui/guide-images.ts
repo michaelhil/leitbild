@@ -33,7 +33,7 @@ import guidePlugins1200 from './assets/guide/guide-plugins-1200.webp'
 import guideWiki720 from './assets/guide/guide-wiki-720.webp'
 import guideWiki1200 from './assets/guide/guide-wiki-1200.webp'
 import discovery from './assets/guide/discovery.svg'
-import workspaces from './assets/guide/workspaces.svg'
+import sessions from './assets/guide/sessions.svg'
 
 export interface GuideShotSources {
   /** 720 px wide, the `src`. */
@@ -59,7 +59,7 @@ export const GUIDE_SHOTS: Readonly<Record<GuideShotId, GuideShotSources>> = {
   'guide-wiki': { small: guideWiki720, large: guideWiki1200 },
 }
 
-export const GUIDE_DIAGRAMS: Readonly<Record<GuideDiagramId, string>> = { workspaces, discovery }
+export const GUIDE_DIAGRAMS: Readonly<Record<GuideDiagramId, string>> = { sessions, discovery }
 
 /** `srcset` for a shot: the browser picks 720 or 1200 px by the displayed width and density. */
 export const guideShotSrcset = (shot: GuideShotId): string => `${GUIDE_SHOTS[shot].small} 720w, ${GUIDE_SHOTS[shot].large} 1200w`

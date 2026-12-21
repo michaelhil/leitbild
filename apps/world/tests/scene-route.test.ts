@@ -3,7 +3,6 @@ import { workspaceIdSchema } from '@leitbild/contracts'
 import { sceneIdSchema } from '../src/core/model/index.ts'
 import {
   pathForScene,
-  pathForWorkspace,
   parseControlSurfaceRoute,
 } from '../src/ui/scene-route.ts'
 
@@ -24,13 +23,8 @@ describe('Scene route model', () => {
     })
   })
 
-  test('keeps the empty World route distinct from scenes', () => {
-    expect(parseControlSurfaceRoute(`/workspaces/${workspaceId}/world`)).toEqual({
-      mode: 'workspace-home',
-      workspaceId,
-      canonicalPath: `/workspaces/${workspaceId}/world`,
-    })
-    expect(pathForWorkspace(workspaceId)).toBe(`/workspaces/${workspaceId}/world`)
+  test('has no World home: World\'s page is a session\'s page only', () => {
+    expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world`)).toThrow('route must identify a session')
     expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world/scenes/halden/new`)).toThrow()
   })
 
@@ -39,6 +33,6 @@ describe('Scene route model', () => {
     expect(() => parseControlSurfaceRoute('/workspaces/not-a-workspace')).toThrow()
     expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world/scenes/sandbox`)).toThrow()
     expect(() => parseControlSurfaceRoute(`/workspaces/${workspaceId}/world/scenes/scene-abc123/extra`))
-      .toThrow('Workspace or scene')
+      .toThrow('route must identify a session')
   })
 })

@@ -30,8 +30,11 @@ describe('the scene page as an external screen', () => {
     expect(route).toContain("if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)")
   })
 
-  test('opened on its own, an external screen starts its session before the Host\'s page opens it', () => {
-    expect(route).toMatch(/if \(screenView === null\) window\.location\.replace\(target\)\s*else void startNamedSession\(screenView\.scene, route\.sceneId\)\.then\(\s*\(\) => window\.location\.replace\(target\),/)
+  test('opened on its own, a session goes to its session link on the scene page, a screen\'s after starting its session', () => {
+    expect(route).toContain('const scene = view === null ? sceneOfSession(session) : startNamedSession(view.scene, session).then(() => view.scene)')
+    expect(route).toContain('id => window.location.replace(sessionLink(id, session, words))')
+    expect(route).not.toContain('`/workspaces/')
+    expect(source('ui/scene-client.ts')).toContain('`/?${new URLSearchParams({ scene, session, ...words })}`')
   })
 
   test('the navigation and zoom of the display window show only while a person operates the screen', () => {

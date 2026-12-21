@@ -95,8 +95,9 @@ export const createSceneStoreApi = (config: {
     const input = await body(request, sessionInputSchema)
     if (input instanceof Response) return input
     const record = async (): Promise<StoredScene | Response> => {
-      if (input.version !== undefined) return await config.store.version(scene, input.version)
-      return await config.store.read(scene) ?? apiError(409, 'not_sent', `${notSent(scene)}: send the scene's file first`)
+      const newest = await config.store.read(scene)
+      if (newest === null) return apiError(409, 'not_sent', `${notSent(scene)}: send the scene's file first`)
+      return input.version === undefined ? newest : await config.store.version(scene, input.version)
     }
     if (input.session === undefined) {
       const from = await record()
@@ -107,7 +108,11 @@ export const createSceneStoreApi = (config: {
       const there = await config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async workspace => await workspace.scenes.storedScene(id))
       if (there !== null) {
         if (there.arranged.from?.scene !== scene) return apiError(409, 'session_of_another_scene', `Session ${id} is a session of another scene, not of ${scene}`)
-        return json(sessionAnswer(scene, id, there))
+        // A named session that no longer loads is made again under its name: whoever names it (a screen) has no other.
+        const loads = await config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async workspace =>
+          await workspace.scenes.load(id).then(runtime => runtime.failure() === null, () => false))
+        if (loads) return json(sessionAnswer(scene, id, there))
+        await config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async workspace => await workspace.scenes.delete(id))
       }
       const from = await record()
       return from instanceof Response ? from : await made(scene, from, input.paused === true, id)
