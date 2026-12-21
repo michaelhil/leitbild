@@ -13,16 +13,12 @@ import { availableParallelism } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { runJobs, type Done, type Job } from './jobs.ts'
 import { git } from './git.ts'
+import { hasOwnCheck } from './own-check.ts'
 import { knowledgeRepositoryPath, publicationIn, withCleanCopy } from './prepare-platform.ts'
 import { bunHere, readReceipt, receiptFile, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 
 const repository = resolve(import.meta.dir, '..')
-
-/** Apps with a whole check of their own, which this one leaves to it: Synergon's is `bun run check` in apps/synergon (its tools/check.ts).
- *  A change to a package or a root file needs both. */
-export const OWN_CHECK: ReadonlyArray<string> = ['apps/synergon']
-export const hasOwnCheck = (path: string): boolean => OWN_CHECK.some(folder => path === folder || path.startsWith(`${folder}/`))
 
 // ---- what there is to run: found, never listed, so that a new package or test file cannot be forgotten -----------------------------
 

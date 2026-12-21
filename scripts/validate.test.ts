@@ -3,9 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { git } from './git.ts'
+import { cleanRevision } from './prepare-platform.ts'
 import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
-import { hasOwnCheck, OWN_CHECK, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
+import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
@@ -45,6 +47,24 @@ test('a test file that expects something to be quick stands in the list of those
   const quick = /expect\((?:performance|Date)\.now\(\)[^\n]*\)\.toBeLessThan|expect\([^\n]*\b(?:medianMs|wallMs|wallS|tookMs|elapsedMs)\b[^\n]*\)\.toBeLessThan/
   const found = (await Promise.all(files.map(async file => quick.test(await Bun.file(resolve(root, file)).text()) && !readsTheClock(file) ? [file] : []))).flat()
   expect(found).toEqual([])
+})
+
+test('a change only in an app with a check of its own leaves the receipt standing; any other change does not', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'receipt-own-')), commit = async (file: string, text: string): Promise<string> => {
+    await Bun.write(join(repo, file), text); await git(repo, 'add', '-A'); await git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', text)
+    return await git(repo, 'rev-parse', 'HEAD')
+  }
+  try {
+    await git(repo, 'init', '-q')
+    const own = OWN_CHECK[0]!, first = await commit('a', 'one'), [inOwn, outside] = [await commit(`${own}/b`, 'two'), await commit('a', 'three')]
+    const tree = async (code: string) => (await receiptFile(repo, code, 'k')).tree
+    expect(await tree(inOwn)).toBe(await tree(first))
+    expect(await tree(outside)).not.toBe(await tree(first))
+    await Bun.write(join(repo, own, 'c'), 'not committed')
+    expect(await cleanRevision(repo)).toBe(outside)
+    await Bun.write(join(repo, 'd'), 'not committed')
+    expect(cleanRevision(repo)).rejects.toThrow('Commit or move outstanding files')
+  } finally { await rm(repo, { recursive: true, force: true }) }
 })
 
 test('only the newest whole run of exactly these files lets them be released', () => {

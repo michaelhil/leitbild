@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { hasOwnCheck } from './validate.ts'
+import { hasOwnCheck } from './own-check.ts'
 
 /**
  * One word for one thing: words this repository gave up, each with the word that took its place. A file that still says

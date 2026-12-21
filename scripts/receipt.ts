@@ -2,6 +2,7 @@
 // files with such a receipt and tests nothing again.
 import { join } from 'node:path'
 import { git } from './git.ts'
+import { leitbildTree } from './own-check.ts'
 import type { Done } from './jobs.ts'
 
 export interface Run {
@@ -18,9 +19,10 @@ export interface Run {
 export interface Receipt { readonly tree: string; readonly knowledge: string; readonly runs: ReadonlyArray<Run> }
 
 export const bunHere = `${Bun.version}+${Bun.revision} ${process.platform}-${process.arch}`
-/** Shared by every worktree of this repository and outside all of them: never committed, never in a release. */
+/** Shared by every worktree of this repository and outside all of them: never committed, never in a release. For the commit's tree
+ *  without the apps that have a check of their own (own-check.ts): a change there leaves the receipt standing. */
 export const receiptFile = async (codeRoot: string, code: string, knowledge: string): Promise<{ readonly path: string; readonly tree: string }> => {
-  const tree = await git(codeRoot, 'rev-parse', '--verify', `${code}^{tree}`)
+  const tree = await leitbildTree(codeRoot, await git(codeRoot, 'rev-parse', '--verify', `${code}^{commit}`))
   return { tree, path: join(await git(codeRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'leitbild-checks', `${tree}-${knowledge}.json`) }
 }
 export const readReceipt = async (path: string): Promise<Receipt | null> => await Bun.file(path).exists() ? await Bun.file(path).json() as Receipt : null

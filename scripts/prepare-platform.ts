@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { KnowledgeSnapshot } from '../packages/knowledge/src/index.ts'
 import { git } from './git.ts'
+import { leitbildPaths } from './own-check.ts'
 import { requireReceipt } from './receipt.ts'
 
 const repository = resolve(import.meta.dir, '..')
@@ -11,7 +12,7 @@ export const knowledgeRepositoryPath = (codeRoot: string): string =>
   resolve(process.env.LEITBILD_KNOWLEDGE_REPOSITORY ?? join(codeRoot, '../Leitbild-wiki'))
 
 export const cleanRevision = async (root: string): Promise<string> => {
-  if (await git(root, 'status', '--porcelain', '--untracked-files=all')) {
+  if (await git(root, 'status', '--porcelain', '--untracked-files=all', '--', ...leitbildPaths)) {
     throw new Error(`Commit or move outstanding files before preparing a release: ${root}`)
   }
   return await git(root, 'rev-parse', '--verify', 'HEAD^{commit}')
