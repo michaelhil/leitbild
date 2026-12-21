@@ -29,7 +29,7 @@ tags: [sound, voice, simulation, viewer, wheel-loader, driving]
 | How hard a blow must be for the driver to react | `simulations/wheel-loading/component.toml` (`hard-blow`) | the run counts such blows; the viewer only times the reaction |
 | Feeding the sound every picture | `viewer/src/drive-stage.ts` | one call with the latest readings |
 | The driver's breath after a hard blow | `viewer/src/drive-voice.ts` (`BREATH`, `TAKES`, `say`) | called by `drive-sound.ts`; tested in `tools/drive-voice.test.ts` |
-| Tests | `tools/drive-sound.test.ts`, `simulations/wheel-loading/model.test.ts` | rendered offline in an `OfflineAudioContext` and measured |
+| Tests | `tools/drive-sound.test.ts`, `simulations/wheel-loading/model.test.ts` | rendered offline in an `OfflineAudioContext` and measured; the first is the row `drive sound` of `bun run check` and `--short`, run with nothing beside it (beside other browser work it once heard a click that is not there) |
 
 ## How the voices are made (tested, 2026-12-15 to 16)
 

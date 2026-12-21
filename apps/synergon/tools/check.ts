@@ -71,7 +71,7 @@ const FIRST: Record<string, number> = { "component links": 28, "component move":
 const CLOCK = ["live screen content", "shader programs", "component drive"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
-const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
+const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
   "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...Object.keys(FIRST).map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
@@ -211,7 +211,7 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
 // server/room-library.ts or serve the room (jobs, simulations, server, tools) or read one edition (shared); the others do not.
 if (!own) for (const [name, dir, what, estimate, editions] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, true],
-  ["tools", `tools/gate.test.ts tools/source.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; what the program is made of and where its main checkout is; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
+  ["tools", `tools/gate.test.ts tools/source.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts tools/clearance.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/scene-form.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; what the program is made of and where its main checkout is; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time; where parts of a model touch${fast ? "" : "; no Chrome outlives its tool; every editing command gives the scene it is known to give, and its undo takes it back"}`, 19, true],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
@@ -221,6 +221,14 @@ if (!own) for (const [name, dir, what, estimate, editions] of [
 ] as const) row(name, { needs: editions ? ["editions"] : [], estimate, lane: name === "tools" && !fast ? "browser" : "tests" }, async () => {
   const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
   report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
+});
+
+// The machines' sound, rendered offline in a browser and measured: where a voice begins or ends no step between two samples may be larger
+// than in the sound itself. Beside the other tool tests it once heard a click that is not there, and the whole run stopped (21 December
+// 2026; alone it passed six runs of six, in both places): it runs alone, in the whole check and in --short.
+if (!own && !fast) row("drive sound", { estimate: 6, lane: "alone" }, async () => {
+  const r = await bunTest(join(ROOT, "tools", "drive-sound.test.ts")), out = lines(r);
+  report(r.ok, "drive sound", r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (the machines' voices: as loud as they are hard, no click where a voice begins or ends)` : "bun test tools/drive-sound.test.ts failed", r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 });
 
 // A browser check of the platform: its script (tools/ or, with ../, another folder), its last line on success, its last lines on failure.

@@ -4098,3 +4098,12 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 
 - **In it:** builds 5 and 6 of the drive lab, above, and the log and corrections of the release before.
 - **Taken out on the way:** two tunnel rules that had passed the sweep. A review found that the first cut real tunnels in two; pictures from outside showed see-through holes after the second.
+
+## 2026-12-21 · One home, step 3: Synergon in the house; the sound test runs alone
+
+- **00:10** — Synergon moved into Leitbild's repository as `apps/synergon` on local branches (nothing pushed): one commit that moves all
+  1,968 files unchanged, merged with both histories kept, one lock file at the house's root. The first model is the same as live, and the
+  whole check passes there (28 min, every row). Leitbild's checks leave `apps/synergon` to this one.
+- **01:00** — The whole check's first run in the house stopped at `tools/drive-sound.test.ts` ("nothing clicks"), which ran beside the
+  other browser tool tests; alone it passed six of six, in the house and in the old place. It is now a row of its own, `drive sound`,
+  run with nothing beside it, in the whole check and in `--short` ([sound and voice](50-implementation/sound-and-voice.md)).
