@@ -4188,3 +4188,15 @@ work). Middle of the runs, first picture / settled, seconds. "B alone" is both c
 - **A** takes a further 1.7–4 s off the first picture and leaves the settled world where it was. By car the first pictures are the same as
   before; from the air the far edge can show sky in the first picture until the rest of the reach comes (Lillehammer, Hjerkinn).
 - Figures: `work/drive-lab/startup-tries/round2/` (not committed).
+
+## 2026-12-21 · The drive lab's tools: old against new in one timing, crashed runs left out, every flag checked
+
+**14:20** — Three things that tripped up the start-up tries this morning (agent work, about 2 hours).
+- **`time.ts --against <git ref>`**: the same runs of an earlier version too, from a worktree of it with its own lab server, the two taking turns
+  run by run (old first, then new first), so that a busy Mac weighs on both alike; both tables and "now less before". The worktree is made by
+  the new `lab/version.ts`, which `pair.ts` now uses too. First use, Hjerkinn by car, 2 runs each against 536089cd0 (before the start-up tries):
+  first picture 6.21 → 3.55 s, settled 10.02 → 9.31 s, 90 s in all.
+- **A crashed run** (its browser or page gone) is shown as dashes and left out of the middle, which says how many runs it is of (`middle of 4`);
+  before, it counted partly as zeros. Tried by stopping a run's own browser.
+- **`lab/flags.ts`**: `time.ts`, `run.ts`, `pair.ts`, `serve.ts` and `sweep.ts` read their command lines the same way: `--help` shows the usage
+  and runs nothing, an unknown flag, one without its value or one given twice is refused with the usage (a sweep took `--help` for a go).

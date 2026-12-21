@@ -11,11 +11,12 @@
 // A picture's data address is written to --out as <number>-<name>.<jpg|png> and its path stands in its place. `rebuild` waits for the page
 // to load again and come back to its spot. The browser never takes the screen; it reaches this Mac and, for the heights, the public height service only (none with --heights kept).
 import { mkdirSync, writeFileSync } from "node:fs"; import { join, resolve } from "node:path";
-import { Browser } from "../../../tools/render.ts"; import { KEPT_HEIGHTS, PUBLIC_HEIGHTS } from "./paths.ts"; import { serveLab, type HeightsFrom } from "./serve.ts";
+import { Browser } from "../../../tools/render.ts"; import { flags } from "./flags.ts"; import { KEPT_HEIGHTS, PUBLIC_HEIGHTS } from "./paths.ts"; import { serveLab, type HeightsFrom } from "./serve.ts";
 
 type Step = { command: string; args: unknown[]; result?: unknown; failed?: string; seconds: number };
-const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, batch = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-if (!batch || args.includes("--help")) { console.error("bun worlds/norway/lab/run.ts <commands.json | '[[\"go\",\"Voss\"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]"); process.exit(2); }
+const USAGE = "bun worlds/norway/lab/run.ts <commands.json | '[[\"go\",\"Voss\"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]";
+const { opt, rest } = flags(USAGE, { values: ["--out", "--url", "--map", "--heights", "--kept", "--size"] }), batch = rest[0];
+if (!batch || rest.length > 1) { console.error(`${batch ? "one batch, not " + rest.length : "no batch"}\n${USAGE}`); process.exit(2); }
 const out = opt("--out") && resolve(opt("--out")!), [width, height] = (opt("--size") ?? "1280x800").split("x").map(Number) as [number, number], heights = (opt("--heights") ?? "public") as HeightsFrom;
 if (heights !== "public" && heights !== "kept") throw new Error("--heights is public or kept");
 const t0 = performance.now(), started = new Date().toISOString(), steps: Step[] = [];
