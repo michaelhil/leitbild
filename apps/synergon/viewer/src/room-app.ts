@@ -1,9 +1,9 @@
 // The scene editor. The same command endpoint and event stream serve the UI and remote clients.
-import { API, apiRoot, publicSite, sceneURL } from './room-paths.ts';
+import { API, apiRoot, examplesScene } from './room-paths.ts';
 import { floorBox, roomName } from './room-floor.ts';
 import { earlyFetch } from './room-early.ts';
 import { h, link } from './dom.ts';
-import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, copyText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
+import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
 import { sliderRow, type SliderSpec, type Drag } from "./room-slider.ts";
 import { componentCard, componentPanel, floatingCard, placeFloatingCard, replaceComponentCard, type BeginPoseGesture } from './room-component-card.ts';
 import {mountRoomWorkspaceTools} from './room-workspace-tools.ts';
@@ -12,7 +12,11 @@ import { mountRoomView } from './room-view.ts';
 import { moveGroup } from './room-plan-renderer.ts';
 import { readRoomViewLink } from './room-camera-state.ts';
 import { createConnection } from './live-connection.ts';
-import { DEMO_WORKSPACE, firstNote, forgetScene, hierarchy, lastScene, openDemo, rememberScene, rememberWorkspace, type Place } from './hierarchy.ts';
+import { myScenes } from './my-scenes.ts';
+import { LOCAL } from './local.ts';
+import { firstNote, forgetScene, rememberScene } from './recent-scenes.ts';
+import { openAddress, whenVisible, type Opened } from './scene-address.ts';
+import { commandHeaders, editing, editWith, refusalText } from './edit-link.ts';
 import { cctColour } from '../../shared/light-colour.ts';
 import { effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt, type AssetPlace, type RoomJoint, type RoomLighting, type RoomPerson, type RoomPoint, type RoomRef, type RoomRelease } from '../../shared/room.ts';
 import { catalogBuilds, type SceneView } from "../../shared/scene-view.ts";
@@ -24,7 +28,6 @@ import { compose } from '@shared/components/place';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
 import { embeddable, frameAddress, type AppSource, type SceneContent } from '../../shared/room-content.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';
-import { sourceRunName } from '../../shared/run-name.ts';
 import { CABLING, shownRelease } from './room-cabling.ts';
 import { DESIGN, ROOM_OBJECT } from '../../shared/room-design-names.ts';
 import { inText, kindName, sceneWords } from '../../shared/scene-words.ts';
@@ -67,64 +70,41 @@ const WORKSTATION = '@workstation';
 /** Menu labels drop the modeller's ": lit area" suffix. */
 const plainLabel = (label: string) => { const l = label.replace(/:\s*lit area$/i, ''); return l === 'Active screen' ? 'Screen' : l; };
 
-class RoomApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
-}
 async function request<T>(url: string, body?: Args): Promise<T> {
-  const response = await (body ? fetch : earlyFetch)(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Synergon': '1', 'X-Synergon-Client': 'person' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const response = await (body ? fetch : earlyFetch)(url, body ? { method: 'POST', headers: commandHeaders(), body: JSON.stringify(body) } : { cache: 'no-store' });
   const json = await response.json().catch(() => null);
-  if (!response.ok || json?.ok === false || json === null) {
-    // the message only: a refusal's hint is for agents ("Use discover or the command's argument schema"), never shown here
-    const error = json?.error;
-    throw new RoomApiError(error?.message || 'The server could not complete the request.', response.status);
-  }
+  // the message only: a refusal's hint is for agents ("Use discover or the command's argument schema"), never shown here
+  if (!response.ok || json?.ok === false || json === null) throw new Error(refusalText(json?.error, 'The server could not complete the request.'));
   return json as T;
 }
 function errorText(error: unknown) { return error instanceof Error ? error.message : String(error); }
-/** A page of its own: the start screen, a missing scene or an error. */
+/** A page of its own: a scene there is nothing to open of, or an error. */
 function page(title: string, ...content: (Node | string | false)[]) {
   document.title = title.replace(/\.$/, '') + ' · Synergon';
   document.body.replaceChildren(h('main', 'rm-directory', brand(), h('div', 'rm-directory-main rm-start', h('h1', null, title), ...content)));
 }
-/** "Open demo": this browser's demo scene, reset to the furnished default on the click (never on a GET), and opened. */
-function startButton(label: string, ...beside: Node[]) {
-  const error = h('p', 'rm-error'); error.hidden = true; error.setAttribute('role', 'alert');
-  const start = action(label, () => {
-    start.disabled = true; error.hidden = true; start.querySelector('span')!.textContent = 'Opening the demo…';
-    void openDemo().then(scene => location.replace(sceneURL(scene))).catch(e => {
-      error.textContent = errorText(e); error.hidden = false; start.disabled = false; start.querySelector('span')!.textContent = label;
-    });
-  }, undefined, 'rm-primary rm-start-button');
-  return h('div', 'rm-start-actions', h('div', 'rm-start-row', start, ...beside), error);
-}
+/** The page at /?scene= (scene-address.ts): a session of the scene, a session joined, or at the edit link the scene itself. */
 export async function startRoomApp() {
   document.body.className = 'room-app'; document.documentElement.classList.remove('page');
-  const path = location.pathname.replace(/\/+$/, '');
-  const id = path.startsWith('/workspaces/') ? decodeURIComponent(path.slice('/workspaces/'.length)) : '';
   document.body.replaceChildren(h('main', 'rm-loading', brand(), h('p', null, 'Opening your scene…')));
   try {
-    if (!id) {
-      const last = await lastScene();
-      if (last) { location.replace(sceneURL(last)); return; }
-      page('Start with the demo', h('p', 'rm-help rm-start-text', 'A furnished control room in 3D. Move, adjust and measure anything in it; it resets each time you open it.'),
-        startButton('Open demo', link('Homepage', '/', 'rm-link')));
+    let storage: Storage | null = null;
+    try { storage = sessionStorage; } catch { /* storage blocked: the edit link edits for this opening only */ }
+    const outcome = await openAddress({ fetch: earlyFetch, search: location.search, hash: location.hash, storage,
+      replace: address => history.replaceState(history.state, '', address), visible: () => whenVisible(document as Document & { prerendering?: boolean }) });
+    if ('go' in outcome) { location.replace(outcome.go); return; }
+    if ('say' in outcome) {
+      if (outcome.gone) forgetScene(outcome.gone);
+      page(outcome.say, h('p', 'rm-help rm-start-text', outcome.text), link('Homepage', '/', 'rm-link'));
       return;
     }
-    const [saved, { releases }, where, isPublic] = await Promise.all([request<Written>(apiRoot(id) + '/state'), request<{ releases: RoomRelease[] }>(API + '/catalog'),
-      request<Omit<Place, 'scene'> & { lost?: Lost }>(apiRoot(id) + '/meta'), publicSite()]);
-    // A demo scene is never the "last scene" and never joins the browser's list of workspaces.
-    const demo = where.workspace.id === DEMO_WORKSPACE;
-    if (!demo) { rememberScene(saved.arranged.id); rememberWorkspace(where.workspace.id); }
-    editor(saved, releases, { workspace: where.workspace, project: where.project, scene: { id: saved.arranged.id, name: saved.arranged.label } }, isPublic, demo, where.lost);
+    const opened = outcome.open;
+    if (opened.token) editWith(opened.token);
+    const [saved, { releases }, { lost }, examples] = await Promise.all([request<Written>(apiRoot(opened.id)), request<{ releases: RoomRelease[] }>(API + '/catalog'),
+      request<{ lost?: Lost }>(apiRoot(opened.id) + '/meta'), examplesScene()]);
+    rememberScene({ scene: opened.scene, ...(opened.session ? { session: opened.session } : {}), label: saved.arranged.label ?? opened.scene });
+    editor(saved, releases, opened, opened.scene === examples, lost);
   } catch (error) {
-    if (id && error instanceof RoomApiError && [400, 404].includes(error.status)) {
-      // One address for a workspace, project or scene: an id that is not a scene asks the server which scene it opens.
-      const opens = await request<{ opens: { scene: { id: string } } }>(API + '/projects/command', { id: 'link.for', args: { id } }).then(r => r.opens.scene.id, () => '');
-      if (opens && opens !== id) { location.replace(sceneURL(opens)); return; }
-      forgetScene(id);
-      page('This scene no longer exists.', h('p', 'rm-help rm-start-text', 'Its link may be mistyped, or the scene was removed.'), startButton('Open demo', link('Homepage', '/', 'rm-link')));
-      return;
-    }
     page('Scene unavailable', h('p', 'rm-error', errorText(error)), action('Try again', () => location.reload()));
   }
 }
@@ -143,8 +123,9 @@ function freeSpotIn(scene: SceneView, room: RoomView, releases: Map<string, Room
   }
   return best;
 }
-/** `lost`: what the library of today took out of the scene, said once. */
-function editor(first: Written, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, lost?: Lost) {
+/** `opened`: the session, or at the edit link the scene itself (scene-address.ts); `demo`: a session of the site's Examples scene;
+ *  `lost`: what the library of today took out of the scene, said once. */
+function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: boolean, lost?: Lost) {
   /** The scene's view (shared/scene-reader.ts), derived from the scene as the server sends it (arranged and told), each release
    *  drawn by the build the served catalogue has of it, as the server reads it. Drafts (a slider's step) derive their own. */
   const viewFrom = ({ arranged, told }: Written) => viewScene(arranged, told, catalogBuilds(releases));
@@ -179,8 +160,10 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   const hide = iconAction('Collapse panel', () => {}, 'back'), open = iconAction('Open scene panel', () => {}, 'next');
   hide.classList.add('rm-edge-tab', 'rm-hide'); open.classList.add('rm-edge-tab', 'rm-reopen'); open.setAttribute('aria-controls', pane.id);
   const resize = h('div', 'rm-grip');
-  // Workspace, project and scene, then the view's scope (whole scene or one asset): one line of menus at the panel's top.
-  const selector = hierarchy({ place: 'editor', here: where, renamed: s => { if (s.id === scene.id) { scene = { ...scene, name: s.name }; document.title = s.name + ' · Synergon'; } } });
+  /** The scene's version the page shows: the one the session was made from, or at the edit link the scene's own. */
+  const sceneVersion = () => opened.token ? scene.version : opened.version;
+  // My scenes, with the open scene and its version, then the view's scope (whole scene or one asset): one line of menus at the panel's top.
+  const selector = myScenes({ place: 'editor', here: { scene: opened.scene, label: scene.name, version: sceneVersion(), editing: editing() } });
   const home=brand();home.classList.add('rm-home-symbol');
   const scroll = h('div', 'rm-scroll'), stage = h('div', 'room-viewport'), live = h('span', 'rm-live', 'Connecting');
   // the drawing has no heading or footer bar (all its height is the view): its scope, help and status live in the panel
@@ -319,7 +302,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     assessmentLoading = true;
     try {
       const { createAssessmentPanel } = await import('./assessment-panel.ts');
-      assessment = createAssessmentPanel({workspaceId: scene.id, apiRoot: api, getScene: () => scene, showMeasurement: value => view.setMeasurement(value), stage: drawing, showFinding});
+      assessment = createAssessmentPanel({apiRoot: api, getScene: () => scene, showMeasurement: value => view.setMeasurement(value), stage: drawing, showFinding});
       if (tab === 'assessment') renderPanel();
     } catch (error) {
       if (tab === 'assessment') scroll.replaceChildren(h('p', 'rm-error', 'Assessment could not open. ' + errorText(error)),
@@ -610,7 +593,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   async function reached(version: number) {
     if (version > scene.version && channel.state().connected)
       await new Promise<void>(done => { const go = () => { if (scene.version >= version) end(); }, end = () => { clearTimeout(timer); waiting.delete(go); done(); }, timer = setTimeout(end, 400); waiting.add(go); });
-    if (version > scene.version) await receive({ ...await request<Written>(api + '/state'), undoable: true });   // an edit of this page brought it there
+    if (version > scene.version) await receive({ ...await request<Written>(api), undoable: true });   // an edit of this page brought it there
   }
   /** A scene from the server. After a release of the server it can hold an asset this page's catalogue does not know yet. */
   async function receive(next: Snapshot) {
@@ -642,7 +625,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     // A rename and live lighting values (a simulation's) keep the revision: take the name and the lighting only.
     if (now.version === scene.version) {
       saved = next;
-      if (now.name !== scene.name) { scene = { ...scene, name: now.name }; selector.scene(now.name); document.title = now.name + ' · Synergon'; }
+      if (now.name !== scene.name) { scene = { ...scene, name: now.name }; selector.show(now.name, sceneVersion()); document.title = now.name + ' · Synergon'; }
       if (JSON.stringify(now.lighting) !== JSON.stringify(scene.lighting)) {
         scene = { ...scene, lighting: now.lighting }; view.setScene(scene, releases); lightingChanged();
         if (selected === null) afterTyping(scroll, renderPanel);
@@ -754,7 +737,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     undo.disabled = !undoable || !scene.version;
     scope.update(listed(),view.focusedAsset());
     versionText.textContent = 'Revision ' + scene.version; document.title = scene.name + ' · Synergon';
-    selector.scene(scene.name);
+    selector.show(scene.name, sceneVersion());
     view.setMeasurement(null); ++measurementToken;
     if (tab === 'assessment') {
       if (assessment) scroll.replaceChildren(assessment.render());
@@ -854,7 +837,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     }
   }
   // checks on a local installation: the panel built anew, to compare with the kept one
-  if (!isPublic) (window as unknown as Record<string, unknown>).__synergonPanel = () => { kept.clear(); renderPanel(); };
+  if (LOCAL) (window as unknown as Record<string, unknown>).__synergonPanel = () => { kept.clear(); renderPanel(); };
   function objectRow(glyph: Glyph, name: string, info: string, active: boolean, run: () => void) {
     const btn = action(name, run, glyph, 'rm-object-row'); btn.setAttribute('aria-pressed', String(active));
     if (info) { btn.title = info; }
@@ -1201,7 +1184,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   const liveLines = new Set<() => void>();
   content.onChange(() => {
     const l = content.list();
-    const shape = l ? JSON.stringify([l.editable, l.apps.map(a => [a.id, a.items.map(i => [i.id, i.views.length])]), l.screens.map(x => x.part + '/' + x.screen + ':' + x.offered)]) : '';
+    const shape = l ? JSON.stringify([l.apps.map(a => [a.id, a.items.map(i => [i.id, i.views.length])]), l.screens.map(x => x.part + '/' + x.screen + ':' + x.offered)]) : '';
     if (shape !== listShape) {
       listShape = shape; afterTyping(scroll, renderPanel);
       for (const [frame, ref] of popouts) { const card = cardFor(ref.asset, ref.part, frame); if (card && !frame.querySelector('[data-typing]')) replaceComponentCard(frame, card); }
@@ -1416,29 +1399,23 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     }
     return box;
   }
-  // ---- the scene's simulation: an app's item (scenario) on the scene's screens, a fresh run or one joined
+  // ---- the scene's simulation: an app's item (scenario) on the scene's screens, a fresh session of it or one joined
   /** What the Simulation section has chosen (kept across rebuilds of the panel). */
-  const simulation = { app: '', item: '', join: false, runs: null as null | 'loading' | 'failed' | AppRun[], code: '' };
-  interface AppRun { name: string; item: string; started?: string; clock?: string; state?: string; watchers?: number }
-  const shortCode = (name: string) => name.slice(0, 4) + '…' + name.slice(-4);
-  const clockText = (iso?: string) => typeof iso === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(iso) ? iso.slice(11, 16) : '';
+  const simulation = { app: '', item: '', join: false, session: '' };
+  /** A session of the other site a person gives the screens by its id (the contract's "Screens on another site"). */
+  const OTHER_SESSION = /^scene-[0-9a-f-]{36}$/;
   function simulationSection(): HTMLElement[] {
     const l = content.list();
     const apps = (l?.apps ?? []).filter(a => a.items.length);
     if (!l || !apps.length || !l.screens.some(x => x.offered)) return [];
-    if (l.editable === false) return [section('Simulation', h('p', 'rm-help', 'Simulations cannot be started in the shared example. Open your own demo to run one.'))];
     const c = sceneContent(), body = h('div', 'rm-sim');
     // what runs now: one block per app source
     for (const [id, src] of Object.entries(c.sources)) {
       if (src.kind !== 'app') continue;
-      const app = apps.find(a => a.id === src.app), code = sourceRunName(scene.id, src.run) ?? '';
+      const app = apps.find(a => a.id === src.app);
       const keys = () => Object.entries(sceneContent().shows).flatMap(([i, screens]) => Object.entries(screens).filter(([, v]) => v.source === id).map(([k]) => screenKey(i, k)));
-      const codeBox = h('input', 'rm-sim-code'); codeBox.readOnly = true; codeBox.value = code; codeBox.setAttribute('aria-label', 'Run code');
-      codeBox.title = 'Another scene joins this run with this code'; codeBox.onfocus = () => codeBox.select();
-      const copy = action('Copy', () => { void copyText(code).then(() => tell('Run code copied.'), () => codeBox.select()); }, undefined, 'rm-text-action');
       body.append(h('div', 'rm-sim-run', h('strong', null, (app?.label ?? src.app) + ' · ' + src.label),
         statusLine(keys),
-        ...(code ? [field('Run code', h('div', 'rm-sim-row', codeBox, copy))] : []),
         h('div', 'rm-live-actions', action('Restart', () => restart(id), undefined, 'rm-text-action'),
           action('Stop', () => stopSimulation(src.app, src.label), undefined, 'rm-text-action'))));
     }
@@ -1449,52 +1426,25 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     const appPick = select('App', apps.map(a => ({ value: a.id, label: a.label })), app.id); appPick.dataset.focus = 'sim-app';
     const itemPick = select('Scenario', app.items.map(i => ({ value: i.id, label: i.label })), simulation.item); itemPick.dataset.focus = 'sim-item';
     const joinBox = h('div', 'rm-sim-join'); joinBox.hidden = !simulation.join;
-    const paintJoin = () => {
-      const runs = simulation.runs, rows: Node[] = [];
-      if (runs === 'loading') rows.push(h('p', 'rm-help', 'Reading the runs of ' + app.label + '…'));
-      else if (runs === 'failed') rows.push(h('p', 'rm-help', app.label + ' did not list its runs. Paste a run code instead.'));
-      else if (runs && !runs.length) rows.push(h('p', 'rm-help', 'No run of ' + app.label + ' is loaded now.'));
-      else if (runs) for (const run of runs) {
-        const item = app.items.find(i => i.id === run.item);
-        const bits = [shortCode(run.name), item?.label ?? run.item, clockText(run.clock), run.state ?? '', typeof run.watchers === 'number' ? run.watchers + ' watching' : ''].filter(Boolean);
-        const row = action(bits.join(' · '), () => startSimulation(app.id, run.item, run.name), undefined, 'rm-sim-pick');
-        row.disabled = !item; row.title = item ? 'Join this run' : 'This installation does not offer this scenario';
-        rows.push(row);
-      }
-      const input = h('input'); input.type = 'text'; input.placeholder = 'Run code'; input.value = simulation.code; input.maxLength = 64;
-      input.setAttribute('aria-label', 'Run code to join'); input.dataset.focus = 'sim-code';
-      input.addEventListener('input', () => { simulation.code = input.value; });
-      const go = h('button', 'rm-button', 'Join'); go.type = 'submit';
-      const form = h('form', 'rm-live-address', input, go);
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const code = input.value.trim().toLowerCase();
-        if (!/^[a-z2-7]{26}$/.test(code)) { tell('A run code is 26 letters and digits (a to z, 2 to 7).', true); return; }
-        startSimulation(app.id, simulation.item, code);
-      });
-      joinBox.replaceChildren(...rows, form);
-    };
-    const listRuns = async () => {
-      const path = app.items.find(i => i.id === simulation.item)?.runs ?? app.items.find(i => i.runs)?.runs;
-      if (!path) { simulation.runs = []; paintJoin(); return; }
-      simulation.runs = 'loading'; paintJoin();
-      try {
-        const r = await fetch(new URL(path, app.origin).href, { cache: 'no-store', credentials: 'omit' });
-        const json = r.ok ? await r.json() as unknown : null;
-        simulation.runs = Array.isArray(json) ? json.filter((x): x is AppRun => !!x && typeof x === 'object' && typeof x.name === 'string' && /^[a-z2-7]{26}$/.test(x.name) && typeof x.item === 'string') : 'failed';
-      } catch { simulation.runs = 'failed'; }
-      if (joinBox.isConnected) paintJoin();
-    };
-    appPick.onchange = () => { simulation.app = appPick.value; simulation.item = ''; simulation.runs = null; kept.delete('simulation'); renderPanel(); if (simulation.join) void listRuns(); };
+    const input = h('input'); input.type = 'text'; input.placeholder = 'Session id'; input.value = simulation.session; input.maxLength = 64;
+    input.setAttribute('aria-label', 'Session to join'); input.dataset.focus = 'sim-session';
+    input.addEventListener('input', () => { simulation.session = input.value; });
+    const go = h('button', 'rm-button', 'Join'); go.type = 'submit';
+    const form = h('form', 'rm-live-address', input, go);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const session = input.value.trim().toLowerCase();
+      if (!OTHER_SESSION.test(session)) { tell('A session id is scene- and 36 letters, digits and dashes, as in the session link of ' + app.label + ' (…&session=scene-…).', true); return; }
+      startSimulation(app.id, simulation.item, session);
+    });
+    joinBox.replaceChildren(h('p', 'rm-help', 'Show a session of ' + app.label + ' that is open elsewhere: paste its id.'), form);
+    appPick.onchange = () => { simulation.app = appPick.value; simulation.item = ''; kept.delete('simulation'); renderPanel(); };
     itemPick.onchange = () => { simulation.item = itemPick.value; };
     const start = action('Start new', () => startSimulation(app.id, simulation.item), 'plus', 'rm-primary');
     const join = action('Join…', () => {
       simulation.join = !simulation.join; joinBox.hidden = !simulation.join; join.setAttribute('aria-pressed', String(simulation.join));
-      if (simulation.join) void listRuns();
     }, undefined, 'rm-sim-join-toggle');
     join.setAttribute('aria-pressed', String(simulation.join));
-    paintJoin();
-    if (simulation.join && simulation.runs === null) void listRuns();
     body.append(field('App', appPick), field('Scenario', itemPick), h('div', 'rm-sim-row', start, join), joinBox);
     return [section('Simulation', body)];
   }
@@ -1503,7 +1453,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     const label = content.list()?.apps.find(a => a.id === app)?.items.find(i => i.id === item)?.label ?? item;
     void contentWrite<{ assigned: unknown[] }>('simulation.start', { app, item, ...(join ? { join } : {}) }).then(r => {
       if (!r) return;
-      simulation.join = false; simulation.code = '';
+      simulation.join = false; simulation.session = '';
       const n = r.result.assigned.length;
       tell((join ? 'Joined ' : 'Started ') + label + (n ? ' on ' + (n === 1 ? '1 screen' : n + ' screens') : ': no free screen shows it'), false, r.recorded ?? undefined);
     });
@@ -1626,9 +1576,11 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   const workspaceTools=mountRoomWorkspaceTools({host:toolbar,cameraHost:drawing,leading:[modeToggle],view,getScene:()=>scene,setMode,select:choose,command,write,notify:tell,apiRoot:api});
   // A link without a view opens the scene in 3D.
   view.setScene(scene,releases); void setMode(readRoomViewLink(location.hash)?.mode ?? '3d').then(()=>workspaceTools.restoreLink()); renderPanel();      // (Undo: the stream's first event)
-  // A demo says each time it opens that it resets; a public scene says once that it is the visitor's own and shared by its link.
-  const note = demo ? 'This demo resets each time you open it from the homepage. Your changes here are not kept.'
-    : isPublic && firstNote() ? 'This is your scene. Changes save automatically. Anyone with the link can open it.' : '';
+  // What the page shows, said as it opens: a session that had ended and was begun again, each time; the edit link, each time, as
+  // its changes are everybody's; a session, once in this browser.
+  const note = opened.notice ? opened.notice
+    : opened.token ? 'You are changing the scene itself: everyone who opens its link from now on sees your changes. Keep this edit link to yourself; share the scene link instead.'
+    : firstNote('synergon.sessionNote') ? 'This is a session of its own: your changes stay in it and never change the scene. To share it, send the address.' : '';
   if (note) {
     tell(note); notice.classList.add('rm-notice-top');
     setTimeout(() => { if (notice.querySelector('span')?.textContent === note) notice.hidden = true; notice.classList.remove('rm-notice-top'); }, 12000);

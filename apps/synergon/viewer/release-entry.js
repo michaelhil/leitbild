@@ -1,5 +1,5 @@
-// The installed proxy serves index.html for every /workspaces/ address. A scene page (and a project page, where a
-// server serves one) opens the room editor; the homepage loads its own small script.
+// The installed proxy serves index.html at / and /components/. The page at / with ?scene= opens the room editor
+// (scene-address.ts); / alone is the homepage, which loads its own small script.
 // The page loads this file as /release-entry.js?v=<release>; the same tag goes on every script and
 // stylesheet it loads, so a browser never runs a mix of an old and a new release.
 const v = new URL(import.meta.url).search;
@@ -28,7 +28,8 @@ if (here && await outdated(window.__synergonEarly?.get('/api/health') ?? ask()))
   location.reload();
   await new Promise(() => {});   // the old app does not start
 }
-if (/^\/(?:workspaces|projects)(?:\/|$)/.test(location.pathname)) {
+const scene = location.pathname === '/' && new URLSearchParams(location.search).has('scene');
+if (scene) {
   for (const href of ['/room.css', '/room-view.css']) {
     const link = document.createElement('link');
     link.rel = 'stylesheet'; link.href = href + v; document.head.append(link);
@@ -43,4 +44,4 @@ if (location.pathname === '/components/') {
   }
   await (await import('/component-app.js' + v)).startComponentApp();
 }
-if (location.pathname === '/') await import('/home.js' + v);
+if (location.pathname === '/' && !scene) await import('/home.js' + v);

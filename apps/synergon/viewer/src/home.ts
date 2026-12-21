@@ -1,8 +1,9 @@
 // The homepage: a story carousel (photo -> model -> person -> room -> assessment -> agent -> wiki) and the
-// Workspaces › Projects › Scenes selector. No three.js: the homepage loads only this small script and the pictures.
+// "My scenes" menu. No three.js: the homepage loads only this small script and the pictures.
 import { h, link } from './dom.ts';
-import { sceneURL } from './room-paths.ts';
-import { hierarchy, lastPlace, openDemo } from './hierarchy.ts';
+import { examplesScene } from './room-paths.ts';
+import { myScenes } from './my-scenes.ts';
+import { recentLink } from './recent-scenes.ts';
 import { prefetchDemo } from './home-prefetch.ts';
 import { clothingCredit } from './room-credits.ts';
 
@@ -101,27 +102,20 @@ function carousel(host: HTMLElement) {
   show(0);
 }
 
-/** "Open demo": always this browser's demo scene, freshly reset to the furnished default (a new one the first time). */
-function demoButton(a: HTMLElement, onError: (message: string) => void = () => {}) {
+/** "Open demo": the scene link of the site's Examples scene (GET /api/health), which starts a fresh session of it. */
+function demoButton(a: HTMLElement, onError: (message: string) => void) {
+  const known = examplesScene().then(id => { if (id) a.setAttribute('href', recentLink({ scene: id })); return id; });
   a.addEventListener('click', async e => {
-    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.getAttribute('href') !== '/') return;
     e.preventDefault();
-    if (a.getAttribute('aria-busy')) return;
-    const text = a.textContent; a.setAttribute('aria-busy', 'true'); a.textContent = 'Opening the demo…';
-    const restore = () => { a.textContent = text; a.removeAttribute('aria-busy'); };
-    try { location.assign(sceneURL(await openDemo())); addEventListener('pageshow', restore, { once: true }); }
-    catch (error) { restore(); onError(error instanceof Error ? error.message : String(error)); }
+    const id = await known;
+    if (id) location.assign(recentLink({ scene: id })); else onError('The site names no demo scene.');
   });
 }
 
 const story = document.getElementById('home-story'), picker = document.getElementById('home-location'), demo = document.getElementById('home-demo');
 if (story) { carousel(story); story.after(Object.assign(h('p', null, link('Drive an ambulance, walk or fly anywhere in Norway →', '/worlds/norway/')), { style: 'grid-column:1/-1;margin:0' }), h('footer', 'home-credits', clothingCredit('span'))); }   // the slides show dressed people
-if (picker) {
-  const selector = hierarchy({ place: 'home' });
-  picker.replaceWith(selector.node);
-  // Start the breadcrumb at the last scene this browser opened (a read only; the homepage creates nothing on load).
-  void lastPlace().then(place => { if (place) selector.prefill(place); }).catch(() => {});
-}
+if (picker) picker.replaceWith(myScenes({ place: 'home' }).node);
 if (demo) {
   const problem = h('p', 'home-error'); problem.hidden = true; problem.setAttribute('role', 'alert');
   demo.closest('nav')?.after(problem);

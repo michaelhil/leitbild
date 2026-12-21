@@ -17,6 +17,7 @@ import { sightLine, worstEye } from "./assess-geometry.ts";
 import { planAssessment } from "./assess-plan.ts";
 import { roomShapes, type AssessShown } from "./assess-room.ts";
 import { h, link } from "./dom.ts";
+import { commandHeaders, refusalText } from "./edit-link.ts";
 import { floatingCard, placeFloatingCard } from "./room-component-card.ts";
 import { action, icon, iconAction, section } from "./room-controls.ts";
 import type { RoomMeasurement } from "./room-view.ts";
@@ -87,11 +88,11 @@ export function createViewingCheck(o: ViewingOptions) {
     busy = true; run.disabled = true; body.setAttribute("aria-busy", "true"); status.textContent = "Checking…";
     let read = false;
     try {
-      const response = await fetch(o.apiRoot + "/command", { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1", "X-Synergon-Client": "person" }, body: JSON.stringify({ id: COMMAND, args: {} }) });
+      const response = await fetch(o.apiRoot + "/command", { method: "POST", headers: commandHeaders(), body: JSON.stringify({ id: COMMAND, args: {} }) });
       const receipt = await response.json().catch(() => null) as { ok?: boolean; result?: CheckReply; error?: { code?: string; message?: string; hint?: string } } | null;
       if (!receipt?.ok || !receipt.result) {
         // a public limit (public_limit, busy) or any other refusal: the server's own message (its hint is for agents)
-        status.textContent = receipt?.error?.message || "The viewing check could not be run.";
+        status.textContent = refusalText(receipt?.error, "The viewing check could not be run.");
         return;
       }
       if (receipt.result.schema !== SCHEMA) { unknown(NEWER); return; }

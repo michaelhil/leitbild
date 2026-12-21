@@ -1,14 +1,13 @@
 import { earlyFetch } from "./room-early.ts";
-// One address scheme on both installations: the API under /api, a scene's page at /workspaces/{sceneId}.
+// One address scheme on both sites: the API under /api, the page at / with ?scene= (scene-address.ts).
 export const API = "/api";
-export const sceneURL = (id:string) => "/workspaces/" + encodeURIComponent(id);
-/** The one address for a workspace, project or scene (the server's link.for): absolute, on this installation's own origin. A workspace or project id opens its most recently changed scene. */
-export const linkURL = (id:string) => location.origin + sceneURL(id);
 export const apiRoot = (id:string) => API + "/scenes/" + encodeURIComponent(id);
 /** True on the public site once publicSite() has answered (GET /api/health reports public: true there). */
 export let PUBLIC_ROOM = false;
-let probe: Promise<boolean> | undefined;
+let probe: Promise<{ public?: boolean; examples?: string } | null> | undefined;
+const health = () => probe ??= earlyFetch(API + "/health", { cache: "no-store" }).then(r => r.json()).catch(() => null);
 export function publicSite(): Promise<boolean> {
-  return probe ??= earlyFetch(API + "/health", { cache: "no-store" }).then(r => r.json())
-    .then((j: { public?: boolean }) => (PUBLIC_ROOM = j?.public === true)).catch(() => false);
+  return health().then(j => (PUBLIC_ROOM = j?.public === true));
 }
+/** The id of the site's Examples scene, which "Open demo" opens (GET /api/health); null when the site does not say. */
+export const examplesScene = () => health().then(j => typeof j?.examples === "string" ? j.examples : null);
