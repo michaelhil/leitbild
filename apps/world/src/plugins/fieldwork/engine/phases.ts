@@ -104,8 +104,9 @@ const arrive = (draft: Draft, unit: UnitRecord): void => {
   // A move is done on arrival; the unit holds there unless its chain goes on.
   else if (unit.taskId === undefined) putUnit(draft, patch(unit, { ...arrived, phase: 'holding', orders: afterActive(unit) }))
   else {
-    const onTaskMs = (capabilityOf(unitTypeOf(draft.catalog, unit), 'service')?.['on-scene-time'] ?? 0) * 1_000
+    const onTaskMs = (capabilityOf(unitTypeOf(draft.catalog, unit), 'service')?.['on-scene-time'] ?? 0) * 1_000, task = taskIn(draft, unit.taskId)
     putUnit(draft, patch(unit, { ...arrived, phase: 'on-task', phaseDueMs: draft.timeMs + onTaskMs }))
+    stageTask(draft, patch(task, { arrivedAtMs: [...task.arrivedAtMs ?? [], draft.timeMs] }))
   }
 }
 

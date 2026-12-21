@@ -99,17 +99,17 @@ export const fieldworkSceneSupport: PluginSceneSupport = {
     }
   },
   role: thing => thing.as === 'group' ? groupRoleId(thing.id) : undefined,
-  // A unit or a call an event brings is created as a placed one is, and a kind of load is there from the beginning; a site's
-  // settings change; a unit is told by its id.
+  // A unit or a call an event brings is created as a placed one is, a call under its name, and a kind of load is there from
+  // the beginning; a site's settings change; a unit is told by its id.
   act: (act, thing) => {
     if (thing === undefined) return undefined
-    if (thing.added === true && !('add' in act)) return `${thing.id} gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead`
+    if (thing.added === true && thing.as === 'unit' && !('add' in act)) return `${thing.id} gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead`
     if ('add' in act) {
       if (thing.as !== 'unit' && thing.as !== 'task') return thing.as === 'load-class' ? [] : undefined
       const { base, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
       const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
       return thing.as === 'task'
-        ? { capabilityId: 'world.fieldwork.task.create', input: { template: thing.is, ...input } }
+        ? { capabilityId: 'world.fieldwork.task.create', input: { template: thing.is, id: thing.id, ...input } }
         : { capabilityId: 'world.fieldwork.unit.create', input: { type: thing.is, ...input } }
     }
     if ('alter' in act) return { capabilityId: 'world.fieldwork.site.set', input: { siteId: thing.id, ...act.alter[thing.id]?.set } }

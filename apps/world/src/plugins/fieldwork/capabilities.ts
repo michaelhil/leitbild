@@ -7,12 +7,13 @@ import { queuedPlanRoutesId, queuedPlanRoutesInputSchema } from './chain-path.ts
 import { configurationOutputSchema } from './config-schema.ts'
 import { intentFields } from './engine/intents.ts'
 import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from './order-schema.ts'
+import { outcomesSchema } from './outcomes.ts'
 import { fieldworkPlanningCapability } from './planning-source.ts'
 import { recommendAnswerSchema } from './recommendation-schema.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
 
 /**
- * The Fieldwork Capabilities: six queries and eleven commands. Commands are
+ * The Fieldwork Capabilities: seven queries and eleven commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
  * words and sets `code`. Every command is schedulable from the scene
@@ -45,6 +46,7 @@ export const fieldworkQueryIds = {
   unitOptions: 'world.fieldwork.unit.options',
   queuedRoutes: queuedPlanRoutesId,
   configuration: 'world.fieldwork.configuration',
+  outcomes: 'world.fieldwork.outcomes',
   planningBasis: fieldworkPlanningCapability.id,
 } as const
 
@@ -55,7 +57,7 @@ export const commandInputSchemas = {
   [fieldworkCommandIds.recall]: unitRecallInputSchema,
   [fieldworkCommandIds.taskClose]: z.object(intentFields.taskClose).strict(),
   [fieldworkCommandIds.siteSet]: z.object(intentFields.siteSet).strict(),
-  [fieldworkCommandIds.taskCreate]: z.object(intentFields.taskCreate).strict(),
+  [fieldworkCommandIds.taskCreate]: z.object({ ...intentFields.taskCreate, id: idSchema.optional().describe('The task\'s id, which no record of the scene holds; without one the runtime gives one. A call an event of a scene adds is given its name in the scene.') }).strict(),
   [fieldworkCommandIds.unitCreate]: z.object({ ...intentFields.unitCreate, label: intentFields.unitCreate.label.optional().describe('The unit\'s label; without one, the type\'s label and the next free number.') }).strict(),
   [fieldworkCommandIds.unitAdjust]: z.object(intentFields.unitAdjust).strict(),
   [fieldworkCommandIds.setRoe]: z.object(intentFields.setRoe).strict(),
@@ -120,6 +122,14 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     searchTerms: [...dispatchTerms, 'targets', 'options', 'where can'],
     input: unitOptionsInputSchema,
     output: unitOptionsSchema,
+  }),
+  defineSimulationQueryCapability({
+    id: fieldworkQueryIds.outcomes,
+    title: 'How the play went',
+    description: 'Every call, open and closed, by its name in the scene, in seconds of scene time from when the scene began: when it came (createdS), when each unit reached it (arrivedS), when it closed (closedS) and how long its priority lets it wait for a first unit (targetS, when declared); and the totals of calls, those closed, those never reached and unit orders refused. Read it after a play to judge it. Example: `{}`.',
+    searchTerms: ['outcomes', 'results', 'how did it go', 'response time', 'arrived', 'closed', 'judge'],
+    input: z.object({}).strict(),
+    output: outcomesSchema,
   }),
   defineSimulationQueryCapability({
     id: fieldworkQueryIds.configuration,

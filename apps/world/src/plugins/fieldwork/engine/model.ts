@@ -159,6 +159,8 @@ export const taskDataSchema = z.object({
   priority: configIdSchema,
   coverage: coverageSchema,
   closedAtMs: simulationMs.optional(),
+  /** When each unit reached it, in order; absent until one has (world.fieldwork.outcomes). */
+  arrivedAtMs: z.array(simulationMs).optional(),
   lastAction: lastActionSchema.optional(),
   alerts: alertsSchema,
 }).strict()

@@ -3,11 +3,12 @@ import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persiste
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { PluginCommandContext, PluginRuntimeAdapter, PluginRuntimeConnection, PluginRuntimeConnectionConfig, PluginRuntimeEvent, PluginRuntimeEventHandler, PluginRuntimeHealth, PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { fieldworkCapabilities, fieldworkQueryIds, isFieldworkCommand, recommendInputSchema } from '../capabilities.ts'
+import { fieldworkCapabilities, fieldworkCommandIds, fieldworkQueryIds, isFieldworkCommand, recommendInputSchema } from '../capabilities.ts'
 import { queuedPlanRoutesInputSchema } from '../chain-path.ts'
 import { situationInputSchema, unitOptionsInputSchema } from '../situation/schema.ts'
 import { readSituation } from '../situation/situation.ts'
 import { readUnitOptions } from '../situation/unit-options.ts'
+import { readOutcomes } from '../outcomes.ts'
 import { prepareCommand } from '../commands.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
 import { advanceEngine, commitIntent, planIntent, prepareLegs, type EnginePorts } from '../engine/engine.ts'
@@ -88,6 +89,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
   const revision = saved?.revision ?? 0
   const engineConfig = saved?.config ?? fieldworkConfigSchema.parse(config.scene.runtimeConfig)
   let serials = saved?.serials ?? { unit: 1, task: 1 }
+  let ordersRefused = saved?.ordersRefused ?? 0
   const objects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.pluginId === fieldworkPluginId)
   /** The scene's declared roles and sides; none of either in open mode. */
   const roles = config.scene.roles ?? []
@@ -131,7 +133,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     health = { ...health, ...(health.state === 'degraded' && !weatherFailing ? { state: 'ready' as const } : {}), lastSuccessfulInteractionAt: nowIso() }
   }
 
-  const savedState = (): SavedState => ({ revision, config: current.catalog.config, serials, engine: runtimeStateOf(current) })
+  const savedState = (): SavedState => ({ revision, config: current.catalog.config, serials, ordersRefused, engine: runtimeStateOf(current) })
   const persistence = createRuntimeStateWriter({
     ...(store === undefined ? {} : { store }),
     readState: savedState,
@@ -306,6 +308,8 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     [fieldworkQueryIds.queuedRoutes]: async (query, viewer) =>
       await readQueuedRoutes(withoutDeleted(current).state, published, viewer, queuedPlanRoutesInputSchema.parse(query.input)),
     [fieldworkQueryIds.configuration]: async () => ({ revision, config: current.catalog.config }),
+    [fieldworkQueryIds.outcomes]: async (_, viewer) =>
+      readOutcomes({ state: withoutDeleted(current).state, viewer, beganMs: Date.parse(config.scene.world.startsAt), ordersRefused }),
   }
 
   /**
@@ -316,7 +320,10 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
    */
   const runCommand = async (command: CommandEnvelope, context: PluginCommandContext): Promise<CommandResult> => {
     const stamped = context.viewer
-    const refused = (reason: string): CommandResult => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason, code: refusalCode(reason) })
+    const refused = (reason: string): CommandResult => {
+      if (command.kind === fieldworkCommandIds.order) { ordersRefused += 1; persistence.scheduleSave() }
+      return { ok: false, commandId: command.id, rejectedAt: nowIso(), reason, code: refusalCode(reason) }
+    }
     if (unavailable()) return refused(unavailableReason)
     if (!isFieldworkCommand(command.kind)) return refused(refusal('command_not_accepted', `Fieldwork does not accept ${command.kind}`))
     try {
