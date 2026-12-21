@@ -36,6 +36,16 @@
         "work/ui-preview-data"
       ],
       "port": 4296
+    },
+    {
+      "name": "drive-lab",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "worlds/norway/lab/serve.ts",
+        "--port",
+        "4181"
+      ],
+      "port": 4181
     }
   ]
 }

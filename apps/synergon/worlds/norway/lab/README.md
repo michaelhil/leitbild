@@ -15,6 +15,13 @@ stop the server and start it again. Maps by name (`paths.ts`): `national`, `nine
 `worlds/norway/bake/rebuild.ts` into `work/drive-lab/map-trial` (`SYNERGON_MAP_TRIAL` says another place) for trying a bake rule;
 `--map trial` here, in `run.ts`, `pair.ts` and the sweep.
 
+**Where the lab finds its folders.** The maps, the lab's work folder and the Mac's gate are found in `work/` of the main checkout of this
+program, from every worktree of it (`paths.ts`): `work/anywhere-norway` (the maps and their sources), `work/drive-lab` (trial map, kept heights,
+sweeps, timings, the lab's notes) and `work/wheel-loader` (the gate). They are never committed; where they lie elsewhere on a Mac, links of
+those names in `work/` point at them, so that nothing is copied and no command needs a setting (`SYNERGON_NORWAY_WORK` still overrides).
+A worktree has no `work/` of its own: where this manual writes `work/wheel-loader/slot.ts`, give the main checkout's (the lab's scripts find it by themselves).
+The owner's lab is the launch entry `drive-lab` (port 4181) of the lab's own worktree: the lab's sessions work in that worktree's program folder.
+
 **Heights kept on this Mac** (`--heights kept`): the page's height tiles, the public height service's own at the same levels, come from a
 folder of this Mac (`--kept`; left out: the drive lab's work folder, `work/drive-lab/measure/heights/`, never committed, which holds the tiles of
 Oslo, Lillehammer, Lom and Hjerkinn). The lab's server fetches a tile that is not there from the public service once and keeps it (one the
@@ -73,10 +80,11 @@ bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <fo
 ```
 
 Runs one batch against two versions of the page, one after the other (one browser at a time): "before" is the ref, served from a detached worktree of
-it in a temporary folder with this checkout's `node_modules` linked; "after" is this working copy. Each run is `run.ts` of its own version, so a
+the whole repository in a temporary folder, run from this program's folder in it, with the installed packages of every workspace of this checkout
+linked in; "after" is this working copy. Each run is `run.ts` of its own version, so a
 batch that puts the eye with `lab.eye` makes both pictures from the same eye. Output in `--out`: `<n>-<name>-before.jpg`, `<n>-<name>-after.jpg` (name the
-pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye` is refused before
-anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
+pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye`, or older than this
+program's move into the folder it lies in now, is refused before anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
 server. A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
 Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/pair.ts …`).
 

@@ -4132,3 +4132,18 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
   scene-4, 37 editions) and Leitbild 3b9bea5f8, whose release holds exactly the files of the one before (Synergon's README now left out).
   Leitbild's main on GitHub holds Synergon since c9ff67155. Open: a release names the whole commit, so a Leitbild-only commit after
   Synergon's whole check needs another; it should be named by the last commit of Synergon's own files.
+
+## 2026-12-21 · The drive lab in the house (branch `drive-lab`, not released)
+
+**08:40** — Owner: "Yes, go ahead" (the groundwork to run the lab against the house).
+- **Where it runs:** the lab's own worktree of the house (`Leitbild-drive-lab`, branch `drive-lab`); its program folder serves the launch entry
+  `drive-lab` (port 4181), added to `.claude/launch.json`. A fresh worktree needs `bun install` at its top and `bun run build` once (a
+  shared test reads the built model).
+- **Where it finds its folders:** `work/anywhere-norway`, `work/drive-lab` and `work/wheel-loader` of the main checkout, as `lab/paths.ts`
+  already reads them; on this Mac they are links to where those folders lie, so no command needs a setting. Lab manual, "Start it".
+- **`pair.ts` in the house:** it reads `lab.ts` of the "before" version relative to the program's folder, runs that version from the
+  program's folder of its temporary worktree, and links in the installed packages of every workspace (the house installs per app). A version
+  from before the move is refused before anything is made.
+- **Proof:** `check --worlds` passed (26.7 s); `time.ts --place Lillehammer` from the worktree with no setting: first picture 9.52 s, settled
+  13.20 s (3 runs, Mac load 6), 273 height tiles from this Mac, none fetched; one pair against `main`: the same picture on both sides; a sweep of
+  32 squares of the trial map in 130 s; the lab on port 4181 went to Lillehammer by car in 10.1 s without an error.
