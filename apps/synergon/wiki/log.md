@@ -4207,3 +4207,14 @@ work). Middle of the runs, first picture / settled, seconds. "B alone" is both c
 the go came too late (a fault from cec0578ac; of the settings tried so far only `builders` was lost). After such a set the page is now
 loaded again before the go, on both sides of `--against`. Tried at Hjerkinn on foot with `builders=4`: four builders worked (agent work,
 about half an hour).
+
+## 2026-12-21 · Norway builders quick wins Q2, Q6, Q7: each piece in its own region, the distance sheets 4× quicker, more height tiles kept
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 4 hours)
+- **A piece is drawn in its own square's region** (`builder.ts`): before, it took the palette and house region of whichever square its
+  builder had prepared last, so a piece could change colour with the order of work. The new `builder.test.ts` fails on the old code (4 of
+  64 far pieces of a fixture town took another region's colours).
+- **The distance sheets make nothing per cell** (`street.ts` `paint`, `Math.sqrt` instead of `Math.hypot`): 3.8× quicker in Bun, 4× in V8,
+  and identical to the bit on the fixtures, four real squares and 58,895 recorded real calls (13.5 million cells).
+- **Each builder keeps 48 height tiles, not 16** (`settings.ts`, about 32 MB more each): Oslo fetched 61 tiles instead of 77.
+- The sweep's measure on seven squares (heights kept on this Mac) and the pictures did not change.

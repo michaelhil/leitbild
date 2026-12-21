@@ -225,7 +225,7 @@ after `lab.rebuild()`.
 |---|---|---|---|---|
 | builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
-| heightTiles | 16 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each. |
+| heightTiles | 48 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
 | firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
