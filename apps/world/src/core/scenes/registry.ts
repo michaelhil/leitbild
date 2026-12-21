@@ -167,10 +167,12 @@ interface MaximumPaceController {
   readonly done: Promise<void>
 }
 
-/** A scene is made from a prepared scene, by its id, or from a scene given at a door (stored.ts, readGivenScene). */
+/** A scene is made from a prepared scene, by its id, from a scene given at a door (stored.ts, readGivenScene), or from a
+ *  stored record as it is, its version and `from` kept (a session of World's own scene store, scene-store-api.ts). */
 export type CreateScene = (
-  | { readonly preparedId: string; readonly scene?: never }
-  | { readonly scene: unknown; readonly preparedId?: never }
+  | { readonly preparedId: string; readonly scene?: never; readonly record?: never }
+  | { readonly scene: unknown; readonly preparedId?: never; readonly record?: never }
+  | { readonly record: StoredScene; readonly preparedId?: never; readonly scene?: never }
 ) & {
   readonly autoPlay?: boolean
   /** Made to wait at its beginning, paused, until someone plays it (world.scene.create). */
@@ -628,8 +630,9 @@ export const createSceneRegistry = (config: {
     return began === null ? null : factsOf(began)
   })
 
-  /** A scene to make, as it is stored: the prepared scene it names, or the scene given, read by the one reader. */
+  /** A scene to make, as it is stored: the record given, the prepared scene it names, or the scene given, read by the one reader. */
   const sceneToMake = (request: CreateScene): StoredScene => {
+    if (request.record !== undefined) return request.record
     if (request.preparedId === undefined) return readGivenScene(request.scene)
     const preparedId = z.string().min(1).parse(request.preparedId)
     const scene = prepared.current(preparedId)
@@ -1074,7 +1077,7 @@ export const createSceneRegistry = (config: {
       readonly resume?: AccelerationState
     },
   ): Promise<ScenePlaybackState> => {
-    if (config.sharedScreens !== undefined) throw sharedScreensRealtimeOnly()
+    if (config.sharedScreens !== undefined && isExternalSceneId(id)) throw sharedScreensRealtimeOnly()
     if (maximumPaceJobs.has(id)) return await executionStatus(id)
     const runtime = await load(id)
     let currentClock = runtime.snapshot().clock
@@ -1424,7 +1427,7 @@ export const createSceneRegistry = (config: {
         // Nothing changed: nothing is written, and a scene made from another as it stood still begins at that moment.
         const unchanged = { ...held.arranged, ...(stored.arranged.from === undefined ? {} : { from: stored.arranged.from }) }
         if (compiledKey({ ...held, arranged: unchanged }) === compiledKey(stored)) return { digest: seen, began: false }
-        const from = stored.arranged.from === undefined ? {} : { from: { scene: stored.arranged.from.scene } }
+        const from = stored.arranged.from === undefined ? {} : { from: { scene: stored.arranged.from.scene, ...(stored.arranged.from.version === undefined ? {} : { version: stored.arranged.from.version }) } }
         const next = rewritten(stored, { arranged: { ...held.arranged, ...from }, texts })
         try { await compileStored(next) }
         catch (error) {
@@ -1810,7 +1813,7 @@ export const createSceneRegistry = (config: {
       return compiled
     },
     setBackgroundExecution: async (id, enabled) => {
-      if (config.sharedScreens !== undefined && enabled) throw sharedScreensRealtimeOnly()
+      if (config.sharedScreens !== undefined && isExternalSceneId(id) && enabled) throw sharedScreensRealtimeOnly()
       await load(id)
       return lifecycle.run(id, async () => {
         if (!scenes.has(id)) throw new Error(`Scene not loaded: ${id}`)

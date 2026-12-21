@@ -5,7 +5,8 @@ import { EXTERNAL_SCENE_ID_PATTERN, SHARED_SCREENS_SENTENCES } from '../external
 // The reserved Workspace's policy (packages/contracts RESERVED_WORKSPACE). Other sites show its `scene-ext-…` scenes on
 // their screens. Every screen gets its scene: there is no cap on how many are loaded or how many one address starts.
 // What is bounded here is time and disk: how long a scene plays with none of its screens in sight, and how long one is
-// kept unwatched (or less, when a new one needs its storage). Scenes there play in real time only.
+// kept unwatched (or less, when a new one needs its storage). Its `scene-ext-…` scenes play in real time only; its other
+// scenes, the sessions of World's scene store (scene-store-api.ts), may play at maximum pace.
 
 export interface SharedScreensPolicy {
   /** An external scene whose snapshot is older than this is deleted by the sweep. A new scene that does not fit the

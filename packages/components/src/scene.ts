@@ -49,8 +49,9 @@ export interface Scene {
   readonly id: string
   readonly label: string
   readonly about?: string
-  /** The scene it was made from; "at": as that one stood so many seconds after its beginning. */
-  readonly from?: { readonly scene: string; readonly at?: number }
+  /** The scene it was made from; "at": as that one stood so many seconds after its beginning; "version": that one's
+   *  version (written.ts, told.version). */
+  readonly from?: { readonly scene: string; readonly at?: number; readonly version?: number }
   /** Where the scene's own ground lies. Needed when some of its things are placed in metres and others on the earth. */
   readonly place?: Earth
   /** "date": day and hour at the beginning, with its zone. Every other one (weather, light) is in the words of the plugin that owns it. */

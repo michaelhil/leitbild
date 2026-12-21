@@ -47,5 +47,5 @@ export const isScreenParentOrigin = (origin: string): boolean => {
  */
 export const SHARED_SCREENS_SENTENCES = Object.freeze({
   otherScene: 'Another simulation already runs under this name. Join it as it is, or start a new one.',
-  realtimeOnly: 'Shared screens play in real time only: background execution and maximum pace are not available in this Workspace.',
+  realtimeOnly: 'Shared screens play in real time only: background execution and maximum pace are not available to a screen\'s scene.',
 })
