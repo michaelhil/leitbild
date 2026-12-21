@@ -16,6 +16,7 @@ import { editionRelease, editions, loadRoomLibrary } from "./room-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
 import type { SceneConnection } from "../shared/scene.ts";
 import { openEditions } from "./room-releases.ts";
+import { exampleSession } from "./test-scenes.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));
@@ -205,7 +206,7 @@ describe("read with the library of today", () => {
 });
 
 describe("a store", () => {
-  /** A local installation with a demo scene. */
+  /** A local installation with a session of its example, the demo. */
   async function installation() {
     const dir = mkdtempSync(join(root, "data-")), build = join(dir, "build");
     cpSync(join(root, "lib", "build"), build, { recursive: true });
@@ -213,13 +214,13 @@ describe("a store", () => {
     const api = createRoomApi({ dataDir: dir, catalog: lib.catalog });
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;
-    const made = await post("projects/command", { id: "workspace.create", args: { template: "demo" } });
-    const file = (id: string) => under(join(dir, "projects")).find(f => f.endsWith("scenes/" + id + ".json"))!;
+    const session = () => exampleSession(req => api.fetch(req)), scene = await session();
+    const file = (id: string) => join(dir, "scenes", id + ".json");
     const stored = (id: string) => openFile(file(id));
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
     const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
     const viewAt = async (id: string) => viewOf(await get("scenes/" + id + "/state"), lib.catalog);
-    return { dir, lib, api, post, get, state, viewAt, made, scene: made.scene as string, file, stored };
+    return { dir, lib, api, post, get, state, viewAt, session, scene, file, stored };
   }
   /** Everything the public health says of the start and the stored data, as it is asked every 2 ms until `until`. */
   async function watch(api: ReturnType<typeof createRoomApi>, until: (h: any) => boolean) {
@@ -228,18 +229,17 @@ describe("a store", () => {
   }
   /** A public health says no number that grows with the store: yes or no, but the builds deleted and the stop. */
   const noCount = (seen: unknown[]) => seen.every(x => x === undefined || typeof x === "boolean" || Object.entries(x as object).every(([k, v]) => typeof v === "boolean" || ["deleted", "stopped"].includes(k)));
-  test("a new project's demo scene is newRoom's scene of parts, its three workstations kept (REVIEW-E4 I-1)", async () => {
+  test("the example and its sessions are newRoom's scene of parts, its three workstations kept (REVIEW-E4 I-1)", async () => {
     const s = await installation(), workstations = (id: string) => Object.keys(s.stored(id).record.scene.parts).filter(k => k.startsWith("workstation-"));
-    const created = (await s.post("projects/command", { id: "project.create", args: { name: "Demo study", template: "demo" } })).scene as string;
-    const demo = (await s.post("projects/command", { id: "demo.open", args: {} })).scene as string;
-    for (const id of [s.scene, created, demo]) expect(workstations(id)).toEqual(["workstation-a", "workstation-b", "workstation-s"]);
+    const { examples } = await s.get("health");
+    for (const id of [examples, s.scene, await s.session()]) expect(workstations(id)).toEqual(["workstation-a", "workstation-b", "workstation-s"]);
     s.api.close();
   }, 120_000);
   test("the public health says yes or no of a scene the library takes something from, before and after its next change, and of one it cannot read", async () => {
     const s = await installation();
     const d = s.stored(s.scene);
     ghostIn(d.record); saveFile(s.file(s.scene), d);
-    const other = (await s.post("projects/command", { id: "project.scene", args: { project: s.made.project, template: "demo" } })).scene as string;
+    const other = await s.session();
     s.api.close();
     const pub = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true });
     void pub.selfCheck();
@@ -289,20 +289,18 @@ describe("a store", () => {
     expect([JSON.stringify(written.scene).includes("ghost-wall"), written.history[0].cleared.lost[0]]).toEqual([false, ghost + ": ghost-wall has gone"]);
     s.api.close();
   }, 120_000);
-  test("an edit writes the releases a scene uses, never a build; opening the demo resets the visitor's own demo scene, whatever it held", async () => {
+  test("an edit writes the releases a scene uses, never a build; a fresh session of the example holds what today's library reads, whatever an earlier one held", async () => {
     const s = await installation();
     const wall = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!;
     expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.move", args: { part: wall.id, x: wall.x + 0.1 } })).ok).toBe(true);
     expect(readFileSync(s.file(s.scene), "utf8")).not.toMatch(/[0-9a-f]{64}/);
     expect(uses(s.stored(s.scene).record.scene)).toContain("video-wall");
-    // the one demo scene of a visitor: reset to the furnished default of today's library each time it is opened
-    const own = (await s.post("projects/command", { id: "demo.open", args: {} })).scene as string;
-    const ownBad = s.stored(own), ghost = ghostIn(ownBad.record); saveFile(s.file(own), ownBad);
+    // a visitor's session that holds a part of no build here says so; the next visitor's fresh session does not
+    const own = await s.session(), ownBad = s.stored(own), ghost = ghostIn(ownBad.record); saveFile(s.file(own), ownBad);
     expect((await s.get("scenes/" + own + "/meta")).lost.what.join(" ")).toContain(ghost);
-    const reset = await s.post("projects/command", { id: "demo.open", args: { scene: own } });
-    expect(reset).toMatchObject({ scene: own, reset: true });
-    expect((await s.get("scenes/" + own + "/meta")).lost).toBeUndefined();
-    expect(uses(s.stored(own).record.scene)).toContain("video-wall");
+    const next = await s.session();
+    expect((await s.get("scenes/" + next + "/meta")).lost).toBeUndefined();
+    expect(uses(s.stored(next).record.scene)).toContain("video-wall");
     s.api.close();
   }, 120_000);
 });

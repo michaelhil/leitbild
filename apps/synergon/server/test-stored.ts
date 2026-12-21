@@ -134,3 +134,5 @@ export const saveFile = (file: string, d: any) => writeFileSync(file, JSON.strin
 /** A scene of a project file as a test reads it and changes it by hand: as the room document. */
 export const unpack = (s: Written): SceneDoc => unwritten(s);
 export const repack = (s: Written, change: (doc: any) => void) => { const doc = structuredClone(unwritten(s)); change(doc); Object.assign(s, written(doc)); };
+/** A scene as a send carries it, read back as it is stored (parseRoom: the form, Synergon's rules of it, the room's shape). */
+export const carried = (arranged: unknown, told: any): Written => { const r = parseRoom(JSON.stringify({ arranged, told, history: [], historyStart: told.version })); return { arranged: r.arranged, told: r.told }; };

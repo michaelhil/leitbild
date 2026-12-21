@@ -1,21 +1,21 @@
-// The local Synergon installation: homepage, scene editor, project pages and the scene API (Workspace -> Project ->
-// Scene) over one folder-based store under --data.
+// The local Synergon installation: homepage, scene editor (/?scene=<S>, /?scene=<S>&session=<R>) and the scene API over
+// one folder-based store of scenes and sessions under --data.
 import { mkdtempSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 import { createRoomLibrary } from "../server/room-installed.ts";
-import { PROJECT_BODY_BYTES } from "../shared/project.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { createRoomApi } from "../server/room-api.ts";
 import { loadLiveApps } from "../server/live-apps.ts";
 import type { LayoutShow, LiveApp } from "../shared/room-content.ts";
 import { LOCAL_HOSTS } from "../server/http-guards.ts";
+import { LIMITS } from "../server/limits.ts";
 import { runtimeParams } from "./bundle.ts";
 import { chooseEncoding, compress, compressAnswer } from "../server/compress.ts";
 import { cardFiles, PICTURES, pictures } from "../generator/component-cards.ts";
 import { demoFiles } from "./demo-files.ts";
 import { componentsPage } from "./room-dist.ts";
 import { ROOT } from "./timeline.ts";
-import { STORE } from "../server/project-store.ts";
+import { STORE } from "../server/scene-store.ts";
 
 /** Pages of the local installation may frame any https page and loopback http (live screen content, §3.12). */
 export const LOCAL_FRAME_POLICY = "frame-src https: http://127.0.0.1:* http://localhost:*";
@@ -50,13 +50,13 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
   const mime: Record<string,string> = { ".glb": "model/gltf-binary", ".json": "application/json", ".ktx2": "image/ktx2", ".png": "image/png", ".jpg":"image/jpeg" };
   // reusePort false: Bun's default let a second server start on the same port on macOS, and the two then answered in turn
   // from different data folders (B4); now the second one fails with EADDRINUSE. A restart on the port still works at once.
-  const server = Bun.serve({ port, reusePort: false, development: false, maxRequestBodySize: PROJECT_BODY_BYTES, hostname: "127.0.0.1", idleTimeout: 0,
+  const server = Bun.serve({ port, reusePort: false, development: false, maxRequestBodySize: LIMITS.sendBytesLocal, hostname: "127.0.0.1", idleTimeout: 0,
     async fetch(request) {
       const { pathname, origin } = new URL(request.url);
       if (!LOCAL_HOSTS.test(request.headers.get("host") ?? "") || (request.headers.has("origin") && request.headers.get("origin") !== origin)) return new Response("Local access only", { status: 403 });
       if (pathname.startsWith("/api/") || pathname === "/mcp") return pathname.endsWith("/live") ? api.fetch(request) : compressAnswer(request, await api.fetch(request));
       if (!["GET","HEAD"].includes(request.method)) return new Response(null, { status: 405 });
-      if (pathname === "/" || pathname === "/components/" || /^\/(?:workspaces|projects)(?:\/[^/]+)?\/?$/.test(pathname)) {
+      if (pathname === "/" || pathname === "/components/") {
         return new Response(pathname === "/components/" ? componentsPage(await html.text()) : html, { headers: { "Content-Type": "text/html;charset=utf-8", "Link": '</llms.txt>; rel="help", </api/commands>; rel="service-desc"', "Cache-Control": "no-cache", "Content-Security-Policy": LOCAL_FRAME_POLICY } });
       }
       if (pathname.startsWith("/wiki/")) {
@@ -103,7 +103,7 @@ if (import.meta.main) {
     process.exit(0);
   }
   const flag = (key: string) => { const index = process.argv.indexOf(key); return index >= 0 ? process.argv[index+1] : undefined; };
-  // the store is <data>/scene-4, as on the public site (server/project-store.ts)
+  // the store is <data>/scene-5, as on the public site (server/scene-store.ts)
   const data = resolve(flag("--data") ?? join(ROOT, "work", "synergon-data")), dataDir = join(data, STORE);
   const service = await serveRoom({ port: Number(flag("--port") ?? 4173), dataDir, emptyLibrary: process.argv.includes("--empty-library") });
   console.log("Room editor", service.url.href, "· data", dataDir);

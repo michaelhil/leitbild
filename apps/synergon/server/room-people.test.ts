@@ -8,7 +8,7 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import { SCENE } from "@shared/components/scene";
-import { unpacked } from "./project-package.ts";
+import { carried as unpacked } from "./test-stored.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 
 let tmp = "", catalog: RoomCatalog;
@@ -90,16 +90,19 @@ test("person commands: add seated and standing, move, aim at a screen and a pers
   expect(s.call("person.options", {}).presets).toContain("P5 woman");
 });
 
-test("a scene of another format is refused, in storage and in a project file; one of a newer release is refused as that", () => {
-  const { arranged, told } = newRoom("0f1e2d3c-4b5a-4968-8776-655443322110", "Now", catalog, "small");
-  // a scene of the flat form (any release before step 5: synergon-room/1 or /2) has no reader, stored or in a project file
+test("a scene of another format is refused, in storage and in a send; one of a newer release is refused as that", () => {
+  const room = newRoom("0f1e2d3c-4b5a-4968-8776-655443322110", "Now", catalog, "small"), { arranged, told } = room;
+  // a scene of the flat form (any release before step 5: synergon-room/1 or /2) has no reader, stored or sent
   const flat = { schema: "synergon-room/2", id: arranged.id, name: arranged.label, version: 0, room: { width: 8, depth: 6, height: 2.8, door: { offset: 1, width: 1 }, window: null }, instances: [], people: [] };
+  const send = (a: unknown, t: unknown) => { try { roomCommand(room, catalog, { id: "scene.write", args: { record: { arranged: a, told: t } }, expectedVersion: told.version }); return "stored"; } catch (e) { return (e as Error).message; } };
   for (const old of [{ ...flat, schema: "synergon-room/1" }, flat]) {
     expect(() => parseRoom(JSON.stringify({ scene: old, history: [] }))).toThrow("Unsupported stored scene format");
-    expect(() => unpacked(old, { version: 0 })).toThrow("Unsupported scene format");
+    expect(send(old, { version: told.version })).toContain("The scene is not stored");
   }
-  expect(() => unpacked({ ...structuredClone(arranged), format: "synergon-room/2" }, told)).toThrow("Unsupported scene format");
+  expect(send({ ...structuredClone(arranged), format: "synergon-room/2" }, told)).toContain("The scene is not stored");
   expect(unpacked(structuredClone(arranged), structuredClone(told))).toEqual({ arranged, told });
-  expect(() => unpacked({ ...arranged, crowd: [] }, told)).toThrow("newer Synergon");
-  expect(() => unpacked(arranged, { ...told, crowd: [] })).toThrow("newer Synergon");
+  expect(send(structuredClone(arranged), structuredClone(told))).toBe("stored");
+  // a word a newer release writes is a fault here, in what is arranged and in what is told
+  expect(send({ ...arranged, crowd: [] }, told)).toContain("crowd");
+  expect(send(arranged, { ...told, crowd: [] })).toContain("crowd");
 });

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { cablingView, newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { byHand, inForm, unwritten, viewOf } from "./test-stored.ts";
-import { unpacked } from "./project-package.ts";
+import { carried as unpacked } from "./test-stored.ts";
 import { draftOf } from "./scene-edit.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";

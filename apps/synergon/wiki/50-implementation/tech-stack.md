@@ -69,9 +69,9 @@ stylesheets, the model files of the scene's assets and the person packages. No C
 
 | Part | What | Where |
 |---|---|---|
-| Scene API | projects, scenes, commands, MCP, live events, the viewers' reports | `server/room-api.ts`, `room-model.ts`, `project-store.ts` |
+| Scene API | scenes and sessions (the contract with Leitbild), commands, MCP, live events, the viewers' reports | `server/room-api.ts`, `room-model.ts`, `scene-store.ts` |
 | Public server | the scene API behind the proxy, with rates, limits, streams and the release switch | `server/room-public.ts`, `limits.ts`, `http-guards.ts` |
-| Commands | the argument schemas (`schema.ts`: a validator of about 80 lines for the part of JSON Schema they need) and the commands of scenes, projects and assessments | `shared/*-commands.ts` |
+| Commands | the argument schemas (`schema.ts`: a validator of about 80 lines for the part of JSON Schema they need) and the commands of scenes and assessments | `shared/*-commands.ts` |
 | People | a person's look and body, the three solves on the server, what a person reaches | `shared/person*.ts` |
 | Kinematics | reads the GLB's node tree and poses it | `shared/kinematics.ts` |
 | Live client | the scene page's side of the live channel and its reconnect rules | `viewer/src/room-app.ts`, `live-connection.ts` |

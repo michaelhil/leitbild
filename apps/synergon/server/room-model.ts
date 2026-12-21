@@ -11,6 +11,7 @@ import { ends, IDENTITY, relative, tree, type At } from "@shared/components/plac
 import { answers } from "./scene-answers.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { faults, SCENE, type Scene } from "@shared/components/scene";
+import { writtenFaults } from "@shared/components/written";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
@@ -27,7 +28,7 @@ import rawScene from "../assets/manikin/params/runtime-scene.toml";
 import { stripRuntime } from "../shared/runtime-params.ts";
 import { appRunId, contentShapeOk, LIVE_PATTERNS, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
   type ContentContext, type ContentSource, type LiveApp, type LiveItem, type RunRef, type SceneContent, type SeenReport, type Show, type SurfaceInfo } from "../shared/room-content.ts";
-import { newKey, sourceRunName } from "../shared/run-name.ts";
+import { newKey, sourceSession } from "../shared/run-name.ts";
 import { DESIGN, DESIGN_STATUSES, ROOM_OBJECT, decisionState, designCounts, designObjects, designOf, designStatus, keptOf, prevOf, settled, validDay, type DesignPrev, type DesignState, type DesignStatus } from "../shared/room-design.ts";
 import { CABLE_TYPES, CABLING, CABLING_DEMOS, CABLING_RULES, cablingErrors, cableNumbers, compatible, freeFor, nextCableId, oneLine, planConnections, portOf, resolveCabling,
   socketsOf, systemOf, defaultCable, type Cabling, type CablingWait, type CablingWorld, type DemoCabling, type PortEnd } from "../shared/room-cabling.ts";
@@ -41,24 +42,12 @@ export const ROOM_HISTORY = 200;
  *  own history never locks it (campaign B1, 2026-12-02). An entry holds what its edit changed, not the whole block it is in. */
 export const HISTORY_BYTES = 512 * 1024, HISTORY_KEEP = 20;
 export class RoomError extends Error {
-  constructor(public code: string, message: string, public hint: string, public candidates?: unknown[]) { super(message); }
-  wire() { return { code: this.code, message: this.message, hint: this.hint, ...(this.candidates ? { candidates: this.candidates } : {}) }; }
+  constructor(public code: string, message: string, public hint: string, public candidates?: unknown[], public details?: Record<string, unknown>) { super(message); }
+  wire() { return { code: this.code, message: this.message, hint: this.hint, ...(this.candidates ? { candidates: this.candidates } : {}), ...(this.details ? { details: this.details } : {}) }; }
 }
 const invalid = (message: string) => new RoomError("invalid_args", message, "Use discover or the command's argument schema.");
 /** One edit in the undo history: its key (and keys, when it touches several) and the way back from it (server/scene-back.ts). */
-interface Change { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; cleared?: Cleared; restored?: Restored }
-/** A named version restored into the live scene (project.restore): the history's first entry, never offered by Undo, so that
- *  a refused undo can say why there is nothing before it (F8 of the step 5 rehearsal). */
-export interface Restored { id: string; name: string; at: string }
-/** The history key of a restore's entry. */
-const RESTORE = "restore";
-/** A restored scene's record: the version's scene as the next revision, its history only the restore's own entry. */
-export function restoredRecord(scene: Written, restored: Restored): RoomRecord {
-  const version = scene.told.version;
-  return recordOf(scene, [{ version, command: "project.restore", key: RESTORE, restored }], version - 1);
-}
-/** The entry after which nothing can be undone: the latest restore, or the round that cleared the history. */
-const boundaryOf = (record: RoomRecord) => record.history.findLast(e => e.key === RESTORE ? !!e.restored : e.key === "builds" && e.cleared !== undefined);
+interface Change { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; cleared?: Cleared }
 /** Why the undo history ends (owner, 2026-12-10): the library of a new release changed something in the scene (a name, a limit,
  *  something gone), so no edit before it can be undone. On its own entry (`builds.current`), the history's first: when, and
  *  what the scene used that its components no longer have, a line for each (server/scene-today.ts). */
@@ -97,6 +86,11 @@ export function recordOf({ arranged, told }: Written, history: Change[], history
 export interface RoomWire { id: string; args?: unknown; expectedVersion?: unknown }
 /** What a new scene starts with: nothing, the demo (a control room), or the small two-station room. */
 export type RoomTemplate = "demo" | "small" | "empty";
+/** The empty room (a box with a door and a window, nothing in it) as a first send: needs no library. */
+export function emptyRoom(id: string, name: string): Written {
+  const { arranged, told } = newRoom(id, name, { releases: [] } as unknown as RoomCatalog, "empty");
+  return { arranged, told };
+}
 export function newRoom(id: string, name: string, catalog: RoomCatalog, template: RoomTemplate = "empty"): RoomRecord {
   const E = SCENE_NUMBERS.empty_room;
   const f: Furnished = template === "small" ? smallRoom(catalog) : template === "demo" ? controlRoom(catalog)
@@ -1084,10 +1078,10 @@ function summary(scene: SceneView, catalog: RoomCatalog) {
 /** What the open viewers of one scene report, by their private stream token (server memory only, never stored).
  *  `name` is the token's public alias shown in content.list (the token itself is never shown). */
 export type SeenStore = Map<string, { reports: Record<string, SeenReport>; at: number; name: string }>;
-export interface ContentCtx { content: ContentContext; seen: SeenStore; publicExample: boolean }
+export interface ContentCtx { content: ContentContext; seen: SeenStore }
 let defaultCtx: ContentCtx | undefined;
 /** Without a context (tests, tools): the committed settings, a local installation, no viewers. */
-const fallbackCtx = () => defaultCtx ??= { content: { apps: loadLiveApps(), mode: "local", self: "http://127.0.0.1" }, seen: new Map(), publicExample: false };
+const fallbackCtx = () => defaultCtx ??= { content: { apps: loadLiveApps(), mode: "local", self: "http://127.0.0.1" }, seen: new Map() };
 
 const EDITS = new Set(["content.show", "content.move", "content.clear", "content.restart", "content.set", "simulation.start", "simulation.stop"]);
 const plainObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
@@ -1151,11 +1145,11 @@ function itemOf(ctx: ContentCtx, s: ContentSource | undefined): { app: LiveApp; 
   const app = ctx.content.apps.apps.find(a => a.id === s.app), item = app?.items.find(i => i.id === s.item);
   return app && item ? { app, item } : null;
 }
-/** The run name of an app source (what another scene joins with), or null. */
-const runNameOf = (scene: { id: string }, s: ContentSource | undefined) => s?.kind === "app" ? sourceRunName(scene.id, s.run) : null;
+/** The app session of an app source (what another room joins with), or null. */
+const appSessionOf = (scene: { id: string }, s: ContentSource | undefined) => s?.kind === "app" ? sourceSession(scene.id, s.run) : null;
 /** The app-side run id of a source (§3.6), or null (a page, or an item this installation no longer offers). */
 function runIdOf(scene: { id: string }, ctx: ContentCtx, s: ContentSource | undefined) {
-  const found = itemOf(ctx, s), name = runNameOf(scene, s);
+  const found = itemOf(ctx, s), name = appSessionOf(scene, s);
   return found && name ? appRunId(found.item, name) : null;
 }
 const surfacesOf = (catalog: RoomCatalog, i: AssetPlace): SurfaceInfo[] => catalog.surfaces?.(i) ?? [];
@@ -1206,13 +1200,13 @@ function contentList(scene: SceneView, catalog: RoomCatalog, ctx: ContentCtx, pa
   }));
   const sources = Object.entries(c.sources).map(([id, s]) => {
     const n = uses(id);
-    if (s.kind === "app") return { id, kind: s.kind, app: s.app, item: s.item, label: s.label, run: runIdOf(scene, ctx, s), name: runNameOf(scene, s), screens: n };
+    if (s.kind === "app") return { id, kind: s.kind, app: s.app, item: s.item, label: s.label, run: runIdOf(scene, ctx, s), session: appSessionOf(scene, s), screens: n };
     if (s.kind === "page") return { id, kind: s.kind, url: s.url, label: s.label, screens: n };
     return { id, kind: String((s as { kind?: unknown }).kind), label: String((s as { label?: unknown }).label ?? id), screens: n };
   });
   const waiting = waitingShows(scene, catalog, c).filter(w => only === undefined || w.part === only);
   const { apps, publicSites, trustedSites = [] } = ctx.content.apps;
-  return { version: scene.version, mode: ctx.content.mode, viewers: ctx.seen.size, editable: !ctx.publicExample,
+  return { version: scene.version, mode: ctx.content.mode, viewers: ctx.seen.size,
     apps: apps.map(({ id, label, origin, items }) => ({ id, label, origin, items })), publicSites, trustedSites, sources, screens, waiting };
 }
 
@@ -1377,8 +1371,8 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
   if (!app) throw new RoomError("unknown_app", "This installation has no app " + a.app + ".", contentHint);
   const item = app.items.find(i => i.id === a.item);
   if (!item) throw new RoomError("unknown_item", app.label + " offers no item " + a.item + ".", contentHint, app.items.map(i => ({ item: i.id, label: i.label })));
-  if (a.join !== undefined && !LIVE_PATTERNS.name.test(a.join))
-    throw invalid("join is a run's code: 26 characters of a–z and 2–7 (content.list gives a source's run code as name).");
+  if (a.join !== undefined && !LIVE_PATTERNS.session.test(a.join))
+    throw invalid("join is a session of the app: scene- and a lower-case v4 uuid (content.list gives a source's session).");
   // the app's earlier sources go; the views their screens showed are remembered
   const earlier = new Set(Object.keys(c.sources).filter(id => { const s = c.sources[id]; return s.kind === "app" && s.app === app.id; }));
   const before = new Map<string, string>();
@@ -1388,7 +1382,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
   }
   for (const id of earlier) delete c.sources[id];
   const id = newSourceId(draft, c, item.id);
-  const run: RunRef = a.join !== undefined ? { name: a.join } : { key: newKey() };
+  const run: RunRef = a.join !== undefined ? { session: a.join } : { key: newKey() };
   c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run };
   const views = item.views.map(v => v.id), has = (v: string | undefined): v is string => v !== undefined && views.includes(v);
   const layout = new Map<string, { app: string; view: string }>((ctx.content.apps.demo ?? []).map(e => [e.part + "/" + e.screen, e]));
@@ -1409,7 +1403,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
   for (const [part, screens] of free) for (const p of distribute(screens, views, used).assigned) put(part, p.screen, p.view);
   store(draft, c);
   const cleared = [...before.keys()].filter(k => !assigned.some(x => x.part + "/" + x.screen === k)).map(k => { const [part, screen] = k.split("/"); return { part: part!, screen: screen! }; });
-  return { source: id, run: runIdOf(draft.arranged, ctx, c.sources[id]), name: runNameOf(draft.arranged, c.sources[id]), assigned, cleared };
+  return { source: id, run: runIdOf(draft.arranged, ctx, c.sources[id]), session: appSessionOf(draft.arranged, c.sources[id]), assigned, cleared };
 }
 
 type Args = {
@@ -1508,7 +1502,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   const args = wire.args === undefined ? {} : wire.args;
   const unruled = wire.id === "room.set" ? nullWithoutRule(args) : null;
   if (unruled) throw invalid(unruled);
-  const err = check(spec.inputSchema, args);
+  // a whole record is checked whole, by wholeFaults: the schema only says it is one
+  const err = wire.id === "scene.write" ? (plainObject(args) && Object.keys(args).length === 1 && plainObject(args.record) ? null : "args is {record: {arranged, told}}") : check(spec.inputSchema, args);
   if (err) throw invalid(err);
   const a = args as Args, scene = sceneView(record, catalog);
   const reply = (result: unknown, next = record) => ({ record: next, result, recorded: next === record ? null : next.told.version, live: false });
@@ -1517,9 +1512,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     // the room (DESIGN-v6 section 6): a flat list for agents
     case "state": return reply({ arranged: record.arranged, told: record.told, rooms: roomList(scene), problems: scene.problems, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
     case "history.list": {
-      const by = clearedBy(record), restore = record.history.findLast(e => e.key === RESTORE && e.restored);
-      return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes})=>({version,command,key,undoes})), ...(by && { cleared: { version: by.version, ...by.cleared } }),
-        ...(restore && { restored: { version: restore.version, ...restore.restored } })});
+      const by = clearedBy(record);
+      return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes})=>({version,command,key,undoes})), ...(by && { cleared: { version: by.version, ...by.cleared } })});
     }
     case "discover": return reply({ ...discover(scene, catalog, a), liveConnections });
     case "content.list": return reply(contentList(scene, catalog, ctx, a.part));
@@ -1570,6 +1564,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
   }
 
+  if (wire.id === "scene.write") return sceneWrite(record, catalog, wire, ctx, reply);
   // Every edit changes a copy of what is arranged and told, and reads it through its view, built fresh each time (dv); the
   // way back is worked out from the scenes before and after (scene-back.ts).
   let draft = draftOf(record);
@@ -1579,10 +1574,9 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   if (wire.id === "undo") {
     const options = undoable(record), target = a.version === undefined ? options[0] : options.find(e => e.version === a.version);
     if (!target) {
-      // why, in words (F8 of the step 5 rehearsal): a restore or a round before which nothing is kept; an undo named (there is
-      // no redo); nothing left at all; or an edit that is not (or no longer) offered
-      const by = boundaryOf(record), noRedo = "There is no redo: to redo, make the edit again.";
-      if (by?.restored && !options.length) throw new RoomError("undo_unavailable", "Nothing to undo since the restore of version " + by.restored.name + " at " + by.restored.at.slice(0, 16).replace("T", " ") + " UTC.", "A restore replaces the live scene and clears its undo history. Edits made from now on can be undone again.");
+      // why, in words (F8 of the step 5 rehearsal): a round before which nothing is kept; an undo named (there is no redo);
+      // nothing left at all; or an edit that is not (or no longer) offered
+      const by = clearedBy(record), noRedo = "There is no redo: to redo, make the edit again.";
       if (by?.cleared && !options.length) throw new RoomError("undo_unavailable", "Nothing to undo. " + HISTORY_CLEARED, "Edits made from now on can be undone again; history.list says when the round was.");
       const named = a.version === undefined ? undefined : record.history.find(e => e.version === a.version);
       if (named?.undoes !== undefined) throw new RoomError("undo_unavailable", "Version " + a.version + " is an undo (of version " + named.undoes + "): an undo cannot be undone.", noRedo);
@@ -1606,8 +1600,6 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     const placed = target.back.touched.whole.flatMap(id => { const i = f.byId.get(id); return i ? [{ part: id, build: i.release }] : []; });
     result = { undone: undoes, ...(placed.length && { placed }) };
   } else if (EDITS.has(wire.id)) {
-    // On the public site the shared example would make every visitor start an app's run: refused there.
-    if (ctx.publicExample) throw new RoomError("content_not_here", "Live screen content is not available in the shared example. Open your own demo, or make a workspace.", "Use demo.open or workspace.create, then show content there.");
     if (wire.id === "content.set" && wire.expectedVersion === undefined) throw invalid("content.set needs expectedVersion");
     key = "content"; guard(record, wire.expectedVersion, [key]);
     const v = dv();
@@ -1973,4 +1965,62 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   const version = record.told.version + 1, next: Written = { arranged: now.arranged, told: { ...now.told, version } };
   const change: Change = { command: wire.id, version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(next, record), ...(undoes !== undefined && { undoes }) };
   return reply(result, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
+}
+
+/** The words of what is told about a scene: its version and Synergon's texts (shared/scene-reader.ts Texts). */
+const TOLD_WORDS = ["version", "design", "runs", "notes"];
+/** Everything wrong with a whole record sent to be stored in place of `record` (scene.write), each with its code, at once: its
+ *  shape and what is told; its id and `from`, which stay the scene's own; the form and the library's faults; the rooms' shapes;
+ *  then, on the scene as the library reads it, every asset's place and joints, the people, the lighting and the screens'
+ *  content, as the commands check each of them. */
+export function wholeFaults(record: RoomRecord, sent: unknown, catalog: RoomCatalog, ctx: ContentCtx): { text: string; code?: string }[] {
+  const out: { text: string; code?: string }[] = [], add = (code: string, text: string) => void out.push({ text, code });
+  for (const f of writtenFaults(sent, answers(catalog))) if (!WAITING.has(f.code)) add(f.code, f.text);
+  if (!plainObject(sent) || !plainObject(sent.arranged) || !plainObject(sent.told)) return out;
+  const { arranged, told } = sent as unknown as Written, notes = (told as { notes?: unknown }).notes;
+  for (const k of Object.keys(told)) if (!TOLD_WORDS.includes(k)) add("unknown-key", "told: \"" + k + "\" is not a word here; the words are " + TOLD_WORDS.join(", "));
+  if (notes !== undefined && !plainObject(notes)) add("bad-notes", "told.notes: is a table of texts");
+  if (plainObject(notes)) for (const [k, v] of Object.entries(notes)) if (typeof v !== "string") add("bad-notes", "told.notes." + k + ": is a text");
+  if (arranged.id !== record.arranged.id) add("bad-id", "arranged.id: is " + JSON.stringify(record.arranged.id) + ", the scene's own id");
+  if (!isDeepStrictEqual(arranged.from, record.arranged.from)) add("bad-from", "arranged.from: is as it was read (" + JSON.stringify(record.arranged.from ?? null) + "); only the site writes it");
+  if (out.length) return out;
+  const form = formProblems(arranged);
+  for (const text of form.length ? form : roomProblems(viewScene(arranged, told, catalogBuilds(catalog.releases)).rooms)) add("invalid_scene", text);
+  if (out.length) return out;
+  const v = draftView({ arranged, told }, catalog), each = (run: () => void) => { try { run(); } catch (e) {
+    if (e instanceof RoomError) add(e.code, e.message); else if (e instanceof Refusal) add(e.code, e.message); else throw e; } };
+  for (const i of v.assets) each(() => { const r = releaseFor(catalog, i.release); refuseOutside(v.rooms, i, r); validateAsset(v, catalog, i); });
+  each(() => validatePeople(v, catalog));
+  if (v.lighting) each(() => { try { validateLighting(v.lighting!, v.rooms[0]?.room.height ?? Infinity, v.rooms[0]?.room); } catch (e) { throw e instanceof RoomError ? e : new RoomError("invalid_args", String(e), ""); } });
+  if (v.content) each(() => void validateContent(v.content, ctx.content));
+  return out;
+}
+/** A site's things that none of this site's library plays: the other site's scene, sent here. */
+function otherSite(arranged: unknown, catalog: RoomCatalog, ctx: ContentCtx): RoomError | null {
+  if (!plainObject(arranged) || !plainObject(arranged.parts)) return null;
+  const names = answers(catalog).names, kinds: string[] = [];
+  const walk = (parts: Record<string, unknown>) => { for (const t of Object.values(parts)) if (plainObject(t)) { kinds.push(String(t.is)); if (plainObject(t.parts)) walk(t.parts); } };
+  walk(arranged.parts);
+  if (!kinds.length || kinds.some(is => names?.(is) !== undefined)) return null;
+  const site = ctx.content.apps.apps[0]?.origin ?? "";
+  return new RoomError("other_site", "This site plays none of these things (" + [...new Set(kinds)].slice(0, 8).join(", ") + "): ask " + site + " for a new scene and send the file there.",
+    "POST " + site + "/api/scenes {} gives a scene there.", undefined, { site });
+}
+/** scene.write: the whole record, refused with every fault at once, stored as one undoable edit at the next version; the
+ *  same version when it changes nothing. `expectedVersion` is the version it was read at. */
+function sceneWrite(record: RoomRecord, catalog: RoomCatalog, wire: RoomWire, ctx: ContentCtx,
+  reply: (result: unknown, next?: RoomRecord) => { record: RoomRecord; result: unknown; recorded: number | null; live: boolean }) {
+  const now = record.told.version, sent = (wire.args as { record?: unknown }).record;
+  if (wire.expectedVersion !== now) throw new RoomError("version", "Scene " + record.arranged.id + " is at version " + now + ": read it again, edit again, send again.", "GET /api/scenes/" + record.arranged.id + " reads it.", undefined, { version: now });
+  const elsewhere = otherSite(plainObject(sent) ? sent.arranged : undefined, catalog, ctx);
+  if (elsewhere) throw elsewhere;
+  const found = wholeFaults(record, sent, catalog, ctx);
+  if (found.length) throw new RoomError("faults", "The scene is not stored: " + found.length + (found.length === 1 ? " fault" : " faults") + " (error.details.faults lists them): " + found[0]!.text, "Change the file so that none is left, and send it again.", undefined, { faults: found });
+  const { arranged, told } = sent as unknown as Written, was: Written = { arranged: record.arranged, told: record.told };
+  if (isDeepStrictEqual({ arranged, told: { ...told, version: now } }, was)) return reply({ scene: record.arranged.id, version: now });
+  const version = now + 1, next: Written = { arranged, told: { ...told, version } };
+  // the first send of a new scene has nothing before it to go back to
+  if (!Object.keys(record.arranged.parts).length && record.arranged.label === "" && now === 0) return reply({ scene: arranged.id, version }, recordOf(next, [], version));
+  const change: Change = { command: "scene.write", version, key: "scene", back: wayBack(next, record) };
+  return reply({ scene: arranged.id, version }, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
 }

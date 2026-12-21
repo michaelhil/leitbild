@@ -1,6 +1,6 @@
 # Synergon
 
-Synergon is a work environment layout, design and evaluation tool. Open the furnished Control room to arrange the stations, click their components and operator to edit them, and run ergonomic screening. Run `bun run serve` locally to create and transfer private projects. The [room editor guide](wiki/50-implementation/room-layout.md) covers placement, asset releases, measurements and remote commands.
+Synergon is a work environment layout, design and evaluation tool. Open the furnished Control room to arrange the stations, click their components and operator to edit them, and run ergonomic screening. Each visitor gets a session of their own; a scene of your own is one request (`POST /api/scenes`), with an edit token to keep it ([scenes and sessions](wiki/50-implementation/scenes-and-sessions.md)). The [room editor guide](wiki/50-implementation/room-layout.md) covers placement, asset releases, measurements and remote commands.
 
 The first asset is **Rig B**, a seated teleoperation station for heavy machinery: platform, seat,
 two armrest pods with industrial joysticks, touchscreen on an arm, a two-column stand with a curved
@@ -22,7 +22,7 @@ component, and move the seat, monitor, armrests, joysticks and pedals.*
 | Build a new asset | the Agent Skill in [.claude/skills/modeling-3d-assets-from-references](.claude/skills/modeling-3d-assets-from-references/SKILL.md) and [wiki/40-method/pipeline.md](wiki/40-method/pipeline.md) |
 | Run the tools | [wiki/80-reference/tools.md](wiki/80-reference/tools.md) |
 
-Public site: the workspaces and the viewer at <https://synergon.mightwork.ai/>, this wiki at <https://synergon.mightwork.ai/wiki/>.
+Public site: the viewer at <https://synergon.mightwork.ai/>, this wiki at <https://synergon.mightwork.ai/wiki/>.
 
 ## In one paragraph
 
@@ -46,7 +46,7 @@ model reader; Chromium (from Playwright's cache or a local Chrome) for headless 
 bun install
 bun run build                # 0.2 s: parameters + sources -> assets/rig-b/build/rig-b.glb + manifest
 bun run check                # every check (about 9 min; --fast about 3.5)
-bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
+bun run serve                # viewer and API at http://127.0.0.1:4173/
 bun run render --set sheet   # contact sheet in work/renders/sheet/
 bun run wiki build           # static wiki site
 bun run deploy --dry-run     # after `bun run check` on the clean commit; see wiki/50-implementation/deployment.md

@@ -9,9 +9,13 @@ import { ASSESSMENT_FORMAT,bindScene,EVALUATOR,evaluateFinding,initialSettings,p
 import { firstSeated, type RoomCatalog } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import type { SceneView } from "../shared/scene-view.ts";
-import { fields as requireFields } from "./project-package.ts";
 import { parseRoom,RoomError,type RoomWire } from "./room-model.ts";
 import { followed } from "./scene-today.ts";
+/** That a saved run's table holds exactly these words. */
+function requireFields(x: unknown, allowed: string[]): asserts x is Record<string, unknown> {
+  if (!x || typeof x !== "object" || Array.isArray(x) || Object.keys(x).some(k => !allowed.includes(k)) || allowed.some(k => !Object.hasOwn(x, k)))
+    throw new RoomError("invalid_assessment", "Expected fields " + allowed.join(", ") + ".", "Read the saved assessments again.");
+}
 
 const defaultsPath=resolve(import.meta.dir,"../wiki/85-standards/workstation-screening.md");
 const object=(v:unknown):v is Record<string,unknown>=>!!v && typeof v==="object" && !Array.isArray(v);
@@ -153,7 +157,7 @@ export function assessmentCommand(scene:Written,catalog:RoomCatalog,wire:RoomWir
   const stored=store.read()??undefined;
   if (stored!==undefined) readable(stored);
   const data=structuredClone(stored??{schema:ASSESSMENT_FORMAT,settings:initialSettings,runs:[]}) as AssessmentAttachment;
-  const localOnly=()=>{throw new RoomError("local_only","Customer requirements belong to a local project.","Open the project on a local installation.");};
+  const localOnly=()=>{throw new RoomError("local_only","Customer requirements belong to a local installation.","Open the scene on a local installation.");};
   if(options.publicMode && (data.settings.customer || data.settings.profile==="customer-layout" || args.profile==="customer-layout" || Object.hasOwn(args,"customer"))) localOnly();
   const publicRules=()=>sourceRules(options.standardsPath??defaultsPath);
   function info():ProfileInfo {

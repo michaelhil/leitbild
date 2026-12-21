@@ -2,7 +2,7 @@
 // the screen state machine (with a fake clock), the message filter and the report schedule.
 import { describe, expect, test } from "bun:test";
 import { frameAddress, type AddressPolicy, type LiveApp, type SceneContent } from "../../shared/room-content.ts";
-import { runName } from "../../shared/run-name.ts";
+import { leitbildSession } from "../../shared/run-name.ts";
 import { FRAMES, frameMode, homography, mapPoint, presenceOf, quadHolds, stackFrames, wakeOrder, type FrameFacts, type ScreenQuad } from "./room-frames.ts";
 import {
   acceptMessage, cleanText, isPhone, liveGuard, liveStartsOn, MessageGate, readableDetail, readMessage, reportBody, ReportSchedule, resolveShows, ScreenStatus, siteLabel,
@@ -99,7 +99,7 @@ describe("the address check, as the viewer runs it before every load (§3.3)", (
 
 describe("resolving the scene's shows", () => {
   const app: LiveApp = { id: "fake", label: "Fake", origin: "http://localhost:43100", items: [{ id: "demo", label: "Demo item",
-    page: "/app?run={run}&item={item}&view={view}", views: [{ id: "one", label: "One" }, { id: "map", label: "Map" }] }] };
+    page: "/app/{session}?scene={scene}&view={view}", views: [{ id: "one", label: "One" }, { id: "map", label: "Map" }] }] };
   const screen = (part: string, s: string, offered = true) => ({ part, screen: s, label: s, size: [1, .5] as [number, number], flat: true,
     facing: "operator" as const, offered, shows: null, seen: [] });
   const list: ContentListResult = { version: 1, mode: "local", viewers: 1, apps: [app], publicSites: ["https://player.vimeo.com"],
@@ -113,12 +113,12 @@ describe("resolving the scene's shows", () => {
   };
   const sceneId = "00000000-0000-4000-8000-000000000000";
   const shows = resolveShows(content, sceneId, list, "http://127.0.0.1:4173", []);
-  test("an app view gets its run's page; a screen not offered is left out", () => {
+  test("an app view gets the page of the room's session of the app; a screen not offered is left out", () => {
     const a = shows.find(s => s.key === "desk/S_a")!;
-    expect(a.href).toBe("http://localhost:43100/app?run=" + runName(sceneId, "abcdefghij") + "&item=demo&view=map");
+    expect(a.href).toBe("http://localhost:43100/app/" + leitbildSession(sceneId, "abcdefghij") + "?scene=demo&view=map");
     expect(a.origin).toBe("http://localhost:43100");
     expect(a.viewLabel).toBe("Map");
-    expect(a.run).toBe(runName(sceneId, "abcdefghij"));
+    expect(a.run).toBe(leitbildSession(sceneId, "abcdefghij"));
     expect(shows.some(s => s.key === "desk/S_up")).toBe(false);
     expect(shows.some(s => s.part === "old")).toBe(false);
   });

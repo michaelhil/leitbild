@@ -5,13 +5,11 @@
       "id": "leitbild",
       "label": "Leitbild",
       "origin": "https://leitbild.app",
-      "list": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces",
       "items": [
         {
-          "id": "offsite-power",
+          "id": "halden-offsite-power-restoration",
           "label": "Halden: loss of offsite power",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -60,10 +58,9 @@
           ]
         },
         {
-          "id": "one-line-trip-two-futures",
+          "id": "nordland-corridor-security",
           "label": "Northern grid: one line trip, two futures",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -80,10 +77,9 @@
           ]
         },
         {
-          "id": "medical-police-fire",
+          "id": "halden-emergency",
           "label": "Halden dispatch: medical, police, fire",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -96,10 +92,9 @@
           ]
         },
         {
-          "id": "normal-operation",
+          "id": "halden-normal-operation",
           "label": "Halden: normal operation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -150,8 +145,7 @@
         {
           "id": "nordic-frequency-event",
           "label": "Nordic frequency event · Kvilldal trip",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -170,8 +164,7 @@
         {
           "id": "supply-run",
           "label": "Supply run",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -184,10 +177,9 @@
           ]
         },
         {
-          "id": "cold-leg-recirculation",
+          "id": "halden-cold-leg-recirculation",
           "label": "Halden: cold-leg recirculation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
           "views": [
             {
               "id": "dashboard",
@@ -213,12 +205,11 @@
       "id": "fieldwork",
       "label": "Fieldwork",
       "origin": "https://fieldwork.mightwork.ai",
-      "list": "/live-surfaces.json",
       "items": [
         {
           "id": "quarry-yard",
           "label": "Quarry and transfer yard",
-          "page": "/?room={run}&role=observer&view={view}&embed=1",
+          "page": "/?room={session}&role=observer&view={view}&embed=1",
           "views": [
             {
               "id": "wall",
@@ -362,91 +353,91 @@
       "part": "desk-a",
       "screen": "S_big_screen_L",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "map"
     },
     {
       "part": "desk-a",
       "screen": "S_big_screen_R",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "dashboard"
     },
     {
       "part": "desk-a",
       "screen": "S_small_screen_1",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "unit-1"
     },
     {
       "part": "desk-a",
       "screen": "S_small_screen_2",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "unit-2"
     },
     {
       "part": "desk-a",
       "screen": "S_small_screen_3",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "procedures-1"
     },
     {
       "part": "wall-display",
       "screen": "S_screen",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "map"
     },
     {
       "part": "desk-b",
       "screen": "S_big_screen_L",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "unit-2"
     },
     {
       "part": "desk-b",
       "screen": "S_big_screen_R",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "grid"
     },
     {
       "part": "desk-b",
       "screen": "S_small_screen_1",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "dashboard"
     },
     {
       "part": "desk-b",
       "screen": "S_small_screen_2",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "unit-1"
     },
     {
       "part": "desk-b",
       "screen": "S_small_screen_3",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "procedures-1"
     },
     {
       "part": "station-a",
       "screen": "S_ts_screen",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "procedures-1"
     },
     {
       "part": "station-b",
       "screen": "S_ts_screen",
       "app": "leitbild",
-      "item": "offsite-power",
+      "item": "halden-offsite-power-restoration",
       "view": "dashboard"
     },
     {

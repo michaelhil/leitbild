@@ -5,13 +5,12 @@ import { createHash } from "node:crypto";
 import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { DEMO_WORKSPACE } from "./project-store.ts";
 import { LIMITS } from "./limits.ts";
 import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
 import { placeCommon } from "./scene-answers.ts";
-import { STORE } from "./project-store.ts";
+import { STORE } from "./scene-store.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-public-")), release = join(root, "release"), running: Bun.Subprocess[] = [];
 type Pin = { id: string; digest: string };
@@ -54,35 +53,34 @@ type Server = Awaited<ReturnType<typeof start>>;
 /** A new sender each time, so that the limits per visitor and block are not what is tested. */
 let sender = 0;
 const ip = () => { sender++; return "10." + (sender >> 8 & 255) + "." + (sender & 255) + ".1"; };
-const project = (s: Server, id: string, args: object = {}, who = ip()) => s.post("projects/command", { id, args }, who);
+/** A new scene, and a fresh session of a scene: the two requests that make something. */
+const newScene = (s: Server, who = ip()) => s.post("scenes", {}, who);
+const sessionOf = (s: Server, scene: string, body: object = {}, who = ip()) => s.post("scenes/" + scene + "/sessions", body, who);
+const examples = async (s: Server) => (await s.get("health")).body.examples as string;
 const rpc = (s: Server, path: string, name: string, args: object = {}, who = ip(), id: unknown = 1) => s.post(path, { jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }, who);
-const newDemo = async (s: Server) => (await project(s, "demo.open")).body.scene as string;
+/** What a visitor opening the site gets: a session of the example. */
+const newDemo = async (s: Server) => (await sessionOf(s, await examples(s))).body.session as string;
 const data = (name: string) => join(root, "data-" + name);
 
 describe("limits through every door", () => {
-  test.concurrent("one visitor makes ten workspaces an hour, by command and MCP together; the hidden demo workspace takes no project", async () => {
-    const s = await start(data("create")), who = "198.51.100.1";
+  test.concurrent("one visitor makes ten scenes and sessions an hour, by either request; a refused request costs nothing; the example takes no edit without its token", async () => {
+    const s = await start(data("create")), who = "198.51.100.1", example = await examples(s);
     let made = 0, last: any;
     for (let n = 0; n < 16; n++, await Bun.sleep(110)) {
-      if (n % 2) { const r = await project(s, "workspace.create", {}, who); if (r.status === 200) made++; else last = r; }
-      // the JSON-RPC message's own id must not be taken for a command's name
-      else { const r = await rpc(s, "projects/mcp", "workspace_create", {}, who, n % 4 ? "project.list" : n); if (!r.body.result.isError) made++; else expect(r.body.result.structuredContent.error.code).toBe("rate_limited"); }
+      const r = n % 2 ? await newScene(s, who) : await sessionOf(s, example, {}, who);
+      if (r.status === 201) made++; else last = r;
     }
-    expect(made).toBe(LIMITS.workspacesPerHourPerVisitor);
+    expect(made).toBe(LIMITS.createsPerHourPerVisitor);
     expect([last.status, last.body.error.code]).toEqual([429, "rate_limited"]);
-    for (const [tool, args] of [["demo_open", {}], ["project_create", {}], ["project_scene", { project: (await s.get("projects")).body.projects[0].id }]] as const) {
-      expect((await rpc(s, "projects/mcp", tool, args, who)).body.result.structuredContent.error.code).toBe("rate_limited");
-      await Bun.sleep(110);
-    }
-    // a refused name costs nothing of the allowance
+    // a refused request costs nothing of the allowance
     const other = "198.51.101.1";
-    expect((await project(s, "workspace.create", { name: "" }, other)).status).toBeGreaterThanOrEqual(400);
-    const scene = await newDemo(s), own = (await project(s, "project.open", { scene })).body.id;
-    expect((await project(s, "project.create", { workspace: DEMO_WORKSPACE, name: "Mine" })).status).toBe(403);
-    expect((await rpc(s, "projects/mcp", "project_create", { workspace: DEMO_WORKSPACE })).body.result.structuredContent.error.code).toBe("not_here");
-    expect((await project(s, "project.scene", { project: own })).status).toBe(403);
-    expect((await project(s, "workspace.rename", { workspace: DEMO_WORKSPACE, name: "Taken" })).status).toBe(403);
-    expect((await project(s, "demo.open", { scene })).body).toEqual({ scene, reset: true });
+    expect((await sessionOf(s, example, { session: "not-a-uuid" }, other)).status).toBe(400);
+    expect((await newScene(s, other)).status).toBe(201);
+    // the example changes only with its token, through either door; a session of it takes every command
+    const move = { id: "parts.move", args: { part: "desk-a", x: 3 } };
+    expect((await s.post("scenes/" + example + "/command", move, other)).body.error.code).toBe("edit_token");
+    expect((await rpc(s, "scenes/" + example + "/mcp", "parts_move", move.args, other)).status).toBe(403);
+    expect((await s.post("scenes/" + await newDemo(s) + "/command", move, other)).status).toBe(200);
     await s.stop();
   }, 60_000);
 
@@ -102,7 +100,6 @@ describe("limits through every door", () => {
     for (const method of ["initialize", "tools/list", "ping"]) expect((await s.post("scenes/" + scene + "/mcp", { jsonrpc: "2.0", id: 1, method, params: {} }, who)).status).toBe(200);
     expect((await rpc(s, "scenes/" + scene + "/mcp", "state", {}, who)).status).toBe(200);
     expect((await rpc(s, "scenes/" + scene + "/mcp", "undo", {}, who)).status).toBe(429);
-    expect((await project(s, "scene.rename", { scene, name: "Other" }, who)).status).toBe(429);
     // and the reads have an end of their own
     const more: number[] = [];
     for (let n = 0; n < LIMITS.postReadsPerMinutePerVisitor - 150; n++, await Bun.sleep(20)) more.push((await s.post(path, { id: "history.list", args: {} }, who)).status);
@@ -226,16 +223,15 @@ describe("the library's files", () => {
 
 describe("damaged and newer files", () => {
   const pinFile = (id: string) => createHash("sha256").update(id).digest("hex") + ".json";
-  const clean = data("clean"), dir = data("harm"), archive = join(dir, STORE, "public-library-v1"), projects = join(dir, STORE, "projects");
-  let mine: { workspace: string; scene: string }, second = "";
+  const clean = data("clean"), dir = data("harm"), archive = join(dir, STORE, "public-library-v1"), scenes = join(dir, STORE, "scenes");
+  let mine = "", second = "";
   beforeAll(async () => {
     const s = await start(clean);
-    mine = (await project(s, "workspace.create", { template: "demo", name: "Mine" })).body;
-    second = (await project(s, "project.scene", { project: (await s.get("workspaces/" + mine.workspace)).body.projects[0].id, name: "Second" })).body.scene;
+    mine = await newDemo(s); second = await newDemo(s);
     await s.stop();
   }, 60_000);
   const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
-  const sceneFile = () => under(projects).find(f => f.includes("scenes/" + mine.scene))!;
+  const sceneFile = () => join(scenes, mine + ".json");
   /** An edition that was published once and is no longer shipped: only the archive has it. */
   const unshipped = (id: string, files: Record<string, Buffer>) => {
     const payload = new Map(Object.entries(files)), inv = releaseInventory(payload), pin = id + "#" + inv.digest, folder = join(archive, inv.digest);
@@ -248,19 +244,17 @@ describe("damaged and newer files", () => {
     return { "model.glb": readFileSync(join(at, "model.glb")), "manifest.json": Buffer.concat([readFileSync(join(at, "manifest.json")), Buffer.from("\n")]) }; };
   const flip = (file: string) => { const b = readFileSync(file); b[b.length >> 1]! ^= 1; writeFileSync(file, b); };
   // the public site says of the store only whether something could not be read (yes or no); of the library, how many editions
-  const none = { library: { editions: 0 }, store: { projects: false, scenes: false, workspaces: false }, repaired: 0 };
+  const none = { library: { editions: 0 }, store: { scenes: false }, repaired: 0 };
   // an edition this release does not ship is never opened, whatever its state, and goes at the start with its receipt
-  const cases: [string, () => void, { library?: object; store?: object; repaired?: number; scene?: number; scenes?: number }][] = [
+  const cases: [string, () => void, { library?: object; store?: object; repaired?: number; scene?: number }][] = [
     ["an edition nobody uses", () => { unshipped("floor-box@1", box()); }, {}],
     ["one flipped byte in an edition nobody uses", () => flip(join(unshipped("floor-box@1", box()), "model.glb")), {}],
     ["a power cut in an old install: an empty file", () => truncateSync(join(unshipped("floor-box@1", box()), "model.glb"), 0), {}],
     ["an edition of a newer kind", () => { unshipped("people@1", { "manifest.json": Buffer.from('{"schema":"synergon-people/1","asset":"people"}') }); }, {}],
     ["an empty receipt of an edition no longer shipped", () => { unshipped("floor-box@1", box()); for (const f of readdirSync(join(archive, "pins"))) if (!pins.some(p => pinFile(p.id) === f)) truncateSync(join(archive, "pins", f), 0); }, {}],
     ["a flipped byte and an empty receipt of editions this release ships: put right from the release", () => { const [a, b] = pins; flip(join(archive, a!.digest, "model.glb")); truncateSync(join(archive, "pins", pinFile(b!.id)), 0); }, { repaired: 2 }],
-    ["an empty scene file", () => truncateSync(sceneFile(), 0), { store: { scenes: true }, scene: 422, scenes: 1 }],
-    ["a scene of a newer format", () => { const f = sceneFile(), d = JSON.parse(readFileSync(f, "utf8")); d.record.arranged.format = "scene/2"; writeFileSync(f, JSON.stringify(d)); }, { store: { scenes: true }, scene: 422, scenes: 1 }],
-    ["one project's empty project.json", () => truncateSync(under(projects).find(f => f.endsWith("project.json") && f.includes("My project"))!, 0), { store: { projects: true }, scene: 404, scenes: -1 }],
-    ["an empty workspaces.json", () => truncateSync(join(projects, "workspaces.json"), 0), { store: { workspaces: true } }],
+    ["an empty scene file", () => truncateSync(sceneFile(), 0), { store: { scenes: true }, scene: 422 }],
+    ["a scene of a newer format", () => { const f = sceneFile(), d = JSON.parse(readFileSync(f, "utf8")); d.record.arranged.format = "scene/2"; writeFileSync(f, JSON.stringify(d)); }, { store: { scenes: true }, scene: 422 }],
   ];
   for (const [what, harm, expected] of cases) test(what, async () => {
     rmSync(dir, { recursive: true, force: true }); cpSync(clean, dir, { recursive: true }); harm();
@@ -279,23 +273,12 @@ describe("damaged and newer files", () => {
       expect(store.selfCheck.done).toBe(true);
       expect([typeof store.selfCheck.unreadable, store.selfCheck.loses]).toEqual(["boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);
-      expect((await s.get("scenes/" + mine.scene + "/state")).status).toBe(expected.scene ?? 200);
+      expect((await s.get("scenes/" + mine + "/state")).status).toBe(expected.scene ?? 200);
       if (what === "an empty scene file") expect(statSync(sceneFile()).size).toBe(0);   // left as it is, for whoever repairs it
-      // the neighbour, the menu and everyone else go on
-      if (expected.scenes !== -1) {
-        expect((await s.get("scenes/" + second + "/state")).status).toBe(200);
-        const tree = (await s.get("workspaces/" + mine.workspace)).body;
-        expect(tree.projects[0].scenes.map((x: { name: string }) => x.name)).toEqual(expected.scenes === 1 ? ["Second"] : ["Control room", "Second"]);
-      }
-      const fresh = await project(s, "workspace.create", { template: "demo" });
-      expect(fresh.status).toBe(200);
-      expect((await s.get("scenes/" + fresh.body.scene + "/state")).status).toBe(200);
-      if (what.includes("workspaces.json")) {
-        // the list is written again with what is known, and the damaged one kept beside it
-        expect((await s.get("workspaces/" + mine.workspace)).status).toBe(200);
-        expect(readdirSync(projects).some(f => f.startsWith("workspaces.json.damaged-"))).toBe(true);
-        expect((await s.get("health")).body.store.skipped.workspaces).toBe(false);
-      }
+      // the neighbour and everyone else go on
+      expect((await s.get("scenes/" + second + "/state")).status).toBe(200);
+      const fresh = await newDemo(s);
+      expect((await s.get("scenes/" + fresh + "/state")).status).toBe(200);
       if (expected.repaired) for (const p of pins) expect(createHash("sha256").update(readFileSync(join(archive, p.digest, "model.glb"))).digest("hex")).toBe(createHash("sha256").update(readFileSync(join(releaseLibrary(release), p.digest, "model.glb"))).digest("hex"));
     } finally { await s.stop(); }
   }, 30_000);

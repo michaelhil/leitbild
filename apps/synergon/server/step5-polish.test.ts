@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
-import { newRoom, parseRoom, restoredRecord, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
+import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { ROOM_RULES } from "../shared/room-shape.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { unwritten } from "./test-stored.ts";
@@ -101,19 +101,7 @@ describe("F1: an adjustment beyond its travel says how far it can go", () => {
   });
 });
 
-describe("F8: undo after a restore, an undo of an undo, and nothing left", () => {
-  test("a restored record's undo says since which restore; the entry survives storing and is never offered", () => {
-    const base = demo();
-    const r = restoredRecord({ arranged: base.arranged, told: { ...base.told, version: 7 } }, { id: "v-1", name: "Option B", at: "2026-12-11T09:30:12.000Z" });
-    const e = refusal(() => run(r, "undo"));
-    expect([e.code, e.message]).toEqual(["undo_unavailable", "Nothing to undo since the restore of version Option B at 2026-12-11 09:30 UTC."]);
-    expect(run(r, "history.list").result.restored).toMatchObject({ version: 7, name: "Option B" });
-    const again = parseRoom(storedRecord(r).text);
-    expect(refusal(() => run(again, "undo")).message).toStartWith("Nothing to undo since the restore of version Option B");
-    // an edit after the restore is undone as usual, then the restore is the limit again
-    const moved = run(again, "lighting.set", { ceiling: { on: false } }).record, undone = run(moved, "undo").record;
-    expect(refusal(() => run(undone, "undo")).message).toStartWith("Nothing to undo since the restore");
-  });
+describe("F8: an undo of an undo, and nothing left", () => {
   test("undoing an undo says there is no redo; nothing left says so", () => {
     const r = run(empty(), "lighting.set", { ceiling: { on: false } }).record, u = run(r, "undo").record;
     const e = refusal(() => run(u, "undo", { version: u.told.version }));

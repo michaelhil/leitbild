@@ -3,7 +3,6 @@
 // build of another release. So at every start, once, when the library has installed what this release ships, every other
 // build goes, with its releases (archive.discard), and so does what a stopped start of the store left half made. No stored
 // scene is written: a scene the library takes something from says so when it is opened, and is written so at its next change.
-import { readdirSync, rmSync } from "node:fs";
 import { join, sep } from "node:path";
 import type { RoomCatalog } from "../shared/room.ts";
 
@@ -16,7 +15,6 @@ export function keepHouse(dataDir: string, catalog: RoomCatalog, log = (what: ob
   // the archive of another data folder (a test, a tool): its builds are that folder's own
   if (!archive || !archive.folder.startsWith(dataDir + sep)) return house;
   try {
-    for (const name of readdirSync(dataDir)) if (name.startsWith(".project-stage-")) rmSync(join(dataDir, name), { recursive: true, force: true });
     for (const digest of archive.old()) { archive.discard(digest); house.deleted++; }
   } catch (e) {
     house.stopped = (e as { code?: string }).code === "ENOSPC" ? "disk" : "error";
@@ -24,4 +22,11 @@ export function keepHouse(dataDir: string, catalog: RoomCatalog, log = (what: ob
   }
   if (house.deleted || house.stopped) log({ house });
   return house;
+}
+
+/** Sessions nobody had open and nothing changed for LIMITS.sessionUnusedDays are deleted (owner, 21 December 2026), at the
+ *  start and once a day; a scene never is (server/scene-store.ts sweep). */
+export function sweepSessions(store: { sweep(now?: number): number }, now = Date.now()): number {
+  try { return store.sweep(now); }
+  catch (e) { console.error("housekeeping:", e); return 0; }
 }

@@ -2,7 +2,7 @@
 title: Decision log
 tldr: 84 decisions, D-01 to D-84, each with context, alternatives, reason, who decided, status and consequences, from the approved plan (D-01 to D-20) to the component library shared with Leitbild (D-79 and D-80, 2026-12-09) and the things both apps describe once (D-84, 2026-12-12).
 status: living
-updated: 2026-12-17
+updated: 2026-12-21
 tags: [decisions, log, platform]
 ---
 
@@ -498,7 +498,7 @@ project's working files.
 <a id="d-60"></a>
 ### D-60 — Workspace → Project → Scene; the single-station product retired (2026-11-27)
 
-- **Decided by / status.** The owner ("What we should have is a hierarchy Workspace -> Project -> Scene … get rid of anything deprecated", 2026-11-27), designed by the coordinator and reviewed by an independent UX reviewer and a "could this be simpler" monitor ([workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md)). In force; supersedes the meaning of "workspace" in [D-57](#d-57).
+- **Decided by / status.** The owner ("What we should have is a hierarchy Workspace -> Project -> Scene … get rid of anything deprecated", 2026-11-27), designed by the coordinator and reviewed by an independent UX reviewer and a "could this be simpler" monitor ([scenes and sessions](../50-implementation/scenes-and-sessions.md)). In force; supersedes the meaning of "workspace" in [D-57](#d-57). Replaced by [D-85](#d-85) on 2026-12-21.
 - **What.** One hierarchy on both installations: a workspace holds projects, a project holds scenes. A scene is the live layout (room, placed assets, optional seated operator, undo). One folder-based store holds everything; the separate room database is migrated once and kept as a renamed file. Links name the scene only (`/workspaces/{scene}`); the API is `/api/scenes/{scene}/…`, with no `/api/room` prefix. The public site no longer serves single-station workspaces; their viewer and server remain only as the internal render tool of the asset toolkit.
 - **Reason.** Three overlapping models (station workspaces, room "workspaces", local projects) confused visitors and agents. One hierarchy with one store is simpler to explain, to document for agents and to maintain.
 - **Alternatives.** Hierarchical links `/workspaces/{w}/{p}/{s}` (rejected: long, break when a scene moves); keeping SQLite and adding tables (rejected: two stores, versions and transfers rebuilt); listing every public workspace (rejected: the list fills with strangers' workspaces; the public menu shows the shared workspace and the browser's own).
@@ -675,7 +675,7 @@ project's working files.
 - **Context.** On a machine that has never seen the demo the 3D view waits for about 50 shader programs. The stage stayed empty for 9.5 s and stood still for up to 3.7 s; a third desk cost 25 programs and 1.9 s, because three.js builds the number of lights into every program.
 - **What.** The renderer always sees the same few lights; the others are in one table of 60 spot and 160 area places. A queue builds the programs a few at a time, people first. Until the room's own programs are there it stands in a cheaper first look, then the full look fades in over 0.6 s. People are left out of the first look and appear complete, in the pose they keep. `data-look` says when the full look is there.
 - **Alternatives.** A first look for people: left out, because their vertex stage makes one as dear as a material of theirs. Dropping lights or lobes: changes the picture. WebGPU: synthetic pipelines were built about three times faster in the campaign's audit (one machine), but three.js's WebGPU renderer was not tried here, a public report has it slower on scenes with many meshes, and the light and people shaders would have to be rewritten.
-- **Consequences.** Daylight costs 8 to 11 % more per frame, because its programs read the table too. Of 27 fixed views, 17 are within 1 level of the pictures from before and 10 differ in 1 to 14 pixels of 4.4 million, which the designer accepted. The light table changes three.js's own shader text, and throws when that text changes. An old page of an earlier release is offered a reload ([the live channel](../50-implementation/workspaces-projects-scenes.md#the-live-channel-and-the-public-limits)).
+- **Consequences.** Daylight costs 8 to 11 % more per frame, because its programs read the table too. Of 27 fixed views, 17 are within 1 level of the pictures from before and 10 differ in 1 to 14 pixels of 4.4 million, which the designer accepted. The light table changes three.js's own shader text, and throws when that text changes. An old page of an earlier release is offered a reload ([the live channel](../50-implementation/scenes-and-sessions.md#the-live-channel-and-the-public-limits)).
 
 <a id="d-76"></a>
 ### D-76 — Fingers give way to a grip only while the hand moves onto or off it (2026-12-03)
@@ -808,3 +808,20 @@ project's working files.
 - **Reason.** The demo plant's pump had numbers that did not fit each other, and nobody could see it from either side.
 - **Consequences.** A fact of a shared thing is changed in Leitbild, the master, and copied (`tools/copy-library.ts`). The package grows by the
   pump's facts. A plant still reads only the few values its solver asks for: the rest costs it nothing.
+
+<a id="d-85"></a>
+### D-85 — Scenes and sessions in place of workspaces and projects; one contract with Leitbild (2026-12-21)
+
+- **Decided by / status.** The owner, 2026-12-21, approving the scene-links design. Built on a branch; in force at its release.
+- **What.** A scene is one file under an id with an edit token; a session is one playing copy of one version of it, without a
+  token. Synergon and Leitbild answer the same requests at the same paths (the contract, the Leitbild wiki's
+  `world/scenes-and-sessions.md`). A scene link starts a session, a session link joins it, an edit link changes the scene. A
+  command that changes a scene needs its token; a session takes every command. Sessions unused for 7 days are deleted. Screens
+  show sessions of Leitbild scenes, their ids worked out from the room's id and a key. Workspaces, projects, named versions,
+  export and import, `link.for`, `demo.open`, the shared example's refusal and the 26-letter join code go
+  ([scenes and sessions](../50-implementation/scenes-and-sessions.md)). This replaces [D-60](#d-60).
+- **Alternatives.** Keep the hierarchy and add tokens to it: two ways to name and share a scene, and a second form for agents to learn.
+- **Reason.** An agent on either site can make, send and test a scene with the same few requests, and a visitor's edits never
+  change what the next visitor sees.
+- **Consequences.** The store `scene-5` begins empty; `scene-4` stays on disk, unread. Old `/workspaces/…` links die. The public
+  host's Caddy file loses `/workspaces/*` at the release, set up by an administrator ([deployment](../50-implementation/deployment.md)).

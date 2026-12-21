@@ -106,7 +106,7 @@ tags: [implementation, layers, design, agents, viewer]
 | One edit | `design.set {object, decisions?, to, owner?, due?, note?, by?}`; no `decisions` means all of the object; every decision named takes the state, settled ones too (the panel's control for a whole object, when mixed, names those not settled); `note`, `owner`, `due` given replace what is kept (`""` clears) |
 | Undo | one history entry per edit, keyed `layer/design/<object>`; its *before* is that object's block only |
 | Removed objects | their decisions stay stored for the removal's Undo (the remove reply says `design: {kept, unsettled}`; `design.list` lists them under `removed`); `design.set {object: <id>, to: "open"}` discards them; adding an object with that id is refused until then, so a new object never takes them over |
-| A named version restored | the whole scene comes back exactly as saved, its design decisions included: a decision made after the save is gone with the rest of that work (owner, 2026-12-11) |
+| A session kept, or a version sent | the whole record becomes the scene's next version, its design decisions included: a decision made only in another session is not in it |
 | Two people at once | edits of different objects never conflict; an edit is refused as stale only when *its* object (the instance, or for the room the room and the cabling) changed since the version it was made at |
 | Who | the name typed into *Your name* in *Review settings* (kept by the browser, `synergon.yourName`; the gear has an amber dot while it is empty) goes with each status as `by`. Synergon has no accounts: it is what people say they are |
 
@@ -147,7 +147,7 @@ Design mode must cost nothing while it is off and must not slow editing while it
   `tools/room-edit-path-check.ts` (shadow maps kept, the kept panel the same as one built anew after confirming,
   assigning, flagging an assigned decision, assigning it again to the owner it kept, reopening, undo, an edit while the
   assign form is open, a filter, two filters with the room folded by hand, and All with the room unfolded by hand); `server/room-design.test.ts` (the decisions, the gaps against a wall,
-  assigning with and without an owner, the note and owner kept round the cycle, `prev`, removed objects) and `server/project.test.ts` (a restore brings back the saved decisions).
+  assigning with and without an owner, the note and owner kept round the cycle, `prev`, removed objects).
 - **Colours** are the `--dm-*` custom properties in `viewer/room-view.css`; the stripes' period is
   `runtime-lighting.toml` `[design] stripe_period` (0.2 m).
 

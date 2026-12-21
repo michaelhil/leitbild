@@ -2,7 +2,7 @@
 title: Several people in a scene
 tldr: A scene holds several people, each seated at a station, seated in a task chair or standing on the floor with aims (look at, point at), addressed by id in the person.* commands, undone one by one and carried in saved and exported scenes (as things of the scene, in the one form of every program). The small room (the demo until 2026-12-01) starts with four; the control-room demo has seven.
 status: draft
-updated: 2026-12-16
+updated: 2026-12-21
 tags: [manikin, viewer, commands, scene-format, performance]
 ---
 
@@ -55,8 +55,8 @@ tags: [manikin, viewer, commands, scene-format, performance]
   aims). An aim at an asset or person the scene no longer has waits (the person looks ahead, the hand rests) and comes back
   with Undo, as a removed asset's screen content does.
 - **One format.** Only `synergon-room/2` was read, from storage, named versions and project files. (Since 2026-12-16
-  stored scenes and named versions hold each scene in the one form of every program, `arranged` and `told`, and so do
-  project packages, `synergon-project/4` since 2026-12-17; a package of an earlier format is refused, [portable projects](portable-projects.md).) Scenes of format /1 (one
+  stored scenes hold each scene in the one form of every program, `arranged` and `told`; since 2026-12-21 there are no
+  named versions or project files, [scenes and sessions](scenes-and-sessions.md).) Scenes of format /1 (one
   `person`) were converted on every way in until 2026-12-02, and the stored ones were written as /2 by that day's housekeeping;
   an exported project file with such a scene needs a release before that day.
 - **Honest refusal.** An installation from before several people refuses a /2 scene: a stored one as `unsupported_format`,

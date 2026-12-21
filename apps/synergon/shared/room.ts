@@ -1,7 +1,6 @@
 import type { OperatorOptions,OperatorPatch } from "./room-person.ts";
 // The scene is Z-up. x grows east, y north, and positive yaw turns east towards north.
 // Placement uses the release's declared floor anchor. Joint settings use metres/radians.
-import type { ProjectTransfer } from "./project.ts";
 import type { PersonState } from "./person-state.ts";
 import type { Follows, JointValue, JointType } from "./pose.ts";
 import type { SurfaceInfo } from "./room-content.ts";
@@ -205,7 +204,8 @@ export interface RoomCatalog {
   archive?: RoomArchive;
   /** The releases of its editions (NO_EDITIONS in a catalogue made for a test or a package). */
   editions: RoomEditions;
-  transfer?: ProjectTransfer;
+  /** Whether an edition may be served on the public site. */
+  transfer?: { describe(pin: string): { redistributable: boolean } };
   releases: RoomRelease[];
   /** Positions in the posed asset frame measured from its declared floor anchor. */
   point(asset: AssetPlace, member: string): RoomPoint;

@@ -73,22 +73,26 @@ export const LIMITS = {
 
   /** A stored public scene itself, without its undo history: the history is bounded on its own (room-model.ts HISTORY_BYTES). */
   sceneBytes: 1024 * 1024,
+  /** A whole record sent (PUT) to a local installation, which has no scene limit: 413 too_large above it. */
+  sendBytesLocal: 16 * 1024 * 1024,
   sceneInstances: 300,
 
-  // ---- workspaces (the public site holds many shared scenes; each is a folder on disk and, while in use, a scene in memory)
-  /** A new workspace per visitor and hour: enough to try the site and make a few scenes for a session, too few to fill the
-   *  disk from one address. Not counted: renames and deletes (they are edits, editsPerMinutePerVisitor). */
-  workspacesPerHourPerVisitor: 10,
+  // ---- scenes and sessions (the public site holds many; each is a file on disk and, while in use, a scene in memory)
+  /** Scenes and sessions made per visitor and hour: enough to try the site and make a few scenes, too few to fill the disk
+   *  from one address. Not counted: sends and commands (they are edits, editsPerMinutePerVisitor). */
+  createsPerHourPerVisitor: 10,
   /** ... per network block (IPv6 /48, IPv4 /24): a school or an office shares one, so three times the visitor's number (security review S7). */
-  workspacesPerHourPerBlock: 30,
-  /** ... and in all per day: even a crowd of visitors adds at most 200 folders (each starts under 100 kB) a day, so a flood is
-   *  noticed and stopped long before the disk limit below is near. */
-  workspacesPerDayTotal: 200,
-  /** The most workspaces on the server. Nothing is deleted automatically, so the number only grows; 5,000 × the few hundred kB
-   *  of a busy scene is about a gigabyte, which the data disk holds many times over. The owner raises it, or clears out, when
-   *  the creation answers "full". */
-  workspacesMax: 5_000,
+  createsPerHourPerBlock: 30,
+  /** ... and in all per day: even a crowd of visitors adds at most 200 files (each starts under 100 kB) a day. */
+  createsPerDayTotal: 200,
+  /** The most scenes and sessions on the server. A scene is never deleted automatically; at the limit the least recently
+   *  written session nobody has open goes first (server/scene-store.ts). 5,000 × the few hundred kB of a busy scene is about
+   *  a gigabyte, which the data disk holds many times over. */
+  scenesMax: 5_000,
+  /** A session nobody had open and nothing changed for this many days is deleted (owner, 21 December 2026), at the start and
+   *  once a day (server/housekeeping.ts). */
+  sessionUnusedDays: 7,
   /** A name is 1 to 80 characters: long enough for a sentence, short enough for a title bar and a list on a phone. */
-  workspaceNameChars: 80,
+  nameChars: 80,
 };
 export type Limits = typeof LIMITS;

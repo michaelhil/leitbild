@@ -2,7 +2,7 @@
 title: How to work with Synergon through an AI agent
 tldr: Step by step, with screenshots and example requests, how to use an agent harness such as Claude Code or Codex to change, measure and assess a Synergon scene in plain words while you watch the result in the viewer beside the conversation.
 status: living
-updated: 2026-11-27
+updated: 2026-12-21
 tags: [how-to, agents, mcp, claude-code, codex]
 ---
 
@@ -10,9 +10,9 @@ tags: [how-to, agents, mcp, claude-code, codex]
 
 ## TL;DR
 
-- Synergon is organised as **Workspace → Project → Scene**. You work in a scene: a room with its assets and operator. Its link is `/workspaces/<scene>`.
+- Synergon has **scenes** (one file each, with an id and an edit token) and **sessions** (one playing copy of a scene). A scene link `/?scene=<S>` starts a session of your own; the agent builds and tests in sessions and keeps the result in the scene with its token.
 - Open the scene and put the agent conversation and the viewer side by side.
-- Start with one message that says what you want to do, points the agent at the **Agent guide** (`/llms.txt`, written for AI agents) and asks it to open your scene.
+- Start with one line that points the agent at the **Agent guide** (`/llms.txt`, written for AI agents) and says what you want: *"Read https://synergon.mightwork.ai/llms.txt with curl. Then make me a new scene there: …"*, or, for a scene of yours, *"… Then change my scene https://synergon.mightwork.ai/?scene=<S> with edit token <T>: …"*.
 - Then ask in plain words ("lower the monitor at Station A by 3 cm"). The agent uses the same commands as the buttons, so every change appears live in the viewer and in its **Activity** list.
 - Ask for numbers, not impressions. Every change can be undone. The public site is an open sandbox: put nothing confidential in it.
 
@@ -24,31 +24,33 @@ tags: [how-to, agents, mcp, claude-code, codex]
 
 ## Step 1 · Open your scene
 
-On the Synergon homepage, the breadcrumb at the top (**Workspaces ▾ › Projects ▾ › Scenes ▾**) shows your last scene; press **Play** to open it, or choose another scene from the menus. To try things out, **Open demo** opens a furnished demo scene, reset every time. The address in the browser, `…/workspaces/<scene>`, is the scene's link. Copy it: it tells the agent exactly which scene you mean.
+On the Synergon homepage, **My scenes** lists the scenes this browser opened, each with its last session. To try things out, **Open demo** opens a fresh session of the furnished example. The address in the browser, `…/?scene=<S>&session=<R>`, is the session's link: it tells the agent exactly what you are looking at. A scene the agent made for you comes with two links: the scene link `/?scene=<S>` to share, and the edit link `/?scene=<S>#edit=<T>` to keep to yourself, with which your own changes by hand are stored in the scene.
 
-![The Synergon homepage with the Workspaces, Projects and Scenes menus](../img/agent-how-to/home.jpg)
-*The homepage. **Workspaces ▾**, then the project, then the scene (this picture was taken before the Play button and Open demo were added).*
+![The Synergon homepage](../img/agent-how-to/home.jpg)
+*The homepage (this picture was taken before My scenes replaced the workspace, project and scene menus).*
 
 ## Step 2 · Start the conversation: goal, Agent guide, scene
 
-The **Agent guide** is a short plain-text page at `/llms.txt` (https://synergon.mightwork.ai/llms.txt). It is written for AI agents, not for people. It explains the hierarchy Workspace → Project → Scene and tells an agent how to find a scene, look up the exact names of parts and adjustments, send a command, check that it worked and undo it. The homepage links to it (**Agent guide**), and so does the viewer under **Settings → Agent access**. You do not need to read it.
+The **Agent guide** is a short plain-text page at `/llms.txt` (https://synergon.mightwork.ai/llms.txt). It is written for AI agents, not for people. It explains scenes and sessions, gives the requests both Synergon and Leitbild answer, and tells an agent how to make a scene, look up the exact names of parts and adjustments, send a command, check that it worked and undo it. The homepage links to it (**Agent guide**), and so does the viewer under **Settings → Agent access**. You do not need to read it.
 
-Your first message should give the agent three things at once: what you are trying to do, the Agent guide, and the scene. For example:
+Your first message should give the agent three things at once: the Agent guide, the scene (or a request for a new one), and what you want. For example:
 
-> I want to work on the layout of my control room in Synergon. First read the Agent guide at https://synergon.mightwork.ai/llms.txt. Then open my scene https://synergon.mightwork.ai/workspaces/<scene> in the preview browser and wait for my first request.
+> Read https://synergon.mightwork.ai/llms.txt with curl. Then change my scene https://synergon.mightwork.ai/?scene=<S> with edit token <T>: move the operator desks closer to the wall display. Open your build session in the preview browser.
+
+The agent tests its changes in a session of its own and gives you that session's link first; when it sends the result to the scene, open the scene link again to see it.
 
 - **Claude Code desktop app:** "in the preview browser" opens the scene in the app's browser pane: the conversation stays on the left, the viewer opens on the right.
 - **Codex, or Claude Code in a terminal:** leave that part out and place the terminal and your own browser next to each other.
 
-Changes made by the agent appear in every open viewer of that scene within a second, so it does not matter which browser shows it.
+Changes made by the agent appear in every open viewer of that session within a second, so it does not matter which browser shows it.
 
 ![The top of the Agent guide: it says it is written for AI agents and explains the hierarchy](../img/agent-how-to/guide-top.jpg)
 *The top of the Agent guide. Its first paragraph tells the agent what it is for.*
 
 ![The Claude Code desktop app in split screen: the conversation on the left, the Synergon viewer with Station A on the right](../img/agent-how-to/split-1.jpg)
-*The Claude Code desktop app, conversation left, viewer right (a local installation, before the workspace menus were added). Asked to lower Station A's monitor by 6 cm, the agent read the Agent guide, found that only 2 cm of travel was left, reported the eye-to-screen distance (85.2 cm) and asked before changing anything. The viewer still shows Revision 0.*
+*The Claude Code desktop app, conversation left, viewer right (a local installation, before scene links). Asked to lower Station A's monitor by 6 cm, the agent read the Agent guide, found that only 2 cm of travel was left, reported the eye-to-screen distance (85.2 cm) and asked before changing anything. The viewer still shows Revision 0.*
 
-The agent can also find a scene by name: *"Use the scene Option B in the project Phase 2."* Names can repeat, so a well-behaved agent asks when more than one fits.
+The agent keeps a list of the scenes it made in `scenes.md` in the folder you work in; start later conversations in that folder. Given only a scene id, it offers a new scene made from it.
 
 ## Step 3 · Optional: connect the agent as an MCP tool
 
@@ -67,7 +69,7 @@ claude mcp add --transport http synergon <MCP endpoint>
 codex mcp add synergon --url <MCP endpoint>
 ```
 
-Both routes reach the same commands. Use one; the Agent guide is enough to start. For creating workspaces, projects and scenes through MCP, add `/api/projects/mcp` the same way.
+Both routes reach the same commands. Use one; the Agent guide is enough to start.
 
 ## Step 4 · Ask in plain words
 
@@ -82,7 +84,7 @@ Say what you want as you would to a colleague. Name the station or object, and g
 | *Is there a clear path from the door to Station B?* | Measures the clearance from the door and reports the narrowest gap. |
 | *Run the assessment and list the findings that do not pass.* | Runs the configured assessment and summarises each finding with its status. |
 | *Show me the operator's view.* | In the Claude Code desktop app, clicks **Operator's eye** in the viewer in its browser pane. Rooms have no remote camera command yet, so an agent without a browser asks you to click it. |
-| *Make a new scene called Option B in this project, with an empty room.* | Creates the scene and gives you its link. |
+| *Make a new scene called Option B from this one.* | Makes a new scene from it (`POST /api/scenes {"from": …}`) and gives you its scene link and edit link. |
 | *Undo your last two changes.* | Undoes them by their recorded numbers. |
 
 If a request is ambiguous, for example two stations both have a monitor, the agent should ask which one you mean. If an adjustment's range is only assumed, Synergon says so, and the agent should tell you.
@@ -110,10 +112,10 @@ Every change made by the agent can be undone: ask the agent (*"undo r3"*, *"undo
 - **One clear request at a time** at first. When you trust the steps, ask for sequences: *"Try the monitor 2, 4 and 6 cm lower and give me the viewing distance for each."*
 - **Ask for a measurement before and after** a change, so the effect is a number, not an impression.
 - **Keep the scene in view.** If something moves that you did not expect, say so; the agent can read the recent changes and undo the wrong one.
-- **Public means public.** On the public site anyone with a scene's link can see and change that scene. Use a local installation for anything confidential.
+- **Public means public.** On the public site anyone with a scene's link can see it and play it in a session; anyone with a session's link can change that session; only the edit link changes the scene. Use a local installation for anything confidential.
 
 ## Related pages
 
 - [Remote commands](remote-commands.md): finding, creating, editing and measuring scenes.
-- [Workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md): the hierarchy and what was retired.
+- [Scenes and sessions](../50-implementation/scenes-and-sessions.md): the requests, the addresses and what was retired.
 - [Skills and agents](skills-and-agents.md): the operating Skill that tells Claude Code how to work in a scene.

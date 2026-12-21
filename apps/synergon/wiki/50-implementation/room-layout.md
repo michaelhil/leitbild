@@ -2,7 +2,7 @@
 title: Scene editor
 tldr: Arrange a scene's room, edit its assets and operator, and discover the same instance-qualified controls through HTTP, MCP or the CLI.
 status: living
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [implementation, viewer, server, assets]
 ---
 
@@ -10,7 +10,7 @@ tags: [implementation, viewer, server, assets]
 
 ## TL;DR
 
-Open the Synergon homepage or run `bun run serve` for a local installation. The homepage tells the story in seven slides (photos, model, person, room, assessment, AI control, wiki); while it is read it fetches what **Open demo** will load ([performance](timeline-and-performance.md#the-homepage-fetches-the-demo-ahead-2026-12-02)). Choose **Open demo** for a freshly reset, furnished demo scene (since 2026-12-01 [a control room](control-room-demo.md), on the public site too; before that the small 8 × 6 m room), or pick a workspace, project and scene from the breadcrumb **Workspaces ▾ › Projects ▾ › Scenes ▾** in the bar at the top and press **Play** (it starts filled with your last scene); **Wiki** at the right of that bar opens this wiki. In the editor the head of the left panel shows `Workspace ▾ › Project ▾` and the scene's name, each with its list and **New …** ([workspaces, projects and scenes](workspaces-projects-scenes.md)). The view title **Whole scene ▾** shows one asset on its own when you choose it. The **2D / 3D** switch at the left of the view controls in the lower right changes between the floor plan and the 3D view. A fresh installation also creates the furnished **Control room**. The local store lives under `work/synergon-data/scene-4` ([the data folders](deployment.md#the-data-folders); the stores before, `scene-2`, `scene-1` and `work/room-layout`, are never opened). Set `--data <folder>` (the store is its `scene-4`) and `--port <number>` to run another independent installation.
+Open the Synergon homepage or run `bun run serve` for a local installation. The homepage tells the story in seven slides (photos, model, person, room, assessment, AI control, wiki); while it is read it fetches what **Open demo** will load ([performance](timeline-and-performance.md#the-homepage-fetches-the-demo-ahead-2026-12-02)). Choose **Open demo** for a fresh session of the furnished example (since 2026-12-01 [a control room](control-room-demo.md), on the public site too; before that the small 8 × 6 m room), or a scene from **My scenes** (the scenes this browser opened, each with its last session); **Wiki** at the right of the bar opens this wiki. A scene link `/?scene=<S>` starts a session of its own, a session link `/?scene=<S>&session=<R>` joins one, and an edit link `/?scene=<S>#edit=<T>` changes the scene itself ([scenes and sessions](scenes-and-sessions.md)). The view title **Whole scene ▾** shows one asset on its own when you choose it. The **2D / 3D** switch at the left of the view controls in the lower right changes between the floor plan and the 3D view. A fresh installation makes the furnished example and prints its edit token once in the log. The local store lives under `work/synergon-data/scene-5` ([the data folders](deployment.md#the-data-folders); the stores before, `scene-4`, `scene-2`, `scene-1` and `work/room-layout`, are never opened). Set `--data <folder>` (the store is its `scene-5`) and `--port <number>` to run another independent installation.
 
 ## Arrange and measure
 
@@ -23,7 +23,7 @@ A scene's floor is a rectangle by default, or any outline ([below](#rooms-of-any
 Since 2026-12-01 a room need not be a rectangle (built and *tested*; live since 2026-12-01;
 [D-65](../20-decisions/decision-log.md#d-65)). A rectangular room is stored exactly as before, and the scene format is
 unchanged (`synergon-room/2`; since 2026-12-16 a scene is stored in the one form of every program, its walls things of
-their own: [workspaces, projects and scenes](workspaces-projects-scenes.md#housekeeping)).
+their own: [scenes and sessions](scenes-and-sessions.md#releases)).
 
 | Part | How it works |
 |---|---|
@@ -72,7 +72,7 @@ measured, the nearest answers, and the screening binds each door's threshold. A 
 wall that runs east its jambs are `<door>/west-jamb` and `<door>/east-jamb`; on any other wall `<door>/first-jamb` and
 `<door>/second-jamb`.
 
-A project file with an outline or with `window: null` cannot be read by an older Synergon, which refuses room fields it
+A scene file with an outline or with `window: null` cannot be read by an older Synergon, which refuses room fields it
 does not know. *Judgment*: acceptable; the same holds for every earlier addition to the scene.
 
 ## Several rooms
@@ -126,7 +126,7 @@ Drag the left divider to resize the panel or drag it to the edge to collapse; th
 
 ## Focus on one asset
 
-Open **Whole scene**, the last menu on the panel's top line (after the workspace, project and scene menus, all in one font; in a line too short for all their names, the short ones stay whole and the longest are cut), and choose an asset (the cross beside its name goes back to the whole scene), or click the station name above a component's controls. The viewer frames the asset in 3D with its attached operator. Pick and adjust its components as in the full room. These edits apply to the same placed asset. Other viewers keep their own camera and scope.
+Open **Whole scene**, the last menu on the panel's top line (after My scenes), and choose an asset (the cross beside its name goes back to the whole scene), or click the station name above a component's controls. The viewer frames the asset in 3D with its attached operator. Pick and adjust its components as in the full room. These edits apply to the same placed asset. Other viewers keep their own camera and scope.
 
 In the view heading, **Full room** returns to your previous camera and selection. The adjacent asset name switches directly to another asset. **Plan** returns to the full floor plan. A shared view link preserves the focused asset.
 
@@ -140,16 +140,16 @@ The homepage links to `/llms.txt`, the guide written for AI agents acting on the
 
 | Operation | Interface |
 |---|---|
-| Find a scene | GET `/api/workspaces`, then GET `/api/workspaces/{workspace}` for its projects and scenes |
+| Make or read a scene, start a session | `POST /api/scenes`, `GET /api/scenes/{id}`, `POST /api/scenes/{id}/sessions` ([scenes and sessions](scenes-and-sessions.md)); `GET /api/health` names the example (`examples`) |
 | Read the scene revision and objects | GET `/api/scenes/{id}/state` |
-| Read revision, live viewers, workspace and project | GET `/api/scenes/{id}/meta` |
+| Read name, revision, live viewers and where a session came from | GET `/api/scenes/{id}/meta` |
 | Resolve names or inspect one placement | GET `/api/scenes/{id}/discover?query=monitor` or supply `part` |
 | Inspect installed pins or command schemas | GET `/api/catalog` or GET `/api/commands` |
-| Run one operation | POST `/api/scenes/{id}/command` with JSON, `X-Synergon: 1`, `id`, `args` and optional `expectedVersion` |
+| Run one operation | POST `/api/scenes/{id}/command` with JSON, `X-Synergon: 1` (and `Edit-Token` for a scene with a token), `id`, `args` and optional `expectedVersion` |
 | Read what the screens show and what each viewer reports | GET `/api/scenes/{id}/content` (= `content.list`) |
-| Subscribe or reconnect | GET `/api/scenes/{id}/live` for authoritative scene snapshots ([the live channel](workspaces-projects-scenes.md#the-live-channel-and-the-public-limits)) |
+| Subscribe or reconnect | GET `/api/scenes/{id}/live` for authoritative scene snapshots ([the live channel](scenes-and-sessions.md#the-live-channel-and-the-public-limits)) |
 | Use MCP | JSON-RPC at `/api/scenes/{id}/mcp`. Every scene has its own address, so the repository names none: `.mcp.json` is empty, and you add the scene you work on ([how](../80-reference/skills-and-agents.md#mcp-in-claude-code)) |
-| Create workspaces, projects and scenes | POST `/api/projects/command` ([remote commands](../80-reference/remote-commands.md#create-and-rename)) |
+| Send a whole scene, or keep a session | `PUT /api/scenes/{id}` with `Edit-Token` (the command `scene.write`) |
 | Use the command line | `bun run rig discover '{"query":"monitor"}' --scene <scene link>` |
 
 ## Place or adjust an asset remotely
@@ -170,7 +170,7 @@ For a prismatic joint the positive room axis gives its direction of travel. For 
 
 A release identifies its asset, version and SHA-256 digest of its ordered file inventory. Model geometry, manifest and operator package dependencies belong to the release. Fetch `inventory.json` next to its model URL to inspect file digests. An instance owns its placement and joint overrides. Address a point with an instance and its local member ID. The operator carries an explicit host and host-local targets. Each viewer owns its own camera and selection.
 
-An accepted edit writes the scene and its undo record together in one atomic file write in the project folder. Pass the revision on which an edit is based to detect overlapping changes. The receipt gives the recorded version for targeted undo. Changes to separate placements can proceed independently. A scene's screen content (`content`: which page or app view each screen shows, [live screen content](#live-screen-content)) is kept, undone in one step like the lighting, transferred and compared; a malformed block leaves the scene openable. An undo record of a kind this installation does not know (from a newer release) is kept but never offered for undo. Reconnect reads the current snapshot ([below](#when-the-connection-drops)). An unsupported scene format identifies what must be supplied. When an asset changes, the library holds its new build alone: a scene names editions, never builds, and is seen with the library of today; what a component no longer has goes from the scene and the page says so once ([workspaces, projects and scenes](workspaces-projects-scenes.md#housekeeping)). **Swap release** puts another installed release in a placed asset's place. 
+An accepted edit writes the scene and its undo record together in one atomic file write in the store. Pass the revision on which an edit is based to detect overlapping changes. The receipt gives the recorded version for targeted undo. Changes to separate placements can proceed independently. A scene's screen content (`content`: which page or app view each screen shows, [live screen content](#live-screen-content)) is kept, undone in one step like the lighting, transferred and compared; a malformed block leaves the scene openable. An undo record of a kind this installation does not know (from a newer release) is kept but never offered for undo. Reconnect reads the current snapshot ([below](#when-the-connection-drops)). An unsupported scene format identifies what must be supplied. When an asset changes, the library holds its new build alone: a scene names editions, never builds, and is seen with the library of today; what a component no longer has goes from the scene and the page says so once ([scenes and sessions](scenes-and-sessions.md#housekeeping)). **Swap release** puts another installed release in a placed asset's place. 
 
 ### When the connection drops
 
@@ -250,11 +250,9 @@ A short note at the top of the view says what a button did. The view centre stay
 
 **Headset.** In a VR headset's own browser (built for a Meta Quest 3; any headset whose browser offers WebXR, the browsers' standard for headsets) the view tools show two more buttons, **Virtual reality** and **Mixed reality**; a browser without a headset shows neither and loads none of the headset's code (`viewer/src/headset-offer.ts` asks the browser first). Virtual reality puts the wearer in the scene, all around them. Mixed reality shows the wearer's own room through the headset's cameras with the scene's furniture, screens and people standing in it; the scene's floor, walls and ceiling are left out. Wherever the wearer is in their own room and whichever way they face, they start where the view says. In the operator's eye they sit exactly in that eye, whatever their own height. Otherwise they stand on the floor, back from where the view looks toward the camera, at the spot nearest to 2 m back that has 0.3 m to the walls and 0.5 m to every object and every standing person, at their own height, facing the same way. The left stick walks where the head looks (1.2 m/s at full stick), the right stick turns 30° a step about the head, and A or X goes back to the start. The headset's own menu button leaves, and the page is as it was. A live web page on a screen is a page behind the picture, which a headset cannot show: there the screen shows a plate with its name and *Live page: shown outside the headset*. Nothing is edited in the headset. The headset's browser offers the headset only to a secure page: the public site, or `localhost`. `viewer/src/headset.ts` shows a view in the headset, for a scene and a component alike (speeds and steps are `HEADSET` there; where the wearer starts in a scene is `RoomOrbit.HEADSET`). A headset's browser may stop the page's own animation frames while it shows the headset (a Quest does); what waits for one (people breathing, poses arriving, a simulation) then runs with the headset's frames; the check is [C-134](../40-method/checks.md#the-headset-2026-12-17).
 
-**Reset all** restores neutral joint settings, component visibility and the camera. Undo restores the affected joint settings. To transfer a layout and saved versions to a colleague, see [Portable room projects](portable-projects.md).
+**Reset all** restores neutral joint settings, component visibility and the camera. Undo restores the affected joint settings. To give a layout to a colleague, send the scene link; they work in a session of their own.
 
 
-## Assessment and private projects
+## Assessment
 
 The **Assessment** tab loads the screening module on demand. Since 2026-12-07 the panel shows Layout only, at the owner's word ("we focus on Layout"): the Layout, Measure and Assessment tabs are hidden, their panels kept, and agents reach measuring and assessment by their commands. Choose a profile, identify the task and scene targets, and open each finding for its source, applicability and measurement. The evaluator uses the same posed scene and exact asset releases as the viewer. See [workstation and doorway screening](../85-standards/workstation-screening.md).
-
-The local [project directory](portable-projects.md) organizes scenes and named versions, and can package their exact asset releases and saved assessments for another installation.

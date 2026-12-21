@@ -172,9 +172,9 @@ function steady<T>(f: () => T): T {
   setSystemTime(new Date("2026-12-17T12:00:00Z"));
   try { return f(); } finally { spy.mockRestore(); setSystemTime(); }
 }
-const APP: LiveApp = { id: "fixture-app", label: "Fixture app", origin: "https://app.example.org", list: "/api/list",
-  items: [{ id: "process-one", label: "Process one", page: "/w/runs/run-ext-{run}?item={item}&view={view}", views: ["dashboard", "map", "grid"].map((id) => ({ id, label: id })) }] };
-const proofCtx = (): ContentCtx => ({ content: { apps: { format: "live-surfaces/1", apps: [APP], publicSites: [] }, mode: "local", self: "http://127.0.0.1:4173" }, seen: new Map(), publicExample: false });
+const APP: LiveApp = { id: "fixture-app", label: "Fixture app", origin: "https://app.example.org",
+  items: [{ id: "process-one", label: "Process one", page: "/w/runs/{session}?scene={scene}&view={view}", views: ["dashboard", "map", "grid"].map((id) => ({ id, label: id })) }] };
+const proofCtx = (): ContentCtx => ({ content: { apps: { format: "live-surfaces/1", apps: [APP], publicSites: [] }, mode: "local", self: "http://127.0.0.1:4173" }, seen: new Map() });
 
 /** Every editing command on the demo, its arguments read from the scene as it stands. */
 function everyCommand(): [string, (r: RoomRecord) => object, boolean?][] {

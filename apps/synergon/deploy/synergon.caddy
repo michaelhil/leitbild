@@ -5,16 +5,15 @@
 #
 #   /server and /server/*  -> 404: the server's code is in the release folder but is never served
 #   /api/*                 -> the Synergon server on 127.0.0.1:4191 (deploy/synergon-server.service); the server
-#                             sees the same path /api/... (nothing is removed); request bodies at most 64 KiB (as the
-#                             server); live events are passed on at once: Caddy flushes text/event-stream answers
+#                             sees the same path /api/... (nothing is removed); request bodies at most 1 MiB (as the
+#                             server: a whole scene sent by PUT, server/limits.ts sceneBytes); live events are passed on at once: Caddy flushes text/event-stream answers
 #                             immediately whatever flush_interval says (caddyserver.com, reverse_proxy). No
 #                             `flush_interval -1`: in that mode Caddy keeps the request to the server open after the
 #                             visitor has gone, so a closed tab would hold one of its live connections (review S1)
-#   /workspaces/*          -> the viewer page (index.html) of the release: the address of a workspace is a page
-#                             of the viewer, which reads the workspace's id from the address
 #   /maps/*                -> map data from /srv/synergon/data/maps, kept apart from the releases: one folder an edition
 #   everything else        -> files from /srv/synergon/current (a symlink switched by `bun run deploy`):
-#                             the viewer at /, the wiki at /wiki/, the model under /asset/
+#                             the viewer at / (a scene is /?scene=<S>, so no other path is a page), the wiki at
+#                             /wiki/, the model under /asset/
 #
 # Headers on every answer: HSTS, nosniff, no referrer, X-Robots-Tag noindex, no Server header. Pages (.html and
 # folders) and data (.glb, .json) are sent with Cache-Control: no-cache, so a deploy shows at once. The person's
@@ -43,7 +42,7 @@ synergon.mightwork.ai {
 
 	handle /api/* {
 		request_body {
-			max_size 64KiB
+			max_size 1MiB
 		}
 		reverse_proxy 127.0.0.1:4191
 	}
@@ -59,14 +58,6 @@ synergon.mightwork.ai {
 			not path */
 		}
 		header @kept Cache-Control "public, max-age=31536000, immutable"
-		file_server
-	}
-
-	handle /workspaces/* {
-		encode zstd gzip
-		root * /srv/synergon/current
-		rewrite * /index.html
-		header Cache-Control "no-cache"
 		file_server
 	}
 

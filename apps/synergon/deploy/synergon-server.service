@@ -1,4 +1,4 @@
-# Synergon server: the live channel and the commands of the public workspaces behind
+# Synergon server: the live channel, the commands and the scenes and sessions of the public site behind
 # https://synergon.mightwork.ai/api/ (Caddy maps /api/* to 127.0.0.1:4191;
 # see deploy/synergon.caddy). Installed as /etc/systemd/system/synergon-server.service by
 # deploy/setup-server.sh (wiki/50-implementation/deployment.md).
@@ -11,7 +11,7 @@
 # No back-off (RestartSteps): the deploy checks api/health within 20 s of the switch.
 
 [Unit]
-Description=Synergon server (public workspaces: live channel and commands)
+Description=Synergon server (public scenes and sessions: live channel and commands)
 After=network.target
 StartLimitIntervalSec=0
 

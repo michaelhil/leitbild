@@ -11,13 +11,13 @@ tags: [deployment, server, host, security, platform]
 ## TL;DR
 
 - **One service**, `synergon-server`: the bundled server of the live release, run by Bun 1.4.0 as its own user on `127.0.0.1:4191`, with no network but loopback, one CPU core and 512 MB, and a view of the file system that holds only Synergon's own folders.
-- **One Caddy site**, `synergon.mightwork.ai`: `/api/*` goes to the service, `/server/*` answers 404 (so the server's code is in the release but never served, [D-42](../20-decisions/decision-log.md#d-42)), `/workspaces/*` gives the viewer page, everything else is the static release (viewer at `/`, wiki at `/wiki/`). The bare domain `mightwork.ai` has no route left: it answers 404.
+- **One Caddy site**, `synergon.mightwork.ai`: `/api/*` goes to the service, `/server/*` answers 404 (so the server's code is in the release but never served, [D-42](../20-decisions/decision-log.md#d-42)), everything else is the static release (viewer at `/`, wiki at `/wiki/`). The bare domain `mightwork.ai` has no route left: it answers 404.
 - **One setup script**, `deploy/setup-server.sh` (`--check`, `--apply`, `--probe`, `--undo`, `--retire-apex`, `--restore-apex`), run as root on the host only with the owner's yes; it puts the previous Caddy state back on any failure and compares every other site before and after. `deploy/HOST-CHECKS.md` lists the fourteen host checks.
 - **Status on 2026-11-25: prepared, not run.** The script's 103 local test cases pass; nothing on the host has changed. The host checks H7 and H14 passed for the earlier layout (2026-11-24: the same unit, the same server code); they are repeated for the new one ([order and status](#order-of-the-first-rollout)).
 - How a release is built, uploaded and switched is on the [deployment page](deployment.md).
 
-The server holds the scenes of the public workspaces and answers the commands and the live channel of the scene page, agents
-and `bun run rig`: [workspaces, projects and scenes](workspaces-projects-scenes.md). The commands go over plain HTTP POST and
+The server holds the public site's scenes and sessions and answers the commands and the live channel of the scene page, agents
+and `bun run rig`: [scenes and sessions](scenes-and-sessions.md). The commands go over plain HTTP POST and
 the changes come back as server-sent events, not a WebSocket ([D-39](../20-decisions/decision-log.md#d-39)).
 
 ## The service
@@ -28,7 +28,7 @@ the changes come back as server-sent events, not a WebSocket ([D-39](../20-decis
 |---|---|
 | Program | `/opt/synergon/runtime/bun /srv/synergon/current/server/server.js --mode deployed --port 4191 --host 127.0.0.1 --data /var/lib/synergon`: the bundled server of the live release, run by Bun 1.4.0 |
 | Address | **127.0.0.1:4191**, loopback only. 4180 is used by another service on the host and 4190 was the earlier layout's service until the move of 2026-11-25 (removed since), so this one has its own port ([D-45](../20-decisions/decision-log.md#d-45)) |
-| User and data | system user `synergon` (no login, no home); data in `/var/lib/synergon` (mode 0700): the projects under `rooms/` ([deployment](deployment.md#public-rooms-and-existing-station-workspaces)) |
+| User and data | system user `synergon` (no login, no home); data in `/var/lib/synergon` (mode 0700): the scenes and sessions under `scene-5/` ([deployment](deployment.md#public-rooms-and-existing-station-workspaces)) |
 | Restarts | `Restart=always`, every 2 s, no start limit: until the first release with `server/` is live each start fails and is tried again, so that release starts it within seconds. The server exits by itself when `current` points at another release, and systemd starts it from the new one |
 | Files | the whole file system read-only (`ProtectSystem=strict`). One rule that names nothing keeps whatever else the host runs out of reach (after host check H10): each of `/srv`, `/opt` and `/var/lib` is replaced by an empty read-only folder holding only synergon's own part (the releases, the runtime, and the data folder, the one writable place). Also hidden: `/etc/caddy`, `/var/www`, `/var/backups`, home folders; private `/tmp` and devices. Other programs' settings under `/etc` are not named in the unit: their own file permissions guard them (the service is an unprivileged user without capabilities) |
 | Privileges | no new privileges, no capabilities, system calls limited to `@system-service` (a blocked call fails instead of killing the process), kernel settings, modules, logs, clock and control groups protected |
@@ -50,8 +50,7 @@ the shorter ones). The headers are the same on every answer: HSTS, `X-Content-Ty
 | Address | Answer |
 |---|---|
 | `/server/*` | 404: the server's code is in the release folder but never served |
-| `/api/*` | passed to `127.0.0.1:4191` unchanged (the server sees `/api/…`, also `/api/workspaces/<id>/…`); request bodies at most 64 KiB, as the server's own limit. No `flush_interval -1`: Caddy passes event streams on at once anyway, and with that setting it would keep the request to the server open after the visitor has gone |
-| `/workspaces/*` | the viewer page (`index.html`) of the release: the address of a workspace is a page of the viewer; `no-cache` |
+| `/api/*` | passed to `127.0.0.1:4191` unchanged (the server sees `/api/…`); request bodies at most 1 MiB, a whole scene sent by PUT (`LIMITS.sceneBytes`), as the server's own limit. No `flush_interval -1`: Caddy passes event streams on at once anyway, and with that setting it would keep the request to the server open after the visitor has gone |
 | `/maps/*` | map data from `/srv/synergon/data/maps`, outside the releases: one folder an edition, never changed. Parts of a file on request (Range), not compressed again; a file that is there may be kept for a year, a missing one is a plain 404 without that; no folder is listed |
 | everything else | the static release from `/srv/synergon/current`: the viewer at `/`, the wiki at `/wiki/`; compression (`encode`) only on the static answers, so it cannot hold back live events (the server compresses its own library files and JSON answers, `server/compress.ts`, never the live stream); `Cache-Control: no-cache` on pages (`.html` and folders) and data (`.glb`, `.json`) so that a deploy shows at once; the person's `.ktx2`, `.bin` and `.wasm` carry no such header and may be cached (scenes ask the server for them, under `/api/library/<digest>/`, where a changed file has another address); `file_server { hide /srv/synergon/current/server }` as a second guard (it also covers `/server` without the slash) |
 
@@ -123,7 +122,7 @@ host: **H14 on the host, plain and with `--gzip`, is still to do.**
 
 The numbers are in `server/limits.ts`, the guards in `server/room-public.ts` and `server/room-api.ts`, their tests in
 `server/public-guards.test.ts` and `server/room-public.test.ts`; a local server has none of the rates. What they are and why:
-[the live channel and the public limits](workspaces-projects-scenes.md#the-live-channel-and-the-public-limits). Request bodies are at
+[the live channel and the public limits](scenes-and-sessions.md#the-live-channel-and-the-public-limits). Request bodies are at
 most 64 KiB (Caddy and the server) and must arrive within 10 s; writes are refused when the data disk has less than 5 % or
 200 MB free; a visitor is the address from `X-Forwarded-For`, believed only from loopback (IPv6 by its /64 block); and
 `development: false` keeps error pages with code away from visitors (a check in `bun run check` keeps it so).
@@ -140,7 +139,7 @@ outside the repository):
    then the service, which retries every 2 s until a release with `server/` is live.
 3. `setup-server.sh --probe` (H7) and the load test H14.
 4. The first release: `bun run deploy` from the laptop (its route probe, upload, switch and live checks). The service
-   starts from the release and `api/health` must report the new revision within 20 s; the live checks then list the workspaces (`api/workspaces`) and open one workspace's live stream, which must send its first snapshot within 10 s. The stored scene of the earlier
+   starts from the release and `api/health` must report the new revision within 20 s; the live checks then read the example `api/health` names and open its live stream (in 2026-11 they listed the workspaces), which must send its first snapshot within 10 s. The stored scene of the earlier
    address is copied into `/var/lib/synergon` and migrated once, by a one-off script outside the repository.
 5. `setup-server.sh --check` again (H8, H12).
 6. `setup-server.sh --retire-apex`: `mightwork.ai` answers 404 for every address. Then the earlier address's service,

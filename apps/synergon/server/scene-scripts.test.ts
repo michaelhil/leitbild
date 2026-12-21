@@ -21,14 +21,9 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const post = async (path: string, body: object) => {
-  const response = await api.fetch(new Request("http://localhost" + path, { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1" }, body: JSON.stringify(body) }));
-  const data = await response.json() as any;
-  if (!response.ok || data.ok === false) throw new Error(JSON.stringify(data.error ?? data));
-  return data;
-};
+const fetch = (req: Request) => api.fetch(req);
 const runAndCheck = async (script: Script) => {
-  const done = await runScript(script, post);
+  const done = await runScript(script, fetch, "http://localhost");
   const state = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written, doc = unpack(state) as any;
   expect(formProblems(state.arranged)).toEqual([]);
   return { done, doc };
@@ -44,7 +39,7 @@ describe("scene scripts", () => {
     expect(JSON.stringify(doc.parts)).toContain("first");
   });
   test("the first refusal stops the run and names the step", async () => {
-    const run = runScript({ step: [{ id: "room.set", args: { height: 2.7 } }, { id: "parts.add", args: { release: "no-such@1" } }, { id: "room.set", args: {} }] }, post);
+    const run = runScript({ step: [{ id: "room.set", args: { height: 2.7 } }, { id: "parts.add", args: { release: "no-such@1" } }, { id: "room.set", args: {} }] }, fetch, "http://localhost");
     await expect(run).rejects.toThrow(/Step 2 \(parts\.add\) refused/);
     await expect(run).rejects.toBeInstanceOf(ScriptRefusal);
   });

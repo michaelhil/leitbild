@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { FLOOR } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
+import { exampleSession } from "./test-scenes.ts";
 import { LIMITS } from "./limits.ts";
 import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 
@@ -36,8 +37,8 @@ async function publicScene() {
   const dir = mkdtempSync(join(tmpdir(), "synergon-history-")); dirs.push(dir);
   let api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api);
   const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
-  const scene: string = (await post("projects/command", { id: "workspace.create", args: {} })).scene;
-  const file = join(dir, "projects", (readdirSync(join(dir, "projects"), { recursive: true }) as string[]).find(f => f.endsWith(scene + ".json"))!);
+  const scene = await exampleSession(req => api.fetch(req));
+  const file = join(dir, "scenes", scene + ".json");
   return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => openFile(file),
     restart() { apis.pop()!.close(); api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api); } };
 }

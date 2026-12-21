@@ -2,7 +2,7 @@
 title: The control-room demo
 tldr: The demo is a concept control room in a room with eight walls - a video wall, a supervisor desk, two operator desks, two rigs and cabling with one deliberate problem. Live since 2026-12-01; since a second release that day it has seven people, three of them seated in task chairs at the desks. Every size of the room and the three new assets is invented or assumed.
 status: draft
-updated: 2026-12-01
+updated: 2026-12-21
 tags: [implementation, demo, room, assets, cabling, assessment]
 ---
 
@@ -10,7 +10,7 @@ tags: [implementation, demo, room, assets, cabling, assessment]
 
 ## TL;DR
 
-- **What:** *Open demo*, `demo.open` and the template `demo` now make a control room of 13.2 × 12.2 m with eight walls,
+- **What:** *Open demo* (since 21 December 2026 a session of the example, [scenes and sessions](scenes-and-sessions.md)) and the template `demo` make a control room of 13.2 × 12.2 m with eight walls,
   a 2.4 m double door in the middle of the rear wall and no window. The owner asked for it and approved a layout
   drawing first (2026-12-01).
 - **In it:** a 7.2 m video wall at the head of the room, a supervisor desk in the middle, an operator desk at 10 and at
@@ -248,8 +248,8 @@ first release's chair is furniture only.
 
 The former demo is still there: the 8 × 6 m room with two stations, a wall display, a freestanding display, an
 operator desk, four people and its own cabling (24 cables, the too-long HDMI cord `W011`). It is the template `small`:
-`workspace.create`, `project.create` and `project.scene` take `template: "empty"`, `"demo"` or `"small"`
-([remote commands](../80-reference/remote-commands.md#create-and-rename)).
+an installation started with `example: "small"` (`createRoomApi`, `serveRoom`) makes it its example in place of the
+control room, as the feature tests and the older browser checks do.
 
 Everything this wiki wrote about "the demo" before 2026-12-01 describes the small room: the four people, the 24
 cables, `W011`, the viewing check's 14 findings with 2 outside. The feature tests and the five older browser checks
@@ -275,8 +275,8 @@ about 2 s longer with the three new assets (their builds: 0.4 to 0.7 s each).
   set with `room.set`, by an agent or on the command line.
 - **Live content on the supervisor desk's tilted display.**
 - **An independent review** of the three new assets.
-- **A new shared example on the public site.** The scene stored there as "Examples / Control room" was made before
-  this release, and a release does not replace it: it stays the small room until someone replaces it by hand.
+- **A new shared example on the public site.** Done on 21 December 2026: the store `scene-5` begins empty, so the public
+  server makes the control room as its example at its first start.
 
 Built since this list was first written: **people seated at the desks**. The approved drawing said the task chair was
 needed "so people can sit at desks"; the first release of 2026-12-01 left that out

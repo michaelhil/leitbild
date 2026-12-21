@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { unwritten, viewOf, written, type AssetPart, type WorkstationPart } from "./test-stored.ts";
-import { unpacked } from "./project-package.ts";
+import { carried as unpacked } from "./test-stored.ts";
 import { createViewingCheck } from "./assess.ts";
 import { freePlace } from "./room-place.ts";
 import { bindScene } from "../shared/assessment.ts";
@@ -48,7 +48,7 @@ describe("the demo: a control room", () => {
     expect(door.b[0] - door.a[0]).toBeCloseTo(2.4, 9);
     expect(windowOf(v)).toBeUndefined();
     expect(view(parseRoom(storedRecord(demo()).text)).room).toEqual(room);
-    // a project carries its scenes as they are stored (project-package.ts unpacked reads them)
+    // a project carries its scenes as they are stored (test-stored.ts carried reads them back)
     const carried = unpacked(JSON.parse(JSON.stringify(record.arranged)), JSON.parse(JSON.stringify(record.told)));
     expect(viewOf(carried, catalog).room).toEqual(room);
     expect(carried).toEqual({ arranged: record.arranged, told: record.told });
