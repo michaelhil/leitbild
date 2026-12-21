@@ -63,7 +63,7 @@ try {
   await wait(page, "!document.querySelector('.hy-scenes').open && document.activeElement===document.querySelector('.hy-scenes summary')");
   assert(!(await page.evaluate("document.body.innerText")).match(/Open a workspace|Room workspaces|Untitled room|Full room|\bWorkspace\b|\bProject\b/));
   // A link without a view opens in 3D; the floor plan is one click away.
-  assert.equal(await page.evaluate("document.querySelector('.rv-stage').dataset.view"), "3d");
+  await wait(page, "document.querySelector('.rv-stage').dataset.view==='3d' && document.querySelector('.rm-mode-toggle').dataset.mode==='3d'");
   await click(page, "3D view");   // the 2D/3D toggle, pressed in 3D
   await wait(page, "document.querySelector('.rv-stage').dataset.view==='plan'");
   await page.call("Page.setDownloadBehavior", { behavior: "allow", downloadPath: temp });

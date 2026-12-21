@@ -1,8 +1,8 @@
 ---
 title: The screen protocol
-tldr: The whole contract between Synergon and a page it frames on a screen (`live-surfaces/1`) - six messages, one address template, a runs list, one list, one framing header, the frame's attributes, the timings and the behaviour rules - written once, here. Changes are additive only. An app tests its page against the reference host page `tools/live-host.html`; Synergon probes the apps with `bun run live-apps check`.
+tldr: The whole contract between Synergon and a page it frames on a screen (`live-surfaces/1`) - six messages, one address template, one list, one framing header, the frame's attributes, the timings and the behaviour rules - written once, here. Changes are additive only. An app tests its page against the reference host page `tools/live-host.html`; Synergon probes the apps with `bun run live-apps check`.
 status: living
-updated: 2026-12-05
+updated: 2026-12-21
 tags: [implementation, live-content, contract, apps, security]
 ---
 
@@ -18,13 +18,12 @@ tags: [implementation, live-content, contract, apps, security]
 
 ## What an app offers
 
-1. **A list** at a path of the app, open to any origin: `{format: "live-surfaces/1", label?, items: [{id, label, page, runs?, views: [{id, label}]}]}`. `page` is a template relative to the app's origin with `{run}`, `{item}` and `{view}` (the page accepts the last two URL-encoded). Views come most important first. Ids and labels are the app's curated, neutral words, never internal ids. Synergon's server does not fetch it: `bun run live-apps refresh <app>` copies it into `server/live-apps.json` as a reviewed commit, so a changed template, item or view reaches Synergon only through that command.
-2. **A page per view** at the template. Its GET has no side effects (link previews and crawlers start nothing). Its own script joins the run the address names and, if that run is missing, makes it through the app's own same-origin call. **The app alone owns a run's life**: Synergon only names it; there is no "end run" message, and how long an unwatched run is kept is the app's business.
+1. **A list** at a path of the app, open to any origin: `{format: "live-surfaces/1", label?, items: [{id, label, page, views: [{id, label}]}]}`. `page` is a template relative to the app's origin with `{session}`, `{scene}` (the item's id) and `{view}` (the page accepts the last two URL-encoded). Views come most important first. Ids and labels are the app's curated, neutral words, never internal ids. Synergon's server does not fetch it: `bun run live-apps refresh <app>` copies it into `server/live-apps.json` as a reviewed commit, so a changed template, item or view reaches Synergon only through that command.
+2. **A page per view** at the template. Its GET has no side effects (link previews and crawlers start nothing). Its own script joins the session the address names and, if that session is missing, makes it through the app's own same-origin call. **The app alone owns a session's life**: Synergon only names it; there is no "end session" message, and how long an unwatched session is kept is the app's business.
 3. **The greeting** below.
 4. **A framing header** on exactly those pages: `Content-Security-Policy: frame-ancestors 'self' https://synergon.mightwork.ai http://127.0.0.1:* http://localhost:*` (the public site and local installations), and `frame-ancestors 'self'` everywhere else.
-5. **Optionally, its open runs** at the item's `runs` path (relative to the origin, open to any origin, read by the viewer's browser for *Simulation › Join…*, never by Synergon's server): a JSON array of `{name, item, started?, clock?, state?, watchers?}`, `name` the run's 26-character name, `started` and `clock` ISO times (the clock is the simulated time), `state` a short word such as `running`, `watchers` how many screens watch it. Items without it are joined by a pasted run code.
 
-**The run's name** is the first 26 characters of base32(SHA-256("live-surfaces/1\n" + scene id + "\n" + key)), lower case, the key being 10 random base32 characters stored in the scene (`shared/run-name.ts`). An app accepts exactly `[a-z2-7]{26}` in `{run}`. It is one-way: it never reveals the scene's link. A scene that **joins** a run stores that name itself (`run: {name}`), so the same name arrives from several scenes; the app treats them as one run.
+**The session's id** is `scene-` and a v4 uuid worked out from the Synergon scene's or session's id and a random key the source stores (`shared/run-name.ts`, the Leitbild wiki's world/scenes-and-sessions.md, "Screens on another site"), so everyone in one Synergon session sees one session of the app, and a copied room never joins the first room's sessions. An app accepts exactly that form in `{session}`. A room that **joins** a session stores its id itself (`run: {session}`), so the same id arrives from several rooms; the app treats them as one session. A page's `status` names the session as its `run`.
 
 A page that is not in any app's list (a **plain page**: any allowed https address) need not greet at all. If it does, the same contract applies to it.
 

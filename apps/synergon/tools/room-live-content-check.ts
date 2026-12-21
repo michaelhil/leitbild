@@ -25,9 +25,9 @@ const temp = mkdtempSync(join(tmpdir(), "synergon-live-content-"));
 const provider = startLiveProvider({ port: 0 });
 const views = ["one", "two", "three", "four", "five", "map"].map(id => ({ id, label: id[0]!.toUpperCase() + id.slice(1) }));
 const apps = [{ id: "fake", label: "Fake", origin: provider.url.origin, items: [
-  { id: "demo", label: "Demo item", page: "/app?run={run}&item={item}&view={view}", runs: "/runs", views },
-  { id: "silent", label: "Silent item", page: "/silent?run={run}&item={item}&view={view}", views: [{ id: "one", label: "One" }] },
-  { id: "broken", label: "Broken item", page: "/refused?run={run}&item={item}&view={view}", views: [{ id: "map", label: "Map" }] },
+  { id: "demo", label: "Demo item", page: "/app?session={session}&scene={scene}&view={view}", views },
+  { id: "silent", label: "Silent item", page: "/silent?session={session}&scene={scene}&view={view}", views: [{ id: "one", label: "One" }] },
+  { id: "broken", label: "Broken item", page: "/refused?session={session}&scene={scene}&view={view}", views: [{ id: "map", label: "Map" }] },
 ] }];
 // the simulation layout: the rig's curved monitor and the desk's big left screen first
 const layout = [{ part: "station-a", screen: "S_mon_screen", app: "fake", view: "one" }, { part: "desk-a", screen: "S_big_screen_L", app: "fake", view: "two" }];

@@ -17,7 +17,7 @@ const keepAt = process.argv.indexOf("--keep"), KEEP = keepAt >= 0 ? process.argv
 const t0 = performance.now(), temp = mkdtempSync(join(tmpdir(), "synergon-screen-order-")), provider = startLiveProvider();
 const views = ["red", "green", "clear"].map(id => ({ id, label: id }));
 const service = await serveRoom({ port: 0, dataDir: temp, example: "demo",
-  apps: [{ id: "fake", label: "Fake", origin: provider.url.origin, items: [{ id: "demo", label: "Demo item", page: "/app?run={run}&item={item}&view={view}", views }] }] });
+  apps: [{ id: "fake", label: "Fake", origin: provider.url.origin, items: [{ id: "demo", label: "Demo item", page: "/app?session={session}&scene={scene}&view={view}", views }] }] });
 const browser = await Browser.launch(), site = service.url.origin;
 const WALL = "wall-display/S_screen", SHOWS: Record<string, "red" | "green" | "clear"> = {
   "desk-a/S_big_screen_L": "green", "desk-a/S_big_screen_R": "green", [WALL]: "red", "desk-b/S_big_screen_L": "green", "desk-b/S_big_screen_R": "clear",

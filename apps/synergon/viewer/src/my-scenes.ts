@@ -37,13 +37,17 @@ export function myScenes(o: { place: 'home' | 'editor'; here?: Here }) {
   }
   details.addEventListener('toggle', () => { if (details.open) fill(); });
   const close = (focus = false) => { details.open = false; if (focus) summary.focus(); };
-  // Keyboard: Enter or Space opens (the summary does), arrows move, Escape closes and returns focus.
+  // Keyboard: Enter or Space opens (the summary does), an arrow opens too and moves, Escape closes and returns focus.
   nav.addEventListener('keydown', e => {
     if (e.key === 'Escape' && details.open) { e.preventDefault(); e.stopPropagation(); close(true); return; }
-    if (!details.open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
-    const items = [...list.querySelectorAll<HTMLElement>('a,button')], at = items.indexOf(document.activeElement as HTMLElement);
-    items[at < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+    const move = () => {
+      const items = [...list.querySelectorAll<HTMLElement>('a,button')], at = items.indexOf(document.activeElement as HTMLElement);
+      items[at < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+    };
+    if (details.open) move();
+    else { details.addEventListener('toggle', move, { once: true }); details.open = true; }
   });
   document.addEventListener('pointerdown', e => { if (!nav.contains(e.target as Node)) close(); });
   nav.addEventListener('focusout', e => { const to = e.relatedTarget as Node | null; if (to && !nav.contains(to)) close(); });

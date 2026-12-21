@@ -1,6 +1,6 @@
 // A fake app for live screen content (live-surfaces/1), for the browser check and local tests: a Bun server on
 // localhost:<port> (a different site from Synergon's 127.0.0.1) whose pages speak the greeting.
-//   /app?run=&item=&view=  the contract page: ready {operable}, hello, status starting then live ("scene-ext-" + run),
+//   /app?session=&scene=&view=  the contract page: ready {operable}, hello, status starting then live (run: the session),
 //                          rate (its animation stops at 0), use (shows its controls), leave on an Esc it did not use,
 //                          a button and a "map" that pans on drag and zooms on the wheel (drags end on leave, cancel,
 //                          lost capture and blur). Every input event is recorded.
@@ -11,12 +11,9 @@
 //   /refused               an app page that greets and refuses with a raw technical line
 //   /slow                  never finishes loading within 25 s
 //   /refuse                sends X-Frame-Options: DENY
-//   GET /runs              the open runs, as an app lists them for Synergon's Join (CORS *): one run of item demo
 //   GET /events            what the pages recorded (CORS *); DELETE /events clears
 // No console output anywhere, so a check's page.errors stays empty.
 //   bun tools/live-provider.ts [--port 4932]
-/** The run /runs lists (a run name: 26 characters of a-z and 2-7). */
-export const RUN = "fakerunaaaaaaaaaaaaaaaaaaa";
 export interface ProviderEvent { page: string; type: string; t: number; [k: string]: unknown }
 
 const PAGE = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fake app</title>
@@ -39,8 +36,8 @@ const PAGE = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-
 <script>
 (() => {
   const q = new URLSearchParams(location.search), page = location.pathname, PROTOCOL = "live-surfaces/1";
-  const run = q.get("run") || "", view = q.get("view") || "", greet = page === "/app" || page === "/refused";
-  document.getElementById("title").textContent = (q.get("item") || "page") + " · " + (view || page.slice(1));
+  const run = q.get("session") || "", view = q.get("view") || "", greet = page === "/app" || page === "/refused";
+  document.getElementById("title").textContent = (q.get("scene") || "page") + " · " + (view || page.slice(1));
   const plain = { red: "#e00000", green: "#00a000", clear: "transparent" }[view];
   if (plain) { document.head.insertAdjacentHTML("beforeend", "<style>html,body{background:" + plain + "!important} body>*{visibility:hidden}</style>"); }
   const log = (type, extra) => { try { fetch("/event", { method: "POST", body: JSON.stringify({ page, view, type, t: Date.now(), ...extra }), keepalive: true }); } catch (e) {} };
@@ -55,10 +52,10 @@ const PAGE = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-
       // like Leitbild: "live" is said only once the page has drawn, and a page told rate 0 does not draw
       if (m.type === "hello" || m.type === "rate") fps = typeof m.fps === "number" ? m.fps : fps;
       // /refused: an app page whose view cannot start, with the kind of raw text a real app may send
-      if (page === "/refused" && m.type === "hello") { send({ type: "status", state: "refused", run: "scene-ext-" + run, view, text: "AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt" }); return; }
-      const goLive = () => { if (live) return; if (fps > 0) { live = true; document.getElementById("state").textContent = "Live"; send({ type: "status", state: "live", run: "scene-ext-" + run, view }); } else pending = true; };
-      if (m.type === "hello" && !live && !started) { started = true; send({ type: "status", state: "starting", run: "scene-ext-" + run, view }); setTimeout(goLive, 300); }
-      else if (m.type === "hello" && live) send({ type: "status", state: "live", run: "scene-ext-" + run, view });
+      if (page === "/refused" && m.type === "hello") { send({ type: "status", state: "refused", run, view, text: "AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt" }); return; }
+      const goLive = () => { if (live) return; if (fps > 0) { live = true; document.getElementById("state").textContent = "Live"; send({ type: "status", state: "live", run, view }); } else pending = true; };
+      if (m.type === "hello" && !live && !started) { started = true; send({ type: "status", state: "starting", run, view }); setTimeout(goLive, 300); }
+      else if (m.type === "hello" && live) send({ type: "status", state: "live", run, view });
       if (m.type === "rate" && fps > 0 && pending) { pending = false; goLive(); }
       if (m.type === "use") { using = !!m.active; document.body.classList.toggle("use", using); }
     });
@@ -118,7 +115,6 @@ export function startLiveProvider({ port = 0 }: { port?: number } = {}) {
         return Response.json({ events, frames: Object.fromEntries(latest) }, { headers: cors });
       }
       if (path === "/app" || path === "/page" || path === "/silent" || path === "/refused") return html(path === "/silent" ? PAGE.replace('greet = page === "/app"', "greet = false") : PAGE);
-      if (path === "/runs") return Response.json([{ name: RUN, item: "demo", started: "2026-12-05T08:00:00Z", clock: "2026-12-05T09:15:00Z", state: "running", watchers: 2 }], { headers: cors });
       if (path === "/refuse") return html(PAGE, { "X-Frame-Options": "DENY" });
       if (path === "/slow") {
         let timer: ReturnType<typeof setTimeout>;

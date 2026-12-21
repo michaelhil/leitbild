@@ -175,7 +175,7 @@ try {
   assert.match(await other.evaluate("location.search") as string, new RegExp("[?&]session=[0-9a-f-]{36}"), "the scene link opens a session");
   await other.close();
   // Undo at the edit link takes the drag out of the scene
-  await page.evaluate("document.querySelector('[aria-label=\"Undo latest change\"]').click()");
+  await page.evaluate("document.querySelector('[title=\"Undo latest change\"]').click()");
   await revision(page, version + 2); await still(page);
   assert.equal((await read()).version, version + 2, "Undo at the edit link is stored in the scene");
   assert.equal(await body(), before, "Undo brings back the figure of before the drag");

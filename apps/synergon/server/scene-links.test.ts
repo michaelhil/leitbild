@@ -60,6 +60,7 @@ describe("New scene", () => {
     const read = (await s.call("GET", "/api/scenes/" + b.scene)).body;
     expect(read.arranged.id).toBe(b.scene); expect(read.told.version).toBe(0);
     expect(read.arranged.from).toEqual({ scene: a.scene, version: 1 });
+    expect((await s.call("GET", "/api/scenes/" + b.scene + "/meta")).body.from).toEqual({ scene: a.scene, version: 1 });
     expect((await s.call("GET", "/api/scenes/" + b.scene + "/versions")).body.versions.map((v: any) => v.version)).toEqual([0]);
   });
   test("{from} of an unknown scene is 404 scene_not_found, of one not sent 404 not_sent; other fields 400", async () => {

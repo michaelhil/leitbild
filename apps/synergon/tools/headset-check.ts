@@ -130,9 +130,12 @@ const CODE = `(async () => { const all = [...new Set(performance.getEntriesByTyp
 const errors = (p: Page) => p.errors.filter((e) => !/favicon/.test(e));
 
 try {
-  // a session of the site's Examples scene, at its session link
+  // a session of a scene made from the site's Examples scene, at its session link (a session of the Examples scene itself
+  // opens in the lighting view, whose lamps' shadows a headset in headless Chromium cannot draw fast enough for people to breathe)
+  const post = async (path: string, body: object) => (await (await fetch(site + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) })).json()) as any;
   const { examples } = (await (await fetch(site + "/api/health")).json()) as { examples: string };
-  const made = (await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json()) as { session: string; view: string };
+  const own = (await post("/api/scenes", { from: examples })) as { scene: string };
+  const made = (await post("/api/scenes/" + own.scene + "/sessions", {})) as { session: string; view: string };
   const scene = site + made.view;
 
   // without a headset nothing is offered

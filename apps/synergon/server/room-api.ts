@@ -390,7 +390,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         const record = read(id);
         const liveConnections = viewersOf(id);
         // what its components no longer have went out of it, and its page says so
-        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost), from = store.fromOf(id); return json({ id, name: record.arranged.label, version: record.told.version, liveConnections, ...(from && { from }), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } }) }); }
+        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost), from = record.arranged.from; return json({ id, name: record.arranged.label, version: record.told.version, liveConnections, ...(from && { from }), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } }) }); }
         if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) }, liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
         if (action === "live") return live(req, record);
