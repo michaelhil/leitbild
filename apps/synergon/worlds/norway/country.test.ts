@@ -22,3 +22,8 @@ test("the squares of a place left behind are closed at their own builders, and a
 });
 test("a file that stays without an answer is named until all have come", () => { const { c } = visit(5500, 7500); c.hear({ vain: "x (gone)" }, 1); expect(c.waits).toBe("x (gone)"); c.hear({ vain: undefined }, 1); expect(c.waits).toBeUndefined(); });
 test("what lies in the picture goes before all that does not, however near", () => { const none = new THREE.Frustum(...[0, 0, 0, 0, 0, 0].map(() => new THREE.Plane(new THREE.Vector3(1, 0, 0), -1e6)) as [THREE.Plane]); expect(turnOf(10, none, 0, 0, 125, 0)).toBe(UNSEEN + 10); expect(turnOf(900, undefined, 0, 0, 125, 0)).toBe(900); });
+test("the first picture waits only for the squares in view nearer than its reach (`within`); `framed` waits for the whole reach", () => {
+  const all = new THREE.Frustum(...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => new THREE.Plane(new THREE.Vector3(...v), 1e6)) as [THREE.Plane]), { c, at } = visit(5500, 7500);
+  at(5500, 7500, all); expect(c.within(400)).toBe(false); c.hear({ opened: square(5, 7) }, 0); at(5500, 7500, all);   // the visitor's own square stands; its neighbours, 500 m off, do not
+  expect(c.within(400)).toBe(true); expect(c.within(600)).toBe(false); expect(c.framed).toBe(false);
+});

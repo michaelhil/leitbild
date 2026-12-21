@@ -4154,3 +4154,9 @@ Released on the owner's yes, live since 19:20, checked on the public site by the
 by `paint()` (./look.ts `tiles`, ./plants.ts `leafSheet`); the world sets its builders going and asks for the first squares round the place
 before it paints them (about 1.5 s on the page), so the builders no longer stand idle meanwhile. Nothing is drawn before the paint is done.
 Figures follow with the timing of both tries.
+
+## 2026-12-21 · Start-up try A: the first picture waits only for what is near (branch `drive-lab`, not released)
+
+**09:40** — The first picture after a go waits for what is in view nearer than the new setting `firstReach` (500 m) instead of the whole
+reach (1000 m); the rest of the reach comes after it, nearest first, as before (`Country.within`, ./visit.ts). At 1000 or more it behaves as
+before. Measured on 20 December with the reach itself at 500 m: Oslo by car 14.3 → 10.4 s. Figures of this try follow with the timing of both.

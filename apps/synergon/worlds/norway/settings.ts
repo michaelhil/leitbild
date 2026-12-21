@@ -15,6 +15,7 @@ export const SETTINGS = {
   // which squares are wanted
   reach: { value: 1000, min: 250, max: 4000, what: "Metres: squares nearer than this to the visitor, or to where they will be, are built.", shows: "now" },
   slack: { value: 100, min: 0, max: 1000, what: "Metres beyond the reach before a square is let go, so that standing on the line changes nothing.", shows: "now" },
+  firstReach: { value: 500, min: 250, max: 4000, what: "Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it).", shows: "now" },
   ahead: { value: 5, min: 0, max: 30, what: "Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come.", shows: "now" },
   // the detail of the pieces of 125 m
   fullAsk: { value: 110, min: 20, max: 1000, what: "Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop).", shows: "now" },

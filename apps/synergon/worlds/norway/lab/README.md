@@ -110,7 +110,7 @@ one clock. They are on only in the lab's page (`lab.ts` switches them on before 
 released page a mark is a call that checks one flag and returns. The builders send theirs four times a second.
 
 **What `lab.timing()` gives** (seconds; for the last go):
-- `firstPicture`: from the pick (the go starts) to the first picture (the first whole draw has returned): what `lab.go` says.
+- `firstPicture`: from the pick (the go starts) to the first picture (the first whole draw has returned): what `lab.go` says. The first picture waits for what is in view nearer than the setting `firstReach`; the rest of the reach comes after it.
 - `settled`: from the pick until the page says every square within reach stands and every piece is at its detail, as the lab sees it once a frame.
 - `steps`: the go's stretches before the first picture, one after the other: make the world (the first go of a page only); the square under the
   spot stands (on foot) or the road's square stands and the road is found (by car); the way begins (by car: waits for the car and its roads and
@@ -218,6 +218,7 @@ after `lab.rebuild()`.
 | heightTiles | 16 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
+| firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
 | ahead | 5 | 0 to 30 | now | Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come. |
 | fullAsk | 110 | 20 to 1000 | now | Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop). |
 | fullDrop | 135 | 20 to 1200 | now | Metres: a piece in full detail further than this goes back to the middle detail. |
