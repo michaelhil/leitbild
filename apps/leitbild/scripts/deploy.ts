@@ -154,7 +154,7 @@ export const isProductKnowledgePath = (path: string): boolean =>
   || path === 'CONTEXT-MAP.md'
   || path.startsWith('docs/')
   || path.startsWith('contexts/')
-  || /^apps\/[^/]+\/README\.md$/.test(path)
+  || (/^apps\/[^/]+\/README\.md$/.test(path) && !RELEASED_BY_THEMSELVES_WORKSPACE_PATHS.some(app => path.startsWith(`${app}/`)))
   || /^packages\/[^/]+\/README\.md$/.test(path)
 
 /** A Git remote URL in one form, so an SSH and an HTTPS remote of the same repository compare equal. */

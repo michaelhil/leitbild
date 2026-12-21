@@ -120,6 +120,7 @@ test('production artifact excludes development-only files', () => {
   expect(isProductKnowledgePath('docs/adr/0015-leitbild-assistant-uses-an-ordinary-room.md')).toBe(true)
   expect(isProductKnowledgePath('contexts/agents/CONTEXT.md')).toBe(true)
   expect(isProductKnowledgePath('apps/world/README.md')).toBe(true)
+  expect(isProductKnowledgePath('apps/synergon/README.md')).toBe(false)
   expect(isProductKnowledgePath('.env')).toBe(false)
 })
 
