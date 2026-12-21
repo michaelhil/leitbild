@@ -4234,3 +4234,21 @@ about half an hour).
 - **The wood of plants draws from its leaves' matrices** (`plants.ts`): one upload instead of two, about 250 kB less in Oslo each time the
   plants are chosen again.
 - Pictures against 0081a65cd are identical to the pixel; `check --worlds` passes. Details: `work/drive-lab/perf/qw-shaders.md` (not committed).
+
+## 2026-12-21 · Norway page quick wins Q3, Q4, Q5: no car work on foot, the vehicle from the pick, the edition's files together; the nine timed
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 5 hours)
+- **No car work on foot or in the air** (`drive.ts`, `visit.ts`): the vehicle (4 files, 4.9 MB), the page's own road reads and the
+  `onSquare` hook start at the first go by car; before, every first go did both, whatever the mode. A switch to the car after walking or
+  flying reads the roads of the squares that already stand, then begins: about 0.2 s more at that switch (Hjerkinn 1.30 against 1.08 s).
+- **The vehicle from the pick** (`Way.going`): its catalogue is asked for when a go by car starts, not after the textures. Its model still
+  comes after the world is made, as the page is busy painting until then; its programs are made beside the page as soon as it
+  comes (`world.compile`), so the first picture by car waits for none.
+- **The edition's three files asked for together** (`edition()`). A preload would have to be written by `release.ts`; not done.
+- Every mode by every way in (21 cells: search, small map, deep link, bar buttons, another place, `lab.go`, `lab.mode`) opens, and the car
+  drives in every car cell.
+- **The nine quick wins together**, against 0081a65cd: `check --worlds` passes; four fixed views identical to the pixel, seven views across
+  the modes looked at and the same. `time.ts --against`, 5 runs each, 22:00–23:15: the Mac was busy (texture painting 2.4–4.0 s in most
+  runs, against at most 1.75 s), so only 3 of 20 pairs count. In those: Oslo by car 9.86 → 9.23 s first picture, 22.3 → 20.8 s settled;
+  Hjerkinn by car 3.85 → 3.32 s and 9.79 → 9.25 s. Over all runs the middles of all four places lean the same way (first picture −3 to −21 %,
+  settled −5 to −15 %), but a quiet round is still to be timed. Figures: `work/drive-lab/perf/data/combined/` (not committed).
