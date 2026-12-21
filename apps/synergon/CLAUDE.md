@@ -18,7 +18,7 @@ bun run build                # parameters + sources -> assets/rig-b/build/rig-b.
 bun run check                # every check, stops at the first failure (--run-on: all); before a push to main or a release
 bun run check --short        # the fixed short check of every commit on a branch, 708 to 805 s (12 to 13½ min) measured; --asset <id> adds that asset's row
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
-bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
+bun run serve                # viewer and API at http://127.0.0.1:4173/
 bun run wiki index|lint|build
 bun run deploy --dry-run     # after `bun run check` on the clean commit; then `bun run deploy --prepared` (deployment.md)
 ```
@@ -49,6 +49,9 @@ Leitbild's `bun run check:short` at the root. Leitbild's own checks, receipt and
   instance id spelled like an asset goes in `INSTANCE_IDS` in `server/room-model.ts`).
 - A real thing Leitbild uses too (so far the coolant pump with its motor and seal package, and the emergency ambulance) is described once, in Leitbild's component package:
   `packages/components/src/common` of the house (`../../packages/components` from here). Both apps read it there; change a fact there, with what uses it.
+- Scenes and sessions follow the contract both sites answer (Leitbild wiki `world/scenes-and-sessions.md`; here
+  `wiki/50-implementation/scenes-and-sessions.md`, and the agents' version in `viewer/room-guide.txt`, served as `/llms.txt`):
+  a scene changes only with its `Edit-Token`; work and tests go in sessions. A change to the requests changes all three.
 - After finishing a piece of work: update the wiki pages it affects, append to `wiki/log.md`,
   run `bun run wiki index`, `bun run wiki lint` and `bun run check --short` (or `--worlds`) before the commit;
   the whole `bun run check` before a push to main or a release.

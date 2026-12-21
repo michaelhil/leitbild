@@ -32,7 +32,7 @@ It takes only `viewer`, `target`, `checks` and `variant`. It saves nothing, so t
 
 ## Screening (needs site evidence)
 
-Discover the named room from the installation's homepage and agent guide. Use the room command catalogue for the current workspace. Call `assessment.profiles` for the available profiles, their purpose and the Standards entry used by the evaluator.
+Discover the named room from the installation's homepage and agent guide. Use the room command catalogue (`GET /api/commands`); run the checks in a session (a session takes every command; a scene needs its `Edit-Token` for a command that stores). Call `assessment.profiles` for the available profiles, their purpose and the Standards entry used by the evaluator.
 
 Choose sources from the project's jurisdiction, purpose, task and documented customer agreement. For a US general-industry design with seated computer reading, choose `us-workstation` and cite the evaluator's [workstation screening entry](../../../wiki/85-standards/workstation-screening.md). Its OSHA eTool recommendations guide screening. Federal exit-access width applies only if the assessed threshold is exit access in the relevant workplace. An industrial operator reading a display can be assessed for that subtask. Control reach and seat adjustment remain outstanding.
 
