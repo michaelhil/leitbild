@@ -15,8 +15,8 @@ guardPlantTests()
 
 // D-88 and D13 ("hide the script"), for the AI actor only: an injected fault's command and its result are withheld
 // from journal reads (changes, wait), counted without content; a scene's script (its events, what is said at them, its
-// guide) is withheld from the scene's inspection and left out of a prepared scene and its inspection, and an AI arranges a
-// scene without touching it, nor learning of it from a refusal. People, the instructor among them, keep every view.
+// guide) is withheld from the scene's inspection, and an AI arranges a scene without touching it, nor learning of it from a
+// refusal. People, the instructor among them, keep every view.
 
 let workspaces: WorldWorkspaceRuntimeRegistry
 let dataDir: string
@@ -25,24 +25,17 @@ let scene: SceneId
 const fault = 'steam-generator-tube-leak-a'
 
 type Call = { readonly status: number; readonly body: any }
-const invoke = async (capabilityId: string, config: { readonly actor: 'human' | 'ai'; readonly input?: unknown; readonly definition?: { readonly id: string; readonly revisionId: string } }): Promise<Call> => {
+const invoke = async (capabilityId: string, config: { readonly actor: 'human' | 'ai'; readonly input?: unknown }): Promise<Call> => {
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/capabilities/${encodeURIComponent(capabilityId)}/invoke`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       workspaceId, capabilityId, input: config.input ?? {},
-      ...(config.definition !== undefined ? { definition: { workspaceId, moduleId: 'world', type: 'world.prepared-scene', ...config.definition } }
-        : scene === undefined ? {} : { resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene } }),
+      ...(scene === undefined ? {} : { resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene } }),
       access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: config.actor === 'ai' ? { kind: 'ai', id: 'fault-test-agent' } : { kind: 'human', id: 'instructor' } }),
     }),
   })
   const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
   return { status: response.status, body: await response.json() }
-}
-/** A prepared scene as the Workspace lists it. */
-const definition = async (id: string) => {
-  const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/definitions`)
-  const listed = await (await handleWorldModuleApi(request, new URL(request.url), workspaces))!.json() as { definitions: Array<{ ref: { id: string }; currentRevisionId: string }> }
-  return { id, revisionId: listed.definitions.find(entry => entry.ref.id === id)!.currentRevisionId }
 }
 
 beforeAll(async () => {
@@ -52,13 +45,12 @@ beforeAll(async () => {
   await workspaces.provision(workspaceId)
   // A person scripts the same fault an hour in, in a scene of their own, and says something when it comes: the scene's
   // script holds a scripted fault.
-  const plant = (await invoke('world.prepared-scene.read', { actor: 'human', definition: await definition('test-plant') })).body.result.scene as GivenScene
-  const scripted = await invoke('world.scene.create', { actor: 'human', input: { scene: {
+  const scenes = (await workspaces.getOrLoad(workspaceId)).scenes
+  const plant = givenSceneOf(scenes.prepared.current('test-plant')!.scene)
+  scene = (await scenes.create({ paused: true, scene: {
     arranged: { ...plant.arranged, id: 'own-plant', events: { 'scripted-leak': { at: 3_600, do: [{ tell: fault, to: 'halden-a1', with: { leakPercent: 1 } }] } } },
     told: { ...plant.told, says: [{ event: 'scripted-leak', at: 3_600, guidance: { id: 'leak-said', title: 'Tube leak', message: 'Watch the steam generator' } }] },
-  } } })
-  expect(scripted.status).toBe(201)
-  scene = scripted.body.result.scene.id
+  } })).id
   // The instructor injects a tube leak and trips the turbine; only the leak is a fault the model marks.
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'halden-a1', actionId: fault, parameters: { leakPercent: 1 } } })).status).toBe(200)
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'halden-a1', actionId: 'turbine-trip', parameters: {} } })).status).toBe(200)
@@ -156,22 +148,5 @@ describe('a scene\'s script is hidden from AI callers (D13)', () => {
     const person = await invoke('world.scene.arrange', { actor: 'human', input: { scene: { ...stored, arranged: { ...stored.arranged, parts: { ...others, 'halden-a2': plant! } } }, seen } })
     expect([person.status, person.body.error.code]).toEqual([422, 'scene_form_refused'])
     expect(person.body.error.message).toContain('events.scripted-leak')
-  })
-
-  test('a prepared scene and its inspection come without its script for an AI caller; a person\'s with it', async () => {
-    const target = await definition('test-response')
-    const read = await invoke('world.prepared-scene.read', { actor: 'ai', definition: target })
-    expect(read.status).toBe(200)
-    const hidden = read.body.result.scene as GivenScene
-    expect([hidden.arranged.events, hidden.told.says, hidden.told.guide]).toEqual([undefined, undefined, undefined])
-    const shown = (await invoke('world.prepared-scene.read', { actor: 'human', definition: target })).body.result.scene as GivenScene
-    expect(Object.keys(shown.arranged.events!)).toContain('task-bravo-raised')
-    expect(shown.told.says!.map(say => say.event)).toContain('scene-started')
-    const inspected = await invoke('world.prepared-scene.inspect', { actor: 'ai', definition: target })
-    expect(inspected.body.result.sections.map((section: { id: string }) => section.id)).not.toContain('timeline')
-    const inspectedScene = inspected.body.result.sections.find((section: { id: string }) => section.id === 'authored-definition').data as GivenScene
-    expect([inspectedScene.arranged.events, inspectedScene.told.says, inspectedScene.told.guide]).toEqual([undefined, undefined, undefined])
-    expect(JSON.stringify(inspected.body)).not.toContain('task-bravo-raised')
-    expect((await invoke('world.prepared-scene.inspect', { actor: 'human', definition: target })).body.result.sections.map((section: { id: string }) => section.id)).toContain('timeline')
   })
 })

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { accessContextSchema, moduleDefinitionCollectionSchema, moduleResourceCollectionSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
+import { accessContextSchema, moduleResourceCollectionSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
 import type { Role } from '@shared/components'
 import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
@@ -21,7 +21,7 @@ import {
   type SceneId,
 } from '../src/core/model/index.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { type GivenScene, givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
+import { givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/scenes/actors.ts'
 import { eventReach, eventVisibleTo } from '../src/core/scenes/event-audience.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
@@ -296,11 +296,7 @@ describe('side views on World-direct routes', () => {
       const refused = await callRoute<ErrorBody>(registry, scenePath(scene.id, suffix, 'blue-lead'), init)
       expect({ suffix, status: refused.status, code: refused.body.error?.code }).toEqual({ suffix, status: 403, code: 'role_view_not_supported' })
     }
-    const sceneFetch = await callRoute<ErrorBody>(registry, '/prepared-scenes/sided-scene?roles=blue-lead')
-    expect(sceneFetch).toMatchObject({ status: 403, body: { error: { code: 'role_view_not_supported' } } })
-    // Scene Definitions stay open authoring material, and truth views keep every route.
-    expect((await callRoute(registry, '/prepared-scenes/sided-scene')).status).toBe(200)
-    expect((await callRoute(registry, '/prepared-scenes/sided-scene?roles=control')).status).toBe(200)
+    // Truth views keep every route.
     expect((await callRoute(registry, scenePath(scene.id, '/events', 'control'))).status).toBe(200)
     expect((await callRoute(registry, scenePath(scene.id, '/presence', 'blue-lead'))).status).toBe(200)
     const procedure = await callRoute<ErrorBody>(registry, invokePath(scene.id, 'world.procedure.run.start', 'blue-lead'), post({ input: {} }))
@@ -410,12 +406,9 @@ describe('the Host broker on a sided scene', () => {
       const refused = await invoke(workspaces, workspaceId, capabilityId, { actor: 'ai', scene })
       expect({ capabilityId, code: refused.body.error?.code }).toEqual({ capabilityId, code: 'ai_role_scene_unsupported' })
     }
-    const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
-      .definitions.find(definition => definition.ref.id === 'sided-scene')!
-    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.prepared-scene.read', { actor: 'ai', definition: { id: 'sided-scene', revisionId: prepared.currentRevisionId } })
-    expect(read.body.result.scene.arranged.sides).toEqual(openedSided.arranged.sides)
-    const made = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(openedSided, { id: 'own-sided-scene', label: 'Sided scene, revised' })) } })
-    expect(made.status).toBe(201)
+    // A scene with sides is authoring material outside play: AI checks one of its own.
+    const previewed = await invoke(workspaces, workspaceId, 'world.scene.preview', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(openedSided, { id: 'own-sided-scene', label: 'Sided scene, revised' })) } })
+    expect(previewed.status).toBe(200)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SceneId) => resources.find(resource => resource.ref.type === 'world.scene' && String(resource.ref.id) === id)!.summary.map(item => item.key)
     expect(summaryKeys(scene)).not.toContain('object-count')

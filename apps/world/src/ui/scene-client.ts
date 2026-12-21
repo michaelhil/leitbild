@@ -2,7 +2,6 @@ import type { SceneId } from '../core/model/index.ts'
 import type {
   CapabilityInvocationResponse,
   SceneResponse,
-  CompiledSceneResponse,
   ScenePlaybackState,
 } from './types.ts'
 import { recordCapabilityQueryDiagnostics } from './internal-diagnostics.ts'
@@ -50,11 +49,6 @@ const readJsonResponse = async <T>(
   return JSON.parse(text) as T
 }
 
-export const fetchPreparedScene = async (preparedId: string): Promise<CompiledSceneResponse> => {
-  const response = await fetch(workspaceApiPath(`/prepared-scenes/${encodeURIComponent(preparedId)}`), { cache: 'no-store' })
-  return await readJsonResponse<CompiledSceneResponse>(response, 'scene fetch failed')
-}
-
 export const joinScene = async (
   sceneId: SceneId,
 ): Promise<SceneResponse> => {
@@ -85,20 +79,17 @@ export const joinSceneShared = async (
 }
 
 /**
- * An external screen's page makes its scene ready (core/api/external-screens-api.ts): only in the reserved Workspace,
- * for an item of the curated list. Answers how the scene was found; the page joins it next.
+ * An external screen's page starts its session, or joins it as it stands (core/api/scene-store-api.ts): the session the
+ * framing site named, of the scene it named. The page joins it next.
  */
-export const ensureExternalScene = async (
-  sceneId: SceneId,
-  item: string,
-): Promise<'existing' | 'loaded' | 'created' | 'recreated'> => {
-  const response = await fetch(workspaceApiPath('/live-surfaces/ensure'), {
+export const startNamedSession = async (scene: string, session: SceneId): Promise<void> => {
+  const response = await fetch(`/api/scenes/${encodeURIComponent(scene)}/sessions`, {
     method: 'POST',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ scene: sceneId, item }),
+    body: JSON.stringify({ session }),
   })
-  return (await readJsonResponse<{ readonly state: 'existing' | 'loaded' | 'created' | 'recreated' }>(response, 'The screen\'s scene could not be made ready')).state
+  await readJsonResponse(response, 'The screen\'s session could not be started')
 }
 
 export const syncSceneSnapshot = async (

@@ -9,6 +9,9 @@ import { faults, type Answers, type Scene } from './scene.ts'
 type Own = { readonly scene?: never; readonly version?: never }
 /** What is told about a scene: its version, counted up at each change of the record, and the program's own texts. */
 export type Told<T extends object = {}> = { readonly version: number; readonly scene?: never } & Omit<T, 'version' | 'scene'>
+/** The notes on a scene, in every program: an open table of texts (`told.notes`), the author, the brief and the checks among
+ *  them. No part of a scene's script; only a send of the record changes them. */
+export type Notes = Readonly<Record<string, string>>
 /** The one stored record of a scene. The scene's name is `arranged.id` and nowhere else: a program keeps no copy of it. */
 export interface Written<T extends object = {}> { readonly arranged: Scene; readonly told: Told<T> }
 
@@ -34,6 +37,8 @@ export function writtenFaults(raw: unknown, app: Answers = {}): Finding[] {
       : [
         ...!(Number.isSafeInteger(raw.told.version) && raw.told.version >= 0) ? fault('bad-version', 'told.version', 'is a whole number, 0 or more') : [],
         ...raw.told.scene !== undefined ? fault('copied-name', 'told.scene', "the scene's name is arranged.id; told keeps no copy of it") : [],
+        ...raw.told.notes === undefined ? [] : !isObj(raw.told.notes) ? fault('bad-notes', 'told.notes', 'is a table of texts, each by its word')
+          : Object.entries(raw.told.notes).flatMap(([word, text]) => typeof text === 'string' ? [] : fault('bad-notes', 'told.notes.' + word, 'is a text')),
       ],
     ...raw.arranged === undefined ? fault('bad-shape', 'arranged', 'a stored scene holds the scene as it is arranged') : faults(raw.arranged, app),
   ]

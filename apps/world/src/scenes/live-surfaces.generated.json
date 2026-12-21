@@ -1,8 +1,7 @@
 [
   {
-    "item": "offsite-power",
+    "scene": "halden-offsite-power-restoration",
     "label": "Halden: loss of offsite power",
-    "preparedId": "halden-offsite-power-restoration",
     "views": [
       {
         "id": "dashboard",
@@ -62,9 +61,8 @@
     ]
   },
   {
-    "item": "one-line-trip-two-futures",
+    "scene": "nordland-corridor-security",
     "label": "Northern grid: one line trip, two futures",
-    "preparedId": "nordland-corridor-security",
     "views": [
       {
         "id": "dashboard",
@@ -84,9 +82,8 @@
     ]
   },
   {
-    "item": "medical-police-fire",
+    "scene": "halden-emergency",
     "label": "Halden dispatch: medical, police, fire",
-    "preparedId": "halden-emergency",
     "views": [
       {
         "id": "dashboard",
@@ -101,9 +98,8 @@
     ]
   },
   {
-    "item": "normal-operation",
+    "scene": "halden-normal-operation",
     "label": "Halden: normal operation",
-    "preparedId": "halden-normal-operation",
     "views": [
       {
         "id": "dashboard",
@@ -163,9 +159,8 @@
     ]
   },
   {
-    "item": "nordic-frequency-event",
+    "scene": "nordic-frequency-event",
     "label": "Nordic frequency event · Kvilldal trip",
-    "preparedId": "nordic-frequency-event",
     "views": [
       {
         "id": "dashboard",
@@ -185,9 +180,8 @@
     ]
   },
   {
-    "item": "supply-run",
+    "scene": "supply-run",
     "label": "Supply run",
-    "preparedId": "supply-run",
     "views": [
       {
         "id": "dashboard",
@@ -202,9 +196,8 @@
     ]
   },
   {
-    "item": "cold-leg-recirculation",
+    "scene": "halden-cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
-    "preparedId": "halden-cold-leg-recirculation",
     "views": [
       {
         "id": "dashboard",

@@ -46,7 +46,7 @@ import { writeAtomic } from '../storage/atomic-write.ts'
 import type { SceneContinuationSeed } from './execution.ts'
 import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
 import { createEngineeringService, type EngineeringService } from '../engineering/service.ts'
-import { isExternalSceneId, lastWrittenMs, sharedScreensOtherScene, sharedScreensRealtimeOnly, type SharedScreensPolicy } from './shared-screens.ts'
+import { lastWrittenMs, type SessionsPolicy } from './sessions.ts'
 
 const maxRestoredEventHistoryBytes = 8 * 1024 * 1024
 
@@ -168,24 +168,18 @@ interface MaximumPaceController {
 }
 
 /** A scene is made from a prepared scene, by its id, from a scene given at a door (stored.ts, readGivenScene), or from a
- *  stored record as it is, its version and `from` kept (a session of World's own scene store, scene-store-api.ts). */
+ *  stored record as it is, its version and `from` kept (a session of World's own scene store, scene-store-api.ts). It
+ *  gets a new id, or the one given: a session someone named, which there is none of yet (scene-store-api.ts). */
 export type CreateScene = (
   | { readonly preparedId: string; readonly scene?: never; readonly record?: never }
   | { readonly scene: unknown; readonly preparedId?: never; readonly record?: never }
   | { readonly record: StoredScene; readonly preparedId?: never; readonly scene?: never }
 ) & {
+  readonly id?: SceneId
   readonly autoPlay?: boolean
-  /** Made to wait at its beginning, paused, until someone plays it (world.scene.create). */
+  /** Made to wait at its beginning, paused, until someone plays it. */
   readonly paused?: boolean
 }
-
-/** What `ensure` asks for: an external scene of this prepared scene, playing. */
-export interface EnsureScene {
-  readonly preparedId: string
-}
-
-/** How `ensure` found the scene: loaded already, loaded from disk, made fresh, or made fresh in place of a failed one. */
-export type EnsuredSceneState = 'existing' | 'loaded' | 'created' | 'recreated'
 
 export interface SceneRegistry {
   readonly workspaceId: WorkspaceId
@@ -199,18 +193,8 @@ export interface SceneRegistry {
   readonly installedCapabilities: ReadonlyArray<ActiveSimulationCapability>
   readonly workspaceCapabilities: ReadonlyArray<PluginWorkspaceCapability>
   readonly create: (config: CreateScene) => Promise<SceneRuntime>
-  /**
-   * The external scene with this id, ready to join (only where the registry has
-   * a shared-screens policy): a loaded one is kept, one on disk is loaded, a
-   * failed one of this scene is deleted and made fresh, a missing one is
-   * created with this id, playing. One of another scene is refused
-   * (shared_screens_other_scene), never replaced. Answers once the scene is registered,
-   * before it has finished starting; a join waits for it. Concurrent ensures
-   * of one id give one scene.
-   */
-  readonly ensure: (id: SceneId, request: EnsureScene) => Promise<EnsuredSceneState>
-  /** Deletes stored external scenes not written for the policy's lifetime and not watched now; returns their ids. */
-  readonly sweepExternalScenes: (now: number) => Promise<ReadonlyArray<SceneId>>
+  /** Deletes the sessions nobody had open and nothing changed for the policy's lifetime (sessions.ts); returns their ids. */
+  readonly sweepSessions: (now: number) => Promise<ReadonlyArray<SceneId>>
   /** Another scene as this one stands now (copyScene). */
   readonly copy: (sourceId: SceneId, input: { readonly name?: string }) => Promise<SceneRuntime>
   /** Whether this loaded scene advances, including a running maximum-pace job over its paused realtime clock. */
@@ -227,12 +211,6 @@ export interface SceneRegistry {
    * join retries; after a World restart the scene waits for the Host's Play.
    */
   readonly screenJoined: (id: SceneId) => Promise<void>
-  /**
-   * Shared screens: whether any screen of external scene `id` is in sight now (realtime `rest`). With none in sight for
-   * `unwatchedHoldDelayMs` a playing clock holds, marked `unwatched`; with one in sight again a clock held so plays
-   * on at once. A clock a person paused stays paused. Any other scene, a Leitbild operator's own, is never held.
-   */
-  readonly watching: (id: SceneId, watched: boolean) => void
   readonly advanceExecution: (id: SceneId, input: { readonly minutes: number; readonly onComplete?: AdvanceCompletion }) => Promise<ScenePlaybackState>
   readonly load: (id: SceneId) => Promise<SceneRuntime>
   readonly reset: (id: SceneId) => Promise<SceneRuntime>
@@ -284,8 +262,6 @@ export interface SceneRegistry {
   readonly leaseSummary: (id: SceneId) => SceneLeaseSummary
   /** The prepared scenes World ships, read only: a scene of one's own is made from one. */
   readonly prepared: PreparedScenes
-  /** A prepared scene compiled with today's library, as a scene made from it now would begin. */
-  readonly compilePrepared: (preparedId: string) => Promise<CompiledScene | undefined>
   /** A scene given at a door, read and compiled as a scene made of it would begin, and nothing kept of it. */
   readonly preview: (scene: unknown) => Promise<ScenePreview>
   /** The stored scene, in the form; null when there is none. */
@@ -318,8 +294,8 @@ export const createSceneRegistry = (config: {
   readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer
   readonly procedureSourceService?: ProcedureSourceService
   readonly readGuidePromptEvidence?: GuidePromptEvidenceReader
-  /** The reserved Workspace's policy (shared-screens.ts); absent everywhere else. */
-  readonly sharedScreens?: SharedScreensPolicy
+  /** The reserved Workspace's policy for its sessions (sessions.ts); absent everywhere else. */
+  readonly sessions?: SessionsPolicy
 }): SceneRegistry => {
   const scenes = new Map<SceneId, SceneRuntime>()
   /**
@@ -344,9 +320,6 @@ export const createSceneRegistry = (config: {
   const executionOperations = createKeyedOperations<SceneId>()
   const copyOperations = createKeyedOperations<SceneId>()
   const idleRuntimeCloseDisarms = new Map<SceneId, () => void>()
-  // Shared screens: the external scenes out of sight, each with its pending hold (`watching`).
-  const unwatchedHolds = new Map<SceneId, () => void>()
-  const ensureOperations = createKeyedOperations<SceneId>()
   const idleRuntimeCloseDelayMs = config.idleRuntimeCloseDelayMs ?? defaultSceneRuntimePolicy.idleRuntimeCloseDelayMs
   const armIdleRuntimeClose = config.idleRuntimeCloseTimer ?? wallClockIdleRuntimeCloseTimer
   let nextLeaseNumber = 0
@@ -948,13 +921,13 @@ export const createSceneRegistry = (config: {
   const storageRefused = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'storage_budget_exceeded'
 
   /**
-   * Shared screens: the stored external scene to delete first when a new one does not fit the storage budget: one not
-   * loaded, not being created and not watched, least recently written first. Null when there is none.
+   * Sessions: the stored session to delete first when a new one does not fit the storage budget: one not loaded, not
+   * being made and that nobody has open, least recently written first. Null when there is none.
    */
   const leastRecentlyWrittenUnwatched = async (keep: SceneId): Promise<SceneId | null> => {
     const candidates: Array<{ readonly id: SceneId; readonly writtenMs: number }> = []
     for (const id of await listPersistedIds()) {
-      if (id === keep || !isExternalSceneId(id) || scenes.has(id) || creatingScenes.has(id) || leaseCountFor(id) > 0) continue
+      if (id === keep || scenes.has(id) || creatingScenes.has(id) || leaseCountFor(id) > 0) continue
       candidates.push({ id, writtenMs: await lastWrittenMs(pathsOf(id).folder) })
     }
     candidates.sort((left, right) => left.writtenMs - right.writtenMs || left.id.localeCompare(right.id))
@@ -962,8 +935,8 @@ export const createSceneRegistry = (config: {
   }
 
   /**
-   * Admits `estimatedBytes` of growth for building scene `id`. In the shared-screens Workspace a scene that does not fit
-   * makes room: unwatched external scenes are deleted, least recently written first, until it fits; it is refused only
+   * Admits `estimatedBytes` of growth for building scene `id`. In the Workspace of the sessions a session that does not fit
+   * makes room: sessions nobody has open are deleted, least recently written first, until it fits; it is refused only
    * when none is left to delete. Elsewhere the budget refuses as it is.
    */
   const withRoomFor = async <T>(id: SceneId, estimatedBytes: number, work: () => Promise<T>): Promise<T> => {
@@ -972,10 +945,10 @@ export const createSceneRegistry = (config: {
       try {
         return await storageBudget.withGrowth(workspaceRoot, estimatedBytes, async () => { admitted = true; return await work() })
       } catch (error) {
-        if (admitted || config.sharedScreens === undefined || !isExternalSceneId(id) || !storageRefused(error)) throw error
+        if (admitted || config.sessions === undefined || !storageRefused(error)) throw error
         const victim = await leastRecentlyWrittenUnwatched(id)
         if (victim === null) throw error
-        console.log(`External scene ${victim} deleted to make room for ${id} within the storage budget`)
+        console.log(`Session ${victim} deleted to make room for ${id} within the storage budget`)
         await deleteScene(victim)
       }
     }
@@ -1009,7 +982,7 @@ export const createSceneRegistry = (config: {
   }
 
   const create = async (createConfig: CreateScene): Promise<SceneRuntime> =>
-    await (await startCreate(newSceneId(), createConfig)).creating
+    await (await startCreate(createConfig.id ?? newSceneId(), createConfig)).creating
 
   const maximumPaceAvailabilityFor = (
     runtimes: ReadonlyArray<{ readonly id: string; readonly clock: 'simulation' | 'live' | 'none' }>,
@@ -1077,7 +1050,6 @@ export const createSceneRegistry = (config: {
       readonly resume?: AccelerationState
     },
   ): Promise<ScenePlaybackState> => {
-    if (config.sharedScreens !== undefined && isExternalSceneId(id)) throw sharedScreensRealtimeOnly()
     if (maximumPaceJobs.has(id)) return await executionStatus(id)
     const runtime = await load(id)
     let currentClock = runtime.snapshot().clock
@@ -1196,9 +1168,7 @@ export const createSceneRegistry = (config: {
       playback: input.playback ?? current.playback,
       pace: input.pace ?? current.pace,
     }
-    // A person's play or pause of a clock held for want of a watcher is theirs: it clears the hold, though the read says playing.
-    const clearsHold = input.playback !== undefined && scenes.get(id)?.snapshot().clock?.unwatched === true
-    if (destination.playback === current.playback && destination.pace === current.pace && !clearsHold) {
+    if (destination.playback === current.playback && destination.pace === current.pace) {
       if (!active || executionStates.get(id)?.acceleration?.status === 'running') return current
       await active.done
       return await executionStatus(id)
@@ -1245,30 +1215,6 @@ export const createSceneRegistry = (config: {
       await applyExecution(id, { playback: 'playing' })
       awaitingFirstScreen.delete(id)
     })
-  }
-
-  /** The clock of loaded scene `id` held for want of a watcher, or played on; a scene closing or failed is left alone. */
-  const holdUnwatched = async (id: SceneId, hold: boolean): Promise<void> => {
-    const runtime = scenes.get(id)
-    if (runtime === undefined) return
-    try {
-      await executionOperations.run(id, async () => { if (scenes.get(id) === runtime && runtime.failure() === null) await runtime.holdUnwatched(hold) })
-    } catch (error) {
-      if (error instanceof Error && 'code' in error && error.code === 'scene_busy') return
-      console.error(`External scene ${id} could not be ${hold ? 'held' : 'played on'} for its screens`, error)
-    }
-  }
-
-  const watching = (id: SceneId, watched: boolean): void => {
-    const policy = config.sharedScreens
-    if (policy === undefined || !isExternalSceneId(id)) return
-    unwatchedHolds.get(id)?.()
-    unwatchedHolds.delete(id)
-    if (watched) { void holdUnwatched(id, false); return }
-    unwatchedHolds.set(id, armIdleRuntimeClose(async () => {
-      unwatchedHolds.delete(id)
-      await holdUnwatched(id, true)
-    }, policy.unwatchedHoldDelayMs))
   }
 
   const advanceExecution = async (id: SceneId, rawInput: { readonly minutes: number; readonly onComplete?: AdvanceCompletion }): Promise<ScenePlaybackState> => {
@@ -1368,8 +1314,6 @@ export const createSceneRegistry = (config: {
     backgroundReleases.get(id)?.()
     backgroundReleases.delete(id)
     clearIdleRuntimeCloseTimer(id)
-    unwatchedHolds.get(id)?.()
-    unwatchedHolds.delete(id)
     leasesByScene.delete(id)
     const standing = standingOf(runtime.snapshot())
     await runtime.close()
@@ -1658,52 +1602,13 @@ export const createSceneRegistry = (config: {
     leases: leaseSummaries(),
   })
 
-  const ensure = (id: SceneId, request: EnsureScene): Promise<EnsuredSceneState> => ensureOperations.run(id, async () => {
-    if (config.sharedScreens === undefined || !isExternalSceneId(id)) throw new Error(`Only an external scene of the shared-screens Workspace can be ensured: ${id}`)
-    if (shuttingDown) throw new Error('Workspace runtime is closing')
-    // A scene already being built or loaded is the one: its join waits for it.
-    if (creatingScenes.has(id)) return 'existing'
-    // A loaded, healthy scene of the item's scene is the one, read from memory: every screen of a scene ensures it,
-    // and a read of its stored scene for each would hold the others behind this lock.
-    const live = scenes.get(id)
-    if (live !== undefined && live.failure() === null && loadedCompiledScenes.get(id)?.id === request.preparedId) return 'existing'
-    const fresh = async (state: 'created' | 'recreated'): Promise<EnsuredSceneState> => {
-      const { creating } = await startCreate(id, { preparedId: request.preparedId, autoPlay: true })
-      // The page joins next and waits for the scene there; a failure to build it is reported to that join.
-      void creating.catch(error => console.error(`External scene ${id} could not be created:`, error))
-      return state
-    }
-    const replace = async (): Promise<EnsuredSceneState> => {
-      await deleteScene(id)
-      return await fresh('recreated')
-    }
-    let stored: StoredScene | null
-    try { stored = await readScene(id) } catch (error) {
-      console.error(`External scene ${id} has an unreadable scene; it is made fresh:`, error)
-      return await replace()
-    }
-    if (stored === null) return await deleteScene(id) ? await fresh('recreated') : await fresh('created')
-    // A scene of another prepared scene under this name is someone's: a joiner never replaces it.
-    if (stored.arranged.id !== request.preparedId) throw sharedScreensOtherScene()
-    const loaded = scenes.get(id)
-    if (loaded !== undefined) return loaded.failure() === null ? 'existing' : await replace()
-    try {
-      const runtime = await load(id)
-      return runtime.failure() === null ? 'loaded' : await replace()
-    } catch (error) {
-      if (shuttingDown) throw error
-      console.error(`External scene ${id} could not be loaded; it is made fresh:`, error)
-      return await replace()
-    }
-  })
-
-  const sweepExternalScenes = async (now: number): Promise<ReadonlyArray<SceneId>> => {
-    const policy = config.sharedScreens
+  const sweepSessions = async (now: number): Promise<ReadonlyArray<SceneId>> => {
+    const policy = config.sessions
     if (policy === undefined) return []
     const swept: SceneId[] = []
     for (const id of await listPersistedIds()) {
-      if (!isExternalSceneId(id) || leaseCountFor(id) > 0 || creatingScenes.has(id)) continue
-      if (now - await lastWrittenMs(pathsOf(id).folder) <= policy.unwatchedLifetimeMs) continue
+      if (scenes.has(id) || leaseCountFor(id) > 0 || creatingScenes.has(id)) continue
+      if (now - await lastWrittenMs(pathsOf(id).folder) <= policy.unusedLifetimeMs) continue
       if (await deleteScene(id)) swept.push(id)
     }
     return swept
@@ -1737,8 +1642,7 @@ export const createSceneRegistry = (config: {
     installedCapabilities,
     workspaceCapabilities: [...config.workspaceCapabilities ?? [], ...config.runtimeAdapters.flatMap(adapter => adapter.workspaceCapabilities ?? [])],
     create,
-    ensure,
-    sweepExternalScenes,
+    sweepSessions,
     copy: copyScene,
     isAdvancing: id => {
       const runtime = scenes.get(id)
@@ -1749,7 +1653,6 @@ export const createSceneRegistry = (config: {
     executionOverview,
     setExecution,
     screenJoined,
-    watching,
     advanceExecution,
     load,
     reset,
@@ -1813,7 +1716,6 @@ export const createSceneRegistry = (config: {
       return compiled
     },
     setBackgroundExecution: async (id, enabled) => {
-      if (config.sharedScreens !== undefined && isExternalSceneId(id) && enabled) throw sharedScreensRealtimeOnly()
       await load(id)
       return lifecycle.run(id, async () => {
         if (!scenes.has(id)) throw new Error(`Scene not loaded: ${id}`)
@@ -1844,10 +1746,6 @@ export const createSceneRegistry = (config: {
     closing: () => closeRequested || shuttingDown,
     isIdle: () => scenes.size === 0 && creatingScenes.size === 0 && definitionOperations.activeCount() === 0 && leasesByScene.size === 0 && !engineering?.busy(),
     prepared,
-    compilePrepared: async preparedId => {
-      const scene = prepared.current(preparedId)
-      return scene === undefined ? undefined : await compileStored(scene.scene)
-    },
     preview: given => definitionOperations.run(async () => {
       // A preview never passes what a save refuses: it is read and compiled as a save is.
       const compiled = await compileValidated(readGivenScene(given))

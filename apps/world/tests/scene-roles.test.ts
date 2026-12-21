@@ -196,7 +196,6 @@ describe('Role scene gates on World-direct REST', () => {
       const presence = await callRoute<{ roles: { roles: unknown; presets: unknown; holders: Record<string, number> } }>(registry, scenePath(scene.id, '/presence'), undefined, { control: 2 })
       expect(presence.status).toBe(200)
       expect(presence.body.roles).toEqual({ roles: [...declaredRoles], presets: [...declaredPresets], holders: { control: 2 } })
-      expect((await callRoute(registry, '/prepared-scenes/role-scene')).status).toBe(200)
       const copied = await callRoute<{ id: SceneId }>(registry, scenePath(scene.id, '/copies'), post({}))
       expect(copied.status).toBe(201)
       expect((await callRoute(registry, scenePath(copied.body.id), { method: 'DELETE' })).status).toBe(200)

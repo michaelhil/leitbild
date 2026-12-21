@@ -3,20 +3,21 @@ import { builtinWorldStartup } from './builtin-startup.ts'
 import { createGuidePromptEvidenceReader } from './core/guides/prompt-evidence.ts'
 import { createServer } from './core/api/server.ts'
 import { compileScene } from './core/scenes/compile.ts'
+import { formGiven } from './core/scenes/components.ts'
 import { createSceneStore } from './core/scenes/scene-store.ts'
 import { createSceneRuntimeResolver } from './core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from './core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from './core/workspaces/runtime-registry.ts'
 import { createConfiguredProcedureSourceService } from './procedure-sources.ts'
 import { createRoutingAdapterFromEnv } from './routing/config.ts'
-import { startExternalSceneSweep } from './core/workspaces/external-scene-sweep.ts'
+import { startSessionSweep } from './core/workspaces/session-sweep.ts'
 
 const routing = createRoutingAdapterFromEnv()
 const assembly = createWorldApplicationAssembly({ routing })
 const worldPlugins = assembly.plugins
 const sceneRuntimeResolver = createSceneRuntimeResolver({ plugins: worldPlugins })
 // The bundled scenes as every Workspace stores them; the featured list and the screens name these revisions.
-const { preparedScenes, featuredDefinitions, externalScreens } = builtinWorldStartup(worldPlugins)
+const { preparedScenes, featuredDefinitions } = builtinWorldStartup(worldPlugins)
 
 const dataDir = process.env.LEITBILD_DATA_DIR ?? 'data'
 const workspaceHostUrl = process.env.WORKSPACE_HOST_URL
@@ -38,16 +39,16 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
 })
 
 const server = createServer({
-  workspaces, featuredDefinitions, workspaceHostUrl, externalScreens,
-  sceneStore: { store: createSceneStore({ dataDir, compileScene: compile, preparedScenes }), dataDir },
+  workspaces, featuredDefinitions, workspaceHostUrl,
+  sceneStore: createSceneStore({ dataDir, compileScene: compile, form: formGiven(worldPlugins), preparedScenes }),
 })
-const stopExternalSceneSweep = startExternalSceneSweep({ workspaces })
+const stopSessionSweep = startSessionSweep({ workspaces })
 
 let shuttingDown = false
 const shutdown = (): void => {
   if (shuttingDown) return
   shuttingDown = true
-  stopExternalSceneSweep()
+  stopSessionSweep()
   void server.stop().then(() => process.exit(0), error => {
     console.error('World shutdown failed:', error)
     process.exit(1)

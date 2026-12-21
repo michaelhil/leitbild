@@ -268,8 +268,8 @@ describe('World featured scenes', () => {
       expect(featured.definition).toEqual(identity)
       expect([String(featured.definition.id), String(featured.revisionId)]).toEqual([String(featured.definition.id), stored.get(String(featured.definition.id))!])
     }
-    // A screen's scene is made from a prepared scene the Workspace lists.
-    for (const item of liveSurfaceItems) expect([item.item, stored.has(item.preparedId)]).toEqual([item.item, true])
+    // The scenes a screen may show views of are prepared scenes the Workspace lists.
+    for (const item of liveSurfaceItems) expect([item.scene, stored.has(item.scene)]).toEqual([item.scene, true])
   })
 
   test('serves the list from bundled memory without touching a Workspace runtime', async () => {

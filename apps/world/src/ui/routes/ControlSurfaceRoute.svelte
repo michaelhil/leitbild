@@ -35,7 +35,6 @@
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
   import type { ActivePluginViews } from '../../core/plugins/active-views.ts'
   import {
-    fetchPreparedScene,
     joinScene as joinSceneClient,
     joinSceneShared,
     resetScene,
@@ -45,10 +44,9 @@
     fetchScenePresence,
     syncSceneSnapshot as syncSceneSnapshotClient,
     worldApiErrorCode,
-    ensureExternalScene,
+    startNamedSession,
   } from '../scene-client.ts'
   import { readExternalScreen } from '../external-screen/screen-address.ts'
-  import { EXTERNAL_SCENE_ID_PATTERN } from '../../core/external-screens.ts'
   import { createScreenGreeting, onUnusedEscape, screenParentOrigin, type ScreenGreeting } from '../external-screen/greeting.ts'
   import { createPageRest } from '../page-rest.ts'
   import { startRefusal, viewRefusal } from '../external-screen/refusal-text.ts'
@@ -1124,9 +1122,8 @@
 
   const loadSurfaceForScene = async (preparedId: string): Promise<void> => {
     const generation = ++surfaceLoadGeneration
-    const compiled = sceneDefinition?.id === preparedId
-      ? sceneDefinition
-      : await loadSceneDefinitionAndPlugin(preparedId)
+    if (sceneDefinition?.id !== preparedId) throw new Error(`The scene ${preparedId} is not the one this page has joined`)
+    const compiled = sceneDefinition
     if (compiled.view.map && surfaceWantsMap) {
       mapReady = false
       startStep('map')
@@ -1402,7 +1399,7 @@
     untrack(() => {
       // Lost live updates reconnect by themselves; anything else that stops the start is said as it is.
       if (screenLive || failed.id === 'realtime') screenGreeting?.status('waiting')
-      else screenGreeting?.status('refused', startRefusal(failed.id, failed.error))
+      else screenGreeting?.status('refused', startRefusal(failed.id))
     })
   })
 
@@ -1495,13 +1492,6 @@
   const activeWorkspaceId = () => {
     const route = activeRoute()
     return route.workspaceId
-  }
-
-  const loadSceneDefinitionAndPlugin = async (preparedId: string): Promise<CompiledScene> => {
-    markStartup('scene-fetch:start')
-    const body = await fetchPreparedScene(preparedId)
-    markStartup('scene-fetch:done')
-    return await loadSceneDefinitionAndPluginFromDefinition(body.scene)
   }
 
   // A plugin's start-state layout hint applies once per set of active plugins. The key outlives a scene
@@ -1965,13 +1955,9 @@
       readonly setActiveStartupStep: (id: StartupStepId) => void
     },
   ): Promise<void> => {
-    const source = startupSceneSource(response, sceneDefinition, currentActiveRoleSet() !== null)
-    const preparedId = source.kind === 'scene-fetch' ? source.preparedId : source.scene.id
-    const pluginScene = source.kind === 'installed'
-      ? source.scene
-      : source.kind === 'scene-read'
-        ? await loadSceneDefinitionAndPluginFromDefinition(source.scene)
-        : await loadSceneDefinitionAndPlugin(source.preparedId)
+    const source = startupSceneSource(response, sceneDefinition)
+    const preparedId = source.scene.id
+    const pluginScene = source.kind === 'installed' ? source.scene : await loadSceneDefinitionAndPluginFromDefinition(source.scene)
     if (pluginScene.id !== preparedId || !activePlugin) throw new Error(`scene plugins failed to load for ${preparedId}`)
     await completeControlSurfaceStartupFromSnapshot({
       response,
@@ -2039,9 +2025,9 @@
       perspectiveEpoch = 0
       markStartup('join-request:start')
       let body
-      // An external screen's scene is made ready first (loaded, or made fresh under its own name), then joined, so a
-      // new scene costs no failed join.
-      if (screenView !== null) await ensureExternalScene(id, screenView.item.item)
+      // An external screen's session is started first (made under its own name, or found as it stands), then joined, so
+      // a new session costs no failed join.
+      if (screenView !== null) await startNamedSession(screenView.scene, id)
       try {
         // The screens of one scene that a site frames start together and take one read of it.
         body = await (sharesSceneConnection ? joinSceneShared(id, browserSharedSceneSocketPorts()) : joinSceneClient(id))
@@ -2142,9 +2128,9 @@
       if (routeFocus !== null) search.set('focus', routeFocus)
       if (externalScreen === null || screenView !== null) for (const [name, value] of Object.entries(surfaceRouteQuery(surfaceRoute))) search.set(name, value)
       const target = `/workspaces/${encodeURIComponent(route.workspaceId)}?${search}`
-      // An external screen opened on its own makes its scene ready first, so the Host's page opens a scene that exists.
+      // An external screen opened on its own starts its session first, so the Host's page opens a scene that exists.
       if (screenView === null) window.location.replace(target)
-      else void ensureExternalScene(route.sceneId, screenView.item.item).then(
+      else void startNamedSession(screenView.scene, route.sceneId).then(
         () => window.location.replace(target),
         (err: unknown) => failStep('route', err),
       )
@@ -2240,13 +2226,12 @@
       screenGreeting = greeting
       greeting.start()
       stopLeaving = onUnusedEscape(window, () => greeting.leave())
-    } else if (externalScreen !== null || (route.mode === 'scene' && EXTERNAL_SCENE_ID_PATTERN.test(route.sceneId))) {
-      // No site tells this page a rate: a screen no listed site frames, or a shared-screens scene shown in Leitbild's own
-      // page, where a screen opened on its own lands. It is out of sight while its tab is hidden; then it asks the scene
-      // nothing, and a shared-screens scene whose every page is so holds its clock (registry `watching`). A visible one
-      // counts as watched however long nobody touches it: a wall screen shows the demo to a room with no input.
+    } else if (externalScreen !== null) {
+      // No site tells this page a rate: a screen no listed site frames. It is out of sight while its tab is hidden; then
+      // it asks the scene nothing, and after ten minutes lets go of it (app/realtime-connection.ts). A visible one counts
+      // as watched however long nobody touches it: a wall screen shows the demo to a room with no input.
       const followTab = (): void => {
-        if (externalScreen !== null) screenPaused = document.hidden
+        screenPaused = document.hidden
         realtimeConnection.rest(document.hidden)
       }
       followTab()

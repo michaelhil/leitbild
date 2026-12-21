@@ -347,7 +347,6 @@ describe('server health', () => {
     const registry = {
       get: (id: SceneId) => id === sceneId ? runtime : null,
       acquireLease: () => () => {},
-      watching: () => {},
     } as unknown as SceneRegistry
     const messages: RealtimeOutboundMessage[] = []
     const realtime = createSceneRealtimeManager<{ readonly id: string }>({

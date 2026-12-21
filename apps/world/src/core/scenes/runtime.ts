@@ -73,11 +73,6 @@ export interface SceneRuntime {
   /** Shared-audience planning reads; plugins own the projected facts. */
   readonly planningFacts: PlanningFactsPort
   readonly setClock: (update: SimulationClockUpdate) => Promise<SimulationClockState>
-  /**
-   * Holds a playing clock because no screen is in sight (`unwatched`), or plays on a clock held so; a clock a person
-   * paused, or one already playing, is left as it is. The clock's own answer for a shared-screens scene (registry `watching`).
-   */
-  readonly holdUnwatched: (hold: boolean) => Promise<SimulationClockState>
   readonly checkpointForCopy: (reads?: ReadonlyArray<PluginRuntimeQuery>) => Promise<SceneCopyCheckpoint>
   /** World-owned bounded owner projection; never exposed as arbitrary public query dispatch. */
   readonly readAtBoundary: (query: PluginRuntimeQuery) => Promise<unknown>
@@ -1098,12 +1093,8 @@ export const createSceneRuntime = async (config: {
   }
   const hydratedClock = state.snapshot().clock
   if (hydratedClock) {
-    // A scene held for want of a watcher is loaded held: the first screen in sight plays it on (registry `watching`).
     const restoredClock = config.restoredSnapshot?.clock
-    const initial: SimulationClockState = {
-      ...hydratedClock, paused: restoredClock?.paused ?? config.startPaused === true,
-      ...(restoredClock?.paused === true && restoredClock.unwatched === true ? { unwatched: true } : {}),
-    }
+    const initial: SimulationClockState = { ...hydratedClock, paused: restoredClock?.paused ?? config.startPaused === true }
     await config.runtimeConnection.setClock(initial)
     sceneClock.set(initial)
     state.hydrate({ ...state.snapshot(), clock: initial })
@@ -1338,7 +1329,7 @@ export const createSceneRuntime = async (config: {
 
   let clockQueue: Promise<unknown> = Promise.resolve()
   /** The clock `next` gives from the current reading, applied and announced by `source`; none: left as it is. */
-  const applyClock = async (next: (current: SimulationClockState) => Pick<SimulationClockState, 'paused' | 'unwatched'> | null, source: Provenance['source']): Promise<SimulationClockState> => {
+  const applyClock = async (next: (current: SimulationClockState) => Pick<SimulationClockState, 'paused'> | null, source: Provenance['source']): Promise<SimulationClockState> => {
     await cueQueue
     const currentClock = state.snapshot().clock
     if (!currentClock) throw new Error('scene clock is not initialized')
@@ -1350,7 +1341,6 @@ export const createSceneRuntime = async (config: {
       currentTime: current.currentTime,
       updatedAt: at,
       paused: wanted.paused,
-      ...(wanted.unwatched === true ? { unwatched: true } : {}),
     }
     sceneRunner?.close()
     sceneRunner = null
@@ -1385,10 +1375,9 @@ export const createSceneRuntime = async (config: {
     }
     return nextClock
   }
-  // A person's play or pause is theirs: it clears a hold for want of a watcher. An update that says nothing of pausing keeps both.
-  const applyClockUpdate = (update: SimulationClockUpdate): Promise<SimulationClockState> => applyClock(current => update.paused === undefined
-    ? { paused: current.paused, ...(current.unwatched === true ? { unwatched: true } : {}) }
-    : { paused: update.paused }, 'operator')
+  // An update that says nothing of pausing keeps the clock as it is.
+  const applyClockUpdate = (update: SimulationClockUpdate): Promise<SimulationClockState> =>
+    applyClock(current => ({ paused: update.paused ?? current.paused }), 'operator')
   const setClock = (update: SimulationClockUpdate): Promise<SimulationClockState> => {
     const parsed = simulationClockUpdateSchema.parse(update) as SimulationClockUpdate
     return enqueueOperation(async () => {
@@ -1398,15 +1387,6 @@ export const createSceneRuntime = async (config: {
       return await pending
     })
   }
-  const holdUnwatched = (hold: boolean): Promise<SimulationClockState> => enqueueOperation(async () => {
-    // Maximum pace runs over a paused clock: there is nothing to hold or to play on.
-    if (maximumPaceActive) return sceneClock.read()
-    const pending = clockQueue.then(() => applyClock(current => hold
-      ? (current.paused ? null : { paused: true, unwatched: true })
-      : (current.unwatched === true ? { paused: false } : null), 'system'))
-    clockQueue = pending.catch(() => {})
-    return await pending
-  })
 
   // An AI agent's command is journaled as the AI's, not as an operator's (plan-final S3).
   const commandSourceOf = (actor: Actor): Provenance['source'] => actor.role === 'ai_agent' ? 'ai' : 'operator'
@@ -1682,7 +1662,6 @@ export const createSceneRuntime = async (config: {
       invoke: query => { assertCommitAvailable(); return config.runtimeConnection.invokeQuery(query) },
     }),
     setClock,
-    holdUnwatched,
     checkpointForCopy,
     readAtBoundary: query => enqueueOperation(async () => {
       assertCommitAvailable()

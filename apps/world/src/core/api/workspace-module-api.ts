@@ -1,4 +1,3 @@
-import { sharedScreensStatus } from '../scenes/shared-screens.ts'
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { procedureRunsListInputSchema, procedureRunsListResultSchema, projectProcedureRuns } from '../../features/procedures/run-list.ts'
 import { procedureChecksReadInputSchema, procedureChecksViewSchema, readProcedureChecks } from '../../features/procedures/checks-view.ts'
@@ -17,13 +16,11 @@ import {
   sourceRevisionSchema,
   workspaceIdSchema,
   workspaceModuleManifestSchema,
-  workspaceDefinitionRevisionReferenceSchema,
   type ModuleCapabilityDescriptor,
   type ModuleFeaturedDefinitionCollection,
   type ModuleWorkspaceActivity,
   type ModuleResourceDescriptor,
   publishedContextSchema,
-  relativeUiPathSchema,
 } from '@leitbild/contracts'
 import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
 import { isObj } from '@shared/components'
@@ -78,7 +75,7 @@ const sceneWaitAnswerSchema = sceneWaitResultSchema.extend({
   nextUnavailable: z.string().optional(),
 })
 import { executionAdvanceInputSchema,executionSetInputSchema,sceneCopyInputSchema,scenePlaybackStateSchema } from '../scenes/execution.ts'
-import { carriesScript, givenSceneOf, sceneDigest, isSceneFormRefusal, withoutScript, type GivenScene } from '../scenes/stored.ts'
+import { carriesScript, isSceneFormRefusal, withoutScript, type GivenScene } from '../scenes/stored.ts'
 import type { SceneRegistry } from '../scenes/registry.ts'
 import { aiRoleSceneRefusal, hiddenInRoleScene, isRoleGateRefusal, roleRequiredRefusal, roleSceneOpenCapabilityIds } from '../scenes/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -194,7 +191,6 @@ const { $schema: _dialect, ...sceneJsonSchema } = capabilityJsonSchema(sceneDesc
 /** The scene in a door's input, as its caller reads of it. The door checks only that there is one: the one reader reads it
  *  (stored.ts, readGivenScene), naming each fault at its place. */
 const givenScene = z.custom<unknown>(value => value !== undefined, 'scene is required').meta(sceneJsonSchema)
-const startedFromSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
 const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
 }).strict()
@@ -285,14 +281,7 @@ const seenSchema = z.string().regex(/^[a-f0-9]{64}$/)
 const sceneWriteInputSchema = z.object({ scene: givenScene }).strict()
 const arrangeInputSchema = z.object({ scene: givenScene, seen: seenSchema }).strict()
 
-import { sceneArrangedSchema, scenePreviewSchema, sceneMadeSchema } from '../scenes/authoring-preview.ts'
-
-const sceneStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
-
-const sceneStartResultSchema = z.object({
-  id: sceneIdSchema,
-  uiPath: relativeUiPathSchema,
-}).strict()
+import { sceneArrangedSchema, scenePreviewSchema } from '../scenes/authoring-preview.ts'
 
 const sceneDeleteResultSchema = z.object({
   deleted: z.literal(true),
@@ -387,12 +376,6 @@ const SCENE_DEFINITION_TYPE = 'world.prepared-scene'
 const sceneUiPath = (workspaceId: string, id: string): string =>
   `/workspaces/${encodeURIComponent(workspaceId)}/world/scenes/${encodeURIComponent(id)}`
 
-/** The prepared scene a definition invocation names, at the revision it names; undefined when it is not, or no longer, that. */
-const preparedFor = (registry: SceneRegistry, invocation: z.infer<typeof moduleCapabilityInvocationSchema>) => {
-  const scene = registry.prepared.current(requireSceneDefinitionId(invocation))
-  return scene !== undefined && String(scene.id) === String(invocation.definition!.revisionId) ? scene : undefined
-}
-
 /** A scene whose form names a prepared scene was made from it: its card names that prepared scene as it is now. */
 const preparedSourceOf = (registry: SceneRegistry, preparedId: string) => {
   const scene = registry.prepared.current(preparedId)
@@ -415,8 +398,6 @@ const definitionsFor = async (registry: SceneRegistry) => {
       ...(prepared.description === undefined ? {} : { description: prepared.description }),
       currentRevisionId: prepared.currentRevisionId,
       capabilityIds: worldCapabilities.idsForDefinitionType(SCENE_DEFINITION_TYPE),
-      inspectionCapabilityId: 'world.prepared-scene.inspect',
-      primaryCapabilityId: 'world.prepared-scene.start',
     })),
   }).definitions
 }
@@ -508,14 +489,6 @@ const resourcesFor = async (registry: SceneRegistry): Promise<ReadonlyArray<Modu
     }),
     ],
   }).resources
-}
-
-const requireSceneDefinitionId = (
-  invocation: z.infer<typeof moduleCapabilityInvocationSchema>,
-): string => {
-  if (invocation.definition === undefined) throw new Error('Scene Capability requires a Definition')
-  if (invocation.definition.type !== SCENE_DEFINITION_TYPE) throw new Error('Capability requires a World scene Definition')
-  return invocation.definition.id
 }
 
 const requireSceneResource = (
@@ -827,40 +800,12 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
   },
   {
     descriptor: {
-      id: 'world.scene.create',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'command',
-      scope: { kind: 'workspace' },
-      title: 'Make a scene',
-      description: 'Makes a new scene in this Workspace from { arranged, told } in the form, stored and paused at its beginning: open it to play it. It runs the same checks as world.scene.preview, so a preview first is optional. A fault is refused with a sentence naming its place.',
-      risk: 'write',
-      idempotent: false,
-      inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
-      outputSchema: capabilityJsonSchema(sceneMadeSchema),
-    },
-    invoke: async (registry, invocation) => {
-      const input = sceneWriteInputSchema.parse(invocation.input)
-      let runtime
-      try { runtime = await registry.create({ scene: input.scene, paused: true }) }
-      catch (error) {
-        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
-        throw error
-      }
-      const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.scene', id: runtime.id }
-      return json({
-        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: sceneUiPath(registry.workspaceId, runtime.id), digest: sceneDigest((await registry.storedScene(runtime.id))!) }),
-        createdResources: [scene],
-      }, { status: 201 })
-    },
-  },
-  {
-    descriptor: {
       id: 'world.scene.preview',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
       scope: { kind: 'workspace' },
       title: 'Preview scene',
-      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. Optional before world.scene.create, which runs the same checks.',
+      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. ',
       risk: 'read',
       idempotent: true,
       inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
@@ -875,92 +820,6 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
         throw error
       }
       return json({ result: compiled })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.prepared-scene.read',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'query',
-      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
-      title: 'Read a prepared scene',
-      description: 'Reads this prepared scene, as shipped: the scene { arranged, told } in the form, without compiled assets or live scene state.',
-      risk: 'read',
-      idempotent: true,
-      inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(startedFromSchema),
-    },
-    invoke: async (registry, invocation) => {
-      emptyInputSchema.parse(invocation.input)
-      const prepared = preparedFor(registry, invocation)
-      if (!prepared) return apiError(404, 'prepared_scene_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
-      return json({ result: startedFromSchema.parse({ scene: givenSceneOf(prepared.scene), definition: invocation.definition }) })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.prepared-scene.inspect',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'query',
-      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
-      title: 'Inspect scene',
-      description: 'Shows this prepared scene\'s configuration, plugins, initial assets, Plants, and timeline, as a scene made from it now begins.',
-      risk: 'read',
-      idempotent: true,
-      inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: z.toJSONSchema(inspectionViewSchema),
-    },
-    invoke: async (registry, invocation) => {
-      emptyInputSchema.parse(invocation.input)
-      const prepared = preparedFor(registry, invocation)
-      const definition = prepared && await registry.compilePrepared(prepared.definitionId)
-      if (!prepared || !definition) return apiError(404, 'prepared_scene_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
-      return json({ result: serializableInspection({
-        target: { kind: 'definition', definition: invocation.definition },
-        title: prepared.scene.arranged.label,
-        ...(prepared.scene.arranged.about === undefined ? {} : { description: prepared.scene.arranged.about }),
-        observedAt: new Date().toISOString(),
-        sections: [{
-          id: 'identity',
-          title: 'Identity',
-          data: { preparedId: prepared.definitionId, revisionId: prepared.id },
-        }, {
-          id: 'authored-definition',
-          title: 'Prepared scene',
-          description: 'This prepared scene as shipped: the scene { arranged, told } in the form.',
-          data: givenSceneOf(prepared.scene),
-        }, ...sceneSections(definition)],
-      }) })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.prepared-scene.start',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'command',
-      scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
-      title: 'Start scene',
-      description: 'Makes a scene from this prepared scene, as it is now, and begins it. Request playing to override the guide’s initial pause. For a scene with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
-      risk: 'write',
-      idempotent: false,
-      inputSchema: z.toJSONSchema(sceneStartInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(sceneStartResultSchema),
-    },
-    invoke: async (registry, invocation) => {
-      const input = sceneStartInputSchema.parse(invocation.input)
-      const prepared = preparedFor(registry, invocation)
-      if (!prepared) return apiError(409, 'prepared_scene_revision_changed', 'This prepared scene has changed: reload and start it as it is now')
-      const runtime = await registry.create({ preparedId: prepared.definitionId, autoPlay: input.playback === 'playing' })
-      const resource = {
-        workspaceId: registry.workspaceId,
-        moduleId: WORLD_MODULE_ID,
-        type: 'world.scene',
-        id: runtime.id,
-      }
-      return json({
-        result: { id: runtime.id, uiPath: sceneUiPath(registry.workspaceId, runtime.id) },
-        createdResources: [resource],
-      }, { status: 201 })
     },
   },
   {
@@ -1041,7 +900,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
     descriptor: {
       id: 'world.scene.arrange',
       moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.scene' },
-      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.scene.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scene.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.scene.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked in the form, as every scene is; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
       risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
@@ -1671,7 +1530,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
  * compiled scene's timeline and guide. A prepared scene and an inspection come without them, and an AI arranges a scene
  * without touching its script. People keep every view.
  */
-const scriptRedacted: ReadonlySet<string> = new Set(['world.prepared-scene.read', 'world.prepared-scene.inspect', 'world.scene.inspect'])
+const scriptRedacted: ReadonlySet<string> = new Set(['world.scene.inspect'])
 /** What a result holds as an AI caller reads it: a scene without its script, anything else without a timeline and a guide. */
 const unscripted = (value: unknown): unknown => {
   if (!isObj(value)) return value
@@ -1838,8 +1697,6 @@ export const handleWorldModuleApi = async (
     if (error instanceof Error && 'code' in error && error.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'history_unavailable') return apiError(503, 'history_unavailable', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'workspace_closing') return apiError(409, 'workspace_closing', error.message)
-    const sharedScreensRefusal = sharedScreensStatus(error)
-    if (sharedScreensRefusal !== null && error instanceof Error && 'code' in error && typeof error.code === 'string') return apiError(sharedScreensRefusal, error.code, error.message)
     if (error instanceof Error && 'code' in error && error.code === 'scene_busy') return apiError(409, 'scene_busy', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'scene_failed') return apiError(409, 'scene_failed', error.message)
     if (error instanceof Error && 'code' in error && typeof error.code === 'string'

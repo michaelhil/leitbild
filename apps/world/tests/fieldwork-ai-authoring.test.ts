@@ -15,7 +15,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 
 /**
  * E.4, unpaid: an AI agent authors a new asset type with configuration only. It reads the authoring description and
- * makes a scene whose Fieldwork configuration chooses the dispatch library's base for a rescue boat and a quay of its own
+ * writes a scene, checked by preview and played as a session, whose Fieldwork configuration chooses the dispatch library's base for a rescue boat and a quay of its own
  * and sets their values in the library's words, with a person-in-water template and a call. No code knows the boat.
  * The scene keeps the types as kept settings of the base, and the boat is then dispatched through situation, recommend
  * and unit.order.
@@ -90,9 +90,10 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const base = fieldwork.plays['dispatch-unit'].components.find((component: { readonly name: string }) => component.name === 'dispatch-unit')
     expect(base.settings.speed).toMatchObject({ unit: 'm/s' })
     expect(base.settings.lexicon).toMatchObject({ holds: 'table', shape: { type: 'object' } })
-    const created = await ai('world.scene.create', { scene: harbourRescue })
-    expect(created.status).toBe(201)
-    const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: created.body.result.scene.id } }
+    expect((await ai('world.scene.preview', { scene: harbourRescue })).status).toBe(200)
+    // Sent to the scene store and played as a session of it, as the scene store makes one.
+    const created = await (await workspaces.getOrLoad(workspaceId)).scenes.create({ scene: harbourRescue, paused: true })
+    const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: created.id } }
     const situation = (await ai('world.fieldwork.situation', {}, resource)).body.result as Situation
     expect(situation.units.map(unit => [unit.label, unit.typeLabel])).toEqual([['Boat 1', 'Rescue boat']])
     expect(situation.calls.map(call => [call.label, call.priority.code])).toEqual([['W-1 Person in water', 'U1']])
@@ -106,7 +107,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'quay' } })
   }, 120_000)
 
-  test('a preset that names a group in a scene without sides is refused as the scene is saved: without sides a group makes no role', async () => {
+  test('a preset that names a group in a scene without sides is refused as the scene is checked: without sides a group makes no role', async () => {
     const { arranged } = harbourRescue
     const unsided = { ...harbourRescue, arranged: {
       ...arranged, id: 'harbour-rescue-group-preset',
@@ -114,7 +115,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
       parts: { ...arranged.parts, boats: { is: 'group', label: 'Boats', set: { category: 'Crews' } }, 'boat-1': { ...arranged.parts['boat-1'], set: { group: { to: 'boats' } } } },
     } }
     // The form holds it, as a group is a thing a person may play; compile, which every save runs, refuses it.
-    const refused = await ai('world.scene.create', { scene: unsided })
+    const refused = await ai('world.scene.preview', { scene: unsided })
     expect(refused.status).toBe(400)
     expect(JSON.stringify(refused.body)).toContain('role preset names an undeclared role: group:boats')
   }, 120_000)
@@ -122,12 +123,12 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
   test('a type that leaves tags and public to a default, or speaks the plugin\'s own keys, is refused by name', async () => {
     const { tags: _, public: __, ...unsaid } = boat.set
     const withBoat = (type: object) => ({ ...harbourRescue, arranged: { ...harbourRescue.arranged, id: 'harbour-rescue-refused', types: { ...harbourRescue.arranged.types, 'rescue-boat': type } } })
-    const left = await ai('world.scene.create', { scene: withBoat({ ...boat, set: unsaid }) })
-    // Refused as the scene is saved: no unit type has a default for them (the schema a unit is checked with).
+    const left = await ai('world.scene.preview', { scene: withBoat({ ...boat, set: unsaid }) })
+    // Refused as the scene is checked: no unit type has a default for them (the schema a unit is checked with).
     expect(left.status).toBe(422)
     expect(JSON.stringify(left.body)).toContain(': it needs tags, public')
     const { speed: ___, ...unsped } = boat.set
-    const engine = await ai('world.scene.create', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
+    const engine = await ai('world.scene.preview', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
     expect(engine.status).toBe(422)
     expect(JSON.stringify(engine.body)).toContain('types.rescue-boat.set.mobility: dispatch-unit offers icon, tags, public, ')
   }, 120_000)

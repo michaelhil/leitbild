@@ -144,7 +144,7 @@ export const createWireOracle = (declaration: SceneRoles) => {
   /** The scene read a joining World screen makes, and the Compiled scene it then works from. */
   const readScene = async (screen: Screen) => await asScreen(screen, async () => {
     const response = await joinScene(opened().sceneId)
-    expect(startupSceneSource(response, null, true).kind).toBe('scene-read')
+    expect(startupSceneSource(response, null).kind).toBe('scene-read')
     return response
   })
 
@@ -337,8 +337,10 @@ export const createWireOracle = (declaration: SceneRoles) => {
     await (await registry()).setExecution(sceneId, { playback: 'paused' })
     configureActiveWorkspace(workspaceId)
     const globals = globalThis as unknown as Record<string, unknown>
-    for (const key of ['fetch', 'WebSocket', 'location', 'window']) savedGlobals[key] = globals[key]
-    Object.assign(globals, { fetch: screenFetch, WebSocket: ScreenSocket, location: { protocol: 'http:', host: `127.0.0.1:${server.port}` }, window: globalThis })
+    for (const key of ['fetch', 'WebSocket', 'location', 'window', 'document']) savedGlobals[key] = globals[key]
+    // The screens' page is in sight throughout (ui/app/realtime-connection.ts lets go of a hidden one).
+    const document = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+    Object.assign(globals, { fetch: screenFetch, WebSocket: ScreenSocket, location: { protocol: 'http:', host: `127.0.0.1:${server.port}` }, window: globalThis, document })
   }
 
   const close = async (): Promise<void> => {

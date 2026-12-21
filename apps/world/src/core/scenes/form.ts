@@ -1,7 +1,7 @@
 // What World says of a scene beside its arrangement in the form (packages/components/src/scene.ts): the texts told about
 // it, the form's own words for whoever writes a scene, what a scene is read with (the library and the plugins), and the
 // one writer of a scene file. World reads a scene with the one reader (stored.ts) and compiles it itself (compile.ts).
-import type { Answers, Library, Plugin, Value } from '@shared/components'
+import type { Answers, Library, Notes, Plugin, Value } from '@shared/components'
 import { z } from 'zod'
 import { guideDefinitionSchema } from '../guides/model.ts'
 import { idSchema } from '../model/ids.ts'
@@ -21,6 +21,8 @@ export interface Texts {
   readonly records?: Readonly<Record<string, Value>>
   /** The words a plugin's pages use in this scene, by plugin: a dispatch desk's "Calls" and "Dispatch". */
   readonly wording?: Readonly<Record<string, Value>>
+  /** The notes on the scene, each a text by its word: its author, brief and checks among them (packages/components, Notes). */
+  readonly notes?: Notes
 }
 /**
  * The texts as the one reader checks them (stored.ts, storedSceneSchema): a word they do not have is refused at its place,
@@ -37,6 +39,7 @@ export const textsSchema = z.strictObject({
   })).optional(),
   records: z.record(idSchema, sceneRecordingSelectionSchema.omit({ pluginId: true })).optional(),
   wording: z.record(idSchema, z.unknown()).optional(),
+  notes: z.record(z.string(), z.string()).optional(),
 }) as unknown as z.ZodType<Texts>
 
 /**
@@ -55,7 +58,7 @@ export const sceneFormWords = [
   'roles: by name, each { label, class } with sees ("all" or a list of sides), or { label, plays }: plays lists other roles, or things a person may play.',
   'events: by name, each { at, label, do }: at in seconds from the beginning; do lists acts, each one of { add: { <name>: thing } }, { alter: { <name>: { set } } } (null gives back the component\'s value), { remove: [names] }, { write: { conditions } } and { tell, to: "<thing>" } or { tell, by: "<plugin>" }, with with: what it is told.',
   'opens: where the map opens, { lon, lat, zoom }.',
-  'told: objectives, a list of texts; says, what is said at an event, each { event, at, label, place, guidance }; guide, the steps of a guide; records, what a plugin records, by plugin; wording, the words of a plugin\'s pages, by plugin.',
+  'told: objectives, a list of texts; says, what is said at an event, each { event, at, label, place, guidance }; guide, the steps of a guide; records, what a plugin records, by plugin; wording, the words of a plugin\'s pages, by plugin; notes, texts by word: author, brief, checks.',
   'World says itself which scene a copy was made from and which version its texts are: leave out from and told.version.',
 ].join('\n')
 

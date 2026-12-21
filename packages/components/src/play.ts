@@ -165,7 +165,7 @@ export const play = (s: Stand, lookup?: Lookup): Stand => s.now ? s : { ...s, no
 /** Back to how it was arranged; what has played goes. Reads nothing of it, so a damaged one goes back too. */
 export const reset = ({ arranged, begins }: Stand): Stand => ({ arranged, ...(begins && { begins }) })
 /** What Reset would undo. */
-export function changed(s: Stand, lookup?: Lookup): Difference {
+export function sinceArranged(s: Stand, lookup?: Lookup): Difference {
   if (!s.now) return { came: [], gone: [], other: [] }
   const all = [difference(s.arranged, s.now.scene)], before = s.begins?.inner ?? inside(s.arranged, lookup), within = (at: string) => (id: string) => at + '/' + id
   for (const [at, scene] of Object.entries(s.now.inner)) if (before[at]) { const d = difference(before[at]!, scene); all.push({ came: d.came.map(within(at)), gone: d.gone.map(within(at)), other: d.other.map(within(at)) }) }

@@ -185,29 +185,6 @@ export const createSceneRealtimeManager = <Client>(config: {
   const releasesByClient = new Map<Client, { readonly sceneId: SceneId; readonly release: () => void }>()
   // The connections at rest, with what each missed so far.
   const restingClients = new Map<Client, { readonly sceneId: SceneId; fold: RestFold }>()
-  // What each scene's registry was last told of its screens (`watching`), with the loaded scene it was told for.
-  const watchTold = new Map<SceneId, { readonly runtime: RealtimeSubscription['runtime'] | null; readonly watched: boolean }>()
-
-  /**
-   * The registry hears whether a scene is in sight: while any connection to it is awake. A connection rests when every
-   * page it carries is out of sight (shared-run-socket.ts), so a scene nobody looks at holds its clock (registry
-   * `watching`, shared-screens scenes only). It is told again for each scene it loads, as a scene not loaded is not held.
-   */
-  const noteWatch = (sceneId: SceneId): void => {
-    const clients = clientsByScene.get(sceneId)
-    const watched = clients !== undefined && [...clients].some(client => !restingClients.has(client))
-    const runtime = subscriptionsByScene.get(sceneId)?.runtime ?? null
-    const told = watchTold.get(sceneId)
-    if (clients === undefined) {
-      // Its last connection left: out of sight, unless it was so already.
-      watchTold.delete(sceneId)
-      if (told?.watched !== false) config.registry.watching(sceneId, false)
-      return
-    }
-    if (told !== undefined && told.watched === watched && told.runtime === runtime) return
-    watchTold.set(sceneId, { runtime, watched })
-    config.registry.watching(sceneId, watched)
-  }
 
   const releaseClientLease = (client: Client): void => {
     const lease = releasesByClient.get(client)
@@ -472,7 +449,6 @@ export const createSceneRealtimeManager = <Client>(config: {
       clientsByScene.set(sceneId, clients)
       const { runtime } = reconcileSceneSubscription(sceneId)
       if (runtime) sendReadyToClient(sceneId, runtime, client)
-      noteWatch(sceneId)
     },
     sendReady: (sceneId, client): void => {
       if (!clientsByScene.get(sceneId)?.has(client)) throw new Error(`realtime client is not attached to ${sceneId}`)
@@ -480,7 +456,6 @@ export const createSceneRealtimeManager = <Client>(config: {
       if (!runtime) throw new Error(`Scene is not loaded: ${sceneId}`)
       if (changed) sendReadyToScene(sceneId, runtime)
       else sendReadyToClient(sceneId, runtime, client)
-      noteWatch(sceneId)
     },
     rest: (sceneId, client, resting): void => {
       if (!clientsByScene.get(sceneId)?.has(client)) return
@@ -491,7 +466,6 @@ export const createSceneRealtimeManager = <Client>(config: {
         restingClients.delete(client)
         sendFold(sceneId, client, held.fold)
       }
-      noteWatch(sceneId)
     },
     roleHolders: (sceneId) => {
       const holders: Record<string, number> = {}
@@ -508,13 +482,11 @@ export const createSceneRealtimeManager = <Client>(config: {
       releaseClientLease(client)
       if (clients.size === 0) clientsByScene.delete(sceneId)
       reconcileSceneSubscription(sceneId)
-      noteWatch(sceneId)
     },
     reconcile: (): void => {
       for (const sceneId of clientsByScene.keys()) {
         const { runtime, changed } = reconcileSceneSubscription(sceneId)
         if (runtime && changed) sendReadyToScene(sceneId, runtime)
-        noteWatch(sceneId)
       }
     },
     status: () => realtimeStatusFromClients(clientsByScene, subscriptionsByScene.size),
@@ -524,7 +496,6 @@ export const createSceneRealtimeManager = <Client>(config: {
       subscriptionsByScene.clear()
       clientsByScene.clear()
       restingClients.clear()
-      watchTold.clear()
     },
   }
 }

@@ -1,6 +1,6 @@
 // What happens to a scene: arranging, playing, Reset, and a new scene from this one.
 import { expect, test } from 'bun:test'
-import { another, apply, change, changed, difference, edits, faults, free, play, playing, reset, standsOn, touched, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
+import { another, apply, change, difference, edits, faults, free, play, playing, reset, sinceArranged, standsOn, touched, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
 import { app, halden, quarry } from './scene-example.ts'
 
 const start: Stand = { arranged: halden }, lookup = app.scene, crew = (n: number): Edit => ({ alter: { 'ambulance-1': { set: { crew: n } } } })
@@ -11,13 +11,13 @@ const called = (s: Stand): Stand => { const x = change(s, { add: (halden.events!
 
 test('before Play everything arranges; afterwards only arranging stays, and Reset returns to it', () => {
   let s = change(start, crew(1))
-  expect(s.now).toBeUndefined(); expect(s.arranged.parts['ambulance-1']!.set).toEqual({ crew: 1 }); expect(changed(s)).toEqual(nothing)
+  expect(s.now).toBeUndefined(); expect(s.arranged.parts['ambulance-1']!.set).toEqual({ crew: 1 }); expect(sinceArranged(s)).toEqual(nothing)
   s = play(s, lookup); expect(play(s)).toBe(s)
   s = change(s, crew(4)); s = change(s, { remove: ['grid'] })
   expect(s.arranged.parts['ambulance-1']!.set).toEqual({ crew: 1 })
-  expect(changed(s, lookup)).toEqual({ came: [], gone: ['grid', 'connections.line'], other: ['ambulance-1'] })
+  expect(sinceArranged(s, lookup)).toEqual({ came: [], gone: ['grid', 'connections.line'], other: ['ambulance-1'] })
   s = change(s, { write: { conditions: { weather: { visibilityM: 100 } }, roles: { driver: null } } })
-  expect(changed(s, lookup)).toEqual({ came: [], gone: ['grid', 'connections.line', 'roles.driver'], other: ['ambulance-1', 'conditions.weather'] })
+  expect(sinceArranged(s, lookup)).toEqual({ came: [], gone: ['grid', 'connections.line', 'roles.driver'], other: ['ambulance-1', 'conditions.weather'] })
   // Arranged while it plays: in both, and Reset keeps it, without what was only played.
   s = change(s, { add: { new: { is: 'desk' } }, in: 'building' }, true)
   expect(now(s).parts['ambulance-1']!.set).toEqual({ crew: 4 })
@@ -43,7 +43,7 @@ test('what goes takes its cables with it, what points at it, and what was planne
 test('a scene that has played is still a scene', () => {
   const s = called(play(start, lookup))
   expect(faults(now(s), app).map(f => f.code)).toEqual(['same-name']); sound(now(s), s.now!.done, playing(s.now!))
-  expect(changed(s, lookup)).toEqual({ came: ['c-1'], gone: [], other: [] })
+  expect(sinceArranged(s, lookup)).toEqual({ came: ['c-1'], gone: [], other: [] })
 })
 
 test('what only came while it played can be arranged, and then stays whole', () => {
@@ -60,7 +60,7 @@ test('an inner scene plays along as it was at Play; it is arranged where it belo
   const move: Edit = { alter: { 'quarry/loader-a': { at: { pos: [1, 2, 0] } } } }
   expect(() => change(s, move, true)).toThrow('arrange it there'); expect(() => change(start, move)).toThrow('arrange it there')
   s = change(s, move)
-  expect(s.now!.inner.quarry!.parts['loader-a']!.at).toEqual({ pos: [1, 2, 0] }); expect(changed(s, lookup)).toEqual({ came: [], gone: [], other: ['quarry/loader-a'] })
+  expect(s.now!.inner.quarry!.parts['loader-a']!.at).toEqual({ pos: [1, 2, 0] }); expect(sinceArranged(s, lookup)).toEqual({ came: [], gone: [], other: ['quarry/loader-a'] })
   // Improved meanwhile, it is the improved one after Reset.
   const better = { ...quarry, label: 'Better' }
   expect(play(reset(s), () => undefined).now!.inner).toEqual({}); expect(play(reset(s), is => is === 'quarry' ? better : undefined).now!.inner.quarry!.label).toBe('Better')
@@ -74,7 +74,7 @@ test('a new scene from the middle begins there, and returns there', () => {
   expect(b.arranged).toMatchObject({ id: 'after-the-trip', from: { scene: 'halden', at: 75 } }); expect(Object.keys(b.arranged.events!)).toEqual(['rain']); expect(Object.keys(b.begins!.inner.quarry!.events!)).toEqual(['late'])
   sound(b.arranged)
   const begun = play(b, lookup), later: Stand = { ...begun, now: { ...begun.now!, time: 900, states: {} } }
-  expect(begun.now).toMatchObject({ time: 75, done: [], states: { plant: { rest: 7 } } }); expect(changed(begun, lookup)).toEqual(nothing)
+  expect(begun.now).toMatchObject({ time: 75, done: [], states: { plant: { rest: 7 } } }); expect(sinceArranged(begun, lookup)).toEqual(nothing)
   expect(play(reset(later), lookup)).toEqual(begun)
   // What is taken out of it takes what was remembered of it along.
   expect(change(b, { remove: ['unit-2'] }).begins!.states).toEqual({ plant: { things: {}, rest: 7 } }); expect(change(begun, { remove: ['unit-2'] }).now!.states).toEqual({ plant: { things: {}, rest: 7 } })

@@ -19,8 +19,6 @@ const pluginChanged = (revision: number): PluginRuntimeRealtimeMessage => ({ typ
 
 const run = () => {
   let handler: ((notification: SceneEventNotification) => void) | null = null
-  let loaded = true
-  const watches: Array<readonly [SceneId, boolean]> = []
   let seq = 1
   const runtime = {
     subscribe: (next: typeof handler) => { handler = next; return () => { handler = null } },
@@ -30,10 +28,9 @@ const run = () => {
   }
   const registry = {
     workspaceId: 'workspace-rest',
-    get: (id: SceneId) => (id === sceneId && loaded ? runtime : undefined),
+    get: (id: SceneId) => (id === sceneId ? runtime : undefined),
     acquireLease: () => () => {},
     screenJoined: async () => {},
-    watching: (id: SceneId, watched: boolean) => { watches.push([id, watched]) },
     loadedCompiledScene: () => null,
   } as unknown as SceneRegistry
   const sent = new Map<string, RealtimeOutboundMessage[]>()
@@ -47,7 +44,7 @@ const run = () => {
     seq += 1
     handler!({ type: 'event.notification', events, ...(realtimeMessages === undefined ? {} : { realtimeMessages }) })
   }
-  return { realtime, emit, sent: (client: string) => sent.get(client) ?? [], seq: () => seq, watches, setLoaded: (next: boolean) => { loaded = next } }
+  return { realtime, emit, sent: (client: string) => sent.get(client) ?? [], seq: () => seq }
 }
 
 describe('a resting connection hears what it missed, folded, when it wakes', () => {
@@ -104,34 +101,6 @@ describe('a resting connection hears what it missed, folded, when it wakes', () 
     realtime.addClient(sceneId, 'screen')
     realtime.rest(sceneId, 'screen', false)
     expect(sent('screen')).toEqual([])
-  })
-})
-
-describe('the scene hears whether any screen of it is in sight', () => {
-  test('in sight while any connection is awake; told on each change only, and again for each scene it loads', () => {
-    const { realtime, watches, setLoaded } = run()
-    realtime.addClient(sceneId, 'a')
-    realtime.addClient(sceneId, 'b')
-    realtime.rest(sceneId, 'a', true)
-    expect(watches).toEqual([[sceneId, true]])
-    realtime.rest(sceneId, 'b', true)
-    realtime.rest(sceneId, 'b', true)
-    expect(watches).toEqual([[sceneId, true], [sceneId, false]])
-    realtime.rest(sceneId, 'a', false)
-    expect(watches.at(-1)).toEqual([sceneId, true])
-    // The last awake connection leaves: none in sight.
-    realtime.removeClient(sceneId, 'a')
-    expect(watches.at(-1)).toEqual([sceneId, false])
-    realtime.removeClient(sceneId, 'b')
-    expect(watches).toHaveLength(4)
-    // A scene closed and loaded again under its connections is told afresh.
-    realtime.addClient(sceneId, 'c')
-    expect(watches.at(-1)).toEqual([sceneId, true])
-    setLoaded(false)
-    realtime.reconcile()
-    setLoaded(true)
-    realtime.reconcile()
-    expect(watches.slice(-2)).toEqual([[sceneId, true], [sceneId, true]])
   })
 })
 

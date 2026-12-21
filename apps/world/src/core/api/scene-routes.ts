@@ -1,9 +1,8 @@
-import { sharedScreensStatus } from '../scenes/shared-screens.ts'
 import { playersOf } from '../scenes/components.ts'
 import { givenSceneOf, sceneDigest } from '../scenes/stored.ts'
 import { sourceDocumentPathSchema,sourceRevisionSchema,type AccessContext } from '@leitbild/contracts'
 import { z } from 'zod'
-import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,sceneRolesOf,sceneIdSchema,type CompiledScene,type InteractionSignal,type RoleSees,type SceneId } from '../model/index.ts'
+import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,sceneIdSchema,type CompiledScene,type InteractionSignal,type RoleSees,type SceneId } from '../model/index.ts'
 import type { Actor } from '../scenes/actors.ts'
 import { actorForPerspective, assertControllerRole, assertHoldsRole, isRoleGateRefusal, parseRoleSetParameter, resolveScenePerspective, roleSetParameter, roleViewNotSupportedRefusal, seesOfPerspective, type ScenePerspective } from '../scenes/role-gates.ts'
 import { sideViewOfCompiledScene, sideViewOfSnapshot } from '../scenes/side-view.ts'
@@ -83,15 +82,6 @@ const sceneRouteView = async (req: Request, url: URL, pathname: string, registry
     return { perspective, sees }
   })
   return { ...as, runtime }
-}
-
-/** The scene fetch serves authoring material; asked as a side view of the scene's roles, it is refused. */
-const assertSceneFetchView = (url: URL, compiled: CompiledScene): void => {
-  const requested = parseRoleSetParameter(url.searchParams.get(roleSetParameter))
-  if (requested === null) return
-  const declaration = sceneRolesOf(compiled)
-  const perspective = resolveScenePerspective(declaration, requested)
-  if (isSideView(seesOfPerspective(declaration, perspective))) throw roleViewNotSupportedRefusal('The scene fetch')
 }
 
 export const capabilityInvocationRequestSchema = z.object({
@@ -237,16 +227,6 @@ const handleSceneApiInner = async (
       if (isRoleGateRefusal(error)) return apiError(error.status, error.code, error.message, error.details)
       throw error
     }
-  }
-
-  const preparedMatch = pathname.match(/^\/prepared-scenes\/([^/]+)$/)
-  if (preparedMatch && req.method === 'GET') {
-    const preparedId = decodeURIComponent(preparedMatch[1] ?? '')
-    // A prepared scene as it compiles.
-    const compiled = await config.registry.compilePrepared(preparedId)
-    if (!compiled) return apiError(404, 'prepared_scene_not_found', 'scene not found')
-    assertSceneFetchView(url, compiled)
-    return json({ scene: compiled })
   }
 
   // Presence extends no lease and loads no scene but one with no beginning (one
@@ -500,8 +480,6 @@ export const handleSceneApi = async (
     if (isRoleGateRefusal(err)) return apiError(err.status, err.code, err.message, err.details)
     if (err instanceof Error && 'code' in err && err.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'history_unavailable') return apiError(503, 'history_unavailable', err.message)
-    const sharedScreensRefusal = sharedScreensStatus(err)
-    if (sharedScreensRefusal !== null && err instanceof Error && 'code' in err && typeof err.code === 'string') return apiError(sharedScreensRefusal, err.code, err.message)
     if (err instanceof Error && 'code' in err && err.code === 'scene_busy') return apiError(409, 'scene_busy', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'scene_failed') return apiError(409, 'scene_failed', err.message)
     if (err instanceof Error && 'code' in err && typeof err.code === 'string'
