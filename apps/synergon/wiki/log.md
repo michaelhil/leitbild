@@ -4200,3 +4200,10 @@ work). Middle of the runs, first picture / settled, seconds. "B alone" is both c
   before, it counted partly as zeros. Tried by stopping a run's own browser.
 - **`lab/flags.ts`**: `time.ts`, `run.ts`, `pair.ts`, `serve.ts` and `sweep.ts` read their command lines the same way: `--help` shows the usage
   and runs nothing, an unknown flag, one without its value or one given twice is refused with the usage (a sweep took `--help` for a go).
+
+## 2026-12-21 · The drive lab's `time.ts --set` takes the builders too
+
+**23:25** — `time.ts --set builders=4` changed nothing: the builders start when the page opens, so a setting marked "rebuild" set before
+the go came too late (a fault from cec0578ac; of the settings tried so far only `builders` was lost). After such a set the page is now
+loaded again before the go, on both sides of `--against`. Tried at Hjerkinn on foot with `builders=4`: four builders worked (agent work,
+about half an hour).
