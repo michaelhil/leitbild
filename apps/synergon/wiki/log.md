@@ -4170,3 +4170,21 @@ time a place is picked; Hjerkinn by car with `firstReach` 1000: "the road's squa
 timing). The `builders` setting now shows only after `lab.rebuild()`, also before the first go.
 - **`time.ts --set <setting>=<value>`** (repeatable) sets settings before the go, so that a setting is tried without an edit.
 - The times of day of the two entries above are wrong: try B was made at about 09:01, try A at about 09:03.
+
+## 2026-12-21 · Start-up tries timed: old code, try B alone, both tries (branch `drive-lab`, not released)
+
+**13:30** — `time.ts`, 5 runs each by car, Mac alone, back to back per place, 10:20–13:27 (the Mac was not quiet: load 2–12 with other agent
+work). Middle of the runs, first picture / settled, seconds. "B alone" is both commits with `firstReach` 1000 (`--set`); the old code is d8aad80a3.
+
+| Place | Old code | B alone | B and A |
+|---|---|---|---|
+| Oslo | 14.46 / 21.61 | 13.67 / 21.07 (13:18, again; the first set lost 3 of 5 browsers, not seen again) | 9.41 / 21.57 |
+| Lillehammer | 9.30 / 12.96 | 8.34 / 12.12 | 6.30 / 12.94 |
+| Lom | 6.85 / 11.44 | 6.48 / 10.31 | 7.49 / 14.62 (13:27, again beside the old code under more load: 8.91 / 18.78 against 12.58 / 18.60) |
+| Hjerkinn | 5.84 / 9.68 | 4.99 / 8.93 | 3.29 / 8.91 |
+
+- **B** takes 0.7–1 s off both the first picture and the settled world: the road's square now stands 0.1 s after the go at Lom and Hjerkinn
+  (was 0.9–1.5 s).
+- **A** takes a further 1.7–4 s off the first picture and leaves the settled world where it was. By car the first pictures are the same as
+  before; from the air the far edge can show sky in the first picture until the rest of the reach comes (Lillehammer, Hjerkinn).
+- Figures: `work/drive-lab/startup-tries/round2/` (not committed).
