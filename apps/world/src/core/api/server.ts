@@ -27,7 +27,7 @@ import { apiError, json } from './responses.ts'
 import { workspaceIdSchema, type ModuleFeaturedDefinitionCollection, type WorkspaceId } from '@leitbild/contracts'
 import { createOpenAccessContext } from '../workspaces/request-context.ts'
 import type { WorldWorkspaceRuntime, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
-import { handleWorldActivity, handleWorldFeaturedDefinitions, handleWorldModuleApi } from './workspace-module-api.ts'
+import { handleWorldFeaturedDefinitions, handleWorldModuleApi } from './workspace-module-api.ts'
 import { frameAncestorsFor } from '../external-screens.ts'
 import { createSceneStoreApi } from './scene-store-api.ts'
 import type { SceneStore } from '../scenes/scene-store.ts'
@@ -387,8 +387,6 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           throw err
         }
       }
-      const activityResponse = await handleWorldActivity(req, url, config.workspaces)
-      if (activityResponse) return secure(activityResponse)
       const workspaceModuleResponse = await handleWorldModuleApi(req, url, config.workspaces)
       if (workspaceModuleResponse) return secure(workspaceModuleResponse)
       if ((url.pathname === '/' || url.pathname === '/index.html') && req.method === 'GET') {

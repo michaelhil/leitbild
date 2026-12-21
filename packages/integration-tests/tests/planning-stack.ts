@@ -77,13 +77,12 @@ const startAgents = async (cleanup: Array<() => Promise<void> | void>, real: boo
     const manifest = { module: { id: 'agents', title: 'Agents' }, endpoints: {
       workspace: '/internal/workspaces/{workspaceId}', definitions: '/internal/workspaces/{workspaceId}/definitions',
       resources: '/internal/workspaces/{workspaceId}/resources', capabilities: '/internal/workspaces/{workspaceId}/capabilities',
-      invoke: '/internal/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke', featuredDefinitions: '/internal/featured-definitions', activity: '/internal/activity',
+      invoke: '/internal/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke', featuredDefinitions: '/internal/featured-definitions',
     } }
     const server = Bun.serve({ hostname: '127.0.0.1', port: 0, async fetch(request) {
       const url = new URL(request.url)
       if (url.pathname === '/.well-known/workspace-module') return Response.json(manifest)
       if (url.pathname === '/internal/featured-definitions') return Response.json({ definitions: [], listed: [] })
-      if (url.pathname === '/internal/activity') return Response.json({ workspaces: [] })
       const match = url.pathname.match(/^\/internal\/workspaces\/([^/]+)(?:\/(definitions|resources|capabilities))?$/)
       if (!match) return new Response('Not found', { status: 404 })
       if (match[2] === undefined) return request.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json({ workspaceId: match[1], moduleId: 'agents' }, { status: 201 })

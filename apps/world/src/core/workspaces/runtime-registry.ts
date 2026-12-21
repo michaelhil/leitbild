@@ -7,24 +7,13 @@ import type { CompiledScene } from '../model/index.ts'
 import type { SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
 import { createSceneRegistry,type SceneRegistry } from '../scenes/registry.ts'
 import { SESSIONS } from '../scenes/sessions.ts'
-import { listStoredScenes, type StoredScene } from '../scenes/stored.ts'
-import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan-out.ts'
+import type { StoredScene } from '../scenes/stored.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import type { WorldModuleMarker,WorldModuleState } from './module-state.ts'
-import { worldWorkspacePaths } from './paths.ts'
 
 export interface WorldWorkspaceRuntime {
   readonly workspaceId: WorkspaceId
   readonly scenes: SceneRegistry
-}
-
-/** A provisioned Workspace's scenes: how many it stores and how many advance now. */
-export interface WorldWorkspaceActivity {
-  readonly workspaceId: WorkspaceId
-  /** Its scene directories, together with any scene loaded in memory. */
-  readonly storedScenes: number
-  /** Its loaded scenes whose clock plays or that maximum pace advances; a scene not loaded advances nothing. */
-  readonly advancingScenes: number
 }
 
 export interface WorldWorkspaceRuntimeRegistry {
@@ -36,12 +25,6 @@ export interface WorldWorkspaceRuntimeRegistry {
   readonly getOrLoad: (id: WorkspaceId) => Promise<WorldWorkspaceRuntime>
   readonly withRuntime: <T>(id: WorkspaceId, work: (runtime: WorldWorkspaceRuntime) => Promise<T>) => Promise<T>
   readonly getLoaded: (id: WorkspaceId) => WorldWorkspaceRuntime | undefined
-  /**
-   * Every provisioned Workspace's scene activity, from memory and one
-   * scene directory listing per Workspace. It loads no Workspace runtime or scene
-   * and changes no last-use order, lease or idle-close countdown.
-   */
-  readonly activity: () => Promise<ReadonlyArray<WorldWorkspaceActivity>>
   readonly close: (id: WorkspaceId) => Promise<boolean>
   readonly remove: (id: WorkspaceId) => Promise<boolean>
   readonly shutdown: () => Promise<void>
@@ -137,19 +120,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   }
   const close = (id: WorkspaceId): Promise<boolean> => lifecycle.run(id, () => closeLoaded(id))
 
-  const activityOf = async (workspaceId: WorkspaceId): Promise<WorldWorkspaceActivity> => {
-    const stored = await listStoredScenes(worldWorkspacePaths(config.dataDir, workspaceId).scenes)
-    // Read after the listing, so the loaded scenes are as current as the answer.
-    const runtime = loaded.get(workspaceId)
-    if (!runtime) return { workspaceId, storedScenes: stored.length, advancingScenes: 0 }
-    const scenes = runtime.scenes.activity()
-    return {
-      workspaceId,
-      storedScenes: new Set([...stored, ...scenes.loadedSceneIds]).size,
-      advancingScenes: scenes.advancingSceneIds.length,
-    }
-  }
-
   const remove = (id: WorkspaceId): Promise<boolean> => lifecycle.run(id, async () => {
     await closeLoaded(id)
     return await config.moduleState.remove(id)
@@ -161,7 +131,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
     getOrLoad,
     withRuntime,
     getLoaded: id => loaded.get(id),
-    activity: async () => await mapWithConcurrency(await config.moduleState.list(), workspaceFanOutLimit, marker => activityOf(marker.workspaceId)),
     close,
     remove,
     shutdown: async () => {

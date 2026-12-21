@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,16 +24,13 @@ afterEach(() => { for (const server of servers.splice(0)) server.stop(true) })
 const createModule = (moduleId: ModuleId) => {
   const state: {
     available: boolean
-    failLeave: boolean
     manifestRequests: number
     invokeFailure?: { readonly status: number; readonly code: string; readonly message: string }
     invokeDelayMs?: number
     catalogueReply?: (kind: string, workspaceId: string) => Response
     featured: unknown
-    activity: unknown
-    activityStatus: number | undefined
     workspaces: Set<string>
-  } = { available: true, failLeave: false, manifestRequests: 0, featured: { definitions: [], listed: [] }, activity: { workspaces: [] }, activityStatus: undefined, workspaces: new Set<string>() }
+  } = { available: true, manifestRequests: 0, featured: { definitions: [], listed: [] }, workspaces: new Set<string>() }
   const server = Bun.serve({
     port: 0,
     hostname: '127.0.0.1',
@@ -51,25 +48,16 @@ const createModule = (moduleId: ModuleId) => {
             capabilities: `/internal/${moduleId}/workspaces/{workspaceId}/capabilities`,
             invoke: `/internal/${moduleId}/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke`,
             featuredDefinitions: `/internal/${moduleId}/featured-definitions`,
-            activity: `/internal/${moduleId}/activity`,
           },
           ui: { workspace: `/workspaces/{workspaceId}/${moduleId}` },
         })
       }
       if (url.pathname === `/internal/${moduleId}/featured-definitions`) return Response.json(state.featured)
-      if (url.pathname === `/internal/${moduleId}/activity`) {
-        return state.activityStatus === undefined ? Response.json(state.activity) : new Response('unavailable', { status: state.activityStatus })
-      }
       if (url.pathname.endsWith('/invoke') && state.invokeDelayMs) await Bun.sleep(state.invokeDelayMs)
       const root = url.pathname.match(new RegExp(`^/internal/${moduleId}/workspaces/([^/]+)$`))
       if (root && request.method === 'PUT') {
         state.workspaces.add(decodeURIComponent(root[1] ?? ''))
         return Response.json({ ok: true }, { status: 201 })
-      }
-      if (root && request.method === 'DELETE') {
-        if (state.failLeave) return new Response('unavailable', { status: 503 })
-        state.workspaces.delete(decodeURIComponent(root[1] ?? ''))
-        return new Response(null, { status: 204 })
       }
       const collection = url.pathname.match(new RegExp(`^/internal/${moduleId}/workspaces/([^/]+)/(definitions|resources|capabilities)$`))
       if (collection && state.catalogueReply) return state.catalogueReply(collection[2]!, decodeURIComponent(collection[1]!))
@@ -438,78 +426,6 @@ describe('Leitbild Workspace Host', () => {
       const outside = await host.featuredDefinitions()
       expect(outside.modules.find(item => item.moduleId === 'world')).toMatchObject({ status: 'failed', failure: { code: 'module_contract_invalid' } })
       expect(outside.definitions).toEqual([])
-    } finally { store.close() }
-  })
-
-  test('reads a Module\'s activity through its manifest and refuses an answer outside the contract', async () => {
-    const world = createModule(moduleIdSchema.parse('world'))
-    const gateway = createModuleGateway({ registrations: [world.registration] })
-    const workspaceId = newWorkspaceId()
-    world.state.activity = { workspaces: [{ workspaceId, items: [
-      { key: 'simulations-running', label: '2 simulations running', count: 2, active: true },
-      { key: 'simulations', label: '5 simulations', count: 5, active: false },
-    ] }] }
-    const read = await gateway.activity(world.registration.moduleId)
-    expect(read).toEqual({ ok: true, value: world.state.activity as never })
-
-    world.state.activity = { workspaces: [{ workspaceId, items: [
-      { key: 'simulations', label: '5 simulations', count: 5, active: false },
-      { key: 'simulations', label: '5 simulations', count: 5, active: false },
-    ] }] }
-    expect(await gateway.activity(world.registration.moduleId)).toMatchObject({ ok: false, failure: { code: 'module_contract_invalid', retryable: false } })
-
-    world.state.activityStatus = 500
-    expect(await gateway.activity(world.registration.moduleId)).toMatchObject({
-      ok: false, failure: { code: 'module_query_failed', message: 'Module activity query returned HTTP 500', status: 500, retryable: true },
-    })
-    expect(await gateway.activity(moduleIdSchema.parse('elsewhere'))).toMatchObject({ ok: false, failure: { code: 'module_not_installed' } })
-  })
-
-  test('merges every Module\'s activity per known Workspace, in installed-Module order, with one outcome per Module', async () => {
-    const { modules, host, store } = createFixture()
-    try {
-      const first = store.create({ name: 'First', moduleIds: [] })
-      const second = store.create({ name: 'Second', moduleIds: [] })
-      // Workspaces come in the store's listing order (created_at, then id).
-      // Two creates can share a millisecond, so expect that order, not creation order.
-      const listing: ReadonlyArray<string> = store.list().map(workspace => workspace.id)
-      const listed = <T>(rows: ReadonlyArray<T>, id: (row: T) => string): T[] => [...rows].sort((a, b) => listing.indexOf(id(a)) - listing.indexOf(id(b)))
-      const world = modules.find(item => item.registration.moduleId === 'world')!
-      const agents = modules.find(item => item.registration.moduleId === 'agents')!
-      const running = { key: 'simulations-running', label: '2 simulations running', count: 2, active: true }
-      const total = { key: 'simulations', label: '5 simulations', count: 5, active: false }
-      const answering = { key: 'assistant-answering', label: 'Assistant answering', count: 1, active: true }
-      agents.state.activity = { workspaces: [{ workspaceId: first.id, items: [answering] }] }
-      const orphan = newWorkspaceId()
-      world.state.activity = { workspaces: [
-        { workspaceId: second.id, items: [running, total] },
-        { workspaceId: orphan, items: [running] },
-        { workspaceId: first.id, items: [total] },
-      ] }
-      const warn = spyOn(console, 'warn').mockImplementation(() => {})
-      const catalog = await host.activity()
-      await host.activity()
-      expect(warn.mock.calls).toEqual([[`Module world reports activity for a Workspace the Host does not know: ${orphan}`]])
-      warn.mockRestore()
-      expect(catalog).toEqual({
-        modules: coreModuleIds.map(moduleId => ({ moduleId, status: 'ready' })),
-        workspaces: listed([
-          { workspaceId: first.id, items: [{ moduleId: 'world', ...total }, { moduleId: 'agents', ...answering }] },
-          { workspaceId: second.id, items: [{ moduleId: 'world', ...running }, { moduleId: 'world', ...total }] },
-        ], row => row.workspaceId),
-      } as never)
-
-      agents.state.activityStatus = 503
-      const partial = await host.activity()
-      expect(partial.modules).toEqual([
-        { moduleId: 'world', status: 'ready' },
-        { moduleId: 'agents', status: 'failed', failure: { code: 'module_query_failed', message: 'Module activity query returned HTTP 503', status: 503, retryable: true } },
-      ] as never)
-      expect(partial.workspaces.map(workspace => [workspace.workspaceId, workspace.items.map(item => `${item.moduleId}:${item.key}`)])).toEqual(listed([
-        [first.id, ['world:simulations']],
-        [second.id, ['world:simulations-running', 'world:simulations']],
-      ], row => row[0] as string))
-
     } finally { store.close() }
   })
 })

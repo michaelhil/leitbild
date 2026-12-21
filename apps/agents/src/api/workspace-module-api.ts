@@ -3,7 +3,6 @@ import { z } from 'zod'
 import {
   presentationPromptEvidenceInputSchema, presentationPromptEvidenceSchema,
   inspectionViewSchema,
-  moduleActivitySchema,
   moduleCapabilityCollectionSchema,
   moduleCapabilityInvocationSchema,
   moduleDefinitionCollectionSchema,
@@ -28,7 +27,6 @@ import type { RoomDefinitionLibrary } from '../core/definitions/room-definition-
 import { roomDefinitionSchema, type RoomDefinition } from '../core/definitions/room-definition-catalog.ts'
 import type { AgentsModuleState } from '../core/workspaces/module-state.ts'
 import type { WorkspaceRuntimeRegistry } from '../core/workspaces/runtime-registry.ts'
-import { agentsActivity } from '../core/workspaces/workspace-activity.ts'
 import { workspaceModulePaths } from '../core/paths.ts'
 import { loadWorkspaceModuleSnapshots } from '../core/storage/module-snapshots.ts'
 import { roomPluginsInputSchema } from '../plugins/activation.ts'
@@ -48,7 +46,6 @@ export const agentsModuleManifest = workspaceModuleManifestSchema.parse({
     capabilities: '/internal/workspaces/{workspaceId}/capabilities',
     invoke: '/internal/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke',
     featuredDefinitions: '/internal/featured-definitions',
-    activity: '/internal/activity',
   },
   ui: { workspace: '/workspaces/{workspaceId}/agents' },
 })
@@ -971,7 +968,6 @@ export const handleAgentsModuleApi = async (
     if (url.pathname === '/.well-known/workspace-module' && request.method === 'GET') return json(agentsModuleManifest)
     if (url.pathname === agentsModuleManifest.endpoints.featuredDefinitions && request.method === 'GET') return json(agentsFeaturedDefinitions)
     // Every Workspace at once from loaded runtimes only; it loads none and touches no idle clock.
-    if (url.pathname === agentsModuleManifest.endpoints.activity && request.method === 'GET') return json(moduleActivitySchema.parse(agentsActivity(config.registry)))
 
     const match = url.pathname.match(/^\/internal\/workspaces\/([^/]+)(?:\/(definitions|resources|capabilities)|\/capabilities\/([^/]+)\/invoke)?$/)
     if (!match) return null

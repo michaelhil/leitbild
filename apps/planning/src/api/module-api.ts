@@ -3,7 +3,7 @@
 // validated with the exact schemas; what is published is stripForPublication(exact).
 import { z } from 'zod'
 import {
-  ABOUT_RELATION, inspectionViewSchema, moduleActivitySchema, moduleCapabilityInvocationSchema, moduleIdSchema, moduleResourceDescriptorSchema,
+  ABOUT_RELATION, inspectionViewSchema, moduleCapabilityInvocationSchema, moduleIdSchema, moduleResourceDescriptorSchema,
   workspaceIdSchema, workspaceModuleManifestSchema,
   type ModuleCapabilityInvocation, type ModuleResourceDescriptor, type WorkspaceId,
 } from '@leitbild/contracts'
@@ -30,7 +30,7 @@ export const planningModuleManifest = workspaceModuleManifestSchema.parse({
     resources: '/internal/workspaces/{workspaceId}/resources',
     capabilities: '/internal/workspaces/{workspaceId}/capabilities',
     invoke: '/internal/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke',
-    featuredDefinitions: '/internal/featured-definitions', activity: '/internal/activity',
+    featuredDefinitions: '/internal/featured-definitions',
   },
   ui: { workspace: '/workspaces/{workspaceId}/planning' },
 })
@@ -248,7 +248,6 @@ export const createPlanningModuleApi = (config: {
       if (url.pathname === '/.well-known/workspace-module' && request.method === 'GET') return json(planningModuleManifest)
       // Featured Definitions stay empty: Host launches plan Definitions only through their primary Capability.
       if (url.pathname === '/internal/featured-definitions' && request.method === 'GET') return json({ definitions: [], listed: [] })
-      if (url.pathname === '/internal/activity' && request.method === 'GET') return json(moduleActivitySchema.parse({ workspaces: [] }))
       const match = url.pathname.match(/^\/internal\/workspaces\/([^/]+)(?:\/(definitions|resources|capabilities)|\/capabilities\/([^/]+)\/invoke)?$/)
       if (!match) return null
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(match[1] ?? ''))

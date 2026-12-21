@@ -1,5 +1,4 @@
 import {
-  moduleActivitySchema,
   moduleCapabilityCollectionSchema,
   moduleCapabilityInvocationResultSchema,
   moduleCapabilityInvocationSchema,
@@ -11,7 +10,6 @@ import {
   moduleResourceCollectionSchema,
   platformErrorSchema,
   workspaceModuleManifestSchema,
-  type ModuleActivity,
   type ModuleCapabilityCollection,
   type ModuleCapabilityInvocation,
   type ModuleCapabilityInvocationResult,
@@ -35,14 +33,11 @@ export interface ModuleGateway {
   readonly list: () => ReadonlyArray<ModuleRegistration>
   readonly has: (moduleId: ModuleId) => boolean
   readonly provision: (moduleId: ModuleId, workspaceId: WorkspaceId) => Promise<ModuleOperationResult>
-  readonly remove: (moduleId: ModuleId, workspaceId: WorkspaceId) => Promise<ModuleOperationResult>
   readonly definitions: (moduleId: ModuleId, workspaceId: WorkspaceId) => Promise<ModuleCallResult<ModuleDefinitionCollection>>
   readonly resources: (moduleId: ModuleId, workspaceId: WorkspaceId) => Promise<ModuleCallResult<ModuleResourceCollection>>
   readonly capabilities: (moduleId: ModuleId, workspaceId: WorkspaceId) => Promise<ModuleCallResult<ModuleCapabilityCollection>>
   /** The Definitions a Module features for newcomers; Workspace-independent. */
   readonly featuredDefinitions: (moduleId: ModuleId) => Promise<ModuleCallResult<ModuleFeaturedDefinitionCollection>>
-  /** What a Module states is going on in each Workspace; Workspace-independent. */
-  readonly activity: (moduleId: ModuleId) => Promise<ModuleCallResult<ModuleActivity>>
   readonly invoke: (moduleId: ModuleId, invocation: ModuleCapabilityInvocation, signal?: AbortSignal) => Promise<ModuleCallResult<ModuleCapabilityInvocationResult>>
 }
 
@@ -169,7 +164,7 @@ export const createModuleGateway = (config: {
     return result
   }
 
-  const operate = async (moduleId: ModuleId, workspaceId: WorkspaceId, method: 'PUT' | 'DELETE'): Promise<ModuleOperationResult> => {
+  const provision = async (moduleId: ModuleId, workspaceId: WorkspaceId): Promise<ModuleOperationResult> => {
     const registration = byId.get(moduleId)
     if (!registration) {
       return failure({ code: 'module_not_installed', message: `Module is not installed: ${moduleId}`, retryable: false })
@@ -180,9 +175,9 @@ export const createModuleGateway = (config: {
     let response: Response
     try {
       response = await fetchImpl(url, {
-        method,
-        headers: { Accept: 'application/json', ...(method === 'PUT' ? { 'Content-Type': 'application/json' } : {}) },
-        ...(method === 'PUT' ? { body: JSON.stringify({ workspaceId }) } : {}),
+        method: 'PUT',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workspaceId }),
       })
     } catch (error) {
       return failure({
@@ -194,7 +189,7 @@ export const createModuleGateway = (config: {
     }
     if (!response.ok) {
       return await responseFailure(response, {
-        code: method === 'PUT' ? 'module_provision_failed' : 'module_remove_failed',
+        code: 'module_provision_failed',
         message: `Module lifecycle returned HTTP ${response.status}`,
       })
     }
@@ -203,7 +198,7 @@ export const createModuleGateway = (config: {
 
   const readCollection = async <T>(config: {
     readonly moduleId: ModuleId
-    readonly endpoint: 'definitions' | 'resources' | 'capabilities' | 'featuredDefinitions' | 'activity'
+    readonly endpoint: 'definitions' | 'resources' | 'capabilities' | 'featuredDefinitions'
     readonly path: (manifest: WorkspaceModuleManifest) => string
     readonly parse: (value: unknown) => T
   }): Promise<ModuleCallResult<T>> => {
@@ -270,8 +265,7 @@ export const createModuleGateway = (config: {
   return {
     list: () => registrations,
     has: moduleId => byId.has(moduleIdSchema.parse(moduleId)),
-    provision: (moduleId, workspaceId) => operate(moduleId, workspaceId, 'PUT'),
-    remove: (moduleId, workspaceId) => operate(moduleId, workspaceId, 'DELETE'),
+    provision,
     definitions: (moduleId, workspaceId) => readCollection({
       moduleId,
       endpoint: 'definitions',
@@ -295,12 +289,6 @@ export const createModuleGateway = (config: {
       endpoint: 'featuredDefinitions',
       path: manifest => manifest.endpoints.featuredDefinitions,
       parse: value => moduleFeaturedDefinitionCollectionSchema.parse(value),
-    }),
-    activity: moduleId => readCollection({
-      moduleId,
-      endpoint: 'activity',
-      path: manifest => manifest.endpoints.activity,
-      parse: value => moduleActivitySchema.parse(value),
     }),
     invoke,
   }

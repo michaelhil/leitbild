@@ -196,7 +196,6 @@
   "apps/world/tests/vignette-unknown-plugin.test.ts": 2,
   "apps/world/tests/weather-alert-slot.test.ts": 3,
   "apps/world/tests/weather-plugin.test.ts": 3,
-  "apps/world/tests/workspace-activity.test.ts": 4,
   "apps/world/tests/workspace-lifecycle.test.ts": 12,
   "apps/world/tests/workspace-module-api.test.ts": 7,
   "apps/world/tests/world-clock-fast-forward.test.ts": 5,

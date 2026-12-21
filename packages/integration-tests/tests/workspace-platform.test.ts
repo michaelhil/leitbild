@@ -6,7 +6,6 @@ import {
   featuredDefinitionCatalogSchema,
   moduleRegistrationSchema,
   RESERVED_WORKSPACE,
-  workspaceActivityCatalogSchema,
   workspaceIdSchema,
   workspaceResourceCatalogSchema,
 } from '@leitbild/contracts'
@@ -44,9 +43,12 @@ import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)
 
 type WorldRegistry = ReturnType<typeof createWorldWorkspaceRuntimeRegistry>
-/** A session of a prepared scene in the one Workspace, made in process as World's scene requests make it. */
-const sessionOf = async (registry: WorldRegistry, preparedId: string): Promise<string> =>
-  (await registry.withRuntime(RESERVED_WORKSPACE.id, async runtime => await runtime.scenes.create({ preparedId }))).id
+/** A session of a shipped scene in the one Workspace, made in process from its record as World's scene requests make it (scene-store-api.ts). */
+const sessionOf = async (registry: WorldRegistry, scene: string): Promise<string> => {
+  const record = builtinScenes.find(stored => stored.arranged.id === scene)!
+  const session = { arranged: { ...record.arranged, from: { scene, version: record.told.version } }, told: { ...record.told, version: 0 } }
+  return (await registry.withRuntime(RESERVED_WORKSPACE.id, async runtime => await runtime.scenes.create({ record: session }))).id
+}
 
 const cleanup: Array<() => Promise<void> | void> = []
 
@@ -221,7 +223,8 @@ describe('Workspace Host with real Modules', () => {
     const copyId = (await copyResponse.json() as { result: { id: string } }).result.id
     const refreshedResources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const copiedScene = refreshedResources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === copyId)!
-    expect(copiedScene.links).toContainEqual({ rel: 'copy-of', ref: worldScene.ref })
+    // A copy of a session is another session of the same scene: no link names one session the copy of another.
+    expect(copiedScene.links).toEqual([])
     expect(agentsRuntime.rooms.listAllRooms()).toHaveLength(1)
     expect(agentsRuntime.team.listByKind('ai')).toHaveLength(1)
     const copyContext = () => agentsRuntime.toolRegistry.get('workspace_call')!.execute({
@@ -553,109 +556,4 @@ describe('Workspace Host with real Modules', () => {
       expect(resources.resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)).toBe(true)
     }
   }, 300_000)
-
-  test('says which Workspaces have simulations running, from the real Modules through the Host, until they are paused', async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'workspace-activity-world-'))
-    const agentsHome = await mkdtemp(join(tmpdir(), 'workspace-activity-agents-'))
-    const originalLeitbildHome = process.env.LEITBILD_HOME
-    const originalProvider = process.env.PROVIDER
-    process.env.LEITBILD_HOME = agentsHome
-    process.env.PROVIDER = 'ollama'
-    cleanup.push(async () => {
-      if (originalLeitbildHome === undefined) delete process.env.LEITBILD_HOME
-      else process.env.LEITBILD_HOME = originalLeitbildHome
-      if (originalProvider === undefined) delete process.env.PROVIDER
-      else process.env.PROVIDER = originalProvider
-      await rm(agentsHome, { recursive: true, force: true })
-      await rm(dataDir, { recursive: true, force: true })
-    })
-
-    const routing = createDirectRoutingAdapter()
-    const worldAssembly = createWorldApplicationAssembly({ routing })
-    const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
-      dataDir,
-      moduleState: createWorldModuleState({ dataDir }),
-      sceneRuntimeResolver: createSceneRuntimeResolver({ plugins: worldAssembly.plugins }),
-      preparedScenes: builtinScenes,
-      compileScene: stored => compileScene(stored, worldAssembly.plugins, { routing }),
-      runtimeAdapters: worldAssembly.runtimeAdapters,
-    })
-    cleanup.push(() => worldRegistry.shutdown())
-    const worldServer = createWorldServer({
-      workspaces: worldRegistry,
-      featuredDefinitions: builtinFeaturedSceneDefinitions,
-      bindHost: '127.0.0.1',
-      port: 0,
-      uiDistPath: dataDir,
-      mapArtifacts: { rootDir: join(dataDir, 'maps') },
-    })
-    cleanup.push(() => worldServer.stop())
-    const agentsState = createAgentsModuleState()
-    const agentsRegistry = createAgentsWorkspaceRuntimeRegistry({ deployment: createDeploymentRuntime(), moduleState: agentsState, idleMs: 1_000_000 })
-    cleanup.push(() => agentsRegistry.shutdown())
-    const agentsServer = Bun.serve({
-      hostname: '127.0.0.1',
-      port: 0,
-      async fetch(request) {
-        return await handleAgentsModuleApi(request, new URL(request.url), { state: agentsState, registry: agentsRegistry })
-          ?? new Response('Not found', { status: 404 })
-      },
-    })
-    cleanup.push(() => agentsServer.stop(true))
-    const store = createWorkspaceStore(':memory:')
-    cleanup.push(() => store.close())
-    const host = createWorkspaceHost({
-      store,
-      modules: createModuleGateway({
-        registrations: [
-          moduleRegistrationSchema.parse({ moduleId: 'world', internalBaseUrl: `http://127.0.0.1:${worldServer.port}`, manifestPath: '/.well-known/workspace-module' }),
-          moduleRegistrationSchema.parse({ moduleId: 'agents', internalBaseUrl: `http://127.0.0.1:${agentsServer.port}`, manifestPath: '/.well-known/workspace-module' }),
-        ],
-      }),
-    })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
-    cleanup.push(() => hostServer.stop(true))
-    const baseUrl = `http://127.0.0.1:${hostServer.port}`
-    const activityOf = async (workspaceId: string) => {
-      const response = await fetch(`${baseUrl}/api/workspace-activity`)
-      expect(response.status).toBe(200)
-      expect(response.headers.get('cache-control')).toBe('no-store')
-      const catalog = workspaceActivityCatalogSchema.parse(await response.json())
-      expect(catalog.modules).toEqual([{ moduleId: 'world', status: 'ready' }, { moduleId: 'agents', status: 'ready' }] as never)
-      return catalog.workspaces.find(workspace => workspace.workspaceId === workspaceId)?.items.map(item => ({ ...item, moduleId: String(item.moduleId) }))
-    }
-
-    const workspace = await host.ensureReserved()
-    expect(await activityOf(workspace.id)).toBeUndefined()
-
-    // A session of a scene starts in the one Workspace.
-    const sceneId = await sessionOf(worldRegistry, 'supply-run')
-    expect(await activityOf(workspace.id)).toEqual([
-      { moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false },
-    ])
-
-    // Guided exercises wait for an explicit shared-clock start.
-    const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources?moduleId=world`)).json())
-    const scene = resources.resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)!
-    expect(scene.capabilityIds.map(String)).toContain('world.scene.execution.set')
-    const playing = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.execution.set/invoke`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: scene.ref, input: { playback: 'playing' }, actor: { kind: 'human' } }),
-    })
-    expect(playing.status).toBe(200)
-    expect(await activityOf(workspace.id)).toEqual([
-      { moduleId: 'world', key: 'simulations-running', label: '1 simulation running', count: 1, active: true },
-      { moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false },
-    ])
-
-    // Paused through the scene's own published Capability, it is stored but no longer running.
-    const paused = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.execution.set/invoke`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: scene.ref, input: { playback: 'paused' }, actor: { kind: 'human' } }),
-    })
-    expect(paused.status).toBe(200)
-    expect(await activityOf(workspace.id)).toEqual([{ moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false }])
-  }, 120_000)
 })

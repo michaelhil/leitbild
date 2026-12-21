@@ -10,7 +10,6 @@ import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
 import { createAgentsModuleState, type AgentsModuleState } from './module-state.ts'
 import { makeStubGateway, makeStubSetup, stubProviderConfig } from '../../api/__fixtures__/stub-gateway.ts'
 import { asAIAgent } from '../../agents/shared.ts'
-import { agentsActivity } from './workspace-activity.ts'
 import { createExecutionStore } from '../executions/store.ts'
 
 // Phase D registry tests use the LEITBILD_HOME env var to redirect all paths
@@ -401,8 +400,6 @@ describe('WorkspaceRuntimeRegistry', () => {
     try {
       expect(agent.state.get()).toBe('idle')
       expect(agent.hasQueuedTurn()).toBe(true)
-      expect(agentsActivity(actual).workspaces).toEqual([{ workspaceId: id,
-        items: [{ key: 'agents-answering', label: '1 AI agent answering', count: 1, active: true }] }])
       expect(await actual.evictIdle(Date.now() + 1_000_000)).toBe(0)
       await expect(actual.getOrLoad(other)).rejects.toThrow('occupied by active work')
       // whenIdle waits for the queued turn, not just the cooldown.

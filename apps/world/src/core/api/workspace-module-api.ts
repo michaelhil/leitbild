@@ -5,7 +5,6 @@ import { procedureDecisionReadInputSchema, procedureTransitionDecisionSchema, re
 import { sceneHistorianStatusSchema } from '../../features/historian/policy.ts'
 import {
   inspectionViewSchema,
-  moduleActivitySchema,
   moduleCapabilityCollectionSchema,
   moduleCapabilityInvocationSchema,
   moduleDefinitionCollectionSchema,
@@ -18,7 +17,6 @@ import {
   workspaceModuleManifestSchema,
   type ModuleCapabilityDescriptor,
   type ModuleFeaturedDefinitionCollection,
-  type ModuleWorkspaceActivity,
   type ModuleResourceDescriptor,
   publishedContextSchema,
 } from '@leitbild/contracts'
@@ -78,7 +76,7 @@ import { executionAdvanceInputSchema,executionSetInputSchema,sceneCopyInputSchem
 import { carriesScript, isSceneFormRefusal, sceneFaultsOf, withoutScript, type GivenScene } from '../scenes/stored.ts'
 import type { SceneRegistry } from '../scenes/registry.ts'
 import { aiRoleSceneRefusal, hiddenInRoleScene, isRoleGateRefusal, roleRequiredRefusal, roleSceneOpenCapabilityIds } from '../scenes/role-gates.ts'
-import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
+import type { WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { apiError,json,readJson,zodReason } from './responses.ts'
 import {
   buildSceneActorForAccess,
@@ -121,7 +119,6 @@ export const worldModuleManifest = workspaceModuleManifestSchema.parse({
     capabilities: '/internal/workspaces/{workspaceId}/capabilities',
     invoke: '/internal/workspaces/{workspaceId}/capabilities/{capabilityId}/invoke',
     featuredDefinitions: '/internal/featured-definitions',
-    activity: '/internal/activity',
   },
   ui: {
     workspace: '/workspaces/{workspaceId}/world',
@@ -138,42 +135,6 @@ export const handleWorldFeaturedDefinitions = (
   featured: ModuleFeaturedDefinitionCollection,
 ): Response | null =>
   url.pathname === worldModuleManifest.endpoints.featuredDefinitions && request.method === 'GET' ? json(featured) : null
-
-const simulationsLabel = (count: number): string => `${count} ${count === 1 ? 'simulation' : 'simulations'}`
-
-/** A Workspace's scene facts for people; a Workspace with none is left out. */
-const workspaceActivityOf = (activity: WorldWorkspaceActivity): ReadonlyArray<ModuleWorkspaceActivity> => {
-  const items = [
-    ...(activity.advancingScenes === 0 ? [] : [{
-      key: 'simulations-running', label: `${simulationsLabel(activity.advancingScenes)} running`, count: activity.advancingScenes, active: true,
-    }]),
-    ...(activity.storedScenes === 0 ? [] : [{
-      key: 'simulations', label: simulationsLabel(activity.storedScenes), count: activity.storedScenes, active: false,
-    }]),
-  ]
-  return items.length === 0 ? [] : [{ workspaceId: activity.workspaceId, items }]
-}
-
-/**
- * Serves, per provisioned Workspace, how many scenes advance now and
- * how many are stored. It reads memory and one scene directory listing per
- * Workspace, so polling it never loads a Workspace runtime or a scene.
- */
-export const handleWorldActivity = async (
-  request: Request,
-  url: URL,
-  workspaces: WorldWorkspaceRuntimeRegistry,
-): Promise<Response | null> => {
-  if (url.pathname !== worldModuleManifest.endpoints.activity || request.method !== 'GET') return null
-  try {
-    const activity = await workspaces.activity()
-    return json(moduleActivitySchema.parse({ workspaces: activity.flatMap(workspaceActivityOf) }))
-  } catch (error) {
-    // One unreadable Workspace fails the whole answer visibly, as World's own error, never as Bun's error page.
-    console.error('World activity could not be read', error)
-    return apiError(500, 'activity_unavailable', `World activity could not be read: ${error instanceof Error ? error.message : String(error)}`)
-  }
-}
 
 const lifecycleInputSchema = z.object({ workspaceId: workspaceIdSchema }).strict()
 const emptyInputSchema = z.object({}).strict()
@@ -410,21 +371,6 @@ const resourcesFor = async (registry: SceneRegistry): Promise<ReadonlyArray<Modu
     // concurrent catalogue read must still describe all the other scenes.
     .filter(scene => scene.loadError === undefined && scene.clock !== null)
     .map(async scene => [scene.id, await registry.executionOverview(scene.id)] as const)))
-  const sceneRef = (id: string) => ({
-    workspaceId: registry.workspaceId,
-    moduleId: WORLD_MODULE_ID,
-    type: 'world.scene' as const,
-    id,
-  })
-  type ListedScene = (typeof scenes)[number]
-  const copiesBySource = new Map<string, ListedScene[]>()
-  for (const scene of scenes) {
-    if (scene.from !== null) {
-      const siblings = copiesBySource.get(scene.from.scene)
-      if (siblings) siblings.push(scene)
-      else copiesBySource.set(scene.from.scene, [scene])
-    }
-  }
   return moduleResourceCollectionSchema.parse({
     resources: [
       ...scenes.map(scene => {
@@ -447,11 +393,6 @@ const resourcesFor = async (registry: SceneRegistry): Promise<ReadonlyArray<Modu
         title: scene.title,
         ...(scene.loadError === undefined ? {} : { description: scene.loadError }),
         ...(scene.preparedId === null ? {} : preparedSourceOf(registry, scene.preparedId)),
-        links: [
-          ...(scene.from === null ? [] : [{ rel: 'copy-of', ref: sceneRef(scene.from.scene) }]),
-          ...(copiesBySource.get(scene.id) ?? [])
-            .map(candidate => ({ rel: 'copy', ref: sceneRef(candidate.id), title: candidate.title })),
-        ],
         uiPath: sceneUiPath(registry.workspaceId, scene.id),
         // A role scene offers no Inspect: the Host renders that control only
         // from these fields.
@@ -805,7 +746,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
       kind: 'query',
       scope: { kind: 'workspace' },
       title: 'Preview scene',
-      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. ',
+      description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene.',
       risk: 'read',
       idempotent: true,
       inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
