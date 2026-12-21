@@ -32,3 +32,10 @@ test('what is stored is held to the form: its shape, its version, and the arrang
   // The arrangement's own faults, as the form gives them.
   expect(codes({ arranged: { ...halden, parts: { ...halden.parts, x: { is: 'flying-carpet' } } }, told: { version: 4 } })).toEqual(['no-such-component parts.x'])
 })
+
+test('the notes on a scene are an open table of texts: any other value is a fault at its word', () => {
+  const codes = (notes: unknown) => writtenFaults({ arranged: halden, told: { version: 0, notes } }, app).map(f => f.text)
+  expect(codes({ author: 'Kari', brief: 'A quiet night', checks: 'Every call reached within 8 min', anything: '' })).toEqual([])
+  expect(codes({ author: 'Kari', checks: ['one', 'two'], due: 3 })).toEqual(['told.notes.checks: is a text', 'told.notes.due: is a text'])
+  expect(codes('Kari')).toEqual(['told.notes: is a table of texts, each by its word'])
+})
