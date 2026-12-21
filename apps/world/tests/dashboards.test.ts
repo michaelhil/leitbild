@@ -221,7 +221,7 @@ describe('dashboards (A4)', () => {
     const unasked = await assistant(scene.id, 'update', { scope: 'scene', expectedRevision: 0, pin: [{ spec: { title: 'Speeds side by side', subjects: units, views: [{ kind: 'values', signals: units }] } }] })
     expect(unasked).toMatchObject({ status: 400, body: { error: { code: 'invalid_request', message: 'pin.0.spec.question: Invalid input: expected string, received undefined' } } })
     expect(admitted(unasked)).toBe(true)
-    // A compose input wrong in many ways (its zod message ran past 3,000 characters): the first five by path, then the count.
+    // A compose input wrong in many ways (its zod message runs past 3,000 characters): every issue by path, the last one too.
     const wrong = await call(`/internal/workspaces/${workspaceId}/capabilities/world.scene.display.compose/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ workspaceId, capabilityId: 'world.scene.display.compose', resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, access: access('ai'),
@@ -230,20 +230,20 @@ describe('dashboards (A4)', () => {
     expect(wrong.status).toBe(400)
     expect(wrong.body.error.message.length).toBeLessThanOrEqual(ERROR_MESSAGE_MAX)
     expect(wrong.body.error.message).toStartWith('subjects.0.of.category: ')
-    expect(wrong.body.error.message).toMatch(/; \+\d+ more issues$/)
+    expect(wrong.body.error.message).toEndWith('; views: Too big: expected array to have <=4 items')
     expect(wrong.body.error.message).not.toContain('"code"')
     expect(admitted(wrong)).toBe(true)
-    // A valid input the composer refuses on six long names: each by path, the sixth counted; every issue in details.
+    // A valid input the composer refuses on six long names: each by path, the sixth too; every issue in details.
     const names = Array.from({ length: 6 }, (_, index) => `unknown ${index} ${'x'.repeat(150)}`)
     const refused = await assistant(scene.id, 'update', { scope: 'scene', expectedRevision: 0, pin: [{ spec: { title: 'Six', question: 'Which?', subjects: names, views: [] } }] })
     expect([refused.status, refused.body.error.code]).toEqual([422, 'unknown_name'])
-    expect(refused.body.error.message).toMatch(/^pin\.0\.spec\.subjects\.0: Nothing in this scene is named .*; \+1 more issues$/)
+    expect(refused.body.error.message).toMatch(/^pin\.0\.spec\.subjects\.0: Nothing in this scene is named .*; pin\.0\.spec\.subjects\.5: Nothing in this scene is named /)
     expect(refused.body.error.details.issues).toHaveLength(6)
     expect(admitted(refused)).toBe(true)
-    // Within the envelope by construction, however many and however long the issues.
-    const reason = issuesReason(Array.from({ length: 40 }, (_, index) => ({ path: `views.${index}.${'p'.repeat(300)}`, message: 'word '.repeat(400) })))
-    expect(reason.length).toBeLessThanOrEqual(ERROR_MESSAGE_MAX)
-    expect(reason).toEndWith('; +35 more issues')
+    // Every issue, uncut: the envelope's limit is the door's (apiError), and the list is whole in details.
+    const reason = issuesReason(Array.from({ length: 40 }, (_, index) => ({ path: `views.${index}`, message: 'word' })))
+    expect(reason.split('; ')).toHaveLength(40)
+    expect(reason).toEndWith('views.39: word')
   })
 
   test('the Capabilities\' schemas: a scope, a revision, at most 2 pins and 8 unpins; the Assistant reads and changes, publishing nothing', async () => {
