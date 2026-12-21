@@ -5,8 +5,8 @@
 // the plugin checks a thing of the role with: WorldPlugin.plays), what each holds, which words a thing of it must set (the
 // schema needs them and the component gives none), what the plugin would refuse in a thing that sets no more (its own rule,
 // whole) and what it can be told; whether the role's things have a place; the
-// conditions it owns; what the plugin itself can be told; and its guide. It describes words, never a scene: no scene's
-// things, events or texts are in it.
+// conditions it owns; what the plugin itself can be told; its guide; and, at every detail, its wiki pages, its one line of
+// guidance and how a scene of it is judged. It describes words, never a scene: no scene's things, events or texts are in it.
 import type { Offered, Value } from '@shared/components'
 import { z } from 'zod'
 import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
@@ -23,7 +23,7 @@ type SceneDescriptionDetail = z.infer<typeof sceneDescriptionDetailSchema>
 export const sceneDescriptionSchema = z.object({
   detail: sceneDescriptionDetailSchema,
   form: z.string().describe("The form's own words: how a scene { arranged, told } is written"),
-  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: the roles it plays with their components and words, its conditions, what it can be told. Of a role, at says that each of its things must have a place; the things of a role without it have none. Of a component, needs are the words its schema requires and it does not give, and unfinished is what the plugin would refuse in a thing of it that sets nothing more, in the words of the refusal'),
+  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: its wiki pages (wiki, each {title, href}), its guidance, how a scene of it is judged (judging: the reads that show how a play went), the roles it plays with their components and words, its conditions, what it can be told. Of a role, at says that each of its things must have a place; the things of a role without it have none. Of a component, needs are the words its schema requires and it does not give, and unfinished is what the plugin would refuse in a thing of it that sets nothing more, in the words of the refusal'),
   commands: z.array(z.record(z.string(), z.unknown())).describe('The commands the acts of events become, by plugin; what a tell may name is in tells'),
 }).strict()
 type SceneDescription = z.infer<typeof sceneDescriptionSchema>
@@ -70,13 +70,16 @@ const pluginOf = (form: FormGiven, plugin: WorldPlugin, detail: SceneDescription
   }))
   const conditions = formPlugins.find(asked => asked.id === id)?.conditions
   const tells = answers.pluginTells?.(id) ?? []
-  const guide = plugin.guide, records = plugin.recording?.profiles ?? []
+  const { judging, ...guide } = plugin.guide ?? {}, records = plugin.recording?.profiles ?? [], wiki = plugin.knowledge?.wikiRefs ?? [], guidance = plugin.knowledge?.guidance
   return {
     id, title: plugin.descriptor.name, description: plugin.descriptor.description,
+    ...(wiki.length > 0 && { wiki: wiki.map(({ name, url }) => ({ title: name, href: url })) }),
+    ...(guidance !== undefined && { guidance }),
+    ...(judging !== undefined && { judging }),
     ...(some(plays) && { plays }),
     ...(some(conditions) && { conditions: authoring && plugin.conditions !== undefined ? described(conditions, fieldsOf(plugin.conditions)) : Object.keys(conditions) }),
     ...(tells.length > 0 && { tells }),
-    ...(authoring && guide !== undefined && { guide }),
+    ...(authoring && some(guide) && { guide }),
     ...(authoring && records.length > 0 && { records: records.map(({ id: record, title, description }) => ({ id: record, title, description })) }),
   }
 }

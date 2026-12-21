@@ -127,6 +127,7 @@ export const physicalLayoutPlugin: WorldPlugin = {
     beforeStart: "A layout is a part of a drawing's component: a campus, or the buildings of a unit. A unit's buildings are a part of its plant; a campus sets joins, for each member its drawing requires the thing that plays it ({ to: \"<thing>\" }), each of the component that member requires. world.physical-layout.designs.list and design.describe give the drawings and what each requires. A scene takes a drawing's current revision when it begins.",
     liveChanges: "Nothing of a layout changes while the scene plays: looking at it and drawing it read the drawing it began with and the plant it stands in.",
     needsArranging: "Changing a layout's component, what it joins or where it stands changes the scene's arrangement and takes effect when it begins again. A drawing World does not hold is refused.",
+    judging: "A layout does not change while the scene plays, so judge it before: world.physical-layout.design.describe gives what its drawing requires, and each requirement is met by what the layout joins.",
   },
   // A site layout is a thing of a drawing's component: a campus, or the buildings of a unit.
   plays,

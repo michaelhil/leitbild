@@ -387,11 +387,13 @@ export interface PluginSceneItemContribution {
 }
 
 /** A plugin's guide, in the form's words: what to set before a scene begins, what changes while it plays, and what changes
- *  only when it begins again; describe gives it at its authoring detail (core/scenes/describe.ts). */
+ *  only when it begins again, which describe gives at its authoring detail; and how a scene of it is judged, one sentence
+ *  naming the reads that show how a play went, which describe gives at every detail (core/scenes/describe.ts). */
 interface PluginSceneGuide {
   readonly beforeStart: string
   readonly liveChanges: string
   readonly needsArranging: string
+  readonly judging: string
 }
 
 export interface PluginSceneExpansionContext {

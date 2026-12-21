@@ -21,7 +21,9 @@ export const electricGridPlugin: WorldPlugin = {
     beforeStart: "A grid is a part of a grid component. Set start (the operating point it starts at), automation, and start-overrides only to set that operating point's values otherwise; the load and generation-availability scales are plain multipliers. A plant joins a grid at a connection point the grid publishes.",
     liveChanges: "While the scene plays, tell a grid (to) one of its commands: breakers, dispatch, storage, load and automation, as its model has them (world.electric-grid.* gives their inputs). They change its state, never its model or the operating point it began at.",
     needsArranging: "Changing a grid's component, start, start-overrides or automation, or what joins it, changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its grids' models and saved state.",
+    judging: "Judge a play by world.electric-grid.alarms.list, each alarm raised at its scene time, by the history the scene records (world.scene.history-series.list and history-samples.read), such as the lowest frequency of the play, and by world.electric-grid.islands.list for what was split off.",
   },
+  knowledge: { wikiRefs: [{ name: 'Electric grid knowledge', url: '/wiki?path=world%2Fplugins%2Felectric-grid%2Findex.md' }] },
   recording: { profiles: electricGridRecordingProfiles, estimateSeries: (objects, profileId) => objects.reduce((sum, object) => {
     const data = electricGridPluginDataSchema.parse(object.pluginData)
     return sum + gridRecordingSeriesCount(gridModelCatalogEntry(data.model.ref).assetCounts, profileId)

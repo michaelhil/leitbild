@@ -200,3 +200,28 @@ describe("the form's own words", () => {
     expect(authoring.form).toBe(sceneFormWords)
   })
 })
+
+describe('how a plugin is judged, and where to read more', () => {
+  const catalog = describeScenes(worldForm, 'catalog', undefined, []).plugins as unknown as ReadonlyArray<Plugin & { readonly wiki?: ReadonlyArray<{ readonly title: string; readonly href: string }>; readonly judging?: string; readonly guidance?: string }>
+  const ids = new Set([
+    ...installed.map(({ capability }) => capability.id),
+    ...worldForm.plugins.flatMap(plugin => (plugin.workspaceCapabilities ?? []).map(capability => capability.id)),
+  ])
+
+  test('at every detail each plugin gives its wiki pages, and one sentence on how a play of it is judged', () => {
+    for (const given of [catalog, plugins as typeof catalog]) for (const { id, wiki, judging } of given) {
+      expect([id, (wiki ?? []).length > 0]).toEqual([id, true])
+      for (const page of wiki!) expect(page.href).toStartWith('/wiki?path=world%2F')
+      expect([id, typeof judging, /\.\s/.test(judging ?? ''), judging?.endsWith('.')]).toEqual([id, 'string', false, true])
+    }
+    expect(catalog.find(plugin => plugin.id === 'fieldwork')!.guidance).toStartWith('Dispatch: read world.fieldwork.situation')
+  })
+
+  test("the reads a plugin's judging names are its own capabilities, and the dispatch outcomes are among them", () => {
+    for (const { id, judging } of catalog) {
+      const named = judging!.match(new RegExp(`world\\.${id}\\.[a-z][a-z.-]*[a-z]`, 'g')) ?? []
+      for (const read of named) expect([id, read, ids.has(read)]).toEqual([id, read, true])
+    }
+    expect(catalog.find(plugin => plugin.id === 'fieldwork')!.judging).toContain('world.fieldwork.outcomes')
+  })
+})
