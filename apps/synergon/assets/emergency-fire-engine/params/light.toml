@@ -1,0 +1,30 @@
+# The lighter version for a distance (spec/rig.toml [light]): other numbers, only for records that say how finely something is drawn (`fine = true`).
+
+[axles]
+corners = 8
+
+[wheel]
+corners = 16
+close = 0
+
+[frame]
+guard_steps = 5
+
+[skin]
+steps = [2, 3]
+
+[cab]
+arch_steps = 5
+close = 0
+corners = 6
+
+[round]
+bar = 4
+bend = 1
+
+[body]
+arch_steps = 5
+slats = 1
+
+[ladder]
+rungs = [15, 0.016]

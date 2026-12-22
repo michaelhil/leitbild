@@ -80,6 +80,7 @@ label = "Cab"
 function = { value = "Seats for five, four doors. The driver sits on the left. The crew put on their breathing sets on the way: belts stay on while it drives." }
 material = "Steel, glass"
 mass = { value = "1900 kg", range = 300, evidence = "With seats and what the driver works." }
+density = { value = "620 kg/m3", class = "computed", evidence = "1,900 kg over the 3.06 m³ its shapes hold: the roof and the seats are drawn solid." }
 removable = false
 daily-check = "Windows and mirrors clean, belts, horn, radio."
 
@@ -90,6 +91,7 @@ label = "Body"
 function = { value = "Lockers with three shutters on each side for hoses, breathing sets and tools; the tank and the pump stand inside it. Shut before it drives off." }
 material = "Aluminium"
 mass = { value = "2500 kg", range = 400, evidence = "With shutters, shelves and the steps." }
+density = { value = "840 kg/m3", class = "computed", evidence = "2,500 kg over the 2.98 m³ its shapes hold: the box on the roof is drawn solid." }
 removable = false
 daily-check = "Shutters shut and locked, equipment fast."
 
@@ -100,6 +102,7 @@ label = "Water tank"
 function = { value = "The first water, on the vehicle from the start. Walls inside keep it from rushing about. Full, it weighs three tonnes: the engine leans more in a bend and stops later than an empty one." }
 material = "Plastic"
 mass = { value = "250 kg", range = 50, evidence = "Empty." }
+density = { value = "83 kg/m3", class = "computed", evidence = "250 kg over the 3.0 m³ it holds: an empty tank of plastic, drawn solid." }
 removable = false
 daily-check = "Full."
 
@@ -110,6 +113,7 @@ label = "Pump"
 function = { value = "Driven by the engine while the vehicle stands: parking brake on, gearbox in neutral, then the pump. It takes water from the tank or from a hydrant and gives it to the hoses." }
 material = "Bronze and aluminium"
 mass = { value = "350 kg", range = 80, evidence = "With pipes and valves." }
+density = { value = "2930 kg/m3", class = "computed", evidence = "350 kg over the 0.12 m³ its shapes hold, much of it hollow." }
 removable = false
 daily-check = "Dry, drains shut, tried once a week."
 
@@ -120,6 +124,7 @@ label = "Hose reel"
 function = { value = "A stiff hose on a drum, ready at once, for a car or a small fire. Little water at high pressure." }
 material = "Rubber, aluminium"
 mass = { value = "150 kg", range = 40, evidence = "With its hose." }
+density = { value = "770 kg/m3", class = "computed", evidence = "150 kg over the 0.19 m³ its shapes hold: a drum with hose round it, drawn solid." }
 removable = false
 
 [types.rear-hatch]
@@ -129,6 +134,7 @@ label = "Rear hatch"
 function = { value = "Covers the pump. Open, it is a roof over whoever works the pump." }
 material = "Aluminium"
 mass = { value = "60 kg", range = 20, evidence = "With the board for text." }
+density = { value = "860 kg/m3", class = "computed", evidence = "60 kg over the 70 l its shape holds: two sheets with a hollow between, drawn solid." }
 removable = false
 
 [types.roof-ladder]
@@ -138,6 +144,7 @@ label = "Ladders"
 function = { value = "Carried on the roof and taken down by hand, for the first floors of a house. For higher ones a ladder vehicle comes." }
 material = "Aluminium"
 mass = { value = "120 kg", range = 30, evidence = "Two, one in several pieces." }
+density = { value = "2640 kg/m3", class = "computed", evidence = "120 kg over the 45 l its rails and rungs hold: aluminium." }
 removable = false
 
 [types.blue-light-bar]
@@ -147,6 +154,7 @@ label = "Blue light bar"
 function = { value = "Flashes to all sides: gives way to an engine on an emergency run and warns others at the scene. Smaller blue lights sit in front, on the sides and at the back." }
 material = "Plastic"
 mass = { value = "20 kg", range = 5, evidence = "With its feet." }
+density = { value = "310 kg/m3", class = "computed", evidence = "20 kg over the 65 l its lamps hold: hollow, drawn solid." }
 removable = false
 daily-check = "All lights tried."
 
@@ -157,6 +165,7 @@ label = "Frame"
 function = { value = "Two long steel beams that carry cab, engine and body. On its springs it leans outward in a bend; the higher and the fuller, the more." }
 material = "Steel"
 mass = { value = "1300 kg", range = 300, evidence = "With brackets, air and fuel tanks." }
+density = { value = "1400 kg/m3", class = "computed", evidence = "1,300 kg over the 0.93 m³ its shapes hold: open beams and tanks, drawn solid." }
 removable = false
 
 [types.engine]
@@ -166,6 +175,7 @@ label = "Engine and gearbox"
 function = { value = "Diesel under the cab, and a gearbox that changes by itself. It drives the wheels, or the pump, never both. A retarder in the gearbox slows the engine down without the brakes." }
 material = "Cast iron"
 mass = { value = "1900 kg", range = 250, evidence = "With cooler, exhaust cleaning and retarder." }
+density = { value = "3820 kg/m3", class = "computed", evidence = "1,900 kg over the 0.50 m³ its shapes hold. Cooler, exhaust cleaning and retarder are weighed with it and not drawn." }
 removable = false
 daily-check = "Oil, water, leaks, battery on charge."
 
@@ -194,6 +204,7 @@ label = "Wheel"
 function = { value = "Single wheels in front, twin wheels at the back." }
 material = "Rubber and steel"
 mass = { value = "110 kg", range = 15, evidence = "Tyre 65, rim 45." }
+density = { value = "660 kg/m3", class = "computed", evidence = "110 kg over the 170 l that tyre, air and rim fill together." }
 removable = false
 count = "6 count"
 daily-check = "Pressure, cuts, nuts tight."
