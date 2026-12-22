@@ -171,7 +171,9 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   const railTop=h('div','rm-brand-row',home,h('div','rm-place',selector.node,scope.node));
   const viewHelp = h('span', 'rm-view-help');
   const versionText = h('span', 'rm-version');
-  const status = h('div', 'rm-panel-status', viewHelp, h('div', 'rm-status', live, versionText));
+  // the scene or session this page shows as people read it (GET /api/scenes/<id>/text), in a tab of its own
+  const readText = link('Read', api + '/text'); readText.target = '_blank'; readText.rel = 'noopener';
+  const status = h('div', 'rm-panel-status', viewHelp, h('div', 'rm-status', live, versionText, readText));
   const notice = h('div', 'rm-notice'); notice.hidden = true; notice.setAttribute('role', 'status');
   const drawing = h('main', 'rm-drawing', stage, notice);
   drawing.style.isolation='isolate';

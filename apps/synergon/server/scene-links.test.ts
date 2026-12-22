@@ -264,6 +264,41 @@ describe("Versions and the list by author", () => {
   });
 });
 
+describe("Read as text", () => {
+  const markdown = (r: { status: number; headers: Headers; body: unknown }, label: string) => {
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("text/markdown; charset=utf-8"); expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(r.headers.get("access-control-allow-origin")).toBe("*");
+    expect(r.body as string).toStartWith("# " + label + "\n");
+  };
+  const text = async (s: ReturnType<typeof site>, path: string, headers: Record<string, string> = {}) => {
+    const r = await s.api.fetch(new Request("http://localhost" + path, { headers: { ...HEADERS, ...headers } }));
+    const body = await r.text();
+    return { status: r.status, headers: r.headers, body: r.headers.get("content-type")?.startsWith("application/json") ? JSON.parse(body) : body };
+  };
+  test("the scene, a version and a session as people read them; briefing says what a participant is told; any origin may ask", async () => {
+    const s = site(), { scene, editToken } = await s.sent(), read = (await s.call("GET", "/api/scenes/" + scene)).body;
+    await s.put(scene, editToken, { ...read, arranged: { ...read.arranged, label: "Second" } });
+    const session = (await s.call("POST", "/api/scenes/" + scene + "/sessions", { version: 1 })).body.session;
+    markdown(await text(s, "/api/scenes/" + scene + "/text", { origin: "https://leitbild.app" }), "Second");
+    markdown(await text(s, "/api/scenes/" + scene + "/versions/1/text"), "Room of a test");
+    markdown(await text(s, "/api/scenes/" + scene + "/sessions/" + session + "/text"), "Room of a test");
+    const full = await text(s, "/api/scenes/" + scene + "/text?view=full"), briefing = await text(s, "/api/scenes/" + scene + "/text?view=briefing");
+    expect(full.body).toContain("## What is there"); expect(full.body).toBe((await text(s, "/api/scenes/" + scene + "/text")).body);
+    markdown(briefing, "Second"); expect(briefing.body).not.toContain("## What happens"); expect(briefing.body).not.toContain("## What is there");
+  });
+  test("another view is 400; an unknown scene 404 scene_not_found, one not sent 404 not_sent, an unknown version or session 404; another method 405", async () => {
+    const s = site(), { scene } = await s.sent(), unsent = await s.made();
+    const code = async (path: string) => { const r = await text(s, path); return [r.status, r.body.error?.code]; };
+    expect(await code("/api/scenes/" + scene + "/text?view=x")).toEqual([400, "invalid_request"]);
+    expect(await code("/api/scenes/" + crypto.randomUUID() + "/text")).toEqual([404, "scene_not_found"]);
+    expect(await code("/api/scenes/" + unsent.scene + "/text")).toEqual([404, "not_sent"]);
+    expect(await code("/api/scenes/" + scene + "/versions/9/text")).toEqual([404, "version_not_found"]);
+    expect(await code("/api/scenes/" + scene + "/sessions/" + crypto.randomUUID() + "/text")).toEqual([404, "session_not_found"]);
+    expect((await s.call("PUT", "/api/scenes/" + scene + "/text", {})).status).toBe(405);
+  });
+});
+
 describe("The example and the lifecycle", () => {
   test("health names the example, a scene with a token like any other", async () => {
     const s = site(), { examples } = (await s.call("GET", "/api/health")).body;

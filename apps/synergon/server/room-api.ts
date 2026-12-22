@@ -7,6 +7,8 @@ import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { SCENE } from "@shared/components/scene";
+import { sceneText } from "@shared/components";
+import { sceneWords } from "./scene-words.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
@@ -330,6 +332,13 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     if (recorded !== null) publish(store.save(o, next));
     return json({ scene: id, version: next.told.version, changes: (result as { changes: unknown }).changes });
   }
+  /** Read as text: a record as people read it (packages/components, sceneText), with this catalogue's words, worked out each
+   *  time; any origin may ask, as it may Read. */
+  function asText(url: URL, record: Pick<RoomRecord, "arranged" | "told">): Response {
+    const view = url.searchParams.get("view") ?? "full";
+    if (view !== "full" && view !== "briefing") throw invalidRequest("Read as text with ?view=full (the default) or ?view=briefing.");
+    return new Response(sceneText(record, sceneWords(catalog), view), { headers: { "content-type": "text/markdown; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } });
+  }
   /** New scene and List by author. */
   async function scenes(req: Request, url: URL): Promise<Response> {
     if (req.method === "GET") {
@@ -346,11 +355,13 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     return json({ ...made, view: "/?scene=" + made.scene, edit: "/?scene=" + made.scene + "#edit=" + made.editToken }, 201);
   }
   /** Start a session (or start or join a named one), and Read a session. */
-  async function sessions(req: Request, id: string, session: string | undefined): Promise<Response> {
+  async function sessions(req: Request, id: string, session: string | undefined, text: boolean): Promise<Response> {
     if (session !== undefined) {
       if (req.method !== "GET") return method();
       const from = store.fromOf(session);
       if (from?.scene !== id) throw new SceneError(404, "session_not_found", "Scene " + id + " has no session " + session + ": it has lapsed, or it is a session of another scene.", "POST /api/scenes/" + id + "/sessions {} starts a fresh one.");
+      // a session is a scene of its own here: its text is its record's
+      if (text) return asText(new URL(req.url), read(session));
       return json(sessionAnswer(id, session, from));
     }
     if (req.method !== "POST") return method();
@@ -365,9 +376,11 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   }
   async function fetch(req: Request): Promise<Response> {
     const url = new URL(req.url), path = url.pathname.replace(/\/$/, "");
-    const m = /^\/api\/scenes\/([^/]+)(?:\/(command|live|mcp|discover|meta|content|seen|sessions|versions)(?:\/([^/]+))?)?$/.exec(path);
-    // a page of another site may ask whether this one holds a scene (the contract's forwarding)
-    const anyOrigin = !!m && m[2] === undefined && req.method === "GET";
+    const m = /^\/api\/scenes\/([^/]+)(?:\/(command|live|mcp|discover|meta|content|seen|sessions|versions|text)(?:\/([^/]+)(\/text)?)?)?$/.exec(path);
+    // the text of a scene, of a version or of a session
+    const text = !!m && (m[2] === "text" ? m[3] === undefined : m[4] !== undefined);
+    // a page of another site may ask whether this one holds a scene (the contract's forwarding), and read it as text
+    const anyOrigin = !!m && (m[2] === undefined || text) && req.method === "GET";
     try {
       if (!anyOrigin && req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
       if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, examples: store.examples, otherSite: apps.otherSite, store: health() });
@@ -377,14 +390,15 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       if (path === "/api/scenes") return await scenes(req, url);
       if (!m || !isId(m[1])) throw notFound(m?.[1] ?? path.slice(1));
       const [, id, action, sub] = m;
-      if (action === "sessions") return await sessions(req, id, sub);
+      if (action === "sessions") return await sessions(req, id, sub, text);
       if (sub !== undefined && action !== "versions") throw notFound(id);
       if (action === "versions") {
         if (req.method !== "GET") return method();
         if (sub === undefined) return json({ scene: id, versions: store.versions(id) });
         if (!/^\d+$/.test(sub)) throw new SceneError(404, "version_not_found", "Scene " + id + " has no version " + sub + ".");
-        return json(store.version(id, Number(sub)));
+        return text ? asText(url, store.version(id, Number(sub))) : json(store.version(id, Number(sub)));
       }
+      if (action === "text") return req.method === "GET" ? asText(url, read(id)) : method();
       if (action === undefined && req.method === "PUT") return await send(req, id);
       if (action === undefined || action === "live" || action === "discover" || action === "meta" || action === "content") {
         if (req.method !== "GET") return method();
