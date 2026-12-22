@@ -4407,3 +4407,7 @@ threads on one core for minutes, and everything took 40 % longer.
 - **Letters and arrows.** W A S D are the arrows, unless a table gives the letters levers of their own, as the ambulance does: then the arrows are a second stick, on the right.
 - **Short clicks.** A click on a drawn button that is shorter than one picture is no longer lost; keys already had this.
 - **Open:** the drive lab's `lab.state()` reads the old help line (`#help`), which is gone, and its list of keys still has V.
+**2026-12-22, evening** — The page of Norway can stand in another page's frame (`?framed`) and shows the view from the seat of a
+vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units keep to this map's lanes, flying ones go
+60 m over the ground. The planned `frame-ancestors 'none'` needs an exception for this page
+([deployment](50-implementation/deployment.md)). [The framed page](50-implementation/framed-page.md).
