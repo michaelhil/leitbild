@@ -14,6 +14,15 @@ const testFile = async (root: string, name: string, body: string): Promise<Job> 
   return { name, cwd: root, seconds: 1, tests: true, command: [process.execPath, 'test', `./${name}.test.ts`] }
 }
 const quiet = { say: () => undefined }
+/** Gone, or dead and not yet cleared away (`Z`), as Linux keeps a process whose parent ended first. A signal takes a moment to arrive. */
+const hasEnded = async (pid: number): Promise<boolean> => {
+  for (let tries = 0; tries < 100; tries++) {
+    const state = Bun.spawnSync(['ps', '-o', 'stat=', '-p', String(pid)]).stdout.toString().trim()
+    if (state === '' || state.startsWith('Z')) return true
+    await Bun.sleep(20)
+  }
+  return false
+}
 
 test('every job runs once, in a process of its own, and the tests in it are counted', async () => withFolder(async root => {
   const pid = (name: string) => `test('real', async () => { await Bun.write(${JSON.stringify(join(root, `${name}.pid`))}, String(process.pid)); expect(2).toBe(2) }); test.skip('later', () => {})`
@@ -49,7 +58,7 @@ test('what a job started ends with it, whether the job ended by itself or was en
   const starts = (name: string, then: string): Job => script(root, name, `const child = Bun.spawn([process.execPath, '-e', "process.on('SIGTERM', () => {}); await Bun.sleep(60000)"], { stdout: 'ignore', stderr: 'ignore' }); await Bun.write(${JSON.stringify(root)} + '/${name}.pid', String(child.pid)); child.unref(); ${then}`, 9)
   const failing = script(root, 'failing', `while (!await Bun.file(${JSON.stringify(join(root, 'ended.pid'))}).exists()) await Bun.sleep(20); await Bun.sleep(100); process.exit(1)`)
   await runJobs([starts('by-itself', 'process.exit(0)'), starts('ended', 'await Bun.sleep(60000)'), failing], { workers: 3, ...quiet })
-  for (const name of ['by-itself', 'ended']) { const pid = Number(await Bun.file(join(root, `${name}.pid`)).text()); expect(() => process.kill(pid, 0)).toThrow() }
+  for (const name of ['by-itself', 'ended']) { const pid = Number(await Bun.file(join(root, `${name}.pid`)).text()); expect({ name, ended: await hasEnded(pid) }).toEqual({ name, ended: true }) }
 }), 20_000)
 
 test('a line a test prints that looks like the summary is not counted', async () => withFolder(async root => {
