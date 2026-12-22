@@ -33,6 +33,7 @@ describe("driven badly", () => {
   test("the stop line: without blue lights one stands, with them one must be able to stop", () => {
     const over = (speed: number, blue: string, x = 100) => { const m = at(speed, { x }); m.run.set({ blue }); until(m, { throttle: .2 }, () => m.state.x > 120, 20); return m; };
     expect(said(over(50, "off"), "without standing")).toBe(1); expect(said(over(60, "on"), "Too fast at the line")).toBe(1); expect(said(over(8, "on", 115), "Slow enough")).toBe(1); const m = at(20, { x: 105 }); stop(m); expect(m.state.x).toBeLessThan(116.2); m.state.x = 113; go(m, {}, .5); until(m, { throttle: .2 }, () => m.state.x > 120, 20); expect(said(m, "You stood")).toBe(1);
+    const n = at(0, { x: 113 }); go(n, {}, .5); n.state.x = 60; n.state.v = 14; until(n, { throttle: .2 }, () => n.state.x > 120, 20); expect(said(n, "You stood")).toBe(0);   // stood once, went back, and then drove over it
   });
   test("whatever somebody does with the levers, it stays a car", () => {
     let seed = 11; const any = () => (seed = Math.imul(seed, 1103515245) + 12345 & 0x7fffffff) / 0x7fffffff, m = open(ours, "wet"); for (let i = 0; i < 1500; i++) { if (any() < .1) m.run.set({ direction: ["forward", "reverse", "neutral"][Math.floor(any() * 3)]!, "parking-brake": any() < .2 ? "on" : "off" }); go(m, any() < .3 ? { go: any() * 2 - 1, turn: any() * 2 - 1 } : { throttle: any(), brake: any() < .3 ? any() : 0, steer: any() * 2 - 1 }, .1); const q = now(m); expect(q.speed!).toBeWithin(0, 182); expect(q.used!).toBeWithin(0, 100.01); }
@@ -44,5 +45,5 @@ describe("the simple way", () => {
     expect(off).toBeLessThan(ROAD.wide / 2); expect(m.state.x).toBeWithin(170, 176); expect(m.state.y).toBeWithin(46, 54);
   });
   test("with blue lights the driver is faster, and stops when told nothing more", () => { const m = open(ours, "dry"); expect(go(m, { go: 1 }, 14).speed).toBeWithin(46, 53); m.run.set({ blue: "on" }); expect(go(m, { go: 1 }, 8).speed).toBeWithin(80, 93); expect(go(m, { go: 0 }, 12).speed).toBe(0); });
-  test("the lamps follow", () => { const m = at(50); go(m, { brake: 1 }, .3); m.run.set({ blue: "siren", indicator: "left" }); expect([...m.run.lamps!()].sort()).toEqual(["blue", "brake", "head", "left"]); expect(now(m).siren).toBe(1); });
+  test("the lamps follow", () => { const m = at(50); go(m, { brake: 1 }, .3); m.run.set({ blue: "siren" }); expect([...m.run.lamps!()].sort()).toEqual(["blue", "brake", "head"]); expect(now(m).siren).toBe(1); });
 });

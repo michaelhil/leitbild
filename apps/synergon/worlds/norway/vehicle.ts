@@ -23,7 +23,7 @@ export class Vehicle {
   /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** m from its middle line to the middle of a wheel. */ readonly half: number; /** The driver's eye in its own frame. */ readonly eye: C3;
   private readonly joints: Joint[]; private readonly nodes = new Map<string, THREE.Object3D[]>(); private readonly rest = new Map<string, Trs>();
   private readonly wheels: { j: Joint; r: number; turned: number }[] = []; /** An aircraft's rotors and propellers. */ private readonly rotors: Joint[] = []; private spun = 0; private readonly steer?: Joint; private readonly steered: Joint[] = [];
-  private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /** Whether it has blue lights to switch on. */ get blue() { return this.lamps.has("blue"); }
   constructor(r: Release, m: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D) {
     this.root.add(light ? near(model, light) : model); this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
@@ -52,8 +52,10 @@ export class Vehicle {
     this.burns += dt; this.spun = (this.spun + spin * dt) % (2 * Math.PI); for (const j of this.rotors) values[j.id] = this.spun;
     if (this.steer && this.steered.length) values[this.steer.id] = this.steerFor(wheel);
     const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } }
-    for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && (lamp !== "blue" || shines(p.id, lamp, this.burns, this.calm)) ? p.on : p.off;
+    for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off;
   }
+  /** Out of the scene, and out of the graphics card's memory. */
+  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as THREE.Material[]) m.dispose(); } }); for (const { off, on } of [...this.lamps.values()].flat()) { off.dispose(); on.dispose(); } }
   /** The steering's value that turns the steered wheels, on the mean, by `angle`: their table read backwards. */
   private steerFor(angle: number) {
     const s = this.steer!, mean = (v: number) => this.steered.reduce((a, j) => a + followed(j.follows!.points, v), 0) / this.steered.length; let lo = s.lower, hi = s.upper;
