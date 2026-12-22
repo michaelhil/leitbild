@@ -4372,3 +4372,11 @@ version taking turns, first picture / everything stands: Oslo 6.60 to 5.47 / 13.
 2.65 / 6.19 to 3.81 s, Hjerkinn 2.71 to 2.10 / 5.15 to 3.33 s. Pictures of Oslo and Lom before and after differ in 0 and 3 dots of a million. Not yet
 measured on the Mac, whose 8 cores take the more careful rule. `time.ts` on Windows now keeps to one thread of each core: Windows had put two busy
 threads on one core for minutes, and everything took 40 % longer.
+## 2026-12-22 · The whole check at most once per release; GitHub's check gets 40 minutes
+
+- **The rule.** From 11 to 22 December at least 91 whole checks of the two programs took 41 hours, and 35 of them failed or were
+  stopped. A commit now goes to main on its short check, the whole check runs at most once per release, and only four things stop a
+  release. The rules are in the repository's root `AGENTS.md`, "Checking and releasing"; [checks](40-method/checks.md) and
+  [deployment](50-implementation/deployment.md) follow them. The deploy still asks for the receipt of a whole check.
+- **GitHub.** The quick checks may take 40 minutes instead of 20 (four of the last six finished runs on main were cut off), and a push
+  that changes only this wiki starts none.

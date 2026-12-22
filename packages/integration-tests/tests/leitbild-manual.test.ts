@@ -48,12 +48,16 @@ let worldBase = '', hostBase = ''
 
 beforeAll(async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-manual-'))
-  const originalHome = process.env.LEITBILD_HOME, originalProvider = process.env.PROVIDER
+  const originalHome = process.env.LEITBILD_HOME, originalProvider = process.env.PROVIDER, originalWiki = process.env.LEITBILD_KNOWLEDGE_SNAPSHOT
   process.env.LEITBILD_HOME = join(dataDir, 'agents')
   process.env.PROVIDER = 'ollama'
+  // A wiki of one page: the published wiki is private, and GitHub's runner does not have it.
+  process.env.LEITBILD_KNOWLEDGE_SNAPSHOT = join(dataDir, 'knowledge.json')
+  await Bun.write(process.env.LEITBILD_KNOWLEDGE_SNAPSHOT, JSON.stringify({ revision: 'a'.repeat(40), documents: [{ path: 'index.md', content: '# A scene\n\nWhat stands where, and what is said about it.' }] }))
   cleanup.push(async () => {
     if (originalHome === undefined) delete process.env.LEITBILD_HOME; else process.env.LEITBILD_HOME = originalHome
     if (originalProvider === undefined) delete process.env.PROVIDER; else process.env.PROVIDER = originalProvider
+    if (originalWiki === undefined) delete process.env.LEITBILD_KNOWLEDGE_SNAPSHOT; else process.env.LEITBILD_KNOWLEDGE_SNAPSHOT = originalWiki
     await rm(dataDir, { recursive: true, force: true })
   })
 
