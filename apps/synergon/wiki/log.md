@@ -4406,3 +4406,6 @@ threads on one core for minutes, and everything took 40 % longer.
 vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units keep to this map's lanes, flying ones go
 60 m over the ground. The planned `frame-ancestors 'none'` needs an exception for this page
 ([deployment](50-implementation/deployment.md)). [The framed page](50-implementation/framed-page.md).
+**2026-12-23** — [A patrol car](71-patrol-car/overview.md), the Grovberg VIK-260: its page has a practice road with a stop line and bends, dry
+or wet, and its blue lights flash. The component page lights whatever lamps a run says are on. On the Norway page a visitor chooses what
+to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what has them.
