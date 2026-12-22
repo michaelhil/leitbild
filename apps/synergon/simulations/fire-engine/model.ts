@@ -81,17 +81,19 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
   const p = plan(v), now = () => Math.round(s.steps * STEP * 100) / 100, set = (change: Settings) => { s.set = { ...s.set, ...change }; }, is = (id: string, option: string) => s.set[id] === option, pumps = () => !is("pump", "off");
   const happened = (text: string, grave?: 1 | 2) => { s.notes.push({ t: now(), text, ...(grave ? { grave } : {}), over: now() }); };
   /** Said of a trouble: told when it comes, over when it is gone, and the same one still when it is back before anybody can have thought it gone. */
-  const tell = (id: string, so: boolean, text: string, grave: 1 | 2 = 1) => { const n = s.notes[s.told[id] ?? -1], t = now(); if (!so) { if (n && n.over === undefined) n.over = t; } else if (n && (n.over === undefined || t - n.over < STANDS)) delete n.over; else { s.told[id] = s.notes.length; s.notes.push({ t, text, grave }); } };
+  const tell = (id: string, so: boolean, text: string, grave: 1 | 2 = 1) => { const n = s.notes[s.told[id] ?? -1], t = now(); if (!so) { if (n && n.over === undefined) n.over = t; } else if (n?.text === text && (n.over === undefined || t - n.over < STANDS)) delete n.over; else { if (n) n.over ??= t; s.told[id] = s.notes.length; s.notes.push({ t, text, grave }); } };
   /** A point beside it on the ground. */ const out = (x: number, y: number): [number, number] => { const c = Math.cos(s.yaw), q = Math.sin(s.yaw); return [s.x + x * c - y * q, s.y + x * q + y * c]; };
   /** A litre weighs a kilogram. The crew are reckoned in it, also while they are out. */ const crew = v.crew * v.person, weight = () => v.mass + s.water + crew;
   const grip = v[s.road], /** From its side to the nearest hydrant, m. */ near = () => Math.min(...HYDRANTS.map((h) => { const [x, y] = out((p.bumper + p.end) / 2, 0); return Math.hypot(h.x - x, h.y - y); })) - v.length / 2;
+
+  /** The siren has done its work where it stops. */ const parks = () => set({ "parking-brake": "on", ...(is("blue", "siren") ? { blue: "on" } : {}) });
 
   /** The simple way: two levers say where to, and a careful driver has wheel, pedals and direction until somebody else takes one of them. He slows down for a bend, brakes as gently as the road asks, and stops when he is told nothing more. */
   function driver(h: Levers) {
     const hands = s.hands; if (Math.max(Math.abs(h.steer), h.throttle) > .1) s.driver = false; else if (Math.max(Math.abs(h.go), Math.abs(h.turn)) > .1) s.driver = true;
     if (!s.driver) { hands.steer = h.steer; hands.throttle = h.throttle; hands.brake = h.brake; return; }
     const goes = Math.abs(h.go) > .1 && h.brake < .1, rolls = Math.abs(s.v) > .05, pulls = goes && !(rolls && s.v * h.go < 0) && !cannot("parking-brake", "off"), bent = Math.max(Math.abs(s.steer), Math.abs(h.turn) * .1), side = Math.min(v.bends, grip * G * .5), pace = Math.min(h.go < 0 ? v.paceBack : !is("blue", "off") ? v.paceBlue : v.pace, Math.sqrt(side / Math.max(1e-3, Math.tan(bent) / v.base))) * Math.abs(h.go);
-    const to = pulls ? h.go > 0 ? "forward" : "reverse" : rolls ? s.set.direction! : "neutral"; if (s.set.direction !== to || pulls && is("parking-brake", "on")) set({ direction: to, ...(pulls ? { "parking-brake": "off" } : {}) }); tell("held", goes && !pulls && !rolls, `It stays where it is: ${cannot("parking-brake", "off")}.`);
+    const to = pulls ? h.go > 0 ? "forward" : "reverse" : rolls ? s.set.direction! : "neutral"; if (s.set.direction !== to || pulls && is("parking-brake", "on")) set({ direction: to, ...(pulls ? { "parking-brake": "off" } : {}) }); if (!goes && !rolls && is("parking-brake", "off")) parks(); tell("held", goes && !pulls && !rolls && !s.over, `It stays where it is: ${cannot("parking-brake", "off")}.`);
     // the wheel turned as far as the speed allows, so that a held key is a bend and not a fall
     const most = Math.atan(v.base * Math.min(p.bend, side / Math.max(.01, s.v * s.v))), want = { steer: h.turn * Math.min(1, most / Math.atan(v.base * p.bend)), throttle: pulls ? clamp((pace - Math.abs(s.v)) * .8, 0, Math.min(.8, .8 * grip * s.onRear / v.pull)) : 0, brake: Math.max(h.brake, (goes ? pulls ? clamp((Math.abs(s.v) - pace - .3) * .3, 0, .5) : .5 : rolls ? .3 : 0) * grip / v.dry) };
     for (const k of ["steer", "throttle", "brake"] as const) { const from = hands[k], aim = want[k]; hands[k] = towards(from, aim, STEP / (Math.abs(aim) < Math.abs(from) ? HAND.fall : HAND.rise)); }
@@ -133,7 +135,7 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
   function works() {
     if (s.laying > 0 && (s.laying = Math.max(0, s.laying - STEP)) === 0) happened("Water from the hydrant."); const asks = is("pump", "one") ? v.nozzle : is("pump", "two") ? 2 * v.nozzle : 0, flows = is("supply", "hydrant") && !s.laying ? v.hydrant : 0;
     s.gives = s.water > 0 ? asks : Math.min(asks, flows); s.fills = s.water < v.water ? flows : Math.min(flows, s.gives); s.water = clamp(s.water + (s.fills - s.gives) / 60 * STEP, 0, v.water); s.hatch = towards(s.hatch, pumps() ? 1 : 0, STEP / 3);
-    const uses = s.gives - s.fills, left = Math.round(s.water / uses); tell("dry", s.gives < asks, "The tank is empty and the nozzle runs dry. Get everybody out.", 2); tell("low", uses > 0 && s.water > 0 && s.water < v.lowAt * v.water, `A quarter of the water is left, ${left} ${left === 1 ? "minute" : "minutes"} at this flow. No hydrant yet? Get people out.`, 2);
+    const uses = s.gives - s.fills; tell("dry", s.gives < asks, "The tank is empty and the nozzle runs dry. Get everybody out.", 2); tell("low", uses > 0 && s.water > 0 && s.water < v.lowAt * v.water, "Less than a quarter of the water is left. No hydrant yet? Get people out.", 2);
   }
 
   /** On its side: nothing of it works any more, and it comes to lie. */
@@ -146,30 +148,31 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
   let deep = meets();
   /** On by a step. Nothing solid gives way: what would take it deeper in than it stood is undone, so the way out is always open. */
   function tick() {
-    s.steps++; driver(held(s.levers)); if (s.over) { fall(); return; }
-    const { x, y, yaw } = s, before = s.v; drive(); const bend = goOn(), met = meets(); if (met.some((d, i) => d > deep[i]! + 1e-9)) { Object.assign(s, { x, y, yaw, v: 0, slip: 0 }); if (!s.touching) { s.touching = true; if (Math.abs(before) > .1) s.touches++; } tell("touch", true, "It touches something. Drive away from it.", 2); } else { deep = met; if (s.touching && s.steps % 4 === 0 && !meets(AIR).some((d) => d > 0)) { s.touching = false; tell("touch", false, ""); } }
+    s.steps++; driver(held(s.levers)); const { x, y, yaw } = s; if (s.over) { fall(); if (meets().some((d, i) => d > deep[i]! + 1e-9)) Object.assign(s, { x, y, v: 0 }); return; }
+    const before = s.v; drive(); const bend = goOn(), met = meets(); if (met.some((d, i) => d > deep[i]! + 1e-9)) { Object.assign(s, { x, y, yaw, v: 0, slip: 0 }); if (!s.touching) { s.touching = true; if (Math.abs(before) > .1) s.touches++; } tell("touch", true, "It touches something. Drive away from it.", 2); } else { deep = met; if (s.touching && s.steps % 4 === 0 && !meets(AIR).some((d) => d > 0)) { s.touching = false; tell("touch", false, ""); } }
     stand(bend); if (!s.over) works();
   }
   /** Why not. The order of work at a scene is in here: stand, pump on, crew out, water; and the other way round before it drives. */
   function cannot(setting: string, option: string): string | undefined {
-    if (setting === "blue") return undefined; if (s.over) return "it has fallen over"; const stands = Math.abs(s.v) < .1 && is("parking-brake", "on"), out = is("crew", "out");
+    if (setting === "blue") return undefined; if (s.over) return "it has fallen over"; const first = is("parking-brake", "off") ? "put the parking brake on" : Math.abs(s.v) >= .1 ? "wait until it stands" : undefined, out = is("crew", "out");
     if (setting === "direction" && option !== "neutral" || setting === "parking-brake" && option === "off") return pumps() ? "stop the pump first" : is("supply", "hydrant") ? "take in the hydrant's hose first" : out ? "the crew are not on board" : undefined;
-    if (setting === "crew") return !stands ? "put the parking brake on" : option === "aboard" && (is("pump", "one") || is("pump", "two")) ? "shut the nozzles first" : undefined;
-    if (setting === "pump" && option !== "off") return !stands ? "put the parking brake on" : !is("direction", "neutral") ? "put it in neutral" : option !== "on" && !out ? "the crew are still on board" : undefined;
-    if (setting === "supply" && option === "hydrant") return !stands ? "put the parking brake on" : !out ? "the crew are still on board" : near() > v.reach ? `none within ${v.reach.toFixed(0)} m` : undefined; return undefined;
+    if (setting === "crew") return first ?? (option === "out" ? undefined : is("pump", "one") || is("pump", "two") ? "shut the nozzles first" : is("supply", "hydrant") ? "take in the hydrant's hose first" : undefined);
+    if (setting === "pump" && option !== "off") return first ? first : !is("direction", "neutral") ? "put it in neutral" : option !== "on" && !out ? "the crew are still on board" : undefined;
+    if (setting === "supply" && option === "hydrant") return first ? first : !out ? "the crew are still on board" : near() > v.reach ? `none within ${v.reach.toFixed(0)} m` : undefined; return undefined;
   }
   const label = (id: string) => simulation.settings.find((x) => x.id === id)!.label;
   return {
     get time() { return now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot,
     set(change) { for (const [id, to] of Object.entries(change)) { if (s.set[id] === to) continue; const why = cannot(id, to); if (why) { const text = `${label(id)}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; }
-      // from the pump the engine goes nowhere: the hand that starts it has put it in neutral; the siren has done its work where it stops
-      set({ [id]: to }); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "parking-brake") { happened(`The parking brake is ${to}.`); if (to === "on" && is("blue", "siren")) set({ blue: "on" }); }
+      // from the pump the engine goes nowhere: the hand that starts it has put it in neutral
+      set({ [id]: to }); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "parking-brake") { happened(`The parking brake is ${to}.`); if (to === "on") parks(); }
+      if (id === "pump" && to === "on" && is("crew", "aboard")) happened("The pump runs. Send the crew out before you open a nozzle.");
       if (id === "supply") { s.laying = to === "hydrant" ? v.lays : 0; if (to === "hydrant") happened(`The hose from the hydrant is being laid: ${Math.round(v.lays / 60)} minutes.`); } } },
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) tick(); if (!Number.isFinite(s.x + s.v + s.z + s.lean + s.onRear + s.water)) throw new Error("the simulation lost its numbers"); },
     read() {
-      const h = held(s.levers), bend = Math.tan(s.steer) / v.base, uses = s.gives - s.fills, stops = Math.min(grip * G, v.brake * p.full / weight()), fast = Math.abs(s.v);
-      return { speed: Math.abs(s.v) * KMH, stops: fast * v.builds / 2 + fast * fast / 2 / stops, water: s.water, minutes: uses > 0 ? Math.min(99, s.water / uses) : 99, gives: s.gives, fills: s.fills, gross: weight() / 1000, lean: Math.abs(s.roll + s.sways) * DEG, danger: s.danger, touches: s.touches, gear: WAY[s.set.direction!]!,
+      const h = held(s.levers), bend = Math.tan(s.steer) / v.base, uses = s.gives - s.fills, stops = Math.min(grip * G, v.brake * p.full / weight() + v.eases) + v.rolling * G, fast = Math.abs(s.v);
+      return { speed: Math.abs(s.v) * KMH, stops: fast * v.builds / 2 + fast * fast / 2 / stops, water: s.water, minutes: s.water <= 0 ? 0 : uses > 0 ? Math.min(99, s.water / uses) : 99, gives: s.gives, fills: s.fills, gross: weight() / 1000, lean: Math.abs(s.roll + s.sways) * DEG, danger: s.danger, touches: s.touches, gear: WAY[s.set.direction!]!,
         steered: Math.atan(v.base * bend / (1 - bend * v.track / 2)) * DEG, leaned: clamp(s.sways * DEG, -12, 12), hatch: s.hatch * 90, "wheel-left": s.turned[0], "wheel-right": s.turned[1], steer: s.hands.steer, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, /* in four strokes each cylinder fires once in two turns */ beat: s.engine / 60 * v.cylinders / 2, effort: s.effort, slip: Math.abs(s.slip) };
     },
     lamps() { const parked = is("parking-brake", "on"), stands = Math.abs(s.v) < .05; return [...(parked && stands ? [] : ["head"]), ...(s.brakes > .05 && !(parked && stands) ? ["brake"] : []), ...(is("direction", "reverse") ? ["reverse"] : []), ...(is("blue", "off") ? [] : ["blue"])]; },
@@ -213,7 +216,7 @@ export const simulation: Simulation = {
     moves("touches", "Touched something", "count", 0, 20), moves("gear", "Direction, below nought in reverse", "1", -1, 1), moves("steered", "Left front wheel", "deg", -38, 48, "J_steer_front_left"), moves("leaned", "Lean on the springs", "deg", -12, 12, "J_lean"), moves("hatch", "Rear hatch", "deg", 0, 90, "J_rear_hatch"), moves("wheel-left", "Left wheels", "turn", -.5, .5, "J_wheel_left"), moves("wheel-right", "Right wheels", "turn", -.5, .5, "J_wheel_right"),
     moves("beat", "Cylinders that fire in a second", "Hz", 0, 120), moves("effort", "How hard the engine works, of what it can", "1", 0, 1), moves("slip", "Tyres run on the ground", "m/s", 0, 5), ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],
-  starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })), speeds: [1, 10],
+  starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })), speeds: [1],
   sounds: { beat: "beat", effort: "effort", slips: "slip", knock: "touches", horn: "horn", back: "gear" },
   dash: { on: "S_main_screen", reads: ["water", "minutes"], back: "gear" },
   begin: (values, start) => open(values, start).run,

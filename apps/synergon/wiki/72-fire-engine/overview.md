@@ -40,7 +40,7 @@ A step that would be wrong is refused, and the page says why.
 4. Open one nozzle, or two. The page tells how many minutes are left; at a quarter it says to get people out if there is no hydrant yet.
 5. Hydrant: within 50 m, three minutes until the hose is laid, then 1,200 l a minute.
 
-Away again in the other order: nozzles shut, crew in, hose taken in, pump off.
+Away again in the other order: nozzles shut, hose taken in, crew in, pump off. In the simple way the parking brake goes on by itself where you stop.
 
 ## How far it can be believed
 
