@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
-import { panels, skin } from "./lib/cab-skin.ts";
+import { panels, skin } from "../../tipper-truck/src/lib/cab-skin.ts";
 import { block, blocks, pair, sixes } from "./lib/plain.ts";
 
 const one = (left: boolean, k: Ctx["kit"], ...m: Mesh[]) => left ? m : m.map((x) => k.mirrorY(x));

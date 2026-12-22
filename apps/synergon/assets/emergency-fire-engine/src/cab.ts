@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
 import type { Corner } from "../../../generator/skin.ts";
 import { badge, faced } from "../../wheel-loader/src/lib/badge.ts";
-import { frame, panels, plate, roof, skin } from "./lib/cab-skin.ts";
+import { frame, panels, plate, roof, skin } from "../../tipper-truck/src/lib/cab-skin.ts";
 import { inside } from "./lib/cab-inside.ts";
 import { arc, bars, blocks, pair, wide } from "./lib/plain.ts";
 
