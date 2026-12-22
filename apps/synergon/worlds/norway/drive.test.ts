@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { Drive, endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
@@ -52,4 +52,15 @@ test("a vehicle stands on its four wheels: level, nose up, leaning, and with one
 });
 test("the picture from the seat leans with the cab: fully looking ahead, not at all looking out to the side", () => {
   const a = .1, top: [number, number, number] = [0, Math.cos(a), Math.sin(a)]; expect(leanOf([0, 0, 0], [30, 0, 0], top)).toBeCloseTo(a, 9); expect(leanOf([0, 0, 0], [-30, 0, 0], top)).toBeCloseTo(-a, 9); expect(leanOf([0, 0, 0], [0, -30 * Math.sin(a), 30 * Math.cos(a)], top)).toBeCloseTo(0, 9);
+});
+test("nothing of the car is asked for before a go by car: then the vehicle, once, and from then on the roads of every square that comes", async () => {
+  const asked: string[] = [], was = globalThis.fetch; globalThis.fetch = (async (u: RequestInfo | URL) => { asked.push(String(u)); return u === "/api/catalog" ? Response.json({ releases: [] }) : new Response(null, { status: 404 }); }) as typeof fetch;
+  try {
+    const d = new Drive(), country: { onSquare?: (i: number, j: number, ways: readonly Way[]) => void; state: { squares: string[] } } = { state: { squares: [] } }, world = { files: { facts: "facts" }, country } as never;
+    expect(asked).toEqual([]); expect(country.onSquare).toBeUndefined();   // a Drive made with the page: no request, no hook
+    d.going(); d.going(); expect(asked).toEqual(["/api/catalog"]);
+    d.see(world); const hook = country.onSquare; expect(hook).toBeDefined(); d.see(world); expect(country.onSquare).toBe(hook!);
+    hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); await Bun.sleep(10); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
+    await expect(d.begin(world, { east: 3500, north: 7500, turn: 0 })).rejects.toThrow("The library offers no vehicle for the road.");
+  } finally { globalThis.fetch = was; }
 });

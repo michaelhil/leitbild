@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { adopt, change, defaults, settings, SETTINGS } from "./settings.ts";
 
 /** The constants the settings replaced, as they stood at ba2bd201 (where, and the value), typed again by hand from that commit (a reviewer checked all
- *  28 against it). So this guards against a later change of a default, not against a wrong copy of the old code. */
+ *  28 against it; one has changed since, in AFTER). So this guards against a later change of a default, not against a wrong copy of the old code. */
 const BEFORE: Record<string, [where: string, value: number | boolean]> = {
-  builders: ["world.ts crew: Math.min(2, cores - 2)", 2], heightLevel: ["page.ts level: 15", 15], heightTiles: ["builder.ts new Heights(…, 16)", 16],
+  builders: ["world.ts crew: Math.min(2, cores - 2)", 2], heightLevel: ["page.ts level: 15", 15],
   reach: ["country.ts REACH", 1000], slack: ["country.ts SLACK", 100], ahead: ["country.ts AHEAD", 5],
   fullAsk: ["view.ts FULL[0]", 110], fullDrop: ["view.ts FULL[1]", 135], gardenAsk: ["view.ts GARDEN[0]", 330], gardenDrop: ["view.ts GARDEN[1]", 370], fade: ["view.ts LAST", 600],
   far: ["world.ts camera far", 12000], fog: ["world.ts FogExp2 density", .00044], exposure: ["world.ts toneMappingExposure", .64], sun: ["world.ts DirectionalLight", 5], skyLight: ["world.ts HemisphereLight", 1.3], skyShine: ["world.ts environmentIntensity", .22], shadowMap: ["world.ts SHADOWS", 4096], antialias: ["world.ts antialias", true],
@@ -14,6 +14,7 @@ const BEFORE: Record<string, [where: string, value: number | boolean]> = {
 /** Settings that came after, each with why and its default. */
 const AFTER: Record<string, [why: string, value: number | boolean]> = {
   firstReach: ["start-up try A, 21 December 2026: the first picture waits only for what is in view this near (before: the whole reach)", 500],
+  heightTiles: ["quick win Q7, 21 December 2026: a builder keeps about two squares' tiles, so that a neighbour fetches and decodes fewer again (before: 16, builder.ts new Heights(…, 16))", 48],
 };
 
 test("every default is the constant it replaced or the value it came with, and every setting is one of them", () => {

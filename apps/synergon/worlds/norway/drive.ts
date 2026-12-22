@@ -64,18 +64,23 @@ export class Drive implements Going {
   private said: Input[] = []; private levers: HandsOut["levers"]; private look: [number, number] = [0, -.06]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
   /** The vehicle drawn (./vehicle.ts), once the library has given it; where it was a step ago; the view from behind. */
   private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private behind = false; private vDown = false; private wheel = 0;
-  /** Joined to a world as soon as it is made, before any square comes. */
-  see(world: World) { this.coming = vehicle().then((v) => { if (v) { v.root.visible = false; world.scene.add(v.root); } return this.car = v; }); this.packs = new Packs(overNet(world.files.facts));
-    // a square that is drawn, and the roads of every square its own roads end in, so that the engine can drive all of them
-    world.country.onSquare = (i, j, ways) => { this.drawn.add(i + "/" + j); for (const [a, b] of endsOf(this.take(i, j, ways), i, j)) void this.roads(a, b).catch(() => { /* asked for again with the next square that needs it */ }); }; }
+  /** Told that a go by car begins, before the world is made where there is none yet: the vehicle is asked for at the pick, once, and comes while
+   *  the world is made. Nobody who walks or flies asks for it. */
+  going() { this.coming ??= vehicle(); }
+  /** Joined to the world at a go by car, before the go waits for any square; from then on it keeps the roads of every square that comes. */
+  see(world: World) { if (this.packs) return; this.packs = new Packs(overNet(world.files.facts)); world.country.onSquare = (i, j, ways) => { void this.stood(i, j, this.take(i, j, ways)); }; }
+  /** A square that is drawn, and the roads of every square its own roads end in, so that the engine can drive all of them. */
+  private stood(i: number, j: number, p: Parcel) { this.drawn.add(i + "/" + j); return Promise.allSettled(endsOf(p, i, j).map(([a, b]) => this.roads(a, b))); }   // one that fails is asked for again with the next square that needs it
   private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); if (this.S) this.parts.push(...partsOf(p)); return p; }
   /** Reads a square's roads, unless they are here or on their way. */
   private roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.roads(i, j).then((r) => { this.take(i, j, r.map((f) => wayOf(f, i, j))); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
   /** Of squares with a road, the nearest first: the first with one the engine drives (a forest track is none). */
   async first(squares: readonly [number, number][]) { for (let k = 0; k < squares.length; k += 8) { const some = squares.slice(k, k + 8); await Promise.all(some.map(([i, j]) => this.roads(i, j))); const q = some.find(([i, j]) => this.parcels.get(i + "/" + j)!.roads.length); if (q) return q; } return undefined; }
   async begin(world: World, at: Spot) {
-    const B0 = now(), mine = ++this.begun, car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road.");
-    await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
+    // the squares that stood before the car was first chosen (the visitor walked or flew here) are read for their roads as a square on its way is
+    const B0 = now(), mine = ++this.begun, before = Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); }));
+    const had = this.car, car = this.car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road."); if (!had) world.compile(car.root);   // its programs made beside the page before it is first drawn
+    await before; await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
     span("drive.wait", B0); const B1 = now(), R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.parts = []; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set([...this.parcels.values()].flatMap((p) => p.nodes))); if (!s) throw new Error(none);
     // what it plays, from its facts: its width keeps its body inside the road
@@ -83,7 +88,7 @@ export class Drive implements Going {
     try { this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [me] }); }
     catch (e) { console.warn(e); throw new Error(none); }
     span("drive.street", B1);
-    this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; car.root.visible = true;
+    this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; world.scene.add(car.root);
   }
   /** Where the car is after a step, and how it stands there: each wheel on the road it is on, at its axle's metres along it and its own side of the
    *  middle, or, off the roads, on the ground. */

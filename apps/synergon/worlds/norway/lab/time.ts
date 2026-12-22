@@ -9,7 +9,7 @@
 // --against <ref>: the same runs of an earlier version too (./version.ts: a worktree of it, with its own lab server), the two taking turns run by
 // run, old first, then new first, so that a Mac that gets busier or quieter meanwhile weighs on both alike; then both tables, and now less before.
 import { spawnSync } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { loadavg } from "node:os"; import { dirname, join, resolve } from "node:path";
-import { flags } from "./flags.ts"; import { GATE, KEPT_HEIGHTS, TIMINGS } from "./paths.ts"; import { serveLab } from "./serve.ts"; import { biggest, middle, type Timing } from "./timing.ts"; import { checkOut, commitOf, fileAt, type Version } from "./version.ts";
+import { flags } from "./flags.ts"; import { GATE, KEPT_HEIGHTS, TIMINGS } from "./paths.ts"; import { serveLab } from "./serve.ts"; import { biggest, middle, type Timing } from "./timing.ts"; import { checkOut, commitOf, fileAt, type Version } from "./version.ts"; import { SETTINGS, type Name } from "../settings.ts";
 
 /** The places of the first start-up measure (work/drive-lab/measure/first-picture.md, 20 December): a city, a town, a village, open country. */
 const PLACES: Record<string, [number, number]> = { Oslo: [261818, 6649428], Lillehammer: [255849, 6784009], Lom: [161735, 6872865], Hjerkinn: [216877, 6910964] };
@@ -20,6 +20,8 @@ if (rest.length) { console.error(`time.ts takes flags only, not "${rest.join(" "
 /** Settings set before the go, as lab.set does (`--set firstReach=1000`, repeatable): an experiment with a setting needs no edit. With --against, on both. */
 const sets = every("--set").map((a) => a.split("=") as [string, string]).map(([k, v]) => ["set", k, v === "true" ? true : v === "false" ? false : Number(v)] as const);
 if (sets.some(([, k, v]) => !k || (typeof v === "number" && !Number.isFinite(v)))) throw new Error("--set is <setting>=<number|true|false>");
+/** A setting marked "rebuild" (the builders, what each keeps) is taken only by a page loaded again after it is set (the builders start when the page opens): after such a set the page is loaded again before the go, on both sides of --against. */
+const rebuild = sets.some(([, k]) => Object.hasOwn(SETTINGS, k) && SETTINGS[k as Name].shows === "rebuild") ? [["rebuild"] as const] : [];
 const name = opt("--place") ?? "Lillehammer", mode = opt("--mode") ?? "drive", runs = Number(opt("--runs") ?? SHORT_RUNS), seconds = Number(opt("--seconds") ?? 10), alone = has("--alone"), kept = opt("--kept") ?? KEPT_HEIGHTS;
 const at = PLACES[name] ?? (/^-?\d+(\.\d+)?,\d+(\.\d+)?$/.test(name) ? name.split(",").map(Number) as [number, number] : undefined);
 if (!at) throw new Error(`--place is ${Object.keys(PLACES).join(", ")} or east,north`); if (!Object.hasOwn(MOVE, mode)) throw new Error("--mode is drive, walk or fly");
@@ -29,7 +31,7 @@ if (runs * (ref ? 2 : 1) > SHORT_RUNS && !alone) throw new Error(`more than ${SH
 // the earlier version: there, and with the commands the runs give (looked at before the gate, so that a wrong ref does not wait for it)
 const commit = ref ? commitOf(ref) : undefined;
 if (commit) {
-  const page = fileAt(commit, "worlds/norway/lab/lab.ts"), lacks = ["timing", "frames", ...(sets.length ? ["set"] : [])].filter((c) => !new RegExp(`^ {2}${c}: \\{`, "m").test(page));
+  const page = fileAt(commit, "worlds/norway/lab/lab.ts"), lacks = ["timing", "frames", ...(sets.length ? ["set"] : []), ...(rebuild.length ? ["rebuild"] : [])].filter((c) => !new RegExp(`^ {2}${c}: \\{`, "m").test(page));
   if (lacks.length) { console.error(`${ref} (${commit.slice(0, 9)}) has no ${lacks.map((c) => "lab." + c).join(" or ")} here: it is older than the commands a timing gives, or older than this program's move to the folder it lies in, so nothing was run. Use a later version.`); process.exit(1); }
 }
 
@@ -62,7 +64,7 @@ try {
   if (commit) { version = checkOut(commit); old = await serveOld(version); }
   await Promise.all([lab.built, old?.built]);   // the car's library, before the first run, so that no run waits for it
   console.error(`time: lab server${old ? "s" : ""} and car ready after ${s()} s`);
-  const batch = JSON.stringify([...sets, ["go", at, mode], ["timing"], ["frames", { seconds, move: MOVE[mode] }], ["errors"]]);
+  const batch = JSON.stringify([...sets, ...rebuild, ["go", at, mode], ["timing"], ["frames", { seconds, move: MOVE[mode] }], ["errors"]]);
   const once = async (side: "now" | "before", url: string) => {
     const r0 = loadNow();   // not spawnSync: the lab server runs in this process and must answer the browser meanwhile
     const r = Bun.spawn(["bun", join(import.meta.dir, "run.ts"), batch, "--url", url, "--heights", "kept"], { stdin: "ignore", stdout: "pipe", stderr: "inherit" }), text = await new Response(r.stdout).text(), code = await r.exited;

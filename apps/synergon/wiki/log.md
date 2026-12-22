@@ -4263,3 +4263,54 @@ wiki's world/scenes-and-sessions.md; Synergon's side is [scenes and sessions](50
 - **The second whole checks passed** at `bde67f120` (wiki `24d5d90c`): Leitbild's validate, 10506 tests passed, 0 failed, 138 skipped,
   1325 jobs in 15 min 10 s; Synergon's check, 0 failures, 1 warning (13 parameter records read by nothing), 1732.5 s. A local stack and a
   local Synergon server then gave the requests, the page's one session, the edit links and the refusals as the contract says.
+## 2026-12-21 · The drive lab's `time.ts --set` takes the builders too
+
+**23:25** — `time.ts --set builders=4` changed nothing: the builders start when the page opens, so a setting marked "rebuild" set before
+the go came too late (a fault from cec0578ac; of the settings tried so far only `builders` was lost). After such a set the page is now
+loaded again before the go, on both sides of `--against`. Tried at Hjerkinn on foot with `builders=4`: four builders worked (agent work,
+about half an hour).
+
+## 2026-12-21 · Norway builders quick wins Q2, Q6, Q7: each piece in its own region, the distance sheets 4× quicker, more height tiles kept
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 4 hours)
+- **A piece is drawn in its own square's region** (`builder.ts`): before, it took the palette and house region of whichever square its
+  builder had prepared last, so a piece could change colour with the order of work. The new `builder.test.ts` fails on the old code (4 of
+  64 far pieces of a fixture town took another region's colours).
+- **The distance sheets make nothing per cell** (`street.ts` `paint`, `Math.sqrt` instead of `Math.hypot`): 3.8× quicker in Bun, 4× in V8,
+  and identical to the bit on the fixtures, four real squares and 58,895 recorded real calls (13.5 million cells).
+- **Each builder keeps 48 height tiles, not 16** (`settings.ts`, about 32 MB more each): Oslo fetched 61 tiles instead of 77.
+- The sweep's measure on seven squares (heights kept on this Mac) and the pictures did not change.
+
+## 2026-12-21 · Norway page quick wins Q1, Q8, Q9: every program made before the first picture, the sun's shadow only while it changes
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 5 hours)
+- **Every program before the first picture** (`world.ts` `compile`, `view.ts` `warm`): the programs of every kind of material, the sun's
+  shadow's depth programs included, are linked by the graphics card in parallel while the textures are painted, and the stand-in meshes
+  leave the scene then. Oslo by car: the first draw
+  takes 78–83 ms instead of 350–480 ms; on foot at Lillehammer 60 ms instead of 557 ms. No program is made while driving any more (before:
+  five, 10–12 ms of waits).
+- **The sun's shadow only while something in it changes** (`world.ts` `draw`): every second picture while the eye, the sun, the square the
+  shadow covers, a piece or the plants chosen change, at once after a jump or a lost graphics context, and not at all standing still
+  (before: every second picture always, 117–150 redraws in 5 s standing). A newly arrived piece has its shadow within one picture; a settled
+  picture is the same, pixel for pixel, as one drawn after forcing a fresh shadow.
+- **The wood of plants draws from its leaves' matrices** (`plants.ts`): one upload instead of two, about 250 kB less in Oslo each time the
+  plants are chosen again.
+- Pictures against 0081a65cd are identical to the pixel; `check --worlds` passes. Details: `work/drive-lab/perf/qw-shaders.md` (not committed).
+
+## 2026-12-21 · Norway page quick wins Q3, Q4, Q5: no car work on foot, the vehicle from the pick, the edition's files together; the nine timed
+
+**23:25** — (branch `drive-lab`, not released; agent work, about 5 hours)
+- **No car work on foot or in the air** (`drive.ts`, `visit.ts`): the vehicle (4 files, 4.9 MB), the page's own road reads and the
+  `onSquare` hook start at the first go by car; before, every first go did both, whatever the mode. A switch to the car after walking or
+  flying reads the roads of the squares that already stand, then begins: about 0.2 s more at that switch (Hjerkinn 1.30 against 1.08 s).
+- **The vehicle from the pick** (`Way.going`): its catalogue is asked for when a go by car starts, not after the textures. Its model still
+  comes after the world is made, as the page is busy painting until then; its programs are made beside the page as soon as it
+  comes (`world.compile`), so the first picture by car waits for none.
+- **The edition's three files asked for together** (`edition()`). A preload would have to be written by `release.ts`; not done.
+- Every mode by every way in (21 cells: search, small map, deep link, bar buttons, another place, `lab.go`, `lab.mode`) opens, and the car
+  drives in every car cell.
+- **The nine quick wins together**, against 0081a65cd: `check --worlds` passes; four fixed views identical to the pixel, seven views across
+  the modes looked at and the same. `time.ts --against`, 5 runs each, 22:00–23:15: the Mac was busy (texture painting 2.4–4.0 s in most
+  runs, against at most 1.75 s), so only 3 of 20 pairs count. In those: Oslo by car 9.86 → 9.23 s first picture, 22.3 → 20.8 s settled;
+  Hjerkinn by car 3.85 → 3.32 s and 9.79 → 9.25 s. Over all runs the middles of all four places lean the same way (first picture −3 to −21 %,
+  settled −5 to −15 %), but a quiet round is still to be timed. Figures: `work/drive-lab/perf/data/combined/` (not committed).

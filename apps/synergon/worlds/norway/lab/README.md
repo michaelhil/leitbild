@@ -98,7 +98,7 @@ bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north
 
 One command for an experiment: change a line of the page, run it, read the table. It starts a lab server of its own with the heights kept on
 this Mac, opens the place `--runs` times (Lillehammer by car, three times, left out), each in a new headless, muted browser (`run.ts`), and
-runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`. `--set firstReach=1000` (repeatable) sets a setting before the go, as `lab.set` does, so that a setting is tried without an edit; the JSON names the settings set.
+runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`. `--set firstReach=1000` (repeatable) sets a setting before the go, as `lab.set` does, so that a setting is tried without an edit (a setting marked "rebuild", such as `builders`, is followed by `rebuild` before the go, since the builders start when the page opens); the JSON names the settings set.
 It prints one line per run and the middle: first picture, settled, the three biggest parts of the first picture (of: making squares and
 making pieces in builder thread-seconds, the world, the street engine, the first draw, taking squares and pieces), frame time middle and
 95th percentile; above the table the tiles served and fetched and the graphics card. The full figures go to
@@ -225,7 +225,7 @@ after `lab.rebuild()`.
 |---|---|---|---|---|
 | builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
-| heightTiles | 16 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each. |
+| heightTiles | 48 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
 | firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
