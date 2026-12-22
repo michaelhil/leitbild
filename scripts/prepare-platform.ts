@@ -61,10 +61,10 @@ export const withCleanCopy = async <T>(options: CleanInputs, consume: (root: str
 }
 
 /** Builds a clean copy and starts it once. A release (`release`) is prepared only from files that passed the whole check (validate.ts). */
-export const withPreparedPlatform = async <T>(options: CleanInputs & { readonly release: boolean }, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
+export const withPreparedPlatform = async <T>(options: CleanInputs & { readonly release: boolean; readonly forceCheck?: ReadonlyArray<string> }, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
   // Pinned before the receipt is read: the pair that is built is the pair the receipt is for.
   const codeRevision = options.codeRevision ?? await cleanRevision(options.codeRoot), knowledgeRevision = await cleanRevision(options.knowledgeRoot)
-  if (options.release) await requireReceipt(options.codeRoot, codeRevision, knowledgeRevision)
+  if (options.release) await requireReceipt(options.codeRoot, codeRevision, knowledgeRevision, options.forceCheck)
   return await withCleanCopy({ ...options, codeRevision, knowledgeRevision }, async (root, codeRevision, knowledge) => {
     const publication = await publicationIn(root)
     await run(root, 'run', 'build')

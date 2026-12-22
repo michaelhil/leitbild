@@ -50,6 +50,7 @@ interface Options {
   readonly dryRun: boolean
   readonly yes: boolean
   readonly install: boolean
+  readonly forceCheck: ReadonlyArray<string>
 }
 
 interface ArtifactEntry {
@@ -74,19 +75,24 @@ interface DeploymentManifest {
   readonly persistentRootsExcluded: ReadonlyArray<string>
 }
 
-const usage = (): string => `Usage: bun run deploy -- [--dry-run] [--yes] [--install]
+const usage = (): string => `Usage: bun run deploy -- [--dry-run] [--yes] [--install] [--force-check "<test>,<test>"]
 
   --dry-run  Package without contacting production
   --yes      Skip the interactive production confirmation
   --install  Install the service, state directory, environment, and Caddy topology
+  --force-check  Release although the whole check's last run failed: name exactly its failed tests, as the refusal prints them
 `
 
 export const parseDeployArgs = (args: ReadonlyArray<string>): Options => {
   let dryRun = false
   let yes = false
   let install = false
-  for (const arg of args) {
-    if (arg === '--dry-run') dryRun = true
+  let forceCheck: ReadonlyArray<string> = []
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]!
+    if (arg === '--force-check') forceCheck = (args[++index] ?? '').split(',').map(name => name.trim()).filter(Boolean)
+    else if (arg.startsWith('--force-check=')) forceCheck = arg.slice('--force-check='.length).split(',').map(name => name.trim()).filter(Boolean)
+    else if (arg === '--dry-run') dryRun = true
     else if (arg === '--yes') yes = true
     else if (arg === '--install') install = true
     else if (arg === '--help' || arg === '-h') {
@@ -94,7 +100,7 @@ export const parseDeployArgs = (args: ReadonlyArray<string>): Options => {
       process.exit(0)
     } else throw new Error(`Unknown argument: ${arg}\n\n${usage()}`)
   }
-  return { dryRun, yes, install }
+  return { dryRun, yes, install, forceCheck }
 }
 
 const shellQuote = (value: string): string => `'${value.replaceAll("'", `'"'"'`)}'`
@@ -674,7 +680,7 @@ const main = async (): Promise<void> => {
   const branch = (await capture(['git', 'branch', '--show-current'])).trim() || '(detached)'
   const knowledgeRoot = knowledgeRepositoryPath(WORKSPACE_ROOT)
   const artifact = await withPreparedPlatform({
-    codeRoot: WORKSPACE_ROOT, knowledgeRoot, codeRevision: baseCommit, release: true,
+    codeRoot: WORKSPACE_ROOT, knowledgeRoot, codeRevision: baseCommit, release: true, forceCheck: options.forceCheck,
   }, async (root, revision, knowledge) => {
     if (activeRelease !== null) {
       await capture(['git', 'merge-base', '--is-ancestor', activeRelease.knowledgeRevision, knowledge.revision], knowledgeRoot).catch(error => {

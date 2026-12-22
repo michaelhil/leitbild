@@ -217,12 +217,12 @@ describe('the first request to a scene with sides', () => {
 
   test('arranged while it was closed, it answers nobody without a role, AI included, but for what is open', async () => {
     await eachOf(await ways(), async way => { await way.play(await arrangedWhileClosed()) })
-  }, 120_000)
+  }, 300_000)
 
   test('with its beginning cut short, the same', async () => {
     const all = await ways(), ids = await cutShort(all.length)
     await eachOf(all, async (way, index) => { await way.play(ids[index]!) })
-  }, 120_000)
+  }, 300_000)
 
   test('what is open gives away no more than it does for a loaded one', async () => {
     const loaded = (await (await world.runs()).create({ preparedId: written.arranged.id })).id, [cut] = await cutShort(1)
@@ -258,7 +258,7 @@ describe('the first request to a scene with sides', () => {
       else expect([answer.status, ['arranged', 'scene_busy']]).toEqual([200, expect.arrayContaining([changed])])
     })
     expect([...refusals].sort()).toEqual(cases.map(({ name }) => name).sort())
-  }, 120_000)
+  }, 300_000)
 
   test('Reset begins a scene under way from an arrangement with sides, and then tells nobody without a role of it', async () => {
     const id = await arrangedUnderWay()

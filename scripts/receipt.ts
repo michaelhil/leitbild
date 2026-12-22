@@ -28,19 +28,24 @@ export const receiptFile = async (codeRoot: string, code: string, knowledge: str
 export const readReceipt = async (path: string): Promise<Receipt | null> => await Bun.file(path).exists() ? await Bun.file(path).json() as Receipt : null
 
 /** Why these files may not be released, or null. The newest whole run decides. */
-export const receiptRefusal = (receipt: Receipt | null, bun: string = bunHere): string | null => {
+/** `forced`: the failed tests the person releasing names (`--force-check`); a failed run is accepted when they are exactly its failures. */
+export const failedJobs = (run: Run): ReadonlyArray<string> => run.jobs.filter(job => !job.ok).map(job => job.name)
+export const receiptRefusal = (receipt: Receipt | null, bun: string = bunHere, forced: ReadonlyArray<string> = []): string | null => {
   const last = receipt?.runs.at(-1)
   if (last === undefined) return 'the whole check has not run on exactly this code and wiki'
-  if (last.result !== 'passed') return `the whole check last ${last.result === 'failed' ? 'failed' : 'was stopped'} on them (${last.at}): ${last.jobs.filter(job => !job.ok).map(job => job.name).join(', ') || 'no failure'}`
+  const failed = failedJobs(last)
+  const forcedExactly = last.result === 'failed' && failed.length > 0 && failed.length === forced.length && failed.every(name => forced.includes(name))
+  if (last.result !== 'passed' && !forcedExactly) return `the whole check last ${last.result === 'failed' ? 'failed' : 'was stopped'} on them (${last.at}): ${last.jobs.filter(job => !job.ok).map(job => job.name).join(', ') || 'no failure'}`
   if (last.bun !== bun) return `they were checked with Bun ${last.bun}, and this is ${bun}`
   return null
 }
 
 /** Refuses unless exactly these two commits passed the whole check on this Mac. */
-export const requireReceipt = async (codeRoot: string, code: string, knowledge: string): Promise<void> => {
-  const receipt = await readReceipt((await receiptFile(codeRoot, code, knowledge)).path), refusal = receiptRefusal(receipt)
-  if (refusal !== null) throw new Error(`Not released: ${refusal}. Run \`bun run validate\`, then deploy.`)
+export const requireReceipt = async (codeRoot: string, code: string, knowledge: string, forced: ReadonlyArray<string> = []): Promise<void> => {
+  const receipt = await readReceipt((await receiptFile(codeRoot, code, knowledge)).path), refusal = receiptRefusal(receipt, bunHere, forced)
+  if (refusal !== null) throw new Error(`Not released: ${refusal}. Run \`bun run validate\`, then deploy (or name exactly the failed tests with --force-check).`)
   const last = receipt!.runs.at(-1)!
+  if (last.result === 'failed') console.warn(`RELEASED ALTHOUGH THESE FAILED (--force-check, ${last.at}): ${failedJobs(last).join(', ')}. Say why in the log.`)
   console.log(`The whole check passed on exactly these files at ${last.at}: ${last.tests.pass} tests in ${Math.round(last.seconds / 60)} minutes`)
   // Passing after a failure on the same files means a check that does not always say the same: the person who releases sees it.
   const before = receipt!.runs.slice(0, -1).filter(run => run.result === 'failed').flatMap(run => run.jobs.filter(job => !job.ok).map(job => `${job.name} (${run.at})`))
