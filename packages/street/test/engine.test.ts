@@ -50,6 +50,11 @@ test("a scene steps it: what was born, every word answered, facts once, rows for
   expect(S.edited({ id: "v", at: at(100, 1.7, Math.PI), ...AMBULANCE })).toBeUndefined(); const v = S.step([], []).rows.find((r) => r[0] === "v")!; expect(Math.cos(v[1].yaw)).toBeLessThan(-0.9);
 });
 
+test("blue lights go on and off while it drives by itself, and it drives faster with them", () => {
+  const S = begin(), says = (word: string, w: object = {}) => S.step([{ thing: "u", word, with: { ...w } }], []), row = () => go(S, 12).at(-1)!.rows[0]![2]; says("speed", { kmh: "road" }); const calm = row(); expect(calm[1]).toBe(0);
+  expect(says("blue", { on: true }).answers[0]!.refused).toBeUndefined(); const fast = row(); expect(fast[1]).toBe(1); expect(fast[0]!).toBeGreaterThan(calm[0]!); says("blue", { on: false }); expect(row()[1]).toBe(0); expect(says("blue").answers[0]!.refused).toContain("on or off");
+});
+
 test("a road closed and opened by a point on it; a stop and a go; a turn round", () => {
   const S = begin(), says = (word: string, w: object = {}) => S.step([{ thing: "u", word, with: { ...w } }], []);
   says("send", { to: [250, 0] }); const shut = says("close", { at: [0, 3], why: "a tree on the road" }); expect(shut.answers[0]!.refused).toBeUndefined();

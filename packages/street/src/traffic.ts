@@ -146,6 +146,7 @@ export interface Traffic {
   hold(id: string, ahead?: number): string | undefined;
   go(id: string): string | undefined;
   /** A three-point turn on a two-way road: it stops first (never in a junction), waits until nobody is within 15 m, and turns. */ turnRound(id: string): string | undefined;
+  /** Blue lights on or off, while it drives on as it was told. */ blue(id: string, on: boolean): string | undefined;
   /** The speed to keep, km/h, or "road": as the road allows; left out: none. A person's vehicle without a goal drives while it has one
    *  and stands when it is taken away. */ speed(id: string, kmh?: number | "road"): string | undefined;
   /** The next road on that side, at the first junction it can still brake for that has one; left out: taken back. */ turn(id: string, side?: "left" | "right"): string | undefined;
@@ -817,6 +818,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       while (P[c.path[i]!]!.kind === "turn" && i < c.path.length - 1) { i++; s = c.off[i]! + c.half + 1; }
       c.hold = { piece: c.path[i]!, m: s - c.off[i]! }; c.round = true; return undefined;
     },
+    blue(id, on) { const c = need(id); if (typeof c === "string") return c; c.blue = on; return undefined; },
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
       c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (c.set && !sent(c)) c.driven = true;

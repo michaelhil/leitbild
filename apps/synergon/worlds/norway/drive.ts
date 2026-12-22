@@ -4,7 +4,7 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // traffic and shared drives come from the server (coordinator, 18 December).
 import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
-import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
+import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 const BEGIN = 250, FILL_MS = 16;
@@ -67,9 +67,11 @@ const CONTROLS: readonly Control[] = [{ signal: "go", label: "Drive", ends: ["Br
   { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "gas", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] },
   { signal: "stop", label: "Stop", ends: ["Off", "On"], from: 0, by: [[], ["Space", "button1"]], simple: true }, { signal: "round", label: "Turn round", ends: ["Off", "On"], from: 0, by: [[], ["KeyT", "button3"]], simple: true },
   { signal: "speed", label: "Speed it keeps", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Tell it", glyphs: ["slower", "faster"] }, { signal: "road", label: "Next road", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Tell it", glyphs: ["road-left", "road-right"] }];
+/** For a vehicle that has them; the engine drives faster with them, and lets others make way. */
+const BLUE: Control = { signal: "blue", label: "Blue lights", ends: ["Off", "On"], from: 0, by: [[], ["KeyB", "button12"]], simple: true };
 const READINGS: readonly Reading[] = [{ id: "speed", label: "Speed", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "keeps", label: "Keeps", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "way", label: "Next road", unit: "m", from: 0, to: 1000, digits: 0, simple: true }];
 export class Drive implements Going {
-  readonly title = "Drive"; readonly controls = CONTROLS; readonly readings = READINGS; readonly widest = { keeps: ["road limit"], way: ["← 995 m"] };
+  readonly title = "Drive"; get controls() { return this.car?.blue ? [...CONTROLS, BLUE] : CONTROLS; } readonly readings = READINGS; readonly widest = { keeps: ["road limit"], way: ["← 995 m"] };
   readonly road = true; at: Spot = { east: 0, north: 0, turn: 0 };
   /** Every square's roads, once each (a square that comes again is the same), in the order they first came: a drive begun again takes
    *  them all, then those still to come. */
@@ -77,12 +79,14 @@ export class Drive implements Going {
   private S?: Stepper; private hand = new Hand(CAR); private clock = 0; private was?: Pose; private now?: Pose;
   private said: Input[] = []; private levers: HandsOut["levers"]; private look: [number, number] = [0, -.06]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
   /** The vehicle drawn (./vehicle.ts), once the library has given it; where it was a step ago; the view from behind. */
-  private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private behind = false; private wheel = 0;
+  private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** The asset it is, by its name; left out: the usual one. */ private asset?: string; private asks?: string; private blue = { on: false, held: false }; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private behind = false; private wheel = 0;
   eye() { return this.behind ? { label: "Behind", next: "Driver's seat", icon: "view-around" as const } : { label: "Driver's seat", next: "Behind", icon: "view-cab" as const }; }
   view() { this.behind = !this.behind; }
   /** Told that a go by car begins, before the world is made where there is none yet: the vehicle is asked for at the pick, once, and comes while
    *  the world is made. Nobody who walks or flies asks for it. */
-  going() { this.coming ??= vehicle(); }
+  going() { if (this.coming && this.asks === this.asset) return; this.asks = this.asset; this.coming = vehicle(this.asset); }
+  /** What can be driven, and the choice of it for the next go. */
+  readonly models = { all: choices, take: (asset: string) => { this.asset = asset; } };
   /** Joined to the world at a go by car, before the go waits for any square; from then on it keeps the roads of every square that comes. */
   see(world: World) { if (this.packs) return; this.packs = new Packs(overNet(world.files.facts)); world.country.onSquare = (i, j, ways) => { void this.stood(i, j, this.take(i, j, ways)); }; }
   /** A square that is drawn, and the roads of every square its own roads end in, so that the engine can drive all of them. */
@@ -95,9 +99,9 @@ export class Drive implements Going {
   async begin(world: World, at: Spot) {
     // the squares that stood before the car was first chosen (the visitor walked or flew here) are read for their roads as a square on its way is
     const B0 = now(), mine = ++this.begun, before = Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); }));
-    const had = this.car, car = this.car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road."); if (!had) world.compile(car.root);   // its programs made beside the page before it is first drawn
+    const had = this.car, car = this.car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road."); if (had !== car) { had?.root.removeFromParent(); world.compile(car.root); }   // its programs made beside the page before it is first drawn
     await before; await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
-    span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
+    span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.blue = { on: false, held: false }; this.now = undefined; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set(parcels.flatMap((p) => p.nodes))); if (!s) throw new Error(none);
     this.parts = []; for (const { off, part } of nearFirst(parcels, s)) if (off <= BEGIN) addRoads(R, part); else this.parts.push(part);
     // what it plays, from its facts: its width keeps its body inside the road
@@ -131,6 +135,7 @@ export class Drive implements Going {
     // the levers every picture, so that no tap is lost, each named as the key that moves it so; what they say goes to the engine at its next step
     const { steer = 0, gas = 0, brake = 0 } = h.at, go = Math.max(-1, Math.min(1, (h.at.go ?? 0) + gas - brake)), down = new Set(CONTROLS.flatMap(({ signal, by }) => { const v = signal === "go" ? go : h.at[signal] ?? 0, k = v && by[v > 0 ? 1 : 0].find(onKeyboard); return k ? [k] : []; }));
     const set = ahead?.set === undefined ? undefined : ahead.set === Infinity ? "road" as const : Math.round(ahead.set * 3.6 * 1000) / 1000, o = this.hand.step(dt, down, { allowsKmh: (ahead?.allows ?? 0) * 3.6, kmh: now.kmh, set, side: ahead?.choice?.side });
+    const presses = (h.at.blue ?? 0) > .5; if (presses && !this.blue.held) { this.blue.on = !this.blue.on; this.said.push({ thing: ME, word: "blue", with: { on: this.blue.on } }); this.tell(this.blue.on ? "Blue lights on" : "Blue lights off"); } this.blue.held = presses;
     for (const s of o.words) this.said.push({ thing: ME, word: s.word, ...(s.with ? { with: s.with } : {}) }); if (o.levers !== undefined) { this.levers = o.levers && { steer: -steer, go }; this.hands = o.levers !== null; } if (o.hint) this.tell(o.hint.text);
     for (this.clock += dt; this.clock >= TICK; this.clock -= TICK) {
       const inputs = [...this.said, ...(this.levers !== undefined ? [{ thing: ME, levers: this.levers }] : [])]; this.said = []; this.levers = undefined;
