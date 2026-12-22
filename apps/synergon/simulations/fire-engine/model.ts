@@ -172,7 +172,7 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
       return { speed: Math.abs(s.v) * KMH, stops: fast * v.builds / 2 + fast * fast / 2 / stops, water: s.water, minutes: uses > 0 ? Math.min(99, s.water / uses) : 99, gives: s.gives, fills: s.fills, gross: weight() / 1000, lean: Math.abs(s.roll + s.sways) * DEG, danger: s.danger, touches: s.touches, gear: WAY[s.set.direction!]!, siren: is("blue", "siren") ? 1 : 0,
         steered: Math.atan(v.base * bend / (1 - bend * v.track / 2)) * DEG, leaned: clamp(s.sways * DEG, -12, 12), hatch: s.hatch * 90, "wheel-left": s.turned[0], "wheel-right": s.turned[1], steer: s.hands.steer, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, /* in four strokes each cylinder fires once in two turns */ beat: s.engine / 60 * v.cylinders / 2, effort: s.effort, slip: Math.abs(s.slip) };
     },
-    lamps() { const parked = is("parking-brake", "on"), stands = Math.abs(s.v) < .05; return [...(parked ? [] : ["head"]), ...(s.brakes > .05 && !(parked && stands) ? ["brake"] : []), ...(is("direction", "reverse") ? ["reverse"] : []), ...(is("blue", "off") ? [] : ["blue"])]; },
+    lamps() { const parked = is("parking-brake", "on"), stands = Math.abs(s.v) < .05; return [...(parked && stands ? [] : ["head"]), ...(s.brakes > .05 && !(parked && stands) ? ["brake"] : []), ...(is("direction", "reverse") ? ["reverse"] : []), ...(is("blue", "off") ? [] : ["blue"])]; },
     place: (): Place => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: 0, roll: s.roll }), world: () => WORLD,
   };
 }
