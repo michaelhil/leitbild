@@ -203,8 +203,8 @@ export const simulation: Simulation = {
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
     { short: "Blue", ...choice("blue", "Blue lights", ["off", "Off", ["KeyB", "Digit1", "button12"]], ["on", "On", ["KeyB", "Digit1", "button12"]], ["siren", "With siren", ["KeyB", "Digit1", "button12"]]) },
     choice("pump", "Pump", ["off", "Off", ["Digit2", "button13"]], ["on", "Runs", ["Digit2", "button13"]], ["one", "One nozzle", ["Digit2", "button13"]], ["two", "Two nozzles", ["Digit2", "button13"]]),
-    choice("crew", "Crew", ["out", "At work", ["Digit3", "button14"]], ["aboard", "On board", ["Digit3", "button14"]]),
-    { short: "Hydrant", ...choice("supply", "Water from", ["hydrant", "A hydrant", ["Digit4", "button15"]], ["tank", "The tank", ["Digit4", "button15"]]) },
+    choice("crew", "Crew", ["out", "At work", ["Digit3", "button0"]], ["aboard", "On board", ["Digit3", "button0"]]),
+    { short: "Hydrant", ...choice("supply", "Water from", ["hydrant", "A hydrant", ["Digit4"]], ["tank", "The tank", ["Digit4"]]) },
   ],
   readings: [
     sees("speed", "Speed", "km/h", 0, 110, 0, { simple: true }), sees("stops", "Stops in, at best", "m", 0, 100, 0, { short: "Stops in" }), sees("water", "Water in the tank", "l", 0, 3000, 0, { short: "Water", part: "water-tank", simple: true }), sees("minutes", "Water lasts, nozzles open", "min", 0, 30, 1, { short: "Lasts", end: 30, part: "water-tank", simple: true }),
