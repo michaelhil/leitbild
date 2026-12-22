@@ -101,7 +101,9 @@ async function handle(req: Request, ip: string): Promise<Response> {
   if (mode === "local" && !LOCAL_HOSTS.test(req.headers.get("host") ?? "")) return fail(403, "host", "Use the loopback address of the preview.");
   // Caddy terminates TLS, preserves Host and sets the original scheme. The service binds loopback.
   if (req.headers.get("x-forwarded-proto") === "https") url.protocol = "https:";
-  if (req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin request refused.");
+  // a read of the scene API goes on: it lets any origin Read a scene and read it as text (the contract), and refuses the rest
+  if (req.headers.has("origin") && req.headers.get("origin") !== url.origin && (req.method !== "GET" || url.pathname.startsWith("/api/library/")))
+    return fail(403, "origin", "Cross-origin request refused.");
   if (url.pathname.startsWith("/api/library/")) {
     if (!["GET", "HEAD"].includes(req.method)) return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
     const asker = visitorKey(ip, req.headers.get("x-forwarded-for"));

@@ -68,6 +68,13 @@ describe("requests that never reach a command", () => {
     expect(await s.status(fetch(s.base + "/api/health", { headers: { host: "rebound.example:4173" } }))).toEqual([403, "host"]);
     expect(await s.status(s.send(path, good, undefined, { origin: "https://elsewhere.example" }))).toEqual([403, "origin"]);
     expect(await s.status(s.send(path, good, undefined, { origin: s.base }))).toEqual([200, undefined]);
+    // another site's page reads a scene and its text, and nothing else
+    const away = { origin: "https://elsewhere.example" };
+    for (const read of ["/api/scenes/" + scene, "/api/scenes/" + scene + "/text"]) {
+      const r = await fetch(s.base + read, { headers: away });
+      expect([r.status, r.headers.get("access-control-allow-origin")]).toEqual([200, "*"]);
+    }
+    expect(await s.status(fetch(s.base + "/api/scenes/" + scene + "/meta", { headers: away }))).toEqual([403, "origin"]);
     for (const id of ["nothing.here", "constructor", "__proto__"]) expect(await s.status(s.send(path, { id, args: {} }))).toEqual([200, "unknown_command"]);
     await s.stop();
   });

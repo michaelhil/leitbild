@@ -7,7 +7,7 @@
 // say themselves that their views are open (views = "open" in their component.toml): any view of them is taken.
 import { copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { answers as packageAnswers, COMMON, read, type Answers, type Plugin, type Release } from "@shared/components";
+import { answers as packageAnswers, COMMON, read, type Answers, type Library, type Plugin, type Release } from "@shared/components";
 import { whole } from "../shared/scene-rules.ts";
 import { releaseOf, type RoomCatalog, type RoomEditions } from "../shared/room.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
@@ -29,18 +29,23 @@ function frozen({ releases, editions }: Pick<RoomCatalog, "releases" | "editions
   return [...new Set(releases.map((r) => releaseOf(r.id)))].flatMap((id) => { const b = builds(id), r = b === undefined ? undefined : editions.of(b); return r ? [r] : []; });
 }
 
-/** The answers of a catalogue, kept while its releases are the same (a test may install more). */
-const kept = new WeakMap<RoomEditions, { key: string; answers: Answers }>();
-/** What the library answers: every release as this installation has it, and every thing Synergon draws. A library the package
- *  finds an error in (a release it does not read, a word two say) is no library to check scenes with: it throws, so that no
- *  scene loses a thing to a library read wrong. */
-export function answers(catalog: Pick<RoomCatalog, "releases" | "editions">): Answers {
+/** The library and answers of a catalogue, kept while its releases are the same (a test may install more). */
+const kept = new WeakMap<RoomEditions, { key: string; library: Library; answers: Answers }>();
+/** The library a catalogue is read as, and what it answers: every release as this installation has it, and every thing
+ *  Synergon draws. A library the package finds an error in (a release it does not read, a word two say) is no library to
+ *  check scenes with: it throws, so that no scene loses a thing to a library read wrong. */
+function readOf(catalog: Pick<RoomCatalog, "releases" | "editions">): { library: Library; answers: Answers } {
   const releases = frozen(catalog), key = releases.map((r) => r.digest).join(), was = kept.get(catalog.editions);
-  if (was?.key === key) return was.answers;
+  if (was?.key === key) return was;
   const library = read([COMMON], releases), modelled = new Set(releases.map((r) => r.id));
   const synergon: Plugin = { id: "synergon", words: (is) => modelled.has(is) ? ADDED : undefined, conditions: { light: { holds: "table" } }, whole };
   const said = packageAnswers(library, [synergon]), errors = [...library.findings, ...said.findings].filter((f) => f.level === "error");
   if (errors.length) throw new Error("The component library cannot be read: " + errors.map((f) => f.where + ": " + f.text).join("; "));
-  kept.set(catalog.editions, { key, answers: said });
-  return said;
+  const made = { key, library, answers: said };
+  kept.set(catalog.editions, made);
+  return made;
 }
+/** What the library answers (readOf). */
+export const answers = (catalog: Pick<RoomCatalog, "releases" | "editions">): Answers => readOf(catalog).answers;
+/** The library itself: the common components and every release, as the answers read them (readOf). */
+export const library = (catalog: Pick<RoomCatalog, "releases" | "editions">): Library => readOf(catalog).library;
