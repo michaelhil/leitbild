@@ -10,6 +10,7 @@ import { BLURS, blur, type Blur } from "./drive-blur.ts";
 import { Dash } from "./drive-screen.ts";
 import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
+import { LAMP_ON, shines } from "../../shared/lamps.ts";
 
 const { degToRad, radToDeg } = THREE.MathUtils, TILE = 64;
 /** The picture from outside: how wide, and its height at least and at most. Every view of the model says its own; one that gives no height is never higher than this. */
@@ -114,6 +115,7 @@ export class Yard {
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** The machine's own screen, and the camera whose picture it shows going backwards: the one whose view is a mirror's. */ readonly dash?: Dash; private readonly behind = new THREE.PerspectiveCamera(60, 1, .08, 3000);
+  /** The parts that light up, each mesh as it is and as it shines. */ private readonly lamps: { mesh: THREE.Mesh; id: string; lamp: string; off: THREE.Material; on: THREE.Material }[] = []; private burns = 0;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = [], dash?: Simulation["dash"]) {
     this.views = viewsOf(model.asset.manifest.datums); const screen = dash && model.objects.get(dash.on); if (screen) { this.dash = new Dash(screen); this.behind.aspect = this.dash.shape; this.behind.fov = radToDeg(this.views.find((v) => v.mirror)?.high?.[0] ?? 1); this.behind.updateProjectionMatrix(); }
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -122,6 +124,7 @@ export class Yard {
     this.machine.updateMatrixWorld(true); for (const c of model.asset.manifest.components) { const o = c.tags.includes(LOADS.tag) && c.id.startsWith(LOADS.node) && model.objects.get(c.id); if (o) { const all = corners(o), [a, b] = [all[0]!, all[7]!]; this.loads.set(c.id, { o, under: new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, a.z) }); } }
     // on the card they stand around; here each is nowhere until the run says where, and none is part of the machine's size. Nor is what else the card shows around it: that stays behind
     for (const { o } of this.loads.values()) o.removeFromParent(); const { components, surfaces } = model.asset.manifest; for (const c of [...components, ...surfaces]) if (c.tags.includes("surroundings") && !this.loads.has(c.id)) model.objects.get(c.id)?.removeFromParent(); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
+    if (run.lamps) for (const { id, lamp, lit } of components) if (lamp && lit) model.objects.get(id)?.traverse((mesh) => { if (!(mesh instanceof THREE.Mesh)) return; const off = mesh.material as THREE.MeshStandardMaterial, on = off.clone(); on.color.setRGB(0, 0, 0); on.emissive = new THREE.Color(lit); on.emissiveIntensity = LAMP_ON; this.lamps.push({ mesh, id, lamp, off, on }); });
     const { joints } = model.asset.manifest; this.turns = turning.map((parts) => parts.flatMap((n) => turned(model, n))).map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
       const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
       return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
@@ -169,6 +172,7 @@ export class Yard {
   follow(joints: Readonly<Record<string, number>>, rates: readonly number[], seconds: number) {
     const angles: Record<string, number> = {}; for (const [i, t] of this.turns.entries()) { const rate = rates[i] ?? 0; if (!this.calm) t.angle = (t.angle + Math.min(rate, BLURS) * 2 * Math.PI * seconds) % (2 * Math.PI); for (const b of t.blurs) b.show(rate > BLURS); for (const n of t.nodes) angles[n] = t.angle; }
     const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, angles); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+    if (this.lamps.length) { const lit = this.run.lamps!(); this.burns += seconds; for (const l of this.lamps) l.mesh.material = lit.includes(l.lamp) && shines(l.id, l.lamp, this.burns, this.calm) ? l.on : l.off; }
     for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
     const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw));
     // the higher it is, the less sky it keeps off the ground and the softer the edge of that; half a metre is how much the ground under a machine on wheels can be uneven
