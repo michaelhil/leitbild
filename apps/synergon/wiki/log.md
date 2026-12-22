@@ -4395,3 +4395,8 @@ threads on one core for minutes, and everything took 40 % longer.
 - **The Grovberg ROY-320**, a four-axle tipper of 32 t, of plain shapes: it drives full and empty, reverses, tips, spills, holds on a slope of 10 % and falls over when it is driven badly.
   Ten open and seven held-back checks hold, two of them narrowly: [Tipper truck](73-tipper-truck/overview.md). On a branch, not released.
 - **Found, not repaired:** gravel that runs over the sides of the wheel loader's lorry is not counted as spilt: with two buckets 2.2 t lie beside it, and the page says none.
+
+## 2026-12-23 · A Norwegian fire engine
+
+- **The Grovberg LIV-180**, a crew engine of 18 t with 3,000 l of water: it drives on a practice road, slides, falls over in a bend taken too fast, and works at a scene with pump, crew, nozzles and hydrant: [Fire engine](72-fire-engine/overview.md). It has a lighter version for a distance.
+- **Leitbild:** its fire engine now names this component as what it looks like.
