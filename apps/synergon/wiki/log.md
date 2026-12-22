@@ -4418,3 +4418,10 @@ vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units 
 - **Lighter versions are now served and used,** for every component that has one: the release carries `light.glb`, and the Norway page shows it from 40 m on. So far the emergency ambulance and the truck have one; a page draws one vehicle at a time still.
 - **Every movement was swept for touching parts;** three clashes mended, one of them (the cylinder through the body's front wall) in the plain truck already.
 - **On every component's page** the stated facts now come first and what only the drawing says (what a camera sees) last: make, model and weight stood behind the cameras, on the wheel loader's page too.
+
+## 2026-12-23 · The tipper truck on the roads of Norway
+
+- **The ROY-320 can be chosen in "drive anywhere"** and starts full. It pulls against its weight and the slope with the numbers of its own page, and it tips 16.8 t onto the real ground: [On the roads of Norway](73-tipper-truck/overview.md#on-the-roads-of-norway), which also says what is different there.
+- **The street engine has one new word, `pull`:** how hard a vehicle can speed up just now. Whoever does not say it drives as before.
+- **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
+- **Its lamps are parts of their own** now, so that they can be switched on.

@@ -1,6 +1,6 @@
 ---
 title: "Tipper truck: a finished truck that works"
-tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. Not yet together with the loader, and not yet in the Norway world.
+tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives on the roads of Norway with its load, and tips it there. Not yet together with the loader.
 status: draft
 updated: 2026-12-22
 order: 1
@@ -12,9 +12,9 @@ tags: [tipper-truck, component, simulation, driving]
 ## TL;DR
 
 - **What:** a four-axle road truck with a steel body that tips over its tail: 15.1 t empty, 16.8 t of gravel, 32 t on the road. Make and model, Grovberg ROY-320, are fictional.
-- **Where it stands:** two of four steps. It drives, reverses, tips, spills and falls over on a page of its own, and it has its finished look.
-- **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md), and the drive through Norway.
-- **Light:** 50,812 triangles in 44 draws, 1.11 MB; the version for a distance 15,116 in 34, 0.39 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
+- **Where it stands:** three of four steps. It drives, reverses, tips, spills and falls over on a page of its own, it has its finished look, and it can be chosen on the [roads of Norway](#on-the-roads-of-norway).
+- **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md).
+- **Light:** 50,836 triangles in 45 draws, 1.12 MB; the version for a distance 15,140 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
@@ -59,11 +59,33 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 
 - **The same make as the loader:** yellow, dark steel, orange rails and steps, and the badge, which is the loader's own drawing (`assets/wheel-loader/src/lib/badge.ts`). It bears no real maker's mark or name.
 - **The cab is one curved skin** (`src/lib/cab-skin.ts`). Doors, windows, grille and lamps are pieces cut from it, so that their gaps meet.
-- **The version for a distance** comes from the same numbers (`[light]` in `spec/rig.toml`, `params/light.toml`). It leaves out the engine, the axles, the cab's inside, the nuts and the tread, and its windows are dark. Every joint is there, so it steers and tips as the full one. The Norway page changes from one to the other at 40 m, for any vehicle that has both; the truck itself does not drive there yet.
+- **The version for a distance** comes from the same numbers (`[light]` in `spec/rig.toml`, `params/light.toml`). It leaves out the engine, the axles, the cab's inside, the nuts and the tread, and its windows are dark. Every joint is there, so it steers and tips as the full one. The Norway page changes from one to the other at 40 m, for any vehicle that has both.
 - **Moving parts were swept for touching,** each movement alone over its whole way: steering, tipping, the last axle. Three clashes were found and mended. One was in the plain truck already: high up, the cylinder went through the foot of the body's front wall; its two pins now stand 17 cm further forward. How the truck drives does not depend on them.
 
 ![The dashboard with steering wheel, dials and screen, seen by the driver](../img/tipper-truck/seat.jpg)
 *From the driver's seat.*
+
+## On the roads of Norway
+
+`/worlds/norway/?vehicle=tipper-truck`, or "Tipper truck" in the list of vehicles. It starts full, with 16.8 t. **Tip** (1) and **Lower** (2) work the body; pressed again, it stops where it is.
+
+![The truck on a road by a river, its body up, a heap of stone behind it](../img/tipper-truck/road.jpg)
+*Tipping on a road of the Norway page.*
+
+**As on its own page,** with the same numbers and the same stone:
+
+- **Weight and slope:** full, it slows down on a hill: 37 km/h on 10 %, 28 on 14 %. Empty, it is quicker everywhere.
+- **Tipping:** 30 s up, 20 s down. The heap lies on the real ground and holds back what is still in the body, so the driver creeps forward. With the body up it goes no faster than 2 km/h. No stone is lost.
+- **The last axle** steers with the front, stands straight from 38 km/h on, and lifts when there is little in the body.
+- **Lamps:** head, brake, reverse and indicators.
+
+**Not as on its own page:** the street engine drives it, which all vehicles there share.
+
+- It does not lean on its springs, and it cannot fall over.
+- Tyres never slip, and brakes and steering are those of any vehicle there.
+- It drives through its own heap as if it were not there. Stone in the air is not drawn.
+- Its tail knows no walls and no wires.
+- An empty truck cannot be filled again: a new start, also "Another place", gives a full one.
 
 ## How it is built
 
@@ -72,10 +94,11 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 | Its facts and their sources | `packages/components/src/common/tipper-truck/` |
 | Its shapes | `assets/tipper-truck/` |
 | How it moves, and its yard | `simulations/truck-hauling/`: `model.ts` the truck, `site.ts` the stone in the body and on the ground, `yard.ts` the place |
+| Its load on the roads of Norway | `worlds/norway/load.ts`; the street engine's word `pull` (`packages/street`) |
 | The open checks | `bun simulations/truck-hauling/table.ts`; the rest in `model.test.ts` |
 
 The stone uses the loader's own grid, so that both can later work on the same ground. The body's floor is a grid that tilts with it: a pillar of stone slides when the floor is steeper than the stone will lie, and leaves over the tail as wide as the gate is open.
 
 ## What is next
 
-Each needs the owner's yes: loader and truck in one quarry; the truck on the roads of Norway.
+It needs the owner's yes: loader and truck in one quarry.

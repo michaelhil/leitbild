@@ -95,7 +95,7 @@ tags: [meta, generated]
 
 ## Tipper truck
 
-- [Tipper truck: a finished truck that works](73-tipper-truck/overview.md): The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. Not yet together with the loader, and not yet in the Norway world. *(draft, updated 2026-12-22)*
+- [Tipper truck: a finished truck that works](73-tipper-truck/overview.md): The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives on the roads of Norway with its load, and tips it there. Not yet together with the loader. *(draft, updated 2026-12-22)*
 
 ## Ambulance
 
