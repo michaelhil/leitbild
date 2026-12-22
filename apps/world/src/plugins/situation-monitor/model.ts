@@ -26,17 +26,19 @@ const common = {
   intervalSeconds: z.number().int().min(60).max(86400).default(300).describe('Wall-clock seconds between bounded source acquisitions. Independent of simulation clock speed or pause; retained-record reads do not trigger acquisition.'),
   retentionHours: z.number().int().min(1).max(168).default(24).describe('Wall-clock hours to retain acquired evidence. Retrieval/freshness time is distinct from provider publication, observation and validity times.'),
   credentialRef: sourceIdSchema.optional(),
-  attribution: z.string().max(300).default(''),
+  attribution: z.string().max(300).default('').describe('Who the records come from, as the source asks to be credited; shown beside them'),
   map: sourceMapStyleSchema.default({ visible: true, opacity: .18, lineWidth: 2 }),
 }
+/** What kind of source a feed reads, and so what else it states. */
+const adapter = <const A extends string>(name: A) => z.literal(name).describe('What kind of source it reads, by the name of the adapter that reads it; each kind states what it needs besides (a url, a point, a dataset)')
 export const situationSourceSchema = z.discriminatedUnion('adapter', [
-  z.object({ ...common, adapter: z.literal('rss'), url: sourceUrlSchema }).strict(),
-  z.object({ ...common, adapter: z.literal('geojson'), url: sourceUrlSchema, mapping: mappingSchema.default({ id: '/id', title: '/properties/title', time: '/properties/time', url: '/properties/url' }) }).strict(),
-  z.object({ ...common, adapter: z.literal('usgs'), url: sourceUrlSchema }).strict(),
-  z.object({ ...common, adapter: z.literal('met-forecast'), point: coordinateSchema }).strict(),
-  z.object({ ...common, adapter: z.literal('met-alerts'), url: sourceUrlSchema.default('https://api.met.no/weatherapi/metalerts/2.0/current.json?lang=no') }).strict(),
-  z.object({ ...common, adapter: z.literal('vegvesen'), url: sourceUrlSchema.default('https://ogckart-sn1.atlas.vegvesen.no/datex_3_1/ows'), dataset: z.enum(['cameras', 'road-weather', 'traffic']), bounds: boundsSchema.optional() }).strict(),
-  z.object({ ...common, adapter: z.literal('media'), url: sourceUrlSchema, format: z.enum(['image', 'youtube', 'video', 'audio', 'hls']), point: coordinateSchema.optional() }).strict(),
+  z.object({ ...common, adapter: adapter('rss'), url: sourceUrlSchema }).strict(),
+  z.object({ ...common, adapter: adapter('geojson'), url: sourceUrlSchema, mapping: mappingSchema.default({ id: '/id', title: '/properties/title', time: '/properties/time', url: '/properties/url' }) }).strict(),
+  z.object({ ...common, adapter: adapter('usgs'), url: sourceUrlSchema }).strict(),
+  z.object({ ...common, adapter: adapter('met-forecast'), point: coordinateSchema }).strict(),
+  z.object({ ...common, adapter: adapter('met-alerts'), url: sourceUrlSchema.default('https://api.met.no/weatherapi/metalerts/2.0/current.json?lang=no') }).strict(),
+  z.object({ ...common, adapter: adapter('vegvesen'), url: sourceUrlSchema.default('https://ogckart-sn1.atlas.vegvesen.no/datex_3_1/ows'), dataset: z.enum(['cameras', 'road-weather', 'traffic']).describe('Which of the road data it reads: cameras, road-weather or traffic'), bounds: boundsSchema.optional() }).strict(),
+  z.object({ ...common, adapter: adapter('media'), url: sourceUrlSchema, format: z.enum(['image', 'youtube', 'video', 'audio', 'hls']), point: coordinateSchema.optional() }).strict(),
 ])
 export type SituationSource = z.infer<typeof situationSourceSchema>
 export const situationConfigSchema = z.object({

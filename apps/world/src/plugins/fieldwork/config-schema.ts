@@ -18,7 +18,7 @@ export const configIdSchema = idSchema
 export const sideIdSchema = configIdSchema.max(64)
 const labelSchema = z.string().trim().min(1).max(120)
 const pluralSchema = z.object({ one: labelSchema, other: labelSchema }).strict()
-const iconSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(100)
+const iconSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(100).describe('The symbol it is drawn with on the map and the desk, by name')
 const idList = (max: number) => z.array(configIdSchema).max(max)
 /** A number is stated where it is used: a missing one is refused by its key, and no default decides it. */
 const finite = z.number({ error: issue => issue.input === undefined ? `${String(issue.path?.at(-1))} is not stated; state it, because no default decides it` : undefined }).finite()
@@ -111,8 +111,8 @@ export const taskTemplateSchema = z.object({
   id: configIdSchema,
   label: labelSchema,
   icon: iconSchema,
-  priority: configIdSchema.optional(),
-  requires: z.array(requirementSchema).max(12).default([]),
+  priority: configIdSchema.optional().describe("The priority of a call made from it, by the priority's id, unless the call names its own"),
+  requires: z.array(requirementSchema).max(12).default([]).describe('The units a call needs: for each, how many (count) of those that provide a service (provides), each meeting every comparison of its properties (where), and what they are called (label, one and other)'),
 }).strict()
 
 /**
@@ -120,7 +120,11 @@ export const taskTemplateSchema = z.object({
  * priority: a task's urgency is its own priority. Coverage and pick-up take
  * the classes in declared order.
  */
-export const loadClassSchema = z.object({ id: configIdSchema, label: labelSchema, code: z.string().trim().min(1).max(8), noun: pluralSchema }).strict()
+export const loadClassSchema = z.object({
+  id: configIdSchema, label: labelSchema,
+  code: z.string().trim().min(1).max(8).describe('Its short form on rows and cards, at most 8 characters'),
+  noun: pluralSchema.describe('What one of it is called, and more than one (one, other)'),
+}).strict()
 
 /**
  * A task priority, declared highest first. `code` is the short form shown
@@ -157,7 +161,7 @@ export const fieldworkConfigShapeSchema = z.object({
   loadClasses: z.array(loadClassSchema).max(12).default([]),
   unitTypes: z.array(unitTypeSchema).max(100).default([]),
   taskTemplates: z.array(taskTemplateSchema).max(100).default([]),
-  priorities: z.array(prioritySchema).max(12).default([]),
+  priorities: z.array(prioritySchema).max(12).default([]).describe('The priorities of calls, the most urgent first: each with its id, label, short code and, if stated, how long a call of it may wait before it is overdue (responseTargetS, in seconds)'),
   groups: z.array(groupSchema).max(100).default([]),
 }).strict()
 

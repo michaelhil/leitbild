@@ -22,7 +22,7 @@ import { fieldworkAdapterId, fieldworkPluginId, groupRoleId } from './ids.ts'
  */
 
 const lonLatSchema = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-90).max(90)])
-const itemBase = { plugin: z.literal(fieldworkPluginId), id: idSchema, label: z.string().trim().min(1).max(120), side: sideIdSchema.optional(), position: lonLatSchema }
+const itemBase = { plugin: z.literal(fieldworkPluginId), id: idSchema, label: z.string().trim().min(1).max(120), side: sideIdSchema.optional().describe("The side it is on, by the side's id; stated exactly when the scene declares sides"), position: lonLatSchema }
 
 export const unitItemSchema = z.object({
   ...itemBase,
@@ -30,7 +30,7 @@ export const unitItemSchema = z.object({
   unitType: configIdSchema,
   /** The unit's group: required once the configuration declares groups, unless the type is public. */
   group: configIdSchema.optional(),
-  base: lonLatSchema.optional(),
+  base: lonLatSchema.optional().describe('Where it returns to, as longitude and latitude in degrees; without one, where it starts'),
   /** The values of the properties its type declares, by property id; one it leaves out takes the type's default. */
   values: z.record(configIdSchema, propertyValueSchema).optional(),
 }).strict()
@@ -39,8 +39,8 @@ export const taskItemSchema = z.object({
   type: z.literal('task'),
   template: configIdSchema,
   /** A declared priority; without one the template's, else the lowest. */
-  priority: configIdSchema.optional(),
-  loads: z.record(configIdSchema, z.number().int().min(1).max(1_000)).optional(),
+  priority: configIdSchema.optional().describe("Its priority, by the priority's id; without one its template's, else the lowest"),
+  loads: z.record(configIdSchema, z.number().int().min(1).max(1_000)).optional().describe('What its units pick up and carry away: a count for each load class, by its id'),
 }).strict()
 const itemSchema = z.discriminatedUnion('type', [unitItemSchema, taskItemSchema])
 type Item = z.output<typeof itemSchema>

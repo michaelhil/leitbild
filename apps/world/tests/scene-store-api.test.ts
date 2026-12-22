@@ -296,6 +296,55 @@ describe('versions', () => {
   }, 60_000)
 })
 
+describe('read as text', () => {
+  /** A text answer, and an error's body read as JSON. */
+  const text = async (path: string, method = 'GET') => {
+    const response = await fetch(`${base}${path}`, { method }), body = await response.text()
+    answers.push(body)
+    const type = response.headers.get('content-type') ?? ''
+    return { status: response.status, body, error: type.startsWith('application/json') ? JSON.parse(body).error : undefined, type, headers: response.headers }
+  }
+  /** The checks every text path answers alike, from a path that reads the record and its label. */
+  const readsAsText = async (path: string, label: string) => {
+    const full = await text(path)
+    expect([full.status, full.type, full.headers.get('cache-control'), full.headers.get('access-control-allow-origin')])
+      .toEqual([200, 'text/markdown; charset=utf-8', 'no-store', '*'])
+    expect(full.body).toStartWith(`# ${label}\n`)
+    expect((await text(`${path}?view=full`)).body).toBe(full.body)
+    const briefing = await text(`${path}?view=briefing`)
+    expect(briefing.body).toStartWith(`# ${label}\n`)
+    expect(briefing.body).not.toContain('## What happens')
+    const other = await text(`${path}?view=x`)
+    expect([other.status, other.error?.code, other.headers.get('access-control-allow-origin')]).toEqual([400, 'invalid_request', '*'])
+    expect((await text(path, 'POST')).status).toBe(405)
+    return full.body
+  }
+
+  test('a scene is its record as people read it, with what happens in the full view only; one there is not is 404 scene_not_found, one never sent 404 not_sent', async () => {
+    expect(await readsAsText('/api/scenes/supply-run/text', 'Supply run')).toContain('## What happens')
+    expect((await text(`/api/scenes/${crypto.randomUUID()}/text`)).error?.code).toBe('scene_not_found')
+    const fresh = await call('POST', '/api/scenes', {})
+    expect((await text(`/api/scenes/${fresh.body.scene}/text`)).error?.code).toBe('not_sent')
+  })
+
+  test('a version is read as it was stored; one never stored is 404 version_not_found, a scene there is not 404 scene_not_found', async () => {
+    const { scene, token } = await copied()
+    await relabelled(scene, token, 'Version 1')
+    await readsAsText(`/api/scenes/${scene}/versions/0/text`, 'Supply run')
+    await readsAsText(`/api/scenes/${scene}/versions/1/text`, 'Version 1')
+    for (const n of ['2', 'one']) expect((await text(`/api/scenes/${scene}/versions/${n}/text`)).error?.code).toBe('version_not_found')
+    expect((await text(`/api/scenes/${crypto.randomUUID()}/versions/0/text`)).error?.code).toBe('scene_not_found')
+  }, 60_000)
+
+  test('a session is read as it stands, made from its scene; one of another scene is 404 session_not_found', async () => {
+    const { scene } = await copied(), { session } = await started(scene, { paused: true })
+    expect(await readsAsText(`/api/scenes/${scene}/sessions/${session}/text`, 'Supply run')).toContain(`made from \`${scene}\` version 0`)
+    const other = await copied()
+    expect((await text(`/api/scenes/${other.scene}/sessions/${session}/text`)).error?.code).toBe('session_not_found')
+    expect((await text(`/api/scenes/${scene}/sessions/scene-nothing-here/text`)).error?.code).toBe('session_not_found')
+  }, 60_000)
+})
+
 describe('the list by author', () => {
   test('every scene whose told.notes.author is exactly the text, the most recently sent first, never a session or a shipped scene; 400 without author', async () => {
     const author = `Kari ${crypto.randomUUID()}`
