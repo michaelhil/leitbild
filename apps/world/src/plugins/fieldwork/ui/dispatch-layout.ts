@@ -70,6 +70,36 @@ export const dispatchMapCover = (layout: PanelLayout, observed: { readonly width
   return open && observed.height > 0 ? { ...noMapCover, bottom: Math.ceil(observed.height) } : noMapCover
 }
 
+// ——— The ride along beside the panel ———
+
+/** The least width at which the ride stands beside the map; narrower, it lies across its top. */
+export const minRideWidthPx = 360
+
+export interface RideLayout {
+  readonly leftPx: number
+  readonly topPx: number
+  readonly widthPx: number
+  readonly heightPx: number
+  readonly cover: MapCover
+}
+
+/**
+ * Where the view from a unit's seat lies: the surface's left half, as long as
+ * `minMapWidthPx` of map stays clear between it and the Dispatch panel; else
+ * the upper half of what the panel leaves clear. The map is never hidden, so
+ * the unit is seen on its road in both.
+ */
+export const rideLayoutFor = (surface: ScreenSize, panel: MapCover): RideLayout => {
+  const clearWidth = surface.width - panel.right
+  const widthPx = Math.floor(Math.min(surface.width / 2, clearWidth - minMapWidthPx) - panelEdgeGapPx)
+  if (widthPx >= minRideWidthPx) {
+    const heightPx = Math.max(0, surface.height - panelTopClearancePx - Math.max(panelBottomClearancePx, panel.bottom))
+    return { leftPx: panelEdgeGapPx, topPx: panelTopClearancePx, widthPx, heightPx, cover: { ...panel, left: widthPx + panelEdgeGapPx } }
+  }
+  const heightPx = Math.max(0, Math.floor((surface.height - panelTopClearancePx - Math.max(panelBottomClearancePx, panel.bottom)) / 2))
+  return { leftPx: panelEdgeGapPx, topPx: panelTopClearancePx, widthPx: Math.max(0, clearWidth - 2 * panelEdgeGapPx), heightPx, cover: { ...panel, top: panelTopClearancePx + heightPx } }
+}
+
 // ——— Row clicks pan only when the object is out of view ———
 
 /** How far from the clear part's edges an object must lie to be seen whole: its icon and label. */

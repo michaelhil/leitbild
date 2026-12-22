@@ -180,6 +180,8 @@ export interface UnitCardView {
   readonly describedBy?: string | undefined
   readonly status: { readonly word: string; readonly tone: UnitTone; readonly due: string | null }
   readonly readOnly: string | null
+  /** Whether one can ride along: a unit that travels and is not destroyed. */
+  readonly rideable: boolean
   readonly recall: ButtonView
   /**
    * "Undo last order": takes back the unit's last command. Enabled only
@@ -259,6 +261,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
     describedBy: unit.describedBy,
     status: { word: unit.status.word, tone: unit.status.tone, due: dueText(unit, elapsedS) },
     readOnly,
+    rideable: unit.travels !== null && destroyed === null,
     recall: button(recallLabel, readOnly ?? destroyed ?? (loaded.length > 0 ? `Carrying ${joined(loaded)}: deliver first` : null)),
     undo: undoButton(unit, readOnly, undoRefusal),
     planHeading: words.plan,

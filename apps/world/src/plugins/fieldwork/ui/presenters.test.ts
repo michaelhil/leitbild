@@ -53,6 +53,7 @@ const unit = (id: string, extra: object = {}) => ({
   label: id.toUpperCase(),
   icon: 'cog',
   typeLabel: 'Rover',
+  travels: 'road',
   group: { id: 'north', label: 'North crews' },
   status: { word: 'Idle', tone: 'free' },
   phase: 'available',

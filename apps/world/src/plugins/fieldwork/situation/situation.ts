@@ -124,6 +124,7 @@ const unitRow = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArr
     icon: type.icon,
     typeLabel: type.label,
     describedBy: type['described-by'],
+    travels: capabilityOf(type, 'mobility')?.['mobility-mode'] ?? null,
     group: group === undefined ? null : { id: group.id, label: group.label },
     status: statusOf(state, unit),
     phase: unit.phase,
