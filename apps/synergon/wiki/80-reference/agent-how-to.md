@@ -2,7 +2,7 @@
 title: How to work with Synergon through an AI agent
 tldr: Step by step, with screenshots and example requests, how to use an agent harness such as Claude Code or Codex to change, measure and assess a Synergon scene in plain words while you watch the result in the viewer beside the conversation.
 status: living
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [how-to, agents, mcp, claude-code, codex]
 ---
 
@@ -51,6 +51,8 @@ Changes made by the agent appear in every open viewer of that session within a s
 *The Claude Code desktop app, conversation left, viewer right (a local installation, before scene links). Asked to lower Station A's monitor by 6 cm, the agent read the Agent guide, found that only 2 cm of travel was left, reported the eye-to-screen distance (85.2 cm) and asked before changing anything. The viewer still shows Revision 0.*
 
 The agent keeps a list of the scenes it made in `scenes.md` in the folder you work in; start later conversations in that folder. Given only a scene id, it offers a new scene made from it.
+
+A new scene is written from scratch from what you ask for. The agent may offer to look at the furnished example or a scene you name, for ideas or as a copy; it copies one only when you say so.
 
 ## Step 3 · Optional: connect the agent as an MCP tool
 

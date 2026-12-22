@@ -46,7 +46,7 @@ function atom(file: string, content: string) {
 }
 export const notFound = (id: string) => new SceneError(404, "scene_not_found", "This site has no scene " + id + ".", "Ask the other site, or make a new scene with POST /api/scenes {}.");
 export const notSent = (id: string, status = 404) => new SceneError(status, "not_sent", status === 409 ? "Nothing has been sent to scene " + id + " yet: send the scene's file first." : "Nothing has been sent to scene " + id + " yet.",
-  "PUT /api/scenes/" + id + " with the whole record and its Edit-Token, or make a scene that holds one: POST /api/scenes {\"from\": \"<a scene>\"}.");
+  "PUT /api/scenes/" + id + " with the whole record and its Edit-Token; /llms.txt (Write a scene) shows a scene's shape.");
 /** A scene file's text: its head (the token of a scene; nothing of a session) and its record as stored (storedRecord). */
 const fileText = (token: string | undefined, text?: string) => JSON.stringify(token ? { token } : {}).slice(0, -1) + (text === undefined ? "}" : (token ? "," : "") + "\"record\":" + text + "}");
 const authorOf = (r: Written) => { const a = (r.told as { notes?: Record<string, unknown> }).notes?.author; return typeof a === "string" ? a : undefined; };

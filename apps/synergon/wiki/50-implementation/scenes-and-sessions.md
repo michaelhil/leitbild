@@ -2,7 +2,7 @@
 title: Scenes and sessions
 tldr: A scene is one file under an id with an edit token; a session is one playing copy of one version of it. Synergon and Leitbild answer the same requests at the same paths (the contract in the Leitbild wiki). Workspaces, projects, named versions and transfers are gone; scene-5 replaces scene-4.
 status: living
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [implementation, server, viewer, scenes, sessions]
 ---
 
@@ -14,6 +14,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 - **The contract** both sites answer is the page `world/scenes-and-sessions.md` of the Leitbild wiki (frozen at its commit 432e565f): the requests, the refusals, the addresses, how long things last. Synergon's guide for agents (`/llms.txt`, `viewer/room-guide.txt`) gives the requests in the same words; `server/scene-links.test.ts` has one test per row and code.
 - **Addresses**: `/?scene=<S>` starts a fresh session and puts `&session=<R>` in the address; `/?scene=<S>&session=<R>` joins that session; `/?scene=<S>#edit=<T>` opens the scene itself with its token.
 - **The example**: on an empty store the server makes the furnished control room as a scene with a token, printed once in the log, and names it in `GET /api/health` under `examples`. Every visitor's first session is made from it; the demo is a session of it.
+- **A new scene is written from scratch**: `POST /api/scenes {}`, then a first send of a record the agent writes from the brief (the guide's "Write a scene" shows the shape: a room, a door, a workstation with a seated person, `told.notes`), or a room alone that a session builds on by commands and `PUT {"session": R}` keeps. The example, or another scene, is an offer to the person; `{"from": S}` makes a copy only when the person asks, to go on from their own scene, or after a lost token. `server/agent-docs-drift.test.ts` sends the guide's skeleton to a new scene (200).
 - **Edits**: a command that changes a scene with a token needs `Edit-Token`, through `/command` and `/mcp` alike; a session has no token, so every command works there. A visitor's edit of the example is refused (403 `edit_token`) and leaves it unchanged.
 
 ## In the viewer
@@ -22,6 +23,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 - **The edit link.** `/?scene=S#edit=T` opens the scene itself. The page takes the token out of the address bar and keeps it in the tab (`sessionStorage`), so a reload keeps editing; every write sends it as `Edit-Token`. A refusal (403 `edit_token`) says that the change was not kept and offers the scene link for a session of one's own. The server never receives the fragment.
 - **My scenes** replaces the Workspace › Project › Scene menus: the scenes this browser opened, each a link to the session it last showed (at most 12). In the editor its trigger reads the name and version (and "editing" at the edit link), and the menu copies the scene link.
 - **Open demo** is the scene link of the example. Each click gives a fresh session, so the example never changes; it opens in the lighting view.
+- **Read**: beside the revision, a link to the text of the scene or session the page shows, in a tab of its own.
 - **Simulation › Join** takes the id of a Leitbild session (`scene-` and a uuid) and shows it on the screens ([live screen content](live-screen-content.md#simulations)). Each simulation that runs shows its own session's id, for another room to join.
 
 ## The requests (summary)
@@ -31,6 +33,7 @@ tags: [implementation, server, viewer, scenes, sessions]
 | `POST /api/scenes {}` | 201 `{scene, editToken, view, edit}`; only the token is stored until the first send |
 | `POST /api/scenes {"from": S}` | 201, the other scene's record at version 0, `arranged.from = {scene, version}` |
 | `GET /api/scenes/<S>` | the record as stored, never the token; `Access-Control-Allow-Origin: *` |
+| `GET /api/scenes/<S>/text?view=full\|briefing`, `/versions/<n>/text`, `/sessions/<R>/text` | the record as people read it (`packages/components` `sceneText` with `server/scene-words.ts`), `text/markdown`, `no-store`, `Access-Control-Allow-Origin: *`; 400 for another `view`, else the refusals of the read it reads. The public server lets another site's page make these GETs (`server/room-public.ts`) |
 | `PUT /api/scenes/<S>` with `Edit-Token` | the command `scene.write`: every check at once; 200 `{scene, version, changes}`, `changes` = `{came, gone, other}`, each a list of paths (`packages/components` `changed.ts`; empty when nothing changed), 409 `version`, 422 `faults` (`error.details.faults`), 422 `other_site` (`error.details.site` = `https://leitbild.app`: `otherSite` of `server/live-apps.json`, which `SYNERGON_OTHER_SITE` replaces on a local installation) |
 | `PUT /api/scenes/<S> {"session": R}` | the session's record becomes the scene's next version; the same answer |
 | `POST /api/scenes/<S>/sessions {version?, paused?, session?}` | 201 `{scene, session, from, door, view}`; a named session that exists is joined (200). `paused` changes nothing: nothing plays in a room |

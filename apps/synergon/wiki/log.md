@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-19
+updated: 2026-12-22
 tags: [meta, log, history]
 ---
 
@@ -4314,3 +4314,21 @@ about half an hour).
   runs, against at most 1.75 s), so only 3 of 20 pairs count. In those: Oslo by car 9.86 → 9.23 s first picture, 22.3 → 20.8 s settled;
   Hjerkinn by car 3.85 → 3.32 s and 9.79 → 9.25 s. Over all runs the middles of all four places lean the same way (first picture −3 to −21 %,
   settled −5 to −15 %), but a quiet round is still to be timed. Figures: `work/drive-lab/perf/data/combined/` (not committed).
+## 2026-12-22 · Scene links fix round: scenes written from scratch, read as text, the edit link follows (branch `scene-release`, not released)
+
+- **Scratch-first, both sites.** Neither manual starts a new scene from the closest shipped scene or the example any more: a new scene
+  starts empty (`POST /api/scenes {}`) and is written from the brief, in the shape each manual shows (Leitbild: one ambulance, one call,
+  one hospital, every section once; Synergon: a room, a door, a workstation with a seated person, `told.notes`), with the words the site
+  describes. Each drift test sends its skeleton to a new scene (200) and plays it. Shipped scenes and the example are an offer to the
+  person; `{"from": S}` makes a copy only when the person asks, to go on with a scene given without its token, or after a lost token.
+  Synergon's operating Skill and its `not_sent` hint say the same ([scenes and sessions](50-implementation/scenes-and-sessions.md),
+  [agent how-to](80-reference/agent-how-to.md)).
+- **Read as text.** Both sites answer `GET /api/scenes/<S>/text`, `/versions/<n>/text` and `/sessions/<R>/text` (`view=full|briefing`),
+  `text/markdown`, any origin; both scene pages have Read links. The manuals' loop reads the text against the brief and checks before
+  hand-over. Synergon's public server lets another site's page read a scene and its text. World's plugins describe every word the
+  shipped scenes set; the text says a labelled table by its label. The Leitbild Assistant reads only `view=briefing`.
+- **The edit link follows the scene (Leitbild).** Holding the token, the scene page asks for the versions every 1.5 s while visible and,
+  on a newer one, starts a fresh session of it within about 2 s and says so. The map opens at its Starting View again (World cannot
+  yet give or take its camera).
+- Branches fx-world-scenes 0d5fcc7d7, fx-manual 7d2dfedf7, fx-synergon-server 482ba77b8, fx-leitbild-pages 1693c94a6 merged into
+  scene-release; the Leitbild wiki's contract page and authoring page follow (wiki `53050bce`).
