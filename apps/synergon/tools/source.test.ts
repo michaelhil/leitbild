@@ -24,7 +24,7 @@ test("here: the tree of the program's files is the commit's when nothing is unco
 describe("a repository that is the program", () => {
   test("everything in it counts; its tree is the commit's own", () => {
     const dir = repository("alone", { "package.json": { name: "program" }, "a.ts": "1", ".gitignore": "work/\n" });
-    expect(placeOf(dir)).toEqual({ top: dir, folder: "", files: ["."] }); expect(mainCheckout(dir)).toBe(dir);
+    expect(placeOf(dir)).toEqual({ top: dir.replaceAll("\\", "/"), folder: "", files: ["."] }); expect(mainCheckout(dir)).toBe(dir);
     expect(sourceTree("commit", dir)).toBe(git(dir, "rev-parse", "HEAD^{tree}")); expect(sourceTree("now", dir)).toBe(sourceTree("commit", dir)!);
     write(dir, { "work/x": "ignored" }); expect(uncommitted(dir)).toEqual([]); expect(sourceTree("now", dir)).toBe(sourceTree("commit", dir)!);
     write(dir, { "b.ts": "new" }); expect(uncommitted(dir)).toEqual(["?? b.ts"]); const changed = sourceTree("now", dir);
@@ -37,7 +37,7 @@ describe("a repository that holds the program beside another", () => {
     "packages/a/package.json": { name: "@x/a", dependencies: { b: "workspace:*" } }, "packages/b/package.json": { name: "b" }, "packages/c/package.json": { name: "c" } };
   test("its own folder, the packages it uses and the files that decide the install count, and nothing else", () => {
     const top = repository("house", files), dir = join(top, "apps/program"), tree = sourceTree("commit", dir);
-    expect(placeOf(dir)).toEqual({ top, folder: "apps/program", files: ["apps/program", "packages/a", "packages/b", "package.json", "bun.lock"] });
+    expect(placeOf(dir)).toEqual({ top: top.replaceAll("\\", "/"), folder: "apps/program", files: ["apps/program", "packages/a", "packages/b", "package.json", "bun.lock"] });
     expect(mainCheckout(dir)).toBe(dir); expect(sourceTree("now", dir)).toBe(tree!);
     write(top, { "apps/other/a.ts": "2", "README.md": "new", "packages/c/a.ts": "new" });
     const named = sourceCommit(dir); expect(named).toBe(git(top, "rev-parse", "--short", "HEAD"));

@@ -10,7 +10,7 @@ import type { Manifest } from "../../../shared/manifest.ts";
 import { rigBinding, rigViewFromNodes, pkgToModel, modelToPkg, gripProfile, rigMissing, RIG_POINTS, RIG_BOXES, RIG_JOINTS, RIG_NUMBERS, RIG_LISTS, type FullRigBinding as RigBinding } from "./rig-binding.ts";
 import fx from "./rig-binding.fixture.json";
 
-const BUILD = new URL("../../../assets/rig-b/build/", import.meta.url).pathname;
+const BUILD = Bun.fileURLToPath(new URL("../../../assets/rig-b/build/", import.meta.url));
 const manifest = JSON.parse(readFileSync(BUILD + "rig-b.manifest.json", "utf8")) as Manifest;
 const nodes = nodesFromGlb(new Uint8Array(readFileSync(BUILD + "rig-b.glb")));
 const PERSONS = (fx as any).persons as Record<string, { rest: any; fit: any; measures: Record<string, number> }>;

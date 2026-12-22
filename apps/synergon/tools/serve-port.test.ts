@@ -8,7 +8,7 @@ import { serveRoom } from "./room-serve.ts";
 import { startServer } from "./serve.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "serve-port-"));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => { try { rmSync(dir, { recursive: true, force: true }); } catch (e) { if (process.platform !== "win32") throw e; } });   // Windows keeps the folder of the refused server until this process ends
 const room = (port: number, name: string) => serveRoom({ port, dataDir: join(dir, name), emptyLibrary: true });
 const message = (p: Promise<unknown>) => p.then(() => "it started", (e) => `${e.code ?? ""} ${e.message}`);
 

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { FolderInUse, lockDataFolder } from "./data-lock.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-lock-")), kids: Bun.Subprocess[] = [];
-afterAll(() => { for (const k of kids) k.kill("SIGKILL"); rmSync(root, { recursive: true, force: true }); });
+afterAll(async () => { for (const k of kids) k.kill("SIGKILL"); await Promise.all(kids.map(k => k.exited)); rmSync(root, { recursive: true, force: true }); });
 const script = join(root, "take.ts");
 writeFileSync(script, "import { lockDataFolder } from " + JSON.stringify(join(import.meta.dir, "data-lock.ts")) + ";\n" +
   "try { lockDataFolder(process.argv[2]!, Number(process.argv[3])); console.log('held'); await Bun.sleep(60000); } catch (e) { console.log('refused ' + (e as Error).message); process.exit(3); }\n");

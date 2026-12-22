@@ -8,7 +8,7 @@ import { nodesFromGlb, worldFrames } from "../../../shared/kinematics.ts";
 import { quatRotate, type Quat, type Vec3 } from "../../../shared/math.ts";
 import { dirModelToPkg, gripProfile, pkgToModel } from "./rig-binding.ts";
 
-const root = new URL("../../../", import.meta.url).pathname, read = (p: string) => new Uint8Array(readFileSync(root + p)), json = (p: string) => JSON.parse(readFileSync(root + p, "utf8"));
+const root = Bun.fileURLToPath(new URL("../../../", import.meta.url)), read = (p: string) => new Uint8Array(readFileSync(root + p)), json = (p: string) => JSON.parse(readFileSync(root + p, "utf8"));
 const glb = read("assets/rig-b/build/rig-b.glb"), rig = { manifest: json("assets/rig-b/build/rig-b.manifest.json"), nodes: nodesFromGlb(glb) };
 const pkgOf = (id: string) => readPackage(id, json(`assets/manikin/${id}/${id}.avatar.json`), read(`assets/manikin/${id}/${id}.glb`), json(`assets/manikin/${id}/poses.json`)), PKG = { m: pkgOf("operator-m"), f: pkgOf("operator-f") };
 const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: number[], b: number[]) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a: number[], k: number) => a.map((x) => x * k);

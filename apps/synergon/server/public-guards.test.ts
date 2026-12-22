@@ -173,7 +173,8 @@ describe("how much one sender may do", () => {
   });
 });
 
-test("a release switch: the server started through `current` exits when `current` moves, and the next start serves the new release with the same scenes", async () => {
+// not on Windows, where only an administrator may make a link; the server runs on Linux
+test.skipIf(process.platform === "win32")("a release switch: the server started through `current` exits when `current` moves, and the next start serves the new release with the same scenes", async () => {
   const site = join(root, "site"), at = (name: string) => join(site, "releases", name), current = join(site, "current"), data = join(site, "data");
   mkdirSync(join(site, "releases"), { recursive: true });
   release({ releaseWatchMs: 50 }, at("a")); release({ releaseWatchMs: 50 }, at("b"));

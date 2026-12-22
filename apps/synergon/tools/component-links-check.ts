@@ -45,9 +45,12 @@ async function open(address: string, o: { calm?: boolean; hold?: boolean; size?:
   if (o.hold) await p.call("Page.addScriptToEvaluateOnNewDocument", { source: HOLD });
   await p.call("Page.navigate", { url: site + address }); await p.waitFor("document.querySelector('.cp-panel h1')", "the page at " + address); return p;
 }
+/** How long a picture may take. On Windows the page stands still for 17 s when it draws its first person, while Direct3D's compiler makes the
+ *  programs (measured on 2026-12-22 on the PC, in a browser that has none kept). */
+const READY_MS = process.platform === "win32" ? 40_000 : 12_000;
 /** What is seen once the page is ready and two looks at it are the same; `at` is ahead of `address`, which a tool writes when it is at rest. */
 async function settled(p: Page, what: string, written = true): Promise<Seen> {
-  let last = "", rest = Date.now(), s: Seen | undefined; for (const t0 = Date.now(); Date.now() - t0 < 12_000; await sleep(30)) { s = await p.evaluate(SEEN) as Seen; s.at ??= readAt(s.address); const now = text({ ...s, look: undefined }) + JSON.stringify(s.look) + s.eye; if (s.busy || now !== last) { last = now; rest = Date.now(); } else if (written ? hrefOf(s.at) === s.address || Date.now() - rest > 800 : true) return s; }
+  let last = "", rest = Date.now(), s: Seen | undefined; for (const t0 = Date.now(); Date.now() - t0 < READY_MS; await sleep(30)) { s = await p.evaluate(SEEN) as Seen; s.at ??= readAt(s.address); const now = text({ ...s, look: undefined }) + JSON.stringify(s.look) + s.eye; if (s.busy || now !== last) { last = now; rest = Date.now(); } else if (written ? hrefOf(s.at) === s.address || Date.now() - rest > 800 : true) return s; }
   wrong.push(`${what}: never ready`); return s!;
 }
 /** Two pictures are one when all that is told and drawn is the same and the camera stands in the same place. */

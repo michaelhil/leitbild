@@ -53,6 +53,11 @@ export function findChrome(): string {
  *  measured is 14 s (the shaders of a first visit, 2026-12-02), and minutes on a CI runner that draws in software. */
 const ANSWER_MS = Number(process.env.SYNERGON_ANSWER_MS) || (process.env.CI ? 600_000 : 180_000);
 
+/** Direct3D's compiler remarks on a texture read in a loop (X3595), which three.js passes on as a warning of the page. Metal says nothing of it;
+ *  a visitor sees no difference. A message that says anything else besides stays an error of the page. */
+const remark = (type: string, text: string) => process.platform === "win32" && type === "warning" && /^THREE\.WebGLProgram: Program Info Log: /.test(text)
+  && text.replace(/^.*?Info Log: /, "").split("\n").every((l) => /^[\s\0]*(\(\d+,[\d-]+\): warning X3595: .*)?$/.test(l));
+
 export class Page {
   private id = 0; private pending = new Map<number, { res: (v: any) => void; rej: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>(); private gone = false;
   errors: string[] = [];
@@ -61,7 +66,7 @@ export class Page {
       const m = JSON.parse(String(e.data));
       if (m.method === "Runtime.exceptionThrown") this.errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
       if (m.method === "Log.entryAdded" && m.params.entry.level === "error") this.errors.push(m.params.entry.text + " " + (m.params.entry.url ?? ""));
-      if (m.method === "Runtime.consoleAPICalled" && (m.params.type === "error" || m.params.type === "warning")) this.errors.push(m.params.type + ": " + m.params.args.map((a: any) => a.value ?? a.description ?? "").join(" "));
+      if (m.method === "Runtime.consoleAPICalled" && (m.params.type === "error" || m.params.type === "warning")) { const text = m.params.args.map((a: any) => a.value ?? a.description ?? "").join(" "); if (!remark(m.params.type, text)) this.errors.push(m.params.type + ": " + text); }
       const p = this.pending.get(m.id);
       if (p) { this.pending.delete(m.id); clearTimeout(p.timer); m.error ? p.rej(new Error(JSON.stringify(m.error))) : p.res(m.result); }
     };

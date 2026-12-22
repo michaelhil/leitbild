@@ -19,7 +19,7 @@ beforeAll(async () => {
   release = releaseId(station!.asset, station!.version);
   api = createRoomApi({ dataDir: join(dir, "data"), catalog });
 }, 120_000);
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => { api.close(); rmSync(dir, { recursive: true, force: true }); });
 
 const fetch = (req: Request) => api.fetch(req);
 const runAndCheck = async (script: Script) => {

@@ -48,10 +48,13 @@ export async function holdLock(o: { file?: string; command: string; waitMs?: num
 const children = (): [number, number][] => (spawnSync("ps", ["-axo", "pid=,ppid="], { encoding: "utf8" }).stdout ?? "").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number) as [number, number]);
 /** A process and everything it started that still hangs from it. */
 export function processTree(root: number): number[] { const rows = children(), out = [root]; for (let i = 0; i < out.length; i++) for (const [p, parent] of rows) if (parent === out[i]) out.push(p); return out; }
+const WINDOWS = process.platform === "win32";
+/** Windows has neither signals nor ps: taskkill ends a program and everything it started, at once. */
+const endTree = (pid: number) => { spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" }); };
 const signal = (pids: number[], s: NodeJS.Signals) => { for (const p of pids) try { process.kill(p, s); } catch { /* gone */ } };
 const running = new Set<ChildProcess>();
 /** For a check that is itself stopped: its tools end with it. */
-export function endTools() { for (const c of running) if (c.pid) signal(processTree(c.pid), "SIGKILL"); running.clear(); }
+export function endTools() { for (const c of running) if (c.pid) WINDOWS ? endTree(c.pid) : signal(processTree(c.pid), "SIGKILL"); running.clear(); }
 
 export interface Ran { ok: boolean; status: number | null; out: string; stdout: string; seconds: number; hung: string | null }
 /** Runs a tool to its end, or to `limitMs`: then SIGTERM to it and everything it started, and SIGKILL to what is left after
@@ -72,6 +75,7 @@ export async function runTool(cmd: string[], o: { limitMs: number; graceMs?: num
     const timer = setTimeout(() => {
       const last = out.trimEnd().split("\n").at(-1)?.trim().slice(0, 300);
       hung = `no end after ${Math.round(o.limitMs / 1000)} s, so it hangs; stopped. The last it said: ${last || "nothing"}`;
+      if (WINDOWS) { if (child.pid) endTree(child.pid); grace = setTimeout(() => resolve(null), 2000); return; }
       const tree = child.pid ? processTree(child.pid) : [];
       signal(tree, "SIGTERM");
       grace = setTimeout(() => { signal([...new Set([...tree, ...(child.pid ? processTree(child.pid) : [])])], "SIGKILL"); setTimeout(() => resolve(null), 2000); }, o.graceMs ?? 5000);

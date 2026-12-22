@@ -39,8 +39,10 @@ async function start(how: string, env: Record<string, string> = {}) {
 /** Milliseconds until nothing uses the profile any more, or -1 after 5 s. */
 async function goneAfter(profile: string) { const t = performance.now(); while (performance.now() - t < 5000) { if (!users(profile)) return Math.round(performance.now() - t); await Bun.sleep(20); } return -1; }
 
+// Not on Windows, which has no signals: there nothing ends a tool or a browser when its check is killed outright (tools/lifeline.ts).
+const unixOnly = test.skipIf(process.platform === "win32");
 for (const [name, how, signal] of [["SIGTERM", "wait", "SIGTERM"], ["SIGINT", "wait", "SIGINT"], ["SIGKILL", "wait", "SIGKILL"], ["SIGKILL while another child of the tool lives on", "helper", "SIGKILL"],
-  ["process.exit without close()", "leave", ""], ["an error nobody caught", "throw", ""], ["close()", "close", ""]] as const) test(`no Chrome is left after ${name}`, async () => {
+  ["process.exit without close()", "leave", ""], ["an error nobody caught", "throw", ""], ["close()", "close", ""]] as const) unixOnly(`no Chrome is left after ${name}`, async () => {
   const t = await start(how);
   expect(t.said).toBe("hello");
   if (signal) { expect(users(t.profile)).toBeGreaterThan(0); process.kill(t.p.pid, signal); }
@@ -55,7 +57,7 @@ for (const [name, how, signal] of [["SIGTERM", "wait", "SIGTERM"], ["SIGINT", "w
   expect(existsSync(t.profile)).toBe(false);
 }, 60_000);
 
-test("what cannot hold a pipe of ours ends with us all the same, and is left alone when called off", async () => {
+unixOnly("what cannot hold a pipe of ours ends with us all the same, and is left alone when called off", async () => {
   const run = async (end: string) => {
     const p = Bun.spawn([process.execPath, "-e", `import { whenGone, KILL_TREE } from ${JSON.stringify(join(import.meta.dir, "lifeline.ts"))}; import { spawn } from "node:child_process";
       const c = spawn("bash", ["-c", "sleep 41 & wait"], { stdio: "ignore", detached: true }); c.unref(); const off = whenGone(KILL_TREE, String(c.pid)); console.log(c.pid); ${end}`], { stdout: "pipe", stderr: "inherit" });

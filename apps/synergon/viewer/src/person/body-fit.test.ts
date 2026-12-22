@@ -9,7 +9,7 @@ import { rigBinding, rigViewFromNodes } from "./rig-binding.ts";
 import { readPackage, bodyOf } from "../../../shared/person-model.ts";
 import { nodesFromGlb } from "../../../shared/kinematics.ts";
 
-const root = new URL("../../../", import.meta.url).pathname;
+const root = Bun.fileURLToPath(new URL("../../../", import.meta.url));
 const pkgOf = (id: string) => { const man = JSON.parse(readFileSync(`${root}assets/manikin/${id}/${id}.avatar.json`, "utf8")); return readPackage(id, man, new Uint8Array(readFileSync(`${root}assets/manikin/${id}/${id}.glb`))); };
 const PKG = { m: pkgOf("operator-m"), f: pkgOf("operator-f") };
 const rigManifest = JSON.parse(readFileSync(`${root}assets/rig-b/build/rig-b.manifest.json`, "utf8")), rigNodes = nodesFromGlb(new Uint8Array(readFileSync(`${root}assets/rig-b/build/rig-b.glb`)));

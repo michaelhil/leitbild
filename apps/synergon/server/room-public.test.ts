@@ -161,8 +161,8 @@ describe("the live channel", () => {
     expect(snapshots.map(x => x.undoable)).toEqual([false, ...Array.from({ length: 60 }, () => true)]);
     expect(snapshots.at(-1)).toEqual({ ...(await s.get("scenes/" + scene)).body, undoable: true });
     expect(zipped.text.startsWith("retry: " + LIMITS.retryMs + "\nevent: viewer\n")).toBe(true);
-    // stopping: the last words send the browser's own reconnect away until the next server is up
-    await s.stop();
+    // stopping: the last words send the browser's own reconnect away until the next server is up (Windows cannot ask a process to stop, it only ends it)
+    await s.stop(); if (process.platform === "win32") return;
     expect(await until(() => zipped.ended)).toBe(true);
     expect(zipped.text.endsWith(": restarting\nretry: " + LIMITS.restartRetryMs + "\n\n")).toBe(true);
   }, 60_000);
@@ -211,7 +211,7 @@ describe("the library's files", () => {
     }
     s = await start(dir);
     expect([(await s.get("health")).body.store.house, earlier.filter(d => readdirSync(archive).includes(d))]).toEqual([{ deleted: 5 }, []]);
-    const resident = () => Number(Bun.spawnSync(["ps", "-o", "rss=", "-p", String(s.p.pid)]).stdout.toString()) / 1024;
+    const resident = () => process.platform === "win32" ? Number(Bun.spawnSync(["tasklist", "/FI", "PID eq " + s.p.pid, "/FO", "CSV", "/NH"]).stdout.toString().split('","').at(-1)!.replace(/\D/g, "")) / 1024 : Number(Bun.spawnSync(["ps", "-o", "rss=", "-p", String(s.p.pid)]).stdout.toString()) / 1024;
     const editions = [rig, ...pins.filter(p => p !== rig).slice(0, 5)];
     const round = async () => { for (const e of editions) for (const encoding of ["zstd", "gzip"]) expect(new Set(await ask(s, inventory(e.digest).map(n => address(e.digest, n)), ip(), encoding))).toEqual(new Set([200])); };
     await round();

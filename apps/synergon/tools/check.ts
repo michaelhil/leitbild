@@ -45,6 +45,7 @@ import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
 import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
+import { python3, WINDOWS } from "./unix.ts";
 import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
@@ -391,7 +392,7 @@ writeFileSync(posesFile, JSON.stringify(testPoses));
 const led = manifest.joints.filter((j) => !j.follows && manifest.joints.some((k) => k.follows && leaders(k.follows).includes(j.id))), part = (j: (typeof led)[number], s: number) => ({ [j.id]: j.lower + (j.upper - j.lower) * s });
 const wholePoses: Record<string, number>[] = [...led.flatMap((j) => [0, 0.37, 1].map((s) => part(j, s))), ...(led.length ? [0, 0.29, 0.81, 1].map((s) => Object.assign({}, ...led.map((j) => part(j, s)))) : [])];
 writeFileSync(wholeFile, JSON.stringify(wholePoses));
-const py = spawnSync("python3", ["-I", join(ROOT, "tools", "glb_inspect.py"), glbPath, "--poses", posesFile, "--whole", wholeFile], { encoding: "utf8", maxBuffer: 1 << 28 });
+const py = spawnSync(python3(), ["-I", join(ROOT, "tools", "glb_inspect.py"), glbPath, "--poses", posesFile, "--whole", wholeFile], { encoding: "utf8", maxBuffer: 1 << 28 });
 rmSync(posesFile, { force: true }); rmSync(wholeFile, { force: true });
 if (py.status !== 0) { report(false, "independent reader", "tools/glb_inspect.py could not read the GLB", [py.stderr.trim()]); finish("aborted"); }
 const glb = JSON.parse(py.stdout) as { bytes: number; root: string; root_rotation: number[]; totals: Record<string, number>; counts: Record<string, number>; nodes: { name: string; parent: string | null; extras: any; origin: number[]; mesh?: any }[]; joints: { name: string; joint: any; moved: string[]; rest: number[][]; posed?: { value: JointValue; matrix: number[][] }[] }[] };
@@ -555,7 +556,7 @@ if (manifest.work?.length) {
 // ---- 12a. the light version (generator/light.ts): the same thing, drawn less finely. light.toml may change nothing else (the build stops by name at a size or
 // a place); here every part that stays is held against the full model, where it is and how far it reaches.
 if (manifest.light && spec.light) {
-  const near = 0.02, py = spawnSync("python3", ["-I", join(ROOT, "tools", "glb_inspect.py"), join(glbPath, "..", manifest.light.file)], { encoding: "utf8", maxBuffer: 1 << 28 }), problems: string[] = [];
+  const near = 0.02, py = spawnSync(python3(), ["-I", join(ROOT, "tools", "glb_inspect.py"), join(glbPath, "..", manifest.light.file)], { encoding: "utf8", maxBuffer: 1 << 28 }), problems: string[] = [];
   const small = new Map((py.status === 0 ? (JSON.parse(py.stdout) as typeof glb).nodes : []).map((n) => [n.name, n])), out = leftOut(spec); let parts = 0;
   if (py.status !== 0) problems.push(py.stderr.trim());
   else for (const n of glb.nodes) {
@@ -579,12 +580,12 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
 // is found within the first minute, not after the whole run. In a whole run and --short only. A file it changed stays changed: commit it.
 if (complete || short) row("generated files", { estimate: 8, lane: "first" }, async () => {
   const before = uncommitted(), tree = sourceTree("now");
-  for (const cmd of [["bun", "run", "build"], ["bun", "run", "render", "--set", "wiki"], ["bun", "run", "wiki", "index"]]) {
+  for (const cmd of [["bun", "run", "build"], ...(WINDOWS ? [] : [["bun", "run", "render", "--set", "wiki"]]), ["bun", "run", "wiki", "index"]]) {
     const r = await runTool(cmd, { limitMs: TOOL_MS });
     if (!r.ok) return report(false, "generated files", `'${cmd.join(" ")}' failed`, why(r, lines(r).slice(-10)));
   }
   const same = sourceTree("now") === tree, changed = uncommitted().filter((l) => !before.includes(l));
-  report(same, "generated files", same ? "the model built, the documentation images and the wiki index made again: no file changed" : `making them again changed ${changed.length || "a"} file(s): commit what changed`, same ? [] : changed.length ? changed : ["a file that had uncommitted changes already"]);
+  report(same, "generated files", same ? `the model built, ${WINDOWS ? "" : "the documentation images and "}the wiki index made again: no file changed${WINDOWS ? " (the documentation images are not drawn again on Windows, whose graphics differ from the committed ones')" : ""}` : `making them again changed ${changed.length || "a"} file(s): commit what changed`, same ? [] : changed.length ? changed : ["a file that had uncommitted changes already"]);
 });
 
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the

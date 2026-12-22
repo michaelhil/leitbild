@@ -13,10 +13,12 @@
 //   symlinks    none under assets/manikin/ or tools/manikin-build/ (the lab's body-clay/body-clay loop must not come along)
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, normalize, relative } from "node:path";
+import { join, normalize, relative as between, sep } from "node:path";
 import { loadParams } from "../generator/params.ts";
 import { packageInfo, sha256 } from "./manikin-build/package-info.ts";
 import { joinKtx2, splittable, topSize } from "../shared/ktx2-levels.ts";
+/** A path below another, with plain slashes, as the records write it. */
+const relative = (from: string, to: string) => between(from, to).split(sep).join("/");
 
 export interface Result { ok: boolean | "warn"; name: string; summary: string; details: string[] }
 

@@ -14,6 +14,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const until = async (what: () => boolean, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await Bun.sleep(20)) if (what()) return true; return what(); };
 
+const WINDOWS = process.platform === "win32";
 describe("one check at a time", () => {
   const GATE = JSON.stringify(join(import.meta.dir, "gate.ts"));
   const holder = async (file: string, extra = "") => {
@@ -35,7 +36,8 @@ describe("one check at a time", () => {
     l.release(); expect(lockHolder(file)).toBeNull();
     const again = await holdLock({ file, command: "fourth", waitMs: 0 }); again.release();
   }, 30_000);
-  test("a killed check takes the tool it was running with it", async () => {
+  // Not on Windows, which has no signals: there nothing ends a tool or a browser when its check is killed outright (tools/lifeline.ts).
+  test.skipIf(WINDOWS)("a killed check takes the tool it was running with it", async () => {
     const pidFile = join(dir, "tool.pid"), first = await holder(join(dir, "b.lock"), `void runTool(["bash", "-c", "sleep 47 & echo $! > ${pidFile}; wait"], { limitMs: 60000 });`);
     let pid = 0; expect(await until(() => { try { pid = Number(readFileSync(pidFile, "utf8")); return pid > 0; } catch { return false; } })).toBe(true);
     expect(alive(pid)).toBe(true);
@@ -46,7 +48,13 @@ describe("one check at a time", () => {
 
 describe("a time limit that ends a tool", () => {
   test("a tool in time", async () => { const r = await runTool(["bash", "-c", "echo out; echo err >&2; exit 3"], { limitMs: 10_000 }); expect([r.ok, r.status, r.hung, r.stdout]).toEqual([false, 3, null, "out\n"]); expect(r.out).toContain("err"); });
-  test("one that ignores SIGTERM, with a child of its own: both gone after the grace, and the message says what it did last", async () => {
+  test.skipIf(!WINDOWS)("on Windows: the tool and its child are both gone, and the message says what it did last", async () => {
+    const f = join(dir, "child.pid"), code = `const c = require("node:child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]); require("node:fs").writeFileSync(${JSON.stringify(f)}, String(c.pid)); console.log("step 4: waiting for the tags"); setInterval(() => {}, 1000);`;
+    const r = await runTool([process.execPath, "-e", code], { limitMs: 1500 });
+    expect(r.ok).toBe(false); expect(r.hung).toContain("The last it said: step 4: waiting for the tags");
+    const pid = Number(readFileSync(f, "utf8")); expect(await until(() => !alive(pid))).toBe(true);
+  }, 30_000);
+  test.skipIf(WINDOWS)("one that ignores SIGTERM, with a child of its own: both gone after the grace, and the message says what it did last", async () => {
     const f = join(dir, "stubborn.pids");
     const r = await runTool(["bash", "-c", `trap '' TERM; (trap '' TERM; echo $BASHPID >> ${f}; while :; do sleep 0.2; done) & echo $! > ${f}; echo "step 4: waiting for the tags"; wait; while :; do sleep 0.2; done`], { limitMs: 700, graceMs: 500 });
     expect(r.ok).toBe(false); expect(r.hung).toBe("no end after 1 s, so it hangs; stopped. The last it said: step 4: waiting for the tags");
