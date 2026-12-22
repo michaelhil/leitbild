@@ -62,7 +62,8 @@ export function whole(is: string, x: Settings): string | undefined {
   if (is === "wall") return above("thickness") && "thickness is metres above 0";
   if (is === "door" || is === "window") return v.width === undefined || above("width") ? "width is metres above 0" : v.height < 0 || v.sill < 0 ? "height and sill are metres, 0 or more" : undefined;
   if (is === "person") {
-    if (!v.body || !v.posture) return "has a body and a posture";
+    const lacks = [!v.body && "a body ({ stature: mm, mass: kg })", !v.posture && "a posture"].filter(Boolean);
+    if (lacks.length) return "needs " + lacks.join(" and ");
     const sits = !v.drawn_by, wrong = v.reaches && aimsProblem(aimsOf(v.reaches, sits ? refs(v.reaches)[0]?.to : undefined), sits); return wrong ? "reaches is " + wrong : undefined;
   }
   if (is === "cable-way") {

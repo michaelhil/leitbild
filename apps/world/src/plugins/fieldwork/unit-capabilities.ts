@@ -94,7 +94,7 @@ export const capabilityFaults = (type: Stated): ReadonlyArray<CapabilityFault> =
   }
   const combat = (['sensor', 'effector', 'signature', 'durability'] as const).some(with_)
   if (!with_('mobility') && !with_('receiving') && !combat && !(type.public === true && !capabilities.some(with_))) {
-    faults.push({ code: 'stationary_type_not_site', text: 'does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit' })
+    faults.push({ code: 'stationary_type_not_site', text: 'does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit; a place where units only wait (a station) is public and states nothing more' })
   }
   for (const [order, needs] of Object.entries(ORDERS) as [keyof typeof ORDERS, ReadonlyArray<Capability>][]) {
     const missing = type[order] === undefined ? [] : needs.filter(capability => !with_(capability))

@@ -4,7 +4,7 @@
 // 25 KB, the skeleton it shows compiles, plays and reads as text, and the answers hold the words it tells an agent to read.
 // It fails when the manual and the site part.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { chmod, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { RESERVED_WORKSPACE, moduleRegistrationSchema } from '@leitbild/contracts'
@@ -38,6 +38,8 @@ const reserved = RESERVED_WORKSPACE.id
 const requests = [...new Set([...manual.matchAll(/`(GET|POST|PUT) (\/[^`\s]*)/g)].map(([, method, path]) => `${method} ${path}`))]
 /** The skeleton under "The shape of a scene": the manual's first JSON block, `<S>` standing for the scene's id. */
 const skeleton = manual.slice(manual.indexOf('## The shape of a scene')).match(/```json\n([\s\S]*?)\n```/)![1]!
+/** The scripts the manual shows, as an agent saves them: `lb`, then `door`. */
+const scripts = [...manual.matchAll(/```sh\n([\s\S]*?)\n```/g)].map(([, text]) => text!)
 /** Every capability the manual names, as an id in code. */
 const capabilities = [...new Set([...manual.matchAll(/`(world\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)`/g)].map(([, id]) => id!))]
 
@@ -166,6 +168,49 @@ describe('the skeleton the manual shows', () => {
     expect([text.status, text.text.startsWith('# One call, one ambulance')]).toEqual([200, true])
     expect(await fetch(`${worldBase}/api/scenes/${scene}/text`).then(response => response.headers.get('content-type'))).toStartWith('text/markdown')
   })
+})
+
+describe('the wrappers the manual shows', () => {
+  test('lb asks for a scene and sends the skeleton; door advances a session to a scene time and waits for it', async () => {
+    // One origin, as the public site is: World answers /api/scenes, the Host the rest.
+    const site = Bun.serve({
+      hostname: '127.0.0.1', port: 0,
+      async fetch(request) {
+        const url = new URL(request.url), headers = new Headers()
+        for (const name of ['content-type', 'x-synergon', 'edit-token']) if (request.headers.has(name)) headers.set(name, request.headers.get(name)!)
+        return await fetch(`${baseOf(url.pathname)}${url.pathname}${url.search}`, { method: request.method, headers, ...(request.method === 'GET' ? {} : { body: await request.text() }) })
+      },
+    })
+    const folder = await mkdtemp(join(tmpdir(), 'leitbild-folder-'))
+    try {
+      for (const [name, text] of [['lb', scripts[0]!], ['door', scripts[1]!]] as const) {
+        await Bun.write(join(folder, name), `${text}\n`)
+        await chmod(join(folder, name), 0o755)
+      }
+      // asynchronously: the site answers in this process
+      const run = async (...args: string[]) => {
+        const child = Bun.spawn(args, { cwd: folder, env: { ...process.env, SITE: `http://127.0.0.1:${site.port}` }, stdout: 'pipe', stderr: 'pipe' })
+        const [stdout, stderr, exit] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
+        expect({ args, exit, stderr }).toMatchObject({ args, exit: 0, stderr: expect.stringContaining('kept in answers/') })
+        return JSON.parse(stdout)
+      }
+      const { scene, editToken } = (await run('./lb', 'POST', '/api/scenes', '{}'))
+      await Bun.write(join(folder, 'scene.key'), `${editToken}\n`)
+      await Bun.write(join(folder, 'scene.json'), skeleton.replaceAll('<S>', scene))
+      expect((await run('./lb', 'PUT', `/api/scenes/${scene}`, 'scene.json')).version).toBe(1)
+      const { session } = (await run('./lb', 'POST', `/api/scenes/${scene}/sessions`, '{"paused": true}'))
+      const start = (await run('./door', session, 'world.scene.execution.read', '{}')).result.currentSimulationTime
+      // 62 s as a shell's arithmetic gives it: to the millisecond all the same
+      const target = (await run('./door', session, 'world.scene.execution.advance', '{"minutes": 1.033333}')).result.acceleration.targetSimulationTime
+      expect(Date.parse(target) - Date.parse(start)).toBe(62_000)
+      let waited = (await run('./door', session, 'world.scene.wait', JSON.stringify({ untilSimulationTime: target }))).result
+      while (waited.reason === 'timeout') waited = (await run('./door', session, 'world.scene.wait', JSON.stringify({ untilSimulationTime: target }))).result
+      expect([waited.reason, waited.simulationTime]).toEqual(['simulation-time', target])
+    } finally {
+      site.stop(true)
+      await rm(folder, { recursive: true, force: true })
+    }
+  }, 60_000)
 })
 
 describe('every request the manual names answers on its path', () => {
@@ -297,6 +342,13 @@ describe('the answers hold the words the manual tells an agent to read', () => {
     // The play counted: calls came within the ten minutes played.
     expect(totals.calls).toBeGreaterThan(0)
     expect(calls.some(call => call.createdS >= 0 && call.createdS <= 600)).toBe(true)
+  })
+
+  test('icons are found by a word, and an unknown icon is refused by its id', async () => {
+    const found = await invoke('world.map.symbols', { text: 'heart', limit: 100 })
+    expect(found.json.result.icons.map((icon: { id: string }) => icon.id)).toContain('heart-pulse')
+    const unknown = await invoke('world.map.symbols', { ids: ['no-such-icon'] })
+    expect([unknown.status, unknown.json.error.message]).toEqual([400, expect.stringContaining('no-such-icon')])
   })
 
   test('describe gives the form and each plugin, and the shipped scenes are listed and read', async () => {

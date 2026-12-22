@@ -713,7 +713,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response
   {
     descriptor: {
       id: 'world.map.symbols', moduleId: WORLD_MODULE_ID, kind: 'query', scope: { kind: 'workspace' },
-      title: 'Discover map icons', description: 'Search the locally installed Lucide catalogue by name or semantic tags. Return canonical icon IDs for plugin map symbols; optionally request SVG artwork for up to 32 specific IDs. No external network access.',
+      title: 'Discover map icons', description: 'Search the locally installed Lucide catalogue by name or semantic tags. Return canonical icon IDs for plugin map symbols; optionally request SVG artwork for up to 32 specific IDs. Input {text?, ids?, offset?, limit? (1-100, default 30), artwork?}: text finds ids by name or tag, ids checks ids you chose (an unknown one is refused, named); total counts the matches, and offset pages on. No external network access.',
       risk: 'read', idempotent: true, inputSchema: z.toJSONSchema(mapSymbolsInput, { io: 'input' }), outputSchema: z.toJSONSchema(mapSymbolsOutput),
     },
     invoke: async (_registry, invocation) => json({ result: searchMapSymbols(invocation.input) }),

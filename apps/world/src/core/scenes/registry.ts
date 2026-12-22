@@ -1223,7 +1223,8 @@ export const createSceneRegistry = (config: {
       const runtime = await load(id)
       const clock = runtime.snapshot().clock
       if (!clock) throw new Error('Scene clock is not initialized')
-      const targetSimulationTime = new Date(Date.parse(clock.currentTime) + input.minutes * 60_000).toISOString() as IsoTimestamp
+      // to the millisecond: minutes given as a decimal (62 s as 1.033333) would otherwise stop a millisecond short
+      const targetSimulationTime = new Date(Date.parse(clock.currentTime) + Math.round(input.minutes * 60_000)).toISOString() as IsoTimestamp
       return await startMaximumPace(id, { targetSimulationTime, onComplete: input.onComplete })
     })
   }

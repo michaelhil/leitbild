@@ -132,7 +132,7 @@ describe("Read and Send", () => {
     const r = await s.put(scene, editToken, theirs);
     expect(r.status).toBe(422); expect(r.body.error.code).toBe("other_site"); expect(r.body.error.details).toEqual({ site: "https://leitbild.app" });
     // the one setting of the other site (live-apps.json otherSite), which the page reads from the health answer
-    expect((await s.call("GET", "/api/health")).body.otherSite).toBe("https://leitbild.app");
+    expect((await s.call("GET", "/api/health")).body).toMatchObject({ otherSite: "https://leitbild.app", guide: "/llms.txt" });
     const mixed = s.room(scene, 0, w => { w.arranged.parts.truck = { is: "fire-engine" }; });
     const m = await s.put(scene, editToken, mixed);
     expect(m.status).toBe(422); expect(m.body.error.code).toBe("faults");

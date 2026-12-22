@@ -85,7 +85,7 @@ describe('the dispatch plugin refuses', () => {
   })
 
   test('a unit that does not move and is no site', () => {
-    expect(judged({ ...stated, provides: ['help'], 'on-scene-time': 10 })).toEqual(refused('it does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit'))
+    expect(judged({ ...stated, provides: ['help'], 'on-scene-time': 10 })).toEqual(refused('it does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit; a place where units only wait (a station) is public and states nothing more'))
   })
 
   test('a standing order without what it acts through', () => {

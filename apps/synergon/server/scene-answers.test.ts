@@ -17,7 +17,7 @@ test("a door has no sill, a person has a body, a cable way carries something", (
   const door = (set: object) => said({ s: { is: "wall", parts: { d: { is: "door", at: { pos: [1, 0, 0] }, set } } } });
   expect(door({ width: 0.9 })).toEqual([]); expect(door({ width: 0.9, sill: 1 })[0]).toContain("offers width, height"); expect(door({})).toEqual(["parts.s.parts.d: width is metres above 0"]);
   const person = { sex: "female", body: { stature: 1.6 }, posture: "operating" };
-  expect(said({ p: { is: "person", at: { pos: [1, 1, 0] }, set: person } })).toEqual([]); expect(said({ p: { is: "person", set: { ...person, sex: "x" } } })).toHaveLength(1); expect(said({ p: { is: "person", set: { ...person, reaches: { nose: "x" } } } })).toHaveLength(1);
+  expect(said({ p: { is: "person", at: { pos: [1, 1, 0] }, set: person } })).toEqual([]); expect(said({ p: { is: "person", set: { posture: "seated" } } })).toEqual(["parts.p: needs a body ({ stature: mm, mass: kg })"]); expect(said({ p: { is: "person", set: { ...person, sex: "x" } } })).toHaveLength(1); expect(said({ p: { is: "person", set: { ...person, reaches: { nose: "x" } } } })).toHaveLength(1);
   // who sits at a station is at its parts, feet too; who stands is at anything, with eyes and hands
   const at = (reaches: object, more = {}) => said({ p: { is: "person", set: { ...person, ...more, reaches } }, q: { is: "person", set: person } }).filter((x) => x.includes("reaches is"));
   expect(at({ left_foot: { floor: true }, right_hand: { rest: true } })).toEqual([]);

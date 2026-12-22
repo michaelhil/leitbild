@@ -383,7 +383,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     const anyOrigin = !!m && (m[2] === undefined || text) && req.method === "GET";
     try {
       if (!anyOrigin && req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
-      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, examples: store.examples, otherSite: apps.otherSite, store: health() });
+      if (path === "/api/health") return json({ ok: true, format: SCENE, mode: publicMode ? "public" : "local", public: publicMode, guide: "/llms.txt", examples: store.examples, otherSite: apps.otherSite, store: health() });
       if (path === "/api/catalog") return req.method === "GET" ? json({ releases: catalog.releases }) : method();
       if (path === "/api/commands") return req.method === "GET" ? json({ commands: roomCommands }) : method();
       if ((req.method === "POST" || req.method === "PUT") && !path.endsWith("/mcp") && req.headers.get("x-synergon") !== "1") return fail(403, "header", "Supply the X-Synergon: 1 header.");

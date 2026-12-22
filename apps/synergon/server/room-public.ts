@@ -122,7 +122,7 @@ async function handle(req: Request, ip: string): Promise<Response> {
   const visitor = visitorKey(ip, req.headers.get("x-forwarded-for")), block = blockKey(visitor);
   if (req.method === "GET" || req.method === "HEAD") {
     if (!reads.hit(visitor)) return fail(429, "rate_limited", "Too many reads. Try again in a minute.");
-    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE, data: STORE, examples: api.examples, otherSite: api.otherSite, library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
+    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE, guide: "/llms.txt", data: STORE, examples: api.examples, otherSite: api.otherSite, library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
   } else if (req.method === "POST" && path.endsWith("/seen")) {
     if (!reports.hit(visitor)) return fail(429, "rate_limited", "Too many viewer reports. Try again in a minute.");
   } else if (!reads.hit(visitor) || !posts.hit(block) || !allPosts.hit("*")) return fail(429, "rate_limited", "Too many requests. Try again in a minute.");
