@@ -1,5 +1,5 @@
 // Which squares are asked for, of which builder, and in what order (country.ts).
-import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts";
+import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts"; import { roomFor } from "./world.ts";
 /** A square as a builder answers, flat and empty. */
 const square = (i: number, j: number) => ({ i, j, bed: { steps: new Float32Array(1), base: 0 }, relief: new Uint8Array(RELIEF * RELIEF * 4), wide: { data: new Uint16Array(4), n: 1, step: 1, x: 0, z: 0 }, water: { pos: new Float32Array(0), idx: new Uint32Array(0) }, streets: [], decks: [], ways: [], count: {}, ms: { fetched: 0, made: 0, planned: 0 } }) as unknown as Opened;
 /** A visit at [east, north] with two builders; `missing`: how soon each builder's next missing piece is needed. */
@@ -27,3 +27,8 @@ test("the first picture waits only for the squares in view nearer than its reach
   at(5500, 7500, all); expect(c.within(400)).toBe(false); c.hear({ opened: square(5, 7) }, 0); at(5500, 7500, all);   // the visitor's own square stands; its neighbours, 500 m off, do not
   expect(c.within(400)).toBe(true); expect(c.within(600)).toBe(false); expect(c.framed).toBe(false);
 });
+test("before the first picture only the first builders make squares; the others join when somebody looks", () => {
+  const { c, asked, at } = visit(5500, 7500), had = settings.firstBuilders, all = new THREE.Frustum(...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => new THREE.Plane(new THREE.Vector3(...v), 1e6)) as [THREE.Plane]);
+  try { settings.firstBuilders = 1; at(5500, 7500); at(5500, 7500); expect(asked).toEqual([["open 5/7", 0]]); at(5500, 7500, all); expect(asked.map(([, by]) => by)).toEqual([0, 1]); expect(c.waits).toBeUndefined(); } finally { settings.firstBuilders = had; }
+});
+test("a computer has room for one builder with few cores, three with eight, and more only from twelve", () => { expect([2, 4, 8, 10, 12, 32].map(roomFor)).toEqual([1, 2, 3, 3, 8, 28]); });

@@ -4362,3 +4362,13 @@ the picture fills; `lab.frames` gives the graphics card's own time. The manual i
 9950X3D, RTX 4090; by car, heights kept, 3 runs, middle; first picture / settled): Oslo 6.65 / 13.27 s, Lillehammer 4.59 / 7.76 s, Lom 3.29 /
 6.07 s, Hjerkinn 2.72 / 5.20 s; from kept scenery Oslo opens in 3.3 s. The card needs 3 to 4 ms a picture there, which says nothing about a
 visitor's computer: figures of the graphics card are taken on the Mac.
+
+**"Anywhere in Norway" starts faster, with the same picture** — Three changes. The surface textures and the leaf sheet are painted by a worker of
+their own from when the page opens (`paint.ts`; the same pixels by hash): they held the page for 1.3 s. Two builders bring the first picture and a
+third joins after it; with 12 cores or more four work from the start (`world.ts` `roomFor`, `settings.firstBuilders`). The street engine begins on the
+junctions within 250 m and takes the other roads in parts of a few milliseconds (`drive.ts` `nearFirst`; it held the page for 0.7 s in Oslo and 1.3 s
+in Lillehammer), and the builder of the visitor's own square makes the pieces round them before any other square. By car on the PC, three runs of each
+version taking turns, first picture / everything stands: Oslo 6.60 to 5.47 / 13.14 to 9.91 s, Lillehammer 4.62 to 4.22 / 7.76 to 6.26 s, Lom 3.37 to
+2.65 / 6.19 to 3.81 s, Hjerkinn 2.71 to 2.10 / 5.15 to 3.33 s. Pictures of Oslo and Lom before and after differ in 0 and 3 dots of a million. Not yet
+measured on the Mac, whose 8 cores take the more careful rule. `time.ts` on Windows now keeps to one thread of each core: Windows had put two busy
+threads on one core for minutes, and everything took 40 % longer.

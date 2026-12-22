@@ -6,6 +6,8 @@
 import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street";
 import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
+/** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
+const BEGIN = 250, FILL_MS = 16;
 const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
 const READS = street.plays["road-vehicle"].readings, AT = Object.fromEntries(READS.map((r, k) => [r.id, k])) as Record<string, number>, LAMPS = READS.find((r) => Array.isArray(r.lamps)), GROUPS = (LAMPS?.lamps ?? []) as readonly string[];
@@ -29,6 +31,12 @@ export function partsOf(p: Parcel, many = 12): Parcel[] {
   for (let k = 0; k < p.nodes.length; k += many) { const nodes = p.nodes.slice(k, k + many), roads = new Set(nodes.flatMap((n) => at.get(n) ?? []).filter((r) => !given.has(r))); for (const r of roads) given.add(r); out.push({ roads: [...roads], nodes }); }
   const rest = p.roads.filter((r) => !given.has(r)); if (rest.length) out.push({ roads: rest, nodes: [] }); return out;
 }
+/** The parts of all these squares, the nearest to where a drive starts first (the ends of its own road before all), each with how far off its nearest
+ *  junction lies, m: the engine begins on the first of them, and the others come in while the scenery does. */
+export function nearFirst(parcels: readonly Parcel[], from: { east: number; north: number; on: Stretch }): { off: number; part: Parcel }[] {
+  const off = (key: string) => { if (key === from.on.a || key === from.on.b) return 0; const [e, n] = key.split(",").map(Number) as [number, number]; return Math.hypot(e / 100 - from.east, n / 100 - from.north); };
+  return parcels.flatMap((p) => { const far = new Map(p.nodes.map((k) => [k, off(k)])); return partsOf({ roads: p.roads, nodes: [...p.nodes].sort((a, b) => far.get(a)! - far.get(b)!) }).map((part) => ({ off: part.nodes.length ? far.get(part.nodes[0]!)! : Infinity, part })); }).sort((a, b) => a.off - b.off);
+}
 /** The squares in which a square's roads end, itself left out. The engine drives a road once it knows all that meets at both its ends, and in
  *  the country the next junction can lie many squares on. */
 export function endsOf(p: Parcel, i: number, j: number): [number, number][] {
@@ -36,10 +44,10 @@ export function endsOf(p: Parcel, i: number, j: number): [number, number][] {
 }
 /** Where the visitor's car starts for a spot: on the nearest street of these squares whose two ends are `known` (any road but a service road:
  *  a car park, a driveway, a lane to a yard), so that a drive begins on a street; where they hold none, on the nearest service road. */
-export function startOf(parcels: readonly Parcel[], east: number, north: number, known?: ReadonlySet<string>): { east: number; north: number } | undefined {
-  let best = { d: Infinity, east, north };
-  for (const minor of [false, true]) if (best.d === Infinity) for (const p of parcels) for (const r of p.roads) { if ((r.kind === "service") !== minor || known && !(known.has(r.a) && known.has(r.b))) continue; for (let k = 1; k < r.line.length; k++) { const [ax, ay] = r.line[k - 1]!, [bx, by] = r.line[k]!, dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((east - ax) * dx + (north - ay) * dy) / (dx * dx + dy * dy || 1))), x = ax + dx * u, y = ay + dy * u, d = Math.hypot(x - east, y - north); if (d < best.d) best = { d, east: x, north: y }; } }
-  return best.d < Infinity ? { east: best.east, north: best.north } : undefined;
+export function startOf(parcels: readonly Parcel[], east: number, north: number, known?: ReadonlySet<string>): { east: number; north: number; /** The road it is on. */ on: Stretch } | undefined {
+  let best: { d: number; east: number; north: number; on?: Stretch } = { d: Infinity, east, north };
+  for (const minor of [false, true]) if (best.d === Infinity) for (const p of parcels) for (const r of p.roads) { if ((r.kind === "service") !== minor || known && !(known.has(r.a) && known.has(r.b))) continue; for (let k = 1; k < r.line.length; k++) { const [ax, ay] = r.line[k - 1]!, [bx, by] = r.line[k]!, dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((east - ax) * dx + (north - ay) * dy) / (dx * dx + dy * dy || 1))), x = ax + dx * u, y = ay + dy * u, d = Math.hypot(x - east, y - north); if (d < best.d) best = { d, east: x, north: y, on: r }; } }
+  return best.on && { east: best.east, north: best.north, on: best.on };
 }
 /** `ms`: its speed, m/s, under nought going back; `low`: the height of its origin (the rear axle's ground); `level`: on a bridge (1), in a tunnel (-1). */
 type C3 = [number, number, number];
@@ -81,8 +89,9 @@ export class Drive implements Going {
     const B0 = now(), mine = ++this.begun, before = Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); }));
     const had = this.car, car = this.car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road."); if (!had) world.compile(car.root);   // its programs made beside the page before it is first drawn
     await before; await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
-    span("drive.wait", B0); const B1 = now(), R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.parts = []; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
-    const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set([...this.parcels.values()].flatMap((p) => p.nodes))); if (!s) throw new Error(none);
+    span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
+    const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set(parcels.flatMap((p) => p.nodes))); if (!s) throw new Error(none);
+    this.parts = []; for (const { off, part } of nearFirst(parcels, s)) if (off <= BEGIN) addRoads(R, part); else this.parts.push(part);
     // what it plays, from its facts: its width keeps its body inside the road
     const me = { id: ME, at: { east: s.east, north: s.north, yaw: Math.PI / 2 - at.turn }, length: car.length, ...(car.width === undefined ? {} : { width: car.width }), ...(car.top === undefined ? {} : { top: car.top }) };
     try { this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [me] }); }
@@ -101,12 +110,14 @@ export class Drive implements Going {
     const kmh = (r[2][AT.speed!] ?? 0) * 3.6;
     return { east, north, yaw, y, kmh, ms: (moved < -.005 ? -1 : 1) * kmh / 3.6, pitch: on?.pitch ?? 0, roll: on?.roll ?? 0, low: on?.low ?? y, level: r[2][AT.level!] ?? 0, lamps: LAMPS ? r[2][AT[LAMPS.id]!] ?? 0 : 0 };
   }
+  /** Gives the engine the next part of the roads, and more of them for `ms` milliseconds. */
+  private fill(S: Stepper, ms: number) { const T = now(), until = performance.now() + ms; do try { S.fill(this.parts.shift()!); } catch (e) { this.failed = (e as Error).message; } while (this.parts.length && performance.now() < until); span("drive.street", T); }
   step(world: World, dt: number, h: Hands): Look {
     // before the first picture: the ground under the car may have come since it was put there
     if (!dt && this.unlaid) this.now = this.was = this.pose(world, this.unlaid);
     const S = this.S!, ahead = S.ahead(ME), now = this.now!; this.t += dt;
-    // the roads that came: one part a picture, all of them while nobody looks yet
-    for (let n = world.pieces.unseen ? Infinity : dt ? 1 : 0; n && this.parts.length; n--) try { S.fill(this.parts.shift()!); } catch (e) { this.failed = (e as Error).message; }
+    // the roads that came: one part a picture, or for a few milliseconds while nobody looks yet, so that the page goes on asking for scenery
+    if (this.parts.length && (dt || world.pieces.unseen)) this.fill(S, world.pieces.unseen ? FILL_MS : 0);
     // where the land a second ahead has not come yet, the drive stands still until it has: nobody drives out over nothing
     if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } } this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(.9, this.look[1] + h.look[1]))];
     // the keys every picture, so that no tap is lost; what they say goes to the engine at its next step

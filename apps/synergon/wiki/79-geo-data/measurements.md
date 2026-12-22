@@ -272,7 +272,7 @@ straight from Mapterhorn. Rule and bars were written before the runs they judge 
 
 - **What held it up:** one builder made whole squares far off before the pieces beside the visitor; a square in Oslo took 6–13 s to make; the squares of the place just left were
   still being made; and the page waited until everything stood, or 15 s, which nearly always ran out.
-- **Now:** two builders, one square each at a time, what lies in the picture first and the nearest first; a square nobody wants any more is dropped half way; houses' shapes are
+- **Now:** two builders before the first picture and a third after it (four from the start where the computer has 12 cores or more; `world.ts` `roomFor`, 22 December 2026), one square each at a time, what lies in the picture first and the nearest first; a square nobody wants any more is dropped half way; houses' shapes are
   worked out in about half the time, bit for bit the same (15 squares compared); the picture opens when all that lies in it stands, and what is behind comes while one looks.
 - **Looking right round at once:** what is missing then stands after 1.9 s at Halden, 1.3 s at Nesseby, 9.1 s at Oslo.
 - **A third builder** opened the middle place in 3.9 s and Oslo in 9.6 s, for 11 % more memory standing still: two it is.

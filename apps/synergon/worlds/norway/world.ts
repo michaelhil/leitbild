@@ -18,9 +18,12 @@ function waves() {
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;").replace("#include <project_vertex>", "#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.)).xyz;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vW; float hh(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); } float ss(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + 1.), f.x), f.y); }").replace("#include <color_fragment>", "#include <color_fragment>\n{ float wind = ss(vW.xz * .011 + 5.) * .6 + ss(vW.xz * vec2(.05, .03)) * .4; diffuseColor.rgb *= mix(vec3(.80, .84, .86), vec3(1.22, 1.20, 1.18), smoothstep(.3, .7, wind)); }").replace("#include <normal_fragment_maps>", "{ vec2 q = vW.xz; float k = 1. / (1. + length(vViewPosition) * .012); vec2 g = vec2(ss(q * .7) - ss(q * .7 + .4), ss(q * .7 + 9.) - ss(q * .7 + 9.4)) + .6 * vec2(ss(q * 2.3) - ss(q * 2.3 + .4), ss(q * 2.3 + 5.) - ss(q * 2.3 + 5.4)); normal = normalize(normal + (viewMatrix * vec4(g.x, 0., g.y, 0.)).xyz * .22 * k); }"); };
   return m;
 }
-/** The builders of a page: two beside each other (settings.builders), one where the page and the graphics would have no core left. A third opened a place half
- *  a second sooner in the middle and held 100 MB more (19 December). */
-export const crew = (script: string): Crew => ({ builders: Array.from({ length: Math.max(1, Math.min(settings.builders, (navigator.hardwareConcurrency || 4) - 2)) }, () => new Worker(script, { type: "module" })), painted: painter(script) });
+/** How many builders a computer of so many cores has room for beside the page and the graphics. Two bring the first picture (settings.firstBuilders); the
+ *  others, about 150 MB each, fill in what is further off after it: with a third everything stood 2.5 s sooner on 8 cores, and a fourth gained nothing
+ *  there; on 32 threads four took 8 s in Oslo where two took 13 (December 2026). */
+export const roomFor = (cores: number) => cores >= 12 ? cores - 4 : cores >= 8 ? 3 : Math.max(1, Math.min(2, cores - 2));
+/** What works beside a page: its builders and its painter. */
+export const crew = (script: string): Crew => ({ builders: Array.from({ length: Math.min(settings.builders, roomFor(navigator.hardwareConcurrency || 4)) }, () => new Worker(script, { type: "module" })), painted: painter(script) });
 /** `painted`: the pixels of the textures, once the painter has them. */
 export interface Crew { builders: Worker[]; painted: Promise<Painted> }
 /** One worker more, for the textures alone (./paint.ts): it paints from when the page opens, and ends when it has. */

@@ -39,6 +39,8 @@ Pictures from kept scenery are those of made scenery but for a few dozen dots of
 and 4 builders).
 
 **On the Windows PC** there is no gate: leave out `nice … slot.ts` in the lines below; `time.ts` runs at once. Run one timing at a time.
+`time.ts` keeps itself and its browsers to one thread of each core there: Windows now and then puts two busy threads on one core, for minutes at a
+time, and everything takes 40 % longer (22 December 2026). A go by hand (`run.ts`, a browser) can still be hit by that.
 
 ## Commands: `window.lab`
 
@@ -243,7 +245,8 @@ after `lab.rebuild()`.
 <!-- settings: made by `bun worlds/norway/lab/table.ts` -->
 | Setting | Default | Range | Shows | What it does |
 |---|---|---|---|---|
-| builders | 2 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (its cores less two). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
+| builders | 4 | 1 to 8, whole | after rebuild | The most builders (workers) beside the page; fewer where the computer has few cores (three with 8 to 11, two with fewer). Started when the page opens: a change shows after lab.rebuild(), also before the first go. |
+| firstBuilders | 2 | 1 to 8, whole | now | How many of them make squares before the first picture after a go (with four or more builders all do, as the computer has cores to spare): more would take cores from the page and from the square the visitor stands in, and the picture would come later. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
 | heightTiles | 48 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |

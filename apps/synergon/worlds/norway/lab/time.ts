@@ -57,6 +57,9 @@ async function serveOld(v: Version) {
   return { url, built: hear(/vehicle for Drive/, 300_000).then(() => undefined), close: () => p.kill() };
 }
 
+// Windows now and then puts two busy threads on one core, for minutes at a time, and everything takes 40 % longer: this process, and so the servers and
+// browsers it starts, keeps to one thread of each core (nothing of the computer's settings changes)
+if (process.platform === "win32") { const mask = cpus().reduce((m, _, k) => k % 2 ? m : m + 2 ** k, 0), r = spawnSync("powershell.exe", ["-NoProfile", "-Command", `(Get-Process -Id ${process.pid}).ProcessorAffinity = [IntPtr]${mask}`], { encoding: "utf8" }); if (r.status || r.stderr) throw new Error("time: could not keep to one thread of each core: " + r.stderr); }
 const load = await loadNow(), lab = await serveLab({ port: 0, heights: "kept", kept, fresh: true }), done: Record<"now" | "before", Run[]> = { now: [], before: [] };
 let version: Version | undefined, old: Awaited<ReturnType<typeof serveOld>> | undefined;
 const clean = () => { old?.close(); old = undefined; version?.remove(); version = undefined; };

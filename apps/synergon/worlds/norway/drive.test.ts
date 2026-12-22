@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { Drive, endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { Drive, endsOf, leanOf, nearFirst, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
@@ -19,17 +19,17 @@ test("roads cars may use and traffic keeps, whole, in the order of id and from; 
 });
 test("the car starts on the nearest street rather than in a car park, however far, and on the nearest service road where there is no street", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 3000, 10000, 3000]), way(3, 0, [0, 9000, 10000, 9000], { kind: "primary" })]);
-  expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toEqual({ east: 10, north: 90 });
-  const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toEqual({ east: 10, north: 80 });
-  expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toEqual({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
+  expect(startOf([p], 10, 1)).toMatchObject({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toMatchObject({ east: 10, north: 90 });
+  const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toMatchObject({ east: 10, north: 80 });
+  expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toMatchObject({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
 });
 test("only roads the engine drives go into a square's parcel, so a car never starts from a footway", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 500, 10000, 500], { kind: "footway" }), way(2, 0, [0, 3000, 10000, 3000])]); expect(p.roads.map((r) => r.id[0])).toEqual([2]);
-  expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 });
+  expect(startOf([p], 10, 1)).toMatchObject({ east: 10, north: 30 });
 });
 test("a road that ends squares away: the engine starts on it once the square of its end is read, and not before", () => {
   const long = way(1, 0, [50000, 50000, 350000, 50000]), here = parcelOf(0, 0, [long]), there = parcelOf(3, 0, [long, way(2, 0, [350000, 50000, 360000, 50000])]), nodes = (...p: Parcel[]) => new Set(p.flatMap((q) => q.nodes));
-  expect(endsOf(here, 0, 0)).toEqual([[3, 0]]); expect(startOf([here], 600, 510, nodes(here))).toBeUndefined(); expect(startOf([here], 600, 510, nodes(here, there))).toEqual({ east: 600, north: 500 });
+  expect(endsOf(here, 0, 0)).toEqual([[3, 0]]); expect(startOf([here], 600, 510, nodes(here))).toBeUndefined(); expect(startOf([here], 600, 510, nodes(here, there))).toMatchObject({ east: 600, north: 500 });
   const starts = (...p: Parcel[]) => { const R = network(); for (const q of p) addRoads(R, q); street.begin({ roads: R, seed: "test", cars: 0, things: [{ id: "me", at: { east: 600, north: 500, yaw: 0 }, length: 5 }] }); };
   expect(() => starts(here)).toThrow("no open road"); expect(() => starts(here, there)).not.toThrow();
 });
@@ -43,6 +43,10 @@ test("a square's roads in parts give the engine the network the whole square giv
   const squares = [0, 1].map((i) => parcelOf(i, 0, ways.filter((w) => [0, 2].some((k) => Math.floor(w.line[k]! / 100000) === i)))), whole = network(), parts = network(); for (const p of squares) addRoads(whole, p);
   for (const p of squares) { const some = partsOf(p, 5); expect(some.length).toBeGreaterThan(10); expect(some.flatMap((q) => [...q.nodes])).toEqual([...p.nodes]); expect(some.flatMap((q) => q.roads.map((r) => r.id[0]!)).sort((a, b) => a - b)).toEqual(p.roads.map((r) => r.id[0]!)); for (const q of some) addRoads(parts, q); }
   const of = (R: typeof whole) => [new Set(R.byKey.keys()), R.complete, R.known, R.edges.length, R.nodes.length]; expect(of(parts)).toEqual(of(whole)); expect(whole.complete.size).toBe(19 * 9);
+  // the same from where a drive starts outwards, both squares' parts among each other: the start's own road first, whole, and a car begins on the first parts alone
+  const s = startOf(squares, 980, 405, whole.complete)!, near = nearFirst(squares, s), some = network(), all = network(); for (const { part } of near) addRoads(all, part); expect(of(all)).toEqual(of(whole)); expect(near.map((p) => p.off)).toEqual(near.map((p) => p.off).sort((a, b) => a - b));
+  for (const { off, part } of near) if (off <= 100) addRoads(some, part); expect(some.complete.has(s.on.a) && some.complete.has(s.on.b)).toBe(true); expect(some.complete.size).toBeLessThan(whole.complete.size / 2);
+  const E = street.begin({ roads: some, seed: "test", cars: 0, things: [{ id: "me", at: { east: s.east, north: s.north, yaw: 0 }, length: 5 }] }), at = E.step([], []).rows[0]![1]; for (const { off, part } of near) if (off > 100) E.fill(part); for (let k = 0; k < 300; k++) E.step(k ? [] : [{ thing: "me", word: "faster", with: {} }], []); const then = E.step([], []).rows[0]![1]; expect(Math.hypot(at.east - s.east, at.north - s.north)).toBeLessThan(10); expect(Math.hypot(then.east - at.east, then.north - at.north)).toBeGreaterThan(0);
 });
 test("a vehicle stands on its four wheels: level, nose up, leaning, and with one wheel out it misses each by the same", () => {
   expect(seated({ rl: 5, rr: 5, fl: 5, fr: 5 }, 4, 1)).toEqual({ low: 5, pitch: 0, roll: 0 });
