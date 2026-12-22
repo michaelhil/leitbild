@@ -1,5 +1,5 @@
 // The drive lab's server: the Norway page from this worktree's own files, with Walk, Drive and Fly, against the maps where they lie on this Mac.
-//   bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]
+//   bun worlds/norway/lab/serve.ts [--port 4180] [--host <address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]
 // It prints its address. Edit a file of the page, reload the browser: the page and builder scripts are built again on the first request after a file changed.
 // Maps are read where they lie (paths.ts), by byte range as the released page asks; heights come from the public service (as the released page does)
 // or, with --heights kept, from a folder of this Mac that holds the same tiles (keptHeights). Drive's vehicle is built from this worktree's assets (the first that states the role
@@ -71,12 +71,12 @@ export async function vehicleLibrary(temp: string) {
   return { releases: library.catalog.releases, files: library.files, cards: new Map(cardFiles(library.cards).map(([name, text]) => ["/components/" + name, Buffer.from(text)])) };
 }
 
-export async function serveLab({ port = DEFAULT_PORT, map = DEFAULT_MAP, heights = "public", kept = KEPT_HEIGHTS, fresh = false }: { port?: number; map?: string; heights?: HeightsFrom; kept?: string; /** No scenery kept or handed back: every square is made (for timings). */ fresh?: boolean } = {}) {
+export async function serveLab({ port = DEFAULT_PORT, host = "127.0.0.1", map = DEFAULT_MAP, heights = "public", kept = KEPT_HEIGHTS, fresh = false }: { port?: number; /** The address it answers on: this computer alone, unless another is given. */ host?: string; map?: string; heights?: HeightsFrom; kept?: string; /** No scenery kept or handed back: every square is made (for timings). */ fresh?: boolean } = {}) {
   const has = (name: string) => Object.hasOwn(MAPS, name) && existsSync(MAPS[name]!), absent = (name: string) => `The lab finds no map "${name}" on this Mac${Object.hasOwn(MAPS, name) ? " at " + MAPS[name] : " (the maps are " + Object.keys(MAPS).join(", ") + ")"}; it lies in the main checkout's work/anywhere-norway (SYNERGON_NORWAY_WORK says another place)`;
   if (!has(map)) throw new Error(absent(map));   // only the map asked for must be there
   const build = scripts(), tiles = keptHeights(kept), scenery = fresh ? undefined : keptScenery(KEPT_SCENERY), js = { "content-type": "text/javascript", "cache-control": "no-store" }, plain = { "cache-control": "no-store" };
   let car!: Promise<Awaited<ReturnType<typeof vehicleLibrary>>>, ready = "waiting";
-  const server = Bun.serve({ port, hostname: "127.0.0.1", idleTimeout: 120, async fetch(q) {
+  const server = Bun.serve({ port, hostname: host, idleTimeout: 120, async fetch(q) {
     const u = new URL(q.url), p = u.pathname;
     if (p === "/page.js" || p === "/builder.js") {
       try { const s = await build(); return new Response(p === "/page.js" ? s.page : scenery ? `globalThis.KEEP = "${scenery.of(s.builder)}";\n${s.builder}` : s.builder, { headers: { ...js, "x-built-ms": s.ms.toFixed(0) } }); }
@@ -95,14 +95,14 @@ export async function serveLab({ port = DEFAULT_PORT, map = DEFAULT_MAP, heights
   // the vehicle is built only now that the port is ours; its folder goes with this process however it ends (exit covers an uncaught error too)
   const temp = mkdtempSync(join(tmpdir(), "synergon-lab-")), remove = () => rmSync(temp, { recursive: true, force: true }); process.on("exit", remove);
   car = vehicleLibrary(temp).then((v) => { ready = v ? "ready" : "none"; return v; }, (e: Error) => { ready = "failed"; console.error("The vehicle could not be built: " + e.message); return Promise.reject(e); }); car.catch(() => {});
-  return { server, url: `http://127.0.0.1:${server.port}`, kept: tiles.count, scenery: scenery?.count, vehicle: () => ready, built: car.then(() => undefined, () => undefined), close() { server.stop(true); remove(); process.off("exit", remove); } };
+  return { server, url: `http://${host}:${server.port}`, kept: tiles.count, scenery: scenery?.count, vehicle: () => ready, built: car.then(() => undefined, () => undefined), close() { server.stop(true); remove(); process.off("exit", remove); } };
 }
 
 if (import.meta.main) {
-  const { opt, has, rest } = flags("bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]\n  the page of this worktree; reload after an edit. Two worktrees side by side: give each its own --port.", { values: ["--port", "--map", "--heights", "--kept"], switches: ["--fresh"] });
+  const { opt, has, rest } = flags("bun worlds/norway/lab/serve.ts [--port 4180] [--host <address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]\n  the page of this worktree; reload after an edit. Two worktrees side by side: give each its own --port.", { values: ["--port", "--host", "--map", "--heights", "--kept"], switches: ["--fresh"] });
   if (rest.length) throw new Error(`serve.ts takes flags only, not "${rest.join(" ")}"`);
   const heights = (opt("--heights") ?? "public") as HeightsFrom, map = opt("--map") ?? DEFAULT_MAP, kept = opt("--kept") ?? KEPT_HEIGHTS, fresh = has("--fresh"); if (heights !== "public" && heights !== "kept") throw new Error("--heights is public or kept");
-  const t0 = performance.now(); let lab; try { lab = await serveLab({ port: Number(opt("--port") ?? DEFAULT_PORT), map, heights, kept, fresh }); } catch (e) { if (opt("--port") || !/EADDRINUSE|in use/i.test(String((e as Error).message))) throw e; lab = await serveLab({ port: 0, map, heights, kept, fresh }); }
+  const t0 = performance.now(); let lab; try { lab = await serveLab({ port: Number(opt("--port") ?? DEFAULT_PORT), host: opt("--host"), map, heights, kept, fresh }); } catch (e) { if (opt("--port") || !/EADDRINUSE|in use/i.test(String((e as Error).message))) throw e; lab = await serveLab({ port: 0, host: opt("--host"), map, heights, kept, fresh }); }
   console.log(`Drive lab: ${lab.url}/   (${map} map, ${heights === "kept" ? "height tiles kept in " + kept : "public height service"})`);
   console.log(`  other maps and heights: ${lab.url}/nine   ${lab.url}/national   add ?heights=kept or ?heights=public`);
   lab.built.then(() => console.log(`  vehicle for Drive: ${lab.vehicle()} (${((performance.now() - t0) / 1000).toFixed(1)} s after start)`));

@@ -6,7 +6,7 @@ browser's console or by an agent in a script. Nothing in this folder is part of 
 ## Start it
 
 ```
-bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]
+bun worlds/norway/lab/serve.ts [--port 4180] [--host <address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]
 ```
 
 It prints its address; open it in a browser. Edit a file of the page and load the page again: it is built anew on the first request after
@@ -29,6 +29,9 @@ folder of this Mac (`--kept`; left out: the drive lab's work folder, `work/drive
 Oslo, Lillehammer, Lom and Hjerkinn). The lab's server fetches a tile that is not there from the public service once and keeps it (one the
 service has none of as an empty `<tile>.404`); the browser itself then reaches only this Mac. Without it the page asks the public service
 itself, as the released page does. Timings are taken with the heights kept.
+
+**From another computer**: without `--host` only this computer reaches the lab. With `--host <this computer's address on the home network>` others on
+that network do. The lab has no password: whoever reaches that address can use it, and write into the kept scenery.
 
 **Scenery kept** (`keep.ts`, the server's `keptScenery`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
 to the next page that asks for it, in any browser, so that a place opened before opens again without being made (Oslo by car on the PC: 3.3 s
