@@ -10,6 +10,7 @@ import { openBar } from "../../packages/bar/bar.ts";
 import { clock, known } from "../../packages/bar/words.ts";
 import { button, h } from "../../packages/bar/dom.ts";
 import { EASY, easyPad, simply } from "../../packages/bar/input.ts";
+import css from "./drive.css" with { type: "text" };
 import { driveSound } from "./drive-sound.ts";
 import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
@@ -37,7 +38,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   const asset = await loadRoomAsset(o.release), joints = asset.manifest.joints as readonly ManifestJoint[];
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";
-  const canvas = h("canvas"), root = h("div", "dr", canvas, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
+  const canvas = h("canvas"), root = h("div", "dr", h("style", null, css), canvas, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run(), o.turns.map((t) => t.nodes), sim.dash), glass = sim.dash?.reads.map((id) => sim.readings.find((r) => r.id === id)!); let fresh = true, wide = 0, high = 0, passed = 0;
   // where to look from: one camera, which goes on to the next place as C does, and shows where it looks from now. The simple way goes between two: the first of its own, and outside
   const { views } = yard, both = views.filter((v, i) => !i || v.id === OUTSIDE), among = () => root.dataset.hand === "easy" ? both : views, after = () => among()[(among().indexOf(yard.view) + 1) % among().length]!;
