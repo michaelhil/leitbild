@@ -1,0 +1,36 @@
+# The cab: walls, posts and roof as blocks, glass between them, what the driver sees inside.
+[cab]
+walls = { value = [[3.57, 5.55, -1.25, 1.25, 1.07, 1.55], [5.42, 5.605, -1.25, 1.25, 1.03, 1.88], [3.57, 5.44, 1.19, 1.25, 1.53, 1.98], [3.57, 5.44, -1.25, -1.19, 1.53, 1.98], [3.57, 3.63, -1.25, 1.25, 1.53, 3.07], [3.57, 5.40, -1.25, 1.25, 3.04, 3.13], [4.72, 5.605, -1.25, 1.25, 0.42, 1.05]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Outline by the chassis's data sheet: back 515 mm behind the front axle, front 1,520 ahead of it, 2,500 wide, roof 3,132 high. The pieces are ours [floor, front, sides, back, roof, bumper]." }
+post = { value = [[5.40, 1.86], [5.54, 1.86], [5.40, 3.06], [5.26, 3.06]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front post seen from the side." }
+post_wide = { value = [1.17, 1.25], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front post, across." }
+rear_post = { value = [3.60, 3.86, 1.19, 1.25, 1.96, 3.06], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the door back to the cab's rear wall." }
+screen_glass = { value = [[5.45, 1.87], [5.465, 1.87], [5.335, 3.05], [5.32, 3.05]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: windscreen seen from the side." }
+screen_wide = { value = 1.17, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half of its width." }
+side_glass = { value = [[3.86, 1.97], [5.40, 1.97], [5.28, 3.05], [3.86, 3.05]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side window." }
+side_glass_wide = { value = [1.205, 1.215], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it stands, across." }
+grille = { value = [5.600, 5.620, -0.95, 0.95, 1.05, 1.62], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dark field in front, without a mark." }
+mirror = { value = [[5.30, 5.42, 1.33, 1.56, 2.02, 2.78], [5.33, 5.39, 1.24, 1.36, 2.62, 2.68], [5.33, 5.39, 1.24, 1.36, 2.12, 2.18]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside mirror and its two arms." }
+lamp = { value = [5.600, 5.622, 0.72, 1.16, 0.62, 0.84], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lamps in front." }
+beacon = { value = [3.80, 0.0, 3.13, 0.07, 0.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: amber lamp on the roof [ahead, aside, foot, radius, height]." }
+edge = { value = 0.015, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer." }
+corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round the small round parts." }
+
+[inside]
+board = { value = [[4.98, 1.52], [5.43, 1.52], [5.43, 1.92], [5.12, 1.90], [4.98, 1.80]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dashboard seen from the side." }
+board_wide = { value = 1.18, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half of its width." }
+seat = { value = [[4.12, 4.62, 0.36, 0.86, 1.54, 1.98], [4.00, 4.14, 0.36, 0.86, 1.90, 2.72], [4.12, 4.62, -0.86, -0.36, 1.54, 1.98], [4.00, 4.14, -0.86, -0.36, 1.90, 2.72]], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two seats." }
+wheel = { value = [4.98, 0.61, 2.08, 0.225, 0.016], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: steering wheel [ahead, aside, height, radius, half its thickness]." }
+wheel_lean = { value = 35, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it leans from lying flat." }
+column = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of its column." }
+
+[screen]
+main = { value = [5.04, 0.20, 2.16, 0.20, 0.32, 0.03], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: to the right of the steering wheel [ahead, aside, middle's height, high, wide, deep]." }
+turn = { value = 25, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: turned to the driver." }
+frame = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its black edge." }
+lift = { value = 0.0015, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the picture stands before the glass." }
+
+[eye]
+place = { value = [4.40, 0.61, 2.60], unit = "m", range = 0.1, fact = ["", "", "eye-height"], class = "assumed", basis = "by_eye", tier = "critical", evidence = "The component's fact for the height; the rest from the seat." }
+down = { value = 11, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: he looks a little down, so that the wheel and the screen are in the picture.", label = "How far the driver looks down" }
+across = { value = 82, unit = "deg", label = "Picture from the seat, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: both front posts are just in it." }
+high = { value = [58, 70], unit = "deg", label = "Picture from the seat, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }

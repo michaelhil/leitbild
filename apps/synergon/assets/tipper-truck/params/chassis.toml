@@ -1,0 +1,61 @@
+# Axles, wheels, frame, engine, tank. Metres in the truck's own frame: from the middle between the driven axles, on the ground; ahead, left, up.
+# Plain shapes on final axles and pins. A list of blocks: [from, to] ahead, [from, to] to the left, [from, to] up.
+
+[axles]
+front = { value = 4.085, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: 3.4 to the first driven axle and half of 1.37." }
+driven = { value = 0.685, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: half of 1.37, ahead and behind." }
+last = { value = -2.065, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: half of 1.37 and 1.38 behind the middle." }
+height = { value = 0.505, unit = "m", range = 0.015, fact = "axle-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+track = { value = 2.06, unit = "m", range = 0.03, fact = "track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+rear_track = { value = 1.84, unit = "m", range = 0.03, fact = "rear-track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+beam = { value = [0.075, 0.30, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the round beam, and the drum of the gears in the middle of a driven axle [radius, radius, how far the beam ends inside the wheel's middle]." }
+drum = { value = 0.34, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the drum along the truck." }
+spring = { value = 1.2, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length of a spring, plain blocks." }
+springs = { value = [0.36, 0.46, 0.075, 0.175], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two springs of an axle, under the rails [from, to the left; from, to above the middle of the wheels]." }
+brake = { value = [0.20, 0.15], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a brake [radius, width], inside the rim." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a beam." }
+
+[wheel]
+radius = { value = 0.538, unit = "m", range = 0.005, fact = "tyre-radius", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+width = { value = 0.315, unit = "m", range = 0.01, fact = "tyre-width", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+apart = { value = 0.35, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two wheels of a twin, middle to middle." }
+corner = { value = 0.045, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tyre's shoulder." }
+rim = { value = [0.292, 0.26, 0.10, 0.045], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: for a rim of 22.5 inches [outside, inside of its edge, how deep the disc lies, half of its thickness]." }
+hub = { value = [0.12, 0.09], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hub [radius, how far it stands out of the disc]." }
+corners = { value = 32, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a wheel." }
+turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes half a turn each way." }
+
+[steer]
+front = { value = [-35.2, 47.5], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the turning circle in the component's facts: the left front wheel in the tightest turn to the right, where it is the outer one, and to the left. The right one is its mirror." }
+last = { value = [-28.9, 19.7], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The same circles: the left wheel of the last axle, turned against the front one, in the tightest turn to the left and to the right." }
+lift = { value = 0.10, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the last axle is lifted." }
+
+[lean]
+height = { value = 0.505, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the line about which frame, cab and body lean on their springs: at the axles." }
+most = { value = 16, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: more than the springs give before a wheel leaves the ground." }
+
+[frame]
+rails = { value = [-2.75, 4.95, 0.39, 0.47, 0.80, 1.064], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Top 1,064 by the chassis's data sheet; the rest usual for a truck." }
+subframe = { value = [-2.60, 2.95, 0.39, 0.47, 1.064, 1.13], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the body's own beams on the rails." }
+across = { value = [[-2.75, -2.65], [-1.45, -1.35], [-0.05, 0.05], [1.35, 1.45], [3.34, 3.44], [4.80, 4.95]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cross members between the rails [from, to]." }
+hinge = { value = [-2.53, -2.37, 0.48, 0.60, 0.90, 1.20], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two blocks that hold the body's pin." }
+bar = { value = [-3.105, -3.00, -1.20, 1.20, 0.45, 0.58], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The bar across the tail ends where the truck does: 8.71 m behind the bumper." }
+bar_arms = { value = [-3.02, -2.70, 0.39, 0.47, 0.50, 0.95], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what the bar hangs on." }
+guards = { value = [-2.70, 1.30, 0.72, 1.25, 1.17, 1.19], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguards over the rear wheels." }
+box = { value = [1.50, 2.85, -1.20, -0.58, 0.50, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: oil tank and batteries on the right." }
+edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the larger pieces." }
+lamp = { value = [-3.115, -3.095, 0.85, 1.15, 0.47, 0.56], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the red lamps at the bar's ends." }
+
+[engine]
+block = { value = [3.70, 4.80, -0.37, 0.37, 0.55, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under the cab, between the rails." }
+gears = { value = [2.75, 3.10, -0.25, 0.25, 0.55, 0.90], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the gearbox behind it, ahead of the cylinder's foot not drawn." }
+shaft = { value = [0.95, 2.75, 0.06, 0.70], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shaft to the driven axles [from, to, radius, height]." }
+
+[tank]
+block = { value = [1.50, 3.00, 0.58, 1.20, 0.50, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the left, between front and rear wheels." }
+corner = { value = 0.08, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[rear_camera]
+at = { value = [-3.12, 0.0, 1.00], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under the tail, in the middle.", label = "Place of the rear camera" }
+down = { value = 28, unit = "deg", label = "Rear camera: how far it looks down", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: so that the ground behind the bar and the skyline are both in the picture." }
+high = { value = 88, unit = "deg", label = "Picture of the rear camera, up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
