@@ -3,16 +3,16 @@ import type { OperationalObject } from '../../../core/model/index.ts'
 import { minMapWidthPx, minRideWidthPx, rideLayoutFor, panelBottomClearancePx } from './dispatch-layout.ts'
 import { isRideReady, RIDE_ORIGIN, rideMessage } from './ride-along.ts'
 
-const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { patient: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
+const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { crate: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
 const position = { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: '2026-12-22T10:00:00.000Z', speedMps: 14 }
 
 describe('What the ride tells the framed page', () => {
   test('the unit\'s place, time, speed and way, and nothing else of it', () => {
     const route = { planned: { type: 'LineString', coordinates: [[11.3, 59.1, 4], [11.5, 59.1, 5]] }, source: 'simulator', progress: { segmentIndex: 1, remainingDistanceM: 9, updatedAt: position.observedAt } }
-    expect(rideMessage(unit({ position, route }), true, 'emergency-ambulance')).toEqual({
+    expect(rideMessage(unit({ position, route }), true, 'some-vehicle')).toEqual({
       type: 'set',
       eye: { from: 'seat', vehicle: 'a1' },
-      vehicles: [{ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), route: [[11.3, 59.1], [11.5, 59.1]], next: 1, speed: 14, flies: true, model: 'emergency-ambulance' }],
+      vehicles: [{ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), route: [[11.3, 59.1], [11.5, 59.1]], next: 1, speed: 14, flies: true, model: 'some-vehicle' }],
     })
   })
   test('a standing unit has no way; one without a place is not told', () => {
