@@ -2,6 +2,8 @@
 import { expect, test } from "bun:test"; import * as THREE from "three";
 import { LIGHT_FROM } from "./lighter.ts"; import { Vehicle } from "./vehicle.ts";
 
+// a vehicle asks the browser whether somebody wants less movement; there is none here, and nobody does
+Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
 const model = () => { const g = new THREE.Group(), wheel = new THREE.Group(), lamp = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); wheel.name = "J_wheel"; wheel.position.set(0, .5, 0); lamp.userData = { id: "C_lamp", kind: "component" }; g.add(wheel, lamp); return { g, wheel, lamp }; };
 const manifest = { joints: [{ id: "J_wheel", type: "revolute" as const, axis: [0, 1, 0] as [number, number, number], lower: -7, upper: 7, neutral: 0, origin: [0, 0, .5] }], datums: [], components: [{ id: "C_lamp", lamp: "brake", lit: "#ff0000" }] };
 const release = { id: "x", asset: "x", modelUrl: "", manifestUrl: "", footprint: { min: [-1, -1] as [number, number], max: [3, 1] as [number, number] } };
