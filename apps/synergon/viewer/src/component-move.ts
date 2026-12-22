@@ -6,7 +6,7 @@ import type { RoomJoint } from "../../shared/room.ts";
 import { adjWords } from "../../shared/words.ts";
 import type { ComponentView } from "./component-view.ts";
 import { projectedGrab, type GrabAxis, type GrabJoint } from "./direct-grab.ts";
-import { button, h } from "./dom.ts";
+import { button, h } from "../../packages/bar/dom.ts";
 import { iconAction } from "./room-controls.ts";
 import { sliderRow } from "./room-slider.ts";
 

@@ -1,7 +1,7 @@
 // Who made the people's clothes. Both garments are under CC BY 4.0, which asks for the credit wherever the dressed people are
 // shown: the scene page (Settings › Credits) and the homepage, whose pictures show them. Until 2026-12-02 only the retired single
 // station's viewer gave it. The names come from assets/manikin/CREDITS.md when the page is built (credits-read.ts).
-import { h, link } from "./dom.ts";
+import { h, link } from "../../packages/bar/dom.ts";
 import { attributions } from "./credits-read.ts" with { type: "macro" };
 
 const CLOTHES = attributions();

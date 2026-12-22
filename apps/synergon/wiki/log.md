@@ -4395,3 +4395,10 @@ threads on one core for minutes, and everything took 40 % longer.
 - **The Grovberg ROY-320**, a four-axle tipper of 32 t, of plain shapes: it drives full and empty, reverses, tips, spills, holds on a slope of 10 % and falls over when it is driven badly.
   Ten open and seven held-back checks hold, two of them narrowly: [Tipper truck](73-tipper-truck/overview.md). On a branch, not released.
 - **Found, not repaired:** gravel that runs over the sides of the wheel loader's lorry is not counted as spilt: with two buckets 2.2 t lie beside it, and the page says none.
+## 2026-12-22 · One control bar for whatever is driven
+
+- **`packages/bar`.** The bar of the wheel loader's page, its keys and its game controller are a package of their own, taken out of `viewer/src`. The loader's page uses it from there and looks as before.
+- **The Norway page.** Walking, driving and flying each have a table of levers in the form a simulation has (`shared/simulation.ts`). The white card with its help line is gone; the place's name stays small at the top. C changes the view, V no longer does.
+- **Letters and arrows.** W A S D are the arrows, unless a table gives the letters levers of their own, as the ambulance does: then the arrows are a second stick, on the right.
+- **Short clicks.** A click on a drawn button that is shorter than one picture is no longer lost; keys already had this.
+- **Open:** the drive lab's `lab.state()` reads the old help line (`#help`), which is gone, and its list of keys still has V.

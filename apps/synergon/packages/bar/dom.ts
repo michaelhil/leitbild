@@ -27,3 +27,6 @@ export function link(label: string, href: string | (() => string), cls?: string)
   const a = h('a', cls, label); if (typeof href === "string") a.href = href; else { asked.set(a, href); a.href = href(); } return a;
 }
 export function relink(all: Element): void { for (const a of all.querySelectorAll("a")) { const href = asked.get(a); if (href) a.href = href(); } }
+/** What this browser keeps for a page, by a name; nothing where it keeps nothing. */
+export function stored(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
+export function store(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* session still works */ } }

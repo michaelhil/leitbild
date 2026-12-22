@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { KNOWN, number, quantity, sorted, spread } from "./component-facts.ts";
+import { KNOWN, quantity, sorted, spread } from "./component-facts.ts"; import { number } from "../../packages/bar/words.ts";
 import { CLASSES, COMMON } from "@shared/components";
 
 test("numbers keep four digits that mean something", () => {

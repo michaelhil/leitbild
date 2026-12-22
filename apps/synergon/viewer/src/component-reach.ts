@@ -4,7 +4,7 @@
 import type { ManifestWork } from "../../shared/manifest.ts";
 import { answer, BODIES, count, feetAt, inSight, longest, scan, short, stretches, usable, type Answer, type Body, type Word } from "../../shared/reach.ts";
 import type { At } from "./component-address.ts";
-import { h, link } from "./dom.ts";
+import { h, link } from "../../packages/bar/dom.ts";
 
 /** What the picture shows: a person at a place (shared/reach.ts), feet at a height of the model, the points as that person sees them, and how high the
  *  opening's lower edge is above the feet. */

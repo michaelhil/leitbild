@@ -2,8 +2,8 @@
 import { API, apiRoot, examplesScene, otherSite } from './room-paths.ts';
 import { floorBox, roomName } from './room-floor.ts';
 import { earlyFetch } from './room-early.ts';
-import { h, link } from './dom.ts';
-import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
+import { h, link } from '../../packages/bar/dom.ts';
+import { action, ALT_KEY, brand, displayNumber, field, iconAction, metresText, section, select, wirePanel } from './room-controls.ts'; import { store, stored } from '../../packages/bar/dom.ts'; import { icon, type Glyph } from '../../packages/bar/icons.ts';
 import { sliderRow, type SliderSpec, type Drag } from "./room-slider.ts";
 import { componentCard, componentPanel, floatingCard, placeFloatingCard, replaceComponentCard, type BeginPoseGesture } from './room-component-card.ts';
 import {mountRoomWorkspaceTools} from './room-workspace-tools.ts';

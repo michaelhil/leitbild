@@ -1,6 +1,6 @@
 // A game controller, in the browser's standard order (https://w3c.github.io/gamepad/#remapping), asked by the names a table uses: "axis0",
 // "-axis3", "button7". It imports nothing and knows no page. One controller is read: the one a button of which went down last; and only while the
-// window is in front and no dialog asks something. What has to be let go first, and which device has the levers, is drive-input.ts.
+// window is in front and no dialog asks something. What has to be let go first, and which device has the levers, is input.ts.
 
 /** At rest: a stick up to a quarter off (Microsoft's own games: .24 and .27), a trigger up to .12. */
 export const REST = { stick: .25, trigger: .12 };

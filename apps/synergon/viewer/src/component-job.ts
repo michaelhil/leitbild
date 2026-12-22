@@ -4,8 +4,8 @@ import type { CardPart, ComponentCard, Fact } from "../../shared/component-card.
 import { after, effort, moves, pieces, riders, type Job, type JobStep } from "../../shared/job.ts";
 import type { At } from "./component-address.ts";
 import { PLAIN, type Look, type Out, type Side } from "./component-view.ts";
-import { number, quantity } from "./component-facts.ts";
-import { button, h, linked } from "./dom.ts";
+import { quantity } from "./component-facts.ts"; import { number } from "../../packages/bar/words.ts";
+import { button, h, linked } from "../../packages/bar/dom.ts";
 
 /** `at`: which step, from 1; 0 is before the first. A briefing goes through the steps where somebody must stop or cannot go back. */
 export interface Work { job: Job; at: number; briefing: boolean }

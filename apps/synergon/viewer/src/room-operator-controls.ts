@@ -2,10 +2,10 @@ import { seatedAt, type AssetPlace, type RoomPerson, type RoomRelease, type Room
 import type { SceneView } from "../../shared/scene-view.ts";
 import type { OperatorOptions } from "../../shared/room-person.ts";
 import type { SliderSpec } from "./room-slider.ts";
-import { h } from "./dom.ts";
+import { h } from "../../packages/bar/dom.ts";
 import { commandHeaders } from "./edit-link.ts";
 import { floorBox } from "./room-floor.ts";
-import { action,field,select } from "./room-controls.ts";
+import { action, field, select } from "./room-controls.ts";
 
 interface Context {
   /** the scene as these controls show it, and the version their edits build on */

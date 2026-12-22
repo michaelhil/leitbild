@@ -1,12 +1,12 @@
-// What hands ask of a machine (viewer/src/drive-input.ts): keys, a game controller and a hand on a drawn lever, against a table made up here.
+// What hands ask of a machine (packages/bar/input.ts): keys, a game controller and a hand on a drawn lever, against a table made up here.
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import { join } from "node:path";
 import { readJobs } from "../generator/jobs.ts";
 import type { Setting } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
-import { DriveInput, EASY, easyPad, FIXED, simply } from "../viewer/src/drive-input.ts";
-import { padSign, PadReader } from "../viewer/src/gamepad.ts";
-import { isGlyph } from "../viewer/src/room-controls.ts";
+import { DriveInput, EASY, easyPad, FIXED, simply } from "../packages/bar/input.ts";
+import { padSign, PadReader } from "../packages/bar/gamepad.ts";
+import { isGlyph } from "../packages/bar/icons.ts";
 
 const page = { window: globalThis.window, document: globalThis.document }; afterAll(() => { Object.assign(globalThis, page); });
 const controls: any = [{ signal: "steer", label: "Steer", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0"], ["KeyA", "-axis0"]] }, { signal: "lift", label: "Lift", ends: ["Lower", "Raise"], from: -1, by: [["KeyI", "-axis3"], ["KeyK", "axis3"]] }, { signal: "go", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7"]] }, { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "button6"]] }];
@@ -28,6 +28,11 @@ test("while it waits a controller looks round and turns the view without startin
 test("a stick, a trigger or a button of the machine starts a run that waits, and acts at once; A only starts it; what was held when it began to wait has to be let go first", () => {
   on = false; set(pad()); expect(set(pad([0, 0, 0, 1])).lift).toBe(1); expect(said).toEqual(["play true"]); on = false; said = []; expect(set(pad([0, 0, 0, 1])).lift).toBe(0); expect([said, on]).toEqual([[], false]); set(pad()); expect(set(pad(undefined, { 7: 1 })).go).toBe(1); expect(said).toEqual(["play true"]);
   on = false; said = []; set(pad()); set(pad(undefined, { 5: 1 })); expect(said).toEqual(["play true", "way:on"]); on = false; said = []; set(pad()); set(pad(undefined, { 0: 1 })); expect(said).toEqual(["play true"]);
+});
+test("where W A S D have levers of their own the arrows are others, both in the simple way; Shift is a lever where the table names it; a tap between two pictures is seen, of a key and of a drawn button", () => {
+  const table: any = [{ signal: "go", label: "Go", ends: ["Back", "Ahead"], from: -1, by: [["KeyS"], ["KeyW"]], simple: true }, { signal: "speed", label: "Speed", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown"], ["ArrowUp"]] }, { signal: "run", label: "Run", ends: ["Off", "On"], from: 0, by: [[], ["ShiftLeft"]], simple: true }];
+  i = make(table); i.simple = true; go(); expect(i.apart).toBe(true); key("KeyW"); expect(go(.5)).toEqual({ go: 1, speed: 0, run: 0 }); key("ArrowUp"); expect(go(.5)).toEqual({ go: 1, speed: 1, run: 0 }); key("ShiftLeft", true, true); expect(go(.5)).toEqual({ go: 1, speed: 1, run: 1 });
+  for (const k of ["KeyW", "ArrowUp", "ShiftLeft"]) key(k, false); go(.5); key("ArrowUp"); key("ArrowUp", false); expect(i.step(.01, on).speed).toBeGreaterThan(0); expect(go(.5).speed).toBe(0); i.pull("run", 1, "Mouse", true); i.pull("run", undefined, "Mouse"); expect(i.step(.01, on).run).toBeGreaterThan(0); expect(go(.5).run).toBe(0); i = make(controls); expect(i.apart).toBe(false);
 });
 test("in a lesson driven the simple way the stick and the triggers are the arrows, and A B X Y the digits; nothing else of the controller is left, and Escape is no switch", () => {
   expect([["ArrowUp"], ["ArrowRight"], ["KeyF", "button5"], ["KeyO", "Digit1", "button13"], ["Digit4"], ["Escape"]].map(easyPad)).toEqual([["ArrowUp", "-axis1", "button7"], ["ArrowRight", "axis0"], ["KeyF"], ["KeyO", "Digit1", "button0"], ["Digit4", "button3"], []]);

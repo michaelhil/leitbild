@@ -1,4 +1,4 @@
-import { h } from "./dom.ts";
+import { h } from "../../packages/bar/dom.ts";
 import { displayNumber, fieldNumber, readNumber } from "./room-controls.ts";
 
 export interface Drag {

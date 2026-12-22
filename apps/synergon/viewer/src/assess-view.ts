@@ -16,10 +16,10 @@ import { figureMarks, renderMarks, wordMark } from "./assess-figure.ts";
 import { sightLine, worstEye } from "./assess-geometry.ts";
 import { planAssessment } from "./assess-plan.ts";
 import { roomShapes, type AssessShown } from "./assess-room.ts";
-import { h, link } from "./dom.ts";
+import { h, link } from "../../packages/bar/dom.ts";
 import { commandHeaders, refusalText } from "./edit-link.ts";
 import { floatingCard, placeFloatingCard } from "./room-component-card.ts";
-import { action, icon, iconAction, section } from "./room-controls.ts";
+import { action, iconAction, section } from "./room-controls.ts"; import { icon } from "../../packages/bar/icons.ts";
 import type { RoomMeasurement } from "./room-view.ts";
 
 /** What is selected in the viewing check: one finding and one of its eyes, with everything a drawing of it needs. */
