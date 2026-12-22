@@ -54,6 +54,7 @@ const unit = (id: string, extra: object = {}) => ({
   icon: 'cog',
   typeLabel: 'Rover',
   travels: 'road',
+  stopped: false,
   group: { id: 'north', label: 'North crews' },
   status: { word: 'Idle', tone: 'free' },
   phase: 'available',
@@ -198,6 +199,14 @@ describe('Compact unit card', () => {
     ])
     expect(card.plan[0]).toMatchObject({ text: 'Pick up at J-2 Bay', by: 'by Assistant' })
     expect(Object.keys(card.plan[0]!).sort()).toEqual(['active', 'by', 'eta', 'id', 'index', 'removeLabel', 'text'])
+  })
+
+  test('a stopped unit says so and shows no arrival while it stands', () => {
+    const lead = situation.units[1]!.plan[0]!
+    const unavailable = { kind: 'unavailable' as const, reason: 'routing_unavailable: R2 is stopped', straightDistanceM: 900 }
+    const held = situationOf({ units: [unit('r2', { stopped: true, plan: [{ ...lead, eta: unavailable }] })] })
+    expect(unitCard(held, held.units[0]!, null, 0)).toMatchObject({ stopped: true, plan: [{ eta: null }] })
+    expect(unitCard(situation, situation.units[1]!, null, 0).stopped).toBe(false)
   })
 
   test('a carrier with a load cannot return to base, and a read-only unit has no targets or plan actions', () => {

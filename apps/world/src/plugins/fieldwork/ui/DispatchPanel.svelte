@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { objectIdSchema, type ObjectId } from '../../../core/model/index.ts'
+  import { geoPointFromLonLat, objectIdSchema, type ObjectId } from '../../../core/model/index.ts'
   import type { PluginMapTarget } from '../../../core/plugins/protocol.ts'
   import { loadMapSymbols } from '../../../ui/map-runtime/map-symbols.ts'
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
@@ -52,6 +52,7 @@
   import ContactsSection from './ContactsSection.svelte'
   import OverviewLists from './OverviewLists.svelte'
   import RideAlong from './RideAlong.svelte'
+  import type { HandPlace } from './ride-along.ts'
   import SelectionCard from './SelectionCard.svelte'
 
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
@@ -107,6 +108,9 @@
   const decision = $derived(selection.selection.kind === 'unit' ? selection.selection.decision : undefined)
   const layout = $derived(panelLayoutFor(surfaceWidth, surfaceHeight, selection.selection.kind === 'unit'))
   const open = $derived(layout.mode === 'docked' || sheetOpen(sheetOpenedByOperator, selectedObjectOf(selection.selection) !== null))
+  /** Whether the scene's time stands still, as the panel's own clock sees it: whoever drives by hand waits meanwhile. */
+  let still = $state(false)
+  let tickedAt: string | undefined
   /** The unit whose seat is shown beside the map. */
   let ridingId = $state<string | null>(null)
   const ridden = $derived(ridingId === null ? undefined : props.objects.find(object => object.id === ridingId))
@@ -424,6 +428,9 @@
     panelObserver.observe(element)
     const ticker = window.setInterval(() => {
       clock += 1
+      const now = props.currentTime()
+      still = now !== undefined && now === tickedAt
+      tickedAt = now
     }, 1_000)
     // Esc is a desktop accelerator for the banner's and the card's ×; it never takes a key typed into a field.
     const onKeydown = (event: KeyboardEvent): void => {
@@ -564,6 +571,7 @@
               removeStop={(stopId: string) => send({ kind: 'stop', stopId })}
               recall={(unitId: string) => { void editUnit(unitId, async () => await client.recall(unitId), { unitIds: [unitId], target: situation === null ? dispatchWords.panel : situation.words.return, undoable: false }) }}
               ride={act(ride)}
+              goOn={act((unitId: string) => { void editUnit(unitId, async () => await client.halt(unitId, false)) })}
               riding={ridingId !== null && ridingId === card.id}
               undo={act((unitId: string, commandId: string) => undo([unitId], commandId))}
               explain={say}
@@ -603,7 +611,17 @@
 
 {#if ridden !== undefined && rideLayout !== null && riddenRow !== undefined}
   {#key ridden.id}
-    <RideAlong unit={ridden} flies={riddenRow.travels === 'direct'} model={riddenRow.describedBy} layout={rideLayout} close={() => { ridingId = null }} />
+    <RideAlong
+      unit={ridden}
+      flies={riddenRow.travels === 'direct'}
+      model={riddenRow.describedBy}
+      layout={rideLayout}
+      commands={riddenRow.commandedBy === null}
+      waits={still}
+      halt={(unitId: string, halted: boolean) => outcomeOf(async () => await client.halt(unitId, halted))}
+      place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
+      close={() => { ridingId = null }}
+    />
   {/key}
 {/if}
 

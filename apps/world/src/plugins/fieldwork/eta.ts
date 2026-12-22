@@ -3,7 +3,7 @@ import type { RouteTableResult, RoutingAdapter } from '../../routing/protocol.ts
 import type { Eta } from './recommendation-schema.ts'
 import { capabilityOf, type Mobility } from './unit-capabilities.ts'
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './engine/model.ts'
-import { noRoadNear, roadSnapLimitM, speedFactor } from './engine/movement.ts'
+import { noRoadNear, paceOf, roadSnapLimitM } from './engine/movement.ts'
 import { isMoving } from './engine/rules.ts'
 import { refusal } from './refusal.ts'
 
@@ -22,12 +22,7 @@ const turnoutSeconds = (state: EngineState, unit: UnitRecord, mobilizeS: number)
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error)
 
-/**
- * A unit's pace now, as the engine moves it: the slowest of its route
- * impacts, such as road weather (`speedFactor`); 0 while they stop it.
- */
-const paceOf = (state: EngineState, unit: UnitRecord): number => speedFactor(motionOf(state, unit.id).impacts)
-/** The ETA of a unit its route impacts stop: unavailable, with the straight distance. */
+/** The ETA of a unit that is held, or that its route impacts stop: unavailable, with the straight distance. */
 export const stoppedEta = (unit: UnitRecord, from: GeoJsonPoint, to: GeoJsonPoint): Eta =>
   ({ kind: 'unavailable', reason: refusal('routing_unavailable', `${unit.label} is stopped`), straightDistanceM: routeDistanceMeters(from, to) })
 
@@ -62,7 +57,7 @@ interface Trip {
  * unit; undefined for a road unit, which the router times.
  */
 const unroutedEta = (state: EngineState, trip: Trip): Eta | undefined => {
-  const pace = paceOf(state, trip.unit)
+  const pace = paceOf(trip.unit, motionOf(state, trip.unit.id).impacts)
   if (pace === 0) return stoppedEta(trip.unit, trip.from, trip.to)
   if (trip.mobility['mobility-mode'] !== 'direct') return undefined
   const distanceM = routeDistanceMeters(trip.from, trip.to)
@@ -86,7 +81,7 @@ const roadEta = (state: EngineState, trip: Trip, answer: TableAnswer, source: nu
   const distanceM = table.distancesM[source]![destination]!
   if (durationS === null || distanceM === null) return unavailable(refusal('routing_unavailable', 'ETA unavailable: no route'))
   if (trip.mobility['mobility-mode'] !== 'road') throw new Error(`${trip.unit.id} does not travel by road`)
-  return { kind: table.basis, seconds: trip.turnoutS + durationS / (trip.mobility['speed-factor'] * paceOf(state, trip.unit)), distanceM }
+  return { kind: table.basis, seconds: trip.turnoutS + durationS / (trip.mobility['speed-factor'] * paceOf(trip.unit, motionOf(state, trip.unit.id).impacts)), distanceM }
 }
 
 const mobilityOf = (state: EngineState, unit: UnitRecord): Trip['mobility'] => {

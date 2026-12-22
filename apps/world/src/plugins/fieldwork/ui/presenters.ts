@@ -96,6 +96,8 @@ export const fieldworkRecordSchema = z.discriminatedUnion('type', [
     taskId: z.string().min(1).optional(),
     group: z.string().min(1).optional(),
     load: z.record(z.string(), z.number()),
+    /** Stopped where it is by a person, its plan kept. */
+    held: z.literal(true).optional(),
     /** Present on a receiving site only. */
     accepting: z.boolean().optional(),
   }).loose(),
@@ -180,6 +182,8 @@ export interface UnitCardView {
   readonly describedBy?: string | undefined
   readonly status: { readonly word: string; readonly tone: UnitTone; readonly due: string | null }
   readonly readOnly: string | null
+  /** Stopped where it is by a person: the card offers to let it go on. */
+  readonly stopped: boolean
   /** Whether one can ride along: a unit that travels and is not destroyed. */
   readonly rideable: boolean
   readonly recall: ButtonView
@@ -261,6 +265,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
     describedBy: unit.describedBy,
     status: { word: unit.status.word, tone: unit.status.tone, due: dueText(unit, elapsedS) },
     readOnly,
+    stopped: unit.stopped,
     rideable: unit.travels !== null && destroyed === null,
     recall: button(recallLabel, readOnly ?? destroyed ?? (loaded.length > 0 ? `Carrying ${joined(loaded)}: deliver first` : null)),
     undo: undoButton(unit, readOnly, undoRefusal),
@@ -270,7 +275,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
       index: index + 1,
       text: `${verbText(stop.verb, words)} ${stop.label}`,
       removeLabel: `Remove ${words.stop.toLowerCase()} ${index + 1}: ${verbText(stop.verb, words)} ${stop.label}`,
-      eta: stop.state === 'queued' && stop.eta?.kind === 'unavailable' ? null
+      eta: (unit.stopped || stop.state === 'queued') && stop.eta?.kind === 'unavailable' ? null
         : stop.eta === null ? (index === 0 ? dueText(unit, elapsedS) : null) : etaText(stop.eta, elapsedS),
       active: stop.state === 'active',
       by: stop.by.isViewer ? null : `by ${stop.by.label}`,
@@ -463,6 +468,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
   const target = call.priority.responseTargetS
   const answer = pinned !== null && pinned.callId === call.id ? pinned : null
   const assignedIds = new Set(call.assigned.map(unit => unit.unitId))
+  const stoppedIds = new Set(situation.units.filter(unit => unit.stopped).map(unit => unit.id))
   const frees = call.assigned.map(unit => unit.label)
   const live = answer !== null && !answer.refreshing
   const needs = call.needs.map(needText)
@@ -501,7 +507,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
     whyNot: answer === null ? [] : answer.answer.whyNot.map(entry => ({ label: entry.label, reasons: entry.reasons.join('; ') })),
     assigned: call.assigned.map(unit => ({
       unitId: unit.unitId,
-      text: [unit.label, unit.status.word, ...(unit.eta === null ? [] : [etaText(unit.eta, elapsedS)!]), `by ${unit.by.label}`].join(' · '),
+      text: [unit.label, unit.status.word, ...(unit.eta === null || stoppedIds.has(unit.unitId) ? [] : [etaText(unit.eta, elapsedS)!]), `by ${unit.by.label}`].join(' · '),
     })),
     planned: call.planned.map(entry => ({
       unitId: entry.unitId,

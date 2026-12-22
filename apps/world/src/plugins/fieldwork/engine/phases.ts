@@ -3,7 +3,7 @@ import { engagementActive, engagementDue, runEngagement } from './combat.ts'
 import { assignedTo, coverageOf, isDone, loadAllocation } from './coverage.ts'
 import { closeDraft, openDraft, putUnit, recordTask, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { clearAlerts, raiseAlert, templateOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type TaskRecord, type Transition, type UnitRecord } from './model.ts'
-import { advanceProgress, hasArrived, legEnd, legPosition, msToArrival, speedFactor } from './movement.ts'
+import { advanceProgress, hasArrived, legEnd, legPosition, msToArrival, paceOf } from './movement.ts'
 import { dueReflexes, nextBoundaryMs, reflexDueMs, type DueReflex } from './reflexes.ts'
 import { isDestroyed, isMoving, meetsRequirement } from './rules.ts'
 import { addCounts, byId, countOf, countsOf, patch, total } from './values.ts'
@@ -170,7 +170,7 @@ const nextEventMs = (draft: Draft, targetMs: number): number => {
     const motion = draft.motion.get(unit.id)!
     if (unit.phaseDueMs !== undefined && unit.phaseDueMs > draft.timeMs) next = Math.min(next, unit.phaseDueMs)
     if (isMoving(unit) && unit.leg !== undefined) {
-      const arrival = msToArrival(unit.leg, motion.progressMs, speedFactor(motion.impacts))
+      const arrival = msToArrival(unit.leg, motion.progressMs, paceOf(unit, motion.impacts))
       if (arrival !== undefined) next = Math.min(next, draft.timeMs + arrival)
     }
     const reflex = reflexDueMs(draft.catalog, unit, motion)
@@ -185,7 +185,7 @@ const moveTo = (draft: Draft, timeMs: number): void => {
   for (const unit of draft.units.values()) {
     if (!isMoving(unit) || unit.leg === undefined || isDestroyed(unit)) continue
     const motion = draft.motion.get(unit.id)!
-    const progressMs = advanceProgress(unit.leg, motion.progressMs, elapsedMs, speedFactor(motion.impacts))
+    const progressMs = advanceProgress(unit.leg, motion.progressMs, elapsedMs, paceOf(unit, motion.impacts))
     if (progressMs !== motion.progressMs) draft.motion.set(unit.id, { ...motion, progressMs, point: legPosition(unit.leg, progressMs).point })
   }
   draft.timeMs = timeMs

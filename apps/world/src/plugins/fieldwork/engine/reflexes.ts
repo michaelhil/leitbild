@@ -16,7 +16,7 @@ import { byId } from './values.ts'
  * plan says nothing. A loaded unit whose next step is no delivery delivers
  * first; a unit with steps never returns by itself. Starting the next step
  * of a plan (`chain`) runs the same way, as soon as the active step is
- * done.
+ * done. None of them runs on a unit a person has stopped (`held`).
  */
 export const standingOrders = ['deliver', 'return', 'withdraw'] as const
 export type StandingOrder = typeof standingOrders[number]
@@ -62,7 +62,7 @@ const idlePhases: ReadonlyArray<UnitRecord['phase']> = ['available', 'holding', 
  * started only to be skipped.
  */
 const pendingOrder = (catalog: Catalog, unit: UnitRecord): { readonly order: Reflex; readonly fromMs: number } | undefined => {
-  if (isDestroyed(unit)) return undefined
+  if (isDestroyed(unit) || unit.held === true) return undefined
   const type = unitTypeOf(catalog, unit)
   const head = unit.orders[0]
   const next = head?.state === 'queued' ? head : undefined

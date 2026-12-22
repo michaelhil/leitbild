@@ -13,11 +13,11 @@ import { recommendAnswerSchema } from './recommendation-schema.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
 
 /**
- * The Fieldwork Capabilities: seven queries and eleven commands. Commands are
+ * The Fieldwork Capabilities: seven queries and thirteen commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
- * words and sets `code`. Every command is schedulable from the scene
- * timeline; in a scene that declares roles, creating units and tasks and
+ * words and sets `code`. Every command but `unit.place`, a hand at the
+ * wheel, is schedulable from the scene timeline; in a scene that declares roles, creating units and tasks and
  * adjusting property values are controller-only.
  *
  * Every unit carries out a plan of stops (`orders`, see `steps.ts`):
@@ -25,6 +25,9 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  * stop out; `unit.undo` takes an order back while none of it has been
  * carried out; `unit.recall` empties the plan and brings the unit home. An
  * accepted command answers with its `commandId`, which `unit.undo` names.
+ *
+ * `unit.halt` stops a unit where it is with its plan kept and lets it go on;
+ * `unit.place` says where a stopped one is while a person drives it.
  */
 
 export const fieldworkCommandIds = {
@@ -37,6 +40,8 @@ export const fieldworkCommandIds = {
   taskCreate: 'world.fieldwork.task.create',
   unitCreate: 'world.fieldwork.unit.create',
   unitAdjust: 'world.fieldwork.unit.adjust',
+  halt: 'world.fieldwork.unit.halt',
+  place: 'world.fieldwork.unit.place',
   setRoe: 'world.fieldwork.unit.set-roe',
   engage: 'world.fieldwork.unit.engage',
 } as const
@@ -60,6 +65,8 @@ export const commandInputSchemas = {
   [fieldworkCommandIds.taskCreate]: z.object({ ...intentFields.taskCreate, id: idSchema.optional().describe('The task\'s id, which no record of the scene holds; without one the runtime gives one. A call an event of a scene adds is given its name in the scene.') }).strict(),
   [fieldworkCommandIds.unitCreate]: z.object({ ...intentFields.unitCreate, label: intentFields.unitCreate.label.optional().describe('The unit\'s label; without one, the type\'s label and the next free number.') }).strict(),
   [fieldworkCommandIds.unitAdjust]: z.object(intentFields.unitAdjust).strict(),
+  [fieldworkCommandIds.halt]: z.object(intentFields.unitHalt).strict(),
+  [fieldworkCommandIds.place]: z.object(intentFields.unitPlace).strict(),
   [fieldworkCommandIds.setRoe]: z.object(intentFields.setRoe).strict(),
   [fieldworkCommandIds.engage]: z.object(intentFields.engage).strict(),
 }
@@ -81,6 +88,8 @@ const command = <K extends FieldworkCommandId>(config: {
   readonly description: string
   readonly searchTerms: ReadonlyArray<string>
   readonly idempotent: boolean
+  /** Given only by a person, at the moment: neither a scene's timeline nor an AI agent gives it. */
+  readonly byHand?: true
   readonly targets: (input: CommandInput<K>) => ReadonlyArray<ObjectId>
 }): SimulationCapability => defineSimulationCommandCapability({
   id: config.id,
@@ -90,7 +99,8 @@ const command = <K extends FieldworkCommandId>(config: {
   input: commandInputSchemas[config.id],
   output: commandResultSchema,
   idempotent: config.idempotent,
-  schedulable: true,
+  schedulable: config.byHand !== true,
+  ...(config.byHand === true ? { withheldFromAgents: () => true } : {}),
   buildCommand: raw => {
     const payload = commandInputSchemas[config.id].parse(raw) as CommandInput<K>
     return { targetObjectIds: config.targets(payload), payload }
@@ -217,6 +227,23 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     description: 'In a scene that declares roles: controller only. Set property values of a unit, validated against its type, with a recorded reason. A unit on a task may not drop below a condition of its task\'s requirement. Example: `{unitId:\'e2\', properties:{\'<property>\':2500}, reason:\'Refilled\'}`.',
     searchTerms: ['adjust', 'properties', 'set value'],
     idempotent: true,
+    targets: input => objectIds(input.unitId),
+  }),
+  command({
+    id: fieldworkCommandIds.halt,
+    title: 'Stop a unit where it is, or let it go on',
+    description: 'Stop a unit where it is: it keeps its stops, its task and its load, and no standing order moves it until it is let go on, ordered elsewhere or returned to base. With halted false it goes on to where it was going, by a new route when it was driven off its own. A unit on task or at a site is refused unit_committed. Example: `{unitId:\'a4\', halted:true}`.',
+    searchTerms: ['stop', 'halt', 'go on', 'continue', 'wait there'],
+    idempotent: true,
+    targets: input => objectIds(input.unitId),
+  }),
+  command({
+    id: fieldworkCommandIds.place,
+    title: 'Place a stopped unit driven by hand',
+    description: 'Used by the ride along while a person drives a unit by hand, about once a second: where the stopped unit is now and how fast it goes. Not for AI agents, which move a unit with world.fieldwork.unit.order. A unit that is not stopped is refused unit_not_stopped, a place more than 1 km from its last place_too_far. Example: `{unitId:\'a4\', at:{type:\'Point\', coordinates:[11.4, 59.12]}, speedMps:12}`.',
+    searchTerms: ['drive by hand', 'position', 'ride along'],
+    idempotent: true,
+    byHand: true,
     targets: input => objectIds(input.unitId),
   }),
   command({

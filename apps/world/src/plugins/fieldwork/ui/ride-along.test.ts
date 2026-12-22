@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { minMapWidthPx, minRideWidthPx, rideLayoutFor, panelBottomClearancePx } from './dispatch-layout.ts'
-import { isRideReady, RIDE_ORIGIN, rideMessage } from './ride-along.ts'
+import { createPlaceTeller, RIDE_ORIGIN, rideMessage, rideWordOf, type HandPlace } from './ride-along.ts'
 
 const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { crate: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
 const position = { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: '2026-12-22T10:00:00.000Z', speedMps: 14 }
@@ -12,19 +12,56 @@ describe('What the ride tells the framed page', () => {
     expect(rideMessage(unit({ position, route }), true, 'some-vehicle')).toEqual({
       type: 'set',
       eye: { from: 'seat', vehicle: 'a1' },
-      vehicles: [{ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), route: [[11.3, 59.1], [11.5, 59.1]], next: 1, speed: 14, flies: true, model: 'some-vehicle' }],
+      vehicles: [{ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), route: [[11.3, 59.1], [11.5, 59.1]], next: 1, to: [11.5, 59.1], speed: 14, flies: true, model: 'some-vehicle' }],
+    })
+  })
+  test('off its way it has no way but where it is going; driven by hand, the eye says so', () => {
+    const route = { planned: { type: 'LineString', coordinates: [[11.3, 59.1], [11.5, 59.1]] }, source: 'simulator' }
+    expect(rideMessage(unit({ position, route }), false, undefined, 'waits')).toEqual({
+      type: 'set',
+      eye: { from: 'seat', vehicle: 'a1', hand: 'waits' },
+      vehicles: [{ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), to: [11.5, 59.1], speed: 14, flies: false }],
     })
   })
   test('a standing unit has no way; one without a place is not told', () => {
     expect(rideMessage(unit({ position }), false)!.vehicles[0]).toEqual({ id: 'a1', at: [11.4, 59.1], when: Date.parse(position.observedAt), speed: 14, flies: false })
     expect(rideMessage(unit({}), false)).toBeNull()
   })
-  test('only the frame itself, at Synergon\'s address, can say it is ready', () => {
+  test('only the frame itself, at Synergon\'s address, is heard', () => {
     const frame = {}
     const said = { origin: RIDE_ORIGIN, source: frame, data: { type: 'ready' } }
-    expect(isRideReady(said, frame)).toBe(true)
-    for (const other of [{ ...said, origin: 'https://example.org' }, { ...said, source: {} }, { ...said, data: 'ready' }, { ...said, data: null }, { ...said, data: { type: 'set' } }]) expect(isRideReady(other, frame)).toBe(false)
-    expect(isRideReady({ ...said, source: null }, null)).toBe(false)
+    expect(rideWordOf(said, frame)).toEqual({ type: 'ready' })
+    for (const other of [{ ...said, origin: 'https://example.org' }, { ...said, source: {} }, { ...said, data: 'ready' }, { ...said, data: null }, { ...said, data: { type: 'set' } }]) expect(rideWordOf(other, frame)).toBeNull()
+    expect(rideWordOf({ ...said, source: null }, null)).toBeNull()
+  })
+  test('it says where a unit driven by hand is, or why one cannot be driven; a place that is none is not heard', () => {
+    const frame = {}
+    const heard = (data: unknown) => rideWordOf({ origin: RIDE_ORIGIN, source: frame, data }, frame)
+    const place = { type: 'at', vehicle: 'a1', at: [11.4, 59.1], speed: 9 }
+    expect(heard(place)).toEqual({ type: 'at', vehicle: 'a1', place: { at: [11.4, 59.1], speedMps: 9 } })
+    expect(heard({ type: 'refused', vehicle: 'a1', why: 'No road here' })).toEqual({ type: 'refused', vehicle: 'a1', why: 'No road here' })
+    for (const wrong of [{ ...place, at: [11.4] }, { ...place, at: [11.4, 95] }, { ...place, speed: -1 }, { ...place, speed: Number.NaN }, { ...place, vehicle: 7 }, { type: 'refused', vehicle: 'a1' }]) expect(heard(wrong)).toBeNull()
+    expect(rideWordOf({ origin: 'https://example.org', source: frame, data: place }, frame)).toBeNull()
+  })
+  test('places are told one at a time, only the newest waiting', async () => {
+    const told: number[] = []
+    let answer: () => void = () => {}
+    const teller = createPlaceTeller(async place => {
+      told.push(place.speedMps)
+      await new Promise<void>(resolve => { answer = resolve })
+    })
+    const place = (speedMps: number): HandPlace => ({ at: [11.4, 59.1], speedMps })
+    for (const speed of [1, 2, 3]) teller.push(place(speed))
+    expect(told).toEqual([1])
+    answer()
+    await Bun.sleep(0)
+    expect(told).toEqual([1, 3])
+    answer()
+    await teller.settled()
+    teller.push(place(4))
+    expect(told).toEqual([1, 3, 4])
+    answer()
+    await teller.settled()
   })
 })
 
