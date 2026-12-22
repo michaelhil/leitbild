@@ -4,13 +4,13 @@
 // (the driver's, listed first; of an aircraft without one its camera's), the joints that roll (turned about an axle across it through a whole turn;
 // the axle's height is the wheel's radius), the joint the steering signal moves and those it takes along, and its lamps by their signal words.
 // Its numbers are its component's facts, from its card (`length`, `top-speed`, `width`), never written here: the engine plays it as long as that, its
-// nose at the model's front (coordinator, 18 December). Which lamps are on is said in signal words; any vehicle's groups answer to them.
+// nose at the model's front (coordinator, 18 December). A vehicle with a lighter version is drawn by that one from a distance (./lighter.ts); both move. Which lamps are on is said in signal words; any vehicle's groups answer to them.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { LAMP_ON, shines } from "../../shared/lamps.ts"; import { followed, poseFromRest, withFollowers, type JointKinematics, type JointValue, type Trs } from "../../shared/pose.ts";
+import { near } from "./lighter.ts"; import { LAMP_ON, shines } from "../../shared/lamps.ts"; import { followed, poseFromRest, withFollowers, type JointKinematics, type JointValue, type Trs } from "../../shared/pose.ts";
 
 interface Joint extends JointKinematics { id: string; origin?: number[]; signal?: string | null; follows?: { joint: string; points: [number, number][] } }
 interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; view?: { head?: boolean } }[]; components: { id: string; lamp?: string; lit?: string }[] }
-interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] } }
+interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] } }
 interface Card { release?: string; facts: { name: string; value?: unknown; unit?: string }[] }
 /** A fact's number in metres or metres a second, from the units the library writes; nothing where it is not one of them. */
 const IN: Record<string, number> = { m: 1, cm: .01, mm: .001, "m/s": 1, "km/h": 1 / 3.6 };
@@ -21,21 +21,21 @@ export class Vehicle {
   /** In the scene, its origin where `put` sets it. */ readonly root = new THREE.Group();
   /** m, its facts' */ readonly length: number; /** m/s, its facts', if they give one. */ readonly top?: number; /** m, its facts' body without mirrors, if they give one. */ readonly width?: number; /** m ahead of the origin to the middle of its length, the point the street engine moves. */ readonly mid: number;
   /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** m from its middle line to the middle of a wheel. */ readonly half: number; /** The driver's eye in its own frame. */ readonly eye: C3;
-  private readonly joints: Joint[]; private readonly nodes = new Map<string, THREE.Object3D>(); private readonly rest = new Map<string, Trs>();
+  private readonly joints: Joint[]; private readonly nodes = new Map<string, THREE.Object3D[]>(); private readonly rest = new Map<string, Trs>();
   private readonly wheels: { j: Joint; r: number; turned: number }[] = []; /** An aircraft's rotors and propellers. */ private readonly rotors: Joint[] = []; private spun = 0; private readonly steer?: Joint; private readonly steered: Joint[] = [];
   private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** Whether it has blue lights to switch on. */ get blue() { return this.lamps.has("blue"); }
-  constructor(r: Release, m: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number) {
-    this.root.add(model); this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
+  constructor(r: Release, m: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D) {
+    this.root.add(light ? near(model, light) : model); this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
     const seat = (m.datums.find((d) => d.view?.head) ?? m.datums.find((d) => d.view))?.origin ?? [this.mid, 0, 1.2]; this.eye = [seat[0]!, seat[1]!, seat[2]!];
     const lit = new Map(m.components.filter((c) => c.lamp && c.lit).map((c) => [c.id, c]));
-    model.traverse((o) => {
-      const id = (o.userData.id as string | undefined) ?? o.name; if (id) this.nodes.set(id, o); o.castShadow = o.receiveShadow = true;
+    for (const one of light ? [model, light] : [model]) one.traverse((o) => {
+      const id = (o.userData.id as string | undefined) ?? o.name; if (id) (this.nodes.get(id) ?? this.nodes.set(id, []).get(id)!).push(o); o.castShadow = o.receiveShadow = true;
       if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return; let up: THREE.Object3D | null = o; while (up && up.userData.kind !== "component") up = up.parent;
       const c = up && lit.get(up.userData.id as string); if (!c) return; const off = o.material as THREE.MeshStandardMaterial, on = off.clone(); on.color.setRGB(0, 0, 0); on.emissive = new THREE.Color(c.lit); on.emissiveIntensity = LAMP_ON;
       (this.lamps.get(c.lamp!) ?? this.lamps.set(c.lamp!, []).get(c.lamp!)!).push({ id: c.id, mesh: o, off, on });
     });
-    for (const j of m.joints) { const o = this.nodes.get(j.id); if (o) this.rest.set(j.id, { t: o.position.toArray() as C3, q: o.quaternion.toArray() as [number, number, number, number] }); }
+    for (const j of m.joints) { const o = this.nodes.get(j.id)?.[0]; if (o) this.rest.set(j.id, { t: o.position.toArray() as C3, q: o.quaternion.toArray() as [number, number, number, number] }); }
     for (const j of m.joints) if (j.type === "revolute" && j.axis && Math.abs(j.axis[1]!) > .99 && j.upper - j.lower > 6 && (j.origin?.[2] ?? 0) > .1) this.wheels.push({ j, r: j.origin![2]!, turned: 0 });
     for (const j of m.joints) if (j.type === "revolute" && /rotor|propeller/.test(j.id) && j.upper - j.lower > 6) this.rotors.push(j);
     this.steer = m.joints.find((j) => j.signal === "steer"); for (const j of m.joints) if (this.steer && j.follows?.joint === this.steer.id) this.steered.push(j);
@@ -51,7 +51,7 @@ export class Vehicle {
     const values: Record<string, JointValue> = {}; for (const w of this.wheels) { w.turned = (w.turned + ms * dt / w.r * Math.sign(w.j.axis![1]!)) % (2 * Math.PI); values[w.j.id] = w.turned; }
     this.burns += dt; this.spun = (this.spun + spin * dt) % (2 * Math.PI); for (const j of this.rotors) values[j.id] = this.spun;
     if (this.steer && this.steered.length) values[this.steer.id] = this.steerFor(wheel);
-    const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], o = this.nodes.get(j.id), rest = this.rest.get(j.id); if (v === undefined || !o || !rest) continue; const t = poseFromRest(rest, j, v); o.position.set(...t.t); o.quaternion.set(...t.q); }
+    const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } }
     for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && (lamp !== "blue" || shines(p.id, lamp, this.burns, this.calm)) ? p.on : p.off;
   }
   /** The steering's value that turns the steered wheels, on the mean, by `angle`: their table read backwards. */
@@ -69,7 +69,7 @@ export async function choices(): Promise<{ asset: string; label: string }[]> {
 export async function vehicle(asset: string = USUAL): Promise<Vehicle | undefined> {
   try {
     const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? named(USUAL); if (!r) return undefined;
-    const [m, g, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), new GLTFLoader().loadAsync(r.modelUrl), fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
-    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? new Vehicle(r, m, g.scene, length, fact(card, "top-speed"), fact(card, "width")) : undefined;
+    const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [m, model, light, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
+    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? new Vehicle(r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light) : undefined;
   } catch { return undefined; }
 }

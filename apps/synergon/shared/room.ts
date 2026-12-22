@@ -150,7 +150,7 @@ export interface RoomRelease {
   /** kind: the release's first role. variant: "wall" or "freestanding", from the roles wall-mounted and freestanding. roles:
    *  all its asset's roles, in order; carried: what Synergon reads of its asset beside them. */
   id: string; label: string; kind: typeof KINDS[number]; roles?: readonly string[]; carried?: RoomCarried;
-  asset: string; version: string; digest: string; modelUrl: string; manifestUrl: string;
+  asset: string; version: string; digest: string; modelUrl: string; manifestUrl: string; /** Its lighter version for a distance, with the same frames and joints, when it has one. */ lightUrl?: string;
   anchor: RoomPoint; variant?: string; frame?: string;
   members: RoomMember[]; joints: RoomJoint[];
   /** seat: a person can be seated here: a station (the role station; its own binding, the rig binding) or a plain seat (the
