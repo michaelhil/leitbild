@@ -493,7 +493,9 @@ The page can be released from Windows with the same commands. What differs is in
 4. The SSH alias `synergon-deploy` in `~/.ssh/config`, with a key that the server's deploy account knows and the host key of `deploy/known_hosts`.
 
 **One login per command.** Windows' ssh cannot share a login. Ten logins within seconds once locked the server's port (step 4 above), so on
-Windows the deploy starts its commands 8 seconds apart, about a minute more in all. That this is slow enough for the server is an assumption.
+Windows the deploy starts its commands a minute apart, and a release takes about ten minutes. At 8 seconds apart the first page release (22 December 2026) broke off: the
+server cut the fifth login, the upload, and its SSH port then answered this address no more, while the site went on. Nothing had been switched. The
+server's exact limit is not known. A switch back after failed live checks does not wait.
 
 **An older server.** The page is checked with the live release's own server. One built before 22 December 2026 does not start on Windows, which refuses to
 wait for a folder to be on the disk; the check passes over that one refusal (`tools/windows-flush.ts`), and what ships is not touched. The file can

@@ -4383,9 +4383,9 @@ threads on one core for minutes, and everything took 40 % longer.
 
 ## 2026-12-22 · The Norway page can be released from the Windows PC
 
-- **The release tool on Windows.** `tools/unix.ts` finds ssh, the shell and rsync; the deploy starts its logins 8 seconds apart, because Windows'
-  ssh cannot share one. The test of the page's own release path, never run before, passes there (24 points). Nothing has been
-  released this way yet. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
+- **The release tool on Windows.** `tools/unix.ts` finds ssh, the shell and rsync; the deploy starts its logins a minute apart, because Windows'
+  ssh cannot share one. The test of the page's own release path, never run before, passes there (24 points). The first release of the page
+  broke off in its upload, with the logins 8 seconds apart: the server locked the address out. The live site did not change. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **An older server on Windows.** The live release's own server, with which a page is checked, did not start there; `tools/windows-flush.ts` helps it in the check only.
 - **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
 - **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
