@@ -8,7 +8,7 @@ tags: [overview, summary, results]
 
 # Summary
 
-**Scene links** (2026-12-21, built, not yet released): Synergon and Leitbild answer the same requests for scenes and sessions. A scene is one file with an edit token; a scene link starts a session of one's own; an agent builds in a session and keeps the result in the scene with its token. Workspaces, projects, named versions and transfers are gone; screens show sessions of Leitbild scenes. [Scenes and sessions](../50-implementation/scenes-and-sessions.md)
+**Scene links** (live on both sites since 2026-12-22): Synergon and Leitbild answer the same requests for scenes and sessions. A scene is one file with an edit token; a scene link starts a session of one's own; an agent builds in a session and keeps the result in the scene with its token. Workspaces, projects, named versions and transfers are gone; screens show sessions of Leitbild scenes. [Scenes and sessions](../50-implementation/scenes-and-sessions.md)
 
 **Geo data for anywhere in Norway** (2026-12-17): how open national data would be merged into one map-data archive (`facts`) beside one set of ground heights, so that scenery for any spot in Norway can be built on the fly in the visitor's browser. It covers the sources, sizes, architecture, data types, process, principles, the proofs so far and ideas for later. Designed and partly proven; not built. [Geo data: start here](../79-geo-data/overview.md)
 

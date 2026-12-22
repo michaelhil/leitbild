@@ -4345,3 +4345,11 @@ about half an hour).
   a row of its own, `public server`, run with nothing beside it as the clock's browser checks are, and left out of `server`
   ([checks](40-method/checks.md) C-137). Both whole checks run on the commit that carries this entry; their results are in the
   round's report.
+
+**Scene links released, on the owner's yes** — Both sites run them: Synergon `d6927162d` (its whole check passed on the fourth run; the three
+before failed on timeouts in the public server's tests, which now run alone) and Leitbild `a5fa70f17` (released with three named timing tests,
+`--force-check`, new that day). Seen from outside: Synergon's health and example scene; Leitbild's health, `/llms.txt` and a new, empty scene. The
+old store `scene-4` and Leitbild's nine old Workspaces are deleted. Not yet done: the owner's live trial, then one batch of fixes.
+
+**Development moves to another machine** — From 2026-12-22 the main work runs on the owner's Windows PC under Claude Code. GitHub holds one
+branch, `main`, in this repository and in the Leitbild wiki; unmerged work is kept in a private archive repository.

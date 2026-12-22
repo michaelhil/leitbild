@@ -812,7 +812,7 @@ project's working files.
 <a id="d-85"></a>
 ### D-85 — Scenes and sessions in place of workspaces and projects; one contract with Leitbild (2026-12-21)
 
-- **Decided by / status.** The owner, 2026-12-21, approving the scene-links design. Built on a branch; in force at its release.
+- **Decided by / status.** The owner, 2026-12-21, approving the scene-links design. In force since its release on 2026-12-22.
 - **What.** A scene is one file under an id with an edit token; a session is one playing copy of one version of it, without a
   token. Synergon and Leitbild answer the same requests at the same paths (the contract, the Leitbild wiki's
   `world/scenes-and-sessions.md`). A scene link starts a session, a session link joins it, an edit link changes the scene. A
