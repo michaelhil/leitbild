@@ -1,7 +1,8 @@
 // The Leitbild manual (apps/leitbild/manual/llms.txt) against the site as it runs: World and the Host in-process, as
 // workspace-platform.test.ts builds them, with the real plugins and data in a temporary folder. Every request the manual
 // names answers on its path, every capability it names is in the registry, the Host serves it at /llms.txt, it stays under
-// 25 KB, and the answers hold the words it tells an agent to read. It fails when the manual and the site part.
+// 25 KB, the skeleton it shows compiles, plays and reads as text, and the answers hold the words it tells an agent to read.
+// It fails when the manual and the site part.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -35,6 +36,8 @@ const reserved = RESERVED_WORKSPACE.id
 
 /** Every request the manual names, as `METHOD /path` in code: once each. */
 const requests = [...new Set([...manual.matchAll(/`(GET|POST|PUT) (\/[^`\s]*)/g)].map(([, method, path]) => `${method} ${path}`))]
+/** The skeleton under "The shape of a scene": the manual's first JSON block, `<S>` standing for the scene's id. */
+const skeleton = manual.slice(manual.indexOf('## The shape of a scene')).match(/```json\n([\s\S]*?)\n```/)![1]!
 /** Every capability the manual names, as an id in code. */
 const capabilities = [...new Set([...manual.matchAll(/`(world\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)`/g)].map(([, id]) => id!))]
 
@@ -142,6 +145,26 @@ describe('the manual', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8')
     expect(await response.text()).toBe(manual)
+  })
+})
+
+describe('the skeleton the manual shows', () => {
+  test('compiles when sent to a new scene, starts a session that plays, and reads as text', async () => {
+    const { scene, editToken } = (await ask('POST', '/api/scenes', {})).json
+    const sent = await ask('PUT', `/api/scenes/${scene}`, JSON.parse(skeleton.replaceAll('<S>', scene)), editToken)
+    expect({ status: sent.status, error: sent.json.error }).toEqual({ status: 200, error: undefined })
+    const started = await ask('POST', `/api/scenes/${scene}/sessions`, { paused: true })
+    expect(started.status).toBe(201)
+    const { door } = started.json
+    const advanced = await invoke('world.scene.execution.advance', { minutes: 2 }, door.resource)
+    await invoke('world.scene.wait', { untilSimulationTime: advanced.json.result.acceleration.targetSimulationTime }, door.resource)
+    const changes = (await invoke('world.scene.changes', { afterSequence: 0, limit: 500 }, door.resource)).json.result
+    const acts = changes.events.filter((event: { type: string }) => event.type === 'scene.cue.action')
+    expect(acts.length).toBeGreaterThan(0)
+    expect(acts.filter((act: { outcome: string }) => act.outcome === 'failed')).toEqual([])
+    const text = await ask('GET', `/api/scenes/${scene}/text?view=full`)
+    expect([text.status, text.text.startsWith('# One call, one ambulance')]).toEqual([200, true])
+    expect(await fetch(`${worldBase}/api/scenes/${scene}/text`).then(response => response.headers.get('content-type'))).toStartWith('text/markdown')
   })
 })
 
