@@ -7,27 +7,28 @@ import { cleanRevision } from './prepare-platform.ts'
 import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
-import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+import { NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
 test('the whole check runs every test file once, and those that read the clock at the end', async () => {
   const work = await wholeWork(root, 6), ran = work.flatMap(({ jobs }) => jobs.filter(job => job.tests).map(job => job.name))
-  expect([...ran].sort()).toEqual(files)
+  const notHere = process.platform === 'win32' ? Object.keys(NOT_ON_WINDOWS) : []
+  expect([...ran, ...notHere].sort()).toEqual(files)
   expect(work.at(-1)!.workers).toBe(2)
   expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(readsTheClock))
   expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
 })
 
 test('every package with a check of its types is checked, and every page bundle built', async () => {
-  const [all, builds] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).filter(folder => !hasOwnCheck(folder)).sort()
+  const [all, builds] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replaceAll('\\', '/').replace('/package.json', '')).filter(folder => !hasOwnCheck(folder)).sort()
   expect(all!.jobs.filter(job => !job.tests).map(job => job.name)).toEqual(['check:boundaries .', ...named.map(folder => `check ${folder}`)])
   expect(builds!.jobs.map(job => job.name)).toEqual(['apps/agents', 'apps/leitbild', 'apps/planning', 'apps/world'].map(folder => `build:ui ${folder}`))
 })
 
 test('the short check leaves out what is slow, reads the clock or starts several servers, unless it is named', async () => {
   const some = Object.keys(slow)[0]!, [short] = await shortWork(root, 3, []), [named] = await shortWork(root, 3, [some])
-  const left = files.filter(file => !short!.jobs.some(job => job.name === file))
+  const left = files.filter(file => (process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined) && !short!.jobs.some(job => job.name === file))
   expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
   expect([left.includes(some), named!.jobs.some(job => job.name === some)]).toEqual([true, true])
   expect(shortWork(root, 3, ['apps/world/tests/gone.test.ts'])).rejects.toThrow('No such test file')
@@ -38,7 +39,7 @@ test('an app with a check of its own is left to it, and is there', () => {
 })
 
 test('both lists name files that are there', () => {
-  expect(Object.keys(slow).filter(file => !files.includes(file))).toEqual([])
+  expect([...Object.keys(slow), ...Object.keys(NOT_ON_WINDOWS)].filter(file => !files.includes(file))).toEqual([])
   expect(READS_THE_CLOCK.filter(entry => !files.some(file => file === entry || entry.endsWith('/') && file.startsWith(entry)))).toEqual([])
 })
 
