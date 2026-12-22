@@ -4339,5 +4339,9 @@ about half an hour).
   World's `execution.advance` now ends exactly at a target given in decimal minutes (it stopped a millisecond short), and an unknown
   map icon is refused by its id (400) rather than failing.
 - **Checked whole before release 1.** The first whole Leitbild check stopped at the wiki: a link to the manual's drift test pointed
-  outside the wiki's source corpus (tests are not in it); it is a plain path now (Leitbild wiki `e4eb0503`). Both whole checks then
-  run on the commit that carries this entry; their results are in the round's report.
+  outside the wiki's source corpus (tests are not in it); it is a plain path now (Leitbild wiki `e4eb0503`). Synergon's whole check
+  then failed three runs of three in `server/room-public.test.ts`, a different test each time (60 s timeouts while the Mac stood at a
+  load of 12 to 15 beside the other rows); alone the file passed, 15 of 15. Its tests count per minute and per hour, so it is now
+  a row of its own, `public server`, run with nothing beside it as the clock's browser checks are, and left out of `server`
+  ([checks](40-method/checks.md) C-137). Both whole checks run on the commit that carries this entry; their results are in the
+  round's report.

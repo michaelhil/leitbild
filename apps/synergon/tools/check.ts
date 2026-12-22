@@ -70,7 +70,7 @@ const FIRST: Record<string, number> = { "component links": 28, "component move":
 const CLOCK = ["live screen content", "shader programs", "component drive"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
-const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
+const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "drive sound", "jobs", "simulations", "server", "public server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
   "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...Object.keys(FIRST).map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
@@ -218,8 +218,16 @@ if (!own) for (const [name, dir, what, estimate, editions] of [
   ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
   ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the scene address, the edit link and the recent list; the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
 ] as const) row(name, { needs: editions ? ["editions"] : [], estimate, lane: name === "tools" && !fast ? "browser" : "tests" }, async () => {
-  const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
+  const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d)), ...(name === "server" ? [`--path-ignore-patterns=**/${PUBLIC_SERVER_TEST}`] : [])), out = lines(r);
   report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
+});
+// The public server as a process (server/room-public.test.ts): its limits count per minute and per hour, and each test gives its own
+// servers 60 s. Beside the other rows (a load of 12 to 15) it failed three whole runs of three on 22 December 2026, a different test
+// each time; alone it passed. It runs alone, in the whole check and in --short, as the clock's browser checks do.
+const PUBLIC_SERVER_TEST = "room-public.test.ts";
+if (!own) row("public server", { needs: ["editions"], estimate: 150, lane: "alone" }, async () => {
+  const r = await bunTest(join(ROOT, "server", PUBLIC_SERVER_TEST)), out = lines(r);
+  report(r.ok, "public server", r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (the public server as it is released, on a real library: creation through every door, reads charged as reads, the stream budget, the library's files, damaged files, one server per data folder)` : `bun test server/${PUBLIC_SERVER_TEST} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 });
 
 // The machines' sound, rendered offline in a browser and measured: where a voice begins or ends no step between two samples may be larger
