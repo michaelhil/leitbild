@@ -1,0 +1,20 @@
+# Lamps, each group that lights together a part of its own, and the blue lights. s is metres along the wall from the middle of the nose or of the tail, z above the ground. All drawn on the left.
+[lamp]
+depth = { value = [0.006, 0.012, 0.016], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far a lamp's dark pan, its glass and what is laid on the glass stand out of the wall." }
+front_pan = { value = [[0.470, 0.640, 0.02], [0.900, 0.665, 0.03], [1.120, 0.735, 0.015], [1.080, 0.790, 0.02], [0.480, 0.752, 0.02]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: outline of a headlamp: along the wall, height, corner." }
+head = { value = [[0.530, 0.655, 0.655, 0.735], [0.690, 0.815, 0.663, 0.745]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its two lights: from and to along the wall, from and to in height." }
+front_turn = { value = [0.850, 1.050, 0.735, 0.765], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: indicator in front." }
+rear_pan = { value = [[0.665, 0.700, 0.02], [0.980, 0.720, 0.03], [1.020, 0.905, 0.02], [0.920, 0.985, 0.02], [0.690, 0.965, 0.02]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: outline of a tail lamp." }
+tail = { value = [0.870, 0.975, 0.745, 0.945], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tail light." }
+brake = { value = [0.700, 0.850, 0.880, 0.945], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: brake light." }
+rear_turn = { value = [0.700, 0.850, 0.810, 0.865], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: indicator at the back." }
+reverse = { value = [0.700, 0.850, 0.745, 0.795], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: reversing light." }
+high_brake = { value = [0.17, 0.952, 0.975], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: third brake light, across the tailgate: half width, share of the way up the rear window it lies between." }
+[blue]
+bar = { value = [0.92, 0.66, 0.29, 0.082, 0.095], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures of such bars: x of its middle, half width, depth, height of the lamps, radius of the ends." }
+stands = { value = [0.022, 0.022, 0.46, 0.09, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: air under the bar in the middle of the roof, thickness of its tray, its two feet: distance from the middle, length, width." }
+dark = { value = 0.11, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half width of the dark middle between the two halves." }
+edge = { value = 0.014, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edge of the hoods." }
+front = { value = [0.20, 0.625, 0.12, 0.042], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: extra lamps in the grille: along the wall, height, width, height of a lamp." }
+back = { value = [0.42, 0.975, 0.14, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lamps under the rear window, the same." }
+small = { value = [0.012, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far their housing and glass stand out." }

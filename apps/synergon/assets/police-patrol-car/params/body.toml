@@ -1,0 +1,84 @@
+# The car's skins and what is fitted to them. x is metres ahead of the rear axle, y to the driver's left, z above the ground.
+# "Pictures": photographs of the car on the web, looked at and not kept; what is read from them is by eye, to about 3 cm. "Own": our own judgement.
+
+# ---- the lower body: a wall round the whole car (src/lib/shape.ts)
+[plan]
+outline = { value = [[3.834, 0], [3.818, 0.28], [3.775, 0.52], [3.68, 0.70], [3.55, 0.815], [3.36, 0.893], [3.1, 0.930], [2.6, 0.9395], [1.0, 0.9395], [-0.3, 0.9395], [-0.62, 0.928], [-0.87, 0.90], [-1.01, 0.84], [-1.085, 0.70], [-1.115, 0.45], [-1.125, 0]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Seen from above, from the nose round the left side to the tail, at its widest. Nose, tail and width are the component's facts; the corners are read from pictures." }
+[section]
+side = { value = [[0.20, 0.085], [0.29, 0.045], [0.40, 0.016], [0.56, 0.006], [0.70, 0], [0.79, 0.001], [0.87, 0.009], [0.94, 0.020], [1.04, 0.040]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: at each height, how far the side lies inside its widest line." }
+nose = { value = [[0.18, 0.12], [0.24, 0.045], [0.32, 0.010], [0.42, 0], [0.54, 0.004], [0.66, 0.018], [0.75, 0.042], [0.82, 0.085]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: the same at the nose." }
+tail = { value = [[0.26, 0.12], [0.33, 0.030], [0.42, 0], [0.62, 0], [0.67, 0.022], [0.76, 0.036], [0.92, 0.046], [1.05, 0.085]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: the same at the tail; the bumper stands out furthest." }
+top = { value = [[-1.125, 1.035], [-0.6, 1.02], [0.2, 1.0], [1.2, 0.982], [2.1, 0.968], [2.6, 0.945], [3.0, 0.918], [3.35, 0.880], [3.6, 0.838], [3.76, 0.800]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: the upper edge of the wall along the car: foot of the windows, then the edge of the bonnet." }
+foot = { value = [[-1.125, 0.30], [-0.75, 0.27], [-0.42, 0.245], [2.55, 0.235], [3.36, 0.225], [3.834, 0.205]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: its lower edge; a little above the free height under the car." }
+edge = { value = [0.055, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: below its upper edge the wall bends inward, from here on and by so much." }
+ledge = { value = [0.075, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the upper edge a shelf goes inward so far and falls so much; windows and bonnet stand on it." }
+sheet = { value = 0.022, unit = "m", class = "invented", tier = "cosmetic", evidence = "Thickness drawn." }
+[arch]
+round = { value = [0.402, 0.362], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: radius of a wheel's opening and height of its middle. The front wheel turned as far as it goes stays inside." }
+house = { value = [0.397, 0.012, 0.455, 0.922], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wheel house: radius, thickness, from and to across." }
+
+# ---- windows, pillars, roof
+[house]
+base = { value = [[2.46, 0, 1.020], [2.42, 0.40, 1.012], [2.27, 0.73, 0.985], [2.17, 0.800, 0.975], [2.03, 0.838, 0.968], [1.18, 0.878, 0.978], [1.06, 0.880, 0.980], [0.14, 0.884, 0.998], [0.03, 0.884, 1.000], [-0.62, 0.862, 1.015], [-0.90, 0.800, 1.026], [-1.00, 0.70, 1.030], [-1.045, 0.40, 1.032], [-1.055, 0, 1.032]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: foot of the house: middle of the windscreen, beside it, its corner, edge of the pillar, front door's window, second pillar, rear door's window, third pillar, small window, rear corner, rear window, its middle." }
+top = { value = [[1.60, 0], [1.575, 0.32], [1.50, 0.525], [1.44, 0.565], [1.36, 0.585], [1.03, 0.608], [0.93, 0.611], [0.10, 0.608], [0.00, 0.606], [-0.44, 0.578], [-0.64, 0.548], [-0.73, 0.47], [-0.775, 0.28], [-0.785, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: the same at the edge of the roof." }
+kind = { value = [1, 1, 0, 0, 1, 2, 1, 2, 3, 0, 0, 3, 3], unit = "1", class = "assumed", basis = "by_eye", tier = "layout", evidence = "What is between one of these places and the next: 0 painted, 1 clear glass, 2 black pillar, 3 dark glass." }
+corner = { value = 3, unit = "1", class = "invented", tier = "cosmetic", evidence = "Which of the places, counted from nought, is the front corner of the roof." }
+last_corner = { value = 10, unit = "1", class = "invented", tier = "cosmetic", evidence = "And its rear corner." }
+bulge = { value = [[0, 0], [0.12, 0.012], [0.5, 0.030], [0.88, 0.013], [1, 0]], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the foot to the roof, as a share, how many metres the windows bend outward." }
+glass = { value = [0.05, 0.93], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: where the glass begins and ends between foot and roof." }
+sheet = { value = 0.030, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of pillars." }
+pane = { value = [-0.010, -0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner and outer face of the glass, from the outside of the pillars." }
+[roof]
+eaves = { value = [[-0.785, 1.432], [-0.4, 1.447], [0.3, 1.460], [0.9, 1.462], [1.44, 1.446], [1.60, 1.438]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Pictures: height of the roof's edge along the car." }
+crown = { value = [[-0.785, 0.020], [-0.3, 0.052], [0.5, 0.074], [0.95, 0.075], [1.35, 0.062], [1.60, 0.040]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "How much its middle is higher: the roof is 1.537 m high." }
+sheet = { value = [0.028, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of roof and bonnet; how far they stand over what they lie on." }
+rails = { value = [0.028, 0.030, 0.045, 0.94, 0.045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rails on the roof: width, height, and as shares of the roof from where to where along it; then how far in from its edge." }
+[bonnet]
+corner = { value = 0.70, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: so far from the middle its front edge turns into its side." }
+crown = { value = [[0, 0.050], [0.4, 0.052], [0.75, 0.040], [0.92, 0.016], [1, 0]], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along it, how many metres its middle is higher than its edge." }
+
+# ---- how finely the skins are drawn
+[fine]
+halvings = { value = 26, unit = "count", class = "invented", tier = "cosmetic", evidence = "Steps in which a place on the wall is searched." }
+direction = { value = 0.02, unit = "m", class = "invented", tier = "cosmetic", evidence = "Over this length the wall's direction is taken." }
+house_steps = { value = [6, 6, 2, 2, 6, 1, 6, 1, 4, 3, 2, 4, 4], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Columns between the places of house.base." }
+house_rows = { value = [0.2, 0.4, 0.6, 0.8], unit = "ratio", class = "invented", tier = "cosmetic", fine = true, evidence = "Rows in the glass, besides its edges." }
+nose = { value = [0.10, 0.20, 0.30, 0.40, 0.48, 0.54, 0.59, 0.63, 0.67, 0.705, 0.735, 0.76, 0.785, 0.81, 0.835, 0.862, 0.88], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Columns of the lower body at the nose, by their distance from the middle." }
+tail = { value = [0.15, 0.30, 0.42, 0.52, 0.59, 0.645, 0.69, 0.73, 0.77, 0.805, 0.84, 0.87], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "The same at the tail." }
+side = { value = [2.42, 2.2, 1.9, 1.6, 1.3, 1.0, 0.7, 0.52], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Columns between the wheels." }
+arch = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets of a wheel's opening." }
+rows = { value = [0.10, 0.22, 0.36, 0.50, 0.63, 0.75, 0.85, 0.92, 0.965], unit = "ratio", class = "invented", tier = "cosmetic", fine = true, evidence = "Rows of the lower body between its edges." }
+bonnet = { value = [14, 14], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Bonnet, across and along." }
+roof = { value = [14, 14], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Roof, across and along." }
+crease = { value = 42, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge is drawn sharp." }
+hidden = { value = 1, unit = "1", class = "invented", tier = "cosmetic", fine = true, evidence = "1: the skins have an inner face; 0: only what is seen from outside is drawn." }
+small = { value = 1, unit = "1", class = "invented", tier = "cosmetic", fine = true, evidence = "1: what cannot be seen from a distance is drawn too: seams, handles, bars of the grille." }
+across = { value = 3, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Rows across a band that is laid along the skins." }
+line = { value = 0.05, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Longest straight piece of what is laid along the skins." }
+turn = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets of a rounded corner." }
+
+# ---- what is fitted: s is metres along the wall, from the middle of the nose or of the tail
+[fit]
+lift = { value = [-0.008, 0.006, 0.010], unit = "m", class = "invented", tier = "cosmetic", evidence = "What is laid on a skin reaches from inside it to this far out; what is laid on that again, a little further." }
+arch_guard = { value = [0.021, 0.052, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: dark guard round a wheel: middle of it beyond the opening, width, how far out." }
+sill = { value = [0.292, 0.125, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: dark guard along the sill: height, width, how far out." }
+skirt = { value = [0.250, 0.095, 0.335, 0.135], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: dark lower edge of the front bumper, height and width, and of the rear one." }
+grille = { value = [0.36, 0.505, 0.745, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: half width, lower and upper edge, corners." }
+grille_bars = { value = [21, 0.010, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number of upright bars, their width, width of the bright rim. No badge." }
+intake = { value = [0.47, 0.310, 0.405, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: lower opening, as the grille." }
+plate = { value = [0.26, 0.055, 0.428, 0.545], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: number plates, left blank: half width, half height, height of the middle in front and at the back." }
+seams = { value = [[2.36, 0.30, 0.955], [1.16, 0.36, 0.965], [0.06, 0.70, 0.985]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: joints of the doors: x, from and to in height." }
+gate = { value = [0.62, 0.655, 1.0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: joint of the tailgate: half width along the wall, lower and upper edge." }
+seam = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width drawn of a joint." }
+handles = { value = [[1.32, 0.865], [0.27, 0.885]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Pictures: door handles, x and height." }
+handle = { value = [0.20, 0.026, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, height, how far out." }
+mirror = { value = [1.94, 0.925, 1.075, 0.10, 0.20, 0.145], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Middle of a mirror's housing: x, y, z; its length, width and height. The outer edges stand 2.05 m apart, the component's fact." }
+mirror_arm = { value = [1.96, 0.80, 0.90, 0.985, 1.03, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its arm: x, from and to across, from and to in height, length." }
+[under]
+pan = { value = [[-0.40, 3.55, -0.44, 0.44, 0.215, 0.33], [0.44, 2.50, -0.86, 0.86, 0.238, 0.30], [-1.0, -0.43, -0.80, 0.80, 0.33, 0.37]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: closed blocks under the floor: from and to in x, y and height. Engine, tank and axles are not drawn." }
+
+# ---- marking: our own, no emblem, not the police's pattern
+[mark]
+band = { value = [-0.88, 3.24, 0.845, 0.070], unit = "m", class = "invented", tier = "layout", evidence = "Own: blue band along the side: from, to, height of its middle, width. Above the wheel openings." }
+word = { value = [[1.76, 0.545, 0.17, 0.98], [2.88, 0, 0.13, 0.80], [0, 0.90, 0.075, 0.46]], unit = "m", class = "invented", tier = "layout", evidence = "Own: the word on the side (x and height of its middle), on the bonnet (x and y) and at the back (along the wall, height), each with the height of its letters and its length." }
+stroke = { value = 0.19, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Own: width of a stroke as a share of a letter's height." }
