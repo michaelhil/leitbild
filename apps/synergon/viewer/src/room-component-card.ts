@@ -1,7 +1,7 @@
 // An inspector always carries a part id as well as its selected member.
 // The same card is used in the sidebar and in movable comparison windows.
 import { adjWords, type AdjWord } from "../../shared/words.ts";
-import { h } from "./dom.ts";
+import { h } from "../../packages/bar/dom.ts";
 import { action, iconAction } from "./room-controls.ts";
 import { sliderRow, wireDrag, type BeginSlider } from "./room-slider.ts";
 import type { JointValue } from "../../shared/pose.ts";

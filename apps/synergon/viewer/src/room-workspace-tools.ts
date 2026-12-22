@@ -1,13 +1,13 @@
-import { h, link } from "./dom.ts";
+import { h, link } from "../../packages/bar/dom.ts";
 import { ask } from "./dialog.ts";
-import { copyText, field, paths, select } from "./room-controls.ts";
+import { copyText, field, select } from "./room-controls.ts"; import { paths } from "../../packages/bar/icons.ts";
 import { readLayersLink, readRoomViewLink, type CameraPreset } from "./room-camera-state.ts";
 import { CABLING, type CablingList } from "./room-cabling.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
 import type { mountRoomView, PadInput, RoomViewMode } from "./room-view.ts";
 import { firstSeated, seatedAt, type RoomPoint } from "../../shared/room.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
-import { PAD_STRANGE, watchPad, type Pad } from "./gamepad.ts";
+import { PAD_STRANGE, watchPad, type Pad } from "../../packages/bar/gamepad.ts";
 import { isPhone } from "./room-content.ts";
 import { clothingCredit } from "./room-credits.ts";
 import { headsetOffers } from "./headset-offer.ts";

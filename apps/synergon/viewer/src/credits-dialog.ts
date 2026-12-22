@@ -1,6 +1,6 @@
 // Everything third-party in the people, with its author and licence (assets/manikin/CREDITS.md), as a dialog of the scene page.
 // Loaded when it is opened.
-import { h } from "./dom.ts";
+import { h } from "../../packages/bar/dom.ts";
 import { clothingCredit } from "./room-credits.ts";
 import { creditBlocks } from "./credits-read.ts" with { type: "macro" };
 

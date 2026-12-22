@@ -15,11 +15,11 @@
   #found { padding: 0 8px 8px; } #found:empty { display: none; } #found div { padding: 6px 10px; color: var(--soft); } #found button { display: block; width: 100%; text-align: left; border: 0; padding: 8px 10px; } #found button:hover { background: #eef2f4; } small { display: block; color: var(--soft); font-size: 13px; }
   #card { border-top: 1px solid var(--line); } #where { font-size: 18px; font-weight: 600; } #town { color: var(--soft); } #go { display: flex; gap: 8px; margin-top: 12px; } #go button { flex: 1; background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; } #go button:hover { background: #17435a; }
   #wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 22px; max-width: 420px; }
-  #gone { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 10px 16px; width: max-content; max-width: min(560px, calc(100vw - 40px)); box-sizing: border-box; font-size: 14px; overflow-wrap: anywhere; }
-  #bar { position: fixed; left: 16px; top: 16px; padding: 12px 14px; max-width: min(340px, calc(100vw - 60px)); } #here { font-weight: 600; margin-bottom: 8px; } #ways { display: inline-flex; gap: 6px; } #ways [aria-pressed=true] { background: var(--deep); border-color: var(--deep); color: #fff; } #help { margin: 10px 0 0; font-size: 14px; }
+  #gone { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); padding: 10px 16px; width: max-content; max-width: min(560px, calc(100vw - 40px)); box-sizing: border-box; font-size: 14px; overflow-wrap: anywhere; }
+  #picture { position: fixed; inset: 0; } #here { position: fixed; left: 10px; top: 10px; padding: 6px 12px; max-width: calc(100vw - 44px); border-radius: 9px; font-size: 13px; font-weight: 600; color: #fff; background: #121c17a3; pointer-events: none; }
   #trial { position: fixed; right: 12px; top: 12px; padding: 4px 10px; font-size: 14px; font-weight: 600; background: #f0a92e; color: #1c2326; border-radius: 6px; pointer-events: none; }
   #credits { position: fixed; right: 0; bottom: 0; padding: 3px 8px; font-size: 12px; background: rgba(255, 255, 255, .82); color: var(--ink); border-radius: 6px 0 0 0; } #credits a { color: inherit; }
-  @media (max-width: 600px) { #side { left: 10px; top: 10px; width: calc(100vw - 20px); } #bar { left: 10px; top: 10px; } #credits { font-size: 11px; } }
+  @media (max-width: 600px) { #side { left: 10px; top: 10px; width: calc(100vw - 20px); } #credits { font-size: 11px; } }
 </style>
 <div id="picture"></div>
 <main id="start" hidden>
@@ -30,7 +30,7 @@
     <section id="card" hidden aria-live="polite"><div id="where"></div><div id="town"></div><div id="go"></div></section>
   </div>
 </main>
-<div id="bar" class="plate" hidden><div id="here"></div><span id="ways"></span> <button id="again" type="button">Another place</button><p id="help"></p></div>
+<div id="here" hidden></div>
 <div id="trial" hidden>trial map data</div>
 <div id="wait" class="plate" role="status">Loading the map …</div>
 <div id="gone" class="plate" role="status" hidden></div>

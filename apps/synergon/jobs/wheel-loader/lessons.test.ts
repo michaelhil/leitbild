@@ -10,7 +10,7 @@ import { cycle, ours } from "../../simulations/wheel-loading/table.ts";
 import { HAND } from "../../shared/simulation.ts";
 import { LORRY } from "../../simulations/wheel-loading/today.ts";
 import { Lesson } from "../../viewer/src/component-lesson.ts";
-import { simply } from "../../viewer/src/drive-input.ts";
+import { simply } from "../../packages/bar/input.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const lib = read([join(import.meta.dir, "../../simulations"), COMMON]), loader = card(lib, "wheel-loader", ""); loader.simulation = { label: "", values: ours, own: facts(lib, lib.comps.get("wheel-loading")!) };

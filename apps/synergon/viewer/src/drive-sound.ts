@@ -2,12 +2,12 @@
 // audio from the run's readings. It knows no machine: the simulation names the reading of each voice (Simulation.sounds). It is silent by itself unless
 // it is told again and again how the run stands: so a run that waits, a window that is left and a page that hangs are silent, and nobody has to say so.
 import type { Read, Simulation, Voice } from "../../shared/simulation.ts";
-import { button, h } from "./dom.ts";
-import { store, stored } from "./room-controls.ts";
+import { button, h } from "../../packages/bar/dom.ts";
+import { store, stored } from "../../packages/bar/dom.ts";
 
 type Sounds = NonNullable<Simulation["sounds"]>;
 /** How loud each voice is at its loudest, as a share of what a loudspeaker can: all of it stays in the background, and all at once stay far below 1. */
-const LOUD = { beat: .11, clatter: .025, rolls: .12, slips: .12, gravel: .16, knock: .12, horn: .05, back: .06 };
+const LOUD = { beat: .11, clatter: .025, rolls: .12, slips: .12, gravel: .16, knock: .12, horn: .05, back: .06, siren: .03 };
 /** The engine is heard an octave below its beat: as a large one that turns slowly, which nobody minds for long. */
 const OCTAVE = .5;
 /** So much gravel on the move is as loud as it gets, kg/s; so many stones are heard in a second of it. */
@@ -40,6 +40,8 @@ export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => vo
   const engine = gain(all), muffled = filter(filter(engine, "lowpass", 400), "lowpass", 160), clatter = gain(all), struck = gain(clatter), beat = tone(muffled, 10, beats); beat.connect(struck.gain);
   const rolls = gain(all), stones = play(grains, filter(rolls, "lowpass", 220), true), slips = gain(all), back = gain(all), horn = gain(all), reeds = filter(horn, "lowpass", 1100);
   const digs = gain(all), heaps = play(gravel, filter(filter(digs, "lowpass", 4200), "highpass", 350), true); play(grains, filter(slips, "bandpass", 600), true); const hiss = play(grains, filter(back, "bandpass", 800, 1.2), true); hiss.connect(filter(struck, "bandpass", 600)); for (const hertz of [400, 503]) tone(reeds, hertz);
+  // the siren: one tone that rises and falls, up and down again in four seconds
+  const siren = gain(all), wails = tone(filter(siren, "lowpass", 1900), 950), sways = ctx.createOscillator(); sways.type = "triangle"; sways.frequency.value = .25; sways.connect(gain(wails.frequency as unknown as AudioNode, 380)); sways.start();
 
   let blows: number | undefined, since: number | undefined;
   return (is) => {
@@ -47,7 +49,7 @@ export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => vo
     to(all.gain, 1); to(all.gain, 0, FOLLOW, now + LEFT);
     const hertz = of("beat"), runs = part(hertz, 25), effort = part(of("effort")); to(beat.frequency, OCTAVE * hertz / 3); to(muffled.frequency, 160 + 180 * effort);
     to(engine.gain, LOUD.beat * runs * (.4 + .6 * effort)); to(clatter.gain, LOUD.clatter * runs * (.35 + .65 * effort));
-    const speed = part(of("rolls"), 30); to(stones.playbackRate, .5 + speed); to(rolls.gain, LOUD.rolls * speed ** .7); to(slips.gain, LOUD.slips * part(of("slips") - .3, .5)); to(horn.gain, of("horn") > 0 ? LOUD.horn : 0, .012);
+    const speed = part(of("rolls"), 30); to(stones.playbackRate, .5 + speed); to(rolls.gain, LOUD.rolls * speed ** .7); to(slips.gain, LOUD.slips * part(of("slips") - .3, .5)); to(horn.gain, of("horn") > 0 ? LOUD.horn : 0, .012); to(siren.gain, of("siren") > 0 ? LOUD.siren : 0);
     const heaped = part(of("gravel"), HEAP); to(digs.gain, LOUD.gravel * heaped ** .6, .07); to(heaps.playbackRate, .75 + .3 * heaped);
     since = of("back") < 0 ? since ?? now : undefined; to(back.gain, since !== undefined && (now - since) % PULSE < PULSE / 2 ? LOUD.back : 0, .012);
     const n = of("knock"); if (blows !== undefined && n > blows) play(blow, gain(all, LOUD.knock)); blows = n;

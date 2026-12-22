@@ -100,10 +100,11 @@ const RELEASE_NAME = /^\d{8}T\d{6}Z-[A-Za-z0-9._+-]+$/;
 /** All commands and the upload share one login, kept open until it has been idle for a minute: about ten logins within seconds
  *  look like an attack, and on 2026-12-13 the server's SSH port stopped answering in the middle of a deploy. */
 const SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", ...(WINDOWS ? [] : ["-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/synergon-%C", "-o", "ControlPersist=60"])];
-/** Windows' ssh cannot share a login, so there every command is one of its own: they start this far apart, at most four in half a minute. */
-const APART_MS = WINDOWS && !process.env.SYNERGON_UNIX_TEST_DIR ? 8000 : 0;
+/** Windows' ssh cannot share a login, so there every command is one of its own: they start this far apart.
+ *  At 8 s the server cut the fifth login of 2026-12-22 and then answered this address no more; at one a minute a release takes about ten minutes. */
+const APART_MS = WINDOWS && !process.env.SYNERGON_UNIX_TEST_DIR ? 60_000 : 0;
 let lastLogin = -Infinity;
-function login() { const wait = lastLogin + APART_MS - performance.now(); if (wait > 0) Bun.sleepSync(wait); lastLogin = performance.now(); }
+function login(atOnce = false) { const wait = atOnce ? 0 : lastLogin + APART_MS - performance.now(); if (wait > 0) Bun.sleepSync(wait); lastLogin = performance.now(); }
 const t0 = performance.now(), steps: Step[] = [];
 const secs = (from: number) => (performance.now() - from) / 1000;
 const say = (s = "") => console.log(s);
@@ -146,12 +147,12 @@ function local(step: string, cmd: string[]): boolean {
 const remoteLog: string[] = [];
 function sshCommand(cfg: Config, command: string) { return ["ssh", ...SSH_OPTS, cfg.host, command]; }
 /** A command on the server. In a dry run it is printed, not run, and `dry` is returned in place of its output. */
-function remote(cfg: Config, command: string, opts: { dry?: string; mayFail?: boolean } = {}): { ok: boolean; out: string } {
+function remote(cfg: Config, command: string, opts: { dry?: string; mayFail?: boolean; atOnce?: boolean } = {}): { ok: boolean; out: string } {
   const cmd = sshCommand(cfg, command), shown = cmd.map(q).join(" ");
   remoteLog.push(shown);
   if (dryRun) { say(`  would run: ${shown}`); return { ok: true, out: opts.dry ?? "" }; }
   say(`  $ ${shown}`);
-  login(); const r = unix(cmd, { encoding: "utf8" }), told = String(r.stdout ?? "").trim();
+  login(opts.atOnce); const r = unix(cmd, { encoding: "utf8" }), told = String(r.stdout ?? "").trim();
   if (r.status !== 0 && !opts.mayFail) stop(`remote command failed (exit ${r.status}): ${shown}\n${String(r.stderr ?? "").trim() || told}`);
   return { ok: r.status === 0, out: told };
 }
@@ -598,7 +599,7 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
   else {
     say(`  $ ${rsyncShown}`);
     login(); const r = unix(rsync, { cwd: ROOT, stdio: "inherit" });
-    if (r.status !== 0) { remote(cfg, `rm -rf -- ${q(release)}`, { mayFail: true }); stop(`rsync failed (exit ${r.status}); the partial upload was removed and the live site is unchanged`); }
+    if (r.status !== 0) { const gone = remote(cfg, `rm -rf -- ${q(release)}`, { mayFail: true }).ok; stop(`rsync failed (exit ${r.status}); the live site is unchanged, and the partial upload ${gone ? "was removed" : "could not be removed: the next release that goes well deletes it"}`); }
   }
   remote(cfg, `chmod -R u+rwX,go+rX,go-w ${q(release)} && test -f ${q(release + "/version.json")} && test -f ${q(release + "/index.html")}`);
   if (!dryRun) { steps.push({ step: "upload", seconds: secs(s2), ok: true }); timeline("deploy: upload", secs(s2), `${cfg.host}:${release}`); }
@@ -630,7 +631,7 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
     if (!previous) { receipt.result = "FAILED checks; no previous release to go back to, the new release stays live"; writeReceipt(); stop(`the live site failed ${failedRequired(checks).length} check(s) and there is no previous release to return to; ${name} stays live. Is the web server configured (see the header of tools/deploy.ts)?`); }
     if (noWayBack) { receipt.result = `FAILED checks; NOT switched back: ${noWayBack}`; writeReceipt(); stop(`the new release ${name} failed ${failedRequired(checks).length} check(s) and stays live: ${noWayBack}\nIf the data folder is known to hold nothing from this release, an administrator can switch by hand: ${switchCommand(cfg, previous)}`); }
     heading(`switching back to ${previous.slice(releasesDir(cfg).length + 1)}`);
-    remote(cfg, switchCommand(cfg, previous));
+    remote(cfg, switchCommand(cfg, previous), { atOnce: true });   // the switch before it had its minute, so these two fit
     const prevVersion = previousVersion;
     const again = await verifySite(cfg, { version: prevVersion, glb: { path: `asset/${prevVersion.model.asset}.glb`, bytes: prevVersion.model.bytes, sha256: prevVersion.model.sha256 }, wikiPages: ["README.html"], back: true, sameRevision });
     printChecks(again);

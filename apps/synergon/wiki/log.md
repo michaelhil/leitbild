@@ -4383,9 +4383,9 @@ threads on one core for minutes, and everything took 40 % longer.
 
 ## 2026-12-22 · The Norway page can be released from the Windows PC
 
-- **The release tool on Windows.** `tools/unix.ts` finds ssh, the shell and rsync; the deploy starts its logins 8 seconds apart, because Windows'
-  ssh cannot share one. The test of the page's own release path, never run before, passes there (24 points). Nothing has been
-  released this way yet. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
+- **The release tool on Windows.** `tools/unix.ts` finds ssh, the shell and rsync; the deploy starts its logins a minute apart, because Windows'
+  ssh cannot share one. The test of the page's own release path, never run before, passes there (24 points). The first release of the page
+  broke off in its upload, with the logins 8 seconds apart: the server locked the address out. The live site did not change. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **An older server on Windows.** The live release's own server, with which a page is checked, did not start there; `tools/windows-flush.ts` helps it in the check only.
 - **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
 - **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
@@ -4400,3 +4400,10 @@ threads on one core for minutes, and everything took 40 % longer.
 
 - **The Grovberg LIV-180**, a crew engine of 18 t with 3,000 l of water: it drives on a practice road, slides, falls over in a bend taken too fast, and works at a scene with pump, crew, nozzles and hydrant: [Fire engine](72-fire-engine/overview.md). It has a lighter version for a distance.
 - **Leitbild:** its fire engine now names this component as what it looks like.
+## 2026-12-22 · One control bar for whatever is driven
+
+- **`packages/bar`.** The bar of the wheel loader's page, its keys and its game controller are a package of their own, taken out of `viewer/src`. The loader's page uses it from there and looks as before.
+- **The Norway page.** Walking, driving and flying each have a table of levers in the form a simulation has (`shared/simulation.ts`). The white card with its help line is gone; the place's name stays small at the top. C changes the view, V no longer does.
+- **Letters and arrows.** W A S D are the arrows, unless a table gives the letters levers of their own, as the ambulance does: then the arrows are a second stick, on the right.
+- **Short clicks.** A click on a drawn button that is shorter than one picture is no longer lost; keys already had this.
+- **Open:** the drive lab's `lab.state()` reads the old help line (`#help`), which is gone, and its list of keys still has V.

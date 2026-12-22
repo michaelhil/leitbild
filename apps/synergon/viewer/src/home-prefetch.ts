@@ -6,7 +6,7 @@
 //            "Open demo" or reaches it with the keyboard
 //   never    when the browser asks to save data, on a touch screen, on a slow line (as the browser says, or as the first files
 //            show), or while the page is not in front
-import { store, stored } from "./room-controls.ts";
+import { store, stored } from "../../packages/bar/dom.ts";
 
 const LIST = "/home/demo-files.json", DONE = "synergon.demoFiles";
 /** When to start by itself, how many files at a time, and the slowest line worth it (bytes a millisecond: 2 Mbit/s), judged
