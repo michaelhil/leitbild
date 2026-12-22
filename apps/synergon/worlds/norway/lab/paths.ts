@@ -18,6 +18,8 @@ export const COARSE_HEIGHTS = join(NORWAY_WORK, "downloads/22-coarse-norway"), C
 export const PUBLIC_HEIGHTS = "https://tiles.mapterhorn.com";
 /** Where the lab keeps the public service's height tiles it has fetched, for `--heights kept` (./serve.ts keptHeights): the drive lab's work folder, never committed. */
 export const KEPT_HEIGHTS = join(dirname(NORWAY_WORK), "drive-lab/measure/heights");
+/** Where the lab's server keeps the scenery its builders have finished (./keep.ts), and how much of it at most, bytes: the oldest goes first, when a server starts. */
+export const KEPT_SCENERY = join(dirname(NORWAY_WORK), "drive-lab/scenery"), KEPT_MOST = 10e9;
 /** Where ./time.ts writes its figures: the drive lab's work folder, never committed. */
 export const TIMINGS = join(dirname(NORWAY_WORK), "drive-lab/timings");
 /** What the lab serves first: a map by name, and the heights from the public service. */
@@ -30,5 +32,5 @@ export const KINDS: Record<string, string> = { national: join(NORWAY_WORK, "bake
 export const SWEEPS = join(dirname(NORWAY_WORK), "drive-lab/sweeps");
 /** The address of the lab's page the owner keeps open, for the sweep's links. */
 export const LAB = "http://localhost:4181";
-/** The Mac's one gate for heavy jobs (work/wheel-loader/slot.ts of the main checkout), which ./time.ts goes through by itself. */
-export const GATE = join(dirname(NORWAY_WORK), "wheel-loader/slot.ts");
+/** The Mac's one gate for heavy jobs (work/wheel-loader/slot.ts of the main checkout), which ./time.ts goes through by itself. The Windows PC has none: jobs there start at once. */
+export const GATE = process.platform === "win32" ? undefined : join(dirname(NORWAY_WORK), "wheel-loader/slot.ts");

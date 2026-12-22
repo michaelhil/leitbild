@@ -1,12 +1,12 @@
 # The drive lab
 
-A place to try changes to the Norway page ("Anywhere in Norway") quickly, on this Mac, and to steer the page by commands, by hand in the
+A place to try changes to the Norway page ("Anywhere in Norway") quickly, on your own computer (the Mac or the Windows PC), and to steer the page by commands, by hand in the
 browser's console or by an agent in a script. Nothing in this folder is part of the released page.
 
 ## Start it
 
 ```
-bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>]
+bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>] [--fresh]
 ```
 
 It prints its address; open it in a browser. Edit a file of the page and load the page again: it is built anew on the first request after
@@ -30,6 +30,16 @@ Oslo, Lillehammer, Lom and Hjerkinn). The lab's server fetches a tile that is no
 service has none of as an empty `<tile>.404`); the browser itself then reaches only this Mac. Without it the page asks the public service
 itself, as the released page does. Timings are taken with the heights kept.
 
+**Scenery kept** (`keep.ts`, the server's `keptScenery`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
+to the next page that asks for it, in any browser, so that a place opened before opens again without being made (Oslo by car on the PC: 3.3 s
+instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights and their level:
+a change of a builder's code or tables finds nothing old and makes everything anew, a change of the page alone keeps it all. At most 10 GB; the
+build longest unused goes when a server starts. `--fresh` (here and in `run.ts`) keeps and hands over nothing; `time.ts` always works so.
+Pictures from kept scenery are those of made scenery but for a few dozen dots of a million, which the order of arrival decides (as between 2
+and 4 builders).
+
+**On the Windows PC** there is no gate: leave out `nice … slot.ts` in the lines below; `time.ts` runs at once. Run one timing at a time.
+
 ## Commands: `window.lab`
 
 In the lab's page, open the browser's console and type `lab.help()`. Every command returns plain data; those that take time return a
@@ -49,6 +59,7 @@ promise (`await` it in the console). The commands:
 | `lab.picture({ width?, type?, quality? })` | The 3-D view as a data address, JPEG (default) or PNG, 960 dots wide unless told. | `(await lab.picture({ width: 640 })).data` |
 | `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …; any other name is refused with the list) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
 | `lab.timing(ms?)` | Where the seconds of the last go went (below, "Start-up and frame rate"): waits until the place has settled (every square within reach stands at its detail), `ms` at most (120 s left out), and gives seconds to the first picture and to settled, the steps before the first picture, and the parts of both stretches. | `await lab.timing()` |
+| `lab.fill(place, mode?)` | Goes as `lab.go` does and says how fast the picture fills, over the land in it (below). | `await lab.fill("Lillehammer", "drive")` |
 | `lab.frames({ seconds?, move? })` | Runs the page for `seconds` (10 left out, 120 at most) standing still (`move` `"still"`, left out), driving with W held (`"drive"`) or flying straight on (`"fly"`; both from where the visitor is, in that mode) and gives the frame times and what was drawn (below). | `await lab.frames({ seconds: 10, move: "drive" })` |
 | `lab.wait(ms)` | Waits, so that a batch can let the page go on by itself. | `await lab.wait(2000)` |
 | `lab.log()` | Every command given so far, as a list `lab.play` takes. | `copy(JSON.stringify(lab.log()))` |
@@ -61,7 +72,7 @@ the first `go` needs no rebuild, but for `builders`: the builders start when the
 ## A batch from a script: `run.ts`
 
 ```
-bun worlds/norway/lab/run.ts <commands.json | '[["go","Voss"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]
+bun worlds/norway/lab/run.ts <commands.json | '[["go","Voss"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800] [--fresh]
 ```
 
 It starts a lab server of its own on a free port (or uses the one at `--url`), opens the page in one headless, muted browser that never
@@ -93,7 +104,7 @@ Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 
 ## Start-up and frame rate: `time.ts`, `lab.timing`, `lab.frames`
 
 ```
-bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--against <git ref>] [--alone]
+bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--set <setting>=<value> …] [--against <git ref>] [--fill] [--alone]
 ```
 
 One command for an experiment: change a line of the page, run it, read the table. It starts a lab server of its own with the heights kept on
@@ -101,7 +112,7 @@ this Mac, opens the place `--runs` times (Lillehammer by car, three times, left 
 runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`. `--set firstReach=1000` (repeatable) sets a setting before the go, as `lab.set` does, so that a setting is tried without an edit (a setting marked "rebuild", such as `builders`, is followed by `rebuild` before the go, since the builders start when the page opens); the JSON names the settings set.
 It prints one line per run and the middle: first picture, settled, the three biggest parts of the first picture (of: making squares and
 making pieces in builder thread-seconds, the world, the street engine, the first draw, taking squares and pieces), frame time middle and
-95th percentile; above the table the tiles served and fetched and the graphics card. The full figures go to
+95th percentile, the graphics card's own time, and with `--fill` how fast the picture fills (a go of its own, in another browser); above the table the tiles served and fetched and the graphics card. The full figures go to
 `work/drive-lab/timings/<time>-<place>-<mode>.json` (or `--out`). It goes through the Mac's gate by itself: as a job ended after 3 minutes, or with
 `--alone` as the only job on the Mac (figures to compare with care; more than three runs need it). The places are those of the first
 measure (`work/drive-lab/measure/first-picture.md`): a city, a town, a village, open country. A run whose browser gave no figures (it died, or
@@ -136,19 +147,26 @@ released page a mark is a call that checks one flag and returns. The builders se
     (its heights: tiles fetched and decoded), `height tiles: fetch`. They overlap with work.
   - `page`, seconds of the page's own thread: `world` (making the world), `world: textures` (drawing the surface textures and the leaf sheet),
     `drive: wait for the car and its roads`, `street engine` (the road network and the engine's start), `take squares`, `take pieces` (a
-    builder's word made into three.js objects), `draw` (the draw calls, on the page's thread; the graphics card's own time is not measured).
+    builder's word made into three.js objects), `draw` (the draw calls, on the page's thread; the graphics card's own time is in `lab.frames()`).
 - `squares` and `pieces` (far, middle, full) made before the first picture and until settled; `heightTiles`: tiles fetched by the builders
   (each builder fetches its own).
 
+**What `lab.fill()` gives** (`fill.ts`; seconds from the pick): `first`, when anything was drawn; `half` and `ninety`, from when on the land in the
+picture looks at least half and nine tenths as it does once everything stands (the mean structural similarity of 8 by 8 blocks of a picture 160
+dots wide); `index`, the seconds spent looking at what was still missing (nothing drawn counts whole, half of it there counts half; less is
+better); `land`, the share of the picture that is land; `curve`, every small picture's time and likeness. The sky does not count, so that drawing
+it early gains nothing. It takes ten small pictures a second meanwhile: take start-up times from a go without it.
+
 **What `lab.frames()` gives:** `frames`: milliseconds between pictures (middle, 95th percentile, worst, how many); `fps`; `drawMs`: the page's
-draw call's own milliseconds on its thread, the same figures; `drawCalls` and `triangles`: the renderer's counters per picture, middle and
+draw call's own milliseconds on its thread, the same figures; `gpuMs`: the graphics card's own milliseconds a picture, its shadow included, by the
+card's timer (null where the browser has none; a card that is little used runs slowly to save power, so compare only like with like); `drawCalls` and `triangles`: the renderer's counters per picture, middle and
 most (the sun's shadow map is drawn in every second picture); `gpu`: the graphics card as the browser names it; `hidden`, `focused`: whether
 the page was hidden or without focus (a browser may slow such a page); `metres` moved.
 
 **What the frame figures are worth headless** (`run.ts`, 20 December, Apple M2): the page counts as shown and focused and is not slowed,
 but pictures come at most 60 a second, as on a 60 Hz screen: the frame time stands at 16.7 ms whenever a picture takes less, so it shows only
-frames that take longer (a hitch, a slow place). How much room is left below 16.7 ms is in `drawMs` (the page's own work per picture; the
-graphics card's time is not in it).
+frames that take longer (a hitch, a slow place). How much room is left below 16.7 ms is in `drawMs` (the page's own work per picture) and
+`gpuMs` (the graphics card's). On the PC (RTX 4090, a 200 Hz screen) pictures come up to 200 a second: its frame times say nothing about a visitor's computer.
 
 ## The sweep: faults found without a browser
 

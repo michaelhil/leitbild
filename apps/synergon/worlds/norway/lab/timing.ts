@@ -46,7 +46,7 @@ export function timingOf(ev: Ev[], settledAt?: number) {
   const before = (k: string, t: number) => mine.filter((e) => e.k === k && e.s >= G0 && e.e <= t).length, levels = (t: number) => [0, 1, 2].map((n) => mine.filter((e) => e.k === "piece" && e.n === n && e.s >= G0 && e.e <= t).length);
   const end = S ?? Math.max(...mine.map((e) => e.e));
   return { firstPicture: sec(F - G0), settled: S === undefined ? null : sec(S - G0), steps, toFirst: partsOf(mine, G0, F), firstToSettled: S === undefined ? null : partsOf(mine, F, S),
-    squares: { beforeFirst: before("open", F), all: before("open", end) }, pieces: { beforeFirst: levels(F), all: levels(end) }, heightTiles: before("net.height", end) };
+    squares: { beforeFirst: before("open", F), all: before("open", end) }, pieces: { beforeFirst: levels(F), all: levels(end) }, heightTiles: before("net.height", end), ...(before("kept", end) ? { kept: before("kept", end), note: "scenery was handed over as kept, not made: these are no start-up figures (serve and run with --fresh)" } : {}) };
 }
 export type Timing = ReturnType<typeof timingOf>;
 

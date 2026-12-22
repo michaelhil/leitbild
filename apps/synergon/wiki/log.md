@@ -4353,3 +4353,12 @@ old store `scene-4` and Leitbild's nine old Workspaces are deleted. Not yet done
 
 **Development moves to another machine** — From 2026-12-22 the main work runs on the owner's Windows PC under Claude Code. GitHub holds one
 branch, `main`, in this repository and in the Leitbild wiki; unmerged work is kept in a private archive repository.
+
+**The drive lab runs on the Windows PC, and tells more** — Headless Chrome draws there with the graphics card (`tools/render.ts` GRAPHICS, Direct3D),
+the car is built (`server/durable.ts`: Windows syncs only files open for writing, and no folder), an earlier version's packages are linked as
+Windows allows (`lab/version.ts`), and `time.ts` runs without the Mac's gate. New: scenery a builder has finished is kept for the next page of the
+same builder code and map (`lab/keep.ts`; `--fresh` switches it off, timings always do); `lab.fill` and `time.ts --fill` say how fast the land in
+the picture fills; `lab.frames` gives the graphics card's own time. The manual is `worlds/norway/lab/README.md`. First figures of the PC (Ryzen 9
+9950X3D, RTX 4090; by car, heights kept, 3 runs, middle; first picture / settled): Oslo 6.65 / 13.27 s, Lillehammer 4.59 / 7.76 s, Lom 3.29 /
+6.07 s, Hjerkinn 2.72 / 5.20 s; from kept scenery Oslo opens in 3.3 s. The card needs 3 to 4 ms a picture there, which says nothing about a
+visitor's computer: figures of the graphics card are taken on the Mac.

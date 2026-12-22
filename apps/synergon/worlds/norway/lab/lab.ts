@@ -3,9 +3,9 @@
 // Every command returns plain data; those that take time return a promise that settles when the thing is done. Every command but help, log
 // and play that did not fail is written to `lab.log()`, which `lab.play(list)` runs again: how a session is repeated after a reload.
 // Settings changed here are kept for this browser tab (sessionStorage) and taken again when the page loads, before the world is made.
-import { change, defaults, settings, SETTINGS, type Name } from "../settings.ts";
-import type { Found } from "../names.ts"; import type { World } from "../world.ts";
-import { bearingOf, eyeAsked, keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts"; import { frameFigures, middle, timingOf } from "./timing.ts"; import { listen, now as clock, take, type Ev } from "../trace.ts";
+import { Color } from "three"; import { change, defaults, settings, SETTINGS, type Name } from "../settings.ts";
+import type { Found } from "../names.ts"; import { World } from "../world.ts";
+import { bearingOf, eyeAsked, keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts"; import { frameFigures, middle, timingOf } from "./timing.ts"; import { fillOf, greyOf, skyOf, WIDE, type Seen } from "./fill.ts"; import { listen, now as clock, take, type Ev } from "../trace.ts";
 
 /** What the page itself offers (../visit.ts sets it once the map's names have come). */
 interface Visiting { go(e: number, n: number, title: string): Promise<void>; find(name: string): Found; readonly world?: World; readonly live: boolean; readonly at: { east: number; north: number; turn: number }; readonly way: string; hold(turn: number, tilt: number, high: number): void }
@@ -27,6 +27,17 @@ addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => hear({ kind
 // it opened settled (every square within reach at its detail), and the draws of a frames measure while one runs
 listen(); const KEEP_MS = 300_000, FLUSH_MS = 600; let marks: Ev[] = [], settledAt: number | undefined, drawing: number[] | undefined;
 const gather = () => { const got = take(), k = got.findLastIndex((e) => e.k === "go.start"); if (k >= 0) { marks = got.slice(k); settledAt = undefined; } else if (marks.length) { const end = marks[0]!.s + KEEP_MS; for (const e of got) if (e.s <= end) marks.push(e); } if (drawing) for (const e of got) if (e.k === "draw") drawing.push(e.e - e.s); };
+
+// what is done round every picture the page draws, while a command wants it: the graphics card's clock (frames), a small copy of the picture (fill)
+let around: { before?: (w: World) => void; after?: (w: World) => void } | undefined; { const was = World.prototype.draw; World.prototype.draw = function (whole) { around?.before?.(this); was.call(this, whole); around?.after?.(this); }; }
+/** The graphics card's own milliseconds for each picture, by its timer (EXT_disjoint_timer_query_webgl2), round the whole picture with its shadow; nothing where the browser has no such timer. */
+function cardClock(gl: WebGL2RenderingContext) {
+  const x = gl.getExtension("EXT_disjoint_timer_query_webgl2") as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null; if (!x) return undefined; const asked: WebGLQuery[] = [], ms: number[] = []; let on = false;
+  const read = () => { const broken = gl.getParameter(x.GPU_DISJOINT_EXT) as boolean; while (asked.length && gl.getQueryParameter(asked[0]!, gl.QUERY_RESULT_AVAILABLE)) { const q = asked.shift()!; if (!broken) ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) as number / 1e6); gl.deleteQuery(q); } };
+  return { ms, before() { read(); if ((on = asked.length < 16)) { const q = gl.createQuery()!; asked.push(q); gl.beginQuery(x.TIME_ELAPSED_EXT, q); } }, after() { if (on) gl.endQuery(x.TIME_ELAPSED_EXT); }, async rest() { for (let k = 0; k < 20 && asked.length; k++) { await sleep(20); read(); } } };
+}
+/** A small copy of the picture just drawn, read in the same task (the page keeps no drawing buffer): its dots, red, green, blue, alpha. */
+const small = (() => { let c: OffscreenCanvasRenderingContext2D | undefined; return (w: World) => { const from = w.renderer.domElement, high = Math.round(WIDE * from.height / from.width); if (c?.canvas.height !== high) { c = new OffscreenCanvas(WIDE, high).getContext("2d", { willReadFrequently: true })!; c.imageSmoothingQuality = "high"; } c!.drawImage(from, 0, 0, WIDE, high); return c!.getImageData(0, 0, WIDE, high).data; }; })();
 
 // frames and motion, picture by picture
 const frames: number[] = [], track: [number, number, number][] = [];
@@ -123,15 +134,26 @@ const commands: Record<string, Command> = {
       await sleep(Math.max(0, (settledAt ?? clock()) + FLUSH_MS - clock())); gather();   // the builders send their marks four times a second
       return { ...timingOf(marks, settledAt), ...(settledAt === undefined ? { note: `not settled within ${ms / 1000} s` } : {}) };
     } },
-  frames: { args: "{ seconds?, move? }", what: "Runs the page for so long (10 s left out) standing still (move \"still\", left out), driving with W held (\"drive\") or flying straight on (\"fly\"; both from here, in that mode), and says the frame times (ms between pictures: middle, 95th percentile, worst, count), the page's draw call's own ms, draw calls and triangles by the renderer's counters, the graphics card, and whether the page was hidden or without focus (a browser may slow such a page).", example: "await lab.frames({ seconds: 10, move: \"drive\" })",
+  fill: { args: "place | [east, north], mode?", what: "Goes as lab.go does and says how fast the picture fills, over the land in it alone (the sky does not count): seconds from the pick until anything is drawn, until the land looks half and nine tenths as it does once everything stands, and `index`, the seconds spent looking at what was still missing (less is better). It copies ten small pictures a second meanwhile, so take the start-up times from a go without it.", example: "await lab.fill(\"Lillehammer\", \"drive\")",
+    run: async (to: never, mode: never) => {
+      const seen: { s: number; grey: Uint8Array }[] = []; let next = 0; if (around) throw new Error("another measure runs");
+      around = { after(w) { const t = clock(); if (t < next) return; next = t + 100; seen.push({ s: t, grey: greyOf(small(w)) }); } };
+      try {
+        const went = await commands.go!.run(to, mode) as object, v = page()!, w = v.world!; for (const t0 = performance.now(); settledAt === undefined && performance.now() - t0 < 120_000; ) { if (w.country.failed) throw new Error("the map stopped loading: " + w.country.failed); await sleep(50); } if (settledAt === undefined) throw new Error("not settled within 120 s");
+        around = undefined; await new Promise((r) => requestAnimationFrame(r)); w.draw(true); const last = greyOf(small(w)), sky = w.scene.children.find((o) => (o as { isSky?: boolean }).isSky)!, r = w.renderer, was = r.getClearColor(new Color()), alpha = r.getClearAlpha();
+        sky.visible = false; r.setClearColor(0xff00ff, 1); w.draw(true); const open = skyOf(small(w)); sky.visible = true; r.setClearColor(was, alpha); w.draw(true);
+        const G0 = marks[0]!.s; return { ...went, settled: round((settledAt - G0) / 1000, 2), fill: fillOf(seen.filter((s) => s.s >= G0).map((s): Seen => ({ t: s.s - G0, grey: s.grey })), last, open, WIDE) };
+      } finally { around = undefined; }
+    } },
+  frames: { args: "{ seconds?, move? }", what: "Runs the page for so long (10 s left out) standing still (move \"still\", left out), driving with W held (\"drive\") or flying straight on (\"fly\"; both from here, in that mode), and says the frame times (ms between pictures: middle, 95th percentile, worst, count), the page's draw call's own ms, the graphics card's own ms (gpuMs, by its timer; null where the browser has none), draw calls and triangles by the renderer's counters, the graphics card, and whether the page was hidden or without focus (a browser may slow such a page).", example: "await lab.frames({ seconds: 10, move: \"drive\" })",
     run: async ({ seconds = 10, move = "still" }: { seconds?: number; move?: string } = {}) => {
       const MOVES: Record<string, string | undefined> = { still: undefined, drive: "Drive", fly: "Fly" }; if (!Object.hasOwn(MOVES, move)) throw new Error("move is still, drive or fly"); if (!(seconds > 0 && seconds <= 120)) throw new Error("seconds from 0 to 120");
       const v = await ready(); if (!v.live) throw new Error("frames are measured while a place is shown: go somewhere first"); const way = MOVES[move]; if (way && v.way !== way) await travel(v, v.at.east, v.at.north, way);
-      const w = v.world!, info = w.renderer.info.render, gaps: number[] = [], calls: number[] = [], triangles: number[] = [], from = where(v.at); let last = 0, on = true; drawing = [];
+      const w = v.world!, info = w.renderer.info.render, gaps: number[] = [], calls: number[] = [], triangles: number[] = [], from = where(v.at); let last = 0, on = true; const ticks = cardClock(w.renderer.getContext() as WebGL2RenderingContext); if (around) throw new Error("another measure runs"); around = ticks; drawing = [];
       const frame = (t: number) => { if (!on) return; if (last) { gaps.push(t - last); calls.push(info.calls); triangles.push(info.triangles); } last = t; requestAnimationFrame(frame); }; requestAnimationFrame(frame);
-      if (way) await commands.keys!.run("KeyW" as never, seconds * 1000 as never); else await sleep(seconds * 1000); on = false; const draws = drawing; drawing = undefined;
+      try { if (way) await commands.keys!.run("KeyW" as never, seconds * 1000 as never); else await sleep(seconds * 1000); } finally { around = undefined; on = false; } await ticks?.rest(); const draws = drawing; drawing = undefined;
       const gl = w.renderer.getContext(), card = gl.getExtension("WEBGL_debug_renderer_info"), to = where(v.at), most = (l: number[]) => l.reduce((a, b) => Math.max(a, b), 0);
-      return { move, seconds, frames: frameFigures(gaps), fps: round(gaps.length / (gaps.reduce((a, b) => a + b, 0) / 1000 || 1)), drawMs: frameFigures(draws), drawCalls: { middle: middle(calls), most: most(calls) }, triangles: { middle: middle(triangles), most: most(triangles) },
+      return { move, seconds, frames: frameFigures(gaps), fps: round(gaps.length / (gaps.reduce((a, b) => a + b, 0) / 1000 || 1)), drawMs: frameFigures(draws), gpuMs: ticks ? frameFigures(ticks.ms) : null, drawCalls: { middle: middle(calls), most: most(calls) }, triangles: { middle: middle(triangles), most: most(triangles) },
         gpu: String(card ? gl.getParameter(card.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)), hidden: document.hidden, focused: document.hasFocus(), metres: round(Math.hypot(to.east - from.east, to.north - from.north)) };
     } },
   wait: { args: "ms", what: "Waits so long: for a batch that wants the page to go on by itself for a while.", example: "await lab.wait(2000)", run: async (ms: number) => { await sleep(ms); return { waited: ms }; } },
