@@ -3,7 +3,8 @@
 // storage and the document, so it is tested with a fake that answers as the contract says.
 //   /?scene=<S>                 starts a session once the page is visible, and the address becomes the session link
 //   /?scene=<S>&session=<R>     joins R; a lapsed R gives a fresh session, said once
-//   /?scene=<S>#edit=<T>        as the scene link, and the token is kept in this tab for "Keep in the scene"
+//   /?scene=<S>#edit=<T>        as the scene link, and the token is kept in this tab for "Keep in the scene"; the page
+//                               follows the scene: a new version gives a fresh session of it, from the beginning
 // A GET of any of these starts nothing: only this page, once seen, asks for a session.
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
@@ -184,6 +185,56 @@ export const keepInScene = async (scene: string, session: string, token: string,
   }
   return { kind: 'refused', text: sentence(refusal) }
 }
+
+/** The one line said when the page follows the scene to its newer version. */
+export const followedText = (version: number): string => `The scene changed: this is a fresh session of version ${version}, from the beginning.`
+
+/** How often a page that holds the edit token asks for the scene's versions. */
+export const FOLLOW_EVERY_MS = 1500
+
+/** The newest version the scene holds (`GET /api/scenes/<S>/versions`), or null when it holds none. */
+export const newestVersion = async (scene: string, fetch: FetchLike): Promise<number | null> => {
+  const answer = await read(await fetch(`${path(scene)}/versions`))
+  if (answer.refusal !== null) throw new Error(sentence(answer.refusal))
+  const versions = (answer.body as { versions?: ReadonlyArray<{ version?: unknown }> } | null)?.versions ?? []
+  const numbers = versions.flatMap(entry => typeof entry.version === 'number' ? [entry.version] : [])
+  return numbers.length === 0 ? null : Math.max(...numbers)
+}
+
+/**
+ * At the edit link the page follows the scene: every FOLLOW_EVERY_MS, while the page is visible, it reads the scene's
+ * versions, and on a version newer than `seen` it waits for `newer` (which starts a fresh session) before asking again.
+ * A failed read is asked again at the next turn. Returns the stop.
+ */
+export const followVersions = (ports: {
+  readonly scene: string
+  readonly fetch: FetchLike
+  /** The newest version the page shows or kept itself. */
+  readonly seen: () => number
+  readonly visible: () => boolean
+  readonly newer: (version: number) => Promise<void>
+  readonly timer?: (action: () => void, ms: number) => () => void
+}): (() => void) => {
+  const timer = ports.timer ?? ((action, ms) => { const id = setTimeout(action, ms); return () => clearTimeout(id) })
+  let stopped = false
+  let cancel = (): void => {}
+  const turn = async (): Promise<void> => {
+    try {
+      if (ports.visible()) {
+        const newest = await newestVersion(ports.scene, ports.fetch)
+        if (!stopped && newest !== null && newest > ports.seen()) await ports.newer(newest)
+      }
+    } catch { /* asked again at the next turn */ }
+    if (!stopped) cancel = timer(() => void turn(), FOLLOW_EVERY_MS)
+  }
+  cancel = timer(() => void turn(), FOLLOW_EVERY_MS)
+  return () => { stopped = true; cancel() }
+}
+
+/** The session as people read it, as it stands; opened in a new tab beside "version n". */
+export const sessionTextPath = (scene: string, session: string): string => `${path(scene)}/sessions/${encodeURIComponent(session)}/text`
+/** The scene as people read it, its newest version; offered where the page holds the edit token. */
+export const sceneTextPath = (scene: string): string => `${path(scene)}/text`
 
 /** "Example scene · version 3" */
 export const sceneHeading = (shown: Pick<SessionShown, 'label' | 'scene' | 'version'>): string => `${shown.label ?? shown.scene} · version ${shown.version}`
