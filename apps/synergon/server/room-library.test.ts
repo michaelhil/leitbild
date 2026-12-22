@@ -403,6 +403,14 @@ function rotationOf(all: Record<string, { parent?: string; rot?: number[] }>, na
   }
   return q;
 }
+test("a release whose build made a lighter version serves it beside the full one, and only with the manifest that describes it", async () => {
+  const lit = library.catalog.releases.filter((r) => r.lightUrl); expect(lit.length).toBeGreaterThan(0);
+  for (const r of library.catalog.releases) {
+    const light = JSON.parse(library.files.get(r.manifestUrl)!.toString()).light as { sha256: string } | undefined; expect(!!r.lightUrl).toBe(!!light);
+    if (light) expect(createHash("sha256").update(library.files.get(r.lightUrl!)!).digest("hex")).toBe(light.sha256);
+  }
+});
+
 test("every shipped release has D_floor, with the identity rotation and no joint that moves it", () => {
   expect(library.shipped.length).toBe(editions.length);
   const offer = answers(library.catalog).offer!;

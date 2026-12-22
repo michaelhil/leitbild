@@ -581,7 +581,8 @@ joint still follows it. Reference frames are left out. `params/light.toml` gives
 `fine = true`; what the light version draws no finer or leaves out of the parts it builds (inner faces, small trim) is said by switches of the asset's own,
 records that are 1 in the full model and 0 in `light.toml`. The description file names it under `light`; the check holds it to its `triangles` and every part
 it builds to the full model's place and box within 20 mm. Judge it by pictures beside the full model from the distances it is meant for. The first one is the
-[emergency ambulance](../74-ambulance/overview.md)'s.
+[emergency ambulance](../74-ambulance/overview.md)'s. The library serves it beside the model (`light.glb`, the release's `lightUrl`), and the Norway page shows it
+from 40 m on (`worlds/norway/lighter.ts`, `vehicle.ts`): both models move and light their lamps alike. A lamp that is to be seen from afar has to be in a group the light version builds.
 
 ## 13. What is provisional
 
