@@ -196,7 +196,7 @@ describe('rungStanding reads what Generate stored, and never runs the checker', 
     expect(rungStanding(bare, bare.options!.options[1]!, 'f')).toMatchObject({ end: 'unsolved', why: "no stored 'goal:1'" })
   })
   test('check/buys.ts imports nothing that runs the checker', async () => {
-    const source = await Bun.file(new URL('./buys.ts', import.meta.url).pathname).text()
+    const source = await Bun.file(Bun.fileURLToPath(new URL('./buys.ts', import.meta.url))).text()
     const imports = [...source.matchAll(/^import .* from '([^']+)'/gm)].map(match => match[1])
     expect(imports.filter(path => !['../api/contract.ts', 'zod', '../plan/schema.ts', './metrics.ts'].includes(path!))).toEqual([])
     expect(source).not.toMatch(/^import (?!type).*'\.\/metrics\.ts'/m)

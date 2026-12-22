@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test'
 // Acceptance row 4: the Supply run is solved by the same core with no domain branch. The core folders may
 // not name a plugin, a flagship item or a Supply-run item in code. Comments and the planner-facing field
 // descriptions of the published schemas (`.describe(...)`, examples for people) are not code and are left out.
-const root = new URL('..', import.meta.url).pathname
+const root = Bun.fileURLToPath(new URL('..', import.meta.url))
 const folders = ['solve', 'check', 'plan', 'time']
 const domain: ReadonlyArray<readonly [string, RegExp]> = [
   ['a plugin id', /process-plant|fieldwork/i],

@@ -94,7 +94,7 @@ describe('cancel', () => {
   test('a solver process that ends without answering is said as such, never hidden', async () => {
     const compiled = compile(inputs, { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
     if (!compiled.ok) throw new Error('compiles')
-    const ending = createSolverPool({ childEntry: new URL('./fixtures/child-ends.ts', import.meta.url).pathname })
+    const ending = createSolverPool({ childEntry: Bun.fileURLToPath(new URL('./fixtures/child-ends.ts', import.meta.url)) })
     const result = await ending.solve(compiled.problem, { budget: { evals: 100, cpuMs: 2_000, wallMs: 4_000, memoryMb: 80 }, seed: 1, signal: new AbortController().signal })
     expect([result.stoppedBy, result.candidates.length]).toEqual(['ended', 0])
     // Leave enough time for both methods to reach the child process after their setup and checks.
@@ -110,7 +110,7 @@ describe('cancel', () => {
     await real.shutdown()
     const option = stored.options.find(candidate => candidate.key === stored.recommended)!
     for (const child of ['child-silent', 'child-crash']) {
-      const pool = createSolverPool({ childEntry: new URL(`./fixtures/${child}.ts`, import.meta.url).pathname, previewDeadlineMs: 1_000, deadlineMarginMs: 1_000 })
+      const pool = createSolverPool({ childEntry: Bun.fileURLToPath(new URL(`./fixtures/${child}.ts`, import.meta.url)), previewDeadlineMs: 1_000, deadlineMarginMs: 1_000 })
       const solver = createRealSolver(pool)
       try {
         // The preview: the silent child is killed at the preview deadline, the crashing one at once; 503 either way.
@@ -128,7 +128,7 @@ describe('cancel', () => {
       } finally { await pool.shutdown() }
     }
     // The request's own signal cancels a preview whose child never answers.
-    const silent = createSolverPool({ childEntry: new URL('./fixtures/child-silent.ts', import.meta.url).pathname })
+    const silent = createSolverPool({ childEntry: Bun.fileURLToPath(new URL('./fixtures/child-silent.ts', import.meta.url)) })
     try {
       const controller = new AbortController()
       setTimeout(() => controller.abort(), 200)
@@ -141,7 +141,7 @@ describe('cancel', () => {
 
   test('a Generate of 8 sub-solves whose children all hang answers within its 20 s deadline and frees the slot', async () => {
     const { createRealSolver } = await import('../api/wiring.ts')
-    const pool = createSolverPool({ childEntry: new URL('./fixtures/child-silent.ts', import.meta.url).pathname })
+    const pool = createSolverPool({ childEntry: Bun.fileURLToPath(new URL('./fixtures/child-silent.ts', import.meta.url)) })
     try {
       const variants = Array.from({ length: 8 }, (_, k) => ({ label: `What-if ${k + 1}`, methods: [{ choice: 'SWA-method', option: k % 2 === 0 ? 'swap' : 'rebuild' }] }))
       const at = performance.now()

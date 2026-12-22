@@ -141,7 +141,7 @@ describe('atomic saves', () => {
     const store = createPlanStore(root)
     await store.provision(workspaceId)
     const plan = await store.create(workspaceId, planFor())
-    const writer = new URL('./fixtures/store-crash-writer.ts', import.meta.url).pathname
+    const writer = Bun.fileURLToPath(new URL('./fixtures/store-crash-writer.ts', import.meta.url))
     for (let round = 0; round < 5; round += 1) {
       const child = Bun.spawn(['bun', writer, root, workspaceId, plan.id], { stdout: 'pipe', stderr: 'pipe' })
       const reader = child.stdout.getReader()

@@ -144,7 +144,7 @@ export const createPlanningStack = async (options: {
   cleanup.push(() => workspaceStore.close())
   const registration = (moduleId: string, port: number | undefined) => moduleRegistrationSchema.parse({ moduleId, internalBaseUrl: `http://127.0.0.1:${port}`, manifestPath: '/.well-known/workspace-module' })
   const host = createWorkspaceHost({ store: workspaceStore, modules: createModuleGateway({ registrations: [registration('world', world.port), registration('agents', agents.port), registration('planning', planning.port)] }) })
-  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
+  const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: Bun.fileURLToPath(new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url)) })
   cleanup.push(() => hostServer.stop(true))
   hostUrl = `http://127.0.0.1:${hostServer.port}`
   agents.attach()

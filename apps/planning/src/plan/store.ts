@@ -166,6 +166,7 @@ export const createPlanStore = (rootDirectory: string, options: PlanStoreOptions
   }
 
   const syncDirectory = async (directory: string): Promise<void> => {
+    if (process.platform === 'win32') return // Windows has no fsync of a folder.
     const handle = await open(directory, 'r')
     try { await handle.sync() } finally { await handle.close() }
   }

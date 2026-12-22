@@ -33,7 +33,7 @@ import { colourScan } from './pixels.ts'
 import { readColumn, readDrawing, readFonts, networkFaults, readNetwork, readTheme, readTrends, readWords, type ColumnRead, type FontsRead, type NetworkRead, type RenderedDrawing, type ThemeRead, type TrendsRead } from './render-checks.ts'
 import { createStackApi, type StackApi } from './stack-api.ts'
 
-const WORKTREE = new URL('../../', import.meta.url).pathname
+const WORKTREE = Bun.fileURLToPath(new URL('../../', import.meta.url))
 type Theme = 'day' | 'dusk'
 type RunName = 'A' | 'B'
 

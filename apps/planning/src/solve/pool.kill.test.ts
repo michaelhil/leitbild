@@ -8,7 +8,7 @@ import { trainAInputs } from './fixtures/train-a-case.ts'
 test('a solver child the kernel kills ends only its solve and frees the slot', async () => {
   const compiled = compile(trainAInputs({ read: true }), { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
   if (!compiled.ok) throw new Error('compiles')
-  const entry = new URL('./fixtures/child-silent.ts', import.meta.url).pathname
+  const entry = Bun.fileURLToPath(new URL('./fixtures/child-silent.ts', import.meta.url))
   const pool = createSolverPool({ childEntry: entry })
   try {
     const at = performance.now()

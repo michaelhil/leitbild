@@ -89,7 +89,7 @@ describe('a sub-solve answers by its time', () => {
 })
 
 describe('in a solver child on a slow start (as under the service\'s CPU quota)', () => {
-  const slowStart = new URL('./fixtures/child-slow-start.ts', import.meta.url).pathname
+  const slowStart = Bun.fileURLToPath(new URL('./fixtures/child-slow-start.ts', import.meta.url))
 
   test('a sub-solve whose wall budget runs past the deadline answers before it, with a checked plan, not \'ended\'', async () => {
     const pool = createSolverPool({ childEntry: slowStart })

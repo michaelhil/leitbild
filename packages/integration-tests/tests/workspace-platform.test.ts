@@ -136,7 +136,7 @@ describe('Workspace Host with real Modules', () => {
         ],
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: Bun.fileURLToPath(new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url)) })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
@@ -520,7 +520,7 @@ describe('Workspace Host with real Modules', () => {
         requestTimeoutMs: 120_000,
       }),
     })
-    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url).pathname })
+    const hostServer = createWorkspaceHostServer({ host, bindHost: '127.0.0.1', port: 0, manualPath: Bun.fileURLToPath(new URL('../../../apps/leitbild/manual/llms.txt', import.meta.url)) })
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 

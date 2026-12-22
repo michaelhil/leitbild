@@ -5,8 +5,8 @@ import { CHILD_JSC_OPTIONS } from './pool.ts'
 // with pessimistic re-timings calls it, is never DFG-compiled there, while a small hot function, as in the
 // search, still is. The JIT runs on this thread (not concurrently) so the counts are exact. Without the
 // options this Bun does DFG-compile the checker: the test would see a change of JSC's option.
-const checkPath = new URL('../check/check.ts', import.meta.url).pathname
-const choosePath = new URL('../api/fixtures/choose.ts', import.meta.url).pathname
+const checkPath = Bun.fileURLToPath(new URL('../check/check.ts', import.meta.url))
+const choosePath = Bun.fileURLToPath(new URL('../api/fixtures/choose.ts', import.meta.url))
 const probe = `
 import { numberOfDFGCompiles } from 'bun:jsc'
 import { checkPlan } from ${JSON.stringify(checkPath)}

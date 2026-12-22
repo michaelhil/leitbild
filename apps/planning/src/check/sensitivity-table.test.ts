@@ -11,8 +11,8 @@ import { tableFor } from '../../tests/harness/sensitivity-table.ts'
 // recomputed here: each outcome by judgeRetiming, each outage by the checker on the judged rows. Here the
 // plan is the committed increment 1 Train A plan file (plan/fixtures/increment-1-plan.json), made through the
 // Module's own operations with its baseline "Freeze"; the coordinator runs the script on the published demo.
-const script = new URL('../../tests/harness/sensitivity-table.ts', import.meta.url).pathname
-const file = await Bun.file(new URL('../plan/fixtures/increment-1-plan.json', import.meta.url).pathname).text()
+const script = Bun.fileURLToPath(new URL('../../tests/harness/sensitivity-table.ts', import.meta.url))
+const file = await Bun.file(Bun.fileURLToPath(new URL('../plan/fixtures/increment-1-plan.json', import.meta.url))).text()
 const ids = JSON.parse(file.split('\n')[1]!) as { readonly id: string; readonly workspaceId: string }
 const root = await mkdtemp(join(tmpdir(), 'lane-k-sensitivity-'))
 const module = join(root, 'workspaces', ids.workspaceId, 'planning')

@@ -69,7 +69,7 @@ describe('walk 4: the limiting crew in hours, and a bound that counts a keep-fre
     // The same question once the solver is free: computed, and it is a gain.
     expect((await solver.explain(ask)).limiting).toMatchObject({ result: 'gain', hoursEarlier: 1 })
     // Failed: the child never answers and is killed at its deadline.
-    const silent = createSolverPool({ childEntry: new URL('./fixtures/child-silent.ts', import.meta.url).pathname, previewDeadlineMs: 500 })
+    const silent = createSolverPool({ childEntry: Bun.fileURLToPath(new URL('./fixtures/child-silent.ts', import.meta.url)), previewDeadlineMs: 500 })
     try { expect((await createRealSolver(silent).explain(ask)).limiting).toBeUndefined() } finally { await silent.shutdown() }
   }, 120_000)
 
