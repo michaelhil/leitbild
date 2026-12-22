@@ -4388,4 +4388,6 @@ threads on one core for minutes, and everything took 40 % longer.
   broke off in its upload, with the logins 8 seconds apart: the server locked the address out. The live site did not change. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **An older server on Windows.** The live release's own server, with which a page is checked, did not start there; `tools/windows-flush.ts` helps it in the check only.
 - **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
-- **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
+- **The first person on a component's page.** In a browser that has no programs kept the page stood still for 17 s on Windows, on the live site too: all programs of a
+  person were made by the drawing that needed them. They are now built beside the page first (`component-view.ts`), and 4.6 s remain. On the list: the
+  scenes' `ShaderQueue` for the component page, with which a scene has no such stall.

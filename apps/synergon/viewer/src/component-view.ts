@@ -144,6 +144,8 @@ export class ComponentView {
   private readonly fade = faded(this.planes); private readonly depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, clippingPlanes: this.planes });
   private readonly twins = new Map<THREE.Mesh, THREE.Mesh>();
   private readonly caps = new THREE.Group();
+  /** Somebody has been shown: the programs a person is drawn with are there. */
+  private met = false;
   private readonly people = new THREE.Group(); private readonly lids = new THREE.Group();
   private readonly environment: THREE.WebGLRenderTarget;
   /** Holds the model; turned only where a part of it that leans is shown as a component of its own. */
@@ -428,9 +430,11 @@ export class ComponentView {
     if (work?.work.stand) { for (const { at } of work.points) this.space.expandByPoint(new THREE.Vector3(at[0], at[2], -at[1]).add(this.sight.position)); this.space.expandByScalar(.15); }
     const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
     if (!current()) return false;
-    const a = this.someone ??= new RoomAvatar(this.renderer, async () => {});
+    const a = this.someone ??= new RoomAvatar(this.renderer, async () => {}); this.people.visible = this.met;
     await a.stand(this.people, from, who, look ? { look } : {}, current);
     if (!current()) return false;
+    // the first person's programs are built beside the page: made by the drawing that needs them, they held it for 17 s on Windows (2026-12-22)
+    if (!this.met) { await this.renderer.compileAsync(this.people, this.camera, this.scene).catch(() => {}); if (!current()) return false; this.met = this.people.visible = true; }
     if (work && a.eyes) this.sightlines(work, [a.eyes[0], a.eyes[1], a.eyes[2] + work.feet]);
     const cam = this.key.shadow.camera; a.setKey(this.key.color, this.key.intensity, false, { half: (cam.right - cam.left) / 2, range: cam.far - cam.near });
     if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.people.position.set(0, this.floor.position.y, 0); this.people.updateMatrixWorld(true); this.draw();
