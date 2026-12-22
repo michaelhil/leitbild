@@ -34,7 +34,7 @@ export const HAND = { rise: .35, fall: .15 } as const;
 /** What is heard of a machine that is steered. Each voice follows one reading: `beat`: how often a cylinder fires, Hz; `effort`: how hard the engine works,
  *  0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `gravel`: how much of it is dug or poured, kg/s; `knock`: blows so far; `horn`: above nought while it sounds;
  *  `back`: below nought while it goes backwards. */
-export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "horn" | "back" | "siren";
+export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "horn" | "back";
 /** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll, each the right-handed way: to the left, nose
  *  down, left side up. */
 export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
