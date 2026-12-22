@@ -53,7 +53,7 @@ export function given(values: Values): V {
   if (wrong.length) throw new Error(`The simulation cannot run:\n  ${wrong.join("\n  ")}`); return v;
 }
 export const first = (v: V, start: string): State => {
-  const s = STARTS[start] ?? STARTS.dry!; return { steps: 0, due: 0, set: { direction: "neutral", "parking-brake": "on", blue: "off", indicator: "off" }, levers: controls.map(() => 0), hands: { steer: 0, throttle: 0, brake: 0 }, driver: true, notes: [{ t: 0, over: 0, text: s.text }], told: {}, wet: !!s.wet, ...BEGIN.road, v: 0, steer: 0, bend: 0, turned: [0, 0, 0, 0], push: 0, brakes: 1, used: 0, wide: 0, gear: 0, engine: v.idle, effort: 0, stood: false, touches: 0, touching: false };
+  const s = STARTS[start] ?? STARTS.dry!; return { steps: 0, due: 0, set: { direction: "neutral", "parking-brake": "on", blue: "off" }, levers: controls.map(() => 0), hands: { steer: 0, throttle: 0, brake: 0 }, driver: true, notes: [{ t: 0, over: 0, text: s.text }], told: {}, wet: !!s.wet, ...BEGIN.road, v: 0, steer: 0, bend: 0, turned: [0, 0, 0, 0], push: 0, brakes: 1, used: 0, wide: 0, gear: 0, engine: v.idle, effort: 0, stood: false, touches: 0, touching: false };
 };
 const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 };
 
@@ -101,7 +101,7 @@ export function machine(v: V, s: State): Run {
   }
   /** The stop line: who has no blue lights stands before it; who has them must be able to stop at once. */
   function line(before: number) {
-    const nose = v.base + v.overhang, here = Math.abs(s.y + ROAD.radius) < ROAD.wide / 2 && Math.cos(s.yaw) > .8, was = before + nose, is = s.x + nose; if (!here) return; if (Math.abs(s.v) < .3 && is < LINE + .5 && is > LINE - BEFORE) s.stood = true;
+    const nose = v.base + v.overhang, here = Math.abs(s.y + ROAD.radius) < ROAD.wide / 2 && Math.cos(s.yaw) > .8, was = before + nose, is = s.x + nose; if (!here || is < LINE - BEFORE) { s.stood = false; return; } if (Math.abs(s.v) < .3 && is < LINE) s.stood = true;
     if (was < LINE && is >= LINE) { const u = s.v, far = stops(u); if (s.set.blue === "off") happened(s.stood ? "You stood before the line. Good." : "You passed the stop line without standing. Only blue lights allow that, and only slowly.", s.stood ? undefined : 1); else happened(far <= v.atOnce ? "Slow enough at the line: you could have stopped at once." : `Too fast at the line. At red you must be able to stop at once; from ${Math.round(u * KMH)} km/h it takes ${Math.round(far)} m.`, far <= v.atOnce ? undefined : 1); s.stood = false; }
   }
   return {
@@ -116,11 +116,11 @@ export function machine(v: V, s: State): Run {
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) { s.steps++; driver(held(s.levers)); drive(); goOn(); } if (!Number.isFinite(s.x + s.y + s.v + s.yaw + s.steer)) throw new Error("the simulation lost its numbers"); },
     read() {
       const h = held(s.levers), u = Math.abs(s.v); return {
-        speed: u * KMH, stops: u < .1 ? 0 : stops(u), braking: u < .1 ? 0 : brakes(u), used: s.used * 100, touches: s.touches, gear: WAY[s.set.direction!]!, siren: s.set.blue === "siren" ? 1 : 0, slip: s.wide * u * u,
+        speed: u * KMH, stops: u < .1 ? 0 : stops(u), braking: u < .1 ? 0 : brakes(u), used: s.used * 100, touches: s.touches, siren: s.set.blue === "siren" ? 1 : 0, slip: s.wide * u * u,
         "front-left": s.turned[0]!, "front-right": s.turned[1]!, "rear-left": s.turned[2]!, "rear-right": s.turned[3]!, steer: s.steer / most, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, beat: s.engine / 60 * v.cylinders / 2, effort: s.effort,
       };
     },
-    lamps() { const u = Math.abs(s.v), parked = s.set["parking-brake"] === "on"; return [...(parked ? [] : ["head"]), ...(s.brakes > .05 && !(parked && u < .05) ? ["brake"] : []), ...(s.set.direction === "reverse" ? ["reverse"] : []), ...(s.set.blue === "off" ? [] : ["blue"]), ...(s.set.indicator === "off" ? [] : [s.set.indicator!])]; },
+    lamps() { const u = Math.abs(s.v), parked = s.set["parking-brake"] === "on"; return [...(parked && u < .05 ? [] : ["head"]), ...(s.brakes > .05 && !(parked && u < .05) ? ["brake"] : []), ...(s.set.direction === "reverse" ? ["reverse"] : []), ...(s.set.blue === "off" ? [] : ["blue"])]; },
     place: (): Place => ({ x: s.x, y: s.y, z: 0, yaw: s.yaw, pitch: 0, roll: 0 }), world: () => PLACE,
   };
 }
@@ -140,7 +140,7 @@ export const simulation: Simulation = {
     "Nothing is felt: no seat, no pedal that shakes when the brakes work at their limit.",
     "When the tyres can give no more it always runs wide. A real car can also swing its tail out and spin.",
     "The body does not lean or dip, and nothing in the boot moves.",
-    "There is no other traffic here, and nobody who gives way. On the Norway page there is; there the car keeps to gentler limits and never runs wide.",
+    "There is no other traffic, here or on the Norway page, and nobody who gives way. There the car also keeps to gentler limits and never runs wide.",
     "The speeds with and without blue lights are our own choice for practice, not rules of the police.",
     "Gears change by themselves and are only heard. Tyres and brakes never get hot.",
   ],
@@ -149,11 +149,10 @@ export const simulation: Simulation = {
     choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
     { short: "Blue", ...choice("blue", "Blue lights", ...(["off:Off", "on:On", "siren:With siren"].map((x) => [...x.split(":"), ["KeyB", "Digit1", "button12"]]) as [string, string, string[]][])) },
-    choice("indicator", "Indicator", ["left", "Left", ["KeyQ", "button14"]], ["off", "Off", ["KeyX", "button13"]], ["right", "Right", ["KeyE", "button15"]]),
   ],
   readings: [
     sees("speed", "Speed", "km/h", 0, 180, 0, { simple: true }), sees("stops", "Stops in, with a second to react", "m", 0, 200, 0, { short: "Stops in", simple: true }), sees("braking", "Of that with the foot on the brake", "m", 0, 160, 0, { short: "Braking" }), sees("used", "Grip in use", "%", 0, 100, 0, { short: "Grip", part: "wheel" }),
-    moves("touches", "Hit something", "count", 0, 20), moves("gear", "Direction, below nought in reverse", "1", -1, 1), moves("siren", "Siren", "1", 0, 1), moves("slip", "Goes wide", "m/s2", 0, 10),
+    moves("touches", "Hit something", "count", 0, 20), moves("siren", "Siren", "1", 0, 1), moves("slip", "Goes wide", "m/s2", 0, 10),
     moves("front-left", "Front left wheel", "turn", -.5, .5, "J_wheel_front_left"), moves("front-right", "Front right wheel", "turn", -.5, .5, "J_wheel_front_right"), moves("rear-left", "Rear left wheel", "turn", -.5, .5, "J_wheel_rear_left"), moves("rear-right", "Rear right wheel", "turn", -.5, .5, "J_wheel_rear_right"),
     moves("beat", "Cylinders that fire in a second", "Hz", 0, 200), moves("effort", "How hard the engine works, of what it can", "1", 0, 1), ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],

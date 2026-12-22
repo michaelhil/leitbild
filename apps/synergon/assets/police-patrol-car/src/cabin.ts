@@ -4,7 +4,7 @@ import type { Mesh } from "../../../generator/kit.ts";
 import { bar } from "../../../generator/lattice.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { softBox } from "../../../generator/panels.ts";
-import { around, rounded, turned, TAU, type Corner } from "../../../generator/skin.ts";
+import { rounded, turned, TAU, type Corner } from "../../../generator/skin.ts";
 
 type Six = [number, number, number, number, number, number];
 const block = (c: Ctx, [x0, x1, y0, y1, z0, z1]: Six, bevel = 0) => c.kit.translate(c.kit.box(x1 - x0, y1 - y0, z1 - z0, { bevel }), [(x0 + x1) / 2, (y0 + y1) / 2, z0]);
