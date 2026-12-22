@@ -61,12 +61,18 @@ export class Vehicle {
     if (angle <= mean(lo)) return lo; if (angle >= mean(hi)) return hi; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (mean(m) < angle) lo = m; else hi = m; } return (lo + hi) / 2;
   }
 }
+type Made = ConstructorParameters<typeof Vehicle>;
+/** What each vehicle of the library is made of, fetched once: two of a kind share their shapes and materials. */ const had = new Map<string, Promise<Made | undefined>>();
 /** What is driven, and what is shown for a vehicle the library does not have. */ const USUAL = "emergency-ambulance";
 /** The vehicle of the server's library with this name, or the usual one, with its card; nothing where neither is there, or its facts give no length. */
 export async function vehicle(asset: string = USUAL): Promise<Vehicle | undefined> {
+  let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset)); const m = await made; if (!m) { had.delete(asset); return undefined; }
+  const [r, manifest, model, length, top, width, light] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone());
+}
+async function fetched(asset: string): Promise<Made | undefined> {
   try {
     const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? named(USUAL); if (!r) return undefined;
     const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [m, model, light, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
-    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? new Vehicle(r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light) : undefined;
+    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? [r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light] : undefined;
   } catch { return undefined; }
 }

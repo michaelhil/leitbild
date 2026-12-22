@@ -1,10 +1,14 @@
-import { expect, test } from "bun:test"; import { seatIn, Track, type Flat } from "./track.ts";
+import { expect, test } from "bun:test"; import { placesIn, seatIn, Track, type Flat } from "./track.ts";
 
-const set = (vehicle: object, eye: object = { from: "seat", vehicle: "a" }) => ({ type: "set", eye, vehicles: [{ id: "b", at: [1, 1], when: 1 }, vehicle] });
-test("the seat's vehicle is taken from a message, with its way if it has one that holds; anything else is no place", () => {
-  expect(seatIn(set({ id: "a", at: [11, 59], when: 5, route: [[11, 59], [11.1, 59]], next: 1, speed: 60, flies: true, model: "m" }))).toEqual({ id: "a", at: [11, 59], when: 5, route: [[11, 59], [11.1, 59]], next: 1, speed: 60, flies: true, model: "m" });
-  expect(seatIn(set({ id: "a", at: [11, 59], when: 5 }))).toEqual({ id: "a", at: [11, 59], when: 5, flies: false }); expect(seatIn(set({ id: "a", at: [11, 59], when: 5, route: [[11, 59], [11, NaN]], next: 1 }))!.route).toBeUndefined(); expect(seatIn(set({ id: "a", at: [11, 59], when: 5, route: [[11, 59]], next: 7 }))!.route).toBeUndefined();
-  for (const bad of [null, "set", 7, {}, { type: "set" }, { type: "ready" }, set({ id: "c", at: [11, 59], when: 5 }), set({ id: "a", at: [11, 99], when: 5 }), set({ id: "a", at: [11, 59] }), set({ id: "a", at: ["11", 59], when: 5 }), set({ id: "a", at: [11, 59], when: 5 }, { from: "walk" }), { type: "set", eye: { from: "seat", vehicle: "a" }, vehicles: [null] }]) expect(seatIn(bad), JSON.stringify(bad)).toBeUndefined();
+const set = (...vehicles: unknown[]) => ({ type: "set", eye: { from: "seat", vehicle: "a" }, vehicles }), plain = { id: "a", at: [11, 59], when: 5 };
+test("every vehicle of a message is taken, with its way if it has one that holds; one that is not in this form is left out", () => {
+  const full = { id: "a", at: [11, 59], when: 5, route: [[11, 59], [11.1, 59]], next: 1, speed: 60, flies: true, model: "m" }; expect(placesIn(set(full, { ...plain, id: "b" }))).toEqual([full, { id: "b", at: [11, 59], when: 5, flies: false }] as never);
+  for (const way of [{ route: [[11, 59], [11, NaN]], next: 1 }, { route: [[11, 59]], next: 7 }]) expect(placesIn(set({ ...plain, ...way }))![0]!.route).toBeUndefined();
+  for (const bad of [null, { id: "a", at: [11, 99], when: 5 }, { id: "a", at: [11, 59] }, { id: "a", at: ["11", 59], when: 5 }]) expect(placesIn(set(bad, { ...plain, id: "b" }))!.map((p) => p.id), JSON.stringify(bad)).toEqual(["b"]); expect(placesIn(set())).toEqual([]);
+});
+test("what is no such message says nothing; the seat is one of the vehicles told of", () => {
+  for (const no of [null, "set", 7, {}, { type: "set" }, { type: "ready" }]) expect(placesIn(no), JSON.stringify(no)).toBeUndefined();
+  const seat = (m: object) => seatIn(m, placesIn(m)!); expect(seat(set(plain))).toBe("a"); expect(seat(set({ ...plain, id: "b" }))).toBeUndefined(); expect(seat({ ...set(plain), eye: { from: "walk" } })).toBeUndefined(); expect(seat({ type: "set", vehicles: [plain] })).toBeUndefined();
 });
 
 /** An L: 100 m east, then 100 m north. */ const ROUTE: Flat[] = [[0, 0], [100, 0], [100, 100]];

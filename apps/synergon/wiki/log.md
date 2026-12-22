@@ -4401,3 +4401,11 @@ threads on one core for minutes, and everything took 40 % longer.
 vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units keep to this map's lanes, flying ones go
 60 m over the ground. The planned `frame-ancestors 'none'` needs an exception for this page
 ([deployment](50-implementation/deployment.md)). [The framed page](50-implementation/framed-page.md).
+
+## 2026-12-23 · The Norway page draws every vehicle it is told of
+
+- **All of `vehicles`.** The framed page drew only the one that is sat in. Now each vehicle of the message is drawn on its own way (`worlds/norway/others.ts`), with one clock for all; one that is no longer named is gone.
+- **Cut.** What moves a vehicle left `ride.ts` for `moving.ts`; `ride.ts` is the seat alone. Two of a kind share their shapes and materials (`vehicle.ts`).
+- **Shadows.** The sun's shadows were drawn anew only when the eye or the scenery changed; a vehicle that drives past an eye that stands still now says so (`World.moved`).
+- **Ten vehicles** on one road near Lom, 1280 x 720, the owner's PC, other checks running beside it: 5.4 to 6.0 ms a picture in the middle, 8 to 11 ms at the 95th of a hundred, 1,540 draws; the same view without them 1.0 to 1.2 ms and 378 draws, its shadows standing still. Only the ambulance had a lighter version.
+- **Not there yet:** Leitbild sends only the ridden unit. Vehicles do not make room for each other: several units at one station stand in one another.

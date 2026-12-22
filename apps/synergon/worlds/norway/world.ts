@@ -61,6 +61,7 @@ export class World {
     void Promise.all([r.compileAsync(root, camera, scene), shadow]).then(() => { for (const p of r.info.programs ?? []) p.getUniforms(); for (const o of warm) scene.remove(o); });
   }
   /** m: the nearest thing drawn while the eye is more than 20 m up. */ nearest = 3;
+  /** Something that casts a shadow near the eye has moved since the last picture: said by whoever moves it (./others.ts). */ moved = false;
   /** The textures stand: nothing may be drawn before. */ painted = false;
   private heard?: () => void;
   /** Until a builder says something, or `ms` have gone by. */
@@ -81,12 +82,12 @@ export class World {
     this.frame.setFromProjectionMatrix(this.seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); this.pieces.see(this.frame, high); const by = this.country.update(camera.position, this.speed, this.frame); if (by) { this.saw = undefined; this.face(...this.country.out(eye[0] + by[0], eye[2] + by[1])); return by; } EYE.value.copy(camera.position); this.growth.update(camera, high > 20 ? 60 : 78); this.pieces.tube(this.country.inTube(camera.position)); this.pieces.update(camera); return undefined;
   }
   /** Draws the picture, with the light and haze the settings say now. The sun's shadows are drawn anew in every second one while anything in them changes (the
-   *  eye, as plants' cards shrink with its distance in the shadow too; the sun and the square its shadow covers; the pieces; the plants chosen), at once after a
+   *  eye, as plants' cards shrink with its distance in the shadow too; the sun and the square its shadow covers; the pieces; the plants chosen; a vehicle), at once after a
    *  jump, and not while nothing does; the map keeps the place it was drawn for, so a shadow never slips. `whole`: always. */
   draw(whole = false) {
     const s = settings, { renderer, scene, camera, sun, light } = this; renderer.toneMappingExposure = s.exposure; sun.intensity = s.sun; this.hemi.intensity = s.skyLight; scene.environmentIntensity = s.skyShine; (scene.fog as THREE.FogExp2).density = s.fog;
-    const map = renderer.shadowMap, at = sun.target.position, reach = sun.shadow.camera.right, was = this.cast, jumped = !was || was.at.distanceToSquared(at) > 16, changed = !was || this.pieces.changed || this.growth.changed || !was.eye.equals(camera.matrixWorld) || !was.at.equals(at) || !was.light.equals(light) || was.reach !== reach;
-    map.autoUpdate = false; if (whole || jumped || this.turn++ % 2 === 0 && changed) { map.needsUpdate = true; this.cast = { eye: camera.matrixWorld.clone(), at: at.clone(), light: light.clone(), reach }; this.pieces.changed = this.growth.changed = false; }
+    const map = renderer.shadowMap, at = sun.target.position, reach = sun.shadow.camera.right, was = this.cast, jumped = !was || was.at.distanceToSquared(at) > 16, changed = !was || this.moved || this.pieces.changed || this.growth.changed || !was.eye.equals(camera.matrixWorld) || !was.at.equals(at) || !was.light.equals(light) || was.reach !== reach;
+    map.autoUpdate = false; if (whole || jumped || this.turn++ % 2 === 0 && changed) { map.needsUpdate = true; this.cast = { eye: camera.matrixWorld.clone(), at: at.clone(), light: light.clone(), reach }; this.pieces.changed = this.growth.changed = this.moved = false; }
     renderer.info.reset(); const T = now(); renderer.render(scene, camera); span("draw", T);
   }
   /** Waits until everything around the eye stands; `pose` sets the eye again and again meanwhile. */

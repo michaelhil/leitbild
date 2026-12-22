@@ -1,22 +1,25 @@
 // Where a vehicle that somebody else moves has been and is going: the one a page round this one tells of (./framed.ts), about once a second. A track goes
-// evenly between the places told, along the vehicle's route. Nothing here knows the picture (./ride.ts) or who tells.
+// evenly between the places told, along the vehicle's route. Nothing here knows the picture (./moving.ts) or who tells.
 
 /** Longitude and latitude, degrees. */
 export type Point = readonly [number, number];
 /** Where one vehicle is. */
 export interface Place { id: string; at: Point; /** When it was there, ms, by the clock of whoever says so. */ when: number; /** The whole way it is on, if it is on one. */ route?: readonly Point[]; /** The first point of `route` it has not reached yet. */ next?: number; /** m/s */ speed?: number; /** Whether it goes through the air. */ flies?: boolean; /** The library's name for what it is. */ model?: string }
 const real = (v: unknown, lo: number, hi: number): v is number => typeof v === "number" && v >= lo && v <= hi, point = (v: unknown): v is Point => Array.isArray(v) && v.length === 2 && real(v[0], -180, 180) && real(v[1], -90, 90);
-/** The place of the vehicle one is to sit in, out of a `set` message (`{ type: "set", eye: { from: "seat", vehicle }, vehicles }`); nothing where it says none, or not in this form. */
-export function seatIn(data: unknown): Place | undefined {
-  const m = data as { type?: unknown; eye?: { from?: unknown; vehicle?: unknown }; vehicles?: unknown } | null; if (typeof m !== "object" || m?.type !== "set" || m.eye?.from !== "seat" || !Array.isArray(m.vehicles)) return undefined;
-  const v = m.vehicles.find((x) => x?.id === m.eye!.vehicle) as Record<string, unknown> | undefined; if (!v || typeof v.id !== "string" || !point(v.at) || !real(v.when, 0, 1e14)) return undefined;
+/** One vehicle of a message, or nothing where it is not in this form. */
+function placeOf(x: unknown): Place | undefined {
+  const v = x as Record<string, unknown> | null; if (!v || typeof v.id !== "string" || !point(v.at) || !real(v.when, 0, 1e14)) return undefined;
   const way = Array.isArray(v.route) && v.route.length <= 100_000 && v.route.every(point) && Number.isInteger(v.next) && real(v.next, 0, v.route.length);
   return { id: v.id, at: v.at, when: v.when, ...(way ? { route: v.route as Point[], next: v.next as number } : {}), ...(real(v.speed, 0, 1000) ? { speed: v.speed } : {}), flies: v.flies === true, ...(typeof v.model === "string" ? { model: v.model } : {}) };
 }
+/** Every vehicle of a `set` message (`{ type: "set", eye: { from: "seat", vehicle }, vehicles }`), without those that are not in this form; nothing where it tells of none at all. */
+export function placesIn(data: unknown): Place[] | undefined { const m = data as { type?: unknown; vehicles?: unknown } | null; return typeof m === "object" && m?.type === "set" && Array.isArray(m.vehicles) ? m.vehicles.map(placeOf).filter((p) => p !== undefined) : undefined; }
+/** Which of those the message puts one into, if any. */
+export function seatIn(data: unknown, places: readonly Place[]): string | undefined { const { eye } = data as { eye?: { from?: unknown; vehicle?: unknown } }; return eye?.from === "seat" ? places.find((p) => p.id === eye.vehicle)?.id : undefined; }
 
 /** Metres east and north. */
 export type Flat = readonly [number, number];
-/** A place on the flat map (./ride.ts turns degrees into metres). */
+/** A place on the flat map (./moving.ts turns degrees into metres). */
 export interface Laid { at: Flat; when: number; route?: readonly Flat[]; next?: number; /** m/s, as the teller has it. */ speed?: number }
 /** m: how far beside a way a point may lie that is still on it; how far a vehicle may go straight between two places before that counts as put elsewhere (World puts a unit from its station on the nearest road). */
 const ON = 3, STRAIGHT = 12;
