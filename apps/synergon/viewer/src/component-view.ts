@@ -627,7 +627,11 @@ export class ComponentView {
 
   /** How much of the picture's foot the bar over it takes, in pixels. */
   private foot = 0;
-  above(foot: number) { if (Math.abs(foot - this.foot) > 1) { this.foot = foot; this.resize(); } }
+  above(foot: number) {
+    // back from a driving page the picture has its place again before the observer says so: framed for the place it has now, not for none
+    const was = this.renderer.getSize(new THREE.Vector2()), w = this.host.clientWidth, fits = !w || was.x === w && was.y === this.host.clientHeight;
+    if (Math.abs(foot - this.foot) > 1 || !fits) { this.foot = foot; this.resize(); }
+  }
   /** The side the model is seen from now, or will be when the camera has come to rest. */
   side(): Side { const d = this.camera.position.clone().sub(this.controls.target); return d.lengthSq() ? d.normalize().toArray() : this.first; }
   /** The canvas is empty once its size has changed: drawn again here, in the same task, so that nobody sees that. */

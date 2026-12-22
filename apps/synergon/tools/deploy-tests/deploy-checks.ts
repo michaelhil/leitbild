@@ -1,10 +1,11 @@
 // Local test of the live-site checks of tools/deploy.ts (builder D, step 1): verifySite() against local stand-ins
 // for the production site, built from dist/ (run `bun run dist` first). No SSH, no network beyond 127.0.0.1.
 //   bun tools/deploy-tests/deploy-checks.ts
-import { mkdirSync, readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { standIn } from "../unix.ts";
 import { verifySite, routeProbe, switchBackRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
 import { READS, currentVersion } from "../version.ts";
 import { serveFolder } from "../dist.ts";
@@ -49,7 +50,7 @@ async function run(name: string, site: { origin: string }, v: any, back = false,
 const noServer = (() => { const { server, ...v } = version; return v; })();
 // the same release as it was before the server: a folder of links to dist/ with a version.json without the server entry
 const oldDist = mkdtempSync(join(tmpdir(), "deploy-checks-"));
-for (const f of readdirSync(dist)) if (f !== "version.json") symlinkSync(join(dist, f), join(oldDist, f));
+for (const f of readdirSync(dist)) if (f !== "version.json") standIn(join(dist, f), join(oldDist, f));
 writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) + "\n");
 
 // 1. a release without a server entry, today's site (no API route): no health check, server.js not served
@@ -179,7 +180,7 @@ for (const [name, stored, ok, detail, back] of [
 // 11. live screen content: a release carries the frame-src meta tag of server/live-apps.json
 {
   const bare = mkdtempSync(join(tmpdir(), "deploy-checks-meta-"));
-  for (const f of readdirSync(oldDist)) if (f !== "index.html") symlinkSync(join(oldDist, f), join(bare, f));
+  for (const f of readdirSync(oldDist)) if (f !== "index.html") standIn(join(oldDist, f), join(bare, f));
   writeFileSync(join(bare, "index.html"), readFileSync(join(dist, "index.html"), "utf8").replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, ""));
   const s = serveFolder(bare, "/");
   const r = await run("11. a page without the frame-src meta tag", s, noServer);
@@ -192,7 +193,7 @@ for (const [name, stored, ok, detail, back] of [
 // 11b. the Norway page names an edition of the map that is not on the server
 {
   const other = mkdtempSync(join(tmpdir(), "deploy-checks-map-")), page = join("worlds", "norway", "index.html");
-  for (const f of readdirSync(oldDist)) if (f !== "worlds") symlinkSync(join(oldDist, f), join(other, f));
+  for (const f of readdirSync(oldDist)) if (f !== "worlds") standIn(join(oldDist, f), join(other, f));
   mkdirSync(join(other, "worlds", "norway"), { recursive: true });
   writeFileSync(join(other, page), readFileSync(join(dist, page), "utf8").replace(/"facts":"[^"]*"/, '"facts":"/maps/not-uploaded"'));
   const s = serveFolder(other, "/"), c = (await run("11b. a Norway page whose map is not on the server", s, noServer)).get("Norway page");

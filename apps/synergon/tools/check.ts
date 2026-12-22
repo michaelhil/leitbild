@@ -200,6 +200,7 @@ if (!own) row("server options", { estimate: 0.1 }, () => {
 });
 // the setup script's harness (deploy/setup-server.sh against a stand-in host; about 9 s, no root, no network)
 if (!own) row("setup script", { estimate: 24 }, async () => {
+  if (WINDOWS) { report("warn", "setup script", "left out on Windows, which lacks zip: the script is for the Linux server, and GitHub runs this test at every push"); return; }
   const r = await runTool(["bash", join(ROOT, "tools", "deploy-tests", "setup-server.test.sh")], { limitMs: TOOL_MS }), out = lines(r);
   report(r.ok, "setup script", (out.find((l) => /^setup-server.sh test: \d+ passed/.test(l)) ?? "no summary").replace(/ \(logs in .*\)$/, "") + " (check, apply, undo, probe, restore after a hang-up or a closed output)", r.ok ? [] : why(r, out.filter((l) => l.includes("FAIL") || l.includes("log> "))));
 });
@@ -663,7 +664,8 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
   ["deploy checks", ["bun", join(ROOT, "tools", "deploy-tests", "deploy-checks.ts")], /deploy checks test: .*/, 35],
   ["deploy switch back", ["bash", join(ROOT, "tools", "deploy-tests", "switch-back.test.sh")], /switch back test: .*/, 11],
 ] as [string, string[], RegExp, number][]) row(name, { needs: ["dist"], estimate, lane: "browser" }, async () => {
-  if (complete && !distBuilt) report("warn", name, "skipped: the distribution could not be built (see dist above)");
+  if (WINDOWS && name === "deploy switch back") report("warn", name, "left out on Windows: it switches by symbolic links and counts on one shared login; bun tools/deploy-tests/page-release.ts tests the switch back there");
+  else if (complete && !distBuilt) report("warn", name, "skipped: the distribution could not be built (see dist above)");
   else if (!existsSync(join(ROOT, "dist", "version.json"))) report("warn", name, "skipped: no dist/ (a run with --build builds none)");
   // (a run with --build uses the dist/ it finds; one from before the frame-policy settings changed carries the old meta tag, which
   // the stand-ins refuse for a reason that says nothing about the deploy script)

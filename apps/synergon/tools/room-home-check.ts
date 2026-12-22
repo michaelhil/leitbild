@@ -8,7 +8,7 @@ import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Browser, type Page } from "./render.ts";
+import { Browser, type Page, FAST_LINE } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { attributions } from "../viewer/src/credits-read.ts";
 
@@ -37,7 +37,7 @@ try {
   const list = await (await fetch(site + "/home/demo-files.json")).json() as string[];
   assert(list.length > 60 && new Set(list).size === list.length, "the list of the demo's files: " + list.length);
 
-  const page = await open(site + "/"); await Bun.sleep(700);
+  const page = await open(site + "/", FAST_LINE); await Bun.sleep(700);
   const pictures = (await loaded(page)).filter(e => /^\/home\/\d/.test(e.path));
   assert.deepEqual(pictures.map(e => e.path), ["/home/1-photos.avif", "/home/2-model.avif"], "the pictures loaded at first");
   const credit = await page.evaluate("document.querySelector('.home-credits').textContent") as string;
@@ -74,7 +74,7 @@ try {
   }
 
   // the next visit fetches nothing ahead
-  const again = await open(site + "/"); await Bun.sleep(5500);
+  const again = await open(site + "/", FAST_LINE); await Bun.sleep(5500);
   assert.deepEqual((await loaded(again)).filter(e => e.path.includes("/library/")), [], "a second visit fetched the demo again");
   assert.deepEqual([...page.errors, ...again.errors].filter(e => !/favicon|ERR_|net::/i.test(e)).slice(0, 3), [], "the pages logged errors or warnings");
   console.log(`homepage: 2 of 7 pictures at first (${Math.round(pictures.reduce((n, e) => n + e.body, 0) / 1000)} KB), the clothes credited; ${list.length} files of the demo fetched ahead (${(ahead.reduce((n, e) => n + e.wire, 0) / 1e6).toFixed(1)} MB), exactly those it loads, none of them a second time; nothing of it seen before an app; nothing on a touch screen, with data saving or on the next visit`);

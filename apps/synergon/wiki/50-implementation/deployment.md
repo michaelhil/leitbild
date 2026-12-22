@@ -476,7 +476,7 @@ second, within 20 s), on the way back too.
 
 **Proven so far (22 December 2026):** the test of this path, `tools/deploy-tests/page-release.ts` (a throwaway repository, a stand-in server on
 this machine), passes on the Windows PC, all 24 of its points in about 70 seconds; it needs a `dist/` (`bun run dist`). It has not been run on the
-Mac, and no page has been released this way yet.
+Mac, and the first page was released this way on 22 December 2026, from the Windows PC.
 
 ## From a Windows PC (2026-12-22)
 
@@ -497,6 +497,9 @@ Windows the deploy starts its commands a minute apart, and a release takes about
 server cut the fifth login, the upload, and its SSH port then answered this address no more, while the site went on. Nothing had been switched. The
 server's exact limit is not known. A switch back after failed live checks does not wait.
 
+**Not checked on Windows**, each named by the whole check: the setup script of the Linux server (GitHub runs it at every push) and the older test of the
+switch back (`bun tools/deploy-tests/page-release.ts` tests it there; run it before a release that changes `tools/deploy.ts`).
+
 **An older server.** The page is checked with the live release's own server. One built before 22 December 2026 does not start on Windows, which refuses to
 wait for a folder to be on the disk; the check passes over that one refusal (`tools/windows-flush.ts`), and what ships is not touched. The file can
 go once the live whole release has the repaired `server/durable.ts`.
@@ -504,7 +507,7 @@ go once the live whole release has the repaired `server/durable.ts`.
 **Set up on 22 December 2026:** all four on the PC. The kept `dist/` has the digest of its receipt and the live `version.json`, and the server answered the new
 login with the live release.
 
-**Not proven yet:** a release from Windows to the real server, and a whole release from Windows. The tests that end a tool or a
+**Not proven yet:** a whole release from Windows (the page alone was released twice on 22 December 2026). The tests that end a tool or a
 browser by a signal, and those that need a symbolic link, are left out on Windows; GitHub's Linux machine runs them. A check killed outright on Windows can leave a
 browser or a server running. The documentation images are not drawn again there, because its graphics draw them a little differently.
 

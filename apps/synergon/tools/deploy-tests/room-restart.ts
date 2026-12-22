@@ -3,9 +3,10 @@
 // seated operator's chair with its model's bytes, and the operator's eyes must survive, and the live-site checks of
 // tools/deploy.ts must pass against the first release. What a release that drops an edition does to a scene is the
 // library's rule of today (a scene follows it and says what went): server/unseen-edition.test.ts and the housekeeping tests.
-import { copyFileSync, mkdtempSync, mkdirSync, readdirSync, symlinkSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, mkdirSync, readdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { standIn } from "../unix.ts";
 import { serveFolder, type startBuiltServer } from "../dist.ts";
 import { verifySite } from "../deploy.ts";
 import type { RoomRelease } from "../../shared/room.ts";
@@ -51,8 +52,8 @@ export async function verifyRoomRestart(out: string, start: typeof startBuiltSer
     // server reads some only when a scene is read: server/units.toml, server/common). server.js is a copy, so that it
     // finds its folder in the next release and not through a link back to this one.
     mkdirSync(join(next, "server"), {recursive:true});
-    for (const entry of readdirSync(out)) if (!["server", "version.json"].includes(entry)) symlinkSync(join(out, entry), join(next, entry));
-    for (const entry of readdirSync(join(out, "server"))) if (entry !== "server.js") symlinkSync(join(out, "server", entry), join(next, "server", entry));
+    for (const entry of readdirSync(out)) if (!["server", "version.json"].includes(entry)) standIn(join(out, entry), join(next, entry));
+    for (const entry of readdirSync(join(out, "server"))) if (entry !== "server.js") standIn(join(out, "server", entry), join(next, "server", entry));
     copyFileSync(join(out, "server", "server.js"), join(next, "server", "server.js"));
     const revision = version.revision + "-restart-check";
     writeFileSync(join(next, "version.json"), JSON.stringify({...version, revision}));

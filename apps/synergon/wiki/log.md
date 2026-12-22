@@ -4391,3 +4391,15 @@ threads on one core for minutes, and everything took 40 % longer.
 - **The first person on a component's page.** In a browser that has no programs kept the page stood still for 17 s on Windows, on the live site too: all programs of a
   person were made by the drawing that needed them. They are now built beside the page first (`component-view.ts`), and 4.6 s remain. On the list: the
   scenes' `ShaderQueue` for the component page, with which a scene has no such stall.
+
+## 2026-12-22 · The Norway page released from the PC, and what a whole release needs there
+
+- **Released.** The Norway page went live from Windows at 21:59 UTC (d4f77a4ca, 557 s, a login a minute), and a second time at 22:57 UTC with the control bar.
+- **The first whole check on Windows** found 9 failures in 36 minutes. One was a fault of what would have shipped: the release records named the folders with
+  Windows' own strokes (`generator/lift.ts`). The others were the checks': a page behind another one is not drawn, headless Chrome waits for ever for a
+  yes to a screen capture, a fresh Chrome guesses a slow line, links need an administrator, and Direct3D's compiler outlasts a wait of 2 s.
+- **Back from a driving page** a component's picture was framed for a square until the browser told it its size, for a moment, or longer in a busy
+  browser; it now looks for itself (`component-view.ts`).
+- **On the list:** a first visitor on a cable may be guessed below 2 Mbit/s by a fresh Chrome, and then nothing is fetched ahead for them; a connected
+  flight stick brings the note on game controllers into every room; and the server's test of a body too
+  large can see the closed connection before the 413 when the computer is busy (once in a short check beside another check, never alone).

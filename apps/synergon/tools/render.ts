@@ -49,6 +49,10 @@ export function findChrome(): string {
   throw new Error("no Chromium found (Playwright cache under ~/Library/Caches/ms-playwright, /usr/bin/google-chrome, or Google Chrome on Windows); set SYNERGON_CHROME to a Chromium binary");
 }
 
+/** For a page's start: a fast line. A fresh Chrome guesses one from the sort of network it is on until it has measured (1.35 Mbit/s on the PC's
+ *  cable, 2026-12-22), and below 2 Mbit/s nothing is fetched ahead (viewer/src/home-prefetch.ts). */
+export const FAST_LINE = "Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ saveData: false, effectiveType: '4g', downlink: 10 }) });";
+
 /** How long a page may take to answer one command. A safety net for a page that hangs, not a speed limit: the longest stall
  *  measured is 14 s (the shaders of a first visit, 2026-12-02), and minutes on a CI runner that draws in software. */
 const ANSWER_MS = Number(process.env.SYNERGON_ANSWER_MS) || (process.env.CI ? 600_000 : 180_000);
@@ -162,6 +166,8 @@ export class Browser {
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("cannot connect to the page")); });
     const page = new Page(ws, target.id, this.port);
     await page.call("Runtime.enable"); await page.call("Log.enable"); await page.call("Page.enable");
+    // on Windows only the page opened last is drawn, every other one is hidden and waits for its next frame for ever: each is told it is in front
+    if (process.platform === "win32") await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
     return page;
   }
   close() { return this.chrome.close(); }
