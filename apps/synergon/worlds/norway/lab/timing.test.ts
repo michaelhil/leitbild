@@ -4,7 +4,7 @@ import type { Ev } from "../trace.ts"; import { biggest, frameFigures, middle, p
 
 const G = 1_000_000;   // the go's start on the marks' clock
 const go: Ev[] = [
-  { k: "go.start", s: G, e: G }, { k: "world.make", s: G, e: G + 1500 }, { k: "world.textures", s: G + 50, e: G + 1450 }, { k: "go.world", s: G, e: G + 1500 },
+  { k: "go.start", s: G, e: G }, { k: "world.make", s: G, e: G + 1500 }, { k: "textures", s: G - 500, e: G + 1000 }, { k: "world.textures", s: G + 1600, e: G + 1640 }, { k: "go.world", s: G, e: G + 1500 },
   // builder 0: a square (facts, then its making, which waits 500 ms for heights, then its plan, pack and send), then two pieces
   { k: "open.facts", s: G + 1600, e: G + 1700, sq: "1/2", by: 0 }, { k: "open.heights", s: G + 1700, e: G + 2200, sq: "1/2", by: 0 },
   { k: "make", s: G + 1700, e: G + 3700, sq: "1/2", by: 0, x: { survey: 600, "roads+houses": 900, plants: 500 } }, { k: "open.plan", s: G + 3700, e: G + 4000, sq: "1/2", by: 0 },
@@ -21,8 +21,8 @@ test("the figures of a go: first picture, settled, the steps before it, and its 
   expect(t.firstPicture).toBe(5); expect(t.settled).toBe(8);
   expect(t.steps).toEqual({ "make the world": 1.5, "the square under the spot stands": 2.6, "the way begins": .05, "everything in view stands at its detail": .55, "first draw": .3 });
   expect(t.toFirst.builders).toEqual({ "squares: make": 1.5, "make: roads+houses": .9, "make: plants": .5, "squares: plan": .3, "squares: pack and send": .1, "pieces: level 2": .2, "piece: houses": .15, "piece: land": .03, "piece: pack": .02, "pieces: level 1": .05, "pieces: send": .01 });
-  expect(t.toFirst.wall).toEqual({ "squares: heights": .5, "height tiles: fetch": .5, "squares: facts": .1 });   // the two fetches overlap: 1700 to 2200
-  expect(t.toFirst.page).toEqual({ world: 1.5, "world: textures": 1.4, draw: .3 }); expect(t.toFirst.busy).toEqual([.43]);   // 1.5 + .3 + .1 + .2 + .05 + .01 = 2.16 of 5 s
+  expect(t.toFirst.wall).toEqual({ "squares: heights": .5, "height tiles: fetch": .5, "squares: facts": .1, "textures: painted beside the page": 1 });   // the two fetches overlap: 1700 to 2200
+  expect(t.toFirst.page).toEqual({ world: 1.5, draw: .3, "textures: to the graphics card": .04 }); expect(t.toFirst.busy).toEqual([.43]);   // 1.5 + .3 + .1 + .2 + .05 + .01 = 2.16 of 5 s
   expect(t.firstToSettled!.builders).toEqual({ "pieces: level 0": .004 });
   expect(t.squares).toEqual({ beforeFirst: 1, all: 1 }); expect(t.pieces).toEqual({ beforeFirst: [0, 1, 1], all: [1, 1, 1] }); expect(t.heightTiles).toBe(2);
   expect(biggest(t)).toEqual([["make squares", 1.9], ["world", 1.5], ["first draw", .3]]);

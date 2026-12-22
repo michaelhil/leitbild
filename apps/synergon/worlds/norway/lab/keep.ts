@@ -27,6 +27,7 @@ if (KEEP && typeof document === "undefined") {
   const open = (at: [number, number]) => line = line.then(() => make({ data: { open: at } }));
   const close = (key: string, at: [number, number]) => { if (!kept.delete(key)) return void make({ data: { close: at } }); };
   own.onmessage = async ({ data }) => {
+    if ("paint" in data) return make({ data });
     if ("start" in data) { const s = data.start; base = `${KEEP}/${encodeURIComponent(s.facts + " " + s.heights + " " + s.level)}/`; return make({ data }); }
     if ("open" in data) {
       const at = data.open, key = at.join("/"); closed.delete(key); const m = await read(at.join("_")).catch(() => undefined);

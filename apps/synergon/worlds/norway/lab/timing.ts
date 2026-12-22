@@ -28,8 +28,8 @@ export function partsOf(ev: Ev[], a: number, b: number): Parts {
     put("pieces: send", inside(of("send.piece", by), a, b));
     busy.push(Math.round(mine / (b - a) * 100) / 100);
   }
-  const wall: Record<string, number> = {}; add(wall, "squares: facts", covered(of("open.facts"), a, b)); add(wall, "squares: heights", covered(of("open.heights"), a, b)); add(wall, "height tiles: fetch", covered(of("net.height"), a, b));
-  const page: Record<string, number> = {}; add(page, "world", inside(of("world.make"), a, b)); add(page, "world: textures", inside(of("world.textures"), a, b));
+  const wall: Record<string, number> = {}; add(wall, "squares: facts", covered(of("open.facts"), a, b)); add(wall, "squares: heights", covered(of("open.heights"), a, b)); add(wall, "height tiles: fetch", covered(of("net.height"), a, b)); add(wall, "textures: painted beside the page", covered(of("textures"), a, b));
+  const page: Record<string, number> = {}; add(page, "world", inside(of("world.make"), a, b)); add(page, "textures: to the graphics card", inside(of("world.textures"), a, b));
   add(page, "drive: wait for the car and its roads", inside(of("drive.wait"), a, b)); add(page, "street engine", inside(of("drive.street"), a, b));
   add(page, "take squares", inside(of("take.opened"), a, b)); add(page, "take pieces", inside(of("take.piece"), a, b)); add(page, "draw", inside(of("draw"), a, b));
   const round = (r: Record<string, number>) => Object.fromEntries(Object.entries(r).sort((p, q) => q[1] - p[1]).map(([k, v]) => [k, sec(v)]));

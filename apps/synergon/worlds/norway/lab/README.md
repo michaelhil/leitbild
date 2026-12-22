@@ -147,7 +147,7 @@ released page a mark is a call that checks one flag and returns. The builders se
     `pieces: send`. `busy`: each builder's share of the stretch spent on those.
   - `wall`, seconds in which at least one builder waited: `squares: facts` (a square's facts fetched, inflated and unpacked), `squares: heights`
     (its heights: tiles fetched and decoded), `height tiles: fetch`. They overlap with work.
-  - `page`, seconds of the page's own thread: `world` (making the world), `world: textures` (drawing the surface textures and the leaf sheet),
+  - `page`, seconds of the page's own thread: `world` (making the world), `textures: to the graphics card` (they are painted beside the page: `wall`),
     `drive: wait for the car and its roads`, `street engine` (the road network and the engine's start), `take squares`, `take pieces` (a
     builder's word made into three.js objects), `draw` (the draw calls, on the page's thread; the graphics card's own time is in `lab.frames()`).
 - `squares` and `pieces` (far, middle, full) made before the first picture and until settled; `heightTiles`: tiles fetched by the builders
