@@ -1,37 +1,45 @@
 // Local test of the Norway page released by itself (tools/deploy.ts --page), on a copy of the dist/ of `bun run dist` or SYNERGON_DIST_TEST_DIR.
-// NOT RUN YET (20 December 2026): it waits for the owner's word, and no row of `bun run check` starts it until it has passed once.
+// No row of `bun run check` starts it.
 //   bun tools/deploy-tests/page-release.ts
 // The releaser's side is a throwaway repository with this folder's files as they are now, so that commits can be made and a working tree is clean.
 // The server's side is a folder: a stand-in `ssh` runs each remote command here, serveFolder (tools/dist.ts) stands for Caddy, and the dist/'s own
 // server runs from the live link and is started again 2 s after it ends, as systemd does. No network beyond 127.0.0.1.
+// On Windows, which lets no ordinary user make a symbolic link, the live link is a junction, and the stand-in `ssh` moves it in two steps.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { replaceRefusal } from "../deploy.ts";
 import { serveFolder } from "../dist.ts";
 import { distDigest, type CheckReceipt } from "../gate.ts";
+import { mainCheckout } from "../source.ts";
+import { unix, WINDOWS } from "../unix.ts";
 import type { Version } from "../version.ts";
 
 const REPO = resolve(import.meta.dir, "../.."), GIVEN = resolve(process.env.SYNERGON_DIST_TEST_DIR || join(REPO, "dist")), T = realpathSync(mkdtempSync(join(tmpdir(), "page-release-")));
+/** A folder's copy; a path as the server's side knows it. */
+const copy = (from: string, to: string) => { if (WINDOWS) cpSync(from, to, { recursive: true }); else run(["cp", "-cR", from, to], T); }, there = (p: string) => WINDOWS ? String(unix(["cygpath", "-u", p], { encoding: "utf8" }).stdout).trim() : p;
 /** A copy of the given dist/: a deploy writes its receipt into the folder it ships, and the given one is only read. */
-const DIST = join(T, "dist"); if (spawnSync("cp", ["-cR", GIVEN, DIST]).status !== 0) throw new Error(GIVEN + " could not be copied: run bun run dist first");
+const DIST = join(T, "dist"); if (!existsSync(join(GIVEN, "version.json"))) throw new Error(GIVEN + " holds no site: run bun run dist first");
 const repo = join(T, "repo"), root = join(T, "srv", "synergon"), current = join(root, "current"), releases = join(root, "releases"), kept = join(T, "live-dist"), assembled = join(repo, "work", "page-dist");
 let pass = 0, fail = 0;
 const expect = (what: string, ok: boolean, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "ok  " : "FAIL"} ${what}${ok || !detail ? "" : `: ${detail}`}`); };
 const t0 = performance.now(), step = (what: string) => console.log(`${what}   [${((performance.now() - t0) / 1000).toFixed(0)} s]`);
-const run = (cmd: string[], cwd = repo) => { const r = spawnSync(cmd[0]!, cmd.slice(1), { cwd, encoding: "utf8" }); if (r.status !== 0) throw new Error(`${cmd.join(" ")}: ${r.stderr}`); return r.stdout.trim(); };
+function run(cmd: string[], cwd = repo) { const r = spawnSync(cmd[0]!, cmd.slice(1), { cwd, encoding: "utf8" }); if (r.status !== 0) throw new Error(`${cmd.join(" ")}: ${r.stderr}`); return r.stdout.trim(); }
 const json = (file: string) => JSON.parse(readFileSync(file, "utf8")), write = (file: string, value: unknown) => writeFileSync(file, JSON.stringify(value, null, 1) + "\n");
-const live = () => basename(readlinkSync(current)), tail = (s: string) => s.trim().split("\n").slice(-6).join(" | ");
+const live = () => existsSync(current) ? basename(readlinkSync(current)) : "nothing", tail = (s: string) => s.trim().split("\n").slice(-6).join(" | ");
 
 // ---- the releaser's side
+copy(GIVEN, DIST);
 const base = json(join(DIST, "version.json")) as Version;
 mkdirSync(join(T, "bin")); mkdirSync(releases, { recursive: true });
 run(["git", "clone", "-q", "-s", "-n", run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], REPO), repo], T);
+run(["git", "config", "core.autocrlf", "false"]); run(["git", "config", "core.longpaths", "true"]);
 run(["git", "update-ref", "--no-deref", "HEAD", run(["git", "rev-parse", "HEAD"], REPO)]);
-run(["bash", "-c", `git ls-files -z -co --exclude-standard -- .gitignore package.json tools worlds packages shared server generator viewer simulations assets/library.toml assets/manikin/params | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\\0' "$f"; done | rsync -a --from0 --files-from=- ./ "${repo}/"`], REPO);
+for (const f of run(["git", "ls-files", "-z", "-co", "--exclude-standard", "--", ".gitignore", "package.json", "tools", "worlds", "packages", "shared", "server", "generator", "viewer", "simulations", "assets/library.toml", "assets/manikin/params"], REPO).split("\0")) if (f && existsSync(join(REPO, f))) { mkdirSync(dirname(join(repo, f)), { recursive: true }); copyFileSync(join(REPO, f), join(repo, f)); }
 mkdirSync(join(repo, "private")); writeFileSync(join(repo, "private", "stand-in.txt"), "a private file of the releaser\n");   // a release compares what it ships with private/ (ignored, as here)
-run(["ln", "-s", realpathSync(join(REPO, "node_modules")), join(T, "node_modules")]);   // beside the repository, where the search for a package ends: a link inside it would be a change
+if (WINDOWS) copy(join(mainCheckout(REPO), "work", "tools", "rsync"), join(repo, "work", "tools", "rsync"));   // which Windows lacks (tools/unix.ts)
+symlinkSync(realpathSync(join(REPO, "node_modules")), join(T, "node_modules"), "junction");   // beside the repository, where the search for a package ends: a link inside it would be a change
 const commit = (message: string) => { run(["git", "add", "-A"]); run(["git", "-c", "user.name=test", "-c", "user.email=test@localhost", "commit", "-q", "--allow-empty", "-m", message]); return run(["git", "rev-parse", "--short", "HEAD"]); };
 /** A receipt of `check --worlds` of the commit, as tools/check.ts leaves it. */
 let checks = 0;
@@ -39,6 +47,10 @@ const worlds = (result: CheckReceipt["result"]) => { const tree = run(["git", "r
 writeFileSync(join(T, "bin", "ssh"), `#!/bin/bash
 while [[ "$1" == -* ]]; do [[ "$1" == -o ]] && shift; shift; done   # options; then the host; the rest is the command
 shift; cmd="$*"
+if [[ -n "\${WINDIR:-}" && "$cmd" =~ ^ln\\ -sfn\\ ([^\\ ]+)\\ [^\\ ]+\\ \\&\\&\\ mv\\ -T\\ [^\\ ]+\\ ([^\\ ]+)$ ]]; then
+  to=$(cygpath -w "\${BASH_REMATCH[1]}") link=$(cygpath -w "\${BASH_REMATCH[2]}")
+  MSYS_NO_PATHCONV=1 cmd /c "(if exist $link rmdir $link) & mklink /J $link $to" >/dev/null; exit
+fi
 if mv --version 2>/dev/null | grep -q GNU; then exec /bin/sh -c "$cmd"; else exec /bin/sh -c "\${cmd//mv -T /mv -h }"; fi
 `); chmodSync(join(T, "bin", "ssh"), 0o755);
 
@@ -53,18 +65,18 @@ const inner = serveFolder(current, "/", { api: `http://127.0.0.1:${port}` });
 /** The site; of a release whose name is `broken` it does not hand out the wiki's start page. */
 let broken = "";
 const site = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: (q) => { const u = new URL(q.url); return broken && u.pathname === "/wiki/" && live() === broken ? new Response("no", { status: 404 }) : fetch(inner.origin + u.pathname + u.search, { headers: q.headers, redirect: "manual" }); } });
-const config = join(T, "test.config.json"); write(config, { host: "fakehost", remoteRoot: root, publicUrl: `http://127.0.0.1:${site.port}/` });
+const config = join(T, "test.config.json"); write(config, { host: "fakehost", remoteRoot: there(root), publicUrl: `http://127.0.0.1:${site.port}/` });
 
 /** Runs a deploy of the throwaway repository against the stand-in: the whole of \`--page\`, or only what follows the local steps, of a given folder. */
 async function deploy(how: "page" | "whole" | "page, put together already", dist?: string) {
   const script = join(T, "run.ts"), checked = JSON.stringify({ dist: { digest: distDigest(DIST) }, forced: [] });
   writeFileSync(script, `import { doDeploy, loadConfig, publish } from ${JSON.stringify(join(repo, "tools", "deploy.ts"))};\nawait ${how === "page" ? "doDeploy(loadConfig())" : `publish(loadConfig(), ${how === "whole" ? checked : "null"})`};\nprocess.exit(0);\n`);
-  const p = Bun.spawn(["bun", script, "--config", config, ...(how === "whole" ? [] : ["--page"])], { cwd: repo, stdout: "pipe", stderr: "pipe", env: { ...process.env, PATH: `${join(T, "bin")}:${process.env.PATH}`, SYNERGON_AGENT: "deploy-test", SYNERGON_DIST_TEST_DIR: dist ?? "" } });
+  const p = Bun.spawn([process.execPath, script, "--config", config, ...(how === "whole" ? [] : ["--page"])], { cwd: repo, stdout: "pipe", stderr: "pipe", env: { ...process.env, ...(WINDOWS ? { SYNERGON_UNIX_TEST_DIR: join(T, "bin") } : { PATH: `${join(T, "bin")}:${process.env.PATH}` }), SYNERGON_AGENT: "deploy-test", SYNERGON_DIST_TEST_DIR: dist ?? "" } });
   const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]), code = await p.exited;
   return { code, out: out + err, uploaded: /^  \$ rsync/m.test(out), refused: code !== 0 && /refusing to/.test(err) };
 }
 /** What differs between two folders, by `diff`. */
-const differ = (a: string, b: string) => spawnSync("diff", ["-rq", a, b], { encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
+const differ = (a: string, b: string) => String(unix(["diff", "-rq", a, b], { encoding: "utf8" }).stdout).trim().split("\n").filter(Boolean);
 
 try {
   console.log(`page release test (in ${T}, removed at the end)`);
@@ -86,19 +98,19 @@ try {
   await refusal("when the last check --worlds of this commit failed", /`check --worlds` of .* failed/);
   worlds("passed"); appendFileSync(join(kept, "llms.txt"), " ");
   await refusal("when the kept dist/ has changed by one byte", /not byte for byte/);
-  run(["mv", kept, kept + ".away"]);
+  renameSync(kept, kept + ".away");
   await refusal("without a kept dist/", /missing/);
   mkdirSync(kept); write(join(kept, "version.json"), base); write(join(kept, "deploy-receipt.json"), { check: { dist: { digest: distDigest(kept) } } });
   await refusal("when the page check fails in the folder that would ship (here one without a server)", /the page check failed/);
-  rmSync(kept, { recursive: true }); run(["cp", "-cR", DIST, kept]); write(join(kept, "deploy-receipt.json"), { check: { dist: { digest: distDigest(DIST) } } });
+  rmSync(kept, { recursive: true }); copy(DIST, kept); write(join(kept, "deploy-receipt.json"), { check: { dist: { digest: distDigest(DIST) } } });
 
   step("3. a page release goes live");
-  const page = await deploy("page"), pageName = live(), there = join(releases, pageName), version = existsSync(join(there, "version.json")) ? json(join(there, "version.json")) as Version : base;
+  const page = await deploy("page"), pageName = live(), up = join(releases, pageName), version = existsSync(join(up, "version.json")) ? json(join(up, "version.json")) as Version : base;
   expect("live, under a name with both commits", page.code === 0 && pageName.endsWith(`-page-${second}`) && pageName.includes(`Z-${base.revision}`), tail(page.out));
   expect("version.json: the whole release's own, and the page's commit", version.page?.revision === second && JSON.stringify({ ...version, page: undefined }) === JSON.stringify(base));
-  const other = differ(DIST, there).filter((l) => !/version\.json|worlds\/norway|Only in .*: deploy-receipt\.json/.test(l));
+  const other = differ(DIST, up).filter((l) => !/version\.json|worlds[/\\]norway|Only in .*: deploy-receipt\.json/.test(l));
   expect("every file outside worlds/norway/ is the whole release's", other.length === 0, other.join("; "));
-  expect("the page is this commit's", readFileSync(join(there, "worlds", "norway", "index.html"), "utf8").includes(changed) && !readFileSync(join(DIST, "worlds", "norway", "index.html"), "utf8").includes(changed));
+  expect("the page is this commit's", readFileSync(join(up, "worlds", "norway", "index.html"), "utf8").includes(changed) && !readFileSync(join(DIST, "worlds", "norway", "index.html"), "utf8").includes(changed));
   expect("the checks waited until the old server had ended", /ok   server: the one before the switch has ended.*HTTP 502[\s\S]*ok   server: api\/health reports revision/.test(page.out));
   expect("only it is left on the server", readdirSync(releases).join() === pageName);
   expect("the kept dist/ is still the whole release's", distDigest(kept) === distDigest(DIST));
@@ -107,7 +119,7 @@ try {
   const again = json(join(assembled, "version.json")); again.page.built = "2026-12-31T00:00:00Z"; write(join(assembled, "version.json"), again); broken = `20261231T000000Z-${base.revision}${base.dirty ? "-dirty" : ""}-page-${second}`;
   const back = await deploy("page, put together already");
   expect("it was live, and failed", new RegExp(`switch .*current → ${broken.replace(/[.+]/g, "\\$&")}`).test(back.out) && /FAIL wiki start page/.test(back.out) && back.code !== 0, tail(back.out));
-  expect("switched back, and the one before passes its checks", live() === pageName && back.out.includes(`switched back to ${join(releases, pageName)} (which passes its checks)`), tail(back.out));
+  expect("switched back, and the one before passes its checks", live() === pageName && back.out.includes(`switched back to ${there(releases)}/${pageName} (which passes its checks)`), tail(back.out));
   expect("those waited for the failed release's server to end, too", back.out.split("ok   server: the one before the switch has ended").length === 3);
   broken = "";
 
@@ -124,7 +136,7 @@ try {
   expect("a page with the live page's commit may go; one without it may not", !refused(of(first, third), of(first, second)) && refused(of(first, second), of(first, third)));
   expect("nor a page without the commit of the live whole release", refused(of(third, second), of(third)) && !refused(of(second, third), of(second)));
 } finally {
-  over = true; service?.kill(); await supervised; site.stop(true); inner.server.stop(true); if (!process.env.KEEP) rmSync(T, { recursive: true, force: true });
+  over = true; service?.kill(); await supervised; site.stop(true); inner.server.stop(true); for (const link of [join(T, "node_modules"), current]) try { unlinkSync(link); } catch { /* never made */ } if (!process.env.KEEP) rmSync(T, { recursive: true, force: true });   // the links first, so that nothing behind them goes
 }
 console.log(`page release test: ${pass} passed, ${fail} failed, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(fail ? 1 : 0);

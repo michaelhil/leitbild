@@ -435,7 +435,7 @@ machine (`node_modules` against the lockfile, `private/`); a release worktree se
 ## The Norway page by itself (2026-12-20)
 
 A change of the page `/worlds/norway/` need not wait for the whole check of everything else: the rest of the site is not built again, it is
-the very files that passed their whole check. The owner approved a release path for the page alone on 19 December 2026. On a clean commit, on the Mac that made the live release:
+the very files that passed their whole check. The owner approved a release path for the page alone on 19 December 2026. On a clean commit, on the computer that keeps the live release's `dist/` (the Mac that made it, or [the PC](#from-a-windows-pc-2026-12-22)):
 
 ```sh
 bun run check --worlds           # about a minute: types, shared, ground and Norway tests, the page built alone; leaves the receipt
@@ -474,8 +474,30 @@ are uploaded by hand, so a page could go out before its map. Such a release goes
 one read the same, and the old one answers for up to 2 s after the switch. So the live checks first wait, from the switch on, until it has gone (a 502, asked four times a
 second, within 20 s), on the way back too.
 
-**Not proven yet (20 December 2026):** the test of this path, `tools/deploy-tests/page-release.ts` (a throwaway repository, a stand-in server on
-this machine), is written but has not been run, and no page has been released this way. Run the test before the first one.
+**Proven so far (22 December 2026):** the test of this path, `tools/deploy-tests/page-release.ts` (a throwaway repository, a stand-in server on
+this machine), passes on the Windows PC, all 24 of its points in about 70 seconds; it needs a `dist/` (`bun run dist`). It has not been run on the
+Mac, and no page has been released this way yet.
+
+## From a Windows PC (2026-12-22)
+
+The page can be released from Windows with the same commands. What differs is in `tools/unix.ts`: `ssh` and the shell are those of Git for Windows.
+
+**What the PC needs**, once, all of it outside the repository:
+
+1. `work/tools/rsync/` in the main checkout's `apps/synergon`: `rsync.exe`, `msys-xxhash-0.dll` and `msys-popt-0.dll`, from the packages
+   `rsync-3.5.2-1`, `libxxhash-0.8.4-1` and `popt-1.19-2` of `https://repo.msys2.org/msys/x86_64/`. Git for Windows has the other libraries.
+   What this rsync asks of the server fits the gate's pattern for uploads.
+2. `private/` in the main checkout's `apps/synergon`, copied from the Mac by the owner: without it a release is refused.
+3. `work/live-dist/` there, copied from the Mac that made the live whole release, `deploy-receipt.json` included. One byte more or less and the
+   page release is refused, so pack it without the Mac's own extra files (`COPYFILE_DISABLE=1 tar`).
+4. The SSH alias `synergon-deploy` in `~/.ssh/config`, with a key that the server's deploy account knows and the host key of `deploy/known_hosts`.
+
+**One login per command.** Windows' ssh cannot share a login. Ten logins within seconds once locked the server's port (step 4 above), so on
+Windows the deploy starts its commands 8 seconds apart, about a minute more in all. That this is slow enough for the server is an assumption.
+
+**Not proven yet:** a release from Windows to the real server, and a whole release from Windows. The tests that end a tool or a
+browser by a signal, and those that need a symbolic link, are left out on Windows; GitHub's Linux machine runs them. A check killed outright on Windows can leave a
+browser or a server running. The documentation images are not drawn again there, because its graphics draw them a little differently.
 
 ## GitHub: quick checks only
 

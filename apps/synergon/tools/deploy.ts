@@ -16,7 +16,7 @@
 //
 //   (a) refuse unless: `bun run wiki lint` passes (or --allow-lint); the git working tree has no uncommitted change (a
 //       release ships a commit; a folder that is not a git repository yet counts as uncommitted)
-//   (b) bun run build; bun run render --set wiki (skipped with --no-images); bun run wiki index. If these steps changed a
+//   (b) bun run build; bun run render --set wiki (skipped with --no-images, and on Windows, which draws them a little differently); bun run wiki index. If these steps changed a
 //       committed file (regenerated images, the index), stop: the site would not match the commit. The deploy runs NO check
 //       of its own (until 19 December 2026 it ran a whole `bun run check` here, about 37 minutes, even when the same files had
 //       just passed one). It ships against the receipt of the whole `bun run check` that ran on this commit (work/check-
@@ -71,7 +71,7 @@
 //   <remoteRoot>/current -> <remoteRoot>/releases/<…>      what the web server shows
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
 import { privateCopies } from "./dist.ts";
@@ -80,6 +80,7 @@ import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
 import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
 import { findChrome } from "./render.ts";
+import { quote as q, unix, WINDOWS } from "./unix.ts";
 import { SCENE } from "@shared/components/scene";
 import { frameSrcMeta } from "../server/live-apps.ts";
 import { buildNorway, PAGE } from "../worlds/norway/release.ts";
@@ -98,10 +99,13 @@ const DIST = process.env.SYNERGON_DIST_TEST_DIR || join(ROOT, ...(page ? ["work"
 const RELEASE_NAME = /^\d{8}T\d{6}Z-[A-Za-z0-9._+-]+$/;
 /** All commands and the upload share one login, kept open until it has been idle for a minute: about ten logins within seconds
  *  look like an attack, and on 2026-12-13 the server's SSH port stopped answering in the middle of a deploy. */
-const SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/synergon-%C", "-o", "ControlPersist=60"];
+const SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", ...(WINDOWS ? [] : ["-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/synergon-%C", "-o", "ControlPersist=60"])];
+/** Windows' ssh cannot share a login, so there every command is one of its own: they start this far apart, at most four in half a minute. */
+const APART_MS = WINDOWS && !process.env.SYNERGON_UNIX_TEST_DIR ? 8000 : 0;
+let lastLogin = -Infinity;
+function login() { const wait = lastLogin + APART_MS - performance.now(); if (wait > 0) Bun.sleepSync(wait); lastLogin = performance.now(); }
 const t0 = performance.now(), steps: Step[] = [];
 const secs = (from: number) => (performance.now() - from) / 1000;
-const q = (s: string) => (/^[A-Za-z0-9_./:=@%+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);   // shell quoting for printed and remote commands
 const say = (s = "") => console.log(s);
 const heading = (s: string) => say(`\n── ${s}`);
 function stop(message: string, code = 1): never { console.error(`\ndeploy: ${message}`); timeline("deploy failed", secs(t0), message.split("\n")[0]); process.exit(code); }
@@ -126,14 +130,14 @@ export function loadConfig(): Config {
  *  work/. Of another server (--config) beside its settings file, so that no test touches the real one. */
 export const keptDist = () => configArg ? join(dirname(resolve(ROOT, configArg)), "live-dist")
   : join(mainCheckout(), "work", "live-dist");
-/** A copy of a distribution that shares its blocks on the disk (APFS), so that it takes no space. */
-function cloneDist(from: string, to: string) { rmSync(to, { recursive: true, force: true }); mkdirSync(dirname(to), { recursive: true }); return spawnSync("cp", ["-cR", from, to], { stdio: "inherit" }).status === 0; }
+/** A copy of a distribution; on a Mac it shares its blocks on the disk (APFS), so that it takes no space. */
+function cloneDist(from: string, to: string) { rmSync(to, { recursive: true, force: true }); mkdirSync(dirname(to), { recursive: true }); if (WINDOWS) { cpSync(from, to, { recursive: true }); return true; } return spawnSync("cp", ["-cR", from, to], { stdio: "inherit" }).status === 0; }
 
 // ------------------------------------------------------------------------------------------------ running things
 /** A local command, its output shown as it runs. */
 function local(step: string, cmd: string[]): boolean {
   heading(`${step}: ${cmd.map(q).join(" ")}`);
-  const s = performance.now(), r = spawnSync(cmd[0], cmd.slice(1), { cwd: ROOT, stdio: "inherit", env: process.env });
+  const s = performance.now(), r = spawnSync(cmd[0] === "bun" ? process.execPath : cmd[0], cmd.slice(1), { cwd: ROOT, stdio: "inherit", env: process.env });
   const ok = r.status === 0;
   steps.push({ step, seconds: secs(s), ok }); timeline(`deploy: ${step}${ok ? "" : " failed"}`, secs(s), cmd.join(" "));
   return ok;
@@ -147,9 +151,9 @@ function remote(cfg: Config, command: string, opts: { dry?: string; mayFail?: bo
   remoteLog.push(shown);
   if (dryRun) { say(`  would run: ${shown}`); return { ok: true, out: opts.dry ?? "" }; }
   say(`  $ ${shown}`);
-  const r = spawnSync(cmd[0], cmd.slice(1), { encoding: "utf8" });
-  if (r.status !== 0 && !opts.mayFail) stop(`remote command failed (exit ${r.status}): ${shown}\n${(r.stderr || r.stdout || "").trim()}`);
-  return { ok: r.status === 0, out: (r.stdout ?? "").trim() };
+  login(); const r = unix(cmd, { encoding: "utf8" }), told = String(r.stdout ?? "").trim();
+  if (r.status !== 0 && !opts.mayFail) stop(`remote command failed (exit ${r.status}): ${shown}\n${String(r.stderr ?? "").trim() || told}`);
+  return { ok: r.status === 0, out: told };
 }
 
 // ------------------------------------------------------------------------------------------------ the server side
@@ -436,13 +440,14 @@ export function switchBackRefusal(failed: { writes?: unknown }, target: { reads?
  *  (A whole release over a whole one may be older: that is how one goes back.) `holds`: is the first commit in the second one's history? */
 export function replaceRefusal(next: Version, live: Version | null, holds: (commit: string, by: string) => boolean): string | null {
   const rest = (v: Version | null) => JSON.stringify({ ...v, page: undefined }), by = next.page?.revision ?? next.revision, of = live?.page?.revision ?? (next.page && live?.revision);
-  if (next.page && rest(live) !== rest(next)) return `the live release (${live?.short ?? "none"}) is not the one whose dist/ is kept on this Mac (${next.short}): a page release needs a whole release made from this Mac before it`;
+  if (next.page && rest(live) !== rest(next)) return `the live release (${live?.short ?? "none"}) is not the one whose dist/ is kept on this computer (${next.short}): a page release needs a whole release made from this Mac before it`;
   return of && !holds(of, by) ? `the live Norway page is of commit ${of}, which is not in ${by}: this release would take that page back. Merge ${of} first` : null;
 }
 const holds = (commit: string, by: string) => spawnSync("git", ["-C", ROOT, "merge-base", "--is-ancestor", commit, by]).status === 0;
 
 // ------------------------------------------------------------------------------------------------ deploy
 export async function doDeploy(cfg: Config) {
+  if (WINDOWS && unix(["rsync", "--version"]).status !== 0) stop("rsync is missing: it belongs in work/tools/rsync of the main checkout (wiki/50-implementation/deployment.md, \"From a Windows PC\")");
   let checked: Awaited<ReturnType<typeof prepare>> | null = null;
   if (page) await preparePage();
   else if (prepared) {
@@ -526,7 +531,7 @@ async function prepare() {
   // None of them writes into dist/, which is the one the check built and tested.
   for (const [step, cmd] of [
     ["build", ["bun", "run", "build"]],
-    ...(noImages ? [] : [["documentation images", ["bun", "run", "render", "--set", "wiki"]]]),
+    ...(noImages || WINDOWS ? [] : [["documentation images", ["bun", "run", "render", "--set", "wiki"]]]),
     ["wiki index", ["bun", "run", "wiki", "index"]],
   ] as [string, string[]][]) if (!local(step, cmd)) stop(`'${cmd.join(" ")}' failed; nothing was uploaded`);
   if (noImages) say("\n(--no-images: the documentation images were not regenerated; the committed ones are published)");
@@ -586,12 +591,13 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
   // the receipt of the dry run (the host's alias, the remote commands) is not part of the site: releases made with --prepared
   // carried it, and /deploy-receipt.json answered 200 on 2026-12-02
   rmSync(join(dist, "deploy-receipt.json"), { force: true });
-  const rsync = ["rsync", "-az", "--delete", "-e", ["ssh", ...SSH_OPTS].join(" "), DIST === join(ROOT, "dist") ? "dist/" : DIST + "/", `${cfg.host}:${release}/`], rsyncShown = rsync.map(q).join(" ");
+  // from ROOT, with plain slashes: rsync takes the C: of a Windows path for a host
+  const rsync = ["rsync", "-az", "--delete", "-e", ["ssh", ...SSH_OPTS].join(" "), DIST === join(ROOT, "dist") ? "dist/" : (WINDOWS ? relative(ROOT, DIST).replaceAll("\\", "/") : DIST) + "/", `${cfg.host}:${release}/`], rsyncShown = rsync.map(q).join(" ");
   remoteLog.push(rsyncShown);
   if (dryRun) say(`  would run: ${rsyncShown}`);
   else {
     say(`  $ ${rsyncShown}`);
-    const r = spawnSync(rsync[0], rsync.slice(1), { cwd: ROOT, stdio: "inherit" });
+    login(); const r = unix(rsync, { cwd: ROOT, stdio: "inherit" });
     if (r.status !== 0) { remote(cfg, `rm -rf -- ${q(release)}`, { mayFail: true }); stop(`rsync failed (exit ${r.status}); the partial upload was removed and the live site is unchanged`); }
   }
   remote(cfg, `chmod -R u+rwX,go+rX,go-w ${q(release)} && test -f ${q(release + "/version.json")} && test -f ${q(release + "/index.html")}`);

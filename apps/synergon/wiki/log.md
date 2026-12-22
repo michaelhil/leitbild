@@ -4380,3 +4380,11 @@ threads on one core for minutes, and everything took 40 % longer.
   [deployment](50-implementation/deployment.md) follow them. The deploy still asks for the receipt of a whole check.
 - **GitHub.** The quick checks may take 40 minutes instead of 20 (four of the last six finished runs on main were cut off), and a push
   that changes only this wiki starts none.
+
+## 2026-12-22 · The Norway page can be released from the Windows PC
+
+- **The release tool on Windows.** `tools/unix.ts` finds ssh, the shell and rsync; the deploy starts its logins 8 seconds apart, because Windows'
+  ssh cannot share one. The test of the page's own release path, never run before, passes there (24 points). Nothing has been
+  released this way yet. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
+- **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
+- **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
