@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of the asset and the platform, C-01 to C-135, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-20
+updated: 2026-12-22
 tags: [checks, quality, method, viewer]
 ---
 
@@ -17,7 +17,7 @@ tags: [checks, quality, method, viewer]
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
 - **2026-12-20: side by side, stop at the first failure, check once.** The rows of a run go side by side in lanes; a run stops at its first failure (`--run-on` runs every row: a release train's check), and a release ships against its receipt without checking again ([the lanes and the stop](#side-by-side-and-the-stop-at-the-first-failure-2026-12-20)).
-- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (397 s, 6½ minutes, as measured on 20 December 2026 beside other work; 708 to 805 s while the rows ran one after another; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
+- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (397 s, 6½ minutes, as measured on 20 December 2026 beside other work; 708 to 805 s while the rows ran one after another; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs at most once per release (since 22 December 2026). A whole run also makes the generated files again in its first minute (C-135).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
 Ids `C-01 …` are stable; refer to them from other pages. Commands and options are in the
@@ -123,12 +123,13 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
 
 ### The short check of a commit on a branch (2026-12-19)
 
-The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
-commit; every change gets the short fixed check." `bun run check --short` is that check, in `tools/check.ts` (`SHORT`), an
+Since 22 December 2026 a commit goes to main on its short check, and the whole check runs at most once per release; the owner's
+rules are in the repository's root `AGENTS.md`, "Checking and releasing". They replace the decision of 19 December, by which the
+whole check had to pass before every push to main. `bun run check --short` is the short check, in `tools/check.ts` (`SHORT`), an
 ordinary job beside other work. It is a fixed list of rows that exist anyway: nothing in it is chosen from the files that
 changed, so the rule above, that no check is skipped because its inputs look unchanged, holds; its rows run side by side
 and it stops at the first failure like any run (`--run-on` runs every row). It is a partial run: its receipt has
-`complete: false` (`partialRun` in `tools/gate.ts`, tested in `tools/gate.test.ts`) and never counts for a push to main or a
+`complete: false` (`partialRun` in `tools/gate.ts`, tested in `tools/gate.test.ts`) and never counts for a
 release. Measured on 19 December 2026, beside other work on the Mac: 708 s for all 24 rows (a run with `--run-on` and three
 planted faults, each found: a broken wiki link 2 s from the start, a failing unit test of `shared` at 10 s, a type error at
 39 s). The server suite (217 s), the kit tests (94 s), the editions (89 s), the simulations (73 s) and the drive check on

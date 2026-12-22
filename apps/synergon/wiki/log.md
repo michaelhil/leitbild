@@ -4353,3 +4353,11 @@ old store `scene-4` and Leitbild's nine old Workspaces are deleted. Not yet done
 
 **Development moves to another machine** — From 2026-12-22 the main work runs on the owner's Windows PC under Claude Code. GitHub holds one
 branch, `main`, in this repository and in the Leitbild wiki; unmerged work is kept in a private archive repository.
+## 2026-12-22 · The whole check at most once per release; GitHub's check gets 40 minutes
+
+- **The rule.** From 11 to 22 December at least 91 whole checks of the two programs took 41 hours, and 35 of them failed or were
+  stopped. A commit now goes to main on its short check, the whole check runs at most once per release, and only four things stop a
+  release. The rules are in the repository's root `AGENTS.md`, "Checking and releasing"; [checks](40-method/checks.md) and
+  [deployment](50-implementation/deployment.md) follow them. The deploy still asks for the receipt of a whole check.
+- **GitHub.** The quick checks may take 40 minutes instead of 20 (four of the last six finished runs on main were cut off), and a push
+  that changes only this wiki starts none.

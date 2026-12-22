@@ -21,7 +21,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Do not add silent fallbacks, mocks in production, compatibility behavior, API versions, migrations, aliases, or legacy parsing. The wiki Archive's reference procedures are served to people as reference documents, marked as not written for this plant; they are content, not a runtime compatibility layer.
 - Commit each logical phase separately.
 - Before every commit on a branch: `bun run check:short`, with the slow test files of what you touched named after it (`scripts/slow-tests.json` lists them; it leaves them out). It is an ordinary job, about two minutes.
-- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the Mac to itself. Run it once, on the commit that goes to `main` or is released, not before every commit. It leaves a receipt for exactly those files, and a deploy ships only files that have one and tests nothing again.
+- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
 ## Synergon (`apps/synergon`)
@@ -30,6 +30,21 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
 - It may use `packages/components` and `packages/street`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
+
+## Checking and releasing
+
+The owner's rules of 22 December 2026, for Leitbild and Synergon. They replace the rule that a whole check passes before every push to `main`. The whole check is `bun run validate` here and `bun run check` in `apps/synergon`.
+
+- The way of a change: a branch, the short check, a look at the changed page, the owner's yes, `main`, the release. The long checks are GitHub's work, after a release or at night; what fails there goes on a list and is fixed in the next batch.
+- Only these stop a release: lost data, a security hole, a broken main path, a wrong answer shown to users. Everything else goes on the list.
+- One whole check per release at most, while the release tools still ask for its receipt. First look whether one has already passed on these files.
+- If it fails, run only the failed files again, once, alone. If they pass, note it and go on. A second whole run needs the owner's yes: offer "release with the named failure" or "wait".
+- Never run a whole check to prove a fix to a test, a script, a log line or a document. Run that file.
+- Collect small fixes: one release a day at most, or when the owner asks.
+- Never raise a test's time limit without reading the error.
+- Never start a whole check beside other heavy work, and never stop one to add a line.
+- Work on test tools is a task of its own, never part of a feature's release.
+- After 30 minutes without progress towards live, tell the owner in two sentences.
 
 ## Concurrent agents
 
