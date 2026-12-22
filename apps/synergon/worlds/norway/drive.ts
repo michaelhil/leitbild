@@ -67,7 +67,7 @@ const CONTROLS: readonly Control[] = [{ signal: "go", label: "Drive", ends: ["Br
   { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "gas", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] },
   { signal: "stop", label: "Stop", ends: ["Off", "On"], from: 0, by: [[], ["Space", "button1"]], simple: true }, { signal: "round", label: "Turn round", ends: ["Off", "On"], from: 0, by: [[], ["KeyT", "button3"]], simple: true },
   { signal: "speed", label: "Speed it keeps", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Tell it", glyphs: ["slower", "faster"] }, { signal: "road", label: "Next road", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Tell it", glyphs: ["road-left", "road-right"] }];
-/** For a vehicle that has them; the engine drives faster with them, and lets others make way. */
+/** For a vehicle that has them; the engine drives faster with them. */
 const BLUE: Control = { signal: "blue", label: "Blue lights", ends: ["Off", "On"], from: 0, by: [[], ["KeyB", "button12"]], simple: true };
 const READINGS: readonly Reading[] = [{ id: "speed", label: "Speed", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "keeps", label: "Keeps", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "way", label: "Next road", unit: "m", from: 0, to: 1000, digits: 0, simple: true }];
 export class Drive implements Going {
@@ -99,7 +99,7 @@ export class Drive implements Going {
   async begin(world: World, at: Spot) {
     // the squares that stood before the car was first chosen (the visitor walked or flew here) are read for their roads as a square on its way is
     const B0 = now(), mine = ++this.begun, before = Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); }));
-    const had = this.car, car = this.car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road."); if (had !== car) { had?.root.removeFromParent(); world.compile(car.root); }   // its programs made beside the page before it is first drawn
+    const car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } if (this.car !== car) { this.car?.dispose(); this.car = car; world.compile(car.root); }   // its programs made beside the page before it is first drawn
     await before; await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
     span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.blue = { on: false, held: false }; this.now = undefined; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set(parcels.flatMap((p) => p.nodes))); if (!s) throw new Error(none);
@@ -111,6 +111,8 @@ export class Drive implements Going {
     span("drive.street", B1);
     this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; world.scene.add(car.root);
   }
+  /** Somebody walks or flies on: the car stays where it is, its lamps off. */
+  leave() { this.car?.move(0, 0, 0, new Set()); }
   /** Where the car is after a step, and how it stands there: each wheel on the road it is on, at its axle's metres along it and its own side of the
    *  middle, or, off the roads, on the ground. */
   private pose(world: World, rows: Row[]): Pose {
@@ -160,7 +162,7 @@ export class Drive implements Going {
     // from the seat the head goes with the cab: it looks and leans as the cab does
     if (seat) { const [X, Y, Z] = seat.eye, [h, v] = this.look; aim = seat.at([X + Math.cos(h) * Math.cos(v) * REACH, Y - Math.sin(h) * Math.cos(v) * REACH, Z + Math.sin(v) * REACH]); leans = leanOf(eye, aim, seat.at([X, Y, Z + 1])); }
     // the bar: the speed now; the speed it keeps by itself once no hand is on it; the road it will take, the metres in steps of 5; a message for 4 s
-    const allows = Math.round((ahead?.allows ?? 0) * 3.6), keeps = set === undefined ? "–" : set === "road" ? "road limit" : allows < set - .5 ? `${Math.round(set)}, here ${allows}` : `${Math.round(set)} km/h`;
+    const allows = Math.round((ahead?.allows ?? 0) * 3.6), keeps = set === undefined ? "–" : set === "road" ? this.blue.on ? "blue lights" : "road limit" : allows < set - .5 ? `${Math.round(set)}, here ${allows}` : `${Math.round(set)} km/h`;
     const next = ch ? `${near && !beat ? "\u2003" : ch.side > 0 ? "←" : "→"} ${ch.metres === undefined ? "ahead" : `${Math.max(5, Math.round(ch.metres / 5) * 5)} m`}` : "–";
     return { eye, aim, fov: settings.driveFov, roll: leans, note: this.failed || (this.t < this.noteUntil ? this.note : ""), says: { speed: `${Math.round(b.kmh)} km/h`, keeps, way: next } };
   }

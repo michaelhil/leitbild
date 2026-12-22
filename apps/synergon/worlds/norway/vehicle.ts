@@ -52,8 +52,10 @@ export class Vehicle {
     this.burns += dt; this.spun = (this.spun + spin * dt) % (2 * Math.PI); for (const j of this.rotors) values[j.id] = this.spun;
     if (this.steer && this.steered.length) values[this.steer.id] = this.steerFor(wheel);
     const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], o = this.nodes.get(j.id), rest = this.rest.get(j.id); if (v === undefined || !o || !rest) continue; const t = poseFromRest(rest, j, v); o.position.set(...t.t); o.quaternion.set(...t.q); }
-    for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && (lamp !== "blue" || shines(p.id, lamp, this.burns, this.calm)) ? p.on : p.off;
+    for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off;
   }
+  /** Out of the scene, and out of the graphics card's memory. */
+  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as THREE.Material[]) m.dispose(); } }); for (const { off, on } of [...this.lamps.values()].flat()) { off.dispose(); on.dispose(); } }
   /** The steering's value that turns the steered wheels, on the mean, by `angle`: their table read backwards. */
   private steerFor(angle: number) {
     const s = this.steer!, mean = (v: number) => this.steered.reduce((a, j) => a + followed(j.follows!.points, v), 0) / this.steered.length; let lo = s.lower, hi = s.upper;
