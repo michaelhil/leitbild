@@ -34,7 +34,7 @@ Five starts: on the way out on a dry road, on a wet one and on snow; at the scen
 
 A step that would be wrong is refused, and the page says why.
 
-1. Stop, parking brake on, neutral. The siren stops by itself, the blue lights go on.
+1. Stop, parking brake on, neutral. The siren stops by itself, the blue lights stay on.
 2. Start the pump. This one cannot drive while it pumps.
 3. Send the crew out. No water flows while they are on board.
 4. Open one nozzle, or two. The page tells how many minutes are left; at a quarter it says to get people out if there is no hydrant yet.
@@ -56,7 +56,7 @@ Away again in the other order: nozzles shut, crew in, hose taken in, pump off.
 - **On a wet road and on snow it slides wide and does not fall over.** It warns in a bend from 39 km/h, where 54 is the end.
 - **Full and empty differ little in a bend**, only 2 km/h: the water is lower than the rest. They differ more when it pulls away and stops.
 - **Our own estimates:** where its weight sits, how stiff its springs are, how its engine pushes in each gear, what a road holds. No open source states them for such a vehicle.
-- **Left out:** water that moves in the tank, foam, water from a lake, the pressure in the hoses, what lies in the lockers, the mast, people and hoses on the ground.
+- **Left out:** the sound of the siren (it is a switch that shows its state), water that moves in the tank, foam, water from a lake, the pressure in the hoses, what lies in the lockers, the mast, people and hoses on the ground.
 - **On the roads of Norway** (`/worlds/norway/?vehicle=emergency-fire-engine`) another engine drives it, the street engine all vehicles there share. Weight, water, pump and falling over are only on its own page.
 
 ![The fire engine on a road by a river, seen from behind](../img/fire-engine/road.jpg)
