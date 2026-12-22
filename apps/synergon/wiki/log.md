@@ -4332,3 +4332,12 @@ about half an hour).
   yet give or take its camera).
 - Branches fx-world-scenes 0d5fcc7d7, fx-manual 7d2dfedf7, fx-synergon-server 482ba77b8, fx-leitbild-pages 1693c94a6 merged into
   scene-release; the Leitbild wiki's contract page and authoring page follow (wiki `53050bce`).
+- **The guides tried by fresh agents.** One agent per site, given only its `/llms.txt` and curl against a local stack, wrote a scene
+  from a brief. Both wrote from scratch and were accepted; what they missed went into the guides (`a29532c19`). Leitbild: orders at
+  fixed scene times, a scene with no end time, icons by word, a `door` script beside `lb`. Synergon: a person's body beside its
+  posture, a seat's place at its desk, which way a thing faces, how the text says walls and facings; `/api/health` names the guide.
+  World's `execution.advance` now ends exactly at a target given in decimal minutes (it stopped a millisecond short), and an unknown
+  map icon is refused by its id (400) rather than failing.
+- **Checked whole before release 1.** The first whole Leitbild check stopped at the wiki: a link to the manual's drift test pointed
+  outside the wiki's source corpus (tests are not in it); it is a plain path now (Leitbild wiki `e4eb0503`). Both whole checks then
+  run on the commit that carries this entry; their results are in the round's report.
