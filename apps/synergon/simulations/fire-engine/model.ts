@@ -166,6 +166,7 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
     set(change) { for (const [id, to] of Object.entries(change)) { if (s.set[id] === to) continue; const why = cannot(id, to); if (why) { const text = `${label(id)}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; }
       // from the pump the engine goes nowhere: the hand that starts it has put it in neutral
       set({ [id]: to }); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "parking-brake") { happened(`The parking brake is ${to}.`); if (to === "on") parks(); }
+      if (id === "crew") happened(to === "out" ? "The crew are out and at work." : "The crew are on board.");
       if (id === "pump" && to === "on" && is("crew", "aboard")) happened("The pump runs. Send the crew out before you open a nozzle.");
       if (id === "supply") { s.laying = to === "hydrant" ? v.lays : 0; if (to === "hydrant") happened(`The hose from the hydrant is being laid: ${Math.round(v.lays / 60)} minutes.`); } } },
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
