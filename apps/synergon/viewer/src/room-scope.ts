@@ -1,8 +1,8 @@
 // The view's scope, the last menu of the panel's top line: what the drawing shows (whole scene or one asset) is also its
 // navigation; while it shows one asset, a cross beside it goes back to the whole scene. Changing scope only changes this viewer.
 import type { SceneView } from "../../shared/scene-view.ts";
-import { h } from "./dom.ts";
-import { action, iconAction, icon } from "./room-controls.ts";
+import { h } from "../../packages/bar/dom.ts";
+import { action, iconAction } from "./room-controls.ts"; import { icon } from "../../packages/bar/icons.ts";
 
 export function roomScope(open:(part:string | null)=>Promise<void>) {
   const name=h("span",null,"Whole scene");

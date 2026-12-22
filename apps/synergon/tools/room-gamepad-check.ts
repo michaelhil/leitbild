@@ -1,4 +1,4 @@
-// A game controller on the actual local viewer (viewer/src/gamepad.ts): a simulated Xbox controller in the standard
+// A game controller on the actual local viewer (packages/bar/gamepad.ts): a simulated Xbox controller in the standard
 // layout steers the 3D view, the operator's eye and the floor plan, and its buttons do what the view controls do. The
 // browser's own pads are replaced by one the check sets (navigator.getGamepads), as a real controller would report it.
 import { strict as assert } from "node:assert";

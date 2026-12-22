@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readJobs } from "../generator/jobs.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
-import { ARROW, simply } from "../viewer/src/drive-input.ts";
+import { ARROW, simply } from "../packages/bar/input.ts";
 import { Browser } from "./render.ts";
 
 // --first: only the first machine that is steered, in the table of simulations (simulations/index.ts), for `bun run check --short`

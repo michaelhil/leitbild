@@ -134,7 +134,7 @@ three places, all from stretches exactly 0.5 m long that the bake, counting whol
 
 - **A quick key tap, mended (19 December):** the page kept only the keys down at the moment of a picture, so a tap shorter than one was lost:
   the up arrow, the right arrow and V let go at once did nothing. Now a key changes at most once from one picture to the next, in the order
-  it was pressed (`worlds/norway/keys.ts`, on foot and in the air too). The same taps set the van going, choose the road and go outside, and
+  it was pressed (`packages/bar/keys.ts`, on foot and in the air too). The same taps set the van going, choose the road and go outside, and
   Space stops it (*measured*, one run at Aurland; T by the unit test only).
 - **A wide vehicle on a narrow road, mended (19 December):** the engine kept every vehicle at least 1.3 m right of a two-way road's middle,
   whatever its width, so on a service road (drawn 3.6 m wide) the ambulance's body ran 0.51 m past the edge and grazed cars parked in bays at

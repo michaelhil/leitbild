@@ -1,6 +1,6 @@
 // The homepage: a story carousel (photo -> model -> person -> room -> assessment -> agent -> wiki) and the
 // "My scenes" menu. No three.js: the homepage loads only this small script and the pictures.
-import { h, link } from './dom.ts';
+import { h, link } from '../../packages/bar/dom.ts';
 import { examplesScene } from './room-paths.ts';
 import { myScenes } from './my-scenes.ts';
 import { recentLink } from './recent-scenes.ts';

@@ -2,7 +2,7 @@
 // <dialog>, which traps the keyboard focus, closes on Escape and gives focus back to what opened it. The question may carry
 // a text field; `run` does the work (a server call) and answers null when it is done or a plain sentence when it failed, which
 // then stays in the dialog so the person can try again or cancel. No import from the engine.
-import { h } from './dom.ts';
+import { h } from '../../packages/bar/dom.ts';
 
 export interface Ask {
   title: string;

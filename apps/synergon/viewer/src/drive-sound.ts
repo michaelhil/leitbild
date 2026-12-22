@@ -2,8 +2,8 @@
 // audio from the run's readings. It knows no machine: the simulation names the reading of each voice (Simulation.sounds). It is silent by itself unless
 // it is told again and again how the run stands: so a run that waits, a window that is left and a page that hangs are silent, and nobody has to say so.
 import type { Read, Simulation, Voice } from "../../shared/simulation.ts";
-import { button, h } from "./dom.ts";
-import { store, stored } from "./room-controls.ts";
+import { button, h } from "../../packages/bar/dom.ts";
+import { store, stored } from "../../packages/bar/dom.ts";
 
 type Sounds = NonNullable<Simulation["sounds"]>;
 /** How loud each voice is at its loudest, as a share of what a loudspeaker can: all of it stays in the background, and all at once stay far below 1. */
