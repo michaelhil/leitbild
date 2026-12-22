@@ -109,14 +109,14 @@ export function machine(v: V, s: State): Run {
     set(change) {
       for (const [id, to] of Object.entries(change)) {
         if (s.set[id] === to) continue; set({ [id]: to }); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "parking-brake") happened(`The parking brake is ${to}.`);
-        if (id === "blue") happened(to === "off" ? "Blue lights off: you drive like everybody else." : to === "siren" ? "Siren on. Use it only where the lights are not enough." : "Blue lights on: you ask others for free way.");
+        if (id === "blue") happened(to === "off" ? "Blue lights off: you drive like everybody else." : to === "siren" ? "Siren on (not heard here). Use it only where the lights are not enough." : "Blue lights on: you ask others for free way.");
       }
     },
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) { s.steps++; driver(held(s.levers)); drive(); goOn(); } if (!Number.isFinite(s.x + s.y + s.v + s.yaw + s.steer)) throw new Error("the simulation lost its numbers"); },
     read() {
       const h = held(s.levers), u = Math.abs(s.v); return {
-        speed: u * KMH, stops: u < .1 ? 0 : stops(u), braking: u < .1 ? 0 : brakes(u), used: s.used * 100, touches: s.touches, siren: s.set.blue === "siren" ? 1 : 0, slip: s.wide * u * u,
+        speed: u * KMH, stops: u < .1 ? 0 : stops(u), braking: u < .1 ? 0 : brakes(u), used: s.used * 100, touches: s.touches, slip: s.wide * u * u,
         "front-left": s.turned[0]!, "front-right": s.turned[1]!, "rear-left": s.turned[2]!, "rear-right": s.turned[3]!, steer: s.steer / most, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, beat: s.engine / 60 * v.cylinders / 2, effort: s.effort,
       };
     },
@@ -142,7 +142,7 @@ export const simulation: Simulation = {
     "The body does not lean or dip, and nothing in the boot moves.",
     "There is no other traffic, here or on the Norway page, and nobody who gives way. There the car also keeps to gentler limits and never runs wide.",
     "The speeds with and without blue lights are our own choice for practice, not rules of the police.",
-    "Gears change by themselves and are only heard. Tyres and brakes never get hot.",
+    "Gears change by themselves and are only heard. The siren is a switch without a sound. Tyres and brakes never get hot.",
   ],
   needs, controls,
   settings: [
@@ -152,12 +152,12 @@ export const simulation: Simulation = {
   ],
   readings: [
     sees("speed", "Speed", "km/h", 0, 180, 0, { simple: true }), sees("stops", "Stops in, with a second to react", "m", 0, 200, 0, { short: "Stops in", simple: true }), sees("braking", "Of that with the foot on the brake", "m", 0, 160, 0, { short: "Braking" }), sees("used", "Grip in use", "%", 0, 100, 0, { short: "Grip", part: "wheel" }),
-    moves("touches", "Hit something", "count", 0, 20), moves("siren", "Siren", "1", 0, 1), moves("slip", "Goes wide", "m/s2", 0, 10),
+    moves("touches", "Hit something", "count", 0, 20), moves("slip", "Goes wide", "m/s2", 0, 10),
     moves("front-left", "Front left wheel", "turn", -.5, .5, "J_wheel_front_left"), moves("front-right", "Front right wheel", "turn", -.5, .5, "J_wheel_front_right"), moves("rear-left", "Rear left wheel", "turn", -.5, .5, "J_wheel_rear_left"), moves("rear-right", "Rear right wheel", "turn", -.5, .5, "J_wheel_rear_right"),
     moves("beat", "Cylinders that fire in a second", "Hz", 0, 200), moves("effort", "How hard the engine works, of what it can", "1", 0, 1), ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],
   starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })),
   speeds: [1],
-  sounds: { beat: "beat", effort: "effort", rolls: "speed", slips: "slip", knock: "touches", horn: "horn", siren: "siren" },
+  sounds: { beat: "beat", effort: "effort", rolls: "speed", slips: "slip", knock: "touches", horn: "horn" },
   begin: (values, start) => open(values, start).run,
 };

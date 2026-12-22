@@ -45,5 +45,5 @@ describe("the simple way", () => {
     expect(off).toBeLessThan(ROAD.wide / 2); expect(m.state.x).toBeWithin(170, 176); expect(m.state.y).toBeWithin(46, 54);
   });
   test("with blue lights the driver is faster, and stops when told nothing more", () => { const m = open(ours, "dry"); expect(go(m, { go: 1 }, 14).speed).toBeWithin(46, 53); m.run.set({ blue: "on" }); expect(go(m, { go: 1 }, 8).speed).toBeWithin(80, 93); expect(go(m, { go: 0 }, 12).speed).toBe(0); });
-  test("the lamps follow", () => { const m = at(50); go(m, { brake: 1 }, .3); m.run.set({ blue: "siren" }); expect([...m.run.lamps!()].sort()).toEqual(["blue", "brake", "head"]); expect(now(m).siren).toBe(1); });
+  test("the lamps follow", () => { const m = at(50); go(m, { brake: 1 }, .3); m.run.set({ blue: "siren" }); expect([...m.run.lamps!()].sort()).toEqual(["blue", "brake", "head"]); });
 });
