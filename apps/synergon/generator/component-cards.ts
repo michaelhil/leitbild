@@ -89,7 +89,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/?demos=${encodeURIComponent(d.demo)}` }] : []; });
   const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
-  const box = m && sizeOf(m), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact));      // a size that repeats a fact stands in the list once, as the fact
+  const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
