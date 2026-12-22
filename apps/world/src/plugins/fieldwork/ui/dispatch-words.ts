@@ -46,4 +46,8 @@ export const dispatchWords = {
   refreshing: 'Reading the suggestion again…',
   suggestionHolds: 'The suggestion still holds',
   mapPoint: 'the map point',
+  rideAlong: 'Ride along',
+  rideClose: 'Close the ride',
+  rideOpening: 'Opening the ride…',
+  rideUnavailable: 'The ride cannot be shown now. Close it and try again later.',
 } as const
