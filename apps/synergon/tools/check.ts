@@ -169,14 +169,14 @@ const glob = (pattern: string) => new RegExp("^" + pattern.replace(/[.+?^${}()|[
 // must be built afresh does not read it: the asset's own build, its second build (determinism) and generator/lift.test.ts.
 // With --asset only that asset's editions, here and in the kit tests (SYNERGON_ASSET, read by server/room-library.ts); never without.
 if (!nested) row("editions", { estimate: 100 }, async () => {
-  const { toBuild } = await import("../server/room-library.ts"), left = toBuild.map((e) => e.asset + "@" + e.version), wrong: string[] = [];
+  const { toBuild } = await import("../server/room-library.ts"), left = toBuild.map((e) => e.asset + "@" + e.version), wrong: string[] = [], here: string[] = [];
   const dir = mkdtempSync(join(tmpdir(), "synergon-editions-")); editionsDir = dir;
   await Promise.all(Array.from({ length: wide ? 4 : 1 }, async () => {
-    for (let e; !wrong.length && (e = left.shift());) { const r = await runTool(["bun", join(ROOT, "tools", "edition.ts"), e, join(dir, e)], { limitMs: TOOL_MS }); if (!r.ok) wrong.push(...why(r, lines(r))); }
+    for (let e; !wrong.length && (e = left.shift());) { const r = await runTool(["bun", join(ROOT, "tools", "edition.ts"), e, join(dir, e)], { limitMs: TOOL_MS }); if (!r.ok) wrong.push(...why(r, lines(r))); here.push(...lines(r).filter((l) => l.startsWith("built here: ")).map((l) => l.slice(12))); }
   }));
   if (wrong.length) { report(false, "editions", wrong[0]!, wrong.slice(1)); finish("aborted"); }
   process.env.SYNERGON_EDITIONS = editionsDir;
-  report(true, "editions", `${toBuild.length} built from source, for this run`);
+  report(true, "editions", `${toBuild.length} for this run, each built from source; ${toBuild.length - here.length} of them unchanged since the live release, whose own model takes the place of the one built`, here);
 });
 
 // ---- 1. type check ---------------------------------------------------------------------------------
@@ -328,13 +328,16 @@ if (!nested) { row("banned words", { estimate: 12, lane: "first" }, () => banned
 if (worlds) await runAll();
 
 // ---- 2. parameters, spec, build (a failure here stops the run) -------------------------------------
-let manifest: Manifest, glbPath: string, sha: string;
+let manifest: Manifest, glbPath: string, sha: string, fresh: string;      // `sha` and `fresh` (the manifest): of the build made here
 const spec = loadSpec(join(ROOT, "assets", asset, "spec"));
 Object.assign(BUDGET, spec.budget ?? {});
 try {
   const res = await build({ asset, buildFolder, quiet: true });
   if (!res.ok) { report(false, "build", "component errors", res.messages); finish("aborted"); }
-  manifest = res.manifest; glbPath = res.glbPath; sha = res.sha256;
+  manifest = res.manifest; glbPath = res.glbPath; sha = res.sha256; fresh = readFileSync(res.manifestPath, "utf8");
+  // what follows looks at the model that ships: the live one while its sources have not changed (tools/live-models.ts)
+  const { editions: all, editionSources } = await import("../server/room-library.ts"), { keepLive } = await import("./live-models.ts"), mine = all.find((e) => e.asset === asset && editionSources(e).paramsDir === join(ROOT, "assets", asset, "params"));
+  if (mine && (await keepLive({ ...mine, ...editionSources(mine) }, dirname(res.glbPath))).kept) manifest = JSON.parse(readFileSync(res.manifestPath, "utf8"));
   const cc = manifest.parameter_class_counts;
   report(true, "parameters", `${Object.keys(manifest.parameters).length} complete records (${Object.entries(cc).map(([k, n]) => `${k} ${n}`).join(", ")})`);
   const warn = res.messages.filter((m) => m.startsWith("warning: ") && !m.includes(" missing: "));
@@ -374,7 +377,7 @@ if (!own) row("releases", { needs: ["editions"], estimate: 3 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), "synergon-check-"));
   const r = spawnSync("bun", [join(ROOT, "generator", "build.ts"), "--asset", asset, "--out", dir, "--quiet", "--no-timeline"], { encoding: "utf8" });
   const sha2 = r.status === 0 ? createHash("sha256").update(readFileSync(join(dir, `${asset}.glb`))).digest("hex") : "";
-  const m2 = r.status === 0 ? readFileSync(join(dir, `${asset}.manifest.json`), "utf8") : "", m1 = readFileSync(join(glbPath, "..", `${asset}.manifest.json`), "utf8");
+  const m2 = r.status === 0 ? readFileSync(join(dir, `${asset}.manifest.json`), "utf8") : "", m1 = fresh;
   rmSync(dir, { recursive: true, force: true });
   report(sha2 === sha && m1 === m2, "determinism", sha2 === sha && m1 === m2 ? `two builds, same SHA-256 ${sha.slice(0, 16)}… and identical manifest` : r.status !== 0 ? "second build failed" : sha2 !== sha ? `GLB differs: ${sha.slice(0, 16)}… vs ${sha2.slice(0, 16)}…` : "manifest differs between builds", r.status !== 0 ? [r.stderr] : []);
 }

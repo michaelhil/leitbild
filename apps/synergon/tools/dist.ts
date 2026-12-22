@@ -163,6 +163,8 @@ if (import.meta.main) {
   const out = join(ROOT, opt("--out") ?? "dist"), buildDir = join(ROOT, "assets", asset, "build");
   const t0 = performance.now();
   if (!existsSync(join(buildDir, `${asset}.glb`))) { console.error('error: no build found. Run "bun run build" first.'); process.exit(1); }
+  const { keepLive, modelsLine } = await import("./live-models.ts"), { editionSources } = await import("../server/room-library.ts"), edition = editions.find((e) => e.asset === asset)!;
+  await keepLive({ ...edition, ...editionSources(edition) }, buildDir);
   const manifest = JSON.parse(readFileSync(join(buildDir, `${asset}.manifest.json`), "utf8"));
   if (manifest.build.partial) { console.error(`error: the current build is partial (only ${manifest.build.only.join(", ")}). Run a full "bun run build" first.`); process.exit(1); }
   if (manifest.missing.length) { console.error(`error: components without geometry and not declared omitted: ${manifest.missing.join(", ")}`); process.exit(1); }
@@ -174,6 +176,7 @@ if (import.meta.main) {
   try { serverBuild = buildServer(out); } catch (e: any) { console.error(`error: ${e.message}`); process.exit(1); }
   version.server = { ...await buildRoomRelease(out, version.revision), commands: (await import("../shared/room-commands.ts")).roomCommands.map((c) => c.id) };
   console.log(`room: bundled the homepage, the room editor and ${version.server.releases.length} verified editions`);
+  console.log(modelsLine(version));
   console.log(`norway: ${await buildNorway(out)}`);
   console.log(`server: bundled the public scene API into server/server.js (${serverBuild.modules} modules from server/ and shared/, ${serverBuild.bytes.toLocaleString("en")} bytes); version.json server.format ${version.server.format}`);
   // the model the deploy checks by size and SHA-256 (version.json model)

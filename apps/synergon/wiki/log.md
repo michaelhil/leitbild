@@ -4400,6 +4400,8 @@ threads on one core for minutes, and everything took 40 % longer.
   yes to a screen capture, a fresh Chrome guesses a slow line, links need an administrator, and Direct3D's compiler outlasts a wait of 2 s.
 - **Back from a driving page** a component's picture was framed for a square until the browser told it its size, for a moment, or longer in a busy
   browser; it now looks for itself (`component-view.ts`).
+- **The models stay those of the live release** when their sources have not changed (`tools/live-models.ts`): the PC's mathematics gave 22 of 37 another digest.
+  [Deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22) says how.
 - **On the list:** a first visitor on a cable may be guessed below 2 Mbit/s by a fresh Chrome, and then nothing is fetched ahead for them; a connected
   flight stick brings the note on game controllers into every room; and the server's test of a body too
   large can see the closed connection before the 413 when the computer is busy (once in a short check beside another check, never alone).

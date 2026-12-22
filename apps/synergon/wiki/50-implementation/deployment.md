@@ -497,6 +497,14 @@ Windows the deploy starts its commands a minute apart, and a release takes about
 server cut the fifth login, the upload, and its SSH port then answered this address no more, while the site went on. Nothing had been switched. The
 server's exact limit is not known. A switch back after failed live checks does not wait.
 
+**The models stay those of the live release.** Windows and a Mac differ in the last digit of their mathematics, so the same sources give another file:
+22 of the 37 models of 22 December 2026, with the same parts and the same size, a few triangles more or fewer, and in the cooling water pump two parts that graze. A
+model does not change for visitors because another computer built it. So a model whose sources are those of the live release is taken from the kept copy
+(`work/live-dist`) byte for byte, its digest checked, and every other one is built here (`tools/live-models.ts`). Its sources are its own parameters, spec, code and textures,
+every file of the generator and `shared/` that these use, and the version of Bun. The checks then look at the models that ship. The site's build and the release say in
+one line how many are the live ones and name the others. When code of the generator that every model uses changes, all of them are built here, once, and are the live ones from
+then on.
+
 **Not checked on Windows**, each named by the whole check: the setup script of the Linux server (GitHub runs it at every push) and the older test of the
 switch back (`bun tools/deploy-tests/page-release.ts` tests it there; run it before a release that changes `tools/deploy.ts`).
 
