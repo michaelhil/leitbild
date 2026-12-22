@@ -11,13 +11,13 @@
 asset = "tipper-truck"
 title = "Tipper truck"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle between the two driven axles; X points forward, Y to the driver's left."
-groups = ["chassis", "under", "cab", "body"]
+groups = ["chassis", "under", "cab", "body", "lamps"]
 stage = { min = [-4.8, -1.8, -0.1], max = [5.9, 1.8, 7.0] }
 budget = { equal_once = true, primitives = 45 }   # the plan's limit; the usual one is 80
 
 # The light version, for a truck seen from a distance: the same frames and joints, no engine and axles, fewer materials (params/light.toml).
 [light]
-groups = ["chassis", "cab", "body"]
+groups = ["chassis", "cab", "body", "lamps"]
 materials = { glass_clear = "glass_dark", cab_light = "cab_dark", tyre_black = "cab_dark", frame_dark = "cab_dark", rail_orange = "cab_yellow", lamp_amber = "cab_yellow", lamp_clear = "rim_grey", edge_steel = "body_steel" }
 triangles = 16000
 
@@ -57,6 +57,12 @@ C_tipping_cylinder_tube_1 = { parent = "C_tipping_cylinder", group = "body", lab
 C_tipping_cylinder_tube_2 = { parent = "C_tipping_cylinder_tube_1", group = "body", label = "Tipping cylinder, tube 2", joints = ["J_tube_2"] }
 C_tipping_cylinder_tube_3 = { parent = "C_tipping_cylinder_tube_2", group = "body", label = "Tipping cylinder, tube 3", joints = ["J_tube_3"] }
 C_tipping_cylinder_tube_4 = { parent = "C_tipping_cylinder_tube_3", group = "body", label = "Tipping cylinder, tube 4", joints = ["J_tube_4"] }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_lamp_head = { parent = "C_frame", group = "lamps", label = "Headlamps", pos = ["0","0","-lean.height"], lit = "#ffffff", lamp = "head", from = [10,5] }
+C_lamp_brake = { parent = "C_frame", group = "lamps", label = "Brake lamps", pos = ["0","0","-lean.height"], lit = "#ff2010", lamp = "brake", from = [170,5] }
+C_lamp_reverse = { parent = "C_frame", group = "lamps", label = "Reversing lamps", pos = ["0","0","-lean.height"], lit = "#ffffff", lamp = "reverse", from = [170,5] }
+C_lamp_indicator_left = { parent = "C_frame", group = "lamps", label = "Indicators, left", pos = ["0","0","-lean.height"], lit = "#ff9400", lamp = "left", from = [60,5] }
+C_lamp_indicator_right = { parent = "C_frame", group = "lamps", label = "Indicators, right", pos = ["0","0","-lean.height"], lit = "#ff9400", lamp = "right", from = [-60,5] }
 # ---- what stays on the ground: axles and wheels
 C_front_axle = { parent = "C_tipper_truck", group = "under", label = "Front axle", from = [20,-10] }
 C_driven_axles = { parent = "C_tipper_truck", group = "under", label = "Driven axles", from = [160,-10] }
@@ -72,11 +78,11 @@ C_wheel_last_left = { parent = "C_wheel", group = "chassis", label = "Last wheel
 C_wheel_last_right = { parent = "C_wheel", group = "chassis", label = "Last wheel, right", joints = ["J_last_axle_right","J_steer_last_right","J_wheel_last_right"] }
 
 [joints]
-# what a run moves: it steers, tips, leans, and lifts its last axle
-J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "steer.front[0]", upper = "steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
-J_steer_last_left = { type = "revolute", axis = [0,0,1], pos = ["0","0","0"], lower = "steer.last[0]", upper = "steer.last[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Left", "Right"] }
-J_tip = { type = "revolute", axis = [0,-1,0], pos = ["tip.hinge[0]","0","tip.hinge[1] - lean.height"], lower = "0", upper = "tip.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
-J_last_axle = { type = "prismatic", axis = [0,0,1], pos = ["axles.last","0","axles.height"], lower = "0", upper = "steer.lift", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Lifted"] }
+# what a run moves: it steers, tips, leans, and lifts its last axle. signal: a drive on the roads moves the joint by this word
+J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "steer.front[0]", upper = "steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"], signal = "steer" }
+J_steer_last_left = { type = "revolute", axis = [0,0,1], pos = ["0","0","0"], lower = "steer.last[0]", upper = "steer.last[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Left", "Right"], signal = "steer-last" }
+J_tip = { type = "revolute", axis = [0,-1,0], pos = ["tip.hinge[0]","0","tip.hinge[1] - lean.height"], lower = "0", upper = "tip.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"], signal = "tip" }
+J_last_axle = { type = "prismatic", axis = [0,0,1], pos = ["axles.last","0","axles.height"], lower = "0", upper = "steer.lift", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Lifted"], signal = "lift-axle" }
 J_lean = { type = "revolute", axis = [1,0,0], pos = ["0","0","lean.height"], lower = "-lean.most", upper = "lean.most", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["To the left", "To the right"] }
 J_wheel_left = { type = "revolute", axis = [0,1,0], pos = ["axles.driven","axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_wheel_right = { type = "revolute", axis = [0,1,0], pos = ["axles.driven","-axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
@@ -99,7 +105,7 @@ J_tube_3 = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0
 J_tube_4 = { type = "prismatic", axis = [0,0,1], pos = ["0","0","0"], lower = "0", upper = "cylinder.out[10]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_tip", points = [["cylinder.at[0]","cylinder.out[0]"],["cylinder.at[1]","cylinder.out[1]"],["cylinder.at[2]","cylinder.out[2]"],["cylinder.at[3]","cylinder.out[3]"],["cylinder.at[4]","cylinder.out[4]"],["cylinder.at[5]","cylinder.out[5]"],["cylinder.at[6]","cylinder.out[6]"],["cylinder.at[7]","cylinder.out[7]"],["cylinder.at[8]","cylinder.out[8]"],["cylinder.at[9]","cylinder.out[9]"],["cylinder.at[10]","cylinder.out[10]"]] } }
 
 [motion]
-J_lean = ["C_frame","C_engine","C_fuel_tank","C_cab","S_main_screen","D_eye_seated","D_camera_rear","C_tipper_body","C_tailgate","C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]
+J_lean = ["C_frame","C_engine","C_fuel_tank","C_cab","S_main_screen","D_eye_seated","D_camera_rear","C_lamp_head","C_lamp_brake","C_lamp_reverse","C_lamp_indicator_left","C_lamp_indicator_right","C_tipper_body","C_tailgate","C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]
 J_tip = ["C_tipper_body","C_tailgate"]
 J_tailgate = ["C_tailgate"]
 J_cylinder = ["C_tipping_cylinder","C_tipping_cylinder_tube_1","C_tipping_cylinder_tube_2","C_tipping_cylinder_tube_3","C_tipping_cylinder_tube_4"]
