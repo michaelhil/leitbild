@@ -2,6 +2,7 @@
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../../generator/math.ts";
+import { bends } from "../../../../generator/skin.ts";
 
 export type Six = readonly [number, number, number, number, number, number];
 /** A block: [from, to] ahead, [from, to] to the left, [from, to] up. */
@@ -18,3 +19,8 @@ export const six = (c: Ctx, key: string) => c.arr(key) as unknown as Six;
 export const sixes = (c: Ctx, key: string) => c.arr(key) as unknown as Six[];
 /** Everything as far back and down as its own origin stands ahead and up. */
 export const from = (k: Kit, [x, y, z]: Vec3, meshes: Mesh[]): Mesh[] => meshes.map((m) => k.translate(m, [-x, -y, -z]));
+export const blocks = (c: Ctx, key: string, bevel = 0) => sixes(c, key).map((b) => block(c.kit, b, bevel));
+/** Round bars, each a list: its radius alone, then the points it runs through; its corners are bent. */
+export const bars = (c: Ctx, key: string): Mesh[] => (c.arr(key) as unknown as [[number, number], ...Vec3[]][]).map(([[r, bend], ...points]) => c.kit.tubePath(points.length > 2 ? bends(points, bend, c.p("round.bend")) : points, r, { segments: c.p("round.bar") }));
+/** A piece of a ring as a drawing: round a point, between two radii, from one angle to another. */
+export const arc = ([x, z]: Vec2, r0: number, r1: number, from: number, to: number, steps: number): Vec2[] => [r0, r1].flatMap((r, side) => Array.from({ length: steps + 1 }, (_, i) => { const a = from + (to - from) * (side ? steps - i : i) / steps; return [x + r * Math.cos(a), z + r * Math.sin(a)] as Vec2; }));

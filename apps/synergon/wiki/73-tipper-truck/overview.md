@@ -1,24 +1,27 @@
 ---
-title: "Tipper truck: a plain truck that works"
-tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is a truck of plain shapes that is driven, tips its load, stands on hills and falls over. The make is fictional, the sizes are not. Not yet together with the loader, and not yet in the Norway world.
+title: "Tipper truck: a finished truck that works"
+tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. Not yet together with the loader, and not yet in the Norway world.
 status: draft
 updated: 2026-12-22
 order: 1
 tags: [tipper-truck, component, simulation, driving]
 ---
 
-# Tipper truck: a plain truck that works
+# Tipper truck: a finished truck that works
 
 ## TL;DR
 
 - **What:** a four-axle road truck with a steel body that tips over its tail: 15.1 t empty, 16.8 t of gravel, 32 t on the road. Make and model, Grovberg ROY-320, are fictional.
-- **Where it stands:** the first of four steps. It drives, reverses, tips, spills and falls over on a page of its own. Its shapes are plain on purpose.
-- **Not yet:** the finished look, work together with the [wheel loader](../77-wheel-loader/overview.md), and the drive through Norway.
-- **Light:** 14,546 triangles in 36 draws, 0.30 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
+- **Where it stands:** two of four steps. It drives, reverses, tips, spills and falls over on a page of its own, and it has its finished look.
+- **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md), and the drive through Norway.
+- **Light:** 50,812 triangles in 44 draws, 1.11 MB; the version for a distance 15,116 in 34, 0.39 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
-![The truck tips: the body is up at 28 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
+![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
 *Tipping where it stands. The heap grows until it holds the rest back; then the truck has to creep forward.*
+
+![The finished truck from the front left: yellow cab with a dark grille and the make's badge, dark steel body with yellow sides](../img/tipper-truck/look.jpg)
+*The finished look. The cab's outline, the axles and the wheels follow the data sheets; the rest is the make's own.*
 
 ## Driving it
 
@@ -52,6 +55,16 @@ All seventeen hold, but these are to be known:
 
 The stone is counted: whatever somebody does with the levers, not a unit appears or is lost. What the loader's bucket really pours was poured into the truck too: of 17.4 t, 15.2 t lie in the body and 2.2 t run over its sides, as on the loader's own lorry.
 
+## Its look
+
+- **The same make as the loader:** yellow, dark steel, orange rails and steps, and the badge, which is the loader's own drawing (`assets/wheel-loader/src/lib/badge.ts`). It bears no real maker's mark or name.
+- **The cab is one curved skin** (`src/lib/cab-skin.ts`). Doors, windows, grille and lamps are pieces cut from it, so that their gaps meet.
+- **The version for a distance** comes from the same numbers (`[light]` in `spec/rig.toml`, `params/light.toml`). It leaves out the engine, the axles, the cab's inside, the nuts and the tread, and its windows are dark. Every joint is there, so it steers and tips as the full one. The Norway page changes from one to the other at 40 m, for any vehicle that has both; the truck itself does not drive there yet.
+- **Moving parts were swept for touching,** each movement alone over its whole way: steering, tipping, the last axle. Three clashes were found and mended. One was in the plain truck already: high up, the cylinder went through the foot of the body's front wall; its two pins now stand 17 cm further forward. How the truck drives does not depend on them.
+
+![The dashboard with steering wheel, dials and screen, seen by the driver](../img/tipper-truck/seat.jpg)
+*From the driver's seat.*
+
 ## How it is built
 
 | | Where |
@@ -65,4 +78,4 @@ The stone uses the loader's own grid, so that both can later work on the same gr
 
 ## What is next
 
-Each needs the owner's yes: the finished look, still light; loader and truck in one quarry; the light truck on the roads of Norway.
+Each needs the owner's yes: loader and truck in one quarry; the truck on the roads of Norway.

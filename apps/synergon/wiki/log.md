@@ -4395,3 +4395,11 @@ threads on one core for minutes, and everything took 40 % longer.
 - **The Grovberg ROY-320**, a four-axle tipper of 32 t, of plain shapes: it drives full and empty, reverses, tips, spills, holds on a slope of 10 % and falls over when it is driven badly.
   Ten open and seven held-back checks hold, two of them narrowly: [Tipper truck](73-tipper-truck/overview.md). On a branch, not released.
 - **Found, not repaired:** gravel that runs over the sides of the wheel loader's lorry is not counted as spilt: with two buckets 2.2 t lie beside it, and the page says none.
+
+## 2026-12-22 · The tipper truck gets its finished look
+
+- **The ROY-320 looks like the loader's sister:** yellow cab with glass, lamps, mirrors and a place to work in, dark steel body, the make's badge. 50,812 triangles in 44 draws, 1.11 MB.
+- **A lighter version for a distance** from the same numbers: 15,116 triangles, 0.39 MB: [Tipper truck](73-tipper-truck/overview.md#its-look).
+- **Lighter versions are now served and used,** for every component that has one: the release carries `light.glb`, and the Norway page shows it from 40 m on. So far the emergency ambulance and the truck have one; a page draws one vehicle at a time still.
+- **Every movement was swept for touching parts;** three clashes mended, one of them (the cylinder through the body's front wall) in the plain truck already.
+- **On every component's page** the stated facts now come first and what only the drawing says (what a camera sees) last: make, model and weight stood behind the cameras, on the wheel loader's page too.

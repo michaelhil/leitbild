@@ -1,0 +1,27 @@
+# The light version for a truck seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[wheel]
+corners = 16
+close = 0
+
+[axles]
+corners = 8        # the air bottles and the tank's cap too
+
+[frame]
+guard_steps = 5
+
+[skin]
+steps = [2, 3]
+
+[cab]
+close = 0
+corners = 6
+arch_steps = 5
+
+[round]
+bar = 4
+bend = 1
+
+[cylinder]
+corners = 8

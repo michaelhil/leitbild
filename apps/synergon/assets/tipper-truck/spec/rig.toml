@@ -6,25 +6,35 @@
 # One lever tips: the tailgate and the cylinder's tubes follow the body. The first driven wheel of a side leads the others of that side.
 # D_eye_seated is not a head that follows a tool: the body is behind the driver.
 #
-# This is the block-out: plain bodies on final axles, pins and outlines. Nothing here bears a mark or a name.
+# The make's badge is the only mark on it.
 
 asset = "tipper-truck"
 title = "Tipper truck"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle between the two driven axles; X points forward, Y to the driver's left."
-groups = ["chassis", "cab", "body"]
+groups = ["chassis", "under", "cab", "body"]
 stage = { min = [-4.8, -1.8, -0.1], max = [5.9, 1.8, 7.0] }
 budget = { equal_once = true, primitives = 45 }   # the plan's limit; the usual one is 80
+
+# The light version, for a truck seen from a distance: the same frames and joints, no engine and axles, fewer materials (params/light.toml).
+[light]
+groups = ["chassis", "cab", "body"]
+materials = { glass_clear = "glass_dark", cab_light = "cab_dark", tyre_black = "cab_dark", frame_dark = "cab_dark", rail_orange = "cab_yellow", lamp_amber = "cab_yellow", lamp_clear = "rim_grey", edge_steel = "body_steel" }
+triangles = 16000
 
 [materials]
 cab_yellow  = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # the make's yellow
 cab_dark    = { color = "#404346", metallic = 0.0, roughness = 0.65 }   # grille, mirrors, dashboard, seats
+cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }   # the cab inside, as in the wheel loader
+rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # rails and steps, as on the wheel loader
 body_steel  = { color = "#5a5d5f", metallic = 0.3, roughness = 0.55 }   # body and tailgate, scraped by stone
+edge_steel  = { color = "#8d9092", metallic = 0.6, roughness = 0.50 }   # the body inside, scraped bare, and what is not painted; as in the wheel loader's bucket
 frame_dark  = { color = "#3b3d40", metallic = 0.1, roughness = 0.60 }   # frame, axles, engine, mudguards
 tyre_black  = { color = "#35373a", metallic = 0.0, roughness = 0.90 }
-rim_grey    = { color = "#a9adb0", metallic = 0.4, roughness = 0.45 }   # rims, fuel tank
+rim_grey    = { color = "#a9adb0", metallic = 0.4, roughness = 0.45 }   # rims, fuel tank, mirrors, the badge
 rod_bright  = { color = "#c9cdd0", metallic = 0.9, roughness = 0.20 }   # the cylinder's tubes
 glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.18 }   # seen through
 screen_dark = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
+glass_dark  = { color = "#3c474c", metallic = 0.0, roughness = 0.20 }   # the windows of the light version, not seen through
 lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
 lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
 lamp_amber  = { color = "#c97a12", metallic = 0.0, roughness = 0.25, emissive = "#ff9d1e" }
@@ -34,7 +44,7 @@ C_tipper_truck = { label = "Tipper truck", assembly = true }
 D_floor = { parent = "C_tipper_truck", label = "Ground under the middle between the driven axles" }
 # ---- what leans on the springs: frame, cab, body
 C_frame = { parent = "C_tipper_truck", group = "chassis", label = "Frame", joints = ["J_lean"] }
-C_engine = { parent = "C_frame", group = "chassis", label = "Engine and gearbox", pos = ["0","0","-lean.height"], from = [30,-20] }
+C_engine = { parent = "C_frame", group = "under", label = "Engine and gearbox", pos = ["0","0","-lean.height"], from = [30,-20] }
 C_fuel_tank = { parent = "C_frame", group = "chassis", label = "Fuel tank", pos = ["0","0","-lean.height"], from = [60,5] }
 C_cab = { parent = "C_frame", group = "cab", label = "Cab", pos = ["0","0","-lean.height"], from = [30,12] }
 S_main_screen = { parent = "C_cab", group = "cab", label = "Picture of the screen", pos = ["screen.main[0]","screen.main[1]","screen.main[2]"], rpy = ["0","0","-screen.turn"] }
@@ -48,9 +58,9 @@ C_tipping_cylinder_tube_2 = { parent = "C_tipping_cylinder_tube_1", group = "bod
 C_tipping_cylinder_tube_3 = { parent = "C_tipping_cylinder_tube_2", group = "body", label = "Tipping cylinder, tube 3", joints = ["J_tube_3"] }
 C_tipping_cylinder_tube_4 = { parent = "C_tipping_cylinder_tube_3", group = "body", label = "Tipping cylinder, tube 4", joints = ["J_tube_4"] }
 # ---- what stays on the ground: axles and wheels
-C_front_axle = { parent = "C_tipper_truck", group = "chassis", label = "Front axle", from = [20,-10] }
-C_driven_axles = { parent = "C_tipper_truck", group = "chassis", label = "Driven axles", from = [160,-10] }
-C_last_axle = { parent = "C_tipper_truck", group = "chassis", label = "Last axle", joints = ["J_last_axle"], from = [170,-5] }
+C_front_axle = { parent = "C_tipper_truck", group = "under", label = "Front axle", from = [20,-10] }
+C_driven_axles = { parent = "C_tipper_truck", group = "under", label = "Driven axles", from = [160,-10] }
+C_last_axle = { parent = "C_tipper_truck", group = "under", label = "Last axle", joints = ["J_last_axle"], from = [170,-5] }
 C_wheel = { parent = "C_tipper_truck", group = "chassis", label = "Wheels", assembly = true }
 C_wheel_front_left = { parent = "C_wheel", group = "chassis", label = "Front wheel, left", joints = ["J_steer_front_left","J_wheel_front_left"] }
 C_wheel_front_right = { parent = "C_wheel", group = "chassis", label = "Front wheel, right", joints = ["J_steer_front_right","J_wheel_front_right"] }

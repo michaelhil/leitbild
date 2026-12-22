@@ -23,7 +23,7 @@ evidence = "Own judgement. No maker publishes the weight of a single part; ours 
 function = { value = "Carries gravel and crushed rock from a quarry or a pit to a building site, a road or a plant, on public roads, and tips it over its tail.", label = "What it does" }
 make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
 model = { value = "ROY-320", label = "Model", class = "decided", evidence = "ROY stands for Road Or Yard: it works on both. 320 is the weight it may have on the road, 32.0 t. A fictional make and model that stands in for the real ones." }
-drawn = { value = "Plain shapes on the final axles, pins and outlines. The finished look comes later.", label = "What is drawn", class = "decided", evidence = "First step of two (the owner, 2026-12-22)." }
+drawn = { value = "Outline, axles, pins and wheels by the sources; the look of the cab, the body and all that is on them is the make's own. Pipes, cables and the inside of the engine are not drawn.", label = "What is drawn", class = "decided", evidence = "The finished look (the owner, 2026-12-22)." }
 # what people look up first
 mass = { value = "15100 kg", range = 300, label = "Weight, empty, without driver", class = "document", evidence = "[3] A registered truck of this kind with a body of this kind: 15,140 kg. The bare chassis weighs 9,545 kg, give or take 3 %, without fuel [1]." }
 gross-limit = { value = "32000 kg", label = "Highest weight on the road", class = "document", evidence = "[4] Norwegian rule for a truck with four axles. The truck itself is built for more: 35 t [1] to 44 t [3], off the road." }
@@ -90,7 +90,7 @@ label = "Body"
 function = { value = "An open box of wear steel, hinged behind the last axle. Raised, its load runs out over the tail. Never drive on with it up: it catches wires and bridges, and the truck stands badly." }
 material = "Wear steel"
 mass = { value = "3900 kg", range = 500, evidence = "With its frame, ladders and the guard over the cab." }
-density = { value = "2200 kg/m3", class = "computed", evidence = "3,900 kg over the 1.76 m³ its plain shapes hold: its plates are drawn thicker than they are." }
+density = { value = "1820 kg/m3", class = "computed", evidence = "3,900 kg over the 2.14 m³ its drawn shapes hold: its plates are drawn thicker than they are." }
 removable = false
 daily-check = "Lies on the frame before the truck drives on. No cracks at the hinge."
 
@@ -101,7 +101,7 @@ label = "Tailgate"
 function = { value = "Closes the tail while driving. It lets go and folds down by itself as the body rises, and the stone runs over it." }
 material = "Wear steel"
 mass = { value = "250 kg", range = 60 }
-density = { value = "5300 kg/m3", class = "computed", evidence = "250 kg over the 47 l its plain shape holds: a plate with ribs, drawn solid." }
+density = { value = "4400 kg/m3", class = "computed", evidence = "250 kg over the 57 l its drawn shape holds: a plate with ribs, drawn solid." }
 removable = false
 daily-check = "Shut and locked before driving."
 
@@ -112,7 +112,7 @@ label = "Tipping cylinder"
 function = { value = "Five tubes that slide out of each other, behind the cab. Oil pushes the body up; it comes down by its own weight. A side slope bends it: tip on level, firm ground only." }
 material = "Steel"
 mass = { value = "300 kg", range = 80 }
-density = { value = "2000 kg/m3", evidence = "Tubes with oil and air in them; drawn solid." }
+density = { value = "2590 kg/m3", evidence = "300 kg over the 116 l of its drawn tubes: with oil and air in them, drawn solid and one in the other." }
 removable = false
 daily-check = "Dry. Nobody under a raised body that is not propped."
 
@@ -124,7 +124,7 @@ label = "Frame"
 function = { value = "Two long steel beams that carry cab, engine and body. On its springs it leans to the side of the load: with the body up that lean is the only warning before it falls." }
 material = "Steel"
 mass = { value = "1700 kg", range = 400, evidence = "With the body's own subframe, brackets and air tanks." }
-density = { value = "1500 kg/m3", class = "computed", evidence = "1,700 kg over the 1.13 m³ its plain shapes hold: open beams, drawn solid." }
+density = { value = "1270 kg/m3", class = "computed", evidence = "1,700 kg over the 1.34 m³ its drawn shapes hold: open beams and hollow boxes, drawn solid." }
 removable = false
 
 [types.engine]
@@ -134,7 +134,7 @@ label = "Engine and gearbox"
 function = { value = "Diesel with six cylinders in a row, under the cab, and a gearbox that changes by itself. Going downhill it brakes the truck: stronger the faster it turns, and hardly at walking pace." }
 material = "Cast iron"
 mass = { value = "1900 kg", range = 250, evidence = "With cooler and exhaust cleaning." }
-density = { value = "4100 kg/m3", class = "computed", evidence = "1,900 kg over the 0.46 m³ its plain shapes hold. Cooler and exhaust cleaning are weighed with it and not drawn." }
+density = { value = "2770 kg/m3", class = "computed", evidence = "1,900 kg over the 0.69 m³ its drawn shapes hold. Exhaust cleaning is weighed with it and not drawn." }
 removable = false
 daily-check = "Oil, water, belts, leaks."
 
@@ -145,7 +145,7 @@ label = "Fuel tank"
 function = { value = "Diesel for a day's trips." }
 material = "Aluminium"
 mass = { value = "150 kg", range = 40, evidence = "Empty, with straps and steps." }
-density = { value = "310 kg/m3", class = "computed", evidence = "150 kg over the 0.48 m³ its plain shape holds: hollow, drawn solid." }
+density = { value = "300 kg/m3", class = "computed", evidence = "150 kg over the 0.50 m³ its drawn shape holds: hollow, drawn solid." }
 removable = false
 
 [types.cab]
@@ -155,7 +155,7 @@ label = "Cab"
 function = { value = "Day cab for two. The driver sits on the left and tips from the seat. Belt on: who jumps from a falling truck is crushed by it." }
 material = "Steel, glass"
 mass = { value = "1250 kg", range = 250, evidence = "With seats and what the driver works." }
-density = { value = "215 kg/m3", class = "computed", evidence = "1,250 kg over the 5.8 m³ its plain shapes hold, most of it air." }
+density = { value = "550 kg/m3", class = "computed", evidence = "1,250 kg over the 2.27 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
 removable = false
 daily-check = "Windows and mirrors clean, horn and reversing sound work."
 
@@ -195,7 +195,7 @@ function = { value = "Single wheels in front and on the last axle, twin wheels o
 material = "Rubber and steel"
 count = "12 count"
 mass = { value = "110 kg", range = 10, evidence = "Tyre 65, rim 45." }
-density = { value = "500 kg/m3", class = "computed", evidence = "110 kg over the 220 l that tyre, air and rim fill together." }
+density = { value = "550 kg/m3", class = "computed", evidence = "110 kg over the 200 l that tyre, air and rim fill together." }
 removable = false
 daily-check = "Pressure, cuts, stones between the twin wheels, nuts tight."
 
