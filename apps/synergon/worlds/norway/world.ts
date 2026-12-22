@@ -60,6 +60,7 @@ export class World {
     const fog = scene.fog; scene.fog = null; r.setRenderTarget(this.sun.shadow.map as THREE.WebGLRenderTarget); const shadow = r.compileAsync(depth, camera, scene); r.setRenderTarget(null); scene.fog = fog;
     void Promise.all([r.compileAsync(root, camera, scene), shadow]).then(() => { for (const p of r.info.programs ?? []) p.getUniforms(); for (const o of warm) scene.remove(o); });
   }
+  /** m: the nearest thing drawn while the eye is more than 20 m up. */ nearest = 3;
   /** The textures stand: nothing may be drawn before. */ painted = false;
   private heard?: () => void;
   /** Until a builder says something, or `ms` have gone by. */
@@ -73,7 +74,7 @@ export class World {
   ground(x: number, z: number, otherwise = 0) { return this.country.height(x, z) ?? otherwise; }
   /** Eye and aim, in the scene; the shadow's square follows, in whole dots of its own map so that edges do not crawl. */
   look(eye: C3, aim: C3, fov: number, roll = 0) {
-    const { camera, sun } = this, high = eye[1] - this.ground(eye[0], eye[2]), reach = high > 20 ? 190 + 2 * Math.max(0, Math.min(80, high - 60)) : 80; camera.fov = fov; camera.near = high > 20 ? 3 : .2; camera.far = settings.far; camera.updateProjectionMatrix(); this.dot.value = 2 * Math.tan(fov * Math.PI / 360) / innerHeight; camera.position.set(...eye); camera.lookAt(...aim); if (roll) camera.rotateZ(-roll); camera.updateMatrixWorld();
+    const { camera, sun } = this, high = eye[1] - this.ground(eye[0], eye[2]), reach = high > 20 ? 190 + 2 * Math.max(0, Math.min(80, high - 60)) : 80; camera.fov = fov; camera.near = high > 20 ? this.nearest : .2; camera.far = settings.far; camera.updateProjectionMatrix(); this.dot.value = 2 * Math.tan(fov * Math.PI / 360) / innerHeight; camera.position.set(...eye); camera.lookAt(...aim); if (roll) camera.rotateZ(-roll); camera.updateMatrixWorld();
     const ahead = new THREE.Vector3(aim[0] - eye[0], 0, aim[2] - eye[2]).normalize(), c = new THREE.Vector3(eye[0], 0, eye[2]).addScaledVector(ahead, high > 20 ? Math.min(reach * .79, high * 2.1) : reach * .62); c.y = this.ground(c.x, c.z, eye[1] - high); const s = sun.shadow.camera; if (s.right !== reach) { Object.assign(s, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 700 }); s.updateProjectionMatrix(); }
     const r = new THREE.Vector3(0, 1, 0).cross(this.light).normalize(), up = this.light.clone().cross(r), q = 2 * reach / this.shadows, a = Math.round(c.dot(r) / q) * q, b = Math.round(c.dot(up) / q) * q, d = c.dot(this.light); c.set(0, 0, 0).addScaledVector(r, a).addScaledVector(up, b).addScaledVector(this.light, d); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(this.light, 350); this.sky.position.set(eye[0], 0, eye[2]);
     const t = this.pieces.clock ?? performance.now(), was = this.saw; if (!was || t - was.t > 250) { if (was && t - was.t < 1000 && camera.position.distanceTo(was.at) < 120) this.speed.copy(camera.position).sub(was.at).multiplyScalar(1000 / (t - was.t)); else this.speed.set(0, 0, 0); this.saw = { at: camera.position.clone(), t }; }
