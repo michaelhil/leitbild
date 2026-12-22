@@ -134,7 +134,8 @@ export async function loadRoomLibrary(buildDir: string) {
   for (const edition of toBuild) {
     const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
     await buildEdition(edition, dir);
-    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))], ...peopleFiles(asset, roles)]);
+    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))],
+      ...(existsSync(join(dir, asset + ".light.glb")) ? [["light.glb", readFileSync(join(dir, asset + ".light.glb"))] as const] : []), ...peopleFiles(asset, roles)]);
     const { digest } = releaseInventory(payload), id = name + "#" + digest;
     frozen.push(editionRelease({ asset, version, lifted: join(dir, "lifted"), build: digest }));
     made.push({ asset, release: id, lifted: join(dir, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });
