@@ -20,7 +20,7 @@ const HOUSE = one("house", "house", 6, 20, [16, 9, 6.5]), HYDRANTS = [{ x: -19, 
 const things: readonly Thing[] = [...paint, HOUSE, ...HYDRANTS.map(({ x, y }, i) => one(`hydrant-${i + 1}`, "hydrant", x, y, [.3, .3, .9]))];
 /** Something that can be touched, as a box. */
 const solid = (t: Thing): Box => { const { size: [l, w, h] } = t.boxes[0]!; return { x: t.at.x, y: t.at.y, yaw: t.at.yaw, a: l / 2, b: w / 2, lo: 0, hi: h }; };
-const CELL = 4, LONG = 130, WIDE = 50, ground: Field = { long: LONG, wide: WIDE, cell: CELL, step: .01, changed: 0, heights: new Int32Array(LONG * WIDE) };
+const CELL = 4, LONG = 130, WIDE = 80, ground: Field = { long: LONG, wide: WIDE, cell: CELL, step: .01, changed: 0, heights: new Int32Array(LONG * WIDE) };
 
 /** What a vehicle can run into there; where water is to be had; where runs begin: on the south straight, and in the yard before the house. */
 export const SOLIDS: readonly Box[] = things.filter((t) => !paint.includes(t)).map(solid);

@@ -200,10 +200,10 @@ export const simulation: Simulation = {
   settings: [
     choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
-    choice("blue", "Blue lights", ["off", "Off", ["KeyB", "button12"]], ["on", "On", ["KeyB", "button12"]], ["siren", "With siren", ["KeyB", "button12"]]),
-    choice("pump", "Pump", ["off", "Off", ["Digit1", "button13"]], ["on", "Runs", ["Digit1", "button13"]], ["one", "One nozzle", ["Digit1", "button13"]], ["two", "Two nozzles", ["Digit1", "button13"]]),
-    choice("crew", "Crew", ["aboard", "On board", ["Digit2", "button14"]], ["out", "At work", ["Digit2", "button14"]]),
-    choice("supply", "Water from", ["tank", "The tank", ["Digit3", "button15"]], ["hydrant", "A hydrant", ["Digit3", "button15"]]),
+    choice("blue", "Blue lights", ["off", "Off", ["KeyB", "Digit1", "button12"]], ["on", "On", ["KeyB", "Digit1", "button12"]], ["siren", "With siren", ["KeyB", "Digit1", "button12"]]),
+    choice("pump", "Pump", ["off", "Off", ["Digit2", "button13"]], ["on", "Runs", ["Digit2", "button13"]], ["one", "One nozzle", ["Digit2", "button13"]], ["two", "Two nozzles", ["Digit2", "button13"]]),
+    choice("crew", "Crew", ["aboard", "On board", ["Digit3", "button14"]], ["out", "At work", ["Digit3", "button14"]]),
+    choice("supply", "Water from", ["tank", "The tank", ["Digit4", "button15"]], ["hydrant", "A hydrant", ["Digit4", "button15"]]),
   ],
   readings: [
     sees("speed", "Speed", "km/h", 0, 110, 0, { simple: true }), sees("stops", "Stops in, at best", "m", 0, 100, 0, { short: "Stops in" }), sees("water", "Water in the tank", "l", 0, 3000, 0, { short: "Water", part: "water-tank", simple: true }), sees("minutes", "Water lasts, nozzles open", "min", 0, 30, 1, { short: "Lasts", end: 30, part: "water-tank", simple: true }),

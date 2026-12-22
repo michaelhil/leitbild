@@ -26,5 +26,8 @@ bend = 1
 arch_steps = 5
 slats = 1
 
+[words]
+draw = 0
+
 [ladder]
-rungs = [15, 0.016]
+rungs = [8, 0.016]

@@ -8,11 +8,11 @@
 asset = "emergency-fire-engine"
 title = "Fire engine"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left."
-groups = ["chassis", "under", "cab", "body", "gear", "lamps"]
+groups = ["chassis", "under", "cab", "inside", "body", "gear", "lamps"]
 stage = { min = [-4.2, -1.8, -0.1], max = [6.2, 1.8, 3.3] }
 budget = { equal_once = true, primitives = 45 }   # the plan's limit
 
-# The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: without engine, axles, tank, pump and reel, which nobody sees from there.
+# The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: without words, engine, axles, tank, pump, reel and what is in the cab, which nobody sees from there.
 [light]
 groups = ["chassis", "cab", "body", "lamps"]
 materials = { glass_clear = "glass_dark", tyre_black = "trim_dark", frame_dark = "trim_dark", rim_grey = "body_steel" }
@@ -43,8 +43,8 @@ D_floor = { parent = "C_emergency_fire_engine", label = "Ground under the middle
 C_frame = { parent = "C_emergency_fire_engine", group = "chassis", label = "Frame", joints = ["J_lean"] }
 C_engine = { parent = "C_frame", group = "under", label = "Engine and gearbox", pos = ["0","0","-lean.height"], from = [30,-20] }
 C_cab = { parent = "C_frame", group = "cab", label = "Cab", pos = ["0","0","-lean.height"], from = [30,12] }
-C_steering_wheel = { parent = "C_cab", group = "cab", label = "Steering wheel", joints = ["J_steering_wheel"], from = [-150,40] }
-S_main_screen = { parent = "C_cab", group = "cab", label = "Picture of the screen", pos = ["screen.main[0]","screen.main[1]","screen.main[2]"], rpy = ["0","0","-screen.turn"] }
+C_steering_wheel = { parent = "C_cab", group = "inside", label = "Steering wheel", joints = ["J_steering_wheel"], from = [-150,40] }
+S_main_screen = { parent = "C_cab", group = "inside", label = "Picture of the screen", pos = ["screen.main[0]","screen.main[1]","screen.main[2]"], rpy = ["0","0","-screen.turn"] }
 D_eye_seated = { parent = "C_cab", label = "Eye of the driver, seated; x the way they look, z up", pos = ["eye.place[0]","eye.place[1]","eye.place[2]"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
 D_camera_rear = { parent = "C_frame", label = "What the rear camera looks from; x the way it looks, z up", pos = ["rear_camera.at[0]","rear_camera.at[1]","rear_camera.at[2] - lean.height"], rpy = ["0","rear_camera.down","pi"], view = { label = "Rear", high = "rear_camera.high", mirror = true, look = true } }
 C_body = { parent = "C_frame", group = "body", label = "Body", pos = ["0","0","-lean.height"], from = [120,15] }

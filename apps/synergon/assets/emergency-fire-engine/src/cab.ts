@@ -4,8 +4,8 @@ import type { Vec2, Vec3 } from "../../../shared/math.ts";
 import type { Corner } from "../../../generator/skin.ts";
 import { badge, faced } from "../../wheel-loader/src/lib/badge.ts";
 import { frame, panels, plate, roof, skin } from "./lib/cab-skin.ts";
-import { inside, steering } from "./lib/cab-inside.ts";
-import { arc, bars, blocks, pair, six, wide } from "./lib/plain.ts";
+import { inside } from "./lib/cab-inside.ts";
+import { arc, bars, blocks, pair, wide } from "./lib/plain.ts";
 
 export const components: GroupModule["components"] = {
   C_cab(c: Ctx) {
@@ -23,6 +23,4 @@ export const components: GroupModule["components"] = {
       k.part("rim_grey", ...pair(k, ...blocks(c, "cab.mirror_glass"), ...bars(c, "cab.rails"), ...blocks(c, "cab.treads", e / 2)), ...[...b.rim, ...b.stones].map(on), ...room.bright),
     ];
   },
-  C_steering_wheel: (c) => c.kit.part("trim_dark", ...steering(c)),
-  S_main_screen(c) { const [, , , high, broad] = six(c, "screen.main"), rim = c.p("screen.frame"); return c.kit.part("screen_dark", c.kit.translate(c.kit.sheet(broad - 2 * rim, high - 2 * rim), [-c.p("screen.lift"), 0, 0])); },
 };

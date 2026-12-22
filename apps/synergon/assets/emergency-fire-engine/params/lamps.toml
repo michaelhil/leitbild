@@ -1,10 +1,10 @@
 # Every lamp that lights by itself. Pieces of the cab's skin as in cab.toml, blocks as in chassis.toml.
 
 [lamps]
-head = { value = [[[-0.018, -0.004, 1], [0.8, 0.68, 0.88], [1, 0.68, 0.88], [1.66, 0.68, 0.88]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: headlamps round the corner." }
+head = { value = [[[-0.018, -0.004, 1], [0.82, 0.71, 0.85], [1, 0.71, 0.85], [1.62, 0.71, 0.85]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: headlamps round the corner." }
 head_rounds = { value = [[0.9, 0.78, 0.062], [1.12, 0.78, 0.062], [1.45, 0.78, 0.045]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dipped and main beam, the lamp for the bend [place, height, radius]." }
 head_out = { value = [-0.004, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to outward." }
-turn_front = { value = [[[-0.018, -0.002, 1], [1.7, 0.68, 0.88], [1.84, 0.68, 0.88]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicator beside the headlamp." }
+turn_front = { value = [[[-0.018, -0.004, 1], [1.68, 0.71, 0.85], [1.82, 0.71, 0.85]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicator beside the headlamp." }
 turn_rear = { value = [[-2.2, -2.182, 1.04, 1.2, 0.86, 0.96]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
 tail = { value = [[-2.2, -2.182, 1.04, 1.2, 0.74, 0.84], [-2.2, -2.182, 1.1, 1.24, 2.72, 2.755]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: tail lamps, and the small red ones on top." }
 brake = { value = [[-2.2, -2.182, 1.04, 1.2, 0.98, 1.08]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }

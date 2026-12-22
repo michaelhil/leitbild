@@ -43,7 +43,7 @@ arms = { value = [-2.2, -1.12, 0.5, 0.58, 0.5, 0.59], unit = "m", range = 0.05, 
 arm_ends = { value = [-1.15, -1.05, 0.47, 0.58, 0.5, 0.92], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it hangs on the rail." }
 bumper = { value = [[-2.32, -2.2, -1.2, 1.2, 0.48, 0.64]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The vehicle ends here: 8.3 m behind its foremost point, by the component's facts." }
 tank = { value = [2.68, 3.6, 0.56, 1.14, 0.46, 0.92], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: fuel on the left; on the right a box of the same size for the batteries." }
-guards = { value = [0.6, 0.614, 0.7, 1.22], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguards over the rear wheels [inner and outer radius, from and to on the left]." }
+guards = { value = [0.572, 0.586, 0.7, 1.22], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguards over the rear wheels [inner and outer radius, from and to on the left]." }
 guard_turn = { value = [8, 172], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where each goes round its wheel." }
 guard_steps = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces along a mudguard." }
 edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the larger pieces." }
