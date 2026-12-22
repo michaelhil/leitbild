@@ -16,7 +16,7 @@ test("a source's day is its edition as the record words it, else the day it was 
   expect(dayOf({ fetched: "2026-12-17T22:21:12.916Z" })).toBe("2026-12-17"); expect(() => dayOf({ edition: "winter 2026" })).toThrow("not a day"); expect(() => dayOf({})).toThrow("neither");
 });
 test("the folder is refused in the Norway work folder, also by a way round, and taken beside it", () => {
-  const top = mkdtempSync(join(tmpdir(), "rebuild-")), work = join(top, "anywhere-norway"); mkdirSync(join(work, "bake"), { recursive: true }); symlinkSync(work, join(top, "link"));
+  const top = mkdtempSync(join(tmpdir(), "rebuild-")), work = join(top, "anywhere-norway"); mkdirSync(join(work, "bake"), { recursive: true }); symlinkSync(work, join(top, "link"), "junction");
   try { expect(() => folderOf(join(work, "trial"), work)).toThrow("never writes"); expect(() => folderOf(work, work)).toThrow("never writes"); expect(() => folderOf(join(top, "link", "bake", "new"), work)).toThrow("never writes");
     expect(folderOf(join(top, "drive-lab", "map-trial"), work)).toEndWith(join("drive-lab", "map-trial")); }
   finally { rmSync(top, { recursive: true, force: true }); }

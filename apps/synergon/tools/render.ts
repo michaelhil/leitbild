@@ -29,6 +29,11 @@ import { startServer, buildDir } from "./serve.ts";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** How a headless Chrome draws: with the graphics card by Metal on macOS and by Direct3D on Windows; on Linux (the CI runner, no
+ *  card) WebGL runs on SwiftShader, which Chrome only allows with --enable-unsafe-swiftshader. */
+export const GRAPHICS = process.platform === "darwin" || process.platform === "win32" ? [`--use-angle=${process.platform === "darwin" ? "metal" : "d3d11"}`, "--enable-gpu", "--ignore-gpu-blocklist"]
+  : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage"];
+
 export function findChrome(): string {
   if (process.env.SYNERGON_CHROME) return process.env.SYNERGON_CHROME;
   const cache = join(homedir(), "Library", "Caches", "ms-playwright");
@@ -40,7 +45,8 @@ export function findChrome(): string {
     for (const sub of readdirSync(join(cache, d))) { const p = join(cache, d, sub, "Google Chrome for Testing.app", "Contents", "MacOS", "Google Chrome for Testing"); if (existsSync(p)) return p; }
   }
   for (const p of ["/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"]) if (existsSync(p)) return p;   // Linux, e.g. the CI runner
-  throw new Error("no Chromium found (Playwright cache under ~/Library/Caches/ms-playwright, or /usr/bin/google-chrome); set SYNERGON_CHROME to a Chromium binary");
+  if (process.platform === "win32") for (const d of [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA]) { const p = join(d ?? "", "Google", "Chrome", "Application", "chrome.exe"); if (d && existsSync(p)) return p; }
+  throw new Error("no Chromium found (Playwright cache under ~/Library/Caches/ms-playwright, /usr/bin/google-chrome, or Google Chrome on Windows); set SYNERGON_CHROME to a Chromium binary");
 }
 
 /** How long a page may take to answer one command. A safety net for a page that hangs, not a speed limit: the longest stall
@@ -141,11 +147,9 @@ export class Browser {
    *  this machine only (tools/chrome.ts LOCAL_ONLY); `outside`: also other hosts, for a script that looks at a site elsewhere
    *  (the public site after a release). */
   static async launch(o: { outside?: boolean } = {}): Promise<Browser> {
-    // Graphics: Metal on macOS (the development machine); on Linux (the CI runner, no GPU) WebGL runs on
-    // SwiftShader, which Chrome only allows with --enable-unsafe-swiftshader. Extra flags: SYNERGON_CHROME_FLAGS.
-    const gfx = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage"];
+    // extra flags: SYNERGON_CHROME_FLAGS
     const extra = (process.env.SYNERGON_CHROME_FLAGS ?? "").split(/\s+/).filter(Boolean);
-    return new Browser(await launchChrome({ binary: findChrome(), outside: o.outside, flags: ["--headless=new", "--mute-audio", "--window-size=1600,1000", "--force-device-scale-factor=1", "--hide-scrollbars", ...gfx, "--disable-background-timer-throttling", "--disable-renderer-backgrounding", ...extra, "about:blank"] }));
+    return new Browser(await launchChrome({ binary: findChrome(), outside: o.outside, flags: ["--headless=new", "--mute-audio", "--window-size=1600,1000", "--force-device-scale-factor=1", "--hide-scrollbars", ...GRAPHICS, "--disable-background-timer-throttling", "--disable-renderer-backgrounding", ...extra, "about:blank"] }));
   }
   async page(url: string): Promise<Page> {
     const target: any = await (await fetch(`http://127.0.0.1:${this.port}/json/new?${encodeURIComponent(url)}`, { method: "PUT", signal: AbortSignal.timeout(ANSWER_MS) })).json();

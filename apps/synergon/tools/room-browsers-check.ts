@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveRoom } from "./room-serve.ts";
-import { findChrome } from "./render.ts";
+import { findChrome, GRAPHICS } from "./render.ts";
 
 const keepAt = process.argv.indexOf("--keep"), KEEP = keepAt >= 0 ? process.argv[keepAt + 1]! : "";
 if (KEEP) mkdirSync(KEEP, { recursive: true });
@@ -161,7 +161,6 @@ function compare(a: Shot, b: Shot) {
 const temp = mkdtempSync(join(tmpdir(), "synergon-room-browsers-"));
 const service = await serveRoom({ port: 0, dataDir: temp, example: "small" }), site = service.url.origin;
 const problems: string[] = [], notes: string[] = [];
-const gpu = process.platform === "darwin" ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 // Playwright holds its browsers on pipes too, so they end with this script; its own handlers for SIGTERM and SIGHUP close the
 // browsers but then leave the script waiting (still running 30 s after SIGTERM, release review 2026-12-02): leave after them
 for (const signal of ["SIGTERM", "SIGHUP"] as const) process.on(signal, () => setTimeout(() => process.exit(143), 3000));
@@ -170,7 +169,7 @@ try {
   // one session of the site's Examples scene, joined in every browser
   const { examples } = await (await fetch(site + "/api/health")).json() as { examples: string };
   const { view: scene } = await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1", origin: site }, body: "{}" })).json() as { view: string };
-  chrome = await chromium.launch({ headless: true, executablePath: findChrome(), args: [...gpu, ...CHROME_ARGS], ...SEALED });
+  chrome = await chromium.launch({ headless: true, executablePath: findChrome(), args: [...GRAPHICS, ...CHROME_ARGS], ...SEALED });
   for (const w of await sealed(chrome, site)) problems.push(`Chrome not sealed: ${w}`);
   const ref = await draw(chrome, "Chrome", site, scene, false), s3tc = await draw(chrome, "Chrome with Firefox's texture formats", site, scene, true);
   let others = [s3tc];

@@ -21,7 +21,7 @@ function clean() { for (const c of children) c.kill("SIGTERM"); version?.remove(
 for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => { clean(); process.exit(130); }); process.on("exit", clean);
 
 /** One run of the batch by the run.ts of `root`, its pictures and run.json in `dir`; the exit code. */
-const run = (root: string, dir: string) => new Promise<number>((done) => { const c = spawn("bun", [join(root, "worlds/norway/lab/run.ts"), /\.(json|ts|js|mjs)$/.test(batch) && existsSync(resolve(batch)) ? resolve(batch) : batch, "--out", dir, ...["--map", "--heights", "--size"].flatMap((o) => opt(o) ? [o, opt(o)!] : [])], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); children.push(c); c.on("close", (code) => done(code ?? 1)); });
+const run = (root: string, dir: string) => new Promise<number>((done) => { const c = spawn(process.execPath, [join(root, "worlds/norway/lab/run.ts"), /\.(json|ts|js|mjs)$/.test(batch) && existsSync(resolve(batch)) ? resolve(batch) : batch, "--out", dir, ...["--map", "--heights", "--size"].flatMap((o) => opt(o) ? [o, opt(o)!] : [])], { cwd: root, stdio: ["ignore", "ignore", "inherit"] }); children.push(c); c.on("close", (code) => done(code ?? 1)); });
 const report = (dir: string) => { try { return JSON.parse(readFileSync(join(dir, "run.json"), "utf8")); } catch { return undefined; } };
 try {
   version = checkOut(commit);

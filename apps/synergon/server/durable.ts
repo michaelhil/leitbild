@@ -1,10 +1,12 @@
 // Files that must still be whole after a power cut: their bytes are on the disk before the name that makes them count is.
-import { closeSync, fsyncSync, mkdirSync, openSync, writeFileSync } from "node:fs";
+import { closeSync, fsyncSync, mkdirSync, openSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-/** Waits until a file's bytes, or a folder's list of names, are on the disk. */
+/** Waits until a file's bytes, or a folder's list of names, are on the disk. Windows does this only for a file open for writing, and
+ *  for no folder: there a folder's names are left to the file system, which writes its own changes in order (NTFS). */
 export function sync(path: string) {
-  const fd = openSync(path, "r");
+  const windows = process.platform === "win32"; if (windows && statSync(path).isDirectory()) return;
+  const fd = openSync(path, windows ? "r+" : "r");
   try { fsyncSync(fd); } finally { closeSync(fd); }
 }
 /** Writes the files of a new folder (names relative to it) and returns when all of them are on the disk. Written first and
