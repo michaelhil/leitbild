@@ -169,9 +169,10 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) tick(); if (!Number.isFinite(s.x + s.v + s.z + s.lean + s.onRear + s.water)) throw new Error("the simulation lost its numbers"); },
     read() {
       const h = held(s.levers), bend = Math.tan(s.steer) / v.base, uses = s.gives - s.fills, stops = Math.min(grip * G, v.brake * p.full / weight()), fast = Math.abs(s.v);
-      return { speed: Math.abs(s.v) * KMH, stops: fast * v.builds / 2 + fast * fast / 2 / stops, water: s.water, minutes: uses > 0 ? Math.min(99, s.water / uses) : 99, gives: s.gives, fills: s.fills, gross: weight() / 1000, lean: Math.abs(s.roll + s.sways) * DEG, danger: s.danger, touches: s.touches, gear: WAY[s.set.direction!]!,
+      return { speed: Math.abs(s.v) * KMH, stops: fast * v.builds / 2 + fast * fast / 2 / stops, water: s.water, minutes: uses > 0 ? Math.min(99, s.water / uses) : 99, gives: s.gives, fills: s.fills, gross: weight() / 1000, lean: Math.abs(s.roll + s.sways) * DEG, danger: s.danger, touches: s.touches, gear: WAY[s.set.direction!]!, siren: is("blue", "siren") ? 1 : 0,
         steered: Math.atan(v.base * bend / (1 - bend * v.track / 2)) * DEG, leaned: clamp(s.sways * DEG, -12, 12), hatch: s.hatch * 90, "wheel-left": s.turned[0], "wheel-right": s.turned[1], steer: s.hands.steer, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, /* in four strokes each cylinder fires once in two turns */ beat: s.engine / 60 * v.cylinders / 2, effort: s.effort, slip: Math.abs(s.slip) };
     },
+    lamps() { const parked = is("parking-brake", "on"), stands = Math.abs(s.v) < .05; return [...(parked ? [] : ["head"]), ...(s.brakes > .05 && !(parked && stands) ? ["brake"] : []), ...(is("direction", "reverse") ? ["reverse"] : []), ...(is("blue", "off") ? [] : ["blue"])]; },
     place: (): Place => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: 0, roll: s.roll }), world: () => WORLD,
   };
 }
@@ -194,13 +195,13 @@ export const simulation: Simulation = {
     "This one cannot drive while it pumps; some others can.",
     "The hoses are not drawn, and nothing burns. How far a hose reaches and what pressure it needs are left out.",
     "The hydrant gives what Norwegian guidance asks for. A real one can give less.",
-    "Gears change by themselves and are only heard. The siren is a switch without a sound.",
+    "Gears change by themselves and are only heard.",
   ],
   needs, controls,
   settings: [
     choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
-    choice("blue", "Blue lights", ["off", "Off", ["KeyB", "Digit1", "button12"]], ["on", "On", ["KeyB", "Digit1", "button12"]], ["siren", "With siren", ["KeyB", "Digit1", "button12"]]),
+    { short: "Blue", ...choice("blue", "Blue lights", ["off", "Off", ["KeyB", "Digit1", "button12"]], ["on", "On", ["KeyB", "Digit1", "button12"]], ["siren", "With siren", ["KeyB", "Digit1", "button12"]]) },
     choice("pump", "Pump", ["off", "Off", ["Digit2", "button13"]], ["on", "Runs", ["Digit2", "button13"]], ["one", "One nozzle", ["Digit2", "button13"]], ["two", "Two nozzles", ["Digit2", "button13"]]),
     choice("crew", "Crew", ["aboard", "On board", ["Digit3", "button14"]], ["out", "At work", ["Digit3", "button14"]]),
     choice("supply", "Water from", ["tank", "The tank", ["Digit4", "button15"]], ["hydrant", "A hydrant", ["Digit4", "button15"]]),
@@ -209,11 +210,11 @@ export const simulation: Simulation = {
     sees("speed", "Speed", "km/h", 0, 110, 0, { simple: true }), sees("stops", "Stops in, at best", "m", 0, 100, 0, { short: "Stops in" }), sees("water", "Water in the tank", "l", 0, 3000, 0, { short: "Water", part: "water-tank", simple: true }), sees("minutes", "Water lasts, nozzles open", "min", 0, 30, 1, { short: "Lasts", end: 30, part: "water-tank", simple: true }),
     sees("gives", "To the hoses", "l/min", 0, 1200, 0, { short: "Gives", part: "pump" }), sees("fills", "From the hydrant", "l/min", 0, 1200, 0, { short: "Takes in", part: "pump" }),
     sees("gross", "Whole vehicle", "t", 10, 20, 1, { short: "Whole", marks: [{ need: "gross", label: "allowed on the road" }] }), sees("lean", "Lean to the side", "deg", 0, 15, 1, { short: "Lean", part: "frame" }), sees("danger", "Of what makes it fall over", "1", 0, 1, 2, { short: "Tipping" }),
-    moves("touches", "Touched something", "count", 0, 20), moves("gear", "Direction, below nought in reverse", "1", -1, 1), moves("steered", "Left front wheel", "deg", -38, 48, "J_steer_front_left"), moves("leaned", "Lean on the springs", "deg", -12, 12, "J_lean"), moves("hatch", "Rear hatch", "deg", 0, 90, "J_rear_hatch"), moves("wheel-left", "Left wheels", "turn", -.5, .5, "J_wheel_left"), moves("wheel-right", "Right wheels", "turn", -.5, .5, "J_wheel_right"),
+    moves("touches", "Touched something", "count", 0, 20), moves("gear", "Direction, below nought in reverse", "1", -1, 1), moves("siren", "Siren", "1", 0, 1), moves("steered", "Left front wheel", "deg", -38, 48, "J_steer_front_left"), moves("leaned", "Lean on the springs", "deg", -12, 12, "J_lean"), moves("hatch", "Rear hatch", "deg", 0, 90, "J_rear_hatch"), moves("wheel-left", "Left wheels", "turn", -.5, .5, "J_wheel_left"), moves("wheel-right", "Right wheels", "turn", -.5, .5, "J_wheel_right"),
     moves("beat", "Cylinders that fire in a second", "Hz", 0, 120), moves("effort", "How hard the engine works, of what it can", "1", 0, 1), moves("slip", "Tyres run on the ground", "m/s", 0, 5), ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],
   starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })), speeds: [1, 10],
-  sounds: { beat: "beat", effort: "effort", slips: "slip", knock: "touches", horn: "horn", back: "gear" },
+  sounds: { beat: "beat", effort: "effort", slips: "slip", knock: "touches", horn: "horn", siren: "siren", back: "gear" },
   dash: { on: "S_main_screen", reads: ["water", "minutes"], back: "gear" },
   begin: (values, start) => open(values, start).run,
 };
