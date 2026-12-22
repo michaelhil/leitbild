@@ -98,7 +98,9 @@ linked in; "after" is this working copy. Each run is `run.ts` of its own version
 batch that puts the eye with `lab.eye` makes both pictures from the same eye. Output in `--out`: `<n>-<name>-before.jpg`, `<n>-<name>-after.jpg` (name the
 pictures in the batch; one made by only one run is written alone) and `pairs.json` with both runs' results. A ref older than `lab.eye`, or older than this
 program's move into the folder it lies in now, is refused before anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
-server. A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
+server. Let the batch go straight to `lab.eye`, with no `go` near it before: the page keeps a square 1000 to 1100 m away if it was
+wanted a moment earlier, so that after a jump the horizon may hold another hill from one run to the next.
+A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
 Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/pair.ts …`).
 
 ## Start-up and frame rate: `time.ts`, `lab.timing`, `lab.frames`
