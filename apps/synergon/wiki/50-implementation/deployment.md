@@ -495,6 +495,13 @@ The page can be released from Windows with the same commands. What differs is in
 **One login per command.** Windows' ssh cannot share a login. Ten logins within seconds once locked the server's port (step 4 above), so on
 Windows the deploy starts its commands 8 seconds apart, about a minute more in all. That this is slow enough for the server is an assumption.
 
+**An older server.** The page is checked with the live release's own server. One built before 22 December 2026 does not start on Windows, which refuses to
+wait for a folder to be on the disk; the check passes over that one refusal (`tools/windows-flush.ts`), and what ships is not touched. The file can
+go once the live whole release has the repaired `server/durable.ts`.
+
+**Set up on 22 December 2026:** all four on the PC. The kept `dist/` has the digest of its receipt and the live `version.json`, and the server answered the new
+login with the live release.
+
 **Not proven yet:** a release from Windows to the real server, and a whole release from Windows. The tests that end a tool or a
 browser by a signal, and those that need a symbolic link, are left out on Windows; GitHub's Linux machine runs them. A check killed outright on Windows can leave a
 browser or a server running. The documentation images are not drawn again there, because its graphics draw them a little differently.

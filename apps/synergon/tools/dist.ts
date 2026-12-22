@@ -100,7 +100,7 @@ export function buildServer(out: string, entry = "server/room-public.ts"): { fil
 export async function startBuiltServer(out: string, options: { data?: string; mode?: "local" | "deployed" } = {}) {
   const free = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response() }), port = free.port; free.stop(true);
   const data = options.data ?? mkdtempSync(join(tmpdir(), "synergon-dist-data-"));
-  const proc = Bun.spawn([process.execPath, join(out, "server", "server.js"), "--mode", options.mode ?? "local", "--port", String(port), "--host", "127.0.0.1", "--data", data], { cwd: tmpdir(), stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawn([process.execPath, ...(process.platform === "win32" ? ["--preload", join(import.meta.dir, "windows-flush.ts")] : []), join(out, "server", "server.js"), "--mode", options.mode ?? "local", "--port", String(port), "--host", "127.0.0.1", "--data", data], { cwd: tmpdir(), stdout: "pipe", stderr: "pipe" });
   // a script that started it and never called stop(), or was killed, does not leave it behind
   const callOff = whenGone(`kill -9 "$1"; [ -z "$2" ] || { sleep 1; rm -rf -- "$2"; }`, String(proc.pid), options.data ? "" : data);
   let said = "";
