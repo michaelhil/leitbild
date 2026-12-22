@@ -14,7 +14,7 @@ export const NEVER = [...["aGl2ZQ==", "ZmVpcmluZw==", "cmlndHdpbg=="].map(dec), 
 /** device makers: only in parameter evidence */
 export const VENDORS = ["ZmFuYXRlYw==", "c2Ftc3VuZw==", "bG9naXRlY2g=", "ZWxv"].map(dec);
 /** a maker of a machine modelled from open documents, and the machine's model number: only inside a source's link in a text file */
-export const MAKERS = ["dm9sdm8=", "emV0dGVyYmVyZw==", "aXN0cmFpbA=="].map(dec), MODELS = ["bDIyMA==", "Zm14", "emQ0"].map(dec);
+export const MAKERS = ["dm9sdm8=", "emV0dGVyYmVyZw==", "aXN0cmFpbA=="].map(dec), MODELS = ["bDIyMA==", "Zm14", "emQ0", "djkw"].map(dec);
 /** Those of them that a lower-cased text has outside its links (a link ends at a blank, a quote, a bracket, a bar or a backslash). A model number
  *  counts where a word begins, so a made-up one may end alike. A binary file has no links, and is read for the makers only: four signs turn up
  *  in it by chance. */
