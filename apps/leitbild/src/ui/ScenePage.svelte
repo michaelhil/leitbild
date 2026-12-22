@@ -2,7 +2,8 @@
   // The scene page at /?scene=<S> (contract world/scenes-and-sessions.md, "The addresses"): once the page is seen
   // it starts a session of the scene, or joins the one its address names, and shows it with its controls, the
   // people in it, its plans and the Assistant beside it. The Assistant's room is scoped to the session: it may
-  // change the session, never the scene. Its logic is scene-page.ts.
+  // change the session, never the scene. At the edit link it follows the scene: a new version gives a fresh session of
+  // it, from the beginning, with the view as it stood. Its logic is scene-page.ts.
   import { onDestroy, onMount, untrack } from 'svelte'
   import {
     RESERVED_WORKSPACE,
@@ -32,8 +33,8 @@
   import { browserRecentScenes } from './recent-scenes.ts'
   import { createSceneAssistantOpening, type SceneAssistantResolution } from './scene-assistant-opening.ts'
   import {
-    keepInScene, openScene, planningFrameQuery, readSceneAddress, sceneHeading, sessionAddress, takeEditToken, whenShown,
-    type SceneAddress, type SessionShown,
+    followedText, followVersions, keepInScene, openScene, planningFrameQuery, readSceneAddress, sceneHeading, sceneTextPath, sessionAddress,
+    sessionTextPath, takeEditToken, whenShown, type SceneAddress, type SessionShown,
   } from './scene-page.ts'
   import { roomSelectsScene, roomServesScene, sceneDeclaresRoles, sameResource } from './scene-room-scope.ts'
   import { SCENE_VIEW_SWITCH_NARROW, sceneViewMenuLabel, sceneViewOf, type SceneView } from './scene-view.ts'
@@ -170,12 +171,42 @@
     keeping = true
     try {
       const answer = await keepInScene(shown.scene, shown.session, edit.token, (input, init) => fetch(input, init))
+      // The version this page kept is this session: following the scene does not start it again.
+      if (answer.kind === 'kept') keptVersion = Math.max(keptVersion, answer.version)
       kept = answer.kind === 'kept' ? `Kept in the scene as version ${answer.version}.` : answer.text
     } catch (cause) {
       console.error(errorDiagnostic(cause))
       kept = plainErrorText(cause)
     } finally { keeping = false }
   }
+
+  // The edit link follows the scene: a newer version than the page shows (or kept) gives a fresh session of the newest
+  // version, from the beginning. The page's words (its view, focus and plans) stay; the old session ends as sessions do.
+  let keptVersion = 0
+  const followNewer = async (): Promise<void> => {
+    const opening = await openScene({ ...address, session: null }, { fetch: (input, init) => fetch(input, init), query: arrived.query, hash: arrived.hash })
+    if (opening.kind !== 'session') { if (opening.kind === 'refused') error = opening.text; return }
+    const assistantShown = agentsVisible
+    shown = { ...opening, notice: followedText(opening.version) }
+    kept = null
+    // The Assistant's room was the old session's.
+    agentsRoomId = null
+    agentsVisible = false
+    browserRecentScenes().opened({ scene: opening.scene, session: opening.session, label: opening.label })
+    writeAddress()
+    await refreshResources()
+    if (assistantShown && sceneAssistantAvailable) await openSceneAssistant()
+  }
+  $effect(() => {
+    if (shown === null || edit.token === null) return
+    const scene = shown.scene
+    return untrack(() => followVersions({
+      scene, fetch: (input, init) => fetch(input, init),
+      seen: () => Math.max(shown?.version ?? 0, keptVersion),
+      visible: () => document.visibilityState === 'visible',
+      newer: async () => { try { await followNewer() } catch (cause) { console.error(errorDiagnostic(cause)); error = plainErrorText(cause) } },
+    }))
+  })
 
   // The session's simulation or its plans: each switch is one history entry, and only `planning` changes, so the
   // World frame keeps its document behind the plans.
@@ -297,7 +328,10 @@
 
 <header class="workspace-bar">
   <div class="workspace-identity"><Wordmark href="/" tone="dark" compact label="Leitbild.ai home" />
-    {#if shown}<span class="scene-heading" title={sceneHeading(shown)}>{sceneHeading(shown)}</span>{/if}
+    {#if shown}<span class="scene-heading" title={sceneHeading(shown)}>{sceneHeading(shown)}</span>
+      <a class="read" href={sessionTextPath(shown.scene, shown.session)} target="_blank" rel="noopener" title="This session as people read it, as it stands">Read</a>
+      {#if edit.token !== null}<a class="read" href={sceneTextPath(shown.scene)} target="_blank" rel="noopener" title="The scene's newest version as people read it">Read the scene</a>{/if}
+    {/if}
     {#if peopleShown && people && peopleState && sessionResource && shown}<PeopleControl bind:this={peopleControl} session={people} people={peopleState}
       sceneUrl={`${location.origin}${sessionAddress(address, shown.session)}`} sceneId={sessionResource.ref.id} onOpenChat={openPeopleChat} />{/if}
   </div>
@@ -348,6 +382,8 @@
 <style>
   .workspace-identity { min-width: auto; flex-shrink: 100; }
   .scene-heading { min-width: 4ch; overflow: hidden; color: #dfe8dc; font-size: .82rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .read { flex-shrink: 0; color: #b9d7f5; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+  .read:focus-visible { outline: 2px solid var(--lb-focus-on-dark); outline-offset: 2px; }
   .workspace-bar { height: auto; min-height: 42px; }
   .workspace-actions { flex-wrap: wrap; }
   .workspace-actions > :global(:not(.scene-controls):not(.scene-room-controls)) { flex-shrink: 0; }

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  EDIT_TOKEN_REFUSED_TEXT, LAPSED_TEXT, NOT_SENT_TEXT, NO_SUCH_SCENE_TEXT, OTHER_SITE, editTokenKey, keepInScene, openScene, planningFrameQuery, readSceneAddress,
-  sceneHeading, sessionAddress, takeEditToken, whenShown, type SceneAddress,
+  EDIT_TOKEN_REFUSED_TEXT, FOLLOW_EVERY_MS, LAPSED_TEXT, NOT_SENT_TEXT, NO_SUCH_SCENE_TEXT, OTHER_SITE, editTokenKey, followVersions, followedText, keepInScene,
+  newestVersion, openScene, planningFrameQuery, readSceneAddress, sceneHeading, sceneTextPath, sessionAddress, sessionTextPath, takeEditToken, whenShown,
+  type SceneAddress, type SessionShown,
 } from './scene-page.ts'
 
 // A World that answers as the contract (world/scenes-and-sessions.md) says: scenes by id, sessions made one per start.
@@ -18,6 +19,13 @@ const world = (scenes: Record<string, { version: number; label?: string } | 'not
       const id = decodeURIComponent(input.slice(`${OTHER_SITE}/api/scenes/`.length))
       if (id.startsWith('unsent-')) return error(404, 'not_sent', `Nothing has been sent to scene ${id} yet`)
       return other.includes(id) ? Response.json({ arranged: { id }, told: { version: 1 } }) : error(404, 'scene_not_found', `No scene ${id}`)
+    }
+    const versions = input.match(/^\/api\/scenes\/([^/]+)\/versions$/)
+    if (versions !== null) {
+      const stored = scenes[decodeURIComponent(versions[1]!)]
+      if (stored === undefined) return error(404, 'scene_not_found', 'No such scene')
+      const newest = stored === 'not-sent' ? -1 : stored.version
+      return Response.json({ scene: versions[1], versions: Array.from({ length: newest + 1 }, (_, version) => ({ version, at: '2026-12-22T10:00:00.000Z' })) })
     }
     const [, scene, , session] = input.match(/^\/api\/scenes\/([^/]+)(\/sessions(?:\/([^/]+))?)?$/)!.map(part => part === undefined ? part : decodeURIComponent(part))
     const stored = scenes[scene!]
@@ -124,6 +132,48 @@ describe('the scene page', () => {
     expect(await keepInScene('s1', 'scene-9', 'wrong', fetch)).toEqual({ kind: 'refused', text: EDIT_TOKEN_REFUSED_TEXT })
     expect(await keepInScene('s1', 'scene-9', token, fetch)).toMatchObject({ kind: 'refused', text: expect.stringContaining('version 4') })
     expect(await keepInScene('s1', 'scene-9', token, fetch)).toEqual({ kind: 'refused', text: 'Nothing was kept: a: is wrong; b: is missing' })
+  })
+
+  test('the edit link follows the scene: a newer version starts one fresh session of it; the version the page kept, or a hidden page, starts none', async () => {
+    const scenes: Record<string, { version: number }> = { s1: { version: 2 } }
+    const site = world(scenes)
+    expect(await newestVersion('s1', site.fetch)).toBe(2)
+    let shown = await openScene(address('?scene=s1'), { fetch: site.fetch, query: '', hash: '' }) as SessionShown
+    const first = shown.session
+    let kept = 0, visible = true
+    const turns: Array<() => void> = [], waits: number[] = []
+    const timer = (action: () => void, ms: number) => { turns.push(action); waits.push(ms); return () => { turns.splice(turns.indexOf(action), 1) } }
+    const turn = async () => { turns.shift()!(); for (let i = 0; i < 100 && turns.length === 0; i++) await Bun.sleep(1) }
+    const stop = followVersions({
+      scene: 's1', fetch: site.fetch, seen: () => Math.max(shown.version, kept), visible: () => visible, timer,
+      newer: async () => { shown = await openScene(address('?scene=s1'), { fetch: site.fetch, query: '', hash: '' }) as SessionShown },
+    })
+    const posts = () => site.calls.filter(call => call.method === 'POST').length
+    await turn()
+    expect([posts(), shown.session]).toEqual([1, first])
+    scenes.s1!.version = 3
+    await turn()
+    expect([posts(), shown.version, shown.session !== first]).toEqual([2, 3, true])
+    await turn()
+    expect(posts()).toBe(2)
+    // The version this page kept is its own session already.
+    kept = 4; scenes.s1!.version = 4
+    await turn()
+    expect(posts()).toBe(2)
+    // A page out of sight asks nothing.
+    visible = false; scenes.s1!.version = 5
+    const asked = site.calls.length
+    await turn()
+    expect(site.calls.length).toBe(asked)
+    expect(waits.every(ms => ms === FOLLOW_EVERY_MS) && FOLLOW_EVERY_MS >= 1000 && FOLLOW_EVERY_MS <= 2000).toBe(true)
+    stop()
+    expect(turns).toEqual([])
+    expect(followedText(3)).toBe('The scene changed: this is a fresh session of version 3, from the beginning.')
+  })
+
+  test('"Read" opens the session as text, "Read the scene" the scene', () => {
+    expect(sessionTextPath('s 1', 'scene-9')).toBe('/api/scenes/s%201/sessions/scene-9/text')
+    expect(sceneTextPath('s 1')).toBe('/api/scenes/s%201/text')
   })
 
   test('a scene this site does not hold is asked of the other site and opened there with the same query and fragment', async () => {
