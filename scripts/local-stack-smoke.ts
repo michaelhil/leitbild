@@ -28,10 +28,16 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
   const knowledge = await request(`/api/knowledge/read?path=index.md&revision=${encodeURIComponent(knowledgeRevision)}`)
   if (knowledge.revision !== knowledgeRevision || !knowledge.content) throw new Error('Host knowledge does not match the prepared publication')
   // Every session lives in the one Workspace the Host keeps.
-  const { workspace } = await request(`/api/workspaces/${SESSIONS_WORKSPACE}`)
+  // The Host ensures it in the background while the Modules start: wait up to a minute for all three to be ready.
+  const allReady = (found: any): boolean => found.modules.length === 3 && ['world', 'agents', 'planning'].every(id => found.modules.some((module: { moduleId: string; status: string }) => module.moduleId === id && module.status === 'ready'))
+  let { workspace } = await request(`/api/workspaces/${SESSIONS_WORKSPACE}`)
+  for (const end = performance.now() + 60_000; !allReady(workspace) && performance.now() < end;) {
+    await Bun.sleep(500)
+    workspace = (await request(`/api/workspaces/${SESSIONS_WORKSPACE}`)).workspace
+  }
   const base = `/api/workspaces/${workspace.id}`
   const invoke = (id: string, body: unknown) => request(`${base}/capabilities/${id}/invoke`, body)
-  if (workspace.modules.length !== 3 || ['world', 'agents', 'planning'].some(id => !workspace.modules.some((module: { moduleId: string; status: string }) => module.moduleId === id && module.status === 'ready'))) throw new Error('Research Workspace Modules were not provisioned')
+  if (!allReady(workspace)) throw new Error('Research Workspace Modules were not provisioned')
   const catalog = await request(`${base}/capabilities`)
   if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'agents.assistance.open')) throw new Error('Agents discovery unavailable')
   if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'planning.plan.create')) throw new Error('Planning discovery unavailable')
