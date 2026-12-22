@@ -9,12 +9,15 @@
 //   GET  /api/scenes/<S>/sessions/<R>      {scene, session, from, door, view}, from the session's record; it loads nothing
 //   GET  /api/scenes/<S>/versions          {scene, versions: [{version, at}]}
 //   GET  /api/scenes/<S>/versions/<n>      the record as it was stored at version n
+//   GET  .../text?view=full|briefing       the scene, a version or a session as people read it (sceneText), to any origin
 import { RESERVED_WORKSPACE } from '@leitbild/contracts'
+import { sceneText, type SceneWords } from '@shared/components'
 import { z } from 'zod'
 import { SESSION_ID_PATTERN } from '../external-screens.ts'
 import { sceneIdSchema, type SceneId } from '../model/index.ts'
 import { sceneFileText } from '../scenes/form.ts'
 import { isSceneStoreRefusal, type SceneStore } from '../scenes/scene-store.ts'
+import { sceneWords } from '../scenes/scene-words.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import type { StoredScene } from '../scenes/stored.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -30,6 +33,9 @@ const sessionInputSchema = z.strictObject({
   session: sessionIdSchema.optional(),
 })
 const versionNumber = /^(?:0|[1-9]\d*)$/
+/** A scene, a version or a session read as text: the path of what is read, and /text. */
+const textPath = /^(\/api\/scenes\/[^/]+(?:\/(?:sessions|versions)\/[^/]+)?)\/text$/
+const TEXT_VIEWS = ['full', 'briefing'] as const
 
 /** How a session is played and read: World's Capabilities on it, in the reserved Workspace. */
 const doorOf = (session: string) => ({
@@ -50,6 +56,10 @@ export const createSceneStoreApi = (config: {
   const notSent = (scene: string) => `Nothing has been sent to scene ${scene} yet`
   // A named session is made or joined once at a time, so the screens of one room that ask together get one session.
   const named = createKeyedOperations<string>()
+  // The words of the text are those of World's form and Capabilities, which do not change while the server runs.
+  let words: Promise<SceneWords> | undefined
+  const wordsOf = () => words ??= config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async workspace =>
+    sceneWords(workspace.scenes.form, workspace.scenes.installedCapabilities))
 
   const body = async <T>(request: Request, schema: z.ZodType<T>): Promise<T | Response> => {
     let raw: unknown
@@ -145,6 +155,20 @@ export const createSceneStoreApi = (config: {
     if (kind === 'versions') return await versions(request, scene, within)
     return within === undefined ? await start(request, scene) : await session(request, scene, within)
   }
+  /** A record as people read it, read as GET reads the scene, the version or the session; any page may ask for it. */
+  const asText = async (request: Request, url: URL, [, id, kind, inner]: RegExpMatchArray): Promise<Response> => {
+    if (request.method !== 'GET') return apiError(405, 'method_not_allowed', 'A scene is read as text with GET')
+    const view = url.searchParams.get('view') ?? 'full'
+    if (!(TEXT_VIEWS as readonly string[]).includes(view)) return apiError(400, 'invalid_request', `A scene is read as text with view=${TEXT_VIEWS.join(' or view=')}`)
+    const scene = decodeURIComponent(id!), within = inner === undefined ? undefined : decodeURIComponent(inner)
+    let record: StoredScene | null
+    if (kind === undefined) record = await config.store.read(scene)
+    else if (kind === 'sessions') record = await config.store.session(scene, within!)
+    else if (!versionNumber.test(within!)) return apiError(404, 'version_not_found', `Scene ${scene} has no version ${within}`)
+    else record = await config.store.version(scene, Number(within))
+    if (record === null) return apiError(404, 'not_sent', notSent(scene))
+    return new Response(sceneText(record, await wordsOf(), view as typeof TEXT_VIEWS[number]), { headers: { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'no-store' } })
+  }
   const refused = (error: unknown): Response => {
     if (isSceneStoreRefusal(error)) return apiError(error.status, error.code, error.message, error.details)
     if (error instanceof Error && 'code' in error && error.code === 'storage_budget_exceeded') return apiError(507, 'storage_budget_exceeded', error.message)
@@ -152,6 +176,13 @@ export const createSceneStoreApi = (config: {
   }
 
   return async (request: Request, url: URL): Promise<Response | null> => {
+    const text = url.pathname.match(textPath)?.[1]?.match(scenesPath)
+    if (text) {
+      let response: Response
+      try { response = await asText(request, url, text) } catch (error) { response = refused(error) }
+      response.headers.set('Access-Control-Allow-Origin', '*')
+      return response
+    }
     const match = url.pathname.match(scenesPath)
     if (!match) return null
     try { return await answer(request, url, match) } catch (error) { return refused(error) }

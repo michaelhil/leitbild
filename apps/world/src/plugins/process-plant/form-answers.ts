@@ -19,7 +19,8 @@ import {
 /** The role of a plant of the reference model. */
 export const PLANT = 'power-plant'
 
-/** The variables a scene may write of a plant with this many loops, each with the schema a value of it is checked with. */
+/** The variables a scene may write of a plant with this many loops, each with the schema a value of it is checked with and
+ *  what it is. */
 const writable = (loopCount: number): ReadonlyMap<string, z.ZodType> => {
   const { graph } = compileProcessPlant({
     id: `pwr-${loopCount}-loops`,
@@ -33,7 +34,9 @@ const writable = (loopCount: number): ReadonlyMap<string, z.ZodType> => {
       : range !== undefined ? z.number().min(range.min).max(range.max)
       : binding.unit === 'fraction' ? z.number().min(0).max(1)
       : z.number()
-    return [String(binding.path), takes]
+    // What it is, in the binding's words, and what its number counts.
+    const unit = binding.unit === 'boolean' ? '' : binding.unit === 'fraction' ? ', a fraction from 0 to 1' : `, in ${binding.unit}`
+    return [String(binding.path), takes.describe(`${binding.description ?? binding.label}${unit}`)]
   }))
 }
 

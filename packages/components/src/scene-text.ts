@@ -39,6 +39,7 @@ type Raw = Record<string, any>
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const plain = (v: unknown) => !isObj(v) && !Array.isArray(v)
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+const ONE_WORD = /^[\p{L}\p{N}_.:/-]+$/u
 /** mm:ss after the beginning; minutes past the hour go on counting. */
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 const deg = (x: number, pos: string, neg: string) => `${Math.abs(x).toFixed(4)}° ${x < 0 ? neg : pos}`
@@ -76,15 +77,20 @@ export function sceneText(record: { readonly arranged: Scene; readonly told: Rea
     return undefined
   }
   const ref = (r: Ref) => named(r.to) + (r.view === undefined ? '' : ` (its ${r.view})`)
+  // A list of words is said as they are, and each number of a list in the setting's unit. Inside a table a text of more than
+  // one word is quoted, and a table or list inside another is bracketed; a table with a label is said by its label, with its
+  // other words after it.
   const value = (v: unknown, unit?: string, top = true): string => {
     if (v === null) return 'none'
     if (isRef(v)) return ref(v)
     if (typeof v === 'boolean') return v ? 'yes' : 'no'
     if (num(v)) return unit === undefined || unit === '1' ? String(v) : `${v} ${unit}`
-    if (str(v)) return top ? v : JSON.stringify(v)
-    // A list of words is said as they are; anything inside a table is quoted, and a table or list inside another is bracketed.
-    const inner = Array.isArray(v) ? v.map(x => value(x, undefined, top && v.every(plain))).join(', ') : Object.entries(v as Raw).map(([k, x]) => `${k} ${value(x, undefined, false)}`).join(', ')
-    return top ? inner : `(${inner})`
+    if (str(v)) return top || ONE_WORD.test(v) ? v : JSON.stringify(v)
+    if (Array.isArray(v)) { const inner = v.map(x => value(x, unit, top && v.every(plain))).join(', '); return top ? inner : `(${inner})` }
+    const pairs = (t: Raw) => Object.entries(t).map(([k, x]) => `${k} ${value(x, undefined, false)}`).join(', ')
+    const { label, ...rest } = v as Raw
+    if (str(label)) { const others = pairs(rest); return others ? `${label} (${others})` : label }
+    return top ? pairs(v as Raw) : `(${pairs(v as Raw)})`
   }
   /** A setting of a thing of a component, in its declaration's words. */
   const setting = (is: string, word: string, v: unknown) => {

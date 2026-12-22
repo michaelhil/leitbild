@@ -64,14 +64,15 @@ const kind = (s: Json): Offered => {
 const fields = (s: Json): [string, Json][] => [...Object.entries(s.properties ?? {}), ...(s.oneOf ?? s.anyOf ?? []).flatMap(fields)]
 
 /** Each field of a schema as its JSON Schema: what it says of itself and what it holds. A word that several kinds of a
- *  union say differently holds any of theirs. */
+ *  union say differently holds any of theirs, and says what they all say of it. */
 export const fieldsOf = (schema: z.ZodType): Readonly<Record<string, Json>> => {
   const each = new Map<string, Json[]>()
   for (const [word, field] of fields(jsonOf(schema))) {
     const known = each.get(word) ?? []
     if (!known.some(x => Bun.deepEquals(x, field))) each.set(word, [...known, field])
   }
-  return Object.fromEntries([...each].map(([word, all]) => [word, all.length === 1 ? all[0]! : { anyOf: all }]))
+  const said = (all: Json[]) => { const d = all[0]!.description; return d !== undefined && all.every(x => x.description === d) ? { description: d } : {} }
+  return Object.fromEntries([...each].map(([word, all]) => [word, all.length === 1 ? all[0]! : { anyOf: all, ...said(all) }]))
 }
 
 /** The words a schema cannot do without that `set` does not give. */
