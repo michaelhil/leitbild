@@ -24,7 +24,7 @@ band_blue    = { color = "#143a86", metallic = 0.0, roughness = 0.40 }   # our o
 trim_dark    = { color = "#2b2e31", metallic = 0.0, roughness = 0.65 }   # what guards the wheel arches and sills, grille, mirrors
 under_dark   = { color = "#26282a", metallic = 0.1, roughness = 0.85 }   # under the car, wheel houses
 glass_dark   = { color = "#14191d", metallic = 0.0, roughness = 0.10 }   # rear windows, and all of them in the light version
-glass_clear  = { color = "#1c2a2a", metallic = 0.0, roughness = 0.06, opacity = 0.30 }
+glass_clear  = { color = "#1c2a2a", metallic = 0.0, roughness = 0.06, opacity = 0.20 }
 tyre         = { color = "#1d1e20", metallic = 0.0, roughness = 0.85 }
 alloy        = { color = "#a4aab0", metallic = 0.7, roughness = 0.38 }
 lamp_clear   = { color = "#e6ebee", metallic = 0.2, roughness = 0.15 }
