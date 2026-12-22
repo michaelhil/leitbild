@@ -40,7 +40,8 @@ The owner's rules of 22 December 2026, for Leitbild and Synergon. They replace t
 - One whole check per release at most, while the release tools still ask for its receipt. First look whether one has already passed on these files.
 - If it fails, run only the failed files again, once, alone. If they pass, note it and go on. A second whole run needs the owner's yes: offer "release with the named failure" or "wait".
 - Never run a whole check to prove a fix to a test, a script, a log line or a document. Run that file.
-- Collect small fixes: one release a day at most, or when the owner asks.
+- Release when it is reasonable: a finished improvement goes out without waiting for a day or for other changes. There is no limit on the number
+  of releases (owner, 22 December 2026).
 - Never raise a test's time limit without reading the error.
 - Never start a whole check beside other heavy work, and never stop one to add a line.
 - Work on test tools is a task of its own, never part of a feature's release.
