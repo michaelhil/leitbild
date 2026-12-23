@@ -9,7 +9,7 @@ export interface Place { east: number; north: number; y: number; yaw: number; up
 export interface Picked { kind: "car" | "person"; id: string }
 /** What the camera asks of each: its length, how far over the ground its middle lies, and how wide a pointer finds it, m. */
 const SIZES = { car: { length: 4.4, high: 0, middle: .75, round: 1.7 }, person: { length: .6, high: .9, middle: .9, round: .8 } };
-/** m: farther off nothing is found; m: an eye this high over the ground looks over the houses. */ const FAR = 160, OVER = 15;
+/** m: farther off nothing is found (whoever flies looks at a street some 250 m off); m: an eye this high over the ground looks over the houses. */ const FAR = 400, OVER = 15;
 /** How far beside the middle of the line from the eye a thing is found, for each metre it is off: a small thing far off is not missed by a hair. */ const SLACK = .012;
 
 /** What stands on the line from the eye, the nearest first found: nothing that a wall hides. */

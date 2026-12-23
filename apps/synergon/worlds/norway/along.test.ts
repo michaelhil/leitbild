@@ -3,7 +3,7 @@ import { expect, test } from "bun:test"; import { Along, pick, type Picked } fro
 const car = (id: string, x: number, z: number) => ({ it: { kind: "car", id } as Picked, at: [x, 0, z] as const }), person = (id: string, x: number, z: number) => ({ it: { kind: "person", id } as Picked, at: [x, 0, z] as const });
 test("the nearest on the line is found, a little beside it too, and none that a wall hides, stands behind or is far off", () => {
   const eye = [0, 1.65, 0] as const, ahead = [0, 0, -1] as const, all = [car("far", 0, -60), person("near", .5, -20), car("behind", 0, 10), car("beside", 9, -20)], none = () => false;
-  expect(pick(eye, ahead, all, none)?.id).toBe("near"); expect(pick(eye, ahead, all, (at) => at[2] === -20)?.id).toBe("far"); expect(pick(eye, ahead, [car("a", 0, -400), car("b", 0, 10), car("c", 9, -20)], none)).toBeUndefined();
+  expect(pick(eye, ahead, all, none)?.id).toBe("near"); expect(pick(eye, ahead, all, (at) => at[2] === -20)?.id).toBe("far"); expect(pick(eye, ahead, [car("a", 0, -420), car("b", 0, 10), car("c", 9, -20)], none)).toBeUndefined();
 });
 test("whoever goes along with a car is where it is, the same cars drive on, nobody stands in the street meanwhile, and back on foot they still do", () => {
   const ways: Way[] = []; let id = 1; const way = (line: number[]) => ({ id: id++, from: 0, long: 0, kind: "residential", surface: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line, (v) => v * 100) }) as unknown as Way;
