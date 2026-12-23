@@ -4520,3 +4520,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · The demand is not the valve
 
 - **The feedwater control valve** is a component: air opens it, a spring shuts it. In its run the diaphragm tears, and a board shows the level falling and the demand climbing while the stem shuts. A second start has a stem that sticks: the level swings though the control system does nothing wrong. Its job renews the diaphragm.
+## 2026-12-23 · A pump that runs for nothing
+
+- **The safety injection pump** is a component: eleven impellers on one shaft. In its run the lamp is on and the pressure looks right, but the reactor's pressure is higher and nothing goes in; with the return line shut the pump boils its own water and ruins itself within minutes. Its job changes the whole inside of the pump.

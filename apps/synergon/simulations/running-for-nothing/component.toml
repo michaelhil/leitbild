@@ -1,0 +1,32 @@
+# What the run of the safety injection pump needs beside the pump: the reactor it presses against, how it is ruined, and what only the picture needs.
+label = "Reactor, heat and board for one safety injection pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+reactor-at-start = { value = "12 MPa", unit = "MPa", allowed = [11, 12.7], label = "Pressure of the reactor when the run begins", evidence = "Own choice: a little under the 12.7 at which the pump is started." }
+reactor-falls = { value = "1.2 MPa", unit = "MPa", allowed = [0.3, 6], label = "How much it falls in a minute, if it falls", evidence = "Own choice: a small leak. A large one empties the reactor in seconds." }
+reactor-lowest = { value = "7.6 MPa", unit = "MPa", allowed = [7, 8.5], label = "Where it stops falling", evidence = "Own choice: about the pressure of the steam generators, where a small leak stays for a while." }
+air-pressure = { value = "0.1 MPa", unit = "MPa", label = "Pressure of an empty reactor", class = "document", evidence = "Air." }
+water-heat = { value = "4200 J/(kg.K)", unit = "J/(kg.K)", label = "Heat that warms a kilogram of water by a degree", class = "document", evidence = "Steam tables, between 25 and 130 °C, rounded." }
+steel-heat = { value = "500 J/(kg.K)", unit = "J/(kg.K)", label = "The same for stainless steel", class = "document", evidence = "Usual tables, rounded." }
+water-density = { value = "997 kg/m3", label = "Density of the water from the tank", class = "document", evidence = "Steam tables, 25 °C." }
+coast-time = { value = "15 s", allowed = [5, 60], label = "Time until it stands still when it is switched off", evidence = "Own estimate from the weight of its rotors." }
+valve-time = { value = "5 s", allowed = [2, 20], label = "Time the return valve takes to open or shut", evidence = "Own estimate for a valve so small." }
+steam-time = { value = "20 s", allowed = [5, 60], label = "From the first steam until the pump no longer presses", evidence = "Own guess: 186 kW make about 0.1 kg of steam a second, and a tenth of a kilogram of steam already fills the impellers." }
+rub-time = { value = "30 s", allowed = [5, 300], label = "From then until the shaft sticks", evidence = "Own guess; nobody has published a measured time." }
+power-in-steam = { value = "40 kW", unit = "kW", allowed = [15, 80], label = "Power it takes when it turns in steam", evidence = "Own guess: friction only. It is the low current that tells of gas in a pump." }
+# what only the picture needs
+bead-speed = { value = "0.012 m/s", unit = "m/s", label = "Beads in the pipes from the tank and to the reactor: speed at the rated flow", evidence = "Own choice, so that an eye can follow them. The real water goes at 1.4 and 3.6 m/s." }
+bead-speed-back = { value = "0.01 m/s", unit = "m/s", label = "Beads in the return line: speed at its flow", evidence = "Own choice. The real water goes at 1.7 m/s." }
+bead-out = { value = "60 mm", unit = "mm", label = "Beads to the reactor: from one to the next", evidence = "The size of the model." }
+bead-back = { value = "40 mm", unit = "mm", label = "Beads in the return line: from one to the next", evidence = "The size of the model." }
+bead-in = { value = "80 mm", unit = "mm", label = "Beads from the tank: from one to the next", evidence = "The size of the model." }
+door-lift = { value = "22 mm", unit = "mm", label = "Door of the check valve: how far it opens", evidence = "The size of the model." }
+door-floats = { value = "9 kg/s", unit = "kg/s", label = "Flow that holds the door fully open", evidence = "Own choice: about a third of the rated flow." }
+plug-lift = { value = "42 mm", unit = "mm", label = "Plug of the return valve: how far it is lifted", evidence = "The size of the model." }
+scale-step = { value = "40 mm", unit = "mm", label = "Drawn scale: height of 1 MPa", evidence = "The size of the model." }
+lamp-out = { value = "28 mm", unit = "mm", label = "Light of the drawn lamp: how far it comes forward when it is on", evidence = "The size of the model." }
