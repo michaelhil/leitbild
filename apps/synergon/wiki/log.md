@@ -4550,3 +4550,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · The people about a ride in Leitbild
 
 - **The page that Leitbild frames draws the people it is told of,** beside the cars (`cars.people`), with the same figures as this page's own, and one may be walked along with. Leitbild's World moves them with the shared people engine, so the map and every ride show the same ones. The words: [framed page](50-implementation/framed-page.md).
+
+## 2026-12-23 · A sign where the stone is to be tipped
+
+- **The Halden quarry shows where a task wants the stone.** Leitbild's quarry scene hands the place over in the page's address, and the sign that shows where a ride goes stands on it: with the distance for a driver, and "Tip here" where it counts.
