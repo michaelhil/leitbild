@@ -1,5 +1,5 @@
 import { accessSync, constants, readFileSync, statSync } from 'node:fs'
-import { isAbsolute, join, normalize, relative } from 'node:path'
+import { isAbsolute, join, posix, relative } from 'node:path'
 import { z } from 'zod'
 import { plantGraphSpecSchema, type PlantGraphSpec } from '../graph/index.ts'
 import { ld01TagMapSchema, type Ld01TagMap } from './tag-map.ts'
@@ -16,7 +16,7 @@ export const ld01UnitArtifactEnv = 'LD01_UNIT_ARTIFACT'
 export const ld01UnitArtifactDescriptor = 'artifact.json'
 export const ld01UnitArtifactManifest = 'MANIFEST.sha256'
 
-const relativePathSchema = z.string().min(1).refine(path => !isAbsolute(path) && !normalize(path).startsWith('..'), 'a path inside the artifact')
+const relativePathSchema = z.string().min(1).refine(path => !isAbsolute(path) && !posix.normalize(path).startsWith('..'), 'a path inside the artifact')
 
 const descriptorSchema = z.object({
   format: z.literal('ld01-unit-artifact'),
@@ -119,11 +119,11 @@ export const loadLd01UnitArtifact = (directory: string): Ld01UnitArtifact => {
     if (actual !== expected) throw new Error(`${path} has SHA-256 ${actual}, the manifest says ${expected}`)
   }
   const listed = (path: string, what: string): string => {
-    if (!manifest.has(normalize(path))) throw new Error(`${what} ${path} is not in ${ld01UnitArtifactManifest}`)
+    if (!manifest.has(posix.normalize(path))) throw new Error(`${what} ${path} is not in ${ld01UnitArtifactManifest}`)
     return join(directory, path)
   }
   const listedDirectory = (path: string, what: string): string => {
-    const inside = [...manifest.keys()].some(entry => !relative(normalize(path), entry).startsWith('..'))
+    const inside = [...manifest.keys()].some(entry => !posix.relative(posix.normalize(path), entry).startsWith('..'))
     if (!inside) throw new Error(`${what} ${path} holds no file of ${ld01UnitArtifactManifest}`)
     return join(directory, path)
   }
