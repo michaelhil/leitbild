@@ -4488,3 +4488,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **A run can colour what it draws by its temperature**, on one scale from blue to red that stands beside the picture (`warmth`), and a job can leave out what is not there during the work, such as the water of a drained vessel (`without`): [the component page](50-implementation/component-page.md).
 - **`simulations/plant-run.ts` and `simulations/water-and-steam`** hold what the runs of a nuclear plant's components have in common. No page uses them yet; the pressurizer comes first.
+
+## 2026-12-23 · A pressurizer, cut open and running
+
+- **[The component page](50-implementation/component-page.md) has the pressurizer of a four-loop plant:** its facts beside Leitbild's numbers, its inside, one heater replaced step by step, and a run: the relief valve sticks open, and the level rises while the reactor loses its water.

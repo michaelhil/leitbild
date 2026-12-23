@@ -1,0 +1,300 @@
+# A representative pressurizer of a four-loop pressurized water reactor, upright on a piece of the building's floor. Fictional: built from
+# published sizes, not from photographs or from any one maker's drawing. Its facts (duty, masses, materials, what must be off first) are the
+# shared component's (packages/components/src/common/coolant-pressurizer); the build does not read them; a test compares the sizes that are
+# drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "spray-head" is the node C_spray_head here, and one of its connections called "surge" is at D_surge.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the axis, at the lower end of the vessel's straight part; X points along the
+# surge line and the relief line. The cut through y = 0 goes through the surge nozzle, the spray nozzle, the relief nozzle and the manway.
+#
+# What moves in the run stands behind that cut, on one joint for each thing that is read: the surface of the water, bubbles, drops, beads, a plume. The
+# other pieces of the water, the other rings of drops and the other groups of bubbles follow the one that is moved. Nobody turns them by hand, so they are locked.
+
+asset = "coolant-pressurizer"
+title = "Pressurizer"
+frame = "Metres, right-handed, Z up. The origin is on the axis, at the lower end of the vessel's straight part; X points along the surge line and the relief line."
+groups = ["vessel", "inside", "lines"]
+stage = { min = [-3.0, -3.0, -4.8], max = [3.7, 3.0, 16.2] }
+
+[materials]
+vessel_steel  = { color = "#8c9498", metallic = 0.35, roughness = 0.62 }   # forged and rolled steel, oxidised
+skirt_paint   = { color = "#6f8794", metallic = 0.0, roughness = 0.55 }    # painted steel
+concrete      = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
+bright_sheet  = { color = "#c9ced1", metallic = 0.75, roughness = 0.34 }   # insulation boxes
+latch_steel   = { color = "#7b8287", metallic = 0.6, roughness = 0.45 }
+cover_steel   = { color = "#767e83", metallic = 0.45, roughness = 0.5 }
+stud_steel    = { color = "#4e5357", metallic = 0.55, roughness = 0.6 }
+stainless     = { color = "#b9bfc3", metallic = 0.75, roughness = 0.34 }   # pipes
+inner_steel   = { color = "#a7aeb2", metallic = 0.7, roughness = 0.42 }    # plates and screen
+spray_steel   = { color = "#c4c9cb", metallic = 0.75, roughness = 0.35 }
+rod_steel     = { color = "#8e9497", metallic = 0.6, roughness = 0.45 }    # the part of a heater that does not heat
+rod_hot       = { color = "#b4693f", metallic = 0.3, roughness = 0.5 }     # the part that heats: tinted, so that it is told apart
+plug_dark     = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }
+valve_paint   = { color = "#5f7986", metallic = 0.05, roughness = 0.52 }
+valve_bonnet  = { color = "#8d979b", metallic = 0.3, roughness = 0.5 }
+instrument    = { color = "#59656b", metallic = 0.1, roughness = 0.5 }
+steam_pale    = { color = "#dfe3e3", metallic = 0.0, roughness = 0.7 }     # the steam above the water
+water_blue    = { color = "#2f7fbf", metallic = 0.0, roughness = 0.4 }     # plain blue, told apart from the steam at a glance
+water_top     = { color = "#6fb1e0", metallic = 0.0, roughness = 0.25 }
+drop_blue     = { color = "#4f8db5", metallic = 0.0, roughness = 0.3 }
+bubble_white  = { color = "#e6eef1", metallic = 0.0, roughness = 0.3 }
+steam_white   = { color = "#eef2f3", metallic = 0.0, roughness = 0.8 }
+
+[nodes]
+C_coolant_pressurizer = { label = "Pressurizer", assembly = true }
+D_floor = { parent = "C_coolant_pressurizer", label = "Floor of the room below the vessel", pos = ["0", "0", "-floor.below"] }
+
+
+# ---- the vessel and what carries it
+C_support_ring = { parent = "C_coolant_pressurizer", group = "vessel", label = "Floor it stands on", tags = ["surroundings"] }
+C_skirt = { parent = "C_coolant_pressurizer", group = "vessel", label = "Support skirt" }
+C_vessel = { parent = "C_coolant_pressurizer", group = "vessel", label = "Vessel" }
+C_insulation = { parent = "C_coolant_pressurizer", group = "vessel", label = "Insulation" }
+C_manway_cover = { parent = "C_coolant_pressurizer", group = "vessel", label = "Manway cover", from = [205, 35] }
+C_manway_studs = { parent = "C_coolant_pressurizer", group = "vessel", label = "Manway studs", from = [205, 35] }
+
+# ---- inside
+C_surge_screen = { parent = "C_coolant_pressurizer", group = "inside", label = "Surge nozzle sleeve and screen" }
+C_support_plates = { parent = "C_coolant_pressurizer", group = "inside", label = "Heater support plates" }
+C_heaters = { parent = "C_coolant_pressurizer", group = "inside", label = "Heaters", from = [-120, -15] }
+C_heater = { parent = "C_coolant_pressurizer", group = "inside", label = "One heater", from = [-120, -15] }
+C_heater_plug = { parent = "C_coolant_pressurizer", group = "inside", label = "Its plug", from = [-120, -15] }
+C_heater_sleeve = { parent = "C_coolant_pressurizer", group = "vessel", label = "Its sleeve", from = [-120, -15] }
+C_spray_head = { parent = "C_coolant_pressurizer", group = "inside", label = "Spray head" }
+
+# ---- pipes and valves
+C_surge_line = { parent = "C_coolant_pressurizer", group = "lines", label = "Surge line" }
+C_spray_line = { parent = "C_coolant_pressurizer", group = "lines", label = "Spray line", from = [140, 20] }
+C_relief_line = { parent = "C_coolant_pressurizer", group = "lines", label = "Relief line" }
+C_safety_lines = { parent = "C_coolant_pressurizer", group = "lines", label = "Safety valve lines" }
+C_safety_valves = { parent = "C_coolant_pressurizer", group = "lines", label = "Safety valves" }
+C_level_lines = { parent = "C_coolant_pressurizer", group = "lines", label = "Level measurement" }
+
+# ---- water and steam, as they are drawn
+C_water = { parent = "C_coolant_pressurizer", group = "inside", label = "Water", assembly = true }
+C_steam = { parent = "C_water", group = "inside", label = "Steam, as a colour on the wall behind it" }
+C_water_1 = { parent = "C_water", group = "inside", label = "Water, piece 1" }
+C_water_2 = { parent = "C_water", group = "inside", label = "Water, piece 2", joints = ["J_water_2"] }
+C_water_3 = { parent = "C_water", group = "inside", label = "Water, piece 3", joints = ["J_water_3"] }
+C_water_4 = { parent = "C_water", group = "inside", label = "Water, piece 4", joints = ["J_water_4"] }
+C_water_5 = { parent = "C_water", group = "inside", label = "Water, piece 5", joints = ["J_water_5"] }
+C_water_6 = { parent = "C_water", group = "inside", label = "Water, piece 6, with the surface", joints = ["J_surface"] }
+C_drops_1 = { parent = "C_water", group = "inside", label = "Spray, ring of drops 1", joints = ["J_drops_1"] }
+C_drops_2 = { parent = "C_water", group = "inside", label = "Spray, ring of drops 2", joints = ["J_drops_2"] }
+C_drops_3 = { parent = "C_water", group = "inside", label = "Spray, ring of drops 3", joints = ["J_drops_3"] }
+C_drops_4 = { parent = "C_water", group = "inside", label = "Spray, ring of drops 4", joints = ["J_drops_4"] }
+C_drops_5 = { parent = "C_water", group = "inside", label = "Spray, ring of drops 5", joints = ["J_drops"] }
+C_beads = { parent = "C_water", group = "lines", label = "Beads that run with the water of the surge line", joints = ["J_beads"] }
+C_bubbles_1 = { parent = "C_water", group = "inside", label = "Bubbles, group 1", joints = ["J_bubbles_1"] }
+C_bubbles_2 = { parent = "C_water", group = "inside", label = "Bubbles, group 2", joints = ["J_bubbles_2"] }
+C_bubbles_3 = { parent = "C_water", group = "inside", label = "Bubbles, group 3", joints = ["J_bubbles"] }
+C_plume = { parent = "C_water", group = "lines", label = "Steam that leaves", joints = ["J_plume"] }
+
+# ---- connections: z points out
+D_surge = { parent = "C_coolant_pressurizer", label = "Surge line, from the hot side of one loop", pos = ["surge_line.path[2][0]", "0", "surge_line.path[2][1]"], rpy = ["0", "pi / 2", "0"] }
+D_spray = { parent = "C_coolant_pressurizer", label = "Spray, from the cold side of two loops", pos = ["spray_line.path[8][0]", "spray_line.path[8][1]", "spray_line.path[8][2]"], rpy = ["pi", "0", "0"] }
+D_relief = { parent = "C_coolant_pressurizer", label = "To the relief valve", pos = ["relief_line.path[2][0]", "0", "relief_line.path[2][2]"], rpy = ["0", "pi / 2", "0"] }
+D_safety = { parent = "C_coolant_pressurizer", label = "Outlet of a safety valve", pos = ["(safety.path[5][0] + safety.outlet[1]) * cos(safety.angles[2])", "(safety.path[5][0] + safety.outlet[1]) * sin(safety.angles[2])", "safety.path[5][1] + safety.gap + safety.outlet[2]"], rpy = ["0", "pi / 2", "safety.angles[2]"] }
+D_power = { parent = "C_coolant_pressurizer", label = "Power of a heater", pos = ["sleeves.radii[2] * cos(2 * pi * (rod.one[1] + 0.5) / sleeves.rings[2])", "sleeves.radii[2] * sin(2 * pi * (rod.one[1] + 0.5) / sleeves.rings[2])", "rod.ends[2] - rod.cap[1] - rod.plug[1]"], rpy = ["pi", "0", "0"] }
+
+# ---- what moves in the run
+[joints.J_surface]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-(water.level - shell.straight / water.pieces)"
+upper = "shell.straight - water.level"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_water_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-1 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"
+upper = "1 / (water.pieces - 1) * (shell.straight - water.level)"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_surface", points = [["-(water.level - shell.straight / water.pieces)", "-1 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"], ["shell.straight - water.level", "1 / (water.pieces - 1) * (shell.straight - water.level)"]] }
+[joints.J_water_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-2 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"
+upper = "2 / (water.pieces - 1) * (shell.straight - water.level)"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_surface", points = [["-(water.level - shell.straight / water.pieces)", "-2 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"], ["shell.straight - water.level", "2 / (water.pieces - 1) * (shell.straight - water.level)"]] }
+[joints.J_water_4]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-3 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"
+upper = "3 / (water.pieces - 1) * (shell.straight - water.level)"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_surface", points = [["-(water.level - shell.straight / water.pieces)", "-3 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"], ["shell.straight - water.level", "3 / (water.pieces - 1) * (shell.straight - water.level)"]] }
+[joints.J_water_5]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-4 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"
+upper = "4 / (water.pieces - 1) * (shell.straight - water.level)"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_surface", points = [["-(water.level - shell.straight / water.pieces)", "-4 / (water.pieces - 1) * (water.level - shell.straight / water.pieces)"], ["shell.straight - water.level", "4 / (water.pieces - 1) * (shell.straight - water.level)"]] }
+[joints.J_drops]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "drops.rings * drops.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_drops_1]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "1 * drops.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_drops", points = [["0", "0"], ["4 * drops.apart", "0"], ["drops.rings * drops.apart", "1 * drops.apart"]] }
+[joints.J_drops_2]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "2 * drops.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_drops", points = [["0", "0"], ["3 * drops.apart", "0"], ["drops.rings * drops.apart", "2 * drops.apart"]] }
+[joints.J_drops_3]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "3 * drops.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_drops", points = [["0", "0"], ["2 * drops.apart", "0"], ["drops.rings * drops.apart", "3 * drops.apart"]] }
+[joints.J_drops_4]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "4 * drops.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_drops", points = [["0", "0"], ["1 * drops.apart", "0"], ["drops.rings * drops.apart", "4 * drops.apart"]] }
+[joints.J_beads]
+type = "prismatic"
+axis = [-1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "surge_line.bead[2]"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_bubbles]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "bubbles.climbs"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_bubbles_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "bubbles.climbs * 1 / 3"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_bubbles", points = [["0", "0"], ["bubbles.climbs", "bubbles.climbs * 1 / 3"]] }
+[joints.J_bubbles_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "bubbles.climbs * 2 / 3"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_bubbles", points = [["0", "0"], ["bubbles.climbs", "bubbles.climbs * 2 / 3"]] }
+[joints.J_plume]
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "relief_line.plume_out"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+[motion]
+J_surface = ["C_water_6"]
+J_water_2 = ["C_water_2"]
+J_water_3 = ["C_water_3"]
+J_water_4 = ["C_water_4"]
+J_water_5 = ["C_water_5"]
+J_drops = ["C_drops_5"]
+J_drops_1 = ["C_drops_1"]
+J_drops_2 = ["C_drops_2"]
+J_drops_3 = ["C_drops_3"]
+J_drops_4 = ["C_drops_4"]
+J_beads = ["C_beads"]
+J_bubbles = ["C_bubbles_3"]
+J_bubbles_1 = ["C_bubbles_1"]
+J_bubbles_2 = ["C_bubbles_2"]
+J_plume = ["C_plume"]
+
+# ---- what comes off on site, in this order: one heater from below; the manway
+[ways]
+C_heater_plug = { moves = "ways_inside.heater_plug" }
+C_heater = { moves = "ways_inside.heater" }
+C_manway_studs = { moves = "ways.manway_studs", with = "C_manway_cover" }
+C_manway_cover = { moves = "ways.manway_cover" }

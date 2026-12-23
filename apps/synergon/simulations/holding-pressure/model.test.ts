@@ -1,21 +1,26 @@
 // The physics of the pressurizer, held against what was measured in two test vessels, against its own accounts of mass and heat, and against values that cannot be.
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
 import { COMMON, read } from "@shared/components";
 import type { Settings, Values } from "../../shared/simulation.ts";
 import { given, height, shape, simulation, table } from "./model.ts";
-import { Vessel, line, steam, water, type Edge, type Shape } from "./vessel.ts";
+import { line } from "../plant-run.ts";
+import { Vessel, steam, water, type Edge, type Shape } from "./vessel.ts";
 
 const lib = read([import.meta.dir + "/..", COMMON]), ours = simulationValues(simulation, card(lib, "coolant-pressurizer", ""), facts(lib, lib.comps.get("holding-pressure")!), lib.words);
 const v = given(ours), w = table(v), heat = (celsius: number) => line(celsius + 273.15, w.th, w.h);
+/** The sizes the model is drawn with. */
+interface Sizes { inside: { water: { pieces: { value: number }; level: { value: number } }; drops: { rings: { value: number }; apart: { value: number } }; bubbles: { climbs: { value: number } } }; lines: { surge_line: { bead: { value: number[] } }; relief_line: { plume_out: { value: number } } } }
+const params = (name: string) => Bun.TOML.parse(readFileSync(import.meta.dir + `/../../assets/coolant-pressurizer/params/${name}.toml`, "utf8")), size = { inside: params("inside"), lines: params("lines") } as unknown as Sizes;
 type Curve = readonly (readonly [number, number])[];
 const at = (c: Curve, t: number) => line(t, c.map((p) => p[0]), c.map((p) => p[1])), curve = (s: string): Curve => s.split(" ").map((x) => x.split(":").map(Number) as [number, number]);
 
 /** A university's small vessel of stainless steel: 1.143 m high, 0.203 m wide, wall 9.5 mm, loses 1.1 kW (both papers below). How heat goes into the wall is the
  *  plant vessel's own; only the steel is another. */
 const tall = 1.143, wide = .203, end = Math.PI / 4 * wide ** 2, small: Shape = { room: end * tall, across: wide, loses: 1.1, stirs: v.stirs, wall: { ...shape(v).wall, thick: .0095, conducts: .0163, holds: 3950 } };
-/** Pressures in MPa read off the figures of a thesis of 2006 (VTT Research Notes 2339, figures 49, 51 and 52), to about 0.002, and for the last off figure 3 of a paper of
+/** Pressures in MPa read off the figures of a thesis of 2006 (source [8] of the pressurizer's facts, figures 49, 51 and 52), to about 0.002, and for the last off figure 3 of a paper of
  *  2014 (https://kns.org/files/pre_paper/32/14A-89송찬이.pdf), whose figure 2 gives the flow of three of the four in kg/s. */
 const IN = { full: .353 / tall, p: .699, from: 21, flow: curve("21:0 22:0 23:0.272 50:0.258 70:0.238 84.5:0.212 85.5:0 200:0"), seen: curve("21:0.6990 30:0.7163 39:0.7308 48:0.7476 57:0.7673 66:0.7922 75:0.8143 84:0.8499 90:0.8319 96:0.8259 105:0.8190 120:0.8114 135:0.8038 147:0.7978") };
 const EARLIER = { full: .4318 / tall, p: .492, from: 0, flow: curve("0:0.41 9:0.38 11:0.32 20:0.31 40:0.275 41:0 100:0"), seen: curve("2.5:0.499 6.7:0.508 10.8:0.516 15:0.522 19:0.530 23:0.538 27:0.546 31.2:0.559 35.3:0.571 39.5:0.584 40.5:0.587 43.5:0.571 47.7:0.5655 51.7:0.5625 55.8:0.5615 60:0.5595") };
@@ -32,19 +37,20 @@ function against(c: Case, s: Shape, edge: (t: number) => Partial<Edge>, dt = .05
 }
 const COLD = (celsius: number) => () => ({ surgeHeat: heat(celsius) });
 
-describe("against measurements it was not fitted to: a university's small vessel, 0.5 to 0.9 MPa", () => {
-  test("cold water pushed in, 1984: the pressure rises by 0.151 MPa, and falls again when the inflow stops", () => {
+// Only the two plain insurges are independent: nothing was fitted to them and nothing taken from them. The outsurge's flow is scaled, and that of the hot wall is taken from the level.
+describe("against a university's small vessel, 0.5 to 0.9 MPa", () => {
+  test("independent, cold water pushed in, 1984: the pressure rises by 0.151 MPa, and falls again when the inflow stops", () => {
     const r = against(IN, small, COLD(24)); expect(r.mean).toBeLessThan(.011); expect(Math.abs(r.top - .8499)).toBeLessThan(.007); expect(r.level).toBeWithin(.83, .86);
   });
-  test("the same by others, 1983: 0.095 MPa", () => { const r = against(EARLIER, small, COLD(21)); expect(r.mean).toBeLessThan(.011); expect(r.most).toBeLessThan(.02); });
-  test("water drawn out: boiling holds the pressure to within 0.06 MPa while the steam's room doubles", () => { const r = against(OUT, small, COLD(24)); expect(r.mean).toBeLessThan(.007); expect(r.level).toBeWithin(.22, .26); });
-  test("pushed in against a wall that is hotter than the steam: 0.24 MPa; in the first 20 s the run is up to 0.05 ahead", () => { const r = against(HOT, small, COLD(24)); expect(r.mean).toBeLessThan(.015); expect(r.most).toBeLessThan(.05); expect(Math.abs(r.top - .8543)).toBeLessThan(.025); });
+  test("independent, the same by others, 1983: 0.095 MPa", () => { const r = against(EARLIER, small, COLD(21)); expect(r.mean).toBeLessThan(.011); expect(r.most).toBeLessThan(.02); });
+  test("with the flow scaled so that the level comes out, water drawn out: boiling holds the pressure to within 0.06 MPa while the steam's room doubles", () => { const r = against(OUT, small, COLD(24)); expect(r.mean).toBeLessThan(.007); expect(r.level).toBeWithin(.22, .26); });
+  test("with the flow taken from the level, pushed in against a wall that is hotter than the steam: 0.24 MPa; in the first 20 s the run is up to 0.05 ahead", () => { const r = against(HOT, small, COLD(24)); expect(r.mean).toBeLessThan(.015); expect(r.most).toBeLessThan(.05); expect(Math.abs(r.top - .8543)).toBeLessThan(.025); });
   test("what was chosen for the wall decides little: half or twice as much heat", () => {
     for (const more of [.5, 2]) for (const k of ["change", "calm", "dry"] as const) { const s = { ...small, wall: { ...small.wall, [k]: small.wall[k] * more } }; for (const c of [IN, EARLIER, OUT]) expect(against(c, s, COLD(24)).mean).toBeLessThan(.013); }
   });
 });
 
-describe("against a test with spray at 12.5 MPa, to which one number was fitted", () => {
+describe("a fitted comparison, no proof: a test with spray at 12.5 MPa, by which one number was chosen", () => {
   // a vessel of carbon steel 2.51 m high and 0.8 m wide; the thickness of its wall is not published, and heat goes no deeper than 40 mm in a swing
   const big: Shape = { room: Math.PI / 4 * .64 * 2.51, across: .8, loses: 17, stirs: v.stirs, wall: { ...shape(v).wall, thick: .05 } };
   // flows: https://inldigitallibrary.inl.gov/sites/sti/sti/6721635.pdf, figures 4.18-3 and 4.18-4; pressure: the thesis, figure 56, read by eye to about 0.03 MPa and 1 s; water 275 °C, spray 227 to 318 °C, taken as 272
@@ -80,16 +86,36 @@ describe("what a visitor can bring about", () => {
     expect(low.level).toBeWithin(20, 35); expect(end.pressure).toBeLessThan(8.5); expect(end.level).toBeGreaterThan(98); expect(end.loops).toBeLessThan(85); expect(told).toContain("The gauge says full");
   });
   test("block valve shut in time: the pressure comes back, and the level only then shows what is missing", () => {
-    const soon = play([[{ relief: "stuck" }, 30], [{ block: "shut" }, 600]]); expect(soon.end.pressure).toBeWithin(15.3, 15.8); expect(soon.end.loops).toBeGreaterThan(99); expect(soon.told).not.toContain("shut itself down");
-    const late = play([[{ relief: "stuck" }, 1500], [{ block: "shut" }, 3000]]); expect(late.end.vent).toBe(0); expect(late.end.level).toBeLessThan(30); expect(late.end.loops).toBeLessThan(99.5);
+    const soon = play([[{ relief: "stuck" }, 30], [{ relief: "shut" }, 600]]); expect(soon.end.pressure).toBeWithin(15.3, 15.8); expect(soon.end.loops).toBeGreaterThan(99); expect(soon.told).not.toContain("shut itself down");
+    const late = play([[{ relief: "stuck" }, 1500], [{ relief: "shut" }, 3000]]); expect(late.end.vent).toBe(0); expect(late.end.level).toBeLessThan(30); expect(late.end.loops).toBeLessThan(99.5);
   });
   test("spray beats the heaters", () => { const { end } = play([[{ control: "both" }, 60]]), hot = play([[{ control: "heat" }, 60]]).end, wet = play([[{ control: "spray" }, 60]]).end; expect(end.pressure).toBeLessThan(15); expect(hot.pressure).toBeGreaterThan(15.6); expect(wet.pressure).toBeLessThan(end.pressure!); });
   test("water pushed in: spray holds the pressure until no steam is left", () => { const { seen, told } = play([[{ loops: "warm" }, 480]]); expect(Math.max(...seen.slice(0, 34).map((x) => x.pressure!))).toBeLessThan(15.85); expect(told).toContain("full of water"); expect(told).toContain("opened by itself"); });
   test("water drawn out: heaters slow the fall and are cut off in time", () => { const { told, seen } = play([[{ loops: "cool" }, 420]]); expect(told).toContain("heaters are cut off"); expect(seen.find((x) => x.level! < 16.9)!.heaters).toBe(0); });
   test("many short calls add up to one long one", () => { const a = simulation.begin(ours, "power"), b = simulation.begin(ours, "power"); for (const r of [a, b]) r.set({ relief: "stuck" }); a.go(120); for (let i = 0; i < 7200; i++) b.go(1 / 60); expect(b.time).toBeCloseTo(a.time, 1); expect(Math.abs((a.read().pressure as number) - (b.read().pressure as number))).toBeLessThan(.01); });
-  test("the pieces of drawn water always join, and reach from the bottom to the level", () => {
-    const { seen } = play([[{ loops: "warm" }, 300], [{ loops: "cool" }, 600], [{ loops: "steady", relief: "stuck" }, 900]]), long = v.straight / 6, all = [1, 2, 3, 4, 5, 6], drawn = height(v, .55);
-    for (const x of seen) { const low = all.map((i) => (i - 1) / 5 * (drawn - long) + x[`warm-${i}`]!), cool = [1, 2, 3, 4].map((i) => x[`cool-${i}`]!), top = Math.max(long, height(v, x.level! / 100)); expect(low[5]! + long).toBeCloseTo(top, 6); expect(low.every((z, i) => !i || z - low[i - 1]! <= long + 1e-9)).toBe(true); expect(cool.every((z, i) => !i || z - cool[i - 1]! <= long + 1e-9)).toBe(true); expect(low[0]!).toBeLessThanOrEqual(Math.max(...cool) + long + 1e-9); expect(Math.min(...low)).toBeGreaterThanOrEqual(-1e-9); }
+  test("the first start: within a minute at its first speed the level is seen to fall, and to climb while the reactor's water goes", () => {
+    const start = simulation.starts[0]!.id, run = simulation.begin(ours, start), fast = simulation.speeds![0]!, seen = Array.from({ length: 60 }, () => { run.go(fast); return run.read() as Record<string, number>; }), low = seen.findIndex((x) => x.level === Math.min(...seen.map((y) => y.level!)));
+    expect(run.settings.relief).toBe("stuck"); expect(low).toBeWithin(2, 30); expect(seen[low]!.level).toBeLessThan(35); expect(seen.at(-1)!.level).toBeGreaterThan(95); expect(seen.at(-1)!.loops).toBeLessThan(90);
+  });
+  test("a block valve that is shut does not mend the relief valve: open again, the steam leaves again; works, and it is shut", () => {
+    const run = simulation.begin(ours, "stuck"); run.go(10); run.set({ relief: "shut" }); run.go(60); expect(run.read().vent).toBe(0); run.set({ relief: "stuck" }); run.go(20); expect(run.read().vent as number).toBeGreaterThan(5); run.set({ relief: "works" }); run.go(1); expect(run.read().vent).toBe(0);
+  });
+  test("the surface of the drawn water stands where the level says, and its joint can always go there", () => {
+    const { seen } = play([[{ loops: "warm" }, 480], [{ loops: "cool" }, 900], [{ loops: "steady", relief: "stuck" }, 900]]), r = simulation.readings.find((x) => x.id === "surface")!, long = v.straight / size.inside.water.pieces.value, drawn = height(v, v.level / 100);
+    for (const x of seen) { expect(x.surface! + drawn).toBeCloseTo(Math.max(long, height(v, x.level! / 100)), 6); expect(x.surface!).toBeWithin(r.from, r.to); expect(x.surface!).toBeWithin(long - drawn - 1e-9, v.straight - drawn + 1e-9); }
+  });
+  test("beads run up and down with the surge line's water, and begin again after one step of their row", () => {
+    const run = simulation.begin(ours, "power"), all = size.lines.surge_line.bead.value[2]!, way = () => { let sum = 0, last = run.read().beads as number; for (let i = 0; i < 100; i++) { run.go(.2); const x = run.read().beads as number; expect(x).toBeWithin(0, all + 1e-9); let d = x - last; if (d > all / 2) d -= all; if (d < -all / 2) d += all; sum += d; last = x; } return sum; };
+    run.set({ loops: "warm" }); run.go(5); expect(way()).toBeGreaterThan(.3); run.set({ loops: "cool" }); run.go(5); expect(way()).toBeLessThan(-.3);
+  });
+  test("no drop hangs in the steam while next to nothing is sprayed; with spray the rings come out one after the other and go on falling", () => {
+    const { rings, apart } = size.inside.drops, run = simulation.begin(ours, "power"), is = () => run.read().drops as number; run.go(600); expect(is()).toBe(0);
+    run.set({ control: "spray" }); run.go(1); expect(is()).toBeWithin(.01, apart.value * 2); let most = 0; for (let i = 0; i < 100; i++) { run.go(.5); most = Math.max(most, is()); if (i > 20) expect(is()).toBeGreaterThanOrEqual((rings.value - 1) * apart.value - 1e-9); }
+    expect(most).toBeLessThanOrEqual(rings.value * apart.value); run.set({ control: "off" }); run.go(1); expect(is()).toBe(0);
+  });
+  test("the model is drawn with the sizes the run moves it by", () => {
+    const { inside, lines } = size, up = (id: string) => simulation.readings.find((r) => r.id === id)!.to;
+    expect(inside.water.pieces.value).toBe(6); expect(inside.water.level.value).toBeCloseTo(height(v, v.level / 100), 1); expect(up("drops")).toBeCloseTo(inside.drops.rings.value * inside.drops.apart.value, 9); expect(up("beads")).toBe(lines.surge_line.bead.value[2]!); expect(up("bubbles")).toBe(inside.bubbles.climbs.value); expect(up("plume")).toBe(lines.relief_line.plume_out.value);
   });
 });
 

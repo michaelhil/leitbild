@@ -3,6 +3,8 @@
 // not agree: that they do not is what a pressurizer lives on. No number of a real vessel stands here: all arrive as values. Pressures in MPa,
 // heats in kJ/kg, powers in kW, the rest SI.
 
+import { line } from "../plant-run.ts";
+
 /** Values of water and steam: lists, each rising or falling along with the first of its group. */
 export interface Table {
   readonly p: readonly number[]; readonly t: readonly number[]; readonly hw: readonly number[]; readonly hs: readonly number[]; readonly ds: readonly number[]; readonly tHot: readonly number[]; readonly dHot: readonly number[];
@@ -19,9 +21,9 @@ export interface Edge { surge: number; surgeHeat: number; spray: number; sprayHe
 /** The hot steam of the table holds this much more than boiling steam, and the pressed water stands under this much more. `BOILS`: seconds in which
  *  water that is too hot for its pressure has boiled down to it. `COVERS`: from this share of the water on, the cooler water covers the heaters. */
 const HOTTER = 100, PRESSED = 2, CELLS = 30, LAYERS = 6, GROWS = 1.6, NONE = 1e-6, BOILS = .5, COVERS = .05;
+/** Where a value lies in a list: looked up once for the lists that belong together. */
 const place = (x: number, xs: readonly number[]) => { let lo = 0, hi = xs.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m]! <= x) lo = m; else hi = m; } return { i: lo, f: (x - xs[lo]!) / (xs[lo + 1]! - xs[lo]!) }; };
 const on = (at: { i: number; f: number }, ys: readonly number[]) => ys[at.i]! + (ys[at.i + 1]! - ys[at.i]!) * at.f;
-export const line = (x: number, xs: readonly number[], ys: readonly number[]) => on(place(x, xs), ys);
 
 export const boiling = (w: Table, p: number) => { const a = place(p, w.p); return { t: on(a, w.t), water: on(a, w.hw), steam: on(a, w.hs), density: on(a, w.ds), hotT: on(a, w.tHot), hotDensity: on(a, w.dHot) }; };
 /** Room a kilogram of water takes, m3, and its temperature: from the heat it holds and the pressure it stands under. */
