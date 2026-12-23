@@ -46,6 +46,13 @@ The owner's rules of 22 December 2026, for Leitbild and Synergon. They replace t
 - Work on test tools is a task of its own, never part of a feature's release.
 - After 30 minutes without progress towards live, tell the owner in two sentences.
 
+## Releasing Leitbild from a Windows PC
+
+- The commands are the same: `bun run validate`, `bun run deploy -- --dry-run`, `bun run deploy -- --yes`. Run them in Git Bash, with Bun 1.4.0 first in `PATH`. Git for Windows supplies `ssh`, `tar` and the shell; WSL is not used.
+- A receipt counts on the machine that made it, so a release from the PC needs a whole check on the PC. The run and its receipt name every test that cannot run on Windows (`NOT_ON_WINDOWS` in `scripts/validate.ts`, `skipIf(process.platform === 'win32')` in a test file); add one only with its reason.
+- The server is reached by the SSH alias `samsinn` with a key of the PC's own. A release logs in twice, once before the build and once after it: the server cuts off a machine that logs in many times in a row, so nothing else logs in meanwhile.
+- `pgrep` is missing there. In PowerShell: `Get-CimInstance Win32_Process | Where-Object CommandLine -match 'bun.*scripts[/\\]deploy\.ts'`.
+
 ## Concurrent agents
 
 - Several coding sessions and their subagents work in this repository concurrently and commit as the same Git user. Mark authorship with a `Co-Authored-By` trailer.
