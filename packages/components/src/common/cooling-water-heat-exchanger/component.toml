@@ -24,7 +24,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Passes the heat of the plant's auxiliary coolers to water from outside. The two waters flow past each other in every second gap between the plates and never touch.", label = "What it does" }
+function = { value = "Passes the heat of the plant's auxiliary coolers to water from outside. The two waters flow past each other in every second gap between the plates and never touch. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 length = { value = "2430 mm", range = 10, unit = "mm", label = "Length of the frame", class = "document", evidence = "[1] p. 2, frame for up to 185 plates." }
 width = { value = "1540 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1." }

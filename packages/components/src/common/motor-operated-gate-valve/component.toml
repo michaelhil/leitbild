@@ -22,7 +22,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Opens or shuts a pipe completely: a wedge drops between two seats. It is never used half open. A plant like this has dozens.", label = "What it does" }
+function = { value = "Opens or shuts a pipe completely: a wedge drops between two seats. It is never used half open. This one is sized for a pressurized water reactor with four loops and 3,400 MW of heat, which has dozens.", label = "What it does" }
 sources = { value = [
   "[1] Maker's data sheet, cast steel valves, class 600 gate valves, 2018, https://cranecpe.com/wp-content/uploads/CPE-CRANE-CAST_STEEL-TDS-EN-LT-2018_11_28.pdf, read",
   "[2] A second maker's catalogue of cast steel gate valves, https://pdhonline.com/courses/m174/Cast%20Gate,%20Globe%20Check.pdf, read",

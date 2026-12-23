@@ -24,7 +24,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again.", label = "What it does" }
+function = { value = "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again. This one belongs to the turbine of a feedwater pump in a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours" }
 sources = { value = [
   "[1] Maker's bulletin 8C, throttle and trip valves, 2024, https://www.s-k.com/wp-content/uploads/2024/10/8C_throttle_trip_valves_brochure.pdf, read",
