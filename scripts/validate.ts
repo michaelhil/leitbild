@@ -40,9 +40,11 @@ export const READS_THE_CLOCK: ReadonlyArray<string> = [
 ]
 export const readsTheClock = (file: string): boolean => READS_THE_CLOCK.some(entry => entry.endsWith('/') ? file.startsWith(entry) : file === entry)
 
-/** Test files that cannot run on Windows, each with the reason. GitHub's Linux machine runs them. The run names them, and the receipt too;
+/** Test files that cannot run on Windows, each with the reason. GitHub's Linux machine runs them (Planning's only when its workflow is started). The run names them, and the receipt too;
  *  a single test left out there says `skipIf(process.platform === 'win32')` in its file and is named the same way. */
 export const NOT_ON_WINDOWS: Readonly<Record<string, string>> = {
+  'apps/agents/src/core/calculations/script-runner.test.ts': 'calculations run on Linux and macOS only: their memory guard reads that system',
+  'apps/world/tests/process-plant-ld01-shell.test.ts': 'the LD-01 unit is a program for Linux and macOS; its double is started by a shell script',
   'apps/leitbild/scripts/deploy-activation.test.ts': 'runs the server\'s own commands, which make symbolic links',
 }
 const runsHere = (file: string): boolean => process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined

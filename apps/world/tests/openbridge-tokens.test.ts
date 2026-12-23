@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from './slash-paths.ts'
 import { internals, type Internal } from './openbridge-register.ts'
 
 // The OpenBridge policy's token rules (§1, §5; apps/world/AGENTS.md): every

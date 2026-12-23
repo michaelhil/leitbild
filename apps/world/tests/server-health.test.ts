@@ -173,7 +173,7 @@ describe('server health', () => {
     await mkdir(glyphDir, { recursive: true })
     await Bun.write(join(releaseDir, 'norway.pmtiles'), 'pmtiles')
     await Bun.write(join(glyphDir, '0-255.pbf'), 'glyphs')
-    await symlink(releaseDir, join(mapRoot, 'current'))
+    await symlink(releaseDir, join(mapRoot, 'current'), 'junction')
     const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
@@ -190,7 +190,7 @@ describe('server health', () => {
 
       expect(details.ok).toBe(true)
       expect(details.process.memory.rssBytes).toBeGreaterThan(0)
-      expect(details.registry.dataDir).toContain(`/workspaces/${registry.workspaceId}/world`)
+      expect(details.registry.dataDir).toContain(join('workspaces', registry.workspaceId, 'world'))
       expect(details.registry.storage.totalBytes).toBeGreaterThan(0)
       expect(details.registry.scenes).toContainEqual(expect.objectContaining({
         id: runtime.id,

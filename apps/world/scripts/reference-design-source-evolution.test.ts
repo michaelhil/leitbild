@@ -36,7 +36,8 @@ test('checkpoint projection retains failed ledger and supplied slope, never repa
  expect(()=>projectSourceCheckpoint(bad,coarse,0)).toThrow('Nonfinite')
  expect(()=>projectSourceCheckpoint(bytes,{...coarse,mapping:[0,2]},0)).toThrow('map')
 })
-test('dependency retention resolves explicit and implicit TypeScript extensions once',()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('dependency retention resolves explicit and implicit TypeScript extensions once',()=>{
  expect(sourceDependencyPath('/tmp/source','./reference-design-fuel-materials.ts')).toBe('/tmp/source/reference-design-fuel-materials.ts')
  expect(sourceDependencyPath('/tmp/source','./reference-design-fuel-materials')).toBe('/tmp/source/reference-design-fuel-materials.ts')
 })

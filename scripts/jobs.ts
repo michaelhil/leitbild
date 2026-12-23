@@ -89,10 +89,11 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     const none = job.tests && pass + fail + skip + counted(text, 'todo') === 0
     const ok = code === 0 && !hung && fail === 0 && !none, seconds = Math.round((performance.now() - at) / 100) / 10
     const why = hung ? `stopped: no end after ${LIMIT_MS / 60_000} minutes` : none ? 'it ran no test' : `exit code ${code}`
-    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(ok ? {} : { said: `${worthKeeping(text)}\n(${why})` }) })
+    const said = ok ? undefined : `${worthKeeping(text)}\n(${why})`
+    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(said === undefined ? {} : { said }) })
     await clear(log)
     if (!ok) {
-      say(`\nFAILED ${job.name} (${seconds} s)\n${done.at(-1)!.said}\n`)
+      say(`\nFAILED ${job.name} (${seconds} s)\n${said}\n`)
       if (!runOn) stop()
     } else if (performance.now() - told > 60_000) {
       told = performance.now()

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 import { customShapes, deviations, internals, surfaces, type CustomShape, type Deviation, type Internal, type Surface } from './openbridge-register.ts'
 import { definedIn } from './openbridge-elements.ts'
 

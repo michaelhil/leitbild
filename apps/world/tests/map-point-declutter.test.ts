@@ -7,6 +7,7 @@ import { createOperationalDeckLayerFactory } from '../src/ui/map-runtime/operati
 import { declutterPoints, fanGapPx, fanOut, fanSlots, fanZoomOf, lonLatOfPixels, type FanItem, type FanPlace } from '../src/ui/map-runtime/point-declutter.ts'
 import { operationalIconPx, statusDiskRadiusPx } from '../src/ui/map-runtime/symbol-kit.ts'
 import type { OperationalPointFeature, OperationalRenderSnapshot, Position3 } from '../src/ui/map-runtime/types.ts'
+import { threadCpuUsage } from './thread-cpu.ts'
 
 const disk = statusDiskRadiusPx(operationalIconPx)
 const apart = 2 * disk + fanGapPx
@@ -108,9 +109,9 @@ describe('fanning out map icons that would overlap', () => {
     const row = Array.from({ length: 8 }, (_, index) => item(`r${index}`, 220 + index * 6, 740 + index * 2))
     const items = [...spread, ...depot, ...row]
     // fanOut is synchronous. Keep its compute budget independent of host scheduling.
-    const started = process.threadCpuUsage()
+    const started = threadCpuUsage()
     const places = fanOut(items)
-    const { user, system } = process.threadCpuUsage(started)
+    const { user, system } = threadCpuUsage(started)
     expect((user + system) / 1_000).toBeLessThan(100)
     const drawn = placed(items, places)
     const near = (entry: FanItem) => Math.abs(entry.x - 1010) < 200 && Math.abs(entry.y - 510) < 200 || Math.abs(entry.x - 240) < 200 && Math.abs(entry.y - 747) < 200

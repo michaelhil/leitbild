@@ -1,4 +1,5 @@
 import {expect,test} from 'bun:test'
+import {python3} from './python3.ts'
 import {createHash} from 'node:crypto'
 import {assertSprayParents,parseSprayTransfer,sprayTransferDefinitions} from './reference-design-pressurizer-spray-transfer'
 import {normalDeliveryPython} from './reference-design-pressurizer-normal-delivery'
@@ -78,7 +79,7 @@ try:namespace['flight'](source);energyRefused=False
 except ValueError:energyRefused=True
 print(json.dumps(dict(refused=refused,trial=trial,direct=direct,normal=normal,energyRefused=energyRefused)))
 `
-  const p=Bun.spawn(['python3','-c',script],{stdin:'pipe',stdout:'pipe',stderr:'pipe'})
+  const p=Bun.spawn([python3,'-c',script],{stdin:'pipe',stdout:'pipe',stderr:'pipe'})
   p.stdin.write(sprayTransferDefinitions);p.stdin.end()
   const [out,err,code]=await Promise.all([new Response(p.stdout).text(),new Response(p.stderr).text(),p.exited])
   if(code)throw Error(err)

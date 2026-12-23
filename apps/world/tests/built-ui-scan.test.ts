@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
-import { extname, join, relative } from 'node:path'
+import { extname, join, relative } from './slash-paths.ts'
 import { build, type Rolldown } from 'vite'
 import { moduleScriptPaths } from '../src/ui/release/page-entry.ts'
 import { embedDrawnTags } from './openbridge-elements.ts'

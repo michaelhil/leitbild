@@ -96,7 +96,8 @@ describe('one JSON file per plan', () => {
     expect((await store.list(workspaceId)).damaged).toEqual([{ id: damagedId }])
   })
 
-  test('a file that cannot be read just now is a 503 to retry, not damage', async () => {
+  // Not on Windows: it keeps no file modes.
+  test.skipIf(process.platform === 'win32')('a file that cannot be read just now is a 503 to retry, not damage', async () => {
     const root = await tempRoot()
     const store = createPlanStore(root)
     await store.provision(workspaceId)

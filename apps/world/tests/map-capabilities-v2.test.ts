@@ -60,7 +60,7 @@ const writeReferenceManifest = async (
   await mkdir(releaseDir, { recursive: true })
   const symlinkPath = join(releaseDir, 'current')
   await rm(symlinkPath, { force: true })
-  await symlink(join(root, 'builds', datasetId, buildId), symlinkPath)
+  await symlink(join(root, 'builds', datasetId, buildId), symlinkPath, 'junction')
 }
 
 const refRoot = async () => {
@@ -190,7 +190,7 @@ describe('loadMapCapabilityManifest (disk reads)', () => {
     await mkdir(buildDir, { recursive: true })
     await writeFile(join(buildDir, 'broken.manifest.json'), '{ not valid json')
     await mkdir(join(root, 'releases', 'broken'), { recursive: true })
-    await symlink(buildDir, join(root, 'releases', 'broken', 'current'))
+    await symlink(buildDir, join(root, 'releases', 'broken', 'current'), 'junction')
     const manifest = await loadMapCapabilityManifest({ referenceRoot: root })
     expect(manifest.tilesets.length).toBe(2)
     expect(findReferenceTilesets(manifest).length).toBe(0)

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 
 // Generic map UI consumes plugin presentation protocols (apps/world/AGENTS.md):
 // it must not import plugin modules or special-case a plugin or dataset by id.

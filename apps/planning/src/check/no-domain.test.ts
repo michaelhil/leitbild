@@ -18,6 +18,7 @@ const codeOnly = (text: string): string => text
   .split('\n').map(line => line.replace(/(^|[^:'"`])\/\/.*$/, '$1')).join('\n')
 
 const coreFiles = (): string[] => folders.flatMap(folder => [...new Bun.Glob(`${folder}/**/*.ts`).scanSync({ cwd: root })])
+  .map(path => path.replaceAll('\\', '/'))
   .filter(path => !path.endsWith('.test.ts') && !path.includes('/fixtures/'))
 
 describe('no domain code in the core', () => {

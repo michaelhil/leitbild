@@ -28,7 +28,8 @@ test('the arguments reach the command unchanged, spaces and quotes included', as
   expect(await child.exited).toBe(0)
 })
 
-test('a child killed from outside, as the kernel does for memory, ends alone and is seen as killed', async () => {
+// Not on Windows: it has no signals.
+test.skipIf(process.platform === 'win32')('a child killed from outside, as the kernel does for memory, ends alone and is seen as killed', async () => {
   const child = Bun.spawn(expendableChild([process.execPath, '-e', 'setInterval(() => {}, 1000)']), { stdout: 'ignore', stderr: 'ignore' })
   await Bun.sleep(200)
   process.kill(child.pid, 'SIGKILL')

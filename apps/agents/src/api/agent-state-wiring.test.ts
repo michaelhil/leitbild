@@ -69,6 +69,8 @@ const createTestAgentAndRoom = async (system: Awaited<ReturnType<ReturnType<type
 
 describe('per-agent state subscription is wired for every spawn path', () => {
   let homeDir: string
+  // Windows does not remove a file that is still open: the runtimes close theirs first.
+  let opened: { readonly shutdown: () => Promise<void> } | undefined
 
   beforeEach(async () => {
     homeDir = await mkdtemp(join(tmpdir(), 'leitbild-agent-state-'))
@@ -76,6 +78,7 @@ describe('per-agent state subscription is wired for every spawn path', () => {
   })
 
   afterEach(async () => {
+    await opened?.shutdown()
     if (homeDir) await rm(homeDir, { recursive: true, force: true })
     delete process.env.LEITBILD_HOME
   })
@@ -129,6 +132,7 @@ describe('per-agent state subscription is wired for every spawn path', () => {
       },
     })
 
+    opened = registry
     const baseWs = createWSManager({ getRuntime: (id) => registry.tryGetLive(id) })
     wsManager = baseWs
 
@@ -199,6 +203,7 @@ describe('per-agent state subscription is wired for every spawn path', () => {
       },
     })
 
+    opened = registry
     const baseWs = createWSManager({ getRuntime: (id) => registry.tryGetLive(id) })
     wsManager = baseWs
 
@@ -259,6 +264,7 @@ describe('per-agent state subscription is wired for every spawn path', () => {
       },
     })
 
+    opened = registry
     wsManager = createWSManager({ getRuntime: (id) => registry.tryGetLive(id) })
 
     // Register a fake WS session/connection so broadcastToWorkspace has

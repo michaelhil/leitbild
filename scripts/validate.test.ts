@@ -16,7 +16,7 @@ test('the whole check runs every test file once, and those that read the clock a
   const notHere = process.platform === 'win32' ? Object.keys(NOT_ON_WINDOWS) : []
   expect([...ran, ...notHere].sort()).toEqual(files)
   expect(work.at(-1)!.workers).toBe(2)
-  expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(readsTheClock))
+  expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(file => readsTheClock(file) && !notHere.includes(file)))
   expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
 })
 
