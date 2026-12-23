@@ -1,0 +1,276 @@
+# An electric regional train of five cars on seven bogies, driven from either end. Its facts are the shared component's (packages/components/src/common/electric-regional-train); a size
+# that is drawn too names its fact (`fact` in params/). Fictional in name, nose and colours, and it bears no emblem. A first, plain model: true sizes and all that moves; the desk,
+# the seats and the nose are simple shapes, which numbers in params/ and the materials below change.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on top of the rail under the middle of the train; X points the way car 1 leads, Y to the left.
+# A place s metres behind the face of the front coupler is at x = train.length / 2 - s.
+#
+# How a program lays the train on a curved track: each car is one subtree, C_car_1 (front) to C_car_5, with its origin on top of the rail midway between the two bogies it lies on. The
+# datums D_car_<n>_bogie_front and D_car_<n>_bogie_rear are those two places. Put both on the middle of the track, then turn each bogie of the car (J_bogie_<n>) to the track.
+# A bogie that two cars share belongs to the car in front of it, so car 2 lies at its front on a bogie of car 1: C_bogie_1 and C_bogie_2 are in car 1, 3 in car 2, 4 and 5 in car 3,
+# 6 in car 4 and 7 in car 5. No joint ties one car to the next: between them only the places say how they stand.
+# Names: the component's part "car-1-doors" is the node C_car_1_doors. Wheels and axle are one piece. J_car_<n>_wheels turns all wheels of a car's own bogies, J_car_<n>_doors_left
+# and _right open the doors of one side, J_car_2_current_collector and J_car_4_current_collector raise the two collectors; the other joints follow these.
+# Car 5's body is car 1's turned round, so what hangs on it (lamps, the driver's eye) has its place as in car 1.
+# Lamps by the words that vehicles have: `head` is the train led by car 1, white in front and red behind; `reverse` the train led by car 5, the other way round.
+
+asset = "electric-regional-train"
+title = "Electric regional train"
+frame = "Metres, right-handed, Z up. The origin is on top of the rail under the middle of the train; X points the way car 1 leads, Y to the left."
+groups = ["cars", "seats", "doors", "bogies", "wheels", "roof", "lamps"]
+stage = { min = [-53.2, -2.2, -0.2], max = [53.2, 2.2, 6.5] }
+budget = { equal_once = true, primitives = 130 }   # five vehicles in one, each to be laid on the track by itself: an exception agreed on 23 December 2026
+
+# The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: the cars with their doors shut on them, the bogies' frames and
+# the lamps; without what is inside, wheels and current collectors.
+[light]
+groups = ["cars", "bogies", "lamps"]
+materials = { glass_clear = "under_dark" }
+triangles = 16000
+
+[materials]
+warm_white  = { color = "#eceae4", metallic = 0.0, roughness = 0.45 }   # roof, one band, the inner walls
+petrol_blue = { color = "#1f4a5c", metallic = 0.0, roughness = 0.35 }   # the band of the windows, the skirt, the nose
+door_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.40 }
+under_dark  = { color = "#33373a", metallic = 0.0, roughness = 0.65 }   # floors, desk, sleeves between the cars, frames, what is under the floor
+glass_clear = { color = "#22313a", metallic = 0.0, roughness = 0.08, opacity = 0.35 }   # tinted; seen through
+seat_blue   = { color = "#4d6f86", metallic = 0.0, roughness = 0.85 }
+seat_brown  = { color = "#8a5a3c", metallic = 0.0, roughness = 0.80 }   # car 5
+wheel_steel = { color = "#7d8286", metallic = 0.5, roughness = 0.45 }
+lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
+
+[nodes]
+C_electric_regional_train = { label = "Electric regional train", assembly = true }
+D_floor = { parent = "C_electric_regional_train", label = "Top of the rail under the middle of the train" }
+# ---- car 1
+C_car_1 = { parent = "C_electric_regional_train", group = "cars", label = "Car 1, front car", assembly = true, pos = ["train.length / 2 - (bogie.places[0] + bogie.places[1]) / 2","0","0"] }
+D_car_1_bogie_front = { parent = "C_car_1", label = "Car 1: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - bogie.places[0]","0","0"] }
+D_car_1_bogie_rear = { parent = "C_car_1", label = "Car 1: where it lies on its rear bogie, on top of the rail", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - bogie.places[1]","0","0"] }
+C_car_1_body = { parent = "C_car_1", group = "cars", label = "Car 1: body", from = [30,12] }
+C_car_1_seats = { parent = "C_car_1", group = "seats", label = "Car 1: seats", from = [60,50] }
+C_car_1_doors = { parent = "C_car_1", group = "doors", label = "Car 1: doors", assembly = true }
+C_car_1_doors_left_forward = { parent = "C_car_1_doors", group = "doors", label = "Car 1: leaves on the left that slide forward", joints = ["J_car_1_doors_left_forward_out","J_car_1_doors_left"] }
+C_car_1_doors_left_backward = { parent = "C_car_1_doors", group = "doors", label = "Car 1: leaves on the left that slide back", joints = ["J_car_1_doors_left_backward_out","J_car_1_doors_left_backward"] }
+C_car_1_doors_right_forward = { parent = "C_car_1_doors", group = "doors", label = "Car 1: leaves on the right that slide forward", joints = ["J_car_1_doors_right_forward_out","J_car_1_doors_right"] }
+C_car_1_doors_right_backward = { parent = "C_car_1_doors", group = "doors", label = "Car 1: leaves on the right that slide back", joints = ["J_car_1_doors_right_backward_out","J_car_1_doors_right_backward"] }
+C_bogie_1 = { parent = "C_car_1", group = "bogies", label = "Bogie 1, driven", joints = ["J_bogie_1"], from = [40,8] }
+C_bogie_1_wheelset_front = { parent = "C_bogie_1", group = "wheels", label = "Bogie 1: front wheels and their axle", joints = ["J_car_1_wheels"] }
+C_bogie_1_wheelset_rear = { parent = "C_bogie_1", group = "wheels", label = "Bogie 1: rear wheels and their axle", joints = ["J_bogie_1_wheelset_rear"] }
+C_bogie_2 = { parent = "C_car_1", group = "bogies", label = "Bogie 2", joints = ["J_bogie_2"], from = [40,8] }
+C_bogie_2_wheelset_front = { parent = "C_bogie_2", group = "wheels", label = "Bogie 2: front wheels and their axle", joints = ["J_bogie_2_wheelset_front"] }
+C_bogie_2_wheelset_rear = { parent = "C_bogie_2", group = "wheels", label = "Bogie 2: rear wheels and their axle", joints = ["J_bogie_2_wheelset_rear"] }
+C_lamp_front_low = { parent = "C_car_1_body", group = "lamps", label = "Front end: low white lamps", lit = "#ffffff", lamp = "head", from = [20,10] }
+C_lamp_front_high = { parent = "C_car_1_body", group = "lamps", label = "Front end: high white lamp", lit = "#ffffff", lamp = "head", from = [20,10] }
+C_lamp_front_red = { parent = "C_car_1_body", group = "lamps", label = "Front end: red lamps", lit = "#ff2010", lamp = "reverse", from = [20,10] }
+D_eye_front = { parent = "C_car_1_body", label = "Eye of the driver at the front end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+# ---- car 2
+C_car_2 = { parent = "C_electric_regional_train", group = "cars", label = "Car 2, with a toilet", assembly = true, pos = ["train.length / 2 - (bogie.places[1] + bogie.places[2]) / 2","0","0"] }
+D_car_2_bogie_front = { parent = "C_car_2", label = "Car 2: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[1] + bogie.places[2]) / 2 - bogie.places[1]","0","0"] }
+D_car_2_bogie_rear = { parent = "C_car_2", label = "Car 2: where it lies on its rear bogie, on top of the rail", pos = ["(bogie.places[1] + bogie.places[2]) / 2 - bogie.places[2]","0","0"] }
+C_car_2_body = { parent = "C_car_2", group = "cars", label = "Car 2: body", from = [30,12] }
+C_car_2_seats = { parent = "C_car_2", group = "seats", label = "Car 2: seats", from = [60,50] }
+C_car_2_doors = { parent = "C_car_2", group = "doors", label = "Car 2: doors", assembly = true }
+C_car_2_doors_left_forward = { parent = "C_car_2_doors", group = "doors", label = "Car 2: leaves on the left that slide forward", joints = ["J_car_2_doors_left_forward_out","J_car_2_doors_left"] }
+C_car_2_doors_left_backward = { parent = "C_car_2_doors", group = "doors", label = "Car 2: leaves on the left that slide back", joints = ["J_car_2_doors_left_backward_out","J_car_2_doors_left_backward"] }
+C_car_2_doors_right_forward = { parent = "C_car_2_doors", group = "doors", label = "Car 2: leaves on the right that slide forward", joints = ["J_car_2_doors_right_forward_out","J_car_2_doors_right"] }
+C_car_2_doors_right_backward = { parent = "C_car_2_doors", group = "doors", label = "Car 2: leaves on the right that slide back", joints = ["J_car_2_doors_right_backward_out","J_car_2_doors_right_backward"] }
+C_car_2_current_collector = { parent = "C_car_2", group = "roof", label = "Car 2: current collector", assembly = true, pos = ["(bogie.places[1] + bogie.places[2]) / 2 - collector.places[0]","0","collector.foot"], from = [30,25] }
+C_car_2_current_collector_lower = { parent = "C_car_2_current_collector", group = "roof", label = "Car 2: lower arm of the current collector", joints = ["J_car_2_current_collector"] }
+C_car_2_current_collector_upper = { parent = "C_car_2_current_collector_lower", group = "roof", label = "Car 2: upper arm of the current collector", joints = ["J_car_2_current_collector_knee"] }
+C_car_2_current_collector_head = { parent = "C_car_2_current_collector_upper", group = "roof", label = "Car 2: head of the current collector", joints = ["J_car_2_current_collector_head"] }
+C_bogie_3 = { parent = "C_car_2", group = "bogies", label = "Bogie 3", joints = ["J_bogie_3"], from = [40,8] }
+C_bogie_3_wheelset_front = { parent = "C_bogie_3", group = "wheels", label = "Bogie 3: front wheels and their axle", joints = ["J_car_2_wheels"] }
+C_bogie_3_wheelset_rear = { parent = "C_bogie_3", group = "wheels", label = "Bogie 3: rear wheels and their axle", joints = ["J_bogie_3_wheelset_rear"] }
+D_eye_seat = { parent = "C_car_2", label = "Eye of a passenger at a window; x the way they look, z up", pos = ["(bogie.places[1] + bogie.places[2]) / 2 - eye.seat[0]","eye.seat[1]","eye.seat[2]"], rpy = ["0","0","eye.seat_turn"], view = { label = "Seat", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+# ---- car 3
+C_car_3 = { parent = "C_electric_regional_train", group = "cars", label = "Car 3, with machine rooms and the toilet for wheelchairs", assembly = true, pos = ["train.length / 2 - (bogie.places[3] + bogie.places[4]) / 2","0","0"] }
+D_car_3_bogie_front = { parent = "C_car_3", label = "Car 3: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[3] + bogie.places[4]) / 2 - bogie.places[3]","0","0"] }
+D_car_3_bogie_rear = { parent = "C_car_3", label = "Car 3: where it lies on its rear bogie, on top of the rail", pos = ["(bogie.places[3] + bogie.places[4]) / 2 - bogie.places[4]","0","0"] }
+C_car_3_body = { parent = "C_car_3", group = "cars", label = "Car 3: body", from = [30,12] }
+C_car_3_seats = { parent = "C_car_3", group = "seats", label = "Car 3: seats", from = [60,50] }
+C_car_3_doors = { parent = "C_car_3", group = "doors", label = "Car 3: doors", assembly = true }
+C_car_3_doors_left_forward = { parent = "C_car_3_doors", group = "doors", label = "Car 3: leaves on the left that slide forward", joints = ["J_car_3_doors_left_forward_out","J_car_3_doors_left"] }
+C_car_3_doors_left_backward = { parent = "C_car_3_doors", group = "doors", label = "Car 3: leaves on the left that slide back", joints = ["J_car_3_doors_left_backward_out","J_car_3_doors_left_backward"] }
+C_car_3_doors_right_forward = { parent = "C_car_3_doors", group = "doors", label = "Car 3: leaves on the right that slide forward", joints = ["J_car_3_doors_right_forward_out","J_car_3_doors_right"] }
+C_car_3_doors_right_backward = { parent = "C_car_3_doors", group = "doors", label = "Car 3: leaves on the right that slide back", joints = ["J_car_3_doors_right_backward_out","J_car_3_doors_right_backward"] }
+C_bogie_4 = { parent = "C_car_3", group = "bogies", label = "Bogie 4, driven", joints = ["J_bogie_4"], from = [40,8] }
+C_bogie_4_wheelset_front = { parent = "C_bogie_4", group = "wheels", label = "Bogie 4: front wheels and their axle", joints = ["J_car_3_wheels"] }
+C_bogie_4_wheelset_rear = { parent = "C_bogie_4", group = "wheels", label = "Bogie 4: rear wheels and their axle", joints = ["J_bogie_4_wheelset_rear"] }
+C_bogie_5 = { parent = "C_car_3", group = "bogies", label = "Bogie 5", joints = ["J_bogie_5"], from = [40,8] }
+C_bogie_5_wheelset_front = { parent = "C_bogie_5", group = "wheels", label = "Bogie 5: front wheels and their axle", joints = ["J_bogie_5_wheelset_front"] }
+C_bogie_5_wheelset_rear = { parent = "C_bogie_5", group = "wheels", label = "Bogie 5: rear wheels and their axle", joints = ["J_bogie_5_wheelset_rear"] }
+# ---- car 4
+C_car_4 = { parent = "C_electric_regional_train", group = "cars", label = "Car 4, the short one", assembly = true, pos = ["train.length / 2 - (bogie.places[4] + bogie.places[5]) / 2","0","0"] }
+D_car_4_bogie_front = { parent = "C_car_4", label = "Car 4: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[4] + bogie.places[5]) / 2 - bogie.places[4]","0","0"] }
+D_car_4_bogie_rear = { parent = "C_car_4", label = "Car 4: where it lies on its rear bogie, on top of the rail", pos = ["(bogie.places[4] + bogie.places[5]) / 2 - bogie.places[5]","0","0"] }
+C_car_4_body = { parent = "C_car_4", group = "cars", label = "Car 4: body", from = [30,12] }
+C_car_4_seats = { parent = "C_car_4", group = "seats", label = "Car 4: seats", from = [60,50] }
+C_car_4_doors = { parent = "C_car_4", group = "doors", label = "Car 4: doors", assembly = true }
+C_car_4_doors_left_forward = { parent = "C_car_4_doors", group = "doors", label = "Car 4: leaves on the left that slide forward", joints = ["J_car_4_doors_left_forward_out","J_car_4_doors_left"] }
+C_car_4_doors_left_backward = { parent = "C_car_4_doors", group = "doors", label = "Car 4: leaves on the left that slide back", joints = ["J_car_4_doors_left_backward_out","J_car_4_doors_left_backward"] }
+C_car_4_doors_right_forward = { parent = "C_car_4_doors", group = "doors", label = "Car 4: leaves on the right that slide forward", joints = ["J_car_4_doors_right_forward_out","J_car_4_doors_right"] }
+C_car_4_doors_right_backward = { parent = "C_car_4_doors", group = "doors", label = "Car 4: leaves on the right that slide back", joints = ["J_car_4_doors_right_backward_out","J_car_4_doors_right_backward"] }
+C_car_4_current_collector = { parent = "C_car_4", group = "roof", label = "Car 4: current collector", assembly = true, pos = ["(bogie.places[4] + bogie.places[5]) / 2 - collector.places[1]","0","collector.foot"], rpy = ["0","0","pi"], from = [30,25] }
+C_car_4_current_collector_lower = { parent = "C_car_4_current_collector", group = "roof", label = "Car 4: lower arm of the current collector", joints = ["J_car_4_current_collector"] }
+C_car_4_current_collector_upper = { parent = "C_car_4_current_collector_lower", group = "roof", label = "Car 4: upper arm of the current collector", joints = ["J_car_4_current_collector_knee"] }
+C_car_4_current_collector_head = { parent = "C_car_4_current_collector_upper", group = "roof", label = "Car 4: head of the current collector", joints = ["J_car_4_current_collector_head"] }
+C_bogie_6 = { parent = "C_car_4", group = "bogies", label = "Bogie 6", joints = ["J_bogie_6"], from = [40,8] }
+C_bogie_6_wheelset_front = { parent = "C_bogie_6", group = "wheels", label = "Bogie 6: front wheels and their axle", joints = ["J_car_4_wheels"] }
+C_bogie_6_wheelset_rear = { parent = "C_bogie_6", group = "wheels", label = "Bogie 6: rear wheels and their axle", joints = ["J_bogie_6_wheelset_rear"] }
+# ---- car 5
+C_car_5 = { parent = "C_electric_regional_train", group = "cars", label = "Car 5, rear car", assembly = true, pos = ["train.length / 2 - (bogie.places[5] + bogie.places[6]) / 2","0","0"] }
+D_car_5_bogie_front = { parent = "C_car_5", label = "Car 5: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[5] + bogie.places[6]) / 2 - bogie.places[5]","0","0"] }
+D_car_5_bogie_rear = { parent = "C_car_5", label = "Car 5: where it lies on its rear bogie, on top of the rail", pos = ["(bogie.places[5] + bogie.places[6]) / 2 - bogie.places[6]","0","0"] }
+C_car_5_body = { parent = "C_car_5", group = "cars", label = "Car 5: body", rpy = ["0","0","pi"], from = [150,12] }
+C_car_5_seats = { parent = "C_car_5", group = "seats", label = "Car 5: seats", from = [60,50] }
+C_car_5_doors = { parent = "C_car_5", group = "doors", label = "Car 5: doors", assembly = true }
+C_car_5_doors_left_forward = { parent = "C_car_5_doors", group = "doors", label = "Car 5: leaves on the left that slide forward", joints = ["J_car_5_doors_left_forward_out","J_car_5_doors_left"] }
+C_car_5_doors_left_backward = { parent = "C_car_5_doors", group = "doors", label = "Car 5: leaves on the left that slide back", joints = ["J_car_5_doors_left_backward_out","J_car_5_doors_left_backward"] }
+C_car_5_doors_right_forward = { parent = "C_car_5_doors", group = "doors", label = "Car 5: leaves on the right that slide forward", joints = ["J_car_5_doors_right_forward_out","J_car_5_doors_right"] }
+C_car_5_doors_right_backward = { parent = "C_car_5_doors", group = "doors", label = "Car 5: leaves on the right that slide back", joints = ["J_car_5_doors_right_backward_out","J_car_5_doors_right_backward"] }
+C_bogie_7 = { parent = "C_car_5", group = "bogies", label = "Bogie 7, driven", joints = ["J_bogie_7"], from = [40,8] }
+C_bogie_7_wheelset_front = { parent = "C_bogie_7", group = "wheels", label = "Bogie 7: front wheels and their axle", joints = ["J_car_5_wheels"] }
+C_bogie_7_wheelset_rear = { parent = "C_bogie_7", group = "wheels", label = "Bogie 7: rear wheels and their axle", joints = ["J_bogie_7_wheelset_rear"] }
+C_lamp_rear_low = { parent = "C_car_5_body", group = "lamps", label = "Rear end: low white lamps", lit = "#ffffff", lamp = "reverse", from = [160,10] }
+C_lamp_rear_high = { parent = "C_car_5_body", group = "lamps", label = "Rear end: high white lamp", lit = "#ffffff", lamp = "reverse", from = [160,10] }
+C_lamp_rear_red = { parent = "C_car_5_body", group = "lamps", label = "Rear end: red lamps", lit = "#ff2010", lamp = "head", from = [160,10] }
+D_eye_rear = { parent = "C_car_5_body", label = "Eye of the driver at the rear end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Rear cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+
+[joints]
+J_car_1_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - door.places[0]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_1_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_1_doors_left = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_1_doors_left_backward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - door.places[0]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_1_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_1_doors_left_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_1_doors_left", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_1_doors_right_forward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - door.places[0]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_1_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_1_doors_right = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_1_doors_right_backward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - door.places[0]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_1_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_1_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_1_doors_right", points = [["0","0"],["door.slide","door.slide"]] } }
+J_bogie_1 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - bogie.places[0]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_car_1_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_bogie_1_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_1_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_bogie_2 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - bogie.places[1]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_bogie_2_wheelset_front = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_1_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_bogie_2_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_1_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_car_2_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[1] + bogie.places[2]) / 2 - door.places[2]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_2_doors_left = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_2_doors_left_backward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[1] + bogie.places[2]) / 2 - door.places[2]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_2_doors_left_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_2_doors_left", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_2_doors_right_forward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[1] + bogie.places[2]) / 2 - door.places[2]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_2_doors_right = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_2_doors_right_backward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[1] + bogie.places[2]) / 2 - door.places[2]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_2_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_2_doors_right", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_2_current_collector = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "0", upper = "collector.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+J_car_2_current_collector_knee = { type = "revolute", axis = [0,1,0], pos = ["-collector.arms[0] * cos(collector.lies[0])","0","collector.arms[0] * sin(collector.lies[0])"], lower = "-2 * collector.most", upper = "0", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_current_collector", points = [["0","0"],["0.05 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.05 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.05 * collector.most"],["0.1 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.1 * collector.most"],["0.2 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.2 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.2 * collector.most"],["0.3 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.3 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.3 * collector.most"],["0.45 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.45 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.45 * collector.most"],["0.6 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.6 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.6 * collector.most"],["0.8 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.8 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.8 * collector.most"],["1 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 1 * collector.most"]] } }
+J_car_2_current_collector_head = { type = "revolute", axis = [0,1,0], pos = ["collector.arms[1] * cos(collector.lies[1])","0","collector.arms[1] * sin(collector.lies[1])"], lower = "0", upper = "collector.most", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_2_current_collector", points = [["0","0"],["0.05 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.05 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.1 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.2 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.2 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.3 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.3 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.45 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.45 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.6 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.6 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.8 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.8 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["1 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"]] } }
+J_bogie_3 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[1] + bogie.places[2]) / 2 - bogie.places[2]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_car_2_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_bogie_3_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_2_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_car_3_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - door.places[4]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_3_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_3_doors_left = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_3_doors_left_backward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - door.places[4]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_3_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_3_doors_left_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_3_doors_left", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_3_doors_right_forward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - door.places[4]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_3_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_3_doors_right = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_3_doors_right_backward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - door.places[4]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_3_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_3_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_3_doors_right", points = [["0","0"],["door.slide","door.slide"]] } }
+J_bogie_4 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - bogie.places[3]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_car_3_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_bogie_4_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_3_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_bogie_5 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[3] + bogie.places[4]) / 2 - bogie.places[4]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_bogie_5_wheelset_front = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_3_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_bogie_5_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_3_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_car_4_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[4] + bogie.places[5]) / 2 - door.places[6]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_4_doors_left = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_4_doors_left_backward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[4] + bogie.places[5]) / 2 - door.places[6]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_4_doors_left_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_4_doors_left", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_4_doors_right_forward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[4] + bogie.places[5]) / 2 - door.places[6]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_4_doors_right = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_4_doors_right_backward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[4] + bogie.places[5]) / 2 - door.places[6]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_4_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_4_doors_right", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_4_current_collector = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "0", upper = "collector.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+J_car_4_current_collector_knee = { type = "revolute", axis = [0,1,0], pos = ["-collector.arms[0] * cos(collector.lies[0])","0","collector.arms[0] * sin(collector.lies[0])"], lower = "-2 * collector.most", upper = "0", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_current_collector", points = [["0","0"],["0.05 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.05 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.05 * collector.most"],["0.1 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.1 * collector.most"],["0.2 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.2 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.2 * collector.most"],["0.3 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.3 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.3 * collector.most"],["0.45 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.45 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.45 * collector.most"],["0.6 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.6 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.6 * collector.most"],["0.8 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 0.8 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 0.8 * collector.most"],["1 * collector.most","-(acos((collector.arms[0] * cos(collector.lies[0] + 1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]) - 1 * collector.most"]] } }
+J_car_4_current_collector_head = { type = "revolute", axis = [0,1,0], pos = ["collector.arms[1] * cos(collector.lies[1])","0","collector.arms[1] * sin(collector.lies[1])"], lower = "0", upper = "collector.most", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_4_current_collector", points = [["0","0"],["0.05 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.05 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.1 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.2 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.2 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.3 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.3 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.45 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.45 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.6 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.6 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["0.8 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 0.8 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"],["1 * collector.most","acos((collector.arms[0] * cos(collector.lies[0] + 1 * collector.most) + collector.arms[1] * cos(collector.lies[1]) - collector.arms[0] * cos(collector.lies[0])) / collector.arms[1]) - collector.lies[1]"]] } }
+J_bogie_6 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[4] + bogie.places[5]) / 2 - bogie.places[5]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_car_4_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_bogie_6_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[1] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_4_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_car_5_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - door.places[8]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_5_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_5_doors_left = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_5_doors_left_backward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - door.places[8]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_5_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_5_doors_left_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_5_doors_left", points = [["0","0"],["door.slide","door.slide"]] } }
+J_car_5_doors_right_forward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - door.places[8]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_5_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_5_doors_right = { type = "prismatic", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
+J_car_5_doors_right_backward_out = { type = "prismatic", axis = [0,-1,0], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - door.places[8]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_5_doors_right", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
+J_car_5_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0","0","0"], lower = "0", upper = "door.slide", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_5_doors_right", points = [["0","0"],["door.slide","door.slide"]] } }
+J_bogie_7 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - bogie.places[6]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
+J_car_5_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_bogie_7_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_5_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+
+[motion]
+J_car_1_doors_left_forward_out = ["C_car_1_doors_left_forward"]
+J_car_1_doors_left = ["C_car_1_doors_left_forward"]
+J_car_1_doors_left_backward_out = ["C_car_1_doors_left_backward"]
+J_car_1_doors_left_backward = ["C_car_1_doors_left_backward"]
+J_car_1_doors_right_forward_out = ["C_car_1_doors_right_forward"]
+J_car_1_doors_right = ["C_car_1_doors_right_forward"]
+J_car_1_doors_right_backward_out = ["C_car_1_doors_right_backward"]
+J_car_1_doors_right_backward = ["C_car_1_doors_right_backward"]
+J_bogie_1 = ["C_bogie_1","C_bogie_1_wheelset_front","C_bogie_1_wheelset_rear"]
+J_car_1_wheels = ["C_bogie_1_wheelset_front"]
+J_bogie_1_wheelset_rear = ["C_bogie_1_wheelset_rear"]
+J_bogie_2 = ["C_bogie_2","C_bogie_2_wheelset_front","C_bogie_2_wheelset_rear"]
+J_bogie_2_wheelset_front = ["C_bogie_2_wheelset_front"]
+J_bogie_2_wheelset_rear = ["C_bogie_2_wheelset_rear"]
+J_car_2_doors_left_forward_out = ["C_car_2_doors_left_forward"]
+J_car_2_doors_left = ["C_car_2_doors_left_forward"]
+J_car_2_doors_left_backward_out = ["C_car_2_doors_left_backward"]
+J_car_2_doors_left_backward = ["C_car_2_doors_left_backward"]
+J_car_2_doors_right_forward_out = ["C_car_2_doors_right_forward"]
+J_car_2_doors_right = ["C_car_2_doors_right_forward"]
+J_car_2_doors_right_backward_out = ["C_car_2_doors_right_backward"]
+J_car_2_doors_right_backward = ["C_car_2_doors_right_backward"]
+J_car_2_current_collector = ["C_car_2_current_collector_lower","C_car_2_current_collector_upper","C_car_2_current_collector_head"]
+J_car_2_current_collector_knee = ["C_car_2_current_collector_upper","C_car_2_current_collector_head"]
+J_car_2_current_collector_head = ["C_car_2_current_collector_head"]
+J_bogie_3 = ["C_bogie_3","C_bogie_3_wheelset_front","C_bogie_3_wheelset_rear"]
+J_car_2_wheels = ["C_bogie_3_wheelset_front"]
+J_bogie_3_wheelset_rear = ["C_bogie_3_wheelset_rear"]
+J_car_3_doors_left_forward_out = ["C_car_3_doors_left_forward"]
+J_car_3_doors_left = ["C_car_3_doors_left_forward"]
+J_car_3_doors_left_backward_out = ["C_car_3_doors_left_backward"]
+J_car_3_doors_left_backward = ["C_car_3_doors_left_backward"]
+J_car_3_doors_right_forward_out = ["C_car_3_doors_right_forward"]
+J_car_3_doors_right = ["C_car_3_doors_right_forward"]
+J_car_3_doors_right_backward_out = ["C_car_3_doors_right_backward"]
+J_car_3_doors_right_backward = ["C_car_3_doors_right_backward"]
+J_bogie_4 = ["C_bogie_4","C_bogie_4_wheelset_front","C_bogie_4_wheelset_rear"]
+J_car_3_wheels = ["C_bogie_4_wheelset_front"]
+J_bogie_4_wheelset_rear = ["C_bogie_4_wheelset_rear"]
+J_bogie_5 = ["C_bogie_5","C_bogie_5_wheelset_front","C_bogie_5_wheelset_rear"]
+J_bogie_5_wheelset_front = ["C_bogie_5_wheelset_front"]
+J_bogie_5_wheelset_rear = ["C_bogie_5_wheelset_rear"]
+J_car_4_doors_left_forward_out = ["C_car_4_doors_left_forward"]
+J_car_4_doors_left = ["C_car_4_doors_left_forward"]
+J_car_4_doors_left_backward_out = ["C_car_4_doors_left_backward"]
+J_car_4_doors_left_backward = ["C_car_4_doors_left_backward"]
+J_car_4_doors_right_forward_out = ["C_car_4_doors_right_forward"]
+J_car_4_doors_right = ["C_car_4_doors_right_forward"]
+J_car_4_doors_right_backward_out = ["C_car_4_doors_right_backward"]
+J_car_4_doors_right_backward = ["C_car_4_doors_right_backward"]
+J_car_4_current_collector = ["C_car_4_current_collector_lower","C_car_4_current_collector_upper","C_car_4_current_collector_head"]
+J_car_4_current_collector_knee = ["C_car_4_current_collector_upper","C_car_4_current_collector_head"]
+J_car_4_current_collector_head = ["C_car_4_current_collector_head"]
+J_bogie_6 = ["C_bogie_6","C_bogie_6_wheelset_front","C_bogie_6_wheelset_rear"]
+J_car_4_wheels = ["C_bogie_6_wheelset_front"]
+J_bogie_6_wheelset_rear = ["C_bogie_6_wheelset_rear"]
+J_car_5_doors_left_forward_out = ["C_car_5_doors_left_forward"]
+J_car_5_doors_left = ["C_car_5_doors_left_forward"]
+J_car_5_doors_left_backward_out = ["C_car_5_doors_left_backward"]
+J_car_5_doors_left_backward = ["C_car_5_doors_left_backward"]
+J_car_5_doors_right_forward_out = ["C_car_5_doors_right_forward"]
+J_car_5_doors_right = ["C_car_5_doors_right_forward"]
+J_car_5_doors_right_backward_out = ["C_car_5_doors_right_backward"]
+J_car_5_doors_right_backward = ["C_car_5_doors_right_backward"]
+J_bogie_7 = ["C_bogie_7","C_bogie_7_wheelset_front","C_bogie_7_wheelset_rear"]
+J_car_5_wheels = ["C_bogie_7_wheelset_front"]
+J_bogie_7_wheelset_rear = ["C_bogie_7_wheelset_rear"]
