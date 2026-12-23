@@ -196,6 +196,22 @@
     ]
   },
   {
+    "scene": "halden-quarry",
+    "label": "Halden quarry",
+    "views": [
+      {
+        "id": "dashboard",
+        "label": "Dashboard",
+        "surface": "display:dashboard"
+      },
+      {
+        "id": "map",
+        "label": "Map",
+        "surface": "map:scene"
+      }
+    ]
+  },
+  {
     "scene": "halden-cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
     "views": [

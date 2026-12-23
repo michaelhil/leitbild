@@ -19,6 +19,7 @@ describe('bundled scene discovery', () => {
       'halden-emergency',
       'halden-normal-operation',
       'halden-offsite-power-restoration',
+      'halden-quarry',
       'nordic-frequency-event',
       'nordland-corridor-security',
       'norway-situation-monitor',

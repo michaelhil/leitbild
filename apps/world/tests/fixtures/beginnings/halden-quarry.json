@@ -1,0 +1,108 @@
+{
+  "id": "halden-quarry",
+  "schemaVersion": 1,
+  "title": "Halden quarry",
+  "description": "Three people move stone in the Halden quarry, each at their own computer: one drives the wheel loader, one the truck, and a supervisor guides them from the map and the view from above. Together they bring 12 tonnes from the heap to the tipping place in 10 minutes. The machines and the stone are simulated in 3D; the quarry's shape is the real one's, the task is invented.",
+  "objectives": [
+    "Bring 12 tonnes of stone from the heap to the tipping place within 10 minutes of the first driver sitting down.",
+    "Keep both machines working: the result shows how long each moved, stood still and had no driver.",
+    "Stone that is tipped or lost anywhere else does not count."
+  ],
+  "plugins": [
+    "shared-place"
+  ],
+  "pluginRuntimes": {},
+  "pluginConfigs": {
+    "shared-place": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-06-15T09:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.47445,
+          59.0045
+        ]
+      },
+      "zoom": 17,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "shared-place",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        },
+        {
+          "categoryId": "shared-place-task",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [],
+  "guide": {
+    "id": "guide:quarry",
+    "title": "Three people, one quarry",
+    "description": "Who does what. The quarry goes on while this scene is paused.",
+    "startPaused": false,
+    "steps": [
+      {
+        "id": "drivers",
+        "title": "Get two drivers",
+        "instruction": "In the Shared place panel, open Drive it for the wheel loader on one computer and for the truck on another; copy the link to send it to somebody. The 10 minutes begin when the first of them sits down.",
+        "effects": [
+          {
+            "id": "panel",
+            "target": {
+              "kind": "panel",
+              "panelId": "shared-place.machines"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "panel"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "Guide them to the tipping place",
+        "instruction": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap and cannot be seen in 3D yet: tell the truck's driver the way, and use the distance in the panel. With the loader where it starts, the truck backs out to the west and drives round it. When all 12 tonnes are there, or the time is up, the panel shows the result.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "loader",
+      "cca93183be61a3b3bf9571618dcfdf5c0649026490c44ddff6ca10a1dd372ac4"
+    ],
+    [
+      "truck",
+      "3099f16b0abbe84c5a8a8d10fcaa9f463a23ca3d656aaf591151a7993b153edc"
+    ],
+    [
+      "task",
+      "5527b824f48886945d6c9d4828d2e033a48c4859eeb5ba9af255a3ce8babc7f7"
+    ]
+  ]
+}

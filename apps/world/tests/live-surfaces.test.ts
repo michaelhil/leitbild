@@ -27,6 +27,7 @@ describe('the views a screen may show of each shipped scene', () => {
       ['halden-normal-operation', 'Halden: normal operation'],
       ['nordic-frequency-event', 'Nordic frequency event · Kvilldal trip'],
       ['supply-run', 'Supply run'],
+      ['halden-quarry', 'Halden quarry'],
       ['halden-cold-leg-recirculation', 'Halden: cold-leg recirculation'],
     ])
     // The views other sites' scenes already store keep their ids and surfaces.
