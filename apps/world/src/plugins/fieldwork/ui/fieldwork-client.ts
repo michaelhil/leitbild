@@ -59,8 +59,8 @@ export interface FieldworkClient {
   readonly undo: (unitId: string, commandId: string) => Promise<CommandOutcome>
   readonly removeStop: (unitId: string, stopId: string, expectedPlan: PlanExpectation) => Promise<CommandOutcome>
   readonly recall: (unitId: string) => Promise<CommandOutcome>
-  /** Stops a unit where it is with its plan kept, or lets it go on. */
-  readonly halt: (unitId: string, halted: boolean) => Promise<CommandOutcome>
+  /** Stops a unit where it is with its plan kept, or lets it go on; `byHand`: stops it to drive it, so that it goes on by itself once its driver is silent. */
+  readonly halt: (unitId: string, halted: boolean, byHand?: true) => Promise<CommandOutcome>
   /** Says where a stopped unit is while a person drives it. */
   readonly place: (unitId: string, at: GeoJsonPoint, speedMps: number) => Promise<CommandOutcome>
   readonly closeTask: (taskId: string) => Promise<CommandOutcome>
@@ -91,7 +91,7 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
     undo: async (unitId, commandId) => await command(dispatchCommandIds.undo, unitUndoInputSchema.parse({ unitId, commandId })),
     removeStop: async (unitId, stopId, expectedPlan) => await command(dispatchCommandIds.stopRemove, unitStopRemoveInputSchema.parse({ unitId, stopId, expectedPlan })),
     recall: async unitId => await command(dispatchCommandIds.recall, unitRecallInputSchema.parse({ unitId })),
-    halt: async (unitId, halted) => await command(dispatchCommandIds.halt, { unitId, halted }),
+    halt: async (unitId, halted, byHand) => await command(dispatchCommandIds.halt, { unitId, halted, ...(byHand === undefined ? {} : { byHand }) }),
     place: async (unitId, at, speedMps) => await command(dispatchCommandIds.place, { unitId, at, speedMps }),
     closeTask: async taskId => await command(dispatchCommandIds.taskClose, { taskId }),
     setSite: async (siteId, accepting) => await command(dispatchCommandIds.siteSet, { siteId, accepting }),

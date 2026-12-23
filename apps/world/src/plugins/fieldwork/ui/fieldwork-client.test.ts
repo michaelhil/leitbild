@@ -43,8 +43,9 @@ describe('Fieldwork client', () => {
     })
     const point = geoPointFromLonLat(11, 59)
     await client.halt('r1', true)
+    await client.halt('r1', true, true)
     await client.place('r1', point, 9)
-    expect(sent).toEqual([['world.fieldwork.unit.halt', { unitId: 'r1', halted: true }], ['world.fieldwork.unit.place', { unitId: 'r1', at: point, speedMps: 9 }]])
+    expect(sent).toEqual([['world.fieldwork.unit.halt', { unitId: 'r1', halted: true }], ['world.fieldwork.unit.halt', { unitId: 'r1', halted: true, byHand: true }], ['world.fieldwork.unit.place', { unitId: 'r1', at: point, speedMps: 9 }]])
   })
 
   test('a refusal\'s code is the one the result sets, never read out of its text', () => {

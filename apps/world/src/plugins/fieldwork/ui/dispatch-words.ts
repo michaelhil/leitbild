@@ -58,6 +58,9 @@ export const dispatchWords = {
   goOn: 'Resume route',
   takeControl: 'Take control',
   letGo: 'Let go',
+  largePicture: 'Large picture',
+  smallPicture: 'Small picture',
+  largeRefused: 'The picture cannot be made larger here',
   controlTaken: 'It goes its own way again, so you no longer drive it.',
   rideUnavailable: 'The ride cannot be shown now. Close it and try again later.',
 } as const

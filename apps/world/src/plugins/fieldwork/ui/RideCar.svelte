@@ -5,7 +5,8 @@
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import type { RideLayout } from './dispatch-layout.ts'
   import { dispatchWords } from './dispatch-words.ts'
-  import { carRideMessage, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf } from './ride-along.ts'
+  import { createLargePicture } from './large-picture.svelte.ts'
+  import { carRideMessage, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf, typesIn } from './ride-along.ts'
 
   /** The view behind one car of the background traffic, beside the map. Nobody commands it. Mounted anew for another car. */
   interface Props {
@@ -20,6 +21,8 @@
   const props: Props = $props()
 
   let frame = $state<HTMLIFrameElement | null>(null)
+  let section = $state<HTMLElement | null>(null)
+  const picture = createLargePicture(() => section, () => frame?.focus())
   let ready = $state(0)
   let late = $state(false)
   const label = $derived(props.marks.labels[props.markId] ?? dispatchWords.backgroundCar)
@@ -27,7 +30,10 @@
 
   runOnMount(() => {
     const hear = (event: MessageEvent): void => {
-      if (rideWordOf(event, frame?.contentWindow)?.type === 'ready') ready += 1
+      if (rideWordOf(event, frame?.contentWindow)?.type !== 'ready') return
+      ready += 1
+      // Its keys work at once, unless somebody is writing.
+      if (!typesIn(document.activeElement)) frame?.focus()
     }
     window.addEventListener('message', hear)
     const patience = window.setTimeout(() => { late = true }, RIDE_PATIENCE_MS)
@@ -46,6 +52,7 @@
 </script>
 
 <section
+  bind:this={section}
   class="ride"
   aria-label={`${dispatchWords.rideAlong}: ${label}`}
   style:left={`${props.layout.leftPx}px`}
@@ -55,9 +62,10 @@
 >
   <header>
     <h2>{label} · {dispatchWords.rideAlong}</h2>
-    <button type="button" title={dispatchWords.rideClose} aria-label={dispatchWords.rideClose} onclick={props.close}><X size={17} aria-hidden="true" /></button>
+    <button type="button" class="command" onclick={picture.toggle}>{picture.large ? dispatchWords.smallPicture : dispatchWords.largePicture}</button>
+    <button type="button" class="close" title={dispatchWords.rideClose} aria-label={dispatchWords.rideClose} onclick={props.close}><X size={17} aria-hidden="true" /></button>
   </header>
-  <p class="says" role="status">{gone ? dispatchWords.carGone : dispatchWords.carTakesNoOrders}</p>
+  <p class="says" role="status">{picture.refused ?? (gone ? dispatchWords.carGone : dispatchWords.carTakesNoOrders)}</p>
   <div class="view">
     <iframe bind:this={frame} src={RIDE_PAGE} title={`${dispatchWords.rideAlong}: ${label}`} referrerpolicy="no-referrer"></iframe>
     {#if ready === 0}<p class="opening" role="status">{late ? dispatchWords.rideUnavailable : dispatchWords.rideOpening}</p>{/if}
@@ -80,9 +88,12 @@
     box-shadow: 0 10px 30px rgba(16, 24, 40, .22);
     pointer-events: auto;
   }
+  .ride:fullscreen { border: 0; border-radius: 0; }
   header { flex: none; display: flex; align-items: center; gap: 2px; padding: 0 0 0 10px; }
   h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 650; }
-  button { flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button { flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .close { padding: 0; }
+  .command { padding: 0 8px; color: var(--accent); font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
   .view { flex: 1 1 auto; min-height: 0; position: relative; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }

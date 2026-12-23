@@ -653,7 +653,7 @@
       layout={rideLayout}
       commands={riddenRow.commandedBy === null}
       waits={still}
-      halt={(unitId: string, halted: boolean) => outcomeOf(async () => await client.halt(unitId, halted))}
+      halt={(unitId: string, halted: boolean, byHand?: true) => outcomeOf(async () => await client.halt(unitId, halted, byHand))}
       place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
       close={() => { ridingId = null }}
     />
