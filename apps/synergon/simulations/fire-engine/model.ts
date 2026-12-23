@@ -163,7 +163,7 @@ function machine(v: V, solids: readonly Box[], s: State): Run {
   const label = (id: string) => simulation.settings.find((x) => x.id === id)!.label;
   return {
     get time() { return now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot,
-    set(change) { for (const [id, to] of Object.entries(change)) { if (s.set[id] === to) continue; const why = cannot(id, to); if (why) { const text = `${label(id)}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; }
+    set(change) { for (const [id, to] of Object.entries(change)) { if (s.set[id] === to) continue; const why = cannot(id, to); if (why) { const text = `${label(id)}: ${why}.`, last = s.notes.at(-1)!; /* its key goes round: told once why no nozzle opens, it stops the pump */ if (id === "pump" && to === "one" && is("pump", "on") && last.text === text) set({ pump: "off" }); else if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; }
       // from the pump the engine goes nowhere: the hand that starts it has put it in neutral
       set({ [id]: to }); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "parking-brake") { happened(`The parking brake is ${to}.`); if (to === "on") parks(); }
       if (id === "crew") happened(to === "out" ? "The crew are out and at work." : "The crew are on board.");

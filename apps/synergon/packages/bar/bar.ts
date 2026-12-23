@@ -90,7 +90,7 @@ export function openBar(o: Driven) {
   const { root, controls, guided = false } = o, simple = controls.some((c) => c.by.flat().some((k) => k.startsWith("Arrow"))), input = new DriveInput(controls, o.settings, { ...o.wishes, choose: (id, among) => choose(id, among) }, undefined, o.pace);
   const reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), next = fixed("KeyC", "button8"), says = h("div", "dr-says", warn, place, line, next), old = h("em", "dr-old", "Last known"); old.hidden = says.hidden = true; let wide = 1, high = 1, under = 0;
   const switches = o.settings.filter((s) => s.options.some((x) => x.by?.length));
-  /** The next position; one that cannot be had now is passed over, unless there is no other. */ const choose = (id: string, among: readonly string[]) => { const at = among.indexOf(o.now()[id]!), next = [...among.slice(at + 1), ...among.slice(0, Math.max(0, at))]; o.wishes.choose(id, next.find((x) => !o.cannot(id, x)) ?? next[0] ?? among[0]!); };
+  const choose = (id: string, among: readonly string[]) => o.wishes.choose(id, among[(among.indexOf(o.now()[id]!) + 1) % among.length]!);
   const cam = button("", () => o.wishes.view(), "dr-eye"), named = () => { if (!o.eye) return; const now = o.eye(), t = `View: ${now.label}. Press for ${now.next} (C)`; cam.replaceChildren(icon(now.icon)); cam.title = t; cam.setAttribute("aria-label", t); };
 
   // ---- the overlay: go and wait, the directions, what steers, the pedals from the left, the stick, the readings, the view; opened, also all words, keys and switches
