@@ -43,13 +43,13 @@ export const VERSION = 5;
  *  on is, sooner or later, to turn round; towards B or A, a sign on its last 30 m says give way (or stop). */
 export const ALONE = 1, ENDS_B = 2, ENDS_A = 4, YIELD_B = 8, YIELD_A = 16;
 /** The roads the street engine drives (packages/street, roads.ts): the bake settles only these (bake/streets.ts), and the page hands only these
- *  to the engine (drive.ts parcelOf). */
+ *  to the engine (streets.ts parcelOf). */
 export const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$/;
 
 class Out { b = new Uint8Array(4096); n = 0; byte(v: number) { if (this.n === this.b.length) { const a = new Uint8Array(this.n * 2); a.set(this.b); this.b = a; } this.b[this.n++] = v; }
   u(v: number) { if (v < 0 || !Number.isInteger(v)) throw new Error("not a whole number: " + v); while (v >= 128) { this.byte(v % 128 + 128); v = Math.floor(v / 128); } this.byte(v); } s(v: number) { this.u(v < 0 ? -2 * v - 1 : 2 * v); }
   all(a: Uint8Array) { for (const v of a) this.byte(v); } line(l: Line, at: [number, number], step = 1) { this.u(l.length / 2); for (let k = 0; k < l.length; k += 2) { this.s((l[k]! - at[0]) / step); this.s((l[k + 1]! - at[1]) / step); at[0] = l[k]!; at[1] = l[k + 1]!; } } }
-class In { n = 0; constructor(readonly b: Uint8Array) {} byte() { return this.b[this.n++]!; } u() { let v = 0, k = 1, c: number; do { c = this.b[this.n++]!; v += (c & 127) * k; k *= 128; } while (c >= 128); return v; } s() { const v = this.u(); return v % 2 ? -(v + 1) / 2 : v / 2; }
+class In { n = 0; constructor(readonly b: Uint8Array) {} byte() { return this.b[this.n++]!; } u() { let v = 0, k = 1, c: number; do { if (this.n >= this.b.length) throw new Error("the map's bytes end too early"); c = this.b[this.n++]!; v += (c & 127) * k; k *= 128; } while (c >= 128); return v; } s() { const v = this.u(); return v % 2 ? -(v + 1) / 2 : v / 2; }
   all(n: number) { return this.b.slice(this.n, this.n += n); } line(at: [number, number], step = 1): Int32Array { const n = this.u(), o = new Int32Array(n * 2); for (let k = 0; k < o.length; k += 2) { o[k] = at[0] += this.s() * step; o[k + 1] = at[1] += this.s() * step; } return o; } }
 const of = (list: readonly string[], v: string) => { const k = list.indexOf(v); if (k < 0) throw new Error("no such kind: " + v); return k; };
 
