@@ -60,8 +60,8 @@ export interface Interlocking {
   readonly pass: (signal: string, train: string, occupied: Occupied) => boolean
   /** The crossings so near after a route's first signal that the signal waits for them. */
   readonly guards: (route: string) => ReadonlyArray<string>
-  /** One step on; the signals whose route has run out in front of a train that never took it. */
-  readonly step: (t: number, occupied: Occupied, wanted: ReadonlySet<string>) => ReadonlyArray<string>
+  /** One step on; the signals whose route has run out in front of a train that never took it. `rolling`: the trains that move now. */
+  readonly step: (t: number, occupied: Occupied, wanted: ReadonlySet<string>, rolling: ReadonlySet<string>) => ReadonlyArray<string>
 }
 
 /** What of the trains the interlocking asks about when somebody asks for something. */
@@ -216,7 +216,7 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
       }
       return allowed
     },
-    step: (t, occupied, wanted) => {
+    step: (t, occupied, wanted, rolling) => {
       const ranOut: string[] = []
       for (const p of Object.values(state.points)) if (p.going !== null && t >= p.doneAt) { p.lies = p.going; p.going = null }
       for (const [id, c] of Object.entries(state.crossings)) {
@@ -237,6 +237,8 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
         if (set.reached < last) continue
         const berth = net.section(route.sections[last]!).parts.reduce((sum, part) => sum + part.to - part.from, 0)
         set.safetyUntil ??= t + country.safetyS(berth) * 1_000
+        // The time is what a train usually needs; one that still rolls has not had it.
+        if (rolling.has(set.train!)) set.safetyUntil = Math.max(set.safetyUntil, t + 1)
         if (set.safety && t >= set.safetyUntil) { set.safety = false; give(route.safety.sections, 'safety', route.id) }
         if (set.released === last && !set.safety && (t >= set.safetyUntil || route.safety.sections.length === 0 || !trains(occupied, route.sections[last]!).has(set.train!))) {
           give([route.sections[last]!], 'route', route.id); delete state.routes[route.id]

@@ -6,7 +6,7 @@ roles = ["train"]
 [origin]
 made = "agent"
 class = "assumed"
-evidence = "The figures of the shared component that shows it (described-by), whose page names the source of each; a test holds the two equal."
+evidence = "The figures of the shared component that shows it (described-by), whose page names the source of each; a test holds the two equal, but for the weight, which has people in it."
 
 [properties]
 length = { value = "105.5 m", label = "Length", class = "document", evidence = "Public descriptions of the five-car regional trains south of Oslo." }
@@ -22,7 +22,7 @@ service-brake = { value = "0.9 m/s2", label = "Full service brake" }
 emergency-brake = { value = "1.25 m/s2", label = "Emergency brake" }
 brake-build-up = { value = "4.8 s", label = "Time until the service brake holds in full" }
 emergency-build-up = { value = "2.8 s", label = "Time until the emergency brake holds in full" }
-described-by = { value = "electric-regional-train", label = "Which shared component shows it", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the train. A link only: no value here is taken from it." }
+described-by = { value = "electric-regional-train", label = "Which shared component shows it", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the train. Its figures are repeated here, as a scene may change them; a test holds the two equal." }
 
 # A scene may set each of these on a train of its own, in the unit above.
 [offers]

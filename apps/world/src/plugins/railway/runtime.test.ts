@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { COMMON, read, resolve } from '@shared/components'
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { createNetwork } from './engine/network.ts'
 import { practiceLine } from './line/practice.ts'
@@ -7,7 +9,7 @@ import { createRailwayRuntimeAdapter } from './runtime.ts'
 import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from './test-session.ts'
 
 const net = createNetwork(practiceLine({ loops: [{ tracks: 2, lengthM: 700 }, { tracks: 2, lengthM: 780 }, { tracks: 2, lengthM: 700 }], between: [{ lengthM: 5_000, kmh: 130, crossings: [2_500] }, { lengthM: 5_000, kmh: 130, crossings: [] }] }))
-const numbers = { length: 105.5, mass: 230, 'turning-parts': 1.05, power: 4_500, pull: 240, 'top-speed': 200, 'standing-drag': 1.5, 'rolling-drag': 0.013, 'air-drag': 0.00039, 'service-brake': 0.9, 'emergency-brake': 1.25, 'brake-build-up': 4.8, 'emergency-build-up': 2.8 }
+const library = read([COMMON, join(import.meta.dir, 'railway-library')]), numbers = Object.fromEntries(['length', 'mass', 'turning-parts', 'power', 'pull', 'top-speed', 'standing-drag', 'rolling-drag', 'air-drag', 'service-brake', 'emergency-brake', 'brake-build-up', 'emergency-build-up'].map(name => [name, resolve(library, 'regional-train', name).value]))
 const object = (id: string, label: string, pluginData: object): OperationalObject => ({ id, label, kind: 'mobile_entity', pluginId: 'railway', lifecycle: 'active', revision: 0, spatial: { frame: { kind: 'wgs84' } }, operational: { status: 'waiting', mode: 'simulated' }, alerts: [], provenance: { source: 'simulator' }, timestamps: { createdAt: BEGIN, updatedAt: BEGIN }, pluginData }) as unknown as OperationalObject
 const train = (id: string, set: object): OperationalObject => object(id, id.slice(1), { type: 'train', settings: trainSettingsSchema.parse({ ...numbers, ...set }), now: { here: false, section: null, driver: 'hand', state: 'not here yet' } })
 const things = [

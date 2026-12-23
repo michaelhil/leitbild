@@ -5,16 +5,17 @@ import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; i
 
 /** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
 /** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
+/** ms until a model that did not come is asked for again. */ const RETRY = 15_000;
 /** m from the eye: masts and barriers are drawn, a moving body has the sun's shadows drawn anew. */ const BESIDE = 1600, SHADOW = 200;
 /** Dots: a lamp that burns is never drawn smaller, so that red is told from green as far off as an eye would. */ export const DOTS = 3.2;
 type Piece = readonly [track: string, from: number, to: number];
-export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; long: number; /** The component of the library that is drawn for it; a plain stand-in without one. */ model?: string }
+export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; /** What pulls (to 1) or brakes it (to -1) now, whoever asked for it. */ pull?: number; long: number; /** The component of the library that is drawn for it; a plain stand-in without one. */ model?: string }
 export interface Sight { /** ms of the teller's clock, and how fast that runs: 0 while nothing moves. */ when: number; rate: number; bodies: Body[]; lit: Record<string, string>; shut: string[]; seat: string; /** The body somebody is in is heard. */ sound: boolean }
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** What a message says of them, or nothing if it is not in this form or names a track the line has not. */
 export function sightIn(data: unknown, course: Course): Sight | undefined {
   const d = data as { type?: unknown; eye?: { from?: unknown; body?: unknown; sound?: unknown }; when?: unknown; rate?: unknown; bodies?: unknown; lit?: unknown; shut?: unknown } | null; if (!d || typeof d !== "object" || d.type !== "set" || d.eye?.from !== "body" || typeof d.eye.body !== "string" || !num(d.when) || !num(d.rate) || d.rate < 0 || !Array.isArray(d.bodies) || d.bodies.length > 200 || !d.lit || typeof d.lit !== "object" || !Array.isArray(d.shut)) return undefined;
-  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && (b.model === undefined || typeof b.model === "string" && /^[a-z0-9-]{1,60}$/.test(b.model)) && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
+  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && (b.pull === undefined || num(b.pull) && Math.abs(b.pull) <= 1) && (b.model === undefined || typeof b.model === "string" && /^[a-z0-9-]{1,60}$/.test(b.model)) && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
   return { when: d.when, rate: d.rate, bodies: d.bodies.filter(good) as Body[], lit: d.lit as Record<string, string>, shut: d.shut as string[], seat: d.eye.body, sound: d.eye.sound === true };
 }
 /** What a person who is in a body moves it by: a handle that stays where it is put, from -1 to 1, what it says there, and what else has a key. The teller moves the handle: here it is only asked for. */
@@ -38,21 +39,25 @@ export class Teller {
 }
 /** One car: where its two bogies stand is where it stands. The stand-in's first one shows its desk to who sits in it, and its shell to all others. */
 interface Car extends Laid { shell?: THREE.Object3D; cab?: THREE.Object3D }
-interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** Of the first car: its length, m, and the driver's eye in its frame. */ long: number; eye: [number, number, number]; /** The library's train, once it is there. */ consist?: Consist }
+interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** Of the first car: its length, m, and the driver's eye in its frame. */ long: number; eye: [number, number, number]; /** The library's train, once it is there. */ consist?: Consist; /** When it was last asked for, ms; never again once it does not fit. */ asked?: number }
 const LAMP: Record<Colour, number> = { red: 0xff2a18, yellow: 0xffb300, green: 0x18f08c }, DARK = 0x15181b, POST: [number, number, number] = [.45, .47, .48], BLACK: [number, number, number] = [.018, .019, .021];
 interface Lamps { mast: Mast; e: number; n: number; root: THREE.Group; discs: { on: THREE.Mesh; colour: Colour }[] }
 interface Barrier { id: string; e: number; n: number; shutsS: number; root?: THREE.Group; arms: THREE.Object3D[]; lamps: THREE.Mesh[]; /** 0 down, 1 up; s it has been asked to shut. */ up: number; asked: number }
 
 export class Bodies {
-  seat?: string; readonly trackway: Trackway; private readonly all = new Map<string, Run>(); private readonly teller = new Teller(); private sight?: Sight; private readonly lamps: Lamps[]; private readonly gates: Barrier[]; private readonly paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }); private readonly lit = Object.fromEntries((["red", "yellow", "green"] as const).map((c) => [c, new THREE.MeshBasicMaterial({ color: LAMP[c], toneMapped: false, fog: false })])) as Record<Colour, THREE.MeshBasicMaterial>; private joined = false;
+  seat?: string; readonly trackway: Trackway; private readonly all = new Map<string, Run>(); private readonly teller = new Teller(); private sight?: Sight; private readonly lamps: Lamps[]; private readonly gates: Barrier[]; private readonly paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }); private readonly lit = Object.fromEntries((["red", "yellow", "green"] as const).map((c) => [c, new THREE.MeshBasicMaterial({ color: LAMP[c], toneMapped: false, fog: false })])) as Record<Colour, THREE.MeshBasicMaterial>; private joined = false; /** Models of which it was said already that they are not drawn. */ private readonly missed = new Set<string>();
   constructor(readonly course: Course) { this.trackway = new Trackway(course); const disc = new THREE.CircleGeometry(.1, 20).rotateY(-Math.PI / 2); this.lamps = course.word.masts.map((mast) => this.mast(mast, disc)); this.gates = course.word.gates.map((g) => { const s = course.spot(g.track, g.m); return { id: g.id, e: s.e, n: s.n, shutsS: g.shutsS, arms: [], lamps: [], up: 1, asked: 0 }; }); }
   /** What there is now: a body no longer named is gone. */
   hear(s: Sight, now = performance.now()) {
     this.teller.hear(s.when, s.rate, now); if (!this.sight) for (const g of this.gates) if (s.shut.includes(g.id)) { g.up = 0; g.asked = 1e3; } this.sight = s; this.seat = s.seat; const named = new Set(s.bodies.map((b) => b.id)); for (const [id, r] of this.all) if (!named.has(id)) { for (const c of r.cars) c.root.removeFromParent(); this.all.delete(id); }
-    for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; const run: Run = { told: b, speed: 0, long: pitch, eye: [pitch / 2 - 2.1, 0, 2.75], cars: Array.from({ length: n }, (_, k) => ({ fore: (k + .14) * pitch, aft: (k + .86) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }; this.all.set(b.id, run); if (b.model) void this.drawn(run, b.model); } }
+    for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; const run: Run = { told: b, speed: 0, long: pitch, eye: [pitch / 2 - 2.1, 0, 2.75], cars: Array.from({ length: n }, (_, k) => ({ fore: (k + .14) * pitch, aft: (k + .86) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }; this.all.set(b.id, run); } const r = this.all.get(b.id)!; if (b.model && !r.consist && now - (r.asked ?? -Infinity) > RETRY) { r.asked = now; void this.drawn(r, b.model); } }
   }
-  /** The library's train takes the place of the stand-in as soon as it is here. */
-  private async drawn(run: Run, model: string) { const c = await Consist.of(model); if (!c || this.all.get(run.told.id) !== run) return; for (const { root } of run.cars) root.removeFromParent(); run.consist = c; run.cars = [...c.cars]; run.eye = c.eye; run.long = c.cars[0]!.fore + c.cars[0]!.aft; }
+  /** The library's train takes the place of the stand-in as soon as it is here. One that does not come is asked for again; one of another length would lie where the teller has no train, so the stand-in stays. */
+  private async drawn(run: Run, model: string) {
+    const c = await Consist.of(model).catch((e: unknown) => { console.warn(e); return undefined; }), long = run.told.long, short = !c ? "is not in the library, or no train" : Math.abs(c.length - long) > 1 ? `is ${c.length.toFixed(1)} m long, the body ${long.toFixed(1)} m` : undefined;
+    if (short) { if (c) run.asked = Infinity; if (!this.missed.has(model)) { this.missed.add(model); console.warn(`${model} ${short}: a plain train is drawn instead`); } return; }
+    if (!c || this.all.get(run.told.id) !== run) return; for (const { root } of run.cars) root.removeFromParent(); run.consist = c; run.cars = [...c.cars]; run.eye = c.eye; run.long = c.cars[0]!.fore + c.cars[0]!.aft;
+  }
   of(id: string | undefined) { return id === undefined ? undefined : this.all.get(id); }
   /** The body somebody is in: how fast it goes, m/s; ms since the last word when that is too long ago. */
   get speed() { return this.of(this.seat)?.speed ?? 0; } get silent() { const s = this.teller.since(performance.now()); return s > ON ? s : 0; } get stands() { return this.sight?.rate === 0; } get sound() { return this.sight?.sound === true; }
@@ -104,8 +109,8 @@ export class Aboard implements Way {
     for (const { id } of this.hand!.keys) { const on = (at[`hand ${id}`] ?? 0) > .5; if (on && !this.down.has(id)) { this.down.add(id); this.asks(id); } else if (!on) this.down.delete(id); }
   }
   private get lead() { return this.bodies?.of(this.bodies.seat); }
-  /** What is heard: the handle says how hard it pulls or brakes, or for who only rides how fast it gets faster. */
-  private sounds(r: Run) { const g = r.told.gain; this.heard.hear(this.bodies.sound && !this.bodies.stands && !this.bodies.silent ? { speed: r.speed, pull: this.hand?.at ?? (Math.abs(g) < .05 ? 0 : Math.max(-1, Math.min(1, g / .8))), inside: this.inside, horn: this.hand?.keys.some((k) => k.sounds === "horn" && this.down.has(k.id)) ?? false } : undefined, r.consist?.hums); }
+  /** What is heard: the teller says how hard it pulls or brakes, for a brake may go on that no hand asked for; else how fast it gets faster does. */
+  private sounds(r: Run) { const g = r.told.gain; this.heard.hear(this.bodies.sound && !this.bodies.stands && !this.bodies.silent ? { speed: r.speed, pull: r.told.pull ?? (Math.abs(g) < .05 ? 0 : Math.max(-1, Math.min(1, g / .8))), inside: this.inside, horn: this.hand?.keys.some((k) => k.sounds === "horn" && this.down.has(k.id)) ?? false } : undefined, r.consist?.hums); }
   get inside() { return this.chase.eye().icon === "view-cab"; }
   get at(): Spot { const s = this.bodies.seat === undefined ? undefined : this.bodies.spot(this.bodies.seat); return s ? { east: s.e, north: s.n, turn: Math.atan2(s.de, s.dn) } : { east: 0, north: 0, turn: 0 }; }
   eye() { return this.chase.eye(); } view() { this.chase.view(); }

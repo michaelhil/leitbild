@@ -45,6 +45,28 @@ test('a driver at full power who heeds nothing stands within the safety stretch 
   expect(wrong).toEqual([])
   expect(tried).toBeGreaterThan(15)
 }, 30_000)
+test('the safety stretch behind a red signal is held until the train that comes to it stands', () => {
+  const early: string[] = []
+  let tried = 0
+  for (const out of net.routes.filter(r => r.from.kind === 'exit')) for (const into of net.routes.filter(r => r.from.id === out.to.id && r.safety.sections.length > 0)) {
+    const r = createRailway(net, norway, kinds, beginRailway(net)), back = out.direction === 'down' ? -20 : 20
+    r.add({ id: 'S', kind: regional.id, direction: out.direction, comesAt: 0, comes: { track: out.from.track, at: out.from.at + back }, driver: 'automatic' })
+    r.ask(out.id, 'a'); r.ask(into.id, 'a')
+    const S = r.state.trains['S']!, { routes } = r.state.interlocking
+    let came = false
+    for (let k = 0; k < 12_000 && !(came && S.motion.speed === 0); k++) {
+      r.step()
+      came ||= routes[into.id]?.reached === into.sections.length - 1
+      if (came && S.motion.speed > 0 && routes[into.id]?.safety !== true) { early.push(`${into.id}: still at ${S.motion.speed.toFixed(1)} m/s`); break }
+    }
+    if (came) tried++; else early.push(`${out.id}, ${into.id}: never came`)
+    // Once it stands and its time is out, others may have the points.
+    for (let k = 0; k < 1_200; k++) r.step()
+    if (routes[into.id]?.safety === true) early.push(`${into.id}: held for ever`)
+  }
+  expect(early).toEqual([])
+  expect(tried).toBeGreaterThan(10)
+}, 30_000)
 test('trains run on it at random and nothing goes wrong', () => {
   const { wrong, passed } = randomRuns(1, 5, 40, net)
   expect(wrong).toEqual([])

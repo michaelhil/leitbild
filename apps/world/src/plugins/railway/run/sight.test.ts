@@ -59,3 +59,17 @@ test('a train\'s way holds its whole length and what lies before it, over the po
   }
   expect(over).toBeGreaterThan(20)
 })
+test('a page is told what draws a train, and what pulls or brakes it, also when no hand asked for it', () => {
+  const net = networkOf('sarpsborg-halden'), out = net.signal('skjeberg-s1'), kinds = new Map([[regional.id, { ...regional, shows: 'some-train' }]])
+  const r = createRailway(net, norway, kinds, beginRailway(net))
+  r.add({ id: 'S', kind: regional.id, direction: 'down', comesAt: 0, comes: { track: out.track, at: out.at - 20 }, driver: 'hand' })
+  r.ask('skjeberg-s1>ingedal-a', 'a'); r.setNotch('S', 0)
+  for (let k = 0; k < 600; k++) r.step()
+  r.setNotch('S', 5); r.step()
+  const seen = () => sightView(r, shape, 'S', false).bodies[0]!
+  expect(seen().model).toBe('some-train'); expect(seen().pull).toBe(1)
+  // Nobody touches a control again: the train brakes by itself, and the handle still stands at full power.
+  for (let k = 0; k < 900 && r.state.trains['S']!.awake.state !== 'brakes'; k++) r.step()
+  r.step()
+  expect(r.state.trains['S']!.notch).toBe(5); expect(seen().pull).toBe(-1)
+})

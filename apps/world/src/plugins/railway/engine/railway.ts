@@ -366,7 +366,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     for (const x of here()) { stepTrain(x); if (x.motion.speed > 0) look() }
     meet()
     if (state.t % 1_000 === 0) state.wanted = [...crossingsWanted()]
-    const ranOut = locks.step(state.t, occupied, new Set(state.wanted))
+    const ranOut = locks.step(state.t, occupied, new Set(state.wanted), new Set(here().filter(x => x.motion.speed > 0).map(x => x.id)))
     // The lamps had told this train that it may go on. The machine learns that it may not, or nothing would hold it before the points.
     if (ranOut.length > 0) for (const x of here()) {
       const next = nextSignal(x)
@@ -441,7 +441,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       }
       state.trains[plan.id] = {
         id: plan.id, kind: plan.kind, direction: plan.direction, stands: 'coming', comesAt: plan.comesAt, comes: plan.comes,
-        motion: { head: plan.comes, direction: plan.direction, way, speed: 0, acceleration: 0, brake: 1, run: 0 },
+        motion: { head: plan.comes, direction: plan.direction, way, speed: 0, acceleration: 0, demand: -1, brake: 1, run: 0 },
         driver: plan.driver, notch: plan.driver === 'hand' ? -3 : 0, readyAt: plan.readyAt ?? 0, held: plan.held ?? false,
         stop: { state: 'quiet' }, awake: { lastAt: 0, state: 'quiet' },
       }

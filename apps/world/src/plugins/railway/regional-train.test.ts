@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { COMMON, read, resolve } from '@shared/components'
+import { regional } from './engine/random-run.ts'
+import { kindOf, trainSettingsSchema } from './model.ts'
 
 /** What a shared component states of a train in one unit, and World's train in another. */
 const PER: Readonly<Record<string, number>> = { t: 1_000, kg: 1, m: 1 }
@@ -13,4 +15,9 @@ test('the train of the scenes has the figures of the shared component that shows
   // World weighs it with people in it: between empty and full.
   const [mass] = of(own, 'regional-train', 'mass')
   expect(mass).toBeWithin(of(shared, shows, 'mass')[0], of(shared, shows, 'full-mass')[0])
+})
+test('the train the engine\'s tests run is this one', () => {
+  const own = read([COMMON, join(import.meta.dir, 'railway-library')]), names = Object.keys(trainSettingsSchema.shape).filter(name => !['direction', 'from', 'comes', 'driver', 'ready', 'timetable'].includes(name))
+  const settings = trainSettingsSchema.parse({ ...Object.fromEntries(names.map(name => [name, resolve(own, 'regional-train', name).value])), direction: 'down', from: 'somewhere' })
+  expect(kindOf(regional.id, regional.label, settings)).toEqual({ ...regional, shows: 'electric-regional-train' })
 })

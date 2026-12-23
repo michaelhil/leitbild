@@ -12,7 +12,7 @@ test("between two words a body runs on by its speed, never backwards, and no lon
 test("the teller's clock is read from its quickest word, and stands while it is paused", () => {
   const t = new Teller(); t.hear(1000, 1, 50_080); t.hear(1200, 1, 50_230); t.hear(1400, 1, 50_480); expect(t.since(50_480)).toBe(50); expect(t.since(50_680)).toBe(250); t.hear(1500, 0, 50_700); expect(t.since(90_000)).toBe(0); t.hear(1500, 1, 95_000); expect(t.since(95_100)).toBe(100);
 });
-const HAND = { at: .4, says: "Power 2", keys: [{ id: "awake", label: "Awake", key: "Space" }] }, given = (hand: unknown) => handleIn({ ...word, eye: { ...word.eye, hand } });
+const HAND = { at: .4, says: "Power 2", keys: [{ id: "awake", label: "Awake", key: "KeyQ" }] }, given = (hand: unknown) => handleIn({ ...word, eye: { ...word.eye, hand } });
 test("a handle is given into a person's hands in this form only, and with no key that is taken", () => {
   expect(given(HAND)).toEqual(HAND); expect(given({ ...HAND, at: -7 })!.at).toBe(-1); expect(given({ ...HAND, keys: [...HAND.keys, { id: "x", label: "X", key: "KeyW" }, { id: "y", label: "Y", key: "Enter" }] })!.keys).toEqual(HAND.keys); for (const bad of [undefined, "drives", { ...HAND, at: "1" }, { ...HAND, keys: 1 }]) expect(given(bad)).toBeUndefined();
 });
@@ -22,4 +22,8 @@ test("who has the handle has W and S for it and one stick to look; who only ride
 test("a press is a step of the handle, a held key goes on by itself, and a button is asked for once", () => {
   const said: string[] = [], a = new Aboard(undefined as never); a.asks = (d) => said.push(d); a.takes(HAND); a.bodies = { of: () => undefined } as never; const w = { camera: { position: { x: 0, y: 0, z: 0 }, getWorldDirection: (v: unknown) => v, fov: 50 } } as never, go = (s: number, at = {}) => { for (let t = 0; t < s - 1e-9; t += .02) a.step(w, .02, { at, look: [0, 0] }); };
   go(.1, { handle: 1 }); go(.1); go(.1, { handle: 1 }); expect(said).toEqual(["up", "up"]); go(.1); said.length = 0; go(1, { handle: -1 }); expect(said.length).toBeWithin(3, 5); expect(new Set(said)).toEqual(new Set(["down"])); said.length = 0; go(1, { "hand awake": 1 }); go(.1); go(.1, { "hand awake": 1 }); expect(said).toEqual(["awake", "awake"]);
+});
+test("what pulls or brakes a body is read, and heard whatever its handle says", () => {
+  const of = (more: object) => sightIn({ ...word, bodies: [{ ...body, ...more }] }, course)!.bodies; expect(of({ pull: -1, model: "some-train" })[0]).toMatchObject({ pull: -1, model: "some-train" }); expect(of({ pull: -2 })).toHaveLength(0); expect(of({ model: "../x" })).toHaveLength(0);
+  const heard: { pull?: number }[] = [], a = new Aboard({ eye: () => ({ icon: "view-cab" }) } as never), sounds = a as unknown as { heard: unknown; sounds(r: unknown): void }; sounds.heard = { hear: (is: { pull: number }) => heard.push(is) }; a.takes({ ...HAND, at: 1 }); a.bodies = { sound: true, stands: false, silent: 0 } as never; sounds.sounds({ told: { ...body, pull: -1 }, speed: 20 }); sounds.sounds({ told: { ...body, gain: .4 }, speed: 20 }); expect(heard.map((h) => h.pull)).toEqual([-1, .5]);
 });

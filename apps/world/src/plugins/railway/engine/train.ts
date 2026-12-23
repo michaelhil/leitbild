@@ -18,6 +18,8 @@ export interface Motion {
   /** m/s */
   speed: number
   acceleration: number
+  /** What pulls or brakes it now, by hand or by force: 1 full power, -1 full brake, -2 the emergency brake. */
+  demand: number
   /** 0 to 1 of the service brake; above 1 for the emergency brake. */
   brake: number
   /** m run since it came onto the line. */
@@ -42,6 +44,7 @@ export const body = (net: Network, m: Motion, lengthM: number): Stretch[] => {
 
 /** m/s² the train gets, with the brake as it holds now. */
 export const advance = (m: Motion, kind: TrainKind, demand: number, dt: number): void => {
+  m.demand = demand
   const wants = demand < 0 ? (demand <= -2 ? kind.emergency / kind.service : -demand) : 0, most = demand <= -2 ? dt / kind.emergencyBuildUpS * kind.emergency / kind.service : dt / kind.buildUpS
   m.brake += Math.max(-most, Math.min(most, wants - m.brake))
   const kmh = m.speed * 3.6, [a, b, c] = kind.resistance

@@ -55,6 +55,6 @@ export class LineSound {
   /** How it runs at this picture, or nothing: silent. */
   hear(is?: Heard, hums: Hums = {}) {
     this.plays = !!is; if (!is) { this.tell?.(); return; } this.hums = hums; if (!this.ctx) this.tell = voices(this.ctx = new AudioContext(), () => this.hums); this.wake(); this.tell!(is);
-    clearTimeout(this.rest); this.rest = window.setTimeout(() => void this.ctx?.suspend(), 1500);
+    clearTimeout(this.rest); this.rest = window.setTimeout(() => { this.plays = false; void this.ctx?.suspend(); }, 1500);
   }
 }
