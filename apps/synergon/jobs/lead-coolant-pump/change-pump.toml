@@ -1,0 +1,221 @@
+# Lift the whole pump out of the lead, under argon, and put a new one in. Written for understanding and planning.
+# Checked against the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change the pump"
+about = "The wheel in the lead wears, and nobody can reach it there. So the pump comes out in one piece, 4.8 m long and hot. Three things make this different from a pump in water. Steel floats in lead: while the pump hangs in it, the hook feels only 160 kg, and 2,260 when it is out. Lead freezes at 327 °C: what clings to the pump has to run off while it is still hot. And air must not get in: it makes rust of lead, which floats, and clogs narrow places. So everything happens in a closed tube full of argon."
+basis = "No published list of steps for lifting a pump out of lead was found, and none is claimed here. Known is that lead freezes at 327 °C and that steel floats in it. All else, the flask with its slide, the time for running off, the speeds, the order, the people and the hours is our own, worked out from the weights, the melting point and the gas pressure of this plant. A plant has its own written steps for all of it."
+note = "Fictional pump in a fictional plant, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down for a week, and its lead kept at 400 °C, by the heaters if need be", "New pump on site: put together, measured, turned by hand, and hanging in a second heated flask", "Crane, weighing hook, flask and slide checked and marked with what they carry"]
+without = ["column-lead", "outlet-lead"]
+
+[things.flask]
+label = "Flask: a closed, heated tube with thick walls, 6.5 m high, bolted on the lid"
+
+[things.slide]
+label = "Slide under the flask, shut over the opening"
+over = "column"
+
+[gear.crane]
+label = "Crane with a weighing hook"
+carries = "5000 kg"
+
+[[step]]
+id = "off"
+do = "Switch off all eight pumps"
+say = "Not only this one. If the others ran on, they would press lead up through its opening, and it would stand at another height there than it was calculated for. The lead still moves slowly by itself, because hot lead is lighter. A week after the reactor was shut down that is enough, and the air that blows round the vessel takes the heat away. Watch for an hour that the lead gets no hotter before anything else is done."
+show = ["motor", "impeller"]
+hold = { ask = "Has the lead at the outlet of the core kept its temperature for an hour with all pumps off, and may this pump be taken away?", by = "the shift supervisor", then = ["All eight pumps switched off, and the air cooling carries the heat", "Pump written out of service in the log"] }
+wrong = "Only this pump is switched off, because the work is only on this one."
+facts = ["pumps", "trip-speed"]
+who = ["2 operators", "1 shift supervisor"]
+hours = [1.5, 3]
+
+[[step]]
+id = "lock"
+do = "Lock the motor and let some argon out"
+say = "Open the breaker, lock it and hang a tag on it. Turn the start switch at the motor: nothing may move. Look through the mesh of the hood: the white stripe on the flywheel has to stand still. Then let the argon in the vessel down to 0.02 bar above the air outside. It has to stay above, so that gas goes out at a leak and no air comes in."
+show = ["flywheel", "gas-seal"]
+then = ["Breaker of the motor open, locked and tagged", "Shaft stands still", "Argon let down to 0.02 bar above the air outside"]
+wrong = "The argon is let down to nothing, to be on the safe side. Then the first leak lets air in."
+facts = ["gas-pressure", "motor-power"]
+who = ["1 electrician", "2 operators"]
+hours = [0.5, 1]
+
+[[step]]
+id = "drive"
+do = "Take off the motor, the hood and the flywheel"
+say = "Take the cables off and mark them. Lift the motor straight up, a tonne with its rotor, then the hood and the flywheel. They are only warm and stand in air: all this is a job like any other. The shaft cannot fall. Without this weight the lead presses it up, and the bearing on the stand holds it."
+off = ["motor", "flywheel-casing", "flywheel"]
+lift = "crane"
+facts = ["flywheel-inertia"]
+wrong = "The flywheel is lifted askew and rubs along the shaft where the clutch runs."
+who = ["2 mechanics", "1 electrician", "1 crane driver", "1 rigger"]
+hours = [4, 6]
+
+[[step]]
+id = "bolts"
+do = "Undo the twelve bolts of the head"
+say = "Loosen them crosswise, half a turn at a time, and measure at the edge of the head whether argon comes. A little may. Stand upright and look at the gauge for oxygen on your collar: argon is heavier than air, has no smell, and gathers in low places. The head now stays where it is by 160 kg only, for the lead carries the rest of the pump."
+off = ["head-bolts"]
+hold = { ask = "Is the argon at 0.02 bar, does the fan blow over the lid, and does everybody wear a gauge for oxygen?", by = "the shift supervisor", then = ["Argon let down to 0.02 bar above the air outside"] }
+critical = "From here on nothing holds the head down but the little weight that the lead leaves it. A rise of the gas pressure by 0.1 bar would lift the whole pump."
+wrong = "The argon valve is still on automatic and brings the pressure back up."
+facts = ["float-mass", "lift-mass", "opening"]
+who = ["2 mechanics", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "flask"
+do = "Set the flask over the pump and fill it with argon"
+say = "With the crane, lower the flask over the stand and the head, and bolt it on the lid with its own seal. The slide in its foot is open. Hook the pump on the rod that goes up through the top of the flask, through a seal of its own. Press the air out with argon, from below to above, until less than a hundredth of a percent of oxygen is left. Then heat its walls to 400 °C."
+on = ["flask"]
+then = ["Flask tight on the lid, filled with argon"]
+wrong = "The gas is measured at the bottom only, where the argon comes in. The air is at the top."
+facts = ["hook-height", "gas-pressure"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 operator"]
+hours = [6, 10]
+
+[[step]]
+id = "lift-out"
+do = "Lift the pump out of the lead and let it run off"
+say = "Raise it 30 cm a minute and read the scale all the way. It has to climb evenly, from 160 kg to 2,260, just as steel comes out of the lead. If it jumps, stop: something holds the pump. When the wheel has left the lead, stop again. Let it hang an hour in the hot gas, above 350 °C, until no more drops fall. Only then draw it up into the flask and shut the slide."
+off = ["column"]
+on = ["slide"]
+lift = "crane"
+hold = { ask = "Does the scale show 160 kg, 50 more or less, with the head a finger's breadth off its seat, and does one person alone give the signs to the crane?", by = "the rigger", then = ["Pump hangs free, and its weight in the lead is as calculated"] }
+critical = "The load on the hook grows fourteenfold on the way up. Whoever has set the scale by the first metre does not notice that something is stuck. And as long as the slide is open, the hot lead lies open under the flask."
+wrong = "Somebody is in a hurry and draws it up without waiting. The lead freezes on it in the flask: 100 kg or more between the vanes and round the lower bearing, and nobody gets them apart again."
+facts = ["lift-mass", "float-mass", "lift-speed", "drain-time", "drain-temperature", "freezes-at", "lead-carried"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician", "1 operator"]
+hours = [3, 6]
+
+[[step]]
+id = "away"
+do = "Carry it away in the flask and let it cool down"
+say = "Bolt a lid under the flask, take it off above the slide and carry it with the pump to the pit. Leave it closed and full of argon until the pump is cold: that takes a day or two. Drops that hung on it are now beads of grey metal. When it is opened there, wear a mask, wipe with wet cloths and never blow or sweep: the dust of lead is a poison, and this lead has stood beside a reactor."
+off = ["flask"]
+lift = "crane"
+wrong = "The flask is opened while the pump is still hot, to save the day. The lead on it turns yellow, and the dust is everywhere."
+facts = ["hook-height", "lead-carried"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 radiation protection technician"]
+hours = [2, 4]
+
+[[step]]
+id = "old-seal"
+do = "Take the old metal seal away"
+say = "Work through the gloves of the tent that stands over the slide, in argon. Lift the old seal off with two hooks. The slide below it stays shut. Count what you bring in and what you take out: a dropped screw floats on the lead, and ends in the window of the next pump."
+off = ["head-gasket"]
+wrong = "A small tool is laid on the slide and forgotten there."
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "seat"
+do = "Clean the seat and lay in a new seal"
+say = "Scrape off drops of frozen lead with a scraper of brass, not of steel, and catch them. Feel all round the seat with a fingertip through the glove. Then lay in the new seal. A single bead under it would let argon out for years."
+on = ["head-gasket"]
+then = ["Seat in the lid clean, no frozen lead on it"]
+facts = ["opening", "gas-pressure"]
+wrong = "The old seal still looks good and goes in once more."
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "warm"
+do = "Warm the new pump to the heat of the lead"
+say = "Bring the second flask with the new pump over the slide, bolt it on and press the air out with argon, as before. Heat it by 25 degrees in an hour, no faster, or the long shaft bends. Read it at three places: at the head, in the middle and at the wheel. All three have to be above 380 °C."
+on = ["flask"]
+lift = "crane"
+then = ["New pump as warm as the lead, read at three heights"]
+facts = ["lead-temperature", "freezes-at"]
+wrong = "Only the head is measured. The wheel is still at 250 °C; when it dips in, lead freezes round it, and the pump sits in a lump."
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 operator"]
+hours = [18, 30]
+
+[[step]]
+id = "lower"
+do = "Lower the new pump into the lead"
+say = "Open the slide and lower the pump 30 cm a minute, with its window towards the steam generator. The scale now falls, from 2,260 kg to 160. Below the lead it goes down by itself all the same, only more slowly to stop. If the scale falls to nothing before the head is down, it stands on something: up again, and look. The argon in the column has to get out by the four holes, so take your time."
+off = ["slide"]
+on = ["column"]
+lift = "crane"
+hold = { ask = "Is the new pump above 380 °C at all three places, is the slide free, and does the mark on its head point to the steam generator?", by = "the rigger", then = ["New pump as warm as the lead, read at three heights"] }
+critical = "While the slide is open, the lead lies open, and 2.3 tonnes hang over it."
+wrong = "The window looks the wrong way. Then the pump draws its lead from nowhere, and it has to come out again."
+facts = ["lift-mass", "float-mass", "lift-speed"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 operator"]
+hours = [2, 4]
+
+[[step]]
+id = "bolts-on"
+do = "Take the flask away, bolt the head down and measure the argon"
+say = "Take the flask off. Tighten the twelve bolts crosswise in three rounds. Connect the argon to the shaft seal and bring the vessel back to its pressure. Shut the supply for an hour and read whether the pressure falls. Go round the head and the shaft with a sniffer for argon."
+off = ["flask"]
+on = ["head-bolts"]
+lift = "crane"
+then = ["Argon tight at the head and at the shaft seal, measured for an hour"]
+ends = ["Argon let down to 0.02 bar above the air outside", "Flask tight on the lid, filled with argon"]
+wrong = "The hour is cut to ten minutes. A small leak does not show so soon."
+facts = ["gas-pressure", "seal-difference"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 operator"]
+hours = [4, 6]
+
+[[step]]
+id = "flywheel-on"
+do = "Put the flywheel on and turn the shaft by hand"
+say = "Lower the flywheel straight on its seat and tighten it. Then turn it by hand, two people, slowly. To the left, seen from above, it has to go, heavily, for the wheel moves in lead. To the right it must not move at all, not even a finger's breadth. That is the one-way clutch. If it gives to the right, stop here and take it apart: later nobody will notice until a pump stops."
+on = ["flywheel"]
+lift = "crane"
+then = ["Turned by hand: free forwards, held backwards by the clutch"]
+facts = ["clutch-rollers", "clutch-warning"]
+wrong = "The clutch has been put in upside down. It fits both ways."
+who = ["2 mechanics", "1 crane driver", "1 rigger"]
+hours = [1, 2]
+
+[[step]]
+id = "motor-on"
+do = "Put the hood and the motor on"
+say = "Set the hood over the flywheel and the motor on the hood. Measure how the two shafts stand to each other before the coupling is closed. Connect the cables by their marks: two of them exchanged, and the motor presses against the clutch."
+on = ["flywheel-casing", "motor"]
+lift = "crane"
+wrong = "Two cables are exchanged. The clutch holds the shaft, the motor hums and gets hot, and people look for the fault in the lead."
+who = ["2 mechanics", "1 electrician", "1 crane driver", "1 rigger"]
+hours = [4, 6]
+
+[[step]]
+id = "power-on"
+do = "Give the motor its power back"
+say = "Count the tools. Everybody steps back from the hood. Then the electrician takes the lock and the tag off and closes the breaker, and says so to the control room."
+hold = { ask = "Is the hood shut, are people and tools away, and is every sentence of the list signed?", by = "the shift supervisor", then = ["People and tools clear of the shaft"] }
+critical = "From now on the control room can turn the shaft."
+needs = ["before-power"]
+ends = ["Breaker of the motor open, locked and tagged", "Shaft stands still"]
+show = ["motor", "flywheel-casing"]
+facts = ["motor-power"]
+who = ["1 electrician", "1 shift supervisor", "2 operators"]
+hours = [0.5, 1]
+
+[[step]]
+id = "slow"
+do = "Start all eight together, slowly, and try the clutch"
+say = "Bring all eight to 20 % at the same time. If seven were faster than the new one, lead would run backwards through it. Read its flow, and the heat of its top bearing for an hour. Then switch the new one off once, for five minutes. Its lead turns round, and its shaft has to stand still. Switch it on again."
+show = ["impeller", "clutch-rollers", "flywheel"]
+cut = true
+then = ["Lead runs forwards through this pump, read at low speed"]
+ends = ["All eight pumps switched off, and the air cooling carries the heat"]
+facts = ["trip-speed", "least-speed", "clutch-rollers", "stopped-back-flow"]
+wrong = "The clutch is not tried, since it held by hand. By hand it holds two people; here it has to hold the lead."
+who = ["2 operators", "1 mechanic"]
+hours = [2, 3]
+
+[[step]]
+id = "hand-back"
+do = "Hand the pump back"
+say = "Look once more at the argon: has any been used since yesterday? Then the shift supervisor writes the pump back into service. One thing is still open and goes into the log: at full speed and with hot lead it has not run yet. That is seen when the reactor goes up again, step by step."
+needs = ["before-running"]
+ends = ["Pump written out of service in the log"]
+hold = { ask = "Did its shaft stand still when it was switched off beside the seven others?", by = "the shift supervisor", then = ["Lead runs forwards through this pump, read at low speed"] }
+critical = "From here on the plant counts on its flow, and on its clutch."
+show = ["column", "motor"]
+facts = ["speed", "slow-alarm"]
+who = ["1 shift supervisor", "2 operators"]
+hours = [0.5, 0.5]

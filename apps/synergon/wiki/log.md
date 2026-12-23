@@ -4576,3 +4576,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-24 · The cab's picture shows the keys of today
 
 - **The picture from the regional train's cab at Halden is new:** Space brakes to a stand and Q says that the driver is awake, as in the page. The old one still had Awake on Space.
+## 2026-12-23 · A pump that hangs in lead
+
+- **The lead pump** is a component, the first of LFR-01, the fictional lead-cooled plant in Leitbild. In its run one of eight pumps loses its power: its lead turns round after three seconds, a one-way clutch holds the shaft, and the core still gets 88 %. With a broken clutch it loses more. The run is held against the plant's own results. Its job lifts the pump out of the lead in a flask full of argon.
+- A component that is a part of another plant than the PWR says so in that plant's own table: `[carried.leitbild.lfr-1]`.
