@@ -64,3 +64,7 @@ test("a car across the footway is walked round, not through", () => {
   const side = new Map<string, number>(); let past = 0, inside = 0; for (let k = 0; k < 6000; k++) for (const w of E.step([], [car])) { const u = w.at.east - 500, s = Math.sign(u); if (k > 100 && Math.abs(u) < 0.95 && Math.abs(w.at.north - Y) < 2.3) inside++; if (Math.abs(u) > 2) { if (side.get(w.id) === -s) past++; side.set(w.id, s); } }
   console.log(`${past} times past the car, ${inside} steps inside it`); expect(past).toBeGreaterThan(10); expect(inside).toBe(0);
 });
+test("nobody walks where they would come through a wall, whichever square knows of it", () => {
+  const E = people({ seed: "wall", most: 10, perKm: 80 }), open = [foot(1, "path", [420, Y], [500, Y]), foot(2, "path", [500, Y], [580, Y])]; E.fill("0/0", [...open, foot(3, "path", [500, Y], [500, 580])]); E.fill("0/1", [{ ...foot(3, "path", [500, Y], [500, 580]), walled: 3 }]); E.wake({ east: 500, north: Y, radius: 100 });
+  let along = 0; for (let k = 0; k < 6000; k++) for (const w of E.step([])) { along++; expect(w.at.north).toBeLessThan(Y + 2); } expect(along).toBeGreaterThan(6000);
+});

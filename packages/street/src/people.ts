@@ -9,7 +9,7 @@ import { TICK } from "./traffic.ts";
 
 /** A line people walk along or across, whole from one node to the next, m on the grid. `path`: a footway. `street`: a road along whose edge
  *  people walk where no footway runs beside it. `road`: people only cross it. `wide`: m. `drawn`: how much it draws people, 1 a footway. */
-export interface FootLine { id: readonly [number, number]; a: string; b: string; line: readonly XY[]; kind: "path" | "street" | "road"; wide: number; drawn: number }
+export interface FootLine { id: readonly [number, number]; a: string; b: string; line: readonly XY[]; kind: "path" | "street" | "road"; wide: number; drawn: number; /** Where people would come through a wall: 1 going on along it, 2 going back, 3 both ways. */ walled?: 1 | 2 | 3 }
 /** A person after a step. `gone`: m walked since they came (their feet go by it); `looks`: a number their looks are made from. */
 export interface Walking { id: string; at: At; speed: number; gone: number; looks: number }
 /** A car as people see it. */
@@ -22,7 +22,7 @@ export interface People {
   readonly many: number;
 }
 
-interface Link { line: readonly XY[]; cum: number[]; len: number; kind: FootLine["kind"]; wide: number; drawn: number; a: Node; b: Node; order: readonly number[]; mid: XY; /** Whether people walk along it; unknown until asked. */ open?: boolean | undefined }
+interface Link { line: readonly XY[]; cum: number[]; len: number; kind: FootLine["kind"]; wide: number; drawn: number; a: Node; b: Node; walled: number; order: readonly number[]; mid: XY; /** Whether people walk along it; unknown until asked. */ open?: boolean | undefined }
 interface Node { key: string; square: string; links: { l: Link; end: 0 | 1 }[] }
 /** A piece of somebody's way that lies on a road: from `at` to `until` metres along it, over `segs`. */
 interface Gate { at: number; until: number; segs: [XY, XY][]; node: string }
@@ -59,7 +59,7 @@ function between(line: readonly XY[], t0: number, t1: number): XY[] {
 
 /** `most`: never more people than this; `perKm`: so many on each kilometre of footway near by. */
 export function people(setup: { seed: string; most: number; perKm: number }): People {
-  const seed = seedOf(setup.seed), nodes = new Map<string, Node>(), squares = new Map<string, Link[]>(), known = new Set<string>(), all: One[] = [];
+  const seed = seedOf(setup.seed), nodes = new Map<string, Node>(), squares = new Map<string, Link[]>(), known = new Map<string, Link>(), all: One[] = [];
   /** The points of footways, about every 5 m, by cells of BESIDE m, with the way they run. */ const paths = new Map<string, [number, number, number][]>();
   const cell = (x: number, y: number) => `${Math.floor(x / BESIDE)},${Math.floor(y / BESIDE)}`, square = (x: number, y: number) => `${Math.floor(x / 1000)}/${Math.floor(y / 1000)}`;
   /** Lines whose middle lies in a square that has not come. */ const loose = new Map<string, Link[]>();
@@ -75,6 +75,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [px, py, ph] of paths.get(cell(x + i * BESIDE, y + j * BESIDE)) ?? []) if (Math.hypot(px - x, py - y) < BESIDE && Math.abs(Math.cos(ph - h)) > 0.8) return true;
     return false;
   })();
+  /** Whether nobody can walk along it in this direction. */ const shut = (l: Link, dir: 1 | -1) => (l.walled & (dir > 0 ? 1 : 2)) > 0;
   const roadsAt = (n: Node, not?: Link) => n.links.filter((q) => q.l.kind !== "path" && q.l !== not);
   /** How much of a line's end people leave out: up to the kerb of the roads there, or the corner. */
   const trim = (n: Node, l: Link) => { const r = roadsAt(n, l), w = r.reduce((m, q) => Math.max(m, q.l.wide / 2), 0); return !r.length ? 0.3 : l.kind !== "path" && r.length === 1 ? 0.3 : w + KERB; };
@@ -87,7 +88,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
     const street = o.link.kind !== "path", roads = roadsAt(n), hin = leaving(o.link, o.dir > 0 ? 1 : 0) + Math.PI, bend = roads.length <= 2 && roads.every((q) => q.l.kind === "street");
     // along a street, on its right-hand edge: round the corner to the right, or on over the mouths of small streets; never over to the left
     const right = Math.min(...roadsAt(n, o.link).map((q) => turn(hin, leaving(q.l, q.end)))), crossed = roads.every((q) => q.l.wide < 6);
-    const ways = n.links.filter((q) => q.l !== o.link && open(q.l)).map((q) => ({ ...q, t: turn(hin, leaving(q.l, q.end)) })).filter((q) => !street || bend || q.t <= right + 1e-9 || q.l.kind === "street" && q.t < 0.6 && crossed);
+    const ways = n.links.filter((q) => q.l !== o.link && open(q.l) && !shut(q.l, q.end ? -1 : 1)).map((q) => ({ ...q, t: turn(hin, leaving(q.l, q.end)) })).filter((q) => !street || bend || q.t <= right + 1e-9 || q.l.kind === "street" && q.t < 0.6 && crossed);
     if (!ways.length) return back;
     const q = ways[pick(ways.map((w) => w.l.drawn * (Math.abs(w.t) > 2.6 ? 0.1 : 1)), draw(seed, 1, o.n, o.chose++))]!;
     return { l: q.l, dir: q.end ? -1 : 1, over: roads.length > 0 && !(street && (bend || q.t <= right + 1e-9)) };
@@ -107,6 +108,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
   const on = (o: One, s: number) => { let i = 1; while (i < o.cum.length - 1 && o.cum[i]! < s) i++; const a = o.pts[i - 1]!, b = o.pts[i]!, f = Math.max(0, Math.min(1, (s - o.cum[i - 1]!) / (o.cum[i]! - o.cum[i - 1]!))); return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, h: heading(a, b) }; };
 
   const place = (l: Link, m: number, dir: 1 | -1): boolean => {
+    if (shut(l, dir)) return false;
     const from = dir > 0 ? l.a : l.b, to = dir > 0 ? l.b : l.a, t0 = trim(from, l), t1 = trim(to, l), at = Math.max(t0, Math.min(l.len - t1 - 0.5, m)); if (l.len - t0 - t1 < 2) return false;
     const n = births, line = beside(dir > 0 ? l.line : [...l.line].reverse(), l.kind === "path" ? Math.min(RIGHT, l.wide / 4) : l.wide / 2 + EDGE), pts = between(line, at, t1); if (pts.length < 2) return false;
     const [x, y] = pts[0]!; if (all.some((o) => Math.hypot(o.x - x, o.y - y) < 3)) return false; births++;
@@ -117,7 +119,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
   const tend = () => {
     const { east, north, radius } = ring!, off = (x: number, y: number) => Math.hypot(x - east, y - north);
     for (let i = all.length - 1; i >= 0; i--) if (off(all[i]!.x, all[i]!.y) > radius + LEAVES) all.splice(i, 1);
-    const near: Link[] = [], about = new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => square(east + i * radius, north + j * radius)))); for (const k of about) for (const l of squares.get(k) ?? []) if (l.kind !== "road" && off(l.mid[0], l.mid[1]) <= radius && open(l)) near.push(l);
+    const near: Link[] = [], about = new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => square(east + i * radius, north + j * radius)))); for (const k of about) for (const l of squares.get(k) ?? []) if (l.kind !== "road" && l.walled < 3 && off(l.mid[0], l.mid[1]) <= radius && open(l)) near.push(l);
     const first = !all.length, due = Math.min(setup.most, setup.perKm / 1000 * near.reduce((m, l) => m + l.len * l.drawn, 0)), at = first ? near : near.filter((l) => off(l.mid[0], l.mid[1]) >= SIGHT * radius), w = at.map((l) => l.len * l.drawn); if (!at.length) return;
     for (let k = 0; all.length + 0.5 < due && k < (first ? 4 * due : 3); k++) { const l = at[pick(w, draw(seed, 2, steps, k, 0))]!; place(l, draw(seed, 2, steps, k, 1) * l.len, draw(seed, 2, steps, k, 2) < 0.5 ? 1 : -1); }
   };
@@ -139,10 +141,10 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
     fill(name, lines, last = true) {
       if (squares.has(name)) return; const mine: Link[] = [];
       for (const f of lines) {
-        const id = f.id.join(":"); if (known.has(id) || f.line.length < 2) continue;
-        const cum = [0]; for (let k = 1; k < f.line.length; k++) cum.push(cum[k - 1]! + dist(f.line[k - 1]!, f.line[k]!)); const len = cum.at(-1)!; if (!(len > 0.5 && len < 100_000)) continue; known.add(id);
+        const id = f.id.join(":"), had = known.get(id); if (had) had.walled |= f.walled ?? 0; if (had || f.line.length < 2) continue;   // each square knows its own houses
+        const cum = [0]; for (let k = 1; k < f.line.length; k++) cum.push(cum[k - 1]! + dist(f.line[k - 1]!, f.line[k]!)); const len = cum.at(-1)!; if (!(len > 0.5 && len < 100_000)) continue;
         const k = cum.findIndex((c) => c >= len / 2), t = (len / 2 - cum[k - 1]!) / (cum[k]! - cum[k - 1]!), p = f.line[k - 1]!, q = f.line[k]!, mid: XY = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-        const l: Link = { line: f.line, cum, len, kind: f.kind, wide: f.wide, drawn: f.drawn, a: node(f.a, f.line[0]!), b: node(f.b, f.line.at(-1)!), order: f.id, mid }; mine.push(l);
+        const l: Link = { line: f.line, cum, len, kind: f.kind, wide: f.wide, drawn: f.drawn, walled: f.walled ?? 0, a: node(f.a, f.line[0]!), b: node(f.b, f.line.at(-1)!), order: f.id, mid }; mine.push(l); known.set(id, l);
         for (const [n, end] of [[l.a, 0], [l.b, 1]] as const) { n.links.push({ l, end }); n.links.sort((x, y) => earlier(x.l.order, y.l.order) || x.end - y.end); }
         if (l.kind === "path") for (let i = 1; i < l.line.length; i++) { const a = l.line[i - 1]!, b = l.line[i]!, d = dist(a, b), h = heading(a, b), many = Math.max(1, Math.ceil(d / 5)); for (let u = 0; u < many; u++) { const x = a[0] + (b[0] - a[0]) * u / many, y = a[1] + (b[1] - a[1]) * u / many, c = cell(x, y), had = paths.get(c); if (had) had.push([x, y, h]); else paths.set(c, [[x, y, h]]); } }
       }
