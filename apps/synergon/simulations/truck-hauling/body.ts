@@ -37,18 +37,18 @@ export class Body {
   /** Out of the body over its edge at a point of it: `over`: over the tail, or not as meant. */
   private leaves(bed: Bed, round: Round, x: number, y: number, z: number, units: number, over: boolean) { this.state[over ? "tipped" : "spilt"] += units; round.fall(...this.point(bed, x, y, z), units); }
 
-  /** On by a sixtieth of a second. */
+  /** On by a sixtieth of a second; gives back the units that ran over its sides as it lay there, too full. */
   step(bed: Bed, round: Round) {
     const m = this.made, { long, wide, heights } = this.load, half = wide * CELL / 2, tail = m.front - m.long;
     this.runs = 0; this.held = false; const open = bed.tip > m.opens * .7;
     if (!open) {   // shut: it lies as any stone does, and what stands above the edges runs over them
-      if (this.load.still) return; this.load.slide();
-      for (let y = 0; y < wide; y++) for (let x = 0; x < long; x += y === 0 || y === wide - 1 ? 1 : long - 1) { const edge = x === 0 ? m.gate : m.side, v = x === long - 1 && y && y < wide - 1 ? 0 : this.load.take(y * long + x, edge); if (v) this.leaves(bed, round, x ? tail + (x + .5) * CELL : tail - .3, x === 0 ? (y + .5) * CELL - half : y ? half + .3 : -half - .3, m.floor + edge, v, false); }
-      return;
+      if (this.load.still) return 0; this.load.slide(); let over = 0;
+      for (let y = 0; y < wide; y++) for (let x = 0; x < long; x += y === 0 || y === wide - 1 ? 1 : long - 1) { const edge = x === 0 ? m.gate : m.side, v = x === long - 1 && y && y < wide - 1 ? 0 : this.load.take(y * long + x, edge); if (!v) continue; over += v; this.leaves(bed, round, x ? tail + (x + .5) * CELL : tail - .3, x === 0 ? (y + .5) * CELL - half : y ? half + .3 : -half - .3, m.floor + edge, v, false); }
+      return over;
     }
     // Open: what stands above a line that rises from the lip as steep as stone lies runs towards the tail. The lip is the end of the open tailgate, in line with the floor. A heap behind
     // that stands higher than the lip is a dam: the line begins on it.
-    const deg = (bed.tip - bed.pitch) / RAD; if (deg < m.letsGo) return; const slope = Math.tan((m.repose - deg) * RAD), share = Math.min(1, (deg > m.repose ? m.fast : m.slow) / SLIDES / CELL), end = tail - m.gate;
+    const deg = (bed.tip - bed.pitch) / RAD; if (deg < m.letsGo) return 0; const slope = Math.tan((m.repose - deg) * RAD), share = Math.min(1, (deg > m.repose ? m.fast : m.slow) / SLIDES / CELL), end = tail - m.gate;
     for (let y = 0; y < wide; y++) {
       const [X, Y, Z] = this.point(bed, end, (y + .5) * CELL - half, m.floor), dam = Math.max(0, round.high(X, Y) - Z) / Math.max(.3, Math.cos(deg * RAD));
       for (let x = 0; x < long; x++) {
@@ -56,6 +56,7 @@ export class Body {
         const v = this.load.take(i, cap, Math.ceil(more * share)); if (x) this.load.add(i - 1, v); else { this.runs += v; this.leaves(bed, round, end, (y + .5) * CELL - half, m.floor, v, true); }
       }
     }
+    return 0;
   }
   /** The truck lies on its side (1: the right): part of the load runs out there. */
   pourOut(bed: Bed, round: Round, side: number) { const { long, wide, heights } = this.load, c = Math.cos(bed.yaw), s = Math.sin(bed.yaw); for (let i = 0; i < heights.length; i++) { const v = this.load.take(i, 0, Math.ceil(heights[i]! * .03)); if (!v) continue; const a = this.made.front - this.made.long + (i % long + .5) * CELL, b = -side * (2.2 + (Math.floor(i / long) / wide) * 1.4), x = bed.x + a * c - b * s, y = bed.y + a * s + b * c; this.state.spilt += v; round.fall(x, y, round.high(x, y) + 1, v); } }

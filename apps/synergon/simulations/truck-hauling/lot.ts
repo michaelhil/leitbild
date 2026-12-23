@@ -24,6 +24,7 @@ export class Lot {
     this.solid = layout.things.flatMap(({ at: o, boxes }) => boxes.map(({ at: [a, b, c], size: [l, w, h] }) => ({ x: o.x + a * Math.cos(o.yaw) - b * Math.sin(o.yaw), y: o.y + a * Math.sin(o.yaw) + b * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: o.z + c - h / 2, hi: o.z + c + h / 2 })));
   }
   floor(x: number, y: number) { return this.layout.floor(x, y); }
+  /** Stone may be tipped anywhere here. */ holds() { return true; }
   loose(x: number, y: number) { return this.ground.high(x - this.at.x, y - this.at.y); }
   high(x: number, y: number) { return this.layout.floor(x, y) + this.loose(x, y); }
   total() { return this.ground.total() + this.body.load.total() + this.state.beyond + this.state.air.reduce((a, p) => a + p.units, 0); }
