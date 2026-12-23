@@ -96,7 +96,7 @@ The truck can stand in the loader's yard instead of the lorry that never moves (
 - **They do not go through each other.** The loader stops at the truck wherever it stands, and either can drive away again after they have touched.
 - **The body stays down where the ground cannot take stone,** and the line says so.
 
-Tried by a test (`together.test.ts`), not yet by a person, and not yet to be seen on a page: the shared place in the quarry takes it in.
+Tried by tests (`together.test.ts`, and with two people in the Halden quarry `packages/place/place.test.ts`), not yet by a person.
 
 ## How it is built
 

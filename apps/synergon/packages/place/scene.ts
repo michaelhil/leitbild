@@ -1,7 +1,8 @@
 // Opens a workplace from a scene (scene/1, packages/components): its parts say what stands where, its ground file how the ground lies, and each machine's own component
-// what it can do. The lorry a loader fills has the body of the truck that stands there.
+// what it can do. The loader fills the truck, which drives in the same ground.
 import { given, machine, open, simulation as loading } from "../../simulations/wheel-loading/model.ts"; import type { Layout } from "../../simulations/wheel-loading/yard.ts";
-import type { Values } from "../../shared/simulation.ts"; import type { At, Earth, Scene } from "@shared/components";
+import { join, simulation as hauling } from "../../simulations/truck-hauling/model.ts";
+import type { Simulation, Values } from "../../shared/simulation.ts"; import type { At, Earth, Scene } from "@shared/components";
 import { read, type GroundFile } from "./ground.ts"; import { Workplace } from "./workplace.ts";
 
 const RAD = Math.PI / 180, GROUND = "loose-ground", LOADER = "wheel-loader", TRUCK = "tipper-truck";
@@ -18,6 +19,7 @@ export function openPlace(scene: Scene, file: GroundFile, values: (component: st
     things: file.walls.map((w, k) => ({ id: `wall ${k}`, is: "wall", at: { x: w.x, y: w.y, z: 0, yaw: w.turn * RAD, pitch: 0, roll: 0 }, boxes: [{ at: [0, 0, (w.from + w.to) / 2], size: [w.long, w.wide, w.to - w.from] }] })) };
   const { v, yard, state } = open({ ...values(LOADER), bodyLong: body.long, bodyWide: body.wide, bodyFloor: body.floor, bodySide: body.floor + body.side }, "here", undefined, () => layout), run = machine(given(v as unknown as Values), yard, state, () => {});
   // the truck's own origin lies behind the middle of its body
-  const off = body.ahead - body.long / 2, at = { x: t.x - off * Math.cos(t.yaw), y: t.y - off * Math.sin(t.yaw), z: yard.lorry.z, yaw: t.yaw, pitch: 0, roll: 0 };
-  return new Workplace(scene.place as Earth, [{ id: l.id, asset: l.asset, label: l.label, run, tables: { controls: loading.controls!, settings: loading.settings, readings: loading.readings } }], [{ id: t.id, asset: t.asset, label: t.label, at }], () => yard.step());
+  const off = body.ahead - body.long / 2, truck = join(values(TRUCK), yard, { x: t.x - off * Math.cos(t.yaw), y: t.y - off * Math.sin(t.yaw), yaw: t.yaw }, () => run.boxes!());
+  const tables = (s: Simulation) => ({ controls: s.controls!, settings: s.settings, readings: s.readings });
+  return new Workplace(scene.place as Earth, [{ id: l.id, asset: l.asset, label: l.label, run, tables: tables(loading) }, { id: t.id, asset: t.asset, label: t.label, run: truck.run, tables: tables(hauling) }], [], () => yard.step());
 }
