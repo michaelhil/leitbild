@@ -25,6 +25,7 @@ const machineObject = (thing: PluginSceneThing, at: IsoTimestamp): OperationalOb
 export const sharedPlacePlugin: WorldPlugin = {
   ...sharedPlacePluginView,
   inspectionReferences: () => [],
+  knowledge: { wikiRefs: [{ name: 'Shared place knowledge', url: '/wiki?path=world%2Fplugins%2Fshared-place%2Findex.md' }] },
   sceneConfigSchema: sharedPlaceConfigSchema,
   components: [join(import.meta.dir, 'place-library')],
   plays: { [ROLE]: { as: ROLE, at: true, settings: placeMachineSchema } },

@@ -14,7 +14,7 @@ export const readingText = ({ value, unit }: { readonly value: number; readonly 
   `${value.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 1 })}${unit === '' ? '' : unit === 'deg' ? '°' : ` ${unit}`}`
 
 export const sharedPlacePluginView = {
-  descriptor: createWorldPluginDescriptor({ id: sharedPlacePluginId, version: '1.0.0', name: 'Shared place', description: 'Machines that several people drive together in a 3D place in Norway: where they are, who drives them and what they carry, with the view from the air.', contributions: ['runtime', 'scene', 'presentation'] }),
+  descriptor: createWorldPluginDescriptor({ id: sharedPlacePluginId, version: '1.0.0', name: 'Shared place', description: 'Machines that several people drive together in a 3D place in Norway: where they are, who drives them and what they carry, with the view from the air.', contributions: ['runtime', 'scene', 'presentation', 'knowledge'] }),
   runtime: { runtimes: [{ id: sharedPlaceRuntimeId, version: '1.0.0', label: 'Shared place', kind: 'remote', clock: 'live' }], defaultRuntimeId: sharedPlaceRuntimeId },
   presentation: {
     categories: [{ id: 'shared-place', label: 'Machines', emptyLabel: 'No machines', matches: object => object.pluginId === sharedPlacePluginId }],
