@@ -4523,3 +4523,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A pump that runs for nothing
 
 - **The safety injection pump** is a component: eleven impellers on one shaft. In its run the lamp is on and the pressure looks right, but the reactor's pressure is higher and nothing goes in; with the return line shut the pump boils its own water and ruins itself within minutes. Its job changes the whole inside of the pump.
+## 2026-12-23 · A tank that nobody starts
+
+- **The safety injection accumulator** is a component: water under nitrogen behind two check valves. In its run nothing comes as long as the reactor's pressure is higher than the gas's; then the tank empties by itself within a minute, and the gas follows unless the valve is shut in time. A third start has the valve left shut. Its job looks inside a check valve.
