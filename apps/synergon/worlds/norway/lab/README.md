@@ -15,6 +15,10 @@ stop the server and start it again. Maps by name (`paths.ts`): `national`, `nine
 `worlds/norway/bake/rebuild.ts` into `work/drive-lab/map-trial` (`SYNERGON_MAP_TRIAL` says another place) for trying a bake rule;
 `--map trial` here, in `run.ts`, `pair.ts` and the sweep.
 
+**Vehicles told from outside** (`others.ts`): `/others` shows the page in a frame and tells it of vehicles as Leitbild does: one stands, the others come towards it.
+`/others?at=8.581961,61.849315&models=emergency-ambulance,wheel-loader,supply-ground-vehicle&kmh=40` is a clear road near Lom. The lab builds only one vehicle, so
+all look the same, unless it is started with `SYNERGON_ASSET` empty: then it builds the whole library first (about a minute).
+
 **Where the lab finds its folders.** The maps, the lab's work folder and the Mac's gate are found in `work/` of the main checkout of this
 program, from every worktree of it (`paths.ts`): `work/anywhere-norway` (the maps and their sources), `work/drive-lab` (trial map, kept heights,
 sweeps, timings, the lab's notes) and `work/wheel-loader` (the gate). They are never committed; where they lie elsewhere on a Mac, links of

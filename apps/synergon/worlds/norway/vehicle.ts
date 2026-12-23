@@ -57,14 +57,16 @@ export class Vehicle {
     const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } }
     for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off;
   }
-  /** Out of the scene, and out of the graphics card's memory. */
-  dispose() { this.load?.clear(); this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as THREE.Material[]) m.dispose(); } }); for (const { off, on } of [...this.lamps.values()].flat()) { off.dispose(); on.dispose(); } }
+  /** Out of the scene, with what it tipped. Its shapes stay, for the next of its kind. */
+  gone() { this.load?.clear(); this.root.removeFromParent(); }
   /** The steering's value that turns the steered wheels, on the mean, by `angle`: their table read backwards. */
   private steerFor(angle: number) {
     const s = this.steer!, mean = (v: number) => this.steered.reduce((a, j) => a + followed(j.follows!.points, v), 0) / this.steered.length; let lo = s.lower, hi = s.upper;
     if (angle <= mean(lo)) return lo; if (angle >= mean(hi)) return hi; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (mean(m) < angle) lo = m; else hi = m; } return (lo + hi) / 2;
   }
 }
+type Made = ConstructorParameters<typeof Vehicle>;
+/** What each vehicle of the library is made of, fetched once: two of a kind share their shapes and materials. */ const had = new Map<string, Promise<Made | undefined>>();
 /** What is driven, and what is shown for a vehicle the library does not have. */ const USUAL = "emergency-ambulance";
 /** What a visitor can choose to drive: every road vehicle of the server's library, the usual one first; none where there is no library. */
 export async function choices(): Promise<{ asset: string; label: string }[]> {
@@ -72,9 +74,13 @@ export async function choices(): Promise<{ asset: string; label: string }[]> {
 }
 /** The vehicle of the server's library with this name, or the usual one, with its card; nothing where neither is there, or its facts give no length. */
 export async function vehicle(asset: string = USUAL): Promise<Vehicle | undefined> {
+  let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset)); const m = await made; if (!m) { had.delete(asset); return undefined; }
+  const [r, manifest, model, length, top, width, light, runs] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone(), runs);
+}
+async function fetched(asset: string): Promise<Made | undefined> {
   try {
     const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? named(USUAL); if (!r) return undefined;
     const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [m, model, light, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
-    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? new Vehicle(r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light, card.simulation?.values) : undefined;
+    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? [r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light, card.simulation?.values] : undefined;
   } catch { return undefined; }
 }

@@ -87,6 +87,8 @@ export async function serveLab({ port = DEFAULT_PORT, host = "127.0.0.1", map = 
     const m = /^\/maps\/(\w+)\/(\d+_\d+\.(?:facts|forest)|edition\.json|names\.json|roads\.bin)$/.exec(p); if (m) return has(m[1]!) ? part(join(MAPS[m[1]!]!, m[2]!), q) : new Response(absent(m[1]!), { status: 404 });
     const h = /^\/kept\/(\d+\/\d+\/\d+\.webp)$/.exec(p); if (h) return tiles.answer(h[1]!);
     if (scenery && p.startsWith("/keep/")) return scenery.answer(p, q);
+    if (p === "/others") return new Response(`<!doctype html><meta charset="utf-8"><title>Vehicles told from outside</title><style>body { margin: 0; } iframe { border: 0; width: 100vw; height: 100vh; display: block; }</style><iframe></iframe><script type="module" src="/others.js"></script>`, { headers: { "content-type": "text/html;charset=utf-8", ...plain } });
+    if (p === "/others.js") return new Response(await bundle("lab/others.ts"), { headers: js });   // vehicles told from outside: ./others.ts
     if (p === "/favicon.ico") return new Response(null, { status: 204 });
     if (p === "/api/catalog") { try { const v = await car; return Response.json({ releases: v?.releases ?? [] }, { headers: plain }); } catch (e) { return new Response((e as Error).message, { status: 503 }); } }
     try { const v = await car, bytes = v?.files.get(p) ?? v?.cards.get(p); if (bytes) return new Response(new Uint8Array(bytes), { headers: { "content-type": p.endsWith(".glb") ? "model/gltf-binary" : "application/json", ...plain } }); } catch { /* said above */ }
