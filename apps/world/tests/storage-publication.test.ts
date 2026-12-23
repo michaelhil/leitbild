@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { writeAtomic } from '../src/core/storage/atomic-write.ts'
@@ -13,6 +13,20 @@ test('failed atomic publication cleans only its own temporary file', async () =>
     expect(await readdir(dir)).toEqual(['target'])
     await writeAtomic(join(dir, 'state.json'), '{"saved":true}')
     expect(await readFile(join(dir, 'state.json'), 'utf8')).toBe('{"saved":true}')
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+test('a file is replaced while another reader has it open', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'atomic-publication-')), path = join(dir, 'state.json')
+  try {
+    await writeAtomic(path, 'first')
+    const reader = await open(path)
+    const saved = writeAtomic(path, 'second').then(() => null, (error: unknown) => error)
+    await Bun.sleep(100)
+    await reader.close()
+    expect(await saved).toBeNull()
+    expect(await readFile(path, 'utf8')).toBe('second')
+    expect(await readdir(dir)).toEqual(['state.json'])
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
 
