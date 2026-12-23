@@ -19,6 +19,13 @@ export function line(points: Vec2[], at: number): number {
   const i = Math.max(1, points.findIndex((p) => p[0] >= at)), [a, b] = at > points.at(-1)![0] ? points.slice(-2) as [Vec2, Vec2] : [points[i - 1]!, points[i]!];
   return a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (at - a[0]) / (b[0] - a[0])));
 }
+/** The same with its corners rounded: a curve through all the points that nowhere swings beyond them. */
+export function smooth(points: Vec2[], at: number): number {
+  const i = Math.min(points.length - 1, Math.max(1, points.findIndex((p) => p[0] >= at))), n = points.length, steep = (j: number) => (points[j]![1] - points[j - 1]![1]) / (points[j]![0] - points[j - 1]![0]);
+  const slope = (j: number) => { if (j === 0) return steep(1); if (j === n - 1) return steep(n - 1); const a = steep(j), b = steep(j + 1); return a * b > 0 ? 2 * a * b / (a + b) : 0; };
+  const [p, q] = [points[i - 1]!, points[i]!], d = q[0] - p[0], u = Math.max(0, Math.min(1, (at - p[0]) / d)), v = 1 - u;
+  return p[1] * v * v * (1 + 2 * u) + q[1] * u * u * (1 + 2 * v) + d * u * v * (slope(i - 1) * v - slope(i) * u);
+}
 export const list = <T = number[]>(c: Ctx, key: string) => c.arr(key) as unknown as T[];
 /** The rows of a list that begin with this car's number, without it. */
 export const ofCar = (c: Ctx, key: string, car: number) => list(c, key).filter((r) => r[0] === car).map((r) => r.slice(1));

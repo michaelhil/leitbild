@@ -3,7 +3,7 @@
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import { cellPlate } from "../../../../generator/skin.ts";
-import { line, list, type Vec2, type Vec3 } from "./plain.ts";
+import { line, list, smooth, type Vec2, type Vec3 } from "./plain.ts";
 
 /** An opening: from and to behind the coupler's face, bottom and top. */
 export type Hole = readonly [number, number, number, number];
@@ -34,37 +34,49 @@ export function roofline(c: Ctx): Vec2[] {
   return [...out, ...flip(out).reverse(), ...flip(under), ...under.slice().reverse()];
 }
 
+/** Which cells of the nose something takes: from and to up, as heights in the middle, and from and to round it, as parts of the quarter turn from its tip to the straight wall. */
+type Field = readonly [number, number, number, number];
 /** The nose: `f` is how far aside, from -1 to 1 of half the width; `z` the height in the middle; `t` how deep under the outside. */
 export function nose(c: Ctx, mid: number) {
-  const w = half(c), front = list<Vec2>(c, "nose.line"), plan = list<Vec2>(c, "nose.plan"), rows = list<Vec2>(c, "nose.rows"), end = c.p("nose.ends"), sweep = c.p("nose.sweep"), flat = c.p("shell.roof_from"), top = rows.at(-1)![0];
+  const w = half(c), front = list<Vec2>(c, "nose.line"), end = c.p("nose.ends"), sweep = c.p("nose.sweep"), flat = c.p("shell.roof_from"), n = c.p("nose.round"), given = list<Vec2>(c, "nose.rows"), top = given.at(-1)![0], tall = c.p("nose.tall");
+  // from above it is an ellipse with fuller shoulders: how far back it is at a place aside, and the other way round
+  const back = (f: number) => 1 - Math.pow(1 - Math.pow(Math.min(1, Math.abs(f)), n), 1 / n), aside = (g: number) => Math.pow(1 - Math.pow(1 - Math.min(1, g), n), 1 / n);
+  const rows = given.flatMap((r, i): Vec2[] => { const q = given[i + 1], m = q ? Math.ceil((q[0] - r[0]) / tall) : 1; return Array.from({ length: m }, (_, j): Vec2 => (q ? [r[0] + (q[0] - r[0]) * j / m, r[1] + (q[1] - r[1]) * j / m] : r)); });
   const at = (f: number, z: number, t: number): Vec3 => {
-    const g = line(plan, Math.abs(f)), side = line(rows, z), h = z + (side - z) * Math.min(1, g / sweep), s = line(front, z) * (1 - g) + end * g;
+    const g = back(f), side = line(rows, z), e = Math.min(1, g / sweep), h = z + (side - z) * e * e * (3 - 2 * e), s = smooth(front, z) * (1 - g) + end * g;
     return [mid - s - t * (1 - g), f * (w(h) - t), h - t * Math.max(0, (h - flat) / (top - flat))];
   };
-  const F = [...plan.slice(1).map(([f]) => -f).reverse(), ...plan.map(([f]) => f)];
-  /** Of a cell: how far back it is, as a part of the nose's length, and how far aside. */
-  const cell = (i: number) => { const f = Math.abs(F[i]! + F[i + 1]!) / 2; return { f, g: line(plan, f) }; };
-  const [g0, g1, fw] = c.arr("nose.glass") as Vec3, [s0, s1, a, b] = c.arr("nose.side_glass") as number[];
-  const front_ = (i: number, r: number) => cell(i).f < fw && r >= g0 && r < g1, aside = (i: number, r: number) => { const { g } = cell(i); return g > a! && g < b! && r >= s0! && r < s1!; };
-  const plate = (t: Vec2, on: (i: number, r: number) => boolean) => cellPlate(c.kit, F.length - 1, rows.length - 1, on, (i, r, d) => at(F[i]!, rows[r]![0], t[d]!));
+  const quarter = c.arr("nose.columns") as number[], Q = [...quarter.slice(1).map((q) => -q).reverse(), ...quarter], F = Q.map((q) => Math.sign(q) * Math.pow(Math.sin(Math.abs(q) * Math.PI / 2), 2 / n));
+  const has = (i: number, r: number, [z0, z1, q0, q1]: Field) => { const q = Math.abs(Q[i]! + Q[i + 1]!) / 2, z = (rows[r]![0] + rows[r + 1]![0]) / 2; return z > z0 && z < z1 && q > q0 && q < q1; };
+  const field = (key: string) => c.arr(key) as unknown as Field, panes = [field("nose.glass"), field("nose.side_glass")], slot = field("nose.slot"), visor = field("nose.visor"), lined = field("nose.lined"), shade = field("nose.dark"), bands = list<Vec3>(c, "nose.bands");
+  const open = (i: number, r: number) => [...panes, slot].some((o) => has(i, r, o)), plate = (t: Vec2, on: (i: number, r: number) => boolean) => cellPlate(c.kit, F.length - 1, rows.length - 1, on, (i, r, d) => at(F[i]!, rows[r]![0], t[d]!));
   /** What lies on the nose: a drawing of four corners [aside, height in the middle], round them once. */
   const on = (corners: Vec2[], [out, thick]: Vec2): Mesh => {
     const [n, m] = c.arr("nose.pieces") as Vec2, [p, q, r, s] = corners as [Vec2, Vec2, Vec2, Vec2], mix = (u: Vec2, v: Vec2, by: number): Vec2 => [u[0] + (v[0] - u[0]) * by, u[1] + (v[1] - u[1]) * by];
     return cellPlate(c.kit, n, m, () => true, (i, up, d) => { const [f, z] = mix(mix(p, q, i / n), mix(s, r, i / n), up / m); return at(f, z, d ? -out : -out - thick); });
   };
-  const [d0, d1, d2] = c.arr("nose.dark") as Vec3, [lined, over, behind] = c.arr("nose.lined") as Vec3, paint = c.arr("nose.paint") as number[], glass = (i: number, r: number) => front_(i, r) || aside(i, r);
+  const painted = c.p("nose.painted"), deep = c.p("nose.skin"), [recess, floor] = c.arr("nose.slot_floor") as Vec2;
   return {
     at, on,
-    /** The wall in one paint, without its windows. */
-    skin: (which: number) => plate([0, c.p("nose.painted")], (i, r) => paint[r] === which && !glass(i, r)),
+    /** The wall in one paint, without windows, lamps and the dark field round the front window. */
+    skin: (which: number) => plate([0, painted], (i, r) => !open(i, r) && !has(i, r, visor) && bands.some(([z0, z1, k]) => k === which && has(i, r, [z0, z1, 0, 1]))),
+    /** What is dark on its outside: that field, and the floor of the recess the lamps stand in. */
+    dark: () => [plate([0, painted], (i, r) => !open(i, r) && has(i, r, visor)), plate([recess, floor], (i, r) => has(i, r, slot))],
+    /** A lamp in that recess. */
+    lamp: (key: string, t: Vec2) => plate(t, (i, r) => has(i, r, field(key))),
     /** What the driver has round them of it: dark round the front window, or the light rest. */
-    lining: (dark: boolean) => plate([c.p("nose.painted"), c.p("nose.skin")], (i, r) => r >= lined && r < over && cell(i).f < behind && !glass(i, r) && (cell(i).f < d2 && r >= d0 && r < d1) === dark),
-    glass: () => [front_, aside].map((o) => plate(c.arr("window.pane") as Vec2, o)),
+    lining: (dark: boolean) => plate([painted, deep], (i, r) => has(i, r, lined) && !open(i, r) && has(i, r, shade) === dark),
+    glass: () => panes.map((o) => plate(c.arr("window.pane") as Vec2, (i, r) => has(i, r, o))),
     /** What fits inside it across the car at the place `s`, from a height up, as a drawing [aside, up]. */
     across: (s: number, low: number): Vec2[] => {
-      const t = c.p("nose.skin"), back = plan.map(([f, g]): Vec2 => [g, f]), aside = (z: number) => { const b = line(front, z); return line(back, Math.max(0, (s - b) / (end - b))); };
-      const right = rows.filter(([z]) => line(front, z) < s).map(([z]) => at(aside(z), z, t)).filter((p) => p[2] > low).map((p): Vec2 => [p[1], p[2]]), foot = rows.findLast((r) => r[1] <= low)![0], all: Vec2[] = [[aside(foot) * w(low) - t, low], ...right];
+      const where = (z: number) => { const b = smooth(front, z); return aside(Math.max(0, (s - b) / (end - b))); }, foot = rows.findLast((r) => r[1] <= low)![0];
+      const right = rows.filter(([z]) => smooth(front, z) < s).map(([z]) => at(where(z), z, deep)).filter((p) => p[2] > low).map((p): Vec2 => [p[1], p[2]]), all: Vec2[] = [[where(foot) * w(low) - deep, low], ...right];
       return [...all, ...all.map(([y, z]): Vec2 => [-y, z]).reverse()];
+    },
+    /** The plough: a blade that goes on downward from the nose's lower edge, narrower and farther back at its foot. */
+    plough: () => {
+      const [f1, pieces] = c.arr("plough.wide") as Vec2, [low, high] = c.arr("plough.high") as Vec2, [t0, t1] = c.arr("plough.deep") as Vec2, [narrow, lean] = c.arr("plough.foot") as Vec2, edge = given[0]![0];
+      return cellPlate(c.kit, pieces, 1, () => true, (i, up, d) => { const [x, y] = at((2 * i / pieces - 1) * f1, edge, d ? t1 : t0); return up ? [x, y, high] : [x - lean, y * narrow, low]; });
     },
     /** The flat piece on top, behind the last line. */
     lid: () => { const t = c.p("shell.roof"); return c.kit.translate(c.kit.extrude(F.map((f): Vec2 => { const p = at(f, top, 0); return [p[0], p[1]]; }), t), [0, 0, top - t]); },

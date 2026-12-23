@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import { pierced } from "../../../generator/skin.ts";
-import { along, doorsOf, ends, facing, lowFloor, middle, ofCar, type Vec2 } from "./lib/plain.ts";
+import { along, doorsOf, ends, facing, lowFloor, middle, ofCar, pair, type Vec2 } from "./lib/plain.ts";
 import { shut } from "./lib/leaf.ts";
 import { nose, PAINT, ring, roofline, section, wall, type Hole } from "./lib/shell.ts";
 
@@ -38,9 +38,10 @@ function body(c: Ctx, car: number): Part[] {
   dark.push(...ofCar(c, "under.boxes", car).map((b) => along(k, mid, b)));
   if (first) {
     const n = nose(c, mid); clear.push(...n.glass());
-    const [p0, p1] = c.arr("plough.high") as Vec2, plan = (c.arr("plough.plan") as Vec2[]).map(([s, y]): Vec2 => [mid - s, y]);
     paint.forEach((l, i) => l.push(n.skin(i))); white.push(n.lid());
-    dark.push(along(k, mid, c.arr("coupler.block")), k.translate(k.extrude([...plan, ...plan.slice(1, -1).reverse().map(([x, y]): Vec2 => [x, -y])], p1 - p0), [0, 0, p0]), n.on(c.arr("nose.sign") as Vec2[], c.arr("nose.proud") as Vec2));
+    // the coupler: its bar, and the cover in two halves that close over its head
+    const cover = along(k, mid, c.arr("coupler.cover") as number[], c.p("coupler.edge"));
+    dark.push(...n.dark(), n.plough(), along(k, mid, c.arr("coupler.bar") as number[]), ...pair(k, cover), ...["nose.sign", "coupler.field"].map((key) => n.on(c.arr(key) as Vec2[], c.arr("nose.proud") as Vec2)));
   }
   if (inside) {
     const [a, b] = lowFloor(c, car), t = c.p("floor.thick"), tread = c.p("floor.tread"), [lowHalf, highHalf] = c.arr("floor.half") as Vec2, step = (floors[0] + floors[1]) / 2, begin = first ? c.arr("cab.wall")[0] as number : start;

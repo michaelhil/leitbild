@@ -6,6 +6,8 @@ inside = 0
 doors = 1
 
 [nose]
+tall = 9
+columns = [0, 0.32, 0.55, 0.63, 0.82, 1]
 pieces = [4, 1]
 
 [bogie]

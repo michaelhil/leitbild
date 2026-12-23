@@ -69,7 +69,7 @@ plate = { value = [[1.64,1.326],[1.86,1.24],[1.864,1.266],[1.644,1.352]], unit =
 half = { value = [0.3,0.15], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of the rest and of the pedal, which either foot finds." }
 
 [cab_rail]
-line = { value = [0.895,1.95,2.8,3,0.05,0.014], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail to hold on to at each side wall, between the front window and the side window [how far aside, as a part of half the width; its foot and top, as heights in the middle of the nose; its pieces; how far it stands off the wall and its radius, in metres]." }
+line = { value = [0.85,2.1,2.85,4,0.05,0.014], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail to hold on to at each side wall, between the front window and the side window [how far aside, as a part of half the width; its foot and top, as heights in the middle of the nose; its pieces; how far it stands off the wall and its radius, in metres]." }
 corners = { value = 10, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of the rail." }
 
 [cab_door]

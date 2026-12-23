@@ -108,7 +108,7 @@ label = "End car"
 function = { value = "A driver's place, machine rooms on both sides of a passage behind it, and seats. Both ends of the train are alike." }
 material = "Aluminium, glass"
 mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25." }
-density = { value = "751 kg/m3", class = "computed", evidence = "35,400 kg over the 47.13 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "755 kg/m3", class = "computed", evidence = "35,400 kg over the 46.88 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.toilet-car]
