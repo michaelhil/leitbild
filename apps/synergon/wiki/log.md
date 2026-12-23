@@ -4488,3 +4488,46 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **"In Leitbild's plant" on the page of each:** which parts of the reference plant it is, the numbers both state, and why where they differ. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`), and World's tests hold it to the plant; from Leitbild's next release each of those parts leads to its component's page.
 - **Corrected after two engineers recalculated all eleven:** both water pumps run, none waits; two jobs shut valves on a running pump; the strainer was rated below its pump; the heat exchanger's example did not follow from its own heat transfer; the diesel's start time.
 - **Both water pumps can be run:** start, throttle, let the water run low. One small model for both, `simulations/water-pump`; another pump is a row in it and the same facts ([The simulation of a water pump](50-implementation/component-page.md)).
+
+## 2026-12-23 · Water drawn as warm as it is
+
+- **A run can colour what it draws by its temperature**, on one scale from blue to red that stands beside the picture (`warmth`), and a job can leave out what is not there during the work, such as the water of a drained vessel (`without`): [the component page](50-implementation/component-page.md).
+- **`simulations/plant-run.ts` and `simulations/water-and-steam`** hold what the runs of a nuclear plant's components have in common. No page uses them yet; the pressurizer comes first.
+
+## 2026-12-23 · A pressurizer, cut open and running
+
+- **[The component page](50-implementation/component-page.md) has the pressurizer of a four-loop plant:** its facts beside Leitbild's numbers, its inside, one heater replaced step by step, and a run: the relief valve sticks open, and the level rises while the reactor loses its water.
+
+## 2026-12-23 · The relief valve that sticks open
+
+- **The relief valve and the block valve of the pressurizer** are a component: a small pilot lets the steam itself lift the disc. In its run the lamp says shut while the tailpipe grows hot; the block valve ends it. Its job opens the valve and laps the seat.
+
+## 2026-12-23 · A steam generator whose level goes the wrong way
+
+- **The steam generator with U-tubes** is a component: cut open with its tubes, separators and dryers. In its run the turbine takes more steam and the level rises although water is lost; feedwater can be lost and a tube can break. Its job opens both manways and plugs a leaking tube.
+
+## 2026-12-23 · The reactor vessel, and the heat that stays
+
+- **The reactor vessel with its core and rods** is a component: 193 fuel assemblies, three of them drawn rod by rod. In its run the rods fall in and the heat does not end; hours later the water boils away unless some is sent in. Its job lifts the head and takes out one assembly.
+
+## 2026-12-23 · The control rod drive: a counter and a rod
+
+- **The control rod drive** is a component: three coils and two sets of latches lift the rods step by step. In its run the latches fail: the counter climbs on while the rod lies on the bottom, and the position indicator tells the truth. Its job changes the stack of coils.
+## 2026-12-23 · A component's model in a window of Leitbild
+
+- **`/components/?framed#<id>` is the component page for another page's frame:** the model alone, with Move, Cut open, Take apart and Person. Leitbild opens it from a card with "Open in 3D" and shows its own live numbers beside it. The words between the two pages stand in [Pages in another page's frame](50-implementation/framed-page.md).
+## 2026-12-23 · A pump that water in its own steam line stops
+
+- **The turbine-driven auxiliary feedwater pump** is a component. In its run it starts with water in the cold steam line: the governor opens fully, the steam follows, the wheel runs too fast and trips. With the line drained it holds its speed. Its job runs the pump by hand, without the battery.
+## 2026-12-23 · A valve that passes its test and does not shut
+
+- **The main steam isolation valve** is a component: gas shuts it, oil holds it open. In its run it passes the usual small test, and when the steam pipe breaks it sticks three quarters down, because its gas has leaked away; both lamps say no more than in the test, the gauge does. Its job changes a dump valve and refills the gas.
+## 2026-12-23 · The demand is not the valve
+
+- **The feedwater control valve** is a component: air opens it, a spring shuts it. In its run the diaphragm tears, and a board shows the level falling and the demand climbing while the stem shuts. A second start has a stem that sticks: the level swings though the control system does nothing wrong. Its job renews the diaphragm.
+## 2026-12-23 · A pump that runs for nothing
+
+- **The safety injection pump** is a component: eleven impellers on one shaft. In its run the lamp is on and the pressure looks right, but the reactor's pressure is higher and nothing goes in; with the return line shut the pump boils its own water and ruins itself within minutes. Its job changes the whole inside of the pump.
+## 2026-12-23 · A tank that nobody starts
+
+- **The safety injection accumulator** is a component: water under nitrogen behind two check valves. In its run nothing comes as long as the reactor's pressure is higher than the gas's; then the tank empties by itself within a minute, and the gas follows unless the valve is shut in time. A third start has the valve left shut. Its job looks inside a check valve.

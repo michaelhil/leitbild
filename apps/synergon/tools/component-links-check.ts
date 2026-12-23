@@ -182,12 +182,24 @@ async function gallery(list: CardList): Promise<void> {
   if (p.errors.length) wrong.push(`gallery, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
 }
 
+/** In another page's frame: the picture fills it, a part that is chosen says what it does, Escape first lets it go and then asks to leave, and Back stays the outer page's. */
+async function framed(id: string): Promise<void> {
+  const p = await open(""), inner = "document.querySelector('#framed').contentWindow", expect = (what: string, is: unknown, want: unknown) => { if (is !== want) wrong.push(`framed, ${what}: ${text(is)}, not ${text(want)}`); };
+  await p.evaluate(`(() => { window.said = []; addEventListener("message", (e) => { if (e.source === ${inner}) said.push(e.data.type); }); const f = document.createElement("iframe"); f.id = "framed"; f.style = "position: fixed; inset: 0; width: 700px; height: 500px; border: 0; z-index: 99"; f.src = ${JSON.stringify("/components/?framed" + hrefOf({ id }))}; document.body.append(f); })()`);
+  await p.waitFor("said.includes('ready')", "the framed page to say it is ready"); const part = (await read<ComponentCard>(id + ".json")).parts.find((x) => x.node && x.about)!, was = await p.evaluate("history.length");
+  expect("the picture's width", await p.evaluate(`${inner}.document.querySelector('.cp-stage').getBoundingClientRect().width`), 700); expect("words before a part is chosen", await p.evaluate(`${inner}.document.querySelector('.cp-caption').textContent`), "");
+  await p.evaluate(`${inner}.location.replace(${JSON.stringify("/components/?framed" + hrefOf({ id, part: part.id }))})`); await p.waitFor(`${inner}.document.querySelector('.cp-caption').textContent === ${JSON.stringify(part.label + part.about)}`, "the chosen part's words").catch((e) => wrong.push(String(e).slice(0, 160)));
+  const esc = () => p.evaluate(`${inner}.dispatchEvent(new (${inner}.KeyboardEvent)("keydown", { key: "Escape" }))`); await esc(); await p.waitFor(`!${inner}.document.querySelector('.cp-caption').textContent`, "Escape to let the part go").catch((e) => wrong.push(String(e).slice(0, 160)));
+  expect("said after the first Escape", await p.evaluate("said.join()"), "ready"); await esc(); await p.waitFor("said.includes('leave')", "the second Escape to ask to leave").catch((e) => wrong.push(String(e).slice(0, 160))); expect("steps added to Back", await p.evaluate("history.length"), was);
+  if (p.errors.length) wrong.push(`framed, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
+}
+
 // --first: only the first component that has a model in the library's list (index.json, by name), for `bun run check --short`
 const asked = process.argv[2], t0 = performance.now(), read = async <T>(file: string) => await (await fetch(site + file)).json() as T;
 try {
   const html = await (await fetch(site)).text(); if (!html.includes("<title>Components · Synergon</title>")) wrong.push("the page is served without its own title");
   const index = await read<CardList>("index.json"), only = asked === "--first" ? index.find((c) => c.model)?.id : asked, list = index.filter((c) => !only || c.id === only).sort((a, b) => b.parts - a.parts);
-  if (!only) await gallery(list); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
+  if (!only) await gallery(list); const drawn = list.find((c) => c.model); if (drawn) await framed(drawn.id); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
   // the fewest components that have every sort of picture between them
   const cards = await Promise.all(list.map((c) => read<ComponentCard>(c.id + ".json"))), has = (c: ComponentCard) => [c.release && "model", !c.release && "none", c.parts.some((p) => p.parent) && "parts", c.jobs && "jobs", c.work && "work", c.simulation && "run", c.ways && "ways"].filter((x) => x), left = new Set(cards.flatMap(has)), few: ComponentCard[] = [];
   while (left.size) { const c = cards.reduce((a, x) => has(x).filter((k) => left.has(k)).length > has(a).filter((k) => left.has(k)).length ? x : a); few.push(c); for (const k of has(c)) left.delete(k); }

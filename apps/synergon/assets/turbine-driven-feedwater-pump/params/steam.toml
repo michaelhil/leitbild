@@ -1,0 +1,84 @@
+# The way of the steam: pipe, pot and drain, trip valve (an outline), governor valve with its lever, and the governor. Millimetres; X along the shaft, Z up,
+# from the middle of the shaft. No open source shows the outside of such a line: all sizes here are own, except where a fact is named.
+
+[fits]
+play = { value = [0.5, 1, 2], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play between parts that touch or slide in truth, small and wide, and round a bolt, so that a cut shows them as two." }
+edge = { value = [2, 8, 14], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, the rounded edge of a casting, a fillet." }
+facets = { value = [96, 48, 24, 14], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: points round a casing, a hand-sized part, a bolt, a bead." }
+
+[line]
+height = { value = 200, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steam pipe above the middle of the shaft; its middle is 1,100 above the floor, as at the trip valve of this library." }
+pipe = { value = [57, 48], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "4 inch pipe: outside and inside radius, from memory of the pipe standard." }
+small = { value = [44.5, 36], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "3 inch pipe behind the governor valve: outside and inside radius, from memory." }
+gasket = { value = 4, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the gap where a flat gasket lies between two flanges." }
+flange = { value = [115, 22], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flanges of the 4 inch pipe, radius and thickness." }
+small_flange = { value = [95, 22], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flanges of the 3 inch pipe, radius and thickness." }
+bolts = { value = [90, 24, 14], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts of the 4 inch flanges: circle radius, size across flats, height of a head." }
+small_bolts = { value = [74, 22, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for the 3 inch flanges." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many on each flange." }
+ends = { value = [-2050, -1810, -1490, -1250], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: along X: the cut end of the pipe, its flange before the trip valve, its flange behind it, its flange before the governor valve." }
+pot = { value = [-1930, 45, 36, -70, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pot for water: where along X, outside and inside radius, its lowest point, its bottom." }
+down = { value = [[-1150, 0, 40], [-1150, 0, -384], [-600, 0, -384]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the governor valve down and along to the turbine." }
+bend = { value = 110, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the bend." }
+cell = { value = [5, 0.4], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely a cast body is found, and how far a flat triangle may stand off it." }
+
+[drain]
+pipe = { value = [17, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the drain pipe, outside and inside radius." }
+heights = { value = [-180, -290, -370, -470, -880], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the trap branches off, the valve beside it from and to, where the trap's pipe comes back, the open end above the gully." }
+trap = { value = [-1800, 42, -385, -265], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steam trap: where along X, radius, from and to." }
+valve = { value = [34, 18, 95], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the valve beside the trap: radius of its body, of its neck, how far the neck stands out to the front." }
+wheel = { value = [70, 7, 165, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its hand wheel: radius, half the thickness of the rim, how far in front, stem." }
+turn = { value = 270, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the wheel is turned from shut to open; a real one turns several times." }
+
+[trip]
+at = { value = -1650, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the trip valve along X." }
+body = { value = [150, 115, 135, 195], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outline of its body: half as long, half as wide, half as high, and the height of its middle." }
+neck = { value = 62, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two necks, radius." }
+in = { value = [[-1812, 0, 200], [-1640, 0, 130]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the way of the steam to under the disc." }
+out = { value = [[-1650, 0, 264], [-1488, 0, 200]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: and away above it." }
+bore = { value = [42, 40, 62], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of those two ways, of the seat, of the room above it." }
+levels = { value = [95, 222, 308, 330, 352], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: floor of the room below, seat, ceiling above, the bonnet flange from and to." }
+bonnet = { value = [84, 112], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: neck and flange of the bonnet, radius." }
+posts = { value = [75, 13, 1100, 1140, 960, 1060], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two posts: how far from the middle, radius, the head from and to, and the box of the screw from and to." }
+motor = { value = [55, 60, 340], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the motor behind the head: radius, from and to." }
+wheel = { value = [180, 14, 1260, 16, 34], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hand wheel: radius, half the thickness of the rim, height, screw, hub. It stands as high as at the trip valve of this library." }
+stem = { value = [48, 12, 900], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the disc and the stem, radius, and the stem's top when the valve is shut." }
+collar = { value = [40, 640, 662], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the collar that shows where the stem stands: radius, from and to." }
+stroke = { value = 45, unit = "mm", fact = "trip-valve-stroke", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+pad = { value = [60, 40, 90], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pad under its body: half as wide, from and to." }
+
+[governor_valve]
+at = { value = -1150, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: along X." }
+body = { value = [72, 58, 62, 262], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the body: radius, of its inlet neck, from and to." }
+chamber = { value = [50, 150, 252], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room round the plug: radius, from and to." }
+bores = { value = [36, 27, 128], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of inlet and outlet, of the seat, and where the seat ends below." }
+bonnet = { value = [100, 284, 42, 320], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bonnet: flange radius, its top, the gland's radius, its top." }
+plug = { value = [34, 25, 156, 24], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plug: radius, of its nose, height at which it rests, how thick." }
+stem = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the stem." }
+stroke = { value = 51, unit = "mm", fact = "governor-stroke", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: 2 inches of stem show when it is fully open." }
+arm = { value = [56, 68], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the arm that carries the lever's pin, behind the lever: from and to." }
+arm_outline = { value = [[270, -1196], [270, -1104], [380, -1104], [405, -966], [475, -966], [475, -1080], [420, -1196]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its outline, height and place along X." }
+
+[lever]
+at = { value = [-990, 440], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pin the lever turns on: along X, and its height." }
+reach = { value = 160, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the pin to the stem, and to the governor's rod." }
+shape = { value = [186, 24, 17, 7], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its length, half its height in the middle and at the ends, half its thickness." }
+pins = { value = [9, 6.5, 13], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the middle pin and of the two others, and half the length of the slots they run in." }
+side = { value = 26, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far lever and rod lie behind the middle of the pipes: the cut through the middle then leaves them whole, and they are seen moving." }
+tilt = { value = 9.16, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Worked out: half the stroke over the reach." }
+fork = { value = [9, 20, 13, 45, 15, 25], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a fork at each end: from and to beside the lever, half as wide, how far down, its base, how far the pin sticks out." }
+cell = { value = [3, 0.3], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the small bodies are found." }
+
+[governor]
+box = { value = [[-900, -90, -120], [-750, 90, 120]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the housing, corner to corner. What is inside is not shown." }
+neck = { value = [75, -697], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the neck that sits on the bearing housing: radius, and its face." }
+servo = { value = [-830, 40, 200, 10.5, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the oil cylinder on top: along X, radius, its top, the hole for the rod, and how deep it goes." }
+rod = { value = [9, 72], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rod: radius, and its lower end with the governor valve open." }
+knob = { value = [-790, 60, 24, 26], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the speed knob on the front: along X, height, radius, how far it stands out." }
+
+[beads]
+size = { value = 15, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a bead." }
+side = { value = 17, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far they lie behind the middle, so that the cut leaves them whole." }
+apart = { value = 70, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from one bead to the next; the run moves them by as much." }
+starts = { value = [-2010, -1470, 0, -1020], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the rows begin: before the trip valve, behind it, below the governor valve, in the last pipe." }
+counts = { value = [3, 2, 4, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many beads in each row." }

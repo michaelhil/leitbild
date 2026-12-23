@@ -1,0 +1,47 @@
+# The valve itself. Millimetres about its own axis, which is the origin: outwards, and above the middle of the pipe (z). No open source shows a valve of this
+# size with its sizes: they are our own, thick enough for the pressure and wide enough for the flow (the sums stand at the top of the shared component's file).
+[valve]
+length = { value = 1029, unit = "mm", fact = "length", range = 30, class = "assumed", basis = "standard_default", tier = "critical", evidence = "As the facts say: 40.5 inches, end to end, from memory of the standard." }
+fine = { value = [6, 0.6], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the body is found, and how far a flat triangle may stand off it (generator/field.ts)." }
+edge = { value = [2, 12, 30], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, the rounded edge of a casting, a fillet." }
+gap = { value = 0.25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play between parts that touch or slide in truth, so that a cut shows them as two." }
+
+[body]
+ends = { value = [178, 159, 440], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across at its welded ends, outside and inside, as the pipe; and from where outwards it is as thin as that." }
+wall = { value = 40, unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: about what 10 MPa ask for at this width." }
+upper = { value = [190, 5], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room round the cage into which the water comes: half across, and its floor. The seat ring stands on it." }
+lower = { value = [150, -45, -215], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bowl under the seat: half across, its ceiling, its floor." }
+inlet = { value = [-200, 75, 110, 60], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the way in reaches the upper room: outwards, above, half as high, and how far it widens to each side." }
+outlet = { value = [200, -125, 85, 60], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same for the way out of the bowl." }
+bore = { value = 138.5, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across the hole for the seat ring." }
+top = { value = [315, 200, 270], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flange the bonnet stands on: half across, from and to." }
+
+[seat]
+ring = { value = [118, 138, 150, -40, 5.25, 20], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across inside, below and above; from, its shoulder, and the edge the plug shuts on." }
+
+[cage]
+ring = { value = [130.5, 150, 20.25, 262], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across inside and outside, from and to." }
+window = { value = [72, 30, 130], unit = "mm", fact = ["window-width", "", ""], range = 3, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say how wide, so that the flow gets through; from and to: as high as the travel." }
+
+[plug]
+head = { value = [130, 20.25, 150, 24], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across, from and to, and how thick its wall is." }
+holes = { value = [70, 16], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the holes that let the water stand above it too: the circle they lie on and half across." }
+hole_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+stem = { value = [15.9, 630], unit = "mm", range = 1, class = "document", basis = "cross_instance", tier = "layout", evidence = "[9] page 2: a stem of 1 1/4 inch, half across; its top with the valve shut is own." }
+travel = { value = 100, unit = "mm", fact = "travel", range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+
+[bonnet]
+flange = { value = [315, 270.25, 340], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across, from and to." }
+spigot = { value = [131, 186, 262.25], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring that reaches into the body and holds the cage down: half across inside and outside, and down to." }
+neck = { value = [95, 384, 85, 430], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the neck, half across and up to the shoulder the yoke stands on; above it, half across and up to." }
+box = { value = [28, 360, 16.4], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room for the packing, half across and from; and the hole for the stem, half across." }
+studs = { value = [36, 544, 206, 384], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, the circle they stand on, their lower and their upper end." }
+nut = { value = [55, 36], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: across the flats and high, as usual for a stud of 36." }
+stud_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as the facts say: twelve such studs hold more than twice what the water pushes." }
+
+[packing]
+rings = { value = [16.2, 27.75, 360.25, 10.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across inside and outside, where the lowest lies, and how high each is." }
+ring_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+gland = { value = [62, 436, 450], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate that presses on the rings: half across, from and to." }
+bolts = { value = [12, 90, 19, 10], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its bolts: thick, their circle, nuts across the flats and high." }
+bolt_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }

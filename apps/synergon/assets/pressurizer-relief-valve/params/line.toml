@@ -1,0 +1,58 @@
+# The line the relief valve stands in: pipes, flanges, block valve with its actuator, and what listens and measures behind it. Millimetres along the
+# pipe (x) from the origin, above its middle (z). Sources as in the shared component: [10] the catalogue of gate valves, [11] the brochure of actuators.
+[line]
+length = { value = 1600, unit = "mm", fact = "length", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how much of the pipes is drawn." }
+from = { value = -1055, unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the first pipe is cut off." }
+pipe = { value = [88.9, 66.6], unit = "mm", fact = ["", "block-bore"], class = "assumed", basis = "standard_default", tier = "critical", evidence = "3 inch pipe with a wall of 11.13 (schedule 160), from the pipe standard, from memory." }
+hub = { value = [122, 62], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: hub of its flange, across at the flange, and long." }
+gasket = { value = [90, 125, 3], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the gasket between the flanges, inside, outside and thick." }
+bolts = { value = [28.6, 203.2, 46, 28], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Studs of 1 1/8 inch on a circle of 8 inches, as such a flange has, from memory; nuts across the flats and high." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Eight, as on a 3 inch flange of class 1500 and on a 4 inch flange of class 300." }
+drain = { value = [-355, 26, -95, 40, 22], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the drain between the valves: where, thick, down to; its cap across and high." }
+platform = { value = 1100, unit = "mm", fact = "pipe-above-platform", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge." }
+
+[tail]
+pipe = { value = [114.3, 102.3], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "4 inch pipe with a wall of 6.02 (schedule 40), from the pipe standard, from memory." }
+path = { value = [-460, 152], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of its level run, and the bend, a long 4 inch elbow." }
+hub = { value = [146, 48], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: hub of its flange, across at the flange, and long." }
+gasket = { value = [115, 150, 3], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: inside, outside and thick." }
+bolts = { value = [19, 200, 32, 19], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Studs of 3/4 inch on a circle of 7 7/8 inches, as such a flange has, from memory; nuts across the flats and high." }
+
+[sensors]
+clamp = { value = [18, 3], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the band that holds each on the pipe, wide and thick." }
+noise = { value = [-288, 28, 42], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the acoustic sensor stands on the pipe just behind the valve ([7]): its height, thick and long." }
+heat = { value = [305, 6, 40, 30, 34], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thermocouple stands on the level run: where, its sheath thick and long, its head across and high." }
+
+[arrows]
+at = { value = [175, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: arrows in the tailpipe that show the steam: the first one, and from one to the next (as the run counts, arrow-distance)." }
+size = { value = [32, 22, 2], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: long, high and thick; thin enough for the wall of the pipe." }
+wall = { value = 54, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the middle of the pipe's wall, where they wait while nothing flows (arrow-wall of the run)." }
+count = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[block]
+at = { value = -545, unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: axis of the block valve along the pipe, from the origin." }
+length = { value = 305, unit = "mm", fact = "block-length", class = "document", tier = "critical", evidence = "[10] 12.00 inches, welded ends." }
+run = { value = [144, 96, 140], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the body along the pipe, across; as far as this half length it is so thick, and from there it narrows to the pipe, which it has reached at the last number." }
+neck = { value = [160, 98, 118], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: neck, outside and inside, and where its flange begins." }
+flange = { value = [254, 150, 190], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the joint of body and bonnet, across; its height; the top of the bonnet's flange." }
+pocket = { value = [46, 92], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room for the wedge, along and across the pipe." }
+seats = { value = [68, 86, 9], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two seat rings, inside, outside and how far they reach into the body." }
+lean = { value = 5, unit = "deg", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As in the motor-operated gate valve of this library." }
+wedge = { value = [84, 34, 30, 52], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wedge, across, thick in its middle; the block on top of it that takes the stem, along the pipe, and its top." }
+stem = { value = [31.8, 600], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 1 1/4 inch thick, and its top, valve shut; it begins on the wedge." }
+stroke = { value = 74, unit = "mm", fact = "block-stroke", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+bonnet = { value = [90, 265], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bonnet above its flange, across and to. The packing in it is not drawn." }
+yoke = { value = [64, 82, 40, 382, 400, 178], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two arms, from and to along the pipe, and wide; its plate, from, to and across: as wide as the actuator's foot ([11] p. 17)." }
+studs = { value = [19, 214, 32, 19], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the studs of the bonnet, thick and their circle; nuts across the flats and high." }
+stud_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+fine = { value = [3, 0.25], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely its castings are found, and how far a flat triangle may stand off them." }
+edge = { value = [1.5, 5, 10], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, the rounded edge of a casting, a fillet." }
+
+# The actuator: one closed outline. What is inside such a one, and its hand wheel, are shown at the valve actuator of this library.
+[drive]
+house = { value = [220, 422, 650], unit = "mm", range = 15, class = "document", tier = "layout", evidence = "After the outline in [11] p. 17: the housing round the stem, across, from and to. The whole is 345 high ([11])." }
+top = { value = [150, 745], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "The same: the cover on top, across and to." }
+cover = { value = [54, 850, 44], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube over the end of the stem, across and to; the free bore round the stem." }
+motor = { value = [150, 375, 540], unit = "mm", range = 15, class = "document", tier = "layout", evidence = "The same outline: the motor, across, how far its end stands from the stem, and its height. It points away from the relief valve: own." }
+box = { value = [170, 236, 445, 640], unit = "mm", range = 15, class = "document", tier = "layout", evidence = "The same outline: the box of the switches, wide, out to at the back, from and to." }

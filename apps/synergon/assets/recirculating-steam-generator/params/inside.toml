@@ -1,0 +1,67 @@
+# What is in the vessel: tubes and what holds them, wrapper, separators, dryers, feed ring, restrictor. "Own" means engineering judgement with no
+# source behind it. Lists name their numbers in the evidence, in order. Heights are above the tube sheet.
+
+[tubes]
+across = { value = 17.46, unit = "mm", fact = "tube-diameter", range = 0.05, class = "document", tier = "critical", evidence = "[3]" }
+pitch = { value = 24.9, unit = "mm", fact = "tube-pitch", range = 0.1, class = "document", tier = "critical", evidence = "[3]" }
+straight = { value = 7.288, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "[3] Where the bends begin." }
+nearest = { value = 56, unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[3] Radius of the innermost bend." }
+farthest = { value = 1.51, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Radius of the bundle, so that the outermost bend ends at the stated height of 8.8 m." }
+drawn = { value = 2, unit = "count", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how many rows behind the cut are drawn tube by tube. The others are one ribbed body." }
+ribs = { value = 6, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep the ribs of that body are." }
+ends = { value = [6, 4], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the ends of the drawn tubes stand out below the tube sheet, and the gap to what is next to them." }
+
+[leak]
+which = { value = 2, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the leaking tube of the job, counted from the innermost one of the first drawn row." }
+bore = { value = 15.4, unit = "mm", range = 0.2, class = "assumed", basis = "convention", tier = "layout", evidence = "The stated width of a tube less twice its stated wall." }
+end = { value = 120, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its two ends stand out below the tube sheet. Real ends lie nearly flush; these are much longer, so that they are found from afar." }
+plug = { value = [7.2, 100, 8.7, 12], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a plug, how deep it goes in, and radius and height of its rim." }
+away = { value = 0.2, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far below the tube the plugs wait before they go in." }
+
+[plates]
+heights = { value = [0.5, 1.008, 2.031, 3.054, 4.076, 5.099, 6.121, 7.144], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "The upper seven as published [3]; the lowest, which spreads the flow, our own." }
+size = { value = [1.555, 0.028], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius, just inside the wrapper, and thickness." }
+slot = { value = [0.05, 1.3], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the open lane between the legs of the tubes: half its width, and how far it reaches from the middle." }
+opening = { value = 0.45, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the opening in the middle of the lowest plate." }
+
+[bars]
+ends = { value = [20, 42, 62, 78], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the two ends of each bent bar leave the bends, counted from level." }
+middles = { value = [0.25, 0.55, 0.85, 1.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the bend of each bar above the straight tubes." }
+size = { value = [16, 6], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and thickness of a bar." }
+
+[wrapper]
+lower = { value = [1.562, 1.5718], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[3] Inner and outer radius round the tubes." }
+upper = { value = [1.9667, 1.9765], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Read from a published elevation: the same above the tubes." }
+heights = { value = [0.305, 9.161, 10.676, 10.957], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Lower edge as published [3]; where it widens, where that ends, and its top, read from an elevation." }
+deck = { value = [0.02, 0.212], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of its lid, and radius of the openings for the separators." }
+
+[separators]
+rings = { value = [1, 5, 10], unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Sixteen, as published [3]; how they stand is our own." , range = 1 }
+radii = { value = [0, 0.68, 1.36], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far from the axis each ring stands." }
+turned = { value = [0, 90, 0], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where each ring begins; the first and the last have one in the cut." }
+riser = { value = [0.205, 0.197, 13.3], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the inner pipe, and its top." }
+barrel = { value = [0.254, 0.246, 0.16, 12.7, 14.4], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the outer pipe, radius of the opening in its lid, its foot and its top." }
+blades = { value = 8, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+blade = { value = [0.045, 12.92, 13.12, 0.006], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the hub, foot and top of the blades, and their thickness." }
+twist = { value = 40, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far round a blade goes from its foot to its top." }
+webs = { value = [12.75, 12.9, 0.012], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: foot, top and thickness of the four small plates that hold the outer pipe." }
+
+[dryers]
+deck = { value = [2.14, 15.42, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, height and thickness of the plate they stand on." }
+banks = { value = [0.5, 1.45, 1.4], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to how far from the middle each of the two banks reaches, and half its length." }
+roof = { value = [16.82, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height and thickness of the roof, which sends the steam sideways through the banks." }
+vanes = { value = 10, unit = "count", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bent plates drawn in a bank; there are many more." }
+folds = { value = 14, unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: folds of a plate." }
+vane = { value = [0.006, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a plate, and how deep its folds are." }
+
+[feed_ring]
+radius = { value = 1.8, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Read from a published elevation." }
+pipe = { value = [0.1365, 0.124], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a pipe of 10 inches, outer and inner radius." }
+outlets = { value = 16, unit = "count", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+outlet = { value = [0.024, 0.018, 0.12, 0.11, 0.08], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of an outlet pipe, how high it rises, how far inward it bends, and how far down it comes." }
+
+[restrictor]
+throat = { value = 0.0769, unit = "m", range = 0.003, class = "assumed", basis = "convention", tier = "critical", evidence = "Radius of each of seven throats, which together have the stated 0.13 m²." }
+circle = { value = 0.23, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far from the middle the six outer throats lie." }
+plate = { value = [18.0, 0.08], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height and thickness of the plate that holds the throats." }
+horn = { value = [17.8, 18.12, 18.32, 0.1, 0.007], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: foot, throat and top of each short pipe, its radius at both ends, and its wall." }

@@ -1,0 +1,450 @@
+# The drive of one control rod cluster on a reactor's head. Fictional: widths, step and the distance of the indicator's coils are published, the heights and the
+# whole inside are our own. Its facts are the shared component's (packages/components/src/common/control-rod-drive); the build does not read them; a test
+# compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "drive-rod" is the node C_drive_rod here, its connection "coil-power" is at D_coil_power. A set of latches is
+# a ring, two latches and two links. The rod of the small drive is four tubes that come out one after the other.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the axis of the drive rod, at the ledge the coil stack stands on; X points to the small drive,
+# Y away from who looks. Everything round the rod is only its back half, so that the inside is seen in every view. Drawn with all latches open and the rod
+# at the bottom; shown held by its stationary latches, half way out.
+
+asset = "control-rod-drive"
+title = "Control rod drive"
+frame = "Metres, right-handed, Z up. The origin is on the axis of the drive rod, at the ledge the coil stack stands on; X points to the small drive, Y away from who looks."
+groups = ["drive", "small"]
+stage = { min = [-0.35, -0.4, -0.12], max = [0.55, 0.4, 1.2] }
+# the rod and its latches are never cut
+whole = ["C_drive_rod", "C_movable_gripper", "C_stationary_gripper", "C_small_rod"]
+
+[materials]
+head_steel          = { color = "#8f8d86", metallic = 0.4, roughness = 0.7 }     # the piece of the reactor's head
+stainless           = { color = "#a3a8ab", metallic = 0.5, roughness = 0.5 }    # what holds the reactor's water
+pole_iron           = { color = "#7d8790", metallic = 0.55, roughness = 0.5 }    # iron that stays
+moving_iron         = { color = "#5c7389", metallic = 0.45, roughness = 0.5 }    # iron that moves: bluer
+latch_steel         = { color = "#d9a441", metallic = 0.35, roughness = 0.45 }   # the latches: one colour, found at once
+hard_facing         = { color = "#f0e3bd", metallic = 0.5, roughness = 0.3 }
+bright_steel        = { color = "#d3d7d9", metallic = 0.85, roughness = 0.25 }
+rod_steel           = { color = "#cfd3d5", metallic = 0.55, roughness = 0.42 }
+coil_iron           = { color = "#5a5f60", metallic = 0.3, roughness = 0.65 }
+winding_stationary  = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }     # three alike, so that a run can colour each by its current
+winding_movable     = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }
+winding_lift        = { color = "#a9603a", metallic = 0.5, roughness = 0.5 }
+winding_indicator   = { color = "#b5774a", metallic = 0.45, roughness = 0.5 }
+bobbin              = { color = "#2e3133", metallic = 0.0, roughness = 0.7 }
+sleeve_steel        = { color = "#9aa3a8", metallic = 0.6, roughness = 0.45 }
+box_paint           = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }
+cable               = { color = "#26282a", metallic = 0.0, roughness = 0.75 }
+small_tube          = { color = "#3c4347", metallic = 0.2, roughness = 0.7 }     # dark, so that the rod in it is seen
+board               = { color = "#c3cdd1", metallic = 0.0, roughness = 0.85 }
+mark                = { color = "#3b3d3f", metallic = 0.0, roughness = 0.8 }
+counter_blue        = { color = "#2f6fb5", metallic = 0.0, roughness = 0.5 }     # what was ordered
+indicator_orange    = { color = "#e07b1f", metallic = 0.0, roughness = 0.5 }     # what is
+
+[nodes.C_control_rod_drive]
+label = "Control rod drive"
+assembly = true
+[nodes.D_floor]
+parent = "C_control_rod_drive"
+label = "Under the piece of the reactor's head"
+pos = ["0", "0", "head.plate[2]"]
+[nodes.C_head_piece]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "A piece of the reactor's head (not a part)"
+tags = ["surroundings"]
+
+# ---- what holds the water, and the iron and the rod in it
+[nodes.C_latch_housing]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Latch housing"
+[nodes.C_upper_tube]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Upper tube"
+[nodes.C_magnet_poles]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Fixed poles"
+[nodes.C_drive_rod]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Drive rod"
+joints = ["J_groove"]
+
+# ---- the stationary latches
+[nodes.C_stationary_gripper]
+parent = "C_control_rod_drive"
+pos = ["0","0","gripper.hinges[0]"]
+group = "drive"
+label = "Stationary latches"
+assembly = true
+[nodes.C_stationary_ring]
+parent = "C_stationary_gripper"
+group = "drive"
+label = "Ring of the stationary latches"
+joints = ["J_stationary"]
+[nodes.C_stationary_latch_1]
+parent = "C_stationary_gripper"
+group = "drive"
+label = "One of the stationary latches"
+joints = ["J_stationary_latch_1"]
+[nodes.C_stationary_latch_2]
+parent = "C_stationary_gripper"
+group = "drive"
+label = "One of the stationary latches"
+joints = ["J_stationary_latch_2"]
+[nodes.C_stationary_link_1]
+parent = "C_stationary_ring"
+group = "drive"
+label = "Link of one of the stationary latches"
+joints = ["J_stationary_link_1"]
+[nodes.C_stationary_link_2]
+parent = "C_stationary_ring"
+group = "drive"
+label = "Link of one of the stationary latches"
+joints = ["J_stationary_link_2"]
+
+# ---- the movable latches
+[nodes.C_movable_gripper]
+parent = "C_control_rod_drive"
+pos = ["0","0","gripper.hinges[1]"]
+group = "drive"
+label = "Movable latches"
+assembly = true
+joints = ["J_lift"]
+[nodes.C_movable_pole]
+parent = "C_movable_gripper"
+group = "drive"
+label = "Pole of the movable latches"
+[nodes.C_movable_ring]
+parent = "C_movable_gripper"
+group = "drive"
+label = "Ring of the movable latches"
+joints = ["J_movable"]
+[nodes.C_movable_latch_1]
+parent = "C_movable_gripper"
+group = "drive"
+label = "One of the movable latches"
+joints = ["J_movable_latch_1"]
+[nodes.C_movable_latch_2]
+parent = "C_movable_gripper"
+group = "drive"
+label = "One of the movable latches"
+joints = ["J_movable_latch_2"]
+[nodes.C_movable_link_1]
+parent = "C_movable_ring"
+group = "drive"
+label = "Link of one of the movable latches"
+joints = ["J_movable_link_1"]
+[nodes.C_movable_link_2]
+parent = "C_movable_ring"
+group = "drive"
+label = "Link of one of the movable latches"
+joints = ["J_movable_link_2"]
+
+# ---- the coils outside
+[nodes.C_coil_stack]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Coil stack"
+[nodes.C_indicator_stack]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Coils of the position indicator"
+[nodes.C_cables]
+parent = "C_control_rod_drive"
+group = "drive"
+label = "Cables with their connectors"
+[nodes.D_coil_power]
+parent = "C_cables"
+pos = ["cables.coil_way[0]","stack.box[1]","stack.top + stack.box[4] + view.gap + cables.plug[1] + cables.coil_way[1]"]
+rpy = ["0","-pi / 2","0"]
+label = "Current for the three coils: end of the cable"
+[nodes.D_position_signal]
+parent = "C_cables"
+pos = ["cables.coil_way[0]","cables.signal[0] + cables.signal[1] + cables.signal[2]","indicator.first + 2 * indicator.pitch"]
+rpy = ["0","-pi / 2","0"]
+label = "Signal of the position indicator: end of the cable"
+
+# ---- the small drive
+[nodes.C_small_drive]
+parent = "C_control_rod_drive"
+pos = ["small.at","0","0"]
+group = "small"
+label = "The whole drive, one quarter as high"
+[nodes.C_small_rod]
+parent = "C_control_rod_drive"
+pos = ["small.at","0","small.zero"]
+group = "small"
+label = "Upper end of the rod, in the small drive"
+assembly = true
+[nodes.C_small_rod_1]
+parent = "C_small_rod"
+group = "small"
+label = "Rod in the small drive, piece 1 from the top"
+joints = ["J_rod"]
+[nodes.C_small_rod_2]
+parent = "C_small_rod"
+group = "small"
+label = "Rod in the small drive, piece 2 from the top"
+joints = ["J_rod_2"]
+[nodes.C_small_rod_3]
+parent = "C_small_rod"
+group = "small"
+label = "Rod in the small drive, piece 3 from the top"
+joints = ["J_rod_3"]
+[nodes.C_small_rod_4]
+parent = "C_small_rod"
+group = "small"
+label = "Rod in the small drive, piece 4 from the top"
+joints = ["J_rod_4"]
+[nodes.C_counter_pointer]
+parent = "C_control_rod_drive"
+pos = ["small.at","0","small.zero"]
+group = "small"
+label = "Pointer of the counter"
+joints = ["J_counter"]
+[nodes.C_indicator_pointer]
+parent = "C_control_rod_drive"
+pos = ["small.at","0","small.zero"]
+group = "small"
+label = "Pointer of the position indicator"
+joints = ["J_indicator"]
+
+# ---- the joints. The latches and links that follow a ring are worked out in params/drive.toml.
+[joints.J_lift]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "rod.pitch"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = false
+[joints.J_groove]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "rod.pitch"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+[joints.J_movable]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.stroke"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = false
+[joints.J_stationary]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.stroke"
+neutral = "gripper.stroke"
+kind = "adjustment"
+evidence = "inferred"
+locked = false
+[joints.J_stationary_latch_1]
+type = "revolute"
+axis = [0,1,0]
+pos = ["gripper.latch[0]","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.swing"
+neutral = "gripper.swing"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stationary", points = [["gripper.shares[0] * gripper.stroke","gripper.latch_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.latch_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.latch_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.latch_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.latch_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.latch_turns[5]"]] }
+[joints.J_stationary_latch_2]
+type = "revolute"
+axis = [0,1,0]
+pos = ["gripper.latch[0] * cos(2 * pi / 3)","gripper.latch[0] * sin(2 * pi / 3)","0"]
+rpy = ["0","0","2 * pi / 3"]
+lower = "0"
+upper = "gripper.swing"
+neutral = "gripper.swing"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stationary", points = [["gripper.shares[0] * gripper.stroke","gripper.latch_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.latch_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.latch_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.latch_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.latch_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.latch_turns[5]"]] }
+[joints.J_movable_latch_1]
+type = "revolute"
+axis = [0,1,0]
+pos = ["gripper.latch[0]","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_movable", points = [["gripper.shares[0] * gripper.stroke","gripper.latch_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.latch_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.latch_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.latch_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.latch_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.latch_turns[5]"]] }
+[joints.J_movable_latch_2]
+type = "revolute"
+axis = [0,1,0]
+pos = ["gripper.latch[0] * cos(2 * pi / 3)","gripper.latch[0] * sin(2 * pi / 3)","0"]
+rpy = ["0","0","2 * pi / 3"]
+lower = "0"
+upper = "gripper.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_movable", points = [["gripper.shares[0] * gripper.stroke","gripper.latch_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.latch_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.latch_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.latch_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.latch_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.latch_turns[5]"]] }
+[joints.J_stationary_link_1]
+type = "revolute"
+axis = [0,-1,0]
+pos = ["gripper.link[0]","0","gripper.link[1]"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.tilt"
+neutral = "gripper.tilt"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stationary", points = [["gripper.shares[0] * gripper.stroke","gripper.link_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.link_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.link_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.link_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.link_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.link_turns[5]"]] }
+[joints.J_stationary_link_2]
+type = "revolute"
+axis = [0,-1,0]
+pos = ["gripper.link[0] * cos(2 * pi / 3)","gripper.link[0] * sin(2 * pi / 3)","gripper.link[1]"]
+rpy = ["0","0","2 * pi / 3"]
+lower = "0"
+upper = "gripper.tilt"
+neutral = "gripper.tilt"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stationary", points = [["gripper.shares[0] * gripper.stroke","gripper.link_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.link_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.link_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.link_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.link_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.link_turns[5]"]] }
+[joints.J_movable_link_1]
+type = "revolute"
+axis = [0,-1,0]
+pos = ["gripper.link[0]","0","gripper.link[1]"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "gripper.tilt"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_movable", points = [["gripper.shares[0] * gripper.stroke","gripper.link_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.link_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.link_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.link_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.link_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.link_turns[5]"]] }
+[joints.J_movable_link_2]
+type = "revolute"
+axis = [0,-1,0]
+pos = ["gripper.link[0] * cos(2 * pi / 3)","gripper.link[0] * sin(2 * pi / 3)","gripper.link[1]"]
+rpy = ["0","0","2 * pi / 3"]
+lower = "0"
+upper = "gripper.tilt"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_movable", points = [["gripper.shares[0] * gripper.stroke","gripper.link_turns[0]"],["gripper.shares[1] * gripper.stroke","gripper.link_turns[1]"],["gripper.shares[2] * gripper.stroke","gripper.link_turns[2]"],["gripper.shares[3] * gripper.stroke","gripper.link_turns[3]"],["gripper.shares[4] * gripper.stroke","gripper.link_turns[4]"],["gripper.shares[5] * gripper.stroke","gripper.link_turns[5]"]] }
+[joints.J_rod]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel"
+neutral = "small.travel * 120 / 228"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+[joints.J_rod_2]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel * (1 - small.rod_shares[0])"
+neutral = "small.travel * (120 / 228 - small.rod_shares[0])"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_rod", points = [["0","0"],["small.travel * small.rod_shares[0]","0"],["small.travel","small.travel * (1 - small.rod_shares[0])"]] }
+[joints.J_rod_3]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel * (1 - small.rod_shares[1])"
+neutral = "small.travel * (120 / 228 - small.rod_shares[1])"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_rod", points = [["0","0"],["small.travel * small.rod_shares[1]","0"],["small.travel","small.travel * (1 - small.rod_shares[1])"]] }
+[joints.J_rod_4]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel * (1 - small.rod_shares[2])"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_rod", points = [["0","0"],["small.travel * small.rod_shares[2]","0"],["small.travel","small.travel * (1 - small.rod_shares[2])"]] }
+[joints.J_counter]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel"
+neutral = "small.travel * 120 / 228"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+[joints.J_indicator]
+type = "prismatic"
+axis = [0,0,1]
+pos = ["0","0","0"]
+rpy = ["0","0","0"]
+lower = "0"
+upper = "small.travel"
+neutral = "small.travel * 120 / 228"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+
+[motion]
+J_lift = ["C_movable_gripper", "C_movable_pole", "C_movable_ring", "C_movable_link_1", "C_movable_link_2", "C_movable_latch_1", "C_movable_latch_2"]
+J_groove = ["C_drive_rod"]
+J_movable = ["C_movable_ring", "C_movable_link_1", "C_movable_link_2"]
+J_stationary = ["C_stationary_ring", "C_stationary_link_1", "C_stationary_link_2"]
+J_stationary_latch_1 = ["C_stationary_latch_1"]
+J_stationary_latch_2 = ["C_stationary_latch_2"]
+J_movable_latch_1 = ["C_movable_latch_1"]
+J_movable_latch_2 = ["C_movable_latch_2"]
+J_stationary_link_1 = ["C_stationary_link_1"]
+J_stationary_link_2 = ["C_stationary_link_2"]
+J_movable_link_1 = ["C_movable_link_1"]
+J_movable_link_2 = ["C_movable_link_2"]
+J_rod = ["C_small_rod_1"]
+J_rod_2 = ["C_small_rod_2"]
+J_rod_3 = ["C_small_rod_3"]
+J_rod_4 = ["C_small_rod_4"]
+J_counter = ["C_counter_pointer"]
+J_indicator = ["C_indicator_pointer"]
+
+[ways]
+C_cables = { moves = "ways.cables" }
+C_indicator_stack = { moves = "ways.indicator_stack" }
+C_coil_stack = { moves = "ways.coil_stack" }

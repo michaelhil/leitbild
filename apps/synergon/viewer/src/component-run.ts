@@ -20,9 +20,9 @@ const WIDE = 300, HIGH = 36, EVERY = 60;
 
 
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
-/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
+/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, draws them as warm as they are (0 to 1), puts joints
  *  where they stand now and turns parts, each by its angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; warm(parts: Readonly<Record<string, number>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -46,6 +46,8 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const angles = () => Object.fromEntries(turning.flatMap((t) => t.parts.map((p) => [p, t.angle])));
   /** The model as these readings say. */
   const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), angles());
+  /** What is drawn as warm as it is: a band at the middle of what it can be. */
+  const scale = sim.warmth, warm = (is: Read) => { if (scale) page.warm(Object.fromEntries(scale.of.flatMap(({ by, parts }) => { const [lo, hi] = ends(is[by]!), k = ((lo + hi) / 2 - scale.from) / (scale.to - scale.from); return parts.map((p) => [p, k]); }))); };
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
@@ -104,7 +106,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
-    pointed = at.is; time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes()); if (moved.length && !steered) stand(pointed);
+    pointed = at.is; time.textContent = clock(run.time); page.mark(past); warm(pointed); drawNotes(run.notes()); if (moved.length && !steered) stand(pointed);
   }
 
   // ---- the clock
@@ -132,6 +134,6 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); },
+    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins || scale ? { aside: h("p", "cp-aside", ...(spins ? [`What turns is shown ${SLOWER} times slower`] : []), ...(scale ? [h("span", "cp-warmth", `${scale.what}: ${told({ unit: scale.unit, digits: 0 }, scale.from)}`, h("i", null), told({ unit: scale.unit, digits: 0 }, scale.to))] : [])) } : {}), stand() { stand(pointed); warm(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); if (scale) page.warm({}); },
   };
 }

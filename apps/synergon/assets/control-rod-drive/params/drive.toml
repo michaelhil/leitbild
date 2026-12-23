@@ -1,0 +1,77 @@
+# The drive at its true size. Millimetres: outwards from the axis of the drive rod (r), and above the ledge the coil stack
+# stands on (z). Sources as in the shared component. Published are the coil stack's width and hole, the housing's width, the step and the distance of the
+# indicator's coils; how high coils, poles and latches are, and everything inside the housing, is our own.
+[view]
+back = { value = 0.6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: everything round the rod is drawn as its back half, and begins this far behind the axis, so that a cut through the axis does not run in its faces." }
+gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play between parts that touch or slide in truth, so that they are seen as two." }
+edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge." }
+
+[head]
+plate = { value = [420, 190, -120, -60, 62], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the piece of the reactor's head it stands on: long, how far back, from and to in height, and how far to the front. In reality it is thicker and curved." }
+
+[housing]
+bore = { value = [60, 150], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hole of the neck and of the housing, across." }
+outside = { value = [102, 184.6], unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Neck: 4 inches, from memory of such a neck. Housing: just under the hole of the coil stack, published as 185.5 when hot ([3])." }
+ledge = { value = [230, -25], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ledge the coil stack stands on, across, and its lower face; its upper one is at nought." }
+levels = { value = [-120, 8, 815, 860, 890], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end of the neck, floor of the housing, where its wall begins to narrow, where it is as narrow as the upper tube, and its top." }
+
+[tube]
+wall = { value = [95, 70], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Outside 3.75 inches, a label in a figure of [1] that is not clearly tied to this tube; inside our own." }
+levels = { value = [890, 1012, 1052, 1190, 22], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the lower piece from and to, the upper piece from and to, and how thick its closed top is. About 3 m of the real tube are left out between them." }
+
+[rod]
+across = { value = [44, 34], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "1 3/4 inches, as the reactor vessel of this library draws it; the bottom of the grooves is our own, deeper than in reality." }
+pitch = { value = 15.875, unit = "mm", fact = "step", class = "document", tier = "critical", evidence = "[1] 5/8 inch." }
+flat = { value = [2.9, 2.975], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the flat between two grooves and the bottom of a groove; the sides lean by 45 degrees ([1])." }
+levels = { value = [-110, 1032], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how much of it is drawn." }
+
+[stack]
+square = { value = [272, 12], unit = "mm", fact = ["stack-width", ""], class = "document", tier = "critical", evidence = "[1] 10.718 inches; the rounding of the corners is our own." }
+hole = { value = 185.5, unit = "mm", fact = "stack-bore", class = "document", tier = "critical", evidence = "[3] 7.303 inches." }
+top = { value = 800, unit = "mm", range = 150, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: no source gives the height." }
+rooms = { value = [50, 230, 310, 490, 570, 750], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to of the three coils: stationary, movable, lift. Their order is published ([1])." }
+winding = { value = [193, 199, 244, 3], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bobbin inside, winding inside and outside, across; and the play round it." }
+box = { value = [-96, 88, 56, 44, 46], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the box on top in which the leads of the three coils end: where (x, y), wide, deep, high." }
+
+[indicator]
+sleeve = { value = [96.5, 103], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tube that carries its coils, inside and outside, across." }
+coil = { value = [150, 24], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one coil, across and high." }
+lower = { value = [896, 1008], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its lower piece, from and to." }
+upper = { value = [1056, 1172], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its upper piece, from and to." }
+first = { value = 922, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: middle of its lowest coil." }
+pitch = { value = 95.25, unit = "mm", fact = "indicator-spacing", class = "document", tier = "critical", evidence = "[3], [8] 3.75 inches." }
+
+[cables]
+plug = { value = [34, 30, 14], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a connector, across and high, and the cable, across." }
+coil_way = { value = [-215, 90, 50], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cable of the coils: where it ends (x), how far it goes up over its connector, and the rounding of the bend." }
+signal = { value = [75.4, 40, 25, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the connector of the indicator, behind its upper coil: how far back it stands from the axis, how long, how far its cable goes on, and the rounding of its bend." }
+
+# The two sets of latches are alike: heights above the hinges of the latches (z). Drawn open.
+[gripper]
+hinges = { value = [134, 388], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the hinges of the stationary and of the movable latches above the ledge. Between them lie 16 steps, so that both find a groove." }
+pole = { value = [54, 146, 10, 76, 254], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the iron the ring is pulled to, inside and outside, across, its lower face, and its top: of the stationary and of the movable set." }
+cage = { value = [140, 120, -94, -86], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sleeve round the ring, inside, and its lip on which the ring rests: inside, from and to." }
+ring = { value = [116, 139, -85.7, 78.6], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the iron ring that closes the latches, inside and outside, across, its lower face when the latches are open, and high." }
+slot = { value = [12, 108, 132, 180], unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the ring is open where a latch stands. Drawn from and to these angles; two latches stand at nought and at 120 degrees, the third in the half that is left out." }
+stroke = { value = 16.75, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own sum: what the links below need to close the latches." }
+swing = { value = 13.5, unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: about nine times as far as in reality, where the tip moves 1.6 mm, so that it is seen." }
+latch = { value = [42, -60, 12, 12, 17], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the hinge stands from the axis, the middle of the tooth, the latch wide and thick, and its eye across." }
+tooth = { value = [18.2, 2.2, 9, 6], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how near its tip comes to the axis, half the height of the tip, half the height at its root, and how far the hard tip reaches back." }
+link = { value = [64, -55.75, -39, 8, 4], unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own sum: the pin of the ring, out and up when the latches are open; the pin on the latch below the hinge when they are closed; the link wide and thick. It lies level when they are closed." }
+pins = { value = [5, 7], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pins of the links and of the hinges, across." }
+ears = { value = [7, 11, 30], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two ears a latch hangs between: from and to sideways, and wide." }
+tilt = { value = 54.1, unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own sum: how steep the link stands when the latches are open." }
+shares = { value = [0, 0.2, 0.4, 0.6, 0.8, 1], unit = "ratio", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the ring's rise at which the angles below are worked out." }
+latch_turns = { value = [0, 6.46, 9.87, 11.96, 13.12, 13.5], unit = "deg", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own sum from the lengths above: how far a latch has closed by then." }
+link_turns = { value = [0, 15.62, 26.7, 36.34, 45.35, 54.1], unit = "deg", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own sum from the lengths above: how far its link has turned by then." }
+
+[poles]
+lift = { value = [54, 146, 782], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the iron that pulls the movable set up, inside and outside, across, and its top. Its lower face stands one step above that set." }
+stop = { value = [120, 149, 270], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring on which the movable set rests, inside and outside, across, and its lower face." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, in the model's frame. The first are the way out, which tools/ways.ts checks; the
+# last ones only lay the part down where it can be seen, in front and to the left.
+[ways]
+cables = { value = [[0, 0, 150], [-400, -800, 0], [0, 0, -570]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The connectors come off upwards." }
+indicator_stack = { value = [[0, 0, 310], [-400, -800, 0], [0, 0, -1310]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the closed top ([1]). In reality this takes a free height of 4 m." }
+coil_stack = { value = [[0, 0, 1200], [-300, -500, 0], [0, 0, -1320]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off its ledge and over the top ([1])." }

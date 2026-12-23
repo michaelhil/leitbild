@@ -50,6 +50,10 @@ const sim = (readings: Reading[], is: Record<string, number | [number, number]>)
 test("a reading moves a joint in any unit of its kind", () => {
   expect(movedJoints(sim([reading("lift", "mm", "J_gate"), reading("crank", "turn", "J_crank"), reading("heat", "K")], { lift: 400, crank: 100, heat: 300 }), {}, built.joints, words)).toEqual({ J_gate: { by: "lift", times: .001, node: "C_gate" }, J_crank: { by: "crank", times: 6.28318530717959, node: "C_crank" } });
 });
+test("what is drawn as warm as a reading says needs that reading, in the unit of its scale", () => {
+  const warm = (by: string) => () => movedJoints({ ...sim([reading("heat", "K")], { heat: 300 }), warmth: { what: "Water", unit: "K", from: 293, to: 618, of: [{ by, parts: ["gate"] }] } }, {}, built.joints, words);
+  expect(warm("heat")).not.toThrow(); expect(warm("cold")).toThrow("warmth follows cold: there is no such reading in K");
+});
 test("a joint that is not there, another kind of unit, two readings for one joint, and a start the joint cannot stand at are refused, all at once", () => {
   const wrong = () => movedJoints(sim([reading("a", "mm", "J_door"), reading("b", "K", "J_gate"), reading("c", "rad", "J_ball"), reading("d", "rad", "J_crank"), reading("e", "deg", "J_crank")], { a: 0, b: 0, c: 0, d: -1, e: 0 }), {}, built.joints, words);
   for (const said of ["a moves J_door: the model has no such joint", "b moves J_gate: \"K\" is a temperature, not a length like \"m\"", "c moves J_ball: one reading cannot say where a ball joint stands", "e moves J_crank: d moves it already", "d moves J_crank: it would begin \"Shut\" at -1 rad, and goes from 0 to 628.318531"]) expect(wrong).toThrow(said);
