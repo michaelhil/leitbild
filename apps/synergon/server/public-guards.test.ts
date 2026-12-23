@@ -98,15 +98,24 @@ describe("requests that never reach a command", () => {
     expect([isId(scene), isId(scene.toUpperCase()), isId(scene + "\n"), isId(null)]).toEqual([true, false, false, false]);
     await s.stop();
   });
-  test("a body too large (a command takes a whole scene, as a send does), declared or sent in pieces; a body that does not arrive in time", async () => {
-    const s = await start({ bodyTimeoutMs: 300 }), scene = await s.scene(), path = "/api/scenes/" + scene + "/command", big = JSON.stringify({ id: "state", args: {}, pad: "x".repeat(LIMITS.sceneBytes) });
-    expect((await s.send(path, big)).status).toBe(413);
+  /** The first line of the answer to a request that says how long its body is and sends only the beginning of it. */
+  const begun = (s: Server, path: string, length: number, start: string) => new Promise<string>(resolve => void Bun.connect({ hostname: "127.0.0.1", port: s.port, socket: {
+    open(sock) { sock.write(`POST ${path} HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Synergon: 1\r\nContent-Type: application/json\r\nContent-Length: ${length}\r\n\r\n${start}`); },
+    data(_sock, d) { resolve(new TextDecoder().decode(d).split("\r\n")[0]!); }, close() { resolve("closed"); }, error() { resolve("error"); } } }));
+  // Declared, it is refused on its declaration alone, so nothing of it is sent here: the server closes at once, and Windows then throws away an answer that
+  // a sender still busy with its body has not read. Visitors talk to Caddy, which answers them either way (asked live from Windows, 23 December 2026).
+  test("a body too large (a command takes a whole scene, as a send does), declared or sent in pieces, changes nothing", async () => {
+    const s = await start(), scene = await s.scene(), at = "/api/scenes/" + scene, path = at + "/command", big = JSON.stringify({ id: "lighting.set", args: { ceiling: { intensity: 1.5 } }, pad: "x".repeat(LIMITS.sceneBytes) });
+    const stored = async () => { const r = await fetch(s.base + at); expect(r.status).toBe(200); return r.text(); }, was = await stored();
+    expect(await begun(s, path, big.length, "")).toBe("HTTP/1.1 413 Request Entity Too Large");
     const pieces = new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < big.length; i += 8192) c.enqueue(new TextEncoder().encode(big.slice(i, i + 8192))); c.close(); } });
     expect((await fetch(s.base + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: pieces })).status).toBe(413);
-    const first = await new Promise<string>(resolve => void Bun.connect({ hostname: "127.0.0.1", port: s.port, socket: {
-      open(sock) { sock.write(`POST ${path} HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Synergon: 1\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{"id":`); },
-      data(_sock, d) { resolve(new TextDecoder().decode(d).split("\r\n")[0]!); }, close() { resolve("closed"); }, error() { resolve("error"); } } }));
-    expect(first).toBe("HTTP/1.1 408 Request Timeout");
+    expect(await stored()).toBe(was);
+    await s.stop();
+  });
+  test("a body that does not arrive in time", async () => {
+    const s = await start({ bodyTimeoutMs: 300 }), scene = await s.scene();
+    expect(await begun(s, "/api/scenes/" + scene + "/command", 100, '{"id":')).toBe("HTTP/1.1 408 Request Timeout");
     expect((await fetch(s.base + "/api/health")).status).toBe(200);
     await s.stop();
   });
