@@ -4492,3 +4492,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A pressurizer, cut open and running
 
 - **[The component page](50-implementation/component-page.md) has the pressurizer of a four-loop plant:** its facts beside Leitbild's numbers, its inside, one heater replaced step by step, and a run: the relief valve sticks open, and the level rises while the reactor loses its water.
+
+## 2026-12-23 · The relief valve that sticks open
+
+- **The relief valve and the block valve of the pressurizer** are a component: a small pilot lets the steam itself lift the disc. In its run the lamp says shut while the tailpipe grows hot; the block valve ends it. Its job opens the valve and laps the seat.

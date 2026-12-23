@@ -3,6 +3,7 @@ import type { Simulation } from "../shared/simulation.ts";
 
 export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promise<{ simulation: Simulation }> }>> = {
   "motor-operated-gate-valve": { name: "valve-stroke", load: () => import("./valve-stroke/model.ts") },
+  "pressurizer-relief-valve": { name: "stuck-relief", load: () => import("./stuck-relief/model.ts") },
   "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
   "cooling-water-pump": { name: "water-pump", load: async () => ({ simulation: (await import("./water-pump/rows.ts")).coolingWater }) },
   "service-water-pump": { name: "water-pump", load: async () => ({ simulation: (await import("./water-pump/rows.ts")).serviceWater }) },
