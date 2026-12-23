@@ -1,0 +1,9 @@
+# A machine at a shared place: a place in Norway where several people work together in 3D, each at a machine of their own.
+# Which place and which of its machines is set in a scene; what the machine is and does, the place itself says.
+label = "Machine at a shared place"
+roles = ["place-machine"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a machine at a shared place is, as the shared-place plugin reads it; it states no value of a real machine."
