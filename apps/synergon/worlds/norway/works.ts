@@ -37,8 +37,10 @@ export class Works {
   join() { if (!this.link && this.site.line) { const u = new URL(`${this.site.line}${Works.id}/${this.word}`, location.href); u.protocol = u.protocol.replace("http", "ws"); this.link = new Link(u.href, { key: kept("seat", word), name: this.who }); } return this.link; }
   private leave() { this.link?.close(); delete this.link; this.now = {}; this.turn = 0; this.empty(); this.cars.visible = false; }
   private empty() { for (const s of this.stones.values()) s.gone(); this.stones.clear(); }
+  /** Whether this place touches a square. */
+  lies({ i, j }: { i: number; j: number }) { const [w, s, e, n] = this.box; return i * SIDE < e && (i + 1) * SIDE > w && j * SIDE < n && (j + 1) * SIDE > s; }
   /** The country's ground, with this place's floor over it in the squares it touches. */
-  over = (m: THREE.MeshStandardMaterial, { i, j }: { i: number; j: number }) => { const [w, s, e, n] = this.box; return i * SIDE < e && (i + 1) * SIDE > w && j * SIDE < n && (j + 1) * SIDE > s ? this.floor.floor(m) : m; };
+  over(m: THREE.MeshStandardMaterial, square: { i: number; j: number }) { return this.lies(square) ? this.floor.floor(m) : m; }
   private get floor() { return this.crushed ??= new Crushed(file); }
   /** A point of the place on the national grid, and a heading there. */
   grid(x: number, y: number): [number, number] { return toGrid(this.anchor, x, y); }

@@ -106,7 +106,7 @@ export async function visit(files: { facts: string; heights: string; level: numb
     const turn = ++coming; try { by.going?.(); by.see?.(world!); await by.begin(world!, at); if (turn !== coming) return undefined; way.leave?.(); way = by; open(); dragged[0] = dragged[1] = 0; return undefined; } catch (x) { return (x as Error).message; }
   }
   function make(e: number, n: number) {
-    const w = new World(files, hands, [e, n], false, 0, own?.over), c = w.renderer.domElement; c.tabIndex = 0; $("picture").append(c); addEventListener("resize", size); let hold: [number, number] | undefined, down: { x: number; y: number; t: number } | undefined; c.style.touchAction = "none";
+    const w = new World(files, hands, [e, n], false, 0, own), c = w.renderer.domElement; c.tabIndex = 0; $("picture").append(c); addEventListener("resize", size); let hold: [number, number] | undefined, down: { x: number; y: number; t: number } | undefined; c.style.touchAction = "none";
     c.onpointerdown = (p) => { hold = [p.clientX, p.clientY]; down = { x: p.clientX, y: p.clientY, t: p.timeStamp }; asked.hidden = true; c.setPointerCapture(p.pointerId); }; c.onpointercancel = () => { hold = down = undefined; };
     // a press that hardly moved is a click, not a look round
     c.onpointerup = (p) => { hold = undefined; if (down && p.button === 0 && p.timeStamp - down.t < 500 && Math.hypot(p.clientX - down.x, p.clientY - down.y) < 6) click(p.clientX, p.clientY); down = undefined; };
