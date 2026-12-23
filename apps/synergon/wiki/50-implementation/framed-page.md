@@ -49,6 +49,19 @@ In, from `window.parent` only, and only from `https://leitbild.app`, `https://le
 | `flies` | it goes straight through the air: drawn about 60 m over the ground while it moves, on the ground where it stops |
 | `model` | the shared component that describes the unit's type, when it names one: the library's asset of that name is shown |
 
+The background traffic about the vehicle, when the sender has any, comes in the same message:
+
+```json
+{ "type": "set", "eye": { "from": "behind", "car": "car12" }, "vehicles": [],
+  "cars": { "when": 1787300000000, "marks": [["car12", 11.39, 59.12, 90, 13.9]] } }
+```
+
+| Field | Meaning |
+|---|---|
+| `cars.when` | when they were there, ms, by the same clock as the vehicles' `when` |
+| `cars.marks` | every car near whoever is ridden: id, longitude, latitude, degrees clockwise from north, m/s; one no longer named is gone |
+| `eye.from: "behind"`, `eye.car` | to be behind one of these cars; it has no seat and cannot be driven by hand |
+
 A message that is not in this form is ignored, and so is a single vehicle that is not; another vehicle in `eye` changes the seat. New fields and new kinds of `eye` may be added; a page that does not know them ignores them.
 
 ## What is drawn
@@ -60,11 +73,12 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **2.5 seconds behind the sender:** a second to the next place, a second the motion is evened out over, half a second for the line. With less the picture jerks at every place.
 - **On the road:** the way told is another copy of the roads than this map's, so the vehicle goes in the right-hand lane of this map's nearest road that runs the same way, at most 14 m off; where there is none, on the line told.
 - **Every vehicle told of** that is within the page's reach (`settings.reach`) and whose ground stands, each on its own way and all at one moment. They know nothing of each other: two told to stand at one point stand in one another.
+- **The cars of the traffic:** at most 60, the three bodies that also stand parked, each going where it is told in even bends, with turning wheels and brake lamps. They stand on this map's roads and take no notice of the vehicles.
 - **The vehicle:** the library's asset the unit's `model` names, its lighter version from 40 m on where it has one; without one, or while the library does not have it, the ambulance on the road and the survey aircraft that takes off upright in the air.
 - The page's own start map is hidden; its credits stay in sight. In a frame lower than 340 px the sticks stand in the lower corners.
 
 ## Where it is
 
-`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
+`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
