@@ -7,7 +7,7 @@ import { cleanRevision } from './prepare-platform.ts'
 import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
-import { NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+import { leftOut, NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
@@ -97,4 +97,10 @@ test('the receipt is for the commit that was checked, not for what the folder ho
     expect(requireReceipt(repo, later, 'k')).rejects.toThrow('has not run on exactly this code and wiki')
     expect(requireReceipt(repo, checked, 'other')).rejects.toThrow('has not run')
   } finally { await rm(repo, { recursive: true, force: true }) }
+})
+
+test('every test left out on Windows is named, whatever the writing of its file', async () => {
+  const marks = (await Promise.all(files.map(async file => (await Bun.file(join(root, file)).text()).split("skipIf(process.platform === 'win32')").length - 1))).reduce((sum, count) => sum + count, 0)
+  const own = 1 // the words above, in this file
+  expect((await leftOut(root)).filter(line => line.includes('"')).length).toBe(process.platform === 'win32' ? marks - own : 0)
 })

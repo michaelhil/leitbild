@@ -51,7 +51,7 @@ const runsHere = (file: string): boolean => process.platform !== 'win32' || NOT_
 export const leftOut = async (root: string): Promise<string[]> => process.platform !== 'win32' ? [] : (await Promise.all(testFiles(root).map(async file => {
   if (!runsHere(file)) return [`${file}: ${NOT_ON_WINDOWS[file]}`]
   const text = await Bun.file(join(root, file)).text()
-  return [...text.matchAll(/skipIf\(process\.platform === 'win32'\)(?:\.each\(.+?\))?\((['"`])(.+?)\1, /g)].map(match => `${file}: "${match[2]}"`)
+  return [...text.matchAll(/skipIf\(process\.platform === 'win32'\)(?:\.each\(.+?\))?\((['"`])(.+?)\1,/g)].map(match => `${file}: "${match[2]}"`)
 }))).flat()
 
 /** From this many seconds on a test file is slow: it stands in slow-tests.json, and the short check leaves it out. */
