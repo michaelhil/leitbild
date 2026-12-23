@@ -6,7 +6,7 @@ import { COMMON, read } from "@shared/components";
 import type { Values } from "../../shared/simulation.ts";
 import { CELL, SIDE } from "../wheel-loading/yard.ts";
 import { open, simulation } from "./model.ts";
-import type { Layout } from "./site.ts";
+import type { Layout } from "./lot.ts";
 
 export const lib = read([import.meta.dir + "/..", COMMON]); export const truck = card(lib, "tipper-truck", "");
 export const ours: Values = simulationValues(simulation, truck, facts(lib, lib.comps.get("truck-hauling")!), lib.words);
@@ -18,7 +18,7 @@ export const plane = (tilt: Plane = { nose: 0, side: 0 }, loose: Layout["loose"]
 export interface Set { load?: number; aside?: number; middle?: number; lay?: Layout; letsGo?: number; values?: Values }
 /** A truck with so many tonnes, brake off, that has stood three seconds. */
 export function ready({ load = 0, aside = 0, middle = 2.9, lay = plane(), letsGo, values = ours }: Set = {}, axle = "down"): Rig {
-  const m = open(values, "here", { lay, ...(letsGo === undefined ? {} : { letsGo }) }); if (load) m.site.fill(load * 1000 / m.v.density / UNIT, aside, middle); if (load || axle === "down") m.state.lifted = 0; m.state.emptied = !load; m.run.set({ "parking-brake": "off", "last-axle": axle, direction: "forward" }); m.run.steer!({}); m.run.go(3); return m;
+  const m = open(values, "here", { lay, ...(letsGo === undefined ? {} : { letsGo }) }); if (load) m.lot.body.fill(load * 1000 / m.v.density / UNIT, aside, middle); if (load || axle === "down") m.state.lifted = 0; m.state.emptied = !load; m.run.set({ "parking-brake": "off", "last-axle": axle, direction: "forward" }); m.run.steer!({}); m.run.go(3); return m;
 }
 export const now = (m: Rig) => m.run.read() as Record<string, number>;
 /** Hands that look so often, until there is nothing more to do; the seconds it took. */
@@ -39,8 +39,8 @@ export function circle(m: Rig, way: number) {
 export function strokes(load: number) { const m = ready({ load }); let top = 0; const go = (body: number) => { let last = -1, still = 0; return drive(m, (q) => { top = Math.max(top, q.angle!); still = q.angle === last ? still + 1 : 0; last = q.angle!; return still > 30 ? undefined : { body, brake: 1 }; }, 90) - .5; }; const up = go(1), down = go(-1); return { up, down, top }; }
 /** Tips it, creeping from 30 degrees on or not at all; seconds until 0.1 t is left (or none), the angle then, whether a unit was lost, and how far an axle rose while it stood. */
 export function tips(creep: boolean, set: Set = {}) {
-  const m = ready({ load: 16.8, ...set }), all = m.site.total(); let lost = 0, at = 0, angle = 0, rose = 0; const [f0, r0] = axles(m); let quiet = 0;
-  const t = drive(m, (q, t) => { lost = Math.max(lost, Math.abs(m.site.total() - all)); if (!at && q.load! < .1) { at = t; angle = q.angle!; } if (!creep) { const [a, b] = axles(m); rose = Math.max(rose, a! - f0!, b! - r0!); quiet = q.angle! > 49.9 && !m.site.runs && !m.site.state.air.length && m.site.ground.still ? quiet + 1 : 0; if (quiet > 60) return; } else if (at && t > at + 3) return; return { body: 1, ...(creep && q.angle! > 30 ? keep(q, 2) : { brake: 1 }) }; }, 90);
+  const m = ready({ load: 16.8, ...set }), all = m.lot.total(); let lost = 0, at = 0, angle = 0, rose = 0; const [f0, r0] = axles(m); let quiet = 0;
+  const t = drive(m, (q, t) => { lost = Math.max(lost, Math.abs(m.lot.total() - all)); if (!at && q.load! < .1) { at = t; angle = q.angle!; } if (!creep) { const [a, b] = axles(m); rose = Math.max(rose, a! - f0!, b! - r0!); quiet = q.angle! > 49.9 && !m.lot.body.runs && !m.lot.state.air.length && m.lot.ground.still ? quiet + 1 : 0; if (quiet > 60) return; } else if (at && t > at + 3) return; return { body: 1, ...(creep && q.angle! > 30 ? keep(q, 2) : { brake: 1 }) }; }, 90);
   return { m, at, angle, lost, rose, left: now(m).load!, t };
 }
 /** The side slope, degrees, at which it falls with its body up and a load that does not let go; and that at which it is first told that it leans. */

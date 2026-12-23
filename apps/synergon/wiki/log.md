@@ -4458,6 +4458,13 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
 - **Its lamps are parts of their own** now, so that they can be switched on.
 
+## 2026-12-23 · The tipper truck in a yard that others work in
+
+- **The loader can fill the real truck:** it stands in the loader's yard, gets heavy, drives off and tips on the same ground: [Together with the loader](73-tipper-truck/overview.md#together-with-the-loader).
+- **Repaired:** gravel that runs over the sides of the lorry or the truck now counts as spilt. Before, 2.2 t lay beside it and the page said none.
+- **The truck's program is in two parts now:** the stone in its body (`body.ts`) knows nothing of the ground; the ground round one truck alone is `lot.ts`. 19 wild drives on its own page came out the same to the last digit.
+- **Lesson 6 of the loader allows 2,200 kg spilt, no longer 800:** two good buckets lose 1.4 t over the sides whoever drives, which nobody counted before; the 800 kg for mistakes stay.
+- **Known limit:** with two loaders at one truck, both are told all that runs over its sides.
 ## 2026-12-23 · The first whole release from the Windows PC
 
 - **Released.** The whole site at 01:20 UTC (3d2c988b2; police car, fire engine, tipper truck, the freeze of a component's page) and the Norway page at 01:46 UTC
@@ -4476,6 +4483,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **Repaired:** the wide pale strip on the left of the driver's view was the front post. The windscreen now goes round the corners and the door's window begins further ahead, so that a post hides 9 degrees and not 14; both mirrors stand in the side windows.
 - **The cause of the seams on it:** the cab's flat side pieces (door, lining, window) were built inside out, so one looked through their near side. Repaired in the function that makes them; the cab's drawn shapes hold 2.67 m³, not 2.27.
+- **Advice while tipping:** as soon as the heap holds stone back the display says to drive forward slowly with the body up; that empties the truck. With a heap ahead too it says "No room ahead" instead of two pieces of advice that contradict each other.
 
 ## 2026-12-23 · The fire engine's cab: slimmer front posts
 
@@ -4489,6 +4497,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Corrected after two engineers recalculated all eleven:** both water pumps run, none waits; two jobs shut valves on a running pump; the strainer was rated below its pump; the heat exchanger's example did not follow from its own heat transfer; the diesel's start time.
 - **Both water pumps can be run:** start, throttle, let the water run low. One small model for both, `simulations/water-pump`; another pump is a row in it and the same facts ([The simulation of a water pump](50-implementation/component-page.md)).
 
+- **The Halden quarry in the Norway page** (23 December, branch `claude/shared-quarry`, not released): the owner asked for it in the normal map instead of a page of its own. Marked and found
+  by name, with Loader, Truck and Invite near it; its program runs in Synergon's own server ([how](50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)).
 ## 2026-12-23 · Water drawn as warm as it is
 
 - **A run can colour what it draws by its temperature**, on one scale from blue to red that stands beside the picture (`warmth`), and a job can leave out what is not there during the work, such as the water of a drained vessel (`without`): [the component page](50-implementation/component-page.md).

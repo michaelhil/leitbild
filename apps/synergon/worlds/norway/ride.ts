@@ -3,7 +3,7 @@
 // two sticks move the camera. The left one goes round the vehicle and stays where it is let go; the right one looks away from it for as long as it is held.
 import type { Control } from "../../shared/simulation.ts"; import type { Chase } from "./chase.ts"; import type { Others } from "./others.ts"; import type { Hands, Look, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
-export const CONTROLS: readonly Control[] = [{ signal: "turn", label: "Go round it", ends: ["Left", "Right"], from: -1, by: [["KeyA", "-axis0"], ["KeyD", "axis0"]], simple: true, stick: "Go round" }, { signal: "tilt", label: "Higher or lower", ends: ["Higher", "Lower"], from: -1, by: [["KeyW", "-axis1"], ["KeyS", "axis1"]], simple: true, stick: "Go round" },
+export const CONTROLS: readonly Control[] = [{ signal: "camera-round", label: "Go round it", ends: ["Left", "Right"], from: -1, by: [["KeyA", "-axis0"], ["KeyD", "axis0"]], simple: true, stick: "Go round" }, { signal: "camera-up", label: "Higher or lower", ends: ["Higher", "Lower"], from: -1, by: [["KeyW", "-axis1"], ["KeyS", "axis1"]], simple: true, stick: "Go round" },
   { signal: "aside", label: "Look aside", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Look" }, { signal: "lift", label: "Look up and down", ends: ["Down", "Up"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Look" }];
 
 export class Ride implements Way {

@@ -5,10 +5,12 @@ import { createHash } from "node:crypto";
 import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { cardFiles } from "../generator/component-cards.ts";
 import { LIMITS } from "./limits.ts";
 import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
+import { unpack } from "../packages/place/messages.ts";
 import { placeCommon } from "./scene-answers.ts";
 import { STORE } from "./scene-store.ts";
 
@@ -21,8 +23,9 @@ beforeAll(async () => {
   mkdirSync(join(release, "server"), { recursive: true });
   const built = Bun.spawnSync([process.execPath, "build", join(import.meta.dir, "room-public.ts"), "--target", "bun", "--outfile", join(release, "server", "server.js")]);
   expect(built.exitCode).toBe(0);
-  const { catalog, onDisk, shipped } = await loadRoomLibrary(join(root, "library", "build"));
+  const { catalog, onDisk, shipped, cards } = await loadRoomLibrary(join(root, "library", "build"));
   for (const [name, bytes] of onDisk()) { const path = join(releaseLibrary(release), name); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); }
+  mkdirSync(join(release, "components")); for (const [name, text] of cardFiles(cards)) writeFileSync(join(release, "components", name), text);
   pins = catalog.releases.map(({ id, digest }) => ({ id, digest }));
   people = catalog.releases.find(r => r.people)!.peopleUrl!.split("/")[2]!;
   writeFileSync(join(release, "server", "room-catalog.json"), JSON.stringify(pins));
@@ -284,6 +287,17 @@ describe("damaged and newer files", () => {
       if (expected.repaired) for (const p of pins) expect(createHash("sha256").update(readFileSync(join(archive, p.digest, "model.glb"))).digest("hex")).toBe(createHash("sha256").update(readFileSync(join(releaseLibrary(release), p.digest, "model.glb"))).digest("hex"));
     } finally { await s.stop(); }
   }, 30_000);
+});
+
+describe("a place that several people work in", () => {
+  test.concurrent("a page of this site joins one and is told how it lies; a page of another site, and an unknown place, are refused", async () => {
+    const s = await start(data("place")), at = s.base + "places/halden-quarry/one", own = new URL(s.base).origin, upgrade = { connection: "Upgrade", upgrade: "websocket", "sec-websocket-version": "13", "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==" };
+    expect((await fetch(at, { headers: { ...upgrade, origin: "https://elsewhere.example" } })).status).toBe(403); expect((await fetch(at, { headers: upgrade })).status).toBe(403);
+    expect((await fetch(s.base + "places/nowhere/one", { headers: { origin: own } })).status).toBe(404);
+    const ws = new WebSocket(at.replace("http", "ws"), { headers: { origin: own } } as unknown as string[]); ws.binaryType = "arraybuffer";
+    const { head } = unpack(await new Promise<ArrayBuffer>((resolve, reject) => { ws.onmessage = e => resolve(e.data as ArrayBuffer); ws.onclose = e => reject(new Error(e.reason || "closed")); }));
+    expect(head.whole && Object.keys(head.machines)).toEqual(["loader", "truck"]); ws.close(); await s.stop();
+  }, 60_000);
 });
 
 describe("one server", () => {
