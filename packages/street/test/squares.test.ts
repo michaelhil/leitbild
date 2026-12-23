@@ -206,3 +206,11 @@ test("half an hour of a unit sent to and fro across Halden, its roads coming in 
   console.log(`  ${T.stats.touches} touches, on ${touched.map(([x, y]) => `${nm(R, P[x]!)}|${nm(R, P[y]!)}`).join(" ")}`);
   expect({ made, refused, stands: longest < 60, touches: touched.length >= T.stats.touches }).toEqual({ made: [], refused: 0, stands: true, touches: true }); expect(trips).toBeGreaterThanOrEqual(3);
 }, 300_000);
+
+test("two short dead ends whose only way out has not come: a car that got in goes to and fro there, and the engine goes on", () => {
+  // the places where the ways between the two meet follow one another without end: what a car asks for at once has to end by itself
+  const s = (id: number, a: string, b: string, kind: string, oneway: 0 | 1, ...line: XY[]): Stretch => ({ id: [id], a, b, line, kind, oneway, round: false, level: 0 }), R = network();
+  addRoads(R, { nodes: ["in", "o", "p", "q"], roads: [s(1, "in", "o", "tertiary", 1, [-80, 0], [0, 0]), s(2, "o", "p", "service", 0, [0, 0], [-1.4, 3.8]), s(3, "o", "q", "service", 0, [0, 0], [-3.7, -.5]), s(4, "o", "out", "service", 0, [0, 0], [30, 12])] });
+  const T = traffic({ roads: R, seed: "t", cars: 1 }), c = T.cars[0]!; let longest = 0; for (let k = 0; k < 1200; k++) { T.step(); longest = Math.max(longest, c.next?.long ?? 0); }
+  expect(Math.hypot(c.x, c.y)).toBeLessThan(12); expect(longest).toBeGreaterThan(100); expect(longest).toBeLessThan(400);
+});
