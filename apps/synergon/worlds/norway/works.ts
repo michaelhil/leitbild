@@ -43,8 +43,8 @@ export class Works {
   heading(yaw: number) { return yaw + this.swing; }
   /** One picture: everything where it is at the moment that is drawn; `at`: where the visitor is. */
   step(world: World, dt: number, at: Spot) {
-    const off = this.off(at.east, at.north), had = this.link; if (off > (this.begun && (had || this.heap) ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; }
-    if (!this.begun) this.begin(world); const [x, z] = world.country.into(...this.spot); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.updateMatrixWorld(); this.floor.put(x, z, this.swing);
+    const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.spot); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
+    if (off > (had ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; } if (!this.begun) this.begin(world);
     const link = this.join(), w = link?.whole; if (w && link!.turn !== this.turn) this.anew(world, link!); let moved = false; const lies = w ? link!.lies : this.heap; if (w) this.now = link!.now();
     for (const [id, m] of Object.entries(this.now)) { const d = this.drawn.get(id); if (!d) continue; const { at } = m; d.car.pose(Object.fromEntries(Object.entries(d.joints).map(([j, { by, times }]) => [j, (m.shows[by] ?? 0) * times]))); d.car.put([at.x, at.z, -at.y], at.yaw, -at.pitch, at.roll); moved = true; }
     for (const [id, l] of lies ?? []) { let s = this.stones.get(id); const { on, at } = l.head, holds = on ? this.drawn.get(on.machine)?.car.part(on.node)[0] : this.root; if (!holds) continue; if (!s) { this.stones.set(id, s = new Stone(l, !!on || l.head.long * l.head.cell < 20, this.stuff ??= this.floor.loose())); holds.add(s.root); moved = true; } moved = s.show() || moved; lay(s.root, at, !!on); }
