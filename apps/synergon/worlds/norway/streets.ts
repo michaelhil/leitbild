@@ -1,6 +1,6 @@
 // The roads of the squares about a visitor, as the street engine takes them (Leitbild's package, packages/street in the house), read once for whoever
 // has cars drive on them: the visitor's own (./drive.ts), and those about somebody who walks or flies (`Among`, below).
-import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { walled, walledWay } from "./walled.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 export const BEGIN = 250, FILL_MS = 16;
@@ -49,7 +49,7 @@ export class Streets {
   private stood(i: number, j: number, p: Parcel) { this.drawn.add(i + "/" + j); return Promise.allSettled(endsOf(p, i, j).map(([a, b]) => this.roads(a, b))); }   // one that fails is asked for again with the next square that needs it
   private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); this.ways.set(key, ways); for (const f of this.told) f(p); return p; }
   /** Reads a square's roads, unless they are here or on their way. */
-  roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.roads(i, j).then((r) => { this.take(i, j, r.map((f) => wayOf(f, i, j))); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
+  roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.facts(i, j).then((f) => { const w = f && walled(f); this.take(i, j, f?.roads.map((r) => walledWay(wayOf(r, i, j), w!)) ?? []); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
   /** The squares that stood before anybody asked for their roads are read for them as a square on its way is. */
   before(world: World) { return Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); })); }
   /** All that are on their way now are here. */
