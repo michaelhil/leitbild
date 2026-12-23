@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 import { geoPointFromLonLat, type GeoJsonPolygon } from '../src/core/model/index.ts'
 import {
   hexCellAtPoint,

@@ -12,7 +12,7 @@ const worldRoot = resolve(import.meta.dir, '..')
 
 /** Grid modules in Bun's registry after importing `entry` in a fresh process. */
 const gridModulesLoadedBy = async (entry: string): Promise<ReadonlyArray<string>> => {
-  const script = `await import(${JSON.stringify(entry)}); console.log(JSON.stringify(Object.keys(require.cache).filter(key => key.includes('/plugins/electric-grid/'))))`
+  const script = `await import(${JSON.stringify(entry)}); console.log(JSON.stringify(Object.keys(require.cache).map(key => key.replaceAll(String.fromCharCode(92), '/')).filter(key => key.includes('/plugins/electric-grid/'))))`
   const child = Bun.spawn([process.execPath, '-e', script], { cwd: worldRoot, stdout: 'pipe', stderr: 'pipe' })
   const [stdout, stderr, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
   if (exitCode !== 0) throw new Error(`importing ${entry} failed: ${stderr}`)

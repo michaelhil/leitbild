@@ -23,7 +23,7 @@ interface Drawing {
   readonly texts: ReadonlyArray<{ readonly id: string; readonly title?: string; readonly lines?: ReadonlyArray<{ readonly kind: string; readonly ref?: string }> }>
 }
 
-const WORKTREE = new URL('../../', import.meta.url).pathname
+const WORKTREE = Bun.fileURLToPath(new URL('../../', import.meta.url))
 /** The display's own drawing function and its stub length, from the worktree under test. */
 const drawingModule = async (): Promise<{ readonly flowDrawing: (section: unknown, observations: unknown, alerts: unknown, frozen: boolean) => Drawing; readonly stubStraight: number }> => {
   const symbols = await import(`${WORKTREE}apps/world/src/ui/embed/vignette/flow-symbols.ts`)

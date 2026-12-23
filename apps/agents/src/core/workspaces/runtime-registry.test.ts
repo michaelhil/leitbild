@@ -108,7 +108,7 @@ describe('WorkspaceRuntimeRegistry', () => {
     }
     const beforeFiles = await files(), beforeRows = rows()
     expect(beforeRows.turns).toMatchObject([{ status: 'running', finished_at: null }])
-    expect(Object.keys(beforeFiles).some(name => name.startsWith('executions.sqlite.models/'))).toBe(true)
+    expect(Object.keys(beforeFiles).some(name => name.startsWith(join('executions.sqlite.models', '/')))).toBe(true)
     await expect(registry.getOrLoad(id)).rejects.toThrow('Retired private')
     expect(registry.tryGetLive(id)).toBeUndefined()
     expect(registry.list()).toEqual([])

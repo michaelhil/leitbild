@@ -1,4 +1,4 @@
-import type { SceneId } from '../../../core/model/index.ts'
+import type { GeoJsonPoint, SceneId } from '../../../core/model/index.ts'
 import { missingArtworkMessage } from '../../../ui/map-runtime/catalogue-symbol-atlas.ts'
 import { invokeSceneCapability, querySceneCapability } from '../../../ui/scene-client.ts'
 import type { CapabilityInvocationResponse } from '../../../ui/types.ts'
@@ -37,6 +37,8 @@ export const dispatchCommandIds = {
   undo: 'world.fieldwork.unit.undo',
   stopRemove: 'world.fieldwork.unit.stop.remove',
   recall: 'world.fieldwork.unit.recall',
+  halt: 'world.fieldwork.unit.halt',
+  place: 'world.fieldwork.unit.place',
   taskClose: 'world.fieldwork.task.close',
   siteSet: 'world.fieldwork.site.set',
 } as const satisfies Readonly<Record<string, FieldworkCommandId>>
@@ -57,6 +59,10 @@ export interface FieldworkClient {
   readonly undo: (unitId: string, commandId: string) => Promise<CommandOutcome>
   readonly removeStop: (unitId: string, stopId: string, expectedPlan: PlanExpectation) => Promise<CommandOutcome>
   readonly recall: (unitId: string) => Promise<CommandOutcome>
+  /** Stops a unit where it is with its plan kept, or lets it go on. */
+  readonly halt: (unitId: string, halted: boolean) => Promise<CommandOutcome>
+  /** Says where a stopped unit is while a person drives it. */
+  readonly place: (unitId: string, at: GeoJsonPoint, speedMps: number) => Promise<CommandOutcome>
   readonly closeTask: (taskId: string) => Promise<CommandOutcome>
   readonly setSite: (siteId: string, accepting: boolean) => Promise<CommandOutcome>
 }
@@ -85,6 +91,8 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
     undo: async (unitId, commandId) => await command(dispatchCommandIds.undo, unitUndoInputSchema.parse({ unitId, commandId })),
     removeStop: async (unitId, stopId, expectedPlan) => await command(dispatchCommandIds.stopRemove, unitStopRemoveInputSchema.parse({ unitId, stopId, expectedPlan })),
     recall: async unitId => await command(dispatchCommandIds.recall, unitRecallInputSchema.parse({ unitId })),
+    halt: async (unitId, halted) => await command(dispatchCommandIds.halt, { unitId, halted }),
+    place: async (unitId, at, speedMps) => await command(dispatchCommandIds.place, { unitId, at, speedMps }),
     closeTask: async taskId => await command(dispatchCommandIds.taskClose, { taskId }),
     setSite: async (siteId, accepting) => await command(dispatchCommandIds.siteSet, { siteId, accepting }),
   }

@@ -2,7 +2,7 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { beforeAll, describe, expect, setSystemTime, test } from 'bun:test'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import type { ActorId, CommandResult, IsoTimestamp } from '../src/core/model/index.ts'
 import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
@@ -180,8 +180,8 @@ const observe = async (): Promise<Facts> => {
 
     await registry.shutdown()
     const files = await filesUnder(dataDir)
-    const journal = (await Bun.file(files.find(file => file.endsWith('/events.jsonl'))!).text()).trim().split('\n').map(line => JSON.parse(line))
-    const runtimeState = await Bun.file(files.find(file => file.endsWith('/runtimes/process-plant.local.json'))!).json()
+    const journal = (await Bun.file(files.find(file => basename(file) === 'events.jsonl')!).text()).trim().split('\n').map(line => JSON.parse(line))
+    const runtimeState = await Bun.file(files.find(file => file.endsWith(join('runtimes', 'process-plant.local.json')))!).json()
     const names = new Map<string, string>([[block, 'block'], [msiv, 'msiv'], [pump, 'pump'], [again, 'again'], [isolate, 'isolate']])
     const name = (id: string): string => names.get(id) ?? id
     const named = (text: string): string => [...names].reduce((written, [id, short]) => written.replaceAll(id, short), text)

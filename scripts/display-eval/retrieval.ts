@@ -63,7 +63,7 @@ export interface SearchMatch {
 export interface SearchResult { readonly matches: ReadonlyArray<SearchMatch>; readonly refused?: { readonly code: string; readonly message: string } }
 
 export const PLUGINS = ['process-plant', 'electric-grid', 'weather', 'fieldwork'] as const
-export const pairFile = (plugin: string): string => new URL(`../../apps/world/tests/fixtures/retrieval/${plugin}-pairs.json`, import.meta.url).pathname
+export const pairFile = (plugin: string): string => Bun.fileURLToPath(new URL(`../../apps/world/tests/fixtures/retrieval/${plugin}-pairs.json`, import.meta.url))
 export const loadPairs = async (): Promise<ReadonlyArray<RetrievalPair>> =>
   (await Promise.all(PLUGINS.map(async plugin => (await Bun.file(pairFile(plugin)).json() as { pairs: ReadonlyArray<RetrievalPair> }).pairs))).flat()
 

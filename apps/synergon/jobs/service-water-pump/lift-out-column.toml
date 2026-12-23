@@ -4,7 +4,7 @@ job = "Lift out the column"
 about = "The whole pump below the floor comes up out of the pit, section by section, to look at its shafts, rubber bearings and wear rings, and goes back the same way. Between two lifts it stands in a clamp on two beams over the hole. The motor, half of what it all weighs, comes off first."
 basis = "The order is that of a pump maker's manual, read backwards as the manual says (installation, operation and maintenance instructions of a maker of vertical turbine pumps, pages 12, 13, 15 and 30); a second maker's manual sets the sections the same way, on two beams over the hole, with a clamp of two halves round the pipe (page 25). The stuffing box before the hold-down bolts, where the thrust bearing comes in the order, the star under the head and the top shaft before the top piece, the cover, the fence, the hold points, the people and the hours are our own estimates; nobody has published hours for this job that we could compare them with. Ours come to about three working days."
 note = "Fictional pump. Nobody who does this work has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off, not the height it is worked at, nor beams, clamp, slings or a cover split round the shaft."
-start = ["The other two pumps carry the plant", "Crane, beams, clamps, spreader bar and eye bolts on site and inspected"]
+start = ["The other train running, and nothing planned that would stop it", "Crane, beams, clamps, spreader bar and eye bolts on site and inspected"]
 
 [gear.crane]
 label = "Overhead crane of 6.3 t, with a spreader beam wider than the motor's cap; a spreader bar with two eye bolts M30 for the column's flanges, each good for at least 2 t in a straight pull; a lifting eye nut for the top shaft's thread, a split clamp for the section shafts"
@@ -28,7 +28,7 @@ do = "Stop the pump and isolate the motor"
 say = "Stop the pump, shut and lock its outlet valve. Rack the motor's breaker out and lock it out, its shutters locked. Prove the cable dead at its end in the switchgear with a tester for high voltage, then close and lock the earth switch. Cut the supply of the motor's heater and prove it dead. Only then, under the permit, may the terminal box be opened. Mark every joint across its edge before it is opened, so that each piece goes back as it was."
 show = ["motor"]
 hold = { ask = "May this pump stop and stay out of service until the work is handed back?", by = "the control room", then = ["Motor locked off"] }
-wrong = "The other pumps push water back through a leaking valve and turn this one backwards."
+wrong = "The water standing in the pipe runs back through a leaking valve and turns the pump backwards."
 who = ["1 operator", "1 electrician"]
 hours = [0.5, 1]
 
@@ -123,7 +123,7 @@ id = "free-head"
 do = "Free the head from the building"
 say = "Take out the bolts of the outlet flange, and fit a blind flange on the outlet pipe as soon as they are out. Take off the four nuts that hold the head down and the small pipe that wets the rubber bearings."
 show = ["discharge-head", "sole-plate"]
-wrong = "One bolt forgotten, and the crane pulls at the floor or at the outlet pipe. The outlet pipe left open in front of a valve that two running pumps press on."
+wrong = "One bolt forgotten, and the crane pulls at the floor or at the outlet pipe. The outlet pipe left open in front of a valve that may still have water behind it."
 who = ["2 fitters"]
 hours = [1, 1]
 
@@ -404,7 +404,7 @@ do = "Start the motor once, uncoupled"
 say = "The electrician measures the insulation of motor and cable, takes off the earths, racks the breaker in and cancels the permit. The guards are still off and the motor's half of the coupling turns bare: everybody clear of the head. Unlock the motor and start it for a moment: it must turn counter-clockwise, seen from above."
 show = ["motor"]
 hold = { ask = "Is the coupling apart and everybody clear of the head?", by = "the control room and the electrician", then = ["Motor seen to turn the right way, uncoupled"] }
-critical = "Turned backwards it pumps nothing."
+critical = "Turned backwards it still gives some water at much less pressure: flow alone proves nothing."
 ends = ["Motor locked off"]
 facts = ["rated-speed"]
 who = ["1 electrician", "1 operator", "1 fitter"]

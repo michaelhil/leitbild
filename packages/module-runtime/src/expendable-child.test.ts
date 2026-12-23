@@ -9,7 +9,8 @@ const lowestPriority = process.platform === 'darwin' ? 20 : 19
 const report = `const fs = require('node:fs'); const oom = '/proc/self/oom_score_adj'
 console.log(JSON.stringify({ pid: process.pid, niceness: require('node:os').getPriority(), oom: fs.existsSync(oom) ? Number(fs.readFileSync(oom, 'utf8')) : null }))`
 
-test('a child a module starts goes first when memory runs out, yields the processor, and keeps the process id the module watches', async () => {
+// Windows has neither: there the command runs as it is.
+test.skipIf(process.platform === 'win32')('a child a module starts goes first when memory runs out, yields the processor, and keeps the process id the module watches', async () => {
   const child = Bun.spawn(expendableChild([process.execPath, '-e', report]), { stdout: 'pipe', stderr: 'pipe' })
   const [text, code] = await Promise.all([new Response(child.stdout).text(), child.exited])
   expect(code).toBe(0)
@@ -27,7 +28,8 @@ test('the arguments reach the command unchanged, spaces and quotes included', as
   expect(await child.exited).toBe(0)
 })
 
-test('a child killed from outside, as the kernel does for memory, ends alone and is seen as killed', async () => {
+// Not on Windows: it has no signals.
+test.skipIf(process.platform === 'win32')('a child killed from outside, as the kernel does for memory, ends alone and is seen as killed', async () => {
   const child = Bun.spawn(expendableChild([process.execPath, '-e', 'setInterval(() => {}, 1000)']), { stdout: 'ignore', stderr: 'ignore' })
   await Bun.sleep(200)
   process.kill(child.pid, 'SIGKILL')

@@ -57,7 +57,8 @@ test('finite steel heat uses the actual nonlinear caloric owner and unchanged or
  expect(()=>controlMotionSteelTemperature(law,NaN,1,2)).toThrow('recipient')
 })
 
-test('native source provenance is discovered, deterministic and includes build plus execution owners',async()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('native source provenance is discovered, deterministic and includes build plus execution owners',async()=>{
  const rows=await controlMotionNativeSourceIdentities()
  expect(rows.map(q=>q.path)).toEqual(rows.map(q=>q.path).sort())
  expect(new Set(rows.map(q=>q.path)).size).toBe(rows.length)

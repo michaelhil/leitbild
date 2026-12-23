@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from './slash-paths.ts'
 
 // The main-app alarm strip's host rules (plan v3.1 §2.7, §2.8; lead ruling
 // R14): T28, the main World bundle reaches no OpenBridge, the strip included;

@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 
-test('SIGTERM checkpoints a running Weather scene and restores it without clock regression', async () => {
+// Left out on Windows: it has no SIGTERM to catch, a stopped process just ends.
+test.skipIf(process.platform === 'win32')('SIGTERM checkpoints a running Weather scene and restores it without clock regression', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-process-shutdown-'))
   let child: ReturnType<typeof Bun.spawn> | undefined
   const start = async (): Promise<string> => {

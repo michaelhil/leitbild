@@ -27,7 +27,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. Two run, one waits.", label = "What it does" }
+function = { value = "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. One in each of two trains; both run.", label = "What it does" }
 # how big it is
 height = { value = "14055 mm", range = 200, unit = "mm", label = "Height, strainer to top of motor", class = "computed", evidence = "10,010 mm below the floor, 2,000 of the head, 2,044 of the motor." }
 depth = { value = "10010 mm", unit = "mm", label = "Depth below the floor plate", class = "computed", evidence = "Four column sections of 1,525 ([1] p. 2-12), a top piece of 900, the bowls and the strainer ([1] PDF p. 18). How many sections: own choice." }
@@ -51,6 +51,7 @@ shaft-power = { value = "560 kW", range = 30, unit = "kW", label = "Power at the
 thrust = { value = "70 kN", range = 6, unit = "kN", label = "Pull down on the shaft while it runs", class = "computed", evidence = "About 6,400 kg from the water ([1] PDF p. 37, figure 6, read by eye) and about 760 kg of shaft, impellers and coupling." }
 required-suction-head = { unit = "m", label = "Suction head it needs" }
 # limits
+lowest-water-running = { value = "7700 mm", range = 200, unit = "mm", label = "Lowest water level while it runs at rated flow, below the floor plate", class = "computed", evidence = "Own sum with the pump trade's usual formula against air being drawn down from the surface, D (1 + 2.3 F): 1.5 to 1.8 m of water over the inlet at 450 kg/s. The level for a start leaves only 0.5 m." }
 lowest-water = { value = "8780 mm", unit = "mm", label = "Lowest water level for a start, below the floor plate", class = "computed", evidence = "500 mm above the lower edge of the suction casing ([1] p. 2-10), which lies at 9,280." }
 floor-clearance = { value = "400 mm", unit = "mm", label = "Least space under the strainer", class = "document", evidence = "[1] PDF p. 18, size 24." }
 highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest pressure, outlet shut", class = "document", evidence = "[1] p. 2-1." }
@@ -78,6 +79,15 @@ sources = { value = [
   "[4] Brochure of another maker's vertical turbine pumps with sizes and weights, https://www.dxpe.com/wp-content/uploads/2017/07/PumpWorks-610-PWV-Brochure.pdf, read",
   "[5] Installation and operation manual of a fourth maker's vertical turbine pumps, https://cms.media.wilo.com/dcidocpfinder/wilo753029/10680269/wilo753029.pdf, read",
 ], label = "Sources" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["serviceWaterPumpA", "serviceWaterPumpB"]
+name = "Service water pumps A and B, one in each safety train"
+[carried.leitbild.values]
+rated-flow = { plant = 1620, key = "nominalFlowKgPerS", times = 3.6 }
+rated-head = { plant = 102, key = "nominalHeadPa", times = 1.0194e-4 }
+efficiency = { plant = 0.6, key = "hydraulicEfficiencyFraction", why = "The simulated pump takes 750 kW, more than a pump of this size needs. The figure here is the likelier one." }
 
 [ports.suction]
 kind = "hydraulicThermal"
@@ -162,7 +172,7 @@ label = "Discharge head"
 [types.discharge-head.properties]
 function = { value = "Turns the water from the pipe below to the outlet at the side. The whole pump hangs on it and the motor stands on it. Two lugs near its top carry the pump. Inside, a stool lifts the thrust bearing 200 mm clear of the gland, so that the gland is reached through a window; the water that wets the rubber bearings is let into the pipe through its wall." }
 material = { value = "Steel, welded", class = "document", evidence = "[4] p. 4." }
-mass = { value = "1245 kg", range = 250, class = "document", evidence = "[4] p. 5: 2,745 lb, outlet 16 in. That head is for a pump in a can: it has the inlet in it too, and flanges for 300 lb. Ours would be somewhat lighter." }
+mass = { value = "1245 kg", range = 250, class = "assumed", evidence = "2,745 lb for another maker's head with a 16 in outlet ([4] p. 5). That one is for a pump in a can: it has the inlet in it too, and flanges for 300 lb. Ours would be somewhat lighter." }
 density = { value = "7850 kg/m3" }
 removable = true
 off-first = ["stuffing-box"]

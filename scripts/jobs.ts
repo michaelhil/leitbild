@@ -43,6 +43,10 @@ const worthKeeping = (text: string): string => {
 /** From the summary Bun ends with; a test may print such a line of its own before it. */
 const counted = (text: string, what: string): number => Number([...text.matchAll(new RegExp(`^\\s*(\\d+) ${what}$`, 'gm'))].at(-1)?.[1] ?? 0)
 
+const WINDOWS = process.platform === 'win32'
+/** Windows removes no file that a process a job left behind still writes to: it stays in the temporary folder. */
+const clear = async (path: string): Promise<void> => { await rm(path, { recursive: true, force: true }).catch(error => { if (!WINDOWS) throw error }) }
+
 export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   readonly workers: number
   /** Run every job even after a failure, to see all failures in one run. */
@@ -55,8 +59,12 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   const logs = await mkdtemp(join(tmpdir(), 'leitbild-jobs-'))
   let stopped = false, stoppedBy: number | null = null, made = 0, told = began
 
-  // Every job leads a process group of its own: what it started ends with it.
-  const signal = (child: ReturnType<typeof Bun.spawn>, name: NodeJS.Signals): void => { try { process.kill(-child.pid, name) } catch { /* all gone */ } }
+  // Every job leads a process group of its own: what it started ends with it. Windows has neither groups nor signals: there taskkill ends a
+  // running job with all it started, and what a job leaves behind when it ends by itself stays.
+  const signal = (child: ReturnType<typeof Bun.spawn>, name: NodeJS.Signals): void => {
+    if (WINDOWS) { if (child.exitCode === null) Bun.spawnSync(['taskkill', '/PID', String(child.pid), '/T', '/F'], { stdout: 'ignore', stderr: 'ignore' }); return }
+    try { process.kill(-child.pid, name) } catch { /* all gone */ }
+  }
   const end = (child: ReturnType<typeof Bun.spawn>): void => {
     signal(child, 'SIGTERM')
     setTimeout(() => { if (running.has(child)) signal(child, 'SIGKILL') }, GRACE_MS).unref()
@@ -68,7 +76,7 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   const run = async (job: Job): Promise<void> => {
     const at = performance.now(), log = join(logs, String(made++)), out = openSync(log, 'w')
     let hung = false
-    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out, detached: true })
+    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out, detached: !WINDOWS, windowsHide: true })
     running.add(child)
     const limit = setTimeout(() => { hung = true; end(child) }, LIMIT_MS)
     const code = await child.exited
@@ -81,10 +89,11 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     const none = job.tests && pass + fail + skip + counted(text, 'todo') === 0
     const ok = code === 0 && !hung && fail === 0 && !none, seconds = Math.round((performance.now() - at) / 100) / 10
     const why = hung ? `stopped: no end after ${LIMIT_MS / 60_000} minutes` : none ? 'it ran no test' : `exit code ${code}`
-    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(ok ? {} : { said: `${worthKeeping(text)}\n(${why})` }) })
-    await rm(log, { force: true })
+    const said = ok ? undefined : `${worthKeeping(text)}\n(${why})`
+    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(said === undefined ? {} : { said }) })
+    await clear(log)
     if (!ok) {
-      say(`\nFAILED ${job.name} (${seconds} s)\n${done.at(-1)!.said}\n`)
+      say(`\nFAILED ${job.name} (${seconds} s)\n${said}\n`)
       if (!runOn) stop()
     } else if (performance.now() - told > 60_000) {
       told = performance.now()
@@ -99,7 +108,7 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   } finally {
     stop()
     for (const [name, call] of calls) process.off(name, call)
-    await rm(logs, { recursive: true, force: true })
+    await clear(logs)
   }
   return { done, notRun: waiting.map(job => job.name), stoppedBy }
 }

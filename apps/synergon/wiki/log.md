@@ -4465,6 +4465,14 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The truck's program is in two parts now:** the stone in its body (`body.ts`) knows nothing of the ground; the ground round one truck alone is `lot.ts`. 19 wild drives on its own page came out the same to the last digit.
 - **Lesson 6 of the loader allows 2,200 kg spilt, no longer 800:** two good buckets lose 1.4 t over the sides whoever drives, which nobody counted before; the 800 kg for mistakes stay.
 - **Known limit:** with two loaders at one truck, both are told all that runs over its sides.
+## 2026-12-23 · The first whole release from the Windows PC
+
+- **Released.** The whole site at 01:20 UTC (3d2c988b2; police car, fire engine, tipper truck, the freeze of a component's page) and the Norway page at 01:46 UTC
+  (6644f8936; other vehicles, ride controls). The whole check passed with 0 failures in 39 minutes; 36 models stayed the live ones, 4 were built on the PC.
+- **A part of a map file that comes short** is asked for again (`worlds/norway/packs.ts`). Before, the picture broke off in 4 of 6 tries on the Mac; with it in none of 12.
+  The short answer itself was not caught in the act, so this rests on the tries.
+- **Times and lessons** are in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
+- **On the list:** `tools/windows-flush.ts` can go; the Norway page has no favicon (404).
 
 ## 2026-12-23 · The tipper truck's cab: the driver sees out of it
 
@@ -4476,3 +4484,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **As on the tipper truck:** the windscreen goes round the corners and the doors' windows begin 2 cm further ahead. The left post hides 9 degrees of the driver's view, not 12, the right one 5, not 7. Both mirrors stand 23 cm further back, in the side windows, clear of the posts.
 - **Also:** the lining over the windscreen reaches 1 cm lower and covers a red edge that was seen from the seat.
+
+## 2026-12-23 · The nuclear components, looked at one by one
+
+- **The gallery shows machines.** The coolant pump's motor, the battery's cell and ten more stood beside the machine they are a part of, with its picture. They are found inside it, or by searching: [the gallery](50-implementation/component-page.md). The rule is in `packages/components/GUIDE.md`, "Parts and connections".
+- **"In Leitbild's plant" on the page of each:** which parts of the reference plant it is, the numbers both state, and why where they differ. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`), and World's tests hold it to the plant; from Leitbild's next release each of those parts leads to its component's page.
+- **Corrected after two engineers recalculated all eleven:** both water pumps run, none waits; two jobs shut valves on a running pump; the strainer was rated below its pump; the heat exchanger's example did not follow from its own heat transfer; the diesel's start time.
+- **Both water pumps can be run:** start, throttle, let the water run low. One small model for both, `simulations/water-pump`; another pump is a row in it and the same facts ([The simulation of a water pump](50-implementation/component-page.md)).

@@ -6,6 +6,7 @@ import { chainBy } from './chain-steps.ts'
 import { nearestAcceptingSite } from './delivery.ts'
 import { planEngage, planSetRoe } from './engagement-orders.ts'
 import { closeDraft, openDraft, putUnit, setMotion, unitIn } from './draft.ts'
+import { planUnitHalt, planUnitPlace } from './halt.ts'
 import { refused, type Refused } from './intent-support.ts'
 import { commandsEveryUnit, type EngineActor, type Intent, type Plan, type RouteNeed } from './intents.ts'
 import { motionOf, raiseAlert, unitTypeOf, type EngineState, type Leg, type Transition, type UnitRecord } from './model.ts'
@@ -52,6 +53,8 @@ export const planIntent = (state: EngineState, intent: Intent, actor: EngineActo
     case 'site.set': return planSiteSet(state, intent, actor)
     case 'unit.create': return planUnitCreate(state, intent, actor)
     case 'unit.adjust': return planUnitAdjust(state, intent, actor)
+    case 'unit.halt': return planUnitHalt(state, intent)
+    case 'unit.place': return planUnitPlace(state, intent)
     case 'set-roe': return planSetRoe(state, intent, actor)
     case 'engage': return planEngage(state, intent, actor)
     case 'chain.next': return planChainNext(state, intent, actor)

@@ -6,6 +6,7 @@ import type { TrackRecord } from './combat-model.ts'
 import { contributionOf, countedFor, roleViewFor, stillNeeds } from './coverage.ts'
 import { putUnit, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { engageRefusal } from './engagement-orders.ts'
+import { planGoOn } from './halt.ts'
 import { actionBy, committedText, immobile, loadedText, notInPicture, refused, type Refused } from './intent-support.ts'
 import type { EngineActor, IntentOf, Plan, RouteNeed } from './intents.ts'
 import { clearAlerts, isHigherPriority, motionOf, priorityOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type Leg, type TaskRecord, type UnitRecord } from './model.ts'
@@ -172,6 +173,7 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
     const action = (verb: LastAction['verb'], targetId?: string, cause?: string): LastAction =>
       ({ ...actionBy(draft, actor, verb, targetId, cause ?? (mode.kind === 'next' ? nextStepCause : undefined)), stepId: step.id })
     const chain = {
+      held: undefined,
       orders: [step, ...(mode.kind === 'now' ? keptBehind(before, target) : before.orders.slice(1))],
       stepSerial,
       engage: dropped !== undefined && unit.engage === dropped ? undefined : unit.engage,
@@ -185,7 +187,7 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
       putUnit(draft, patch(unit, { ...chain, ...halt, engage: target.track.id, lastAction: action('engage', target.track.id) }))
       continue
     }
-    setMotion(draft, unit.id, { progressMs: 0 })
+    setMotion(draft, unit.id, { progressMs: 0, speedMps: undefined })
     // A unit leaves its base when it departs; while it turns out it is still there.
     const departing = { ...chain, leg: legs.get(unit.id)!, atBase: false, phaseSinceMs: draft.timeMs, phaseDueMs: undefined }
     if (target.kind === 'task') {
@@ -238,13 +240,23 @@ export const planDoNow = (state: EngineState, to: StepTarget, units: ReadonlyArr
   if ('ok' in target) return target
   const movers: Mover[] = []
   const notes: string[] = []
+  /** A unit a person stopped on its way there goes on. */
+  const goingOn: Array<ReturnType<typeof planGoOn>> = []
   for (const { unit, fromTaskId } of units) {
     const checked = checkSender(state, unit, target, fromTaskId)
     if (!checked.ok) return checked
-    if (checked.already !== undefined) notes.push(checked.already)
+    if (checked.already !== undefined && unit.held === true) goingOn.push(planGoOn(state, unit))
+    else if (checked.already !== undefined) notes.push(checked.already)
     else movers.push(fromTaskId === undefined ? { unit } : { unit, fromTaskId })
   }
-  return planStart(state, to, movers, notes, actor, { kind: 'now' })
+  const start = planStart(state, to, movers, notes, actor, { kind: 'now' })
+  if (!start.ok || goingOn.length === 0) return start
+  return {
+    ok: true,
+    routes: [...start.routes, ...goingOn.flatMap(plan => plan.routes)],
+    notes: start.notes,
+    apply: (draft, legs) => { for (const plan of [start, ...goingOn]) plan.apply(draft, legs) },
+  }
 }
 
 /**
@@ -268,11 +280,11 @@ export const planRecall = (state: EngineState, intent: IntentOf<'recall'>, actor
       const withdrawn = isStandingOrderBy(actor.by) ? skipSteps(released, draft.timeMs, step => ({ label: targetLabel(draft, step.target), reason: 'withdrawn' })) : released
       const engaging = engagingTrack(current)
       const order = actionBy(draft, actor, 'recall')
-      setMotion(draft, unit.id, { progressMs: 0 })
+      setMotion(draft, unit.id, { progressMs: 0, speedMps: undefined })
       const leg = legs.get(unit.id)
       putUnit(draft, patch(withdrawn, {
         phase: leg === undefined ? 'available' : 'returning', leg, phaseSinceMs: draft.timeMs, phaseDueMs: undefined, alerts: clearAlerts(withdrawn.alerts, clearedByOrder(actor)), lastAction: order,
-        orders: [], engage: engaging !== undefined && current.engage === engaging ? undefined : current.engage,
+        held: undefined, orders: [], engage: engaging !== undefined && current.engage === engaging ? undefined : current.engage,
         ...(actor.commandId === undefined ? {} : { lastCommand: { id: actor.commandId } }),
       }))
     },

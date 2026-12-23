@@ -74,6 +74,14 @@ sources = { value = [
   "[7] Storage battery maintenance and principles, FIST 3-6, US Bureau of Reclamation, 2020, https://www.usbr.gov/power/data/fist/fist3_6/fist3-6.pdf, read",
 ], label = "Sources" }
 
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["vitalBatteryA", "vitalBatteryB"]
+name = "Vital batteries A and B, one for each safety train"
+note = "The simulated battery gives 2 MW for 4 hours, far more than any battery of this kind can. So its hours in a blackout are not the ones here."
+[carried.leitbild.values]
+nominal-voltage = { plant = 125, key = "nominalVoltageVdc" }
+
 # charger and loads hang on the same two plates, behind the battery switch
 [ports.positive]
 kind = "electricalDc"

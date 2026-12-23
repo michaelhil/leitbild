@@ -61,7 +61,7 @@ test('explicit product root rejects parent symlinks escaping corpus and oversize
     await mkdir(join(root,'apps/example'),{recursive:true})
     await mkdir(join(fixture,'outside'))
     await writeFile(join(fixture,'outside/private.ts'),'outside source')
-    await symlink(join(fixture,'outside'),join(root,'apps/example/src'))
+    await symlink(join(fixture,'outside'),join(root,'apps/example/src'),'junction')
     await expect(readProductSource('apps/example/src/private.ts',root)).rejects.toThrow('outside')
     await writeFile(join(root,'README.md'),'x'.repeat(MAX_PRODUCT_SOURCE_BYTES+1))
     await expect(readProductSource('README.md',root)).rejects.toThrow('inline inspection')

@@ -126,6 +126,21 @@ checksum = "sha256:<64 hex digits>"
 tier = { seat-height = "layout" }
 ```
 
+### What a component is in the plant
+
+A component that is also a part of Leitbild's reference plant says which, so that both apps lead to each other. World's
+tests hold every number to the plant (apps/world/tests/process-plant-shared-components.test.ts):
+
+```toml
+[carried.leitbild]
+plant = ["serviceWaterPumpA", "serviceWaterPumpB"]      # ids in the plant; * is anything
+name = "Service water pumps A and B, one in each safety train"
+note = "..."                       # optional: a remark; alone where the plant has no such part
+[carried.leitbild.values]          # a fact of this component = the plant's number, in the fact's unit
+rated-flow = { plant = 1620, key = "nominalFlowKgPerS", times = 3.6 }       # the plant's key, and what turns it into that unit
+efficiency = { plant = 0.6, key = "hydraulicEfficiencyFraction", why = "..." }   # they differ by more than 3 %: say why
+```
+
 A joint may say `locked = true` (it is not offered to a scene) and `assumed = true` (the joint is an assumption, not seen
 on the thing: a locked one is offered all the same, "What a component offers a scene"). A joint's position is a length
 for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three
@@ -254,6 +269,9 @@ need. The component never lists its uses, so a new fact for one of them changes 
   another machine's part would want too (`motor`), and never the name of a type a plant simulation already has (`steam-generator`, `battery`):
   Synergon lists those beside it and refuses a name that is there twice. A part inside a machine keeps its short name (`motor = { is = "./motor" }`).
 - Every value has a `label`, a plain name a person reads. A value nobody publishes is declared and left unset.
+- **A part of a machine is a component of its own only when two machines, or a machine and a scene, use it.** Otherwise it is a local type
+  inside its machine, however many facts it has: one thing, one place, seen once. (Twelve parts older than this rule, from
+  `coolant-pump-motor` to `diesel-injector`, still have a folder each; Synergon's gallery shows them inside their machine only.)
 - `machine-part` is one thing a person names, handles or looks at. Each part of a machine is a local type of it
   (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
   before it can come out; a part that is a component of its own (a motor, its seals) gets it the same way, from the

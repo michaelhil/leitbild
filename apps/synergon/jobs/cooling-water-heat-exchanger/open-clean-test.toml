@@ -4,7 +4,7 @@ job = "Open it, clean and test the plates"
 about = "The exchanger is shut off and drained, the movable cover rolled back to the column, and every plate brushed clean and held against a light. Cracked plates and hard gaskets are changed. It is closed again to the length it had, never by torque, and tested twice for a leak between the two waters: once before it is opened, to know where to look, and once before it runs again."
 basis = "The order, with the search for a leak between the two waters, is that of a plate exchanger maker's manual: opening pages 18 and 19, plates out and in page 20, closing pages 21 and 22, cleaning pages 23 and 24, filling page 16, a leak between the two waters page 31, https://prod.xylem.com/siteassets/brand/standard-xchange/resources/manual/buffalo_ht_104-70-revb-plateflow-1_iom-1.pdf. That manual takes the corner bolts out first and puts them in last; we do the same with the short ones. Ours: locking the valves and proving them shut, the samples, the platforms and the stand, the chain, the guards on during both tests, the second test, the people and all the hours. No published time was found; ours come to about three working days for three people."
 note = "Fictional exchanger. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model takes out the plate before the end plate, and its gasket; in the job every plate is pushed back and looked at, and only those cracked or with a hard gasket come out."
-start = ["The other heat exchanger can carry the load", "Platforms on both long sides, at 1.2 and 2.4 m, with rails and toe boards; a stand of 2.7 m for beside the gap the cover leaves", "A hydraulic wrench, a lever hoist of 2 t, a chain, a test pump, and spare plates with their gaskets at hand"]
+start = ["The other train running, and nothing planned that would stop it", "Platforms on both long sides, at 1.2 and 2.4 m, with rails and toe boards; a stand of 2.7 m for beside the gap the cover leaves", "A hydraulic wrench, a lever hoist of 2 t, a chain, a test pump, and spare plates with their gaskets at hand"]
 
 [gear.bar]
 label = "The carrying bar the cover hangs on: the same bar is built for the cover and 208 plates (the frame's data sheet); a lever hoist of 2 t holds the cover as it rolls"
@@ -12,8 +12,8 @@ carries = "8370 kg"
 
 [[step]]
 id = "agree"
-do = "Agree with the control room, and put the load on the other exchanger"
-say = "The control room starts the cooling through the other exchanger and says when this one may be shut off. Both waters stay as they are until then. Where it belongs to a safety train, its time out starts the time the plant's technical specifications allow: the job must fit in it."
+do = "Agree with the control room, and take this train out of service"
+say = "The control room confirms that the other train is running, stops this train's cooling water pump and service water pump, and has both locked off. Both waters stay as they are until then. Where it belongs to a safety train, its time out starts the time the plant's technical specifications allow: the job must fit in it."
 who = ["1 operator", "1 control room operator"]
 hours = [0.25, 0.5]
 

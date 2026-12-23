@@ -1,4 +1,5 @@
 import {expect,test} from 'bun:test'
+import {python3} from './python3.ts'
 import {normalTubeDefinitions} from './reference-design-normal-tube'
 
 const fixture=String.raw`
@@ -60,7 +61,7 @@ for q,knots in [(0.,[k1,k2]),(.108,[k2,k1]),(.108,[math.nan]),(.108,[0.]),(.108,
 print(json.dumps(dict(rows=rows,refused=refused)))
 `
 test('emitted tube balances retain native accumulation across authored knots and straight paths',async()=>{
-  const p=Bun.spawn(['python3','-c',fixture],{stdout:'pipe',stderr:'pipe'})
+  const p=Bun.spawn([python3,'-c',fixture],{stdout:'pipe',stderr:'pipe'})
   const [out,err,code]=await Promise.all([new Response(p.stdout).text(),new Response(p.stderr).text(),p.exited])
   if(code)throw Error(err)
   const r=JSON.parse(out)

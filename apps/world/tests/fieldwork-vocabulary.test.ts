@@ -50,7 +50,7 @@ const filesInScope = async (): Promise<string[]> => {
   const files: string[] = []
   for (const root of scopeRoots) {
     for await (const path of new Bun.Glob('**/*').scan({ cwd: join(worldRoot, root), onlyFiles: true, dot: true })) {
-      const relative = `${root}/${path}`
+      const relative = `${root}/${path.replaceAll('\\', '/')}`
       if (!exempt(relative)) files.push(relative)
     }
   }

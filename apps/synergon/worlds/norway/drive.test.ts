@@ -69,3 +69,14 @@ test("nothing of the car is asked for before a go by car: then the vehicle, once
     await expect(d.begin(world, { east: 3500, north: 7500, turn: 0 })).rejects.toThrow("The library offers no vehicle for the road.");
   } finally { globalThis.fetch = was; }
 });
+test("a drive begins on a road of the squares that stand now, not on a street of a place looked at before", async () => {
+  const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
+  try {
+    const car = { length: 5, mid: 1.5, wheelbase: 3, half: 1 }, d = new Drive(undefined, { car: async () => car as never, near: 5000 });
+    const country: { onSquare?: (i: number, j: number, ways: readonly Way[]) => void; [k: string]: unknown } = { state: { squares: ["3/7"] }, ways: new Map(), into: (e: number, n: number) => [e, -n], height: () => 0, stand: () => 0 }, world = { files: { facts: "facts" }, country, scene: { add() {} } } as never;
+    d.going(); d.see(world); country.onSquare!(3, 7, [way(1, 0, [350000, 750000, 390000, 750000])]);
+    // the next place, 3 km on: a yard with a service road and no street
+    country.state = { squares: ["6/7"] }; country.onSquare!(6, 7, [way(2, 0, [650000, 750000, 690000, 750000], { kind: "service" })]);
+    await d.begin(world, { east: 6600, north: 7510, turn: 0 }); expect(d.at.east).toBeGreaterThan(6500); expect(d.at.north).toBeCloseTo(7500, -1);
+  } finally { globalThis.fetch = was; }
+});

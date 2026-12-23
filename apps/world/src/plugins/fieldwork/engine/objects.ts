@@ -4,7 +4,7 @@ import type { FieldworkConfig } from '../config-schema.ts'
 import { fieldworkPluginId } from '../ids.ts'
 import { combatRuntimeSchema } from './combat-model.ts'
 import { fieldworkDataSchema, emptyEngineState, motionOf, templateOf, unitTypeOf, type EngineState, type Leg, type RecordAlert, type TaskRecord, type Transition, type UnitMotion, type UnitRecord } from './model.ts'
-import { legPosition, speedFactor } from './movement.ts'
+import { legPosition, offWay, paceOf } from './movement.ts'
 import { committedPhases, isMoving, isSite, linksToSite, linksToTask, movingPhases } from './rules.ts'
 import { combatRuntimeOf, isTrackObject, readCombatState, trackIndexObject, trackObject, trackObjects } from './track-objects.ts'
 import { sameValue } from './values.ts'
@@ -202,11 +202,11 @@ const envelope = (id: string, label: string, stamp: ObjectStamp) => ({
   ...(stamp.audience === undefined ? {} : { audience: stamp.audience }),
 })
 
-/** A unit as an object: its record is `pluginData`; position, route progress and ETA come from its motion. */
-export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<UnitMotion, 'point' | 'progressMs' | 'impacts'>, stamp: ObjectStamp): OperationalObject => {
+/** A unit as an object: its record is `pluginData`; position, route progress and ETA come from its motion. Driven off its way, it has no progress on it. */
+export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<UnitMotion, 'point' | 'progressMs' | 'impacts' | 'speedMps'>, stamp: ObjectStamp): OperationalObject => {
   const { id, label, ...data } = record
   const type = unitTypeOf(state.catalog, record)
-  const factor = speedFactor(motion.impacts)
+  const factor = paceOf(record, motion.impacts)
   const leg = record.leg
   const impacts = motion.impacts.length > 0 ? { impacts: motion.impacts } : {}
   const route = leg === undefined
@@ -215,11 +215,13 @@ export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<
       planned: leg.geometry,
       source: 'simulator' as const,
       ...(factor > 0 ? { etaSeconds: (leg.durationMs - motion.progressMs) / 1_000 / factor } : {}),
-      progress: {
-        segmentIndex: legPosition(leg, motion.progressMs).segmentIndex,
-        remainingDistanceM: meters(leg.distanceM * (leg.durationMs === 0 ? 0 : 1 - motion.progressMs / leg.durationMs)),
-        updatedAt: stamp.at,
-      },
+      ...(offWay(record, motion) ? {} : {
+        progress: {
+          segmentIndex: legPosition(leg, motion.progressMs).segmentIndex,
+          remainingDistanceM: meters(leg.distanceM * (leg.durationMs === 0 ? 0 : 1 - motion.progressMs / leg.durationMs)),
+          updatedAt: stamp.at,
+        },
+      }),
       ...impacts,
     }
   const travelling = isMoving(record) && leg !== undefined && leg.durationMs > 0
@@ -229,7 +231,7 @@ export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<
     lifecycle: record.integrity === 'destroyed' ? 'inactive' : 'active',
     spatial: {
       frame: { kind: 'wgs84' },
-      position: { point: motion.point, observedAt: stamp.at, ...(!hasCapability(type, 'mobility') ? {} : { speedMps: travelling ? leg.distanceM / (leg.durationMs / 1_000) * factor : 0 }) },
+      position: { point: motion.point, observedAt: stamp.at, ...(!hasCapability(type, 'mobility') ? {} : { speedMps: record.held === true ? motion.speedMps ?? 0 : travelling ? leg.distanceM / (leg.durationMs / 1_000) * factor : 0 }) },
       ...(route === undefined ? {} : { route }),
     },
     operational: { status: record.phase, mode: 'simulated' },

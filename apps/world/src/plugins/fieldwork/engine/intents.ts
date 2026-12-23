@@ -56,6 +56,15 @@ export const intentFields = {
     values: valuesSchema.refine(values => Object.keys(values).length > 0, 'Name at least one property').describe('New values of declared properties by id.'),
     reason: reasonSchema.describe('Why, in words, recorded with the change.'),
   },
+  unitHalt: {
+    unitId: idSchema.describe('The unit to stop, or to let go on.'),
+    halted: z.boolean().describe('true: it stops where it is and keeps its plan; false: it goes on to where it was going, by a new way when it was driven off its own.'),
+  },
+  unitPlace: {
+    unitId: idSchema.describe('A stopped unit that a person drives.'),
+    at: pointSchema.describe('Where it is now, a GeoJSON point near its last place.'),
+    speedMps: z.number().min(0).max(300).describe('How fast it goes there, in metres a second; 0 when it stands.'),
+  },
   setRoe: {
     unitId: idSchema.describe('A unit with an effector.'),
     roe: z.enum(roeModes).describe('hold: never fire; return-fire: only on tracks whose unit fired in the last 60 s; free: on any eligible track.'),
@@ -101,6 +110,11 @@ export const siteSetIntentSchema = z.object({ kind: z.literal('site.set'), ...in
 export const unitCreateIntentSchema = z.object({ kind: z.literal('unit.create'), id: idSchema, ...intentFields.unitCreate }).strict()
 export const unitAdjustIntentSchema = z.object({ kind: z.literal('unit.adjust'), ...intentFields.unitAdjust }).strict()
 
+/** Stop a unit where it is with its plan kept, or let it go on (`halt.ts`). */
+export const unitHaltIntentSchema = z.object({ kind: z.literal('unit.halt'), ...intentFields.unitHalt }).strict()
+/** Say where a stopped unit is, driven by hand. */
+export const unitPlaceIntentSchema = z.object({ kind: z.literal('unit.place'), ...intentFields.unitPlace }).strict()
+
 /** Set a unit's rules of engagement: hold fire, return fire, or fire on any eligible track. */
 export const setRoeIntentSchema = z.object({ kind: z.literal('set-roe'), ...intentFields.setRoe }).strict()
 /** Name an own-side track as a unit's priority target. */
@@ -116,6 +130,8 @@ export const intentSchema = z.discriminatedUnion('kind', [
   siteSetIntentSchema,
   unitCreateIntentSchema,
   unitAdjustIntentSchema,
+  unitHaltIntentSchema,
+  unitPlaceIntentSchema,
   setRoeIntentSchema,
   engageIntentSchema,
   chainNextIntentSchema,

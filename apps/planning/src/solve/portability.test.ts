@@ -78,7 +78,7 @@ describe('the Supply run solves on the same core', () => {
     // Job kinds ('tag-out', 'work', 'test') are the plan schema's own vocabulary, not a domain.
     const words = /\b(truck|payload|pump|reactor|nuclear|fieldwork|process-plant|crane|eddy|PWR|SWA|COOL-A|cooling)\b/i
     const offenders: string[] = []
-    for await (const file of new Glob('*.ts').scan({ cwd: new URL('.', import.meta.url).pathname })) {
+    for await (const file of new Glob('*.ts').scan({ cwd: Bun.fileURLToPath(new URL('.', import.meta.url)) })) {
       if (file.endsWith('.test.ts')) continue
       const text = await Bun.file(new URL(file, import.meta.url)).text()
       const code = text.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')

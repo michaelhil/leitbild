@@ -402,7 +402,7 @@ export const pluginSourceScan = (): PluginSourceScan => {
   const allKeys = new Set([...parameterKeys.values()].flatMap(keys => [...keys]))
   const helpers: HelperSite[] = [], ids: IdSite[] = []
   const schemaDefaults = new Map<string, Site[]>(), kindFiles = new Map<string, string[]>()
-  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: pluginDir })].filter(path => !path.endsWith('.test.ts')).sort()) {
+  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: pluginDir })].map(path => path.replaceAll('\\', '/')).filter(path => !path.endsWith('.test.ts')).sort()) {
     const text = readFileSync(join(pluginDir, file), 'utf8')
     if (file === helperFile || file === kindDefaultsSource) continue
     const [unseen] = unseenDefaults(text, allKeys)

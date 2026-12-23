@@ -32,6 +32,7 @@ import { runtimeStateForElectricGrids } from '../src/plugins/electric-grid/sim/r
 import { referenceComputation, threadCpuMs } from './cpu-cost.ts'
 import { corridorDefinition, steppedGrid } from './fixtures/grid-corridor.ts'
 import { gridDefinitionForModel, syntheticGridDefinition } from './fixtures/synthetic-grid.ts'
+import { threadCpuUsage } from './thread-cpu.ts'
 
 const workerUrl = new URL('../src/plugins/electric-grid/runtime/contingency-worker.ts', import.meta.url)
 const pools: ContingencyPool[] = []
@@ -90,9 +91,9 @@ const mainThreadCostInReferences = async (run: () => Promise<unknown>, rounds: n
   const ratios: number[] = []
   for (let round = 0; round < rounds; round += 1) {
     const referenceMs = threadCpuMs(referenceComputation)
-    const before = process.threadCpuUsage()
+    const before = threadCpuUsage()
     await run()
-    const used = process.threadCpuUsage(before)
+    const used = threadCpuUsage(before)
     ratios.push((used.user + used.system) / 1_000 / referenceMs)
   }
   return median(ratios)
