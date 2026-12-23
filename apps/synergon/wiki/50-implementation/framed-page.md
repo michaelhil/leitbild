@@ -29,6 +29,12 @@ Out, while `eye.hand` is given: where the vehicle is, about once a second while 
 { "type": "refused", "vehicle": "a1", "why": "There is no street here to drive on." }
 ```
 
+Out, while a body's handle is in the person's hands (`eye.hand` with `eye.body`): what they ask of it, `"up"` or `"down"` for one step of the handle, or the `id` of one of its keys. The page moves nothing: the page round it does it, or not, and tells it where the handle then stands:
+
+```json
+{ "type": "hand", "body": "train-8101", "does": "up" }
+```
+
 In, from `window.parent` only, and only from `https://leitbild.app`, `https://leitbild.ai` or this computer:
 
 ```json
@@ -83,6 +89,7 @@ After that `set` may hold, up to five times a second, `rate` (how fast the sende
 |---|---|
 | `bodies` | what runs on the line: `id`, `way` (the pieces of track it is on and comes to: id, from, to), `front` (m along `way`), `run` (m run in all), `speed`, `gain` (m/s, m/s²), `long` (m) |
 | `eye.from: "body"`, `eye.body` | to be in the front of one of these |
+| `eye.hand` | with a body: its handle is in the person's hands. `at`: where it stands, -1 (brake) to 1 (power); `says`: the same in words; `keys`: up to five buttons, each `id`, `label` and `key` (`Space`, `Backspace` or a letter that is not W, A, S, D, C or M) |
 
 The page knows no railway: which way a route is set, what a lamp means and when a gate shuts is the sender's. A `line` that is not in this form, or names a track it does not have, is ignored whole.
 
@@ -91,8 +98,9 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 ## What is drawn
 
 - **From behind the vehicle,** until the button in the bar (or C) goes to the driver's seat.
-- **The camera** is moved by the mouse (drag to go round, the wheel for nearer and farther), by the slider at the right edge, and by the bar's two round sticks: the left one goes round the vehicle and stays there, the right one looks aside while it is held. On the keys: W A S D and the arrows.
+- **The camera** is moved by the mouse (drag to look round, the wheel for nearer and farther), by the slider at the right edge, and by the bar's one round stick, "Look", on the arrow keys. From behind it goes round the vehicle and stays there; from the seat the look comes back by itself a second after it was let go. W A S D never move the camera.
 - **By hand:** the same bar then holds the vehicle's own levers: on the road those of Drive, in the air a drone's (left stick: turn and climb; right stick: ahead and aside). The camera stays where it was. The vehicle first comes to rest where the sender stopped it. When it is given back it stays where it was left until it is told a way again.
+- **A body's handle:** W is one step towards power, S one towards brake, and on for as long as one is held. The bar draws the handle where the sender says it stands, and its keys as buttons. A and D do nothing.
 - **Where it is going:** a tall mark with the distance on it stands on the place. It is drawn over everything, as large from any distance, and at most 800 m away.
 - **2.5 seconds behind the sender:** a second to the next place, a second the motion is evened out over, half a second for the line. With less the picture jerks at every place.
 - **On the road:** the way told is another copy of the roads than this map's, so the vehicle goes in the right-hand lane of this map's nearest road that runs the same way, at most 14 m off; where there is none, on the line told.
@@ -101,7 +109,7 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **A told line** is laid into the ground before the squares are built: the ground comes level to it for 3.4 m on each side, a road that crosses is eased up to it over 16 m, trees within 6.5 m are gone, the map's own rails there are left out, and a tunnel opens the hill as a road's does. Rails, sleepers, bridges, masts and wire are drawn along it.
 - **What runs on a line** is drawn where it is said to be, not 2.5 seconds behind: it runs on by its speed for at most 1.5 seconds after a word, eases into the next one, and never goes backwards. Until a train is in the library it is a plain five-car stand-in.
 - **The vehicle:** the library's asset the unit's `model` names, its lighter version from 40 m on where it has one; without one, or while the library does not have it, the ambulance on the road and the survey aircraft that takes off upright in the air.
-- The page's own start map is hidden; its credits stay in sight. In a frame lower than 340 px the sticks stand in the lower corners.
+- The page's own start map is hidden; its credits stay in sight in one line, which opens under the pointer. In a frame lower than 340 px the sticks stand in the lower corners.
 
 ## Where it is
 

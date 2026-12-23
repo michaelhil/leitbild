@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { along, ON, onward, sightIn, Teller, type Body } from "./bodies.ts"; import { Course, courseIn } from "./course.ts";
+import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Aboard, along, handleIn, ON, onward, sightIn, Teller, type Body } from "./bodies.ts"; import { Course, courseIn } from "./course.ts";
 
 const flat = (n0: number, k: number) => Array.from({ length: k + 1 }, (_, i) => [...lonLat(...mercator(250_000, n0 + i * 5)), 40]).flat(), course = new Course(courseIn({ type: "line", tracks: { a: { long: 500, at: flat(6_550_000, 100) }, b: { long: 500, at: flat(6_550_500, 100) } }, spans: [], masts: [], gates: [] })!);
 const body: Body = { id: "t", way: [["a", 300, 500], ["b", 0, 400]], front: 250, run: 1000, speed: 20, gain: -.5, long: 105 }, word = { type: "set", eye: { from: "body", body: "t" }, vehicles: [], when: 5000, rate: 1, bodies: [body], lit: { m: "dld" }, shut: [] };
@@ -11,4 +11,15 @@ test("a place along a body's way runs over the joint of two tracks, either way",
 test("between two words a body runs on by its speed, never backwards, and no longer than so long", () => { expect(onward(body, 1000).run).toBeCloseTo(1019.75); const rest = onward({ run: 0, speed: .2, gain: -1 }, 1000); expect(rest.run).toBeCloseTo(.02); expect(rest.speed).toBe(0); expect(onward(body, 60_000)).toEqual(onward(body, ON)); });
 test("the teller's clock is read from its quickest word, and stands while it is paused", () => {
   const t = new Teller(); t.hear(1000, 1, 50_080); t.hear(1200, 1, 50_230); t.hear(1400, 1, 50_480); expect(t.since(50_480)).toBe(50); expect(t.since(50_680)).toBe(250); t.hear(1500, 0, 50_700); expect(t.since(90_000)).toBe(0); t.hear(1500, 1, 95_000); expect(t.since(95_100)).toBe(100);
+});
+const HAND = { at: .4, says: "Power 2", keys: [{ id: "awake", label: "Awake", key: "Space" }] }, given = (hand: unknown) => handleIn({ ...word, eye: { ...word.eye, hand } });
+test("a handle is given into a person's hands in this form only, and with no key that is taken", () => {
+  expect(given(HAND)).toEqual(HAND); expect(given({ ...HAND, at: -7 })!.at).toBe(-1); expect(given({ ...HAND, keys: [...HAND.keys, { id: "x", label: "X", key: "KeyW" }, { id: "y", label: "Y", key: "Enter" }] })!.keys).toEqual(HAND.keys); for (const bad of [undefined, "drives", { ...HAND, at: "1" }, { ...HAND, keys: 1 }]) expect(given(bad)).toBeUndefined();
+});
+test("who has the handle has W and S for it and one stick to look; who only rides has the look alone", () => {
+  const a = new Aboard(undefined as never), names = () => a.controls.map((c) => c.signal); expect(names()).toEqual(["camera-round", "camera-up"]); expect(a.takes(HAND)).toBe(true); expect(names()).toEqual(["handle", "hand awake", "camera-round", "camera-up"]); expect(a.takes({ ...HAND, at: 0 })).toBe(false); expect(a.controls.flatMap((c) => c.by.flat())).not.toContain("KeyA"); expect(a.takes(undefined)).toBe(true); expect(names()).toEqual(["camera-round", "camera-up"]);
+});
+test("a press is a step of the handle, a held key goes on by itself, and a button is asked for once", () => {
+  const said: string[] = [], a = new Aboard(undefined as never); a.asks = (d) => said.push(d); a.takes(HAND); a.bodies = { of: () => undefined } as never; const w = { camera: { position: { x: 0, y: 0, z: 0 }, getWorldDirection: (v: unknown) => v, fov: 50 } } as never, go = (s: number, at = {}) => { for (let t = 0; t < s - 1e-9; t += .02) a.step(w, .02, { at, look: [0, 0] }); };
+  go(.1, { handle: 1 }); go(.1); go(.1, { handle: 1 }); expect(said).toEqual(["up", "up"]); go(.1); said.length = 0; go(1, { handle: -1 }); expect(said.length).toBeWithin(3, 5); expect(new Set(said)).toEqual(new Set(["down"])); said.length = 0; go(1, { "hand awake": 1 }); go(.1); go(.1, { "hand awake": 1 }); expect(said).toEqual(["awake", "awake"]);
 });

@@ -67,7 +67,7 @@ export class Told {
   spot(id: string, t: number): Spot | undefined { const p = this.at(id, t) ?? this.all.get(id)?.fixes.at(-1); return p && { east: p.at[0], north: p.at[1], turn: Math.PI / 2 - p.yaw }; }
 }
 
-/** The picture from behind one of them: the two sticks move the camera, as behind a vehicle (./ride.ts). */
+/** The picture from behind one of them: the stick "Look" moves the camera, as behind a vehicle (./ride.ts). */
 export class Behind implements Way {
   readonly title = "Ride along with a car"; readonly controls: readonly Control[] = CONTROLS; readonly road = false; private readonly chase = new Chase(); private last?: Drawn; private readonly spot: Spot = { east: 0, north: 0, turn: 0 };
   constructor(private readonly cars: Told, private readonly time: () => number) {}

@@ -63,6 +63,7 @@
 .dr-hud:not(.dr-open) :is(.dr-again, .dr-words:not(.dr-lit *), .dr-ends:not(.dr-lit *), .dr-foot > div:last-child, .dr-switch span, .cp-count, .dr-reads span:nth-child(n + 5),) { display: none; } .dr-hud:not(.dr-open) .dr-hands { gap: .5em !important; }
 /* it waits for somebody to press this */
 .dr-waits .cp-main { animation: dr-pulse 1.5s ease-out infinite; } @keyframes dr-pulse { from { box-shadow: 0 0 0 0 #7fe0bfd0; } 70%, to { box-shadow: 0 0 0 .95em #7fe0bf00; } } @media (prefers-reduced-motion: reduce) { .dr-waits .cp-main { animation: none; box-shadow: 0 0 0 .2em #7fe0bf; } }
+/* the word under a stick, and under the view: what it is for */ .dr-called { display: grid; justify-items: center; gap: .1em; } .dr-name { font-size: .72em; line-height: 1.1; color: var(--low); white-space: nowrap; pointer-events: none; } .dr:not([data-hand=easy]) .dr-name { display: none; }
 /* whoever drives the simple way sees both places to look from, side by side, and which one it is */
 .dr-hud .dr-eyes { gap: .25em; } .dr-hud .dr-eye { background: #00000038; color: inherit; } .dr-eyes .dr-fixed kbd { font-size: .8em; }
 @container drive (max-width: 900px) { [data-hand=easy] .dr-hud:not(.dr-open) .dr-eyes .dr-fixed { display: none; } [data-hand=easy] .dr-reads b { font-size: .9em; } }
