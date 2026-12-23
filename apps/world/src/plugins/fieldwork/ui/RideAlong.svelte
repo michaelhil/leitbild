@@ -17,6 +17,7 @@
   interface Props {
     readonly unit: OperationalObject
     readonly flies: boolean
+    /** The shared component its type names, whose shape the page shows; without one the page shows another vehicle, which is said. */
     readonly model: string | undefined
     readonly layout: RideLayout
     /** Whether this screen commands the unit. */
@@ -176,6 +177,7 @@
     <button type="button" class="close" title={dispatchWords.rideClose} aria-label={dispatchWords.rideClose} onclick={props.close}><X size={17} aria-hidden="true" /></button>
   </header>
   {#if trouble !== null}<p class="trouble" role="alert">{trouble}</p>{/if}
+  {#if props.model === undefined}<p class="stand-in">{dispatchWords.rideStandIn}</p>{/if}
   <div class="view">
     <iframe bind:this={frame} src={RIDE_PAGE} title={`${dispatchWords.rideAlong}: ${props.unit.label}`} referrerpolicy="no-referrer"></iframe>
     {#if ready === 0}<p class="opening" role="status">{late ? dispatchWords.rideUnavailable : dispatchWords.rideOpening}</p>{/if}
@@ -209,5 +211,6 @@
   .view { flex: 1 1 auto; min-height: 0; position: relative; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
   .trouble { flex: none; margin: 0; padding: 0 10px 6px; color: var(--critical); font-size: 12px; }
+  .stand-in { flex: none; margin: 0; padding: 0 10px 6px; color: var(--muted); font-size: 12px; }
   .opening { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; background: var(--panel); color: var(--muted); font-size: 13px; text-align: center; }
 </style>

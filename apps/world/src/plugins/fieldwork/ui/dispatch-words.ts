@@ -49,6 +49,7 @@ export const dispatchWords = {
   rideAlong: 'Ride along',
   rideClose: 'Close the ride',
   rideOpening: 'Opening the ride…',
+  rideStandIn: 'This kind of unit has no 3D model yet. Another vehicle stands in for it.',
   rideStop: 'Stop',
   /** Lets a stopped unit go on to where it was going, by a new way when it was driven off its own. */
   goOn: 'Resume route',
