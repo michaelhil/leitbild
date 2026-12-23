@@ -441,7 +441,7 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 - **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
   So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
 - **When Leitbild does not answer** the page says so, and finding a place by its name still works.
-- **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.mjs`) lie beside the page and are fetched
+- **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.js`) lie beside the page and are fetched
   when the map comes in sight; [the framed page](framed-page.md) never loads them. The map goes when the world opens.
 - **A click on a road begins the drive on that road,** at most 150 m along it (`worlds/norway/start.ts`); on a service road (a car park, a lane to a yard)
   the car takes the nearest street, where there is one (`drive.ts`). Before, a straighter road up to 500 m away could win.
