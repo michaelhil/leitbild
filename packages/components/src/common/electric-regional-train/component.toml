@@ -73,6 +73,7 @@ other-wheelbase = { value = "2.75 m", label = "Between the axles of the others",
 wheel = { value = "0.92 m", label = "Wheel across, new", class = "document", evidence = "[1] [2] Worn, about 0.85." }
 gauge = { value = "1.435 m", label = "Between the rails", evidence = "The usual gauge in Norway." }
 tightest-curve = { value = "125 m", range = 25, label = "Tightest curve, radius", evidence = "Own estimate. A newer Norwegian train of the kind takes 100 m [9]." }
+s-curve = { value = "190 m", range = 40, label = "Tightest S-curve, radius: left and at once right, as over the points of a station", evidence = "Own estimate: the curve of small points in stations. A newer Norwegian train of the kind takes 150 m [9]." }
 machine-rooms = { value = "Cars 1, 3 and 5, on both sides of a passage. They make the current of the wire fit for the motors; the low floor leaves no room for it underneath.", label = "Machine rooms", class = "document", evidence = "[2] Closed rooms inside, by its plan." }
 gangways = { value = "Two sleeves between two cars that reach into each other: people walk through, and the cars turn against each other in a curve.", label = "Between the cars", class = "decided", evidence = "Own drawing. Real ones have bellows." }
 coupler = { value = "One at each end, joins two trains by itself when they touch: steel, air and wires in one.", label = "Couplers" }
@@ -113,7 +114,7 @@ label = "End car"
 function = { value = "A driver's place, machine rooms on both sides of a passage behind it, and seats. Both ends of the train are alike." }
 material = "Aluminium, glass"
 mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25." }
-density = { value = "751 kg/m3", class = "computed", evidence = "35,400 kg over the 47.15 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "751 kg/m3", class = "computed", evidence = "35,400 kg over the 47.16 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.toilet-car]
@@ -133,7 +134,7 @@ label = "Car for wheelchairs"
 function = { value = "The wide toilet and the places for wheelchairs stand on the low floor beside a door. Machine rooms in front." }
 material = "Aluminium, glass"
 mass = { value = "33750 kg", range = 5000, evidence = "Own sum: body 24,200, machine rooms 8,000, two halves of gangways 500, 42 seats of 25." }
-density = { value = "641 kg/m3", class = "computed", evidence = "33,750 kg over the 52.63 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "642 kg/m3", class = "computed", evidence = "33,750 kg over the 52.59 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.short-car]
