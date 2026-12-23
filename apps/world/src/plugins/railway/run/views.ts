@@ -90,6 +90,8 @@ export const dispatcherView = (known: Known, holder?: string): DispatcherView =>
 
 /** km a train's front may be past the middle of a station while the train still stands there. */
 const THERE_KM = 0.4
+/** m ahead that a driver looks up the next speed: enough to brake gently from the line's highest to its lowest. */
+const BOOK_M = 2_000
 /** m at which a signal looks half as large as beside it. */
 const LOOKS_HALF_M = 60
 export interface DriverView {
@@ -100,14 +102,16 @@ export interface DriverView {
   readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
   /** To the tenth, as the posts beside the line say. */
   readonly km: number | null
-  readonly stop: { readonly state: TrainState['stop']['state']; readonly shows: number | null; readonly past: boolean }
+  /** What the train stop holds the train to at the next signal, km/h, as the last lamps told it; `creepKmh`: what it lets a train do up to a signal it takes for red. */
+  readonly stop: { readonly state: TrainState['stop']['state']; readonly shows: number | null; readonly creepKmh: number; readonly past: boolean }
   readonly awake: TrainState['awake']['state']
   readonly stuck: string | null
   /** The nearest lamps in sight. No figure says how far off they are: `size` is how large the main signal looks, 1 beside it, as an eye would see it grow. */
   readonly lamps: { readonly main: { readonly label: string; readonly kind: 'entry' | 'exit'; readonly aspect: Aspect; readonly size: number } | null; readonly distant: { readonly label: string; readonly aspect: DistantAspect } | null }
-  readonly board: number | null
+  /** The next change of the speed allowed: a driver has it from the line's book, with its place. */
+  readonly board: { readonly kmh: number; readonly km: number } | null
   readonly timetable: ReadonlyArray<{ readonly station: string; readonly at: number }>
-  /** The next stop of the timetable, and how far it is by the posts beside the line. */
+  /** The next station of the timetable, and how far it is by the posts beside the line. */
   readonly next: { readonly station: string; readonly at: number; readonly km: number } | null
   readonly messages: ReadonlyArray<LogEntry>
 }
@@ -117,7 +121,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
   const seat = known.seats[id], here = x.stands === 'here', sight = here ? r.ahead(id, country.sightM) : undefined, sign = x.direction === 'down' ? 1 : -1
   // The end of the line as we have it looks to a driver like any exit signal: it never clears.
   const main = sight?.signals[0]
-  let distant: DriverView['lamps']['distant'] = null, board: number | null = null
+  let distant: DriverView['lamps']['distant'] = null, board: DriverView['board'] = null
   for (const s of sight?.stretches ?? []) {
     const ahead = (at: number): boolean => at >= s.from && at <= s.to && (at - x.motion.head.at) * sign > 0 || s.track !== x.motion.head.track && at >= s.from && at <= s.to
     for (const signal of r.net.line.signals) {
@@ -129,11 +133,15 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
       if ('mast' in signal.distant) { const set = r.interlocking.routeFrom(signal.distant.mast); if (set === undefined || r.net.route(set.id).to.id !== signal.id) continue }
       distant = { label: signal.label, aspect }
     }
-    const { speeds } = r.net.track(s.track)
-    speeds.forEach(([from, kmh], n) => {
-      const begins = x.direction === 'down' ? from : speeds[n + 1]?.[0] ?? r.net.track(s.track).lengthM
-      if (board === null && ahead(begins) && kmh !== r.limit(id)) board = kmh
-    })
+  }
+  let far = 0
+  for (const s of here ? r.ahead(id, BOOK_M).stretches : []) {
+    const { speeds, lengthM } = r.net.track(s.track), down = x.direction === 'down', places = speeds.map(([from, kmh], n) => ({ kmh, at: down ? from : speeds[n + 1]?.[0] ?? lengthM })).filter(o => o.at >= s.from && o.at <= s.to)
+    for (const { kmh, at } of down ? places : places.reverse()) {
+      const metres = far + (down ? at - s.from : s.to - at)
+      if (board === null && metres > 0 && kmh !== r.limit(id)) board = { kmh, km: Math.round(metres / 100) / 10 }
+    }
+    far += s.to - s.from
   }
   const km = here ? r.net.km(x.motion.head) : null
   const next = km === null ? undefined : own.settings.timetable.map(stop => ({ ...stop, km: (r.net.line.stations.find(s => s.id === stop.station)!.km - km) * sign })).find(stop => stop.km > -THERE_KM)
@@ -141,7 +149,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
     t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
     speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
     km: km === null ? null : Math.round(km * 10) / 10,
-    stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
+    stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, creepKmh: country.trainStop.creepKmh, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
     lamps: { main: main === undefined ? null : { label: main.signal.label, kind: main.signal.kind === 'entry' ? 'entry' : 'exit', aspect: r.aspect(main.signal.id), size: Math.round(100 / (1 + main.metres / LOOKS_HALF_M)) / 100 }, distant }, board,
     timetable: own.settings.timetable, next: next === undefined ? null : { ...next, km: Math.max(0, Math.round(next.km * 10) / 10) }, messages: messagesFor(known, id),
   }

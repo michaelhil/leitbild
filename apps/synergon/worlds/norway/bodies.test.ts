@@ -22,6 +22,8 @@ test("who has the handle has W and S for it and one stick to look; who only ride
 test("a press is a step of the handle, a held key goes on by itself, and a button is asked for once", () => {
   const said: string[] = [], a = new Aboard(undefined as never); a.asks = (d) => said.push(d); a.takes(HAND); a.bodies = { of: () => undefined } as never; const w = { camera: { position: { x: 0, y: 0, z: 0 }, getWorldDirection: (v: unknown) => v, fov: 50 } } as never, go = (s: number, at = {}) => { for (let t = 0; t < s - 1e-9; t += .02) a.step(w, .02, { at, look: [0, 0] }); };
   go(.1, { handle: 1 }); go(.1); go(.1, { handle: 1 }); expect(said).toEqual(["up", "up"]); go(.1); said.length = 0; go(1, { handle: -1 }); expect(said.length).toBeWithin(3, 5); expect(new Set(said)).toEqual(new Set(["down"])); said.length = 0; go(1, { "hand awake": 1 }); go(.1); go(.1, { "hand awake": 1 }); expect(said).toEqual(["awake", "awake"]);
+  // Held from power, it rests where the train rolls.
+  let at = .4; const steps: number[] = []; a.asks = () => { at = Math.max(-1, at - .2); if (Math.abs(at) < 1e-9) at = 0; steps.push(at); a.takes({ ...HAND, at }); }; a.takes({ ...HAND, at }); go(1.4, { handle: -1 }); expect(steps).toEqual([.2, 0]); go(.4, { handle: -1 }); expect(steps.at(-1)).toBeLessThan(0);
 });
 test("what pulls or brakes a body is read, and heard whatever its handle says", () => {
   const of = (more: object) => sightIn({ ...word, bodies: [{ ...body, ...more }] }, course)!.bodies; expect(of({ pull: -1, model: "some-train" })[0]).toMatchObject({ pull: -1, model: "some-train" }); expect(of({ pull: -2 })).toHaveLength(0); expect(of({ model: "../x" })).toHaveLength(0);

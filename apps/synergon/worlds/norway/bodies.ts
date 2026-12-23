@@ -93,11 +93,11 @@ export class Bodies {
     g.root.position.set(x, 0, z); const shut = this.sight?.shut.includes(g.id) ?? false, live = this.sight?.rate ? dt : 0; g.asked = shut ? g.asked + live : 0; if (!shut) g.up = Math.min(1, g.up + live / 7); else if (g.asked > g.shutsS * .35) g.up = Math.max(0, g.up - live / (g.shutsS * .4)); g.arms.forEach((a) => { a.rotation.x = g.up * 1.45; }); g.lamps.forEach((l, k) => { l.visible = (shut || g.up < 1) && on === (k % 2 === 0); });
   }
 }
-/** s: a handle that is held goes on by itself after so long, a step every so often. */ const FIRST = .5, EACH = .22;
+/** s: a handle that is held goes on by itself after so long, a step every so often; it rests for so long where it stands in the middle, so that who eases off the power does not brake. */ const FIRST = .5, EACH = .22, REST = .8;
 const HANDLE: Control = { signal: "handle", label: "Handle", ends: ["Brake", "Power"], from: -1, by: [["KeyS", "axis1"], ["KeyW", "-axis1"]], simple: true, stick: "Handle" }, STANDS: Reading = { id: "handle", label: "Where the handle stands", short: "Now", unit: "", from: 0, to: 1, digits: 0, simple: true };
 /** Being in one of the bodies: its foremost cab, or behind it. Who has its handle asks the teller to move it: a step for each press of W or S, and on for as long as one is held. */
 export class Aboard implements Way {
-  readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id. */ asks: (does: string) => void = () => {};
+  readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private rested = false; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id. */ asks: (does: string) => void = () => {};
   get controls(): readonly Control[] { return this.hand ? [HANDLE, ...this.hand.keys.map((k): Control => ({ signal: `hand ${k.id}`, label: k.label, ends: ["Off", "On"], from: 0, by: [[], [k.key]], simple: true })), ...LOOK] : LOOK; }
   get readings() { return this.hand ? [STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** Of the page that is told it. */ bodies!: Bodies;
   private readonly heard = new LineSound();
@@ -105,7 +105,7 @@ export class Aboard implements Way {
   /** The handle is given into the person's hands, or taken; true: there are other levers now. */
   takes(hand: Handle | undefined) { const of = (h?: Handle) => JSON.stringify(h?.keys), other = of(hand) !== of(this.hand); this.hand = hand; if (other) { this.pushed = 0; this.down.clear(); } return other; }
   private feel(dt: number, at: Hands["at"]) {
-    const v = at.handle ?? 0, way = Math.abs(v) > .3 ? Math.sign(v) : 0, push = () => this.asks(way > 0 ? "up" : "down"); if (way !== this.pushed) { this.pushed = way; this.wait = FIRST; if (way) push(); } else if (way && (this.wait -= dt) <= 0) { this.wait = EACH; push(); }
+    const v = at.handle ?? 0, way = Math.abs(v) > .3 ? Math.sign(v) : 0, push = () => this.asks(way > 0 ? "up" : "down"); if (way !== this.pushed) { this.pushed = way; this.wait = FIRST; this.rested = this.hand!.at === 0; if (way) push(); } else if (way && (this.wait -= dt) <= 0) { if (this.hand!.at === 0 && !this.rested) { this.rested = true; this.wait = REST; } else { this.wait = EACH; push(); } }
     for (const { id } of this.hand!.keys) { const on = (at[`hand ${id}`] ?? 0) > .5; if (on && !this.down.has(id)) { this.down.add(id); this.asks(id); } else if (!on) this.down.delete(id); }
   }
   private get lead() { return this.bodies?.of(this.bodies.seat); }

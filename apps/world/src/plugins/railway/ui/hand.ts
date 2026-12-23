@@ -32,14 +32,18 @@ export const askedIn = (said: unknown, train: string): Does | 'sound' | undefine
 export interface Pressed { readonly code: string; readonly repeat: boolean; readonly ctrlKey: boolean; readonly metaKey: boolean; readonly altKey: boolean }
 /** ms from one step to the next while W or S is held. */
 const EACH_MS = 220
-/** Reads the desk's keys: a step for each press, on and on while one is held. `null`: the key is no key of the desk; `undefined`: it is one, and asks for nothing now. */
-export const createDeskKeys = (now: () => number = () => performance.now()): ((key: Pressed) => Does | null | undefined) => {
-  let last = 0
+/** ms a held key rests where the train rolls, so that who eases off the power does not brake. */
+const REST_MS = 800
+/** Reads the desk's keys: a step for each press, on and on while one is held, with a rest at rolling. `notch`: where the handle stands. `null`: the key is no key of the desk; `undefined`: it is one, and asks for nothing now. */
+export const createDeskKeys = (notch: () => number, now: () => number = () => performance.now()): ((key: Pressed) => Does | null | undefined) => {
+  let last = 0, rested = false
   return key => {
     if (key.ctrlKey || key.metaKey || key.altKey) return null
     const way = key.code === 'KeyW' ? 'up' : key.code === 'KeyS' ? 'down' : undefined
     if (way === undefined) { const button = BUTTONS.find(b => b.key === key.code); return button === undefined ? null : key.repeat ? undefined : button.id }
-    if (key.repeat && now() - last < EACH_MS) return undefined
+    if (!key.repeat) rested = notch() === 0
+    else if (now() - last < EACH_MS) return undefined
+    else if (notch() === 0 && !rested) { rested = true; last = now() + REST_MS - EACH_MS; return undefined }
     last = now(); return way
   }
 }
@@ -48,11 +52,24 @@ export const soundKey = (key: Pressed): boolean => key.code === 'KeyM' && !key.r
 /** Somebody types there: a message, a name. */
 export const typesIn = (at: EventTarget | null): boolean => at instanceof Element && at.closest('textarea, select, input:not([type="range"]), [contenteditable="true"]') !== null
 
+/**
+ * What the train stop holds the train to, for whoever sees the lamps and not the machine. It learns that a signal has
+ * cleared only when the train has passed it, so that 130 may be allowed, the lamp green, and it still brakes at 35.
+ */
+export const holdsTo = ({ stop, lamps }: Pick<DriverView, 'stop' | 'lamps'>): string | undefined =>
+  stop.shows === null ? undefined
+    : stop.shows > 0 ? `at most ${stop.shows} km/h at the next signal`
+      : lamps.main !== null && lamps.main.aspect !== 'stop' ? `at most ${stop.creepKmh} km/h until past ${lamps.main.label}` : 'expects a stop at the next signal'
+/** What a train that stands waits for: the signal, or its driver. */
+export const standingSays = ({ speedKmh, lamps }: Pick<DriverView, 'speedKmh' | 'lamps'>, notch: number): string | undefined =>
+  speedKmh !== 0 || lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
 /** What the panel of the train protection says in words. */
-export const protectionSays = ({ stop, awake }: Pick<DriverView, 'stop' | 'awake'>): string =>
-  awake === 'brakes' ? 'Nobody touched the controls: braking'
-    : stop.state === 'brakes' ? stop.past ? 'Passed at stop: braking. Call the dispatcher' : 'Too fast: braking'
-      : awake === 'warns' ? `Press Awake: ${keyOf('awake')}`
+export const protectionSays = ({ stop, awake, speedKmh }: Pick<DriverView, 'stop' | 'awake' | 'speedKmh'>): string => {
+  const stands = speedKmh === 0, go = `Let the brake go: ${keyOf('release')}`
+  return awake === 'brakes' ? stands ? `Nobody touched the controls. ${go}` : 'Nobody touched the controls: braking'
+    : stop.state === 'brakes' ? stop.past ? stands ? `Passed at stop. Call the dispatcher, then let the brake go: ${keyOf('release')}` : 'Passed at stop: braking. Call the dispatcher' : stands ? `The train was too fast for the signal. ${go}` : 'Too fast for the signal ahead: braking'
+      : awake === 'warns' ? `Press Awake: ${keyOf('awake')}, or the train brakes`
         : stop.state === 'slows' ? 'Faster than allowed: slowing'
-          : stop.state === 'warns' ? 'Brake now'
+          : stop.state === 'warns' ? 'Brake now for the signal ahead'
             : stop.shows === 0 ? 'Expect stop' : stop.shows !== null ? `Expect ${stop.shows} km/h` : 'Nothing to report'
+}

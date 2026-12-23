@@ -45,7 +45,7 @@
     else if (what === 'awake') void tell('awake.press')
     else if (forced) void tell('brake.release')
   }
-  const read = createDeskKeys()
+  const read = createDeskKeys(() => notch)
   runOnMount(() => {
     const key = (event: KeyboardEvent): void => {
       if (!mine || event.defaultPrevented || event.isComposing || typesIn(event.target)) return
@@ -78,7 +78,7 @@
       <div class="speed">
         <div class="big"><output>{Math.round(view.speedKmh)}</output> km/h</div>
         <div class="bar" role="img" aria-label="Speed {Math.round(view.speedKmh)}, allowed {view.limitKmh}"><i style:width="{share(view.speedKmh)}%"></i><b style:left="{share(view.limitKmh)}%"></b></div>
-        <div>Allowed here: <strong>{view.limitKmh}</strong>{#if view.board !== null}. Board ahead: <strong>{view.board}</strong>{/if}</div>
+        <div>Allowed here: <strong>{view.limitKmh}</strong>{#if view.board !== null}. Next limit: <strong>{view.board.kmh}</strong> in {view.board.km.toFixed(1)} km{/if}</div>
         <div class="small">Kilometre {view.km === null ? '–' : view.km.toFixed(1)}</div>
       </div>
       <Lamps main={view.lamps.main} distant={view.lamps.distant} />

@@ -7,7 +7,7 @@
   import type { SightView, TrackView } from '../run/sight.ts'
   import type { DriverView } from '../run/views.ts'
   import { askRailway, clockAt, oneAtATime } from './client.ts'
-  import { askedIn, BUTTONS, handleAt, handleSays, HORN, protectionSays, soundKey, typesIn, type Does } from './hand.ts'
+  import { askedIn, BUTTONS, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Seat from './Seat.svelte'
 
@@ -30,9 +30,12 @@
   const ANSWERS_MS = 700
   let ready = false, track: Promise<TrackView> | undefined, sight: SightView | undefined
   const mine = $derived(view.seat?.mine === true), forced = $derived(view.stop.state === 'brakes' || view.awake === 'brakes'), warns = $derived(!forced && (view.stop.state !== 'quiet' || view.awake === 'warns'))
+  const standing = $derived(standingSays(view, notch)), holds = $derived(holdsTo(view))
+  /** Where its run ends it stops; at the others it is due, and only a signal holds it. */
+  const last = $derived(view.next !== null && view.next.station === view.timetable.at(-1)?.station)
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
   const show = (): void => {
-    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS, HORN] } } : {}) }, vehicles: [], ...sight })
+    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id !== 'release' || forced), HORN] } } : {}) }, vehicles: [], ...sight })
   }
   const tell = oneAtATime(async () => {
     if (!ready) return
@@ -62,7 +65,7 @@
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('message', hear); document.removeEventListener('fullscreenchange', sized); window.clearTimeout(patience) }
   })
   $effect(() => { void dataRevision; void train; void untrack(tell) })
-  $effect(() => { void notch; void mine; void sound; untrack(show) })
+  $effect(() => { void notch; void mine; void sound; void forced; untrack(show) })
   // Whoever sits down to drive has the picture's keys at once.
   $effect(() => { if (mine && phase === 'ready' && !untrack(() => typesIn(document.activeElement))) frame?.focus() })
   /** The whole screen; where the browser does not give that, refusing or never answering, the whole of World's own page. */
@@ -83,13 +86,13 @@
   <iframe bind:this={frame} src={LANDSCAPE_FRAME} title="View from the cab" referrerpolicy="no-referrer" allow="autoplay"></iframe>
   {#if phase !== 'ready'}<p class="cover" role="status">{phase === 'late' ? 'The view from the cab does not answer. The desk below works without it.' : 'Opening the view from the cab …'}</p>{/if}
   <div class="strip">
-    <div class="speed" class:over={view.speedKmh > view.limitKmh + 1}><output>{Math.round(view.speedKmh)}</output> km/h<span>Limit <strong>{view.limitKmh}</strong>{#if view.board !== null}, board ahead <strong>{view.board}</strong>{/if}</span></div>
-    <div class="signals"><Lamps main={view.lamps.main} distant={view.lamps.distant} small /></div>
-    <div class="next"><span>Next stop</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>{clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
+    <div class="speed" class:over={view.speedKmh > view.limitKmh + 1}><output>{Math.round(view.speedKmh)}</output> km/h<span>Limit <strong>{view.limitKmh}</strong>{#if view.board !== null}, <strong>{view.board.kmh}</strong> in {view.board.km.toFixed(1)} km{/if}</span></div>
+    <div class="signals"><Lamps main={view.lamps.main} distant={view.lamps.distant} small />{#if holds !== undefined}<span class="holds">Train stop: <strong>{holds}</strong></span>{/if}</div>
+    <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : view.next.km < 0.1 && view.speedKmh === 0 ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
   {#if !mine}<div class="seat-here"><Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" /></div>{/if}
-  {#if forced || warns}<p class="protection" class:brakes={forced} role="status">{protectionSays(view)}</p>{/if}
+  {#if forced || warns}<p class="protection" class:brakes={forced} role="status">{protectionSays(view)}</p>{:else if mine && standing !== undefined}<p class="protection hint" role="status">{standing}</p>{/if}
   {#if fault !== undefined || said !== undefined}<p class="fault" role="alert">{fault ?? said}</p>{/if}
 </div>
 
@@ -105,12 +108,13 @@
   .strip > div, .seat-here, .protection, .fault { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); }
   .strip span { color: var(--muted); font-size: 12px; } .strip span strong { color: var(--text); }
   .speed { min-width: 150px; } .speed span { display: block; } .speed output { display: inline-block; min-width: 3ch; text-align: right; font-size: 28px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; } .speed.over { border: 2px solid var(--warning); padding: 5px 11px; }
+.signals { max-width: 100%; box-sizing: border-box; } .holds { display: block; margin-top: 2px; }
   .next { display: grid; align-content: center; } .next strong { font-size: 15px; }
   .strip .right { display: grid; justify-items: end; align-content: center; gap: 4px; margin-left: auto; font-variant-numeric: tabular-nums; }
   .switches { display: flex; gap: 6px; } kbd { margin-left: 4px; color: var(--muted); font: inherit; }
   button { min-height: 28px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; pointer-events: auto; }
   .seat-here { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); box-sizing: border-box; }
-  .protection { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); border: 4px solid var(--warning); font-size: 18px; font-weight: 700; pointer-events: none; } .protection.brakes { border-color: var(--critical); }
+  .protection { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); border: 4px solid var(--warning); font-size: 18px; font-weight: 700; pointer-events: none; } .protection.brakes { border-color: var(--critical); } .protection.hint { border: 1px solid var(--border); font-size: 16px; }
   .fault { position: absolute; top: 150px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 40px); pointer-events: none; }
   @container picture (max-width: 720px) { .seat-here, .protection { top: 156px; } .fault { top: 214px; } }
 </style>

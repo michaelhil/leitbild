@@ -40,13 +40,20 @@ for (const meet of ['Ingedal', 'Berg'] as const) test(`the run can be played to 
   expect((await r.runtime.getSnapshot()).objects.map(lineDataOf).find(data => data !== undefined)!.incidents).toBe(0)
   await r.runtime.close()
 })
-test('a driver is told the next stop of the timetable by the kilometre posts, and the one after it once the train is by', async () => {
+test('a driver is told the next station of the timetable by the kilometre posts, and the one after it once the train is by', async () => {
   const r = await begin('run:next'), first = await driverOf(r, 'train-8101', OLA), stops = first.timetable.map(stop => stop.station), km = (id: string) => net.line.stations.find(s => s.id === id)!.km
   expect(stops).toContain(first.next!.station)
   expect(first.next!.km).toBeCloseTo(Math.max(0, km(first.next!.station) - first.km!), 0)
   for (const route of ['skjeberg-s1>ingedal-a', 'ingedal-a>ingedal-s1']) expect(await r.tell('route.set', { route, holder: KARI })).toBeUndefined()
+  const lower: [typeof first.board, number][] = []
   let v = first
-  for (let second = 0; second < 400 && !(v.speedKmh < 1 && v.next?.station === 'ingedal' && v.next.km < 0.3); second++) v = await driveASecond(r, 'train-8101', OLA)
+  for (let second = 0; second < 400 && !(v.speedKmh < 1 && v.next?.station === 'ingedal' && v.next.km < 0.3); second++) {
+    const was = v; v = await driveASecond(r, 'train-8101', OLA)
+    if (v.limitKmh < was.limitKmh) lower.push([was.board, v.limitKmh])
+  }
   expect(v.next!.station).toBe('ingedal')
+  // Every lower speed was announced with its place before it began.
+  expect(lower.length).toBeGreaterThan(0)
+  for (const [board, limit] of lower) { expect(board!.kmh).toBe(limit); expect(board!.km).toBeLessThan(0.15) }
   await r.runtime.close()
 })

@@ -28,7 +28,7 @@
         {#each distantLamps(distant.aspect) as lamp, n (n)}<circle class="lamp {lamp === 'dark' ? '' : DISTANT_LAMPS[n]}" class:blinks={lamp === 'blinks'} cx="22" cy={21 + 31 * n} r="10" />{/each}
       {/if}
     </svg>
-    <figcaption>{#if distant === null}No distant signal in sight{:else}<strong>{expects[distant.aspect]}</strong><br />for {distant.label}{/if}</figcaption>
+    <figcaption>{#if distant === null}No distant signal in sight{:else}<strong>{expects[distant.aspect]}</strong><br />at {distant.label}{/if}</figcaption>
   </figure>
 </div>
 
