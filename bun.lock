@@ -98,6 +98,7 @@
         "@leitbild/knowledge": "workspace:*",
         "@leitbild/module-runtime": "workspace:*",
         "@leitbild/procmd": "workspace:*",
+        "@leitbild/street": "workspace:*",
         "@mapbox/vector-tile": "^2.0.4",
         "@maplibre/maplibre-gl-style-spec": "^24.8.5",
         "@shared/components": "workspace:*",

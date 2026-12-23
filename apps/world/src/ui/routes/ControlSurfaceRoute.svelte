@@ -1,5 +1,6 @@
 <script lang="ts">
   import { pluginDataChangedSchema } from '../../core/plugins/protocol.ts'
+  import { MARKS_MOVED, marksMovedSchema, WATCH_MS, type MarksMoved } from '../../core/plugins/moving-marks.ts'
   import type { MapFocusTarget, MapView } from '../map-view.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
   import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
@@ -572,7 +573,41 @@
   // Plugin-rail layer-group visibility. Active plugin contributes mapLayerGroups
   // (e.g. electric grid: lines, cables, substations); the rail renders
   // toggles and writes here; OperationalMap re-applies on change.
-  const activeMapLayerGroups = $derived(activePlugin?.presentation.mapLayerGroups ?? emptyMapLayerGroups)
+  /** The plugin whose runtime tells marks that move; a scene has one at most. */
+  const movingMarksPlugin = $derived(activePlugin?.plugins.find(plugin => plugin.presentation.movingMarks !== undefined))
+  let movingMarks = $state.raw<MarksMoved | null>(null)
+  const activeMapLayerGroups = $derived.by(() => {
+    const own = activePlugin?.presentation.mapLayerGroups ?? emptyMapLayerGroups, marks = movingMarksPlugin?.presentation.movingMarks
+    return marks === undefined ? own : [...own, marks.layerGroup]
+  })
+  /** Where a panel shows the marks from near by; said to their plugin at once and then every few seconds. */
+  let marksWatchedAt: readonly [number, number] | null = null
+  const marksWatcher = crypto.randomUUID()
+  const sayMarksWatched = (): void => {
+    const capabilityId = movingMarksPlugin?.presentation.movingMarks?.watchCapabilityId
+    if (marksWatchedAt === null || capabilityId === undefined || sceneId === null) return
+    // One that is lost is made good by the next.
+    querySceneCapability(sceneId, capabilityId, { watcher: marksWatcher, at: marksWatchedAt }).catch(() => {})
+  }
+  const watchMarks = (at: readonly [number, number] | null): void => {
+    const begins = marksWatchedAt === null
+    marksWatchedAt = at
+    if (begins) sayMarksWatched()
+  }
+  runOnMount(() => {
+    const timer = window.setInterval(sayMarksWatched, WATCH_MS)
+    return () => window.clearInterval(timer)
+  })
+  const movingMarkChosen = $derived.by(() => {
+    const panelId = movingMarksPlugin?.presentation.movingMarks?.panelId, item = panelId === undefined ? null : pluginPanelSelections[panelId] ?? null
+    return item !== null && item.startsWith('mark:') ? item.slice('mark:'.length) : null
+  })
+  const selectMovingMark = (markId: string): void => {
+    const panelId = movingMarksPlugin?.presentation.movingMarks?.panelId
+    if (panelId === undefined || !surfacePanels.some(panel => panel.id === panelId)) return
+    pluginPanelSelections = { ...pluginPanelSelections, [panelId]: `mark:${markId}` }
+    setSurfacePanelOpen(panelId, true)
+  }
   const activePluginFeatureLayers = $derived(activePlugin?.presentation.mapFeatureLayers ?? emptyMapFeatureLayers)
   const activePluginFeatureSourcePluginIds = $derived(activePlugin?.mapFeatureSourcePluginIds ?? emptyStringArray)
   const activeReferenceDatasetIds = $derived(activePlugin?.referenceDatasetIds?.map(String) ?? emptyStringArray)
@@ -1750,6 +1785,9 @@
         for (const message of parsed.messages) if (message.type === 'plugin.data.changed') {
           const payload = pluginDataChangedSchema.safeParse(message.payload)
           if (payload.success) pluginDataRevisions = { ...pluginDataRevisions, [payload.data.pluginId]: payload.data.revision }
+        } else if (message.type === MARKS_MOVED) {
+          const payload = marksMovedSchema.safeParse(message.payload)
+          if (payload.success) movingMarks = payload.data
         }
       },
     }, currentActiveRoleSet())
@@ -1835,6 +1873,7 @@
     selectedControllerId = stores.selectedControllerId
     seenRevisions = new Map(stores.seenRevisions)
     pluginDataRevisions = { ...stores.pluginDataRevisions }
+    movingMarks = null
     pluginPanelSelections = { ...stores.pluginPanelSelections }
     commandFeedback = stores.commandFeedback
     placement.cancel()
@@ -2474,6 +2513,10 @@
           onPluginFeatureSelected={selection => { if (surfacePanels.some(panel => panel.id === selection.panelId)) { pluginPanelSelections = { ...pluginPanelSelections, [selection.panelId]: selection.itemId }; setSurfacePanelOpen(selection.panelId, true) } }}
           mapLayerGroups={activeMapLayerGroups}
           {mapLayerGroupVisibility}
+          {movingMarks}
+          movingMarksGroupId={movingMarksPlugin?.presentation.movingMarks?.layerGroup.id ?? null}
+          {movingMarkChosen}
+          onMovingMarkSelected={selectMovingMark}
           referenceStyles={activeReferenceStyles}
           liveMapLayers={activeLiveMapLayers}
           physicalLayoutBindings={activePhysicalLayoutBindings}
@@ -2537,7 +2580,7 @@
         {#each surfacePanels as panel (panel.id)}
           {@const Panel = surfacePanelComponents[panel.id]}
           {#if surfacePanelIsOpen(panel, surfacePanelOpen) && Panel}
-            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={pluginDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={pluginPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { pluginPanelSelections = { ...pluginPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPluginTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
+            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={pluginDataRevisions[panel.id.split('.')[0]! ] ?? 0} {movingMarks} onWatchMarks={watchMarks} selectedItemId={pluginPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { pluginPanelSelections = { ...pluginPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPluginTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
           {/if}
         {/each}
         {/key}

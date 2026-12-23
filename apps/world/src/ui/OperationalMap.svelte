@@ -34,6 +34,8 @@
   import { createOperationalRenderController } from './map-runtime/operational-render-controller.ts'
   import { createPluginOverlayController } from './map-runtime/plugin-overlay-controller.ts'
   import { createPluginFeatureLayer } from './map-runtime/plugin-feature-layer.ts'
+  import type { MarksMoved } from '../core/plugins/moving-marks.ts'
+  import { createMovingMarksLayer, MARK_REACH_PX, MARK_TOUCH_PX } from './map-runtime/moving-marks-layer.ts'
   import { createPluginLiveLayerController, maplibreLiveMapPort, type PluginLiveMapLayerBinding } from './map-runtime/plugin-live-layer.ts'
   import { composeSymbolAtlas, loadMapSymbols, rasterizeSymbol } from './map-runtime/map-symbols.ts'
   import { createCatalogueSymbolAtlas } from './map-runtime/catalogue-symbol-atlas.ts'
@@ -130,6 +132,11 @@
     readonly mapLayerGroupVisibility?: Readonly<Record<string, boolean>>
     readonly referenceStyles?: ReadonlyArray<PluginReferenceDatasetStyle>
     readonly liveMapLayers?: ReadonlyArray<PluginLiveMapLayerBinding>
+    /** Marks that move and are no objects, as last told; the layer group that shows them; and one chosen by a click. */
+    readonly movingMarks?: MarksMoved | null
+    readonly movingMarksGroupId?: string | null
+    readonly movingMarkChosen?: string | null
+    readonly onMovingMarkSelected?: (markId: string) => void
     physicalLayoutControlsOpen?: boolean
     /** The physical layouts' remembered Plan or 3D: a remembered 3D is brought back once the layouts are on the map. */
     readonly physicalLayoutMode?: ViewMode
@@ -220,6 +227,10 @@
     onMapDiagnostic = () => undefined,
     sceneId = null,
     mapLayerGroups = [],
+    movingMarks = null,
+    movingMarksGroupId = null,
+    movingMarkChosen = null,
+    onMovingMarkSelected = () => {},
     mapLayerGroupVisibility = {},
     referenceStyles = [],
     liveMapLayers = [],
@@ -526,6 +537,20 @@
     }
   }
 
+  const movingMarksLayer = createMovingMarksLayer()
+  /** A click then gives an order or places something: no mark takes it. */
+  const orderPending = $derived(selectedControllerId !== null || targeting !== null || placementMode !== null)
+  const syncMovingMarks = (): void => {
+    if (!runtime || liveStyleTheme === null || movingMarksGroupId === null) return
+    try {
+      movingMarksLayer.sync({ map: runtime.map, theme: liveStyleTheme, visible: !paused && liveLayerGroupVisible(movingMarksGroupId), faint: orderPending, chosen: movingMarkChosen })
+    } catch (err) {
+      onMapError(`Moving marks: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
+  $effect(() => { const told = movingMarks; untrack(() => movingMarksLayer.hear(told)) })
+  $effect(() => { movingMarksGroupId; movingMarkChosen; mapLayerGroupVisibility; orderPending; paused; runtime; untrack(syncMovingMarks) })
+
   const styleUrlFor = (mode: ThemeMode): string =>
     `/map/style.json?theme=${encodeURIComponent(mode)}`
 
@@ -640,6 +665,7 @@
   const syncViewportDemand = (): void => {
     pluginOverlayController.syncEnabled()
     syncLiveLayers()
+    syncMovingMarks()
   }
   // Paused and resumed like a hidden tab.
   let demandPaused = false
@@ -761,6 +787,8 @@
             if (handled) physicalLayoutInteraction?.dismiss()
             if (feature !== null && !placementMode) onPluginFeatureSelected(feature)
             if (handled) return
+            const mark = orderPending ? null : movingMarksLayer.pick(lastPointerScreen, lastPointerType === 'touch' ? MARK_TOUCH_PX : MARK_REACH_PX)
+            if (mark !== null) { onMovingMarkSelected(mark); return }
             const captured = placementMode !== null || targetPicking || selectedControllerId !== null
             if (!captured && physicalLayoutInteraction?.activate(lastPointerScreen)) return
             onGroundSelected?.(point)
@@ -858,6 +886,7 @@
       pluginOverlayController.syncEnabled()
       liveStyleTheme = theme
       syncLiveLayers()
+      syncMovingMarks()
     }
 
     const runInitializeMap = async (): Promise<void> => {
@@ -875,6 +904,7 @@
       cancelled = true
       document.removeEventListener('visibilitychange', syncViewportDemand)
       liveLayerController.destroy()
+      movingMarksLayer.destroy()
       liveStyleTheme = null
       stopFrameLagMonitor()
       cleanupMapGestures()
@@ -990,6 +1020,7 @@
         syncPluginFeatures()
         liveStyleTheme = appliedTheme
         syncLiveLayers()
+        syncMovingMarks()
       } catch (err) {
         onMapError(err instanceof Error ? err.message : String(err))
       }

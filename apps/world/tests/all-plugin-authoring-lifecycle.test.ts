@@ -37,9 +37,9 @@ test('all six owner selections survive discovered schema, preview, making a scen
     const registry = (await workspaces.getOrLoad(workspaceId)).scenes, example = allPluginAuthoringExample()
     // A writer's edit: the weather area's label.
     const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example-weather': { ...example.arranged.parts['example-weather']!, label: 'Edited weather area' } } } }
-    // Every plugin plays a thing of it.
+    // Every plugin that has things plays one of it; the traffic has none, only its condition.
     const form = formGiven(assembly.plugins), cast = sceneCast(written.arranged, form), pluginIds = new Set(cast.things.map(({ plugin }) => plugin.descriptor.id))
-    expect(pluginIds).toEqual(new Set(assembly.plugins.map(plugin => plugin.descriptor.id)))
+    expect(pluginIds).toEqual(new Set(assembly.plugins.filter(plugin => plugin.plays !== undefined).map(plugin => plugin.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
     const { pluginConfigs } = sceneConfigs(written.arranged, written.told, form, cast)
     for (const id of pluginIds) {
