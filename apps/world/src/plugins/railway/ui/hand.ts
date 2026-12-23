@@ -64,10 +64,10 @@ export const holdsTo = ({ stop, lamps }: Pick<DriverView, 'stop' | 'lamps'>): st
 export const standingSays = ({ speedKmh, lamps }: Pick<DriverView, 'speedKmh' | 'lamps'>, notch: number): string | undefined =>
   speedKmh !== 0 || lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
 /** What the panel of the train protection says in words. */
-export const protectionSays = ({ stop, awake, speedKmh }: Pick<DriverView, 'stop' | 'awake' | 'speedKmh'>): string => {
-  const stands = speedKmh === 0, go = `Let the brake go: ${keyOf('release')}`
+export const protectionSays = ({ stop, awake, speedKmh, notch }: Pick<DriverView, 'stop' | 'awake' | 'speedKmh' | 'notch'>): string => {
+  const stands = speedKmh === 0, go = notch > 0 ? 'Take the handle out of power: S' : `Let the brake go: ${keyOf('release')}`
   return awake === 'brakes' ? stands ? `Nobody touched the controls. ${go}` : 'Nobody touched the controls: braking'
-    : stop.state === 'brakes' ? stop.past ? stands ? `Passed at stop. Call the dispatcher, then let the brake go: ${keyOf('release')}` : 'Passed at stop: braking. Call the dispatcher' : stands ? `The train was too fast for the signal. ${go}` : 'Too fast for the signal ahead: braking'
+    : stop.state === 'brakes' ? stop.past ? stands ? `Passed at stop. Call the dispatcher. ${go}` : 'Passed at stop: braking. Call the dispatcher' : stands ? `The train was too fast for the signal. ${go}` : 'Too fast for the signal ahead: braking'
       : awake === 'warns' ? `Press Awake: ${keyOf('awake')}, or the train brakes`
         : stop.state === 'slows' ? 'Faster than allowed: slowing'
           : stop.state === 'warns' ? 'Brake now for the signal ahead'

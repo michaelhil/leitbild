@@ -30,10 +30,10 @@ test('Space brakes to a stand and never lets the emergency brake go; Awake has a
   const read = createDeskKeys(() => 0)
   expect(read(key('Space'))).toBe('brake'); expect(read(key('KeyQ'))).toBe('awake')
   expect([5, 0, -3, -5, -6].map(braked)).toEqual([-5, -5, -5, -5, -6])
-  const says = (speedKmh: number, awake: 'warns' | 'brakes') => protectionSays({ stop: { state: 'quiet', shows: null, creepKmh: 30, past: false }, awake, speedKmh })
+  const says = (speedKmh: number, awake: 'warns' | 'brakes', notch = -5) => protectionSays({ stop: { state: 'quiet', shows: null, creepKmh: 30, past: false }, awake, speedKmh, notch })
   expect(says(80, 'warns')).toBe('Press Awake: Q, or the train brakes')
   // How to go on is said once it can be done.
-  expect(says(80, 'brakes')).toBe('Nobody touched the controls: braking'); expect(says(0, 'brakes')).toBe('Nobody touched the controls. Let the brake go: R')
+  expect(says(80, 'brakes')).toBe('Nobody touched the controls: braking'); expect(says(0, 'brakes')).toBe('Nobody touched the controls. Let the brake go: R'); expect(says(0, 'brakes', 5)).toBe('Nobody touched the controls. Take the handle out of power: S')
   expect(BUTTONS.map(b => keyOf(b.id))).toEqual(['Space', 'Q', 'Backspace', 'R'])
 })
 test('the picture is heard for the train it shows, and only in words the desk has', () => {
