@@ -88,8 +88,11 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/?demos=${encodeURIComponent(d.demo)}` }] : []; });
-  const there = b.carried.find((x) => x.owner === "leitbild")?.data as { name?: string; note?: string; values?: Record<string, { plant: number; why?: string }> } | undefined;
-  const plant = there && (there.name || there.note) ? { ...(there.name ? { name: there.name } : {}), ...(there.note ? { note: there.note } : {}), values: Object.entries(there.values ?? {}).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) } : undefined;
+  // what it is in Leitbild's plants: the reference plant says it at the top of [carried.leitbild], any other in a table of its own
+  type InPlant = { title?: string; name?: string; note?: string; values?: Record<string, { plant: number; why?: string }> };
+  const inPlant = ({ title, name, note, values = {} }: InPlant) => name || note ? [{ ...(title ? { title } : {}), ...(name ? { name } : {}), ...(note ? { note } : {}), values: Object.entries(values).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) }] : [];
+  const said = b.carried.find((x) => x.owner === "leitbild")?.data ?? {}, others = Object.entries(said).filter(([key, x]) => key !== "values" && !!x && typeof x === "object" && !Array.isArray(x)).map(([, x]) => x);
+  const plants = [said, ...others].flatMap((x) => inPlant(x as InPlant));
   const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
   const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
   // two parts of one short name keep their whole ones
@@ -97,7 +100,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   return {
     id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release, glb: edition.manifest.glb.sha256.slice(0, 12) } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plant ? { plant } : {}),
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plants.length ? { plants } : {}),
   };
 }
 

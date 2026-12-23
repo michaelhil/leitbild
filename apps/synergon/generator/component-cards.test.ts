@@ -47,6 +47,14 @@ test("the shared components are marked as such, and each says the heading it sta
   expect(cards.filter((c) => c.shared).length).toBeGreaterThan(0); expect(cards.filter((c) => !c.shared !== !common.comps.has(c.id)).map((c) => c.id)).toEqual([]);
 });
 
+test("a component says what it is in each of Leitbild's plants, the reference plant first", () => {
+  const dir = join(tmp, "plants"), top = `[carried.leitbild]\nplant = ["boilerA"]\nname = "Boiler A"\n[carried.leitbild.values]\npower = { plant = 2, key = "powerKw", why = "Older." }\n`;
+  const table = `[carried.leitbild.second]\ntitle = "SECOND"\nplant = ["B1"]\nname = "Boiler 1"\nnote = "Small."\n[carried.leitbild.second.values]\npower = { plant = 3, key = "powerKw" }\n`;
+  for (const [id, text] of [["one", top], ["other", table], ["both", table + top], ["none", `[carried.leitbild]\ndemo = "world:none"\n`]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
+  const lib = read([dir]), first = { name: "Boiler A", values: [{ fact: "power", plant: 2, why: "Older." }] }, second = { title: "SECOND", name: "Boiler 1", note: "Small.", values: [{ fact: "power", plant: 3 }] };
+  expect(["one", "other", "both", "none"].map((id) => card(lib, id).plants)).toEqual([[first], [second], [first, second], undefined]);
+});
+
 test("a shared component's values all have a written label", () => {
   const shared = new Set(cards.filter((c) => c.shared).map((c) => c.id));
   const bare = cards.filter((c) => shared.has(c.id)).flatMap((c) => c.facts.filter((f) => f.coded && f.file && !f.file.startsWith("assets/") && !f.file.includes("/lifted/")).map((f) => `${c.id} ${f.name}`));

@@ -314,15 +314,14 @@ export async function startComponentApp() {
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
     const size = c.size && h("p", "cp-size", `As drawn: ${c.size.slice(0, 2).map((v) => v.toFixed(2)).join(" × ")} m, ${c.size[2].toFixed(2)} m high`);
-    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts), ...inPlant(c)];
+    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts), ...(c.plants ?? []).flatMap((x) => inPlant(x, c.facts))];
   }
-  /** What it is in Leitbild's plant: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
-  function inPlant({ plant, facts }: ComponentCard): Node[] {
-    if (!plant) return [];
+  /** What it is in one of Leitbild's plants: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
+  function inPlant(plant: NonNullable<ComponentCard["plants"]>[number], facts: ComponentCard["facts"]): Node[] {
     const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.toLowerCase());
     const rows = both.filter((v) => v.why).map(({ f, plant, why }) => h("section", null, h("p", "cp-pair", h("span", "cp-name", f.label), h("span", "cp-value", quantity({ value: plant, unit: f.unit }) ?? "")), h("p", "cp-fine", `Here ${quantity(f)}. ${why}`)));
     if (same.length) rows.push(h("p", "cp-fine", `The same in both, within 3 %: ${same.join("; ")}.`));
-    return [h("h2", "cp-head2", "In Leitbild’s plant"), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
+    return [h("h2", "cp-head2", `In Leitbild’s plant${plant.title ? ` ${plant.title}` : ""}`), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
   }
   /** What can be told about what is chosen. */
   const tabsOf = () => { const c = card!, p = part; return ([["facts", "Facts", true], ["parts", "Parts", c.parts.length], ["connections", "Connections", c.ports.length], ["jobs", "Jobs", !p && (c.jobs?.length || c.work?.length)], ["run", "Run", !p && c.simulation]] as const).filter((t) => t[2]); };
