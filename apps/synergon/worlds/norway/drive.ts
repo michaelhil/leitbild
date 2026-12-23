@@ -75,7 +75,7 @@ export class Drive implements Going {
     this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; world.scene.add(car.root);
   }
   /** Somebody walks or flies on: the car comes to the side of the road and stays there, its lamps off; one that was handed over is moved by whoever it belongs to. */
-  leave() { if (!this.taken && this.car && this.world && this.now) { this.park(this.world); this.put(this.car, this.world, this.now); this.car.move(0, 0, 0, new Set()); this.parked = { at: { east: this.now.east, north: this.now.north, yaw: this.now.yaw }, long: this.car.length, speed: 0, ...(this.car.width === undefined ? {} : { width: this.car.width }), ...(this.aside ? { road: {} } : {}) }; } this.cars.clear(); }
+  leave() { if (!this.taken && this.car && this.world && this.now) { this.park(this.world); this.put(this.car, this.world, this.now); this.car.move(0, 0, 0, new Set()); this.parked = { at: { east: this.now.east, north: this.now.north, yaw: this.now.yaw }, long: this.car.length, speed: 0, ...(this.car.width === undefined ? {} : { width: this.car.width }), ...(this.aside ? { road: {} } : {}) }; } this.cars.clear(); this.folk?.clear(); }
   /** Where the visitor's car was left, for those who drive past it. */ parked?: Box; private aside = false; private world?: World;
   /** Its driver takes it to the side of the road a little further on, before anybody looks again; one in the middle of a field, or that cannot get there, stays where it is. */
   private park(world: World) {
@@ -118,7 +118,7 @@ export class Drive implements Going {
     }
     const a = this.was ?? this.now!, b = this.now!, f = Math.min(1, this.clock / TICK), east = a.east + (b.east - a.east) * f, north = a.north + (b.north - a.north) * f, yaw = turned(a.yaw, b.yaw, f), y = a.y + (b.y - a.y) * f;
     this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f, roll = a.roll + (b.roll - a.roll) * f;
-    this.cars.show(world, f, dt);
+    this.cars.show(world, f, dt); this.folk?.show(world, f);
     // the road chosen, found, and 150 m or less ahead: the indicator and the arrow on the bar blink together, 1.5 times a second
     const ch = ahead?.choice, near = ch?.metres !== undefined && ch.metres <= 150, beat = Math.floor(this.t * 3) % 2 === 0;
     if (car) {
