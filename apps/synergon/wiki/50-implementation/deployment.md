@@ -456,7 +456,7 @@ A place with machines of its own in the country (`worlds/norway/works.ts`, `pack
 
 - **Its ground is the country's ground,** for walking, driving and flying too. The heights lie beside the page (`halden-quarry-heights.<hash>.json`) and are fetched with the first
   square that touches the quarry.
-- **Near it the page also offers Loader, Truck and Invite.** Every visitor has a quarry of their own; an invitation (`?place=halden-quarry&with=<word>`) brings others into it.
+- **Near it the page also offers Loader, Truck and Invite.** Every visitor has a quarry of their own; an invitation (`?place=halden-quarry&with=<word>`) brings others into it. Whoever sets a task there adds `tip=<longitude>,<latitude>,<metres>`: a tall sign then stands on that place, says how far it is, and "Tip here" where it counts. An invitation passes it on; an address that does not say it whole shows no sign.
   `as=loader`, `as=truck` or `as=above` says how one arrives, `name` what the others read.
 - **The program that moves the machines runs in Synergon's own server** (`packages/place/host.ts`, under `/api/places/`), so nothing is set up on the host for it. A page release does not
   bring it: when what page and server say to each other changes (`packages/place/messages.ts`), the whole site has to go.

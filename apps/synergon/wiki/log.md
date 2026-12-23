@@ -4541,3 +4541,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A tank that nobody starts
 
 - **The safety injection accumulator** is a component: water under nitrogen behind two check valves. In its run nothing comes as long as the reactor's pressure is higher than the gas's; then the tank empties by itself within a minute, and the gas follows unless the valve is shut in time. A third start has the valve left shut. Its job looks inside a check valve.
+
+## 2026-12-23 · A sign where the stone is to be tipped
+
+- **The Halden quarry shows where a task wants the stone.** Leitbild's quarry scene hands the place over in the page's address, and the sign that shows where a ride goes stands on it: with the distance for a driver, and "Tip here" where it counts.
