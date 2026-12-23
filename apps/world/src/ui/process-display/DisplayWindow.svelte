@@ -316,9 +316,9 @@
   const placeable = $derived(placeOnScreen === null || current === null ? null : deckEntrySurface(current))
   // The display the shown one was opened after: Back returns there.
   const backTarget = $derived(current === null ? null : returnTo.get(current.key) ?? null)
-  // A screen's surface shows a display once it is fitted: it draws before it reports the room it needs, and until then
-  // its canvas would show at 100 %, cut off. The dashboard is drawn for its frame, so it is whole from the start.
-  const awaitingFit = $derived(asSurface && current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))
+  // An overview, and any display on a screen's surface, shows once it is fitted: it draws before it reports the room it needs,
+  // and until then its canvas would show at 100 %, cut off. The dashboard is drawn for its frame, so it is whole from the start.
+  const awaitingFit = $derived(current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))
   const connecting = $derived(current !== null && currentDefault?.state !== 'failed' && currentRefusal === null
     && (currentEnvelope === null || !framesUp.has(current.key) || awaitingFit))
   // What the window shows, told on each change.
@@ -397,6 +397,7 @@
       body: bodySize,
       extent,
       envelopeHeight: envelopeFor(entry)?.height ?? (entry.source === 'answer' ? entry.listing.envelope.height : 0),
+      overview: entry.source === 'asset',
     }
   }
   const zoomMinimum = $derived(current === null ? DISPLAY_ZOOM_MIN : minimumDisplayZoom(zoomContextFor(current), currentZoom === null || currentZoom.fit || currentZoom.auto ? undefined : currentZoom.zoom))

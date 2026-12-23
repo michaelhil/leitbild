@@ -276,8 +276,33 @@ describe('display fit', () => {
 })
 
 describe('display zoom defaults', () => {
-  test('a generated display opens at 100 %', () => {
+  test('a generated display that is no overview opens at 100 %', () => {
     expect(initialDisplayZoom(generated(), null)).toEqual({ zoom: 1, fit: false, auto: false, corrections: 0 })
+  })
+
+  test('an overview opens whole, never above 100 %, is held back until it is measured, and a zoom chosen by hand stays', () => {
+    const canvas = { kind: 'advice' as const, minWidth: 1880, width: 1880, height: 1008, fit: 'complete' as const }
+    const at = (width: number, height: number, extent: DisplayZoomContext['extent'] = canvas): DisplayZoomContext => ({ kind: extent?.kind ?? 'generated', body: { width, height }, extent, envelopeHeight: 0, overview: true })
+    let state = initialDisplayZoom(at(990, 590, null), null)
+    expect(state.zoom).toBe(1)
+    expect(awaitsFirstFit(state)).toBe(true)
+    // Whole, also where that takes its text below the floor other displays keep.
+    state = reduceDisplayZoom(state, { type: 'extent' }, at(990, 590))
+    expect(state.zoom).toBe(990 / 1880)
+    expect(state.zoom).toBeLessThan(FIT_MIN_ZOOM)
+    expect(awaitsFirstFit(state)).toBe(false)
+    expect(storedDisplayZoom(state)).toBeNull()
+    // It follows the window, and stops at 100 % where Fit would magnify.
+    state = reduceDisplayZoom(state, { type: 'body' }, at(1500, 900))
+    expect(state.zoom).toBe(1500 / 1880)
+    state = reduceDisplayZoom(state, { type: 'body' }, at(3000, 2000))
+    expect(state.zoom).toBe(1)
+    expect(reduceDisplayZoom(state, { type: 'toggle-fit' }, at(3000, 2000)).zoom).toBeGreaterThan(1)
+    // The person's own zoom stays through every size, and is what it opens at next time.
+    state = reduceDisplayZoom(state, { type: 'step', step: 'reset' }, at(990, 590))
+    state = reduceDisplayZoom(state, { type: 'body' }, at(700, 500))
+    expect(state).toEqual({ zoom: 1, fit: false, auto: false, corrections: 0 })
+    expect(initialDisplayZoom(at(990, 590), storedDisplayZoom(state)).zoom).toBe(1)
   })
 
   test('advice opens at Fit held to the text floor-100 % and follows its extent until the operator zooms', () => {
