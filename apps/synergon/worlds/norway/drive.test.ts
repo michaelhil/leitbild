@@ -65,7 +65,7 @@ test("nothing of the car is asked for before a go by car: then the vehicle, once
     expect(asked).toEqual([]); expect(country.onSquare).toBeUndefined();   // a Drive made with the page: no request, no hook
     d.going(); d.going(); expect(asked).toEqual(["/api/catalog"]);
     d.see(world); const hook = country.onSquare; expect(hook).toBeDefined(); d.see(world); expect(country.onSquare).toBe(hook!);
-    hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); await Bun.sleep(10); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
+    hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); for (let k = 0; k < 200 && asked.length < 2; k++) await Bun.sleep(5); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
     await expect(d.begin(world, { east: 3500, north: 7500, turn: 0 })).rejects.toThrow("The library offers no vehicle for the road.");
   } finally { globalThis.fetch = was; }
 });
