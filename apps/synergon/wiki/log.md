@@ -4508,3 +4508,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · The control rod drive: a counter and a rod
 
 - **The control rod drive** is a component: three coils and two sets of latches lift the rods step by step. In its run the latches fail: the counter climbs on while the rod lies on the bottom, and the position indicator tells the truth. Its job changes the stack of coils.
+## 2026-12-23 · A component's model in a window of Leitbild
+
+- **`/components/?framed#<id>` is the component page for another page's frame:** the model alone, with Move, Cut open, Take apart and Person. Leitbild opens it from a card with "Open in 3D" and shows its own live numbers beside it. The words between the two pages stand in [Pages in another page's frame](50-implementation/framed-page.md).

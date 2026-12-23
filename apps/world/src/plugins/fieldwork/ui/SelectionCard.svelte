@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Clapperboard, House, X } from 'lucide-svelte'
   import { componentPageHref } from '../../../core/external-screens.ts'
+  import { openComponentWindow } from '../../../ui/component-window.ts'
   import { fieldworkColors } from '../colors.ts'
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
   import { svgImageSource } from './fieldwork-client.ts'
@@ -222,7 +223,7 @@
     {/if}
     {#each card.states as state, index (index)}<p class="state">{state}</p>{/each}
   {/if}
-  {#if (card.kind === 'unit' || card.kind === 'site') && card.describedBy !== undefined}<p><a class="about" href={componentPageHref(card.describedBy)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
+  {#if (card.kind === 'unit' || card.kind === 'site') && card.describedBy !== undefined}{@const described = card.describedBy}<p><button type="button" class="in3d" onclick={() => openComponentWindow({ component: described, name: card.title })}>Open in 3D</button> <a class="about" href={componentPageHref(card.describedBy)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
 </article>
 
 <style>
@@ -296,5 +297,8 @@
   details ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
   .about { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 12px; }
   .about:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .in3d { font-size: 12px; }
+  /* The least room the window opens in (component-window.ts); in less the link does. */
+  @media (max-width: 479px), (max-height: 479px) { .in3d { display: none; } }
   .num { font-variant-numeric: tabular-nums; }
 </style>

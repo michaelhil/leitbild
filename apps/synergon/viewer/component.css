@@ -67,6 +67,9 @@
 .cp-item span { flex: 1; min-width: 0; } .cp-item small { color: var(--rm-muted); font-size: 11.5px; } .cp-item .rm-icon { color: #67766a; }
 
 .cp-stage { container: stage / inline-size; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 38%, #f8f8f4 0%, #ecede6 55%, #dcdfd6 100%); }
+/* in another page's frame: the picture alone, the chosen part's words over it */
+.cp-shell.cp-framed { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .cp-framed > :not(.cp-stage) { display: none; } .cp-framed > .cp-stage { grid-area: 1 / 1; }
+.cp-caption { position: absolute; left: 12px; top: 12px; max-width: min(340px, 100% - 24px); padding: 8px 12px; border-radius: 8px; background: #fffffff2; border: 1px solid #cfd6cc; pointer-events: none; font-size: 13px; line-height: 1.45; } .cp-caption:empty { display: none; } .cp-caption p { margin: 2px 0 0; color: #43564d; }
 .cp-canvas { position: absolute; inset: 0; } .cp-canvas canvas { display: block; touch-action: none; outline-offset: -3px; }
 .cp-note { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--rm-muted); } .cp-note:empty { display: none; }
 .cp-nomodel { border: 1.5px solid #b9c4b9; border-radius: 10px; background: #fff; padding: 28px 36px; text-align: center; display: grid; gap: 4px; } .cp-nomodel strong { color: var(--rm-ink); font-size: 16px; }
