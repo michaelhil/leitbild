@@ -4388,6 +4388,23 @@ threads on one core for minutes, and everything took 40 % longer.
   broke off in its upload, with the logins 8 seconds apart: the server locked the address out. The live site did not change. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **An older server on Windows.** The live release's own server, with which a page is checked, did not start there; `tools/windows-flush.ts` helps it in the check only.
 - **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
+- **The first person on a component's page.** In a browser that has no programs kept the page stood still for 17 s on Windows, on the live site too: all programs of a
+  person were made by the drawing that needed them. They are now built beside the page first (`component-view.ts`), and 4.6 s remain. On the list: the
+  scenes' `ShaderQueue` for the component page, with which a scene has no such stall.
+
+## 2026-12-22 · The Norway page released from the PC, and what a whole release needs there
+
+- **Released.** The Norway page went live from Windows at 21:59 UTC (d4f77a4ca, 557 s, a login a minute), and a second time at 22:57 UTC with the control bar.
+- **The first whole check on Windows** found 9 failures in 36 minutes. One was a fault of what would have shipped: the release records named the folders with
+  Windows' own strokes (`generator/lift.ts`). The others were the checks': a page behind another one is not drawn, headless Chrome waits for ever for a
+  yes to a screen capture, a fresh Chrome guesses a slow line, links need an administrator, and Direct3D's compiler outlasts a wait of 2 s.
+- **Back from a driving page** a component's picture was framed for a square until the browser told it its size, for a moment, or longer in a busy
+  browser; it now looks for itself (`component-view.ts`).
+- **The models stay those of the live release** when their sources have not changed (`tools/live-models.ts`): the PC's mathematics gave 22 of 37 another digest.
+  [Deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22) says how.
+- **On the list:** a first visitor on a cable may be guessed below 2 Mbit/s by a fresh Chrome, and then nothing is fetched ahead for them; a connected
+  flight stick brings the note on game controllers into every room; and the server's test of a body too
+  large can see the closed connection before the 413 when the computer is busy (once in a short check beside another check, never alone).
 - **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
 
 ## 2026-12-22 · A plain tipper truck that works
@@ -4419,6 +4436,13 @@ vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units 
 - **Shadows.** The sun's shadows were drawn anew only when the eye or the scenery changed; a vehicle that drives past an eye that stands still now says so (`World.moved`).
 - **Ten vehicles** on one road near Lom, 1280 x 720, the owner's PC, other checks running beside it: 5.4 to 6.0 ms a picture in the middle, 8 to 11 ms at the 95th of a hundred, 1,540 draws; the same view without them 1.0 to 1.2 ms and 378 draws, its shadows standing still. Only the ambulance had a lighter version.
 - **Not there yet:** Leitbild sends only the ridden unit. Vehicles do not make room for each other: several units at one station stand in one another.
+
+**01:20** — The ride along with one of Leitbild's units can be steered (the owner, 23 December): the camera from behind goes round it by mouse,
+by two round sticks and a slider; a tall mark stands on where it is going; and a person can take control, on the road and in the air, while
+Leitbild's map follows. [The framed landscape page](50-implementation/framed-page.md).
+**2026-12-23** — [A patrol car](71-patrol-car/overview.md), the Grovberg VIK-260: its page has a practice road with a stop line and bends, dry
+or wet, and its blue lights flash. The component page lights whatever lamps a run says are on. On the Norway page a visitor chooses what
+to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what has them.
 ## 2026-12-22 · The tipper truck gets its finished look
 
 - **The ROY-320 looks like the loader's sister:** yellow cab with glass, lamps, mirrors and a place to work in, dark steel body, the make's badge. 50,812 triangles in 44 draws, 1.11 MB.

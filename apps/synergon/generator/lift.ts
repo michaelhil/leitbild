@@ -33,7 +33,7 @@ export interface LiftInput { asset: string; outDir: string; paramsDir: string; s
 
 /** Writes the lifted view. */
 export function lift(x: LiftInput): void {
-  const at = (p: string) => relative(ROOT, p), rootDir = join(x.outDir, "lifted"), dir = join(rootDir, x.asset);
+  const at = (p: string) => relative(ROOT, p).replaceAll("\\", "/"), rootDir = join(x.outDir, "lifted"), dir = join(rootDir, x.asset);
   const head = (from: string) => `# Lifted at build from ${from} by generator/lift.ts. Generated; do not edit.`;
   rmSync(rootDir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });

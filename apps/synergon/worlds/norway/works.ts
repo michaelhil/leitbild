@@ -8,6 +8,7 @@ export class Works {
   /** The place's own frame in the scene: x its x, z its -y, heights over its origin. */ private readonly root = new THREE.Group(); private readonly drawn = new Map<string, Drawn>(); private readonly stones = new Map<string, Stone>(); private turn = 0; private anchor?: ReturnType<typeof anchorAt>; private swing = 0;
   /** Where its machines are in this picture. */ now: Readonly<Record<string, Shown>> = {};
   private readonly crushed: Crushed; private readonly stuff: THREE.Material; private readonly falling = new Falling();
+  /** Whoever is here may be somebody else. */ readonly free = true;
   /** What it lays over the country's ground. */ readonly ground: Crushed["floor"];
   constructor(readonly link: Link, file: GroundFile) { this.crushed = new Crushed(file); this.stuff = this.crushed.loose(); this.ground = this.crushed.floor; }
   /** A point of the place on the national grid, and a heading there. */

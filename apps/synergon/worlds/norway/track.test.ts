@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { placesIn, seatIn, Track, type Flat } from "./track.ts";
+import { expect, test } from "bun:test"; import { handIn, placesIn, seatIn, Track, type Flat } from "./track.ts";
 
 const set = (...vehicles: unknown[]) => ({ type: "set", eye: { from: "seat", vehicle: "a" }, vehicles }), plain = { id: "a", at: [11, 59], when: 5 };
 test("every vehicle of a message is taken, with its way if it has one that holds; one that is not in this form is left out", () => {
@@ -9,6 +9,10 @@ test("every vehicle of a message is taken, with its way if it has one that holds
 test("what is no such message says nothing; the seat is one of the vehicles told of", () => {
   for (const no of [null, "set", 7, {}, { type: "set" }, { type: "ready" }]) expect(placesIn(no), JSON.stringify(no)).toBeUndefined();
   const seat = (m: object) => seatIn(m, placesIn(m)!); expect(seat(set(plain))).toBe("a"); expect(seat(set({ ...plain, id: "b" }))).toBeUndefined(); expect(seat({ ...set(plain), eye: { from: "walk" } })).toBeUndefined(); expect(seat({ type: "set", vehicles: [plain] })).toBeUndefined();
+});
+test("where it is going, and whether a hand drives it", () => {
+  expect(placesIn(set({ ...plain, to: [11.2, 59] }))![0]!.to).toEqual([11.2, 59]); expect(placesIn(set({ ...plain, to: [11.2, "x"] }))![0]!.to).toBeUndefined();
+  const hand = (hand: unknown) => handIn({ ...set(plain), eye: { from: "seat", vehicle: "a", hand } }); expect([hand("drives"), hand("waits"), hand("x"), handIn(set(plain)), handIn({})]).toEqual(["drives", "waits", undefined, undefined, undefined]);
 });
 
 /** An L: 100 m east, then 100 m north. */ const ROUTE: Flat[] = [[0, 0], [100, 0], [100, 100]];
@@ -29,6 +33,9 @@ test("sent another way at a junction, it goes to the junction and turns there; t
 });
 test("setting off from where it stood, near its route's first point or on it", () => {
   const t = new Track(); t.add({ at: [-8, 0], when: 0 }); expect(t.at(0).way).toBeUndefined(); t.add({ ...onL(10), when: 90_000 }); expect(t.newest!.d).toBeCloseTo(18, 6); const u = new Track(); u.add({ at: [0, 0], when: 0 }); u.add({ ...onL(120), when: 6000 }); expect(u.turned).toBe(2);   // 120 m in a second is no drive
+});
+test("driven by hand, on no way, it goes straight from place to place, as far as its speed takes it", () => {
+  const go = (speed: number) => { const t = new Track(); for (let k = 0; k < 4; k++) t.add({ at: [k * 30, 0], when: k * 1000, speed }); return t.turned; }, near = go(30); expect(near).toBe(go(30)); const t = new Track(); for (let k = 0; k < 4; k++) t.add({ at: [k * 30, 0], when: k * 1000, speed: 30 }); expect(t.at(t.gently(2000)).at[0]).toBeCloseTo(60, 6);
 });
 test("put far off, it is there at once and its way begins anew; an older place changes nothing", () => {
   const t = new Track(); t.add({ ...onL(0), when: 0 }); t.add({ at: [5000, 0], when: 1000 }); expect(t.at(t.gently(1000)).at).toEqual([5000, 0]); expect(t.turned).toBeGreaterThan(0); const n = t.newest; t.add({ ...onL(3), when: 900 }); expect(t.newest).toEqual(n);

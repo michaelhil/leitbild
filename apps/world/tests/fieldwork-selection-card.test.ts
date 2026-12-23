@@ -14,11 +14,13 @@ plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ },
 test('the card of a unit or a site links to the shared component its library type names, and only then', async () => {
   const { default: SelectionCard } = await import('../src/plugins/fieldwork/ui/SelectionCard.svelte')
   const scene = await openScene({ scene: builtinScene('halden-emergency') })
-  const screen = await openCardScreen(scene)
-  const { units, sites } = screen.situation()
+  const { units, sites } = (await openCardScreen(scene)).situation()
   const linked: string[] = []
   for (const [kind, rows] of [['unit', units], ['site', sites]] as const) for (const row of rows) {
+    // A screen of its own: with a unit chosen, a site is where to send it, not what the card shows.
+    const screen = await openCardScreen(scene)
     await screen.row({ kind, id: row.id })
+    expect(screen.card()?.id).toBe(row.id)
     const { body } = render(SelectionCard, { props: { card: screen.card(), icon: () => undefined, feedback: null } as never })
     expect(body).toContain(row.label)
     const links = [...body.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([, href, words]) => [href, words])

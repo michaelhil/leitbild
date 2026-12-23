@@ -97,6 +97,7 @@
           ],
           "on-scene-time": 300,
           "return-after-idle": 60,
+          "described-by": "police-patrol-car",
           "properties": []
         },
         {
@@ -115,6 +116,7 @@
           ],
           "on-scene-time": 480,
           "return-after-idle": 60,
+          "described-by": "emergency-fire-engine",
           "properties": [
             {
               "id": "waterL",

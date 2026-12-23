@@ -11,7 +11,7 @@ const clock = () => performance.timeOrigin + performance.now();
 interface One { at: Moving; /** Its model fetched and put into the world; whether there is one. */ joined?: Promise<boolean> }
 
 export class Others {
-  /** The one that is sat in: always drawn, and kept when it is no longer told of. */ seat?: string;
+  /** The one that is sat in: always drawn, and kept when it is no longer told of. */ seat?: string; /** Whether the one in the seat drives it: then nobody moves it here. */ byHand = false;
   private readonly all = new Map<string, One>(); private readonly late: number[] = []; private roads?: Roads;
   /** All the vehicles there are now; one that is not named any more is gone. */
   hear(places: readonly Place[], now = clock()) {
@@ -22,6 +22,8 @@ export class Others {
   of(id: string) { return this.all.get(id)?.at; }
   /** The moment that is drawn now, by the teller's clock: the quickest of the last messages says how far that differs from ours. */
   time(now = clock()) { return now - Math.min(...this.late) - LATE; }
+  /** Waits until the one that is sat in stands where it was last told to be, for `most` ms. */
+  async stands(most = 6000) { const end = performance.now() + most; while (!this.of(this.seat!)!.arrived(this.time()) && performance.now() < end) await new Promise((go) => setTimeout(go, 100)); }
   /** Where one is now, for the page to go to. */
   spot(id: string): Flat | undefined { return this.of(id)?.spot(this.time()); }
   /** Has a vehicle's model fetched and puts it into the world; says whether the library has one to show. */
@@ -32,6 +34,7 @@ export class Others {
   step(world: World, dt: number) {
     if (!this.late.length) return; const t = this.time(), eye = world.camera.position, c = world.country;
     for (const [id, { at }] of this.all) {
+      if (this.byHand && id === this.seat) { world.moved = true; continue; }
       const [x, z] = c.into(...at.spot(t)), far = Math.hypot(x - eye.x, z - eye.z), shown = id === this.seat || far < settings.reach && c.height(x, z) !== undefined;
       if (at.car) at.car.root.visible = shown; if (!shown) { at.anew(); continue; } if (!at.car?.root.parent) { void this.join(world, id); continue; }
       if (at.step(world, dt, t) && far < SHADOW) world.moved = true;

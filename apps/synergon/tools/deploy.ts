@@ -76,6 +76,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
 import { privateCopies } from "./dist.ts";
 import { mainCheckout, sourceTree, uncommitted } from "./source.ts";
+import { modelsLine } from "./live-models.ts";
 import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
 import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
@@ -555,7 +556,7 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
   if (!RELEASE_NAME.test(name)) stop(`cannot form a release name from dist/version.json (got '${name}')`);
   const release = `${releasesDir(cfg)}/${name}`;
   heading(`upload to ${cfg.host}:${release}${dryRun ? " (dry run: printed, not run)" : ""}`);
-  say(`  version ${version.short}; model ${glb.bytes.toLocaleString("en")} bytes, sha256 ${glb.sha256.slice(0, 16)}…`);
+  say(`  version ${version.short}; model ${glb.bytes.toLocaleString("en")} bytes, sha256 ${glb.sha256.slice(0, 16)}…`); say("  " + modelsLine(version));
 
   // (b2) a release with a server needs the host's API route (and with it the 404 rule for server/) before anything is switched
   if (version.server) {

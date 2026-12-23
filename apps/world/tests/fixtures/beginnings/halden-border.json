@@ -261,6 +261,7 @@
           "lexicon": {
             "on-task": "On scene"
           },
+          "described-by": "police-patrol-car",
           "properties": []
         },
         {
@@ -282,6 +283,7 @@
           "lexicon": {
             "on-task": "Firefighting"
           },
+          "described-by": "emergency-fire-engine",
           "properties": []
         },
         {

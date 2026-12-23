@@ -23,6 +23,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `50-implementation/` | Stack, timeline and performance data, measurement results, modeling rounds, viewer, deployment | What was actually built, and how long did it take? |
 | `60-lessons/` | Numbered lessons, failures and fixes, reusable patterns, ideas | What did we learn? |
 | `70-results/` | The asset's model card, gallery, critique, goal assessment | What is the result and how good is it? |
+| `71-patrol-car/` | A patrol car with blue lights, on a practice road and in Norway: what it does, what is estimated, and why it is marked as it is | Does it drive like a car, and what do blue lights change? |
 | `72-fire-engine/` | A Norwegian fire engine that is driven and works at a scene: what it does, in which order, what was checked and what is estimated | Does it behave like a fire engine, and how far can it be believed? |
 | `73-tipper-truck/` | A truck that is driven and tips its load: what it does, how it is drawn, what was checked and what is estimated | Does it behave like a truck, and how far can it be believed? |
 | `74-ambulance/` | The shared emergency ambulance made ready to be driven and ridden in: wheels and steering, eye points at the front seats, lamps in groups, a light version for traffic | What can it do, what do the seats see, and what is still open? |
