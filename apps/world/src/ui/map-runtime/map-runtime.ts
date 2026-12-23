@@ -1,14 +1,6 @@
-import {
-  getWorkerUrl,
-  Map as MapLibre,
-  NavigationControl,
-  setWorkerCount,
-  setWorkerUrl,
-  type IControl,
-  type Map as MapLibreMap,
-  type MapOptions,
-} from 'maplibre-gl'
+import type { IControl, Map as MapLibreMap } from 'maplibre-gl'
 import { MapboxOverlay } from '@deck.gl/mapbox'
+import { createBaseMap } from '@shared/map'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import type { GeoJsonPoint } from '../../core/model/index.ts'
 import { geoPointFromLonLat } from '../../core/model/index.ts'
@@ -19,7 +11,6 @@ import {
   isBaseMapReadinessFailure,
   waitForBaseMapReadiness,
 } from './base-map-readiness.ts'
-import { installContainerResize } from './container-resize.ts'
 import { createDeckFrameDemand, deckQuietMs, type DeckFrameDemand, type DeckFrameLoop } from './deck-frame-demand.ts'
 import { createMapDiagnostics } from './map-diagnostics.ts'
 import { createMapErrorRouter } from './map-error-router.ts'
@@ -52,16 +43,6 @@ export interface CreateMapRuntimeConfig {
   readonly onMoveEnd: () => void
   readonly onError: (error: MapRuntimeError) => void
   readonly onDiagnostics: (snapshot: MapRuntimeDiagnosticsSnapshot) => void
-}
-
-const configureMapLibreWorker = (): string => {
-  // One worker per page in every browser; MapLibre gives Safari up to three otherwise. Set before the first map takes
-  // the page's worker pool.
-  setWorkerCount(1)
-  if (getWorkerUrl() !== maplibreWorkerUrl) {
-    setWorkerUrl(maplibreWorkerUrl)
-  }
-  return maplibreWorkerUrl
 }
 
 const containerDetails = (element: HTMLElement): ReadonlyArray<MapRuntimeDiagnosticDetail> => {
@@ -116,11 +97,10 @@ const diagnosticErrorFor = (
 export const createMapRuntime = async (
   config: CreateMapRuntimeConfig,
 ): Promise<MapRuntimeHandle> => {
-  const workerUrl = configureMapLibreWorker()
   const diagnostics = createMapDiagnostics()
   diagnostics.start('base', 'Creating vector map', [
     ...containerDetails(config.element),
-    { label: 'Worker', value: workerUrl },
+    { label: 'Worker', value: maplibreWorkerUrl },
   ])
 
   const cleanups: Cleanup[] = []
@@ -156,28 +136,19 @@ export const createMapRuntime = async (
     config.onError(error)
   }
 
-  const mapOptions: MapOptions = {
-    container: config.element,
-    style: config.styleUrl,
-    center: [config.center.coordinates[0], config.center.coordinates[1]],
-    zoom: config.zoom,
-    interactive: true,
-    dragPan: true,
-    scrollZoom: true,
-    boxZoom: true,
-    doubleClickZoom: true,
-    touchZoomRotate: true,
-    keyboard: true,
-    cooperativeGestures: false,
-    // The container's observed geometry is resized by one observer, ours (container-resize.ts).
-    trackResize: false,
-  }
-  const current = mapPerformanceDiagnostics.measure(
+  const base = mapPerformanceDiagnostics.measure(
     'base',
-    'MapLibre constructor',
-    () => new MapLibre(mapOptions),
-    { styleUrl: config.styleUrl, workerUrl },
+    'base map constructor',
+    () => createBaseMap({
+      element: config.element,
+      styleUrl: config.styleUrl,
+      workerUrl: maplibreWorkerUrl,
+      center: [config.center.coordinates[0], config.center.coordinates[1]],
+      zoom: config.zoom,
+    }),
+    { styleUrl: config.styleUrl, workerUrl: maplibreWorkerUrl },
   )
+  const current = base.map
   assertCameraInteractionContract(current, config.cameraInteraction)
 
   let overlay: MapboxOverlay | null = null
@@ -234,12 +205,6 @@ export const createMapRuntime = async (
     diagnostics.ready('operational-dynamic', 'Deck overlay installed')
     emitDiagnostics()
   }
-  mapPerformanceDiagnostics.measure(
-    'base',
-    'add navigation control',
-    () => current.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right'),
-  )
-  cleanups.push(installContainerResize(config.element, current))
   let resourcesDestroyed = false
   const destroyResources = (): void => {
     if (resourcesDestroyed) return
@@ -249,7 +214,7 @@ export const createMapRuntime = async (
     deckFrames = null
     pickingDemand.dispose()
     overlay?.setProps({ layers: [] })
-    current.remove()
+    base.destroy()
     for (let index = cleanups.length - 1; index >= 0; index -= 1) {
       cleanups[index]?.()
     }

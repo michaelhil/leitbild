@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { installContainerResize, type ContainerSizeObserver } from '../src/ui/map-runtime/container-resize.ts'
+import { installContainerResize, type ContainerSizeObserver } from '../src/container-resize.ts'
 
 const harness = (initial: { readonly width: number; readonly height: number }) => {
   const calls: string[] = []
