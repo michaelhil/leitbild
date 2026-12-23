@@ -11,7 +11,7 @@ function page() { const said: ToPage[] = [], heights = new Map<string, Int32Arra
 
 test("one digs, the other sees the same heap, and nothing is lost", () => {
   const place = begin(), s = new Session(place), a = page(), b = page(), all = () => place.lies().filter((l) => !l.on).reduce((n, { field: f }) => n + f.heights.reduce((m, h, i) => m + h - (f.floor?.[i] ?? 0), 0), 0), before = all();
-  s.join(a); s.hear(a, { sit: "loader", key: "a", name: "Anna" }); expect(a.said).toEqual([{ seat: "loader" }]); for (let i = 1; i <= 60 * 14; i++) { s.hear(a, { n: i, levers: { go: 1 } }); s.go(1 / 60); if (i === 541) s.join(b); }
+  s.join(a); s.hear(a, { sit: "loader", key: "a", name: "Anna" }); expect(a.said).toEqual([{ seat: "loader" }]); for (let i = 1; i <= 60 * 14; i++) { s.hear(a, { n: i, levers: { go: 1 } }); s.go(1 / 60); if (i === 541) s.join(b); if (i % 7 === 0) { const c = page(); s.join(c); s.leave(c); } }   // others come and go between two frames
   const load = (a.said.findLast((m) => "readings" in m) as { readings: Record<string, number> }).readings.load!; expect(load).toBeGreaterThan(1); expect(all()).toBeLessThan(before);
   for (const [id, h] of a.heights) { expect(h).toEqual(b.heights.get(id)!); expect(h).toEqual(place.lies().find((l) => l.id === id)!.field.heights); } expect(a.last).toEqual(b.last); expect(b.said).toEqual([]);   // and nobody else is told the load
   expect(JSON.stringify(b.last)).not.toContain('"load"');

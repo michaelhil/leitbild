@@ -54,9 +54,13 @@ export class Vehicle {
     this.burns += dt; this.spun = (this.spun + spin * dt) % (2 * Math.PI); for (const j of this.rotors) values[j.id] = this.spun;
     if (this.steer && this.steered.length) values[this.steer.id] = this.steerFor(wheel);
     if (this.load) { const says = this.load.moves(dt, ms, wheel); for (const j of this.joints) { const v = j.signal ? says[j.signal] : undefined; if (v !== undefined) values[j.id] = Math.max(j.lower, Math.min(j.upper, v)); } }
-    const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } }
+    this.pose(values);
     for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off;
   }
+  /** Its joints where these values say, and those that follow them. */
+  pose(values: Readonly<Record<string, JointValue>>) { const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } } }
+  /** A part of its models by its name, on each of them. */
+  part(id: string): readonly THREE.Object3D[] { return this.nodes.get(id) ?? []; }
   /** Out of the scene, with what it tipped. Its shapes stay, for the next of its kind. */
   gone() { this.load?.clear(); this.root.removeFromParent(); }
   /** The steering's value that turns the steered wheels, on the mean, by `angle`: their table read backwards. */
