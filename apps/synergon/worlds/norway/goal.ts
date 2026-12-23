@@ -1,4 +1,4 @@
-// Where the vehicle in the picture is going: a tall mark that stands on the place, with how far it still is. It is as large at any distance, and is seen
+// Where the vehicle in the picture is going: a tall mark that stands on the place, with how far it still is, or another word. It is as large at any distance, and is seen
 // through hills and haze; where the place lies beyond the land that is drawn, it stands at the end of that, in the right direction.
 import * as THREE from "three"; import type { Flat } from "./track.ts"; import type { World } from "./world.ts";
 
@@ -11,13 +11,13 @@ export class Goal {
   private readonly sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.map, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false }));
   constructor() { this.map.colorSpace = THREE.SRGBColorSpace; this.sprite.center.set(.5, 0); this.sprite.renderOrder = 100; }
   /** One picture: the vehicle at `from` goes to `to`, if anywhere (national metres). */
-  step(world: World, from: Flat | undefined, to: Flat | undefined) {
+  step(world: World, from: Flat | undefined, to: Flat | undefined, says?: string) {
     const s = this.sprite; s.visible = !!from && !!to; if (!from || !to) return; if (s.parent !== world.scene) world.scene.add(s);
     const c = world.country, eye = world.camera.position, [x, z] = c.into(...to), far = Math.hypot(x - eye.x, z - eye.z), k = Math.min(1, FAR / (far || 1)), px = eye.x + (x - eye.x) * k, pz = eye.z + (z - eye.z) * k;
     this.foot = c.height(px, pz) ?? this.foot ?? eye.y - 2; s.position.set(px, this.foot, pz); const part = Math.max(TALL, LEAST / innerHeight), tall = 2 * Math.tan(world.camera.fov * Math.PI / 360) * part; s.scale.set(tall * W / H, tall, 1);
     // where the foot is high in the picture the whole mark comes lower, so that its sign is never cut off
     s.center.y = Math.max(0, Math.min(1, ((this.on.copy(s.position).project(world.camera).y + 1) / 2 + part - 1 + Math.max(.02, 16 / innerHeight)) / part));
-    const text = written(Math.hypot(to[0] - from[0], to[1] - from[1])); if (text !== this.text) this.draw(this.text = text);
+    const text = says ?? written(Math.hypot(to[0] - from[0], to[1] - from[1])); if (text !== this.text) this.draw(this.text = text);
   }
   private draw(text: string) {
     const g = this.canvas.getContext("2d")!, beam = g.createLinearGradient(0, 110, 0, H); g.clearRect(0, 0, W, H); beam.addColorStop(0, "#ffb020"); beam.addColorStop(1, "#ffb02040");

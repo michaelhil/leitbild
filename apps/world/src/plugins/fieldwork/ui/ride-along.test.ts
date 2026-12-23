@@ -67,12 +67,13 @@ describe('What the ride tells the framed page', () => {
 
 describe('The ride with a car of the background traffic', () => {
   const marks = [['car1', 11.39, 59.125, 90, 10], ['car2', 11.391, 59.125, 270, 10], ['far', 11.41, 59.125, 0, 10]] as const
-  const moved = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: marks.map(mark => [...mark] as [string, number, number, number, number]), labels: {} }
+  const moved = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: marks.map(mark => [...mark] as [string, number, number, number, number]), people: [['person1', 11.3901, 59.125, 0, 1.3], ['person2', 11.4, 59.125, 0, 1.3]] as [string, number, number, number, number][], labels: {} }
   test('the page is told of the cars near it, the nearest first, and which one to be behind', () => {
     expect(carRideMessage('car1', moved, [], () => undefined)).toEqual({
-      type: 'set', eye: { from: 'behind', car: 'car1' }, vehicles: [], cars: { when: Date.parse(moved.at), marks: [moved.marks[0]!, moved.marks[1]!] },
+      type: 'set', eye: { from: 'behind', car: 'car1' }, vehicles: [], cars: { when: Date.parse(moved.at), marks: [moved.marks[0]!, moved.marks[1]!], people: [moved.people[0]!] },
     })
   })
+  test('one walks along with a person as one rides along with a car', () => { expect(carRideMessage('person1', moved, [], () => undefined)!.eye).toEqual({ from: 'behind', car: 'person1' }) })
   test('nothing is told once it is gone', () => { expect(carRideMessage('car9', moved, [], () => undefined)).toBeNull() })
 })
 

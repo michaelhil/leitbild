@@ -5,6 +5,8 @@
 // whoever reads says where the files are (`Read`).
 import type { FootLine } from "./people.ts";
 import { WIDE, type Parcel, type Stretch } from "./roads.ts";
+import { walled } from "./walls.ts";
+export { walled } from "./walls.ts";
 
 /** The zone of the national grid the map lies in; m, a square's side; the form of the bytes this code reads. */
 export const ZONE = 33, SQUARE = 1000, FORM = 5;
@@ -40,10 +42,12 @@ export function roadsFrom(o: In): RoadFact[] {
   return roads;
 }
 /** A square's roads alone, out of its bytes: what comes before them (the kinds of its settlements, its municipalities, its houses) is passed over. */
-export function roadsOnly(b: Uint8Array): RoadFact[] {
-  const o = new In(b), v = o.u(); if (v !== FORM) throw new Error(`a square of form ${v}, this code reads ${FORM}`);
+export const roadsOnly = (b: Uint8Array): RoadFact[] => roadsAnd(b);
+/** The same, and the outline of every house into `rings`, in the roads' centimetres. */
+function roadsAnd(b: Uint8Array, rings?: Int32Array[]): RoadFact[] {
+  let at: [number, number] = [0, 0]; const o = new In(b), v = o.u(); if (v !== FORM) throw new Error(`a square of form ${v}, this code reads ${FORM}`);
   o.u(); o.u(); o.n += 144; for (let k = 0; k < 9; k++) o.u();
-  for (let n = o.u(); n; n--) { if (o.u() & 1) { o.u(); const age = o.byte(); o.u(); o.u(); o.byte(); if (age & 8) o.n += 2; } for (let p = o.u() * 2; p; p--) o.u(); }
+  for (let n = o.u(); n; n--) { if (o.u() & 1) { o.u(); const age = o.byte(); o.u(); o.u(); o.byte(); if (age & 8) o.n += 2; } if (rings) { const ring = o.line(at); at = [ring[0]!, ring[1]!]; rings.push(ring); } else for (let p = o.u() * 2; p; p--) o.u(); }
   return roadsFrom(o);
 }
 
@@ -98,5 +102,10 @@ export class Files {
   /** A square's bytes in a file of its region, unsqueezed; undefined where it has none (open sea, another country). */
   async bytes(i: number, j: number, kind: "facts" | "forest") { const { name, at } = regionOf(i, j), file = `${name}.${kind}`, h = await this.head(file); if (!h || h[at] === h[at + 1]) return undefined; const b = await this.read(file, h[at]!, h[at + 1]!); if (!b) throw new Error(`${file}: gone`); return unsqueezed(b); }
   /** A square's roads as the engine takes them. */
-  async parcel(i: number, j: number): Promise<Parcel> { const b = await this.bytes(i, j, "facts"); return parcelOf(i, j, b ? roadsOnly(b).map((r) => placed(r, i, j)) : []); }
+  async parcel(i: number, j: number): Promise<Parcel> { return (await this.square(i, j)).parcel; }
+  /** A square's roads as the engine takes them, and what people walk along there, round the houses. */
+  async square(i: number, j: number): Promise<{ parcel: Parcel; foot: FootLine[] }> {
+    const b = await this.bytes(i, j, "facts"), rings: Int32Array[] = [], facts = b ? roadsAnd(b, rings) : [], by = walled(facts, rings), ways = facts.map((r) => { const w = by.get(`${r.id}:${r.from}`); return { ...placed(r, i, j), ...(w ? { walled: w } : {}) }; });
+    return { parcel: parcelOf(i, j, ways), foot: footOf(ways) };
+  }
 }

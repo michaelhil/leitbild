@@ -26,7 +26,7 @@ describe('marks that move', () => {
     expect(glide.at(2_000)).toEqual([['car2', [11.02, 59.12], 1]])
   })
   test('a message is refused that carries anything else', () => {
-    const told = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: [mark('car1', 11)], labels: {} }
+    const told = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: [mark('car1', 11)], people: [mark('person1', 11)], labels: {} }
     expect(marksMovedSchema.parse(told)).toEqual(told)
     expect(marksMovedSchema.safeParse({ ...told, marks: [['car1', 11, 59.12, 400, 10]] }).success).toBe(false)
   })

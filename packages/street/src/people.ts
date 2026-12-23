@@ -12,11 +12,13 @@ import { TICK } from "./traffic.ts";
 export interface FootLine { id: readonly [number, number]; a: string; b: string; line: readonly XY[]; kind: "path" | "street" | "road"; wide: number; drawn: number; /** Where people would come through a wall: 1 going on along it, 2 going back, 3 both ways; and of a footway, whether a wall is within 2 m of it: 4 on its right, 8 on its left. */ walled?: number; /** A road on a bridge or in a tunnel: a footway drawn across it passes under or over it. */ off?: true }
 /** A person after a step. `gone`: m walked since they came (their feet go by it); `looks`: a number their looks are made from. */
 export interface Walking { id: string; at: At; speed: number; gone: number; looks: number }
-/** A car as people see it. */
-export interface Coming { at: At; speed: number; /** m, half its length. */ half?: number }
+/** A car as people see it. `way`: the way ahead of one that stops for nobody, as far as it is known: it is let past. */
+export interface Coming { at: At; speed: number; /** m, half its length. */ half?: number; way?: readonly XY[] }
+/** Where people are wanted. */
+export interface Ground { east: number; north: number; radius: number }
 export interface People {
   /** The lines of a square of the map ("i/j", its south-west corner in km), with every line at the nodes that lie in it; `last` false: more of them follow. */ fill(square: string, lines: readonly FootLine[], last?: boolean): void;
-  /** Where people are wanted: about this place, as far as `radius`. */ wake(at: { east: number; north: number; radius: number }): void;
+  /** Where people are wanted: about this place or these, as far as `radius`; about a new one they are at once. */ wake(at: Ground | readonly Ground[]): void;
   /** A step of TICK s. `cars`: every car; `others`: whoever else stands or walks about, whom people walk round. */ step(cars: readonly Coming[], others?: readonly Box[]): Walking[];
   /** Everybody, for the cars (`Body.foot`): who is on a road, with the rest of their way over it, and who is beside one. */ boxes(): Box[];
   readonly many: number;
@@ -33,7 +35,7 @@ const RIGHT = 0.35, EDGE = 0.4, KERB = 0.5;
 /** m/s: the slowest walk and how much faster the quickest is. */ const PACE = 1.15, MORE = 0.35;
 /** A car that comes must be able to stop this gently, m/s², and this far short of them, m, before anybody steps onto the road. */
 const GENTLY = 2.5, SHORT = 3;
-/** s: with cars waiting, people have a crossing for so long at a time, and then leave it to the cars for so long. */ const TURNS = 8, CARS_TURN = 7;
+/** s: with cars waiting, people have a crossing for so long at a time, and then leave it to the cars for so long. */ const TURNS = 8, CARS_TURN = 7; /** s: nobody steps before one that stops for nobody and is there sooner. */ const PASSES = 9;
 /** m: a footway this near runs beside a street. */ const BESIDE = 14;
 /** m: how far ahead somebody's way is known. */ const AHEAD = 15;
 /** So many lines are looked at in a step, when a square has come: no step is a long one. */ const LOOKS = 20;
@@ -58,8 +60,8 @@ function between(line: readonly XY[], t0: number, t1: number): XY[] {
   return out.length ? out : [on(line[0]!, line.at(-1)!, 0.5)];
 }
 
-/** `most`: never more people than this; `perKm`: so many on each kilometre of footway near by. */
-export function people(setup: { seed: string; most: number; perKm: number }): People {
+/** `most`: never more people than this; `perKm`: so many on each kilometre of footway near by; `looks`: so many new lines are looked at in a step. */
+export function people(setup: { seed: string; most: number; perKm: number; looks?: number }): People {
   const seed = seedOf(setup.seed), nodes = new Map<string, Node>(), squares = new Map<string, Link[]>(), known = new Map<string, Link>(), all: One[] = [];
   /** The pieces of roads on the ground, by the cells of BESIDE m they pass. */ const lanes = new Map<string, [Link, XY, XY][]>();
   /** The points of footways, about every 5 m, by cells of BESIDE m, with the way they run. */ const paths = new Map<string, [number, number, number][]>();
@@ -68,7 +70,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
   /** Crossings by their node: how long people have been on it without a break, s; until which step it is the cars' turn. */
   const crossings = new Map<string, { on: number; last: number; shut: number }>();
   /** Lines near by that nobody has looked at yet. */ let unseen: Link[] = [];
-  let steps = 0, births = 0, ring: { east: number; north: number; radius: number } | undefined;
+  let steps = 0, births = 0, rings: (Ground & { /** Nobody has come in about it yet. */ fresh: boolean })[] = [];
 
   /** Every cell a piece may pass. */
   const cellsOf = (a: XY, b: XY) => { const out: string[] = [], c = (v: number) => Math.floor(v / BESIDE); for (let x = c(Math.min(a[0], b[0])); x <= c(Math.max(a[0], b[0])); x++) for (let y = c(Math.min(a[1], b[1])); y <= c(Math.max(a[1], b[1])); y++) out.push(`${x},${y}`); return out; };
@@ -157,12 +159,15 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
   };
   /** Once a second: whoever has got too far off is gone, and new ones come in out of sight (the first ones anywhere). */
   const tend = () => {
-    const { east, north, radius } = ring!, off = (x: number, y: number) => Math.hypot(x - east, y - north);
-    for (let i = all.length - 1; i >= 0; i--) if (off(all[i]!.x, all[i]!.y) > radius + LEAVES) all.splice(i, 1);
-    const near: Link[] = [], about = new Set([-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => square(east + i * radius, north + j * radius)))); for (const k of about) for (const l of squares.get(k) ?? []) if (l.kind !== "road" && off(l.mid[0], l.mid[1]) <= radius) near.push(l);
+    const off = (g: Ground, x: number, y: number) => Math.hypot(x - g.east, y - g.north), within = (x: number, y: number, more = 0) => rings.some((g) => off(g, x, y) <= g.radius + more), metres = (l: Link[]) => l.reduce((m, q) => m + q.len * q.drawn, 0);
+    for (let i = all.length - 1; i >= 0; i--) if (!within(all[i]!.x, all[i]!.y, LEAVES)) all.splice(i, 1);
+    const near: Link[] = [], about = new Set<string>(); for (const { east, north, radius } of rings) for (let i = Math.floor((east - radius) / 1000); i <= (east + radius) / 1000; i++) for (let j = Math.floor((north - radius) / 1000); j <= (north + radius) / 1000; j++) about.add(`${i}/${j}`);
+    for (const k of about) for (const l of squares.get(k) ?? []) if (l.kind !== "road" && within(l.mid[0], l.mid[1])) near.push(l);
     unseen = near.filter((l) => !l.walk || l.open === undefined); if (unseen.length) return; for (let i = near.length - 1; i >= 0; i--) if (!open(near[i]!) || shut(near[i]!, 1) && shut(near[i]!, -1)) near.splice(i, 1);
-    const first = !all.length, due = Math.min(setup.most, setup.perKm / 1000 * near.reduce((m, l) => m + l.len * l.drawn, 0)), at = first ? near : near.filter((l) => off(l.mid[0], l.mid[1]) >= SIGHT * radius), w = at.map((l) => l.len * l.drawn); if (!at.length) return;
-    for (let k = 0; all.length + 0.5 < due && k < (first ? 4 * due : 3); k++) { const l = at[pick(w, draw(seed, 2, steps, k, 0))]!; place(l, draw(seed, 2, steps, k, 1) * l.len, draw(seed, 2, steps, k, 2) < 0.5 ? 1 : -1); }
+    // anywhere while nobody is about, and about a new place where nobody has looked yet; else at the rim, out of everybody's sight
+    const first = !all.length, seen = first ? [] : rings.filter((g) => !g.fresh), anew = first || seen.length < rings.length, at = first ? near : near.filter((l) => seen.every((g) => off(g, l.mid[0], l.mid[1]) >= SIGHT * g.radius) && (!anew || rings.some((g) => g.fresh && off(g, l.mid[0], l.mid[1]) <= g.radius)));
+    const w = at.map((l) => l.len * l.drawn), due = Math.min(setup.most, setup.perKm / 1000 * metres(near)); if (!at.length) return; for (const g of rings) g.fresh = false;
+    for (let k = 0; all.length + 0.5 < due && k < (anew ? 4 * due : 3); k++) { const l = at[pick(w, draw(seed, 2, steps, k, 0))]!; place(l, draw(seed, 2, steps, k, 1) * l.len, draw(seed, 2, steps, k, 2) < 0.5 ? 1 : -1); }
   };
 
   /** How far a car has to go until its nose's line crosses this piece of somebody's way, m from its middle; undefined where it does not. */
@@ -170,8 +175,13 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
     const cos = Math.cos(c.at.yaw), sin = Math.sin(c.at.yaw), to = ([x, y]: XY) => [(x - c.at.east) * cos + (y - c.at.north) * sin, (y - c.at.north) * cos - (x - c.at.east) * sin] as const, [da, la] = to(a), [db, lb] = to(b);
     if (Math.min(la, lb) > 1.6 || Math.max(la, lb) < -1.6) return undefined; const f = Math.abs(lb - la) < 0.1 ? 0.5 : Math.max(0, Math.min(1, -la / (lb - la))); return da + (db - da) * f;
   };
-  /** Nobody drives over it before they are across: every car that comes can still stop with ease, and none stands on it. */
+  /** How far one goes along its known way until that crosses this piece, m; undefined where it does not. */
+  const meets = (way: readonly XY[], [a, b]: [XY, XY]) => {
+    let gone = 0; for (let i = 1; i < way.length; i++) { const p = way[i - 1]!, q = way[i]!, side = (u: XY, v: XY, w: XY) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]), d = dist(p, q), s0 = side(a, b, p), s1 = side(a, b, q); if (s0 > 0 !== s1 > 0 && side(p, q, a) > 0 !== side(p, q, b) > 0) return gone + d * s0 / (s0 - s1); gone += d; } return undefined;
+  };
+  /** Nobody drives over it before they are across: every car that comes can still stop with ease, one that stops for nobody is past, and none stands on it. */
   const clear = (g: Gate, cars: readonly Coming[]) => g.segs.every((q) => cars.every((c) => {
+    if (c.way && c.speed >= 0.5) { const d = meets(c.way, q); if (d !== undefined && d < (c.half ?? 2.25) + SHORT + c.speed * PASSES) return false; }
     if (Math.abs(c.at.east - q[0][0]) > 80 || Math.abs(c.at.north - q[0][1]) > 80) return true; const d = reaches(c, q), half = c.half ?? 2.25; if (d === undefined || d < -half - 0.6) return true;
     return c.speed < 0.5 ? d > half + 0.6 : d > half + SHORT + c.speed * c.speed / (2 * GENTLY);
   }));
@@ -194,9 +204,10 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
       for (const l of mine) { const at = square(l.mid[0], l.mid[1]), had = loose.get(at); if (squares.has(at)) squares.get(at)!.push(l); else if (had) had.push(l); else loose.set(at, [l]); }
       if (!last) return; squares.set(name, loose.get(name) ?? []); loose.delete(name); for (const s of squares.values()) for (const l of s) l.open = l.cuts = l.walk = undefined;
     },
-    wake(at) { ring = { ...at }; },
+    // a place that was moved a little is the same one: whoever looks there has seen who is about
+    wake(at) { const was = rings; rings = (Array.isArray(at) ? at as readonly Ground[] : [at as Ground]).map((g) => ({ ...g, fresh: was.find((q) => Math.hypot(q.east - g.east, q.north - g.north) < q.radius)?.fresh ?? true })); },
     step(cars, others = []) {
-      if (unseen.length) for (const l of unseen.splice(0, LOOKS)) { walk(l); open(l); } else if (ring && steps % 10 === 0) tend(); steps++;
+      if (unseen.length) for (const l of unseen.splice(0, setup.looks ?? LOOKS)) { walk(l); open(l); } else if (steps % 10 === 0) { if (rings.length) tend(); else all.length = 0; } steps++;
       const busy = new Map<string, Gate>();
       for (const o of all) {
         ahead(o); const g = o.gates[0], cos = Math.cos(o.yaw), sin = Math.sin(o.yaw), in_ = !!g && o.s > g.at; let want = o.pace, aside = 0, stay = false, most = 1.2;
@@ -206,6 +217,7 @@ export function people(setup: { seed: string; most: number; perKm: number }): Pe
         // whoever is close ahead: behind somebody slower, slower; somebody who stands or comes the other way is passed, on the side that is nearer
         // (`long`, `wide`: how much larger than a person it is; nobody walks into a car, they go round it)
         const mind = (x: number, y: number, yaw: number, v: number, long = 0, wide = 0) => {
+          if (Math.abs(x - o.x) > 2.8 + long + wide || Math.abs(y - o.y) > 2.8 + long + wide) return;
           const c = Math.abs(Math.cos(yaw - o.yaw)), s = Math.abs(Math.sin(yaw - o.yaw)), l = (long * c + wide * s) / 2, r = (long * s + wide * c) / 2;
           const u = (x - o.x) * cos + (y - o.y) * sin, w = (x - o.x) * sin - (y - o.y) * cos; if (u < -l || u > 2.6 + l || Math.abs(w) > 0.66 + r) return;
           const same = v > 0.2 && Math.cos(yaw - o.yaw) > 0.7; if (same && u < 1.3 + l) { want = Math.min(want, v * 0.95); return; } if (same) return;

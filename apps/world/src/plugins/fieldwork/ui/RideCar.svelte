@@ -6,9 +6,9 @@
   import type { RideLayout } from './dispatch-layout.ts'
   import { dispatchWords } from './dispatch-words.ts'
   import { createLargePicture } from './large-picture.svelte.ts'
-  import { carRideMessage, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf, typesIn } from './ride-along.ts'
+  import { carRideMessage, isPerson, markOf, RIDE_ORIGIN, RIDE_PAGE, RIDE_PATIENCE_MS, rideWordOf, typesIn } from './ride-along.ts'
 
-  /** The view behind one car of the background traffic, beside the map. Nobody commands it. Mounted anew for another car. */
+  /** The view behind one car of the background traffic, or behind somebody on foot, beside the map. Nobody commands them. Mounted anew for another. */
   interface Props {
     readonly markId: string
     readonly marks: MarksMoved
@@ -25,8 +25,11 @@
   const picture = createLargePicture(() => section, () => frame?.focus())
   let ready = $state(0)
   let late = $state(false)
-  const label = $derived(props.marks.labels[props.markId] ?? dispatchWords.backgroundCar)
-  const gone = $derived(!props.marks.marks.some(([id]) => id === props.markId))
+  const words = $derived(isPerson(props.markId)
+    ? { name: dispatchWords.passerBy, along: dispatchWords.walkAlong, says: dispatchWords.personTakesNoOrders, gone: dispatchWords.personGone }
+    : { name: dispatchWords.backgroundCar, along: dispatchWords.rideAlong, says: dispatchWords.carTakesNoOrders, gone: dispatchWords.carGone })
+  const label = $derived(props.marks.labels[props.markId] ?? words.name)
+  const gone = $derived(markOf(props.marks, props.markId) === undefined)
 
   runOnMount(() => {
     const hear = (event: MessageEvent): void => {
@@ -54,20 +57,20 @@
 <section
   bind:this={section}
   class="ride"
-  aria-label={`${dispatchWords.rideAlong}: ${label}`}
+  aria-label={`${words.along}: ${label}`}
   style:left={`${props.layout.leftPx}px`}
   style:top={`${props.layout.topPx}px`}
   style:width={`${props.layout.widthPx}px`}
   style:height={`${props.layout.heightPx}px`}
 >
   <header>
-    <h2>{label} · {dispatchWords.rideAlong}</h2>
+    <h2>{label} · {words.along}</h2>
     <button type="button" class="command" onclick={picture.toggle}>{picture.large ? dispatchWords.smallPicture : dispatchWords.largePicture}</button>
     <button type="button" class="close" title={dispatchWords.rideClose} aria-label={dispatchWords.rideClose} onclick={props.close}><X size={17} aria-hidden="true" /></button>
   </header>
-  <p class="says" role="status">{picture.refused ?? (gone ? dispatchWords.carGone : dispatchWords.carTakesNoOrders)}</p>
+  <p class="says" role="status">{picture.refused ?? (gone ? words.gone : words.says)}</p>
   <div class="view">
-    <iframe bind:this={frame} src={RIDE_PAGE} title={`${dispatchWords.rideAlong}: ${label}`} referrerpolicy="no-referrer"></iframe>
+    <iframe bind:this={frame} src={RIDE_PAGE} title={`${words.along}: ${label}`} referrerpolicy="no-referrer"></iframe>
     {#if ready === 0}<p class="opening" role="status">{late ? dispatchWords.rideUnavailable : dispatchWords.rideOpening}</p>{/if}
   </div>
 </section>

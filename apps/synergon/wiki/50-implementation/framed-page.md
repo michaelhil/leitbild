@@ -59,14 +59,16 @@ The background traffic about the vehicle, when the sender has any, comes in the 
 
 ```json
 { "type": "set", "eye": { "from": "behind", "car": "car12" }, "vehicles": [],
-  "cars": { "when": 1787300000000, "marks": [["car12", 11.39, 59.12, 90, 13.9]] } }
+  "cars": { "when": 1787300000000, "marks": [["car12", 11.39, 59.12, 90, 13.9]],
+            "people": [["person4", 11.3901, 59.1201, 0, 1.3]] } }
 ```
 
 | Field | Meaning |
 |---|---|
 | `cars.when` | when they were there, ms, by the same clock as the vehicles' `when` |
 | `cars.marks` | every car near whoever is ridden: id, longitude, latitude, degrees clockwise from north, m/s; one no longer named is gone |
-| `eye.from: "behind"`, `eye.car` | to be behind one of these cars; it has no seat and cannot be driven by hand |
+| `cars.people` | the people on foot near by, in the same form; left out, there are none |
+| `eye.from: "behind"`, `eye.car` | to be behind one of these cars, or of these people; it has no seat and cannot be driven by hand |
 
 A line and what runs on it. A sender with a railway tells its line once, after `ready`, and before the first `set` that needs it:
 

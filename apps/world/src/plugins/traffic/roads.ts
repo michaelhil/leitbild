@@ -1,7 +1,7 @@
-// The roads the traffic drives: the published map of Norway that the landscape page draws (the same edition as the page's, so that a car
+// The roads the traffic drives and the ways people walk: the published map of Norway that the landscape page draws (the same edition as the page's, so that a car
 // is on the road a visitor sees), read square by square over the net.
 import { Files, SQUARE, partsOf, type Read } from '@leitbild/street/map'
-import type { Parcel } from '@leitbild/street'
+import type { FootLine, Parcel } from '@leitbild/street'
 import { COMPONENT_SITE } from '../../core/external-screens.ts'
 
 /** The edition of the map; the page's own is named in Synergon (apps/synergon/worlds/norway/release.ts). An edition is never changed once published. */
@@ -36,10 +36,19 @@ export const squaresOf = (east: number, north: number, radius: number): [number,
   return out
 }
 
-/** The roads of an area in parts of a few junctions each, always in the same order: the engine takes one in a few thousandths of a second. */
-export const roadsOver = async (read: Read, east: number, north: number, radius: number): Promise<ReadonlyArray<Parcel>> => {
-  const files = new Files(read), parcels: Parcel[] = [], squares = squaresOf(east, north, radius)
+export interface StreetMap {
+  /** The roads in parts of a few junctions each, always in the same order: the engine takes one in a few thousandths of a second. */
+  readonly parcels: ReadonlyArray<Parcel>
+  /** What people walk along, by square. */
+  readonly foot: ReadonlyArray<{ readonly square: string; readonly lines: ReadonlyArray<FootLine> }>
+}
+/** The roads and footways of an area. */
+export const streetsOver = async (read: Read, east: number, north: number, radius: number): Promise<StreetMap> => {
+  const files = new Files(read), parcels: Parcel[] = [], foot: StreetMap['foot'][number][] = [], squares = squaresOf(east, north, radius)
   // Four at a time: a scene of the largest area asks for some forty squares.
-  for (let k = 0; k < squares.length; k += 4) parcels.push(...await Promise.all(squares.slice(k, k + 4).map(([i, j]) => files.parcel(i, j))))
-  return parcels.flatMap(parcel => partsOf(parcel))
+  for (let k = 0; k < squares.length; k += 4) {
+    const some = squares.slice(k, k + 4), read4 = await Promise.all(some.map(([i, j]) => files.square(i, j)))
+    read4.forEach(({ parcel, foot: lines }, n) => { parcels.push(parcel); foot.push({ square: some[n]!.join('/'), lines }) })
+  }
+  return { parcels: parcels.flatMap(parcel => partsOf(parcel)), foot }
 }

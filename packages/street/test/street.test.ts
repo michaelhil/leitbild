@@ -115,6 +115,13 @@ test("a crossroads with cars from every arm: everybody gets through, nobody touc
   expect(T.cars.length).toBe(10); expect(T.stats.touches).toBe(0); expect(worst).toBeLessThan(60); expect(T.stats.gave).toBeGreaterThan(0);
 });
 
+test("where a bridge ends in a junction, whoever turns round there and whoever comes along the road on the ground wait for each other (Halden)", () => {
+  // a one-way road reaches the end of a two-way bridge, whose cars can only turn round there
+  const R = roadsOf([{ line: [[0, 0], [60, 0]], kind: "residential", bridge: true }, { line: [[-150, 40], [0, 0]], kind: "residential", oneway: 1 }, { line: [[60, 0], [60, 150], [-150, 150], [-150, 40]], kind: "residential" }]), L = lanesOf(R), Z = zonesOf(R, L);
+  const end = R.nodes.find((n) => !n.at[0] && !n.at[1])!.id, round = L.pieces.find((p) => p.kind === "turn" && p.node === end && R.edges[p.edge]!.rev === p.to)!, comes = new Set(L.pieces.filter((p) => p.node === end && R.edges[p.edge]!.oneway).map((p) => p.id));
+  expect(R.edges[round.edge]!.level).toBe(1); expect(Z.zones.some((z) => { const s = z.side.map((q) => q.piece); return s.includes(round.id) && s.some((p) => comes.has(p)); })).toBe(true);
+});
+
 test("a car standing at the line of its next places holds none it has passed (Aurland, 60 cars, 10 minutes)", async () => {
   const R = await place("aurland"), T = traffic({ roads: R, seed: "23", cars: 60 }); let bad = 0, standing = 0;
   for (let i = 0; i < 6000; i++) {

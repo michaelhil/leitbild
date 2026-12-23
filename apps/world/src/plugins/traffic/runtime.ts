@@ -1,14 +1,14 @@
 // The traffic of a scene: the street engine (@leitbild/street) stepped ten times a second of scene time, and told once a second to every
 // page that watches as marks that move (core/plugins/moving-marks.ts). It makes no objects, and a fault of its own never stops a scene:
 // it connects at once, reads its roads meanwhile, and without them there is no traffic, which its status says.
-import { fromUtm, network, street, toUtm, type Input, type Parcel, type Stepper } from '@leitbild/street'
+import { fromUtm, network, people, street, toUtm, type At, type Box, type Input, type People, type Row, type Stepper, type Walking } from '@leitbild/street'
 import { ZONE } from '@leitbild/street/map'
 import { nowIso, type OperationalObject } from '../../core/model/index.ts'
 import { MARKS_MOVED, marksWatchSchema, WATCH_MS, type MarksMoved, type MovingMark } from '../../core/plugins/moving-marks.ts'
 import type { PluginRuntimeAdapter, PluginRuntimeEventHandler } from '../../simulation/protocol.ts'
 import { TRAFFIC_CARS, TRAFFIC_WATCH, trafficCapabilities } from './capabilities.ts'
 import { LEVELS, trafficConditionsSchema, trafficPluginId, trafficRuntimeId, trafficStateSchema, tripMarkId, type TrafficState } from './model.ts'
-import { ROAD_MAP, readOver, roadsOver } from './roads.ts'
+import { ROAD_MAP, readOver, streetsOver, type StreetMap } from './roads.ts'
 import { createUnits } from './units.ts'
 
 const STEP_MS = Math.round(street.step * 1_000)
@@ -25,10 +25,14 @@ const PASSES = 25
 /** m round whoever looks from near by within which no car comes or goes: as far as the ride along shows them. The page is believed for this long, ms. */
 const LOOKS = 450, LOOK_LASTS_MS = 3 * WATCH_MS, LOOKERS = 50
 
+/** People: m about a ride within which they walk, as far as it shows them; so many on a kilometre of footway, as in Synergon; never more than so
+ *  many about all who look; so many new lines looked at in a step, and handed over at once. */
+const WALKS = 250, FOLK = { perKm: 5, most: 160, looks: 100 }, LINES = 150
+
 export interface TrafficDeps {
-  readonly roads: (east: number, north: number, radius: number) => Promise<ReadonlyArray<Parcel>>
+  readonly streets: (east: number, north: number, radius: number) => Promise<StreetMap>
 }
-const published: TrafficDeps = { roads: (east, north, radius) => roadsOver(readOver(ROAD_MAP), east, north, radius) }
+const published: TrafficDeps = { streets: (east, north, radius) => streetsOver(readOver(ROAD_MAP), east, north, radius) }
 
 type TripState = { readonly state: 'waiting' } | { readonly state: 'driving'; readonly leg: number; readonly arrivedAtMs?: number; readonly waitMs?: number } | { readonly state: 'done'; readonly problem?: string }
 
@@ -56,15 +60,15 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
     /** Where each trip drives, one place after the other, and how long it stands at each, ms. */
     const legs = new Map([...trips].map(([id, trip]) => [id, [...trip.via, { at: trip.to, waitS: STANDS_MS / 1_000 }].map(({ at, waitS }) => ({ to: toUtm(at[0], at[1], ZONE), waitMs: waitS * 1_000 }))]))
     /** Who looks from near by, where, and until when that holds (wall time). */
-    const lookers = new Map<string, { readonly east: number; readonly north: number; readonly rides?: string; readonly untilMs: number }>()
+    const lookers = new Map<string, { readonly east: number; readonly north: number; readonly rides?: string; readonly map?: number; readonly untilMs: number }>()
     const units = createUnits({ at: middle, radius })
     const handlers = new Set<PluginRuntimeEventHandler>()
-    let atMs = saved?.atMs ?? beganAtMs, engine: Stepper | undefined, said: Input[] = [], closed = false, failed: string | undefined
-    let marks: MovingMark[] = [], toldAt = 0, lastGoodAt = nowIso(), full: boolean | undefined, places: TrafficState['trips'] = { ...saved?.trips }, drivenS = 0
+    let atMs = saved?.atMs ?? beganAtMs, engine: Stepper | undefined, folk: People | undefined, rows: ReadonlyArray<Row> = [], said: Input[] = [], closed = false, failed: string | undefined
+    let marks: MovingMark[] = [], walking: MovingMark[] = [], toldAt = 0, lastGoodAt = nowIso(), full: boolean | undefined, places: TrafficState['trips'] = { ...saved?.trips }, drivenS = 0
 
     const fail = (error: unknown): void => {
       failed = error instanceof Error ? error.message : String(error)
-      engine = undefined; marks = []
+      engine = undefined; marks = []; walking = []
       console.error(`traffic: ${failed}`)
       tell()
     }
@@ -72,7 +76,7 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
     const safely = (work: () => void): void => { if (failed !== undefined) return; try { work() } catch (error) { fail(error) } }
 
     const tell = (): void => {
-      const at = nowIso(), payload: MarksMoved = { pluginId: trafficPluginId, at, marks, labels }
+      const at = nowIso(), payload: MarksMoved = { pluginId: trafficPluginId, at, marks, people: walking, labels }
       toldAt = Date.now()
       for (const handler of handlers) handler({ type: 'event.emission', runtimeId: trafficRuntimeId, events: [], emittedAt: at, realtimeMessages: [{ type: MARKS_MOVED, at, payload }] })
     }
@@ -105,22 +109,37 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
     let looked = ''
     const spread = (S: Stepper, all: boolean): void => {
       for (const [who, { untilMs }] of lookers) if (untilMs < Date.now()) lookers.delete(who)
-      const eyes = [...lookers.values()].map(({ east, north, rides }) => ({ east, north, radius: LOOKS, ...(rides === undefined ? {} : { rides }) })), key = JSON.stringify(eyes)
+      const eyes = [...lookers.values()].filter(({ map }) => map === undefined).map(({ east, north, rides }) => ({ east, north, radius: LOOKS, ...(rides === undefined ? {} : { rides }) }))
+      const grounds = all ? [...lookers.values()].map(({ east, north, map }) => ({ east, north, radius: map ?? WALKS })) : [], key = JSON.stringify([eyes, grounds])
       if (all === full && key === looked) return
       full = all; looked = key
+      folk?.wake(grounds)
       // On the map a dot fades in and out wherever it comes and goes; only who looks from near by would see a car do it.
       S.wake(all ? [{ east: middle[0], north: middle[1], radius, sight: 0 }] : [], eyes)
+    }
+    const markOf = (id: string, at: At, speed: number): MovingMark => {
+      const [lon, lat] = fromUtm(at.east, at.north, ZONE), heading = (((north - at.yaw) * 180 / Math.PI) % 360 + 360) % 360
+      return [id, +lon.toFixed(7), +lat.toFixed(7), +heading.toFixed(1), +speed.toFixed(2)]
+    }
+    /** A step of the people, with the cars where they were after the last; what the cars must be told of comes back. */
+    let about: ReadonlyArray<Walking> = []
+    const walk = (vehicles: ReadonlyArray<Box>): Box[] => {
+      if (folk === undefined || lookers.size === 0 && about.length === 0) return []
+      const cars = [...rows.map(([, at, [speed = 0]]) => ({ at, speed })), ...vehicles.map(({ at, speed, long, road }) => ({ at, speed, half: long / 2, ...(road?.way === undefined ? {} : { way: road.way }) }))]
+      about = folk.step(cars, vehicles.filter(({ speed }) => speed < 0.5))
+      return folk.boxes()
     }
     /** Steps towards a moment of the scene, for ROUND_MS at most; whether it is there. */
     const round = (S: Stepper, targetMs: number): boolean => {
       const until = performance.now() + ROUND_MS
-      let rows: ReturnType<Stepper['step']>['rows'] | undefined
+      let stepped = false
       spread(S, targetMs - atMs <= FAR_MS)
       while (atMs + STEP_MS <= targetMs && performance.now() < until) {
         tendTrips(S)
         const inputs = said; said = []
-        const out = S.step(inputs, full === true ? units.boxes(atMs) : [])
-        atMs += STEP_MS; drivenS += STEP_MS / 1_000; rows = out.rows
+        const vehicles = full === true ? units.boxes(atMs) : []
+        const out = S.step(inputs, [...vehicles, ...walk(vehicles)])
+        atMs += STEP_MS; drivenS += STEP_MS / 1_000; rows = out.rows; stepped = true
         for (const answer of out.answers) if (answer.refused !== undefined && answer.key !== undefined) {
           S.edited({ id: tripMarkId(answer.key), removed: true })
           tripStates.set(answer.key, { state: 'done', problem: answer.refused })
@@ -137,14 +156,14 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
           if (waitMs === 0 && now.leg + 1 < legs.get(id)!.length && Math.hypot(at.east - to[0], at.north - to[1]) < PASSES) sendTo(id, now.leg + 1)
         }
       }
-      if (rows !== undefined) {
+      if (stepped) {
         places = {}
+        walking = about.map(({ id, at, speed }) => markOf(id, at, speed))
         for (const [id, now] of tripStates) if (now.state === 'done') places[id] = 'done'
         marks = rows.filter(([id]) => !(id.startsWith('trip:') && tripStates.get(id.slice(5))?.state === 'done')).map(([id, at, [speed = 0]]): MovingMark => {
           const trip = id.startsWith('trip:') ? tripStates.get(id.slice(5)) : undefined
           if (trip?.state === 'driving') places[id.slice(5)] = { ...at, leg: trip.leg, ...(trip.arrivedAtMs === undefined ? {} : { waitMs: Math.max(0, trip.arrivedAtMs + (trip.waitMs ?? 0) - atMs) }) }
-          const [lon, lat] = fromUtm(at.east, at.north, ZONE), heading = (((north - at.yaw) * 180 / Math.PI) % 360 + 360) % 360
-          return [id, +lon.toFixed(7), +lat.toFixed(7), +heading.toFixed(1), +speed.toFixed(2)]
+          return markOf(id, at, speed)
         })
         lastGoodAt = nowIso()
       }
@@ -153,7 +172,7 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
 
     const load = async (): Promise<void> => {
       if (settings === undefined) return
-      const parcels = await deps.roads(middle[0], middle[1], radius)
+      const { parcels, foot } = await deps.streets(middle[0], middle[1], radius)
       if (closed) return
       const { perKm, most } = LEVELS[settings.level]
       const S = street.begin({ roads: network(), seed: config.scene.preparedId, cars: 0, perKm, most, things: [] })
@@ -163,7 +182,13 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
         await new Promise(resolve => setTimeout(resolve, 0))
         if (closed) return
       }
-      engine = S
+      const E = people({ seed: config.scene.preparedId, ...FOLK })
+      for (const { square, lines } of foot) for (let k = 0; k === 0 || k < lines.length; k += LINES) {
+        E.fill(square, lines.slice(k, k + LINES), k + LINES >= lines.length)
+        await new Promise(resolve => setTimeout(resolve, 0))
+        if (closed) return
+      }
+      folk = E; engine = S
     }
     const loaded = load().catch(fail)
 
@@ -185,13 +210,13 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
       sendCommand: async command => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason: `Traffic has no command ${command.kind}` }),
       invokeQuery: async query => {
         if (query.capabilityId === TRAFFIC_WATCH) {
-          const { watcher, at, mark } = marksWatchSchema.parse(query.input), [east, north] = toUtm(at[0], at[1], ZONE)
-          if (lookers.has(watcher) || lookers.size < LOOKERS) lookers.set(watcher, { east, north, ...(mark === undefined ? {} : { rides: mark }), untilMs: Date.now() + LOOK_LASTS_MS })
+          const { watcher, at, mark, map } = marksWatchSchema.parse(query.input), [east, north] = toUtm(at[0], at[1], ZONE)
+          if (lookers.has(watcher) || lookers.size < LOOKERS) lookers.set(watcher, { east, north, ...(mark === undefined ? {} : { rides: mark }), ...(map === undefined ? {} : { map }), untilMs: Date.now() + LOOK_LASTS_MS })
           return {}
         }
         if (query.capabilityId !== TRAFFIC_CARS) throw new Error(`Traffic has no query ${query.capabilityId}`)
         return {
-          state: failed !== undefined ? 'failed' : engine === undefined && settings !== undefined ? 'loading' : 'driving', reason: failed ?? null, marks, labels,
+          state: failed !== undefined ? 'failed' : engine === undefined && settings !== undefined ? 'loading' : 'driving', reason: failed ?? null, marks, people: walking, labels,
           trips: [...tripStates].map(([id, now]) => ({ id, label: labels[tripMarkId(id)]!, state: now.state, problem: now.state === 'done' ? now.problem ?? null : null })),
           cleared: engine?.cleared() ?? 0, drivenS,
         }
