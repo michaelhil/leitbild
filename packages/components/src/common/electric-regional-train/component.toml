@@ -51,6 +51,11 @@ air-drag = { value = "0.00039 kN/(km/h)2", range = 0.0001, label = "Resistance t
 turning-parts = { value = 1.05, range = 0.02, label = "How much heavier it feels when it speeds up, for its turning parts", class = "document", evidence = "[5] A sister of five cars." }
 driven-weight = { value = "98000 kg", range = 6000, label = "Of the weight, on the six driven axles", evidence = "Own estimate: 16.3 t on a driven axle and 15.0 on another." }
 jerk = { value = "0.6 m/s3", range = 0.2, label = "How quickly the pull comes", evidence = "Own estimate: people who stand keep their footing." }
+# how it sounds: what the 3D world makes its tones of
+gear-ratio = { value = 4.5, range = 0.2, label = "Turns of a motor for one of its wheels", class = "computed", evidence = "Own sum: motors of this kind turn 5,200 times a minute at most, the wheel 1,153 times at top speed." }
+gear-teeth = { value = "20 count", range = 5, label = "Teeth on the motor's wheel of the gear", evidence = "Own estimate. No page gives them." }
+motor-poles = { value = "4 count", label = "Poles of a motor", evidence = "Own estimate: it fits the speed at which motors of this kind give their power." }
+switching = { value = "2000 Hz", range = 500, label = "How often the current of the motors is switched", evidence = "Own estimate: sisters abroad switch so often and start nearly without a sound. No page says it of the Norwegian ones." }
 # the line it stands under
 line-voltage = { value = "15 kV", label = "Voltage of the wire", class = "document", evidence = "[1] At 16.7 Hz, as in Norway, Sweden and Germany." }
 other-power = { value = "150 kW", range = 50, label = "Heating, air and light", class = "computed", evidence = "From a longer train's 230 kW [7], by length." }

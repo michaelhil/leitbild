@@ -29,7 +29,7 @@ Out, while `eye.hand` is given: where the vehicle is, about once a second while 
 { "type": "refused", "vehicle": "a1", "why": "There is no street here to drive on." }
 ```
 
-Out, while a body's handle is in the person's hands (`eye.hand` with `eye.body`): what they ask of it, `"up"` or `"down"` for one step of the handle, or the `id` of one of its keys. The page moves nothing: the page round it does it, or not, and tells it where the handle then stands:
+Out, while a body's handle is in the person's hands (`eye.hand` with `eye.body`): what they ask of it, `"up"` or `"down"` for one step of the handle, or the `id` of one of its keys; and from anybody in a body `"sound"` for M. The page moves nothing: the page round it does it, or not, and tells it where the handle then stands:
 
 ```json
 { "type": "hand", "body": "train-8101", "does": "up" }
@@ -89,7 +89,8 @@ After that `set` may hold, up to five times a second, `rate` (how fast the sende
 |---|---|
 | `bodies` | what runs on the line: `id`, `way` (the pieces of track it is on and comes to: id, from, to), `front` (m along `way`), `run` (m run in all), `speed`, `gain` (m/s, m/s²), `long` (m), and `model`: the component of the library that is drawn for it (its cars each on their own bogies); without one a plain stand-in |
 | `eye.from: "body"`, `eye.body` | to be in the front of one of these |
-| `eye.hand` | with a body: its handle is in the person's hands. `at`: where it stands, -1 (brake) to 1 (power); `says`: the same in words; `keys`: up to five buttons, each `id`, `label` and `key` (`Space`, `Backspace` or a letter that is not W, A, S, D, C or M) |
+| `eye.sound` | with a body: `true` while it is to be heard. Its motors' tones come from facts of its component (`worlds/norway/line-sound.ts`); the frame needs `allow="autoplay"`. M asks the sender to turn it on or off: out goes `does: "sound"` |
+| `eye.hand` | with a body: its handle is in the person's hands. `at`: where it stands, -1 (brake) to 1 (power); `says`: the same in words; `keys`: up to five buttons, each `id`, `label` and `key` (`Space`, `Backspace` or a letter that is not W, A, S, D, C or M); one with `sounds: "horn"` is a horn for as long as it is held |
 
 The page knows no railway: which way a route is set, what a lamp means and when a gate shuts is the sender's. A `line` that is not in this form, or names a track it does not have, is ignored whole.
 

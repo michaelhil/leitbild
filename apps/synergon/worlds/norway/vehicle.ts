@@ -11,7 +11,8 @@ import { Load } from "./load.ts"; import { near } from "./lighter.ts"; import { 
 interface Joint extends JointKinematics { id: string; origin?: number[]; signal?: string | null; says?: string[] | null; follows?: { joint: string; points: [number, number][] } }
 interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; view?: { head?: boolean } }[]; components: { id: string; lamp?: string; lit?: string }[] }
 interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] } }
-interface Card { release?: string; facts: { name: string; value?: unknown; unit?: string }[]; simulation?: { values: Values } }
+type Fact = { name: string; value?: unknown; unit?: string };
+interface Card { release?: string; facts: Fact[]; simulation?: { values: Values } }
 /** A fact's number in metres or metres a second, from the units the library writes; nothing where it is not one of them. */
 const IN: Record<string, number> = { m: 1, cm: .01, mm: .001, "m/s": 1, "km/h": 1 / 3.6 };
 const fact = (c: Card, name: string) => { const f = c.facts.find((x) => x.name === name); return typeof f?.value === "number" && IN[f.unit ?? ""] ? f.value * IN[f.unit!]! : undefined; };
@@ -26,7 +27,7 @@ export class Vehicle {
   private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /** What it carries, of one whose body tips: its card's simulation says how. */ readonly load?: Load;
   /** Whether it has blue lights to switch on. */ get blue() { return this.lamps.has("blue"); }
-  constructor(r: Release, /** What its build says of it. */ readonly manifest: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D, runs?: Values) {
+  constructor(r: Release, /** What its build says of it. */ readonly manifest: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D, runs?: Values, private readonly facts: readonly Fact[] = []) {
     this.root.add(light ? near(model, light) : model); const m = manifest; this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
     const seat = (m.datums.find((d) => d.view?.head) ?? m.datums.find((d) => d.view))?.origin ?? [this.mid, 0, 1.2]; this.eye = [seat[0]!, seat[1]!, seat[2]!];
     const lit = new Map(m.components.filter((c) => c.lamp && c.lit).map((c) => [c.id, c]));
@@ -44,6 +45,8 @@ export class Vehicle {
     this.wheelbase = this.steered.length ? this.steered.reduce((s, j) => s + Math.abs(j.origin?.[0] ?? 0), 0) / this.steered.length : this.length * .6;
     this.half = this.wheels.length ? this.wheels.reduce((s, w) => s + Math.abs(w.j.origin?.[1] ?? 0), 0) / this.wheels.length : (width ?? 1.8) * .43;
   }
+  /** The number of one of its component's facts, in this unit as the component writes it, or without one. */
+  fact(name: string, unit?: string) { const f = this.facts.find((x) => x.name === name); return typeof f?.value === "number" && (f.unit || undefined) === unit ? f.value : undefined; }
   /** Where it stands: its origin in the scene, heading `yaw` (0 along the scene's x, to the left), its nose `pitch` up and leaning `roll` to the right. */
   put(at: C3, yaw: number, pitch: number, roll: number) { this.root.position.set(...at); this.root.rotation.set(roll, yaw, pitch, "YZX"); this.root.updateMatrixWorld(true); }
   /** A point of its own frame in the scene, where it stands now. */
@@ -79,12 +82,12 @@ export async function choices(): Promise<{ asset: string; label: string }[]> {
 /** The vehicle of the server's library with this name, or (`usual`) else the usual one, with its card; nothing where neither is there, or its facts give no length. */
 export async function vehicle(asset: string = USUAL, usual = true): Promise<Vehicle | undefined> {
   let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset, usual)); const m = await made; if (!m) { had.delete(asset); return undefined; }
-  const [r, manifest, model, length, top, width, light, runs] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone(), runs);
+  const [r, manifest, model, length, top, width, light, runs, facts] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone(), runs, facts);
 }
 async function fetched(asset: string, usual: boolean): Promise<Made | undefined> {
   try {
     const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? (usual ? named(USUAL) : undefined); if (!r) return undefined;
     const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [m, model, light, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
-    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? [r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light, card.simulation?.values] : undefined;
+    const length = card.release === r.id ? fact(card, "length") : undefined; return length ? [r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light, card.simulation?.values, card.facts] : undefined;
   } catch { return undefined; }
 }

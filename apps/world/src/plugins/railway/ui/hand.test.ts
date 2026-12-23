@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { askedIn, BUTTONS, createDeskKeys, handleAt, stepped } from './hand.ts'
+import { askedIn, BUTTONS, createDeskKeys, handleAt, HORN, stepped } from './hand.ts'
 
 const key = (code: string, repeat = false, more = {}) => ({ code, repeat, ctrlKey: false, metaKey: false, altKey: false, ...more })
 test('W and S go one notch a press and on while held, and never into the emergency brake', () => {
@@ -19,5 +19,6 @@ test('a button has its key and is asked once however long it is held; A, D and a
 test('the picture is heard for the train it shows, and only in words the desk has', () => {
   expect(askedIn({ type: 'hand', body: 't', does: 'up' }, 't')).toBe('up')
   for (const said of [null, 'up', { type: 'hand', body: 'u', does: 'up' }, { type: 'hand', body: 't', does: 'fly' }, { type: 'ready' }]) expect(askedIn(said, 't')).toBeUndefined()
+  expect(askedIn({ type: 'hand', body: 't', does: 'sound' }, 't')).toBe('sound'); expect(askedIn({ type: 'hand', body: 't', does: HORN.id }, 't')).toBeUndefined()
   expect([handleAt(5), handleAt(0), handleAt(-6)]).toEqual([1, 0, -1])
 })

@@ -12,11 +12,13 @@ export const handleSays = (notch: number): string => notch > 0 ? `Power ${notch}
 export const stepped = (notch: number, does: 'up' | 'down'): number => does === 'up' ? Math.min(MOST, notch + 1) : notch === EMERGENCY ? notch : Math.max(FULL_BRAKE, notch - 1)
 /** The handle as the picture draws it: 1 full power, 0 rolling, -1 the emergency brake. */
 export const handleAt = (notch: number): number => notch > 0 ? notch / MOST : notch / -EMERGENCY
-const known: ReadonlySet<unknown> = new Set<Does>(['up', 'down', 'awake', 'emergency', 'release'])
-/** What the picture says a hand asks of this train, or nothing. */
-export const askedIn = (said: unknown, train: string): Does | undefined => {
+/** The horn has a key in the picture only, which is where it is heard. */
+export const HORN = { id: 'horn', label: 'Horn', key: 'KeyH', sounds: 'horn' } as const
+const known: ReadonlySet<unknown> = new Set<Does | 'sound'>(['up', 'down', 'awake', 'emergency', 'release', 'sound'])
+/** What the picture says a hand asks of this train, or that its sound be turned on or off; or nothing. */
+export const askedIn = (said: unknown, train: string): Does | 'sound' | undefined => {
   const word = said as { readonly type?: unknown; readonly body?: unknown; readonly does?: unknown } | null | undefined
-  return word?.type === 'hand' && word.body === train && known.has(word.does) ? word.does as Does : undefined
+  return word?.type === 'hand' && word.body === train && known.has(word.does) ? word.does as Does | 'sound' : undefined
 }
 
 export interface Pressed { readonly code: string; readonly repeat: boolean; readonly ctrlKey: boolean; readonly metaKey: boolean; readonly altKey: boolean }
