@@ -85,7 +85,7 @@
 </section>
 
 <style>
-  .panel { position: absolute; z-index: 13; left: 16px; right: 16px; top: 16px; bottom: 88px; overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
+  .panel { position: absolute; z-index: 13; left: 16px; right: 16px; top: 16px; bottom: var(--launchers-clear, 88px); overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   h2 { margin: 0; font-size: 16px; } h3 { margin: 0 0 6px; font-size: 13px; }
   .clock { font-variant-numeric: tabular-nums; } .close { margin-left: auto; font-size: 18px; }
