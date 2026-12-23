@@ -43,8 +43,8 @@ export const elementStops = (plant: CompiledProcessPlant): ReadonlyMap<string, E
 
 const nominalReads = new WeakMap<CompiledProcessPlant, ReadonlyMap<string, unknown>>()
 
-/** The Plant's nominal state: each variable as a fresh runtime of its model and operating point starts it. */
-const nominal = (plant: CompiledProcessPlant): ReadonlyMap<string, unknown> => nominalReads.get(plant) ?? (() => {
+/** The Plant's nominal state: each variable as its own plugin states it, or as a fresh runtime of its model and operating point starts it. */
+const nominal = (plant: CompiledProcessPlant): ReadonlyMap<string, unknown> => plant.ownCalculation?.operatingPointValues ?? nominalReads.get(plant) ?? (() => {
   const values = new Map(createProcessPlantRuntime({ system: plant }).snapshot().variables.map(variable => [String(variable.path), variable.value] as const))
   nominalReads.set(plant, values)
   return values

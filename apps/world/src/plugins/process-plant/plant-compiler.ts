@@ -43,6 +43,16 @@ export interface CompiledProcessPlant {
   readonly graph: CompiledPlantGraph
   readonly initialState: ReadonlyArray<ProcessPlantInitialVariableValue>
   readonly automation: ProcessPlantProtectionConfig
+  /** Stated only by a Plant whose own plugin calculates it: neither this plugin's TS solver nor the native unit runs it. */
+  readonly ownCalculation?: ProcessPlantOwnCalculation
+}
+
+/**
+ * What a Plant calculated by its own plugin tells the shared readers, which otherwise ask this plugin's TS runtime:
+ * what every variable of its graph reads at its operating point.
+ */
+export interface ProcessPlantOwnCalculation {
+  readonly operatingPointValues: ReadonlyMap<VariablePath, ProcessVariableValue>
 }
 
 const compiledModelCache = new Map<string, CompiledPlantGraph>()
@@ -74,6 +84,8 @@ export interface ResolvedProcessPlantDefinition {
   readonly valueOverrides?: Readonly<Record<string, unknown>>
   readonly automationForGraph: (graph: CompiledPlantGraph) => ProcessPlantProtectionConfig
   readonly validateGraph?: (graph: CompiledPlantGraph) => void
+  /** For a Plant its own plugin calculates: its values at the operating point, one for each variable of the graph. */
+  readonly operatingPointValues?: (graph: CompiledPlantGraph) => ReadonlyMap<VariablePath, ProcessVariableValue>
 }
 
 const cloneGraphSpec = (input: unknown): PlantGraphSpec =>
@@ -138,6 +150,20 @@ const assertInitialStateTargetsDeclaredVariables = (
   }
 }
 
+const ownCalculationOf = (
+  graph: CompiledPlantGraph,
+  operatingPointValues: ReadonlyMap<VariablePath, ProcessVariableValue>,
+): ProcessPlantOwnCalculation => {
+  const declared = new Set(graph.variables.map(variable => variable.path))
+  for (const path of operatingPointValues.keys()) if (!declared.has(path)) throw new Error(`operating point value for ${path}, which is not a variable of the graph`)
+  for (const variable of graph.variables) {
+    const value = operatingPointValues.get(variable.path)
+    if (value === undefined) throw new Error(`process plant variable ${variable.path} has no operating point value`)
+    assertProcessPlantVariableValueValid(variable, value)
+  }
+  return { operatingPointValues }
+}
+
 export const compileResolvedProcessPlant = (
   definition: ResolvedProcessPlantDefinition,
 ): CompiledProcessPlant => {
@@ -147,8 +173,9 @@ export const compileResolvedProcessPlant = (
   )
   const sourceDigest = processPlantSourceDigest(graph)
   const compiledGraph = compiledGraphFor(graph, sourceDigest)
-  // The engine the Plant's model runs on decides whether the TS library's defaults are part of its model.
-  const modelDigest = processPlantModelDigest(sourceDigest, compiledGraph, runsOnNativeEngine(definition.modelRef) ? 'native' : 'ts')
+  // What calculates the Plant's model decides whether the TS library's defaults are part of it.
+  const modelDigest = processPlantModelDigest(sourceDigest, compiledGraph, definition.operatingPointValues !== undefined ? 'own' : runsOnNativeEngine(definition.modelRef) ? 'native' : 'ts')
+  const ownCalculation = definition.operatingPointValues === undefined ? undefined : ownCalculationOf(compiledGraph, definition.operatingPointValues(compiledGraph))
   definition.validateGraph?.(compiledGraph)
   assertDirectedFluidDeliveryValid(compiledGraph)
   const initialState = parseInitialState(definition.valueOverrides as Record<string, unknown> | undefined)
@@ -172,6 +199,7 @@ export const compileResolvedProcessPlant = (
     graph: compiledGraph,
     initialState,
     automation,
+    ...(ownCalculation === undefined ? {} : { ownCalculation }),
   }
 }
 

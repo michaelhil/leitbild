@@ -12,6 +12,12 @@ const atOperatingPoint = new WeakMap<CompiledProcessPlant, ProcessPlantRuntime>(
 
 /** What a signal reads at the Plant's declared operating point: a number or an on/off state (a breaker closed, the grid available). */
 export const operatingPointReading = (plant: CompiledProcessPlant, path: VariablePath): unknown => {
+  const own = plant.ownCalculation?.operatingPointValues
+  if (own !== undefined) {
+    const value = own.get(path)
+    if (value === undefined) throw new Error(`unknown process plant variable: ${path}`)
+    return value
+  }
   if (runsOnNativeEngine(plant.modelRef)) throw new Error(`${plant.id} runs in its native unit: no TS runtime holds its operating point (${path})`)
   let runtime = atOperatingPoint.get(plant)
   if (runtime === undefined) {
