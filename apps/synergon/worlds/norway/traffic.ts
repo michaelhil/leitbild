@@ -1,10 +1,11 @@
-// The traffic about a visitor, as it is seen: cars that the street engine moves (Leitbild's package, packages/street in the house; ./drive.ts steps it), drawn as
+// The traffic about a visitor, as it is seen: cars that the street engine moves (Leitbild's package, packages/street in the house; ./drive.ts and ./streets.ts step it), drawn as
 // copies of the three bodies that also stand parked (./cars.ts), one set of copies for each body, so that sixty cars cost the picture as much as three things.
 // Each stands on its road at the height the road has there. Its wheels turn as far as it drives and its brake lamps light.
 import * as THREE from "three"; import { SIGNALS, type At, type Row, type Stepper } from "@leitbild/street"; import { drivingLook, HUB } from "./cars.ts"; import { hash } from "./region.ts"; import { REGION } from "./rules.ts"; import { rgb } from "./town.ts"; import { pointAlong, wayKey } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** m: how far round a visitor there is traffic; cars a km of lane on the smallest street; never more cars than this. */
 export const ABOUT = 450, PER_KM = 2, MOST = 60;
+/** The same for somebody in the air, who sees further. */ export const BELOW = 800, MOST_BELOW = 120;
 /** m: half the way from axle to axle (./cars.ts). */ const AXLE = 1.35; /** m from the eye: a car that moves nearer than this has the sun's shadows drawn anew. */ const SHADOW = 150;
 const BRAKE = 1 << SIGNALS.indexOf("brake"), TURN = 2 * Math.PI;
 /** Where a car stood at a step of the engine; `low` and `up`: the height of the road under its middle, and how much that rises a metre ahead; none where no ground is known. */
@@ -26,18 +27,19 @@ export function under({ country: c }: World, S: Stepper | undefined, id: string,
 /** The copies of the bodies, as many as cars are drawn. */
 export class Copies {
   private readonly sets: THREE.InstancedMesh[] = []; private readonly group = new THREE.Group(); private readonly m = new THREE.Matrix4();
+  constructor(private readonly most = MOST) {}
   gone() { this.group.removeFromParent(); }
   private make(world: World) {
     const { bodies, look } = world.pieces.cars(), m = drivingLook(look);
-    for (const body of bodies) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(body.attributes)) g.setAttribute(k, a); g.setIndex(body.index); g.userData.front = body.userData.front; g.setAttribute("drive", new THREE.InstancedBufferAttribute(new Float32Array(MOST * 2), 2).setUsage(THREE.DynamicDrawUsage));
-      const t = new THREE.InstancedMesh(g, m, MOST); t.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 3), 3).setUsage(THREE.DynamicDrawUsage); Object.assign(t, { count: 0, castShadow: true, receiveShadow: true, frustumCulled: false }); t.userData.kind = "traffic"; this.sets.push(t); this.group.add(t); }
+    for (const body of bodies) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(body.attributes)) g.setAttribute(k, a); g.setIndex(body.index); g.userData.front = body.userData.front; g.setAttribute("drive", new THREE.InstancedBufferAttribute(new Float32Array(this.most * 2), 2).setUsage(THREE.DynamicDrawUsage));
+      const t = new THREE.InstancedMesh(g, m, this.most); t.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.most * 3), 3).setUsage(THREE.DynamicDrawUsage); Object.assign(t, { count: 0, castShadow: true, receiveShadow: true, frustumCulled: false }); t.userData.kind = "traffic"; this.sets.push(t); this.group.add(t); }
     world.compile(this.group);
   }
-  /** One picture of them, never more than MOST; `moves`: whether one that moves near the eye was among them, for the sun's shadows. */
+  /** One picture of them, never more than `most`; `moves`: whether one that moves near the eye was among them, for the sun's shadows. */
   draw(world: World, cars: Iterable<Drawn & { moves: boolean }>) {
     const eye = world.camera.position, count = [0, 0, 0]; let all = 0;
     for (const { body, paint, turned, brakes, x, y, z, yaw, up, moves } of cars) {
-      if (!this.sets.length) this.make(world); if (all++ >= MOST) break; const t = this.sets[body]!, k = count[body]!++;
+      if (!this.sets.length) this.make(world); if (all++ >= this.most) break; const t = this.sets[body]!, k = count[body]!++;
       // the body's own z runs along the car, its nose at the end `bodies` says
       const f = t.geometry.userData.front as number, S = -Math.cos(yaw) * f, C = -Math.sin(yaw) * f; t.setMatrixAt(k, this.m.set(C, 0, -S, x, 0, 1, up * f, y, S, 0, C, z, 0, 0, 0, 1)); t.instanceColor!.setXYZ(k, ...paint as [number, number, number]); (t.geometry.getAttribute("drive") as THREE.InstancedBufferAttribute).setXY(k, turned * f, brakes ? 1 : 0);
       if (moves && Math.hypot(x - eye.x, z - eye.z) < SHADOW) world.moved = true;
@@ -49,7 +51,7 @@ export class Copies {
 
 /** The cars the engine of this page moves. */
 export class Cars {
-  private readonly all = new Map<string, One>(); private readonly copies = new Copies();
+  private readonly all = new Map<string, One>(); private readonly copies: Copies; constructor(most?: number) { this.copies = new Copies(most); }
   get many() { return this.all.size; }
   /** A step of the engine: where every car but `me` stands after it. One that is not named any more is gone. */
   hear(world: World, S: Stepper, rows: readonly Row[], me: string) {

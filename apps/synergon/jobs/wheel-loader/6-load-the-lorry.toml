@@ -2,11 +2,11 @@
 # The steps take a poor bucket too, or whoever lost some on the way would stand there empty and not know what to do; the score says what was wanted.
 job = "Lesson 6: load the lorry"
 about = "Two buckets of dry gravel on to the lorry, in a V: back from the heap, forward to the lorry, and the same way back."
-basis = "The round as loaders drive it everywhere. The numbers are the component's facts; two buckets are our own choice, and so is what may be spilt, one part in twenty. Wanted on the lorry is what the steps let pass: twice three quarters of a bucket, less what they let stay in it."
+basis = "The round as loaders drive it everywhere. The numbers are the component's facts; two buckets are our own choice, and so is what may be spilt: the 1.4 t that run over the lorry's sides however well one drives, and one part in twenty. Wanted on the lorry is what the steps let pass: twice three quarters of a bucket, less what they let stay in it."
 note = "Stop at once when somebody comes near, when you cannot see the bucket, or when you are not sure."
 begin = "pile"
 start = ["The walk-round is done", "The lorry's driver sits in the cab, brakes on", "Nobody is on foot between heap and lorry", "The face of the heap has no overhang and no cracks"]
-score = { on-lorry = "at least 140 % of bucket-load", spill = "at most 800 kg", touches = "at most 0 count" }
+score = { on-lorry = "at least 140 % of bucket-load", spill = "at most 2200 kg", touches = "at most 0 count" }
 brief = ["bucket-load", "payload", "body-side", "dump-height", "carry-height", "round-time", "steering-pattern", "lever-pattern"]
 
 [[step]]
