@@ -77,13 +77,13 @@ export interface SceneWaitPorts {
   readonly subscribe: (wake: () => void) => () => void
   readonly now: () => number
   readonly schedule: (callback: () => void, delayMs: number) => () => void
-  /** True once the scene is no longer loaded: deleted, its Workspace removed, or World stopping. */
+  /** True once the scene is no longer loaded or is about to go: deleted, reset, its Workspace removed, or World stopping. */
   readonly closed: () => boolean
 }
 
 /** The scene closed under a wait; the wait ends at once instead of holding its caller until maxWaitMs. */
 export const sceneClosedWhileWaiting = (): Error & { readonly code: 'scene_closed' } =>
-  Object.assign(new Error('The scene closed while waiting: it was deleted, its Workspace removed, or World is stopping'), { code: 'scene_closed' as const })
+  Object.assign(new Error('The scene closed while waiting: it was deleted or reset, its Workspace removed, or World is stopping'), { code: 'scene_closed' as const })
 
 /** The procedure runs a caller drives or drove, to tell when someone else takes one over. */
 export interface SceneWaitDrivenRun {
