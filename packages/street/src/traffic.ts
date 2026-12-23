@@ -53,6 +53,9 @@ const PIECES = 400;
 /** `wake`: the share of a ring's radius within which nobody comes in or goes (`Ring.sight`); a car is gone this many m outside every ring,
  *  or once it has stood this many s; so many come in a second at the most; a lane is weighed in stretches this long, m. */
 const SIGHT = 0.6, LEAVES = 60, STOOD = 90, BIRTHS = 4, STRETCH = 40;
+/** s: where somebody sees them, of the cars that have stood this long the one that has stood longest is taken away, one every LIFTS s: whatever
+ *  locked, it comes free, and no whole queue is gone at once. */
+const LOCKS = 180, LIFTS = 10;
 /** m: the room a queue that stands needs for each vehicle in it, nose to nose. */
 const ROOM = 6.5;
 /** m: how far a vehicle standing at the road's edge or making way pulls over to the right, and how far one passing it pulls left. */
@@ -188,7 +191,7 @@ export interface Traffic {
    *  for the road ahead goes on; one whose way holds a piece with a new meeting place takes those it can no longer stop for (nobody can be
    *  on their other side yet) and reads the rest of its way again. */ fill(parcel: Parcel): void;
   /** Background traffic is kept within these rings alone, from the next whole second on: told again whenever they move; `eyes`: where somebody looks on besides. */ wake(rings: readonly Ring[], eyes?: readonly Eye[]): void;
-  /** How many cars were taken away because they had stood too long (STOOD): often means that something keeps them standing. */ readonly cleared: number;
+  /** How many cars were taken away because they had stood too long (STOOD, LOCKS): often means that something keeps them standing. */ readonly cleared: number;
   /** The road a vehicle is on, as the map names it (`Stretch.id` joined by ":"), and how far along that road's line, m; off the road, undefined. */
   where(id: string): { road: string; along: number } | undefined;
   /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules
@@ -397,7 +400,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   // ---- background traffic round what is watched (`wake`); without it the cars of the start are all there are. Once a second: as many cars as
   // the lanes within the rings call for, `most` at the most. The first are spread over all of them; from then on one comes in only out of
   // sight (`Ring.sight`), with nobody within 60 m, the most a car coming needs to stop. One is gone that drove out (LEAVES), and out of
-  // sight one that waits at the end of the roads known or has stood for STOOD s, whatever it stands for: no jam lasts.
+  // sight one that waits at the end of the roads known or has stood for STOOD s, whatever it stands for; in sight only one by one after LOCKS s: no jam lasts.
   let rings: readonly Ring[] | undefined, eyes: readonly Eye[] = [], cleared = 0, perM = (setup.perKm ?? 0) / 1000, most = setup.most ?? Infinity, weighed = 0;
   if (was?.wake) ({ rings, eyes, perM, most, cleared } = was.wake);
   const stretches: { p: Piece; from: number; len: number; x: number; y: number; w: number }[] = [];
@@ -415,6 +418,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     const out = (q: { x: number; y: number }) => { let d = Infinity; for (const g of rings!) d = Math.min(d, Math.hypot(q.x - g.x, q.y - g.y) - g.r); return d; };
     const aside = (q: { x: number; y: number }) => rings!.every((g) => Math.hypot(q.x - g.x, q.y - g.y) >= (g.sight ?? SIGHT * g.r)) && eyes.every((g) => Math.hypot(q.x - g.x, q.y - g.y) >= g.r);
     let have = 0; for (const c of [...cars]) { if (c.unit) continue; if (out(c) > LEAVES || c.blocked === WAITING && aside(c)) remove(c); else if (c.still > STOOD && aside(c)) { cleared++; remove(c); } else have++; }
+    if (steps % Math.round(LIFTS / TICK) === 0) { let long: Car | undefined; for (const c of cars) if (!c.unit && c.still > LOCKS && (!long || c.still > long.still)) long = c; if (long) { cleared++; have--; remove(long); } }
     const within = stretches.filter((s) => out(s) <= 0 && !closed.has(R.edges[s.p.edge]!.piece)), due = Math.min(most, perM * within.reduce((l, s) => l + s.w, 0)), first = have === 0;
     const open = first ? within : within.filter(aside), ws = open.map((s) => s.w); if (!open.length) return;
     for (let k = 0; have + 0.5 < due && k < (first ? 4 * due : BIRTHS); k++) {

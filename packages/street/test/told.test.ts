@@ -46,6 +46,17 @@ test("a car that stands too long is taken away and counted, but not where somebo
   }
 });
 
+test("where somebody looks nothing locks for good either: after three minutes the car that has stood longest is taken away, one at a time", () => {
+  const T = traffic({ roads: line(), seed: "t", cars: 0, perKm: 12, most: 8 }), gone: { t: number; still: number; most: number }[] = []; T.wake([{ x: 0, y: 0, r: 400, sight: 0 }], [{ x: 0, y: 0, r: 400 }]);
+  for (let k = 0; k < 2600; k++) {
+    T.others([{ x: 0, y: -2, h: 0, half: 3, v: 0 }, { x: 0, y: 2, h: 0, half: 3, v: 0 }]);
+    const had = T.cars.map((c) => ({ id: c.id, still: c.still })), n = T.cleared; T.step(); if (T.cleared === n) continue;
+    const has = new Set(T.cars.map((c) => c.id)); expect(T.cleared).toBe(n + 1); gone.push({ t: k / 10, still: had.find((c) => !has.has(c.id))!.still, most: Math.max(...had.map((c) => c.still)) });
+  }
+  expect(gone.length).toBeGreaterThan(1);
+  gone.forEach((g, i) => { expect(g.still).toBeGreaterThan(180); expect(g.still).toBe(g.most); if (i) expect(g.t - gone[i - 1]!.t).toBeGreaterThan(9.5); });
+});
+
 test("one that comes along the main road is waited for at the side road, whichever way it goes on", () => {
   for (const way of [[[0, 0], [150, 0]], [[0, 0], [0, -150]]] as [number, number][][]) {
     const T = traffic({ roads: cross(), seed: "t", cars: 0 }), a = unit(T, "a", -2, 60, -Math.PI / 2); T.send("a", [-2, -140]); let near = Infinity;

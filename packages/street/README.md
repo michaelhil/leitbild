@@ -13,7 +13,8 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
   Told what is watched (`wake`: rings), only the roads within them have background traffic: as many cars as the roads call for (`perKm`
   on the smallest at 30 km/h), `most` at the most. Once a second new ones come in, and those that drove out go, away from the middle
-  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; `cleared`
+  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; where somebody
+  sees them, of those that have stood for three minutes the longest one, one every ten seconds, so that nothing locks for good; `cleared`
   counts them, and many of them mean a fault. The drivers of this traffic differ a little in pace and in the distance they keep. A unit sent where the roads have not come
   yet drives along the way it was given as far as they reach, and waits there for the road ahead.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
