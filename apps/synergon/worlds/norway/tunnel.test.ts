@@ -24,3 +24,8 @@ test("deeper than 30 m, a piece that would stand out of the ground is drawn only
   const [t] = tubes([road()]), to = batches(), inner = batches(); draw(t!, to, inner, 2, pieces, () => true, () => 0);
   expect(Math.min(...xs(inner.b))).toBeGreaterThanOrEqual(30 - .6 - 1e-6); expect(Math.max(...xs(inner.b))).toBeCloseTo(45, 6); expect(Math.max(...xs(to.b))).toBeLessThanOrEqual(30 + 1e-6);   // the lamp at 30 m reaches 0.6 m back expect(inner.decals.idx.length).toBeGreaterThan(0);
 });
+test("in a bend the pieces of a tube end on the same corners, so that no light comes in between them", () => {
+  const T = tubes([road({ line: [[0, 0], [5, 0], [9.9, 1], [14.6, 2.7]], heights: [1, 1.2, 1.4, 1.5], mouth: [false, false] })])[0]!, to = batches(), ends: string[][] = [];
+  draw(T, to, batches(), 2, (line, _, f) => pieces(line, _, (a, e, s, s1) => { const n = to.b.pos.length; f(a, e, s, s1); const c = new Set<string>(); for (let k = n; k < to.b.pos.length; k += 3) c.add(to.b.pos.slice(k, k + 3).map((v) => (v + 0).toFixed(3)).join()); ends.push([...c]); }), () => true, () => 100);
+  for (const k of [0, 1]) expect(ends[k]!.filter((c) => ends[k + 1]!.includes(c)).length).toBeGreaterThanOrEqual(12);
+});

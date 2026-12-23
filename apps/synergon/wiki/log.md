@@ -4544,3 +4544,4 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A line of rails told from outside
 
 - **The page of Norway** can be told a line of rails, what runs on it, its lamps and its gates by the page round it, and shows the view from the front (`framed-page.md`). It lays the ground to the line before it builds a square and leaves the map's own rails there out. It knows no railway: the truth about every train stays with the sender. The heights along Sarpsborg-Halden come from the public tiles (`lab/line.ts`).
+- **After a ride along the line:** no bridge stands on a track with its pillar any more (`worlds/norway/pillars.ts`: it goes beside the track, or is left out), a tunnel in a bend has no light between its pieces, and the view from outside begins 40 m from the train.
