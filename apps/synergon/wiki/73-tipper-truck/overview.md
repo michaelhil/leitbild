@@ -14,7 +14,7 @@ tags: [tipper-truck, component, simulation, driving]
 - **What:** a four-axle road truck with a steel body that tips over its tail: 15.1 t empty, 16.8 t of gravel, 32 t on the road. Make and model, Grovberg ROY-320, are fictional.
 - **Where it stands:** three of four steps. It drives, reverses, tips, spills and falls over on a page of its own, it has its finished look, and it can be chosen on the [roads of Norway](#on-the-roads-of-norway).
 - **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md).
-- **Light:** 50,836 triangles in 45 draws, 1.12 MB; the version for a distance 15,140 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
+- **Light:** 50,852 triangles in 45 draws, 1.12 MB; the version for a distance 15,164 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
