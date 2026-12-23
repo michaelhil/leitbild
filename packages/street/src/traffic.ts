@@ -41,6 +41,9 @@ const LOCKED = 8;
 const AHEAD = 150;
 /** m: a vehicle stops with its nose this far short of the places it waits for, and gives a place back once its tail is this far past. */
 const SHORT = 1, PAST = 0.5;
+/** m: no more than this is asked for at once. Real junctions make chains of up to 130 m; where the only way out of a few short roads is
+ *  closed or has not come, the places follow one another without end. */
+const CHAIN = 300;
 /** `wake`: the share of a ring's radius within which nobody comes in or goes (`Ring.sight`); a car is gone this many m outside every ring,
  *  or once it has stood this many s; so many come in a second at the most; a lane is weighed in stretches this long, m. */
 const SIGHT = 0.6, LEAVES = 60, STOOD = 90, BIRTHS = 4, STRETCH = 40;
@@ -278,7 +281,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   const nextChain = (c: Car): Chain | undefined => {
     if (c.zi >= c.entries.length) { extend(c, AHEAD); if (c.zi >= c.entries.length) return undefined; }
     const link = 2 * c.half + SHORT + PAST + 0.5, e0 = c.entries[c.zi]!, ch: Chain = { start: e0.at, long: e0.long, parts: [e0] }; let j = c.zi + 1;
-    for (;;) {
+    while (ch.long < CHAIN) {
       if (j >= c.entries.length) { const before = c.entries.length; extend(c, ch.start + ch.long + link - c.s + 1); if (c.entries.length === before) break; continue; }
       const e = c.entries[j]!; if (e.at >= ch.start + ch.long + link) break;
       ch.long = Math.max(ch.long, e.at + e.long - ch.start); ch.parts.push(e); j++;
