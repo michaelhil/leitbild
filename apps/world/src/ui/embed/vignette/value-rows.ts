@@ -4,6 +4,8 @@
 // where it has a series, its rate where the 30 s and 2 min slopes agree, and
 // its margin to a limit in force it is near or past. A frozen display's rows
 // are doubtful and state no rate or margin: they no longer follow the scene.
+// A row with limits whose reading cannot be held against them says why
+// (`unjudged`), so the margins never say "none near a limit" over it.
 import { numberStep, type Observation } from '../../../core/observation/model.ts'
 import type { VignetteValue, VignetteView } from '../../../features/displays/compose/model.ts'
 import { underTitle } from './format.ts'
@@ -28,6 +30,8 @@ export interface ValueRow {
   readonly written: Written
   readonly rate: string | null
   readonly margin: Margin | null
+  /** It has alarm or trip limits its reading cannot be held against now, and why: "off its range". Null where it was judged, has none, or does not apply now. */
+  readonly unjudged: string | null
   /**
    * Where it has no record to draw (W4.2, W9.3: no sparkline without history), a level, a loading or a position whose
    * Plugin declares its instrument's span: a span bar, its ends the span's, a tick at each alarm and trip limit in it.
@@ -71,6 +75,16 @@ export const ownLabel = (value: Pick<VignetteValue, 'shortLabel' | 'label' | 'el
   return `${rest.charAt(0).toUpperCase()}${rest.slice(1)}`
 }
 
+/** Why a reading with alarm or trip limits has no margin to them (ValueRow.unjudged). */
+const unjudgedWhy = (value: VignetteValue, observation: Observation | undefined, look: ReadingLook, frozen: boolean): string | null => {
+  const limited = value.thresholds.some(threshold => threshold.effect === 'alarm' || threshold.effect === 'trip')
+  if (!limited || (value.valueType !== 'number' && value.valueType !== 'duration') || observation?.quality === 'not-applicable') return null
+  if (typeof observation?.value !== 'number' || observation.quality === 'bad') return 'no reading'
+  if (frozen || observation.quality === 'stale') return 'out of date'
+  if (look.offSpan !== null) return 'off its range'
+  return observation.quality === 'good' ? null : 'doubtful'
+}
+
 export const valueRows = (input: {
   readonly values: ReadonlyArray<VignetteValue>
   readonly observations: ReadonlyArray<Observation>
@@ -102,6 +116,7 @@ export const valueRows = (input: {
     written,
     rate: tendency?.rate === null || tendency === null ? null : rateText(tendency.rate, value.unit, value.quantity),
     margin: !number ? null : marginOf(observation!.value as number, value.thresholds, observation!.past, tendency ?? { short: null, long: null, rate: null }, { ...written, ...(value.span === undefined ? {} : { span: value.span }) }),
+    unjudged: unjudgedWhy(value, observation, look, input.frozen),
     bar: look.kind === 'number' && typeof observation?.value === 'number' && (observation.quality === 'good' || observation.quality === 'uncertain' || observation.quality === 'stale') ? spanBar(value, observation.value, recorded) : null,
   }
 })
@@ -127,3 +142,13 @@ export const keptRows = (before: ReadonlyArray<ValueRow>, rows: ReadonlyArray<Va
 /** The margins a section's margin lines show, most urgent first (past before near, then by the scale left): at most `room`. */
 export const marginLines = (rows: ReadonlyArray<ValueRow>, room: number): ReadonlyArray<ValueRow & { readonly margin: Margin }> =>
   rows.filter((row): row is ValueRow & { readonly margin: Margin } => row.margin !== null).sort((left, right) => left.margin.rank - right.margin.rank).slice(0, room)
+
+/** The rows whose reading could not be held against its limits, in the section's order. */
+export const unjudgedRows = (rows: ReadonlyArray<ValueRow>): ReadonlyArray<ValueRow & { readonly unjudged: string }> =>
+  rows.filter((row): row is ValueRow & { readonly unjudged: string } => row.unjudged !== null)
+
+/** What the margins' heading says beside its name: how many readings were not judged; that none is near a limit only where every one was. */
+export const marginsNote = (rows: ReadonlyArray<ValueRow>): string | null => {
+  const unjudged = unjudgedRows(rows).length
+  return unjudged > 0 ? `${unjudged} not judged` : rows.some(row => row.margin !== null) ? null : 'none near a limit'
+}
