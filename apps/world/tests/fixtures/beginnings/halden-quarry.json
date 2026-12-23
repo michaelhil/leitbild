@@ -83,7 +83,7 @@
       {
         "id": "explore",
         "title": "Guide them to the tipping place",
-        "instruction": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap. In 3D a tall sign stands on it and shows how far it is; where the stone counts, it says Tip here. With the loader where it starts, the truck backs out to the west and drives round it. When all 12 tonnes are there, or the time is up, the panel shows the result.",
+        "instruction": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap. In 3D a tall sign stands on it and shows how far it is; where the stone counts, it says Tip here. Once the truck is full, the loader backs away to the west, and the truck drives ahead and round to the left: stone that fell beside it keeps it from backing out. When all 12 tonnes are there, or the time is up, the panel shows the result.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
