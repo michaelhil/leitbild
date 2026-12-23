@@ -14,10 +14,10 @@ test("roads that come later are driven on too, and a place without any road has 
   const w = world(), s = new Streets(), a = new Among(s, { reach: 450, most: 7, foot: true }), at = { east: 3400, north: 7400, turn: 0 }; a.see(w); a.begin(w, at); for (let k = 0; k < 50; k++) a.step(w, .1, at); expect(a.cars.many).toBe(0);
   w.country.onSquare(3, 7, town()); for (let k = 0; k < 300; k++) a.step(w, .1, at); expect(a.cars.many).toBeGreaterThan(3);
 });
-test("somebody who lingers at the side of the road is driven past; in its middle, or beside it, they stay somebody the cars stop for", () => {
+test("somebody who lingers at the side of the road is driven past; in a lane, or beside the road, they stay somebody the cars stop for", () => {
   const p = [parcelOf(3, 7, [way(1, [3100, 7100, 3100, 7400])])], me = (east: number) => ({ at: { east, north: 7250, yaw: 1 }, long: .6, width: .6, speed: 0 });
-  const right = beside(p, me(3101.6)), left = beside(p, me(3098.4)); expect(right.road).toEqual({}); expect(right.at.yaw).toBeCloseTo(Math.PI / 2); expect(left.road).toEqual({}); expect(Math.cos(left.at.yaw - Math.PI * 1.5)).toBeCloseTo(1);
-  expect(beside(p, me(3100.3)).road).toBeUndefined(); expect(beside(p, me(3110)).road).toBeUndefined();
+  const right = beside(p, me(3102.2)), left = beside(p, me(3097.8)); expect(right.road).toEqual({}); expect(right.at.yaw).toBeCloseTo(Math.PI / 2); expect(left.road).toEqual({}); expect(Math.cos(left.at.yaw - Math.PI * 1.5)).toBeCloseTo(1);
+  expect(beside(p, me(3101.4)).road).toBeUndefined(); expect(beside(p, me(3110)).road).toBeUndefined();
 });
 test("a car that is left comes to the side of the road and is told to those who drive there", async () => {
   const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
@@ -28,5 +28,6 @@ test("a car that is left comes to the side of the road and is told to those who 
     const p = d.parked!; expect(p.road).toEqual({}); expect(p.speed).toBe(0);
     // whichever street it has come to: 3 m from its middle, so that a car that passes has room
     const off = Math.abs(Math.sin(p.at.yaw)) > .7 ? Math.abs(((p.at.east - 3100 + 75) % 150 + 150) % 150 - 75) : Math.abs(((p.at.north - 7100 + 75) % 150 + 150) % 150 - 75); expect(off).toBeCloseTo(3, 1); expect(put.at(-1)![0]).toBeCloseTo(p.at.east - Math.cos(p.at.yaw) * 1.5, 5);
+    const foot = new Among(s, { reach: 450, most: 7, foot: true }, () => d.parked), out = foot.out({ ...d.at })!; expect(Math.hypot(out.east - p.at.east, out.north - p.at.north)).toBeCloseTo(Math.hypot(2.2, 5), 5); expect(foot.out({ east: 3700, north: 7700, turn: 0 })).toBeUndefined();
   } finally { globalThis.fetch = was; }
 });

@@ -62,6 +62,8 @@ export class Among {
   /** `reach`: m, how far about it there are cars; never more than `most`; `foot`: it stands on the ground, and cars mind it; `left`: the visitor's car. */
   constructor(private readonly streets: Streets, private readonly how: { reach: number; most: number; foot: boolean }, private readonly left: () => Box | undefined = () => undefined) { this.cars = new Cars(how.most); streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p).map((part) => ({ off: Infinity, part }))); }); }
   see(world: World) { this.streets.see(world); }
+  /** Where somebody stands who has just got out of the visitor's car near this place: at its side away from the traffic, looking ahead past it; nothing where it was not left here. */
+  out(at: Spot): Spot | undefined { const c = this.left(); if (!c || Math.hypot(c.at.east - at.east, c.at.north - at.north) > 60) return undefined; const { east, north, yaw } = c.at, r = (c.width ?? 2) / 2 + 1.2, b = c.long / 2 + 2.5; return { east: east + Math.sin(yaw) * r - Math.cos(yaw) * b, north: north - Math.cos(yaw) * r - Math.sin(yaw) * b, turn: Math.PI / 2 - yaw }; }
   begin(world: World, at: Spot) {
     const T = now(), R = network(); void this.streets.before(world); this.cars.clear(); this.parts = []; this.ready = false; this.clock = 0; this.stood = 0; this.side = undefined; this.from = { ...at };
     for (const p of nearFirst([...this.streets.parcels.values()], at)) if (p.off <= BEGIN) addRoads(R, p.part); else this.parts.push(p);
@@ -81,9 +83,9 @@ export class Among {
     this.cars.show(world, Math.min(1, this.clock / TICK), dt);
   }
 }
-/** Somebody who stands on the road, told as one who stands at its edge, headed as the traffic on that side goes; in the middle of the road, where a car
- *  that passes would touch them, or beside it, they stay what they are. */
-export function beside(parcels: Iterable<Parcel>, me: Box): Box { const s = sideOf(parcels, me.at); return !s || s.right < 1.2 ? me : { ...me, at: { ...me.at, yaw: s.yaw }, road: {} }; }
+/** Somebody who stands on the road, told as one who stands at its edge, headed as the traffic on that side goes; in the middle of the road or
+ *  of a lane, where a car that passes would touch them, or beside the road, they stay what they are, and the cars wait. */
+export function beside(parcels: Iterable<Parcel>, me: Box): Box { const s = sideOf(parcels, me.at); return !s || s.right < 1.9 ? me : { ...me, at: { ...me.at, yaw: s.yaw }, road: {} }; }
 /** Of the road a place is on, or within 6 m of: how far right of its middle the place is, m, and where the traffic on that side goes. */
 export function sideOf(parcels: Iterable<Parcel>, { east, north }: { east: number; north: number }) {
   let best = { d: 6, right: 0, yaw: 0, oneway: 0 };

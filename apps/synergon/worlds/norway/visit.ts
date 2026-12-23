@@ -20,7 +20,7 @@ export const free = (world: World, x: number, z: number, from?: readonly [number
 export class Walk implements Way {
   readonly title = "Walk"; readonly controls = moves("Walk", "Run"); readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.05; private feet?: number; private pace = [0, 0]; constructor(private readonly among?: Among) {}
   see(world: World) { this.among?.see(world); } leave() { this.among?.leave(); }
-  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.05; this.feet = undefined; this.pace = [0, 0]; this.among?.begin(world, at); }
+  begin(world: World, at: Spot) { const out = this.among?.out(at); if (out && free(world, ...world.country.into(out.east, out.north))) at = out; this.at = { ...at }; this.tilt = -.05; this.feet = undefined; this.pace = [0, 0]; this.among?.begin(world, at); }
   step(world: World, dt: number, h: Hands): Look {
     const a = this.at, { on = 0, side = 0, fast = 0 } = h.at, v = fast ? settings.runSpeed : settings.walkSpeed, k = Math.min(1, dt * 8), n = Math.max(1, Math.hypot(on, side)); a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.4, 1.3); this.pace = [this.pace[0]! + (on / n * v - this.pace[0]!) * k, this.pace[1]! + (side / n * v - this.pace[1]!) * k];
     const s = Math.sin(a.turn), c = Math.cos(a.turn), de = (s * this.pace[0]! + c * this.pace[1]!) * dt, dn = (c * this.pace[0]! - s * this.pace[1]!) * dt, [x, z] = world.country.into(a.east, a.north);
