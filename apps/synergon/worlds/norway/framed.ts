@@ -17,7 +17,7 @@ const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhos
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
 /** ms a vehicle has to come to a stand once the hands are off it. */ const BRAKES = 10_000;
 /** The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
-const STYLE = `#start, #here { display: none !important; }
+const STYLE = `#start, #here { display: none !important; } #gone { top: calc(50% - 40px); transform: translate(-50%, -100%); }   /* over what the page waits for: the top is the frame owner's (the cab's strip) */
 @media (max-height: 340px) {
   #zoom { top: 16px; transform: none; padding: 3px 2px; }
   #credits { inset: 0 auto auto 0; font-size: 8px; line-height: 1.2; padding: 1px 5px; border-radius: 0 0 6px 0; max-width: 100%; }

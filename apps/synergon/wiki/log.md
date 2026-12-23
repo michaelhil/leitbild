@@ -4562,3 +4562,5 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A long wait for the picture says what one can do
 
 - **Whoever waits longer than 15 seconds for the first picture of the Norway page is told so,** and what to do if none comes, also in Leitbild's frames.
+- **The first picture comes sooner.** The Halden quarry's ground is prepared beside the loading (measured on a fast PC with an empty cache: 8.2 s before, 5.0 s after), and a page that opens at a told place does not wait for the names of all places (on a line of 8 Mbit/s: a train's cab 9.5 s before, 6.9 s after).
+- **In a frame** the word that the connection to the map is lost stands just over the middle, clear of what the page round it lays on top.
