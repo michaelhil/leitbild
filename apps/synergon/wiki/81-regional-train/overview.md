@@ -1,0 +1,74 @@
+---
+title: "Electric regional train: driven, ridden in and heard"
+tldr: The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own.
+status: stable
+updated: 2026-12-23
+order: 1
+tags: [train, component, driving, vehicle, sound]
+---
+
+# Electric regional train: driven, ridden in and heard
+
+## TL;DR
+
+- **What:** the Grovberg FREM 200, five cars, 105.5 m, 240 seats, 200 km/h. A fictional train that stands for the kind that runs
+  from Oslo to the towns around it. Make, model, nose and colours are invented.
+- **Where:** on its own page among the components, and on a line of rails in the page of Norway when somebody tells the page of
+  one ([framed page](../50-implementation/framed-page.md)). Leitbild's railway drives it between Sarpsborg and Halden.
+- **What is real:** length, width, weight, power, pull, wheels, floors and doors are those of real trains, from documents; the
+  fact sheet names the source of each.
+- **What is not:** all 200 or so figures of the shape that no document gives are marked *assumed*: nose, desk, seats, shelves,
+  lights. Nobody learns to drive a train from it alone.
+
+![The train from the front](../img/regional-train/front.jpg)
+*In the component viewer's plain light.*
+
+## How it is built
+
+| Part | What it does | How it is known |
+|---|---|---|
+| Five cars on seven bogies | Neighbours share a bogie; cars 2 and 3 have one each where they meet. Every car lies on its own two bogies, so the train bends in a curve | *documented* |
+| Doors | 20, each of two leaves that move out and slide | places *measured* on a published side view |
+| Curves | Fits a curve of 125 m and an S-curve of 190 m; the least room between cars is 23 mm and 30 mm | *tested* in the build; the two radii are *assumed* |
+| Cab, the same at both ends | One handle to pull and brake, air brake, dial, two screens, foot pedal. The driver sees the track from 7.9 m ahead of the nose; the European rule asks for 15 m at most | *tested*; the desk's sizes are *assumed* |
+| Colours | White, petrol blue, yellow doors | our own; see below |
+
+The full model has 97,980 triangles in 126 draws. The usual limit is 80 draws; a train is five vehicles and has a named exception
+of 130. In the page of Norway only the car one sits in and its neighbours are drawn in full, the others in a light version.
+
+![The saloon](../img/regional-train/saloon.jpg)
+*The saloon. The light strips glow but do not light the room, so the ceiling looks darker than it would be.*
+
+## How it drives
+
+| | Value | How it is known |
+|---|---|---|
+| Weight, empty | 218 t | *documented* |
+| Pull from standing, power | 240 kN, 4,500 kW | *documented* |
+| 0 to 100 km/h with 150 people | about 31 s | own sum |
+| Full service brake | 0.9 m/s², after 4.8 s | *assumed*, between two published figures |
+| Emergency brake | 1.25 m/s², after 2.8 s | *documented* for a sister of five cars |
+
+Leitbild's railway has the same figures, and a test there fails if they differ; only the weight is its own, 230 t with 150 people.
+
+The sound is made in the page (`worlds/norway/line-sound.ts`), not recorded: rolling, motors and gears, the brake's air, and a horn.
+The tones follow from the wheel, the gear's ratio and teeth, the motor's poles and the switching of its current, all on the fact
+sheet, most of them *assumed*.
+
+![The view from the cab, at Halden](../img/regional-train/cab-at-halden.jpg)
+*From the driver's seat, coming into Halden. Map data © OpenStreetMap contributors (ODbL); heights, land and buildings © Kartverket
+(CC BY 4.0).*
+
+## Unlike any real one
+
+Name and colours were set against the trains that run in Norway in 2026, from articles and photographs: one operator is dark green,
+one pink with blue fronts, one royal blue with light slanting stripes, older trains are red and grey, and new ones anthracite with
+orange doors. None was found with a white roof, a petrol blue band and yellow doors. The airport train's colours were not looked up.
+Real makers' and models' names stand only in the links of the sources; the check of forbidden names now looks for them.
+
+## Open
+
+- The screens in the cab are dark; the air brake's lever and the buttons do not move.
+- The sleeves between the cars are plain shapes, not bellows. The ceiling is too dark.
+- No sound of points, tunnels or other trains.
+- The desk rests on one private page about a similar train; a driver has not looked at it.
