@@ -1,9 +1,9 @@
 import { describe, expect, spyOn, test } from 'bun:test'
-import { fromUtm, settled, street, toUtm, type Parcel } from '@leitbild/street'
+import { fromUtm, settled, street, toUtm, type FootLine, type Parcel } from '@leitbild/street'
 import { ZONE } from '@leitbild/street/map'
 import type { IsoTimestamp, SceneId } from '../../core/model/index.ts'
 import { createSimulationClock } from '../../core/model/time.ts'
-import { marksMovedSchema, type MarksMoved } from '../../core/plugins/moving-marks.ts'
+import { marksMovedSchema, metresApart, type MarksMoved } from '../../core/plugins/moving-marks.ts'
 import type { PluginRuntimeStateStore } from '../../simulation/protocol.ts'
 import { trafficCarsSchema } from './capabilities.ts'
 import { createTrafficRuntimeAdapter, type TrafficDeps } from './runtime.ts'
@@ -25,7 +25,7 @@ const conditions = { traffic: { level: 'busy', area: { at: [11.39, 59.125], radi
 
 const withTrip = (trip: object) => ({ traffic: { ...conditions.traffic, trips: { taxi: { label: 'Taxi', leave: 0, from: lonLat(-290, -300), to: lonLat(290, 300), ...trip } } } })
 
-const open = async (deps: TrafficDeps = { roads: async () => [town()] }, saved: unknown = null, currentTime: IsoTimestamp = BEGIN, runtimeConfig: object = conditions) => {
+const open = async (deps: TrafficDeps = { streets: async () => ({ parcels: [town()], foot: [] }) }, saved: unknown = null, currentTime: IsoTimestamp = BEGIN, runtimeConfig: object = conditions) => {
   let state: unknown = saved
   const store: PluginRuntimeStateStore = { load: async () => state, save: async next => { state = structuredClone(next) } }
   const clock = createSimulationClock({ currentTime, updatedAt: BEGIN, paused: true })
@@ -115,8 +115,31 @@ describe('traffic in a scene', () => {
     } finally { begun.mockRestore() }
   })
 
+  test('people walk about where somebody looks, on the map or from a ride, the same for all who look; where nobody does there are none', async () => {
+    // a footway round the block in the middle, 8 m off its streets
+    const at = (x: number, y: number): [number, number] => [middle[0] + x, middle[1] + y], corners = [at(8, 8), at(142, 8), at(142, 142), at(8, 142)], name = (p: readonly number[]) => p.map(v => Math.round(v * 100)).join()
+    const lines = corners.map((a, k): FootLine => { const b = corners[(k + 1) % 4]!; return { id: [k, 0], a: name(a), b: name(b), line: [a, b], kind: 'path', wide: 2, drawn: 1 } })
+    const squares = [...new Set(corners.map(([x, y]) => `${Math.floor(x / 1000)}/${Math.floor(y / 1000)}`))]
+    const scene = await open({ streets: async () => ({ parcels: [town()], foot: squares.map(square => ({ square, lines })) }) })
+    const watch = (input: object) => scene.runtime.invokeQuery!({ capabilityId: 'world.traffic.watch', input } as never)
+    await scene.advance(5)
+    expect((await scene.cars()).people).toEqual([])
+    await watch({ watcher: 'one', at: lonLat(75, 75), map: 300 })
+    await scene.advance(8)
+    const seen = (await scene.cars()).people
+    expect(seen.length).toBeGreaterThan(1)
+    await watch({ watcher: 'two', at: lonLat(60, 60) })
+    await scene.advance(9)
+    // whoever looks as well meets the same ones, a second further on
+    const now = new Map((await scene.cars()).people.map(mark => [mark[0], mark]))
+    for (const [id, lon, lat] of seen) expect(metresApart([lon, lat], [now.get(id)![1], now.get(id)![2]])).toBeLessThan(2)
+    await scene.runtime.close()
+    // it is told to every page
+    expect(scene.told.every(message => Array.isArray(message.people))).toBe(true)
+  })
+
   test('roads that cannot be read stop nothing: the scene goes on without traffic, and its status says why', async () => {
-    const scene = await open({ roads: async () => { throw new Error('the roads could not be read') } })
+    const scene = await open({ streets: async () => { throw new Error('the roads could not be read') } })
     await scene.advance(60)
     expect(await scene.cars()).toMatchObject({ state: 'failed', reason: 'the roads could not be read', marks: [] })
     expect(scene.runtime.health!()[0]!.state).toBe('degraded')

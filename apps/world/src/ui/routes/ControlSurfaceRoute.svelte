@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pluginDataChangedSchema } from '../../core/plugins/protocol.ts'
-  import { MARKS_MOVED, marksMovedSchema, WATCH_MS, type MarksMoved } from '../../core/plugins/moving-marks.ts'
+  import { MARKS_MOVED, marksMovedSchema, metresApart, WATCH_MS, type MarksMoved, type MarksWatch } from '../../core/plugins/moving-marks.ts'
+  import { PEOPLE_FROM_ZOOM } from '../map-runtime/moving-marks-layer.ts'
   import type { MapFocusTarget, MapView } from '../map-view.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
   import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
@@ -582,20 +583,38 @@
   })
   /** Where a panel shows the marks from near by; said to their plugin at once and then every few seconds. */
   let marksWatchedAt: readonly [number, number] | null = null
+  let marksSaidAt: readonly [number, number] | null = null
   const marksWatcher = crypto.randomUUID()
-  const sayMarksWatched = (): void => {
+  // One that is lost is made good by the next.
+  const sayWatched = (said: Omit<MarksWatch, 'watcher'>, watcher: string): void => {
     const capabilityId = movingMarksPlugin?.presentation.movingMarks?.watchCapabilityId
-    if (marksWatchedAt === null || capabilityId === undefined || sceneId === null) return
-    // One that is lost is made good by the next.
-    querySceneCapability(sceneId, capabilityId, { watcher: marksWatcher, at: marksWatchedAt, ...(movingMarkChosen === null ? {} : { mark: movingMarkChosen }) }).catch(() => {})
+    if (capabilityId !== undefined && sceneId !== null) querySceneCapability(sceneId, capabilityId, { ...said, watcher }).catch(() => {})
   }
+  const sayMarksWatched = (): void => {
+    marksSaidAt = marksWatchedAt
+    if (marksWatchedAt !== null) sayWatched({ at: [...marksWatchedAt], ...(movingMarkChosen === null ? {} : { mark: movingMarkChosen }) }, marksWatcher)
+  }
+  /** m: a ride that has come this far since it was last said is said at once: people are to be there before it. */
+  const WATCH_AGAIN_M = 60
   const watchMarks = (at: readonly [number, number] | null): void => {
-    const begins = marksWatchedAt === null
     marksWatchedAt = at
-    if (begins) sayMarksWatched()
+    if (at !== null && (marksSaidAt === null || metresApart(marksSaidAt, at) > WATCH_AGAIN_M)) sayMarksWatched()
+    if (at === null) marksSaidAt = null
   }
+  /** What a map that is close in shows, where people are drawn: said once it rests, and then every few seconds. */
+  const mapWatched = $derived.by((): Omit<MarksWatch, 'watcher'> | null => {
+    if (panelMapView === null || panelMapView.zoom < PEOPLE_FROM_ZOOM) return null
+    const [west, south, east, north] = panelMapView.bounds, at: [number, number] = [(west + east) / 2, (south + north) / 2]
+    return { at, map: Math.max(50, Math.min(500, metresApart(at, [east, north]))) }
+  })
+  const sayMapWatched = (): void => { if (mapWatched !== null) sayWatched(mapWatched, `${marksWatcher}:map`) }
+  $effect(() => {
+    if (mapWatched === null) return
+    const rests = window.setTimeout(() => untrack(sayMapWatched), 300)
+    return () => window.clearTimeout(rests)
+  })
   runOnMount(() => {
-    const timer = window.setInterval(sayMarksWatched, WATCH_MS)
+    const timer = window.setInterval(() => { sayMarksWatched(); sayMapWatched() }, WATCH_MS)
     return () => window.clearInterval(timer)
   })
   const movingMarkChosen = $derived.by(() => {

@@ -24,6 +24,8 @@ export const marksMovedSchema = z.object({
   /** When they were there, by the clock of whoever tells it (not the scene's). */
   at: z.iso.datetime(),
   marks: z.array(movingMarkSchema).max(MARKS_MAX),
+  /** People on foot, who are about only where somebody looks (`marksWatchSchema`). */
+  people: z.array(movingMarkSchema).max(MARKS_MAX),
   /** What some are called: the ones a scene names. */
   labels: z.record(z.string(), z.string()),
 }).strict()
@@ -36,5 +38,12 @@ export const marksWatchSchema = z.object({
   at: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
   /** The mark it goes along with, if it is one: that one stays. */
   mark: z.string().min(1).max(100).optional(),
+  /** Said by a map that is close in: how far from `at` its edge is, m. It wants the people there, and minds no mark that comes or goes. */
+  map: z.number().min(50).max(500).optional(),
 }).strict()
+export type MarksWatch = z.infer<typeof marksWatchSchema>
 export const WATCH_MS = 5_000
+
+/** m between two places (longitude, latitude) a few kilometres apart at most. */
+export const metresApart = (a: readonly [number, number], b: readonly [number, number]): number =>
+  Math.hypot((b[0] - a[0]) * 111_320 * Math.cos(a[1] * Math.PI / 180), (b[1] - a[1]) * 111_200)

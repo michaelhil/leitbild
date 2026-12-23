@@ -4546,3 +4546,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The page of Norway** can be told a line of rails, what runs on it, its lamps and its gates by the page round it, and shows the view from the front (`framed-page.md`). It lays the ground to the line before it builds a square and leaves the map's own rails there out. It knows no railway: the truth about every train stays with the sender. The heights along Sarpsborg-Halden come from the public tiles (`lab/line.ts`).
 - **After a ride along the line:** no bridge stands on a track with its pillar any more (`worlds/norway/pillars.ts`: it goes beside the track, or is left out), a tunnel in a bend has no light between its pieces, and the view from outside begins 40 m from the train.
 - **One circle, "Look":** W A S D never move a camera on the page of Norway any more. Riding along has one stick, on the arrows and the mouse; from a seat the look comes back by itself. The sticks of the bar and its view button have a word under them. Who has the handle of a body on a told line moves it with W and S: the page asks, the sender moves (`framed-page.md`, `hand`).
+
+## 2026-12-23 · The people about a ride in Leitbild
+
+- **The page that Leitbild frames draws the people it is told of,** beside the cars (`cars.people`), with the same figures as this page's own, and one may be walked along with. Leitbild's World moves them with the shared people engine, so the map and every ride show the same ones. The words: [framed page](50-implementation/framed-page.md).
