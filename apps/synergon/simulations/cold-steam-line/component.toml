@@ -1,0 +1,38 @@
+# What the run of the turbine-driven feedwater pump needs beside the machine: steam and water for the wheel, the governor, the valves, and the generators it feeds.
+label = "Steam, water, governor and feed line for one turbine-driven pump"
+is = "water-and-steam"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the wheel, fitted to two points of a published air test (source [11] of the pump); seven more points check it
+jet-share = { value = 2.01, allowed = [1.8, 2.2], label = "Push of the jets, as a multiple of one that is only stopped", class = "computed", evidence = "Fitted to 21.1 kW at 1,818 rpm and 16.2 kW at 3,601 rpm, for the whole air flow. The seven other points lie within 12 %. Air of 20 °C and 345 kPa absolute is our own reading of the report." }
+run-away-share = { value = 0.362, allowed = [0.33, 0.4], label = "Speed of the rim at which the jets push no more, as a share of theirs", class = "computed", evidence = "From the same two points." }
+jet-pressure = { unit = "MPa", label = "Steam that leaves a nozzle to the open air: pressure in front, absolute", class = "computed", evidence = "Points of the table below.", value = [0.3, 0.6, 1, 2, 4, 6, 7, 8] }
+jet-speed = { unit = "m/s", label = "The same: speed of the jet", class = "computed", evidence = "Own sum with steam tables, without losses: the heat the steam gives up on its way to 0.1 MPa. The two constants of the wheel hold the losses.", value = [612, 781, 884, 1004, 1101, 1146, 1160, 1171] }
+steam-per-pressure = { value = "0.82 kg/s", unit = "kg/s", allowed = [0.7, 0.9], label = "Steam through the open governor valve for each MPa in front of it", class = "computed", evidence = "Such that the full flow just holds down to 4.24 MPa, as published for such a pump." }
+no-flow-torque = { value = 0.45, allowed = [0.35, 0.6], label = "Turning force the pump needs when no water flows, as a share of the rated one", evidence = "Usual for pumps with this kind of impeller." }
+feed-loss = { value = "1 MPa", unit = "MPa", allowed = [0.5, 1.5], label = "Pressure lost in the feed pipe and its open valves at the rated flow", evidence = "Own choice." }
+# the governor and the valves
+governor-gain = { value = 3, allowed = [1.5, 5], label = "Governor: how far it moves its valve for a wrong speed", evidence = "Own choice. Between 1.5 and 5 the first start always ends in a trip." }
+governor-memory = { value = "3.75 s", allowed = [2, 8], label = "Governor: how long a wrong speed has to last to move the valve as far again", evidence = "Own choice; the same holds." }
+governor-valve-time = { value = "8 s", allowed = [1, 10], label = "Governor valve from end to end, at the fastest", evidence = "Own choice, and slow. With 6 s or less the first start does not trip. We found no published number." }
+governor-wakes = { value = "300 rpm", unit = "rpm", allowed = [100, 600], label = "Speed at which the governor has oil pressure", evidence = "Own choice. Until then its valve stands fully open." }
+climb-time = { value = "15 s", allowed = [10, 30], label = "Time in which the governor asks for more, from the first speed to the full one", evidence = "Own choice. With 20 s or more the first start does not trip." }
+supply-time = { value = "15 s", allowed = [8, 30], label = "Steam supply valve from shut to open", evidence = "Own choice; motor-driven valves of this size take 10 to 30 s." }
+supply-wide = { value = 4.5, allowed = [2, 10], label = "Supply valve and trip valve, open: how many times wider than the governor valve", evidence = "Own choice, from the pipe drawn." }
+trip-falls = { value = "0.3 s", allowed = [0.1, 0.5], label = "Trip valve from open to shut", evidence = "Own choice; such valves fall shut in well under a second." }
+trip-climbs = { value = "8 s", allowed = [5, 30], label = "Trip valve from shut to open again, by its motor", class = "decided", evidence = "As the trip valve of this library." }
+# the water in the cold line
+water-in-line = { value = "100 kg", unit = "kg", allowed = [0, 150], label = "Water in the cold steam line at the start", class = "computed", evidence = "Own sum: about what the steam leaves behind when it warms 50 m of cold 4 inch pipe. No report states an amount. With 80 kg or less the wheel runs fast but does not trip." }
+water-flow = { value = "15 kg/s", unit = "kg/s", allowed = [5, 25], label = "Water through the open governor valve", evidence = "Own choice. With 25 kg/s the first start does not trip." }
+water-jet = { value = "60 m/s", unit = "m/s", allowed = [30, 100], label = "Speed of the jets while water comes", evidence = "Own choice. Steam comes at more than 1,100." }
+water-temperature = { value = "303 K", label = "Water in the cold line", evidence = "Own choice: about the room." }
+# what a person sets
+pressure-change = { value = "0.1 MPa", unit = "MPa", label = "How fast the steam pressure goes to what is set, in a second", evidence = "Own choice, far faster than a plant cools." }
+# what only the picture needs
+bead-distance = { value = "70 mm", unit = "mm", label = "Beads that show what comes: from one to the next", evidence = "Own choice; the model has them as far apart." }
+bead-speed = { value = "0.15 m/s", unit = "m/s", label = "Beads: speed with the governor valve half open", evidence = "Own choice, so that an eye can follow them." }

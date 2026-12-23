@@ -1,0 +1,323 @@
+# The control valve in the feedwater line of one steam generator, worked by compressed air. Fictional: no real valve has all these values.
+# For understanding and planning, not for carrying out work. It plays the parts "feedwaterControlValveA" to "D" of the plant simulation; where the plant
+# states a number that published plants have too, this states the same. Level, flow and temperature are those of the steam generator of this library.
+#
+# Does the value set fit together? (own arithmetic)
+#   windows     0.7 MPa drives water of 832 kg/m3 at 41 m/s. 475.5 kg/s are 0.571 m3/s, at 75 % travel: 0.0186 m2 at full travel if nothing were lost. Four windows
+#               of 72 by 100 mm have 0.0288 m2, 0.65 of it counts: usual for a globe valve.
+#   air         spring 16 kN shut and 34 kN fully open; over 0.1761 m2 that is 0.091 and 0.193 MPa of air, 0.168 at 75 %.
+#   spring      18 kN over 100 mm. Wire of 30 mm, 220 mm across its middle, about 4.2 working turns.
+#   shut        the water pushes the stem out with 6.3 kN (31.8 mm, 7.9 MPa), the packing holds it with some 3: about 7 kN are left on the seat.
+# Pressures are absolute unless they say gauge.
+label = "Feedwater control valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Lets more or less water into one steam generator, so that the level in it stays where it should. Compressed air lifts the valve, a spring shuts it. With its drive it is about as tall as a grown man. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four of them.", label = "What it does" }
+how-it-moves = { value = "The control system sends a demand: so much open. The positioner on the valve compares it with where the stem really stands, and lets air in under a rubber diaphragm, or out. More air lifts the diaphragm, the stem and the plug against a strong spring. Without air the spring shuts the valve.", label = "How it is moved" }
+demand-warning = { value = "The demand is an order, not the valve. If the air is lost, the level falls and the control system asks for more: the demand on the screen climbs to 100 % while the valve is shutting. In 2020 a crew at full power saw the same, there because the positioner had failed. By hand it asked for more, and got nothing. Two minutes after the alarm the reactor shut itself down. Look at the measured position, and at the water that flows.", label = "What the demand does not say", class = "document", evidence = "[4] pages 2 and 3." }
+torn-diaphragm = { value = "In 1992 the diaphragm of such a valve tore out of five of its bolt holes, at full power. For ten minutes the valve stood partly open, and somebody at the valve heard the air. Then it shut at once. The bolts had held the rubber too loosely, and somebody had smeared sealant on the joint.", label = "What a torn diaphragm did", class = "document", evidence = "[3] pages 2 and 3." }
+sources = { value = [
+  "[1] Training manual of the US regulator, section 11.1, level control of steam generators, https://www.nrc.gov/docs/ML1122/ML11223A293.pdf, read",
+  "[2] Training manual of the US regulator, section 7.2, condensate and feedwater, https://www.nrc.gov/docs/ML1122/ML11223A246.pdf, read",
+  "[3] Event report on a torn diaphragm in a four-loop plant, 1992, https://www.nrc.gov/docs/ML2010/ML20101Q552.pdf, read",
+  "[4] Event report on a failed positioner in a four-loop plant, 2020, https://www.nrc.gov/docs/ML2015/ML20155K873.pdf, read",
+  "[5] Safety evaluation on the closing time of these valves in a four-loop plant, 1993, https://www.nrc.gov/docs/ML0223/ML022340571.pdf, read",
+  "[6] Description of the feedwater system of a two-loop plant, 1982, https://www.nrc.gov/docs/ML2006/ML20065B718.pdf, read",
+  "[7] Maker's manual of diaphragm actuators, taking apart and putting together, https://www.manualslib.com/manual/1406668/Fisher-667.html?page=9, read",
+  "[8] Maker's manual of large diaphragm actuators, table of areas, https://emerson.com/documents/automation/instruction-manual-fisher-667-diaphragm-actuators-size-80-100-en-137814.pdf, extract",
+  "[9] Maker's manual of large globe valves, sizes, https://www.manualslib.com/manual/1390363/Fisher-Eut-2.html?page=2, read",
+  "[10] Conference paper on a level that swings because a feedwater valve sticks, 2021, https://www.kns.org/files/pre_paper/46/21A-052-정시채-발표자료.pdf, read",
+  "[11] Computer study of a four-loop plant, tables 3 and 8, https://www.osti.gov/servlets/purl/6980402, read",
+], label = "Sources" }
+# how big it is
+pipe-size = { value = "355.6 mm", unit = "mm", label = "Feedwater pipe, outside", class = "document", evidence = "[1] and [2]: a 14 inch valve in a 14 inch line. That is 355.6 mm in the pipe standard. The valve that tore in 1992 has 16 inches ([3])." }
+length = { value = "1029 mm", unit = "mm", range = 30, label = "Length of the body, end to end", class = "decided", evidence = "40.5 inches, from memory of the standard for globe valves of this size and pressure class; not read." }
+height = { value = "1.47 m", range = 0.15, label = "Top of the drive above the middle of the pipe", class = "decided", evidence = "Own: added up from bonnet, yoke, spring and casing." }
+pipe-above-floor = { value = "700 mm", unit = "mm", allowed = [600, 1000], label = "Middle of the pipe above the floor", class = "decided", evidence = "Own. The bolts of the casing are then 2 m up, and a work platform is needed." }
+mass = { value = "1126 kg", range = 250, unit = "kg", label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up. A maker's valve of 16 inches with flanges and thicker walls has about 2,680 kg without its drive (seen in a search extract only)." }
+# what it does at full power
+rated-flow = { value = "475.5 kg/s", unit = "kg/s", range = 3, label = "Feedwater at full power", class = "decided", evidence = "As the steam that leaves the steam generator of this library, and as the plant simulation." }
+water-temperature = { value = "500 K", range = 1, label = "Feedwater at full power, temperature", class = "decided", evidence = "227 °C, as the plant simulation and the steam generator of this library." }
+opening-at-power = { value = "75 %", unit = "%", allowed = [25, 75], label = "How far open at full power", class = "decided", evidence = "As the plant simulation. [1] page 11.1-4: the flow is linear with the travel, and the valve works best between 25 and 75 % open." }
+pressure-over-steam = { value = "1.34 MPa", unit = "MPa", allowed = [0.31, 1.34], label = "Pressure of the feedwater above that of the steam, at full power", class = "document", evidence = "[1] page 11.1-4: 195 psi at full power, 45 without load. The speed of the feedwater pumps holds it." }
+pressure-drop = { value = "0.7 MPa", unit = "MPa", allowed = [0.4, 1.1], label = "Of that, lost in the valve", class = "assumed", evidence = "Own: about half. The rest is lost in pipes and nozzle." }
+# the level it holds
+level = { value = "55 %", unit = "%", allowed = [44, 66], label = "Level it holds in the steam generator", class = "decided", evidence = "As the plant simulation and the steam generator of this library. [1] has 44 %." }
+level-trip = { value = "20 %", unit = "%", range = 1, label = "Level at which the reactor is shut down", class = "decided", evidence = "As the plant simulation and the steam generator of this library. [4] has 17 %, [1] 11.5 %." }
+level-high = { value = "82 %", unit = "%", range = 1, label = "Level at which this valve is shut and the turbine stopped", class = "decided", evidence = "As the plant simulation and the steam generator of this library. [1] has 69 %." }
+control-gain = { value = 3, range = 1, label = "Control: percent more open for each percent the level is too low", class = "decided", evidence = "As the plant simulation. Real controls also compare feedwater with steam, and correct a lasting error over some minutes ([1])." }
+control-deadband = { value = "0.5 %", unit = "%", label = "Control: error of the level it lets pass", class = "decided", evidence = "As the plant simulation." }
+control-lag = { value = "6 s", range = 3, label = "Control: time its demand takes to follow", class = "decided", evidence = "As the plant simulation. It counts to 63 %." }
+control-least = { value = "5 %", unit = "%", label = "Control: least opening it asks for", class = "decided", evidence = "As the plant simulation." }
+# the drive
+travel = { value = "100 mm", unit = "mm", range = 10, label = "Travel of the stem, from shut to fully open", class = "decided", evidence = "Own; the windows of the cage are as high." }
+window-width = { value = "72 mm", unit = "mm", range = 8, label = "Width of each of the four windows in the cage", class = "computed", evidence = "What lets the flow through at 75 % travel with the pressure lost above. See the top of this file." }
+diaphragm-area = { value = "0.1761 m2", range = 0.002, label = "Area on which the air pushes", class = "document", evidence = "[8] 273 square inches, the smaller of the two large sizes." }
+spring-shut = { value = "16 kN", unit = "kN", range = 3, label = "Push of the spring, valve shut", class = "decided", evidence = "Own: enough against the water on the stem and the grip of the packing." }
+spring-open = { value = "34 kN", unit = "kN", range = 5, label = "Push of the spring, valve fully open", class = "decided", evidence = "Own: a spring that fits the yoke." }
+air-shut = { value = "0.091 MPa(g)", unit = "MPa(g)", range = 0.02, label = "Air under the diaphragm when the valve begins to open, gauge", class = "computed", evidence = "Spring over area." }
+air-open = { value = "0.193 MPa(g)", unit = "MPa(g)", range = 0.03, label = "Air under the diaphragm when it is fully open, gauge", class = "computed", evidence = "Spring over area." }
+air-supply = { value = "0.35 MPa(g)", unit = "MPa(g)", allowed = [0.25, 0.4], label = "Air from the plant, behind its regulator, gauge", evidence = "Own choice: well above what full travel needs." }
+travel-time = { value = "20 s", range = 10, label = "Time from shut to open in normal control", class = "document", evidence = "[6] Section on the main feedwater control valves: 20 s opening or closing. A two-loop plant." }
+close-time = { value = "7 s", allowed = [5, 15], label = "Longest time to shut when the air is let off", class = "document", evidence = "[5] A limit, raised from 5 s because 5 were hard to meet. Another four-loop plant has 15 s (search extract)." }
+# putting it together
+casing-torque = { value = "27 N.m", range = 3, label = "Torque of the casing bolts, dry", class = "document", evidence = "[7] page 10, for somewhat smaller sizes: 20 pound-feet, in rounds, crosswise, never more. After its tear the maker had one 16 inch valve tightened to 40 ([3])." }
+# what the run is compared with
+measured-swing = { value = "2.5 %", unit = "%", label = "Measured: how far the level swung up and down where such a valve stuck", class = "document", evidence = "[10] A larger plant at 90 % power. How much its valve stuck is not told." }
+published-fall = { value = "27 s", label = "Published: from the loss of all feedwater at full power to a level of 20 %", class = "document", evidence = "[11] Table 8, computed; also used at the steam generator of this library." }
+# the whole
+before-running = { value = ["Casing bolts tightened crosswise to their torque", "Spring set back by the counted turns", "No air leaks at the casing, shown with soap water", "Stem follows the demand, compared at the valve at five places", "Tools, tags and people gone from the valve"], label = "Before it holds the level again, in this order" }
+over-before-running = { value = ["Air shut off, vented, locked and tagged", "Shut-off piece of the line drained, its drain left open and tagged", "Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"], label = "Must be over before it holds the level again, in this order" }
+# asked for, and found in no open source
+packing-friction = { unit = "kN", label = "Grip of the packing on the stem" }
+seat-leakage = { label = "Water it may let through when shut" }
+
+# what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["feedwaterControlValveA", "feedwaterControlValveB", "feedwaterControlValveC", "feedwaterControlValveD"]
+name = "Feedwater control valves A to D, one for each steam generator"
+note = "The simulated valve follows its demand almost at once and has no air: it does not stick, and it does not shut when air is lost. Its flow is not worked out from a pressure."
+[carried.leitbild.values]
+opening-at-power = { plant = 75, key = "initialPositionFraction", times = 100 }
+level = { plant = 55, key = "controller.setpoint" }
+control-gain = { plant = 3, key = "controller.gainPerUnit", times = 100 }
+control-deadband = { plant = 0.5, key = "controller.deadband" }
+control-lag = { plant = 6, key = "controller.timeConstantS" }
+control-least = { plant = 5, key = "controller.minPositionFraction", times = 100 }
+
+[ports.feedwater-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.feedwater-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.air-in]
+kind = "compressedAir"
+dir = "in"
+[ports.demand-signal]
+kind = "logicSignal"
+dir = "in"
+
+# ---- in the water
+[types.valve-body]
+is = "machine-part"
+label = "Body"
+[types.valve-body.properties]
+function = { value = "The water comes in from the side, goes round the cage, in through its windows, down through the seat and out on the other side. Welded into the line." }
+material = "Cast carbon steel"
+mass = { value = "565 kg", range = 100, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.feedwater-pipe]
+is = "machine-part"
+label = "Ends of the feedwater pipe"
+[types.feedwater-pipe.properties]
+function = { value = "Welded to the body on both sides. Beside this line runs a smaller one with a valve of its own, for low power; it is not shown." }
+material = "Carbon steel"
+mass = { value = "78 kg", range = 12, class = "computed", evidence = "From the sizes drawn: both pieces, each 250 mm long, 19 mm thick." }
+removable = false
+
+[types.seat-ring]
+is = "machine-part"
+label = "Seat ring"
+[types.seat-ring.properties]
+function = { value = "The plug shuts on its upper edge." }
+material = "Stainless steel, faced with a hard cobalt alloy"
+mass = { value = "9 kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["cage"]
+
+[types.cage]
+is = "machine-part"
+label = "Cage with four windows"
+[types.cage.properties]
+function = { value = "Guides the plug. The plug uncovers its windows as it rises: twice the travel, twice the water. Held down by the bonnet, it holds the seat ring down." }
+material = "Hardened stainless steel"
+mass = { value = "28 kg", range = 6, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["plug"]
+
+[types.plug]
+is = "machine-part"
+label = "Plug with its stem"
+[types.plug.properties]
+function = { value = "Slides in the cage and shuts on the seat. Holes through it let the water stand above and below it with the same pressure, so that the air has little to push against." }
+material = "Hardened stainless steel"
+mass = { value = "33 kg", range = 7, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["bonnet"]
+
+[types.bonnet]
+is = "machine-part"
+label = "Bonnet"
+[types.bonnet.properties]
+function = { value = "Lid of the body. The stem goes out through it, and the yoke stands on it." }
+material = "Carbon steel"
+mass = { value = "177 kg", range = 30, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["bonnet-studs", "yoke"]
+
+[types.packing]
+is = "machine-part"
+label = "Packing with its gland"
+[types.packing.properties]
+function = { value = "Rings of graphite pressed round the stem keep the hot water in. Pressed too hard, they grip the stem: it stands still, then jumps, and the level swings." }
+material = "Graphite rings, gland of stainless steel"
+mass = { value = "1.5 kg", range = 0.7, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "4500 kg/m3", evidence = "Between graphite and steel." }
+removable = false
+
+[types.bonnet-studs]
+is = "machine-part"
+label = "Bonnet stud with its nut"
+[types.bonnet-studs.properties]
+function = { value = "Twelve of them hold the bonnet down. The water pushes against it with some 900 kN: as much as 60 cars weigh." }
+material = "Alloy steel"
+mass = { value = "1.8 kg", range = 0.5, class = "computed", evidence = "One stud of 36 mm with its nut." }
+count = "12 count"
+removable = true
+off-first = ["yoke"]
+holds-pressure = true
+before-lifting = { value = ["Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"] }
+
+# ---- the drive
+[types.yoke]
+is = "machine-part"
+label = "Yoke with the housing of the spring"
+[types.yoke.properties]
+function = { value = "Carries the drive. Through its window one sees the stem: the only place where the valve itself shows how far it is open." }
+material = "Cast steel"
+mass = { value = "90 kg", range = 20, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["stem-connector", "positioner", "diaphragm"]
+
+[types.actuator-spring]
+is = "machine-part"
+label = "Spring"
+[types.actuator-spring.properties]
+function = { value = "Shuts the valve when the air is gone. It pushes with 16 kN when the valve is shut and with 34 when it is fully open: as much as two cars weigh." }
+material = "Spring steel"
+mass = { value = "22 kg", range = 5, class = "computed", evidence = "Wire of 30 mm, 5.7 turns as drawn." }
+removable = false
+
+[types.actuator-rod]
+is = "machine-part"
+label = "Rod of the drive with its lower plate and spring seat"
+[types.actuator-rod.properties]
+function = { value = "The air pushes on the lower plate, the spring on the seat below. A nut under the seat sets the spring." }
+material = "Steel"
+mass = { value = "32 kg", range = 7, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.stem-connector]
+is = "machine-part"
+label = "Clamp that joins the two stems, with pointer and arm"
+[types.stem-connector.properties]
+function = { value = "Joins the stem of the valve to the rod of the drive. Its pointer shows the true opening on the scale of the yoke; its arm tells it to the positioner." }
+material = "Steel"
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted"] }
+
+[types.lower-casing]
+is = "machine-part"
+label = "Lower half of the diaphragm casing"
+[types.lower-casing.properties]
+function = { value = "Below the diaphragm: here the air comes in." }
+material = "Steel plate"
+mass = { value = "22 kg", range = 5, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.diaphragm]
+is = "machine-part"
+label = "Diaphragm"
+[types.diaphragm.properties]
+function = { value = "A sheet of rubber with cloth in it, clamped at its rim. The air under it lifts the valve. If it tears, the valve shuts, whatever the control room asks for." }
+material = "Nitrile rubber on cloth"
+mass = { value = "3.2 kg", range = 1, class = "computed", evidence = "From the sizes drawn, about twice as thick as such a sheet is." }
+density = { value = "1200 kg/m3", evidence = "Rubber with cloth in it." }
+removable = true
+off-first = ["diaphragm-plate"]
+before-refitting = { value = ["Faces of both casings clean and dry, without sealant", "New diaphragm checked for type, age and cracks"] }
+
+[types.diaphragm-plate]
+is = "machine-part"
+label = "Upper plate with its screw"
+[types.diaphragm-plate.properties]
+function = { value = "Clamps the middle of the diaphragm to the rod." }
+material = "Steel"
+mass = { value = "12 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["upper-casing"]
+
+[types.upper-casing]
+is = "machine-part"
+label = "Upper half of the diaphragm casing"
+[types.upper-casing.properties]
+function = { value = "Lid over the diaphragm. It holds no pressure: a vent in it is open to the room. Air that comes out there has come through the diaphragm." }
+material = "Steel plate"
+mass = { value = "20 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["casing-bolts"]
+before-lifting = { value = ["Two people hold the casing, fingers out of the joint"] }
+
+[types.casing-bolts]
+is = "machine-part"
+label = "Bolt of the casing"
+[types.casing-bolts.properties]
+function = { value = "Twenty of them clamp the rim of the diaphragm between the two halves. Too loose, and the rubber works itself out; too tight, and it is crushed." }
+material = "Steel"
+mass = { value = "0.06 kg", range = 0.03, class = "computed", evidence = "One bolt of 12 mm; its nut is fixed to the lower half." }
+count = "20 count"
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted", "Gauge of the casing at zero, its vent open"] }
+
+[types.positioner]
+is = "machine-part"
+label = "Positioner"
+[types.positioner.properties]
+function = { value = "Compares the demand with the arm on the stem, and lets air in or out until both agree. A small leak it hides, by giving more air. When it fails itself, the valve no longer obeys." }
+material = "Aluminium housing"
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "2700 kg/m3", evidence = "Aluminium; drawn without its inside." }
+removable = true
+off-first = ["air-line"]
+
+[types.air-line]
+is = "machine-part"
+label = "Air line to the diaphragm"
+[types.air-line.properties]
+function = { value = "Brings the air from the positioner under the diaphragm. On a signal of the plant's protection, valves in this line let the air out, and the spring shuts the valve; they are not shown." }
+material = "Stainless steel tube"
+mass = { value = "0.3 kg", range = 0.15, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+before-lifting = { value = ["Air shut off, vented, locked and tagged"] }
+
+[parts]
+valve-body = { is = "./valve-body" }
+feedwater-pipe = { is = "./feedwater-pipe" }
+seat-ring = { is = "./seat-ring" }
+cage = { is = "./cage" }
+plug = { is = "./plug" }
+bonnet = { is = "./bonnet" }
+packing = { is = "./packing" }
+bonnet-studs = { is = "./bonnet-studs" }
+yoke = { is = "./yoke" }
+actuator-spring = { is = "./actuator-spring" }
+actuator-rod = { is = "./actuator-rod" }
+stem-connector = { is = "./stem-connector" }
+lower-casing = { is = "./lower-casing" }
+diaphragm = { is = "./diaphragm" }
+diaphragm-plate = { is = "./diaphragm-plate" }
+upper-casing = { is = "./upper-casing" }
+casing-bolts = { is = "./casing-bolts" }
+positioner = { is = "./positioner" }
+air-line = { is = "./air-line" }

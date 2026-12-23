@@ -1,0 +1,47 @@
+# What is no part of the valve: the two lamps of the control room, the beads that show the steam, the colours that show gas and oil, the pointer.
+
+[lamps]
+place = { value = [600, 2320, 1960], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: on the door of the box: along the pipe, height of the lamp for open and of the lamp for shut." }
+can = { value = [230, 12, 8, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its flat round box: across, wall, from and to in depth." }
+light = { value = [196, 6, 30], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the light: across, thick, and how deep it stands while it is off." }
+out = { value = 45, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far its light comes forward when it is on (lamp-out of the run)." }
+
+[beads]
+apart = { value = 250, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from one to the next (bead-distance of the run)." }
+size = { value = 76, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: across." }
+low = { value = [-1630, -300], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the lowest row, which goes on under the gate: where it begins, and its height." }
+low_count = { value = 13, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+rows = { value = [-100, 100, 290], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: heights of the rows that end at the gate and begin behind it." }
+before = { value = [-1630, 370], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the rows before and behind the gate begin." }
+row_count = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[colours]
+sheet = { value = [1.5, 2], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how thick the colours are on the wall of the cylinder, and how far they stand off it." }
+
+[dial]
+turn = { value = 270, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from empty to the end of the scale (gauge-turn of the run)." }
+zero = { value = 225, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the pointer stands when it is empty, counted from the right." }
+rest = { value = 232.2, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far it is turned at the full charge, 17.2 of 20 MPa." }
+pointer = { value = [135, 22, 30, 6, 16], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: long, wide at its root, long behind the middle, thick, and how deep it stands." }
+
+# How each part comes out: straight moves [x, y, z] one after the other. The order, and what takes what along, are in spec/rig.toml [ways].
+# The first moves are the way out, which tools/ways.ts checks; the last ones only lay the part down where it can be seen.
+[ways]
+
+dump_valve_a = { value = [[-500, 0, 0], [-1500, 2000, 0], [0, 0, -450], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outwards off its flat face." }
+dump_valve_b = { value = [[500, 0, 0], [1700, 2000, 0], [0, 0, -550], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same to the other side." }
+gas_gauge = { value = [[600, 0, 0], [1460, 0, -1350]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outwards off the cylinder." }
+position_switches = { value = [[0, -900, 0], [4100, 0, 0], [0, 900, 300]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward out of the window of the yoke." }
+terminal_box = { value = [[1100, 0, 0], [0, 0, 600]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outwards." }
+oil_unit = { value = [[0, 900, 0], [-3600, 0, 0], [0, -900, -1700]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Backwards, away from the cylinder." }
+cylinder_cover = { value = [[0, 0, 900], [3300, 2000, 0], [0, 0, -3950], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by the crane, with its bolts." }
+coupling = { value = [[0, -1000, 0], [2350, 0, 0], [0, 1000, -400]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward: its slot is open at the back." }
+piston = { value = [[0, 0, 2400], [4250, 2000, 0], [0, 0, -5600], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up out of the cylinder, by the crane." }
+cylinder = { value = [[0, 0, 200], [3300, 2000, 0], [0, 0, -3600], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the yoke, by the crane." }
+yoke = { value = [[0, 0, 1400], [-2500, 2000, 0], [0, 0, -2800], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the stem, by the crane." }
+packing = { value = [[0, 0, 1200], [-1500, 2000, 0], [0, 0, -1000], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the stem." }
+bonnet_studs = { value = [[0, 0, 1800], [-2500, 2000, 0], [0, 0, -1150], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up; the nuts run off first." }
+bonnet = { value = [[0, 0, 1500], [-2500, 2000, 0], [0, 0, -3300], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the stem, by the crane." }
+stem = { value = [[0, 0, 1800], [2350, 2000, 0], [0, 0, -2600], [0, -2000, 0]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body with the gate hanging on it." }
+gate = { value = [[0, 0, -150]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the end of the stem, only to show both." }
+bonnet_gasket = { value = [[0, 0, 250]], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off its face." }

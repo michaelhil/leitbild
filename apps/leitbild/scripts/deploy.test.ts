@@ -160,6 +160,9 @@ test('a release logs in twice, and a script and the bytes behind it arrive whole
   const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
   expect((await new Response(child.stdout).text()).trim()).toBe(`begin\n ${[...bytes].join(' ')} end`)
   expect(await child.exited).toBe(0)
+  const cut = Bun.spawn(['bash', '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
+  expect(await new Response(cut.stdout).text()).toBe('')
+  expect(await cut.exited).not.toBe(0)
 })
 
 test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {

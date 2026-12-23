@@ -1,0 +1,39 @@
+# The pipes and the valves on them. "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in order.
+
+[lines]
+six = { value = [84, 65], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outer radius and bore of a pipe of 6 inches with a heavy wall." }
+bend = { value = [0.18, 0.5], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the bends of the small pipes and of the surge line." }
+flange = { value = [0.17, 0.045], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius and thickness of a flange on a pipe of 6 inches." }
+flange_bolts = { value = [0.142, 0.034, 0.024], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the circle of its nuts, their width and height." }
+flange_count = { value = 8, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[surge_line]
+path = { value = [[0, -1.5], [0, -2.85], [3.4, -2.85]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: points of its middle, out from the axis and up: down from the nozzle and away under the floor." }
+flange = { value = [0.31, 0.09, 0.25, 0.06, 0.045], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and thickness of the flange where the drawing of it ends, radius of the circle of its nuts, their width and height. The real pipe is welded and goes on." }
+bolts = { value = 12, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+beads = { value = 6, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beads in the pipe that show which way the water runs, and how fast." }
+bead = { value = [0.05, 1.1, 0.4], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a bead, distance of the first from the axis, and from one to the next. All run by this much and start again; the run states the same." }
+
+[spray_line]
+path = { value = [[0, 0, 14.2], [0, 0, 14.75], [0, 1.45, 14.75], [0, 1.45, 14.1], [0, 1.95, 14.1], [0, 1.95, 14.75], [0, 2.7, 14.75], [-1.9, 2.7, 14.75], [-1.9, 2.7, 10.6]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: points of its middle: up from the nozzle, back, through the dip that stays full of water, and down beside the vessel." }
+
+[relief_line]
+path = { value = [[0.62, 0, 14.0], [0.62, 0, 14.5], [2.4, 0, 14.5]], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: points of its middle, from the nozzle to the flange of the valve that is not drawn." }
+plume = { value = [0.052, 1.1, 1.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of the plume that shows steam leaving, and where it waits in the pipe." }
+plume_out = { value = 1, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it comes out with the relief valve fully open. The run states the same." }
+
+[safety]
+angles = { value = [60, 120, 300], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the three stand round the vessel." }
+path = { value = [[0.62, 14.0], [0.62, 14.5], [1.35, 14.5], [1.35, 13.75], [1.85, 13.75], [1.85, 14.25]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: points of the middle of a line, out from the axis and up: over the edge of the vessel, down and up again to the valve." }
+gap = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the gasket between a valve and its line." }
+body = { value = [[0.17, 0], [0.17, 0.05], [0.11, 0.05], [0.11, 0.1], [0.2, 0.19], [0.2, 0.4], [0.165, 0.46], [0.165, 0.52]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outline of the valve's body, radius and height, from its lower flange up." }
+bonnet = { value = [[0.185, 0.522], [0.185, 0.56], [0.13, 0.575], [0.13, 1.12], [0.115, 1.15], [0.07, 1.16], [0.07, 1.28], [0.055, 1.3]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outline of the housing of its spring, with the cap on top." }
+outlet = { value = [0.11, 0.34, 0.3, 0.19, 0.045], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the outlet, how far its face stands out, its height, radius and thickness of its flange." }
+
+[level]
+angle = { value = 14, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the pair of taps stands round the vessel." }
+taps = { value = [0.35, 12.55], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: heights of the two taps." }
+pipe = { value = [20, 11], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outer radius and bore of the small pipes, drawn a little thick so that they are seen." }
+out = { value = [1.45, 1.62, -1.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance from the axis of the lower and of the upper pipe, and the height at which both reach the instrument." }
+pot = { value = [0.075, 0.13], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and half height of the pot in which steam turns to water and keeps the outer pipe full." }
+instrument = { value = [0.34, 0.16, 0.2, 0.035], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, depth and height of the instrument, and the radius of its post." }

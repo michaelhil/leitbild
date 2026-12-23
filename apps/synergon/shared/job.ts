@@ -44,8 +44,10 @@ export interface Job {
   leaves?: Record<string, number>;
   /** Parts that stand before the work, drawn as an outline while something moves. */
   through?: string[];
-  /** What is brought along and taken away again; `over`: it lies where this part was. */
-  things?: Record<string, { label: string; over?: string }>;
+  /** Parts that are not there while the work is done, such as the water of a vessel that is drained: no step draws them. */
+  without?: string[];
+  /** What is brought along and taken away again; `over`: it lies where this part was; `is`: drawn as water, blue and see-through, and not as a lid. */
+  things?: Record<string, { label: string; over?: string; is?: "water" }>;
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
@@ -114,6 +116,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
   for (const x of later) { const i = since.get(x); if (i !== undefined && lastOff >= 0 && i <= lastOff) out.push(`${i < 0 ? "start" : job.steps[i]!.id}: "${x}" is said before the last part has come off, when nobody can know it yet`); }
   if (!job.start.length) out.push("start: it does not say what must be so before the first step");
   for (const id of job.through ?? []) if (!part(id)) out.push(`through: there is no part "${id}"`);
+  for (const id of job.without ?? []) if (!part(id)) out.push(`without: there is no part "${id}"`); else if (job.steps.some((s) => [...s.off ?? [], ...s.on ?? [], ...s.show ?? []].includes(id))) out.push(`without: a step works on "${id}", which is not drawn`);
   for (const [id, t] of Object.entries(job.things ?? {})) if (t.over && !part(t.over)) out.push(`${id}: there is no part "${t.over}"`);
   /** What is so, and since which step, without a break. */
   const so = new Map(job.start.map((x) => [x, -1]));

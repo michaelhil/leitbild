@@ -1,0 +1,68 @@
+# The drive that stands on the valve, drawn with the valve shut. Millimetres about the same axis and from the same height as the valve. Kind and order of the parts
+# as in the maker's manuals [7] and [8] of the shared component; the sizes are our own but for the area of the diaphragm.
+[yoke]
+foot = { value = [85.25, 130, 386, 430], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring on the bonnet's shoulder: half across inside and outside, from and to." }
+arms = { value = [100, 139, 35], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two arms: from and to outwards, and half as wide." }
+barrel = { value = [130, 150, 790, 1182, 1200], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the housing of the spring: half across inside and outside, from, up to its roof, and the top of that." }
+hole = { value = 26, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across the hole in the roof, for the rod." }
+scale = { value = [70, 14, 17, 625, 765, 645], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate with the scale: from there to the arm, its front and back, from and to in height; the last is its nought." }
+marks = { value = [16, 9, 2, 1], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: every fifth mark and the others, long; high; thick." }
+mark_count = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: one for each ten percent of the travel." }
+cell = { value = [4, 0.4], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely it is found, and how far a flat triangle may stand off it." }
+
+[spring]
+wire = { value = [30, 110, 860.25, 1181.75], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, the middle of its turns from the axis, its lower and upper end with the valve shut. With 4.2 working turns it has the stiffness the facts ask for." }
+turns = { value = 5.7, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 4.2 that work, and most of one at each end." }
+shares = { value = [1, 0.8, 0.6, 0.4, 0.2, 0], unit = "ratio", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: it is drawn in six pieces, which go up with the stem by these shares of its travel, so that it is seen to be pressed." }
+
+[rod]
+bar = { value = [25, 645, 1230], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across, from and to." }
+seat = { value = [127, 842, 860], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate under the spring: half across, from and to." }
+nut = { value = [80, 800], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nut that sets the spring, across its flats, and from where up to the plate." }
+plate = { value = [205, 1230, 1245], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lower plate of the diaphragm: half across, from and to." }
+
+[connector]
+block = { value = [45, 35, 590, 700, 638], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half as long and half as deep, from and to; and the height at which its slot widens from the stem to the rod. The slot is open to the front." }
+pointer = { value = [68, 14, 17, 4], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it reaches, front and back, and half as high at its root. It points at the nought of the scale when the valve is shut." }
+arm = { value = [-198, -28, 42, 52, 650, 666], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the arm to the positioner, behind the yoke: from and to outwards, front and back, from and to in height." }
+bolts = { value = [8, 35, 610, 680], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heads of its four bolts: half across, how far out, and their two heights." }
+
+[casing]
+wall = { value = [262, 267], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half across inside and outside. The air works on the plate and half of what is free round it: a circle of 474 across has the 1,761 cm² of the facts." }
+flange = { value = [305, 9], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rim of both halves, half across and thick." }
+heights = { value = [1200.25, 1207, 1300, 1398, 1403], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower half, bottom outside and inside; the middle of the diaphragm's rim; upper half, top inside and outside." }
+bush = { value = [25.25, 40, 1216], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the seal round the rod: half across inside and outside, and up to." }
+bolts = { value = [12, 570, 19, 10], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, their circle, heads and nuts across the flats and high. The nuts are fixed to the lower half." }
+bolt_count = { value = 20, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as the facts say." }
+vent = { value = [0, 120, 46, 3, 66], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cap over the vent, behind the cut: where, half across, its wall, and high." }
+
+[diaphragm]
+sheet = { value = 9, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: about twice as thick as such a sheet is, so that its rings stay closed when they slide past each other." }
+middle = { value = [13, 207], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the part that is clamped to the rod, half across inside and outside." }
+rings = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what bends in truth is drawn as rings between the middle and the rim, which go up by shares of the travel." }
+plate = { value = [200, 12, 36, 24], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the upper plate, half across and thick; its screw, across the flats and high." }
+
+[positioner]
+box = { value = [-330, -185, 20, 100, 610, 800], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outwards, front and back, from and to in height." }
+slot = { value = [36, 58, 640, 776, 26], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the slot in its side in which the arm of the stem goes up and down: front and back, from and to in height, deep." }
+foot = { value = [-139.25, 21, 34, 690, 730], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its bracket on the arm of the yoke: how far in, front and back, from and to in height." }
+gauges = { value = [24, 10, 715, -290, -225], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its two gauges, air that comes and air at the diaphragm: half across, deep, height, and where." }
+line = { value = [-225, 72, 7, 5, 13, 16], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tube to the casing: where it stands, outwards and back; half across outside and inside; its two fittings, half across and high." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, in the model's frame. The order, and what takes what along, are in spec/rig.toml [ways].
+# The first moves are the way out, which tools/ways.ts checks; the others only lay the part down where it can be seen: the drive above the valve in the order in
+# which it is built, what stands in the water to the left, air line and clamp above the board.
+[ways]
+casing_bolts = { value = [[0, 0, 1080]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed out of the nuts, which stay under the lower half, and up." }
+upper_casing = { value = [[0, 0, 900]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, by two people." }
+diaphragm_plate = { value = [[0, 0, 780]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+diaphragm = { value = [[0, 0, 680]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+air_line = { value = [[0, -400, 0], [800, 0, 0], [0, 0, 700], [0, 400, 0]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the front, once its fittings are loose." }
+positioner = { value = [[-400, 0, 0], [0, 0, 330]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Away from the arm of the stem." }
+stem_connector = { value = [[0, 260, 0], [640, 0, 0], [0, 0, 900]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the back, off both stems." }
+yoke = { value = [[0, 0, 560]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by the hoist, with spring, rod and lower casing." }
+bonnet_studs = { value = [[0, 0, 455], [-1200, 0, 0], [0, 0, 745]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the body, up." }
+bonnet = { value = [[0, 0, 375], [-1200, 0, 0], [0, 0, 450]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, until it is clear of the stem, which stays standing in the valve." }
+plug = { value = [[0, 0, 262], [-1200, 0, 0], [0, 0, -780]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the cage." }
+cage = { value = [[0, 0, 262], [-1700, 0, 0], [0, 0, 200]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body." }
+seat_ring = { value = [[0, 0, 320], [-1700, 0, 0], [0, 0, -150]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body." }

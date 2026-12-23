@@ -26,7 +26,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Starts by itself within seconds when the grid fails, and supplies the pumps that keep the reactor cool.", label = "What it does" }
+function = { value = "Starts by itself within seconds when the grid fails, and supplies the pumps that keep the reactor cool. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has two.", label = "What it does" }
 # how big it is
 length = { value = "8840 mm", unit = "mm", label = "Length", class = "document", evidence = "[1] p. 1. With its flexible hoses 9,840." }
 width = { value = "2315 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1. With its flexible hoses 3,130." }

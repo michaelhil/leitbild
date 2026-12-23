@@ -1,0 +1,54 @@
+# What is in the vessel: heaters, plates, screen, spray head, and the water as it is drawn. "Own" means engineering judgement with no source
+# behind it. Lists name their numbers in the evidence, in order.
+
+[rod]
+thick = { value = 22, unit = "mm", fact = "heater-rod-diameter", range = 1, class = "document", tier = "critical", evidence = "[2] And the same in a patent [5]." }
+heated = { value = 1.1, unit = "m", fact = "heater-heated-length", range = 0.1, class = "document", tier = "critical", evidence = "[5] For a rod that reaches 2.15 m into the vessel." }
+ends = { value = [1.31, 0.12, -1.41], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: top of the rods, how much of the tip does not heat, and lower end under the sleeve; the tops lie at 14 % of the level, below the point where the heaters are cut off." }
+cap = { value = [17, 45], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of the collar that is welded to the sleeve." }
+plug = { value = [21, 130, 14], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of a plug, and radius of the cable's sleeve on it." }
+one = { value = [2, 16], unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: which heater is drawn to come out: the ring, from 0, and the place on it. It stands on the side of the manway, just behind the cut." }
+
+[plates]
+heights = { value = [-0.25, 0.75], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the picture in [1]: upper faces of the two plates." }
+size = { value = [0.98, 0.3, 0.016], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius, radius of the open middle, thickness." }
+hole = { value = 14, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a hole for a rod." }
+rods = { value = [0.93, 0.015, 0.055], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the circle of the rods that tie the two plates, radius of a rod, height of the feet that carry the lower plate." }
+feet = { value = [0.95, 1.014, 0.08], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from which radius to which the feet reach, to the wall, and their width." }
+
+[screen]
+sleeve = { value = [0.128, 0.122, -1.45], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the sleeve in the nozzle, and its lower end." }
+basket = { value = [0.21, 0.203, -1.042, -0.6], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the basket over the nozzle, its lower and upper end." }
+lid = { value = 14, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of its lid and of the ring it stands on." }
+slots = { value = [16, 3], unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings round it, and rows of them." }
+web = { value = [0.4, 0.028], unit = "ratio", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half width of an opening as a share of its pitch, and the metres left between two rows." }
+
+[spray]
+sleeve = { value = [0.047, 0.041, 14.16, 14.1, 13.64], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the sleeve in the nozzle; its upper end, the lower edge of its collar, and where it opens into the head." }
+collar = { value = 63.5, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the collar that sits in the bore of the nozzle." }
+bell = { value = [0.29, 0.284, 13.51, 13.27], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the head, and the heights of its shoulder and of its lower edge." }
+roof = { value = 5, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of its roof." }
+
+[drops]
+count = { value = [4, 9], unit = "count", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: drops on the inner and on the outer circle of a ring. A real spray has millions." }
+radii = { value = [0.1, 0.22], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the two circles." }
+rings = { value = 5, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rings that come out of the head one after the other. The run and the spec state the same." }
+size = { value = [0.013, 0.16, 13.31], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of a drop as drawn, far too large, so that it is seen; height of the head's inside, where all wait while there is no spray." }
+apart = { value = 0.36, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one ring to the next. Once all are out they fall by this much and start again; the run states the same." }
+
+[bubbles]
+count = { value = 12, unit = "count", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bubbles in a group." }
+place = { value = [0.57, 0.75, 0.68, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two circles between the rings of heaters they start from, the height, and the radius of the largest, drawn far too large." }
+apart = { value = 0.09, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance in height between two groups while they wait between the rods." }
+climbs = { value = 1.8, unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the last group rises with all heaters on. The run states the same." }
+
+[water]
+level = { value = 7.13, unit = "m", fact = "level-height", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component: 55 % of the room inside." }
+pieces = { value = 6, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: pieces of water. They slide over one another as the level moves, and still reach from the bottom to the top. The run states the same." }
+sheet = { value = [1.064, 0.0022, 0.0032], unit = "m", range = 0.001, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outer radius of the first sheet of colour on the wall, which stands for the steam; its thickness, and the step to the next: the pieces of water." }
+ends = { value = 0.6, unit = "deg", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut the sheets end." }
+top = { value = [1.028, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and thickness of the half disc that shows the surface." }
+
+[ways_inside]
+heater_plug = { value = [[0, 0, -1300], [-900, 0, 0]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: down through the hole in the floor, then to the side, out of the way of the heater." }
+heater = { value = [[0, 0, -2850]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: down, until its tip is out of the sleeve." }

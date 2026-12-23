@@ -1,0 +1,72 @@
+# The line from the tank to the loop: pipe, isolation valve, two check valves, a piece of the loop. The way is drawn far shorter than it is in a plant. Heights are above
+# the middle of the pipe. The isolation valve is the block valve of the pressurizer's relief valve in this library, about three times as large.
+
+[line]
+below = { value = 2.2, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle of the pipe below the lower end of the tank's straight part." }
+pipe = { value = [273, 222], unit = "mm", fact = ["", "line-bore"], class = "assumed", basis = "standard_default", tier = "critical", evidence = "10 inch pipe with a wall of 25.4, from the pipe standard, from memory." }
+bend = { value = 381, unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "A long 10 inch elbow, from the pipe standard, from memory." }
+gap = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts." }
+
+[tests]
+at = { value = [2.875, 4.0], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two test connections, along the line." }
+size = { value = [0.03, 0.26, 0.045, 0.07], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the small pipe, how far down it reaches from the middle, radius and height of its cap." }
+
+[block]
+at = { value = 2.35, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: axis of the isolation valve along the line, from the tank's axis." }
+length = { value = 840, unit = "mm", range = 80, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from weld to weld." }
+run = { value = [450, 300, 400], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the body along the pipe, across; as far as this half length it is so thick, and from there it narrows to the pipe." }
+neck = { value = [500, 305, 385], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: neck, outside and inside, and where its flange begins." }
+flange = { value = [760, 480, 590], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the joint of body and bonnet, across; its height; the top of the bonnet's flange." }
+pocket = { value = [145, 290], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room for the wedge, along and across the pipe." }
+seats = { value = [226, 278, 28], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two seat rings, inside, outside and how far they reach into the body." }
+lean = { value = 5, unit = "deg", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As in the motor-operated gate valve of this library." }
+wedge = { value = [268, 108, 95, 165], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wedge, across, thick in its middle; the block on top of it that takes the stem, along the pipe, and its top." }
+stem = { value = [64, 1560], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness, and its top, valve shut." }
+stroke = { value = 235, unit = "mm", fact = "isolation-stroke", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+bonnet = { value = [250, 780], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bonnet above its flange, across and to. The packing in it is not drawn." }
+yoke = { value = [195, 245, 120, 1120, 1180, 420], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two arms, from and to along the pipe, and wide; its plate, from, to and across." }
+studs = { value = [41, 640, 65, 41], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the studs of the bonnet, thick and their circle; nuts across the flats and high." }
+stud_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+fine = { value = [11, 1], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely castings are found, and how far a flat triangle may stand off them." }
+edge = { value = [4, 14, 28], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, the rounded edge of a casting, a fillet." }
+
+[drive]
+house = { value = [480, 1200, 1660], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "After the actuator of this library, larger: the housing round the stem, across, from and to." }
+top = { value = [330, 1840], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cover on top, across and to." }
+cover = { value = [112, 2080, 84], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube over the end of the stem, across and to; the free bore round the stem." }
+motor = { value = [330, 620, 1430], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The motor: across, how far its end stands from the stem, and its height." }
+box = { value = [360, 420, 1240, 1620], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The box of the switches: wide, out to at the back, from and to." }
+
+[check]
+at = { value = [3.45, 4.55], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two check valves along the line, from the tank's axis." }
+length = { value = 900, unit = "mm", range = 100, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from weld to weld." }
+body = { value = [410, 270, 330, 484, 40], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the body along the pipe, across; so thick from this much before to this much behind the middle; the neck, across, and its axis behind the middle." }
+flange = { value = [680, 330, 420, 100], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the joint of body and cover: across, from, to, and the thickness of the cover." }
+room = { value = [300, 396, 250], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room inside: across along the pipe, across upwards, and how far behind the middle it reaches." }
+seat = { value = [224, 290, -125, -101], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the seat ring: inside, outside, from and to along the pipe." }
+disc = { value = [270, -100, -55], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flap: across, from and to along the pipe." }
+arm = { value = [-54, -10, 56, 25], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its arm: from and to along the pipe, wide, and half its height round the pin." }
+pin = { value = [-30, 200, 12, 205], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pin: along the pipe, height, radius, and half its length." }
+slot = { value = [14, 212], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the slots its ends lie in: half as wide, and out to." }
+keeper = { value = [356, 388, 216], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube under the cover that keeps the pin down: inside, outside, down to." }
+gasket = { value = [464, 512, 4], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inside, outside and thick." }
+studs = { value = [36, 560, 60, 36], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the studs of the cover, thick and their circle; nuts across the flats and high." }
+stud_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+swing = { value = 60, unit = "deg", fact = "check-angle", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+
+[loop]
+at = { value = 5.8, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the middle of the loop's pipe, from the tank's axis." }
+pipe = { value = [0.83, 0.7, 0.65], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The cold leg, as at the coolant pump of this library: outside, inside, and half the length drawn." }
+neck = { value = [0.06, 0.15], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the neck the line is welded to: how far it stands out, and its radius." }
+
+[beads]
+at = { value = [420, 160], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the first, and from one to the next. The run states the same distance." }
+size = { value = [17, 20, 46], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a bead, how far behind the cut its middle is, and how far behind it the water in the pipe begins." }
+count = { value = 31, unit = "count", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+# How each part comes out: straight moves [x, y, z] one after the other. The order is in spec/rig.toml [ways].
+[ways]
+check_studs = { value = [[0, 0, 330]], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, out of the body and the cover." }
+check_cover = { value = [[0, 0, 1150]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up on the hoist." }
+check_disc = { value = [[0, 0, 780]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up out of its slots." }
+check_gasket = { value = [[0, 0, 160]], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }

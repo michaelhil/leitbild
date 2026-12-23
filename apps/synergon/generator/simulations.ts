@@ -38,6 +38,7 @@ export function movedJoints(sim: Simulation, values: Values, joints: readonly Ma
     const j = joints.find((x) => x.id === r.joint), times = j && convert(words, 1, r.unit, j.unit), bad = !j ? "the model has no such joint" : j.type === "ball" ? "one reading cannot say where a ball joint stands" : out[j.id] ? `${out[j.id]!.by} moves it already` : typeof times === "string" ? times : undefined;
     if (bad) wrong.push(`${r.id} moves ${r.joint}: ${bad}`); else out[j!.id] = { by: r.id, times: times as number, node: j!.child };
   }
+  for (const { by } of sim.warmth?.of ?? []) if (!sim.readings.some((r) => r.id === by && r.unit === sim.warmth!.unit)) wrong.push(`warmth follows ${by}: there is no such reading in ${sim.warmth!.unit}`);
   for (const s of sim.starts) {
     const is = sim.begin(values, s.id).read();
     for (const [id, { by, times }] of Object.entries(out)) { const j = joints.find((x) => x.id === id)!, at = [is[by]!].flat().map((v) => v * times); if (at.some((v) => !(v >= j.lower - 1e-6 && v <= j.upper + 1e-6))) wrong.push(`${by} moves ${id}: it would begin "${s.label}" at ${at.join(" to ")} ${j.unit}, and goes from ${j.lower} to ${j.upper}`); }

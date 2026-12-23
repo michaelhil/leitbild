@@ -37,6 +37,7 @@ describe("a job with a mistake in it is refused", () => {
     ["no lifting gear for a heavy part that goes back", (j) => { const s = j.steps.find((x) => x.on && x.lift); if (s) delete s.lift; return !!s; }],
     ["gear that is too weak", (j) => { for (const g of Object.values(j.gear ?? {})) g.carries = 30; return !!j.gear; }],
     ["two steps the wrong way round", (j) => { const a = j.steps.findIndex((x) => x.off); const b = j.steps.findIndex((x, i) => i > a && x.off); if (b < 0) return false; [j.steps[a], j.steps[b]] = [j.steps[b]!, j.steps[a]!]; return true; }],
+    ["a part left out that a step takes off", (j) => { const id = j.steps.find((x) => x.off)?.off![0]; if (id) j.without = [id]; return !!id; }],
     ["the last part forgotten", (j) => { const i = j.steps.findLastIndex((x) => x.on); if (i >= 0) j.steps.splice(i, 1); return i >= 0; }],
     ["a cover left on", (j) => { const s = j.steps.find((x) => x.off?.some((id) => j.things?.[id])); if (s) s.off = s.off!.filter((id) => !j.things![id]); return !!s; }],
     ["an opening left uncovered", (j) => { const s = j.steps.find((x) => x.on?.some((id) => j.things?.[id])); if (s) s.on = s.on!.filter((id) => !j.things![id]); return !!s; }],
