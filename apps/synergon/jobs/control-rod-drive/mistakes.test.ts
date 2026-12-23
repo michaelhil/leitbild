@@ -30,7 +30,8 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["current while somebody is on the head", (j) => { delete s(j, "power").hold; }, /power: .*nobody has said yet: "Nobody on the reactor's head"/],
   ["the coils of the indicator left off", (j) => drop(j, "indicator-on"), /still off: coils of the position indicator/],
   ["no look at counter and indicator after ten steps", (j) => { delete s(j, "ten-steps").then; }, /"Counter and indicator agree after ten steps" \(before-startup\)/],
-  ["the fall not timed", (j) => { delete s(j, "fall").then; }, /"Fall timed: under 2.7 s" \(before-startup\)/],
+  ["the rod moved before the specialist has said that the reactor stays shut down", (j) => { delete s(j, "ten-steps").hold; }, /ten-steps: .*"The reactor stays shut down with this rod all the way out, confirmed by the specialist"/],
+  ["the fall not timed", (j) => { delete s(j, "fall").then; }, /"Cold fall timed: under 2.7 s" \(before-startup\)/],
   ["the rod left at the top", (j) => { delete s(j, "fall").set!.J_rod; }, /J_rod does not stand where it stood before the work/],
 ];
 const MISSED: [string, (j: Job) => void][] = [

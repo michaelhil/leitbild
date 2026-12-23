@@ -2,7 +2,7 @@
 # Checked against the drive's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Change a coil stack"
 about = "The coil that holds the rod has current all the time, and it is the one that fails most often. The stack comes off without opening the reactor's water: nothing holds it down but its own weight. Three things make this work serious. It must be the right one of 53 drives. The cable must be dead. And at the end the counter alone proves nothing: only counter and position indicator together show that the rod moves."
-basis = "Published are: which coil fails, that the stack lifts off its ledge, that a cold one does not go over a hot housing, what is measured on the coils, that all three must have the same direction, and that the fall is timed after such work ([1] and [3] in the sources of the drive). No published list of steps was found: the order, the people, the hours and the lifting gear are our own. A plant has its own written steps for all of it."
+basis = "Published are: which coil fails, that the stack lifts off its ledge, that a cold one does not go over a hot housing, what is measured on the coils, that all three must have the same direction, and that the fall is timed after such work ([1] and [3] in the sources of the drive). That the timing that counts is a hot one with all coolant pumps running is common practice. No published list of steps was found: the order, the people, the hours and the lifting gear are our own. A plant has its own written steps for all of it."
 note = "Fictional drive, its heights and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
 start = ["Reactor shut down and cold, its water without pressure", "New coil stack on site"]
 set = { J_stationary = "16.75 mm", J_rod = "0 mm", J_counter = "0 mm", J_indicator = "0 mm" }
@@ -147,9 +147,12 @@ hours = [0.5, 1]
 [[step]]
 id = "ten-steps"
 do = "Step out ten steps, and stop"
-say = "Order ten steps out, and then hold. Now compare: the counter says 10, the indicator 12. That is right, because it goes six steps at a time. If it still says 0, the rod has not moved, whatever the counter says. In a start-up test in 2016 the counter had climbed to 14 before it was noticed that one rod lay on the bottom."
+say = "The specialist for the reactor has worked out that it stays shut down with this one rod all the way out. Only then order ten steps out, and hold. Now compare: the counter says 10, the indicator 12. That is right, because it goes six steps at a time. If it still says 0, the rod has not moved, whatever the counter says. In a start-up test in 2016 the counter had climbed to 14 before it was noticed that one rod lay on the bottom."
 set = { J_rod = "39.7 mm", J_counter = "39.7 mm", J_indicator = "47.6 mm" }
 show = ["small-rod", "counter-pointer", "indicator-pointer"]
+needs = ["before-stepping"]
+hold = { ask = "Does the reactor stay shut down with this rod all the way out?", by = "the reactor specialist", then = ["The reactor stays shut down with this rod all the way out, confirmed by the specialist"] }
+critical = "Every rod that goes out takes away some of what keeps the reactor shut down."
 then = ["Counter and indicator agree after ten steps"]
 facts = ["difference-alarm", "indicator-error"]
 wrong = "Somebody watches the counter, sees it climb, and goes on."
@@ -159,22 +162,22 @@ hours = [0.25, 0.5]
 [[step]]
 id = "to-the-top"
 do = "Take the rod all the way out"
-say = "Go on to the top, 228 steps. At 48 steps a minute that takes almost five minutes. The specialist for the reactor has worked out before that it stays shut down with this one rod out. Record the currents of the three coils, and compare them with a healthy drive."
+say = "Go on to the top, 228 steps. At 48 steps a minute that takes almost five minutes. Record the currents of the three coils, and compare them with a healthy drive."
 set = { J_rod = "905 mm", J_counter = "905 mm", J_indicator = "905 mm" }
 cut = true
 show = ["small-rod"]
 facts = ["travel-steps", "step-interval", "lift-pull-current"]
-who = ["1 operator", "1 electrician", "1 reactor specialist"]
+who = ["1 operator", "1 electrician"]
 hours = [0.25, 0.5]
 
 [[step]]
 id = "fall"
-do = "Let the rod fall, and time it"
-say = "Open the breakers. The latches let go, and the rod falls by its own weight. The clock starts when the voltage of the coil goes, not when somebody presses the button. To the narrow tubes that brake the rod it may take 2.7 s. A healthy rod needs about 1.5 s, and bounces a little at the bottom. Then set the counter to zero by hand."
+do = "Let the rod fall, and time it cold"
+say = "Open the breakers. The latches let go, and the rod falls by its own weight. The clock starts when the voltage of the coil goes, not when somebody presses the button. To the narrow tubes that brake the rod it may take 2.7 s. This cold fall is only a first look at whether anything sticks. The one that counts is timed hot, with all coolant pumps running against the rod, before the reactor is started. Then set the counter to zero by hand."
 set = { J_stationary = "0 mm", J_rod = "0 mm", J_indicator = "0 mm", J_counter = "0 mm" }
 cut = true
 show = ["small-rod", "stationary-gripper"]
-then = ["Fall timed: under 2.7 s"]
+then = ["Cold fall timed: under 2.7 s"]
 facts = ["longest-fall", "measured-fall"]
 wrong = "The time is under the limit, and nobody notices that it is longer than last time."
 who = ["1 operator", "1 electrician"]
