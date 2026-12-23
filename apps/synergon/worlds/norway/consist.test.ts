@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { marks } from "./consist.ts";
+import { expect, test } from "bun:test"; import { marks, shown } from "./consist.ts";
 
 const mark = (id: string, x: number) => ({ id, origin: [x, 0, 0] }), turns = (id: string, parent: string, x: number, axis = [0, 0, 1]) => ({ id, type: "revolute", parent, axis, origin: [x, 0, 0] });
 const datums = [mark("D_floor", 0), mark("D_car_1_bogie_front", 47), mark("D_car_1_bogie_rear", 31), mark("D_car_2_bogie_front", 31), mark("D_car_2_bogie_rear", 13)];
@@ -8,3 +8,8 @@ test("a manifest's cars lie on their own bogies, and a shared bogie turns in the
   expect(bogies).toEqual([{ joint: "J_bogie_1", back: 5, car: 0 }, { joint: "J_bogie_2", back: 21, car: 0 }, { joint: "J_bogie_3", back: 39, car: 1 }]);
 });
 test("what has no cars is no train", () => { expect(marks({ datums: [mark("D_floor", 0)], joints: [turns("J_steer", "C_body", 2)] }, 3).cars).toEqual([]); });
+test("the driver's handle and needle stand where the train is told they are, on the scale the model itself states", () => {
+  const lever = { id: "H", signal: "handle", lower: -.4, upper: .5 }, needle = { id: "N", signal: "speed", lower: 0, upper: 4, says: ["0 km/h", "200 km/h"] }, other = { id: "D", signal: "doors", lower: 0, upper: 1 };
+  expect(shown([lever, needle, other], 1, 0)).toEqual({ H: .5, N: 0 }); expect(shown([lever], -.5, 0).H).toBeCloseTo(-.2); expect(shown([needle], 0, -100 / 3.6).N).toBeCloseTo(2); expect(shown([needle], 0, 100).N).toBe(4);
+  expect(shown([{ ...needle, says: null }], 0, 50)).toEqual({});
+});

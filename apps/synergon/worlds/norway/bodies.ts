@@ -111,6 +111,6 @@ export class Aboard implements Way {
   begin(world: World) { world.nearest = .2; }
   step(world: World, dt: number, h: Hands): Look {
     if (this.hand && dt) this.feel(dt, h.at); const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
-    const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
+    if (r.consist) r.consist.handle = this.hand?.at ?? 0; const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
   }
 }

@@ -8,7 +8,7 @@
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Load } from "./load.ts"; import { near } from "./lighter.ts"; import { LAMP_ON, shines } from "../../shared/lamps.ts"; import { followed, poseFromRest, withFollowers, type JointKinematics, type JointValue, type Trs } from "../../shared/pose.ts"; import type { Values } from "../../shared/simulation.ts";
 
-interface Joint extends JointKinematics { id: string; origin?: number[]; signal?: string | null; follows?: { joint: string; points: [number, number][] } }
+interface Joint extends JointKinematics { id: string; origin?: number[]; signal?: string | null; says?: string[] | null; follows?: { joint: string; points: [number, number][] } }
 interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; view?: { head?: boolean } }[]; components: { id: string; lamp?: string; lit?: string }[] }
 interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] } }
 interface Card { release?: string; facts: { name: string; value?: unknown; unit?: string }[]; simulation?: { values: Values } }

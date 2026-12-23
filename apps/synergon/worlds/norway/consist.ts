@@ -10,6 +10,7 @@ export interface Car { fore: number; aft: number; root: THREE.Object3D }
 interface Bogie { joint: string; back: number; car: number }
 /** What a train's signals and marks say of it: the cars from the front, without what is drawn, and the bogies. */
 export interface Marks { cars: { id: string; mid: number; fore: number; aft: number }[]; bogies: Bogie[] }
+interface Lever { id: string; lower: number; upper: number; signal?: string | null; says?: readonly string[] | null }
 interface Told { joints: readonly { id: string; type: string; axis?: readonly number[] | null; origin?: readonly number[]; parent?: string }[]; datums: readonly { id: string; origin: readonly number[] }[] }
 /** The cars of a manifest, whose train begins `front` m ahead of its origin; none where its parts are no cars. */
 export function marks({ joints, datums }: Told, front: number): Marks {
@@ -17,18 +18,24 @@ export function marks({ joints, datums }: Told, front: number): Marks {
   for (let n = 1; ; n++) { const a = at(`D_car_${n}_bogie_front`), b = at(`D_car_${n}_bogie_rear`); if (a === undefined || b === undefined) break; cars.push({ id: `C_car_${n}`, mid: (a + b) / 2, fore: front - a, aft: front - b }); }
   return { cars, bogies: joints.flatMap((j) => { const car = cars.findIndex((c) => c.id === j.parent); return car >= 0 && j.type === "revolute" && j.origin && Math.abs(j.axis?.[2] ?? 0) > .99 ? [{ joint: j.id, back: front - j.origin[0]!, car }] : []; }) };
 }
+/** What the driver's place shows, by its joints' signals: `handle` stands from -1, full brake, to 1, full power, as far as its joint goes either way; `speed` is a needle whose joint says at its end which speed, km/h, it stands at there. */
+export function shown(levers: readonly Lever[], handle: number, speed: number): Record<string, number> {
+  const all: Record<string, number> = {}, most = (j: Lever) => Number(/^(\d+) km\/h$/.exec(j.says?.[1] ?? "")?.[1]);
+  for (const j of levers) { if (j.signal === "handle") all[j.id] = handle < 0 ? -handle * j.lower : handle * j.upper; else if (j.signal === "speed" && most(j)) all[j.id] = j.lower + Math.min(1, Math.abs(speed) * 3.6 / most(j)) * (j.upper - j.lower); }
+  return all;
+}
 const HEAD: ReadonlySet<string> = new Set(["head"]);
 
 export class Consist {
-  /** The driver's eye in the first car's frame, and the train's length, m. */ readonly eye: C3; readonly length: number;
+  /** Where the driver's handle stands, from -1 to 1. */ handle = 0; /** The driver's eye in the first car's frame, and the train's length, m. */ readonly eye: C3; readonly length: number;
   private constructor(private readonly all: Vehicle, readonly cars: readonly Car[], private readonly bogies: readonly Bogie[], ahead: number) { this.eye = [all.eye[0] - ahead, all.eye[1], all.eye[2]]; this.length = all.length; }
   /** The train of this name from the server's library; nothing where that has none, or what it has is no train. */
   static async of(name: string): Promise<Consist | undefined> {
     const v = await vehicle(name, false); if (!v) return undefined; const m = marks(v.manifest, v.mid + v.length / 2); if (!m.cars.length) return undefined; v.root.updateMatrixWorld(true);
     return new Consist(v, m.cars.map(({ id, mid, fore, aft }) => { const [full, light] = v.part(id).map((o) => { const g = new THREE.Group(), place = o.matrixWorld.clone(); g.add(o); place.premultiply(new THREE.Matrix4().makeTranslation(-mid, 0, 0)).decompose(o.position, o.quaternion, o.scale); return g; }); return { fore, aft, root: light ? near(full!, light) : full! }; }), m.bogies, m.cars[0]!.mid);
   }
-  /** One picture: its speed, m/s, its wheels and lamps, and its bogies along the track: `along` says which way the track looks so far behind the front, `cars` which way each car does; rad, to the left. */
+  /** One picture: its speed, m/s, its wheels and lamps, the driver's handle and needle, and its bogies along the track: `along` says which way the track looks so far behind the front, `cars` which way each car does; rad, to the left. */
   step(dt: number, speed: number, along: (back: number) => number, cars: readonly number[]) {
-    this.all.move(dt, speed, 0, HEAD); this.all.pose(Object.fromEntries(this.bogies.map((b) => { const turn = along(b.back) - cars[b.car]!; return [b.joint, Math.atan2(Math.sin(turn), Math.cos(turn))]; })));
+    this.all.move(dt, speed, 0, HEAD); this.all.pose({ ...shown(this.all.manifest.joints, this.handle, speed), ...Object.fromEntries(this.bogies.map((b) => { const turn = along(b.back) - cars[b.car]!; return [b.joint, Math.atan2(Math.sin(turn), Math.cos(turn))]; })) });
   }
 }
