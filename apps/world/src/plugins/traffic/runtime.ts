@@ -56,7 +56,7 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
     /** Where each trip drives, one place after the other, and how long it stands at each, ms. */
     const legs = new Map([...trips].map(([id, trip]) => [id, [...trip.via, { at: trip.to, waitS: STANDS_MS / 1_000 }].map(({ at, waitS }) => ({ to: toUtm(at[0], at[1], ZONE), waitMs: waitS * 1_000 }))]))
     /** Who looks from near by, where, and until when that holds (wall time). */
-    const lookers = new Map<string, { readonly east: number; readonly north: number; readonly untilMs: number }>()
+    const lookers = new Map<string, { readonly east: number; readonly north: number; readonly rides?: string; readonly untilMs: number }>()
     const units = createUnits({ at: middle, radius })
     const handlers = new Set<PluginRuntimeEventHandler>()
     let atMs = saved?.atMs ?? beganAtMs, engine: Stepper | undefined, said: Input[] = [], closed = false, failed: string | undefined
@@ -105,7 +105,7 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
     let looked = ''
     const spread = (S: Stepper, all: boolean): void => {
       for (const [who, { untilMs }] of lookers) if (untilMs < Date.now()) lookers.delete(who)
-      const eyes = [...lookers.values()].map(({ east, north }) => ({ east, north, radius: LOOKS })), key = JSON.stringify(eyes)
+      const eyes = [...lookers.values()].map(({ east, north, rides }) => ({ east, north, radius: LOOKS, ...(rides === undefined ? {} : { rides }) })), key = JSON.stringify(eyes)
       if (all === full && key === looked) return
       full = all; looked = key
       // On the map a dot fades in and out wherever it comes and goes; only who looks from near by would see a car do it.
@@ -185,8 +185,8 @@ export const createTrafficRuntimeAdapter = (deps: TrafficDeps = published): Plug
       sendCommand: async command => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason: `Traffic has no command ${command.kind}` }),
       invokeQuery: async query => {
         if (query.capabilityId === TRAFFIC_WATCH) {
-          const { watcher, at } = marksWatchSchema.parse(query.input), [east, north] = toUtm(at[0], at[1], ZONE)
-          if (lookers.has(watcher) || lookers.size < LOOKERS) lookers.set(watcher, { east, north, untilMs: Date.now() + LOOK_LASTS_MS })
+          const { watcher, at, mark } = marksWatchSchema.parse(query.input), [east, north] = toUtm(at[0], at[1], ZONE)
+          if (lookers.has(watcher) || lookers.size < LOOKERS) lookers.set(watcher, { east, north, ...(mark === undefined ? {} : { rides: mark }), untilMs: Date.now() + LOOK_LASTS_MS })
           return {}
         }
         if (query.capabilityId !== TRAFFIC_CARS) throw new Error(`Traffic has no query ${query.capabilityId}`)

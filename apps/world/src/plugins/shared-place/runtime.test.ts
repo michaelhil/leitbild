@@ -1,0 +1,70 @@
+import { expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { newWorkspaceId } from '@leitbild/contracts'
+import type { ActorId } from '../../core/model/index.ts'
+import { compileScene } from '../../core/scenes/compile.ts'
+import { createSceneRegistry } from '../../core/scenes/registry.ts'
+import { createSceneRuntimeResolver } from '../../core/scenes/runtime-resolver.ts'
+import { storedSceneSchema } from '../../core/scenes/stored.ts'
+import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
+import { placeViewSchema, type Outline } from './model.ts'
+import { sharedPlacePlugin } from './plugin.ts'
+import { createSharedPlaceRuntimeAdapter, placeAddressesFromEnv } from './runtime.ts'
+import { machineDataOf } from './ui-plugin.ts'
+import quarry from './halden-quarry.scene.json'
+
+const addresses = { program: 'http://127.0.0.1:1', page: 'http://127.0.0.1:2/norway/' }
+const load = (value: number) => [{ id: 'load', label: 'Load in the body', unit: 't', value }]
+
+test('the machines stand where the place says, with their driver and load; a silent place is said and moves nothing', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-shared-place-')), plugins = [sharedPlacePlugin], asked: string[] = []
+  const stand: Outline = { machines: {
+    loader: { label: 'Loader', at: [11.4741, 59.0045], heading: 123, readings: load(0) },
+    truck: { label: 'Truck', at: [11.4742, 59.0043], heading: 105, readings: load(12.3), by: 'Tor' },
+  } }
+  /** Nobody has opened the place yet. */
+  let now: Outline | Error = { machines: {} }
+  const ask = async (address: string): Promise<Outline> => {
+    asked.push(address)
+    if (now instanceof Error) throw now
+    return now
+  }
+  const registry = createSceneRegistry({
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [storedSceneSchema.parse(quarry)],
+    runtimeAdapters: [createSharedPlaceRuntimeAdapter({ addresses, ask })], sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
+    compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }),
+  })
+  const until = async (is: () => boolean | Promise<boolean>): Promise<void> => {
+    for (let i = 0; i < 60 && !await is(); i++) await Bun.sleep(50)
+    expect(await is()).toBe(true)
+  }
+  const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
+  try {
+    const scene = await registry.create({ preparedId: 'halden-quarry' })
+    const truck = () => scene.snapshot().objects.find(object => object.id === 'truck')!
+    const view = async () => placeViewSchema.parse((await scene.invokeCapability(actor, { capabilityId: 'world.shared-place.view', input: {} })).result)
+    await until(() => asked.length > 1)
+    expect(machineDataOf(truck())?.state).toBeUndefined()
+    expect((await view()).trouble).toBeNull()
+    now = stand
+    await until(() => machineDataOf(truck())?.state !== undefined)
+    expect(truck().spatial.position).toMatchObject({ point: { coordinates: [11.4742, 59.0043] }, headingDeg: 105 })
+    expect(machineDataOf(truck())?.state).toMatchObject({ by: 'Tor', readings: load(12.3) })
+    expect(new Set(asked)).toEqual(new Set([`http://127.0.0.1:1/halden-quarry/${scene.id}`]))
+    expect(await view()).toEqual({ page: `http://127.0.0.1:2/norway/?place=halden-quarry&with=${scene.id}`, trouble: null })
+    now = new Error('nobody answers')
+    const before = truck().revision
+    await until(async () => (await view()).trouble === 'nobody answers')
+    expect(truck().revision).toBe(before)
+  } finally {
+    await registry.shutdown()
+    await rm(dataDir, { recursive: true, force: true })
+  }
+}, 20_000)
+
+test('no setting is a server without shared places, and half a setting is refused', () => {
+  expect(placeAddressesFromEnv({})).toBeNull()
+  expect(() => placeAddressesFromEnv({ LEITBILD_PLACES_URL: 'http://127.0.0.1:4341' })).toThrow()
+})

@@ -587,7 +587,7 @@
     const capabilityId = movingMarksPlugin?.presentation.movingMarks?.watchCapabilityId
     if (marksWatchedAt === null || capabilityId === undefined || sceneId === null) return
     // One that is lost is made good by the next.
-    querySceneCapability(sceneId, capabilityId, { watcher: marksWatcher, at: marksWatchedAt }).catch(() => {})
+    querySceneCapability(sceneId, capabilityId, { watcher: marksWatcher, at: marksWatchedAt, ...(movingMarkChosen === null ? {} : { mark: movingMarkChosen }) }).catch(() => {})
   }
   const watchMarks = (at: readonly [number, number] | null): void => {
     const begins = marksWatchedAt === null

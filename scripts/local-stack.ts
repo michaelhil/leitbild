@@ -117,10 +117,11 @@ export const startLocalProxy = (route: (path: string) => ModuleName, ports: Reco
   },
 })
 
-/** `ld01Artifact`: a local LD-01 native artifact directory for World (LD01_UNIT_ARTIFACT); absent, scenes no LD-01 Plant, as on production. */
-export interface LocalStackOptions { readonly port?: number; readonly models?: boolean; readonly osrm?: string; readonly ld01Artifact?: string; readonly knowledgeRevision?: string }
+/** `ld01Artifact`: a local LD-01 native artifact directory for World (LD01_UNIT_ARTIFACT); absent, scenes no LD-01 Plant, as on production.
+ * `places` and `placesPage`: where the program that plays shared places answers, and its page (World's shared-place plugin); absent, World shows none. */
+export interface LocalStackOptions { readonly port?: number; readonly models?: boolean; readonly osrm?: string; readonly ld01Artifact?: string; readonly knowledgeRevision?: string; readonly places?: string; readonly placesPage?: string }
 
-export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01Artifact, knowledgeRevision: expectedKnowledgeRevision }: LocalStackOptions = {}) => {
+export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01Artifact, places, placesPage, knowledgeRevision: expectedKnowledgeRevision }: LocalStackOptions = {}) => {
   // Validate prerequisites before starting any child or creating a data directory.
   const knowledgeRevision = await preflightLocalStack(repository, expectedKnowledgeRevision)
   if (osrm !== undefined) await preflightOsrm(osrm)
@@ -171,7 +172,7 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
       await reservations.shift()!.release()
       const child = spawn(process.execPath, ['--no-env-file', 'run', name === 'agents' ? 'src/main.ts' : 'src/index.ts'], {
         cwd: join(repository, 'apps', name === 'host' ? 'leitbild' : name),
-        env: { ...env, PORT: String(ports[name]), ...(name === 'world' && ld01Artifact !== undefined ? { LD01_UNIT_ARTIFACT: ld01Artifact } : {}) }, stdio: ['ignore', log.fd, log.fd],
+        env: { ...env, PORT: String(ports[name]), ...(name === 'world' && ld01Artifact !== undefined ? { LD01_UNIT_ARTIFACT: ld01Artifact } : {}), ...(name === 'world' && places !== undefined ? { LEITBILD_PLACES_URL: places } : {}), ...(name === 'world' && placesPage !== undefined ? { LEITBILD_PLACES_PAGE: placesPage } : {}) }, stdio: ['ignore', log.fd, log.fd],
       })
       children.push(child)
       let spawnError: Error | undefined
@@ -208,12 +209,14 @@ if (import.meta.main) {
   const portArg = args.find(argument => argument.startsWith('--port='))
   const osrmArg = args.find(argument => argument.startsWith('--osrm='))
   const ld01Arg = args.find(argument => argument.startsWith('--ld01-artifact='))
+  const placesArg = args.find(argument => argument.startsWith('--places='))
+  const placesPageArg = args.find(argument => argument.startsWith('--places-page='))
   const knowledgeArg = args.find(argument => argument.startsWith('--knowledge-revision='))
   const knowledgeRevision = knowledgeArg?.slice('--knowledge-revision='.length)
-  if (args.some(argument => argument !== '--smoke' && argument !== '--models' && argument !== portArg && argument !== osrmArg && argument !== ld01Arg && argument !== knowledgeArg)) throw new Error('Usage: bun run dev:stack [--smoke] [--models] [--osrm=http://127.0.0.1:5055] [--ld01-artifact=<dir>] [--port=43100] [--knowledge-revision=<commit>]')
+  if (args.some(argument => argument !== '--smoke' && argument !== '--models' && argument !== portArg && argument !== osrmArg && argument !== ld01Arg && argument !== placesArg && argument !== placesPageArg && argument !== knowledgeArg)) throw new Error('Usage: bun run dev:stack [--smoke] [--models] [--osrm=http://127.0.0.1:5055] [--ld01-artifact=<dir>] [--places=http://127.0.0.1:4341 --places-page=http://127.0.0.1:4340/] [--port=43100] [--knowledge-revision=<commit>]')
   const port = portArg ? Number(portArg.slice(7)) : 43100
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid loopback port')
-  const stack = await startLocalStack({ port, models: args.includes('--models'), ...(osrmArg === undefined ? {} : { osrm: osrmArg.slice(7) }), ...(ld01Arg === undefined ? {} : { ld01Artifact: resolve(ld01Arg.slice('--ld01-artifact='.length)) }), ...(knowledgeRevision === undefined ? {} : { knowledgeRevision }) })
+  const stack = await startLocalStack({ port, models: args.includes('--models'), ...(placesArg === undefined ? {} : { places: placesArg.slice('--places='.length) }), ...(placesPageArg === undefined ? {} : { placesPage: placesPageArg.slice('--places-page='.length) }), ...(osrmArg === undefined ? {} : { osrm: osrmArg.slice(7) }), ...(ld01Arg === undefined ? {} : { ld01Artifact: resolve(ld01Arg.slice('--ld01-artifact='.length)) }), ...(knowledgeRevision === undefined ? {} : { knowledgeRevision }) })
   if (args.includes('--smoke')) {
     try { await smokeLocalStack(stack.origin, stack.knowledgeRevision); console.log('Local stack smoke passed') }
     finally { await stack.stop() }

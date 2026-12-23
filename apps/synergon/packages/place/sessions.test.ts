@@ -21,4 +21,5 @@ test("one that fails, and one that works too long, is closed and says so; the ot
   } finally { console.error = error; }
   await expect(s.join("q/slow")).rejects.toThrow(STOPPED); now.ms += 31_000; expect(await s.join("q/slow") as unknown).not.toBe(slow);
 });
+test("whoever only asks finds the open one, and opens none", async () => { const now = { ms: 0 }, s = at(now); expect(s.at("q/a")).toBeUndefined(); expect(s.count).toBe(0); const a = await come(s, "q/a"); expect(s.at("q/a") as unknown).toBe(a); });
 test("nothing runs where nobody is", async () => { const now = { ms: 0 }, s = at(now), a = await come(s, "q/a", true); expect(s.go(.1)).toBe(true); leave(s, a); expect(s.go(.1)).toBe(false); });

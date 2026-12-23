@@ -86,6 +86,7 @@ export async function serveLab({ port = DEFAULT_PORT, host = "127.0.0.1", map = 
     if (p === "/") { if (!u.searchParams.has("facts")) return Response.redirect(u.origin + address(map, heights) + u.search.replace("?", "&"), 302); return new Response(Bun.file(join(WORLD, "page.html")), { headers: { "content-type": "text/html;charset=utf-8", ...plain } }); }
     const named = /^\/(national|nine)$/.exec(p); if (named && !has(named[1]!)) return new Response(absent(named[1]!), { status: 404 }); if (named) return Response.redirect(u.origin + address(named[1]!, u.searchParams.get("heights") === "kept" ? "kept" : u.searchParams.get("heights") === "public" ? "public" : heights), 302);
     const m = /^\/maps\/(\w+)\/(\d+_\d+\.(?:facts|forest)|edition\.json|names\.json|roads\.bin)$/.exec(p); if (m) return has(m[1]!) ? part(join(MAPS[m[1]!]!, m[2]!), q) : new Response(absent(m[1]!), { status: 404 });
+    if (/^\/people\/(people\.bin|skin-[fm]\.jpg)$/.test(p)) return part(join(WORLD, p), q);
     const h = /^\/kept\/(\d+\/\d+\/\d+\.webp)$/.exec(p); if (h) return tiles.answer(h[1]!);
     if (scenery && p.startsWith("/keep/")) return scenery.answer(p, q);
     if (p === "/others") return new Response(`<!doctype html><meta charset="utf-8"><title>Vehicles told from outside</title><style>body { margin: 0; } iframe { border: 0; width: 100vw; height: 100vh; display: block; }</style><iframe></iframe><script type="module" src="/others.js"></script>`, { headers: { "content-type": "text/html;charset=utf-8", ...plain } });
