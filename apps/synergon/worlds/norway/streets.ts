@@ -4,6 +4,8 @@ import { addRoads, network, street, type Box, type Parcel, type Stepper, type St
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 export const BEGIN = 250, FILL_MS = 16;
+/** The same while somebody looks: after this many no further part is begun, and a part takes about one (measured in Oslo, three junctions each). */
+export const SEEN_MS = 2;
 const TICK = street.step, CM = SIDE * 100;
 /** A square's roads as the engine takes them: every road ordinary cars may use and traffic keeps, whole, in the order of id and `from`; the
  *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid. */
@@ -20,7 +22,7 @@ export function parcelOf(i: number, j: number, ways: readonly Way[]): Parcel {
 }
 /** A square's roads in parts of a few junctions each: the engine takes a whole town square in 0.1 to 0.2 s, a part in a few thousandths, so
  *  that a drive goes on while the roads ahead come in. Each road comes with the first of its junctions. */
-export function partsOf(p: Parcel, many = 12): Parcel[] {
+export function partsOf(p: Parcel, many = 3): Parcel[] {
   const at = new Map<string, Stretch[]>(), given = new Set<Stretch>(), out: Parcel[] = []; for (const r of p.roads) for (const k of [r.a, r.b]) { const had = at.get(k); if (had) had.push(r); else at.set(k, [r]); }
   for (let k = 0; k < p.nodes.length; k += many) { const nodes = p.nodes.slice(k, k + many), roads = new Set(nodes.flatMap((n) => at.get(n) ?? []).filter((r) => !given.has(r))); for (const r of roads) given.add(r); out.push({ roads: [...roads], nodes }); }
   const rest = p.roads.filter((r) => !given.has(r)); if (rest.length) out.push({ roads: rest, nodes: [] }); return out;
@@ -72,8 +74,8 @@ export class Among {
   leave() { this.cars.clear(); this.S = undefined; this.parts = []; }
   /** One picture, `dt` s after the last, with the visitor `at` a place. The first cars are spread over the roads that are here, so they come once all of those within reach are in the engine. */
   step(world: World, dt: number, at: Spot) {
-    const S = this.S; if (!S) return; const unseen = world.pieces.unseen, T = now(), until = performance.now() + FILL_MS;
-    if (this.parts.length && (dt || unseen)) { do try { S.fill(this.parts.shift()!.part); } catch (e) { console.warn(e); } while (this.parts.length && unseen && performance.now() < until); span("among.street", T); }
+    const S = this.S; if (!S) return; const unseen = world.pieces.unseen, T = now(), until = performance.now() + (unseen ? FILL_MS : SEEN_MS);
+    if (this.parts.length && (dt || unseen)) { do try { S.fill(this.parts.shift()!.part); } catch (e) { console.warn(e); } while (this.parts.length && performance.now() < until); span("among.street", T); }
     this.ready ||= !this.parts.length || this.parts[0]!.off > this.how.reach; if (!dt || !this.ready) return;
     for (this.clock += dt; this.clock >= TICK; this.clock -= TICK) {
       const v = Math.hypot(at.east - this.from.east, at.north - this.from.north) / TICK, car = this.left(); this.from = { ...at }; this.stood = v > .1 ? 0 : this.stood + TICK; if (!this.stood) this.side = undefined;

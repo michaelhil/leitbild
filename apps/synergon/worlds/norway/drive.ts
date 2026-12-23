@@ -4,7 +4,7 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // so does the traffic about it (./traffic.ts), which the same engine moves. Shared drives come from the server.
 import { addRoads, CAR, Hands as Hand, network, street, type Box, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
-import { now, span } from "./trace.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { BEGIN, FILL_MS, nearFirst, partsOf, sideOf, Streets } from "./streets.ts"; import { Chase } from "./chase.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import { ABOUT, Cars, MOST, PER_KM, under } from "./traffic.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
+import { now, span } from "./trace.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { BEGIN, FILL_MS, SEEN_MS, nearFirst, partsOf, sideOf, Streets } from "./streets.ts"; import { Chase } from "./chase.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import { ABOUT, Cars, MOST, PER_KM, under } from "./traffic.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step; /** s: a vehicle that is left has this long to come to a stand; m: so far from the middle of a road, and of a one-way road, it then stands, half on the pavement where that is what it takes for others to pass. */ const PARKS = 25, ASIDE = 3, ASIDE_ONE = 1.9;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
@@ -39,7 +39,7 @@ const READINGS: readonly Reading[] = [{ id: "speed", label: "Speed", unit: "km/h
 export class Drive implements Going {
   readonly title = "Drive"; get controls() { return [...CONTROLS, ...(this.car?.blue ? [BLUE] : []), ...(this.car?.load ? TIPS : [])]; } get readings() { return this.car?.load ? [...READINGS, CARRIES] : READINGS; } readonly widest = { keeps: ["road limit"], way: ["← 995 m"] };
   readonly road = true; at: Spot = { east: 0, north: 0, turn: 0 };
-  private begun = 0; /** Roads on their way into the engine, one part a picture. */ private parts: Parcel[] = [];
+  private begun = 0; /** Roads on their way into the engine. */ private parts: Parcel[] = [];
   private S?: Stepper; private hand = new Hand(CAR); private clock = 0; private was?: Pose; private now?: Pose;
   private said: Input[] = []; private levers: HandsOut["levers"]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
   /** The vehicle drawn (./vehicle.ts), once the library has given it; where it was a step ago; the view from behind. */
@@ -101,8 +101,8 @@ export class Drive implements Going {
     // before the first picture: the ground under the car may have come since it was put there
     if (!dt && this.unlaid) this.now = this.was = this.pose(world, this.unlaid);
     const S = this.S!, ahead = S.ahead(ME), now = this.now!, real = dt; this.t += dt; this.world = world; if (this.waits) { dt = 0; this.tell("The scene is paused"); }
-    // the roads that came: one part a picture, or for a few milliseconds while nobody looks yet, so that the page goes on asking for scenery
-    if (this.parts.length && (dt || world.pieces.unseen)) this.fill(S, world.pieces.unseen ? FILL_MS : 0);
+    // the roads that came: for a moment of each picture, longer while nobody looks yet, so that the page goes on asking for scenery
+    if (this.parts.length && (dt || world.pieces.unseen)) this.fill(S, world.pieces.unseen ? FILL_MS : SEEN_MS);
     // where the land a second ahead has not come yet, the drive stands still until it has: nobody drives out over nothing
     if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } }
     // the levers every picture, so that no tap is lost, each named as the key that moves it so; what they say goes to the engine at its next step
