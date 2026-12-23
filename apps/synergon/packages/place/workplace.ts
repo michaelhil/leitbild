@@ -17,6 +17,7 @@ export class Workplace {
   constructor(readonly earth: Earth, readonly machines: readonly Machine[], readonly standing: readonly Standing[], private readonly settle: () => void) {}
   /** On by one step. */
   step() { for (const { run } of this.machines) run.go(1 / STEPS); this.settle(); this.steps++; }
+  falls() { return this.machines.flatMap(({ run }) => run.world!().falling); }
   lies(): Lies[] {
     const all: Lies[] = []; for (const { id, run } of this.machines) for (const { on, ...f } of run.world!().fields) if (on) all.push({ ...f, id: `${id}/${f.id}`, on: { machine: id, node: on } }); else if (!all.some((x) => x.id === f.id)) all.push(f); return all;
   }

@@ -8,7 +8,7 @@ import type { Field, Place, Run, Simulation, World } from "../../shared/simulati
 import { moveParts, turned } from "./component-view.ts";
 import { BLURS, blur, type Blur } from "./drive-blur.ts";
 import { Dash } from "./drive-screen.ts";
-import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
+import { Falling } from "../../packages/place/chips.ts"; import { DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 import { LAMP_ON, shines } from "../../shared/lamps.ts";
 
@@ -72,32 +72,6 @@ class Loose {
     this.high.needsUpdate = true;
   }
   dispose() { this.holder.removeFromParent(); for (const m of this.net.children as THREE.Mesh[]) m.geometry.dispose(); this.high.dispose(); }
-}
-
-/** Stones on their way down, each as heavy as it looks, from a point of the line the load leaves down to where it lands. A load slides in jerks; what
- *  has left is therefore let go over a moment (`EVEN`, seconds) and reads as one stream. */
-class Falling {
-  private static readonly MOST = 5000; private static readonly EACH = 1; private static readonly EVEN = .12;
-  readonly mesh: THREE.InstancedMesh; private readonly at = new Float32Array(Falling.MOST * 9); private next = 0; private due = 0; private held = 0; private from?: NonNullable<ReturnType<NonNullable<Run["world"]>>>["falling"][number]; private readonly rnd = chance(3); private live = false;
-  constructor() {
-    const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) * .7, p.getZ(i) * .85); g.computeVertexNormals();
-    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .95 }), Falling.MOST); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.count = 0; const c = new THREE.Color();
-    for (let i = 0; i < Falling.MOST; i++) { const k = .09 + .13 * this.rnd(); this.mesh.setColorAt(i, c.setRGB(k * 1.06, k * .98, k * .86)); }
-  }
-  follow(all: NonNullable<ReturnType<NonNullable<Run["world"]>>>["falling"], seconds: number) {
-    const { at, rnd } = this, o = new THREE.Object3D(); if (!all.length && !this.live) return;
-    for (const x of all) { this.held += x.rate * seconds / Falling.EACH; this.from = x; }
-    const go = this.held * Math.min(1, seconds / Falling.EVEN), f = this.from; this.held -= go; this.due += go;
-    if (f) for (; this.due >= 1; this.due--) {
-      const i = this.next++ % Falling.MOST * 9, k = rnd(), size = .03 + .07 * rnd() ** 2; at.set([f.from[0] + (f.to[0] - f.from[0]) * k + (rnd() - .5) * .25, f.from[1] + (f.to[1] - f.from[1]) * k + (rnd() - .5) * .25, f.from[2] + (f.to[2] - f.from[2]) * k + (rnd() - .5) * .2, (rnd() - .5) * .3, (rnd() - .5) * .3, -1.2 * rnd(), size, f.floor, rnd() * 6], i);
-    }
-    let n = 0; for (let i = 0; i < at.length; i += 9) if (at[i + 6]) {
-      at[i + 5]! -= 9.81 * seconds; for (let k = 0; k < 3; k++) at[i + k]! += at[i + 3 + k]! * seconds; if (at[i + 2]! < at[i + 7]!) { at[i + 6] = 0; continue; }
-      o.position.set(at[i]!, at[i + 2]!, -at[i + 1]!); const spin = at[i + 8]! + at[i + 2]! * 3; o.rotation.set(spin, spin * .7, 0); o.scale.setScalar(at[i + 6]!); o.updateMatrix(); this.mesh.setMatrixAt(n++, o.matrix);
-    }
-    this.mesh.count = n; this.live = n > 0 || this.held > 1; this.mesh.instanceMatrix.needsUpdate = true;
-  }
-  dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
 
 /** A thing as it stands in the picture, with its size and its middle in its own axes. */

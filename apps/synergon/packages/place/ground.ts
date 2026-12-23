@@ -4,7 +4,8 @@ import type { Earth } from "@shared/components"; import { anchorAt, fromGrid } f
 
 export interface Sheet { corner: readonly [number, number]; long: number; heights: readonly number[] }
 export interface GroundFile { about: string; credit: string; /** Where the loose ground is kept, m; nothing loose lies beyond. */ dig: { corner: readonly [number, number]; side: number };
-  /** What nothing goes through: upright boxes, m and degrees. */ walls: readonly { x: number; y: number; turn: number; long: number; wide: number; from: number; to: number }[]; hard: Sheet; loose: Sheet }
+  /** What nothing goes through: upright boxes, m and degrees. */ walls: readonly { x: number; y: number; turn: number; long: number; wide: number; from: number; to: number }[]; hard: Sheet; loose: Sheet;
+  /** The edge of the bare ground, a ring, m: nothing grows inside. */ outline: readonly (readonly [number, number])[]; /** Where wheels have worn it: a line, and m to either side of it. */ road: { half: number; line: readonly (readonly [number, number])[] } }
 
 /** A sheet's height at a point, m, straight between its points; nothing beyond its edge. */
 export const read = ({ corner: [X, Y], long, heights }: Sheet) => { const rows = heights.length / long; return (x: number, y: number): number | undefined => {
@@ -14,7 +15,11 @@ export const read = ({ corner: [X, Y], long, heights }: Sheet) => { const rows =
 export const inside = ({ corner: [X, Y], long, heights }: Sheet, x: number, y: number) => Math.min(x - X, y - Y, X + long - 1 - x, Y + heights.length / long - 1 - y);
 
 /** A hard floor laid into the country: where on the earth its place lies, and its heights. */
-export interface Laid { earth: Earth; hard: Sheet }
+export interface Laid extends Pick<GroundFile, "hard" | "outline"> { earth: Earth }
+/** m to a ring's edge from a point: more than nothing inside it. */
+export function within(ring: GroundFile["outline"], x: number, y: number) { let inside = false, least = 1 / 0; ring.forEach(([a, b], i) => { const [c, d] = ring[(i + 1) % ring.length]!, l = (c - a) ** 2 + (d - b) ** 2, u = l ? Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l)) : 0; least = Math.min(least, Math.hypot(x - a - u * (c - a), y - b - u * (d - b))); if (b > y !== d > y && x < a + (y - b) / (d - b) * (c - a)) inside = !inside; }); return inside ? least : -least; }
+/** Whether a point of the national grid lies on the bare ground of one of these places. */
+export function bare(places: readonly Laid[]) { const all = places.map(({ earth, outline }) => ({ anchor: anchorAt(earth.lon, earth.lat), outline })); return (east: number, north: number) => all.some(({ anchor, outline }) => Math.abs(east - anchor.east) + Math.abs(north - anchor.north) < 1000 && within(outline, ...fromGrid(anchor, east, north)) > 0); }
 /** m over which it goes over into the country's own heights at its edge. */ const EASE = 3;
 /** The country's heights (`height`, on the national grid) with the hard floors of these places in them. */
 export function laid(height: (east: number, north: number) => number, places: readonly Laid[]) {

@@ -51,7 +51,7 @@ export async function edition(base: string) { const get = async (f: string) => {
   const [ed, names, roads] = await Promise.all(["edition.json", "names.json", "roads.bin"].map(get)), e = json(ed!) as Edition; if (e.form !== VERSION || e.west !== WEST) throw new Error("This page and its map data do not belong together. Please load the page again."); document.getElementById("trial")!.hidden = !e.trial; return { table: json(names!) as Table, near: await roadsNear(roads!) }; }
 /** What a visitor reads when the squares stop coming: the fault's first line, not where in the program it was. */
 const lost = (why: string) => `The map stopped loading (${why.split("\n")[0]}). Please load the page again.`;
-export async function visit(files: { facts: string; heights: string; level: number; /** The builder's script. */ builder: string; places?: readonly Laid[] }, ways: Way[], /** What somebody else moves. */ moved?: Pick<Others, "step">) {
+export async function visit(files: { facts: string; heights: string; level: number; /** The builder's script. */ builder: string; places?: readonly Laid[] }, ways: Way[], /** What somebody else moves. */ moved?: Pick<Others, "step"> & { ground?: ConstructorParameters<typeof World>[5] }) {
   // the builders and the painter are started when the page opens, not at the first go: the textures (1.5 s) are painted while the visitor picks a
   // place, and a builder has its script by then
   const hands = crew(files.builder);
@@ -85,7 +85,7 @@ export async function visit(files: { facts: string; heights: string; level: numb
     } catch (x) { if (turn === coming) { start.hidden = false; say((x as Error).message); } }
   }
   function make(e: number, n: number) {
-    const w = new World(files, hands, [e, n]), c = w.renderer.domElement; c.tabIndex = 0; $("picture").append(c); addEventListener("resize", size); let hold: [number, number] | undefined; c.style.touchAction = "none";
+    const w = new World(files, hands, [e, n], false, 0, moved?.ground), c = w.renderer.domElement; c.tabIndex = 0; $("picture").append(c); addEventListener("resize", size); let hold: [number, number] | undefined; c.style.touchAction = "none";
     c.onpointerdown = (p) => { hold = [p.clientX, p.clientY]; c.setPointerCapture(p.pointerId); }; c.onpointerup = c.onpointercancel = () => { hold = undefined; }; c.onpointermove = (p) => { if (!hold) return; dragged[0] -= (p.clientX - hold[0]) * .003; dragged[1] += (p.clientY - hold[1]) * .003; hold = [p.clientX, p.clientY]; };
     let last = performance.now(); const tick = (stamp: number) => { requestAnimationFrame(tick); const dt = Math.min(.1, (stamp - last) / 1000); last = stamp; if (!live) return; if (w.country.failed) { live = false; say(lost(w.country.failed)); return; } const at = bar!.step(dt, true), hands: Hands = { at, look: [dragged[0] + ((at.turn ?? 0) - aside) * TURNS * dt, dragged[1] + (at.tilt ?? 0) * TURNS * dt] }; dragged[0] = dragged[1] = 0; moved?.step(w, dt); let l = way.step(w, dt, hands); const { says } = l; bar!.show(at, (r) => says?.[r.id] ?? ""); bar!.say("", "", l.note ?? ""); if (w.look(l.eye, l.aim, l.fov, l.roll)) { moved?.step(w, 0); l = way.step(w, 0, { ...hands, look: [0, 0] }); w.look(l.eye, l.aim, l.fov, l.roll); } w.draw(); }; requestAnimationFrame(tick); return w;
   }

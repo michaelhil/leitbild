@@ -1,6 +1,6 @@
 // What a page and the program that runs a shared place say to each other. A page says short words as JSON. The program answers in the same way, and sends the picture's
 // data as a head (JSON) with whole numbers after it: heights of the loose ground, as they are, so that every page has the same ground to the last grain.
-import type { Place, Settings } from "../../shared/simulation.ts";
+import type { Place, Settings, World } from "../../shared/simulation.ts";
 import type { Earth } from "@shared/components"; import type { Standing, Tables } from "./workplace.ts";
 
 /** `key`: a page's own, kept while its tab lives: with it somebody who comes back has the seat again. `n`: a number that grows with every word of the levers. */
@@ -14,7 +14,7 @@ export interface Shown { at: Place; shows: Readonly<Record<string, number>>; hea
 /** The whole place: to whoever joins, and to a page that fell behind. After it come, for each of `lies`, its heights and its floor. */
 export interface Whole { whole: true; step: number; earth: Earth; machines: Readonly<Record<string, Shown & { asset: string; label: string; tables: Tables }>>; standing: readonly Standing[]; lies: readonly LiesHead[] }
 /** What is new since the last frame. After it come, for each of `lies`, the squares that changed: which, how high, which, how high … */
-export interface Frame { whole?: undefined; step: number; machines: Readonly<Record<string, Shown>>; lies: readonly { id: string; at: Place }[] }
+export interface Frame { whole?: undefined; step: number; machines: Readonly<Record<string, Shown>>; lies: readonly { id: string; at: Place }[]; /** Stone on its way down. */ falls: World["falling"] }
 
 /** A head and rows of whole numbers as one message, and back. */
 export function pack(head: object, rows: readonly Int32Array[]): Uint8Array {

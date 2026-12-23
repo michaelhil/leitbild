@@ -25,6 +25,8 @@ export class Link {
   set(change: Settings) { this.tell({ set: change }); }
   /** Where the levers stand: said when they move, and now and then. */
   steer(levers: Readonly<Record<string, number>>) { const now = performance.now(), text = JSON.stringify(levers); if (this.seat === null || text === this.said && now - this.at < AGAIN) return; this.said = text; this.at = now; this.tell({ n: ++this.n, levers }); }
+  /** Stone on its way down at the moment that is drawn. */
+  get falls() { const h = this.frames[0]?.head; return h && !h.whole ? h.falls : []; }
   /** The place at the moment that is drawn: the ground brought up to it, and where each machine is. */
   now(): Readonly<Record<string, Shown>> {
     const all = this.frames, t = performance.now() - Math.min(...this.late) - LATE; while (all.length > 1 && all[1]!.ms <= t) { all.shift(); this.take(all[0]!); } const a = all[0], b = all[1]; if (!a) return {}; if (!b || t <= a.ms) return a.head.machines;

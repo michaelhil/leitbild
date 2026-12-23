@@ -51,7 +51,7 @@ export class Session {
       const was = this.told.get(id); if (!was) { this.told.set(id, { seen: changed, heights: heights.slice() }); continue; } lies.push({ id, at }); const row: number[] = [];
       if (was.seen !== changed) { was.seen = changed; for (let i = 0; i < heights.length; i++) if (heights[i] !== was.heights[i]) row.push(i, was.heights[i] = heights[i]!); } rows.push(Int32Array.from(row));
     }
-    const head: Frame = { step: this.place.steps, lies, machines: Object.fromEntries(this.place.machines.map((m) => [m.id, this.shown(m)])) }; return pack(head, rows);
+    const head: Frame = { step: this.place.steps, lies, falls: this.place.falls(), machines: Object.fromEntries(this.place.machines.map((m) => [m.id, this.shown(m)])) }; return pack(head, rows);
   }
   private tell() {
     const frame = this.frames(); let whole: Uint8Array | undefined; for (const [page, p] of this.pages) if (page.waits() > BEHIND) p.behind = true; else if (p.behind) { p.behind = false; page.send(whole ??= this.whole()); } else page.send(frame);
