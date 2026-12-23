@@ -6,4 +6,5 @@ These files are not under the repository's MIT licence:
 - The squares (`*.facts`, `*.forest`, `roads.bin`) are a database made from OpenStreetMap's, offered under the
   [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/): © OpenStreetMap contributors. In it: buildings and land cover © Kartverket (CC BY 4.0),
   forest © NIBIO (NLOD), signs and tunnels © Statens vegvesen (NLOD).
+- Leitbild's map (`map/`, its style as served on 23 December 2026 and three tiles of level 12): © OpenStreetMap contributors, ODbL, in the form of OpenMapTiles.
 - The heights (`heights/`): © Kartverket (CC BY 4.0), by way of Mapterhorn. Unchanged.
