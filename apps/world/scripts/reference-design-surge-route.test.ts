@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import {python3} from './python3.ts'
 import { logDarcyFactor, parseSurgeRoute, resolveSurgeRoute, routeElevation, routeLoss, surgeRoutePython } from './reference-design-surge-route'
 const value = { source: 'LD01.HOT.A', receiver: 'LD01.PZR', sourceElevation_m: 2.5, receiverElevation_m: 6.5,
   developedLength_m: 16, firstStraight_m: 6, bendRadius_m: .45, internalDiameter_m: .3, wallThickness_m: .025,
@@ -36,7 +37,7 @@ test('Darcy conversion gives exact laminar Poiseuille limit and signed finite lo
 test('offline Python scalar laws agree with TypeScript without a property dependency', async () => {
   const re=[1e-10,7,100,2000,4000,1e5,1e8], distances=[0,r.risingStart_m,r.risingStart_m+.3,r.verticalStart_m,16]
   const code='import math,json\n'+surgeRoutePython+'\nr='+JSON.stringify(r)+'\nprint(json.dumps([[log_darcy_factor(x,0) for x in '+JSON.stringify(re)+'],[route_elevation(r,x) for x in '+JSON.stringify(distances)+']]))'
-  const proc=Bun.spawn(['python3','-c',code],{stdout:'pipe',stderr:'pipe'})
+  const proc=Bun.spawn([python3,'-c',code],{stdout:'pipe',stderr:'pipe'})
   const out=await new Response(proc.stdout).text()
   expect(await proc.exited).toBe(0)
   const [friction,elevation]=JSON.parse(out)

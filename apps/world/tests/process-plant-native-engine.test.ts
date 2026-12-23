@@ -143,10 +143,11 @@ describe('the LD-01 native engine', () => {
     await expect(connect({}, { load, restored: { ...checkpoint, artifactSha256: 'b'.repeat(64) } })).rejects.toThrow('no migration')
   })
 
-  test('a dead child fails the engine at its time: every pending and later request rejects, nothing restarts', async () => {
+  // Left out on Windows: a killed child has no signal to name there.
+  test.skipIf(process.platform === 'win32')('a dead child fails the engine at its time: every pending and later request rejects, nothing restarts', async () => {
     const failures: NativeEngineFailure[] = []
     const engine = await connect({ dieAtS: 101 }, { onFailure: failure => { failures.push(failure) } })
-    await expect(engine.advance(500)).resolves.toBeDefined()
+    expect(await engine.advance(500)).toBeDefined()
     const dying = engine.advance(1_000)
     const queued = engine.checkpoint()
     const [died, waited] = await Promise.allSettled([dying, queued])
@@ -160,7 +161,10 @@ describe('the LD-01 native engine', () => {
 
   test('an ADVANCE the unit refuses fail-stops the engine with the cause', async () => {
     const engine = await connect({ refuseAdvanceAtS: 101 })
-    await expect(engine.advance(1_000)).rejects.toThrow(/ld01-unit refused ADVANCE: ADVANCE from 100\.1\d* s to 101\.1\d* s: the test double refuses here/u)
+    // Settled before it is looked at: on Windows Bun 1.4.0 reads no pipe while `expect(…).rejects` waits.
+    const refused = engine.advance(1_000)
+    await Promise.allSettled([refused])
+    await expect(refused).rejects.toThrow(/ld01-unit refused ADVANCE: ADVANCE from 100\.1\d* s to 101\.1\d* s: the test double refuses here/u)
     expect(engine.failure()?.reason).toContain('the test double refuses here')
   })
 
@@ -414,7 +418,7 @@ describe('the LD-01 native artifact', () => {
     await rename(join(directory, 'lib/libtest.dylib'), join(directory, 'lib/moved.dylib'))
     const resolution = resolveLd01UnitArtifact({ LD01_UNIT_ARTIFACT: directory })
     expect(resolution.ok).toBe(false)
-    expect(!resolution.ok && resolution.reason).toContain('lib/libtest.dylib')
+    expect(!resolution.ok && resolution.reason).toContain(join('lib', 'libtest.dylib'))
   })
 
   test('is refused when a file differs from its manifest digest', async () => {

@@ -232,7 +232,7 @@ const installPlugin = (deps: PluginManagerDeps) => async (rawSource: string): Pr
       catch (err) { console.warn(`[plugins] failed to clean tempDir ${tempDir}:`, err) }
     }
 
-    const clone = await $`git clone --depth 1 ${resolved.url} ${tempDir}`.quiet().nothrow()
+    const clone = await $`git clone --config core.autocrlf=false --depth 1 ${resolved.url} ${tempDir}`.quiet().nothrow()
     if (clone.exitCode !== 0) {
       await cleanup()
       return { success: false, error: `git clone failed: ${formatShellError(clone, 'git clone')}` }

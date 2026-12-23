@@ -27,7 +27,8 @@ test('link parsing retains absolute closure and refuses unresolved/missing libra
  for(const [line,platform] of [['x:\n @unknown/libida.dylib (compatibility version 0.0.0)','darwin'],['libx.so => not found','linux']] as const)
   expect(()=>nativeLinkPaths(line,platform)).toThrow('Unresolved')
 })
-test('Darwin runpaths use declared loader/executable roots and leave $ORIGIN literal',()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('Darwin runpaths use declared loader/executable roots and leave $ORIGIN literal',()=>{
  expect(darwinRunpaths('cmd LC_RPATH\n cmdsize 96\n path /selected/lib (offset 12)\n')).toEqual(['/selected/lib'])
  expect(()=>darwinRunpaths('cmd LC_RPATH\n cmdsize 96\n wrong /selected/lib')).toThrow('Unparsed')
  expect(darwinRunpath('@loader_path/../lib','/selected/bin/image','/run/bin/main','/cwd')).toBe('/selected/lib')
@@ -48,7 +49,8 @@ test('Linux runtime exemption does not hide system-installed numerical libraries
   expect(nativeSystemLibrary('/usr/lib/'+name,'linux')).toBe(false)
  expect(nativeSystemLibrary('/usr/local/lib/libc.so.6','linux')).toBe(false)
 })
-test('retaining both stock and candidate cannot authorize the wrong selected IDA',()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('retaining both stock and candidate cannot authorize the wrong selected IDA',()=>{
  const prefix='/private/prefix',candidate='/private/candidate/libsundials_ida.dylib',stock=prefix+'/lib/libsundials_ida.7.dylib',
   core=prefix+'/lib/libsundials_core.7.dylib',retained=new Set([candidate,stock,core,'/other/libklu.dylib'])
  requireSelectedLibrary(candidate,prefix,candidate,retained)
@@ -57,7 +59,8 @@ test('retaining both stock and candidate cannot authorize the wrong selected IDA
  expect(()=>requireSelectedLibrary('/missing/libklu.dylib',prefix,candidate,retained)).toThrow('not a retained')
  expect(()=>requireSelectedLibrary('/other/libklu.dylib',prefix,candidate,retained)).toThrow('outside selected')
 })
-test('actual link traversal canonicalizes aliases, retains documentary identities, detects mutation',async()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('actual link traversal canonicalizes aliases, retains documentary identities, detects mutation',async()=>{
  // Test-only C objects, never executed and not a numerical-library substitute.
  const directory=await mkdtemp(join(tmpdir(),'leitbild-stack-test-'))
  try{

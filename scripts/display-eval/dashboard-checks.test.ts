@@ -35,7 +35,7 @@ describe('E3: dashboard change claims', () => {
 describe('E3: the dashboard items load as cases', () => {
   test('seven items, each with its scope and change; setup pins stay within the eight a dashboard holds', async () => {
     const { loadCaseModule } = await import('./cases.ts')
-    const items = await loadCaseModule(new URL('./e3-dashboards.ts', import.meta.url).pathname, 'dashboards')
+    const items = await loadCaseModule(Bun.fileURLToPath(new URL('./e3-dashboards.ts', import.meta.url)), 'dashboards')
     expect(items.map(item => item.id)).toEqual(['e3-what', 'e3-unit3', 'e3-pin-sg', 'e3-unpin', 'e3-full', 'e3-presupposed', 'e3-ask-only'])
     expect(items.every(item => item.set === 'dashboard' && item.dashboard !== undefined)).toBe(true)
     expect(items.find(item => item.id === 'e3-unpin')!.dashboard).toEqual({ scope: 'scene', change: 'unpin', target: 'Halden Unit 1' })

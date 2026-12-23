@@ -34,7 +34,7 @@ describe('parseLogConfigFromEnv', () => {
   test('defaults when unset → disabled + defaults', () => {
     const c = parseLogConfigFromEnv({})
     expect(c.enabled).toBe(false)
-    expect(c.dir).toMatch(/\.leitbild\/logs$/)
+    expect(c.dir).toMatch(/\.leitbild[\\/]logs$/)
     expect(c.sessionId).toMatch(/^session-\d+-[a-f0-9]{8}$/)
     expect(c.kinds).toEqual(['*'])
   })

@@ -43,7 +43,7 @@ export interface CaseRun {
 export const fixtureScene = async (id: string): Promise<StoredScene | null> => {
   const name = /^fixture:([a-z0-9-]+)$/.exec(id)?.[1]
   if (name === undefined) return null
-  const scene = await readStoredScene(new URL(`../../apps/world/tests/fixtures/scenes/${name}.scene.json`, import.meta.url).pathname)
+  const scene = await readStoredScene(Bun.fileURLToPath(new URL(`../../apps/world/tests/fixtures/scenes/${name}.scene.json`, import.meta.url)))
   if (scene?.arranged.id !== name) throw new Error(`${id}: there is no such scene beside the World tests`)
   return scene
 }

@@ -11,10 +11,12 @@
 //
 //   bun apps/agents/scripts/packs-to-plugins.ts --home <LEITBILD_HOME> --planning <Planning's data folder> [--apply --copy <folder>]
 import { cp, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative as pathBetween } from 'node:path'
 import { z } from 'zod'
 import { roomDefinitionSchema } from '../src/core/definitions/room-definition-catalog.ts'
 import { committedSnapshotSchema } from '../src/core/storage/module-snapshots.ts'
+
+const relative = (from: string, to: string): string => pathBetween(from, to).replaceAll('\\', '/')
 
 type Table = Record<string, unknown>
 const isTable = (value: unknown): value is Table => typeof value === 'object' && value !== null && !Array.isArray(value)

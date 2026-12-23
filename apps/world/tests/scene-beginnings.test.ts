@@ -39,7 +39,7 @@ const begun = async (id: string): Promise<Kept> => {
 }
 
 test('there is a saved beginning for each prepared scene, and no other', async () => {
-  const files = [...new Bun.Glob('*.json').scanSync(new URL('./fixtures/beginnings/', import.meta.url).pathname)].map(file => file.replace(/\.json$/, ''))
+  const files = [...new Bun.Glob('*.json').scanSync(Bun.fileURLToPath(new URL('./fixtures/beginnings/', import.meta.url)))].map(file => file.replace(/\.json$/, ''))
   expect(files.sort()).toEqual(builtinScenes.map(scene => scene.arranged.id).sort())
 })
 

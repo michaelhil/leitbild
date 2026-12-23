@@ -287,7 +287,8 @@ describe('complete physical motion retention',()=>{
   expect(()=>inspectMotionCoolingMode(enc.encode(frame.mode),expected.clusters+1)).toThrow()
   expect(()=>inspectMotionCoolingMode(enc.encode(frame.mode.replace('hold-rest','invented')),expected.clusters)).toThrow()
  })
- test('rejects missing terminals, duplicate paths and changed physical bytes',async()=>{
+ // Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+ test.skipIf(process.platform === 'win32')('rejects missing terminals, duplicate paths and changed physical bytes',async()=>{
   const {directory,identities}=await artifacts()
   const parsed=parseMotionCoolingResult(report(),expected)
   await expect(validateMotionCoolingArtifacts(identities.filter(a=>!a.path.endsWith('tighter/terminal-admitted.bin')),directory,expected,parsed)).rejects.toThrow()
@@ -318,7 +319,8 @@ describe('complete physical motion retention',()=>{
   const raw=report();raw.controlPaidRows[0]![1]=2
   await expect(validateMotionCoolingArtifacts(identities,directory,expected,parseMotionCoolingResult(raw,expected))).rejects.toThrow('Control paid progress/transfer/export differs')
  })
- test('a rehashed physical paid-stock tamper cannot be covered by unchanged material summaries',async()=>{
+ // Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+ test.skipIf(process.platform === 'win32')('a rehashed physical paid-stock tamper cannot be covered by unchanged material summaries',async()=>{
   const {directory,identities}=await artifacts(),identity=identities.find(a=>a.path.endsWith('/normal/common-1.bin'))!,bytes=state(.5),
    view=new DataView(bytes.buffer)
   view.setFloat64(8,view.getFloat64(8,true)+1e-12,true)

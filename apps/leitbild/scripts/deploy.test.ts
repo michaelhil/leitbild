@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { processPlantCatalog } from '../../world/src/plugins/process-plant/catalog-contributions.ts'
 import {
@@ -12,15 +12,31 @@ import {
   moduleRoutingPreflight,
   caddySnippetPreflight,
   referencedInspectionEntries,
-  artifactTarCommand,
+  artifactTarArguments,
+  remoteInput,
+  unixProgram,
 } from './deploy.ts'
 
 const workspaceRoot = resolve(import.meta.dir, '../../..')
 const productionAppPaths = ['apps/leitbild', 'apps/world', 'apps/agents', 'apps/planning'] as const
 
-test('artifact tar preserves the existing macOS metadata exclusions and uses portable Linux arguments', () => {
-  expect(artifactTarCommand('/tmp/release.tgz', '/tmp/stage', 'darwin')).toEqual(['tar', '--no-mac-metadata', '--no-xattrs', '-czf', '/tmp/release.tgz', '-C', '/tmp/stage', '.'])
-  expect(artifactTarCommand('/tmp/release.tgz', '/tmp/stage', 'linux')).toEqual(['tar', '-czf', '/tmp/release.tgz', '-C', '/tmp/stage', '.'])
+test('artifact tar excludes macOS metadata, states the modes on Windows and is plain on Linux', () => {
+  expect(artifactTarArguments('/tmp/release.tgz', '/tmp/stage', 'darwin')).toEqual(['--no-mac-metadata', '--no-xattrs', '-czf', '/tmp/release.tgz', '-C', '/tmp/stage', '.'])
+  expect(artifactTarArguments('/tmp/release.tgz', '/tmp/stage', 'linux')).toEqual(['-czf', '/tmp/release.tgz', '-C', '/tmp/stage', '.'])
+  expect(artifactTarArguments('C:/r.tgz', 'C:/stage', 'win32')).toEqual(['--force-local', '--mode=a-x,u=rwX,go=rX', '-czf', 'C:/r.tgz', '-C', 'C:/stage', '.'])
+})
+
+test('the archive holds files as 0644 and folders as 0755, whatever this machine keeps of modes', async () => {
+  const root = await mkdtemp(resolve(tmpdir(), 'leitbild-modes-'))
+  try {
+    await mkdir(resolve(root, 'stage/src'), { recursive: true })
+    await writeFile(resolve(root, 'stage/src/run.ts'), '#!/usr/bin/env bun\n', { mode: 0o644 })
+    const tar = await unixProgram('tar'), archive = resolve(root, 'r.tgz')
+    expect(await Bun.spawn([tar, ...artifactTarArguments(archive, resolve(root, 'stage'))], { stderr: 'inherit' }).exited).toBe(0)
+    const list = await new Response(Bun.spawn([tar, ...(process.platform === 'win32' ? ['--force-local'] : []), '-tvzf', archive]).stdout).text()
+    expect(list).toMatch(/^drwxr-xr-x .*\.\/src\/$/m)
+    expect(list).toMatch(/^-rw-r--r-- .*\.\/src\/run\.ts$/m)
+  } finally { await rm(root, { recursive: true, force: true }) }
 })
 
 test('wiki inspection supplements only tracked referenced files and never overwrites another artifact source', async () => {
@@ -66,7 +82,7 @@ test('production install includes manifests for development-only lockfile worksp
   expect(INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS).toEqual(['packages/integration-tests', 'packages/street'])
   const included = new Set<string>([...productionAppPaths, ...PRODUCTION_DEPENDENCY_WORKSPACE_PATHS, ...INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS, ...RELEASED_BY_THEMSELVES_WORKSPACE_PATHS])
   for (const pattern of ['apps/*/package.json', 'packages/*/package.json']) {
-    for (const path of new Bun.Glob(pattern).scanSync({ cwd: workspaceRoot })) expect(included.has(path.slice(0, -'/package.json'.length))).toBe(true)
+    for (const path of new Bun.Glob(pattern).scanSync({ cwd: workspaceRoot })) expect(included.has(path.replaceAll('\\', '/').slice(0, -'/package.json'.length))).toBe(true)
   }
 })
 
@@ -134,11 +150,16 @@ test('every credibility report the plant window offers is in the repository and 
   }
 })
 
-test('every command on the host and the upload share one login', async () => {
+test('a release logs in twice, and a script and the bytes behind it arrive whole through one login', async () => {
   const source = await readFile(resolve(import.meta.dir, 'deploy.ts'), 'utf8')
-  const remote = source.match(/\['(?:ssh|scp)',.{0,20}/g) ?? []
-  expect(remote).toHaveLength(4)
-  expect(remote.filter(call => !call.includes('...SHARED_LOGIN,'))).toEqual([])
+  expect(source.match(/unixProgram\('ssh'\)/g)).toHaveLength(1)
+  expect(source.match(/await onHost\(/g)).toHaveLength(2)
+  // Longer than Git's programs on Windows take in a command, with letters of two bytes; and bytes that are no text.
+  const script = `${'# æøå "quoted" \\ $HOME\n'.repeat(1000)}echo begin; cat | od -An -v -tu1 | tr -s ' \\n' ' '; echo end`
+  const bytes = Uint8Array.from({ length: 256 }, (_, index) => index), { command, stdin } = remoteInput(script, new Blob([bytes]))
+  const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
+  expect((await new Response(child.stdout).text()).trim()).toBe(`begin\n ${[...bytes].join(' ')} end`)
+  expect(await child.exited).toBe(0)
 })
 
 test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {

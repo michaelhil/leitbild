@@ -121,7 +121,7 @@ export const createSolverPool = (options: PoolOptions = {}): SolverPool => {
   const sampleMs = options.sampleMs ?? 100
   const graceMs = options.cancelGraceMs ?? 1_000
   const cap = options.cpuCapCores ?? SOLVER_CPU_CAP_CORES
-  const childEntry = options.childEntry ?? new URL('./child.ts', import.meta.url).pathname
+  const childEntry = options.childEntry ?? Bun.fileURLToPath(new URL('./child.ts', import.meta.url))
   const smol = options.smol ?? true
   const marginMs = options.deadlineMarginMs ?? DEADLINE_MARGIN_MS
   const previewDeadlineMs = options.previewDeadlineMs ?? PREVIEW_DEADLINE_MS

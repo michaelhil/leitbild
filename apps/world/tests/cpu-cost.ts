@@ -5,6 +5,7 @@
 // a cost is judged against a reference computation timed alongside it on the
 // same thread, which slows alike: the 4-loop overview compile kept 3.0 to 3.8
 // references on any core while its CPU time ranged from 112 to 162 ms.
+import { threadCpuUsage } from './thread-cpu.ts'
 
 /** What the reference computation takes on a quiet machine: a budget of 50 quiet ms is about four references. */
 export const referenceQuietMs = 12
@@ -23,9 +24,9 @@ export const referenceComputation = (): number => {
 
 /** Main-thread CPU milliseconds that `run` takes. */
 export const threadCpuMs = (run: () => unknown): number => {
-  const before = process.threadCpuUsage()
+  const before = threadCpuUsage()
   run()
-  const used = process.threadCpuUsage(before)
+  const used = threadCpuUsage(before)
   return (used.user + used.system) / 1_000
 }
 

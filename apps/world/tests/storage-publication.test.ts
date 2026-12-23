@@ -16,7 +16,8 @@ test('failed atomic publication cleans only its own temporary file', async () =>
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
 
-test('map promotion replaces only a symlink and preserves the current release after validation failure', async () => {
+// Not on Windows: a release is a symbolic link that is replaced in one step.
+test.skipIf(process.platform === 'win32')('map promotion replaces only a symlink and preserves the current release after validation failure', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'map-publication-'))
   try {
     for (const id of ['one', 'two']) {
