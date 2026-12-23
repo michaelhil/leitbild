@@ -117,7 +117,7 @@
     {/each}
   </ul>
   <div class="view">
-    {#if page !== null}<iframe src={opened({ as: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
+    {#if page !== null}<p class="loading" aria-hidden="true">Loading the landscape …</p><iframe src={opened({ as: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
     {:else if trouble === null}<p role="status">Opening the view from the air …</p>{/if}
   </div>
   {#if view?.paused === true}<p class="aside paused" role="status"><strong>This scene is paused, but the place goes on:</strong> the machines move{timeRuns ? " and the task's time runs" : ''}.</p>
@@ -145,7 +145,9 @@
   dd { font-variant-numeric: tabular-nums; }
   a { display: inline-block; padding: 8px 0 2px; color: var(--accent); font-weight: 650; }
   .view { flex: 1 1 auto; min-height: 0; position: relative; }
-  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
+  /* Behind the frame, which shows nothing until its page is there; the page then says itself what it is doing. */
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font-size: 13px; }
   .trouble { flex: none; margin: 0; padding: 0 12px 8px; color: var(--critical); font-size: 12px; }
   .aside { flex: none; margin: 0; padding: 6px 12px 8px; font-size: 12px; }
   .paused { color: var(--text); }
