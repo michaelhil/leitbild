@@ -10,7 +10,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 function = { value = "Holds the pressure of the reactor's water. It is the one place in the loops where water boils: heaters make steam and the pressure rises, a spray of cooler water makes steam into water again and it falls. A plant like this has one.", label = "What it does" }
-level-warning = { value = "The level shows how much water stands in this vessel, and nothing sure about the water in the reactor. When steam escapes from the top, water is pushed up into the vessel from below: the level can rise while the reactor loses its water. So it was in the accident of 1979, where a relief valve stayed open for over two hours and the crew, seeing a full vessel, cut back the water that was cooling the reactor [6].", label = "What its level does not say", class = "document", evidence = "[6]" }
+level-warning = { value = "The level shows how much water stands in this vessel, and nothing sure about the water in the reactor. When steam escapes from the top, water is pushed up into the vessel from below: the level can rise while the reactor loses its water. So it was in the accident of 1979, where a relief valve stayed open for over two hours and the crew, seeing a full vessel, cut back the water that was cooling the reactor [6].", label = "What its level does not say", class = "document", evidence = "[6] The accident; that steam leaving at the top lets the level rise is plain physics, and the run here shows it." }
 # how big it is
 volume = { value = "51 m3", range = 0.5, label = "Room inside", class = "document", evidence = "[1] 1,800 cubic feet; the plant simulation's pressurizer has the same." }
 inside-diameter = { value = "2.134 m", range = 0.01, label = "Width inside", class = "document", evidence = "[1] 84 inches." }
@@ -36,7 +36,7 @@ heater-power = { value = "23 kW", unit = "kW", allowed = [22, 24], label = "Powe
 heaters-proportional = { value = "0.4 MW", range = 0.02, label = "Heaters for fine control, together", class = "decided", evidence = "As the plant simulation's pressurizer; published 414 kW, 18 heaters [1]." }
 heaters-backup = { value = "1.4 MW", range = 0.02, label = "Backup heaters, together", class = "decided", evidence = "As the plant simulation's pressurizer; published 1,380 kW, 60 heaters [1]." }
 heater-voltage = { value = "400 V", allowed = [400, 480], label = "Voltage of the heaters", class = "document", evidence = "[2] For a 50 Hz plant." }
-heater-rod-diameter = { value = "22 mm", unit = "mm", range = 1, label = "Heater rod, thickness", class = "document", evidence = "[2]" }
+heater-rod-diameter = { value = "22 mm", unit = "mm", range = 1, label = "Heater rod, thickness", class = "document", evidence = "[2] And the same in a patent [5]." }
 heater-heated-length = { value = "1.1 m", range = 0.1, label = "Part of the rod that heats", class = "document", evidence = "[5] For a rod that reaches 2.15 m into the vessel." }
 heat-up-rate = { value = "30 dK", allowed = [28, 56], label = "Rise of its temperature in an hour with all heaters on", class = "document", evidence = "[1] About 55 °F in an hour." }
 # spray
@@ -49,8 +49,8 @@ relief-flow = { value = "26.5 kg/s", range = 0.5, label = "Steam through one ope
 block-valve-time = { value = "10 s", allowed = [8, 25], label = "Time the block valve takes to shut", class = "decided", evidence = "As the plant simulation's block valve." }
 safety-opens = { value = "17.24 MPa", range = 0.17, label = "Safety valves open, absolute", class = "document", evidence = "[1] 2,485 psi, gauge; the plant simulation has the same." }
 safety-flow = { value = "158.8 kg/s", range = 1, label = "Steam through the three safety valves together", class = "document", evidence = "[1] 420,000 pounds an hour each; the plant simulation has the same." }
-safety-accumulation = { value = "3 %", unit = "%", label = "Rise above the opening pressure until they are fully open", class = "document", evidence = "[1]" }
-safety-blowdown = { value = "5 %", unit = "%", label = "Fall below the opening pressure until they are shut", class = "document", evidence = "[1]" }
+safety-accumulation = { value = "3 %", unit = "%", label = "Rise above the opening pressure until they are fully open", class = "document", evidence = "[1] Table 3.2-4." }
+safety-blowdown = { value = "5 %", unit = "%", label = "Fall below the opening pressure until they are shut", class = "document", evidence = "[1] Table 3.2-4." }
 # what keeps the pressure, as the plant's control room has it
 heaters-on-below = { value = "15.35 MPa", label = "All heaters come on below, absolute", class = "decided", evidence = "As the plant simulation's pressure control." }
 spray-on-above = { value = "15.65 MPa", label = "Spray starts above, absolute", class = "decided", evidence = "As the plant simulation's pressure control." }
