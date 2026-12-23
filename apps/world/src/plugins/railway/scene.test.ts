@@ -5,7 +5,7 @@ import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { builtinScene } from '../../scenes/definitions.ts'
 import { networkOf } from './line/lines.ts'
 import { lineDataOf, type LogEntry } from './model.ts'
-import { BEGIN, dispatcherOf, driveASecond, openSession, type Session } from './test-session.ts'
+import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from './test-session.ts'
 
 const compiled = await compileScene(builtinScene('two-trains-one-track'), worldPlugins, { routing: createDirectRoutingAdapter() })
 const net = networkOf('sarpsborg-halden'), KARI = 'mark-of-kari', OLA = 'mark-of-ola'
@@ -38,5 +38,15 @@ for (const meet of ['Ingedal', 'Berg'] as const) test(`the run can be played to 
   expect(seconds).toBeWithin(8 * 60, 18 * 60)
   expect((await dispatcherOf(r)).alarms).toEqual([])
   expect((await r.runtime.getSnapshot()).objects.map(lineDataOf).find(data => data !== undefined)!.incidents).toBe(0)
+  await r.runtime.close()
+})
+test('a driver is told the next stop of the timetable by the kilometre posts, and the one after it once the train is by', async () => {
+  const r = await begin('run:next'), first = await driverOf(r, 'train-8101', OLA), stops = first.timetable.map(stop => stop.station), km = (id: string) => net.line.stations.find(s => s.id === id)!.km
+  expect(stops).toContain(first.next!.station)
+  expect(first.next!.km).toBeCloseTo(Math.max(0, km(first.next!.station) - first.km!), 0)
+  for (const route of ['skjeberg-s1>ingedal-a', 'ingedal-a>ingedal-s1']) expect(await r.tell('route.set', { route, holder: KARI })).toBeUndefined()
+  let v = first
+  for (let second = 0; second < 400 && !(v.speedKmh < 1 && v.next?.station === 'ingedal' && v.next.km < 0.3); second++) v = await driveASecond(r, 'train-8101', OLA)
+  expect(v.next!.station).toBe('ingedal')
   await r.runtime.close()
 })

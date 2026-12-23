@@ -4,7 +4,9 @@
   import type { DriverView } from '../run/views.ts'
   import { DISPATCHER, trainDataOf } from '../model.ts'
   import { askRailway, clockAt, markOf, oneAtATime, orderRailway } from './client.ts'
+  import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import CabView from './CabView.svelte'
+  import { createDeskKeys, EMERGENCY, handleSays, MOST, protectionSays, stepped, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Messages from './Messages.svelte'
   import Seat from './Seat.svelte'
@@ -25,7 +27,6 @@
   let cab = $state(false)
   const mine = $derived(view?.seat?.mine === true)
   const notch = $derived(hand ?? view?.notch ?? 0)
-  const names = (n: number): string => n > 0 ? `Power ${n}` : n === 0 ? 'Rolling' : n === -6 ? 'Emergency brake' : `Brake ${-n}`
   const tell = async (order: Parameters<typeof orderRailway>[1], input: object = {}): Promise<void> => { said = await orderRailway(sceneId, order, { train, ...input }); void refresh() }
   let puts = 0
   const send = oneAtATime(async () => {
@@ -33,8 +34,29 @@
     said = why
     void refresh().then(() => { if (put === puts) hand = undefined })
   })
-  const put = (to: number): void => { puts++; hand = Math.max(-6, Math.min(5, to)); void send() }
+  const put = (to: number): void => { puts++; hand = Math.max(EMERGENCY, Math.min(MOST, to)); void send() }
   const forced = $derived(view !== undefined && (view.stop.state === 'brakes' || view.awake === 'brakes'))
+  /** What a key or the picture asks for goes the way of the desk's own buttons. */
+  const does = (what: Does): void => {
+    if (!mine) return
+    if (what === 'up' || what === 'down') { const to = stepped(notch, what); if (to !== notch) put(to) }
+    else if (what === 'emergency') put(EMERGENCY)
+    else if (what === 'awake') void tell('awake.press')
+    else if (forced) void tell('brake.release')
+  }
+  const read = createDeskKeys()
+  runOnMount(() => {
+    const key = (event: KeyboardEvent): void => {
+      if (!mine || event.defaultPrevented || event.isComposing || typesIn(event.target)) return
+      const what = read(event)
+      if (what === null) return
+      // A button that has the focus is not pressed by the key as well.
+      event.preventDefault(); event.stopPropagation()
+      if (what !== undefined) does(what)
+    }
+    window.addEventListener('keydown', key, { capture: true })
+    return () => { window.removeEventListener('keydown', key, { capture: true }) }
+  })
   const share = (kmh: number): number => Math.min(100, kmh / 1.6)
 </script>
 
@@ -48,9 +70,9 @@
   </header>
   {#if fault !== undefined}<p role="alert">{fault}</p>{/if}
   {#if view !== undefined && train !== undefined}
-    <Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />
+    {#if mine || !cab}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{/if}
     {#if view.stuck !== null}<p class="alarm" role="alert">The train cannot go on: it has run into {view.stuck}. Begin the scene again.</p>{/if}
-    {#if cab}<CabView {sceneId} {train} {dataRevision} />{/if}
+    {#if cab}<CabView {sceneId} {train} {dataRevision} {view} {notch} {does} {said} />{/if}
     <div class="desk">
       <div class="speed">
         <div class="big"><output>{Math.round(view.speedKmh)}</output> km/h</div>
@@ -62,20 +84,20 @@
       <div class="stop" class:warns={view.stop.state === 'warns' || view.stop.state === 'slows' || view.awake === 'warns'} class:brakes={forced}>
         <div class="small">Train stop</div>
         <div class="shows">{view.stop.shows === null ? '– –' : view.stop.shows === 0 ? '00' : view.stop.shows}</div>
-        <div aria-live="assertive">{#if view.awake === 'brakes'}Nobody touched the controls: braking{:else if view.stop.state === 'brakes'}{view.stop.past ? 'Passed at stop: braking. Call the dispatcher' : 'Too fast: braking'}{:else if view.awake === 'warns'}Press Awake{:else if view.stop.state === 'slows'}Faster than allowed: slowing{:else if view.stop.state === 'warns'}Brake now{:else if view.stop.shows === 0}Expect stop{:else if view.stop.shows !== null}Expect {view.stop.shows} km/h{:else}Nothing to report{/if}</div>
+        <div aria-live="assertive">{protectionSays(view)}</div>
       </div>
       <div class="handle">
-        <label for="railway-handle">Handle: <strong>{names(notch)}</strong></label>
-        <input id="railway-handle" type="range" min="-6" max="5" step="1" value={notch} disabled={!mine} aria-valuetext={names(notch)} onchange={event => put(Number(event.currentTarget.value))} />
+        <label for="railway-handle">Handle: <strong>{handleSays(notch)}</strong></label>
+        <input id="railway-handle" type="range" min="-6" max="5" step="1" value={notch} disabled={!mine} aria-valuetext={handleSays(notch)} onchange={event => put(Number(event.currentTarget.value))} />
         <div class="buttons">
-          <button type="button" disabled={!mine || notch <= -6} onclick={() => put(notch - 1)}>− Brake</button>
+          <button type="button" disabled={!mine || notch <= EMERGENCY} onclick={() => put(notch - 1)}>− Brake <kbd>S</kbd></button>
           <button type="button" disabled={!mine} onclick={() => put(0)}>Roll</button>
-          <button type="button" disabled={!mine || notch >= 5} onclick={() => put(notch + 1)}>Power +</button>
+          <button type="button" disabled={!mine || notch >= MOST} onclick={() => put(notch + 1)}>Power + <kbd>W</kbd></button>
         </div>
         <div class="buttons">
-          <button type="button" disabled={!mine} onclick={() => tell('awake.press')}>Awake</button>
-          <button type="button" disabled={!mine || !forced} onclick={() => tell('brake.release')}>Let the forced brake go</button>
-          <button type="button" class="emergency" disabled={!mine} onclick={() => put(-6)}>Emergency brake</button>
+          <button type="button" disabled={!mine} onclick={() => tell('awake.press')}>Awake <kbd>Space</kbd></button>
+          <button type="button" disabled={!mine || !forced} onclick={() => tell('brake.release')}>Let the forced brake go <kbd>R</kbd></button>
+          <button type="button" class="emergency" disabled={!mine} onclick={() => put(EMERGENCY)}>Emergency brake <kbd>Backspace</kbd></button>
         </div>
       </div>
     </div>
@@ -103,5 +125,6 @@
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   button, select { min-height: 36px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; } button { cursor: pointer; } button[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; } button:disabled { opacity: .45; cursor: default; }
   .emergency { border-width: 2px; border-color: var(--text); font-weight: 700; }
+  kbd { margin-left: 4px; padding: 0 4px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font: inherit; font-size: 11px; }
   .columns { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(240px, 2fr); gap: 20px; } ol { margin: 0; padding: 0; list-style: none; }
 </style>

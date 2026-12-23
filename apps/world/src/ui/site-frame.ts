@@ -7,10 +7,14 @@ import { COMPONENT_SITE } from '../core/external-screens.ts'
  */
 export type SiteWord = 'ready' | 'leave'
 
+/** What a message holds, if that very frame said it, from Synergon; else undefined. */
+export const siteSaid = (event: { readonly origin: string; readonly source: unknown; readonly data: unknown }, frame: unknown): unknown =>
+  frame === null || frame === undefined || event.source !== frame || event.origin !== COMPONENT_SITE ? undefined : event.data
+
 /** The word a message holds, if that very frame said it, from Synergon; else null. */
 export const siteWord = (event: { readonly origin: string; readonly source: unknown; readonly data: unknown }, frame: unknown): SiteWord | null => {
-  if (frame === null || frame === undefined || event.source !== frame || event.origin !== COMPONENT_SITE) return null
-  const type: unknown = typeof event.data === 'object' && event.data !== null ? (event.data as { readonly type?: unknown }).type : undefined
+  const said = siteSaid(event, frame)
+  const type: unknown = typeof said === 'object' && said !== null ? (said as { readonly type?: unknown }).type : undefined
   return type === 'ready' || type === 'leave' ? type : null
 }
 
