@@ -1,7 +1,7 @@
 // The places that are open now, by their addresses: how many there may be, and when one is forgotten. It knows no sockets: ./host.ts brings the pages.
 import type { Session } from "./session.ts";
 
-/** Places open at once, and pages in one of them; ms that one is kept in which nobody is. */ const MOST = 5, PAGES = 8, KEPT = 3600_000;
+/** Places open at once, and pages in one of them; ms that one is kept in which nobody is. */ const MOST = 3, PAGES = 8, KEPT = 3600_000;
 /** The share of the clock that one place may work, and ms beyond that until it is closed: whoever serves it has other visitors too. ms until a closed one may be opened again. */ const SHARE = .5, OVER = 1000, REST = 30_000;
 /** What somebody reads for whom there is no room. */ export const FULL = "All quarries are in use, or this one is full. Please try again later.", STOPPED = "This quarry had a fault and was closed. It opens again, as it was at first, in half a minute.";
 export class Sessions {

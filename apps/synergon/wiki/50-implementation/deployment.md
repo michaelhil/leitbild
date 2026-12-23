@@ -460,9 +460,9 @@ A place with machines of its own in the country (`worlds/norway/works.ts`, `pack
   `as=loader`, `as=truck` or `as=above` says how one arrives, `name` what the others read.
 - **The program that moves the machines runs in Synergon's own server** (`packages/place/host.ts`, under `/api/places/`), so nothing is set up on the host for it. A page release does not
   bring it: when what page and server say to each other changes (`packages/place/messages.ts`), the whole site has to go.
-- **At most five quarries at once and eight pages in one** (`packages/place/sessions.ts`), since they share the server's core with the scenes. One in which nobody sat goes with its last
+- **At most three quarries at once and eight pages in one** (`packages/place/sessions.ts`), since they share the server's core with the scenes. One in which nobody sat goes with its last
   visitor; any other after an hour empty, or when its room is needed; a release empties all.
-- **What five full ones cost** (40 people, 30 s, on the PC while it was 60 % busy with other work, 23 December 2026): 22 % of one core; a step 0.4 ms in the middle, 2.0 ms at most once all had come,
+- **What five full ones cost, before three was chosen for a server slower than the PC** (40 people, 30 s, on the PC while it was 60 % busy with other work, 23 December 2026): 22 % of one core; a step 0.4 ms in the middle, 2.0 ms at most once all had come,
   5.4 ms at most while they came; 149 MB. Quarries nobody is in take no steps. The server itself was not measured.
 - **One whose program fails or runs too long is closed** and says so to those in it; it opens again as at first after half a minute, and the site goes on.
 - **Where the program does not answer** the quarry is scenery, and whoever asks for a machine is told so.
