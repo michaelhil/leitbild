@@ -1,0 +1,71 @@
+# What stands round the pump: motor, coupling, frame, pipes with the return valve and the check valve, the board. Millimetres from the origin of the pump.
+[set]
+floor = { value = 750, unit = "mm", fact = "shaft-height", range = 50, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts say." }
+
+[coupling]
+half = { value = [-899.5, -879, -822, 30, 62, 85], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the half on the pump's shaft: face, back of its flange, end of its hub; bore, hub and flange (radius)." }
+spacer = { value = [-1149, -1130, -920, -900, 48, 56, 85], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the piece between the halves: its two flanges, from and to; the tube inside and outside, the flange (radius). As long as what has to pass there: the bearing with its seal." }
+motor_half = { value = [-1235, -1171, -1150, 62, 85], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the half on the motor's shaft." }
+bolts = { value = [72, 13, 7], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts of the spacer: radius of the circle, across the flats, height." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+guard = { value = [-1240, -806, 143, 140, -199], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hood over the coupling, from and to, its half width outside and inside, its lower edge." }
+
+[motor]
+x = { value = [-2240, -1290], unit = "mm", range = 80, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the housing, from and to." }
+r = { value = [290, 271, 25], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside of the housing, and how thick its end walls are." }
+stator = { value = [-2030, -1500, 158, 270], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: iron of the stator, from and to, bore and outside (radius)." }
+winding = { value = [80, 170, 225], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the winding stands out at each end, and its two radii." }
+rotor = { value = [-2030, -1500, 155.5, 60, 45], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: iron of the rotor, from and to, its radius, the shaft in it and the shaft in its bearings." }
+cowl = { value = [-2400, -2241, 284, 279], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: hood of the fan, from and to, outside and inside." }
+fins = { value = [22, 7], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs of the housing, high and thick." }
+fin_count = { value = 32, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+box = { value = [-1950, -1650, -430, -40, 200], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: box of its cables, on the front: along the shaft from and to, how far out, low and high." }
+feet = { value = [160, 285, -312, -180], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its feet: from the middle, to, underside, top." }
+feet_x = { value = [[-2150, -2000], [-1530, -1380]], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two pairs, along the shaft." }
+
+[frame]
+beam = { value = [-2400, 560, 226, 340, 110], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two beams along the set, from and to, their inner and outer side from the middle, their height." }
+across = { value = [-2400, -1850, -1080, -340, 460], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beams across, where each begins." }
+wide = { value = 100, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide those are." }
+pump_feet = { value = [226, 330, -31], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: posts under the feet of the barrel, from the middle, to, and their top." }
+guard_post = { value = [-1080, -980, -200], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what the hood stands on, from and to, its top." }
+
+[pipes]
+suction = { value = [84.1, 77, 860], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "6 inch pipe with a wall of 7.1 mm (radius outside and inside), and how high it is drawn." }
+outlet = { value = [57.1, 48.5, 1150], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "4 inch pipe with a wall of 8.6 mm, and how high it is drawn." }
+back = { value = [24.1, 19, 1040], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "1 1/2 inch pipe with a wall of 5.1 mm: the return line, and as far as it is drawn along the shaft." }
+back_at = { value = 480, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the return line above the shaft." }
+tee = { value = [400, 560, 72, 44, 100], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the piece from which it branches off, from and to in height, thick, the branch, and how far that reaches." }
+
+[check]
+z = { value = [600, 640, 672, 690, 800, 830, 860], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the check valve in the pipe to the reactor: lower end, end of the taper, neck, seat, top of the room, end of the taper, upper end." }
+r = { value = [108, 86, 43], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside, inside, and the hole in the seat (radius)." }
+door = { value = [57, 14, 12, 75], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the door that lies on the seat: radius and thickness; its stem, radius and length above the seat." }
+guide = { value = [12.5, 20, 40, 82, 98], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring that leads the stem, two radii; from and to above the seat; and how high the arms reach." }
+lift = { value = 22, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the door rises. The gap round it is then a little wider than the hole." }
+
+[return_valve]
+x = { value = [620, 700, 780], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the valve in the return line, from, middle, to." }
+body = { value = [46, 20, 140], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of its body and of the bore for its plug, and how high its neck stands above the pipe." }
+plug = { value = [19.5, 21, 8, 210], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plug that shuts the pipe: radius, half its length; its stem, radius and top." }
+stroke = { value = 42, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it is lifted." }
+drive = { value = [150, 62, 290, 100], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its motor drive as one closed box: underside above the pipe, radius, top, and the length of the motor beside it." }
+
+[beads]
+out = { value = [15, 352, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: beads in the pipe to the reactor, far too large: radius, height of the first, from one to the next (as the run counts)." }
+above = { value = 875, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the same above the check valve: height of the first." }
+back = { value = [9, 495, 40], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: beads in the return line: radius, the first along the shaft, from one to the next." }
+behind = { value = 760, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the same behind the valve." }
+count = { value = [5, 4, 3, 6, 7], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how many below and above the check valve, before and behind the return valve, and from the tank." }
+intake = { value = [20, 830, 80], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: beads in the pipe from the tank: radius, height of the highest, from one to the next." }
+
+[board]
+# the board of the control room, drawn behind the motor: it is no part of the pump
+box = { value = [-2020, -1330, 346, 390, 400, 1120], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from and to along the shaft, front and back, low and high." }
+legs = { value = [-1950, -1430, 30], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its two legs, and how thick." }
+lamp = { value = [-1840, 860, 82, 24], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the lamp: along the shaft, height, radius, how far it stands out." }
+lamp_out = { value = 28, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far its light comes forward when it is on. Off, it hides in the lamp (as the run counts, lamp-out)." }
+scale = { value = [-1545, 480, 40], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the scale both pointers share: along the shaft, height of nought, millimetres for 1 MPa (as the run counts, scale-step)." }
+scale_top = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the greatest pressure on it, in MPa." }
+scale_wide = { value = [16, 4, 34], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half its width, how far it stands out, and half the length of a long line." }
+pointer = { value = [20, 120, 34, 10], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a pointer: from the middle of the scale, long, high, thick." }

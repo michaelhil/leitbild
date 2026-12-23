@@ -1,0 +1,556 @@
+# The control valve in the feedwater line of one steam generator, with its drive: a large globe valve with a cage, lifted by air under a diaphragm and shut by a spring.
+# Fictional: kind and order of the parts follow open manuals and reports, the sizes are our own. Its facts (duty, masses, materials, what must be off first) are the shared
+# component's (packages/components/src/common/feedwater-control-valve); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "seat-ring" is the node C_seat_ring here, its connection "air-in" is at D_air_in. The spring is six pieces and the diaphragm
+# seven, so that they move with the stem. C_water, C_escaping_air and C_board are no parts: arrows in the pipe, arrows of air above the vent, and the screen of the control
+# room as a board. While nothing flows the arrows stand in hollows where nobody sees them: a run can move things, and cannot make them come and go.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is where the axis of the stem meets the middle of the pipe, so that one cut along the pipe goes through everything
+# that moves. X points with the water, the open side of the yoke towards -Y. Everything is drawn with the valve shut.
+
+asset = "feedwater-control-valve"
+title = "Feedwater control valve"
+frame = "Metres, right-handed, Z up. The origin is where the axis of the stem meets the middle of the pipe; X points with the water, the open side of the yoke towards -Y."
+groups = ["valve", "drive", "around"]
+stage = { min = [-0.85, -0.45, -0.75], max = [1.15, 0.45, 1.6] }
+
+[materials]
+cast_steel       = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }   # body
+forged_steel     = { color = "#a9adae", metallic = 0.7, roughness = 0.42 }    # bonnet
+pipe_steel       = { color = "#7f868a", metallic = 0.5, roughness = 0.55 }
+hard_facing      = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # seat ring
+cage_steel       = { color = "#b39a62", metallic = 0.7, roughness = 0.4 }     # another colour than plug and body, so that a cut tells them apart
+plug_steel       = { color = "#c2c6c8", metallic = 0.8, roughness = 0.28 }
+bright_steel     = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }    # stem, rod, plates of the diaphragm, gland
+clamp_steel      = { color = "#5c6b78", metallic = 0.6, roughness = 0.4 }
+spring_steel     = { color = "#3f7f6a", metallic = 0.3, roughness = 0.45 }    # painted
+drive_paint      = { color = "#7d8f86", metallic = 0.0, roughness = 0.6 }     # yoke
+casing_paint     = { color = "#93a59b", metallic = 0.0, roughness = 0.55 }
+positioner_paint = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
+rubber           = { color = "#23262a", metallic = 0.0, roughness = 0.8 }
+fastener         = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket           = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+scale_plate      = { color = "#eceae2", metallic = 0.0, roughness = 0.6 }
+scale_mark       = { color = "#22262a", metallic = 0.0, roughness = 0.6 }
+pointer_red      = { color = "#c2413a", metallic = 0.0, roughness = 0.5 }     # the stem, at the valve and on the board: one colour
+demand_orange    = { color = "#e39a2d", metallic = 0.0, roughness = 0.5 }
+water_blue       = { color = "#3f8fd0", metallic = 0.0, roughness = 0.4 }
+air_yellow       = { color = "#e8d25a", metallic = 0.0, roughness = 0.5 }
+board_dark       = { color = "#2b3238", metallic = 0.0, roughness = 0.7 }
+board_post       = { color = "#6b747a", metallic = 0.2, roughness = 0.6 }
+board_line       = { color = "#d9dee0", metallic = 0.0, roughness = 0.6 }
+trip_red         = { color = "#e0473d", metallic = 0.0, roughness = 0.5 }
+
+[nodes.C_feedwater_control_valve]
+label = "Feedwater control valve"
+assembly = true
+[nodes.D_floor]
+parent = "C_feedwater_control_valve"
+pos = ["0", "0", "-pipe.floor"]
+label = "Floor"
+
+# ---- in the water
+[nodes.C_valve_body]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Body"
+[nodes.C_seat_ring]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Seat ring"
+[nodes.C_cage]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Cage with four windows"
+[nodes.C_plug]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Plug with its stem"
+joints = ["J_stem"]
+[nodes.C_bonnet]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Bonnet"
+[nodes.C_packing]
+parent = "C_bonnet"
+group = "valve"
+label = "Packing with its gland"
+[nodes.C_bonnet_studs]
+parent = "C_feedwater_control_valve"
+group = "valve"
+label = "Bonnet studs with their nuts"
+
+# ---- the drive
+[nodes.C_yoke]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Yoke with the housing of the spring"
+[nodes.C_actuator_spring]
+parent = "C_yoke"
+group = "drive"
+label = "Spring"
+assembly = true
+[nodes.C_spring_1]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 1 from below"
+joints = ["J_spring_1"]
+[nodes.C_spring_2]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 2 from below"
+joints = ["J_spring_2"]
+[nodes.C_spring_3]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 3 from below"
+joints = ["J_spring_3"]
+[nodes.C_spring_4]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 4 from below"
+joints = ["J_spring_4"]
+[nodes.C_spring_5]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 5 from below"
+joints = ["J_spring_5"]
+[nodes.C_spring_6]
+parent = "C_actuator_spring"
+group = "drive"
+label = "Spring, piece 6 from below"
+[nodes.C_actuator_rod]
+parent = "C_yoke"
+group = "drive"
+label = "Rod of the drive with its lower plate and spring seat"
+joints = ["J_rod"]
+[nodes.C_lower_casing]
+parent = "C_yoke"
+group = "drive"
+label = "Lower half of the diaphragm casing"
+[nodes.C_stem_connector]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Clamp that joins the two stems, with pointer and arm"
+joints = ["J_connector"]
+[nodes.C_diaphragm]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Diaphragm"
+assembly = true
+[nodes.C_diaphragm_middle]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, its middle, clamped to the rod"
+joints = ["J_middle"]
+[nodes.C_diaphragm_ring_1]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, ring 1 from the middle"
+joints = ["J_ring_1"]
+[nodes.C_diaphragm_ring_2]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, ring 2 from the middle"
+joints = ["J_ring_2"]
+[nodes.C_diaphragm_ring_3]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, ring 3 from the middle"
+joints = ["J_ring_3"]
+[nodes.C_diaphragm_ring_4]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, ring 4 from the middle"
+joints = ["J_ring_4"]
+[nodes.C_diaphragm_ring_5]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, ring 5 from the middle"
+joints = ["J_ring_5"]
+[nodes.C_diaphragm_rim]
+parent = "C_diaphragm"
+group = "drive"
+label = "Diaphragm, its rim"
+[nodes.C_diaphragm_plate]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Upper plate with its screw"
+joints = ["J_plate"]
+[nodes.C_upper_casing]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Upper half of the diaphragm casing"
+[nodes.C_casing_bolts]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Bolts of the casing"
+[nodes.C_positioner]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Positioner"
+[nodes.D_air_in]
+parent = "C_positioner"
+pos = ["positioner.box[0]", "(positioner.box[2] + positioner.box[3]) / 2", "positioner.box[4] + (positioner.box[5] - positioner.box[4]) / 4"]
+rpy = ["0", "-pi / 2", "0"]
+label = "Air from the plant: side of the positioner"
+[nodes.D_demand_signal]
+parent = "C_positioner"
+pos = ["positioner.box[0]", "(positioner.box[2] + positioner.box[3]) / 2", "positioner.box[5] - (positioner.box[5] - positioner.box[4]) / 4"]
+rpy = ["0", "-pi / 2", "0"]
+label = "Demand of the control system: side of the positioner"
+[nodes.C_air_line]
+parent = "C_feedwater_control_valve"
+group = "drive"
+label = "Air line to the diaphragm"
+
+# ---- the pipe, and what is no part of the valve
+[nodes.C_feedwater_pipe]
+parent = "C_feedwater_control_valve"
+group = "around"
+label = "Ends of the feedwater pipe"
+[nodes.D_feedwater_in]
+parent = "C_feedwater_pipe"
+pos = ["-valve.length / 2 - pipe.stub", "0", "0"]
+rpy = ["0", "-pi / 2", "0"]
+label = "Water from the feedwater pumps: end of the pipe"
+[nodes.D_feedwater_out]
+parent = "C_feedwater_pipe"
+pos = ["valve.length / 2 + pipe.stub", "0", "0"]
+rpy = ["0", "pi / 2", "0"]
+label = "Water to the steam generator: end of the pipe"
+[nodes.C_water]
+parent = "C_feedwater_control_valve"
+group = "around"
+label = "Water in the pipe, shown as arrows (not a part)"
+tags = ["surroundings"]
+joints = ["J_water_in", "J_water"]
+[nodes.C_escaping_air]
+parent = "C_upper_casing"
+group = "around"
+label = "Air that has come through a torn diaphragm, shown as arrows (not a part)"
+tags = ["surroundings"]
+joints = ["J_air"]
+[nodes.C_board]
+parent = "C_feedwater_control_valve"
+group = "around"
+label = "Board with level, demand and stem on one scale: what the control room sees, and what the valve does (not a part)"
+tags = ["surroundings"]
+[nodes.C_level_arrow]
+parent = "C_board"
+group = "around"
+label = "Arrow of the level in the steam generator"
+tags = ["surroundings"]
+joints = ["J_level"]
+[nodes.C_demand_arrow]
+parent = "C_board"
+group = "around"
+label = "Arrow of the demand"
+tags = ["surroundings"]
+joints = ["J_demand"]
+[nodes.C_stem_arrow]
+parent = "C_board"
+group = "around"
+label = "Arrow of the stem"
+tags = ["surroundings"]
+joints = ["J_stem_shown"]
+
+# ---- the joints
+[joints.J_stem]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+# What is joined to the stem goes with it; the spring is pressed and the diaphragm bends by shares of its travel.
+[joints.J_rod]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel"]] }
+[joints.J_connector]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel"]] }
+[joints.J_middle]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel"]] }
+[joints.J_plate]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel"]] }
+[joints.J_spring_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * spring.shares[0]"]] }
+[joints.J_spring_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * spring.shares[1]"]] }
+[joints.J_spring_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * spring.shares[2]"]] }
+[joints.J_spring_4]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * spring.shares[3]"]] }
+[joints.J_spring_5]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * spring.shares[4]"]] }
+[joints.J_ring_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * (1 - 1 / (diaphragm.rings + 1))"]] }
+[joints.J_ring_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * (1 - 2 / (diaphragm.rings + 1))"]] }
+[joints.J_ring_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * (1 - 3 / (diaphragm.rings + 1))"]] }
+[joints.J_ring_4]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * (1 - 4 / (diaphragm.rings + 1))"]] }
+[joints.J_ring_5]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "plug.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "plug.travel * (1 - 5 / (diaphragm.rings + 1))"]] }
+# On the board the stem's arrow goes with the stem, the other two are moved by the run.
+[joints.J_stem_shown]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "board.scale"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_stem", points = [["0", "0"], ["plug.travel", "board.scale"]] }
+[joints.J_demand]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "board.scale"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_level]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "board.scale"
+neutral = "board.scale * 0.55"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+# The run moves these: the arrows out of the wall into the middle of the pipe while water flows, and from one to the next, and again; and the air out of its cap.
+[joints.J_water_in]
+type = "prismatic"
+axis = [0, -1, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "arrows.wall"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_water]
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "arrows.at[1]"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_air]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "air.out"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+[motion]
+J_stem = ["C_plug"]
+J_rod = ["C_actuator_rod"]
+J_connector = ["C_stem_connector"]
+J_middle = ["C_diaphragm_middle"]
+J_plate = ["C_diaphragm_plate"]
+J_spring_1 = ["C_spring_1"]
+J_spring_2 = ["C_spring_2"]
+J_spring_3 = ["C_spring_3"]
+J_spring_4 = ["C_spring_4"]
+J_spring_5 = ["C_spring_5"]
+J_ring_1 = ["C_diaphragm_ring_1"]
+J_ring_2 = ["C_diaphragm_ring_2"]
+J_ring_3 = ["C_diaphragm_ring_3"]
+J_ring_4 = ["C_diaphragm_ring_4"]
+J_ring_5 = ["C_diaphragm_ring_5"]
+J_stem_shown = ["C_stem_arrow"]
+J_demand = ["C_demand_arrow"]
+J_level = ["C_level_arrow"]
+J_water_in = ["C_water"]
+J_water = ["C_water"]
+J_air = ["C_escaping_air"]
+
+# ---- the order in which it is taken apart (params/drive.toml, at the end). Spring, rod and lower casing stay on the yoke, the packing in the bonnet.
+[ways]
+C_casing_bolts = { moves = "ways.casing_bolts" }
+C_upper_casing = { moves = "ways.upper_casing" }
+C_diaphragm_plate = { moves = "ways.diaphragm_plate" }
+C_diaphragm = { moves = "ways.diaphragm" }
+C_air_line = { moves = "ways.air_line" }
+C_positioner = { moves = "ways.positioner" }
+C_stem_connector = { moves = "ways.stem_connector" }
+C_yoke = { moves = "ways.yoke" }
+C_bonnet_studs = { moves = "ways.bonnet_studs" }
+C_bonnet = { moves = "ways.bonnet" }
+C_plug = { moves = "ways.plug" }
+C_cage = { moves = "ways.cage" }
+C_seat_ring = { moves = "ways.seat_ring" }
+
+# ---- what people reach for, standing on the floor before the line
+[work.gauges]
+node = "C_positioner"
+label = "Gauges of the positioner"
+things = "gauges"
+points = [["positioner.gauges[3]", "positioner.box[2] - positioner.gauges[1]", "positioner.gauges[2]"], ["positioner.gauges[4]", "positioner.box[2] - positioner.gauges[1]", "positioner.gauges[2]"]]
+stand = ["positioner.gauges[3]", "-body.top[0] - 0.3", "-pipe.floor"]
+on = "floor"

@@ -1,0 +1,327 @@
+# The power-operated relief valve of a pressurizer together with its block valve, on one line. Fictional: no real valve has all these values.
+# For understanding and planning, not for carrying out work. It plays the relief path of the plant simulation's pressurizer; where the plant states a
+# number that published plants have too, this states the same.
+# Chosen: operated by a coil that lifts only a small pilot inside the main disc. Four-loop plants have this kind and air-operated ones. This kind has
+# its chambers, holes and times published for a full-size valve that was tested on steam ([1]), and nothing that moves shows outside.
+#
+# Does the value set fit together? (own arithmetic)
+#   bore        steam that no nozzle can beat (Napier's law with its correction above 1,500 psi): 24,980 kg/s through each square metre at 2,350 psia. This kind of
+#               valve lets through 0.787 of that ([8]). 26.5 kg/s / (0.787 x 24,980) = 0.001346 m2: a bore of 41.4 mm. The bore is chosen for the plant's flow; the flow is not a proof.
+#   piston      the steam holds a shut disc with the chamber above it and lifts it by the ring outside the seat. It lifts when the chamber is down to 0.470 of the
+#               pressure in front ([1]): 1 - 0.470 = seat over piston, so the piston has 0.001346 / 0.530 = 0.002540 m2: 56.9 mm.
+#   lift        the chamber of the tested valve shrinks by 2.175 cubic inches, 35.6 cm3, as it opens ([1]): over that piston 14.0 mm. The gap round the
+#               disc is then 1.36 times the bore, so the bore decides the flow.
+#   chamber     212.8 cm3: 63 in the hollow of the piston and 68 mm of cylinder above it, less what the spring and the pilot's rod take up.
+#   block valve bore 66.6 mm, 17.1 MPa over seats of 75 mm: 76 kN on the wedge, about 38 to pull it, 14 for the stem, 6 for the packing: 58 kN. Its actuator may push 107.
+# Pressures are absolute unless they say gauge.
+label = "Pressurizer relief valve with block valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Lets steam out of the pressurizer when the pressure in the reactor's water rises too high, and shuts again, so that the larger safety valves need not open. In front of it stands the block valve: if the relief valve leaks or does not shut, the block valve shuts the line. The two together are about as tall as a ten-year-old child. This pair is for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
+how-it-opens = { value = "Steam from the pressurizer fills the chamber above the main disc through a small hole and holds the disc shut. The coil lifts a small pilot valve, the pilot, in the middle of the disc. The chamber empties faster than the small hole can fill it, and the pressurizer's own steam pushes the disc up. When the coil lets go, the pilot drops, the chamber fills again and the disc shuts.", label = "How it opens and shuts" }
+lamp-warning = { value = "The lamp in the control room is wired to the order: it shows whether the coil has power. It does not show where the disc is. If the pilot sticks or the disc jams, the lamp says shut and the valve is open. So it was in the accident of 1979, where such a valve stood open for over two hours. What shows the disc is what the steam does behind it: noise at once, heat after a few seconds. Plants have been built with a real position signal since.", label = "What the lamp does not say" }
+sources = { value = [
+  "[1] Maker's report on opening and shutting times of a relief valve with coil and pilot, with measurements of a full-size test valve, 1989, https://www.nrc.gov/docs/ML1835/ML18354A653.pdf, read",
+  "[2] Review of the tests of safety and relief valves for a four-loop plant, a public laboratory for the US regulator, https://www.nrc.gov/docs/ML1003/ML100341043.pdf, read",
+  "[3] Training manual of the US regulator, section 10.2, pressurizer pressure control, https://www.nrc.gov/docs/ML1122/ML11223A287, read",
+  "[4] Training manual of the US regulator, section 3.2, reactor coolant system of a four-loop plant, https://www.nrc.gov/docs/ML1133/ML11332A022.pdf, read",
+  "[5] Training manual of the US regulator for another make of PWR, section 2.1, https://www.nrc.gov/docs/ML1125/ML11251A014.pdf, read",
+  "[6] Summary report on the operability of relief valves in PWRs, 1982, https://www.nrc.gov/docs/ML2005/ML20054K811.pdf, read",
+  "[7] Acoustic monitoring of relief valve position, NP-1313, 1980, https://www.osti.gov/servlets/purl/5489574, read",
+  "[8] Report on the steam flow through the relief valve in the accident of 1979, https://inldigitallibrary.inl.gov/TMI/EGG-TMI-7703.pdf, extract",
+  "[9] Boundary conditions for calculating the accident of 1979, a public laboratory, https://www.osti.gov/servlets/purl/5745654, read",
+  "[10] Maker's catalogue of forged gate valves, https://www.aivinc.com/Assets/velan-pressure-seal-valve-catalog.pdf, read",
+  "[11] Maker's brochure of valve actuators, about 2000, https://acrodyne.com.au/wp-content/uploads/smb_sales_brochure.pdf, read",
+  "[12] Safety evaluation on testing relief valves with coil and pilot without steam, 2003, https://www.nrc.gov/docs/ML0314/ML031420622.pdf, read",
+  "[13] Report of the president's commission on the accident of 1979, https://www.ans.org/file/6651/Kemeny%20Commission%20Report.pdf, extract",
+  "[14] Bulletin of the US regulator on the accident of 1979, https://www.nrc.gov/documents-reports/generic-communications/bulletins/1979/bl79005a, extract",
+], label = "Sources" }
+# how big it is
+length = { value = "1600 mm", unit = "mm", range = 5, label = "Length of the line shown", class = "decided", evidence = "Own: both pipes are cut off where the next pipe would begin." }
+pipe-above-platform = { value = "1100 mm", unit = "mm", allowed = [900, 1300], label = "Middle of the pipe above the platform", class = "decided", evidence = "Own: brings the nuts of the bonnet to 1.24 m, a good height to work at." }
+mass = { value = "420 kg", range = 80, unit = "kg", label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up; about 250 kg of it is the block valve with its actuator." }
+# when it works
+opening-pressure = { value = "16.2 MPa", range = 0.03, label = "Opens at, absolute", class = "document", evidence = "[3] 2,335 psi gauge; the same as 2,350 psi absolute in [2]. The plant simulation's relief path has 16.2 too." }
+reseat-pressure = { value = "15.85 MPa", allowed = [15.85, 16.07], label = "Shuts again at, absolute", class = "decided", evidence = "As the plant simulation's control of the relief valve. A four-loop plant is said to have 2,315 psi gauge, 16.06 MPa, a much smaller step; seen in search extracts only." }
+normal-pressure = { value = "15.5 MPa", label = "Pressure in the pressurizer in service, absolute", class = "document", evidence = "[3] 2,235 psi gauge; the plant simulation holds the same." }
+design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", label = "Design pressure, gauge", class = "document", evidence = "[4] Table 3.2-5: 2,485 psi." }
+trip-pressure = { value = "13.8 MPa", label = "The reactor is shut down below, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+injection-pressure = { value = "12.7 MPa", label = "Emergency injection starts below, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+# how much steam
+rated-flow = { value = "26.5 kg/s", unit = "kg/s", range = 0.2, label = "Steam it lets out when fully open", class = "document", evidence = "[2] and [4] 210,000 pounds an hour, at 2,350 psi absolute in [2]; the plant simulation's relief path has the same. Two real valves of the air-operated kind let out 236,000 and 232,000 on test, at a lower pressure ([2])." }
+flow-coefficient = { value = 0.787, allowed = [0.75, 0.92], label = "Share of the greatest possible flow that gets through", class = "document", evidence = "[8] From tests of a valve with coil and pilot in one laboratory, counted on its nominal bore. A second laboratory measured about 16 % more with the same valve." }
+bore = { value = "41.4 mm", unit = "mm", range = 1.5, label = "Bore of the seat", class = "computed", evidence = "What lets 26.5 kg/s through at 16.2 MPa with the coefficient above. Published valves of this kind have 29.4 to 34.9 mm ([6]) and smaller flows, and one large one 101.6 mm ([1])." }
+# the published test with which the flow is compared
+measured-flow = { value = "17.3 kg/s", unit = "kg/s", label = "Measured: steam through a valve with a bore of 33.3 mm at 16.24 MPa", class = "document", evidence = "[9] Section 5.1.1: 38.1 pounds a second at 2,355 psi absolute. The bore of 1 5/16 inch is from [6], for the same type." }
+smaller-flow = { value = "14.1 kg/s", unit = "kg/s", label = "Stated: steam through a valve with a bore of 29.4 mm at 15.65 MPa", class = "document", evidence = "[8] 112,000 pounds an hour. The bore of 1 5/32 inch and the pressure of 2,270 psi absolute are from [9]; reports do not agree on this bore." }
+# the inside
+piston-diameter = { value = "56.9 mm", unit = "mm", range = 1.5, label = "Piston on top of the disc", class = "computed", evidence = "From the bore and the balance below." }
+balance = { value = 0.47, range = 0.005, label = "Chamber pressure over the pressure in front at which the disc lifts", class = "document", evidence = "[1] Table 12: 1,186 of 2,521 psi, absolute, for the tested valve." }
+lift = { value = "14 mm", unit = "mm", range = 1, label = "How far the disc lifts", class = "computed", evidence = "The chamber of the tested valve shrinks by 35.6 cm³ ([1] p. 55), over this piston." }
+pilot-stroke = { value = "18 mm", unit = "mm", range = 1, label = "How far the coil pulls the pilot", class = "computed", evidence = "The lift of the disc and 4 mm more: the pilot has to stay clear of the disc that follows it. [1] gives 4 mm (0.158 inch) for a larger valve." }
+chamber-shut = { value = "0.2128 l", unit = "l", label = "Chamber above the disc, valve shut", class = "document", evidence = "[1] p. 55: 12.987 cubic inches." }
+chamber-open = { value = "0.1772 l", unit = "l", label = "Chamber above the disc, valve open", class = "document", evidence = "[1] p. 55: 10.812 cubic inches." }
+pilot-hole = { value = "3.18 mm", unit = "mm", label = "Hole that empties the chamber, diameter", class = "document", evidence = "[1] p. 55: 0.125 inch." }
+feed-hole = { value = "1.19 mm", unit = "mm", label = "Hole that fills the chamber, diameter", class = "document", evidence = "[1] p. 55: 0.047 inch." }
+feed-hole-open = { value = "0.6 mm", unit = "mm", label = "The same hole while the valve is open, partly covered", class = "document", evidence = "[1] p. 55: like a hole of 0.0237 inch." }
+ring-leak = { value = "0.79 mm", unit = "mm", label = "What leaks past the piston rings, as a hole", class = "document", evidence = "[1] p. 56: like a hole of 0.031 inch." }
+coil-on-time = { value = "0.12 s", label = "From the order to open until the pilot lifts", class = "document", evidence = "[1] p. 58, for the tested valve; 0.48 s for a larger one." }
+coil-off-time = { value = "0.22 s", label = "From the order to shut until the pilot drops", class = "document", evidence = "[1] p. 58." }
+# the published times with which the run is compared
+measured-opening = { value = [0.33, 0.396], unit = "s", label = "Measured: order to fully open, two tests on steam", class = "document", evidence = "[1] Table 11, at 2,521 and 2,510 psi absolute, 1981. Another valve of this kind took 0.11 to 0.23 s ([6]); air-operated ones 1.4 to 1.5 s ([2])." }
+measured-shutting = { value = [0.305, 0.232], unit = "s", label = "Measured: order to fully shut, the same two tests", class = "document", evidence = "[1] Table 11. The maker's own calculation gave 0.57 s for both. 0.2 to 0.6 s in [6]." }
+# what tells that it is open
+acoustic-threshold = { value = "0.5 kg/s", unit = "kg/s", label = "Flow at which the acoustic monitor says open", class = "decided", evidence = "As the plant simulation's monitor. Published monitors give an alarm at a set level of noise, not of flow ([5])." }
+tailpipe-alarm = { value = "343 K", range = 1, label = "Temperature alarm of the tailpipe", class = "decided", evidence = "70 °C, as the plant simulation's. The plant of the accident of 1979 was to shut its block valve at 130 °F, 54 °C ([13])." }
+tailpipe-recorded = { value = "414 K", label = "Recorded: hottest reading of the tailpipe in the accident of 1979", class = "document", evidence = "[14] 285 °F, 141 °C, with a smaller valve." }
+tailpipe-heats = { value = "10 s", range = 5, label = "Time in which the tailpipe takes on most of the heat", class = "decided", evidence = "As the plant simulation's. It counts to 63 %." }
+tailpipe-cools = { value = "300 s", allowed = [300, 2000], label = "Time in which it loses most of it again", class = "decided", evidence = "As the plant simulation's. It counts to 63 %. Our own sum for a bare steel pipe with a wall of 6 mm in still air gives about 1,600 s: a real one may stay hot much longer." }
+# the block valve
+block-bore = { value = "66.6 mm", unit = "mm", range = 1, label = "Block valve, opening", class = "computed", evidence = "Inside of a 3 inch pipe, 88.9 − 2 × 11.13. 3 inches is the size of a tested block valve ([2])." }
+block-length = { value = "305 mm", unit = "mm", label = "Block valve, end to end", class = "document", evidence = "[10] Table of the bolted gate valve, 3 inch, class 1500, welded ends: 12.00 inches." }
+block-stroke = { value = "74 mm", unit = "mm", range = 3, label = "Travel of its wedge", class = "decided", evidence = "The opening and 7 mm more, so that the wedge clears the bore." }
+block-time = { value = "10 s", allowed = [5.5, 10], label = "Time the block valve takes to open or shut", class = "decided", evidence = "As the plant simulation's block valve, and the limit one plant is said to have set for its own, which took 5.5 to 6.8 s; seen in search extracts only." }
+block-thrust = { value = "58 kN", unit = "kN", range = 15, label = "Push it needs against the full pressure", class = "computed", evidence = "See the top of this file. Friction of the wedge 0.5 as in the motor-operated gate valve." }
+block-thrust-limit = { value = "107 kN", unit = "kN", label = "Most its actuator may push", class = "document", evidence = "[11] p. 12: 24,000 pounds." }
+# the coil
+coil-voltage = { value = "125 V", allowed = [90, 140], label = "Voltage of the coil, direct current", class = "document", evidence = "[1] p. 3 gives the time to the pilot's lift at 125 volts." }
+coil-contacts = { value = "Under 1 ohm when closed, over 1 megohm when open", label = "Contacts of the coil, measured", class = "document", evidence = "[12] p. 6." }
+# putting it together
+stud-torque = { value = "280 N.m", range = 60, label = "Torque of the bonnet nuts", class = "computed", evidence = "Own sum: eight studs of 22 mm, greased, each stretched with 85 kN; the steam pushes the bonnet up with 140 kN. No maker's number was found." }
+# the whole
+before-running = { value = ["Seat and body clean, seen with a lamp by a second person", "Bonnet nuts tightened crosswise in three rounds", "Coil and cable measured", "Lamp, noise and temperature each tested from the control room", "Block valve opened by its motor and timed", "Tools, tags and people gone from the valve"], label = "Before the line is hot again, in this order" }
+over-before-running = { value = ["Breaker of the block valve open, locked and tagged", "Power of the coil off, locked and tagged", "Nitrogen of the relief tank shut off from the tailpipe", "Pressurizer open to air, seen at its vent"], label = "Must be over before the line is hot again, in this order" }
+# asked for, and found in no open source
+outside-sizes = { label = "Outside sizes and weight of a relief valve of this kind" }
+seat-leakage = { label = "Steam it may leak when shut" }
+blow-force = { unit = "kN", label = "Push on the pipes when it opens" }
+
+# what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant"). No `plant` line: there the two valves are
+# numbers of the part "pressurizer", and a part of the plant leads to one component only, the pressurizer itself.
+[carried.leitbild]
+name = "Relief valve and block valve of the pressurizer"
+note = "The simulated plant has no part of its own for them: they belong to its pressurizer. There the relief valve opens and shuts at once, and the flow falls evenly while the block valve shuts."
+[carried.leitbild.values]
+rated-flow = { plant = 26.5, key = "reliefCapacityKgPerS" }
+opening-pressure = { plant = 16.2, key = "reliefRatedPressureMPa" }
+normal-pressure = { plant = 15.5, key = "nominalPressureMPa" }
+block-time = { plant = 10, key = "blockValveStrokeTimeS" }
+acoustic-threshold = { plant = 0.5, key = "reliefFlowMonitorThresholdKgPerS" }
+
+[ports.steam-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.steam-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.coil-power]
+kind = "electricalDc"
+dir = "in"
+[ports.block-power]
+kind = "electricalAc"
+dir = "in"
+[ports.noise-signal]
+kind = "logicSignal"
+dir = "out"
+[ports.temperature-signal]
+kind = "logicSignal"
+dir = "out"
+
+# ---- the relief valve
+[types.relief-body]
+is = "machine-part"
+label = "Body of the relief valve"
+[types.relief-body.properties]
+function = { value = "Takes the steam in from the side and lets it out below. Its seat ring is what the disc shuts on." }
+material = { value = "Forged stainless steel, seat faced with a hard cobalt alloy" }
+mass = { value = "61 kg", range = 12, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.main-disc]
+is = "machine-part"
+label = "Main disc with its piston"
+[types.main-disc.properties]
+function = { value = "The lid on the seat, and a piston above it in one piece. While steam stands in the chamber above, it is held shut with about 21 kN. When the chamber is empty, the steam in the ring outside the seat lifts it." }
+material = { value = "Stainless steel, faced with a hard cobalt alloy; piston rings of a nickel alloy" }
+mass = { value = "1 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["main-spring"]
+before-refitting = { value = ["Seat and body clean, seen with a lamp by a second person"] }
+
+[types.main-spring]
+is = "machine-part"
+label = "Main spring"
+[types.main-spring.properties]
+function = { value = "Light: 0.2 kN against the 21 kN of the steam. It shuts the disc when there is no steam to do it, as when the block valve is shut." }
+material = "Nickel alloy"
+mass = { value = "0.09 kg", range = 0.04, class = "computed", evidence = "Wire of 4 mm, nine turns, all ours." }
+removable = true
+off-first = ["pilot"]
+
+[types.pilot]
+is = "machine-part"
+label = "Pilot with its plunger"
+[types.pilot.properties]
+function = { value = "A thin rod with an iron plunger on top. Its lower tip shuts the hole in the middle of the main disc. The coil pulls the plunger up through the wall of a tube, so no stem comes out, and nobody outside sees it move. If it sticks up, the valve stays open." }
+material = "Magnetic stainless steel, tip of a hard cobalt alloy"
+mass = { value = "0.7 kg", range = 0.2, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["relief-bonnet"]
+before-refitting = { value = ["Pilot slides in its tube by its own weight"] }
+
+[types.relief-bonnet]
+is = "machine-part"
+label = "Bonnet with the chamber and the pilot's tube"
+[types.relief-bonnet.properties]
+function = { value = "Lid of the body. Its bore is the cylinder in which the disc's piston slides; the closed tube on top holds the pilot's plunger under pressure." }
+material = "Forged stainless steel"
+mass = { value = "20 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["coil", "bonnet-studs"]
+before-lifting = { value = ["Nobody over the bonnet, hands clear of the joint"] }
+leaves-open = true
+
+[types.bonnet-studs]
+is = "machine-part"
+label = "Bonnet stud with its nut"
+[types.bonnet-studs.properties]
+function = { value = "Eight of them hold the bonnet down against 140 kN of steam." }
+material = "Alloy steel"
+mass = { value = "0.5 kg", range = 0.15, class = "computed", evidence = "One stud of 22 mm with its nut." }
+count = "8 count"
+removable = true
+off-first = ["coil"]      # the box of its cable hangs over the nuts: no torque wrench gets at them
+holds-pressure = true
+before-lifting = { value = ["Pressurizer open to air, seen at its vent", "Block valve shut by its motor", "Breaker of the block valve open, locked and tagged", "Power of the coil off, locked and tagged", "Nitrogen of the relief tank shut off from the tailpipe", "Line between the two valves empty, shown at its drain"] }
+
+[types.bonnet-gasket]
+is = "machine-part"
+label = "Bonnet gasket"
+[types.bonnet-gasket.properties]
+function = { value = "Seals the joint. A new one each time." }
+material = "Stainless steel and graphite, wound"
+mass = { value = "0.14 kg", range = 0.05, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "4500 kg/m3", evidence = "Wound steel and graphite." }
+removable = true
+off-first = ["relief-bonnet"]
+
+[types.coil]
+is = "machine-part"
+label = "Coil in its housing"
+[types.coil.properties]
+function = { value = "Slipped over the pilot's tube. With power it pulls the plunger up. The lamp in the control room shows this power, and only this." }
+material = "Copper winding in an iron housing"
+mass = { value = "20 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "8000 kg/m3", evidence = "Between iron and copper." }
+removable = true
+before-lifting = { value = ["Power of the coil off, locked and tagged", "Checked dead at the terminals", "Cable marked and off"] }
+
+# ---- the pipes
+[types.inlet-pipe]
+is = "machine-part"
+label = "Pipe from the pressurizer, on both sides of the block valve"
+[types.inlet-pipe.properties]
+function = { value = "Brings the steam. The block valve is welded into it; its flange carries the relief valve. Between the two valves it has a small drain, shut by a cap." }
+material = "Stainless steel"
+mass = { value = "30 kg", range = 6, class = "computed", evidence = "From the sizes drawn: a 3 inch pipe with a wall of 11.1 mm, and one flange." }
+removable = false
+
+[types.flange-bolts]
+is = "machine-part"
+label = "Bolts of the two pipe flanges"
+[types.flange-bolts.properties]
+function = { value = "Eight at the inlet and eight at the outlet. Undone, the whole relief valve comes out of the line." }
+material = "Alloy steel"
+mass = { value = "16 kg", range = 4, class = "computed", evidence = "All sixteen with their nuts, from the sizes drawn." }
+removable = false
+
+[types.tailpipe]
+is = "machine-part"
+label = "Start of the tailpipe"
+[types.tailpipe.properties]
+function = { value = "Leads the steam to the relief tank, where it blows into water and becomes water. It is cold as long as the valve is tight." }
+material = "Stainless steel"
+mass = { value = "22 kg", range = 5, class = "computed", evidence = "From the sizes drawn: a 4 inch pipe with a wall of 6 mm, and one flange." }
+removable = false
+
+[types.acoustic-sensor]
+is = "machine-part"
+label = "Acoustic sensor"
+[types.acoustic-sensor.properties]
+function = { value = "Listens to the pipe. Steam rushing through the valve makes it 100 to 1,000 times louder than a tight valve ([7]). It tells at once, and falls silent at once." }
+material = { value = "Piezoelectric crystal in a steel case, on a steel clamp", class = "document", evidence = "[7] p. 2-1." }
+mass = { value = "0.6 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn, with its clamp." }
+removable = false
+
+[types.thermocouple]
+is = "machine-part"
+label = "Thermocouple of the tailpipe"
+[types.thermocouple.properties]
+function = { value = "Measures how hot the pipe is. It tells within seconds that steam has come, but the pipe stays hot long after the valve has shut." }
+material = "Steel sheath on a steel clamp"
+mass = { value = "0.4 kg", range = 0.2, class = "computed", evidence = "From the sizes drawn, with its clamp." }
+removable = false
+
+# ---- the block valve
+[types.block-body]
+is = "machine-part"
+label = "Body of the block valve"
+[types.block-body.properties]
+function = { value = "Holds the pressure, with the two leaning seats for the wedge inside. Welded into the pipe." }
+material = { value = "Forged stainless steel, seats faced with a hard cobalt alloy", class = "document", evidence = "[10] Table of materials." }
+mass = { value = "50 kg", range = 10, class = "computed", evidence = "What is left of the published weight of such a valve without its actuator, 200 pounds ([10], the table with its length), when the other parts are taken off." }
+removable = false
+
+[types.block-wedge]
+is = "machine-part"
+label = "Wedge and stem of the block valve"
+[types.block-wedge.properties]
+function = { value = "Dropped between the seats, it shuts the line. It stays where it is without power: the thread of its stem holds it." }
+material = "Stainless steel, faced with a hard cobalt alloy"
+mass = { value = "5.4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.block-bonnet]
+is = "machine-part"
+label = "Bonnet and yoke of the block valve"
+[types.block-bonnet.properties]
+function = { value = "Closes the body round the stem and carries the actuator." }
+material = "Stainless steel, yoke of carbon steel"
+mass = { value = "30 kg", range = 7, class = "computed", evidence = "From the sizes drawn, with its studs and packing." }
+removable = false
+
+[types.block-actuator]
+is = "machine-part"
+label = "Actuator of the block valve"
+[types.block-actuator.properties]
+function = { value = "Moves the wedge by motor from the control room, or by its hand wheel on the spot. It has a power supply of its own, so it still works when the relief valve does not obey." }
+material = "Cast iron housing, electric motor"
+mass = { value = "159 kg", unit = "kg", range = 5, class = "document", evidence = "[11] p. 12: 350 pounds with its motor. What is inside such an actuator is shown at the valve actuator." }
+density = { value = "8000 kg/m3", evidence = "It is drawn as one closed outline without its hollows: this makes the outline weigh what is published." }
+removable = false
+
+[parts]
+relief-body = { is = "./relief-body" }
+main-disc = { is = "./main-disc" }
+main-spring = { is = "./main-spring" }
+pilot = { is = "./pilot" }
+relief-bonnet = { is = "./relief-bonnet" }
+bonnet-studs = { is = "./bonnet-studs" }
+bonnet-gasket = { is = "./bonnet-gasket" }
+coil = { is = "./coil" }
+inlet-pipe = { is = "./inlet-pipe" }
+flange-bolts = { is = "./flange-bolts" }
+tailpipe = { is = "./tailpipe" }
+acoustic-sensor = { is = "./acoustic-sensor" }
+thermocouple = { is = "./thermocouple" }
+block-body = { is = "./block-body" }
+block-wedge = { is = "./block-wedge" }
+block-bonnet = { is = "./block-bonnet" }
+block-actuator = { is = "./block-actuator" }

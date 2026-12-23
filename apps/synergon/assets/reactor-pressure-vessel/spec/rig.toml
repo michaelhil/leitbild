@@ -1,0 +1,231 @@
+# A representative reactor vessel of a four-loop pressurized water reactor, with its core, what holds the core, the control rods and their drives. Fictional: built
+# from published sizes, not from photographs or from any one maker's drawing. Its facts (duty, masses, materials, what must be off first) are the shared component's
+# (packages/components/src/common/reactor-pressure-vessel); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "core-barrel" is the node C_core_barrel here, and its connection "inlet" is at D_inlet.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the axis, at the top of the heated length of the fuel, so that a height of water is read as "above the
+# fuel". X points along one outlet nozzle; the nozzle opposite is an inlet. The cut through y = 0 goes through both, and through the middle row of the fuel.
+#
+# What moves in the run stands behind that cut: the rods, the level of the water and the beads. Every other moving piece follows one of these three.
+
+asset = "reactor-pressure-vessel"
+title = "Reactor vessel"
+frame = "Metres, right-handed, Z up. The origin is on the axis, at the top of the heated length of the fuel; X points along one outlet nozzle."
+groups = ["vessel", "internals", "core", "water"]
+stage = { min = [-5.0, -5.0, -7.8], max = [5.0, 5.0, 9.2] }
+
+[materials]
+vessel_steel = { color = "#8c9498", metallic = 0.35, roughness = 0.62 }   # forged steel, oxidised
+head_steel   = { color = "#7f8b92", metallic = 0.35, roughness = 0.58 }
+stud_steel   = { color = "#5d646a", metallic = 0.6, roughness = 0.45 }
+ring_silver  = { color = "#d5d8da", metallic = 0.8, roughness = 0.3 }
+drive_paint  = { color = "#6f8794", metallic = 0.05, roughness = 0.55 }   # the drives: closed outlines, tinted so that nobody takes them for detail
+cable_dark   = { color = "#3d4348", metallic = 0.1, roughness = 0.7 }
+inner_steel  = { color = "#b4bbbf", metallic = 0.6, roughness = 0.42 }    # stainless steel of the barrel
+upper_steel  = { color = "#a5b3ba", metallic = 0.55, roughness = 0.42 }   # stainless steel of the upper internals
+shaft_steel  = { color = "#d0b47a", metallic = 0.4, roughness = 0.45 }    # shafts and rods are tinted, so that their way is seen
+rod_dark     = { color = "#8a5a2b", metallic = 0.3, roughness = 0.5 }
+fuel_low     = { color = "#9aa48f", metallic = 0.2, roughness = 0.5 }     # fuel, by thirds of its height: in the run each has its own temperature
+fuel_middle  = { color = "#9fa893", metallic = 0.2, roughness = 0.5 }
+fuel_top     = { color = "#a4ad97", metallic = 0.2, roughness = 0.5 }
+nozzle_steel = { color = "#c4c9cb", metallic = 0.7, roughness = 0.38 }    # ends and grids of an assembly
+water_down   = { color = "#5a8fb5", metallic = 0.0, roughness = 0.35 }    # water that comes in and goes down
+water_up     = { color = "#8db8d2", metallic = 0.0, roughness = 0.35 }    # water that comes up through the fuel
+water_top    = { color = "#c3dfec", metallic = 0.0, roughness = 0.2 }
+bead_white   = { color = "#f2f5f6", metallic = 0.0, roughness = 0.3 }
+concrete     = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
+
+[nodes]
+C_reactor_pressure_vessel = { label = "Reactor vessel", assembly = true }
+D_floor = { parent = "C_reactor_pressure_vessel", label = "Floor of the pit below the vessel", pos = ["0", "0", "pit.wall[2]"] }
+
+# ---- the vessel, its head and what stands on it
+C_pit = { parent = "C_reactor_pressure_vessel", group = "vessel", label = "Concrete round the vessel", tags = ["surroundings"] }
+C_vessel = { parent = "C_reactor_pressure_vessel", group = "vessel", label = "Vessel", from = [-60, 15] }
+C_closure_head = { parent = "C_reactor_pressure_vessel", group = "vessel", label = "Vessel head" }
+C_head_gaskets = { parent = "C_closure_head", group = "vessel", label = "Sealing rings" }
+C_head_studs = { parent = "C_reactor_pressure_vessel", group = "vessel", label = "Head studs with their nuts" }
+C_drives = { parent = "C_closure_head", group = "vessel", label = "Control rod drives" }
+C_head_cables = { parent = "C_reactor_pressure_vessel", group = "vessel", label = "Cables and vent of the drives" }
+
+# ---- what holds the core
+C_core_barrel = { parent = "C_reactor_pressure_vessel", group = "internals", label = "Core barrel and lower internals", from = [-60, 20] }
+C_upper_internals = { parent = "C_reactor_pressure_vessel", group = "internals", label = "Upper internals", from = [-60, 20] }
+
+# ---- fuel, rods and shafts. Those behind the cut and those before it are nodes of their own: what moves is not cut, only left out where it stands before the cut
+C_fuel = { parent = "C_reactor_pressure_vessel", group = "core", label = "Fuel assemblies", from = [-60, 25] }
+C_fuel_assembly = { parent = "C_reactor_pressure_vessel", group = "core", label = "One fuel assembly", from = [-60, 15] }
+C_control_rods = { parent = "C_reactor_pressure_vessel", group = "core", label = "Control rod clusters", assembly = true, from = [-60, 15] }
+C_rods_back = { parent = "C_control_rods", group = "core", label = "Clusters at the cut and behind it", joints = ["J_rods"] }
+C_rods_front = { parent = "C_control_rods", group = "core", label = "Clusters before the cut", joints = ["J_rods_front"] }
+C_drive_shafts = { parent = "C_upper_internals", group = "core", label = "Drive shafts", assembly = true, from = [-60, 15] }
+C_shafts_back = { parent = "C_drive_shafts", group = "core", label = "Shafts at the cut and behind it", joints = ["J_shafts"] }
+C_shafts_front = { parent = "C_drive_shafts", group = "core", label = "Shafts before the cut", joints = ["J_shafts_front"] }
+
+# ---- water: pieces that slide over one another as the level sinks, and beads that show which way it runs
+C_water = { parent = "C_reactor_pressure_vessel", group = "water", label = "Water", assembly = true }
+C_water_0 = { parent = "C_water", group = "water", label = "Water, piece 0, at rest" }
+C_water_1 = { parent = "C_water", group = "water", label = "Water, piece 1", joints = ["J_water_1"] }
+C_water_2 = { parent = "C_water", group = "water", label = "Water, piece 2", joints = ["J_water_2"] }
+C_water_3 = { parent = "C_water", group = "water", label = "Water, piece 3", joints = ["J_water_3"] }
+C_water_4 = { parent = "C_water", group = "water", label = "Water, piece 4", joints = ["J_water_4"] }
+C_water_5 = { parent = "C_water", group = "water", label = "Water, piece 5, with the surface", joints = ["J_level"] }
+C_beads_down = { parent = "C_water", group = "water", label = "Beads that run down with the water", joints = ["J_beads"] }
+C_beads_up = { parent = "C_water", group = "water", label = "Beads that run up with the water", joints = ["J_beads_up"] }
+
+# ---- connections: z points out
+D_outlet = { parent = "C_reactor_pressure_vessel", label = "Outlet: hot water to a steam generator, one of four", pos = ["nozzles.end", "0", "nozzles.height"], rpy = ["0", "pi / 2", "0"] }
+D_inlet = { parent = "C_reactor_pressure_vessel", label = "Inlet: cooler water from a coolant pump, one of four", pos = ["-nozzles.end", "0", "nozzles.height"], rpy = ["0", "-pi / 2", "0"] }
+
+# ---- what moves in the run. J_rods is read as "rods in the core": 0 is quite out. The rods are drawn quite out and stand quite in at rest, as the work begins.
+[joints.J_rods]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "rods.travel"
+neutral = "rods.travel"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_rods_front]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "rods.travel"
+neutral = "rods.travel"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
+[joints.J_shafts]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "rods.travel"
+neutral = "rods.travel"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
+[joints.J_shafts_front]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "rods.travel"
+neutral = "rods.travel"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_rods", points = [["0", "0"], ["rods.travel", "rods.travel"]] }
+[joints.J_level]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-water.low"
+upper = "water.full"
+neutral = "water.full"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_water_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-((1 / 3 * (water.middle + water.low) - water.low) + water.low)"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["-water.low", "-((1 / 3 * (water.middle + water.low) - water.low) + water.low)"], ["(1 / 3 * (water.middle + water.low) - water.low)", "0"], ["water.full", "0"]] }
+[joints.J_water_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-((2 / 3 * (water.middle + water.low) - water.low) + water.low)"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["-water.low", "-((2 / 3 * (water.middle + water.low) - water.low) + water.low)"], ["(2 / 3 * (water.middle + water.low) - water.low)", "0"], ["water.full", "0"]] }
+[joints.J_water_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-((3 / 3 * (water.middle + water.low) - water.low) + water.low)"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["-water.low", "-((3 / 3 * (water.middle + water.low) - water.low) + water.low)"], ["(3 / 3 * (water.middle + water.low) - water.low)", "0"], ["water.full", "0"]] }
+[joints.J_water_4]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "-((water.middle + 1 / 2 * (water.full - water.middle)) + water.low)"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["-water.low", "-((water.middle + 1 / 2 * (water.full - water.middle)) + water.low)"], ["(water.middle + 1 / 2 * (water.full - water.middle))", "0"], ["water.full", "0"]] }
+[joints.J_beads]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "beads.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_beads_up]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "beads.apart"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_beads", points = [["0", "0"], ["beads.apart", "beads.apart"]] }
+
+[motion]
+J_rods = ["C_rods_back"]
+J_rods_front = ["C_rods_front"]
+J_shafts = ["C_shafts_back"]
+J_shafts_front = ["C_shafts_front"]
+J_level = ["C_water_5"]
+J_water_1 = ["C_water_1"]
+J_water_2 = ["C_water_2"]
+J_water_3 = ["C_water_3"]
+J_water_4 = ["C_water_4"]
+J_beads = ["C_beads_down"]
+J_beads_up = ["C_beads_up"]
+
+# ---- how it comes apart when fuel is changed (params/vessel.toml, ways). Drives and rings leave with the head, the shafts with the upper internals; the rods stay.
+[ways]
+C_head_cables = { moves = "ways.head_cables" }
+C_head_studs = { moves = "ways.head_studs" }
+C_closure_head = { moves = "ways.closure_head" }
+C_upper_internals = { moves = "ways.upper_internals" }
+C_fuel_assembly = { moves = "ways.fuel_assembly" }

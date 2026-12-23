@@ -1,0 +1,39 @@
+# Sizes of the fuel, the control rods and their shafts. Heights count from the top of the heated length of the fuel. [n] are the sources of the shared component.
+
+[core]
+pitch = { value = 215, unit = "mm", fact = "assembly-pitch", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Usual for this kind of fuel; not looked up." }
+heated = { value = 3.658, unit = "m", fact = "heated-length", range = 0.01, class = "document", tier = "critical", evidence = "[1] 144 inches." }
+rod = { value = 9.5, unit = "mm", fact = "fuel-rod-diameter", range = 0.05, class = "document", tier = "critical", evidence = "[1] 0.374 inches." }
+reach = { value = [7, 7, 7, 7, 6, 6, 5, 3], unit = "count", range = 0, class = "assumed", basis = "convention", tier = "critical", evidence = "How far each row reaches from the middle, from the middle row outwards; this gives the 193 places of [1]." }
+clusters = { value = [[0, 0], [2, 0], [4, 0], [6, 0], [0, 2], [0, 4], [0, 6], [2, 2], [4, 4], [2, 4], [4, 2], [2, 6], [6, 2], [4, 6], [6, 4], [3, 5], [5, 3]], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own places in one quarter, column and row; with their mirror pictures 53, as in [1]." }
+lifted = { value = [1, 0], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the assembly that comes out. No control rods stand in it, and it lies in the cut." }
+open = { value = [[-1, 0], [0, 0], [2, 0]], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: assemblies drawn with single rods at the cut." }
+slot = { value = [3, 0], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the place where only the back of an assembly is drawn, so that the water is seen." }
+slot_back = { value = [0.098, 0.107], unit = "m", range = 0.002, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from where to where, counted from the middle of the place, its back reaches." }
+
+[assembly]
+pitch = { value = 12.6, unit = "mm", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Usual for 17 by 17 rods; not looked up." }
+reach = { value = 8, unit = "count", range = 0, class = "document", tier = "layout", evidence = "[1] Rows on each side of the middle one: 17 by 17." }
+guides = { value = [[0, 6], [3, 6], [5, 5], [6, 3], [3, 3], [0, 3], [6, 0], [3, 0]], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Places of the guide tubes in one quarter, column and row; with their mirror pictures 24, as in [1]. The usual pattern; not looked up." }
+half = { value = 107, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half the width of an assembly, 1 mm less than its place." }
+body = { value = [-3.69, 0.17], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the rods." }
+top = { value = [0.17, 0.28], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper face of the upper end, by which an assembly is lifted." }
+bottom = { value = [-3.777, -3.72], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the four feet; 3 mm above the plate they stand on, so that the two bodies do not touch." }
+foot = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of a foot." }
+opening = { value = 86, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the opening in the upper end, in which the spider of the control rods sits." }
+tube = { value = [6.1, 5.6], unit = "mm", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Outer radius of a guide tube, 0.482 inches wide [1]; own inner radius." }
+rows = { value = 3, unit = "count", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: rows of single rods behind the cut in an open assembly; what lies behind them is one closed body." }
+skin = { value = 1.5, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of the band of a grid, and the gap to the closed body." }
+grid = { value = 38, unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of a grid." }
+grids = { value = [-3.62, -3.1, -2.58, -2.06, -1.54, -1.02, -0.5, 0.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own heights; there are eight grids [1]." }
+
+[rods]
+travel = { value = 3.62, unit = "m", fact = "rod-travel", range = 0.01, class = "document", tier = "critical", evidence = "Steps of 15.9 mm [1]; 228 of them, as the plant simulation counts." }
+thick = { value = 9.6, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a control rod, so that it goes into its tube with play." }
+play = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap round a rod in a closed body." }
+post = { value = 14, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the one rod that stands for 24 away from the cut." }
+ends = { value = [-3.62, 0.25], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end of the rods and upper face of their spider when they are quite in." }
+spider = { value = [0.082, 0.01, 0.2], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the length and half the width of an arm, and its lower face." }
+
+[shafts]
+size = { value = [0.022, 0.253, 4.85], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, lower and upper end when the rods are quite in. Real shafts are some 3 m longer." }

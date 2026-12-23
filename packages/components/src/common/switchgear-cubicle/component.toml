@@ -20,7 +20,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Joins one motor to the bus bars through its breaker, and keeps people away from 6.6 kV. The breaker is moved in and out with the door shut.", label = "What it does" }
+function = { value = "Joins one motor to the bus bars through its breaker, and keeps people away from 6.6 kV. The breaker is moved in and out with the door shut. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 sources = { value = [
   "[1] Maker's technical guide to air-insulated switchgear, 1VLM000005 rev. 4, https://library.e.abb.com/public/40813c97d07812bdc1257b13005735d2/Guide_UNIGEAR%28en%29_1VLM000005%20Rev4.pdf, read",
   "[2] Instruction manual of a similar smaller cubicle, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf, read",

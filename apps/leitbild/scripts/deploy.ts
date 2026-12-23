@@ -17,6 +17,7 @@ export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/knowledge',
   'packages/components',
   'packages/street',
+  'packages/map',
 ] as const
 /** Workspaces in the lockfile that Leitbild's release leaves out, manifest and all: apps released by themselves to a site of their own
  *  (Synergon: `bun run deploy` in apps/synergon). The frozen install takes the same packages without them (tried 20 December 2026: 328 either
@@ -128,11 +129,12 @@ export const unixProgram = async (name: 'ssh' | 'tar', platform: NodeJS.Platform
   return path
 }
 
-/** What one login sends: the script and, right behind it, the bytes the script reads from its standard input. The script does not go into
- *  the command, which Git's programs on Windows cut off at 8 KB. */
+/** What one login sends: the script, a zero byte and, right behind it, the bytes the script reads from its standard input. The script does not
+ *  go into the command, which Git's programs on Windows cut off at 8 KB. The shell itself reads it, and no further than the zero byte: another
+ *  program may read ahead and swallow what follows (macOS' head does). A script cut short on the way has no zero byte and does not run. */
 export const remoteInput = (script: string, body?: Blob): { readonly command: string; readonly stdin: Blob } => ({
-  command: `exec bash -c "$(head -c ${Buffer.byteLength(script)})"`,
-  stdin: new Blob(body === undefined ? [script] : [script, body]),
+  command: `exec bash -c 'IFS= read -r -d "" script && exec bash -c "$script"'`,
+  stdin: new Blob([script, '\0', ...(body === undefined ? [] : [body])]),
 })
 
 /** Every call is a login of its own. Several within seconds can look like an attack and get this machine shut out, so a release makes two:

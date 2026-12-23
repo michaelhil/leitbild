@@ -1,0 +1,197 @@
+# Change the coil stack of one drive with the reactor's head on, and prove the drive before the start. Written for understanding and planning.
+# Checked against the drive's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change a coil stack"
+about = "The coil that holds the rod has current all the time, and it is the one that fails most often. The stack comes off without opening the reactor's water: nothing holds it down but its own weight. Three things make this work serious. It must be the right one of 53 drives. The cable must be dead. And at the end the counter alone proves nothing: only counter and position indicator together show that the rod moves."
+basis = "Published are: which coil fails, that the stack lifts off its ledge, that a cold one does not go over a hot housing, what is measured on the coils, that all three must have the same direction, and that the fall is timed after such work ([1] and [3] in the sources of the drive). That the timing that counts is a hot one with all coolant pumps running is common practice. No published list of steps was found: the order, the people, the hours and the lifting gear are our own. A plant has its own written steps for all of it."
+note = "Fictional drive, its heights and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Reactor shut down and cold, its water without pressure", "New coil stack on site"]
+set = { J_stationary = "16.75 mm", J_rod = "0 mm", J_counter = "0 mm", J_indicator = "0 mm" }
+
+[gear.hoist]
+label = "Hoist over the reactor's head"
+carries = "500 kg"
+
+[[step]]
+id = "find"
+do = "Find the right drive"
+say = "Measure the resistance of its three coils from the cabinet, and compare them with those of its neighbours. A coil that is far from 16 ohm is failing. Then find the same drive on the head: its number on the plan, on the cable and on the drive have to agree. There are 53, and they all look alike."
+show = ["coil-stack", "cables"]
+facts = ["coil-resistance", "drives"]
+wrong = "The number is read from the plan only. The wrong drive is taken apart, and the failing one stays."
+who = ["1 electrician"]
+hours = [0.5, 2]
+
+[[step]]
+id = "lock"
+do = "Open the trip breakers and lock them"
+say = "Open both trip breakers, lock them and hang a tag on each. No drive has current now, and the latches fall open. Look at the drawing: the ring drops and swings them out of the groove. Nothing falls, because every rod lies on the bottom already."
+set = { J_stationary = "0 mm" }
+show = ["stationary-gripper"]
+hold = { ask = "Does the position indicator say bottom for every one of the 53 rods?", by = "the shift supervisor", then = ["Every rod on the bottom, read on the position indicator"] }
+then = ["Trip breakers open, locked and tagged"]
+wrong = "The counter is read instead. It says zero because somebody has set it to zero."
+who = ["1 operator", "1 second operator who checks"]
+hours = [0.5, 1]
+
+[[step]]
+id = "fuses"
+do = "Take out the fuses of this drive"
+say = "Take out the fuses of its three coils and of its position indicator, and hang a tag there too. The breakers cut the current for all drives, the fuses for this one alone. So it stays dead, even if somebody closes the breakers."
+show = ["cables"]
+then = ["Fuses of this drive out"]
+who = ["1 electrician", "1 second electrician who checks"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "unplug"
+do = "Part the connectors"
+say = "Radiation protection has measured the place and says what to wear and for how long. The coil stack is cool enough to touch. Loosen the connectors, lift them off and put caps on both halves. Look at the pins: a bent or brown one may be the whole fault, and then the stack is a good one."
+off = ["cables"]
+hold = { ask = "Has the tester been tried on a live source, then on all six pins, then on the live source again? And are the connectors marked?", by = "the electrician", then = ["Cable proved dead at all six pins", "Connectors marked"] }
+critical = "A coil that carries current makes a high voltage and an arc when its connector is opened."
+wrong = "A tester that is broken says dead everywhere."
+who = ["2 electricians", "1 radiation protection technician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "indicator-off"
+do = "Lift off the coils of the position indicator"
+say = "Hook them on the hoist and lift them straight up, over the closed top of the upper tube. In reality that takes 4 m of free height; here only two pieces are drawn. Lay them down flat on wood."
+off = ["indicator-stack"]
+lift = "hoist"
+hold = { ask = "Is the way up free, and has the hoist been checked today?", by = "the mechanic who gives the signals", then = ["Way up free, lifting gear checked"] }
+wrong = "They are pulled at a slant and bent. Afterwards they stick on the tube, or feel the rod in the wrong place."
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "stack-off"
+do = "Lift off the coil stack"
+say = "Hook the hoist on the stack itself and lift it slowly, straight up. Nothing is screwed: it only stands on its ledge. The housing that stays inside it is full of the reactor's water. Take the old stack over the top and set it down."
+off = ["coil-stack"]
+lift = "hoist"
+hold = { ask = "Is everybody out from under the load, and is the hook on the stack only, not on the housing?", by = "the mechanic who gives the signals", then = ["Nobody under the load, nothing hooked on the housing"] }
+critical = "The steel tube inside is the wall of the reactor's water. A knock from 265 kg can mark it, and no one can shut it off."
+facts = ["stack-bore", "housing-width"]
+wrong = "The stack sticks, and somebody pulls harder. It is lowered and turned a little instead."
+who = ["2 mechanics", "1 radiation protection technician"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "look"
+do = "Look at the housing"
+say = "This is the only time anybody sees it. Look all round, down to the ledge, with a lamp. White crystals are dried boron: water has come out somewhere. A scratch or white crystals: stop, and call whoever answers for the reactor's pressure. If it is clean, wipe it dry."
+show = ["latch-housing"]
+then = ["Housing clean and dry, seen all round"]
+wrong = "White crystals are wiped away, and nobody writes it down."
+who = ["1 mechanic", "1 second person who checks"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "test-new"
+do = "Test the new stack on the ground"
+say = "Measure the resistance and the insulation of its three coils. Then give each a small current and hold a compass to it: all three have to point the same way. With one the wrong way round, the coils weaken one another and the latches do not close. Write the numbers down before it goes up. The drawing shows the iron inside the housing that the three coils pull on."
+show = ["magnet-poles"]
+then = ["New stack tested: resistance, insulation, direction of the three coils"]
+facts = ["coil-resistance"]
+wrong = "The test is left for later. Then the whole lift is done twice."
+who = ["1 electrician", "1 mechanic"]
+hours = [0.5, 1]
+
+[[step]]
+id = "stack-on"
+do = "Lower the new coil stack"
+say = "Lift it over the top and lower it slowly, straight down, until it stands on the ledge. The housing is cold today. Over a hot one a cold stack does not go: hole and housing differ by less than a hair. It would have to hang there until it is warm. Then feel all round with a thin gauge: no gap under it."
+on = ["coil-stack"]
+lift = "hoist"
+then = ["New coil stack down on its ledge all round"]
+facts = ["stack-bore", "housing-width"]
+wrong = "It hangs a few millimetres too high. The coils pull beside the iron, and the latches close late."
+who = ["2 mechanics", "1 radiation protection technician"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "indicator-on"
+do = "Put the coils of the position indicator back"
+say = "Lower them over the closed top until they rest on their stop. They have to stand at the same height as before: one coil too high, and every reading is wrong by six steps."
+on = ["indicator-stack"]
+lift = "hoist"
+facts = ["indicator-spacing"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "plug"
+do = "Join the connectors and measure"
+say = "Join them as marked. Then go back to the cabinet and measure the three coils once more, this time through the whole cable. The numbers have to be those of the test on the ground, and a little more for the cable."
+on = ["cables"]
+then = ["Resistance of the three coils measured through the whole cable"]
+facts = ["coil-resistance"]
+wrong = "Two connectors are swapped. The control then moves one rod and watches another."
+who = ["1 electrician", "1 second electrician who checks"]
+hours = [0.5, 1]
+
+[[step]]
+id = "power"
+do = "Give the drive its current again"
+say = "Put the fuses in first. Then take the locks and tags off and close the trip breakers. The stationary coil gets its current, the ring goes up, and the latches swing into the groove."
+set = { J_stationary = "16.75 mm" }
+show = ["stationary-gripper"]
+hold = { ask = "Is everybody off the reactor's head, and are the tools counted?", by = "the shift supervisor", then = ["Nobody on the reactor's head"] }
+critical = "From here on rods can move, and the reactor's power is decided by where they stand."
+ends = ["Fuses of this drive out", "Trip breakers open, locked and tagged", "Cable proved dead at all six pins"]
+facts = ["holding-current", "gripper-current"]
+who = ["1 operator", "1 electrician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "ten-steps"
+do = "Step out ten steps, and stop"
+say = "The specialist for the reactor has worked out that it stays shut down with this one rod all the way out. Only then order ten steps out, and hold. Now compare: the counter says 10, the indicator 12. That is right, because it goes six steps at a time. If it still says 0, the rod has not moved, whatever the counter says. In a start-up test in 2016 the counter had climbed to 14 before it was noticed that one rod lay on the bottom."
+set = { J_rod = "39.7 mm", J_counter = "39.7 mm", J_indicator = "47.6 mm" }
+show = ["small-rod", "counter-pointer", "indicator-pointer"]
+needs = ["before-stepping"]
+hold = { ask = "Does the reactor stay shut down with this rod all the way out?", by = "the reactor specialist", then = ["The reactor stays shut down with this rod all the way out, confirmed by the specialist"] }
+critical = "Every rod that goes out takes away some of what keeps the reactor shut down."
+then = ["Counter and indicator agree after ten steps"]
+facts = ["difference-alarm", "indicator-error"]
+wrong = "Somebody watches the counter, sees it climb, and goes on."
+who = ["1 operator", "1 second operator who checks"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "to-the-top"
+do = "Take the rod all the way out"
+say = "Go on to the top, 228 steps. At 48 steps a minute that takes almost five minutes. Record the currents of the three coils, and compare them with a healthy drive."
+set = { J_rod = "905 mm", J_counter = "905 mm", J_indicator = "905 mm" }
+cut = true
+show = ["small-rod"]
+facts = ["travel-steps", "step-interval", "lift-pull-current"]
+who = ["1 operator", "1 electrician"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "fall"
+do = "Let the rod fall, and time it cold"
+say = "Open the breakers. The latches let go, and the rod falls by its own weight. The clock starts when the voltage of the coil goes, not when somebody presses the button. To the narrow tubes that brake the rod it may take 2.7 s. This cold fall is only a first look at whether anything sticks. The one that counts is timed hot, with all coolant pumps running against the rod, before the reactor is started. Then set the counter to zero by hand."
+set = { J_stationary = "0 mm", J_rod = "0 mm", J_indicator = "0 mm", J_counter = "0 mm" }
+cut = true
+show = ["small-rod", "stationary-gripper"]
+then = ["Cold fall timed: under 2.7 s"]
+facts = ["longest-fall", "measured-fall"]
+wrong = "The time is under the limit, and nobody notices that it is longer than last time."
+who = ["1 operator", "1 electrician"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "hand-back"
+do = "Hand the drive back"
+say = "Close the breakers again; the latches take hold of the rod at the bottom. Write down the two resistances, the currents and the time of the fall. One thing goes into the log for the start: the fans that cool the coils have to run before the reactor's water is hotter than 177 °C, and somebody has to have seen the air flow. A switch that stands on ON is no proof."
+set = { J_stationary = "16.75 mm" }
+show = ["coil-stack"]
+needs = ["before-startup"]
+hold = { ask = "Have you compared the fall, the currents and the resistances with those of last time, and is every sentence of the list signed?", by = "the shift supervisor", then = ["Fall, currents and resistances compared with last time"] }
+critical = "The next time these latches matter is when the reactor has to be shut down at once."
+facts = ["air-needed", "coil-limit"]
+who = ["1 operator", "1 shift supervisor"]
+hours = [0.25, 0.5]

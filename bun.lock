@@ -75,6 +75,7 @@
       "dependencies": {
         "@leitbild/street": "workspace:*",
         "@shared/components": "workspace:*",
+        "@shared/map": "workspace:*",
         "gltf-validator": "2.0.0-dev.3.10",
         "three": "0.187.0",
       },
@@ -101,6 +102,7 @@
         "@mapbox/vector-tile": "^2.0.4",
         "@maplibre/maplibre-gl-style-spec": "^24.8.5",
         "@shared/components": "workspace:*",
+        "@shared/map": "workspace:*",
         "@sveltejs/vite-plugin-svelte": "^7.1.2",
         "earcut": "^3.0.2",
         "elkjs": "0.12.0",
@@ -166,6 +168,17 @@
         "@leitbild/procmd": "workspace:*",
         "marked": "^18.0.11",
         "zod": "^4.4.3",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.0",
+        "typescript": "^6.0.3",
+      },
+    },
+    "packages/map": {
+      "name": "@shared/map",
+      "version": "1.0.0",
+      "dependencies": {
+        "maplibre-gl": "6.0.0-11",
       },
       "devDependencies": {
         "@types/bun": "1.4.0",
@@ -409,6 +422,8 @@
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
 
     "@shared/components": ["@shared/components@workspace:packages/components"],
+
+    "@shared/map": ["@shared/map@workspace:packages/map"],
 
     "@sveltejs/acorn-typescript": ["@sveltejs/acorn-typescript@1.0.13", "", { "peerDependencies": { "acorn": "^8.9.0" } }, "sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ=="],
 
