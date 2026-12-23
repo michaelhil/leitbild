@@ -43,16 +43,19 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   const before = after(job, card, at - 1), end = after(job, card, at), all = moves(card, step), out = outs(before.out), turned = Object.entries(step.set ?? {}), pose = { ...before.pose };
   turned.forEach(([id, to], i) => { const from = pose[id] ?? to; pose[id] = from + (to - from) * Math.min(1, Math.max(0, t * turned.length - i)); });
   all.forEach(({ part, back }, i) => { const done = Math.min(1, Math.max(0, t * all.length - i)); out[part.node!] = back ? 1 - done : done; });
-  const moved = all.map((m) => m.part.node!), shown = nodes(card, step.show), lit = [...moved, ...shown], things = t < 1 ? before.things.filter((x) => !step.off?.includes(x)) : end.things;
+  const moved = all.map((m) => m.part.node!), shown = nodes(card, step.show), lit = [...moved, ...shown], lids = (all: string[]) => all.filter((x) => !job.things![x]!.high), things = lids(t < 1 ? before.things.filter((x) => !step.off?.includes(x)) : end.things);
+  // a tube is seen where it is brought or taken away: over its part, or round it where that hangs
+  const tubes = [...step.on ?? [], ...step.off ?? []].flatMap((x) => { const { high, over } = job.things?.[x] ?? {}, node = nodes(card, [over ?? ""])[0]; return high && node && !moved.includes(node) && (step.on?.includes(x) || before.out.some((p) => p.node === node)) ? [{ node, high }] : []; }), round = tubes.map((x) => x.node);
   // an opening is looked at when this step leaves it; while its cover lies, the later steps are seen from above, with it
-  const left = end.things.some((x) => !before.things.includes(x)), lies = end.things.length > 0;
-  const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [], opening = end.things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""]));
+  const left = lids(end.things).some((x) => !before.things.includes(x)), lies = lids(end.things).length > 0;
+  const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [], opening = lids(end.things).flatMap((x) => nodes(card, [job.things![x]!.over ?? ""]));
   // what came off before is not seen, nor what rides on it; but where the step works on something in it or on it, it is seen where it was put
-  const held = new Set(lit.flatMap((n) => holders(card, n))), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
+  const held = new Set([...round, ...lit.flatMap((n) => holders(card, n))]), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
   const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...nodes(card, job.without), ...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
   return {
-    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, ...(step.cut && step.whole ? { whole: nodes(card, step.whole) } : {}), covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])), water: things.flatMap((x) => job.things![x]!.is ? nodes(card, [job.things![x]!.over ?? ""]) : []) }, about: all.length || step.cut || aside.length ? lit : !opening.length ? place : left || !lit.length ? opening : lit, ...(lies && !aside.length ? { from: ABOVE } : {}), outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
-    ...(opening.length && left && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
+    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, ...(step.cut && step.whole ? { whole: nodes(card, step.whole) } : {}), covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])), water: things.flatMap((x) => job.things![x]!.is ? nodes(card, [job.things![x]!.over ?? ""]) : []),
+      ...(tubes.length ? { tubes } : {}) }, about: tubes.length ? [...new Set([...round, ...lit])] : all.length || step.cut || aside.length ? lit : !opening.length ? place : left || !lit.length ? opening : lit, ...(lies && !aside.length && !tubes.length ? { from: ABOVE } : {}), outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
+    ...(tubes.length ? {} : opening.length && left && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
   };
 }
 

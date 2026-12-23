@@ -46,8 +46,10 @@ export interface Job {
   through?: string[];
   /** Parts that are not there while the work is done, such as the water of a vessel that is drained: no step draws them. */
   without?: string[];
-  /** What is brought along and taken away again; `over`: it lies where this part was; `is`: drawn as water, blue and see-through, and not as a lid. */
-  things?: Record<string, { label: string; over?: string; is?: "water" }>;
+  /** What is brought along and taken away again; `over`: it lies where this part was; `is`: drawn as water, blue and see-through, and not as a lid.
+   *  `high`: no lid but a tube this high, drawn see-through in the step that brings it or takes it away: over the part while
+   *  that is in its place, round it when it is out. */
+  things?: Record<string, { label: string; over?: string; is?: "water"; high?: number }>;
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
@@ -149,7 +151,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
       if (kg > BY_HAND && !gear) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, and the step does not say what lifts it`);
       else if (gear && kg > gear.carries) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, more than the ${gear.carries} kg that "${gear.label}" carries`);
     };
-    const under = (id: string) => { const t = job.things![id]!.over; return t && part(t) ? pieces(card, part(t)!) : []; }, thing = (ids: string[] = []) => ids.filter((id) => job.things?.[id]);
+    const under = (id: string) => { const t = job.things![id]!.over; return t && part(t) && !job.things![id]!.high ? pieces(card, part(t)!) : []; }, thing = (ids: string[] = []) => ids.filter((id) => job.things?.[id]);
     for (const id of [...step.off ?? [], ...step.on ?? []]) if (!job.things?.[id]) { const p = part(id); if (!p) say(`there is no part "${id}"`); else if (!pieces(card, p).length) say(`the model has no way out for: ${named(p)}`); else lifted(p); }
     for (const id of thing(step.off)) { if (!things.delete(id)) say(`"${id}" is not there to take away`); for (const p of under(id)) if (off.has(p)) { open.add(p); if (!step.critical) say(`without "${job.things![id]!.label}" there is an opening, and the step does not call it critical`); } }
     const going = moves(card, step).flatMap((m) => m.back ? [] : [m.part]), answers = step.hold?.then ?? [];

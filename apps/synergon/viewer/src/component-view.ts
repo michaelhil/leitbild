@@ -36,10 +36,10 @@ export type Out = Readonly<Record<string, number>>;
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
  *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
- *  parts was, and water: those of them that are water. */
+ *  parts was, water: those of them that are water. tubes: a see-through tube over a part, or round one that is out. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; tubes?: readonly { node: string; high: number }[]; pose: Record<string, JointValue>;
 }
 /** Somebody at work at an opening of the model or in the open, in the model's own frame: at which place (shared/reach.ts), how high the feet are and how far
  *  the opening's lower edge is above them, whose body, and the points they look for, seen or not. */
@@ -305,6 +305,11 @@ export class ComponentView {
   private gone() {
     const lit = (this.look.lit ?? []).flatMap((n) => [...this.under(n)]); return new Set(this.look.hidden.map((n) => this.under(n)).filter((held) => !lit.some((m) => held.has(m))).flatMap((held) => [...held]));
   }
+  /** Where a tube round a part stands: on the ground its head rests on while the part is in its place, else round it, as much above as below. */
+  private tube(node: string, high: number): THREE.Box3 {
+    const b = this.bounds(node), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * .55, foot = this.look.out?.[node] ? c.y - high / 2 : b.max.y - .05;
+    return new THREE.Box3(new THREE.Vector3(c.x - r, foot, c.z - r), new THREE.Vector3(c.x + r, foot + high, c.z + r));
+  }
   /** Where a node is, as it is drawn now; the whole model without one. */
   private bounds(node?: string) {
     const b = new THREE.Box3(); for (const m of node ? this.under(node) : this.own.keys()) b.expandByObject(m); return b.isEmpty() ? this.box.clone() : b;
@@ -338,7 +343,7 @@ export class ComponentView {
   }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
-    const { nodes, away, outs = [this.look.out], poses = [undefined] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : poses.flatMap((pose) => { if (pose) this.posed(pose); return outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); }); this.part(this.look.out); if (poses[0]) this.posed(this.look.pose);
+    const { nodes, away, outs = [this.look.out], poses = [undefined] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : poses.flatMap((pose) => { if (pose) this.posed(pose); return outs.flatMap((out) => { this.part(out); return nodes.length ? [...nodes.map((n) => this.bounds(n)), ...(this.look.tubes ?? []).map((t) => this.tube(t.node, t.high))] : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); }); this.part(this.look.out); if (poses[0]) this.posed(this.look.pose);
     const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), mid = new THREE.Vector3(), cut = this.look.cut;
     if (cut) {      // what is cut away needs no room
       const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = clamp(up, b.min[k], b.max[k]);
@@ -503,7 +508,7 @@ export class ComponentView {
   set(look: Look) {
     if (!this.placed) return;
     const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.posed(look.pose);
-    const moved = look.out !== this.look.out, lids = JSON.stringify(look.covers) !== JSON.stringify(this.look.covers);
+    const moved = look.out !== this.look.out, lids = JSON.stringify([look.covers, look.tubes]) !== JSON.stringify([this.look.covers, this.look.tubes]);
     if (moved) this.part(look.out);
     this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);
     this.planes.length = 0;
@@ -560,6 +565,10 @@ export class ComponentView {
    *  three highest places under its edge, or, where there are none, at the part's foot. */
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
+    for (const { node, high } of this.look.tubes ?? []) {
+      const b = this.tube(node, high), size = b.getSize(new THREE.Vector3()), o = new THREE.Mesh(new THREE.CylinderGeometry(size.x / 2, size.x / 2, size.y, 64, 1, true), new THREE.MeshStandardMaterial({ color: LID, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide, roughness: .7 }));
+      b.getCenter(o.position); o.renderOrder = FADED; this.lids.add(o);
+    }
     if (!this.look.covers?.length) return;
     this.part({}); const at = this.look.covers.map((n) => [this.bounds(n), !!this.look.water?.includes(n)] as const); this.part(this.look.out);
     const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); this.placed!.holder.updateMatrixWorld(true);

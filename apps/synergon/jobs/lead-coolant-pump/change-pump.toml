@@ -9,6 +9,8 @@ without = ["column-lead", "outlet-lead"]
 
 [things.flask]
 label = "Flask: a closed, heated tube with thick walls, 6.5 m high, bolted on the lid"
+over = "column"
+high = "6500 mm"
 
 [things.slide]
 label = "Slide under the flask, shut over the opening"
