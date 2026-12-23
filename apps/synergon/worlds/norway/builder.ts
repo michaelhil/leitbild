@@ -1,9 +1,9 @@
 // A builder, one of a few beside the page: fetches a square's facts and heights, makes the square, and draws whatever piece of it is asked for.
 // It holds everything the pieces are drawn from; the page gets plain arrays and gives nothing back.
 import { DataUtils } from "three"; import { setFrame, setGround, type Bed, type P } from "./data.ts"; import { nothing } from "./facts.ts"; import { make, type Survey } from "./make.ts"; import { overNet, Packs } from "./packs.ts"; import { paintLeaves, paintTiles, type Painted } from "./paint.ts"; import { mine, prepare, square, type Level, type Plan, type Square } from "./squares.ts"; import type { Water } from "./water.ts"; import { kerbsOf, wayKey, wayOf, type Way } from "./ways.ts"; import { setRegion } from "./rules.ts"; import { adopt, settings, type Values } from "./settings.ts"; import { handover, listen, now, span, take, timing, type Ev } from "./trace.ts";
-import { onVain } from "../../packages/ground/ask.ts"; import { Heights, tilesAt } from "../../packages/ground/heights.ts";
+import { onVain } from "../../packages/ground/ask.ts"; import { laid, type Laid } from "../../packages/place/ground.ts"; import { Heights, tilesAt } from "../../packages/ground/heights.ts";
 /** Where the country's files lie, and the finest level of heights there is. */
-export interface Start { facts: string; heights: string; level: number }
+export interface Start { facts: string; heights: string; level: number; /** Places whose hard floor lies in the country instead of its own heights. */ places?: readonly Laid[] }
 /** `settings`: the page's (./settings.ts), taken before anything is fetched; `timing`: the lab listens (./trace.ts). `paint`: asked of the painter alone,
  *  a worker of the same script that makes the page's textures and nothing else (./world.ts `crew`); it answers with `Painted`. */
 export type Ask = { paint: true } | { start: Start; settings?: Partial<Values>; timing?: boolean } | { open: [number, number] } | { piece: [i: number, j: number, a: number, b: number, level: Level] } | { close: [number, number] };
@@ -27,7 +27,7 @@ onVain((vain) => tell({ vain }));
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
     if ("paint" in data) { const made: Painted = { tiles: paintTiles(), leaves: paintLeaves() }; (postMessage as (m: unknown, t: Transferable[]) => void)(made, buffers(made)); }
-    else if ("start" in data) { if (data.settings) adopt(data.settings); if (data.timing) { listen(); setInterval(() => { const ev = take(); if (ev.length) (postMessage as (m: Told) => void)({ trace: ev }); }, 250); } const { facts, heights, level } = data.start, tiles = tilesAt(heights), h = new Heights(data.timing ? async (z, x, y) => { const T = now(), r = await tiles(z, x, y); span("net.height", T, undefined, r?.length ?? 0); return r; } : tiles, settings.heightTiles); packs = new Packs(overNet(facts)); survey = (area) => h.over(area, level); }
+    else if ("start" in data) { if (data.settings) adopt(data.settings); if (data.timing) { listen(); setInterval(() => { const ev = take(); if (ev.length) (postMessage as (m: Told) => void)({ trace: ev }); }, 250); } const { facts, heights, level, places } = data.start, tiles = tilesAt(heights), h = new Heights(data.timing ? async (z, x, y) => { const T = now(), r = await tiles(z, x, y); span("net.height", T, undefined, r?.length ?? 0); return r; } : tiles, settings.heightTiles); packs = new Packs(overNet(facts)); survey = places?.length ? async (area) => laid(await h.over(area, level), places) : (area) => h.over(area, level); }
     else if ("open" in data) await build(...data.open).catch((e) => { if (e !== LEFT) throw e; tell({ left: data.open }); });
     else if ("close" in data) { const key = data.close.join("/"); open.delete(key); wanted.delete(key); }
     else { const [i, j, a, b, level] = data.piece, q = open.get(i + "/" + j); if (!q) return; setGround(q.bed); setFrame(q.plan.frame); setRegion(...q.region); const T = now(), piece = square(q.plan, a, b, level); span("piece", T, undefined, level, handover()); tell({ piece, i, j }); }

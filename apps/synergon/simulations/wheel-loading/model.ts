@@ -139,8 +139,9 @@ export function first(v: V, start: string, { starts, floor }: Layout = today(v))
   };
 }
 
-/** A machine in its yard: it goes on from its record, and from nothing else. */
-export function machine(v: V, yard: Yard, s: State): Run {
+/** A machine in its yard: it goes on from its record, and from nothing else. `settle`: the yard goes on, a sixtieth of a second, once the machine has dug: by the machine
+ *  itself where it is alone; where several share a yard, by whoever runs them all (packages/place/workplace.ts), once for all. */
+export function machine(v: V, yard: Yard, s: State, settle = () => yard.step()): Run {
   const p = plan(v), { arms } = p, shelf = p.heap, at3 = (x: number, z: number, side = 0): Point => {   // a point of the front half, in the yard
     const c = Math.cos(s.bend), q = Math.sin(s.bend), fx = x * c - side * q, fy = x * q + side * c; return out(fx, fy, z); }, out = (x: number, y: number, z: number): Point => { const c = Math.cos(s.yaw), q = Math.sin(s.yaw), t = x + z * s.pitch, w = y - z * s.roll; return [s.x + t * c - w * q, s.y + t * q + w * c, s.z + z - s.pitch * x + s.roll * y]; };
   /** How far a point is above the hard floor; how much the floor rises under the machine, ahead and to the left of somebody who looks that way. */
@@ -265,7 +266,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
   function fall() {
     s.effort = s.presses = s.way = s.stirs = 0;
     const far = Math.abs(s.roll); s.droll = far < 1.45 ? s.droll + s.over * 6 * Math.sin(far) * STEP : 0; s.roll = clamp(s.roll + s.droll * STEP, -1.45, 1.45); s.z = yard.layout.floor(s.x, s.y) + v.track * .65 * Math.sin(Math.abs(s.roll)); s.v = s.tyres = towards(s.v, 0, 6 * STEP); s.x += s.v * Math.cos(s.yaw) * STEP; s.y += s.v * Math.sin(s.yaw) * STEP; s.engine = towards(s.engine, 0, 600 * STEP); s.push = 0;
-    if (++s.steps % SLIDE === 0) { if (s.bucket) run(Math.min(s.bucket, Math.round(v.pour * STEP * SLIDE / UNIT)), arms(s.lift, s.tilt)); yard.step(); }
+    if (++s.steps % SLIDE === 0) { if (s.bucket) run(Math.min(s.bucket, Math.round(v.pour * STEP * SLIDE / UNIT)), arms(s.lift, s.tilt)); settle(); }
   }
 
   /** Where its weight is when it is bent so far: each part's and the whole's. */
@@ -341,7 +342,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const spinning = Math.abs(s.tyres - s.v) > .3; if (spinning) s.spins += STEP; tell("spin", spinning && s.tyres > s.v && !s.touching, "The wheels spin. Raise the bucket a little, or ease the pedal.");
     const { half, rear, turn } = goOn(dBend), slip = s.tyres - s.v, w = v.track / 2, f = rear - v.half * dBend * half;
     for (const [i, u] of [f + slip - (turn + dBend) * w, f + slip + (turn + dBend) * w, rear + slip - turn * w, rear + slip + turn * w].entries()) { const at = s.turned[i]! + u * STEP / v.round; /* half a turn each way, as a wheel's joint stands */ s.turned[i] = at - Math.round(at); }
-    tell("hasty", hasty(a, s.set.engine === "on" ? h.steer : 0), "Too fast for this bend. Slow down, and carry the bucket low.", 2); s.grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); yard.step(); }
+    tell("hasty", hasty(a, s.set.engine === "on" ? h.steer : 0), "Too fast for this bend. Slow down, and carry the bucket low.", 2); s.grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); settle(); }
     if (s.bucket > 1e6 && a.z > 1.5 && Math.abs(s.v) > 1.4) s.high += STEP;
   }
   const cannot = (setting: string, option: string) => s.over ? "it has tipped over" : (setting === "float" || setting === "return-to-dig") && option === "on" && s.bucket * UNIT * v.density > LOADED ? "the bucket is loaded" : setting === "float" && option === "on" && arms(s.lift, s.tilt).z > 1.5 ? "the arms are high"
