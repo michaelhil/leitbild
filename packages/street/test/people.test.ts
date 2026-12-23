@@ -68,3 +68,17 @@ test("nobody walks where they would come through a wall, whichever square knows 
   const E = people({ seed: "wall", most: 10, perKm: 80 }), open = [foot(1, "path", [420, Y], [500, Y]), foot(2, "path", [500, Y], [580, Y])]; E.fill("0/0", [...open, foot(3, "path", [500, Y], [500, 580])]); E.fill("0/1", [{ ...foot(3, "path", [500, Y], [500, 580]), walled: 3 }]); E.wake({ east: 500, north: Y, radius: 100 });
   let along = 0; for (let k = 0; k < 6000; k++) for (const w of E.step([])) { along++; expect(w.at.north).toBeLessThan(Y + 2); } expect(along).toBeGreaterThan(6000);
 });
+test("a footway drawn across a road without a node of both is a crossing all the same; one under a bridge is not", () => {
+  const go = (off: boolean) => {
+    const a: XY = [350, Y], b: XY = [650, Y], R = network(); addRoads(R, { nodes: [name(a), name(b)], roads: [stretch(1, a, b)] }); const S = street.begin({ roads: R, seed: "over", cars: 6, things: [] }), E = people({ seed: "over", most: 12, perKm: 200 });
+    E.fill("0/0", [{ ...foot(1, "road", a, b), ...(off ? { off: true as const } : {}) }, foot(2, "path", [500, Y - 30], [500, Y + 30]), foot(3, "path", [530, Y - 30], [530, Y]), foot(4, "path", [530, Y], [530, Y + 30])]); E.wake({ east: 500, north: Y, radius: 100 });
+    let rows: readonly Row[] = [], on = 0, told = 0, near = 99; for (let k = 0; k < 6000; k++) { const w = E.step(rows.map(([, at, [speed = 0]]) => ({ at, speed }))), boxes = E.boxes(); rows = S.step([], boxes).rows;
+      told += boxes.filter((x) => x.foot === "road").length; for (const p of w) { if (Math.abs(p.at.north - Y) < 2.5) on++; for (const [, c] of rows) near = Math.min(near, Math.hypot(Math.max(0, Math.abs(p.at.east - c.east) - 2.25), Math.max(0, Math.abs(p.at.north - c.north) - .95))); } } return { on, told, near };
+  };
+  const flat = go(false); expect(flat.on).toBeGreaterThan(200); expect(flat.told).toBeGreaterThanOrEqual(flat.on); expect(flat.near).toBeGreaterThan(.5); expect(go(true).told).toBe(0);
+});
+test("a footway the map draws on the asphalt along a road is walked beside the road", () => {
+  const E = people({ seed: "edge", most: 10, perKm: 80 }); E.fill("0/0", [foot(1, "road", [350, Y], [650, Y]), foot(2, "path", [400, Y + 2], [600, Y + 2.4])]); E.wake({ east: 500, north: Y, radius: 100 });
+  let near = 99, all = 0; for (let k = 0; k < 3000; k++) for (const p of E.step([])) { all++; near = Math.min(near, p.at.north - Y); } expect(all).toBeGreaterThan(3000); expect(near).toBeGreaterThan(3.1);
+  const T = people({ seed: "edge", most: 10, perKm: 80 }); T.fill("0/0", [foot(1, "road", [350, Y], [650, Y]), { ...foot(2, "path", [400, Y + 2], [600, Y + 2.4]), walled: 8 }]); T.wake({ east: 500, north: Y, radius: 100 }); expect(T.step([])).toEqual([]);
+});

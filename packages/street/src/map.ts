@@ -69,10 +69,10 @@ export function parcelOf(i: number, j: number, ways: readonly Placed[]): Parcel 
 /** What people walk along, and how much each kind draws them: footways above all, then the edge of quiet streets. */
 const FOOT: Record<string, number> = { footway: 1, pedestrian: 1, steps: 0.6, cycleway: 0.4, path: 0.3, track: 0.15 }, STREETS: Record<string, number> = { residential: 0.35, living_street: 0.5, unclassified: 0.1 };
 /** A square's ways as people use them: those they walk along, and the roads they cross. No bridge or tunnel is walked. */
-export function footOf(ways: readonly (Placed & { width?: number; walled?: 1 | 2 | 3 })[]): FootLine[] {
+export function footOf(ways: readonly (Placed & { width?: number; walled?: number })[]): FootLine[] {
   const out: FootLine[] = []; for (const w of ways) {
     const l = w.line, m = l.length, flat = !w.closed && !w.bridge && !w.tunnel && !w.layer, foot = FOOT[w.kind], street = STREETS[w.kind], road = DRIVEN.test(w.kind); if (m < 4 || !road && !(foot && flat)) continue; const line: [number, number][] = []; for (let k = 0; k < m; k += 2) line.push([l[k]! / 100, l[k + 1]! / 100]);
-    out.push({ id: [w.id, w.from], a: `${l[0]},${l[1]}`, b: `${l[m - 2]},${l[m - 1]}`, line, kind: !road ? "path" : street && flat ? "street" : "road", wide: road ? WIDE[w.kind.replace("_link", "")]! : w.width || 2, drawn: road ? street ?? 0 : foot!, ...(w.walled ? { walled: w.walled } : {}) });
+    out.push({ id: [w.id, w.from], a: `${l[0]},${l[1]}`, b: `${l[m - 2]},${l[m - 1]}`, line, kind: !road ? "path" : street && flat ? "street" : "road", wide: road ? WIDE[w.kind.replace("_link", "")]! : w.width || 2, drawn: road ? street ?? 0 : foot!, ...(w.walled ? { walled: w.walled } : {}), ...(road && !flat ? { off: true as const } : {}) });
   }
   return out;
 }
