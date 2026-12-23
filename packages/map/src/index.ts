@@ -47,7 +47,7 @@ export const createBaseMap = ({ element, styleUrl, workerUrl, flat = false, ...o
   const address = addressFrom(styleUrl, location.href)
   const map = new MapLibre({
     ...options,
-    ...(flat ? { dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 0 } : {}),
+    ...(flat ? { dragRotate: false, touchPitch: false, maxPitch: 0 } : {}),
     container: element,
     style: styleUrl,
     transformRequest: url => ({ url: address(url) }),

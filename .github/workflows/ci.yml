@@ -58,8 +58,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun run check:boundaries && bun run check packages/contracts packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
-      - run: bun run test --run-on scripts packages/contracts packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
+      - run: bun run check:boundaries && bun run check packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
+      - run: bun run test --run-on scripts packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
       - run: bun run build:agents
   validate:
     needs: [operating-equations, world, platform]
