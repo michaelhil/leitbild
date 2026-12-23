@@ -26,8 +26,8 @@ export class Vehicle {
   private readonly lamps = new Map<string, { id: string; mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>(); private burns = 0; private readonly calm = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   /** What it carries, of one whose body tips: its card's simulation says how. */ readonly load?: Load;
   /** Whether it has blue lights to switch on. */ get blue() { return this.lamps.has("blue"); }
-  constructor(r: Release, m: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D, runs?: Values) {
-    this.root.add(light ? near(model, light) : model); this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
+  constructor(r: Release, /** What its build says of it. */ readonly manifest: Manifest, model: THREE.Object3D, length: number, top?: number, width?: number, light?: THREE.Object3D, runs?: Values) {
+    this.root.add(light ? near(model, light) : model); const m = manifest; this.joints = m.joints; this.length = length; if (top !== undefined) this.top = top; if (width !== undefined) this.width = width; this.mid = r.footprint.max[0] - length / 2;
     const seat = (m.datums.find((d) => d.view?.head) ?? m.datums.find((d) => d.view))?.origin ?? [this.mid, 0, 1.2]; this.eye = [seat[0]!, seat[1]!, seat[2]!];
     const lit = new Map(m.components.filter((c) => c.lamp && c.lit).map((c) => [c.id, c]));
     for (const one of light ? [model, light] : [model]) one.traverse((o) => {
@@ -76,14 +76,14 @@ type Made = ConstructorParameters<typeof Vehicle>;
 export async function choices(): Promise<{ asset: string; label: string }[]> {
   try { const c = await (await fetch("/api/catalog")).json() as { releases?: (Release & { label: string })[] }; return (c.releases ?? []).filter((r) => r.roles?.includes("road-vehicle")).map(({ asset, label }) => ({ asset, label })).sort((a, b) => Number(b.asset === USUAL) - Number(a.asset === USUAL)); } catch { return []; }
 }
-/** The vehicle of the server's library with this name, or the usual one, with its card; nothing where neither is there, or its facts give no length. */
-export async function vehicle(asset: string = USUAL): Promise<Vehicle | undefined> {
-  let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset)); const m = await made; if (!m) { had.delete(asset); return undefined; }
+/** The vehicle of the server's library with this name, or (`usual`) else the usual one, with its card; nothing where neither is there, or its facts give no length. */
+export async function vehicle(asset: string = USUAL, usual = true): Promise<Vehicle | undefined> {
+  let made = had.get(asset); if (!made) had.set(asset, made = fetched(asset, usual)); const m = await made; if (!m) { had.delete(asset); return undefined; }
   const [r, manifest, model, length, top, width, light, runs] = m; return new Vehicle(r, manifest, model.clone(), length, top, width, light?.clone(), runs);
 }
-async function fetched(asset: string): Promise<Made | undefined> {
+async function fetched(asset: string, usual: boolean): Promise<Made | undefined> {
   try {
-    const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? named(USUAL); if (!r) return undefined;
+    const c = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, named = (n: string) => c.releases?.find((x) => x.asset === n), r = named(asset) ?? (usual ? named(USUAL) : undefined); if (!r) return undefined;
     const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [m, model, light, card] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Manifest>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, fetch(`/components/${encodeURIComponent(r.asset)}.json`).then((x) => x.json() as Promise<Card>)]);
     const length = card.release === r.id ? fact(card, "length") : undefined; return length ? [r, m, model, length, fact(card, "top-speed"), fact(card, "width"), light, card.simulation?.values] : undefined;
   } catch { return undefined; }

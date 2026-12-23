@@ -87,7 +87,7 @@ After that `set` may hold, up to five times a second, `rate` (how fast the sende
 
 | Field | Meaning |
 |---|---|
-| `bodies` | what runs on the line: `id`, `way` (the pieces of track it is on and comes to: id, from, to), `front` (m along `way`), `run` (m run in all), `speed`, `gain` (m/s, m/s²), `long` (m) |
+| `bodies` | what runs on the line: `id`, `way` (the pieces of track it is on and comes to: id, from, to), `front` (m along `way`), `run` (m run in all), `speed`, `gain` (m/s, m/s²), `long` (m), and `model`: the component of the library that is drawn for it (its cars each on their own bogies); without one a plain stand-in |
 | `eye.from: "body"`, `eye.body` | to be in the front of one of these |
 | `eye.hand` | with a body: its handle is in the person's hands. `at`: where it stands, -1 (brake) to 1 (power); `says`: the same in words; `keys`: up to five buttons, each `id`, `label` and `key` (`Space`, `Backspace` or a letter that is not W, A, S, D, C or M) |
 

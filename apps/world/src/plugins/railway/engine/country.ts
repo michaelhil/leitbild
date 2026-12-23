@@ -47,6 +47,8 @@ export const norway: Country = {
 export interface TrainKind {
   readonly id: string
   readonly label: string
+  /** The shared component that describes it, as a picture of it is asked for. */
+  readonly shows?: string
   readonly lengthM: number
   readonly massKg: number
   /** 1: how much heavier it feels when it speeds up, for its turning parts. */

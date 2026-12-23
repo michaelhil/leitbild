@@ -41,7 +41,7 @@ export interface SightView {
   /** The moment of the run it is true for, ms, and how fast that clock runs: 0 while it is paused. */
   readonly when: number; readonly rate: number
   /** Every train in reach. `way`: pieces of track in the order it runs over them; `front`: metres along them to its head; `run`: metres run in all. */
-  readonly bodies: ReadonlyArray<{ readonly id: string; readonly way: ReadonlyArray<readonly [track: string, from: number, to: number]>; readonly front: number; readonly run: number; readonly speed: number; readonly gain: number; readonly long: number }>
+  readonly bodies: ReadonlyArray<{ readonly id: string; readonly way: ReadonlyArray<readonly [track: string, from: number, to: number]>; readonly front: number; readonly run: number; readonly speed: number; readonly gain: number; readonly long: number; readonly model?: string }>
   /** Of every mast in reach, one letter a lamp from the top down: d dark, l lit, b blinks. */
   readonly lit: Readonly<Record<string, string>>
   /** Barriers in reach that are down or on their way down. */
@@ -69,7 +69,7 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
   return {
     when: state.t, rate: paused ? 0 : 1, lit,
     bodies: Object.values(state.trains).filter(x => x.stands === 'here' && (x === own || near(x.motion.head.track, x.motion.head.at, TRAINS_WITHIN))).map(x => {
-      const down = x.direction === 'down', long = r.kind(x.id).lengthM, m = x.motion
+      const down = x.direction === 'down', { lengthM: long, shows } = r.kind(x.id), m = x.motion
       const way: [string, number, number][] = []
       let left = long + BEHIND, at = m.head.at
       for (const [n, id] of m.way.entries()) {
@@ -86,7 +86,7 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
         if (last !== undefined && last[0] === s.track && last[2] === from) last[2] = to
         else way.push([s.track, from, to])
       }
-      return { id: x.id, way, front, run: m.run, speed: m.speed, gain: m.acceleration, long }
+      return { id: x.id, way, front, run: m.run, speed: m.speed, gain: m.acceleration, long, ...(shows === undefined ? {} : { model: shows }) }
     }),
     shut: net.line.crossings.filter(c => near(c.track, c.at, LAMPS_WITHIN) && ['closing', 'closed'].includes(state.interlocking.crossings[c.id]!.state)).map(c => c.id),
   }

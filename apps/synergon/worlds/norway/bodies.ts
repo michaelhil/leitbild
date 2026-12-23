@@ -1,20 +1,20 @@
 // What runs on a told line (./course.ts), and what stands beside it: bodies that somebody else moves, the lamps on their masts, the barriers across a road. The page round this one
 // says a few times a second which pieces of track each body's way leads over, how far along them its front is, how fast it goes and how much faster it gets; in between it runs on here by that,
 // at most `ON` long, and what the next word corrects it takes up gently. `Aboard` is the way of being in one: its foremost cab, or behind it.
-import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { CONTROLS } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Faces, RAIL, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import { Consist, type Car as Laid } from "./consist.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { CONTROLS } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Faces, RAIL, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
 /** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
 /** m from the eye: masts and barriers are drawn, a moving body has the sun's shadows drawn anew. */ const BESIDE = 1600, SHADOW = 200;
 /** Dots: a lamp that burns is never drawn smaller, so that red is told from green as far off as an eye would. */ export const DOTS = 3.2;
 type Piece = readonly [track: string, from: number, to: number];
-export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; long: number }
+export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; long: number; /** The component of the library that is drawn for it; a plain stand-in without one. */ model?: string }
 export interface Sight { /** ms of the teller's clock, and how fast that runs: 0 while nothing moves. */ when: number; rate: number; bodies: Body[]; lit: Record<string, string>; shut: string[]; seat: string }
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** What a message says of them, or nothing if it is not in this form or names a track the line has not. */
 export function sightIn(data: unknown, course: Course): Sight | undefined {
   const d = data as { type?: unknown; eye?: { from?: unknown; body?: unknown }; when?: unknown; rate?: unknown; bodies?: unknown; lit?: unknown; shut?: unknown } | null; if (!d || typeof d !== "object" || d.type !== "set" || d.eye?.from !== "body" || typeof d.eye.body !== "string" || !num(d.when) || !num(d.rate) || d.rate < 0 || !Array.isArray(d.bodies) || d.bodies.length > 200 || !d.lit || typeof d.lit !== "object" || !Array.isArray(d.shut)) return undefined;
-  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
+  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && (b.model === undefined || typeof b.model === "string" && /^[a-z0-9-]{1,60}$/.test(b.model)) && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
   return { when: d.when, rate: d.rate, bodies: d.bodies.filter(good) as Body[], lit: d.lit as Record<string, string>, shut: d.shut as string[], seat: d.eye.body };
 }
 /** What a person who is in a body moves it by: a handle that stays where it is put, from -1 to 1, what it says there, and what else has a key. The teller moves the handle: here it is only asked for. */
@@ -36,9 +36,9 @@ export class Teller {
   /** ms of the teller's clock since the last word. */
   since(now: number) { return !this.last || !this.last.rate ? 0 : Math.max(0, now * this.last.rate - Math.min(...this.late) - this.last.when); }
 }
-/** One car: where its two bogies stand is where it stands. */
-interface Car { at: number; root: THREE.Group; shell: THREE.Object3D; cab?: THREE.Object3D }
-interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** m from the front of the body to the back. */ pitch: number }
+/** One car: where its two bogies stand is where it stands. The stand-in's first one shows its desk to who sits in it, and its shell to all others. */
+interface Car extends Laid { shell?: THREE.Object3D; cab?: THREE.Object3D }
+interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** Of the first car: its length, m, and the driver's eye in its frame. */ long: number; eye: [number, number, number]; /** The library's train, once it is there. */ consist?: Consist }
 const LAMP: Record<Colour, number> = { red: 0xff2a18, yellow: 0xffb300, green: 0x18f08c }, DARK = 0x15181b, POST: [number, number, number] = [.45, .47, .48], BLACK: [number, number, number] = [.018, .019, .021];
 interface Lamps { mast: Mast; e: number; n: number; root: THREE.Group; discs: { on: THREE.Mesh; colour: Colour }[] }
 interface Barrier { id: string; e: number; n: number; shutsS: number; root?: THREE.Group; arms: THREE.Object3D[]; lamps: THREE.Mesh[]; /** 0 down, 1 up; s it has been asked to shut. */ up: number; asked: number }
@@ -49,13 +49,15 @@ export class Bodies {
   /** What there is now: a body no longer named is gone. */
   hear(s: Sight, now = performance.now()) {
     this.teller.hear(s.when, s.rate, now); if (!this.sight) for (const g of this.gates) if (s.shut.includes(g.id)) { g.up = 0; g.asked = 1e3; } this.sight = s; this.seat = s.seat; const named = new Set(s.bodies.map((b) => b.id)); for (const [id, r] of this.all) if (!named.has(id)) { for (const c of r.cars) c.root.removeFromParent(); this.all.delete(id); }
-    for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; this.all.set(b.id, { told: b, speed: 0, pitch, cars: Array.from({ length: n }, (_, k) => ({ at: (k + .5) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }); } }
+    for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; const run: Run = { told: b, speed: 0, long: pitch, eye: [pitch / 2 - 2.1, 0, 2.75], cars: Array.from({ length: n }, (_, k) => ({ fore: (k + .14) * pitch, aft: (k + .86) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }; this.all.set(b.id, run); if (b.model) void this.drawn(run, b.model); } }
   }
+  /** The library's train takes the place of the stand-in as soon as it is here. */
+  private async drawn(run: Run, model: string) { const c = await Consist.of(model); if (!c || this.all.get(run.told.id) !== run) return; for (const { root } of run.cars) root.removeFromParent(); run.consist = c; run.cars = [...c.cars]; run.eye = c.eye; run.long = c.cars[0]!.fore + c.cars[0]!.aft; }
   of(id: string | undefined) { return id === undefined ? undefined : this.all.get(id); }
   /** The body somebody is in: how fast it goes, m/s; ms since the last word when that is too long ago. */
   get speed() { return this.of(this.seat)?.speed ?? 0; } get silent() { const s = this.teller.since(performance.now()); return s > ON ? s : 0; } get stands() { return this.sight?.rate === 0; }
   /** Where the middle of its first car is, on the national grid. */
-  spot(id: string): Place | undefined { const r = this.of(id); return r && this.place(r, r.cars[0]!.at); }
+  spot(id: string): Place | undefined { const r = this.of(id); const car = r?.cars[0]; return r && car && this.place(r, (car.fore + car.aft) / 2); }
   private place(r: Run, back: number) { return along(this.course, r.told.way, r.told.front + (r.run === undefined ? 0 : r.run - r.told.run) - back); }
   /** One picture. */
   step(world: World, dt: number, inside: boolean) {
@@ -63,8 +65,9 @@ export class Bodies {
     for (const [id, r] of this.all) {
       const want = onward(r.told, since), off = r.run === undefined ? 0 : want.run - r.run; r.speed = since > ON ? 0 : want.speed;
       if (r.run === undefined || Math.abs(off) > JUMP) r.run = want.run; else { const next = r.run + r.speed * dt, left = want.run - next; r.run = Math.max(r.run, next + left * Math.min(1, dt * EASE)); }
-      for (const [k, car] of r.cars.entries()) { const half = r.pitch * .36, a = this.place(r, car.at - half), b = this.place(r, car.at + half), [x, z] = c.into((a.e + b.e) / 2, (a.n + b.n) / 2), far = Math.hypot(x - eye.x, z - eye.z), g = car.root; if (!g.parent) { world.compile(g); world.scene.add(g); }
-        g.visible = id === this.seat || c.height(x, z) !== undefined; g.position.set(x, (a.h + b.h) / 2 + RAIL, z); g.rotation.set(0, Math.atan2(a.n - b.n, a.e - b.e), Math.atan2(a.h - b.h, 2 * half), "YZX"); g.updateMatrixWorld(); if (car.cab) { const sat = inside && id === this.seat && k === 0; car.cab.visible = sat; car.shell.visible = !sat; } if (far < SHADOW && r.speed > 0) world.moved = true; }
+      for (const [k, car] of r.cars.entries()) { const a = this.place(r, car.fore), b = this.place(r, car.aft), [x, z] = c.into((a.e + b.e) / 2, (a.n + b.n) / 2), far = Math.hypot(x - eye.x, z - eye.z), g = car.root; if (!g.parent) { world.compile(g); world.scene.add(g); }
+        g.visible = id === this.seat || c.height(x, z) !== undefined; g.position.set(x, (a.h + b.h) / 2 + RAIL, z); g.rotation.set(0, Math.atan2(a.n - b.n, a.e - b.e), Math.atan2(a.h - b.h, car.aft - car.fore), "YZX"); g.updateMatrixWorld(); if (car.cab) { const sat = inside && id === this.seat && k === 0; car.cab.visible = sat; car.shell!.visible = !sat; } if (far < SHADOW && r.speed > 0) world.moved = true; }
+      r.consist?.step(dt, r.speed, (back) => { const p = this.place(r, back); return Math.atan2(p.dn, p.de); }, r.cars.map((c) => c.root.rotation.y));
     }
     // a lamp that burns is as large as it is, and never smaller than a few dots
     const dot = 2 * Math.tan(world.camera.fov * Math.PI / 360) / world.renderer.domElement.height, on = performance.now() % 1000 < 500; for (const l of this.lamps) { const [x, z] = c.into(l.e, l.n), far = Math.hypot(x - eye.x, z - eye.z); l.root.visible = far < BESIDE && c.height(x, z) !== undefined; if (!l.root.visible) continue; l.root.position.x = x; l.root.position.z = z; const says = this.sight?.lit[l.mast.id] ?? "", size = Math.max(1, DOTS * dot * far / .2); l.discs.forEach((d, k) => { d.on.visible = says[k] === "l" || says[k] === "b" && on; d.on.scale.setScalar(size); }); }
@@ -99,15 +102,15 @@ export class Aboard implements Way {
     const v = at.handle ?? 0, way = Math.abs(v) > .3 ? Math.sign(v) : 0, push = () => this.asks(way > 0 ? "up" : "down"); if (way !== this.pushed) { this.pushed = way; this.wait = FIRST; if (way) push(); } else if (way && (this.wait -= dt) <= 0) { this.wait = EACH; push(); }
     for (const { id } of this.hand!.keys) { const on = (at[`hand ${id}`] ?? 0) > .5; if (on && !this.down.has(id)) { this.down.add(id); this.asks(id); } else if (!on) this.down.delete(id); }
   }
-  private get lead() { return this.bodies.of(this.bodies.seat)?.cars[0]; }
+  private get lead() { return this.bodies.of(this.bodies.seat); }
   get inside() { return this.chase.eye().icon === "view-cab"; }
   get at(): Spot { const s = this.bodies.seat === undefined ? undefined : this.bodies.spot(this.bodies.seat); return s ? { east: s.e, north: s.n, turn: Math.atan2(s.de, s.dn) } : { east: 0, north: 0, turn: 0 }; }
   eye() { return this.chase.eye(); } view() { this.chase.view(); }
-  private seen(root: THREE.Object3D, long: number): Seen { const v = new THREE.Vector3(); return { length: long, mid: 0, eye: [long / 2 - 2.1, 0, 2.75], at: ([X, Y, Z]) => { v.set(X, Z, -Y).applyMatrix4(root.matrixWorld); return [v.x, v.y, v.z]; } }; }
-  zoom(to?: number) { const l = this.lead; return l && this.chase.zoom(this.seen(l.root, 21), to); }
+  private seen({ cars, long, eye }: Run): Seen { const v = new THREE.Vector3(), { root } = cars[0]!; return { length: long, mid: 0, eye, at: ([X, Y, Z]) => { v.set(X, Z, -Y).applyMatrix4(root.matrixWorld); return [v.x, v.y, v.z]; } }; }
+  zoom(to?: number) { const l = this.lead; return l && this.chase.zoom(this.seen(l), to); }
   begin(world: World) { world.nearest = .2; }
   step(world: World, dt: number, h: Hands): Look {
     if (this.hand && dt) this.feel(dt, h.at); const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
-    const car = this.seen(r.cars[0]!.root, r.pitch), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
+    const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
   }
 }

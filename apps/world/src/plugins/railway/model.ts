@@ -23,6 +23,7 @@ const numbers = {
 export const timetableStopSchema = z.object({ station: placeName, at: seconds.describe('Seconds after the beginning at which it is due there') }).strict()
 export const trainSettingsSchema = z.object({
   ...numbers,
+  'described-by': placeName.optional().describe('The shared component that shows it'),
   direction: directionSchema.describe('down: away from the capital; up: towards it'),
   from: placeName.describe('The track it begins on, in front of the signal at its end'),
   comes: seconds.default(0).describe('Seconds after the beginning at which it comes onto the line'),
@@ -34,7 +35,7 @@ export type TrainSettings = z.infer<typeof trainSettingsSchema>
 
 /** The component's numbers as the engine takes them: metres, kilograms, watts and newtons. */
 export const kindOf = (id: string, label: string, s: TrainSettings): TrainKind => ({
-  id, label, lengthM: s.length, massKg: s.mass * 1_000, turning: s['turning-parts'], powerW: s.power * 1_000, pullN: s.pull * 1_000, topKmh: s['top-speed'],
+  id, label, ...(s['described-by'] === undefined ? {} : { shows: s['described-by'] }), lengthM: s.length, massKg: s.mass * 1_000, turning: s['turning-parts'], powerW: s.power * 1_000, pullN: s.pull * 1_000, topKmh: s['top-speed'],
   resistance: [s['standing-drag'], s['rolling-drag'], s['air-drag']], service: s['service-brake'], emergency: s['emergency-brake'], buildUpS: s['brake-build-up'],
 })
 
