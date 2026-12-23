@@ -49,7 +49,7 @@ function body(c: Ctx, car: number): Part[] {
   const kinds = c.arr("gangway.kinds") as Vec2[], thick = c.p("gangway.wall"), gaps = c.arr("train.gaps") as number[], [plate, ...foot] = c.arr("shell.end_wall") as [number, number, number], widest = Math.max(...gaps), reach = c.arr("gangway.reach") as Vec2[];
   for (const [at, kind, gap, back] of [[start, kinds[car - 1]![0], gaps[car - 2], -1], [end, kinds[car - 1]![1], gaps[car - 1], 1]] as const) {
     if (!kind) continue;
-    const [hw, bottom, top] = c.arr(kind === 1 ? "gangway.inner" : "gangway.outer") as [number, number, number], [sleeve, hollow] = ring(k, hw, bottom, top, thick), far = gap! / 2 + reach[gap === widest ? 1 : 0]![kind - 1]!, x = mid - at;
+    const [hw, bottom, top] = c.arr(`gangway.${gap === widest ? "wide_" : ""}${kind === 1 ? "inner" : "outer"}`) as [number, number, number], [sleeve, hollow] = ring(k, hw, bottom, top, thick), far = gap! / 2 + reach[gap === widest ? 1 : 0]![kind - 1]!, x = mid - at;
     dark.push(facing(k, pierced(k, section(c, foot[gap === widest ? 1 : 0]!, skin), [sleeve], plate), back > 0 ? x : x - plate));
     dark.push(facing(k, pierced(k, sleeve, [hollow], far + plate), back > 0 ? x - far : x - plate));
   }

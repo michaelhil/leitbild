@@ -90,8 +90,8 @@ corners = { value = 20, unit = "count", fine = true, class = "assumed", basis = 
 [name]
 words = { value = [[70,82,69,77,32,50,48,48],[71,114,111,118,98,101,114,103]], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The names of the kind and of its maker, both invented for this library (the component's sheet), a number for each letter: FREM 200 and Grovberg." }
 at = { value = [5.75,5.75], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of each word, on both sides of the end cars, between the driver's window and the first of the others [behind the coupler's face]." }
-high = { value = [2.34,2.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the height of each word's middle." }
-pen = { value = [[0.26,0.15,0.034,0.05],[0.12,0.075,0.015,0.026]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the letters of each word [height, width, the pen's thickness, room between two]." }
+high = { value = [2.37,1.95], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the height of each word's middle." }
+pen = { value = [[0.34,0.195,0.06,0.06],[0.2,0.125,0.034,0.045]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the letters of each word [height, width, the pen's thickness, room between two]." }
 proud = { value = 0.003, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the letters stand off the wall." }
 
 [letters]
@@ -102,6 +102,8 @@ strokes = { value = [[48,1,0.3,0,0.7,0,1,0.22,1,0.78,0.7,1,0.3,1,0,0.78,0,0.22,0
 kinds = { value = [[0,1],[2,1],[2,1],[2,2]], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: what each car carries at its front and its rear end: 0 nothing, 1 the inner sleeve, 2 the outer one. Two sleeves reach into each other, so no part of it has to move by itself." }
 inner = { value = [0.75,1.14,3.27], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the inner sleeve outside [half its width, bottom, top]. Inside it leaves more than the 1.20 by 2.05 m usual for such trains." }
 outer = { value = [0.88,1.07,3.34], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the outer sleeve outside [half its width, bottom, top]. The room between the two lets the cars turn in the tightest curve." }
+wide_inner = { value = [0.7,1.14,3.27], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the same between cars 2 and 3. They share no bogie, so in an S-curve their ends stand beside each other, by 0.36 m where a curve of 190 m to the left goes over into one to the right." }
+wide_outer = { value = [1.13,1.07,3.34], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the outer sleeve there: as much wider than the inner one as those ends can stand beside each other." }
 wall = { value = 0.04, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of a sleeve." }
 reach = { value = [[0.12,0.1],[0.2,0.17]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the inner and the outer sleeve go beyond the middle of the gap: over a shared bogie, and between cars 2 and 3." }
 
