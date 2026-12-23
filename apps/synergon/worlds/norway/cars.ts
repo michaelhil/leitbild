@@ -17,19 +17,19 @@ const pane = (up: number, y: number): C3 => { const k = Math.max(0, Math.min(1, 
 const shade = (y: number) => Math.max(.22, Math.min(1, (y - .22) / .42));
 const spoke = (y: number, z: number): C3 => { const r = Math.hypot(y, z), t = Math.round(Math.atan2(y, z) / (Math.PI / 12)), v = r < .03 ? .30 : ((t % 4) + 4) % 4 < 2 ? .34 : .045; return [v, v, v * 1.02]; };
 /** The bodies in their own frame, in the order `Parking` names them: off-roader, saloon, hatchback. A point that shows the paint has its share of it as its colour and is marked in `painted`. Spokes in the wheels, and the dark that always lies under a car. */
-export function bodies(shapes: [CarShape, CarShape]): { b: Batch; painted: Uint8Array }[] {
+export function bodies(shapes: [CarShape, CarShape]): { b: Batch; painted: Uint8Array; /** Three numbers a point, for a car that drives (`drivingLook`): the middle of the wheel it belongs to, up and along, or nought; 1 where it is a brake lamp. */ hubs: Float32Array; /** Which end is its nose, along its own z: 1 or -1. */ front: number }[] {
   return ([[0, 1, 1, 1], [1, 1, 1, 1], [0, .93, .87, .91]] as const).map(([which, kx, ky, kz]) => {
-    const g = shapes[which]!, saloon = which === 1, b = new Batch(), marks: number[] = [], axle = saloon ? 1.38 : 1.40, hub = saloon ? .35 : .39, at = new At(0, 0, 0), put = (x: number, y: number, z: number) => at.p(x, y, z);
-    for (let i = 0; i < g.p.length / 3; i++) { const x = g.p[i * 3]!, y0 = g.p[i * 3 + 1]!, z = g.p[i * 3 + 2]!, up2 = g.n[i * 3 + 1]!, k = Math.round(g.id[i]!), k1 = shade(y0), col: C3 = k === 1 ? pane(up2, y0) : k === 2 ? [.018, .018, .019] : k === 3 ? spoke(y0 - hub, Math.abs(z) - axle) : k === 4 ? [.03, .03, .032] : [k1, k1, k1]; if (k > 4 || k < 1) marks.push(b.pos.length / 3); b.v(put(x * kx, y0 * ky, z * kz), [g.n[i * 3]!, up2, g.n[i * 3 + 2]!], 0, 0, col, 0, y0 * ky * 1.2, 9, k === 1 ? 1 : k === 2 ? 0 : .8); } const first = 0; for (const i of g.ix) b.idx.push(first + i);
+    const g = shapes[which]!, saloon = which === 1, b = new Batch(), marks: number[] = [], hubs: number[] = [], axle = saloon ? 1.38 : 1.40, hub = saloon ? .35 : .39, at = new At(0, 0, 0), put = (x: number, y: number, z: number) => at.p(x, y, z);
+    for (let i = 0; i < g.p.length / 3; i++) { const x = g.p[i * 3]!, y0 = g.p[i * 3 + 1]!, z = g.p[i * 3 + 2]!, up2 = g.n[i * 3 + 1]!, k = Math.round(g.id[i]!), k1 = shade(y0), col: C3 = k === 1 ? pane(up2, y0) : k === 2 ? [.018, .018, .019] : k === 3 ? spoke(y0 - hub, Math.abs(z) - axle) : k === 4 ? [.03, .03, .032] : [k1, k1, k1]; if (k > 4 || k < 1) marks.push(b.pos.length / 3); hubs.push(k === 3 ? hub * ky : 0, k === 3 ? Math.sign(z) * axle * kz : 0, 0); b.v(put(x * kx, y0 * ky, z * kz), [g.n[i * 3]!, up2, g.n[i * 3 + 2]!], 0, 0, col, 0, y0 * ky * 1.2, 9, k === 1 ? 1 : k === 2 ? 0 : .8); } const first = 0; for (const i of g.ix) b.idx.push(first + i);
     const e0 = ends(g), e = { front: e0.front, z0: e0.z0 * kz, z1: e0.z1 * kz, wide: e0.wide * kx, y: e0.y * ky }, under = b.pos.length / 3; for (const [x, z] of [[-1, 1], [1, 1], [1, -1], [-1, -1]] as const) b.v(put(x * (e.wide - .04), .02, z > 0 ? e.z1 - .12 : e.z0 + .12), [0, 1, 0], 0, 0, [.011, .011, .012], 0, 0, 9, 0); b.idx.push(under, under + 1, under + 2, under, under + 2, under + 3);
     for (const s of [-1, 1] as const) {
       const z0 = (s < 0 ? e.z0 : e.z1) + s * .012, W = e.wide, flat = (x0: number, y0: number, x1: number, y1: number, c: C3, out = 0) => { const n = b.pos.length / 3; for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as const) b.v(put(x, y, z0 + s * out), [0, 0, s], 0, 0, c, 0, y * 1.2, 9, .6); s > 0 ? b.idx.push(n, n + 1, n + 2, n, n + 2, n + 3) : b.idx.push(n, n + 2, n + 1, n, n + 3, n + 2); };
       const lamp = (m: number, a: number, c: number, y0: number, y1: number, k: C3, out: number) => flat(Math.min(m * a, m * c), e.y + y0, Math.max(m * a, m * c), e.y + y1, k, out);
-      for (const m of [-1, 1]) if (s === e.front) { lamp(m, W - .1, W - .46, -.075, .06, [.03, .032, .036], 0); lamp(m, W - .13, W - .27, -.05, .035, [.62, .64, .66], .004); lamp(m, W - .30, W - .43, -.045, .02, [.30, .31, .33], .004); lamp(m, W - .12, W - .34, -.40, -.31, [.02, .02, .022], 0); } else { lamp(m, W - .1, W - .42, -.07, .08, [.20, .010, .010], 0); lamp(m, W - .13, W - .25, -.045, .0, [.42, .05, .03], .004); }
+      for (const m of [-1, 1]) if (s === e.front) { lamp(m, W - .1, W - .46, -.075, .06, [.03, .032, .036], 0); lamp(m, W - .13, W - .27, -.05, .035, [.62, .64, .66], .004); lamp(m, W - .30, W - .43, -.045, .02, [.30, .31, .33], .004); lamp(m, W - .12, W - .34, -.40, -.31, [.02, .02, .022], 0); } else { const from = b.pos.length / 3; lamp(m, W - .1, W - .42, -.07, .08, [.20, .010, .010], 0); lamp(m, W - .13, W - .25, -.045, .0, [.42, .05, .03], .004); for (let i = from; i < b.pos.length / 3; i++) hubs[i * 3 + 2] = 1; }
       if (s === e.front) { flat(-W + .5, e.y - .065, W - .5, e.y + .03, [.016, .016, .018], .002); for (const y of [-.035, .005]) flat(-W + .52, e.y + y - .005, W - .52, e.y + y + .005, [.10, .10, .105], .004); }
       flat(-.27, e.y - .245, .27, e.y - .125, [.60, .60, .58], .006); flat(-W + .17, e.y - .43, W - .17, e.y - .28, [.026, .026, .028], -.004);
     }
-    const painted = new Uint8Array(b.pos.length / 3); for (const i of marks) painted[i] = 1; return { b, painted };
+    const painted = new Uint8Array(b.pos.length / 3); for (const i of marks) painted[i] = 1; return { b, painted, front: e.front, hubs: Float32Array.from({ length: b.pos.length }, (_, i) => hubs[i] ?? 0) };
   });
 }
 /** Numbers a car takes in a piece's list: body, place (x, y, z), turn (cos, sin), the ground's slope under it along x and z of its own frame, its paint (square roots). */
@@ -70,6 +70,14 @@ export function carLook<M extends THREE.Material>(m: M): M {
   if (turned === normals) throw new Error("three.js's normal chunk has changed: cars would lean their light with the ground");
   m.onBeforeCompile = (s, r) => { make.call(m, s, r); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute float painted;").replace("#include <color_vertex>", "vColor = vec4( 1.0 ); vColor.rgb *= color;\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb *= mix( vec3( 1.0 ), instanceColor.rgb, painted );\n#endif").replace("#include <defaultnormal_vertex>", turned); };
   m.customProgramCacheKey = () => key + "|cars"; return m;
+}
+/** m: half a wheel's height, near enough for all three bodies. */
+export const HUB = .36;
+/** `carLook` for cars that drive: each copy's wheels turned about their middles (`drive`.x, rad) and its brake lamps lit (`drive`.y, 0 or 1). */
+export function drivingLook<M extends THREE.Material>(m: M): M {
+  const make = m.onBeforeCompile, key = m.customProgramCacheKey(), roll = (v: string, from: string) => `if ( hub.x > 0.0 ) { vec2 q = ${v}.yz${from}; float c = cos( drive.x ), s = sin( drive.x ); ${v}.yz = vec2( c * q.x - s * q.y, s * q.x + c * q.y )${from.replace("-", "+")}; }`;
+  m.onBeforeCompile = (s, r) => { make.call(m, s, r); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 hub; attribute vec2 drive;").replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n${roll("objectNormal", "")}`).replace("#include <begin_vertex>", `#include <begin_vertex>\n${roll("transformed", " - hub.xy")}\nvColor.rgb += hub.z * drive.y * vec3( 1.9, .07, .04 );`); };
+  m.customProgramCacheKey = () => key + "|driving"; return m;
 }
 /** A piece's cars as copies of the bodies: one set of copies for each body it has. */
 export function copies(list: Float32Array, bodies: THREE.BufferGeometry[], look: THREE.Material): THREE.InstancedMesh[] {

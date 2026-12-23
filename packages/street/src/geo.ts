@@ -10,7 +10,7 @@ export const dist = (a: XY, b: XY) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Heading of a step from a to b: radians, 0 = east, counter-clockwise. */
 export const heading = (a: XY, b: XY) => Math.atan2(b[1] - a[1], b[0] - a[0]);
 /** Smallest signed turn from heading a to heading b, -π..π; positive = to the left. */
-export const turn = (a: number, b: number) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+export const turn = (a: number, b: number) => { let d = b - a; if (d > 100 || d < -100) d %= 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 /** Longitude/latitude to UTM metres (ETRS89 ~ WGS84), Krueger series. */
 export const toUtm = (lon: number, lat: number, zone = 32): [number, number] => {

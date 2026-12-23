@@ -18,7 +18,7 @@ tags: [tipper-truck, component, simulation, driving]
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
-*Tipping where it stands. The heap grows until it holds the rest back; then the truck has to creep forward.*
+*Tipping where it stands. The heap grows until it holds stone back; then the display tells the driver to creep forward with the body up, and that empties it. With another heap ahead it says that there is no room.*
 
 ![The finished truck from the front left: yellow cab with a dark grille and the make's badge, dark steel body with yellow sides](../img/tipper-truck/look.jpg)
 *The finished look. The cab's outline, the axles and the wheels follow the data sheets; the rest is the make's own.*
@@ -87,13 +87,24 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 - Its tail knows no walls and no wires.
 - An empty truck cannot be filled again: a new start, also "Another place", gives a full one.
 
+## Together with the loader
+
+The truck can stand in the loader's yard instead of the lorry that never moves (`join` in `simulations/truck-hauling/model.ts`). Then:
+
+- **One ground, one count.** What the loader pours lies in the truck's body, makes it heavier at once and presses on its axles. The truck drives off with it and tips it on the same ground. Not a unit appears or is lost.
+- **The loader is told what runs over the sides.** Two buckets are 17.4 t: 15.2 t stay on, 2.2 t run over the sides and count as spilt, as what falls beside does. The same holds for the lorry that never moves.
+- **They do not go through each other.** The loader stops at the truck wherever it stands, and either can drive away again after they have touched.
+- **The body stays down where the ground cannot take stone,** and the line says so.
+
+Tried by tests (`together.test.ts`, and with two people in the Halden quarry `packages/place/place.test.ts`), not yet by a person.
+
 ## How it is built
 
 | | Where |
 |---|---|
 | Its facts and their sources | `packages/components/src/common/tipper-truck/` |
 | Its shapes | `assets/tipper-truck/` |
-| How it moves, and its yard | `simulations/truck-hauling/`: `model.ts` the truck, `site.ts` the stone in the body and on the ground, `yard.ts` the place |
+| How it moves, and its yard | `simulations/truck-hauling/`: `model.ts` the truck, `body.ts` the stone in its body, `lot.ts` the ground and the falling stone where it works alone, `yard.ts` the place |
 | Its load on the roads of Norway | `worlds/norway/load.ts`; the street engine's word `pull` (`packages/street`) |
 | The open checks | `bun simulations/truck-hauling/table.ts`; the rest in `model.test.ts` |
 
@@ -101,4 +112,4 @@ The stone uses the loader's own grid, so that both can later work on the same gr
 
 ## What is next
 
-It needs the owner's yes: loader and truck in one quarry.
+Loader and truck in one real quarry, with a person in each: the program for it is being built.

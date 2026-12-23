@@ -13,7 +13,7 @@
   #side { position: absolute; left: 20px; top: 20px; width: min(340px, calc(100vw - 40px)); max-height: calc(100vh - 80px); overflow: auto; } #side > * { padding: 16px 18px; } h1 { font-size: 21px; line-height: 1.25; margin: 0 0 4px; } p { margin: 0 0 12px; color: var(--soft); }
   #name { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #8a969c; border-radius: 8px; background: var(--paper); }
   #found { padding: 0 8px 8px; } #found:empty { display: none; } #found div { padding: 6px 10px; color: var(--soft); } #found button { display: block; width: 100%; text-align: left; border: 0; padding: 8px 10px; } #found button:hover { background: #eef2f4; } small { display: block; color: var(--soft); font-size: 13px; }
-  #card { border-top: 1px solid var(--line); } #where { font-size: 18px; font-weight: 600; } #town { color: var(--soft); } #go { display: flex; gap: 8px; margin-top: 12px; } #models { display: block; margin-top: 10px; font-size: 14px; } #models[hidden] { display: none; } #model { font: inherit; padding: 4px 6px; } #models small { display: block; margin-top: 4px; color: var(--soft); } #go button { flex: 1; background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; } #go button:hover { background: #17435a; }
+  #card { border-top: 1px solid var(--line); } #where { font-size: 18px; font-weight: 600; } #town { color: var(--soft); } #own { margin: 10px 0 0; font-size: 14px; } #go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } #models { display: block; margin-top: 10px; font-size: 14px; } #models[hidden] { display: none; } #model { font: inherit; padding: 4px 6px; } #models small { display: block; margin-top: 4px; color: var(--soft); } #go button { flex: 1; background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; } #go button:hover { background: #17435a; }
   #wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 22px; max-width: 420px; }
   #gone { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); padding: 10px 16px; width: max-content; max-width: min(560px, calc(100vw - 40px)); box-sizing: border-box; font-size: 14px; overflow-wrap: anywhere; }
   #picture { position: fixed; inset: 0; } #here { position: fixed; left: 10px; top: 10px; padding: 6px 12px; max-width: calc(100vw - 44px); border-radius: 9px; font-size: 13px; font-weight: 600; color: #fff; background: #121c17a3; pointer-events: none; }
@@ -29,7 +29,7 @@
   <div id="side" class="plate">
     <form id="find"><h1>Anywhere in Norway</h1><p id="hint">Click a road on the map, or find a place by its name.</p><input id="name" autocomplete="off" spellcheck="false" aria-label="Name of a place" placeholder="Name of a place"></form>
     <div id="found"></div>
-    <section id="card" hidden aria-live="polite"><div id="where"></div><div id="town"></div><div id="go"></div><label id="models" hidden>Drive with <select id="model"></select> <small>Made-up vehicles that belong to no real service.</small></label></section>
+    <section id="card" hidden aria-live="polite"><div id="where"></div><div id="town"></div><p id="own" hidden></p><div id="go"></div><label id="models" hidden>Drive with <select id="model"></select> <small>Made-up vehicles that belong to no real service.</small></label></section>
   </div>
 </main>
 <div id="here" hidden></div>

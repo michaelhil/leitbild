@@ -1,6 +1,6 @@
 // The page of the whole country as a release holds it: written to <out>/worlds/norway/ by tools/dist.ts (`buildNorway`), or alone:
 //   bun worlds/norway/release.ts <out folder>
-// Its own page.html, with its three scripts and the map's worker under names that carry their content's hash, told in window.PUBLIC where its files lie (public.json).
+// Its own page.html, with its three scripts, the map's worker and the quarry's hard floor under names that carry their content's hash, told in window.PUBLIC where its files lie (public.json).
 // Caddy sends .html with no-cache and .js with no cache header at all, so a browser may keep a script as long as it likes; a new release names new files.
 // The map data is no part of a release: an edition lies in a folder of its own on the server and is never changed (deploy/synergon.caddy, /maps/);
 // the heights come straight from where they are published, and the map to pick a spot on from Leitbild (its style, tiles and fonts).
@@ -20,9 +20,9 @@ async function bundle(entry: string) {
 export async function buildNorway(out: string): Promise<string> {
   const dir = join(out, PAGE), tag = `<script type="module" src="page.js"></script>`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   const keep = (body: string, name: string, end: string) => { const as = `${name}.${createHash("sha256").update(body).digest("hex").slice(0, 10)}.${end}`; writeFileSync(join(dir, as), body); return { as, kB: (body.length / 1e3).toFixed(0) }; }, put = async (name: string) => keep(await bundle(name + ".ts"), name, "js");
-  const script = await put("page"), builder = await put("builder"), map = await put("atlas-map"), worker = keep(await Bun.file(workerFile).text(), "map-worker", "js"), { facts, heights } = PUBLIC, parts = (await Bun.file(join(HERE, "page.html")).text()).split(tag); if (parts.length !== 2) throw new Error("norway: page.html does not load page.js once");
+  const script = await put("page"), builder = await put("builder"), map = await put("atlas-map"), worker = keep(await Bun.file(workerFile).text(), "map-worker", "js"), { facts, heights } = PUBLIC, floor = keep(await Bun.file(join(HERE, "places/halden-quarry-heights.json")).text(), "halden-quarry-heights", "json"), parts = (await Bun.file(join(HERE, "page.html")).text()).split(tag); if (parts.length !== 2) throw new Error("norway: page.html does not load page.js once");
   // the worker is a .js file, which the server is known to send as a script; MapLibre starts it as a module only if its address ends in .mjs, and what follows # never reaches the server
-  writeFileSync(join(dir, "index.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ facts, heights, builder: builder.as, atlas: { style: PUBLIC.map, script: map.as, worker: worker.as + "#.mjs" } })}</script>\n<script type="module" src="${script.as}"></script>`));
+  writeFileSync(join(dir, "index.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ facts, heights, builder: builder.as, atlas: { style: PUBLIC.map, script: map.as, worker: worker.as + "#.mjs" }, quarry: { heights: floor.as, line: "/api/places/" } })}</script>\n<script type="module" src="${script.as}"></script>`));
   return `page script ${script.kB} kB, builder ${builder.kB} kB, the map to pick on ${map.kB} kB and its worker ${worker.kB} kB, map data from ${PUBLIC.facts} → ${PAGE}/`;
 }
 if (import.meta.main) { const to = process.argv[2]; if (!to) { console.error("usage: bun worlds/norway/release.ts <out folder>   (writes <out>/worlds/norway/)"); process.exit(2); } console.log("norway: " + await buildNorway(to)); }

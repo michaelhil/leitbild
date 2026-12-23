@@ -70,6 +70,8 @@ export interface Run {
   steer?(levers: Readonly<Record<string, number>>): void;
   /** Where the model stands, and what is around it. Only where it moves about. */
   place?(): Place; world?(): World;
+  /** What of it nobody else may go into, as upright boxes: the middle, how it is turned, half its length and half its width, and from how high to how high; metres. */
+  boxes?(): readonly { x: number; y: number; yaw: number; a: number; b: number; lo: number; hi: number }[];
   /** The lamps that are switched on, by the signal words of the model's parts (head, brake, reverse, left, right, blue). Which of them flash, shared/lamps.ts knows. */
   lamps?(): readonly string[];
 }

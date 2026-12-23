@@ -121,7 +121,7 @@ test("kept while squares are coming and begun again on the same squares, a drive
   expect(B!.kept()).toBe(A.kept()); expect(A.lanes.fills).toBeGreaterThan(first.length + 10);
 }, 60_000);
 
-test("roads that wake and sleep round a ring crossing Halden: background traffic only on roads near it, born and gone with them, no touch, nobody standing a minute; the same ten minutes whole and in 1 km squares; kept and begun again, the same", async () => {
+test("a ring crossing Halden: background traffic only near it, coming in and going out of sight, no touch, nobody standing a minute; the same ten minutes whole and in 1 km squares; kept and begun again, the same", async () => {
   const roads = await fixture("halden"), whole = () => { const R = network(); addRoads(R, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] }); return R; };
   const cut = () => { const R = network(); for (const p of squares(roads, 1000)) addRoads(R, p); return R; };
   const ring = (i: number) => ({ x: -900 + i / 3, y: 100, r: 450 });
@@ -133,7 +133,7 @@ test("roads that wake and sleep round a ring crossing Halden: background traffic
       T.wake([ring(i)]); T.step(); const g = ring(i), now = new Set(T.cars.map((c) => c.id));
       for (const id of now) if (!ids.has(id)) born++; for (const id of ids) if (!now.has(id)) gone++; ids = now; most = Math.max(most, now.size);
       for (const c of T.cars) {
-        const p = P[c.path[0]!]!; if (p.kind === "lane" && project(R.edges[p.edge]!, [g.x, g.y]).d > g.r + 50 + 10) far++;
+        const p = P[c.path[0]!]!; if (p.kind === "lane" && project(R.edges[p.edge]!, [g.x, g.y]).d > g.r + 60 + 20) far++;   // looked at once a second
         const s = c.v < 0.1 ? (still.get(c.id) ?? 0) + 0.1 : 0; still.set(c.id, s); longest = Math.max(longest, s);
       }
     }
@@ -206,3 +206,11 @@ test("half an hour of a unit sent to and fro across Halden, its roads coming in 
   console.log(`  ${T.stats.touches} touches, on ${touched.map(([x, y]) => `${nm(R, P[x]!)}|${nm(R, P[y]!)}`).join(" ")}`);
   expect({ made, refused, stands: longest < 60, touches: touched.length >= T.stats.touches }).toEqual({ made: [], refused: 0, stands: true, touches: true }); expect(trips).toBeGreaterThanOrEqual(3);
 }, 300_000);
+
+test("two short dead ends whose only way out has not come: a car that got in goes to and fro there, and the engine goes on", () => {
+  // the places where the ways between the two meet follow one another without end: what a car asks for at once has to end by itself
+  const s = (id: number, a: string, b: string, kind: string, oneway: 0 | 1, ...line: XY[]): Stretch => ({ id: [id], a, b, line, kind, oneway, round: false, level: 0 }), R = network();
+  addRoads(R, { nodes: ["in", "o", "p", "q"], roads: [s(1, "in", "o", "tertiary", 1, [-80, 0], [0, 0]), s(2, "o", "p", "service", 0, [0, 0], [-1.4, 3.8]), s(3, "o", "q", "service", 0, [0, 0], [-3.7, -.5]), s(4, "o", "out", "service", 0, [0, 0], [30, 12])] });
+  const T = traffic({ roads: R, seed: "t", cars: 1 }), c = T.cars[0]!; let longest = 0; for (let k = 0; k < 1200; k++) { T.step(); longest = Math.max(longest, c.next?.long ?? 0); }
+  expect(Math.hypot(c.x, c.y)).toBeLessThan(12); expect(longest).toBeGreaterThan(100); expect(longest).toBeLessThan(400);
+});
