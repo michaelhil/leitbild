@@ -16,8 +16,9 @@ const within = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, 
 
 export class Chase {
   /** Rad: from the seat, to the right and up; from behind, round it and down to it. */ private look: [number, number] = [0, 0]; private metres?: number; private aside = 0; private lift = 0;
-  constructor(private behind = true) { if (!behind) this.look = [0, -.06]; }
-  view() { this.behind = !this.behind; this.look = [0, this.behind ? 0 : -.06]; }
+  /** `beside`: rad to the right and up it stands from straight behind at first: behind something long there is only its end to see. */
+  constructor(private behind = true, private readonly beside: readonly [number, number] = [0, 0]) { this.look = behind ? [...beside] : [0, -.06]; }
+  view() { this.behind = !this.behind; this.look = this.behind ? [...this.beside] : [0, -.06]; }
   eye() { return this.behind ? { label: "Behind", next: "Driver's seat", icon: "view-around" as const } : { label: "Driver's seat", next: "Behind", icon: "view-cab" as const }; }
   private reach(car: Seen): [number, number] { return [car.length / 2 + CLEAR, FAR * small(car)]; }
   private away(car: Seen) { return within(this.metres ?? settings.behind * small(car), ...this.reach(car)); }
