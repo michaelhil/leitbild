@@ -1,7 +1,7 @@
 import type { SceneId } from '../../../../../core/model/index.ts'
 import type { ProcessPlantProposal, ProposalReview } from '../../../operations/proposals.ts'
 import type { OperationClient, PlantRead } from './operation-client.ts'
-import type { ListedItem, ListedReset } from './operation-presenter.ts'
+import { itemSignals, type ListedItem, type ListedReset } from './operation-presenter.ts'
 
 // What an element's pop-over shows of operation (ElementActions reads it
 // every second): the item of equipment the element is, the RESETs of the
@@ -22,9 +22,9 @@ export interface ElementOperation {
 export const operatedItems = async (client: OperationClient, sceneId: SceneId, objectId: string): Promise<ReadonlySet<string>> =>
   new Set((await client.controls(sceneId, objectId, null)).items.map(entry => entry.id))
 
-// What its controls write and read, what it withholds, what holds it and what its proposals cite: the read names its time.
+// What its controls write and read, where its valve stands, what it withholds, what holds it and what its proposals cite: the read names its time.
 const pathsOf = (entry: ListedItem, holding: ReadonlyArray<ListedReset>, cited: ReadonlyArray<ProcessPlantProposal>): ReadonlyArray<string> => [...new Set([
-  ...entry.offered.flatMap(control => [String(control.control.path), ...(control.control.state === undefined ? [] : [String(control.control.state)])]),
+  ...itemSignals(entry).map(String),
   ...entry.withheld.map(control => String(control.path)),
   ...holding.flatMap(reset => reset.holds.map(String)),
   ...cited.flatMap(proposal => proposal.evidence.map(evidence => String(evidence.path))),

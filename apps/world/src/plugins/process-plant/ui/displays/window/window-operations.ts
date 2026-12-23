@@ -1,8 +1,9 @@
 import type { SceneId } from '../../../../../core/model/index.ts'
 import { querySceneCapability } from '../../../../../ui/scene-client.ts'
 import type { ProcessPlantProposal } from '../../../operations/proposals.ts'
-import { operationClient } from '../operation/operation-client.ts'
+import { operationClient, type OperationClient } from '../operation/operation-client.ts'
 import {
+  itemSignals,
   operationNow,
   operationsLogRows,
   pendingProposals,
@@ -17,7 +18,8 @@ import {
 // open. Read through the scene's capabilities as the window's own person:
 // control.proposals for the proposals, controls.list for the words of what
 // they move, signals.read for the Plant now and the commands and resets on
-// the controls' paths.
+// the items' signals. Through the browser's operation client; a test passes
+// its own.
 
 /** The Plant a window's dialog acts on, fixed when it opens. */
 export interface WindowPlant {
@@ -37,27 +39,24 @@ export const readWindowPlant = async (sceneId: SceneId, plantId: string): Promis
   return { objectId: plantId, plantId, label: plant.label }
 }
 
-const controlPaths = (items: ReadonlyArray<ListedItem>): ReadonlyArray<string> =>
-  [...new Set(items.flatMap(item => item.offered.flatMap(entry => [String(entry.control.path), ...(entry.control.state === undefined ? [] : [String(entry.control.state)])])))]
-
-const plantRead = async (sceneId: SceneId, plantId: string, items: ReadonlyArray<ListedItem>, proposals: ReadonlyArray<ProcessPlantProposal>) => {
-  const read = await operationClient.read(sceneId, plantId, [...new Set([...controlPaths(items), ...proposals.flatMap(proposal => proposal.evidence.map(cited => String(cited.path)))])])
+const plantRead = async (client: OperationClient, sceneId: SceneId, plantId: string, items: ReadonlyArray<ListedItem>, proposals: ReadonlyArray<ProcessPlantProposal>) => {
+  const read = await client.read(sceneId, plantId, [...new Set([...items.flatMap(item => itemSignals(item).map(String)), ...proposals.flatMap(proposal => proposal.evidence.map(cited => String(cited.path)))])])
   return { read, now: operationNow(read.sample, read.units) }
 }
 
 /** The Plant's pending proposals as the window's chip lists them; none, and the chip is absent. */
-export const readPendingProposals = async (sceneId: SceneId, plantId: string): Promise<ReadonlyArray<ProposalListEntry>> => {
-  const pending = (await operationClient.proposals(sceneId, plantId)).proposals.map(entry => entry.proposal).filter(proposal => proposal.status === 'pending')
+export const readPendingProposals = async (sceneId: SceneId, plantId: string, client: OperationClient = operationClient): Promise<ReadonlyArray<ProposalListEntry>> => {
+  const pending = (await client.proposals(sceneId, plantId)).proposals.map(entry => entry.proposal).filter(proposal => proposal.status === 'pending')
   if (pending.length === 0) return []
-  const listed = await operationClient.controls(sceneId, plantId, [...new Set(pending.map(proposal => proposal.item))])
-  const { now } = await plantRead(sceneId, plantId, listed.items, pending)
+  const listed = await client.controls(sceneId, plantId, [...new Set(pending.map(proposal => proposal.item))])
+  const { now } = await plantRead(client, sceneId, plantId, listed.items, pending)
   return pendingProposals(pending, listed.items, now)
 }
 
 /** The operations log view's rows, newest first. */
-export const readOperationsLog = async (sceneId: SceneId, plantId: string): Promise<ReadonlyArray<OperationsLogRow>> => {
-  const [listed, held] = await Promise.all([operationClient.controls(sceneId, plantId, null), operationClient.proposals(sceneId, plantId)])
+export const readOperationsLog = async (sceneId: SceneId, plantId: string, client: OperationClient = operationClient): Promise<ReadonlyArray<OperationsLogRow>> => {
+  const [listed, held] = await Promise.all([client.controls(sceneId, plantId, null), client.proposals(sceneId, plantId)])
   const proposals = held.proposals.map(entry => entry.proposal)
-  const { read, now } = await plantRead(sceneId, plantId, listed.items, proposals)
+  const { read, now } = await plantRead(client, sceneId, plantId, listed.items, proposals)
   return operationsLogRows(read.log, proposals, listed.items, now, read.resets)
 }
