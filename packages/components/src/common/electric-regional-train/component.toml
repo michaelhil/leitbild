@@ -129,7 +129,7 @@ label = "Car for wheelchairs"
 function = { value = "The wide toilet and the places for wheelchairs stand on the low floor beside a door. Machine rooms in front." }
 material = "Aluminium, glass"
 mass = { value = "33750 kg", range = 5000, evidence = "Own sum: body 24,200, machine rooms 8,000, two halves of gangways 500, 42 seats of 25." }
-density = { value = "642 kg/m3", class = "computed", evidence = "33,750 kg over the 52.61 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "642 kg/m3", class = "computed", evidence = "33,750 kg over the 52.59 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.short-car]

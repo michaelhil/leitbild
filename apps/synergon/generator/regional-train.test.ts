@@ -65,6 +65,12 @@ test("the main handle and the needle of the front cab have a signal each, and st
   const last = params.num("dial.most"), [short, middle, named] = params.arr("dial.step") as number[]; for (const end of ["front", "rear"]) expect(spec.joints[`J_cab_${end}_speed`]!.says).toEqual(["0 km/h", `${last} km/h`]);
   expect(last).toBeGreaterThan(fact("top-speed")[0]!); expect([last % short!, middle! % short!, named! % middle!]).toEqual([0, 0, 0]);
 });
+/** The closed solids that a mesh is made of, those that touch in a corner as one. */
+function solids(tris: [Vec3, Vec3, Vec3][]): [Vec3, Vec3, Vec3][][] {
+  const up = new Map<string, string>(), key = (p: Vec3) => p.map((v) => Math.round(v * 1e5)).join(), top = (k: string): string => { let q = k; while (up.get(q) !== q) q = up.get(q)!; up.set(k, q); return q; }, out = new Map<string, [Vec3, Vec3, Vec3][]>();
+  for (const x of tris) { const k = x.map(key); for (const q of k) if (!up.has(q)) up.set(q, q); for (const q of k) up.set(top(q), top(k[0]!)); }
+  for (const x of tris) { const k = top(key(x[0])); (out.get(k) ?? out.set(k, []).get(k)!).push(x); } return [...out.values()];
+}
 /** The parts of each car in the car's own frame, its bogies with the angle each has at the moment. */
 async function cars(groups: string[]) {
   const { root } = await assemble(spec, params, { srcDir: join(dir, "src"), only: groups, palette: paletteOf(spec) }), at = params.arr("bogie.places") as number[], out: { x: number; bogies: { at: number; part: string }[]; parts: { id: string; bogie?: string; tris: [Vec3, Vec3, Vec3][] }[] }[] = [];
@@ -74,35 +80,42 @@ async function cars(groups: string[]) {
     const walk = (o: OutNode, put: (p: Vec3) => Vec3, bogie?: string) => {
       const b = bogie ?? /^C_bogie_\d+$/.exec(o.name)?.[0], mine = (p: Vec3): Vec3 => { const r = spin(o.rotation, p); return put([r[0] + o.translation[0], r[1] + o.translation[1], r[2] + o.translation[2]]); };
       const tris = (o.parts ?? []).flatMap((q) => Array.from({ length: q.mesh.indices.length / 3 }, (_, i) => [0, 1, 2].map((k) => { const v = q.mesh.indices[3 * i + k]!; return mine(q.mesh.positions.slice(3 * v, 3 * v + 3) as Vec3); }) as [Vec3, Vec3, Vec3]));
-      if (tris.length) own.parts.push({ id: o.name, ...(b ? { bogie: b } : {}), tris }); for (const c of o.children) walk(c, mine, b);
+      for (const s of solids(tris)) own.parts.push({ id: o.name, ...(b ? { bogie: b } : {}), tris: s }); for (const c of o.children) walk(c, mine, b);
     };
     const find = (o: OutNode): OutNode | undefined => (o.name === `C_car_${n}` ? o : o.children.map(find).find(Boolean)), node = find(root)!; own.x = node.translation[0]; for (const c of node.children) walk(c, (p) => p);
     own.bogies = [...new Set(own.parts.flatMap((q) => (q.bogie ? [q.bogie] : [])))].map((id) => ({ part: id, at: params.num("train.length") / 2 - at[+id.slice("C_bogie_".length) - 1]! - own.x })); out.push(own);
   }
   return out;
 }
-test("in an S-curve, left and at once right, no car runs into the next, its sleeves close the gap and no bogie turns farther than it can", async () => {
-  const R = fact("s-curve")[0]!, all = await cars(["cars", "bogies"]), places = params.arr("bogie.places") as number[], gaps = params.arr("train.gaps") as number[], long = params.arr("train.cars") as number[], half = params.num("train.length") / 2, on = [[0, 1], [1, 2], [3, 4], [4, 5], [5, 6]] as const, most = params.num("bogie.turn");
-  const way = (u: number) => -Math.abs(u) / R, track = (u: number): Vec3 => [R * Math.sin(u / R), Math.sign(u) * R * (Math.cos(u / R) - 1), 0], apart = (a: number, b: number) => Math.hypot(track(a)[0] - track(b)[0], track(a)[1] - track(b)[1]);
+for (const [name, key] of [["in the tightest curve", "tightest-curve"], ["in an S-curve, left and at once right,", "s-curve"]] as const) test(`${name} no car runs into the next, its sleeves close the gap and no bogie turns farther than it can`, async () => {
+  const R = fact(key)[0]!, both = key === "s-curve", all = await cars(["cars", "bogies"]), places = params.arr("bogie.places") as number[], gaps = params.arr("train.gaps") as number[], long = params.arr("train.cars") as number[], half = params.num("train.length") / 2, on = [[0, 1], [1, 2], [3, 4], [4, 5], [5, 6]] as const, most = params.num("bogie.turn");
+  const bend = (u: number) => (both && u > 0 ? -1 : 1), way = (u: number) => bend(u) * u / R, track = (u: number): Vec3 => [R * Math.sin(u / R), bend(u) * R * (1 - Math.cos(u / R)), 0], apart = (a: number, b: number) => Math.hypot(track(a)[0] - track(b)[0], track(a)[1] - track(b)[1]);
   const least = [Infinity, Infinity, Infinity, Infinity]; let turned = 0, aside = 0;
-  // for each gap the curve changes in its middle and at the bogies on either side of it
+  // for each gap an S-curve changes in its middle and at the bogies on either side of it
   const ends = long.map((l, i) => long.slice(0, i).reduce((a, b) => a + b, 0) + gaps.slice(0, i).reduce((a, b) => a + b, 0) + l);
-  for (let i = 0; i < 4; i++) for (const change of [...new Set([places[on[i]![1]]!, ends[i]! + gaps[i]! / 2, places[on[i + 1]![0]]!])]) {
-    // the bogies on the track, from the front: those of one car as far apart as in the car, and 3 and 4 as far as their coupler holds them
-    const u: number[] = [change - places[0]!]; for (let j = 1; j < places.length; j++) { const want = places[j]! - places[j - 1]!; let lo = u[j - 1]! - 1.1 * want, hi = u[j - 1]!; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (apart(m, u[j - 1]!) > want) lo = m; else hi = m; } u.push((lo + hi) / 2); }
-    const poses = on.map(([f, b], i) => { const p = track(u[f]!), q = track(u[b]!), yaw = Math.atan2(p[1] - q[1], p[0] - q[0]), front = half - places[f]! - all[i]!.x; return { yaw, t: [p[0] - front * Math.cos(yaw), p[1] - front * Math.sin(yaw)] as const }; });
-    const put = (i: number, [x, y, z]: Vec3): Vec3 => { const { yaw, t } = poses[i]!, c = Math.cos(yaw), s = Math.sin(yaw); return [t[0] + c * x - s * y, t[1] + s * x + c * y, z]; };
-    const near = (n: number, x: number) => all[n]!.parts.flatMap((q) => {
-      const b = all[n]!.bogies.find((o) => o.part === q.bogie), angle = b ? way(u[places.findIndex((p) => Math.abs(half - p - all[n]!.x - b.at) < 0.01)]!) - poses[n]!.yaw : 0; turned = Math.max(turned, Math.abs(angle));
-      const c = Math.cos(angle), s = Math.sin(angle), own = (p: Vec3): Vec3 => (b ? [b.at + c * (p[0] - b.at) - s * p[1], s * (p[0] - b.at) + c * p[1], p[2]] : p), tris = q.tris.filter((t) => t.some((p) => Math.abs(p[0] - x) < 0.8)).map((t) => t.map((p) => put(n, own(p))) as [Vec3, Vec3, Vec3]);
-      return tris.length ? [{ id: q.id, tris }] : [];
+  for (let i = 0; i < 4; i++) for (const change of both ? [...new Set([places[on[i]![1]]!, ends[i]! + gaps[i]! / 2, places[on[i + 1]![0]]!])] : [0]) {
+    // the bogies on the track, from the front: `back` finds the place on it that is so far behind another in a straight line
+    const back = (from: number, want: number) => { let lo = from - 1.1 * want, hi = from; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (apart(m, from) > want) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const u: number[] = [change - places[0]!], poses: { yaw: number; t: readonly [number, number] }[] = [];
+    on.forEach(([f, b], n) => {
+      const lie = (at: number) => { const rear = back(at, places[b]! - places[f]!), p = track(at), q = track(rear), yaw = Math.atan2(p[1] - q[1], p[0] - q[0]), front = half - places[f]! - all[n]!.x; return { rear, yaw, t: [p[0] - front * Math.cos(yaw), p[1] - front * Math.sin(yaw)] as const }; };
+      const last = poses[n - 1];
+      // two cars that share no bogie: the coupler keeps the middle between their ends in common, along the one in front
+      if (u[f] === undefined) { const d = half - ends[n - 1]! - gaps[n - 1]! / 2, along = (o: { yaw: number; t: readonly [number, number] }, x: number) => (o.t[0] + x * Math.cos(o.yaw)) * Math.cos(last!.yaw) + (o.t[1] + x * Math.sin(o.yaw)) * Math.sin(last!.yaw), want = along(last!, d - all[n - 1]!.x); let lo = u[f - 1]! - 2 * (places[f]! - places[f - 1]!), hi = u[f - 1]!; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (along(lie(m), d - all[n]!.x) > want) hi = m; else lo = m; } u[f] = (lo + hi) / 2; }
+      const o = lie(u[f]!); u[b] = o.rear; poses.push({ yaw: o.yaw, t: o.t });
     });
-    const back = half - ends[i]! - all[i]!.x, front = half - ends[i]! - gaps[i]! - all[i + 1]!.x, a = near(i, back), b = near(i + 1, front);
+    const put = (i: number, [x, y, z]: Vec3): Vec3 => { const { yaw, t } = poses[i]!, c = Math.cos(yaw), s = Math.sin(yaw); return [t[0] + c * x - s * y, t[1] + s * x + c * y, z]; };
+    const near = (n: number, x: number) => [...Map.groupBy(all[n]!.parts.flatMap((q) => {
+      const b = all[n]!.bogies.find((o) => o.part === q.bogie), angle = b ? way(u[places.findIndex((p) => Math.abs(half - p - all[n]!.x - b.at) < 0.01)]!) - poses[n]!.yaw : 0; turned = Math.max(turned, Math.abs(angle));
+      const c = Math.cos(angle), s = Math.sin(angle), own = (p: Vec3): Vec3 => (b ? [b.at + c * (p[0] - b.at) - s * p[1], s * (p[0] - b.at) + c * p[1], p[2]] : p), tris = (q.tris.some((t) => t.some((p) => Math.abs(p[0] - x) < 0.6)) ? q.tris : []).map((t) => t.map((p) => put(n, own(p))) as [Vec3, Vec3, Vec3]);
+      return tris.length ? [{ id: q.id, tris }] : [];
+    }), (q) => q.id)].map(([id, l]) => ({ id, tris: l.flatMap((q) => q.tris) }));
+    const end = half - ends[i]! - all[i]!.x, front = half - ends[i]! - gaps[i]! - all[i + 1]!.x, a = near(i, end), b = near(i + 1, front);
     for (const p of a) for (const q of b) { const r = pair(part(p.id, p.tris), part(q.id, q.tris), 0.12); least[i] = Math.min(least[i]!, r.depth ? -r.depth : r.gap); }
     // lines from both sides into the gap: nothing outside is seen past the sleeves
-    const o = put(i, [back - gaps[i]! / 2, 0, 0]), n = put(i + 1, [front + gaps[i]! / 2, 0, 0]), dir = (poses[i]!.yaw + poses[i + 1]!.yaw) / 2, m = [(o[0] + n[0]) / 2, (o[1] + n[1]) / 2] as const, tris = [...a, ...b].flatMap((p) => p.tris); aside = Math.max(aside, Math.hypot(o[0] - n[0], o[1] - n[1]));
+    const o = put(i, [end - gaps[i]! / 2, 0, 0]), n = put(i + 1, [front + gaps[i]! / 2, 0, 0]), dir = (poses[i]!.yaw + poses[i + 1]!.yaw) / 2, m = [(o[0] + n[0]) / 2, (o[1] + n[1]) / 2] as const, tris = [...a, ...b].flatMap((p) => p.tris); aside = Math.max(aside, Math.hypot(o[0] - n[0], o[1] - n[1]));
     for (const side of [1, -1]) for (let x = -gaps[i]! / 2; x <= gaps[i]! / 2; x += 0.05) for (const z of [1.3, 1.9, 2.5, 3.1]) { const spot = (y: number): Vec3 => [m[0] + x * Math.cos(dir) - y * Math.sin(dir), m[1] + x * Math.sin(dir) + y * Math.cos(dir), z]; expect(met(tris, spot(side * 2.5), spot(0))).toBe(true); }
   }
-  console.log(`S-curve of ${R} m: least room at the four gaps ${least.map((v) => `${Math.round(v * 1000)} mm`).join(", ")} (120 is farther), a bogie turns ${(turned * 180 / Math.PI).toFixed(1)} degrees, two ends stand ${Math.round(aside * 1000)} mm beside each other`);
+  console.log(`${name} of ${R} m: least room at the four gaps ${least.map((v) => `${Math.round(v * 1000)} mm`).join(", ")} (120 is farther), a bogie turns ${(turned * 180 / Math.PI).toFixed(1)} degrees, two ends stand ${Math.round(aside * 1000)} mm beside each other`);
   for (const v of least) expect(v).toBeGreaterThan(0.01); expect(turned).toBeLessThan(most);
 }, 60_000);

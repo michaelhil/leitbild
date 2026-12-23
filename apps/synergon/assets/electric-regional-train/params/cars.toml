@@ -105,7 +105,7 @@ outer = { value = [0.88,1.07,3.34], unit = "m", range = 0.03, class = "assumed",
 wide_inner = { value = [0.7,1.14,3.27], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the same between cars 2 and 3. They share no bogie, so in an S-curve their ends stand beside each other, by 0.36 m where a curve of 190 m to the left goes over into one to the right." }
 wide_outer = { value = [1.13,1.07,3.34], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the outer sleeve there: as much wider than the inner one as those ends can stand beside each other." }
 wall = { value = 0.04, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of a sleeve." }
-reach = { value = [[0.12,0.1],[0.2,0.17]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the inner and the outer sleeve go beyond the middle of the gap: over a shared bogie, and between cars 2 and 3." }
+reach = { value = [[0.12,0.1],[0.2,0.12]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the inner and the outer sleeve go beyond the middle of the gap: over a shared bogie, and between cars 2 and 3." }
 
 [cab]
 floor = { value = [[1.15,0.6],[1.7,1.1],[2.6,1.35],[3.6,1.41]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cab's floor from above, one half [behind the coupler's face, aside]." }
