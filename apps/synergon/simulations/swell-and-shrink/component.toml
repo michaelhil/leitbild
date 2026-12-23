@@ -1,0 +1,54 @@
+# What the run of one steam generator needs beside the steam generator: the shape of the room for the water, the plant round it, and water and steam.
+label = "One steam generator, and the plant that heats and feeds it"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the room for the water
+height = { unit = "m", label = "Heights above the tube sheet, for the room below", class = "computed", evidence = "Our own points.", value = [0, 4, 8.85, 9.16, 9.5, 9.8, 10.1, 10.45, 10.676, 10.957, 12, 13, 15] }
+room-outside = { unit = "m3", label = "Room for sinking water outside the wrapper and above its deck, up to each of those heights", class = "computed", evidence = "From published widths of shell, wrapper and deck, less the pipes of the separators. Below the deck, at 10.96 m, the gap is narrow and the level moves fast; above it is wide and the level moves slowly.", value = [0, 2.876, 6.364, 6.747, 7.393, 8.042, 8.769, 9.722, 10.289, 10.888, 23.842, 36.254, 61.055] }
+room-tubes = { value = "45.1 m3", unit = "m3", range = 2, label = "Room between the tubes", class = "computed", evidence = "A cylinder 3.12 m wide and 8.8 m high, less the tubes." }
+room-riser = { value = "25.1 m3", unit = "m3", range = 3, label = "Room above the tubes, up to the blades of the separators", class = "computed", evidence = "From published widths of the wrapper, and of separator pipes drawn by us." }
+riser-top = { value = "13 m", range = 0.5, label = "Height at which the separators throw out the water", evidence = "Read from a published elevation of a unit of the same height." }
+# how water and steam move
+bubble-speed = { value = "0.25 m/s", unit = "m/s", range = 0.1, label = "How much faster than the mixture the steam rises", evidence = "Single bubbles in still water do about 0.2 m/s." }
+bubble-spread = { value = 1.4, range = 0.2, label = "Steam gathers where the flow is fastest: factor", class = "decided", evidence = "Chosen so that the water at full power and the circulation at low power come near the published figures. The usual figure of such formulas is 1.0 to 1.2." }
+riser-loss = { value = 0.5, range = 0.3, label = "How much more resistance steam in the flow makes: factor", evidence = "Own choice; the flow at full power is set to the stated ratio in any case." }
+flow-lag = { value = "3 s", range = 1.5, label = "Time the circulation takes to follow", evidence = "Mass of the water over the resistance." }
+dry-below = { value = "12 t", unit = "t", range = 4, label = "Water between the tubes below which they pass less heat", evidence = "A quarter of the room between the tubes; nobody measured it on this unit." }
+# the plant round it
+coolant-capacity = { value = "400 MJ/K", unit = "MJ/K", range = 60, label = "Heat stored in a quarter of the reactor's water and metal, for a kelvin", class = "computed", evidence = "60 t of water, and the metal the plant simulation gives a steam generator." }
+mean-full = { value = "582.5 K", range = 1, label = "Mean temperature of the reactor's water at full power", class = "computed", evidence = "Midway between the stated two." }
+mean-no-load = { value = "564.9 K", range = 1, label = "The same without load", class = "decided", evidence = "291.7 °C, as the plant simulation: water at the steam pressure without load boils at 291.4." }
+rods = { value = 0.03, range = 0.02, label = "Share of full power the reactor adds for each kelvin it is too cool", evidence = "Own choice. Rods and the reactor's own feedback together." }
+reactor-lag = { value = "15 s", range = 8, label = "Time the reactor takes to follow the turbine", evidence = "Own choice." }
+rod-rate = { value = "0.5 %", unit = "%", range = 0.3, label = "How fast its power can change, share of full in a second", evidence = "Own choice, made with the measured loss of a large load in view: if the reactor followed at once, the level would fall four times as far as measured. Until the reactor has followed, the bypass to the condenser takes the steam." }
+load-rate = { value = "5 %", unit = "%", range = 3, label = "How fast the turbine changes its load, share of full in a second", evidence = "A step of ten percent takes two seconds." }
+dump-size = { value = "40 %", unit = "%", range = 5, label = "Steam the bypass to the condenser can take, share of full", class = "decided", evidence = "As published for four-loop plants, and as the plant simulation." }
+feed-gain = { value = 1.2, range = 0.5, label = "Feedwater control: share of full flow for the whole range of level", evidence = "Own choice. The control compares feedwater with steam, and corrects by the level." }
+feed-time = { value = "200 s", range = 80, label = "Feedwater control: time in which a lasting error is worked off", evidence = "Own choice." }
+feed-lag = { value = "5 s", range = 3, label = "Time the feedwater takes to follow its valve", evidence = "Own choice." }
+feed-load = { unit = "%", label = "Load, for the feedwater temperature below", class = "decided", evidence = "Our own points.", value = [0, 5, 20, 50, 100] }
+feed-temperature = { unit = "K", label = "Feedwater temperature at that load", class = "document", evidence = "[1] 153, 187 and 223 °C at 20, 50 and 100 %; at full load the plant simulation's 227. Below 20 % our own guess. The heaters live on steam from the turbine: less load, colder feedwater.", value = [373, 393, 426, 460, 500] }
+auxiliary-delay = { value = "30 s", range = 15, label = "Time until auxiliary feedwater comes", class = "document", evidence = "[2] As a published study of such a plant assumes." }
+reactor-low-pressure = { value = "13.8 MPa", label = "Pressure in the loop at which the reactor is shut down, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+injection-starts = { value = "12.7 MPa", label = "Pressure in the loop at which emergency injection starts, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+make-up = { value = "7 kg/s", range = 2, label = "Water the plant adds to the loop by itself", evidence = "One charging pump; own choice." }
+loop-softness = { value = "9 m3", unit = "m3", range = 4, label = "Water lost from the four loops that lowers their pressure by a megapascal", class = "computed", evidence = "Steam in the pressurizer grows and its water boils to fill the room." }
+sources = { value = [
+  "[1] Study of the flow in a steam generator in three dimensions, section 4, https://www.osti.gov/servlets/purl/6576598, read",
+  "[2] Computer study of a four-loop plant, tables 3 and 8, https://www.osti.gov/servlets/purl/6980402, read",
+], label = "Sources" }
+# water and steam, IAPWS-IF97
+pressure = { unit = "MPa", label = "Water and steam: pressure, absolute", class = "document", evidence = "IAPWS-IF97.", value = [0.1, 0.3, 0.6, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9] }
+boiling = { unit = "K", label = "Temperature at which water boils", class = "document", evidence = "IAPWS-IF97.", value = [372.76, 406.67, 431.98, 453.04, 471.44, 485.53, 497.11, 507.01, 515.71, 523.51, 530.59, 537.09, 543.12, 548.74, 554.01, 558.98, 563.69, 568.16, 572.42, 576.5] }
+water-density = { unit = "kg/m3", label = "Boiling water: density", class = "document", evidence = "IAPWS-IF97.", value = [958.637, 931.813, 908.589, 887.127, 866.65, 849.798, 835.116, 821.895, 809.728, 798.358, 787.611, 777.36, 767.512, 757.993, 748.746, 739.724, 730.885, 722.197, 713.63, 705.158] }
+steam-density = { unit = "kg/m3", label = "Its steam: density", class = "document", evidence = "IAPWS-IF97.", value = [0.59, 1.651, 3.169, 5.145, 7.593, 10.042, 12.508, 15.001, 17.526, 20.09, 22.697, 25.351, 28.057, 30.818, 33.639, 36.524, 39.477, 42.503, 45.608, 48.797] }
+water-heat = { unit = "kJ/kg", label = "Boiling water: heat it holds", class = "document", evidence = "IAPWS-IF97.", value = [417.436, 561.455, 670.501, 762.683, 844.717, 908.622, 961.983, 1008.371, 1049.775, 1087.426, 1122.143, 1154.502, 1184.925, 1213.731, 1241.169, 1267.437, 1292.696, 1317.08, 1340.699, 1363.651] }
+steam-heat = { unit = "kJ/kg", label = "Its steam: heat it holds", class = "document", evidence = "IAPWS-IF97.", value = [2674.95, 2724.892, 2756.139, 2777.12, 2791.011, 2798.384, 2802.043, 2803.265, 2802.744, 2800.897, 2797.997, 2794.227, 2789.717, 2784.562, 2778.829, 2772.569, 2765.821, 2758.611, 2750.96, 2742.882] }
+cool-temperature = { unit = "K", label = "Water below boiling, at 6.9 MPa: temperature", class = "document", evidence = "IAPWS-IF97, region 1; the last point is carried on past boiling.", value = [293.15, 313.15, 333.15, 353.15, 373.15, 393.15, 413.15, 433.15, 453.15, 473.15, 493.15, 513.15, 533.15, 553.15, 573.15] }
+cool-density = { unit = "kg/m3", label = "Its density", class = "document", evidence = "As the temperatures.", value = [1001.29, 995.18, 986.15, 974.82, 961.51, 946.42, 929.64, 911.16, 890.89, 868.68, 844.22, 817.06, 786.45, 751.08, 709] }
+cool-heat = { unit = "kJ/kg", label = "Heat it holds", class = "document", evidence = "As the temperatures.", value = [90.39, 173.64, 256.93, 340.4, 424.21, 508.51, 593.46, 679.27, 766.2, 854.59, 944.93, 1037.89, 1134.48, 1236.4, 1347] }
