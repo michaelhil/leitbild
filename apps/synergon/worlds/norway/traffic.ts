@@ -1,7 +1,7 @@
 // The traffic about a visitor, as it is seen: cars that the street engine moves (Leitbild's package, packages/street in the house; ./drive.ts and ./streets.ts step it), drawn as
 // copies of the three bodies that also stand parked (./cars.ts), one set of copies for each body, so that sixty cars cost the picture as much as three things.
 // Each stands on its road at the height the road has there. Its wheels turn as far as it drives and its brake lamps light.
-import * as THREE from "three"; import { SIGNALS, type At, type Row, type Stepper } from "@leitbild/street"; import { drivingLook, HUB } from "./cars.ts"; import { hash } from "./region.ts"; import { REGION } from "./rules.ts"; import { rgb } from "./town.ts"; import { pointAlong, wayKey } from "./ways.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import { SIGNALS, type At, type Row, type Stepper } from "@leitbild/street"; import { drivingLook, HUB } from "./cars.ts"; import { hash } from "./region.ts"; import { REGION } from "./rules.ts"; import { rgb } from "./town.ts"; import { pointAlong, wayKey } from "./ways.ts"; import type { Place } from "./along.ts"; import type { World } from "./world.ts";
 
 /** m: how far round a visitor there is traffic; cars a km of lane on the smallest street; never more cars than this. */
 export const ABOUT = 450, PER_KM = 2, MOST = 60;
@@ -53,6 +53,7 @@ export class Copies {
 export class Cars {
   private readonly all = new Map<string, One>(); private readonly copies: Copies; constructor(most?: number) { this.copies = new Copies(most); }
   get many() { return this.all.size; }
+  /** Where each was last drawn, for whoever points at one or goes along with it (./along.ts). */ readonly places = new Map<string, Place>();
   /** A step of the engine: where every car but `me` stands after it. One that is not named any more is gone. */
   hear(world: World, S: Stepper, rows: readonly Row[], me: string) {
     const named = new Set<string>();
@@ -65,14 +66,14 @@ export class Cars {
     for (const id of this.all.keys()) if (!named.has(id)) this.all.delete(id);
   }
   /** Nobody drives about here any more. */
-  clear() { this.all.clear(); this.copies.gone(); }
+  clear() { this.all.clear(); this.places.clear(); this.copies.gone(); }
   /** One picture, `dt` s after the last: every car where it is `part` of the way from the step before the last to the last. */
   show(world: World, part: number, dt: number) {
-    const out: (Drawn & { moves: boolean })[] = [];
-    for (const o of this.all.values()) {
+    const out: (Drawn & { moves: boolean })[] = []; this.places.clear();
+    for (const [id, o] of this.all) {
       const { was: a, now: b } = o; o.turned = (o.turned + (a.ms + (b.ms - a.ms) * part) * dt / HUB) % TURN; if (b.low === undefined) continue;
-      let d = b.yaw - a.yaw; d -= Math.round(d / TURN) * TURN; const [x, z] = world.country.into(a.east + (b.east - a.east) * part, a.north + (b.north - a.north) * part), low = a.low ?? b.low;
-      out.push({ body: o.body, paint: o.paint, turned: o.turned, brakes: o.brakes, x, z, y: low + (b.low - low) * part, yaw: a.yaw + d * part, up: a.up + (b.up - a.up) * part, moves: dt > 0 && b.ms > 0 });
+      let d = b.yaw - a.yaw; d -= Math.round(d / TURN) * TURN; const east = a.east + (b.east - a.east) * part, north = a.north + (b.north - a.north) * part, [x, z] = world.country.into(east, north), low = a.low ?? b.low, y = low + (b.low - low) * part, yaw = a.yaw + d * part, up = a.up + (b.up - a.up) * part; this.places.set(id, { east, north, y, yaw, up });
+      out.push({ body: o.body, paint: o.paint, turned: o.turned, brakes: o.brakes, x, z, y, yaw, up, moves: dt > 0 && b.ms > 0 });
     }
     this.copies.draw(world, out);
   }

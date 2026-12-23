@@ -1,0 +1,20 @@
+// Going along with a car or a person that is pointed at (along.ts): who is found, and that the street goes on as it was, there and back.
+import { expect, test } from "bun:test"; import { Along, pick, type Picked } from "./along.ts"; import { Among, Streets } from "./streets.ts"; import { Walk, type Hands } from "./visit.ts"; import type { Way } from "./ways.ts"; import type { World } from "./world.ts";
+const car = (id: string, x: number, z: number) => ({ it: { kind: "car", id } as Picked, at: [x, 0, z] as const }), person = (id: string, x: number, z: number) => ({ it: { kind: "person", id } as Picked, at: [x, 0, z] as const });
+test("the nearest on the line is found, a little beside it too, and none that a wall hides, stands behind or is far off", () => {
+  const eye = [0, 1.65, 0] as const, ahead = [0, 0, -1] as const, all = [car("far", 0, -60), person("near", .5, -20), car("behind", 0, 10), car("beside", 9, -20)], none = () => false;
+  expect(pick(eye, ahead, all, none)?.id).toBe("near"); expect(pick(eye, ahead, all, (at) => at[2] === -20)?.id).toBe("far"); expect(pick(eye, ahead, [car("a", 0, -400), car("b", 0, 10), car("c", 9, -20)], none)).toBeUndefined();
+});
+test("whoever goes along with a car is where it is, the same cars drive on, nobody stands in the street meanwhile, and back on foot they still do", () => {
+  const ways: Way[] = []; let id = 1; const way = (line: number[]) => ({ id: id++, from: 0, long: 0, kind: "residential", surface: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line, (v) => v * 100) }) as unknown as Way;
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) { const u = 3100 + a * 150, v = 7100 + b * 150, w = 3100 + b * 150, x = 7100 + a * 150; ways.push(way([u, v, u, v + 150]), way([w, x, w + 150, x])); }
+  const country = { state: { squares: [] }, ways: new Map(), into: (e: number, n: number) => [e, -n], height: () => 0, stand: () => 0, surface: () => undefined, onRoad: () => 0, near: () => ({ road: 9, wall: 9 }) } as Record<string, unknown>, w = { files: { facts: "facts" }, country, pieces: { unseen: false }, camera: { position: { x: 0, y: 0, z: 0 } } } as unknown as World & { country: { onSquare(i: number, j: number, w: Way[]): void } };
+  const among = new Among(new Streets(), { reach: 450, most: 7, foot: true }), walk = new Walk(among), along = new Along(), still: Hands = { at: {}, look: [0, 0] }; (among.cars as unknown as { copies: unknown }).copies = { draw() {}, gone() {} };
+  walk.see(w); w.country.onSquare(3, 7, ways); walk.begin(w, { east: 3400, north: 7400, turn: 0 }); for (let k = 0; k < 100; k++) walk.step(w, .1, still); const names = [...among.cars.places.keys()], it = names[0]!; expect(names.length).toBeGreaterThan(3);
+  // as the page does it: the new way begins, then the old one is left
+  along.take({ kind: "car", id: it }, walk); along.begin(w); walk.leave(); expect([...among.cars.places.keys()]).toEqual(names); let far = 0, last = { ...along.at };
+  for (let k = 0; k < 200; k++) { const look = along.step(w, .1, still), p = among.cars.places.get(it)!; expect(along.at.east).toBe(p.east); expect(look.note).toBeUndefined(); expect(Math.hypot(look.eye[0] - p.east, -look.eye[2] - p.north)).toBeLessThan(12); far += Math.hypot(p.east - last.east, p.north - last.north); last = { ...along.at }; } expect(far).toBeGreaterThan(40);
+  const now = [...among.cars.places.keys()], { out } = along; expect(Math.hypot(out.east - last.east, out.north - last.north)).toBeCloseTo(2.4); walk.begin(w, out); along.leave(); expect([...among.cars.places.keys()]).toEqual(now); walk.step(w, .1, still); expect(among.cars.places.has(it)).toBe(true);
+  // from a ride on to something else, the lent street ends
+  along.take({ kind: "car", id: it }, walk); along.begin(w); walk.leave(); along.leave(); expect(among.cars.many).toBe(0); along.take({ kind: "car", id: "nobody" }, walk); expect(() => along.begin(w)).toThrow("That car is no longer here.");
+});

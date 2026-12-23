@@ -1,5 +1,5 @@
 // The page: a visitor's (./visit.ts), or, with ?framed, one in another page's frame (./framed.ts), or, with ?still&at=<east>,<north> on the national grid, one for pictures by script.
-import { Drive } from "./drive.ts"; import { Folk } from "./folk.ts"; import { framed } from "./framed.ts"; import { Among, Streets } from "./streets.ts"; import { ABOUT, BELOW, MOST, MOST_BELOW } from "./traffic.ts"; import { Fly, visit, Walk } from "./visit.ts"; import { crew, World } from "./world.ts"; import { settings } from "./settings.ts"; import { Operate, Works, type Site } from "./works.ts";
+import { Along } from "./along.ts"; import { Drive } from "./drive.ts"; import { Folk } from "./folk.ts"; import { framed } from "./framed.ts"; import { Among, Streets } from "./streets.ts"; import { ABOUT, BELOW, MOST, MOST_BELOW } from "./traffic.ts"; import { Fly, visit, Walk } from "./visit.ts"; import { crew, World } from "./world.ts"; import { settings } from "./settings.ts"; import { Operate, Works, type Site } from "./works.ts";
 // The released page (release.ts) is told where its files lie and takes nothing of that from its address.
 const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: Omit<Parameters<typeof visit>[0], "level" | "places"> & { quarry: Site } }).PUBLIC, heights = ask.get("heights") ?? "heights", quarry: Site = told?.quarry ?? { heights: "halden-quarry-heights.json", line: `ws://${location.hostname}:${ask.get("port") ?? 4341}/` }, site = { ...quarry, heights: new URL(quarry.heights, location.href).href },
   // in another page's frame, and for a picture, the quarry is scenery
@@ -8,7 +8,7 @@ const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: O
 function ways() { const streets = new Streets(), folk = new Folk(streets, files.people), drive = new Drive(undefined, undefined, streets, folk), left = () => drive.parked; return [new Walk(new Among(streets, { reach: ABOUT, most: MOST, foot: true }, left, folk)), drive, new Fly(new Among(streets, { reach: BELOW, most: MOST_BELOW, foot: false }, left, folk))]; }
 /** The visitor's page; an address that names the quarry opens there: on foot, or `as` the loader, the truck or a drone over it. */
 async function visitor() {
-  const page = await visit(files, [...ways(), new Operate(works, "loader", "Loader"), new Operate(works, "truck", "Truck")], undefined, works); if (ask.get("place") !== Works.id) return;
+  const page = await visit(files, [...ways(), new Operate(works, "loader", "Loader"), new Operate(works, "truck", "Truck")], undefined, works, new Along()); if (ask.get("place") !== Works.id) return;
   if (ask.get("as") === "above") { await page.go(...works.grid(0, -30), "Fly"); (window as unknown as { visiting: { hold(turn: number, tilt: number, high: number): void } }).visiting.hold(0, -.95, 42); return; }
   await page.go(...works.spot, ({ loader: "Loader", truck: "Truck" } as Record<string, string>)[ask.get("as") ?? ""] ?? "Walk");
 }

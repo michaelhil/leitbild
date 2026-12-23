@@ -2,7 +2,7 @@
 // cars and the cars of them, and drawn. Two figures, a woman and a man, each once on the graphics card with every moment of a double step, drawn for
 // everybody at once, lighter further off (people/PROVENANCE.json says where they come from). Their feet go by the metres they walk, so none slides;
 // somebody who stands has both feet under them: the middle of two opposite moments.
-import * as THREE from "three"; import { people, type Box, type People, type Row, type Walking } from "@leitbild/street"; import { footOf } from "@leitbild/street/map"; import figures from "./people/people.json"; import { SIDE } from "./facts.ts"; import type { Streets } from "./streets.ts"; import { now, span } from "./trace.ts"; import type { Spot } from "./visit.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import { people, type Box, type People, type Row, type Walking } from "@leitbild/street"; import { footOf } from "@leitbild/street/map"; import figures from "./people/people.json"; import { SIDE } from "./facts.ts"; import type { Place } from "./along.ts"; import type { Streets } from "./streets.ts"; import { now, span } from "./trace.ts"; import type { Spot } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** m about the visitor within which people walk; so many on a kilometre of footway; never more than this. */
 export const FOLK = { radius: 200, perKm: 5, most: 40 };
@@ -64,8 +64,9 @@ export class Folk {
   private readonly engine: People = people({ seed: "visit", most: FOLK.most, perKm: FOLK.perKm }); private readonly given = new Map<string, number>(); private readonly all = new Map<string, { looks: ReturnType<typeof looksOf>; was: Stand; now: Stand }>(); private figures?: Figures; private asked = false; private cars: readonly Row[] = []; private mine?: { id: string; half: number };
   constructor(private readonly streets: Streets, private readonly files: FolkFiles) {}
   get many() { return this.all.size; }
+  /** Where each was last drawn (./along.ts). */ readonly places = new Map<string, Place>();
   /** Nobody is about any more: the visitor went elsewhere. */
-  clear() { this.all.clear(); this.cars = []; this.figures?.group.removeFromParent(); }
+  clear() { this.all.clear(); this.places.clear(); this.cars = []; this.figures?.group.removeFromParent(); }
   /** Before a step of the cars: the people walk one, with the visitor `at` a place, `others` the visitor and their car where people walk round them. What
    *  the cars must be told of comes back. */
   step(world: World, at: Spot, others: readonly Box[] = []): Box[] {
@@ -92,10 +93,10 @@ export class Folk {
   }
   /** One picture: everybody where they are `part` of the way from the step before the last to the last. */
   show(world: World, part: number) {
-    if (!this.figures) return; const out: Parameters<Figures["draw"]>[1] extends Iterable<infer T> ? T[] : never = [];
-    for (const { looks, was: a, now: b } of this.all.values()) {
-      if (b.y === undefined) continue; const mix = (p: number, q: number) => p + (q - p) * part, turn = b.yaw - a.yaw, d = turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI, [x, z] = world.country.into(mix(a.east, b.east), mix(a.north, b.north));
-      out.push({ looks, x, z, y: mix(a.y ?? b.y, b.y), yaw: a.yaw + d * part, gone: mix(a.gone, b.gone), still: Math.max(0, 1 - mix(a.v, b.v) / .6) });
+    if (!this.figures) return; this.places.clear(); const out: Parameters<Figures["draw"]>[1] extends Iterable<infer T> ? T[] : never = [];
+    for (const [id, { looks, was: a, now: b }] of this.all) {
+      if (b.y === undefined) continue; const mix = (p: number, q: number) => p + (q - p) * part, turn = b.yaw - a.yaw, d = turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI, east = mix(a.east, b.east), north = mix(a.north, b.north), y = mix(a.y ?? b.y, b.y), yaw = a.yaw + d * part, [x, z] = world.country.into(east, north); this.places.set(id, { east, north, y, yaw, up: 0 });
+      out.push({ looks, x, z, y, yaw, gone: mix(a.gone, b.gone), still: Math.max(0, 1 - mix(a.v, b.v) / .6) });
     }
     this.figures.draw(world, out);
   }
