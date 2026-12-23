@@ -53,6 +53,8 @@ export interface CustomShape {
 
 /** The owner's ruling Q11 (21 Oct 2026): every recommendation in the register approved as listed. */
 const APPROVED = { owner: 'approved', ref: 'Q11 (21 Oct): approved as recommended' } as const
+/** The owner's yes to the railway's first step with its three new shapes (23 Dec 2026). */
+const RAILWAY = { owner: 'approved', ref: 'railway step 1 (23 Dec 2026): track, points and signal' } as const
 
 export const customShapes: ReadonlyArray<CustomShape> = [
   {
@@ -148,6 +150,51 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     reason: 'B',
     evidence: 'The main app loads no OpenBridge (D-03, D-41; T28). Drawn independently, copying no OpenBridge path data; equal to OpenBridge\'s badge shape class and alert colour per palette (T04a). Since 0fdf1122d the vignette\'s alerts section draws obc-alert-icon (Q11).',
     decision: APPROVED,
+    ends: 'kept',
+  },
+  // The railway plugin's two panels.
+  {
+    id: 'railway-track',
+    draws: 'A railway line as its dispatcher sees it: each section of track as a line whose weight and dashes say free, set for a route, safety stretch, taken or closed, with the number of the train on it.',
+    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'aria-label="Track diagram', drawn: 'svg' }],
+    standsInFor: 'none',
+    reason: 'A',
+    evidence: 'OpenBridge draws ships, automation and power, and has no track, section or route.',
+    decision: RAILWAY,
+    ends: 'kept',
+  },
+  {
+    id: 'railway-points',
+    draws: 'A set of points on that diagram: a dot with a short bar along the way it lies for, and an open dot while it moves.',
+    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="points"', drawn: 'code' }],
+    standsInFor: 'none',
+    reason: 'A',
+    evidence: 'OpenBridge\'s three-way valve shows where a fluid is let through, not which of two tracks a train will take.',
+    decision: RAILWAY,
+    ends: 'kept',
+  },
+  {
+    id: 'railway-signal',
+    draws: 'A signal: a square for stop and a triangle for proceed on the diagram, never told apart by colour alone; and on the driver\'s desk the lamps as they look beside a Norwegian line, in the lamps\' own colours.',
+    sites: [
+      { file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="signal"', drawn: 'code' },
+      { file: 'plugins/railway/ui/Lamps.svelte', mark: 'viewBox="0 0 44 104"', drawn: 'svg' },
+      { file: 'plugins/railway/ui/Lamps.svelte', mark: 'viewBox="0 0 44 74"', drawn: 'svg' },
+    ],
+    standsInFor: 'none',
+    reason: 'A',
+    evidence: 'OpenBridge has navigation lights of ships and no signal of a railway.',
+    decision: RAILWAY,
+    ends: 'kept',
+  },
+  {
+    id: 'railway-level-crossing',
+    draws: 'A level crossing on the diagram: two strokes across the track, closed by two bars while its barriers are down.',
+    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="crossing"', drawn: 'code' }],
+    standsInFor: 'none',
+    reason: 'A',
+    evidence: 'OpenBridge has no level crossing. It was not among the three shapes the owner approved for the railway.',
+    decision: 'pending owner approval',
     ends: 'kept',
   },
 ]
