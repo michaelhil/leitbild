@@ -1,0 +1,33 @@
+# What the run of the control rod drive needs beside the drive: when each coil gets its order, how its current rises and falls, what the latches need, how the
+# water holds the falling rod back. The order of a step, its whole time and the currents are published; the times inside the step are not.
+label = "Orders, latches and water for one control rod drive"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# one step
+orders-out = { value = [0, 150, 250, 450, 560, 700], unit = "ms", label = "Step out: movable latches on, stationary off, lift on, stationary on, movable off, lift off", evidence = "The order is published ([2] of the drive); the times are our own, chosen so that each set of latches holds before the other lets go." }
+orders-in = { value = [0, 150, 250, 400, 520, 630], unit = "ms", label = "Step in: lift on, movable latches on, stationary off, lift off, stationary on, movable off", evidence = "As above." }
+lift-full = { value = "150 ms", unit = "ms", label = "How long the lift coil gets its full current", evidence = "Own choice; that it is reduced once the gap is closed is published ([3] of the drive)." }
+# the coils and what they move
+coil-lag = { value = "0.1 s", unit = "s", allowed = [0.05, 0.2], label = "Time in which a coil's current makes most of a change", evidence = "Own choice. It counts to 63 %. No open source gave the coils' inductance." }
+latch-pull = { value = "4 A", unit = "A", label = "Current at which latches close", evidence = "Own choice: less than the holding current, so that this can close them too, only slowly." }
+latch-drop = { value = "1.6 A", unit = "A", label = "Current at which they fall open", evidence = "Own choice: 0.1 s after the holding current has been switched off." }
+lift-pull = { value = "25 A", unit = "A", label = "Current at which the lift coil pulls up", evidence = "Own choice, between the two published currents." }
+lift-drop = { value = "8 A", unit = "A", label = "Current at which it lets go", evidence = "Own choice: half of what holds it." }
+latch-time = { value = "20 ms", unit = "ms", label = "Time the latches take to swing", evidence = "Own choice." }
+lift-time = { value = "40 ms", unit = "ms", label = "Time one lift takes", evidence = "Own choice." }
+catch-speed = { value = "0.1 m/s", unit = "m/s", label = "Fastest rod that closing latches can still catch", evidence = "Own choice: they catch a rod that is at rest, not one that falls." }
+# the fall
+fall-speed = { value = "2.5 m/s", unit = "m/s", label = "Speed at which the water in the guide tubes would hold the falling rod", class = "computed", evidence = "Fitted: with it the rod needs the 1.554 s that one plant measured. No other number of the run is taken from a fall down to there." }
+brake-speed = { value = "0.81 m/s", unit = "m/s", label = "The same in the narrow lower part of the tubes", class = "computed", evidence = "Fitted to the 0.523 s of an older two-loop plant." }
+bounce = { value = 0.3, allowed = [0.1, 0.5], label = "Share of its speed that the rod has after it hits the bottom", evidence = "Own choice. That healthy rods bounce at least twice is published ([6] of the drive)." }
+# the starts
+start-steps = { value = "120 count", label = "Where the rod stands at two of the three starts", evidence = "Own choice: about half way." }
+start-wait = { value = "3 s", unit = "s", label = "Time until something happens", evidence = "Own choice: long enough to look round." }
+# what only the picture needs
+small-travel = { value = "905 mm", unit = "mm", label = "The rod's whole way on the small drive", evidence = "Own choice: one quarter. The model is drawn so." }
+armature-stroke = { value = "16.75 mm", unit = "mm", label = "How far the ring under a set of latches rises", evidence = "Own choice. The model is drawn so." }

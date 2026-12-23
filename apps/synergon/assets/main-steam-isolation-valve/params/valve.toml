@@ -1,0 +1,48 @@
+# What the steam meets: pipe, body, gate, stem, bonnet. Millimetres from where the stem's axis meets the middle of the pipe: along the pipe (x), across (y), up (z);
+# "across" is a diameter. No open source shows the inside of such a valve with sizes. Its layout follows the patents in the sources of the shared component ([2], [3]);
+# the sizes are our own: thick enough for the pressure, and wide enough for the gate, which stands in the neck while the valve is open.
+
+[look]
+fine = { value = [14, 0.8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely a cast body is found, and how far a flat triangle may stand off it (generator/field.ts)." }
+small = { value = [6, 0.4], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the same for a small part." }
+edge = { value = [4, 16, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge, the rounded edge of a casting, a fillet." }
+gap = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play between parts that touch or slide in truth, so that a cut shows them as two." }
+
+[line]
+pipe = { value = [812.8, 720], unit = "mm", fact = ["", "bore"], range = 5, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "A 32 inch pipe, and the bore the facts state." }
+half = { value = 1700, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the pipe is drawn to each side." }
+floor = { value = -1000, unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", label = "Floor below the middle of the pipe", evidence = "Own: the floor of the room below the pipe." }
+
+[body]
+half = { value = 700, unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the stem to each welded end." }
+hub = { value = [1080, 260, 520], unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across round the gate, how far along the pipe it stays so thick, and where it is down to the pipe." }
+neck = { value = [250, 520, 180], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its size along and across the pipe, and its rounded corners." }
+flange = { value = [1240, 1130, 1230], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, from and to." }
+slot = { value = [135, 412], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room in which the gate goes up and down: half its size along and across the pipe." }
+seat = { value = [720, 800, 121, 175], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two seat rings: inside, outside, from and to along the pipe, on each side of the gate. The middle of the ring is the seat diameter of the facts." }
+studs = { value = [64, 1120, 1050, 1508], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick, the circle they stand on, their lower and their upper end." }
+nut = { value = [95, 64], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: across the flats and high, as usual for a stud of 64." }
+stud_count = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own, as the facts say." }
+gasket = { value = [900, 970, 6], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside, outside and thick when pressed. It lies between two flat faces." }
+
+# The gate is drawn shut; its joint lifts it by the stroke.
+[gate]
+disc = { value = [790, 30, 120], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each of its two discs: across, from and to along the pipe." }
+carrier = { value = [640, 29, 110], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what carries the discs: across, half its thickness, and half the width of its neck." }
+head = { value = [100, 402, 450], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the block on top in which the stem is held: half its size along the pipe, from and to in height." }
+stroke = { value = 770, unit = "mm", fact = "stroke", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+
+[stem]
+rod = { value = [140, 451, 1829], unit = "mm", fact = ["stem-diameter", "", ""], class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As thick as the facts say; from and to: own." }
+notch = { value = [96, 1759, 1789], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the groove under its head, in which the coupling holds it: across, from and to." }
+
+[bonnet]
+flange = { value = [1240, 1407], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, and its top." }
+boss = { value = [420, 1600], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the collar round the packing, across and its top." }
+hole = { value = 144, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: for the stem." }
+box = { value = [190, 1450], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: room for the packing, across, and its floor." }
+gland = { value = [340, 1622, 1650], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flange that presses the packing: across, from and to." }
+rings = { value = [1452, 1592, 5], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the packing from and to; the last is the gap between two rings." }
+ring_count = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bolt = { value = [24, 270, 36, 22], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the studs of the gland: thick, the circle they stand on, their nuts across the flats and high." }
+bolt_count = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

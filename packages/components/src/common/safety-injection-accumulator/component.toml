@@ -1,0 +1,310 @@
+# The safety injection accumulator of a four-loop PWR with the line to its loop. Fictional: no real tank has all these values. For understanding and planning,
+# not for carrying out work. It plays the parts "safetyAccumulatorA" to "D" of the plant simulation; where the plant states a number that published plants have
+# too, this states the same.
+#
+# Does the value set fit together? (own arithmetic)
+#   room     two half balls 2.928 m wide hold 13.14 m3, 3.722 m of barrel 25.06: 38.2 m3, the published 1,350 cubic feet. With its walls the tank is 6.7 m long
+#            and 3.05 wide; published are 10 feet and about 23.
+#   wall     4.83 MPa on a radius of 1.464 m, over an allowed 120.7 MPa less 0.6 of the pressure: 60 mm; a ball needs half as much.
+#   gas      4.4 MPa in 12.7 m3 at 313 K: 601 kg of nitrogen. When all the water is out, slowly, it stands at a third of the pressure: 1.46 MPa.
+#   line     entry 0.5, six bends 1.2, a gate 0.15, two swing checks 2.0, 40 m of pipe 2.4, exit 1: about 7 times the speed head. From 4.4 MPa into an empty
+#            reactor that is 0.0387 m2 x root(2 x 992 x 4.4e6 / 7) = 1,370 kg/s at first.
+# Pressures are absolute unless they say gauge.
+label = "Safety injection accumulator"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "A steel tank, two thirds full of water with boron, which stops the chain reaction. Nitrogen gas presses on the water. The tank is as tall as a house of two storeys. If a big pipe of the reactor breaks, the reactor's pressure falls below that of the gas, and the water runs in: no pump, no signal, nobody. This tank is for a pressurized water reactor with four loops and 3,400 MW of heat. It has four, one for each of its four cooling loops.", label = "What it does" }
+how-it-holds = { value = "Two check valves stand in the pipe, one behind the other. A check valve is a flap that lets water through one way only. In service the reactor's pressure is more than three times that of the gas and presses the flap near it shut; the other stands behind that one, in case it leaks. So nobody can start this tank either: above its pressure nothing comes, however much it is wanted.", label = "What holds it back" }
+two-ways-to-fail = { value = "The isolation valve in the pipe is shut in an outage and has to be opened again. If it is forgotten, level and pressure of the tank still look right, and only the lamp of the valve tells. And when the tank is empty the gas follows the water. In 1989 a plant let 1,800 cubic feet of nitrogen into its shut-down reactor in this way. The level rose, the crew took it for water and drained some, and then the cooling pumps ran in gas: no cooling for about 50 minutes [2].", label = "How people go wrong with it", class = "document", evidence = "[2] The event of 1989; that a shut isolation valve is seen only at its lamp follows from where the instruments are." }
+sources = { value = [
+  "[1] Training manual of the US regulator, section 5.2, emergency core cooling, tables 5.2-1 and 5.2-2, https://www.nrc.gov/docs/ml1122/ML11223A220.pdf, read",
+  "[2] Notice of the US regulator on nitrogen from an accumulator in the cooling of a shut-down reactor, 1989, https://www.nrc.gov/docs/ML0311/ML031180745.pdf, read",
+  "[3] How accumulators behaved in small test plants, a public laboratory, 1978, https://www.osti.gov/servlets/purl/6609475, read",
+  "[4] Assessment of a computer code against tests, section 4.20, figures 4.20-3 to 4.20-5, https://inldigitallibrary.inl.gov/sites/sti/sti/6721635.pdf, read",
+  "[5] Patent on testing the check valves of an accumulator, https://patents.google.com/patent/US4694693A/en, read",
+  "[6] Evaluation of cracks in the cladding of accumulator tanks, https://www.nrc.gov/docs/ML0732/ML073230283.pdf, extract",
+  "[7] Basis of the technical specifications of a PWR, https://www.nrc.gov/docs/ML0511/ML051190312.pdf, extract",
+], label = "Sources" }
+# the tank
+volume = { value = "38.2 m3", range = 0.3, label = "Room inside", class = "document", evidence = "[1] Table 5.2-1: 10,100 US gallons, 1,350 cubic feet. The plant simulation has 60." }
+inside-diameter = { value = "2.928 m", range = 0.05, label = "Width inside", class = "computed", evidence = "The published width of 10 feet [6] less two walls." }
+straight-length = { value = "3.722 m", range = 0.1, label = "Length of the straight part", class = "computed", evidence = "What the room leaves between two half balls. The whole tank is then 6.7 m long, without its necks; published: about 23 feet, 7.0 m [6]." }
+wall-thickness = { value = "60 mm", unit = "mm", range = 8, label = "Wall of the straight part", class = "computed", evidence = "What the design pressure asks of this width, for a steel that may carry 120.7 MPa." }
+mass = { value = "31 t", range = 4, unit = "t", label = "Mass of the tank, empty, with its skirt", class = "computed", evidence = "From the sizes drawn." }
+design-pressure = { value = "4.83 MPa(g)", unit = "MPa(g)", range = 0.03, label = "Design pressure, gauge", class = "document", evidence = "[1] 700 psi." }
+# what is in it
+water-volume = { value = "25.5 m3", allowed = [24.6, 26.4], label = "Water", class = "document", evidence = "[1] 870 to 930 cubic feet. The plant simulation has 35 t, about 37 m³ at its density." }
+water-level = { value = "4.28 m", range = 0.1, label = "Height of the water above the lowest point", class = "computed", evidence = "25.5 m³ in the stated sizes." }
+water-density = { value = "992 kg/m3", range = 6, label = "Density of the water", class = "document", evidence = "[1] For its temperature, from steam tables; the boron adds under 1 %. The plant simulation has 950." }
+boron = { value = "0.19 %", unit = "%", allowed = [0.19, 0.26], label = "Boron in the water, by weight, at least", class = "document", evidence = "[1] 1,900 parts in a million. The plant simulation has 1,600." }
+gas-pressure = { value = "4.4 MPa", allowed = [4.24, 4.59], label = "Pressure of the nitrogen, absolute", class = "decided", evidence = "As the plant simulation's accumulators; published: 600 to 650 psi gauge, 4.24 to 4.58 MPa [1]." }
+gas-mass = { value = "601 kg", unit = "kg", range = 30, label = "Nitrogen", class = "computed", evidence = "From its room, pressure and temperature." }
+temperature = { value = "313 K", allowed = [311, 339], label = "Temperature of water and gas", class = "document", evidence = "[1] 100 to 150 °F; the plant simulation has 35 °C, 308 K." }
+# the line to the loop
+line-bore = { value = "222 mm", unit = "mm", range = 8, label = "Opening of the pipe", evidence = "A 10 inch pipe with a wall of 25.4 mm, from the pipe standard, from memory. Which pipe this plant has was read in no source." }
+line-resistance = { value = 7, allowed = [5, 10], label = "Resistance of the whole line, in speed heads", evidence = "Own sum, at the top of this file: the way from the tank to the loop is about 40 m long in a plant, and drawn far shorter here." }
+peak-flow = { value = "1370 kg/s", unit = "kg/s", range = 200, label = "Most water it can push, into an empty reactor", class = "computed", evidence = "From pressure, opening and resistance. The plant simulation lets out 147 at most." }
+isolation-time = { value = "25 s", allowed = [10, 60], label = "Time the isolation valve takes to open or shut", evidence = "Own judgement for a motor valve of this size; read in no source. In a published test the valve was open for about 15 s [5]." }
+isolation-stroke = { value = "235 mm", unit = "mm", range = 5, label = "Travel of its wedge", class = "decided", evidence = "The opening and 13 mm more." }
+isolation-open-above = { value = "7 MPa", range = 0.2, label = "Reactor pressure above which it has to stand open, without power on its motor", class = "document", evidence = "[7] 1,000 psi gauge; that it is open is seen every 12 hours, that its power is off every 31 days." }
+check-angle = { value = "60 deg", unit = "deg", range = 10, label = "How far a check valve swings open", evidence = "Own choice for this model." }
+check-difference = { value = "11.1 MPa", unit = "MPa", range = 0.5, label = "Pressure that keeps the check valve at the loop shut", class = "computed", evidence = "Pressure of the reactor in service, 15.5 MPa, less that of the gas. Published: about 1,650 psi, 11.4 MPa [1]." }
+leak-test-pressure = { value = "0.7 MPa", unit = "MPa", allowed = [0.69, 1.5], label = "Difference with which the check valves are tested for leaks", class = "document", evidence = "[1] At least 100 psi, while the plant warms up." }
+cover-torque = { value = "1100 N.m", unit = "N.m", range = 200, label = "Torque of the nuts on a check valve's cover", class = "assumed", evidence = "Own sum for studs of 36 mm stretched to about 180 kN each, greased. A plant takes it from the maker's sheet." }
+oxygen-least = { value = "19.5 %", unit = "%", label = "Oxygen in the air below which nobody goes near", class = "assumed", evidence = "The usual limit in the United States, from memory. Clean air has 20.9." }
+# the published tests and the event with which the run is compared
+measured-times = { unit = "s", value = [0, 150, 300, 450, 600, 750, 900], label = "Measured on a small test tank: time", class = "document", evidence = "[4] Figure 4.20-5, read off its curves." }
+measured-levels = { unit = "m", value = [1.206, 0.942, 0.673, 0.485, 0.367, 0.231, 0.051], label = "The same: level of the water", class = "document", evidence = "[4] Figure 4.20-5, stated as good to 0.02 m." }
+measured-pressures = { unit = "MPa", value = [4.359, 3.397, 2.838, 2.595, 2.45, 2.28, 2.105], label = "The same: pressure of the gas", class = "document", evidence = "[4] Figure 4.20-4, stated as good to 0.055 MPa." }
+measured-gas = { unit = "m3", value = [1.39, 2.84], label = "The same: room of the gas at the start and at the end", class = "document", evidence = "[4] Figure 4.20-3." }
+event-gas = { value = "300 kg", unit = "kg", range = 40, label = "Nitrogen that came into the reactor in the event of 1989", class = "document", evidence = "[2] 1,800 cubic feet at 62 psi gauge, weighed for 270 to 300 K: 340 to 300 kg." }
+event-time = { value = "70 s", range = 10, label = "The same: how long the isolation valve stood open", class = "document", evidence = "[2] As the notice tells it." }
+event-pressure = { value = "0.53 MPa", unit = "MPa", label = "The same: pressure of that gas in the reactor, absolute", class = "document", evidence = "[2] 62 psi gauge." }
+# lists the work is held to
+before-running = { value = ["Tools and parts counted, none missing", "Water, boron and nitrogen back at their numbers", "Check valve lets nothing back, tested with pressure from the loop", "Isolation valve open, seen at its stem by two people", "Its breaker open and locked again"], label = "Before the plant may go back to power, in this order" }
+# asked for, and not public
+nitrogen-loss = { unit = "kg", label = "Nitrogen that a tank loses in a year" }
+check-valve-stuck = { unit = "1/y", label = "How often such a check valve sticks" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant"); World's test holds these numbers to the plant
+[carried.leitbild]
+plant = ["safetyAccumulator*"]
+name = "The four accumulators, one for each loop"
+note = "The plant's tanks empty four to ten times more slowly than published ones, and their nitrogen never follows the water."
+[carried.leitbild.values]
+gas-pressure = { plant = 4.4, key = "initialGasPressureMPa" }
+volume = { plant = 60, key = "totalVolumeM3", why = "Published tanks of such a plant hold 38 m³. The plant's tank is half as large again." }
+temperature = { plant = 308.15, key = "initialTemperatureC", less = -273.15 }
+water-density = { plant = 950, key = "liquidDensityKgPerM3", why = "Water of 35 to 40 °C weighs 992 to 994. The plant has the density of water of about 115 °C." }
+
+[ports.injection]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "peak-flow" }
+[ports.nitrogen]
+kind = "gas"
+dir = "in"
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+
+[types.tank]
+is = "machine-part"
+label = "Tank"
+[types.tank.properties]
+function = { value = "Holds the pressure. A straight barrel between two half balls. It stands inside the containment, the large tight building round the reactor, but outside the wall that shields the loops." }
+material = { value = "Carbon steel, 4 mm of stainless steel rolled on inside", class = "document", evidence = "[6] SA-516 grade 70, clad with stainless steel." }
+mass = { value = "25300 kg", range = 3000, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.skirt]
+is = "machine-part"
+label = "Skirt"
+[types.skirt.properties]
+function = { value = "Carries the tank. The pipe leaves through an opening in it." }
+material = "Steel"
+mass = { value = "5600 kg", range = 1200, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.nitrogen-line]
+is = "machine-part"
+label = "Nitrogen line"
+[types.nitrogen-line.properties]
+function = { value = "Fills the tank with nitrogen, or lets some out. In service its valve is shut: the gas is locked in, and works alone." }
+material = "Stainless steel"
+removable = false
+
+[types.relief-valve]
+is = "machine-part"
+label = "Relief valve"
+[types.relief-valve.properties]
+function = { value = "Lets gas out if the pressure rises too high, for instance because hot water leaks in from the loop past both check valves." }
+material = "Steel"
+density = { value = "5500 kg/m3", range = 1500, evidence = "What such a valve weighs over the room it takes; drawn as a closed body." }
+removable = false
+
+[types.level-lines]
+is = "machine-part"
+label = "Level and pressure measurement"
+[types.level-lines.properties]
+function = { value = "Compares the weight of the water in the tank with that of a full pipe beside it, and measures the pressure of the gas. A tank has two sets; one is drawn. They tell what is in the tank, and nothing about the way out of it." }
+material = "Stainless steel"
+removable = false
+
+[types.outlet-pipe]
+is = "machine-part"
+label = "Pipe from the tank"
+[types.outlet-pipe.properties]
+function = { value = "Leads the water from the lowest point of the tank to the loop. In a plant it is about ten times as long, with several bends." }
+material = "Stainless steel"
+removable = false
+
+[types.isolation-body]
+is = "machine-part"
+label = "Isolation valve, body"
+[types.isolation-body.properties]
+function = { value = "The one valve in this line that people move. It stands open all year, and is shut when the plant is taken down on purpose: otherwise the tank would empty itself into it." }
+material = "Cast stainless steel"
+mass = { value = "1130 kg", range = 200, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.isolation-wedge]
+is = "machine-part"
+label = "Isolation valve, wedge and stem"
+[types.isolation-wedge.properties]
+function = { value = "Raised, it leaves the whole pipe free. Whether it is up is seen here at the stem, and in the control room at a lamp." }
+material = "Stainless steel, hard faces"
+mass = { value = "85 kg", range = 20, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.isolation-bonnet]
+is = "machine-part"
+label = "Isolation valve, bonnet and yoke"
+[types.isolation-bonnet.properties]
+function = { value = "Closes the body and carries the actuator. How such a valve looks inside is shown at the motor-operated gate valve of this library." }
+material = "Cast steel"
+mass = { value = "600 kg", range = 100, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.isolation-actuator]
+is = "machine-part"
+label = "Isolation valve, actuator"
+[types.isolation-actuator.properties]
+function = { value = "The motor with its gear. In service its breaker is open, so that no wrong signal and no wrong hand can shut the valve. Then it cannot be shut in a hurry either: somebody has to give the motor its power first. Only its outline is drawn; the inside is shown at the valve actuator of this library." }
+material = "Cast iron housing, electric motor"
+mass = { value = "400 kg", range = 100, class = "computed", evidence = "From the outline drawn, at the density below." }
+density = { value = "2500 kg/m3", range = 1000, evidence = "What such an actuator weighs over the room it takes." }
+removable = false
+
+[types.test-connections]
+is = "machine-part"
+label = "Test connections"
+[types.test-connections.properties]
+function = { value = "A small pipe behind each check valve, seen from the loop, with a cap on it. If a check valve lets water back, it comes out here and is measured. In an outage the pipe is drained here." }
+material = "Stainless steel"
+count = { value = "2 count", evidence = "One for each check valve." }
+removable = false
+
+[types.check-body]
+is = "machine-part"
+label = "Check valve, body"
+[types.check-body.properties]
+function = { value = "The first of the two, drawn so that it comes apart. Its seat lies on the side of the tank, so that pressure from the loop pushes the flap on it." }
+material = "Cast stainless steel, hard seat"
+mass = { value = "590 kg", range = 150, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.check-disc]
+is = "machine-part"
+label = "Check valve, flap with its arm"
+[types.check-disc.properties]
+function = { value = "Hangs on a pin that lies in two slots of the body, and swings open with the water. It may turn on its arm, so that it does not always land on the same spot of its seat. After a year at rest under pressure it can stick a little." }
+material = "Stainless steel, hard face"
+mass = { value = "26 kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["check-cover"]
+before-refitting = { value = ["Flap and seat washed, one closed ring of blue", "Seat and flap clean, seen with a lamp by a second person"] }
+
+[types.check-gasket]
+is = "machine-part"
+label = "Check valve, gasket"
+[types.check-gasket.properties]
+function = { value = "Seals the cover. It is new each time." }
+material = "Stainless steel wound with graphite"
+mass = { value = "1 kg", range = 0.6, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["check-cover"]
+
+[types.check-cover]
+is = "machine-part"
+label = "Check valve, cover"
+[types.check-cover.properties]
+function = { value = "Closes the opening through which the flap is reached. The short tube under it keeps the pin of the flap in its slots." }
+material = "Forged stainless steel"
+mass = { value = "300 kg", range = 50, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["check-studs"]
+holds-pressure = true
+leaves-open = true
+before-lifting = { value = ["Isolation valve shut", "Its breaker open, locked and tagged", "No pressure in the tank, proved at its gauge and at the open vent", "Valves that could refill the loop or the tank shut, locked and tagged", "Pipe empty, shown at both test connections", "Air measured, enough oxygen", "Hoist straight over the cover, nobody under the load"] }
+
+[types.check-studs]
+is = "machine-part"
+label = "Check valve, studs with their nuts"
+[types.check-studs.properties]
+function = { value = "Press the cover on its gasket. Drawn as they come out; in a real valve the nuts come off and the studs may stay." }
+material = "Alloy steel"
+count = { value = "12 count", evidence = "Own choice for this model." }
+mass = { value = "2.5 kg", range = 1, class = "computed", evidence = "One with its nut, from the sizes drawn." }
+removable = true
+before-lifting = { value = ["Isolation valve shut", "Valves that could refill the loop or the tank shut, locked and tagged", "Pipe empty, shown at both test connections", "Air measured, enough oxygen"] }
+
+[types.loop-check-valve]
+is = "machine-part"
+label = "Second check valve, at the loop"
+[types.loop-check-valve.properties]
+function = { value = "The same valve once more, close to the loop. In service it is this one that holds the reactor's pressure back; the first one waits behind it, in case it leaks." }
+material = "Cast stainless steel, hard seat"
+mass = { value = "920 kg", range = 200, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.loop-check-disc]
+is = "machine-part"
+label = "Second check valve, flap"
+[types.loop-check-disc.properties]
+function = { value = "Swings with the first one." }
+material = "Stainless steel, hard face"
+mass = { value = "26 kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.cold-leg]
+is = "machine-part"
+label = "Piece of the loop"
+[types.cold-leg.properties]
+function = { value = "The cold leg: the pipe that brings the water back from the steam generator to the reactor. From here the water of the tank runs down to the fuel. If the break is in this very pipe, the water of this tank runs out of it and is lost; the other three have to do." }
+material = "Stainless steel"
+removable = false
+
+[types.contents]
+is = "machine-part"
+label = "Water"
+[types.contents.properties]
+function = { value = "Blue: the cool water of the tank, in slices. In the run a slice goes when the level has passed it, and the arrow beside the tank shows the level exactly. What is left uncoloured is nitrogen. White beads show how fast it flows; once the blue is gone they are gas. Red: the reactor's water, 560 K." }
+removable = false
+
+[types.floor]
+is = "machine-part"
+label = "Floor"
+[types.floor.properties]
+function = { value = "Part of the building." }
+material = "Concrete"
+density = { value = "2400 kg/m3", range = 100 }
+removable = false
+
+[parts]
+tank = { is = "./tank" }
+skirt = { is = "./skirt" }
+nitrogen-line = { is = "./nitrogen-line" }
+relief-valve = { is = "./relief-valve" }
+level-lines = { is = "./level-lines" }
+outlet-pipe = { is = "./outlet-pipe" }
+isolation-body = { is = "./isolation-body" }
+isolation-wedge = { is = "./isolation-wedge" }
+isolation-bonnet = { is = "./isolation-bonnet" }
+isolation-actuator = { is = "./isolation-actuator" }
+test-connections = { is = "./test-connections" }
+check-body = { is = "./check-body" }
+check-disc = { is = "./check-disc" }
+check-gasket = { is = "./check-gasket" }
+check-cover = { is = "./check-cover" }
+check-studs = { is = "./check-studs" }
+loop-check-valve = { is = "./loop-check-valve" }
+loop-check-disc = { is = "./loop-check-disc" }
+cold-leg = { is = "./cold-leg" }
+contents = { is = "./contents" }
+floor = { is = "./floor" }

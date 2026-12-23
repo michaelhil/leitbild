@@ -1,0 +1,75 @@
+# Sizes of the vessel, its head and what stands on it. Heights count from the top of the heated length of the fuel. [n] are the sources of the shared component.
+
+[shell]
+inside = { value = 4.394, unit = "m", fact = "inside-diameter", range = 0.01, class = "document", tier = "critical", evidence = "[1] 173 inches." }
+wall = { value = 216, unit = "mm", fact = "wall-thickness", range = 3, class = "document", tier = "critical", evidence = "[1] 8.5 inches." }
+bottom = { value = 140, unit = "mm", fact = "bottom-thickness", range = 5, class = "document", tier = "critical", evidence = "[1] 5.5 inches." }
+bowl = { value = -4.127, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of the middle of the round bottom, so that the vessel is as high as published [3] and the core has room for its lower plates." }
+tubes = { value = [0.019, -6.75], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a tube for instruments and where it ends below the vessel. There are 58 [1]." }
+tubes_reach = { value = 7.5, unit = "count", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many places of the core from the axis tubes still stand; with every third place this gives the 58 of [1]." }
+
+[nozzles]
+outlet = { value = 732, unit = "mm", fact = "outlet-bore", range = 5, class = "document", tier = "critical", evidence = "[1] 28.8 inches." }
+inlet = { value = 691, unit = "mm", fact = "inlet-bore", range = 5, class = "document", tier = "critical", evidence = "[1] 27.2 inches." }
+height = { value = 1.85, unit = "m", fact = "nozzle-height", range = 0.15, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component, from the published height and core." }
+kinds = { value = [1, 0, 1, 0, 0, 1, 0, 1], unit = "count", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 1 is an outlet, 0 an inlet, one in each eighth of the wall, the first on +X. A real vessel has them in another order; here one of each lies in the cut." }
+outside = { value = [0.54, 0.52], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of an outlet and of an inlet nozzle." }
+weld = { value = 60, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the foot of a nozzle widens." }
+end = { value = 3.2, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance from the axis at which a nozzle ends and the pipe would begin." }
+course = { value = [0.95, 2.85], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the wall in which the nozzles stand." }
+belt = { value = 2.46, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius there; the wall is a little thicker, because the openings weaken it." }
+
+[flange]
+heights = { value = [4.0, 3.45, 3.0], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: upper face, lower edge, and where the wall begins to widen towards it." }
+radii = { value = [2.65, 2.225], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer edge and inner edge of the face, wide enough for the studs and two rings." }
+ledge = { value = [2.12, 3.6, 3.42], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the step on which the barrel hangs, its height, and its lower edge." }
+
+[studs]
+count = { value = 54, unit = "count", range = 0, class = "document", tier = "critical", evidence = "[1]" }
+thick = { value = 178, unit = "mm", range = 1, class = "document", tier = "critical", evidence = "[1] 7 inches." }
+pitch = { value = 2.42, unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of their circle." }
+hole = { value = 95, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of a hole, with play for a stud drawn with ten sides." }
+deep = { value = 0.5, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth of the holes in the vessel." }
+heights = { value = [3.53, 4.663, 4.853, 5.0], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end, lower and upper face of the nut, upper end. The nut lies 3 mm above the head, so that the two bodies do not touch." }
+nut = { value = 140, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the nut with its washer, drawn round." }
+
+[rings]
+radii = { value = [2.245, 2.285], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the two sealing rings." }
+wide = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how wide a ring is." }
+high = { value = 10, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of a ring, and of the gap it is drawn in; in a real head the rings lie in grooves and the faces meet." }
+
+[head]
+inside = { value = 2.12, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of its ball." }
+wall = { value = 165, unit = "mm", fact = "head-thickness", range = 5, class = "document", tier = "critical", evidence = "[1] 6.5 inches." }
+middle = { value = 4.25, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the middle of its ball." }
+flange = { value = 0.65, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its flange." }
+foot = { value = [2.275, 0.1], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius at which the slope up to the ball begins, just inside the nuts, and its height." }
+rings = { value = [1.88, 2.0], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: circles of points between the squares with openings and the edge of the ball, so that it looks round." }
+
+[drives]
+nozzle = { value = 52, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of a nozzle on the head." }
+nozzle_wall = { value = 16, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its wall." }
+bore = { value = 36, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the bore for the shaft, in nozzle and drive." }
+from = { value = 6.9, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height at which all nozzles end and the drives begin." }
+heights = { value = [7.1, 8.1, 8.65], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the wide part, and the top. Real drives reach some 3 m higher; they are drawn short, so that the vessel fills the picture." }
+radii = { value = [70, 125, 60], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer radius of the foot, of the wide part, and of the tube above it." }
+roof = { value = 90, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what closes a drive at its top." }
+
+[cables]
+ring = { value = [1.0, 1.75, 8.72, 8.84], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner and outer radius of the ring in which the cables gather, its lower and upper face." }
+tray = { value = [1.7, 4.9, 0.35], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from where to where the tray leads away, along -X, and half its width." }
+vent = { value = [0.016, 0.004], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and wall of the vent pipe; published 1 inch [1]." }
+vent_place = { value = [1, 1], unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the place of the grid over which it leaves the head, between two drives." }
+
+[pit]
+wall = { value = [3.55, 4.6, -7.3, 3.5], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner and outer radius of the concrete, the floor below the vessel, and the floor above, at the height of the flange." }
+slab = { value = 0.3, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the lower floor as drawn." }
+ends = { value = 6, unit = "deg", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut it ends. Nearer to it the end faces would show in the cut as fine lines." }
+drain = { value = 0.3, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the opening in the lower floor." }
+
+[ways]
+head_cables = { value = [[0, 0, 2], [0, 11, 0]], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up, then away to the back." }
+head_studs = { value = [[0, 0, 6.2], [9, 0, 0], [0, 0, -6]], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up past the drives, to the right, and down." }
+closure_head = { value = [[0, 0, 3], [-8, 0, 0], [0, 0, -3]], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up past the ends of the shafts, to the left, and down." }
+upper_internals = { value = [[0, 0, 4.8], [0, 8, 0]], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up out of the vessel, then to the back." }
+fuel_assembly = { value = [[0, 0, 8.3], [3.9, 0, 0]], unit = "m", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: straight up until its lower end is clear of the flange, then to the right. In truth it stays deep under water, and the flange of the vessel lies lower than the floor round it." }

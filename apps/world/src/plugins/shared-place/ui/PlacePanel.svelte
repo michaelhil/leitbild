@@ -72,12 +72,12 @@
         <dl>
           {#each data.state?.readings ?? [] as reading (reading.id)}<div><dt>{reading.label}</dt><dd>{readingText(reading)}</dd></div>{/each}
         </dl>
-        {#if page !== null && data.state?.by === undefined}<a href={opened({ seat: data.machine })} target="_blank" rel="noreferrer">Drive it</a>{/if}
+        {#if page !== null && data.state?.by === undefined}<a href={opened({ as: data.machine })} target="_blank" rel="noreferrer">Drive it</a>{/if}
       </li>
     {/each}
   </ul>
   <div class="view">
-    {#if page !== null}<iframe src={opened({ watch: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
+    {#if page !== null}<iframe src={opened({ as: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
     {:else if trouble === null}<p role="status">Opening the view from the air …</p>{/if}
   </div>
   <p class="aside">The place keeps its own time: pausing this scene does not stop the machines.</p>

@@ -44,6 +44,7 @@ the single-station server.
 | `/api/scenes`, `/api/scenes/<S>`, `/api/scenes/<S>/sessions[/<R>]`, `/api/scenes/<S>/versions[/<n>]` | Make, read and send scenes, start and read sessions, list and read versions (the contract with Leitbild) |
 | `/api/scenes/<scene>/command\|live\|mcp\|discover\|meta\|content\|seen` | One scene: commands, live events, MCP; what its screens show and the viewers' reports of it ([live screen content](live-screen-content.md)) |
 | `/api/catalog`, `/api/library/<digest>/` | Installed editions and their verified, immutable dependency files; the people's files under the digest of the person packages (`peopleUrl` in the catalogue), so that a rig built again does not make browsers fetch them again. Since release B they lie in the release's `server/library/`, which Caddy never hands out: until then every file also answered under `/library/<digest>/`, without the server's limits |
+| `/api/places/<place>/<session>` | A socket to a place that several people work in, today the Halden quarry ([below](#the-halden-quarry-in-the-norway-page)); Synergon's own pages only. A plain `GET` says in short where the machines are, who drives and what they carry: Leitbild's map asks it |
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
@@ -429,6 +430,44 @@ check because its inputs look unchanged ([checks](../40-method/checks.md#the-gat
 What a receipt does not cover is said where it is checked: the deploy compares Bun and Chrome, but not the rest of the
 machine (`node_modules` against the lockfile, `private/`); a release worktree sees only its own receipts
 (`work/check-receipts/` is per worktree), so the check runs in the worktree that deploys. To publish a wiki fix without regenerating the images, add `--no-images`.
+
+<a id="the-map-to-pick-a-spot-on"></a>
+
+### The map to pick a spot on
+
+Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild's own map**, with every road, instead of a relief drawn by the page.
+
+- **One map for both sites.** The map itself is the house's package `packages/map`; Leitbild draws its scenes on it, this page lets a visitor click on it
+  (`worlds/norway/atlas-map.ts` adds the land's relief, the towns seen from afar and the mark).
+- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
+  So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
+- **When Leitbild does not answer** the page says so, and finding a place by its name still works.
+- **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.js`) lie beside the page and are fetched
+  when the map comes in sight; [the framed page](framed-page.md) never loads them. The map goes when the world opens.
+- **A click on a road begins the drive on that road,** at most 150 m along it (`worlds/norway/start.ts`); on a service road (a car park, a lane to a yard)
+  the car takes the nearest street, where there is one (`drive.ts`). Before, a straighter road up to 500 m away could win.
+- Leitbild's roads are of May 2026, the world's of October: a very new road may stand in the world and not on the map.
+
+<a id="the-halden-quarry-in-the-norway-page"></a>
+
+### The Halden quarry in the Norway page
+
+A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name.
+
+- **Its ground is the country's ground,** for walking, driving and flying too. The heights lie beside the page (`halden-quarry-heights.<hash>.json`) and are fetched with the first
+  square that touches the quarry.
+- **Near it the page also offers Loader, Truck and Invite.** Every visitor has a quarry of their own; an invitation (`?place=halden-quarry&with=<word>`) brings others into it.
+  `as=loader`, `as=truck` or `as=above` says how one arrives, `name` what the others read.
+- **The program that moves the machines runs in Synergon's own server** (`packages/place/host.ts`, under `/api/places/`), so nothing is set up on the host for it. A page release does not
+  bring it: when what page and server say to each other changes (`packages/place/messages.ts`), the whole site has to go.
+- **Asked without a socket, the same address says in short how things stand** (`Outline` in `packages/place/messages.ts`), for Leitbild's map. Asking opens no quarry and keeps none open: where nobody has been, there
+  are no machines to tell of.
+- **At most three quarries at once and eight pages in one** (`packages/place/sessions.ts`), since they share the server's core with the scenes. One in which nobody sat goes with its last
+  visitor; any other after an hour empty, or when its room is needed; a release empties all.
+- **What five full ones cost, before three was chosen for a server slower than the PC** (40 people, 30 s, on the PC while it was 60 % busy with other work, 23 December 2026): 22 % of one core; a step 0.4 ms in the middle, 2.0 ms at most once all had come,
+  5.4 ms at most while they came; 149 MB. Quarries nobody is in take no steps. The server itself was not measured.
+- **One whose program fails or runs too long is closed** and says so to those in it; it opens again as at first after half a minute, and the site goes on.
+- **Where the program does not answer** the quarry is scenery, and whoever asks for a machine is told so.
 
 <a id="the-norway-page-by-itself"></a>
 

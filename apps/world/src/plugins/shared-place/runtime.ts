@@ -63,7 +63,8 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
     if (place === undefined || places.length > 1) throw new Error('A scene shows the machines of exactly one shared place')
     const address = addresses && placeAddress(addresses, place, sceneId)
     const page = addresses && new URL(addresses.page)
-    page?.searchParams.set('session', sceneId)
+    page?.searchParams.set('place', place)
+    page?.searchParams.set('with', sceneId)
     const handlers = new Set<PluginRuntimeEventHandler>()
     let health: PluginRuntimeHealth = { runtimeId: sharedPlaceRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
     let closed = false
@@ -75,7 +76,8 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
         const { machines } = await ask(address)
         if (closed) return
         const changed: OperationalObject[] = []
-        for (const object of objects.values()) {
+        // Until somebody opens the place it has no machines: they stand where the scene puts them.
+        if (Object.keys(machines).length > 0) for (const object of objects.values()) {
           const { machine } = machineDataSchema.parse(object.pluginData), state = machines[machine]
           if (state === undefined) throw new Error(`The place has no machine ${machine}`)
           const next = withState(object, state)

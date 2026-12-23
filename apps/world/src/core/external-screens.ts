@@ -12,6 +12,8 @@ import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 export const COMPONENT_SITE = 'https://synergon.mightwork.ai'
 /** A shared component's own page there. */
 export const componentPageHref = (component: string): string => `${COMPONENT_SITE}/components/#${encodeURIComponent(component)}`
+/** That page as a page for another page's frame: the 3D model alone (its words: Synergon's wiki/50-implementation/framed-page.md; ours: ui/site-frame.ts). */
+export const componentFrameHref = (component: string): string => `${COMPONENT_SITE}/components/?framed#${encodeURIComponent(component)}`
 /** The Norwegian landscape there as a page for another page's frame: it shows the seat of the unit it is told of
  *  (its words: Synergon's wiki/50-implementation/framed-page.md; ours: plugins/fieldwork/ui/ride-along.ts). */
 export const LANDSCAPE_FRAME = `${COMPONENT_SITE}/worlds/norway/?framed`

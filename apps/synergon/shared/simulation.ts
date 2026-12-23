@@ -93,6 +93,9 @@ export interface Simulation {
    *  upright one where it hangs on none: in groups, each with the reading it turns with.
    *  A part that is there several times, each on a joint of its own (four propellers), turns at every place. */
   turns?: readonly { by: string; parts: readonly string[] }[];
+  /** What is drawn as warm as a reading says, from blue at `from` to red at `to` (in `unit`; one scale for all): water in a vessel. `what`: the word for
+   *  it under the picture. A part, or only what is of one material there ("shell:water"). A reading made for this alone is `unseen`. */
+  warmth?: { what: string; unit: string; from: number; to: number; of: readonly { by: string; parts: readonly string[] }[] };
   /** The reading of each voice, for one that a person steers. The page makes the sounds; whatever they tell has to be seen too. */
   sounds?: Readonly<Partial<Record<Voice, string>>>;
   /** What the machine's own screen shows, the node `on` of its model: one or two readings, and while the reading `back` is below nought what its rear camera sees. */

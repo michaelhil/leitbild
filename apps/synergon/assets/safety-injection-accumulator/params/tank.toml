@@ -1,0 +1,47 @@
+# The tank, what carries it, what stands on it, and the water in it. "Own" means engineering judgement with no source behind it. Lists name their numbers in
+# the evidence, in order. Heights are above the lower end of the tank's straight part, radii and widths from its axis. [1] to [7] are the sources of the shared component.
+
+[fits]
+gap = { value = 1, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts that fit closely." }
+edge = { value = 6, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a broken edge." }
+
+[ground]
+below = { value = 2.75, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floor, low enough for the pipe to leave under the tank." }
+slab = { value = [-1.85, 6.3, 1.85, 0.12], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the drawn piece of floor: from and to along the pipe, half its width, thick." }
+
+[shell]
+inside = { value = 2.928, unit = "m", fact = "inside-diameter", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component from the published 10 feet [6]." }
+straight = { value = 3.722, unit = "m", fact = "straight-length", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component from the published room [1]." }
+wall = { value = 60, unit = "mm", fact = "wall-thickness", range = 8, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component." }
+heads = { value = 34, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a ball needs about half the wall of a barrel." }
+land = { value = 0.12, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the thick wall reaches past the straight part, at both ends." }
+outlet = { value = [0.15, -1.62], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the neck of the outlet at the lowest point: outer radius, and its end." }
+top = { value = [0.075, 0.03, 5.38], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the neck on top: outer and inner radius, and its end." }
+manway = { value = [0.36, 0.42, 0.22, 0.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a manway at the back, drawn shut: radius of its neck and of its cover, how far it stands out, thickness of the cover." }
+manway_place = { value = [65, 28], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it sits: round the axis, and up on the ball." }
+
+[skirt]
+shell = { value = [1.524, 1.499], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius." }
+door = { value = [-2.48, -1.92], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper edge of its two openings; the pipe leaves through the one on the right." }
+door_half = { value = 14, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of an opening." }
+foot = { value = [1.7, 1.42, 0.045], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the ring it stands on, and its thickness." }
+anchors = { value = 16, unit = "count", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts in the floor." }
+anchor = { value = [1615, 65, 45], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the radius they stand on, nuts across the flats and high." }
+
+[gas_line]
+pipe = { value = [0.03, 0.024, 0.12], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the small pipes on top, and the radius of their bends." }
+nitrogen = { value = [-1.72, 5.6, 4.6], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nitrogen line: how far it runs to the left, how high, and down to where it is drawn." }
+valve = { value = [0.075, 0.2, 0.09, 0.022, 0.2], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its hand valve: radius and length of the body, radius of the wheel, half thickness of the wheel, height of the wheel." }
+relief = { value = [0.42, 0.095, 0.055, 0.2, 0.62], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the relief valve: how far from the axis, radius of its body and of its spring housing, height of its body and of the whole." }
+
+[gauge]
+turn = { value = 135, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it stands round the tank: at the back." }
+taps = { value = [0.25, 3.5], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: heights at which the two thin pipes leave the tank." }
+pipe = { value = [0.016, 0.01, 0.17, 0.29], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer and inner radius of the thin pipes, and how far from the wall each runs down." }
+box = { value = [0.34, 0.16, 0.4, -1.35], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the box with the instruments: wide, deep, high, and its top." }
+
+[water]
+level = { value = 4.28, unit = "m", fact = "water-level", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component, above the lowest point." }
+slices = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: so many slices of water. In the run a slice is turned into the half that the cut takes away when the level has passed its middle." }
+inset = { value = [10, 6], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the water is drawn from the wall, and behind the cut." }
+arrow = { value = [0.34, 0.24, 0.05, 1.525], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the arrow that shows the level: long, high, thick, and how far from the axis its tip is." }

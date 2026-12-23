@@ -32,6 +32,8 @@ export class Pieces {
     this.shared = { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, g()])), wires: m.wire }; this.first = Object.fromEntries(Object.entries({ ...f, land: m.solid }).map(([k, g]) => [k, pair(g).map((q) => m.nearest(q))]));
     this.slots = Array.from({ length: 8 }, () => { const come = { value: 0 }, go = { value: -1e-4 }; return { come, go, half: false, live: [], mats: { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, pair(g)])), wires: [m.wire, m.wire] }, depth: [m.fading(dark(), come), m.fading(dark(), go)] }; });
   }
+  /** The cars' bodies, and a look of their own for whoever draws copies of them besides the pieces (./traffic.ts). */
+  cars() { return { bodies: this.m.bodies, look: this.m.car() }; }
   /** Which builders are at a piece. */
   get working(): readonly boolean[] { return this.busy; }
   /** Every kind of material once, and `also` those of the world's own (water), each on a mesh drawn as nothing: the world makes their programs from these

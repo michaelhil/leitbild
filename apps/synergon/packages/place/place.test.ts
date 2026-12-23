@@ -1,10 +1,10 @@
 // A shared place without a page or a socket: one who drives and one who looks on see the same ground, and a seat belongs to one.
 import { expect, setDefaultTimeout, test } from "bun:test"; import { readFileSync } from "node:fs"; import { join } from "node:path";
 import type { Scene } from "@shared/components"; import { ours } from "../../simulations/wheel-loading/table.ts"; import { ours as hauls } from "../../simulations/truck-hauling/table.ts";
-import { unpack, type ToPage, type Whole } from "./messages.ts"; import { openPlace, groundOf } from "./scene.ts"; import { Session } from "./session.ts";
+import { unpack, type ToPage, type Whole } from "./messages.ts"; import { openPlace } from "./scene.ts"; import { Session } from "./session.ts";
 setDefaultTimeout(60_000);
 const PLACES = join(import.meta.dir, "../../worlds/norway/places"), json = (f: string) => JSON.parse(readFileSync(join(PLACES, f), "utf8"));
-const begin = () => { const scene = json("halden-quarry.json") as Scene; return openPlace(scene, json(groundOf(scene)), (is) => is === "tipper-truck" ? hauls : ours); };
+const begin = () => { const scene = json("halden-quarry.json") as Scene; return openPlace(scene, { ...json("halden-quarry-ground.json"), ...json("halden-quarry-heights.json") }, (is) => is === "tipper-truck" ? hauls : ours); };
 /** A page that keeps what it is told, as the real one does. */
 function page() { const said: ToPage[] = [], heights = new Map<string, Int32Array>(); let whole: Whole | undefined, behind = 0, last: ReturnType<typeof unpack>["head"] | undefined;
   return { said, heights, get whole() { return whole!; }, get last() { return last!; }, set behind(v: number) { behind = v; }, waits: () => behind, end: () => {}, say: (m: ToPage) => { said.push(m); }, send: (b: Uint8Array) => { const { head, rows } = unpack(b.slice().buffer as ArrayBuffer); last = head; if (head.whole) { whole = head; head.lies.forEach((l, k) => heights.set(l.id, rows[k * 2]!.slice())); } else head.lies.forEach((l, k) => { const at = heights.get(l.id)!, r = rows[k]!; for (let i = 0; i < r.length; i += 2) at[r[i]!] = r[i + 1]!; }); } }; }

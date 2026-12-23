@@ -1,0 +1,380 @@
+# The auxiliary feedwater pump that a small steam turbine drives, with the governor and its valve, in the steam line from the trip valve on. Fictional: no real machine has all
+# these values. For understanding and planning, not for carrying out work. It plays the steam-driven auxiliary feedwater pump of the plant simulation; where the plant states a
+# number that published plants have too, this states the same.
+# The trip valve in front of it is a component of its own (trip-throttle-valve): here it is an outline.
+#
+# Does the value set fit together? (own arithmetic)
+#   head        2,714 ft of water ([1]) are 827 m, 8.1 MPa. Six impellers of 240 mm at 4,350 rpm: 54.7 m/s at the rim, 138 m each: 0.45 of the most the speed could give. Usual.
+#   power       55.2 kg/s at 8.1 MPa is 450 kW in the water; 671 kW at the shaft ([1]) make 0.67.
+#   turbine     671 kW at 4,350 rpm is 1,473 N.m. The run needs 3.1 kg/s of steam for it at 7 MPa: 0.32 of what the steam holds goes into the shaft. Poor, and usual for one wheel.
+#   wheel       a solid disc of 610 mm, 90 mm thick, weighs 206 kg and has a spin of 9.6 kg.m2. A published model says 10 ([9]).
+#   pump        the same model gives the smaller sister's pump 30 kg.m2. The rotor drawn here would have about 1.5. Nobody has measured it; the run uses 40 for both and says what 12 does.
+#   water       the run's first start has 100 kg in the steam line: about 12 m of full 4 inch pipe.
+# Pressures are absolute unless they say gauge.
+label = "Turbine-driven auxiliary feedwater pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Brings water to the steam generators when the normal feedwater has stopped, so that the heat of the shut down reactor has somewhere to go. It needs no mains power: a small turbine turns it, with steam from the same generators that it feeds. It belongs to a pressurized water reactor with four steam generators and 3,400 MW of heat. With its steam valves it is as long as a small car.", label = "What it does" }
+how-it-turns = { value = "Ten jets of steam hit pockets cut in the rim of one solid wheel. Each jet turns round in a pocket, turns round again in a chamber of the ring that stands still, and hits the wheel once more, up to five times. Then the steam leaves to the open air. On the same line of shafts six impellers lift the water, one after the other.", label = "How it works" }
+cold-line = { value = "A steam line that has been cold for long holds water. At the start the water reaches the wheel before the steam does. The wheel hardly turns, the governor asks for more and opens its valve fully. Then the water is gone, full steam comes, and the governor shuts too late. The wheel runs too fast, and the trip valve, which is there for just that, falls shut. At one plant this stayed unexplained for weeks, because the second try worked: the first one had blown the line dry.", label = "What went wrong at real plants", class = "document", evidence = "[7] The same in [8]; the mechanism in words in the supplement of [6]." }
+real-and-ours = { value = "A fictional machine, for understanding, not for work on a real one. Flow, head, speed, power, wheel, nozzles and trips are published. All outside sizes, the inside of the pump, the governor's lever and all weights are our own: no open source shows them for a machine of this size.", label = "What is real here and what is ours" }
+sources = { value = [
+  "[1] Safety analysis report of a four-loop plant, table 10.5-1, https://www.nrc.gov/docs/ML1634/ML16342C405.pdf, read",
+  "[2] Training manual of the US regulator, section 5.7, auxiliary feedwater, https://www.nrc.gov/docs/ML1122/ML11223A229.pdf, read",
+  "[3] Analysis of a plant that has lost all its power, with what this pump can do, https://www.nrc.gov/docs/ML1209/ML12090A797.pdf, read",
+  "[4] Inspection of such a pump at a four-loop plant, p. 2 and 3, https://www.nrc.gov/docs/ML1501/ML15015A078.pdf, read",
+  "[5] Auxiliary feedwater systems described, a national laboratory, https://nrcoe.inl.gov/publicdocs/SystemStudies/afw-system-description.pdf, read",
+  "[6] Information notice 86-14 of the US regulator on overspeed trips, with its supplement, https://www.nrc.gov/docs/ML0312/ML031220592.pdf, read",
+  "[7] Notice of the US regulator on repeated overspeed trips at a four-loop plant, https://www.nrc.gov/docs/ML0310/ML031070374.pdf, read",
+  "[8] Notice of the US regulator: tests on a warm machine passed, the real start failed, https://www.nrc.gov/docs/ML0311/ML031150561.pdf, read",
+  "[9] Model of a smaller turbine and pump of this kind, a national laboratory, p. 25 and 26, https://www.osti.gov/servlets/purl/1808366, read",
+  "[10] Tests of a full-size turbine of this kind, a national laboratory, https://www.osti.gov/servlets/purl/1778033, read",
+  "[11] Air tests of the same turbine, table 2, https://www.osti.gov/servlets/purl/1783200, read",
+  "[12] Operator test of a four-loop plant: run the pump by hand without battery power, https://www.nrc.gov/docs/ML0807/ML080720606.pdf, read",
+  "[13] How such turbines run outside their design, a national laboratory, https://www.osti.gov/servlets/purl/1367492, read",
+  "[14] Information notice 81-24 of the US regulator, oil of such turbines, https://www.nrc.gov/documents-reports/generic-communications/information-notices/1981/in81024, read",
+  "[15] Safety analysis report of a three-loop plant, section 10.3.5, https://www.nrc.gov/docs/ML1711/ML17117A449.pdf, read",
+  "[16] Maker's brochure of split pumps with several impellers, https://www.sulzer.com/spain/-/media/files/products/pumps/axially-split-pumps/brochures/msd_axially_split_multistage_pump_e00577.ashx?la=ru-ru, read",
+  "[17] Report on a turbine of a three-loop plant, https://www.nrc.gov/docs/ML1433/ML14339A434.pdf, extract",
+  "[18] Report on a coupling that failed, https://www.nrc.gov/docs/ML1300/ML13004A280.pdf, extract",
+], label = "Sources" }
+# how big it is
+length = { value = "3610 mm", unit = "mm", range = 100, label = "Length of all that is shown", class = "decided", evidence = "Own: from the cut end of the steam pipe to the end of the return pipe." }
+shaft-height = { value = "900 mm", unit = "mm", label = "Middle of the shaft above the floor", class = "decided", evidence = "Own; the same as at the trip valve of this library." }
+wheel-diameter = { value = "610 mm", unit = "mm", label = "Turbine wheel", class = "document", evidence = "[10] 24 inches." }
+wheel-gap = { value = "8 mm", unit = "mm", allowed = [3, 10], label = "Gap between the wheel and the ring round it", class = "decided", evidence = "[13] about 1 cm or less." }
+impeller-diameter = { value = "240 mm", unit = "mm", range = 20, label = "Impellers of the pump", class = "computed", evidence = "From the head of each and the speed; see the top of this file." }
+# what it has to do
+rated-flow = { value = "55.2 kg/s", unit = "kg/s", allowed = [55, 57], label = "Water it brings, rated", class = "decided", evidence = "As the plant simulation's pump. Published: 880 US gallons a minute, 55.5 l/s ([2]), and 900, 56.8 l/s ([1])." }
+rated-head = { value = "8.1 MPa", unit = "MPa", allowed = [8.0, 8.3], label = "Pressure it adds at that flow", class = "document", evidence = "[1] 2,714 feet. Others 2,696 and 2,730 feet ([3], [15]), and about 1,200 psi ([2]). The plant simulation's pump has 9.0 MPa." }
+shutoff-head = { value = "11 MPa", unit = "MPa", label = "Pressure it adds when no water flows", class = "document", evidence = "[1] 1,590 psi gauge, 10.96 MPa, with the pressure in front of it. As the plant simulation's pump." }
+rated-speed = { value = "4350 rpm", unit = "rpm", label = "Speed, rated", class = "document", evidence = "[1] Another four-loop plant has about 4,500 ([4])." }
+rated-power = { value = "671 kW", unit = "kW", label = "Power the pump takes at the rated point", class = "document", evidence = "[1] 900 horsepower. The turbine is rated for 1,100, 820 kW ([2])." }
+stages = { value = "6 count", unit = "count", label = "Impellers, one after the other", class = "assumed", evidence = "Nobody states it plainly. Six fit the head at this speed." }
+nozzles = { value = "10 count", unit = "count", label = "Steam nozzles", class = "document", evidence = "[10] Five low and five high." }
+chambers = { value = "4 count", unit = "count", label = "Reversing chambers behind each nozzle", class = "document", evidence = "[10] For a sister machine." }
+start-time = { value = "30 s", allowed = [30, 90], label = "From the order to full speed, at most", class = "decided", evidence = "As the plant simulation's pump. Published limits: rated flow within 60 s ([2]), 90 s in a test every three months ([4])." }
+smallest-flow = { value = "15.8 kg/s", unit = "kg/s", label = "Least flow, so that the water does not heat up in the pump", class = "document", evidence = "[15] 250 US gallons a minute, for a somewhat smaller pump." }
+tank-water = { value = "1060 m3", unit = "m3", label = "Water kept ready for it", class = "document", evidence = "[2] At least 280,000 US gallons." }
+tank-lasts = { value = "5.3 h", label = "How long that water lasts at the rated flow", class = "computed", evidence = "The water kept ready over the rated flow." }
+# steam
+steam-pressure = { value = "7 MPa", allowed = [0.8, 8.9], label = "Steam pressure at the start, absolute", class = "decided", evidence = "About as the plant simulation begins, 6.9. The turbine is built for 0.69 to 8.79 MPa gauge ([2])." }
+full-power-down-to = { value = "4.24 MPa", unit = "MPa", label = "Steam pressure down to which it brings the full flow, absolute", class = "document", evidence = "[3] p. 91: 600 psi gauge, an estimate. It stops near 120 psi gauge, 0.93 MPa." }
+steam-flow = { value = "3.9 kg/s", unit = "kg/s", allowed = [3, 5], label = "Steam it takes at the rated load", class = "document", evidence = "[17] 31,000 pounds an hour, at a three-loop plant. The run needs 3.1." }
+# speed
+idle-speed = { value = "1000 rpm", unit = "rpm", label = "Speed the governor holds first, before it climbs", class = "document", evidence = "[4] About 1,000." }
+electric-trip-speed = { value = "5003 rpm", unit = "rpm", allowed = [4610, 5438], label = "Speed at which the electric trip acts", class = "computed", evidence = "115 % ([5]), as at the trip valve of this library. Other plants have 106 % ([4]) and 125 % ([6])." }
+mechanical-trip-speed = { value = "5438 rpm", unit = "rpm", allowed = [5438, 6525], label = "Speed at which the mechanical trip acts", class = "computed", evidence = "125 % ([5]), as at the trip valve of this library. Others have 150 % ([6])." }
+governor-stroke = { value = "51 mm", unit = "mm", label = "Stem of the governor valve that shows when it is fully open", class = "document", evidence = "[12] 2 inches. We take it for the whole stroke." }
+trip-valve-stroke = { value = "45 mm", unit = "mm", range = 15, label = "How far the trip valve opens", class = "assumed", evidence = "As the trip valve of this library, whose stroke is our own." }
+spin = { value = "40 kg.m2", unit = "kg.m2", allowed = [10, 45], label = "Moment of inertia of wheel and pump", class = "document", evidence = "[9] 10 for the wheel and 30 for the pump: values of a model, not measured. The wheel drawn here has 10 too; the pump rotor drawn here has far less than 30." }
+friction = { value = "10 N.m", unit = "N.m", label = "Friction of the bearings", class = "document", evidence = "[9] A value of a model." }
+# oil
+oil-band = { value = "6 mm", unit = "mm", label = "Good band of the oil level in a sight glass", class = "document", evidence = "[14] About a quarter of an inch, in a glass of about 3 inches." }
+oil-temperature = { value = "344 K", label = "Oil, at most", class = "document", evidence = "[13] 160 °F, 71 °C." }
+oil-settles = { value = "30 min", label = "Time the governor's oil may need after a stop", class = "document", evidence = "[6] A start before that can end in an overspeed trip." }
+# run by hand
+job-time = { value = "17 min", label = "Time for the work at the machine in an operator test", class = "document", evidence = "[12] Time the test allows." }
+above-generator = { value = "0.35 MPa", unit = "MPa", allowed = [0.35, 0.7], label = "How far above the generators' pressure the pump is held by hand", class = "document", evidence = "[12] 50 to 100 psi." }
+example-pressure = { value = "6.93 MPa(g)", unit = "MPa(g)", label = "Highest generator pressure in the example, gauge", class = "document", evidence = "[12] 1,005 psi." }
+example-discharge = { value = "7.45 MPa(g)", unit = "MPa(g)", label = "Discharge pressure at which water flows in the example, gauge", class = "document", evidence = "[12] 1,080 psi." }
+before-linkage = { value = ["Trip valve seen shut, shaft seen standing still", "Breaker of the trip valve's motor open, locked and tagged", "A second person stays at the trip valve and lets nobody touch it"], label = "Before a hand goes to the governor's lever, in this order" }
+before-opening = { value = ["Control room answers on the radio", "Trip valve seen shut, shaft seen standing still", "Normal control supply off, the other one on", "Trip valve latched and its linkage reset, seen at the valve", "Control room still cannot run the pump from its desk", "Steam line blown dry, its drain shut", "Stem of the governor valve shows two inches", "Highest generator pressure known", "Discharge gauge in view from the hand wheel", "Nobody at the shaft, the lever or the exhaust"], label = "Before the trip valve is opened by hand, in this order" }
+before-running = { value = ["Control room no longer needs the pump", "Oil in both sight glasses in the good band", "Governor's lever free, its valve open", "Normal control supply on again", "Trip valve latched and open, on its motor", "Control room sees the trip lamp out"], label = "Before it is left ready to start, in this order" }
+over-before-running = { value = ["Breaker of the trip valve's motor open, locked and tagged", "A second person stays at the trip valve and lets nobody touch it", "Steam supply valves shut and tagged"], label = "Must be over before it is left ready to start, in this order" }
+# asked for, and found in no open source
+mass = { unit = "kg", label = "Mass of the machine" }
+start-trace = { label = "Speed against time in a real start" }
+curve = { label = "Full curve of the pump, more than three points" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["auxFeedwaterPumpTurbine"]
+name = "Auxiliary feedwater pump driven by a turbine"
+note = "The simulated pump climbs evenly to full speed as soon as there is 1 kg/s of steam. It has no governor, no overspeed trip and no water in its steam line."
+[carried.leitbild.values]
+rated-flow = { plant = 55.2, key = "nominalFlowKgPerS" }
+rated-head = { plant = 9.0, key = "nominalHeadPa", times = 0.000001, why = "Four published plants agree on 8.0 to 8.3 MPa. 9.0 is about what the pumps with motors add." }
+shutoff-head = { plant = 11.0, key = "shutoffHeadPa", times = 0.000001 }
+start-time = { plant = 30, key = "runUpTimeS" }
+
+[ports.steam-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "steam-flow" }
+[ports.steam-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "steam-flow" }
+[ports.suction]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.discharge]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.return]
+kind = "hydraulicThermal"
+dir = "out"
+
+# ---- the way of the steam
+[types.steam-pipe]
+is = "machine-part"
+label = "Steam pipe with its pot for water"
+[types.steam-pipe.properties]
+function = { value = "Brings the steam through the trip valve and the governor valve to the turbine. The pot below it is where water should gather and leave. The insulation is left out." }
+material = "Carbon steel"
+[types.steam-drain]
+is = "machine-part"
+label = "Drain with its steam trap"
+[types.steam-drain.properties]
+function = { value = "The trap lets water out and holds steam back. The pipe beside it goes round the trap, for a line with much water in it." }
+material = "Carbon steel, trap of cast steel"
+[types.drain-wheel]
+is = "machine-part"
+label = "Wheel of the valve beside the trap"
+[types.drain-wheel.properties]
+function = { value = "Opened before a start by hand, until only steam comes out." }
+material = "Cast iron"
+[types.trip-valve]
+is = "machine-part"
+label = "Trip valve, outline"
+[types.trip-valve.properties]
+function = { value = "Falls shut when the turbine runs too fast. Turned by its hand wheel it also sets the steam by hand. Only its outline is shown here: what is inside, its latch and how it is reset are shown at the trip-and-throttle valve of this library." }
+material = "Cast steel"
+[types.trip-stem]
+is = "machine-part"
+label = "Stem and disc of the trip valve"
+[types.trip-stem.properties]
+function = { value = "Up is open. The collar between the two posts shows from afar where it stands." }
+material = "Stainless steel"
+[types.governor-valve]
+is = "machine-part"
+label = "Governor valve"
+[types.governor-valve.properties]
+function = { value = "Lets through as much steam as the governor asks for. The steam comes in from the side, goes down through the seat and on to the turbine." }
+material = "Cast steel"
+[types.governor-stem]
+is = "machine-part"
+label = "Stem and plug of the governor valve"
+[types.governor-stem.properties]
+function = { value = "Up is open. At rest it should stand fully open: without oil pressure nothing pulls it shut." }
+material = "Stainless steel"
+[types.governor-lever]
+is = "machine-part"
+label = "Governor's lever"
+[types.governor-lever.properties]
+function = { value = "Turns on a pin in its middle: when the governor's rod goes up, the valve shuts." }
+material = "Steel"
+[types.governor-rod]
+is = "machine-part"
+label = "Governor's rod"
+[types.governor-rod.properties]
+function = { value = "Moved by oil. The governor pumps its own oil, driven by the shaft: as long as the shaft stands, there is no pressure." }
+material = "Steel"
+[types.governor]
+is = "machine-part"
+label = "Governor"
+[types.governor.properties]
+function = { value = "Measures the speed and holds it at 4,350 rpm. It takes the speed up from about 1,000 by itself. Without battery power it does not hold the speed: its valve stays fully open. The electric trip needs the battery too." }
+material = "Cast iron"
+
+# ---- the turbine
+[types.turbine-casing-lower]
+is = "machine-part"
+label = "Lower half of the turbine casing"
+[types.turbine-casing-lower.properties]
+function = { value = "Stands on the frame. Steam comes in from the end and goes round in a channel; the used steam leaves at the back. The lower half of the nozzle ring sits in it. The seals at the shaft are left out." }
+material = "Cast steel, ring of a harder steel"
+[types.turbine-casing-upper]
+is = "machine-part"
+label = "Upper half of the turbine casing"
+[types.turbine-casing-upper.properties]
+function = { value = "Lid over the wheel. The upper half of the nozzle ring comes off with it." }
+material = "Cast steel, ring of a harder steel"
+mass = { value = "300 kg", range = 90, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["turbine-bolts"]
+[types.turbine-bolts]
+is = "machine-part"
+label = "Bolts of the turbine casing"
+[types.turbine-bolts.properties]
+function = { value = "Hold the two halves together at the height of the shaft." }
+material = "Alloy steel"
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "All of them, from the sizes drawn." }
+removable = true
+before-lifting = { value = ["Steam supply valves shut, locked and tagged", "Casing cold, its drain open and dry"] }
+[types.turbine-rotor]
+is = "machine-part"
+label = "Turbine wheel with its shaft"
+[types.turbine-rotor.properties]
+function = { value = "One solid wheel with pockets cut in its rim. It has no blades that could break off, so drops of water do not destroy it." }
+material = "Forged steel"
+mass = { value = "270 kg", range = 80, class = "computed", evidence = "From the sizes drawn; the wheel alone 200." }
+removable = true
+off-first = ["turbine-casing-upper", "turbine-bearing-caps", "coupling"]
+[types.turbine-bearing-housings]
+is = "machine-part"
+label = "Bearing housings of the turbine"
+[types.turbine-bearing-housings.properties]
+function = { value = "One on each side of the wheel, each with its own small oil sump and a glass that shows the oil. Too much oil is as bad as too little." }
+material = "Cast iron, bearing shells lined with white metal"
+[types.turbine-bearing-caps]
+is = "machine-part"
+label = "Bearing cap of the turbine"
+[types.turbine-bearing-caps.properties]
+function = { value = "Closes the bearing housing and holds the upper bearing shell." }
+material = "Cast iron, shell lined with white metal"
+mass = { value = "14 kg", range = 5, class = "computed", evidence = "One of the two, from the sizes drawn." }
+count = "2 count"
+removable = true
+[types.turbine-oil-rings]
+is = "machine-part"
+label = "Oil ring of the turbine"
+[types.turbine-oil-rings.properties]
+function = { value = "Hangs loose on the shaft, is turned by it and brings oil up from the sump. So the bearing has oil without any pump." }
+material = "Bronze"
+mass = { value = "0.2 kg", range = 0.1, class = "computed", evidence = "One of the two, from the sizes drawn." }
+count = "2 count"
+removable = true
+off-first = ["turbine-casing-upper", "turbine-bearing-caps"]
+[types.exhaust-pipe]
+is = "machine-part"
+label = "Exhaust pipe"
+[types.exhaust-pipe.properties]
+function = { value = "Leads the used steam up and out to the open air. It does not come back: the water for it is lost." }
+material = "Carbon steel"
+
+# ---- between the two
+[types.coupling]
+is = "machine-part"
+label = "Middle piece of the coupling"
+[types.coupling.properties]
+function = { value = "Joins the two shafts. Taken out, it leaves room to lift either rotor. The shafts have to be lined up once more after the steam pipes are bolted on, because the pipes pull at the turbine; one coupling is said to have failed because that was not done ([18])." }
+material = "Steel"
+mass = { value = "14 kg", range = 4, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["coupling-guard"]
+[types.coupling-guard]
+is = "machine-part"
+label = "Coupling guard"
+[types.coupling-guard.properties]
+function = { value = "Keeps hands and clothes away from the turning coupling." }
+material = "Steel sheet"
+mass = { value = "13 kg", range = 5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+
+# ---- the pump
+[types.pump-casing-lower]
+is = "machine-part"
+label = "Lower half of the pump casing"
+[types.pump-casing-lower.properties]
+function = { value = "Holds both pipes, so that the upper half comes off without touching them. Between the impellers stand walls; round their outer edge the water turns back to the middle and into the next impeller. The rings and seals that keep the gaps at the shaft tight are left out." }
+material = "Cast steel"
+[types.pump-casing-upper]
+is = "machine-part"
+label = "Upper half of the pump casing"
+[types.pump-casing-upper.properties]
+function = { value = "The other half of the same passages." }
+material = "Cast steel"
+mass = { value = "420 kg", range = 130, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["pump-bolts"]
+[types.pump-bolts]
+is = "machine-part"
+label = "Bolts of the pump casing"
+[types.pump-bolts.properties]
+function = { value = "Hold the halves together against 11 MPa and more." }
+material = "Alloy steel"
+mass = { value = "15 kg", range = 5, class = "computed", evidence = "All of them, from the sizes drawn." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Suction and discharge valves shut, locked and tagged", "Pump drained and vented, seen dry"] }
+[types.pump-rotor]
+is = "machine-part"
+label = "Pump shaft with its six impellers"
+[types.pump-rotor.properties]
+function = { value = "Each impeller adds a sixth of the pressure. The thick drum behind the last one takes most of the push that drives the shaft towards the turbine." }
+material = "Stainless steel"
+mass = { value = "95 kg", range = 30, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["pump-casing-upper", "pump-bearing-caps", "coupling"]
+[types.pump-bearing-housings]
+is = "machine-part"
+label = "Bearing housings of the pump"
+[types.pump-bearing-housings.properties]
+function = { value = "As on the turbine: shells, sump and oil glass; its oil rings are left out here. That this pump has such bearings is our own choice, makers offer them ([16])." }
+material = "Cast iron, bearing shells lined with white metal"
+[types.pump-bearing-caps]
+is = "machine-part"
+label = "Bearing cap of the pump"
+[types.pump-bearing-caps.properties]
+function = { value = "Closes the bearing housing and holds the upper bearing shell." }
+material = "Cast iron, shell lined with white metal"
+mass = { value = "14 kg", range = 5, class = "computed", evidence = "One of the two, from the sizes drawn." }
+count = "2 count"
+removable = true
+[types.discharge-gauge]
+is = "machine-part"
+label = "Discharge pressure gauge"
+[types.discharge-gauge.properties]
+function = { value = "Whoever holds the speed by hand goes by this gauge. Its pointer does not move here." }
+material = "Brass and steel"
+
+# ---- cooling, and what it all stands on
+[types.oil-cooler]
+is = "machine-part"
+label = "Oil cooler"
+[types.oil-cooler.properties]
+function = { value = "Cools the oil with a little of the pump's own water. So the machine needs no other pump, and no mains power, for its cooling. Other plants use service water." }
+material = "Steel shell, copper alloy tubes"
+[types.return-line]
+is = "machine-part"
+label = "Return pipe to the tank"
+[types.return-line.properties]
+function = { value = "Lets some water back to the tank at all times. When the feed valves are shut the water would otherwise stay in the pump and boil." }
+material = "Carbon steel"
+[types.baseplate]
+is = "machine-part"
+label = "Frame and stands"
+[types.baseplate.properties]
+function = { value = "Turbine and pump stand on one frame, so that their shafts stay in line." }
+material = "Welded steel"
+
+[parts]
+steam-pipe = { is = "./steam-pipe" }
+steam-drain = { is = "./steam-drain" }
+drain-wheel = { is = "./drain-wheel" }
+trip-valve = { is = "./trip-valve" }
+trip-stem = { is = "./trip-stem" }
+governor-valve = { is = "./governor-valve" }
+governor-stem = { is = "./governor-stem" }
+governor-lever = { is = "./governor-lever" }
+governor-rod = { is = "./governor-rod" }
+governor = { is = "./governor" }
+turbine-casing-lower = { is = "./turbine-casing-lower" }
+turbine-casing-upper = { is = "./turbine-casing-upper" }
+turbine-bolts = { is = "./turbine-bolts" }
+turbine-rotor = { is = "./turbine-rotor" }
+turbine-bearing-housings = { is = "./turbine-bearing-housings" }
+turbine-bearing-caps = { is = "./turbine-bearing-caps" }
+turbine-oil-rings = { is = "./turbine-oil-rings" }
+exhaust-pipe = { is = "./exhaust-pipe" }
+coupling = { is = "./coupling" }
+coupling-guard = { is = "./coupling-guard" }
+pump-casing-lower = { is = "./pump-casing-lower" }
+pump-casing-upper = { is = "./pump-casing-upper" }
+pump-bolts = { is = "./pump-bolts" }
+pump-rotor = { is = "./pump-rotor" }
+pump-bearing-housings = { is = "./pump-bearing-housings" }
+pump-bearing-caps = { is = "./pump-bearing-caps" }
+discharge-gauge = { is = "./discharge-gauge" }
+oil-cooler = { is = "./oil-cooler" }
+return-line = { is = "./return-line" }
+baseplate = { is = "./baseplate" }

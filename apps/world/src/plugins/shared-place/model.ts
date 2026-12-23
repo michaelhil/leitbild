@@ -45,7 +45,7 @@ export const placeAddress = (addresses: PlaceAddresses, place: string, sceneId: 
   `${addresses.program}/${place}/${sceneId}`
 
 export const placeViewSchema = z.object({
-  /** The page of this scene's place, for a frame or a link: `watch=above` looks from the air, `seat=<machine>` sits down; null on a server without shared places. */
+  /** The page of this scene's place, for a frame or a link: `as=above` looks from the air, `as=<machine>` sits down; null on a server without shared places. */
   page: z.url().nullable(),
   /** Why nothing is heard from the place now; null while it answers. */
   trouble: z.string().nullable(),

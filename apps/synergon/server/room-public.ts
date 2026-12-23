@@ -15,6 +15,7 @@ import { openPublicRoomLibrary } from "./room-public-library.ts";
 import { blockKey, LOCAL_HOSTS, RateWindow, visitorKey } from "./http-guards.ts";
 import { loadLiveApps } from "./live-apps.ts";
 import { LIVE } from "../shared/room-content.ts";
+import { openPlaces, type Joined } from "../packages/place/host.ts";
 import { chooseEncoding, compressAnswer, fileCache } from "./compress.ts";
 
 const fail = (status: number, code: string, message: string) =>
@@ -94,8 +95,10 @@ const api = createRoomApi({
 });
 const sweep = setInterval(() => windows.forEach(w => w.sweep()), 60_000);
 const encodedFile = fileCache();
+// places that several people work in at once, each with its own machines and ground: a page joins one over a socket, under /api/places/
+const works = openPlaces(is => JSON.parse(readFileSync(join(release, "components", `${is}.json`), "utf8"))), PLACES = "/api/places/";
 
-async function handle(req: Request, ip: string): Promise<Response> {
+async function handle(req: Request, ip: string, s: Bun.Server<Joined>): Promise<Response | undefined> {
   const url = new URL(req.url);
   if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
   if (mode === "local" && !LOCAL_HOSTS.test(req.headers.get("host") ?? "")) return fail(403, "host", "Use the loopback address of the preview.");
@@ -104,6 +107,7 @@ async function handle(req: Request, ip: string): Promise<Response> {
   // a read of the scene API goes on: it lets any origin Read a scene and read it as text (the contract), and refuses the rest
   if (req.headers.has("origin") && req.headers.get("origin") !== url.origin && (req.method !== "GET" || url.pathname.startsWith("/api/library/")))
     return fail(403, "origin", "Cross-origin request refused.");
+  if (url.pathname.startsWith(PLACES)) return reads.hit(visitorKey(ip, req.headers.get("x-forwarded-for"))) ? works.answer(req, s, url.pathname.slice(PLACES.length), req.headers.get("origin") === url.origin) : fail(429, "rate_limited", "Too many requests. Try again in a minute.");
   if (url.pathname.startsWith("/api/library/")) {
     if (!["GET", "HEAD"].includes(req.method)) return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
     const asker = visitorKey(ip, req.headers.get("x-forwarded-for"));
@@ -147,9 +151,9 @@ async function handle(req: Request, ip: string): Promise<Response> {
 const server = Bun.serve({
   // reusePort false: with it, two servers share a port without a word and the newer one takes every request (campaign B4)
   port: Number(opt("--port") ?? 4173), hostname: opt("--host") ?? "127.0.0.1", development: false, reusePort: false,
-  idleTimeout: LIMITS.idleTimeoutS, maxRequestBodySize: LIMITS.sceneBytes,
+  idleTimeout: LIMITS.idleTimeoutS, maxRequestBodySize: LIMITS.sceneBytes, websocket: works.websocket,
   async fetch(req, s) {
-    try { return await handle(req, s.requestIP(req)?.address ?? ""); }
+    try { return await handle(req, s.requestIP(req)?.address ?? "", s); }
     catch (e) { console.error(e); return fail(500, "internal", "The request could not be completed."); }
   },
 });
@@ -166,7 +170,7 @@ const watch = mode === "deployed" ? setInterval(() => {
 void api.selfCheck();
 function stop() {
   if (watch) clearInterval(watch);
-  clearInterval(sweep);
+  clearInterval(sweep); works.stop();
   void server.stop();   // no new connections; the open streams get their last words, then everything ends
   api.close();
   setTimeout(() => { void server.stop(true); process.exit(0); }, LIMITS.stopMs);

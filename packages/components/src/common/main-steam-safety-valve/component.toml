@@ -21,7 +21,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Opens by itself when the steam line reaches its set pressure, blows the steam out through its outlet pipe, and shuts again. Nothing but its own spring and the steam moves it. Steam that leaks past the seat is caught in a small chamber under the disc holder and pushes on its larger face: the force jumps, and the disc pops to about 70 % of its lift in 0.05 s ([1] p. 14). The upper ring then turns the jet down; its push keeps the valve open until the pressure has fallen about 5 %.", label = "What it does" }
+function = { value = "Opens by itself when the steam line reaches its set pressure, blows the steam out through its outlet pipe, and shuts again. Nothing but its own spring and the steam moves it. Steam that leaks past the seat is caught in a small chamber under the disc holder and pushes on its larger face: the force jumps, and the disc pops to about 70 % of its lift in 0.05 s ([1] p. 14). The upper ring then turns the jet down; its push keeps the valve open until the pressure has fallen about 5 %. This one is for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 sources = { value = [
   "[1] Maker's maintenance manual of main steam safety valves, BHCN-3707S-IOM-32970A, 2022, https://dam.bakerhughes.com/m/589330076770e5fc/original/BHCN-3707S-IOM-32970A-0122-English.pdf, read",
   "[2] Technical specifications of the boiler safety valve of the same type and opening, BHCN-1700-TS-31546E, 2023, https://dam.bakerhughes.com/m/576ad6b620894986/original/BHCN-1700-TS-31546E-0220-English-pdf.pdf, read",

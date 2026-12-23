@@ -1,0 +1,14 @@
+# The whole drive once more, one quarter as high; its widths are larger, so that it can be read.
+[small]
+at = { value = 340, unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far it stands beside the drive." }
+base = { value = [68, 20, -120, 124], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its lower part, wide and how far back, from and to. A quarter of the latches, their housing and the neck." }
+tube = { value = [44, 32, 1067], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: its upper tube, outside and inside, across, and the top: a quarter of 4.75 m above its foot." }
+travel = { value = 905, unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "A quarter of 3.62 m." }
+rods = { value = [28, 24.4, 20.8, 17.2], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rod is four tubes one in the other, which come out one after the other, so that there is always rod below its end; across." }
+zero = { value = 125, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: where the end of the rod stands when the control rods are all the way in." }
+rod_wall = { value = [1.4, 236], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how thick and how long each of them is." }
+rod_shares = { value = [0.25, 0.5, 0.75], unit = "ratio", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from which share of the way the next one comes along." }
+board = { value = [168, 24, 30, 95, 1062], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the board behind it, wide, its front and its back, from and to in height." }
+marks = { value = [27, 40, 84, 3], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the lines on it: from and to outwards for the short ones, to where the lowest and the highest go, and how thick." }
+mark_count = { value = 7, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: one every 38 steps." }
+pointer = { value = [25, 74, 22, 14, 20], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a pointer: its tip and its end, outwards, how high it is at its end, and from and to behind the axis. Its lower edge points." }
