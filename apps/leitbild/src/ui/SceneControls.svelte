@@ -200,9 +200,8 @@
   button svg { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .clock { min-width: 112px; padding: 0 .25rem; color: #cbd6cc; font: 600 .74rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; white-space: nowrap; } .clock small { margin-left: .28rem; color: #8ec6ff; font-size: .64rem; } .clock.fast { color: #d8ecff; }
   .scene-title { max-width: min(250px, 24vw); overflow: hidden; color: #dfe8dc; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
-  /* Beside the Simulation | Plans switch a long scene title would push the bar onto two rows on a 1,024 px screen;
-     it shortens instead, with the whole title on hover. */
-  @media (max-width: 1100px) { .scene-title { max-width: 140px; } }
+  /* On a 1,024 px screen the page's own title at the start of the bar needs this room: the name shows there alone. */
+  @media (max-width: 1100px) { .scene-title { display: none; } }
   .control-error { position: fixed; z-index: 120; top: 3rem; right: 1rem; max-width: min(440px, calc(100vw - 2rem)); padding: .65rem .8rem; border-radius: 8px; color: #fff; background: #8e302b; box-shadow: 0 8px 24px #0005; font-size: .78rem; }
   .control-dialog { width: min(500px, calc(100vw - 2rem)); padding: 0; border: 1px solid #aeb9ad; border-radius: 14px; color: #172019; background: #f6f8f4; box-shadow: 0 24px 70px #0006; } .control-dialog::backdrop { background: #0a100b99; backdrop-filter: blur(2px); }
   .control-dialog > header { padding: 1rem 1.1rem; display: flex; align-items: start; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #d5ddd3; } .control-dialog h2 { margin: .1rem 0 0; font-size: 1.05rem; }
@@ -213,7 +212,7 @@
   .progress { margin-top: 1rem; padding: .8rem; display: grid; gap: .25rem; border: 1px solid #65a9ea; border-radius: 8px; background: #fff; box-shadow: inset 3px 0 #3988d1; font-size: .8rem; }
   .actions { margin-top: .85rem; display: flex; justify-content: flex-end; gap: .5rem; } .control-dialog .actions button { min-height: 38px; padding: .5rem .8rem; border-color: #aeb9ad; color: #213026; background: #fff; } .control-dialog .actions button.primary { border-color: #263c2b; color: #f5fff2; background: #263c2b; }
   .quick { margin-top: 1rem; display: flex; gap: .5rem; } .control-dialog .quick button { flex: 1; min-height: 44px; border-color: #263c2b; color: #213026; background: #fff; font-weight: 700; }
-  .hint { font-size: .72rem; line-height: 1.4; } @media (max-width: 760px) { .scene-title { display: none; } .clock { min-width: 96px; } }
+  .hint { font-size: .72rem; line-height: 1.4; } @media (max-width: 760px) { .clock { min-width: 96px; } }
   /* In a crowded scene bar only the title gives way; the buttons and the clock keep their size. */
   .scene-controls > :not(.scene-title) { flex-shrink: 0; }
   /* The same core controls remain available at narrow widths. Their own row

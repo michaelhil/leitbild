@@ -9,8 +9,6 @@
   const { component, name, beside, host, onclosed }: ComponentWindowContent & { readonly onclosed: () => void } = $props()
 
   const MARGIN = 12
-  /** Left free under it: the page's own bar (Alarms, Guide) floats there, over every display, and would cover the model's. */
-  const FOOT = 88
   const MOST = { width: 1180, height: 820 }
   let dialog = $state<HTMLDialogElement | null>(null)
   let presentation = $state.raw<DisplayPresentation>(UNFRAMED_PRESENTATION)
@@ -20,8 +18,8 @@
     const room = visibleRoom(presentation, viewport)
     const zoom = presentation.zoom
     const width = Math.min(MOST.width, room.width * zoom - 2 * MARGIN)
-    const height = Math.min(MOST.height, room.height * zoom - MARGIN - FOOT)
-    return { width, height, left: room.x + (room.width - width / zoom) / 2, top: room.y + (room.height - (height + FOOT - MARGIN) / zoom) / 2, scale: 1 / zoom }
+    const height = Math.min(MOST.height, room.height * zoom - 2 * MARGIN)
+    return { width, height, left: room.x + (room.width - width / zoom) / 2, top: room.y + (room.height - height / zoom) / 2, scale: 1 / zoom }
   })
   const close = (): void => dialog?.close()
   const Beside = $derived(beside?.component)

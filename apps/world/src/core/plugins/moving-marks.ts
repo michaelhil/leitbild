@@ -34,5 +34,7 @@ export const marksWatchSchema = z.object({
   /** The page that looks: any name, the same each time. */
   watcher: z.string().min(1).max(100),
   at: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
+  /** The mark it goes along with, if it is one: that one stays. */
+  mark: z.string().min(1).max(100).optional(),
 }).strict()
 export const WATCH_MS = 5_000

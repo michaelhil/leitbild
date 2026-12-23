@@ -13,8 +13,9 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
   Told what is watched (`wake`: rings), only the roads within them have background traffic: as many cars as the roads call for (`perKm`
   on the smallest at 30 km/h), `most` at the most. Once a second new ones come in, and those that drove out go, away from the middle
-  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; `cleared`
-  counts them, and many of them mean a fault. The drivers of this traffic differ a little in pace and in the distance they keep. A unit sent where the roads have not come
+  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; where somebody
+  sees them, of those that have stood for three minutes the longest one, one every ten seconds, so that nothing locks for good, and never one that somebody rides
+  along with (`rides`); `cleared` counts the first, `lifted` the others, and many of them mean a fault. The drivers of this traffic differ a little in pace and in the distance they keep. A unit sent where the roads have not come
   yet drives along the way it was given as far as they reach, and waits there for the road ahead.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
@@ -26,9 +27,11 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   never used, except to drive off the one it is on; a point off the roads is reached on the nearest open road.
 - `traffic.ts`: every vehicle. Its way is a list of pieces it extends as it goes; it enters a meeting place only when that place is its
   own for as long as it needs it and there is room beyond, wherever those ahead may still have to stand. The rules that keep traffic from locking are the live world page's give-way
-  rules, carried over unchanged, with one added: when two vehicles each find the other in their way only by where their bodies are, the
-  one inside the places it holds goes. Every road user keeps the same rules; only the chooser of its way differs:
-  - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads);
+  rules, carried over, with three changes: when two vehicles each find the other in their way only by where their bodies are, the
+  one inside the places it holds goes; whoever is on a roundabout's ring with somebody close behind on it does not stop to let in
+  somebody who has waited long, as those with the right of way do elsewhere, because they would stand in front of the ways out; and where the queue ahead leads round to a
+  vehicle itself (a full ring), one that has waited long closes up instead of waiting for room beyond. Every road user keeps the same rules; only the chooser of its way differs:
+  - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads; sharply back, as at the tip of a roundabout's island, only where nothing else leads on);
   - a unit (`unit`, `send`) follows a route to the place it was sent to and stands there at the road's edge (never in a meeting place,
     in the 10 m before a junction, or where another unit stands or is to stand). Others pass a vehicle standing at the edge when
     nobody comes the other way and there is room beyond it; while alongside, the one passing stays out and the one at the edge stays

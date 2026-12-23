@@ -10,7 +10,7 @@
   import { NO_SCROLL_ENDS, scrollEnds, type ScrollEnds } from './scroll-ends.ts'
   import { drawnScale, flowColumnWidth, frameLayout, standsBeside, VIGNETTE_ROW_PX } from './grid.ts'
   import { nameAtLeast, nameFloor, wholeParts } from './fit-words.ts'
-  import { keptRows, marginLines, valueRows, type ValueRow } from './value-rows.ts'
+  import { keptRows, marginLines, marginsNote, unjudgedRows, valueRows, type ValueRow } from './value-rows.ts'
   import { vignetteOpening } from './opening.svelte.ts'
   import type { ReadingLook } from './readout.ts'
   import type { VignetteSnapshot } from './vignette-client.ts'
@@ -116,12 +116,17 @@
         {#if section.table !== undefined}<GroupedValues section={section.table} {observations} {frozen} />{/if}
         {#if section.zones === true}
           {@const lines = marginLines(rows, MARGIN_LINES)}
-          <!-- Then the margins of those near or past a limit in force, the most urgent first. -->
-          <h2 class="zone"><span>Margins{#if lines.length === 0}<span class="quiet">{' · none near a limit'}</span>{/if}</span></h2>
+          {@const note = marginsNote(rows)}
+          <!-- Then the margins of those near or past a limit in force, the most urgent first; in the rows left, the readings that could not be judged. -->
+          <h2 class="zone" title={unjudgedRows(rows).map(row => `${row.full}: ${row.unjudged}, not judged`).join('\n') || undefined}><span>Margins{#if note !== null}<span class="quiet">{` · ${note}`}</span>{/if}</span></h2>
           <!-- Their rows kept while none is near, so nothing under them moves when one comes near, in the band too. -->
           <div class="margins" style:min-height={`${MARGIN_LINES * VIGNETTE_ROW_PX}px`}>
             {#each lines as line (line.ref)}
               <p class="margin" class:past={line.margin.past} title={`${line.full}: ${line.margin.text}`}><span class="who" aria-label={line.label} use:nameAtLeast={{ text: line.label, floor: nameFloor(line.label, line.named) }}></span><span class="what" aria-label={line.margin.text} use:wholeParts={line.margin}></span></p>
+            {/each}
+            {#each unjudgedRows(rows).slice(0, MARGIN_LINES - lines.length) as line (line.ref)}
+              {@const text = `${line.unjudged}, not judged`}
+              <p class="margin" title={`${line.full}: ${text}`}><span class="who" aria-label={line.label} use:nameAtLeast={{ text: line.label, floor: nameFloor(line.label, line.named) }}></span><span class="what">{text}</span></p>
             {/each}
           </div>
         {/if}

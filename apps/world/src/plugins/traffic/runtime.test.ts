@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'bun:test'
-import { fromUtm, settled, toUtm, type Parcel } from '@leitbild/street'
+import { describe, expect, spyOn, test } from 'bun:test'
+import { fromUtm, settled, street, toUtm, type Parcel } from '@leitbild/street'
 import { ZONE } from '@leitbild/street/map'
 import type { IsoTimestamp, SceneId } from '../../core/model/index.ts'
 import { createSimulationClock } from '../../core/model/time.ts'
@@ -97,6 +97,24 @@ describe('traffic in a scene', () => {
     expect(done).toBe(true)
     await scene.runtime.close()
   })
+  test('the car a page goes along with is told to the engine, which never takes that one away; a page that looks without riding tells none', async () => {
+    const begin = street.begin, told: unknown[] = []
+    const begun = spyOn(street, 'begin').mockImplementation(setup => {
+      const engine = begin(setup), wake = engine.wake
+      return { ...engine, wake: (rings, eyes) => { told.push(eyes?.map(eye => eye.rides)); wake(rings, eyes) } }
+    })
+    try {
+      const scene = await open()
+      await scene.advance(2)
+      const watch = (input: object) => scene.runtime.invokeQuery!({ capabilityId: 'world.traffic.watch', input } as never), [id] = (await scene.cars()).marks[0]!
+      await watch({ watcher: 'one', at: [11.39, 59.125] })
+      await watch({ watcher: 'two', at: [11.39, 59.125], mark: id })
+      await scene.advance(4)
+      expect(told.at(-1)).toEqual([undefined, id])
+      await scene.runtime.close()
+    } finally { begun.mockRestore() }
+  })
+
   test('roads that cannot be read stop nothing: the scene goes on without traffic, and its status says why', async () => {
     const scene = await open({ roads: async () => { throw new Error('the roads could not be read') } })
     await scene.advance(60)

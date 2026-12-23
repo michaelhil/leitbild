@@ -10,7 +10,7 @@ import { keptAfter, shownSeries, unkept } from '../src/ui/embed/vignette/kept-se
 import { marginOf, slopePerMinute, tendencyOf } from '../src/ui/embed/vignette/margin.ts'
 import { rateNow, rateText } from '../src/ui/embed/vignette/trend.ts'
 import { SPARK_WINDOW_MS, sparkline } from '../src/ui/sparkline.ts'
-import { keptRows, marginLines, ownLabel, spanBar, valueRows } from '../src/ui/embed/vignette/value-rows.ts'
+import { keptRows, marginLines, marginsNote, ownLabel, spanBar, unjudgedRows, valueRows } from '../src/ui/embed/vignette/value-rows.ts'
 import { createVignetteSession, keptSample, type VignetteSnapshot } from '../src/ui/embed/vignette/vignette-client.ts'
 import { encodeSample } from '../src/features/displays/compose/wire.ts'
 import { valueLook } from '../src/ui/embed/vignette/readout.ts'
@@ -181,6 +181,28 @@ describe('a values section\'s rows', () => {
     // Frozen: no rate, no margin, every value doubtful.
     const frozen = valueRows({ values, observations: [observation('u#pzr', 14.4, { past: 'alarm-low' })], series: new Map([['u#pzr', { holdMs: HOLD, points: rising }]]), now, title: 'Unit 1', frozen: true })
     expect(frozen.map(row => [row.look.doubtful, row.rate, row.margin])).toEqual([[true, null, null], [true, null, null], [true, null, null]])
+  })
+
+  test('"none near a limit" only where every reading with limits was held against them; one that could not be is named, with why', () => {
+    const level = (ref: string, extra: Partial<VignetteValue> = {}) => value(ref, { quantity: 'level', unit: '%', series: null, span: { min: 0, max: 100 }, thresholds: [{ id: 'lo', direction: 'low', value: 25, order: 1, effect: 'alarm', priority: 'warning' }], ...extra })
+    const rowsOf = (values: ReadonlyArray<VignetteValue>, observations: ReadonlyArray<Observation>, frozen = false) => valueRows({ values, observations, series: new Map(), now, title: 'Unit 1', frozen })
+    const whys = (rows: ReturnType<typeof rowsOf>) => unjudgedRows(rows).map(row => [row.label, row.unjudged])
+    const four = [level('u#A'), level('u#B'), level('u#C'), level('u#D')]
+    const good = four.map(entry => observation(entry.ref, 60))
+    expect([marginsNote(rowsOf(four, good)), whys(rowsOf(four, good))]).toEqual(['none near a limit', []])
+    // Beyond its span, doubtful, old or absent: named, and no "none near".
+    const poor = rowsOf(four, [observation('u#A', -2), observation('u#B', 60, { quality: 'uncertain' }), observation('u#C', 60, { quality: 'stale' })])
+    expect([marginsNote(poor), whys(poor)]).toEqual(['4 not judged', [['A', 'off its range'], ['B', 'doubtful'], ['C', 'out of date'], ['D', 'no reading']]])
+    // Its wider range stands in for it: its own limits are not held against that.
+    const wider = rowsOf([level('u#A', { wider: { ref: 'u#wide', word: 'WR' } })], [observation('u#A', 0), observation('u#wide', 24)])
+    expect(whys(wider)).toEqual([['A', 'off its range']])
+    // Frozen, every one is out of date.
+    expect(marginsNote(rowsOf(four, good, true))).toBe('4 not judged')
+    // One near its limit beside one not judged: both are said.
+    const mixed = rowsOf([level('u#A'), level('u#B')], [observation('u#A', 26), observation('u#B', -2)])
+    expect([marginLines(mixed, 3).map(row => row.label), marginsNote(mixed)]).toEqual([['A'], '1 not judged'])
+    // Without limits, or outside its declared validity, there is nothing to judge.
+    expect(marginsNote(rowsOf([level('u#A', { thresholds: [] }), level('u#B')], [observation('u#A', -2), observation('u#B', 60, { quality: 'not-applicable' })]))).toBe('none near a limit')
   })
 })
 

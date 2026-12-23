@@ -15,12 +15,16 @@
     ready: boolean
     /** The World shell keeps active guidance reachable over a live display. */
     raised: boolean
+    /** Where an open display's window ends, px from the pane's top: one that reaches the launchers has them in a row of their own under it. */
+    displayBottom?: number | null
+    /** How much of the pane's bottom edge that row takes, px, whether it is wanted now or not. */
+    onRow?: (height: number) => void
     foregroundProcedure?: boolean
     guideContent?: Snippet
     hasGuide?: boolean
     guideBadge: 'Start' | 'Resume' | 'Suggestion' | undefined
   }
-  let { alarms, alarmsVisible, showAlarms, guidance, setGuidance, onReadUpdate, clear, ready, raised, foregroundProcedure = false, guideContent, hasGuide = false, guideBadge }: Props = $props()
+  let { alarms, alarmsVisible, showAlarms, guidance, setGuidance, onReadUpdate, clear, ready, raised, displayBottom = null, onRow = () => {}, foregroundProcedure = false, guideContent, hasGuide = false, guideBadge }: Props = $props()
   let root = $state<HTMLDivElement | null>(null)
   let alarmsTrigger = $state<HTMLButtonElement | null>(null)
   let guideTrigger = $state<HTMLButtonElement | null>(null)
@@ -30,6 +34,8 @@
   let updateExpanded = $state(false)
   let geometry = $state({ left: 12, right: 12, bottom: 52, height: 300, short: false })
   let remeasure: (() => void) | null = null
+  /** Between the launchers' own row and the pane's edge. */
+  const ROW_INSET = 6
   const guideStatus = $derived(guideBadge ?? (guidance.unread ? 'Update' : undefined))
   $effect(() => {
     void geometry
@@ -81,7 +87,7 @@
     key(event)
     if (event.key !== 'Escape') event.stopPropagation()
   }
-  $effect(() => { void clear; void ready; void guidance; void foregroundProcedure; remeasure?.() })
+  $effect(() => { void clear; void ready; void displayBottom; void guidance; void foregroundProcedure; remeasure?.() })
 
   runOnMount(() => {
     const element = root, main = element?.parentElement
@@ -97,7 +103,7 @@
       for (const previous of observed) if (!current.has(previous)) { observer.unobserve(previous); observed.delete(previous) }
       for (const target of current) if (!observed.has(target)) { observed.add(target); observer.observe(target) }
       let bottom = Math.max(clear.bottom, bounds.bottom - visibleBottom)
-      const inset = 12
+      let inset = 12
       let navigationLeft = 0, navigationRight = 0
       for (const obstacle of obstacles) {
         const rect = obstacle.getBoundingClientRect()
@@ -116,7 +122,7 @@
       const extraRight = Math.max(0, clear.right - navigationRight)
       const coverBudget = Math.max(0, bounds.width - 2 * inset - 240 - navigationLeft - navigationRight)
       const scale = Math.min(1, coverBudget / Math.max(1, extraLeft + extraRight))
-      const left = navigationLeft + extraLeft * scale, right = navigationRight + extraRight * scale
+      let left = navigationLeft + extraLeft * scale, right = navigationRight + extraRight * scale
       let top = clear.top
       if (instruction) {
         top = Math.max(top, instruction.getBoundingClientRect().bottom - bounds.top)
@@ -124,6 +130,12 @@
       // Panel covers are measured by their owners. Keep a reachable strip when
       // a panel uses all of a narrow map; do not resize or wake the map here.
       const launcherHeight = element.querySelector('.dock-launchers')?.getBoundingClientRect().height ?? 50
+      if (launcherHeight > 0) onRow(launcherHeight + ROW_INSET)
+      const inRow = displayBottom !== null && displayBottom > bounds.bottom - bottom - inset - launcherHeight
+      if (inRow) {
+        // The display covers what the launchers keep clear of on the map: nothing of that counts in the row.
+        bottom = bounds.bottom - visibleBottom; left = 0; right = 0; inset = ROW_INSET
+      }
       const visibleHeight = Math.max(0, visibleBottom - bounds.top)
       // A disclosure needs room for a 44 px action plus its padding. When a
       // split pane is shorter (for example above a keyboard), controls take
@@ -138,6 +150,8 @@
       // viewport is too short for both. Guide Pause/Resume remains reachable.
       const clearTop = Math.min(top, Math.max(0, availableHeight - minimumSheet))
       geometry = { left: inset + left, right: inset + right, bottom: bottom + verticalInset, height: Math.max(minimumSheet, availableHeight - clearTop), short: visibleHeight <= 280 }
+      // A panel as wide as the map ends above the launchers with `bottom: var(--launchers-clear)`.
+      if (!inRow) main.style.setProperty('--launchers-clear', `${Math.ceil(bottom + verticalInset + launcherHeight + 8)}px`)
     }
     const observer = new ResizeObserver(measure)
     observer.observe(main); observer.observe(element)

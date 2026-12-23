@@ -41,7 +41,7 @@ export class Along implements Way {
   begin(world: World) { const host = this.from?.among; if (!host) throw new Error("There is nobody to go along with here."); this.world = world; this.host = host; this.where(world); if (!this.last) { this.host = undefined; throw new Error(this.it?.kind === "person" ? "That person is no longer here." : "That car is no longer here."); } host.lent = true; }
   leave() { const { host } = this; this.host = undefined; if (host?.lent) { host.lent = false; host.leave(); } }
   step(world: World, dt: number, h: Hands): Look {
-    this.host?.step(world, dt, this.at); this.where(world); const car = this.it?.kind === "car";
+    if (this.host) { this.host.rides = this.it?.kind === "car" ? this.it.id : undefined; this.host.step(world, dt, this.at); } this.where(world); const car = this.it?.kind === "car";
     return { ...this.chase.step(world, dt, this.seen, this.last!.yaw, h), ...(this.lost ? { note: `${car ? "The car" : "The person"} has gone. Press Back, or click another.` } : {}) };
   }
 }

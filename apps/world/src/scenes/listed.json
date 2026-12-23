@@ -32,6 +32,14 @@
     ]
   },
   {
+    "preparedId": "halden-quarry",
+    "summary": "Three people move stone in a quarry in 3D: one drives the loader, one the truck, and a supervisor guides them from the map.",
+    "tags": [
+      "3D, shared",
+      "10 min"
+    ]
+  },
+  {
     "preparedId": "halden-cold-leg-recirculation",
     "summary": "Transfer the PWR’s ECCS source from RWST to the sump through cooled RHR and same-train SI piggyback paths, with actual cold-leg delivery and a continuing-duty handoff.",
     "tags": [

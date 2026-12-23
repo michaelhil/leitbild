@@ -1176,6 +1176,12 @@ body.rail-resizing {
   pointer-events: none;
 }
 
+.process-display-foot {
+  position: fixed;
+  inset: auto 0 0;
+  background: var(--panel-strong);
+}
+
 .process-display-window {
   position: fixed;
   min-width: 0;

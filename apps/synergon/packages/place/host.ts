@@ -1,4 +1,4 @@
-// Shared places behind a web server: a page joins one by its address, <place>/<session>, over a socket. Whoever runs the server says where such addresses begin, which pages
+// Shared places behind a web server: a page joins one by its address, <place>/<session>, over a socket; asked there without one, it says in short how things stand (Outline). Whoever runs the server says where such addresses begin, which pages
 // may join, and where the components' cards are: Synergon's own server does (server/room-public.ts, /api/places/), and ./serve.ts for the page as it is made.
 import type { Server, WebSocketHandler } from "bun"; import type { Scene } from "@shared/components"; import type { Values } from "../../shared/simulation.ts";
 import scene from "../../worlds/norway/places/halden-quarry.json"; import ground from "../../worlds/norway/places/halden-quarry-ground.json"; import heights from "../../worlds/norway/places/halden-quarry-heights.json";
@@ -24,7 +24,8 @@ export function openPlaces(card: (is: string) => unknown) {
     /** `address`: what follows where such addresses begin; `ours`: the page that asks may join. Nothing to answer where the socket stands. */
     answer(q: Request, server: Server<Joined>, address: string, ours: boolean): Response | undefined {
       const m = /^([a-z0-9-]+)\/[A-Za-z0-9_-]{1,64}$/.exec(address); if (!m || !Object.hasOwn(PLACES, m[1]!)) return new Response("There is no such place.", { status: 404 });
+      if (!q.headers.has("upgrade")) return q.method === "GET" ? Response.json(sessions.at(address)?.outline() ?? { machines: {} }, { headers: { "cache-control": "no-store" } }) : new Response(null, { status: 405, headers: { allow: "GET" } });
       if (!ours) return new Response("This place is not open to that page.", { status: 403 });
-      return server.upgrade(q, { data: { address } }) ? undefined : new Response("A page joins this address over a socket.", { status: 426 });
+      return server.upgrade(q, { data: { address } }) ? undefined : new Response("This socket could not be opened.", { status: 400 });
     } };
 }
