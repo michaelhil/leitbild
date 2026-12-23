@@ -54,7 +54,8 @@ const PIECES = 400;
  *  or once it has stood this many s; so many come in a second at the most; a lane is weighed in stretches this long, m. */
 const SIGHT = 0.6, LEAVES = 60, STOOD = 90, BIRTHS = 4, STRETCH = 40;
 /** s: where somebody sees them, of the cars that have stood this long the one that has stood longest is taken away, one every LIFTS s: whatever
- *  locked, it comes free, and no whole queue is gone at once. */
+ *  locked, it comes free, and no whole queue is gone at once. Three times the longest stand of traffic that is not locked (61 s in 44 runs
+ *  of half an hour or more in Halden, 49 s in 18 hours in Oslo and Trondheim). Never one that somebody goes along with (`Eye.rides`). */
 const LOCKS = 180, LIFTS = 10;
 /** m: the room a queue that stands needs for each vehicle in it, nose to nose. */
 const ROOM = 6.5;
@@ -131,8 +132,8 @@ export interface Car {
 }
 /** A ring round what is watched, scene metres; within `sight` m of its middle (left out: SIGHT of the radius) nobody sees a car come or go. */
 export interface Ring { x: number; y: number; r: number; sight?: number }
-/** Somebody is looking there: within `r` m nobody comes or goes, whatever the rings say. */
-export interface Eye { x: number; y: number; r: number }
+/** Somebody is looking there: within `r` m nobody comes or goes, whatever the rings say. `rides`: the car they go along with, which is never taken for standing. */
+export interface Eye { x: number; y: number; r: number; rides?: string }
 export interface Stats { zones: number; gave: number; longestWait: number; hard: number; touches: number; km: number }
 /** What happened to a unit, for whoever holds it and for the record. */
 export interface Fact { t: number; car: string; what: "route" | "arrived" | "blocked" | "turned"; because?: string; metres?: number; seconds?: number }
@@ -191,7 +192,8 @@ export interface Traffic {
    *  for the road ahead goes on; one whose way holds a piece with a new meeting place takes those it can no longer stop for (nobody can be
    *  on their other side yet) and reads the rest of its way again. */ fill(parcel: Parcel): void;
   /** Background traffic is kept within these rings alone, from the next whole second on: told again whenever they move; `eyes`: where somebody looks on besides. */ wake(rings: readonly Ring[], eyes?: readonly Eye[]): void;
-  /** How many cars were taken away because they had stood too long (STOOD, LOCKS): often means that something keeps them standing. */ readonly cleared: number;
+  /** How many cars were taken away because they had stood too long out of sight (STOOD): often means that something keeps them standing. */ readonly cleared: number;
+  /** How many were taken away where somebody may have seen it (LOCKS): each one ended or eased a lock. */ readonly lifted: number;
   /** The road a vehicle is on, as the map names it (`Stretch.id` joined by ":"), and how far along that road's line, m; off the road, undefined. */
   where(id: string): { road: string; along: number } | undefined;
   /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules
@@ -216,7 +218,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   const holders: [Car[], Car[]][] = [];
   /** The network's next parcel in: its lanes and curves, its meeting places; the pieces whose places grew. */
   const take = () => { addLanes(R, L); const grew = addZones(R, L, Z); W.grow(); while (holders.length < Z.zones.length) holders.push([[], []]); stats.zones = Z.zones.length; J = junctionsOf(R, L); return grew; };
-  const was = setup.kept === undefined ? undefined : JSON.parse(setup.kept, (_, v) => v === "Infinity" ? Infinity : v) as { roads: string; fills: number; steps: number; births: number; closed: number[]; cars: KeptCar[]; wake?: { rings: Ring[]; eyes: Eye[]; perM: number; most: number; cleared: number } };
+  const was = setup.kept === undefined ? undefined : JSON.parse(setup.kept, (_, v) => v === "Infinity" ? Infinity : v) as { roads: string; fills: number; steps: number; births: number; closed: number[]; cars: KeptCar[]; wake?: { rings: Ring[]; eyes: Eye[]; perM: number; most: number; cleared: number; lifted: number } };
   while (L.fills < (was ? was.fills : R.fills.length)) take();
   let steps = 0, births = 0, bodies: Car[] = [], onFoot: readonly Body[] = [];
   /** The vehicles, and everything else on the road. */
@@ -401,8 +403,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   // the lanes within the rings call for, `most` at the most. The first are spread over all of them; from then on one comes in only out of
   // sight (`Ring.sight`), with nobody within 60 m, the most a car coming needs to stop. One is gone that drove out (LEAVES), and out of
   // sight one that waits at the end of the roads known or has stood for STOOD s, whatever it stands for; in sight only one by one after LOCKS s: no jam lasts.
-  let rings: readonly Ring[] | undefined, eyes: readonly Eye[] = [], cleared = 0, perM = (setup.perKm ?? 0) / 1000, most = setup.most ?? Infinity, weighed = 0;
-  if (was?.wake) ({ rings, eyes, perM, most, cleared } = was.wake);
+  let rings: readonly Ring[] | undefined, eyes: readonly Eye[] = [], cleared = 0, lifted = 0, perM = (setup.perKm ?? 0) / 1000, most = setup.most ?? Infinity, weighed = 0;
+  if (was?.wake) ({ rings, eyes, perM, most, cleared, lifted } = was.wake);
   const stretches: { p: Piece; from: number; len: number; x: number; y: number; w: number }[] = [];
   /** How many cars a road carries beside the smallest at 30 km/h: a bigger one more, and where they drive faster they are further apart. */
   const busy = (e: Edge) => (1 + rankOf(e)) * (30 / 3.6) / e.limit;
@@ -417,8 +419,9 @@ export function traffic(setup: TrafficSetup): Traffic {
     /** m outside the nearest ring (under nought: inside); and whether it lies away from the middle of all of them. */
     const out = (q: { x: number; y: number }) => { let d = Infinity; for (const g of rings!) d = Math.min(d, Math.hypot(q.x - g.x, q.y - g.y) - g.r); return d; };
     const aside = (q: { x: number; y: number }) => rings!.every((g) => Math.hypot(q.x - g.x, q.y - g.y) >= (g.sight ?? SIGHT * g.r)) && eyes.every((g) => Math.hypot(q.x - g.x, q.y - g.y) >= g.r);
-    let have = 0; for (const c of [...cars]) { if (c.unit) continue; if (out(c) > LEAVES || c.blocked === WAITING && aside(c)) remove(c); else if (c.still > STOOD && aside(c)) { cleared++; remove(c); } else have++; }
-    if (steps % Math.round(LIFTS / TICK) === 0) { let long: Car | undefined; for (const c of cars) if (!c.unit && c.still > LOCKS && (!long || c.still > long.still)) long = c; if (long) { cleared++; have--; remove(long); } }
+    const ridden = new Set(eyes.map((g) => g.rides));
+    let have = 0; for (const c of [...cars]) { if (c.unit) continue; if (out(c) > LEAVES || c.blocked === WAITING && aside(c)) remove(c); else if (c.still > STOOD && aside(c) && !ridden.has(c.id)) { cleared++; remove(c); } else have++; }
+    if (steps % Math.round(LIFTS / TICK) === 0) { let long: Car | undefined; for (const c of cars) if (!c.unit && c.still > LOCKS && !ridden.has(c.id) && (!long || c.still > long.still)) long = c; if (long) { lifted++; have--; remove(long); } }
     const within = stretches.filter((s) => out(s) <= 0 && !closed.has(R.edges[s.p.edge]!.piece)), due = Math.min(most, perM * within.reduce((l, s) => l + s.w, 0)), first = have === 0;
     const open = first ? within : within.filter(aside), ws = open.map((s) => s.w); if (!open.length) return;
     for (let k = 0; have + 0.5 < due && k < (first ? 4 * due : BIRTHS); k++) {
@@ -935,7 +938,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     remove(id) { const c = need(id); if (typeof c === "string") return c; remove(c); return undefined; },
     fill(parcel) { addRoads(R, parcel); fillAll(); },
     wake(list, looks = []) { rings = list.map((g) => ({ ...g })); eyes = looks.map((g) => ({ ...g })); },
-    get cleared() { return cleared; },
+    get cleared() { return cleared; }, get lifted() { return lifted; },
     where(id) {
       const c = get(id); if (!c || c.free) return undefined;
       const p = P[c.path[0]!]!, f = Math.max(0, Math.min(1, (c.s - c.off[0]!) / Math.max(1e-6, p.len))); let e: Edge, s: number;
@@ -945,7 +948,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       return { road: e.road, along: e.back ? e.len - s : s };
     },
     kept() {
-      return JSON.stringify({ roads: mark(), fills: L.fills, steps, births, closed: [...closed], ...(rings ? { wake: { rings, eyes, perM, most, cleared } } : {}), cars: cars.map((c) => Object.fromEntries(Object.entries({ ...c, entries: c.entries.map((e) => [e.z.id, e.k, e.at]), next: c.next?.parts.length, held: c.held.map((h) => [h.p.z.id, h.p.k, h.p.at, h.start]) }).filter(([k]) => !(k in PASSING)))) },
+      return JSON.stringify({ roads: mark(), fills: L.fills, steps, births, closed: [...closed], ...(rings ? { wake: { rings, eyes, perM, most, cleared, lifted } } : {}), cars: cars.map((c) => Object.fromEntries(Object.entries({ ...c, entries: c.entries.map((e) => [e.z.id, e.k, e.at]), next: c.next?.parts.length, held: c.held.map((h) => [h.p.z.id, h.p.k, h.p.at, h.start]) }).filter(([k]) => !(k in PASSING)))) },
         (_, v) => v === Infinity ? "Infinity" : v);
     },
     left(id) { const c = get(id); return c ? left(c) : undefined; },

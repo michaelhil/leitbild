@@ -46,15 +46,18 @@ test("a car that stands too long is taken away and counted, but not where somebo
   }
 });
 
-test("where somebody looks nothing locks for good either: after three minutes the car that has stood longest is taken away, one at a time", () => {
-  const T = traffic({ roads: line(), seed: "t", cars: 0, perKm: 12, most: 8 }), gone: { t: number; still: number; most: number }[] = []; T.wake([{ x: 0, y: 0, r: 400, sight: 0 }], [{ x: 0, y: 0, r: 400 }]);
+test("where somebody looks nothing locks for good either: after three minutes the car that has stood longest is taken away, one at a time, but never the one somebody goes along with", () => {
+  const T = traffic({ roads: line(), seed: "t", cars: 0, perKm: 12, most: 8 }), eye = { x: 0, y: 0, r: 400 }, gone: { t: number; still: number; most: number }[] = []; let rides: string | undefined;
   for (let k = 0; k < 2600; k++) {
+    // somebody goes along with the first that stands, so that it is the one that has stood longest
+    rides ??= T.cars.find((c) => c.still > 5)?.id; T.wake([{ x: 0, y: 0, r: 400, sight: 0 }], [{ ...eye, ...(rides ? { rides } : {}) }]);
     T.others([{ x: 0, y: -2, h: 0, half: 3, v: 0 }, { x: 0, y: 2, h: 0, half: 3, v: 0 }]);
-    const had = T.cars.map((c) => ({ id: c.id, still: c.still })), n = T.cleared; T.step(); if (T.cleared === n) continue;
-    const has = new Set(T.cars.map((c) => c.id)); expect(T.cleared).toBe(n + 1); gone.push({ t: k / 10, still: had.find((c) => !has.has(c.id))!.still, most: Math.max(...had.map((c) => c.still)) });
+    const had = T.cars.map((c) => ({ id: c.id, still: c.still })), n = T.lifted; T.step(); if (T.lifted === n) continue;
+    const has = new Set(T.cars.map((c) => c.id)); expect(T.lifted).toBe(n + 1); gone.push({ t: k / 10, still: had.find((c) => !has.has(c.id))!.still, most: Math.max(...had.filter((c) => c.id !== rides).map((c) => c.still)) });
   }
-  expect(gone.length).toBeGreaterThan(1);
+  expect(gone.length).toBeGreaterThan(1); expect(T.cleared).toBe(0);
   gone.forEach((g, i) => { expect(g.still).toBeGreaterThan(180); expect(g.still).toBe(g.most); if (i) expect(g.t - gone[i - 1]!.t).toBeGreaterThan(9.5); });
+  const ridden = T.cars.find((c) => c.id === rides)!; expect(ridden.still).toBeGreaterThan(Math.max(...gone.map((g) => g.still)));
 });
 
 test("one that comes along the main road is waited for at the side road, whichever way it goes on", () => {

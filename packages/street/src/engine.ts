@@ -30,9 +30,10 @@ export interface Stepper {
   kept(): Uint8Array;
   /** What a vehicle's driver sees ahead: its way, what the road allows, its set speed, the side chosen. */ ahead(id: string): Ahead | undefined;
   /** A parcel of a map: more roads (`Traffic.fill`). */ fill(parcel: Parcel): void;
-  /** Background traffic is kept within these rings alone (`Traffic.wake`); within `sight` m of the middle of one, and in a circle of `eyes`, nobody sees a car come or go. */
-  wake(rings: readonly { east: number; north: number; radius: number; sight?: number }[], eyes?: readonly { east: number; north: number; radius: number }[]): void;
-  /** How many background cars were taken away because they stood too long (`Traffic.cleared`). */ cleared(): number;
+  /** Background traffic is kept within these rings alone (`Traffic.wake`); within `sight` m of the middle of one, and in a circle of `eyes`, nobody sees a car come or go; `rides`: the car somebody goes along with, which is never taken for standing. */
+  wake(rings: readonly { east: number; north: number; radius: number; sight?: number }[], eyes?: readonly { east: number; north: number; radius: number; rides?: string }[]): void;
+  /** How many background cars were taken away because they stood too long out of sight (`Traffic.cleared`). */ cleared(): number;
+  /** How many where somebody may have seen it (`Traffic.lifted`). */ lifted(): number;
   /** The road a vehicle is on, as the map names it, and how far along its line, m: what the scene reads the height of the road from. */
   where(id: string): { road: string; along: number } | undefined;
 }
@@ -90,8 +91,9 @@ export const street = {
       kept: () => new TextEncoder().encode(T.kept()),
       ahead: (id) => T.ahead(id),
       fill: (parcel) => T.fill(parcel),
-      wake: (rings, eyes = []) => T.wake(rings.map((g) => ({ x: g.east, y: g.north, r: g.radius, ...(g.sight === undefined ? {} : { sight: g.sight }) })), eyes.map((g) => ({ x: g.east, y: g.north, r: g.radius }))),
+      wake: (rings, eyes = []) => T.wake(rings.map((g) => ({ x: g.east, y: g.north, r: g.radius, ...(g.sight === undefined ? {} : { sight: g.sight }) })), eyes.map((g) => ({ x: g.east, y: g.north, r: g.radius, ...(g.rides === undefined ? {} : { rides: g.rides }) }))),
       cleared: () => T.cleared,
+      lifted: () => T.lifted,
       where: (id) => T.where(id),
     };
   },
