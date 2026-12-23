@@ -35,7 +35,7 @@ export async function framed(files: Parameters<typeof visit>[0]) {
     if (why) { refused = true; tell({ type: "refused", vehicle: others.seat, why }); } else if (hand) { told = ""; others.byHand = true; }
   };
   addEventListener("message", (m) => {
-    if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); const about = carsIn(m.data), car = behindIn(m.data); if (about && !all.length) others.word(about.when); cars.hear(about ?? { when: 0, cars: [] }); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";
+    if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); const about = carsIn(m.data), car = behindIn(m.data); /* units that stand were last told of long ago: the cars' own time is the fresh one */ if (about) others.word(about.when); cars.hear(about ?? { when: 0, cars: [] }); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";
     if (car !== undefined) { if (car !== cars.seat) doing = doing.then(async () => { others.byHand = false; delete others.seat; cars.seat = car; const at = cars.spot(car, others.time()); if (at) await page.go(at.east, at.north, behind.title); else delete cars.seat; }); return; }
     const seat = seatIn(m.data, all); if (seat && seat !== others.seat) doing = doing.then(async () => { others.byHand = false; delete cars.seat; others.seat = seat; await page.go(...others.spot(seat)! as [number, number], ride.title); }); doing = doing.then(change);
   });
