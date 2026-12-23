@@ -24,8 +24,11 @@ export const TICK = 0.1;
 export const WAITING = "waiting for the road ahead";
 /** m: half the length of a car of the background traffic. */
 export const HALF = 2.25;
-/** s: whoever has the right of way still lets in somebody who has stood this long at the line. */
-const PATIENCE = 5;
+/** s: whoever has the right of way still lets in somebody who has stood this long at the line, except on a roundabout's ring with
+ *  somebody within RING_BEHIND m behind it there: they would stand before the ways out, and then nobody can leave (Halden's small ring locked for good). */
+const PATIENCE = 5, RING_BEHIND = 12;
+/** radians: a curve that turns more than this leads back beside the way it came, as at the tip of a roundabout's island. */
+const BACK = 2.6;
 /** s: blue lights that have stood this long are an ordinary vehicle until they have driven BLUE_CALM m: nobody makes way for them or
  *  gives way to them as blue lights (whoever waits for blue lights that cannot come could otherwise hold what they need, and both wait for
  *  ever). */
@@ -255,14 +258,14 @@ export function traffic(setup: TrafficSetup): Traffic {
    *  everybody else out for as long as it stands). */
   const idle = (c: Car) => driven(c) && !c.goal && c.set === undefined && c.levers.go <= 0 && c.v < 0.05;
   // ---- a vehicle's way: pieces added as it goes, from its route, or chosen by chance (more likely onto bigger roads, a service road
-  // only when there is nothing else, never onto a closed road)
+  // only when there is nothing else, sharply back only where nothing else leads on, never onto a closed road)
   const choose = (c: Car, from: Piece): number | undefined => {
     if (c.route.length) { const nx = c.route[0]!; if (!from.next.includes(nx)) { c.route = []; return undefined; } c.route.shift(); return nx; }
     if (c.unit && !driven(c)) return undefined;
     if (from.kind === "turn") return from.next[0]!;
     if (driven(c)) { const x = ownWay(exitsOpen(c, from.id), rankOf(R.edges[from.edge]!)); if (!x) return undefined; c.route = x.pieces.slice(1); return x.pieces[0]!; }
     const ways = closed.size ? from.next.filter((t) => !W.shut(t, closed, W.road(c.path[0]!))) : from.next; if (!ways.length) return undefined;
-    const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
+    const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return Math.abs(P[t]!.bend) > BACK ? 1e-6 : into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
     return ways[pick(w, draw(seed, 1, c.n, c.chose++))]!;
   };
   /** A lane whose end has a road on that has no lane yet: one of its nodes has not come. */
@@ -549,6 +552,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   };
   const queues = (b: Car, a: Car) => { for (let c = b.ld, i = 0; c && i < 12; c = c.ld, i++) if (c === a) return true; return false; };
   const behind = (a: Car, z: Zone, o: 0 | 1) => holders[z.id]![o].every((b) => b === a || queues(b, a));
+  /** On a roundabout's ring, or on the curve into it or out of it. */
+  const ringed = (c: Car) => { const p = P[c.path[0]!]!; return !!R.edges[p.edge]!.round || !!R.edges[p.to]!.round; };
   const touching = new Map<number, [Car, Car]>();
   /** Of two waiters, who goes first: whoever has waited longer, on equal waits the lower number. */
   const before = (b: Car, a: Car) => b.wait > a.wait || (b.wait === a.wait && b.n < a.n);
@@ -659,8 +664,9 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const { a, h } of ask) {
       let free = true, held = false;
       // room beyond: never into a place the queue ahead will not leave room past, wherever each in it may still have to stand (where it
-      // stands now, or at the line of the places it has not been given yet)
-      if (a.ld) {
+      // stands now, or at the line of the places it has not been given yet); but where the queue ahead leads round to itself, as on a full
+      // ring, room comes only if it moves: then, having waited long, it closes up
+      if (a.ld && !(a.wait > LOCKED && queues(a, a))) {
         const rear = a.s + a.half + a.gap; if (rear < a.base - SHORT && !a.ld.held.length) free = false;
         let b: Car | undefined = a.ld, at = rear, between = 0;
         for (let i = 0; b && i < 8; i++) { const stands = b.v < 1 ? at : at + Math.max(0, b.base - SHORT - b.half - b.s); if (stands - between * ROOM < a.base + h.long + 2 * a.half + 1) { free = false; break; } if (b.v < 1 || at > a.base + h.long + 40) break; at += 2 * b.half + b.gap; between++; b = b.ld; }
@@ -679,8 +685,8 @@ export function traffic(setup: TrafficSetup): Traffic {
         const others = calling(a) ? blues : rivals;
         if (calling(a) && !blues.length) continue;
         if (z.first === p.k) {
-          // whoever has the right of way still lets somebody in who has stood there for long
-          if (!calling(a) && others.some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
+          // whoever has the right of way still lets somebody in who has stood there for long, unless that would hold up a ring
+          if (!calling(a) && !(ringed(a) && cars.some((c) => c.ld === a && c.gap < RING_BEHIND && ringed(c))) && others.some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
           continue;
         }
         for (const { b, d } of others) {
