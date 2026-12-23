@@ -4457,3 +4457,12 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The street engine has one new word, `pull`:** how hard a vehicle can speed up just now. Whoever does not say it drives as before.
 - **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
 - **Its lamps are parts of their own** now, so that they can be switched on.
+
+## 2026-12-23 · The first whole release from the Windows PC
+
+- **Released.** The whole site at 01:20 UTC (3d2c988b2; police car, fire engine, tipper truck, the freeze of a component's page) and the Norway page at 01:46 UTC
+  (6644f8936; other vehicles, ride controls). The whole check passed with 0 failures in 39 minutes; 36 models stayed the live ones, 4 were built on the PC.
+- **A part of a map file that comes short** is asked for again (`worlds/norway/packs.ts`). Before, the picture broke off in 4 of 6 tries on the Mac; with it in none of 12.
+  The short answer itself was not caught in the act, so this rests on the tries.
+- **Times and lessons** are in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
+- **On the list:** `tools/windows-flush.ts` can go; the Norway page has no favicon (404).
