@@ -131,6 +131,7 @@
 .cp-line { fill: none; stroke: var(--rm-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .cp-band { fill: var(--rm-accent); opacity: .18; } .cp-base { stroke: #d5dbd2; } .cp-when { stroke: #a3aea5; stroke-dasharray: 2 2; fill: none; }
 .cp-limit { stroke: #c08a1e; stroke-width: 1; stroke-dasharray: 5 4; } .cp-limit.cp-last { stroke: #b5402c; } .cp-cross { stroke: #43564d; stroke-width: 1; }
 .cp-axis { position: relative; display: flex; justify-content: space-between; margin: 0 128px 8px 140px; font-size: 12px; color: var(--rm-muted); font-variant-numeric: tabular-nums; } .cp-axis strong { position: absolute; transform: translateX(-50%); background: var(--rm-paper); padding: 0 5px; color: var(--rm-ink); font-weight: 600; } .cp-axis strong:empty { display: none; }
+.cp-warmth { display: flex; align-items: center; justify-content: flex-end; gap: 6px; } .cp-warmth i { width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2f78c4, #d9c9b4, #c8402c); }
 .cp-aside { position: absolute; top: 14px; right: 18px; margin: 0; font-size: 12px; color: var(--rm-muted); pointer-events: none; } @container stage (max-width: 560px) { .cp-aside:not(.cp-seen) { max-width: 108px; text-align: right; line-height: 1.35; } }
 .cp-misses { margin: 0; padding: 0 0 4px 16px; list-style: disc; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.45; color: #43564d; }
 /* who can see and reach a piece of work through an opening */

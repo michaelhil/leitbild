@@ -62,6 +62,8 @@ export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
+/** Water from its coldest to its hottest (Simulation.warmth). */
+const COLD = new THREE.Color(0x2f78c4), MILD = new THREE.Color(0xd9c9b4), HOT = new THREE.Color(0xc8402c), warm = (k: number) => k < .5 ? COLD.clone().lerp(MILD, k * 2) : MILD.clone().lerp(HOT, k * 2 - 1);
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -290,7 +292,7 @@ export class ComponentView {
   }
   private clear() {
     this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
-    this.uncap(); this.own.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.warmth.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -529,10 +531,22 @@ export class ComponentView {
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = kept;
       for (const x of [own].flat()) { x.clippingPlanes = kept ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
-        x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(hue, lit);
+        x.userData.plain ??= x.color.clone(); x.color.copy(this.warmth.get(m) ?? x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
     this.cap(); this.draw();
+  }
+
+  private warmth = new Map<THREE.Mesh, THREE.Color>();
+  /** Draws places of the model as warm as they are, 0 to 1, and what is not named as it was made. Only colours change, a cut face's too, so it can follow a run. */
+  warmed(places: Readonly<Record<string, number>>) {
+    const was = this.warmth; this.warmth = new Map(Object.entries(places).flatMap(([n, k]) => { const c = warm(clamp(k, 0, 1)); return [...this.under(n)].map((m) => [m, c] as const); }));
+    for (const m of new Set([...was.keys(), ...this.warmth.keys()])) {
+      const c = this.warmth.get(m), hue = m.userData.hue as THREE.Color, lit = m.userData.lit as number, face = m.userData.face as { colour: THREE.Color; made: THREE.Color } | undefined;
+      for (const x of [this.own.get(m) ?? []].flat()) if (x instanceof THREE.MeshStandardMaterial && x.userData.plain) x.color.copy(c ?? x.userData.plain as THREE.Color).lerp(hue, lit);
+      face?.colour.copy(c ?? face.made).lerp(hue, lit);
+    }
+    this.draw();
   }
 
   /** What is faded is drawn after all else, its depth first (FADED). */
@@ -567,7 +581,7 @@ export class ComponentView {
     this.uncap(); if (!this.look.cut) return;
     const colours = this.shades(); let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
     for (const [m, own] of this.own) {
-      const cut = !Array.isArray(own) && (colours.get(m)?.clone() ?? cutColour(own));
+      delete m.userData.face; const cut = !Array.isArray(own) && (colours.get(m)?.clone() ?? cutColour(own));
       // a clear solid gets no cut face: its far side is drawn, so that what it holds stays seen where the plane opens it
       if (!Array.isArray(own) && own.transparent && m.visible) own.side = THREE.DoubleSide;
       if (!m.visible || m.material === this.fade || m.userData.whole || !cut) continue;
@@ -581,9 +595,9 @@ export class ComponentView {
       for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
       for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
-        color: cut.lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+        color: (this.warmth.get(m)?.clone() ?? cut.clone()).lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
-      face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
+      m.userData.face = { colour: face.material.color, made: cut }; face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
       const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x2a2d30, transparent: true, opacity: .85, toneMapped: false }));
       line.renderOrder = 1e4; this.caps.add(face, line); order += 2;
     }

@@ -7,7 +7,7 @@ import { factOf, so, type Job, type JobStep, type When } from "../shared/job.ts"
 import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
-const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "texts", "set?": "places", "leaves?": "places", "through?": "texts", "things?": "table", "gear?": "table", step: "steps" };
+const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "texts", "set?": "places", "leaves?": "places", "through?": "texts", "without?": "texts", "things?": "table", "gear?": "table", step: "steps" };
 const THING = { label: "text", "over?": "text" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
 const STEP = { id: "text", do: "text", say: "text", "off?": "texts", "on?": "texts", "show?": "texts", "lift?": "text", "cut?": "yes", "whole?": "texts", "set?": "places", "needs?": "texts", "hold?": "table", "critical?": "text", "wrong?": "text", "then?": "texts", "ends?": "texts", "facts?": "texts", "who?": "texts", "hours?": "range" };
 /** The words of a job that is driven, which has a `begin`. */

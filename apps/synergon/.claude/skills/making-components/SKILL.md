@@ -185,6 +185,7 @@ and what the check refuses). Write `jobs/<id>/<job>.toml`.
   from the trade has read it.
 - A hold comes before its step, and its `then` gives only sentences the facts ask for (step 3); a check nothing asks for goes into
   `say`. The lock begins and ends only at a step with a hold.
+- What is drawn for the run and is not there during the work, such as the water of a drained vessel, is left out: `without = ["water"]`.
 - A part with `leaves-open` comes out at a `critical` step with a hold, and a thing covers the opening: `[things.cover]` with
   `over = "<that part>"`. It covers only that part's opening, as big as its outline, and lies on the
   highest places under its edge.
