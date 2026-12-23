@@ -103,6 +103,7 @@ export interface Car {
   /** A person drives it (nobody sent it, and it was started by a set speed above nought): it chooses its own ways and drives while it
    *  has a set speed; it never stands aside by itself. */ driven: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
+  /** m/s²: what its engine can make of its weight and the slope just now, under nought where it slows down whatever is asked; none: as any vehicle. */ pull: number | undefined;
   /** The side chosen for the next road on that side (1 left, -1 right); once found, where that junction begins and where the road out
    *  begins (its own metres). */ choice: { side: 1 | -1; at?: number | undefined; out?: number | undefined } | undefined;
   /** Told to turn round: it stops, waits for room and turns. */ round: boolean;
@@ -149,6 +150,7 @@ export interface Traffic {
   /** Blue lights on or off, while it drives on as it was told. */ blue(id: string, on: boolean): string | undefined;
   /** The speed to keep, km/h, or "road": as the road allows; left out: none. A person's vehicle without a goal drives while it has one
    *  and stands when it is taken away. */ speed(id: string, kmh?: number | "road"): string | undefined;
+  /** How hard it can pull just now, m/s² (`Car.pull`): for a heavy vehicle, told again as its load, its speed and the slope change; left out: as any. */ pull(id: string, most?: number): string | undefined;
   /** The next road on that side, at the first junction it can still brake for that has one; left out: taken back. */ turn(id: string, side?: "left" | "right"): string | undefined;
   /** For whoever draws it: the next `metres` of its way as points every 2 m, what the road allows here (m/s), the speed it was told, and
    *  the side chosen with how far to that junction (undefined until it is found). */ ahead(id: string, metres?: number): Ahead | undefined;
@@ -294,7 +296,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     return { n, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, braking: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
       x: q.x, y: q.y, h: q.h, chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined,
       blue: false, arrived: undefined, blocked: undefined, retry: 0, lat: 0, turning: 0, free: undefined, levers: { steer: 0, go: 0 },
-      driven: false, set: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
+      driven: false, set: undefined, pull: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
   };
 
   /** These roads, so that a drive kept on others is refused. */
@@ -664,7 +666,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (a.free) {
         // less lock the faster it goes (no more than 4 m/s² sideways)
         const f = a.free, l = a.levers, wb = 1.2 * a.half, most = Math.min(0.55, Math.atan(4 * wb / Math.max(1, f.v * f.v))); let aim = l.steer * most, acc: number;
-        if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? l.go * 1.5 * L.ease : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
+        if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? Math.min(l.go * 1.5 * L.ease, a.pull ?? Infinity) : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
         else {
           // nobody holds it: it steers itself back onto the nearest lane going its way within 8 m, at the speed it has (one a person
           // drives that was told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is
@@ -678,8 +680,8 @@ export function traffic(setup: TrafficSetup): Traffic {
           } else acc = -Math.sign(f.v) * Math.min(3 * L.grip, Math.abs(f.v) / TICK);
         }
         f.steer += Math.sign(aim - f.steer) * Math.min(Math.abs(aim - f.steer), 0.8 * TICK);
-        const was = f.v; f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1) f.v = 0;
-        brakes(a, (Math.abs(f.v) - Math.abs(was)) / TICK);
+        const was = f.v; f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1 || l.go > 0 && was >= 0 && f.v < 0) f.v = 0;
+        brakes(a, l.go > 0 ? 0 : (Math.abs(f.v) - Math.abs(was)) / TICK);
         a.h += f.v * Math.tan(f.steer) / (1.2 * a.half) * TICK; a.x += Math.cos(a.h) * f.v * TICK; a.y += Math.sin(a.h) * f.v * TICK;
         a.v = Math.abs(f.v); a.lat = right(a); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
       }
@@ -690,11 +692,12 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (driven(a) && !a.goal && a.set === undefined && go <= 0) w = 0;
       const cruise = a.v < w ? L.ease * (go > 0 ? go : 1) * (1 - (a.v / w) ** 4) : -Math.min(2.6 * L.grip, (a.v - w) * 2);
       let acc = go < 0 ? Math.min(cruise, go * 6 * L.grip) : cruise; if (a.gap < 1e8) acc = Math.min(acc, a.v < w ? cruise + to(a.gap, a.lv) : Math.min(cruise, to(a.gap, a.lv)));
+      const heavy = a.pull !== undefined && a.pull < acc; if (heavy) acc = a.pull!;
       // never past the end of the way it knows
       const line = Math.min(a.base - SHORT - a.half, a.stop, holdAt(a), a.off.at(-1)! + P[a.path.at(-1)!]!.len - a.half - 0.5) - a.s, need = a.v * a.v / (2 * Math.max(0.05, line));
-      if (need > 1.1 * L.grip) acc = Math.min(acc, -need * 1.08); if (line < 0.25) acc = Math.min(acc, -a.v / TICK);
+      if (need > 1.1 * L.grip) acc = Math.min(acc, -need * 1.08); if (line < 0.25) acc = Math.min(acc, -a.v / TICK); const slows = heavy && acc === a.pull;
       acc = Math.max(-7 * L.grip, acc); if (acc < -4 && a.v > 1) stats.hard++;
-      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; brakes(a, (v - a.v) / TICK); a.v = v; stats.km += ds / 1000;
+      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; brakes(a, slows ? 0 : (v - a.v) / TICK); a.v = v; stats.km += ds / 1000;
       a.still = v < 0.05 ? a.still + TICK : 0;
       a.calm = a.blue && a.still > BLUE_STANDS ? BLUE_CALM : Math.max(0, a.calm - v * TICK);
     }
@@ -819,6 +822,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       c.hold = { piece: c.path[i]!, m: s - c.off[i]! }; c.round = true; return undefined;
     },
     blue(id, on) { const c = need(id); if (typeof c === "string") return c; c.blue = on; return undefined; },
+    pull(id, most) { const c = need(id); if (typeof c === "string") return c; if (most !== undefined && !Number.isFinite(most)) return "how hard? `most` is m/s²"; c.pull = most; return undefined; },
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
       c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (c.set && !sent(c)) c.driven = true;

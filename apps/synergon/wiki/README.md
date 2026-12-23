@@ -24,7 +24,8 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `60-lessons/` | Numbered lessons, failures and fixes, reusable patterns, ideas | What did we learn? |
 | `70-results/` | The asset's model card, gallery, critique, goal assessment | What is the result and how good is it? |
 | `71-patrol-car/` | A patrol car with blue lights, on a practice road and in Norway: what it does, what is estimated, and why it is marked as it is | Does it drive like a car, and what do blue lights change? |
-| `73-tipper-truck/` | A truck that is driven and tips its load, so far of plain shapes: what it does, what was checked and what is estimated | Does it behave like a truck, and how far can it be believed? |
+| `72-fire-engine/` | A Norwegian fire engine that is driven and works at a scene: what it does, in which order, what was checked and what is estimated | Does it behave like a fire engine, and how far can it be believed? |
+| `73-tipper-truck/` | A truck that is driven and tips its load: what it does, how it is drawn, what was checked and what is estimated | Does it behave like a truck, and how far can it be believed? |
 | `74-ambulance/` | The shared emergency ambulance made ready to be driven and ridden in: wheels and steering, eye points at the front seats, lamps in groups, a light version for traffic | What can it do, what do the seats see, and what is still open? |
 | `75-operator-desk/` | A second object, a control-room desk built from photos: steps, accuracy, reviews, photo guide, questions for the site | Does the method work on another object, and which photos does it need? |
 | `76-rig-lab/` | A whole room built from photos: a lab with four rig stations, measured on its ceiling grid and built as a script of scene commands: steps, accuracy, review, lessons, questions for the site | Does the method work for a room, and what does the platform still lack? |

@@ -49,6 +49,7 @@ const WORDS: Record<string, Word & { does(T: Traffic, thing: string, say: Said):
   "turn-round": { label: "Turn round on the spot", with: {}, does: (T, id) => T.turnRound(id) },
   blue: { label: "Blue lights", with: { on: "true or false" }, does: (T, id, w) => typeof w.on === "boolean" ? T.blue(id, w.on) : "on or off? `on` is true or false" },
   speed: { label: "Keep a speed", with: { kmh: "km/h, or road: as the road allows; left out: none (a vehicle a person drives without a goal then stands)" }, does: (T, id, w) => T.speed(id, w.kmh === undefined ? undefined : w.kmh as number | "road") },
+  pull: { label: "How hard it can pull just now", with: { most: "m/s², its engine against its weight and the slope; left out: as any vehicle" }, does: (T, id, w) => T.pull(id, w.most as number | undefined) },
   turn: { label: "Take the next road on a side", with: { side: "left or right; left out: taken back" }, does: (T, id, w) => T.turn(id, w.side as "left" | "right" | undefined) },
   close: { label: "Close a road", with: { at: "a point on it, east and north, m", why: "said to whoever must go round" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.close(r, typeof w.why === "string" ? w.why : undefined)) },
   open: { label: "Open a road again", with: { at: "a point on it, east and north, m" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.open(r)) },

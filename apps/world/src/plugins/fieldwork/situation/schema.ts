@@ -85,6 +85,7 @@ const unitRowSchema = z.object({
   icon: text.describe('The unit type\'s icon.'),
   typeLabel: text.describe('The unit type\'s label.'),
   describedBy: configIdSchema.optional().describe('The shared component that describes the real thing; present only when the type names one.'),
+  travels: z.enum(['road', 'direct']).nullable().describe('How the unit travels: by road, or straight through the air (`direct`); null when it cannot travel.'),
   group: z.object({ id: configIdSchema.describe('The group id.'), label: text.describe('The group\'s label.') }).strict().nullable()
     .describe('The declared group the unit belongs to; null when none.'),
   status: statusSchema,

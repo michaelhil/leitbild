@@ -29,7 +29,7 @@ const situation = {
     states: [{ code: 'overdue', text: 'Overdue' }],
   }],
   units: [{
-    id: 'u-2', label: 'U-2', icon: 'circle', typeLabel: 'Mover', group: { id: 'g1', label: 'Movers' },
+    id: 'u-2', label: 'U-2', icon: 'circle', typeLabel: 'Mover', travels: 'road', group: { id: 'g1', label: 'Movers' },
     status: { word: 'En route', tone: 'busy' }, phase: 'en-route', phaseDueInS: null,
     plan: [
       { id: 'step-1', verb: 'pick-up', target: { taskId: 't-1' }, label: 'T-1 First', state: 'active', eta: routed, by: viewer },
