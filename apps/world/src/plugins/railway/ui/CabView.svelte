@@ -7,7 +7,7 @@
   import type { SightView, TrackView } from '../run/sight.ts'
   import type { DriverView } from '../run/views.ts'
   import { askRailway, clockAt, oneAtATime } from './client.ts'
-  import { askedIn, BUTTONS, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
+  import { arrivedAt, askedIn, BUTTONS, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Seat from './Seat.svelte'
 
@@ -30,7 +30,7 @@
   const ANSWERS_MS = 700
   let ready = false, track: Promise<TrackView> | undefined, sight: SightView | undefined
   const mine = $derived(view.seat?.mine === true), forced = $derived(view.stop.state === 'brakes' || view.awake === 'brakes'), warns = $derived(!forced && (view.stop.state !== 'quiet' || view.awake === 'warns'))
-  const standing = $derived(standingSays(view, notch)), holds = $derived(holdsTo(view))
+  const arrived = $derived(arrivedAt(view)), standing = $derived(standingSays(view, notch, arrived)), holds = $derived(holdsTo(view))
   /** Where its run ends it stops; at the others it is due, and only a signal holds it. */
   const last = $derived(view.next !== null && view.next.station === view.timetable.at(-1)?.station)
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
@@ -88,7 +88,7 @@
   <div class="strip">
     <div class="speed" class:over={view.speedKmh > view.limitKmh + 1}><output>{Math.round(view.speedKmh)}</output> km/h<span>Limit <strong>{view.limitKmh}</strong>{#if view.board !== null}, <strong>{view.board.kmh}</strong> in {view.board.km.toFixed(1)} km{/if}</span></div>
     <div class="signals"><Lamps main={view.lamps.main} distant={view.lamps.distant} small />{#if holds !== undefined}<span class="holds">Train stop: <strong>{holds}</strong></span>{/if}</div>
-    <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : view.next.km < 0.1 && view.speedKmh === 0 ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
+    <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : arrived ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
   {#if !mine}<div class="seat-here"><Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" /></div>{/if}

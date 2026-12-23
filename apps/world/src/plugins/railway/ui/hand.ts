@@ -60,9 +60,12 @@ export const holdsTo = ({ stop, lamps }: Pick<DriverView, 'stop' | 'lamps'>): st
   stop.shows === null ? undefined
     : stop.shows > 0 ? `at most ${stop.shows} km/h at the next signal`
       : lamps.main !== null && lamps.main.aspect !== 'stop' ? `at most ${stop.creepKmh} km/h until past ${lamps.main.label}` : 'expects a stop at the next signal'
-/** What a train that stands waits for: the signal, or its driver. */
-export const standingSays = ({ speedKmh, lamps }: Pick<DriverView, 'speedKmh' | 'lamps'>, notch: number): string | undefined =>
-  speedKmh !== 0 || lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
+/** Whether the train stands at the last station of its timetable. */
+export const arrivedAt = ({ speedKmh, next, timetable }: Pick<DriverView, 'speedKmh' | 'next' | 'timetable'>): boolean =>
+  speedKmh === 0 && next !== null && next.km < 0.1 && next.station === timetable.at(-1)?.station
+/** What a train that stands waits for: nothing more at its last station, else the signal, or its driver. */
+export const standingSays = ({ speedKmh, lamps }: Pick<DriverView, 'speedKmh' | 'lamps'>, notch: number, arrived: boolean): string | undefined =>
+  speedKmh !== 0 ? undefined : arrived ? 'The trip is over: you have arrived' : lamps.main === null ? undefined : lamps.main.aspect === 'stop' ? 'The signal is at stop: wait here' : notch <= 0 ? 'The signal is clear: W to go' : undefined
 /** What the panel of the train protection says in words. */
 export const protectionSays = ({ stop, awake, speedKmh, notch }: Pick<DriverView, 'stop' | 'awake' | 'speedKmh' | 'notch'>): string => {
   const stands = speedKmh === 0, go = notch > 0 ? 'Take the handle out of power: S' : `Let the brake go: ${keyOf('release')}`

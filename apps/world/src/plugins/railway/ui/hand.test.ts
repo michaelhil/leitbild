@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { askedIn, braked, BUTTONS, createDeskKeys, handleAt, holdsTo, HORN, keyOf, protectionSays, soundKey, standingSays, stepped } from './hand.ts'
+import { arrivedAt, askedIn, braked, BUTTONS, createDeskKeys, handleAt, holdsTo, HORN, keyOf, protectionSays, soundKey, standingSays, stepped } from './hand.ts'
 
 const key = (code: string, repeat = false, more = {}) => ({ code, repeat, ctrlKey: false, metaKey: false, altKey: false, ...more })
 test('W and S go one notch a press and on while held, and never into the emergency brake', () => {
@@ -47,5 +47,10 @@ test('who leaves on green before the train stop knows of it is told what it stil
   expect(holdsTo({ stop: stop(0), lamps: main('proceed') })).toBe('at most 30 km/h until past Berg S1')
   expect(holdsTo({ stop: stop(0), lamps: main('stop') })).toBe('expects a stop at the next signal')
   expect(holdsTo({ stop: stop(40), lamps: main('proceed') })).toBe('at most 40 km/h at the next signal'); expect(holdsTo({ stop: stop(null), lamps: main('proceed') })).toBeUndefined()
-  expect([standingSays({ speedKmh: 0, lamps: main('stop') }, -3), standingSays({ speedKmh: 0, lamps: main('proceed') }, -3), standingSays({ speedKmh: 0, lamps: main('proceed') }, 2), standingSays({ speedKmh: 20, lamps: main('stop') }, -3)]).toEqual(['The signal is at stop: wait here', 'The signal is clear: W to go', undefined, undefined])
+  expect([standingSays({ speedKmh: 0, lamps: main('stop') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, 2, false), standingSays({ speedKmh: 20, lamps: main('stop') }, -3, false)]).toEqual(['The signal is at stop: wait here', 'The signal is clear: W to go', undefined, undefined])
+})
+test('at the last station, and only standing there, the driver is told that the trip is over, whatever the signal shows', () => {
+  const timetable = [{ station: 'berg', at: 1 }, { station: 'halden', at: 2 }] as never, at = (station: string, km: number) => ({ station, at: 1, km }), lamps = { main: { aspect: 'stop', label: 'Halden S2' }, distant: null } as never
+  expect([arrivedAt({ speedKmh: 0, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 5, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 0, next: at('halden', 0.4), timetable }), arrivedAt({ speedKmh: 0, next: at('berg', 0), timetable })]).toEqual([true, false, false, false])
+  expect([standingSays({ speedKmh: 0, lamps }, -3, true), standingSays({ speedKmh: 0, lamps }, -3, false)]).toEqual(['The trip is over: you have arrived', 'The signal is at stop: wait here'])
 })
