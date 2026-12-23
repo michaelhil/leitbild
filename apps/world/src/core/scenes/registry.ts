@@ -250,6 +250,10 @@ export interface SceneRegistry {
    * scene, does no I/O and touches no lease or idle-close countdown.
    */
   readonly acquireLease: (id: SceneId, kind: SceneLeaseKind) => () => void
+  /** The lease of a request that asks scene `id` something: one sent while a reset is under way waits until that is over. */
+  readonly acquireRequestLease: (id: SceneId) => Promise<() => void>
+  /** True while a reset of scene `id` is under way: a request that only waits for the scene ends. */
+  readonly resetting: (id: SceneId) => boolean
   readonly setBackgroundExecution: (id: SceneId, enabled: boolean) => Promise<SceneLeaseSummary>
   readonly leaseSummary: (id: SceneId) => SceneLeaseSummary
   /** The prepared scenes World ships, read only: a scene of one's own is made from one. */
@@ -284,6 +288,8 @@ export const createSceneRegistry = (config: {
   readonly storageBudget?: StorageBudget
   readonly idleRuntimeCloseDelayMs?: number
   readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer
+  /** How long a reset lets the requests under way finish before it is refused as busy. */
+  readonly requestsEndWithinMs?: number
   readonly procedureSourceService?: ProcedureSourceService
   readonly readGuidePromptEvidence?: GuidePromptEvidenceReader
   /** The reserved Workspace's policy for its sessions (sessions.ts); absent everywhere else. */
@@ -306,6 +312,11 @@ export const createSceneRegistry = (config: {
   const procedureSourceService = config.procedureSourceService ?? createProcedureSourceService()
   const creatingScenes = new Map<SceneId, Promise<SceneRuntime>>()
   const leasesByScene = new Map<SceneId, Map<string, SceneLeaseKind>>()
+  /** The resets under way, each until it is over: later requests and later resets of the scene wait for it. */
+  const resets = new Map<SceneId, Promise<void>>()
+  /** Told when the last request of a scene has ended, and when World stops. */
+  const requestsEnded = new Map<SceneId, () => void>()
+  const requestsEndWithinMs = config.requestsEndWithinMs ?? 10_000
   const backgroundReleases = new Map<SceneId, () => void>()
   const maximumPaceJobs = new Map<SceneId, MaximumPaceController>()
   const executionStates = new Map<SceneId, ScenePlaybackState>()
@@ -464,8 +475,24 @@ export const createSceneRegistry = (config: {
       if (!current) return
       current.delete(leaseId)
       if (current.size === 0) leasesByScene.delete(id)
+      if (leaseSummary(id).leasesByKind.api === 0) requestsEnded.get(id)?.()
       scheduleIdleRuntimeCloseIfUnleased(id)
     }
+  }
+
+  const acquireRequestLease = async (id: SceneId): Promise<() => void> => {
+    while (resets.has(id)) await resets.get(id)
+    return acquireLease(id, 'api')
+  }
+
+  /** Until no request holds scene `id` any more, World stops, or `requestsEndWithinMs` have passed. */
+  const requestsEnd = async (id: SceneId): Promise<void> => {
+    if (shuttingDown || leaseSummary(id).leasesByKind.api === 0) return
+    await new Promise<void>(resolve => {
+      const over = (): void => { clearTimeout(timer); requestsEnded.delete(id); resolve() }
+      const timer = setTimeout(over, requestsEndWithinMs)
+      requestsEnded.set(id, over)
+    })
   }
 
   const capabilitiesFor = (
@@ -1322,17 +1349,26 @@ export const createSceneRegistry = (config: {
 
   /**
    * Begins scene `id` again from its beginning, its arrangement compiled with today's library. Never refused for
-   * what its now holds, a failed one included: the now goes whole. Busy is said, as for a close.
+   * what its now holds, a failed one included: the now goes whole. An open page asks several times a second, so the requests
+   * under way finish first, outside the lifecycle they may need, and later ones wait behind the reset; busy is said only
+   * of one that does not end.
    */
   const reset = async (id: SceneId): Promise<SceneRuntime> => {
-    await registry.engineering.invalidateSource(id, true, true)
+    while (resets.has(id)) await resets.get(id)
+    let over!: () => void
+    resets.set(id, new Promise<void>(resolve => { over = resolve }))
     try {
-      return await lifecycle.run(id, async () => {
-        await refuseBusy(id, 'resetting')
-        const stored = await sceneOrRefuse(id)
-        return await beginStored(id, stored, await endNow(id))
-      })
-    } finally { registry.engineering.releaseSource(id) }
+      await requestsEnd(id)
+      if (shuttingDown) throw new Error('Workspace runtime is closing')
+      await registry.engineering.invalidateSource(id, true, true)
+      try {
+        return await lifecycle.run(id, async () => {
+          await refuseBusy(id, 'resetting')
+          const stored = await sceneOrRefuse(id)
+          return await beginStored(id, stored, await endNow(id))
+        })
+      } finally { registry.engineering.releaseSource(id) }
+    } finally { resets.delete(id); over() }
   }
   /** A now is not begun again under requests in flight or at maximum pace: busy is said, as for a close. */
   const refuseBusy = async (id: SceneId, doing: string): Promise<void> => {
@@ -1688,6 +1724,8 @@ export const createSceneRegistry = (config: {
     enterAwake,
     status,
     acquireLease,
+    acquireRequestLease,
+    resetting: id => resets.has(id),
     compiledSceneFor: async id => {
       const loaded = loadedCompiledScenes.get(id)
       if (loaded !== undefined) return loaded
@@ -1712,6 +1750,7 @@ export const createSceneRegistry = (config: {
     },
     shutdown: async () => {
       shuttingDown = true
+      for (const over of [...requestsEnded.values()]) over()
       await engineering?.close()
       for (const job of maximumPaceJobs.values()) job.stopRequested = true
       await Promise.allSettled([...maximumPaceJobs.values()].map(job => job.done))
