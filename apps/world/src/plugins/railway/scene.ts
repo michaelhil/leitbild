@@ -1,0 +1,52 @@
+import { geoPointFromLonLat, meters, objectIdSchema, type IsoTimestamp, type OperationalObject, type PluginId } from '../../core/model/index.ts'
+import type { PluginRole, PluginSceneSupport, PluginSceneThing } from '../../core/plugins/protocol.ts'
+import { networkOf } from './line/lines.ts'
+import { lonLatAt } from './line/places.ts'
+import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type TrainData } from './model.ts'
+import { beginsAt } from './run/begins.ts'
+
+/** The roles it plays, with the schema it checks a thing of each with. */
+export const railwayPlays: Readonly<Record<string, PluginRole>> = {
+  [LINE]: { as: LINE, settings: lineSettingsSchema },
+  [TRAIN]: { as: TRAIN, settings: trainSettingsSchema },
+}
+
+const objectOf = (thing: PluginSceneThing, at: IsoTimestamp, point: readonly [number, number], pluginData: LineData | TrainData): OperationalObject => ({
+  id: objectIdSchema.parse(thing.id), kind: pluginData.type === 'train' ? 'mobile_entity' : 'facility', pluginId: railwayPluginId as PluginId, label: thing.label ?? thing.id, lifecycle: 'active', revision: 0,
+  spatial: { position: { point: geoPointFromLonLat(point[0], point[1]), accuracyM: meters(pluginData.type === 'train' ? 10 : 10_000), observedAt: at }, frame: { kind: 'wgs84' } },
+  operational: { status: pluginData.type === 'train' ? 'waiting' : 'running', priority: 'normal', mode: 'simulated' },
+  alerts: [], provenance: { source: 'simulator', adapterId: railwayAdapterId, externalId: thing.id }, timestamps: { createdAt: at, updatedAt: at }, pluginData,
+})
+
+export const railwaySceneSupport: PluginSceneSupport = {
+  make: (thing, context) => {
+    if (thing.as === LINE) {
+      const { line } = lineSettingsSchema.parse(thing.inForce), net = networkOf(line), middle = net.line.stations[Math.floor(net.line.stations.length / 2)]!
+      const track = net.line.tracks.find(t => t.station === middle.id && t.number !== undefined)!
+      return { objects: [objectOf(thing, context.at, lonLatAt(net, { track: track.id, at: track.lengthM / 2 }), { type: 'railway-line', line, trains: 0, routes: 0, incidents: 0 })] }
+    }
+    const settings = trainSettingsSchema.parse(thing.inForce), line = context.objects.map(lineDataOf).find(data => data !== undefined)
+    if (line === undefined) throw new Error(`${thing.id}: a train needs a railway line before it in the scene; a part named with digits alone always comes first, so name a train train-1, not 1`)
+    const net = networkOf(line.line)
+    return { objects: [objectOf(thing, context.at, lonLatAt(net, beginsAt(net, thing.id, settings)), { type: 'train', settings, now: { here: false, section: null, driver: settings.driver, state: 'not here yet' } })] }
+  },
+  // An order to a train names it; the dispatcher's own orders name none.
+  act: (act, thing) => 'tell' in act ? { capabilityId: `world.${railwayPluginId}.${act.tell}`, input: { ...act.with, ...(thing === undefined || thing.as === LINE ? {} : { train: thing.id }) } } : undefined,
+  validateInitialObjects: (objects, _config, _at, sides) => {
+    const own = objects.filter(object => object.pluginId === railwayPluginId), lines = own.filter(object => lineDataOf(object) !== undefined)
+    if (own.length > 0 && lines.length !== 1) throw new Error(`a scene with trains has one railway line; this one has ${lines.length}`)
+    if (own.length > 0 && sides.length > 0) throw new Error('a scene with sides has no railway: every side would see the same trains, whatever it can see')
+    if (own.length === 0) return
+    const net = networkOf(lineDataOf(lines[0]!)!.line), stations = new Set(net.line.stations.map(s => s.id)), stand = new Map<string, string>()
+    for (const object of own) {
+      const data = trainDataOf(object)
+      if (data === undefined) continue
+      for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}`)
+      if (data.settings.ready[1] < data.settings.ready[0]) throw new Error(`${object.id}: ready names the earliest second first`)
+      if (data.settings.comes > 0) continue
+      const other = stand.get(data.settings.from)
+      if (other !== undefined) throw new Error(`${object.id} and ${other} begin on the same track`)
+      stand.set(data.settings.from, object.id)
+    }
+  },
+}

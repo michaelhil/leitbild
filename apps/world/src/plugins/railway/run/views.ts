@@ -1,0 +1,140 @@
+import type { Country } from '../engine/country.ts'
+import type { Aspect, DistantAspect } from '../engine/interlocking.ts'
+import type { Railway, TrainState } from '../engine/railway.ts'
+import { DISPATCHER, type LogEntry, type Seat, type TrainSettings } from '../model.ts'
+import { forecast, type Forecast } from './forecast.ts'
+
+/** What each seat sees, worked out from the running railway: what a view must not tell is left out here, not hidden on the page. */
+export interface Known {
+  readonly railway: Railway
+  readonly country: Country
+  readonly seats: Readonly<Record<string, Seat>>
+  readonly log: ReadonlyArray<LogEntry>
+  readonly trains: ReadonlyMap<string, { readonly label: string; readonly settings: TrainSettings }>
+  /** When each train was first seen in the section its head is in, ms of the run. */
+  readonly entered: Readonly<Record<string, { readonly section: string; readonly at: number }>>
+  /** What was last said about when a train is ready, ms of the run. */
+  readonly estimates: Readonly<Record<string, number>>
+  readonly paused: boolean
+}
+const MESSAGES = 30
+const messagesFor = (known: Known, seat: string): LogEntry[] => known.log.filter(entry => entry.to === seat || entry.from === seat).slice(-MESSAGES)
+
+export interface LineView {
+  readonly id: string; readonly label: string; readonly about: string; readonly attribution: string
+  readonly stations: ReadonlyArray<{ id: string; label: string; km: number }>
+  readonly tracks: ReadonlyArray<{ id: string; km: number; lengthM: number; station?: string | undefined; number?: string | undefined }>
+  readonly points: ReadonlyArray<{ id: string; label: string; station: string; opens: 'down' | 'up'; stem: string; main: string; side: string }>
+  readonly sections: ReadonlyArray<{ id: string; label: string; kind: string; parts: ReadonlyArray<{ track: string; from: number; to: number }> }>
+  readonly signals: ReadonlyArray<{ id: string; label: string; station: string; kind: 'entry' | 'exit' | 'end'; direction: 'down' | 'up'; track: string; at: number }>
+  readonly crossings: ReadonlyArray<{ id: string; label: string; track: string; at: number }>
+  readonly routes: ReadonlyArray<{ id: string; from: string; to: string; label: string }>
+}
+export const lineView = ({ net }: Railway): LineView => ({
+  id: net.line.id, label: net.line.label, about: net.line.about, attribution: net.line.attribution, stations: net.line.stations, points: net.line.points, sections: net.line.sections, crossings: net.line.crossings,
+  tracks: net.line.tracks.map(({ id, km, lengthM, station, number }) => ({ id, km, lengthM, ...(station === undefined ? {} : { station }), ...(number === undefined ? {} : { number }) })),
+  signals: net.line.signals.map(({ id, label, station, kind, direction, track, at }) => ({ id, label, station, kind, direction, track, at })),
+  routes: net.routes.map(r => ({ id: r.id, from: r.from.id, to: r.to.id, label: `${r.from.label} to ${r.to.label}` })),
+})
+
+/** Who sits there. The mark itself is not among the answers; like the name, it is a claim and no secret. */
+export interface SeatView { readonly name: string; readonly mine: boolean }
+const seatView = (seat: Seat | undefined, holder: string | undefined): SeatView | null => seat === undefined ? null : { name: seat.name, mine: seat.holder === holder }
+
+export interface DispatcherView {
+  readonly t: number; readonly paused: boolean
+  readonly seat: SeatView | null
+  readonly sections: Readonly<Record<string, { readonly state: 'free' | 'set' | 'safety' | 'taken' | 'closed'; readonly trains: ReadonlyArray<string>; readonly who?: string; readonly why?: string }>>
+  readonly points: Readonly<Record<string, 'main' | 'side' | 'moving'>>
+  readonly signals: Readonly<Record<string, Aspect>>
+  readonly crossings: Readonly<Record<string, string>>
+  readonly routes: ReadonlyArray<{ readonly id: string; readonly state: string; readonly by: string; readonly untilMs?: number }>
+  readonly trains: ReadonlyArray<{ readonly id: string; readonly label: string; readonly direction: 'down' | 'up'; readonly here: boolean; readonly section: string | null; readonly driver: string; readonly held: boolean; readonly stands: string | null; readonly forecast: ReadonlyArray<Forecast> }>
+  readonly messages: ReadonlyArray<LogEntry>
+  readonly alarms: ReadonlyArray<{ readonly id: string; readonly text: string; readonly severity: 'warning' | 'critical' }>
+}
+const blockedAlarm = (trains: ReadonlyArray<string>): DispatcherView['alarms'] => trains.length === 0 ? [] : [{ id: 'blocked', severity: 'critical', text: `${trains.join(', ')} cannot go on: trains that cannot move either stand on every way ahead. Begin the scene again` }]
+export const alarmsOf = (railway: Railway, label: (train: string) => string): DispatcherView['alarms'] => [...blockedAlarm(railway.blocked().map(label)), ...Object.values(railway.state.trains).flatMap((x): DispatcherView['alarms'][number][] => [
+  ...(x.stands === 'coming' && railway.state.t >= x.comesAt ? [{ id: `${x.id}:waits`, text: `${label(x.id)} cannot come onto the line: its track is taken or set for another train`, severity: 'warning' as const }] : []),
+  ...(x.stuck === undefined ? [] : [{ id: `${x.id}:stuck`, text: `${label(x.id)} cannot go on: it has run into ${x.stuck}. Begin the scene again`, severity: 'critical' as const }]),
+  ...(x.stop.past === undefined ? [] : [railway.net.signal(x.stop.past).kind === 'end'
+    ? { id: `${x.id}:past`, text: `${label(x.id)} has passed the last signal of the line; its run ends here`, severity: 'warning' as const }
+    : { id: `${x.id}:past`, text: `${label(x.id)} stands past ${railway.net.signal(x.stop.past).label} without leave`, severity: 'critical' as const }]),
+  ...(x.awake.state === 'brakes' ? [{ id: `${x.id}:awake`, text: `${label(x.id)} has braked by itself: nobody touched its controls`, severity: 'warning' as const }] : []),
+])]
+export const dispatcherView = (known: Known, holder?: string): DispatcherView => {
+  const { railway: r, trains } = known, { net, state } = r, occupied = r.occupied(), label = (id: string): string => trains.get(id)?.label ?? id
+  const seat = known.seats[DISPATCHER]
+  return {
+    t: state.t, paused: known.paused, seat: seatView(seat, holder),
+    sections: Object.fromEntries(net.line.sections.map(({ id }) => {
+      const there = [...occupied.get(id) ?? []].map(label), hold = state.interlocking.holds[id]
+      return [id, { state: there.length > 0 ? 'taken' : hold === undefined ? 'free' : hold.by === 'route' ? 'set' : hold.by, trains: there, ...(hold === undefined ? {} : { who: hold.who }), ...(hold?.why === undefined ? {} : { why: hold.why }) }]
+    })),
+    points: Object.fromEntries(Object.entries(state.interlocking.points).map(([id, p]) => [id, p.lies ?? 'moving'])),
+    signals: Object.fromEntries(net.line.signals.map(s => [s.id, r.aspect(s.id)])),
+    crossings: Object.fromEntries(Object.entries(state.interlocking.crossings).map(([id, c]) => [id, c.state])),
+    routes: Object.values(state.interlocking.routes).map(route => ({ id: route.id, state: route.state, by: route.who, ...(route.until === undefined ? {} : { untilMs: route.until }) })),
+    trains: [...trains].map(([id, train]) => {
+      const x = state.trains[id]!, at = known.entered[id]
+      return {
+        id, label: train.label, direction: x.direction, here: x.stands === 'here', section: x.stands === 'here' ? at?.section ?? null : null,
+        driver: known.seats[id]?.name ?? (x.driver === 'automatic' ? 'automatic' : 'nobody yet'), held: x.held,
+        stands: x.stuck !== undefined ? 'stuck' : x.stop.past !== undefined ? 'past a signal at stop' : null,
+        forecast: forecast(known, x, train.settings),
+      }
+    }),
+    messages: messagesFor(known, DISPATCHER), alarms: alarmsOf(r, label),
+  }
+}
+
+/** m at which a signal looks half as large as beside it. */
+const LOOKS_HALF_M = 60
+export interface DriverView {
+  readonly t: number; readonly paused: boolean; readonly train: string; readonly label: string
+  readonly seat: SeatView | null
+  readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
+  /** To the tenth, as the posts beside the line say. */
+  readonly km: number | null
+  readonly stop: { readonly state: TrainState['stop']['state']; readonly shows: number | null; readonly past: boolean }
+  readonly awake: TrainState['awake']['state']
+  readonly stuck: string | null
+  /** The nearest lamps in sight. No figure says how far off they are: `size` is how large the main signal looks, 1 beside it, as an eye would see it grow. */
+  readonly lamps: { readonly main: { readonly label: string; readonly kind: 'entry' | 'exit'; readonly aspect: Aspect; readonly size: number } | null; readonly distant: { readonly label: string; readonly aspect: DistantAspect } | null }
+  readonly board: number | null
+  readonly timetable: ReadonlyArray<{ readonly station: string; readonly at: number }>
+  readonly messages: ReadonlyArray<LogEntry>
+}
+export const driverView = (known: Known, id: string, holder?: string): DriverView => {
+  const { railway: r, country } = known, x = r.state.trains[id], own = known.trains.get(id)
+  if (x === undefined || own === undefined) throw new Error(`there is no train ${id}`)
+  const seat = known.seats[id], here = x.stands === 'here', sight = here ? r.ahead(id, country.sightM) : undefined, sign = x.direction === 'down' ? 1 : -1
+  // The end of the line as we have it looks to a driver like any exit signal: it never clears.
+  const main = sight?.signals[0]
+  let distant: DriverView['lamps']['distant'] = null, board: number | null = null
+  for (const s of sight?.stretches ?? []) {
+    const ahead = (at: number): boolean => at >= s.from && at <= s.to && (at - x.motion.head.at) * sign > 0 || s.track !== x.motion.head.track && at >= s.from && at <= s.to
+    for (const signal of r.net.line.signals) {
+      if (distant !== null || signal.direction !== x.direction || signal.distant === undefined) continue
+      const at = 'mast' in signal.distant ? r.net.signal(signal.distant.mast) : signal.distant
+      if (at.track !== s.track || !ahead(at.at)) continue
+      const aspect = r.distant(signal.id)
+      // The mast of an entry signal carries lamps for the track its route leads to.
+      if ('mast' in signal.distant) { const set = r.interlocking.routeFrom(signal.distant.mast); if (set === undefined || r.net.route(set.id).to.id !== signal.id) continue }
+      distant = { label: signal.label, aspect }
+    }
+    const { speeds } = r.net.track(s.track)
+    speeds.forEach(([from, kmh], n) => {
+      const begins = x.direction === 'down' ? from : speeds[n + 1]?.[0] ?? r.net.track(s.track).lengthM
+      if (board === null && ahead(begins) && kmh !== r.limit(id)) board = kmh
+    })
+  }
+  return {
+    t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), here, driver: x.driver,
+    speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
+    km: here ? Math.round(r.net.km(x.motion.head) * 10) / 10 : null,
+    stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
+    lamps: { main: main === undefined ? null : { label: main.signal.label, kind: main.signal.kind === 'entry' ? 'entry' : 'exit', aspect: r.aspect(main.signal.id), size: Math.round(100 / (1 + main.metres / LOOKS_HALF_M)) / 100 }, distant }, board,
+    timetable: own.settings.timetable, messages: messagesFor(known, id),
+  }
+}

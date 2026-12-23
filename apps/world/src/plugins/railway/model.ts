@@ -1,0 +1,66 @@
+import { z } from 'zod'
+import type { AdapterId, OperationalObject } from '../../core/model/index.ts'
+import type { TrainKind } from './engine/country.ts'
+import { directionSchema } from './line/schema.ts'
+
+export const railwayPluginId = 'railway', railwayRuntimeId = 'leitbild-railway'
+export const railwayAdapterId = railwayRuntimeId as AdapterId
+/** The roles it plays, and its words for them. */
+export const LINE = 'railway-line', TRAIN = 'train'
+
+/** The lines it knows, by the name of their file in line/. */
+export const LINES = ['sarpsborg-halden'] as const
+export const lineSettingsSchema = z.object({
+  line: z.enum(LINES).describe('Which line it is'),
+}).strict()
+
+const seconds = z.number().min(0).max(86_400)
+const placeName = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)
+const numbers = {
+  length: z.number().positive(), mass: z.number().positive(), 'turning-parts': z.number().min(1).max(1.5), power: z.number().positive(), pull: z.number().positive(), 'top-speed': z.number().positive(),
+  'standing-drag': z.number().min(0), 'rolling-drag': z.number().min(0), 'air-drag': z.number().min(0), 'service-brake': z.number().positive(), 'emergency-brake': z.number().positive(), 'brake-build-up': z.number().positive(),
+}
+export const timetableStopSchema = z.object({ station: placeName, at: seconds.describe('Seconds after the beginning at which it is due there') }).strict()
+export const trainSettingsSchema = z.object({
+  ...numbers,
+  direction: directionSchema.describe('down: away from the capital; up: towards it'),
+  from: placeName.describe('The track it begins on, in front of the signal at its end'),
+  comes: seconds.default(0).describe('Seconds after the beginning at which it comes onto the line'),
+  driver: z.enum(['hand', 'automatic']).default('automatic').describe('hand: a person drives it from the driver\'s desk'),
+  ready: z.tuple([seconds, seconds]).default([0, 0]).describe('Earliest and latest second at which it is ready to leave; when exactly is drawn anew for each run'),
+  timetable: z.array(timetableStopSchema).max(40).default([]).describe('When it is due at the stations on its way, in order'),
+}).strict()
+export type TrainSettings = z.infer<typeof trainSettingsSchema>
+
+/** The component's numbers as the engine takes them: metres, kilograms, watts and newtons. */
+export const kindOf = (id: string, label: string, s: TrainSettings): TrainKind => ({
+  id, label, lengthM: s.length, massKg: s.mass * 1_000, turning: s['turning-parts'], powerW: s.power * 1_000, pullN: s.pull * 1_000, topKmh: s['top-speed'],
+  resistance: [s['standing-drag'], s['rolling-drag'], s['air-drag']], service: s['service-brake'], emergency: s['emergency-brake'], buildUpS: s['brake-build-up'],
+})
+
+export const lineDataSchema = z.object({ type: z.literal('railway-line'), line: z.enum(LINES), trains: z.number().int(), routes: z.number().int(), incidents: z.number().int() }).strict()
+export const trainDataSchema = z.object({
+  type: z.literal('train'), settings: trainSettingsSchema,
+  now: z.object({ here: z.boolean(), section: z.string().nullable().describe('Where its head is, as the dispatcher knows it'), driver: z.enum(['hand', 'automatic']), state: z.string() }).strict(),
+}).strict()
+export type LineData = z.infer<typeof lineDataSchema>
+export type TrainData = z.infer<typeof trainDataSchema>
+export const lineDataOf = (object: OperationalObject): LineData | undefined => object.pluginId === railwayPluginId ? lineDataSchema.safeParse(object.pluginData).data : undefined
+export const trainDataOf = (object: OperationalObject): TrainData | undefined => object.pluginId === railwayPluginId ? trainDataSchema.safeParse(object.pluginData).data : undefined
+
+/** Who sits where. A name is what somebody typed, and `holder` a mark their page made: claimed, not proven. */
+export const seatSchema = z.object({ holder: z.string(), name: z.string(), since: z.number() }).strict()
+export type Seat = z.infer<typeof seatSchema>
+export const DISPATCHER = 'dispatcher'
+
+export interface LogEntry {
+  readonly n: number
+  /** ms of the run */
+  readonly t: number
+  readonly who: string
+  readonly what: string
+  readonly text: string
+  /** The seats a message goes from and to; a station's word has no seat. */
+  readonly from?: string
+  readonly to?: string
+}

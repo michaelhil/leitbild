@@ -24,6 +24,7 @@ describe('bundled scene discovery', () => {
       'norway-situation-monitor',
       'nuclear-maintenance-planning',
       'supply-run',
+      'two-trains-one-track',
     ])
     // A scene has no order of plugins: which it needs follows from its parts and rules.
     const needed = new Map(await Promise.all(builtinScenes.map(async scene => [scene.arranged.id, [...(await compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })).plugins].sort()] as const)))
