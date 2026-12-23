@@ -6,7 +6,7 @@ import { known } from "../../packages/bar/words.ts"; import type { Control, Read
 import scene from "./places/halden-quarry.json"; import ground from "./places/halden-quarry-ground.json";
 
 /** Where its hard floor is to be had, and the program that runs it (ws or a path of this site); without a program it is scenery alone. */ export interface Site { heights: string; line?: string }
-/** m from its middle: there one joins it, and beyond the second one leaves it, unless one sits in a machine. */ const NEAR = 450, GONE = 900; /** m of ground about its outline that is drawn as its own. */ const ABOUT = 20;
+/** m from its middle: there one joins it, and beyond the second one leaves it, unless one sits in a machine. */ const NEAR = 450, GONE = 900; /** m of ground about its outline that is drawn as its own. */ const ABOUT = 20; /** Where one arrives, m from its own point, and which way one looks, rad from north to the east. */ const ARRIVES: { at: [number, number]; turn: number } = { at: [-14, 14], turn: 1.2 }; /** And by car: on the public road, 130 m before the way in, which goes off to the left. */ const GATE: typeof ARRIVES = { at: [-241, -101], turn: 2.7 };
 /** ms until somebody who wants a machine is told that nobody answers. */ const WAITS = 8000;
 const place = scene as unknown as Scene, earth = place.place!, file = ground as unknown as Omit<GroundFile, "hard">, word = () => crypto.randomUUID().slice(0, 8), kept = (key: string, first: () => string) => { const v = sessionStorage.getItem(key) ?? first(); sessionStorage.setItem(key, v); return v; };
 
@@ -14,18 +14,20 @@ type Joints = Readonly<Record<string, { by: string; times: number }>>; interface
 export class Works {
   static readonly id = place.id; readonly name = "Halden quarry"; readonly others = ["Quarry, Halden", "Halden steinbrudd"]; readonly town = "Halden"; readonly credit = ground.credit;
   readonly note = "In development. A wheel loader and a truck stand here: drive one, and invite others into the same quarry with a link.";
-  private readonly anchor = anchorAt(earth.lon, earth.lat); /** On the national grid: where one arrives, looking north at its machines. */ readonly spot: [number, number] = [this.anchor.east, this.anchor.north];
+  private readonly anchor = anchorAt(earth.lon, earth.lat); /** On the national grid: where one arrives on foot, with both machines and the heap in sight; and its own point, which its frame is laid on. */ readonly spot = this.grid(...ARRIVES.at); private readonly origin: [number, number] = [this.anchor.east, this.anchor.north];
   /** On the national grid: west, south, east, north. */ private readonly box: readonly [number, number, number, number];
   /** For the builders. */ readonly bare: Bare;
   /** The place's own frame in the scene: x its x, z its -y, heights over its origin. */ private readonly root = new THREE.Group(); private readonly cars = new THREE.Group(); private readonly drawn = new Map<string, Drawn>(); private readonly stones = new Map<string, Stone>(); private turn = 0; private readonly swing: number;
   /** Where its machines are in this picture. */ now: Readonly<Record<string, Shown>> = {}; link?: Link;
   private crushed?: Crushed; private stuff?: THREE.Material; private falling?: Falling; /** The heap as it lies in the file, until somebody says how it is. */ private heap?: Map<string, Lying>; private begun = false;
   constructor(private readonly site: Site, /** The quarry an invitation names. */ private readonly asked?: string, /** What the others read of this visitor. */ private readonly who = "Another visitor") {
-    const xs = file.outline.map((p) => p[0]), ys = file.outline.map((p) => p[1]), [e, n] = this.spot; this.box = [e + Math.min(...xs) - ABOUT, n + Math.min(...ys) - ABOUT, e + Math.max(...xs) + ABOUT, n + Math.max(...ys) + ABOUT];
+    const xs = file.outline.map((p) => p[0]), ys = file.outline.map((p) => p[1]), [e, n] = this.origin; this.box = [e + Math.min(...xs) - ABOUT, n + Math.min(...ys) - ABOUT, e + Math.max(...xs) + ABOUT, n + Math.max(...ys) + ABOUT];
     const [de, dn] = wayToGrid(this.anchor, 0, 0, 1, 0); this.swing = Math.atan2(dn, de); this.bare = { earth, outline: file.outline, heights: site.heights }; this.root.add(this.cars); this.cars.visible = false;
   }
   /** m from its middle. */
   private off(east: number, north: number) { const [w, s, e, n] = this.box; return Math.hypot(east - (w + e) / 2, north - (s + n) / 2); }
+  /** Where somebody who picked its spot begins, on foot or by car. */
+  arrival(east: number, north: number, road: boolean): Spot | undefined { if (east !== this.spot[0] || north !== this.spot[1]) return undefined; const { at, turn } = road ? GATE : ARRIVES, [e, n] = this.grid(...at); return { east: e, north: n, turn }; }
   near(east: number, north: number) { return this.off(east, north) < NEAR; }
   /** The word that names this visitor's quarry, kept while the tab lives. */
   private get word() { return this.asked ?? kept("quarry", word); }
@@ -43,7 +45,7 @@ export class Works {
   heading(yaw: number) { return yaw + this.swing; }
   /** One picture: everything where it is at the moment that is drawn; `at`: where the visitor is. */
   step(world: World, dt: number, at: Spot) {
-    const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.spot); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
+    const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.origin); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
     if (off > (had ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; } if (!this.begun) this.begin(world);
     const link = this.join(), w = link?.whole; if (w && link!.turn !== this.turn) this.anew(world, link!); let moved = false; const lies = w ? link!.lies : this.heap; if (w) this.now = link!.now();
     for (const [id, m] of Object.entries(this.now)) { const d = this.drawn.get(id); if (!d) continue; const { at } = m; d.car.pose(Object.fromEntries(Object.entries(d.joints).map(([j, { by, times }]) => [j, (m.shows[by] ?? 0) * times]))); d.car.put([at.x, at.z, -at.y], at.yaw, -at.pitch, at.roll); moved = true; }
