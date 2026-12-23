@@ -14,7 +14,7 @@ tags: [fire-engine, component, simulation, driving, emergency]
 - **What:** a Norwegian crew engine on two axles: 13.2 t without water and crew, 16.6 t ready to go, 18 t allowed. Cab for five, 3,000 l of water, a pump of 3,500 l/min at the back. Make and model, Grovberg LIV-180, are fictional.
 - **What it does:** drives, brakes, slides on a wet road and on snow, falls over; blue lights and siren; pump, one or two nozzles, water from its tank or a hydrant.
 - **What it teaches:** the tank is the first water, not the last. One nozzle empties it in 13 minutes, two in six and a half.
-- **Light:** 41,832 triangles in 43 draws, 1.37 MB; the version for a distance 11,230 in 31, 0.39 MB.
+- **Light:** 41,836 triangles in 43 draws, 1.37 MB; the version for a distance 11,242 in 31, 0.39 MB.
 - **Not for:** training of drivers or crews, or a decision at a fire. Nobody from a fire service has tried it.
 
 ![The fire engine from ahead: red, with yellow fields along its side](../img/fire-engine/front.jpg)
