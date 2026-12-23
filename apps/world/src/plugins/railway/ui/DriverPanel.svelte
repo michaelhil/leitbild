@@ -4,6 +4,7 @@
   import type { DriverView } from '../run/views.ts'
   import { DISPATCHER, trainDataOf } from '../model.ts'
   import { askRailway, clockAt, markOf, oneAtATime, orderRailway } from './client.ts'
+  import CabView from './CabView.svelte'
   import Lamps from './Lamps.svelte'
   import Messages from './Messages.svelte'
   import Seat from './Seat.svelte'
@@ -21,6 +22,7 @@
   })
   $effect(() => { void dataRevision; void train; void untrack(refresh) })
 
+  let cab = $state(false)
   const mine = $derived(view?.seat?.mine === true)
   const notch = $derived(hand ?? view?.notch ?? 0)
   const names = (n: number): string => n > 0 ? `Power ${n}` : n === 0 ? 'Rolling' : n === -6 ? 'Emergency brake' : `Brake ${-n}`
@@ -41,12 +43,14 @@
     <h2>Train {view?.label ?? ''}</h2>
     {#if trains.length > 1 && !mine}<label>Look at <select value={train} onchange={event => { chosen = event.currentTarget.value }}>{#each trains as t (t.id)}<option value={t.id}>{t.label}</option>{/each}</select></label>{/if}
     {#if view !== undefined}<span class="clock">{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span>{/if}
+    <button type="button" aria-pressed={cab} disabled={view?.here !== true && !cab} onclick={() => { cab = !cab }}>View from the cab</button>
     <button type="button" class="close" onclick={onClose} aria-label="Close">×</button>
   </header>
   {#if fault !== undefined}<p role="alert">{fault}</p>{/if}
   {#if view !== undefined && train !== undefined}
     <Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />
     {#if view.stuck !== null}<p class="alarm" role="alert">The train cannot go on: it has run into {view.stuck}. Begin the scene again.</p>{/if}
+    {#if cab}<CabView {sceneId} {train} {dataRevision} />{/if}
     <div class="desk">
       <div class="speed">
         <div class="big"><output>{Math.round(view.speedKmh)}</output> km/h</div>
@@ -97,7 +101,7 @@
   .stop.warns { border-color: var(--warning); border-width: 4px; } .stop.brakes, .alarm { border: 4px solid var(--critical); } .alarm { padding: 8px 12px; font-weight: 600; }
   .handle { flex: 1; min-width: 290px; } .handle input { width: 100%; margin: 10px 0; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-  button, select { min-height: 36px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; } button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
+  button, select { min-height: 36px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; } button { cursor: pointer; } button[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; } button:disabled { opacity: .45; cursor: default; }
   .emergency { border-width: 2px; border-color: var(--text); font-weight: 700; }
   .columns { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(240px, 2fr); gap: 20px; } ol { margin: 0; padding: 0; list-style: none; }
 </style>
