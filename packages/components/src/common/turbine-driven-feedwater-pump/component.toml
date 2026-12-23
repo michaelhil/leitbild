@@ -83,10 +83,10 @@ job-time = { value = "17 min", label = "Time for the work at the machine in an o
 above-generator = { value = "0.35 MPa", unit = "MPa", allowed = [0.35, 0.7], label = "How far above the generators' pressure the pump is held by hand", class = "document", evidence = "[12] 50 to 100 psi." }
 example-pressure = { value = "6.93 MPa(g)", unit = "MPa(g)", label = "Highest generator pressure in the example, gauge", class = "document", evidence = "[12] 1,005 psi." }
 example-discharge = { value = "7.45 MPa(g)", unit = "MPa(g)", label = "Discharge pressure at which water flows in the example, gauge", class = "document", evidence = "[12] 1,080 psi." }
-before-linkage = { value = ["Trip valve seen shut, shaft seen standing still", "A second person stays at the trip valve and lets nobody touch it"], label = "Before a hand goes to the governor's lever, in this order" }
+before-linkage = { value = ["Trip valve seen shut, shaft seen standing still", "Breaker of the trip valve's motor open, locked and tagged", "A second person stays at the trip valve and lets nobody touch it"], label = "Before a hand goes to the governor's lever, in this order" }
 before-opening = { value = ["Control room answers on the radio", "Trip valve seen shut, shaft seen standing still", "Normal control supply off, the other one on", "Trip valve latched and its linkage reset, seen at the valve", "Control room still cannot run the pump from its desk", "Steam line blown dry, its drain shut", "Stem of the governor valve shows two inches", "Highest generator pressure known", "Discharge gauge in view from the hand wheel", "Nobody at the shaft, the lever or the exhaust"], label = "Before the trip valve is opened by hand, in this order" }
 before-running = { value = ["Control room no longer needs the pump", "Oil in both sight glasses in the good band", "Governor's lever free, its valve open", "Normal control supply on again", "Trip valve latched and open, on its motor", "Control room sees the trip lamp out"], label = "Before it is left ready to start, in this order" }
-over-before-running = { value = ["A second person stays at the trip valve and lets nobody touch it", "Steam supply valves shut and tagged"], label = "Must be over before it is left ready to start, in this order" }
+over-before-running = { value = ["Breaker of the trip valve's motor open, locked and tagged", "A second person stays at the trip valve and lets nobody touch it", "Steam supply valves shut and tagged"], label = "Must be over before it is left ready to start, in this order" }
 # asked for, and found in no open source
 mass = { unit = "kg", label = "Mass of the machine" }
 start-trace = { label = "Speed against time in a real start" }
@@ -164,7 +164,7 @@ material = "Cast steel"
 is = "machine-part"
 label = "Stem and plug of the governor valve"
 [types.governor-stem.properties]
-function = { value = "Up is open. At rest it stands fully open: without oil pressure nothing pulls it shut." }
+function = { value = "Up is open. At rest it should stand fully open: without oil pressure nothing pulls it shut." }
 material = "Stainless steel"
 [types.governor-lever]
 is = "machine-part"
@@ -182,7 +182,7 @@ material = "Steel"
 is = "machine-part"
 label = "Governor"
 [types.governor.properties]
-function = { value = "Measures the speed and holds it at 4,350 rpm. It takes the speed up from about 1,000 by itself. Battery power is needed only to set the speed and for the electric trip." }
+function = { value = "Measures the speed and holds it at 4,350 rpm. It takes the speed up from about 1,000 by itself. Without battery power it does not hold the speed: its valve stays fully open. The electric trip needs the battery too." }
 material = "Cast iron"
 
 # ---- the turbine

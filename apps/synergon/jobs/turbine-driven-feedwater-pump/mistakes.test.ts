@@ -22,6 +22,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["nobody tries the radio", (j) => drop(j, "call"), /open: it needs "Control room answers on the radio"/],
   ["a hand in the lever while nobody has looked whether the valve is shut", (j) => drop(j, "still"), /lift: it needs "Trip valve seen shut, shaft seen standing still"/],
   ["a hand in the lever with nobody at the trip valve", (j) => { delete s(j, "lift").hold; }, /lift: it needs "A second person stays at the trip valve/],
+  ["the trip valve's motor left on while a hand is in the lever", (j) => { s(j, "latch").then!.pop(); }, /lift: it needs "Breaker of the trip valve's motor open, locked and tagged"/],
   ["the steam line not drained", (j) => { drop(j, "drain"); drop(j, "drain-shut"); }, /open: it needs "Steam line blown dry, its drain shut"/],
   ["the drain left open", (j) => { delete s(j, "drain-shut").set; }, /J_drain does not stand where it stood/],
   ["the stem never looked at", (j) => drop(j, "lift"), /open: it needs "Stem of the governor valve shows two inches"/],

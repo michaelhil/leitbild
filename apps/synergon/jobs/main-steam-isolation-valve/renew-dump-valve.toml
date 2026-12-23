@@ -30,9 +30,19 @@ who = ["1 operator", "1 mechanic"]
 hours = [0.25, 0.5]
 
 [[step]]
+id = "lock"
+do = "Lock the pump and both trains"
+say = "Open the breaker of the oil pump and the breakers of both trains, lock each and hang a tag on it. Both trains, although only one valve is changed: train A opens into the same oil. From here on nothing can raise the gate. The electrician takes the cable of train B off at its box and marks it."
+show = ["oil-unit", "terminal-box"]
+then = ["Power of the oil pump off, locked and tagged", "Power of both trains off, locked and tagged"]
+wrong = "Only train B is locked. Somebody tests train A meanwhile, and oil comes back through the common pipe."
+who = ["1 operator", "1 second operator who checks", "1 electrician"]
+hours = [1, 2]
+
+[[step]]
 id = "vent-gas"
 do = "Let the gas off, outdoors"
-say = "Screw a hose to the filling valve and lead its end out of the building. Then open the valve slowly. More than 40 m³ of nitrogen come out: in a closed room that takes the air away, and nobody smells it. When the gauge shows nothing, leave the vent open and hang a tag on it. The open vent is the proof. The gauge is not: below its first mark it says nothing, and a stuck pointer looks the same."
+say = "Screw a hose to the filling valve and lead its end out of the building. Then open the valve slowly. More than 40 m³ of nitrogen come out: in a closed room that takes the air away, and nobody smells it. When the gauge shows nothing, leave the vent open and hang a tag on it. The open vent is the proof. The gauge is not: below its first mark it says nothing, and a stuck pointer looks the same. Then open the drain of the oil side into a drum, and leave it open too."
 set = { J_gauge = "0 deg" }
 show = ["gas-gauge"]
 then = ["Gas let off, its vent open and tagged"]
@@ -42,16 +52,6 @@ wrong = "The gas is let off into the room. People faint without any warning."
 facts = ["gas-pressure-shut", "raise-pressure", "gas-room"]
 who = ["2 mechanics", "1 shift supervisor"]
 hours = [1, 3]
-
-[[step]]
-id = "lock"
-do = "Lock the pump and both trains, drain the oil"
-say = "Open the breaker of the oil pump and the breakers of both trains, lock each and hang a tag on it. Both trains, although only one valve is changed: train A opens into the same oil. Then open the drain of the oil side into a drum and leave it open. The electrician takes the cable of train B off at its box and marks it."
-show = ["oil-unit", "terminal-box"]
-then = ["Power of the oil pump off, locked and tagged", "Power of both trains off, locked and tagged"]
-wrong = "Only train B is locked. Somebody tests train A meanwhile, and oil comes back through the common pipe."
-who = ["1 operator", "1 second operator who checks", "1 electrician"]
-hours = [1, 2]
 
 [[step]]
 id = "off"

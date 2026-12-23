@@ -72,7 +72,7 @@ measured-swing = { value = "2.5 %", unit = "%", label = "Measured: how far the l
 published-fall = { value = "27 s", label = "Published: from the loss of all feedwater at full power to a level of 20 %", class = "document", evidence = "[11] Table 8, computed; also used at the steam generator of this library." }
 # the whole
 before-running = { value = ["Casing bolts tightened crosswise to their torque", "Spring set back by the counted turns", "No air leaks at the casing, shown with soap water", "Stem follows the demand, compared at the valve at five places", "Tools, tags and people gone from the valve"], label = "Before it holds the level again, in this order" }
-over-before-running = { value = ["Air shut off, vented, locked and tagged", "Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"], label = "Must be over before it holds the level again, in this order" }
+over-before-running = { value = ["Air shut off, vented, locked and tagged", "Shut-off piece of the line drained, its drain left open and tagged", "Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"], label = "Must be over before it holds the level again, in this order" }
 # asked for, and found in no open source
 packing-friction = { unit = "kN", label = "Grip of the packing on the stem" }
 seat-leakage = { label = "Water it may let through when shut" }
@@ -224,7 +224,7 @@ function = { value = "Joins the stem of the valve to the rod of the drive. Its p
 material = "Steel"
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
 removable = true
-before-lifting = { value = ["Air shut off, vented, locked and tagged", "Spring relieved, its turns counted"] }
+before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted"] }
 
 [types.lower-casing]
 is = "machine-part"
@@ -278,7 +278,7 @@ mass = { value = "0.06 kg", range = 0.03, class = "computed", evidence = "One bo
 count = "20 count"
 removable = true
 holds-pressure = true
-before-lifting = { value = ["Air shut off, vented, locked and tagged", "Spring relieved, its turns counted", "Gauge of the casing at zero, its vent open"] }
+before-lifting = { value = ["Shut-off piece of the line drained, its drain left open and tagged", "Air shut off, vented, locked and tagged", "Spring relieved, its turns counted", "Gauge of the casing at zero, its vent open"] }
 
 [types.positioner]
 is = "machine-part"

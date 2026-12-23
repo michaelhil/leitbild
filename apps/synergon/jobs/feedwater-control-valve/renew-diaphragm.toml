@@ -10,9 +10,9 @@ set = { J_stem = "0 mm" }
 [[step]]
 id = "isolate"
 do = "Take the pressure off the line"
-say = "Stop the feedwater pumps, shut the isolation valve of this line, and lock and tag both. The valve is not opened, but its spring will be let off in a moment. Then nothing holds the plug down any more, and water in the line could lift it."
+say = "Stop the feedwater pumps, shut the isolation valve of this line, and lock and tag both. Then open the drain of the piece that is shut off, see it run dry, and leave it open: water that is shut in, or leaks back from the hot steam generator, keeps its pressure. The valve is not opened, but its spring will be let off in a moment. Then nothing holds the plug down any more, and water in the line could lift it."
 show = ["feedwater-pipe", "valve-body"]
-then = ["Feedwater pumps stopped, locked and tagged"]
+then = ["Feedwater pumps stopped, locked and tagged", "Shut-off piece of the line drained, its drain left open and tagged"]
 hold = { ask = "Has a second operator seen the isolation valve shut, and pulled at its lock?", by = "the second operator", then = ["Isolation valve of this line shut, locked and tagged"] }
 wrong = "The valve is shut, so the line is left under pressure. With the spring let off, the valve opens by itself."
 who = ["1 operator", "1 second operator who checks"]
@@ -146,11 +146,11 @@ hours = [0.25, 0.5]
 [[step]]
 id = "hand-back"
 do = "Hand the valve back"
-say = "Take the locks off the pumps, and then off the isolation valve. Write down the torque, the turns of the spring, the five places and the time. At the next start, somebody looks at the pointer once more when the valve takes over from the small one beside it."
+say = "Shut the drain. Take the locks off the pumps, and then off the isolation valve. Write down the torque, the turns of the spring, the five places and the time. At the next start, somebody looks at the pointer once more when the valve takes over from the small one beside it."
 needs = ["before-running"]
 hold = { ask = "Are all tools, tags and people gone from the valve, and is every sentence of the list signed?", by = "the shift supervisor", then = ["Tools, tags and people gone from the valve"] }
 critical = "From here on this valve holds the level again."
-ends = ["Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"]
+ends = ["Shut-off piece of the line drained, its drain left open and tagged", "Feedwater pumps stopped, locked and tagged", "Isolation valve of this line shut, locked and tagged"]
 show = ["yoke"]
 who = ["1 shift supervisor", "2 operators"]
 hours = [0.5, 1]

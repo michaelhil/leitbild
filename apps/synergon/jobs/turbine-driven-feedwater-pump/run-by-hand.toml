@@ -2,7 +2,7 @@
 # machine's facts (shared/job.ts). Nothing is taken apart; the drain, the governor's lever and the trip valve move.
 job = "Run it by hand without battery power"
 about = "All mains power is lost, and the battery that feeds the pump's control is empty. The steam is still there. Two people start the pump with their hands: one hand wheel takes the place of the governor. The surprise: whoever turns the wheel is now the speed control, and goes by one pressure gauge."
-basis = "The order follows a published operator test for a plant of this size, which allows 17 minutes at the machine (source [12] of the pump, https://www.nrc.gov/docs/ML0807/ML080720606.pdf). It ends with the report that the pump runs. Three things are our own: draining the steam line first, taken from the reports on trips caused by water; the second person at the trip valve while a hand is at the lever; and all steps from stopping on. How many people is our own judgement too."
+basis = "The order follows a published operator test for a plant of this size, which allows 17 minutes at the machine (source [12] of the pump, https://www.nrc.gov/docs/ML0807/ML080720606.pdf). It ends with the report that the pump runs. Four things are our own: the lock on the trip valve's motor; draining the steam line first, taken from the reports on trips caused by water; the second person at the trip valve while a hand is at the lever; and all steps from stopping on. How many people is our own judgement too."
 note = "Fictional machine. Nobody who operates such pumps has read this job yet. For understanding and planning, not for carrying out work."
 start = ["All mains power lost, the pump stands still, no lamp is lit at its control", "Steam stands before the shut trip valve", "Order from the control room to start it by hand"]
 set = { J_trip = "0 mm", J_governor = "40 mm", J_drain = "0 deg" }
@@ -43,9 +43,9 @@ hours = [0.02, 0.05]
 [[step]]
 id = "latch"
 do = "Look at the latch of the trip valve"
-say = "The latch lever lies on its hook, and the linkage from the shaft stands in its reset position. Look at the valve itself, with the torch. If it has tripped, reset it first: that is a job of its own, shown at the trip-and-throttle valve of this library."
+say = "The latch lever lies on its hook, and the linkage from the shaft stands in its reset position. Look at the valve itself, with the torch. If it has tripped, reset it first: that is a job of its own, shown at the trip-and-throttle valve of this library. Then open the breaker of the valve's motor, lock it and hang a tag on it: a hand will soon be in the governor's lever, and nobody may open this valve from afar meanwhile."
 show = ["trip-valve"]
-then = ["Trip valve latched and its linkage reset, seen at the valve"]
+then = ["Trip valve latched and its linkage reset, seen at the valve", "Breaker of the trip valve's motor open, locked and tagged"]
 wrong = "A valve that is not latched cannot be opened: the hand wheel turns and the disc stays down."
 who = ["1 operator"]
 hours = [0.01, 0.03]
@@ -164,10 +164,11 @@ hours = [0.3, 0.6]
 [[step]]
 id = "stand-by"
 do = "Open the trip valve again, on its motor"
-say = "Ready to start means: the trip valve latched and fully open, the governor valve fully open, and the steam held back by the supply valves alone. With those still locked, open the trip valve all the way and give it back to its motor. The orange collar then stands 45 mm higher than with the valve shut."
+say = "Ready to start means: the trip valve latched and fully open, the governor valve fully open, and the steam held back by the supply valves alone. With those still locked, open the trip valve all the way. Then take the lock and the tag off the breaker of its motor and close it. The orange collar then stands 45 mm higher than with the valve shut."
 show = ["trip-stem", "trip-valve"]
 set = { J_trip = "45 mm" }
 then = ["Trip valve latched and open, on its motor"]
+ends = ["Breaker of the trip valve's motor open, locked and tagged"]
 wrong = "Left shut or on the hand wheel: at the next start the steam stops here."
 facts = ["trip-valve-stroke"]
 who = ["1 operator"]

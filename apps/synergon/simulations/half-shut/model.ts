@@ -135,10 +135,10 @@ export const simulation: Simulation = {
   about: "First the usual test: the gate goes down a tenth and up again. Then the steam pipe breaks behind the valve, and the valve is told to shut. Watch the gate, the steam and the two lamps drawn beside the stem: red for open, green for shut, both for in between. Did the test tell you what you need to know? The pressure gauge at the top would have. End it: fill the gas. Then see the same with a sound valve.",
   note: "For understanding, not for predicting a real plant.",
   misses: [
-    "Held against a published test, in which the steam pipe of a model steam generator broke: over the first 70 s the pressure here is 1 to 20 % lower than measured. After that this one dries out too slowly: at 80 and 90 s its pressure is a quarter to a third higher.",
+    "Held against a published test, in which the steam pipe of a model steam generator broke: over the first 70 s the pressure here is 1 to 20 % lower than measured. After that this one dries out too slowly: at 80 and 90 s its pressure is a quarter to a third higher. Two of its numbers were set with the help of this test, so its first seconds prove little.",
     "In the test of 2012 it was not the gas that failed but the friction: rusty rings held the valves back. Too little gas does the same, and it can be seen.",
     "Weak gas gives an alarm in many plants. Here nobody has looked at the gauge.",
-    "It is assumed that the valves of the other three steam generators have shut. Their hot water would give heat back to the reactor's water and slow the cooling; that is left out. So is the heat the shut-down reactor still makes, which would do the same, by 1 to 2 °C in the first minute.",
+    "It is assumed that the valves of the other three steam generators have shut. Their hot water would give heat back to the reactor's water and slow the cooling; that is left out. So is the heat the shut-down reactor still makes, which would do the same, by some 5 °C in the first minute.",
     "Nobody feeds the steam generator here. In a real plant the emergency pumps would, until somebody stops them, and the cooling would last longer.",
     "The gate slides with one number for its friction, measured on other valves. A seat that is scratched under the load can hold much harder.",
     "Filling the gas takes 5 s here. In truth somebody has to bring bottles and work for an hour or more. The pump, too, raises the gate faster here than a real one.",
@@ -161,6 +161,5 @@ export const simulation: Simulation = {
     { id: "beads", label: "Beads of steam", unit: "mm", from: 0, to: 250, digits: 0, joint: "J_steam", unseen: true },
   ],
   starts: [{ id: "leaked", label: "Gas leaked away" }, { id: "sound", label: "Sound valve" }],
-  speeds: [1, 10, 60],
   begin,
 };

@@ -84,7 +84,7 @@ function begin(values: Values, start: string): Run {
     const to = oil ? Math.min(1, Math.max(0, v.gain * off + held)) : 1; governor += Math.max(-STEP / v.valve, Math.min(STEP / v.valve, to - governor));
     since = on() ? since + STEP : 0; bead = (bead + v.beads * 1000 * way * 2 * STEP) % v.bead;
     if (!tripped && rpm() >= v.trip) {
-      tripped = true; happened(`${count(v.trip)} rpm: too fast. The trip valve falls shut, and the generators soon get no more water. ${wet ? "The line is blown dry and warm now: press Stop, wait until the wheel is slow, and start again." : "Press Stop, wait until the wheel is slow, and start again."}`, 2);
+      tripped = true; happened(`${count(v.trip)} rpm: too fast. The trip valve falls shut, and the generators soon get no more water from this pump. ${wet ? "The line is blown dry and warm now: press Stop, wait until the wheel is slow, and start again." : "Press Stop, wait until the wheel is slow, and start again."}`, 2);
     }
     calm = on() && !tripped && since > v.climb && Math.abs(rpm() / v.speed - 1) < .02 ? calm + STEP : 0;      // it only counts when it stays there
     if (!reached && calm > 5) { reached = true; happened(`The governor holds ${count(v.speed)} rpm, ${Math.round(since - calm)} s after the order.${wet && water === 0 ? "" : " The trip valve has not moved."}`); }
@@ -145,6 +145,5 @@ export const simulation: Simulation = {
   starts: [{ id: "cold", label: "Cold line" }, { id: "drained", label: "Drained line" }],
   turns: [{ by: "speed", parts: ["turbine-rotor", "coupling", "pump-rotor"] }],
   warmth: { what: "What reaches the wheel", unit: "K", from: 293.15, to: 573.15, of: [{ by: "reaches", parts: ["steam"] }] },
-  speeds: [1, 10, 60],
   begin,
 };

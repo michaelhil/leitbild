@@ -124,6 +124,5 @@ export const simulation: Simulation = {
     { id: "escapes", label: "Air out of the vent", unit: "mm", from: 0, to: 90, digits: 0, joint: "J_air", unseen: true },
   ],
   starts: [{ id: "leaks", label: "Diaphragm tears" }, { id: "sticks", label: "Stem sticks" }, { id: "steady", label: "Valve works as it should" }],
-  speeds: [1, 10, 60],
   begin,
 };
