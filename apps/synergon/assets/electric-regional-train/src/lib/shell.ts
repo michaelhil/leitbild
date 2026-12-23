@@ -75,7 +75,7 @@ export function nose(c: Ctx, mid: number) {
     },
     /** The plough: a blade that goes on downward from the nose's lower edge, narrower and farther back at its foot. */
     plough: () => {
-      const [f1, pieces] = c.arr("plough.wide") as Vec2, [low, high] = c.arr("plough.high") as Vec2, [t0, t1] = c.arr("plough.deep") as Vec2, [narrow, lean] = c.arr("plough.foot") as Vec2, edge = given[0]![0];
+      const f1 = c.p("plough.wide"), pieces = c.p("plough.pieces"), [low, high] = c.arr("plough.high") as Vec2, [t0, t1] = c.arr("plough.deep") as Vec2, [narrow, lean] = c.arr("plough.foot") as Vec2, edge = given[0]![0];
       return cellPlate(c.kit, pieces, 1, () => true, (i, up, d) => { const [x, y] = at((2 * i / pieces - 1) * f1, edge, d ? t1 : t0); return up ? [x, y, high] : [x - lean, y * narrow, low]; });
     },
     /** The flat piece on top, behind the last line. */

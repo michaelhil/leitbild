@@ -46,7 +46,8 @@ edge = { value = 0.07, unit = "m", range = 0.02, class = "assumed", basis = "by_
 field = { value = [[-0.27,0.8],[0.27,0.8],[0.24,1.26],[-0.24,1.26]], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark field round the coupler, where it comes out of the nose [aside as a part of half the width, height in the middle]." }
 
 [plough]
-wide = { value = [0.86,14], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far aside the plough goes, as a part of half the width, and its pieces." }
+wide = { value = 0.86, unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far aside the plough goes, as a part of half the width." }
+pieces = { value = 14, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its pieces." }
 high = { value = [0.19,0.62], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from 0.19 m over the rail to behind the nose's lower edge." }
 deep = { value = [0.03,0.08], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two faces, behind the nose's lower edge." }
 foot = { value = [0.93,0.1], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its foot is as wide as this part of its top, and this far behind it, in metres." }
@@ -80,7 +81,22 @@ boxes = { value = [[1,2.2,3.4,-0.95,0.95,0.6,1.1],[1,8.1,19.4,-1.12,1.12,0.42,0.
 
 [onroof]
 boxes = { value = [[1,4.6,12.6,-1.0,1.0,3.95,4.37],[2,24.9,28.5,-1.0,1.0,3.95,4.37],[3,45,52.5,-1.0,1.0,3.95,4.37],[4,76,79.9,-1.0,1.0,3.95,4.37]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own places: boxes for air and electricity; their top is the height in the component's facts without the last centimetre [car, from, to, aside from, to, height from, to]." }
-bevel = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their edges." }
+unit = { value = [2.6,0.07], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: such a box is as many units beside each other as about this length gives, with this gap between them." }
+rings = { value = [[0,0,0],[0.28,0.03,0.03],[0.42,0.2,0.16]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its form, from below [height over its foot, how far drawn in at the ends, how far at the sides]: upright, then sloping to a flat top." }
+slats = { value = [0.62,4,0.075,0.05,0.022,0.006], unit = "1", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the openings for air on both sides of a unit [their length as a part of the unit's; how many; height of the lowest over the box's foot, from one to the next, height of one, how far it stands out, in metres]." }
+fan = { value = [0.34,0.1,0.012], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round opening on top of a unit, and the hub in it [radius, radius of the hub, how far they stand out]." }
+corners = { value = 20, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of that opening." }
+
+[name]
+words = { value = [[70,82,69,77,32,50,48,48],[71,114,111,118,98,101,114,103]], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The names of the kind and of its maker, both invented for this library (the component's sheet), a number for each letter: FREM 200 and Grovberg." }
+at = { value = [5.75,5.75], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of each word, on both sides of the end cars, between the driver's window and the first of the others [behind the coupler's face]." }
+high = { value = [2.34,2.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the height of each word's middle." }
+pen = { value = [[0.26,0.15,0.034,0.05],[0.12,0.075,0.015,0.026]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the letters of each word [height, width, the pen's thickness, room between two]." }
+proud = { value = 0.003, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the letters stand off the wall." }
+
+[letters]
+blunt = { value = 1.6, unit = "1", range = 0.4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the pen turns back sharply its corner is cut, so that no tip stands out of the line: 4 would be a straight line, 0 lets every tip stand." }
+strokes = { value = [[48,1,0.3,0,0.7,0,1,0.22,1,0.78,0.7,1,0.3,1,0,0.78,0,0.22,0.3,0],[49,1,0.2,0.78,0.6,1,0.6,0],[50,1,0.02,0.78,0.3,1,0.7,1,0.98,0.8,0.98,0.62,0,0,1,0],[52,1,0.76,0,0.76,1,0,0.3,1,0.3],[54,1,0.86,1,0.36,0.8,0,0.4,0,0.2,0.3,0,0.7,0,1,0.2,1,0.4,0.7,0.6,0.3,0.6,0,0.4],[56,1,0.3,0.54,0.05,0.7,0.05,0.85,0.3,1,0.7,1,0.95,0.85,0.95,0.7,0.7,0.54,0.3,0.54,0,0.36,0,0.18,0.3,0,0.7,0,1,0.18,1,0.36,0.7,0.54],[32,0.6],[69,0.95,1,1,0,1,0,0,1,0],[69,0.95,0,0.52,0.85,0.52],[70,0.95,1,1,0,1,0,0],[70,0.95,0,0.5,0.85,0.5],[71,1.1,1,0.82,0.72,1,0.28,1,0,0.75,0,0.25,0.28,0,0.72,0,1,0.2,1,0.48,0.6,0.48],[77,1.3,0,0,0,1,0.5,0.35,1,1,1,0],[82,1.05,0,0,0,1,0.7,1,1,0.86,1,0.64,0.7,0.5,0,0.5],[82,1.05,0.55,0.5,1,0],[98,0.9,0,1,0,0,0.7,0,1,0.2,1,0.48,0.7,0.68,0,0.68],[101,0.9,0,0.36,1,0.36,1,0.5,0.7,0.68,0.3,0.68,0,0.48,0,0.2,0.3,0,0.9,0],[103,0.9,1,0.68,0.3,0.68,0,0.48,0,0.2,0.3,0,1,0],[103,0.9,1,0.68,1,-0.15,0.7,-0.3,0.1,-0.3],[111,0.9,0.3,0,0.7,0,1,0.2,1,0.48,0.7,0.68,0.3,0.68,0,0.48,0,0.2,0.3,0],[114,0.65,0,0,0,0.68],[114,0.65,0,0.42,0.45,0.68,1,0.68],[118,0.9,0,0.68,0.5,0,1,0.68]], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how each letter and figure is written: its number (Unicode), its width as a part of a figure's, then the points the pen goes through [to the right, up], as parts of its width and of the height of a capital. A letter with several lines has several of these rows." }
 
 [gangway]
 kinds = { value = [[0,1],[2,1],[2,1],[2,2]], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: what each car carries at its front and its rear end: 0 nothing, 1 the inner sleeve, 2 the outer one. Two sleeves reach into each other, so no part of it has to move by itself." }
@@ -104,4 +120,5 @@ seat_turn = { value = 35, unit = "deg", range = 20, label = "How far the passeng
 
 [draw]
 inside = { value = 1, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 1 draws what is inside the cars; 0 leaves it out, for a train seen from a distance." }
+detail = { value = 1, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 1 draws names, openings for air and the caps of the axles; 0 leaves them out, for a train seen from a distance." }
 doors = { value = 0, unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 1 draws the doors shut on the car itself, for a train seen from a distance, whose doors are no parts of their own; 0 leaves them to the parts that slide." }

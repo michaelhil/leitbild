@@ -3,12 +3,16 @@
 
 [draw]
 inside = 0
+detail = 0
 doors = 1
 
 [nose]
 tall = 9
-columns = [0, 0.32, 0.55, 0.63, 0.82, 1]
-pieces = [4, 1]
+columns = [0, 0.16, 0.32, 0.55, 0.63, 0.82, 1]
+pieces = [3, 1]
+
+[plough]
+pieces = 4
 
 [bogie]
-corners = 8
+corners = 4
