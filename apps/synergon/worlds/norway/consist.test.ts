@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { marks, shown } from "./consist.ts";
+import { expect, test } from "bun:test"; import { marks, raised, shown } from "./consist.ts";
 
 const mark = (id: string, x: number) => ({ id, origin: [x, 0, 0] }), turns = (id: string, parent: string, x: number, axis = [0, 0, 1]) => ({ id, type: "revolute", parent, axis, origin: [x, 0, 0] });
 const datums = [mark("D_floor", 0), mark("D_car_1_bogie_front", 47), mark("D_car_1_bogie_rear", 31), mark("D_car_2_bogie_front", 31), mark("D_car_2_bogie_rear", 13)];
@@ -12,4 +12,7 @@ test("the driver's handle and needle stand where the train is told they are, on 
   const lever = { id: "H", signal: "handle", lower: -.4, upper: .5 }, needle = { id: "N", signal: "speed", lower: 0, upper: 4, says: ["0 km/h", "200 km/h"] }, other = { id: "D", signal: "doors", lower: 0, upper: 1 };
   expect(shown([lever, needle, other], 1, 0)).toEqual({ H: .5, N: 0 }); expect(shown([lever], -.5, 0).H).toBeCloseTo(-.2); expect(shown([needle], 0, -100 / 3.6).N).toBeCloseTo(2); expect(shown([needle], 0, 100).N).toBe(4);
   expect(shown([{ ...needle, says: null }], 0, 50)).toEqual({});
+});
+test("a current collector goes up to the wire, and no farther than it can", () => {
+  const top = (at: number) => 4.2 + 2.55 * Math.sin(at); expect(top(raised({ lower: 0, upper: .9 }, 5.6, top))).toBeCloseTo(5.6, 2); expect(raised({ lower: 0, upper: .3 }, 5.6, top)).toBe(.3);
 });

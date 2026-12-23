@@ -4,7 +4,7 @@ import * as THREE from "three"; import type { Course } from "./course.ts"; impor
 
 /** m over the height told (the sleepers' top): where a wheel runs. */ export const RAIL = .17;
 /** m: a piece's length; nearer than this its sleepers and its wire are drawn. */ const PIECE = 100, NEAR = 260, WIRED = 600;
-/** m: between wire masts, from the track's middle to one, from the rail to the wire that is run under and to the one that carries it. */ const MASTS = 60, ASIDE = 3.1, WIRE = 5.6, CARRIER = 6.9;
+/** m: between wire masts, from the track's middle to one, from the rail to the wire that is run under and to the one that carries it. */ const MASTS = 60, ASIDE = 3.1, CARRIER = 6.9; export const WIRE = 5.6;
 type C3 = [number, number, number]; type V = readonly [number, number, number];
 const STEEL: C3 = [.33, .29, .26], SHINE: C3 = [.62, .62, .62], WOOD: C3 = [.36, .34, .32], CONCRETE: C3 = [.52, .51, .48], ZINC: C3 = [.47, .49, .5], BOARD: C3 = [.2, .19, .18];
 /** m before a lamp mast within which the wire's masts keep to the other side of the track, so that whoever comes sees its lamps from afar. */ const CLEAR = 800;
