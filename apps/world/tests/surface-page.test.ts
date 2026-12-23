@@ -94,9 +94,9 @@ describe('the scene page as a screen\'s surface', () => {
     expect(window.match(/flushZoomWrites/g)).toHaveLength(3)
     expect(window).toContain('zoomWriteTimer = setTimeout(flushZoomWrites, zoomWriteDelayMs)')
     expect(window).toMatch(/if \(zoomWriteTimer !== null\) \{\s*clearTimeout\(zoomWriteTimer\)\s*flushZoomWrites\(\)\s*\}/)
-    // Until a display's first report fits it, the surface shows the window's own connecting message over it, and the
+    // Until a display's first report fits it, the window shows its own connecting message over it, and the
     // frame stays shown beneath so it draws and reports. The dashboard, drawn for its frame, is never held back.
-    expect(window).toContain("const awaitingFit = $derived(asSurface && current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))")
+    expect(window).toContain("const awaitingFit = $derived(current !== null && current.source !== 'dashboard' && currentZoom !== null && awaitsFirstFit(currentZoom))")
     expect(window).toMatch(/const connecting = \$derived\(current !== null && currentDefault\?\.state !== 'failed' && currentRefusal === null\s*&& \(currentEnvelope === null \|\| !framesUp\.has\(current\.key\) \|\| awaitingFit\)\)/)
     expect(window.match(/awaitingFit/g)).toHaveLength(2)
     expect(window).toContain('shown={mounted.entry.key === current?.key}')
