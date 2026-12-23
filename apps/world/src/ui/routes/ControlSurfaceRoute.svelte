@@ -671,6 +671,9 @@
   let alarmSoundView = $state.raw<AlarmSoundView>({ kind: 'quiet' })
   let pageAlarmSound = $state.raw<PageAlarmSound | null>(null)
   let displayWindowFills = $state(false)
+  /** The row the Alarms and Guide bar takes at the bottom edge while a display is open (SceneViewControls). */
+  let dockRow = $state(0)
+  let displayWindowBottom = $state<number | null>(null)
   const audibleObjects = $derived(objects.filter(object => activePlugin?.pluginForObject(object).ui?.audibleAlarms === true))
   const audibleAlertRows = $derived(alertRows(audibleObjects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })))
   $effect(() => { pageAlarmSound?.update(audibleAlertRows, audibleObjects.length > 0) })
@@ -2553,7 +2556,7 @@
       {#if !surfaceMode}
       <SceneViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
         guidance={{ available: Boolean(sceneState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: sceneState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
-        clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} onReadUpdate={markGuidancePresented}
+        clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} displayBottom={displayWindowOpen ? displayWindowBottom : null} onRow={height => { dockRow = height }} onReadUpdate={markGuidancePresented}
         hasGuide={Boolean(guidanceScreen.guide)} {guideBadge} {foregroundProcedure}>
         {#snippet guideContent()}
           <GuidePanel screen={guidanceScreen} session={guidanceSession} {planningDemoHref} explore={() => { guidanceSession?.explore(); viewControls?.dismiss() }} />
@@ -2623,6 +2626,8 @@
     close={closeDisplayWindow}
     planningDemoHref={routeFocus === null ? null : planningDemoHref}
     asSurface={surfaceRoute.kind === 'surface' && (surfaceRoute.surface.kind === 'display' || surfaceRoute.surface.kind === 'dashboard')}
+    foot={surfaceMode ? 0 : dockRow}
+    onBottom={bottom => { displayWindowBottom = bottom }}
     placeOnScreen={surfaceMode ? null : placeOnScreen}
     chromeless={screenChromeless}
     paused={screenPaused}

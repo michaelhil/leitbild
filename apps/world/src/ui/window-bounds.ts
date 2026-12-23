@@ -62,6 +62,10 @@ export const normalizeFloatingWindowBounds = (
   }
 }
 
+/** The part of a pane a window may use when the page's own bar has a row at the bottom edge. */
+export const roomAboveFoot = (pane: FloatingWindowViewport, foot: number): FloatingWindowViewport =>
+  ({ width: pane.width, height: Math.max(1, pane.height - foot) })
+
 export const floatingWindowBoundsForDrag = (
   drag: FloatingWindowDragSnapshot,
   viewport: FloatingWindowViewport,

@@ -32,6 +32,7 @@
   import {
     floatingWindowBoundsForDrag,
     normalizeFloatingWindowBounds,
+    roomAboveFoot,
     type FloatingWindowDragMode,
   } from '../window-bounds.ts'
   import { activeWorkspaceId } from '../workspace-context.ts'
@@ -134,6 +135,10 @@
     readonly planningDemoHref?: string | null
     /** The page shows this window as a screen's surface (surface-route.ts): it fills the pane for good, with no restore and no close. */
     readonly asSurface?: boolean
+    /** The page's own bar (Alarms, Guide) has this much of the pane's bottom edge, px: the window ends above it. */
+    readonly foot?: number
+    /** Where the window ends, px from the pane's top. */
+    readonly onBottom?: (bottom: number) => void
     /** Asks the Host to show the display on another screen; null on a page that is itself a screen's surface. */
     readonly placeOnScreen?: ((placed: TitledSurface) => void) | null
     /**
@@ -169,6 +174,8 @@
     close,
     planningDemoHref = null,
     asSurface = false,
+    foot = 0,
+    onBottom = () => {},
     placeOnScreen = null,
     chromeless = false,
     paused = false,
@@ -222,7 +229,7 @@
 
   const errorText = (err: unknown): string => err instanceof Error ? err.message : String(err)
 
-  const currentViewport = (): DisplaySize => ({ width: window.innerWidth, height: window.innerHeight })
+  const currentPane = (): DisplaySize => ({ width: window.innerWidth, height: window.innerHeight })
 
   let notice = $state<string | null>(null)
 
@@ -235,14 +242,15 @@
 
   const rememberedWindowBounds = (): ProcessDisplayWindowBounds => {
     try {
-      return readProcessDisplayWindowBounds({ sceneId: openSceneId }) ?? defaultWindowBounds(currentViewport())
+      return readProcessDisplayWindowBounds({ sceneId: openSceneId }) ?? defaultWindowBounds(currentPane())
     } catch (err) {
       notice = `The remembered window position could not be read: ${errorText(err)}`
-      return defaultWindowBounds(currentViewport())
+      return defaultWindowBounds(currentPane())
     }
   }
 
-  let viewport = $state.raw<DisplaySize>(currentViewport())
+  let pane = $state.raw<DisplaySize>(currentPane())
+  const viewport = $derived(roomAboveFoot(pane, asSurface ? 0 : foot))
   let windowBounds = $state.raw<ProcessDisplayWindowBounds>(rememberedWindowBounds())
   let windowDrag = $state.raw<WindowDragState | null>(null)
   let maximised = $state(untrack(() => asSurface))
@@ -342,6 +350,14 @@
         height: Math.max(1, viewport.height - 2 * windowConstraints.margin),
       }
     : normalizeFloatingWindowBounds(windowBounds, viewport, windowConstraints))
+  $effect(() => {
+    const bottom = effectiveBounds.y + effectiveBounds.height
+    untrack(() => onBottom(bottom))
+  })
+  // Under a window as wide as the pane the bar's row is plain: what the window leaves of the map there is only cut-off pieces.
+  const plainFoot = $derived(foot > 0 && !asSurface
+    && effectiveBounds.width >= viewport.width - 2 * windowConstraints.margin
+    && effectiveBounds.y + effectiveBounds.height >= viewport.height - windowConstraints.margin)
   const tier = $derived<HeaderTier>(effectiveBounds.width >= 900
     ? 'wide'
     : effectiveBounds.width >= 700 ? 'medium' : effectiveBounds.width >= 520 ? 'narrow' : 'tiny')
@@ -848,7 +864,7 @@
 
   runOnMount(() => {
     const resize = (): void => {
-      viewport = currentViewport()
+      pane = currentPane()
     }
     const outside = (event: PointerEvent): void => {
       const target = event.target
@@ -889,6 +905,7 @@
 
 <!-- Raised: above the procedure windows' layer (style.css .procedure-window-layer, z-index 92). -->
 <div class="process-display-window-layer" style:z-index={raised ? 93 : undefined}>
+  {#if plainFoot}<div class="process-display-foot" style:height={`${foot + windowConstraints.margin}px`}></div>{/if}
   <!-- Zoom keys and Esc act while focus is anywhere in the window: the section delegates them from its controls. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <section
