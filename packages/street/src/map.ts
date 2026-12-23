@@ -78,7 +78,7 @@ export const REGION = 50, WEST = 20; const HEAD = REGION * REGION * 4;
 export const regionOf = (i: number, j: number) => ({ name: `${Math.floor(i / REGION) + WEST}_${Math.floor(j / REGION)}`, at: (Math.floor(j) - Math.floor(j / REGION) * REGION) * REGION + Math.floor(i) - Math.floor(i / REGION) * REGION });
 /** Bytes `from` up to (not with) `to` of a file of the edition; undefined if there is no such file. */
 export type Read = (file: string, from: number, to: number) => Promise<Uint8Array | undefined>;
-const unsqueezed = (b: Uint8Array) => new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate-raw") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)).arrayBuffer().then((a) => new Uint8Array(a));
+const unsqueezed = (b: Uint8Array) => new Response(new Blob([b as unknown as ArrayBuffer]).stream().pipeThrough(new DecompressionStream("deflate-raw") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)).arrayBuffer().then((a) => new Uint8Array(a));
 /** The squares of an edition's files: a region's lengths are read once, then a square is one read. */
 export class Files {
   private readonly heads = new Map<string, Promise<Float64Array | undefined>>(); constructor(private readonly read: Read) {}
