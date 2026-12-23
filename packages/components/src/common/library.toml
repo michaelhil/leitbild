@@ -16,3 +16,7 @@ km = { of = "length", factor = 1000 }
 "l/100km" = { of = "fuel use", factor = 1 }
 "l/h" = { of = "volume flow", factor = 2.7777777777777776e-7 }
 "dB(A)" = { of = "sound level", factor = 1 }
+"m/s2" = { of = "acceleration", factor = 1 }
+"m/s3" = { of = "jerk", factor = 1 }
+"kN/(km/h)" = { of = "rolling drag", factor = 1 }
+"kN/(km/h)2" = { of = "air drag", factor = 1 }
