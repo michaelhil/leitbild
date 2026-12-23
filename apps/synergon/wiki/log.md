@@ -4551,3 +4551,15 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The electric regional train** (Grovberg FREM 200) is a component: a first, plain model of five cars that can be laid on a track one by one, 240 seats, 98 draws. `tools/curve.ts` lays a train's cars in a bend and looks for clashes and gaps at the gangways.
 - **The page of Norway** draws it on a told line when the body names it as its `model`. The driver's handle and the speed needle move with what the page is told, where a model has them. The train is heard: rolling, motors and gears, the brake's air, and a horn on H (`worlds/norway/line-sound.ts`), on or off with M.
 - **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles. The names of two makers and two models of real trains are forbidden outside links from now on (`tools/banned.ts`).
+
+## 2026-12-23 · The people about a ride in Leitbild
+
+- **The page that Leitbild frames draws the people it is told of,** beside the cars (`cars.people`), with the same figures as this page's own, and one may be walked along with. Leitbild's World moves them with the shared people engine, so the map and every ride show the same ones. The words: [framed page](50-implementation/framed-page.md).
+
+## 2026-12-23 · A sign where the stone is to be tipped
+
+- **The Halden quarry shows where a task wants the stone.** Leitbild's quarry scene hands the place over in the page's address, and the sign that shows where a ride goes stands on it: with the distance for a driver, and "Tip here" where it counts.
+
+## 2026-12-23 · A busy computer closes no quarry
+
+- **A shared quarry is closed for its own work only.** Its limit counted the clock, so a second in which the computer did something else closed it for everybody in it. It now counts the time its thread really worked. One that works too long is closed as before.

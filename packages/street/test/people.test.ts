@@ -38,6 +38,23 @@ test("nobody stands for long, and nobody walks through another", () => {
   });
   console.log(`the longest stand ${longest.toFixed(1)} s, ${through} steps with two closer than 25 cm`); expect(longest).toBeLessThan(45); expect(through).toBeLessThan(120);
 });
+test("about a place where somebody begins to look there are people at once, and none comes or goes in sight of another who looks", () => {
+  // two footways of 400 m, 700 m apart; the second is looked at later
+  const E = people({ seed: "two", most: 60, perKm: 40 }); E.fill("0/0", [foot(1, "path", [100, 100], [100, 500]), foot(2, "path", [800, 100], [800, 500])]); const one = { east: 100, north: 300, radius: 150 }, two = { east: 800, north: 300, radius: 150 }, near = (g: typeof one, w: Walking[], r = 200) => w.filter((p) => Math.hypot(p.at.east - g.east, p.at.north - g.north) < r).map((p) => p.id);
+  E.wake(one); let w: Walking[] = []; for (let k = 0; k < 100; k++) w = E.step([]); expect(near(one, w).length).toBeGreaterThan(6); expect(near(two, w)).toEqual([]);
+  let was = new Set(near(one, w, 80)); E.wake([one, two]); for (let k = 0; k < 30; k++) w = E.step([]); expect(near(two, w).length).toBeGreaterThan(6);
+  for (let k = 0; k < 600; k++) { w = E.step([]); const now = near(one, w, 80); if (k % 2 === 0) for (const id of now) if (!was.has(id)) { const p = w.find((q) => q.id === id)!; expect(Math.hypot(p.at.east - one.east, p.at.north - one.north)).toBeGreaterThan(75); } was = new Set(now); }
+  E.wake([two]); for (let k = 0; k < 20; k++) w = E.step([]); expect(near(one, w)).toEqual([]); expect(near(two, w).length).toBeGreaterThan(6); E.wake([]); for (let k = 0; k < 20; k++) w = E.step([]); expect(w).toEqual([]);
+});
+test("nobody steps before a vehicle that stops for nobody, also when it comes round a corner", () => {
+  // an ambulance drives east through the crossing at 15 m/s every 27 s; it is told with its way, bent 80 m before the crossing
+  const E = people({ seed: "blue", most: 24, perKm: 120 }); E.fill("0/0", lines); E.wake({ east: 500, north: Y, radius: 100 }); const way: XY[] = [[420, Y - 100], [420, Y], [650, Y]], at = (s: number) => s < 100 ? { east: 420, north: Y - 100 + s, yaw: Math.PI / 2 } : { east: 320 + s, north: Y, yaw: 0 }, on = new Set<string>(); let early = 0, over = 0;
+  for (let k = 0; k < 9000; k++) {
+    const s = k * 1.5 % 400, there = s < 330, here = at(s), rest: XY[] = [[here.east, here.north], ...way.slice(s < 100 ? 1 : 2)], left = (180 - s) / 15;
+    for (const p of E.step(there ? [{ at: here, speed: 15, half: 3, way: rest }] : [])) { if (Math.abs(p.at.north - Y) > 3) on.delete(p.id); else if (!on.has(p.id)) { on.add(p.id); over++; if (left > 0 && left < 6) early++; } }
+  }
+  console.log(`${over} times over the road, ${early} of them close before it`); expect(early).toBe(0); expect(over).toBeGreaterThan(20);
+});
 test("the same seed gives the same people", () => { const all = [0, 1].map(() => { let last = ""; run(12, 60, 5, (w, _, k) => { if (k === 1499) last = JSON.stringify(w); }, 1500); return last; }); expect(all[0]!.length).toBeGreaterThan(100); expect(all[0]).toBe(all[1]!); });
 test("along a street without a footway people keep to its edge, and go round its end", () => {
   const E = people({ seed: "edge", most: 8, perKm: 80 }); E.fill("0/0", [foot(1, "street", [450, Y], [500, Y]), foot(2, "street", [500, Y], [560, Y]), foot(3, "street", [500, Y], [500, 560])]); E.wake({ east: 500, north: Y, radius: 100 });

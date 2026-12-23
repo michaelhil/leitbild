@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (streets.ts parcelOf).
-import { expect, test } from "bun:test"; import { Drive, seated, startOf } from "./drive.ts"; import { endsOf, nearFirst, parcelOf, partsOf } from "./streets.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { noseAlong } from "./traffic.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { Drive, facing, seated, startOf } from "./drive.ts"; import { endsOf, nearFirst, parcelOf, partsOf } from "./streets.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { noseAlong } from "./traffic.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 import { leanOf } from "./chase.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
@@ -23,6 +23,10 @@ test("the car starts on the nearest street rather than in a car park, however fa
   expect(startOf([p], 10, 1)).toMatchObject({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toMatchObject({ east: 10, north: 90 });
   const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toMatchObject({ east: 10, north: 80 });
   expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toMatchObject({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
+});
+test("a car that begins just before the end of a street looks the other way, one before a street that goes on or on a one-way street does not", () => {
+  const end = [way(1, 0, [0, 3000, 10000, 3000])], goes = [...end, way(2, 0, [10000, 3000, 20000, 3000])], one = [way(1, 0, [0, 3000, 10000, 3000], { oneway: 1 })], faces = (ways: Way[], east: number, yaw: number) => { const p = [parcelOf(0, 0, ways)]; return Math.cos(facing(p, startOf(p, east, 30)!, yaw)); };
+  expect([faces(end, 95, 0), faces(end, 95, Math.PI), faces(end, 50, 0), faces(end, 5, Math.PI), faces(goes, 95, 0), faces(one, 95, 0)].map(Math.round)).toEqual([-1, -1, 1, 1, 1, 1]);
 });
 test("only roads the engine drives go into a square's parcel, so a car never starts from a footway", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 500, 10000, 500], { kind: "footway" }), way(2, 0, [0, 3000, 10000, 3000])]); expect(p.roads.map((r) => r.id[0])).toEqual([2]);

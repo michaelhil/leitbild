@@ -108,7 +108,7 @@
         {#if card.predicted !== null}<li class="predicted"><span class="index">┄</span><span class="what">{card.predicted}</span></li>{/if}
       </ol>
     {/if}
-    {#if card.stopped && card.readOnly === null}
+    {#if card.stopped && !props.riding && card.readOnly === null}
       <button type="button" class="secondary" disabled={props.unitPending} onclick={() => props.goOn(card.id)}>{dispatchWords.goOn}</button>
     {/if}
     {#if card.rideable}

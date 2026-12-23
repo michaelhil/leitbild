@@ -19,6 +19,8 @@ export interface GridMapGeometry {
   readonly modelDigest: string
   readonly geometryDigest: string
   readonly payload: Omit<GridMapGeometryWire, 'gridId'>
+  /** Which of payload.loads each load belongs to, in model order: map.state sums the loads in one pass over their arrays. */
+  readonly loadGroups: Int32Array
 }
 
 /**
@@ -193,10 +195,12 @@ const buildGridMapGeometry = (model: GridModelDefinition, artifacts: ReadonlyArr
   const busIndex = new Map(model.buses.map((bus, position) => [bus.id, position]))
   const location = (value: GridAssetLocation): [number, number] => roundPoint(value)
   const externalByBus = new Map(model.externalSystems.flatMap(system => system.boundaryBusIds.map(busId => [busId, system] as const)))
+  const groups = loadsPerBus(model), groupAtBus = new Map(groups.map((group, position) => [group[0]!.busId, position]))
   const busToBus = (fromBus: number, toBus: number): Array<[number, number]> => [location(model.buses[fromBus]!.location), location(model.buses[toBus]!.location)]
   return {
     modelDigest,
     geometryDigest,
+    loadGroups: Int32Array.from(model.loads, load => groupAtBus.get(load.busId)!),
     payload: {
       modelId: model.id,
       sourceBuildId: model.sourceBuild.id,
@@ -258,7 +262,7 @@ const buildGridMapGeometry = (model: GridModelDefinition, artifacts: ReadonlyArr
         capacityMw: generator.capacityMw,
         location: location(generator.location),
       })),
-      loads: loadsPerBus(model).map(group => {
+      loads: groups.map(group => {
         const bus = busIndex.get(group[0]!.busId)!
         return {
           bus,

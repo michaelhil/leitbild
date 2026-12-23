@@ -294,6 +294,18 @@ describe('waiting through the World server', () => {
     } finally { await server.stop() }
   }, 120_000)
 
+  test('resetting a scene an AI is waiting on does not wait for it: the wait ends at once and the scene begins again', async () => {
+    const { server, workspaces, scene, started, waiting, workspaceId } = await startWaiting()
+    try {
+      const scenes = workspaces.getLoaded(workspaceId)!.scenes
+      expect(await scenes.reset(scene.id)).not.toBe(scene)
+      const waited = await waiting
+      expect(waited.status).toBe(409)
+      expect((await waited.json() as { error: { code: string } }).error.code).toBe('scene_closed')
+      expect(performance.now() - started).toBeLessThan(5_000)
+    } finally { await server.stop() }
+  }, 120_000)
+
   test('removing a Workspace while an AI waits on its scene answers at once and leaves no World state', async () => {
     const { server, workspaces, workspaceId, base, started, waiting, dataDir } = await startWaiting()
     try {

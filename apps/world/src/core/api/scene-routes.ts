@@ -302,7 +302,7 @@ const handleSceneApiInner = async (
     await config.registry.reset(sceneId)
     // Then it is read as any first read of it is: arranged while it was under way, it may have roles only now, and held
     // open by this request it is not arranged again between the asking and the answer.
-    const release = config.registry.acquireLease(sceneId, 'api')
+    const release = await config.registry.acquireRequestLease(sceneId)
     try {
       const now = await sceneRouteView(req, url, pathname, config.registry)
       return now.runtime ? json(await sceneResponse(config.registry, now.runtime, now.sees, declarationsOnly(url))) : apiError(404, 'scene_not_found', 'scene not found')
@@ -473,7 +473,7 @@ export const handleSceneApi = async (
   let release: (() => void) | undefined
   try {
     const match = url.pathname.match(/\/world\/scenes\/([^/]+)(?:\/|$)/)
-    if (match && req.method !== 'DELETE' && !url.pathname.endsWith('/reset') && !url.pathname.endsWith('/presence') && !url.pathname.endsWith('/arrangement')) release = config.registry.acquireLease(sceneIdSchema.parse(decodeURIComponent(match[1]!)), 'api')
+    if (match && req.method !== 'DELETE' && !url.pathname.endsWith('/reset') && !url.pathname.endsWith('/presence') && !url.pathname.endsWith('/arrangement')) release = await config.registry.acquireRequestLease(sceneIdSchema.parse(decodeURIComponent(match[1]!)))
     return await handleSceneApiInner(req, url, config)
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('Scene not found:')) return apiError(404, 'scene_not_found', 'scene not found')

@@ -25,7 +25,7 @@
       "startPaused": false,
       "steps": [
         {"id": "drivers", "title": "Get two drivers", "instruction": "In the Shared place panel, open Drive it for the wheel loader on one computer and for the truck on another; copy the link to send it to somebody. The 10 minutes begin when the first of them sits down.", "effects": [{"id": "panel", "target": {"kind": "panel", "panelId": "shared-place.machines"}, "action": {"kind": "reveal"}}], "completion": {"kind": "presentation", "effectId": "panel"}},
-        {"id": "explore", "title": "Guide them to the tipping place", "instruction": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap and cannot be seen in 3D yet: tell the truck's driver the way, and use the distance in the panel. With the loader where it starts, the truck backs out to the west and drives round it. When all 12 tonnes are there, or the time is up, the panel shows the result.", "completion": {"kind": "acknowledge"}}
+        {"id": "explore", "title": "Guide them to the tipping place", "instruction": "The loader fills the truck from its side. The tipping place, the flag on the map, is north of the heap. In 3D a tall sign stands on it and shows how far it is; where the stone counts, it says Tip here. Once the truck is full, the loader backs away to the west, and the truck drives ahead and round to the left: stone that fell beside it keeps it from backing out. When all 12 tonnes are there, or the time is up, the panel shows the result.", "completion": {"kind": "acknowledge"}}
       ]
     },
     "version": 0

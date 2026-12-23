@@ -59,6 +59,7 @@ export const intentFields = {
   unitHalt: {
     unitId: idSchema.describe('The unit to stop, or to let go on.'),
     halted: z.boolean().describe('true: it stops where it is and keeps its plan; false: it goes on to where it was going, by a new way when it was driven off its own.'),
+    byHand: z.literal(true).optional().describe('With halted true: a person stops it to drive it by hand. When no place comes for about ten seconds it goes on by itself. Left out, it stays stopped.'),
   },
   unitPlace: {
     unitId: idSchema.describe('A stopped unit that a person drives.'),

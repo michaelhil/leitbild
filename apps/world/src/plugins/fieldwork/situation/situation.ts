@@ -82,7 +82,7 @@ const toneOf = (unit: UnitRecord): UnitTone => {
   return isFree(unit) ? 'free' : 'busy'
 }
 
-const statusOf = (state: EngineState, unit: UnitRecord) => ({ word: unit.held === true ? 'Stopped' : wordFor(state.catalog.config.lexicon, unit.phase, unitTypeOf(state.catalog, unit).lexicon), tone: toneOf(unit) })
+const statusOf = (state: EngineState, unit: UnitRecord) => ({ word: unit.byHand === true ? 'Driven by hand' : unit.held === true ? 'Stopped' : wordFor(state.catalog.config.lexicon, unit.phase, unitTypeOf(state.catalog, unit).lexicon), tone: toneOf(unit) })
 
 const naturalOrder = (a: { readonly label: string; readonly id: string }, b: { readonly label: string; readonly id: string }): number =>
   a.label.localeCompare(b.label, 'en', { numeric: true }) || byId(a, b)

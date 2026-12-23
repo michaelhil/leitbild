@@ -3,6 +3,7 @@ import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-po
 import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
 import { gridTripGeneratorCommandKind } from '../src/plugins/electric-grid/commands/generator.ts'
+import { gridShedLoadCommandKind } from '../src/plugins/electric-grid/commands/load.ts'
 import { gridDefinitionSchema } from '../src/plugins/electric-grid/config.ts'
 import { haversineKm } from '../src/plugins/electric-grid/model-build/geo.ts'
 import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/plugins/electric-grid/definition-refs.ts'
@@ -216,6 +217,33 @@ describe('Grid map query Capabilities', () => {
     expect(after.revision).toBeGreaterThan(state.revision)
   })
 
+  test('every value is the one its asset\'s own state holds, with a branch open, one tripped, a unit tripped and load shed', () => {
+    const grid = runningGrid()
+    const geometry = ask<GridMapGeometryResult>(grid, geometryId)
+    const [open, tripped] = geometry.branches.filter(branch => branch.kind === 'ac_line' && branch.kv === 420)
+    const shed = geometry.loads.find(group => group.loadIds.length > 1 && grid.loads.get(group.loadIds[1]!)!.demandMw > 1)!.loadIds[1]!
+    command(grid, gridOpenBranchCommandKind, { assetId: open!.id })
+    command(grid, gridTripGeneratorCommandKind, { assetId: geometry.generators.find(unit => grid.generators.get(unit.id)!.state === 'online')!.id })
+    command(grid, gridShedLoadCommandKind, { assetId: shed, targetDemandMw: 0, emergency: true })
+    Object.assign(grid.branches.get(tripped!.id)!, { state: 'tripped', availability: 0.5 })
+    expect(grid.loads.get(shed)!.shedMw).toBeGreaterThan(0)
+
+    const state = ask<GridMapStateResult>(grid, stateId)
+    const branches = geometry.branches.map(branch => grid.branches.get(branch.id)!)
+    expect(state.branches).toEqual({
+      loadingPercent: branches.map(branch => Math.round(branch.loadingPercent * 10) / 10),
+      flowMw: branches.map(branch => Math.round(branch.flowMw)),
+      flowModel: branches.map(branch => branch.flowModel),
+      closed: branches.map(branch => branch.state === 'closed' ? 1 : 0),
+      tripped: branches.map(branch => branch.state === 'tripped' ? 1 : 0),
+      availability: branches.map(branch => Math.round(branch.availability * 100) / 100),
+    })
+    const units = geometry.generators.map(unit => grid.generators.get(unit.id)!)
+    expect(state.generators).toEqual({ dispatchMw: units.map(unit => Math.round(unit.dispatchMw)), state: units.map(unit => unit.state) })
+    const summed = (value: 'demandMw' | 'servedMw' | 'shedMw') => geometry.loads.map(group => Math.round(group.loadIds.reduce((sum, id) => sum + grid.loads.get(id)![value], 0) * 10) / 10)
+    expect(state.loads).toEqual({ demandMw: summed('demandMw'), servedMw: summed('servedMw'), shedMw: summed('shedMw') })
+  })
+
   test('a de-energised island reports energised 0 and no frequency', () => {
     const grid = runningGrid()
     const geometry = ask<GridMapGeometryResult>(grid, geometryId)
@@ -242,9 +270,10 @@ describe('Grid map query Capabilities', () => {
     // revision (37 KB, 7 KB gzip). Per load they were 1,248 KB and 62 KB.
     expect(geometryBytes).toBeLessThanOrEqual(1_200_000)
     expect(stateBytes).toBeLessThanOrEqual(60_000)
-    // Budget 3 quiet ms: the plugin answer plus the Host's output validation and serialisation. Alone it
-    // measured 0.10–0.12 references (1.3–1.5 quiet ms); late in the full suite's heap, 0.167 (2.0 ms).
-    withinQuietBudget(() => JSON.stringify(ask(grid, stateId)), 3, 60)
+    // Budget 2.4 quiet ms: the plugin answer plus the Host's output validation and serialisation. Read asset by
+    // asset through the state views it took 0.19–0.25 references on the Windows PC, where fetching one object
+    // per load from cold memory weighs more than on the Mac; read from the state arrays, 0.10 (1.2 quiet ms).
+    withinQuietBudget(() => JSON.stringify(ask(grid, stateId)), 2.4, 60)
   })
 
   test('answer state for a synthetic 3,500-branch Grid within 15 ms', () => {

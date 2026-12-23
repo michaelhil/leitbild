@@ -42,7 +42,7 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
     it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to when the road
     opens; a car turns round); `levers` take a unit off the road into the hands of whoever holds it, and without levers it is put back
-    and drives on to where it was sent, or stands; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
+    and drives on to where it was sent, or slows to a stand, its wheels straight; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
     [A unit and the hands](#a-unit-and-the-hands). Commands are for units only;
   - `others`: what else moves on the road (a vehicle of another engine, somebody walking); everybody keeps clear of it;
   - `kept`: how the whole drive stands, as text. Begun from it on the same roads, it goes on to the last digit as if it had never
@@ -60,13 +60,18 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   A thing it plays may come with its `width` (its body's without mirrors, from its component's facts): its sides then keep 0.2 m inside the road's edge, so
   on a narrow two-way road a wide vehicle keeps towards the middle, never past it. Background cars have no width yet: they keep
   their lane (their widths come with traffic, under the bar).
+- `people.ts`: people on foot, a second engine beside the cars. They walk on the pavements and footways round every place somebody looks at (`wake`:
+  rings), cross where a crossing or a junction lets them, and turn as they like. A place that is looked at anew has people at once; elsewhere they
+  come and go where nobody sees it, and where nobody looks there are none. A car stops for them (`boxes`, given to the cars as `others`); they wait for a car
+  that cannot stop, and for a unit whose way is told (`way`) they wait until it has passed.
+- `walls.ts`: the footways of a map without the houses they would run through, the same for every app.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 
 Vehicles another part of the scene moves are told as bodies (`others`); with `road` they are met as vehicles on their own lane: others
 give way to them, make way for their blue lights, and drive past one that stands.
 
-Not here yet: traffic lights, walkers, stop signs as a full
+Not here yet: traffic lights, stop signs as a full
 stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
 with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
 

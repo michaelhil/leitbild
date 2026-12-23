@@ -31,7 +31,7 @@ export const legSchema = z.object({
 }).strict()
 export type Leg = z.output<typeof legSchema>
 
-export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'recall', 'release', 'adjust', 'set', 'close', 'engage', 'queue', 'remove', 'undo'] as const
+export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'recall', 'release', 'adjust', 'set', 'close', 'engage', 'queue', 'remove', 'undo', 'resume'] as const
 /**
  * The last order a record received: what, towards which object, by whom and
  * why, at which scene time. An order that adds or removes a step of the unit's
@@ -128,6 +128,8 @@ export const unitDataSchema = z.object({
   stepSerial: z.number().int().positive().optional(),
   /** Stopped where it is by a person (`unit.halt`), its plan and leg kept: it moves only as it is placed, and no standing order runs on it. */
   held: z.literal(true).optional(),
+  /** Held so that a person drives it by hand: without word from them it goes on by itself (`runtime/hand-watch.ts`). Only on a held unit. */
+  byHand: z.literal(true).optional(),
   /**
    * The latest command that changed the unit's plan, which `unit.undo` must
    * name: the first stop an order gave the unit (`stepId`; an undo is

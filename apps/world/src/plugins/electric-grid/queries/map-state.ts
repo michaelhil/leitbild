@@ -1,7 +1,8 @@
 import type { GridModelDefinition } from '../grid-model.ts'
 import { gridIslandFlowModel } from '../runtime/ac-load-flow.ts'
-import type { GridLoadState, GridRuntimeInstance } from '../runtime/instance.ts'
+import type { GridRuntimeInstance } from '../runtime/instance.ts'
 import { gridIslandFrequencyHz, solvedGridIslands } from '../runtime/island-lifecycle.ts'
+import { branchStatusCodes, flowModelCodes, generatorLifecycleCodes } from '../runtime/state/arrays.ts'
 import { gridLoadingBands } from '../loading-bands.ts'
 import { defineGridQuery, gridFor, gridPayloadSchema, type ElectricGridQuery } from './common.ts'
 import { gridMapGeometryFor, type GridMapGeometry } from './map-geometry.ts'
@@ -31,6 +32,8 @@ export const gridMapIslandState = (grid: GridRuntimeInstance): GridMapIslandStat
 const tenths = (value: number): number => Math.round(value * 10) / 10
 const hundredths = (value: number): number => Math.round(value * 100) / 100
 
+// Read from the state arrays, not asset by asset through the views: this answers every page several
+// thousand values at every solve, and one object per load, fetched from cold memory, took most of its time.
 const stateFor = (grid: GridRuntimeInstance, geometry: GridMapGeometry): Omit<GridMapStateResult, 'gridId'> => {
   const model: GridModelDefinition = grid.definition.model
   const { islands, busIsland, tick } = gridMapIslandState(grid)
@@ -41,19 +44,24 @@ const stateFor = (grid: GridRuntimeInstance, geometry: GridMapGeometry): Omit<Gr
   const tripped = new Array<0 | 1>(branchCount)
   const availability = new Array<number>(branchCount)
   const flowModel = new Array<'ac' | 'dc' | null>(branchCount)
-  model.branches.forEach((branch, position) => {
-    const state = grid.branches.get(branch.id)!
-    loadingPercent[position] = tenths(state.loadingPercent)
-    flowMw[position] = Math.round(state.flowMw)
-    flowModel[position] = state.flowModel
-    closed[position] = state.state === 'closed' ? 1 : 0
-    tripped[position] = state.state === 'tripped' ? 1 : 0
-    availability[position] = hundredths(state.availability)
-  })
-  const generatorStates = model.generators.map(generator => grid.generators.get(generator.id)!)
+  const branches = grid.arrays.branches
+  for (let position = 0; position < branchCount; position += 1) {
+    const status = branchStatusCodes[branches.status[position]!]
+    loadingPercent[position] = tenths(branches.loadingPercent[position]!)
+    flowMw[position] = Math.round(branches.flowMw[position]!)
+    flowModel[position] = flowModelCodes[branches.flowModel[position]!]!
+    closed[position] = status === 'closed' ? 1 : 0
+    tripped[position] = status === 'tripped' ? 1 : 0
+    availability[position] = hundredths(branches.availability[position]!)
+  }
+  const generators = grid.arrays.generators
   const linkStates = model.hvdcLinks.map(link => grid.hvdcLinks.get(link.id)!)
-  const loadGroups = geometry.payload.loads.map(group => group.loadIds.map(id => grid.loads.get(id)!))
-  const summed = (value: (state: GridLoadState) => number): number[] => loadGroups.map(group => tenths(group.reduce((sum, state) => sum + value(state), 0)))
+  const { loadGroups } = geometry, loads = grid.arrays.loads
+  const summed = (values: Float64Array): number[] => {
+    const sums = new Array<number>(geometry.payload.loads.length).fill(0)
+    for (let load = 0; load < loadGroups.length; load += 1) sums[loadGroups[load]!]! += values[load]!
+    return sums.map(tenths)
+  }
   return {
     geometryDigest: geometry.geometryDigest,
     revision: tick,
@@ -67,13 +75,13 @@ const stateFor = (grid: GridRuntimeInstance, geometry: GridMapGeometry): Omit<Gr
     branches: { loadingPercent, flowMw, flowModel, closed, tripped, availability },
     loadingBands: gridLoadingBands(grid.definition.automation.alarms),
     generators: {
-      dispatchMw: generatorStates.map(state => Math.round(state.dispatchMw)),
-      state: generatorStates.map(state => state.state),
+      dispatchMw: Array.from(generators.dispatchMw, Math.round),
+      state: Array.from(generators.lifecycle, code => generatorLifecycleCodes[code]!),
     },
     loads: {
-      demandMw: summed(state => state.demandMw),
-      servedMw: summed(state => state.servedMw),
-      shedMw: summed(state => state.shedMw),
+      demandMw: summed(loads.demandMw),
+      servedMw: summed(loads.servedMw),
+      shedMw: summed(loads.shedMw),
     },
     hvdcLinks: {
       state: linkStates.map(state => state.state),

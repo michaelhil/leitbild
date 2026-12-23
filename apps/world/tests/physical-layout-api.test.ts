@@ -253,7 +253,7 @@ describe('Real PWR layout display boundary', () => {
     } finally { observations.mockRestore() }
   }))
 
-  test('the API lease blocks reset during acquisition, and a later reset changes the confirmed epoch', async () => withScene(async (registry, scene) => {
+  test('a reset waits for the acquisition under way, which keeps its epoch, and then changes the confirmed epoch', async () => withScene(async (registry, scene) => {
     const first = layoutLiveResponseSchema.parse((await route(registry, scene.id)).body)
     let release!: () => void, entered!: () => void
     const enteredRead = new Promise<void>(resolve => { entered = resolve }), held = new Promise<void>(resolve => { release = resolve })
@@ -261,11 +261,12 @@ describe('Real PWR layout display boundary', () => {
     try {
       const pending = route(registry, scene.id)
       await enteredRead
-      await expect(registry.reset(scene.id)).rejects.toMatchObject({ code: 'scene_busy' })
+      const resetting = registry.reset(scene.id)
+      expect(await Promise.race([resetting.then(() => 'reset'), Bun.sleep(50).then(() => 'waits')])).toBe('waits')
       release()
       const same = layoutLiveResponseSchema.parse((await pending).body)
       expect(same.scope.epoch).toBe(first.scope.epoch)
-      const reset = await registry.reset(scene.id)
+      const reset = await resetting
       await reset.setClock({ paused: true })
       const current = layoutLiveResponseSchema.parse((await route(registry, reset.id)).body)
       expect(current.scope.epoch).not.toBe(first.scope.epoch)

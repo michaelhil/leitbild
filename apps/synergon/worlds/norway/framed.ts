@@ -3,7 +3,7 @@
 // ./pilot.ts), of which it tells the page round it where it is. The words, both ways (wiki 50-implementation, framed-page):
 //   out  { type: "ready" }                                                                    once it listens; whoever hears it tells everything anew
 //   in   { type: "set", eye: { from: "seat", vehicle: <id>, hand?: "drives" | "waits" }, vehicles: [<Place, ./track.ts>, …] }   again whenever a place changes; a vehicle left out is gone
-//        … and with it, if there is traffic: cars: { when, marks: [[id, lon, lat, degrees, m/s], …] }, the cars about the vehicle (./told.ts); eye: { from: "behind", car: <id> } is with one of them
+//        … and with it, if there is traffic: cars: { when, marks: [[id, lon, lat, degrees, m/s], …], people: [the same, …] }, the cars and people about the vehicle (./told.ts); eye: { from: "behind", car: <id> } is with one of them
 //   out  { type: "at", vehicle, at: [lon, lat], speed }                                       where a hand has driven it, about once a second, and at the end where it was left
 //   in   { type: "line", tracks, spans, masts, gates }                                      a line through the country (./course.ts); before anything on it, and only before the first picture
 //   in   { type: "set", eye: { from: "body", body: <id> }, vehicles: [], when, rate, bodies, lit, shut }   what runs on it and stands beside it, and which body to be in (./bodies.ts)
@@ -15,9 +15,9 @@ import type { Start } from "./builder.ts"; import { lonLat, mercator } from "../
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
-/** The credits are one line, so that they leave the picture free, and open whole under a pointer, a finger or the Tab key. The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
+/** ms a vehicle has to come to a stand once the hands are off it. */ const BRAKES = 10_000;
+/** The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
 const STYLE = `#start, #here { display: none !important; }
-#credits { left: 0; box-sizing: border-box; border-radius: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #credits:is(:hover, :focus-within) { white-space: normal; }
 @media (max-height: 340px) {
   #zoom { top: 16px; transform: none; padding: 3px 2px; }
   #credits { inset: 0 auto auto 0; font-size: 8px; line-height: 1.2; padding: 1px 5px; border-radius: 0 0 6px 0; max-width: 100%; }
@@ -25,7 +25,7 @@ const STYLE = `#start, #here { display: none !important; }
   .dr.dr .dr-hud > * { pointer-events: auto; } .dr.dr .dr-hud .dr-reads > span:nth-of-type(n + 2), .dr.dr .dr-hud .dr-size { display: none; } .dr.dr .dr-hud > :is(.dr-reads, .dr-marks) { text-shadow: 0 0 4px #000, 0 0 2px #000; } .dr.dr .dr-says { top: 26px; font-size: 12px; padding: 3px 9px; }
 }`;
 export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "course">, own: Works) {
-  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(), behind = new Behind(cars, () => others.time()), aboard = new Aboard(new Chase(false, [.5, -.12], 40)); let line: Bodies | undefined;
+  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(files.people), behind = new Behind(cars, () => others.time()), aboard = new Aboard(new Chase(false, [.5, -.12], 40)); let line: Bodies | undefined;
   document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*"); aboard.asks = (does) => tell({ type: "hand", body: line?.seat, does });
   const page = await visit(files, [ride, drive, pilot, behind, aboard], { step(world, dt) { line?.step(world, dt, aboard.inside); others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }, own); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
   /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
@@ -35,8 +35,8 @@ export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "c
   /** The vehicle goes from whoever moves it into the person's hands once it stands where it was stopped; or back, and then stays where it was left. */
   const change = async () => {
     if (!hand) refused = false; if (!!hand === others.byHand || refused) return;
-    if (others.byHand) { at(0); mine().keep(page.at, pilot.high); others.byHand = false; await page.swap(ride, page.at); return; }
-    const by: Way = mine().flies ? pilot : drive; ride.note = "The controls are yours in a moment …"; await others.stands(); const why = hand && (page.live ? await page.swap(by, mine().middle) : "The picture has not come yet."); ride.note = "";
+    if (others.byHand) { const by = mine().flies ? pilot : drive; by.brakes = true; for (const until = performance.now() + BRAKES; by.ms > .3 && !by.waits && performance.now() < until;) await new Promise((r) => setTimeout(r, 50)); by.brakes = false; if (hand) return; told = ""; at(0); mine().keep(page.at, pilot.high); others.byHand = false; await page.swap(ride, page.at); return; }
+    const by: Way = mine().flies ? pilot : drive; ride.note = "Braking, then it is yours"; await others.stands(); const why = hand && (page.live ? await page.swap(by, mine().middle) : "The picture has not come yet."); ride.note = "";
     if (why) { refused = true; tell({ type: "refused", vehicle: others.seat, why }); } else if (hand) { told = ""; others.byHand = true; }
   };
   addEventListener("message", (m) => {
