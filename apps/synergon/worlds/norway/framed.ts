@@ -3,10 +3,11 @@
 // ./pilot.ts), of which it tells the page round it where it is. The words, both ways (wiki 50-implementation, framed-page):
 //   out  { type: "ready" }                                                                    once it listens; whoever hears it tells everything anew
 //   in   { type: "set", eye: { from: "seat", vehicle: <id>, hand?: "drives" | "waits" }, vehicles: [<Place, ./track.ts>, …] }   again whenever a place changes; a vehicle left out is gone
+//        … and with it, if there is traffic: cars: { when, marks: [[id, lon, lat, degrees, m/s], …] }, the cars about the vehicle (./told.ts); eye: { from: "behind", car: <id> } is with one of them
 //   out  { type: "at", vehicle, at: [lon, lat], speed }                                       where a hand has driven it, about once a second, and at the end where it was left
 //   out  { type: "refused", vehicle, why }                                                    it cannot be driven there
 // Only the page round it is heard, and only Leitbild's: whoever else frames this page shows a page that waits.
-import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Chase } from "./chase.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts";
+import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Chase } from "./chase.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { Behind, behindIn, carsIn, Told } from "./told.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts";
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
@@ -19,9 +20,9 @@ const STYLE = `#start, #here { display: none !important; }
   .dr.dr .dr-hud > * { pointer-events: auto; } .dr.dr .dr-hud .dr-reads > span:nth-of-type(n + 2), .dr.dr .dr-hud .dr-size { display: none; } .dr.dr .dr-hud > :is(.dr-reads, .dr-marks) { text-shadow: 0 0 4px #000, 0 0 2px #000; } .dr.dr .dr-says { top: 26px; font-size: 12px; padding: 3px 9px; }
 }`;
 export async function framed(files: Parameters<typeof visit>[0]) {
-  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase);
+  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(), behind = new Behind(cars, () => others.time());
   document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*");
-  const page = await visit(files, [ride, drive, pilot], { step(world, dt) { others.step(world, dt); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
+  const page = await visit(files, [ride, drive, pilot, behind], { step(world, dt) { others.step(world, dt); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
   /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
   /** Says where the vehicle is that is driven by hand; not again while it stands. */
   let told = ""; const at = (speed: number) => { const { east, north } = page.at, p = lonLat(...mercator(east, north)), word = [...p, speed].join(); if (word === told) return; told = word; tell({ type: "at", vehicle: others.seat, at: p, speed }); };
@@ -34,8 +35,9 @@ export async function framed(files: Parameters<typeof visit>[0]) {
     if (why) { refused = true; tell({ type: "refused", vehicle: others.seat, why }); } else if (hand) { told = ""; others.byHand = true; }
   };
   addEventListener("message", (m) => {
-    if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";
-    const seat = seatIn(m.data, all); if (seat && seat !== others.seat) doing = doing.then(async () => { others.byHand = false; others.seat = seat; await page.go(...others.spot(seat)! as [number, number], ride.title); }); doing = doing.then(change);
+    if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); const about = carsIn(m.data), car = behindIn(m.data); if (about && !all.length) others.word(about.when); cars.hear(about ?? { when: 0, cars: [] }); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";
+    if (car !== undefined) { if (car !== cars.seat) doing = doing.then(async () => { others.byHand = false; delete others.seat; cars.seat = car; const at = cars.spot(car, others.time()); if (at) await page.go(at.east, at.north, behind.title); else delete cars.seat; }); return; }
+    const seat = seatIn(m.data, all); if (seat && seat !== others.seat) doing = doing.then(async () => { others.byHand = false; delete cars.seat; others.seat = seat; await page.go(...others.spot(seat)! as [number, number], ride.title); }); doing = doing.then(change);
   });
   tell({ type: "ready" });
 }

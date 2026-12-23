@@ -121,7 +121,7 @@ test("kept while squares are coming and begun again on the same squares, a drive
   expect(B!.kept()).toBe(A.kept()); expect(A.lanes.fills).toBeGreaterThan(first.length + 10);
 }, 60_000);
 
-test("roads that wake and sleep round a ring crossing Halden: background traffic only on roads near it, born and gone with them, no touch, nobody standing a minute; the same ten minutes whole and in 1 km squares; kept and begun again, the same", async () => {
+test("a ring crossing Halden: background traffic only near it, coming in and going out of sight, no touch, nobody standing a minute; the same ten minutes whole and in 1 km squares; kept and begun again, the same", async () => {
   const roads = await fixture("halden"), whole = () => { const R = network(); addRoads(R, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] }); return R; };
   const cut = () => { const R = network(); for (const p of squares(roads, 1000)) addRoads(R, p); return R; };
   const ring = (i: number) => ({ x: -900 + i / 3, y: 100, r: 450 });
@@ -133,7 +133,7 @@ test("roads that wake and sleep round a ring crossing Halden: background traffic
       T.wake([ring(i)]); T.step(); const g = ring(i), now = new Set(T.cars.map((c) => c.id));
       for (const id of now) if (!ids.has(id)) born++; for (const id of ids) if (!now.has(id)) gone++; ids = now; most = Math.max(most, now.size);
       for (const c of T.cars) {
-        const p = P[c.path[0]!]!; if (p.kind === "lane" && project(R.edges[p.edge]!, [g.x, g.y]).d > g.r + 50 + 10) far++;
+        const p = P[c.path[0]!]!; if (p.kind === "lane" && project(R.edges[p.edge]!, [g.x, g.y]).d > g.r + 60 + 20) far++;   // looked at once a second
         const s = c.v < 0.1 ? (still.get(c.id) ?? 0) + 0.1 : 0; still.set(c.id, s); longest = Math.max(longest, s);
       }
     }
