@@ -21,7 +21,7 @@ const declared = JSON.stringify([...worldForm.library.comps.keys()].map(is => [w
 const known = tokens(renderer + declared)
 
 describe('the text of every shipped scene', () => {
-  test('there are twelve', () => expect(builtinScenes.length).toBe(12))
+  test('there are thirteen', () => expect(builtinScenes.length).toBe(13))
   for (const record of builtinScenes) {
     const scene = record.arranged as Scene
     test(scene.id, () => {
