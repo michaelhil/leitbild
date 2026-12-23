@@ -5,11 +5,8 @@ import { join, simulation as hauling } from "../../simulations/truck-hauling/mod
 import type { Simulation, Values } from "../../shared/simulation.ts"; import type { At, Earth, Scene } from "@shared/components";
 import { read, type GroundFile } from "./ground.ts"; import { Workplace } from "./workplace.ts";
 
-const RAD = Math.PI / 180, GROUND = "loose-ground", LOADER = "wheel-loader", TRUCK = "tipper-truck";
+const RAD = Math.PI / 180, LOADER = "wheel-loader", TRUCK = "tipper-truck";
 /** What lands so near the heap has come to the heap, m. */ const FOOT = 2;
-/** The name of a scene's ground file. */
-export const groundOf = (scene: Scene) => { const p = Object.values(scene.parts).find((t) => t.is === GROUND)?.set?.heights; if (typeof p !== "string") throw new Error(`${scene.id}: no part says how its ground lies`); return p; };
-
 /** `values`: a component's values for its simulation, by its name, as its card has them. */
 export function openPlace(scene: Scene, file: GroundFile, values: (component: string) => Values): Workplace {
   const parts = Object.entries(scene.parts), of = (is: string) => { const all = parts.filter(([, t]) => t.is === is); if (all.length !== 1) throw new Error(`${scene.id}: one ${is} is needed, there are ${all.length}`); const [id, t] = all[0]!, { pos, turn = 0 } = t.at as At; return { id, asset: is, label: t.label ?? id, x: pos[0], y: pos[1], yaw: turn * RAD }; };

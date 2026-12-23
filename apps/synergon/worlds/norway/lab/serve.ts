@@ -90,8 +90,6 @@ export async function serveLab({ port = DEFAULT_PORT, host = "127.0.0.1", map = 
     if (scenery && p.startsWith("/keep/")) return scenery.answer(p, q);
     if (p === "/others") return new Response(`<!doctype html><meta charset="utf-8"><title>Vehicles told from outside</title><style>body { margin: 0; } iframe { border: 0; width: 100vw; height: 100vh; display: block; }</style><iframe></iframe><script type="module" src="/others.js"></script>`, { headers: { "content-type": "text/html;charset=utf-8", ...plain } });
     if (p === "/others.js") return new Response(await bundle("lab/others.ts"), { headers: js });   // vehicles told from outside: ./others.ts
-    // a place that several people work in: ./quarry.ts
-    if (p === "/quarry") return new Response((await Bun.file(join(WORLD, "page.html")).text()).replace('src="page.js"', 'src="quarry.js"'), { headers: { "content-type": "text/html;charset=utf-8", ...plain } }); if (p === "/quarry.js") return new Response(await bundle("lab/quarry.ts"), { headers: js });
     if (p === "/favicon.ico") return new Response(null, { status: 204 });
     if (p === "/api/catalog") { try { const v = await car; return Response.json({ releases: v?.releases ?? [] }, { headers: plain }); } catch (e) { return new Response((e as Error).message, { status: 503 }); } }
     try { const v = await car, bytes = v?.files.get(p) ?? v?.cards.get(p); if (bytes) return new Response(new Uint8Array(bytes), { headers: { "content-type": p.endsWith(".glb") ? "model/gltf-binary" : "application/json", ...plain } }); } catch { /* said above */ }

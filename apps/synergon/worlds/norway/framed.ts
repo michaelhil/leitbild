@@ -7,7 +7,7 @@
 //   out  { type: "at", vehicle, at: [lon, lat], speed }                                       where a hand has driven it, about once a second, and at the end where it was left
 //   out  { type: "refused", vehicle, why }                                                    it cannot be driven there
 // Only the page round it is heard, and only Leitbild's: whoever else frames this page shows a page that waits.
-import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Chase } from "./chase.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { Behind, behindIn, carsIn, Told } from "./told.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts";
+import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Chase } from "./chase.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { Behind, behindIn, carsIn, Told } from "./told.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts"; import type { Works } from "./works.ts";
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
@@ -19,10 +19,10 @@ const STYLE = `#start, #here { display: none !important; }
   .dr.dr .dr-hud { left: 0 !important; right: 0; bottom: 2px !important; transform: none; width: auto; max-width: none; font-size: 11px !important; flex-wrap: nowrap; justify-content: space-between; padding: 0 .3em; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
   .dr.dr .dr-hud > * { pointer-events: auto; } .dr.dr .dr-hud .dr-reads > span:nth-of-type(n + 2), .dr.dr .dr-hud .dr-size { display: none; } .dr.dr .dr-hud > :is(.dr-reads, .dr-marks) { text-shadow: 0 0 4px #000, 0 0 2px #000; } .dr.dr .dr-says { top: 26px; font-size: 12px; padding: 3px 9px; }
 }`;
-export async function framed(files: Parameters<typeof visit>[0]) {
+export async function framed(files: Parameters<typeof visit>[0], own: Works) {
   const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(), behind = new Behind(cars, () => others.time());
   document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*");
-  const page = await visit(files, [ride, drive, pilot, behind], { step(world, dt) { others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
+  const page = await visit(files, [ride, drive, pilot, behind], { step(world, dt) { others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }, own); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
   /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
   /** Says where the vehicle is that is driven by hand; not again while it stands. */
   let told = ""; const at = (speed: number) => { const { east, north } = page.at, p = lonLat(...mercator(east, north)), word = [...p, speed].join(); if (word === told) return; told = word; tell({ type: "at", vehicle: others.seat, at: p, speed }); };

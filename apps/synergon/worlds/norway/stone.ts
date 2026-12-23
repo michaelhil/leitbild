@@ -1,13 +1,13 @@
 // The crushed stone of a place that is worked in (packages/place): the floor it lies as, laid over the country's own ground inside the place's outline, and what lies
 // loose on a field of squares, drawn only where some lies, so that beside it the floor is seen, or the steel of a body. The chips are the loader's (packages/place/chips.ts).
-import * as THREE from "three"; import { CHIPS_GLSL, gravel } from "../../packages/place/chips.ts"; import { within, type GroundFile } from "../../packages/place/ground.ts"; import type { Lying } from "../../packages/place/link.ts";
+import * as THREE from "three"; import { CHIPS_GLSL, gravel } from "../../packages/place/chips.ts"; import { within, type Ground } from "../../packages/place/ground.ts"; import type { Lying } from "../../packages/place/link.ts";
 
 /** How coarse each kind is, m a tile of chips covers, and what colours it. */ const FLOOR = [2.4, "vec3(1.06, 1.09, 1.2)"], HEAP = [3.2, "vec3(.92, .95, 1.04)"], ROAD = "vec3(.8, .8, .84)";
 const f = (v: number) => v.toFixed(2);
 export class Crushed {
   private readonly look = gravel(); /** Where the place lies in the scene: x, z, and its turn as cosine and sine. */ private readonly at = { value: new THREE.Vector4(0, 0, 1, 0) }; private readonly mask: THREE.DataTexture; private readonly box: THREE.Vector4; private readonly road: THREE.Vector2[];
   /** m either side of the outline that its map tells; m a point of it. */ private static readonly TELLS = 16; private static readonly CELL = 2;
-  constructor(private readonly file: Pick<GroundFile, "outline" | "road">) {
+  constructor(private readonly file: Pick<Ground, "outline" | "road">) {
     const { outline: o } = file, C = Crushed.CELL, T = Crushed.TELLS, xs = o.map((p) => p[0]), ys = o.map((p) => p[1]), x0 = Math.min(...xs) - T, y0 = Math.min(...ys) - T, n = Math.ceil((Math.max(...xs) + T - x0) / C), m = Math.ceil((Math.max(...ys) + T - y0) / C), far = new Uint8Array(n * m);
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) far[j * n + i] = Math.max(0, Math.min(255, 127.5 + within(o, x0 + (i + .5) * C, y0 + (j + .5) * C) / T * 127.5));
     this.mask = Object.assign(new THREE.DataTexture(far, n, m, THREE.RedFormat), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, unpackAlignment: 1, needsUpdate: true }); this.box = new THREE.Vector4(x0, y0, n * C, m * C); this.road = file.road.line.map(([x, y]) => new THREE.Vector2(x, y));
