@@ -111,6 +111,7 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **A told line** is laid into the ground before the squares are built: the ground comes level to it for 3.4 m on each side, a road that crosses is eased up to it over 16 m, trees within 6.5 m are gone, the map's own rails there are left out, and a tunnel opens the hill as a road's does. Rails, sleepers, bridges, masts and wire are drawn along it.
 - **What runs on a line** is drawn where it is said to be, not 2.5 seconds behind: it runs on by its speed for at most 1.5 seconds after a word, eases into the next one, and never goes backwards. Until a train is in the library it is a plain five-car stand-in.
 - **The vehicle:** the library's asset the unit's `model` names, its lighter version from 40 m on where it has one; without one, or while the library does not have it, the ambulance on the road and the survey aircraft that takes off upright in the air.
+- **Until the first picture** the page says what it is doing ("Loading the map …", "Waiting for the ride …", "Building the place from the map …"), and after 15 seconds of that what one can do. It is the same for whoever frames it and for a visitor (`page.html`, `#wait` and `#late`).
 - The page's own start map is hidden; its credits stay in sight in one line, which opens under the pointer. In a frame lower than 340 px the sticks stand in the lower corners.
 
 ## Where it is

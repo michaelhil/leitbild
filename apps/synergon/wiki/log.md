@@ -4558,3 +4558,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A busy computer closes no quarry
 
 - **A shared quarry is closed for its own work only.** Its limit counted the clock, so a second in which the computer did something else closed it for everybody in it. It now counts the time its thread really worked. One that works too long is closed as before.
+
+## 2026-12-23 · A long wait for the picture says what one can do
+
+- **Whoever waits longer than 15 seconds for the first picture of the Norway page is told so,** and what to do if none comes, also in Leitbild's frames.

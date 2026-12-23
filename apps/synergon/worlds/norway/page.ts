@@ -12,7 +12,7 @@ async function visitor() {
   if (ask.get("as") === "above") { await page.go(...works.grid(18, -12), "Fly"); (window as unknown as { visiting: { hold(turn: number, tilt: number, high: number): void } }).visiting.hold(0, -.95, 42); return; }
   await page.go(...works.spot, ({ loader: "Loader", truck: "Truck" } as Record<string, string>)[ask.get("as") ?? ""] ?? "Walk");
 }
-if (told || !ask.has("still")) (ask.has("framed") ? framed(files, works) : visitor()).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });
+if (told || !ask.has("still")) (ask.has("framed") ? framed(files, works) : visitor()).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; w.removeAttribute("data-goes-on"); });
 else {
   const at = (ask.get("at") ?? "").split(",").map(Number) as [number, number], world = new World(files, crew(files.builder), at, true, Number(ask.get("aside") ?? 0), works.over); document.body.replaceChildren(world.renderer.domElement); addEventListener("resize", () => world.size());
   /** Eye and aim as east, height over the ground, north; done when everything stands. */
