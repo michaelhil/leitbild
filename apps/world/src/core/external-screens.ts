@@ -16,7 +16,7 @@ export const componentPageHref = (component: string): string => `${COMPONENT_SIT
  *  (its words: Synergon's wiki/50-implementation/framed-page.md; ours: plugins/fieldwork/ui/ride-along.ts). */
 export const LANDSCAPE_FRAME = `${COMPONENT_SITE}/worlds/norway/?framed`
 
-/** CSP source expressions of the sites that may frame a session page, besides Leitbild itself. */
+/** CSP source expressions of the sites that may frame a session page, besides Leitbild itself; their pages may also read the map (core/api/server.ts). */
 export const SCREEN_PARENT_SOURCES = [COMPONENT_SITE, 'http://127.0.0.1:*', 'http://localhost:*'] as const
 
 /** A session of the reserved Workspace: `scene-` and a lower-case v4 uuid (core/api/scene-store-api.ts). */
