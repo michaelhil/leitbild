@@ -5,7 +5,9 @@
 // when its lead changes, such as after a trip), then extended by every sample
 // from its reading, so no sample reads a record again. A reading that is bad
 // or outside its declared validity measures nothing: the trace breaks there,
-// its last value held no further than the sample, until it measures again.
+// its last value held no further than the sample, until it measures again. A
+// reading whose object was put in another state says so (`recordFrom`), which
+// its record keeps: no rate is read across it (trend.ts).
 import type { RecordedSeries, VignetteSample, VignetteView } from '../../../features/displays/compose/model.ts'
 import { SPARK_WINDOW_MS } from '../../sparkline.ts'
 import { appendPoint, type DrawnSeries } from './trend.ts'
@@ -47,10 +49,12 @@ export const keptAfter = (kept: ReadonlyMap<string, DrawnSeries>, shown: Readonl
   const served: Readonly<Record<string, RecordedSeries>> = sample.series ?? {}
   const next = new Map<string, DrawnSeries>()
   for (const entry of shown) {
-    const recorded: DrawnSeries | undefined = served[entry.seriesId] ?? (fresh ? undefined : kept.get(entry.ref))
+    const known: DrawnSeries | undefined = served[entry.seriesId] ?? (fresh ? undefined : kept.get(entry.ref))
     // A record that was not served draws nothing: its hold comes with its record, never guessed.
-    if (recorded === undefined) continue
+    if (known === undefined) continue
     const observation = sample.observations.find(reading => reading.ref === entry.ref)
+    const recordFrom = observation?.recordFrom === undefined ? known.recordFrom : Date.parse(observation.recordFrom)
+    const recorded: DrawnSeries = recordFrom === undefined || recordFrom === known.recordFrom ? known : { ...known, recordFrom }
     const value = observation?.quality === 'bad' || observation?.quality === 'not-applicable' ? undefined : observation?.value
     // A record kept that already ends in this reading at this time (the scene's time stood still) stays as it was.
     const last = recorded.points.at(-1)
@@ -58,7 +62,7 @@ export const keptAfter = (kept: ReadonlyMap<string, DrawnSeries>, shown: Readonl
       ? recorded.silentFrom === undefined && last?.t === at && last.v === Number(value)
       : recorded.silentFrom !== undefined)
     // A state's band reads on as 1, off as 0, as its record does (display-capabilities.ts).
-    next.set(entry.ref, same ? recorded : typeof value === 'number' || typeof value === 'boolean' ? { holdMs: recorded.holdMs, points: appendPoint(recorded.points, { t: at, v: Number(value) }, at - entry.horizonMs) }
+    next.set(entry.ref, same ? recorded : typeof value === 'number' || typeof value === 'boolean' ? { holdMs: recorded.holdMs, ...(recordFrom === undefined ? {} : { recordFrom }), points: appendPoint(recorded.points, { t: at, v: Number(value) }, at - entry.horizonMs) }
       : { ...recorded, silentFrom: recorded.silentFrom ?? at })
   }
   // Where every record stayed as it was, so does the whole.

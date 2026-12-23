@@ -197,6 +197,11 @@ export const observationSchema = stampSchema.extend({
   priority: prioritySchema,
   expected: z.object({ after: z.string().min(1) }).strict().optional(),
   since: stampSchema.optional(),
+  /**
+   * Scene time its object was last put in another state while the clock ran on (taken back to an earlier one): its
+   * record up to then is of another course, so no rate is read across it.
+   */
+  recordFrom: z.string().datetime({ offset: true }).optional(),
   /** The id of the declared threshold of this observable the value is past: the one whose alarm colours it, or would if not expected after. */
   past: z.string().min(1).max(128).optional(),
   /** The ids of its declared thresholds that do not act now (another mode, a condition that does not hold): drawn faint, never coloured. */
