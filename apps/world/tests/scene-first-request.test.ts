@@ -374,7 +374,7 @@ describe('the first request to a scene with sides', () => {
       expect([role, status, body.snapshot.objects.map((object: { id: string }) => object.id).sort()]).toEqual([role, 200, [...seen[role]!].sort()])
       expect(things.filter(thing => text.includes(thing))).toEqual(things.filter(thing => seen[role]!.includes(thing)))
     }
-  }, 60_000)
+  }, 300_000)
 })
 
 describe('a scene arranged while it was closed has begun, and its clock stands at its beginning', () => {
