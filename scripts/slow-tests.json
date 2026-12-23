@@ -28,6 +28,8 @@
   "apps/world/src/plugins/fieldwork/border-demo.test.ts": 8,
   "apps/world/src/plugins/fieldwork/border-plays.test.ts": 2,
   "apps/world/src/plugins/fieldwork/demo-plays.test.ts": 12,
+  "apps/world/src/plugins/railway/engine/random-runs.test.ts": 5,
+  "apps/world/src/plugins/railway/line/sarpsborg-halden.test.ts": 3,
   "apps/world/tests/agent-hidden-faults.test.ts": 2,
   "apps/world/tests/all-plugin-authoring-lifecycle.test.ts": 4,
   "apps/world/tests/built-ui-scan.test.ts": 4,

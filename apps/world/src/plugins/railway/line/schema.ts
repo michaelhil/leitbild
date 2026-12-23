@@ -1,0 +1,70 @@
+import { z } from 'zod'
+
+/**
+ * A railway line as data. Everything on it is found by track, metres and direction: metres rise from a track's `a` end to
+ * its `b` end, and every track is laid so that they rise the same way along the line (`down`, away from the capital).
+ * Tracks meet at points, and nowhere else: two pieces of plain track are one track.
+ */
+const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)
+const metres = z.number().finite().min(0)
+export const directionSchema = z.enum(['down', 'up'])
+export type Direction = z.infer<typeof directionSchema>
+
+export const trackSchema = z.object({
+  id,
+  /** Kilometre of the line at the track's `a` end. */
+  km: z.number().finite(),
+  lengthM: z.number().finite().positive(),
+  station: id.optional(),
+  /** Its number at its station, as people there call it. */
+  number: z.string().min(1).max(8).optional(),
+  /** Longitude, latitude and metres along the track, rising; the first at 0 and the last at its length. */
+  shape: z.array(z.tuple([z.number(), z.number(), metres])).min(2),
+  /** Speed of the line, km/h, from each place to the next; the first at 0. */
+  speeds: z.array(z.tuple([metres, z.number().int().min(5).max(250)])).min(1),
+}).strict()
+
+export const pointsSchema = z.object({
+  id, label: z.string().min(1), station: id,
+  /** The way a train runs that finds a choice here. */
+  opens: directionSchema,
+  /** One track on the blunt side, two on the other. `main` is the way that is straight on. */
+  stem: id, main: id, side: id,
+}).strict()
+
+export const sectionSchema = z.object({
+  id, label: z.string().min(1), kind: z.enum(['line', 'approach', 'points', 'track']), station: id.optional(),
+  parts: z.array(z.object({ track: id, from: metres, to: metres }).strict()).min(1),
+}).strict()
+
+export const signalSchema = z.object({
+  id, label: z.string().min(1), station: id,
+  /** `end`: not a signal that ever clears but the end of the line as we have it. */
+  kind: z.enum(['entry', 'exit', 'end']),
+  direction: directionSchema, track: id, at: metres,
+  /** Where its distant signal stands: at a place of its own, or on the mast of the entry signal before it. */
+  distant: z.union([z.object({ track: id, at: metres }).strict(), z.object({ mast: id }).strict()]).optional(),
+}).strict()
+
+export const crossingSchema = z.object({ id, label: z.string().min(1), track: id, at: metres }).strict()
+
+export const stationSchema = z.object({ id, label: z.string().min(1), code: z.string().min(1).max(4), km: z.number().finite() }).strict()
+
+export const lineSchema = z.object({
+  id, label: z.string().min(1),
+  about: z.string().min(1),
+  attribution: z.string().min(1),
+  stations: z.array(stationSchema).min(2),
+  tracks: z.array(trackSchema).min(1),
+  points: z.array(pointsSchema),
+  sections: z.array(sectionSchema).min(1),
+  signals: z.array(signalSchema).min(1),
+  crossings: z.array(crossingSchema),
+}).strict()
+export type Line = z.infer<typeof lineSchema>
+export type Track = z.infer<typeof trackSchema>
+export type Points = z.infer<typeof pointsSchema>
+export type Section = z.infer<typeof sectionSchema>
+export type Signal = z.infer<typeof signalSchema>
+export type Crossing = z.infer<typeof crossingSchema>
+export type Leg = 'main' | 'side'

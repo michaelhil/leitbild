@@ -1,0 +1,212 @@
+import type { Direction, Leg, Line, Points, Section, Signal, Track } from '../line/schema.ts'
+
+/**
+ * A line made ready for running trains: who meets whom, which section a place lies in, and every route from one main
+ * signal to the next, worked out once from the line itself. Nothing is written by hand here, so a line that is wrong is
+ * refused with the reason instead of running badly.
+ */
+
+/** m a train may slip past the signal its route ends at without meeting anything (the safety stretch). */
+export const SAFETY_STRETCH = 250
+
+export interface Place { readonly track: string; readonly at: number }
+/** A stretch of one track, `from` < `to` in the track's own metres whichever way a train runs. */
+export interface Stretch { readonly track: string; readonly from: number; readonly to: number }
+
+/** What lies past a track's end: nothing, or points and the leg this track is of them. */
+interface Join { readonly points: Points; readonly as: 'stem' | Leg }
+
+export interface Route {
+  /** `<signal>><signal>`: there is one way at most between two signals next to each other. */
+  readonly id: string
+  readonly from: Signal
+  readonly to: Signal
+  readonly direction: Direction
+  /** In the order a train meets them. */
+  readonly stretches: ReadonlyArray<Stretch>
+  /** In the order a train meets them; the section the first signal stands in is the first only where the signal stands at its beginning. */
+  readonly sections: ReadonlyArray<string>
+  readonly points: Readonly<Record<string, Leg>>
+  readonly lengthM: number
+  /** It leaves the straight way somewhere: its signal then says reduced speed. */
+  readonly diverging: boolean
+  /** Held as well until the train has had time to stop: what lies within the safety stretch after its last signal. */
+  readonly safety: { readonly sections: ReadonlyArray<string>; readonly points: Readonly<Record<string, Leg>> }
+}
+
+export interface Network {
+  readonly line: Line
+  readonly track: (id: string) => Track
+  readonly signal: (id: string) => Signal
+  readonly section: (id: string) => Section
+  readonly points: (id: string) => Points
+  readonly route: (id: string) => Route
+  readonly routes: ReadonlyArray<Route>
+  /** Whether a place lies in a section; at a boundary, the section the train is entering. */
+  readonly sectionAt: (place: Place, direction: Direction) => string
+  /** Sections any part of these stretches touches. */
+  readonly sectionsOf: (stretches: ReadonlyArray<Stretch>) => ReadonlySet<string>
+  /** Sections each set of points lies in. */
+  readonly sectionsOfPoints: (id: string) => ReadonlyArray<string>
+  readonly joinAt: (track: string, direction: Direction) => Join | undefined
+  /** Kilometre of the line at a place. */
+  readonly km: (place: Place) => number
+  /** Main signals on a track for one direction, in the order a train meets them. */
+  readonly signalsOn: (track: string, direction: Direction) => ReadonlyArray<Signal>
+  readonly speedAt: (place: Place, direction: Direction) => number
+}
+
+const EPS = 1e-6
+
+export const createNetwork = (line: Line): Network => {
+  const wrong = (reason: string): never => { throw new Error(`railway line ${line.id}: ${reason}`) }
+  const index = <T extends { readonly id: string }>(what: string, items: ReadonlyArray<T>): ((id: string) => T) => {
+    const map = new Map<string, T>()
+    for (const item of items) { if (map.has(item.id)) wrong(`two ${what} are called ${item.id}`); map.set(item.id, item) }
+    return id => map.get(id) ?? wrong(`there is no ${what} ${id}`)
+  }
+  const track = index('track', line.tracks), points = index('points', line.points), section = index('section', line.sections)
+  const signal = index('signal', line.signals), station = index('station', line.stations)
+  index('crossing', line.crossings)
+
+  const joins = new Map<string, Join>()
+  const join = (id: string, end: Direction, value: Join): void => {
+    track(id)
+    if (joins.has(`${id} ${end}`)) wrong(`the ${end === 'down' ? 'far' : 'near'} end of track ${id} is in two sets of points`)
+    joins.set(`${id} ${end}`, value)
+  }
+  for (const p of line.points) {
+    station(p.station)
+    const back: Direction = p.opens === 'down' ? 'up' : 'down'
+    join(p.stem, p.opens, { points: p, as: 'stem' })
+    join(p.main, back, { points: p, as: 'main' })
+    join(p.side, back, { points: p, as: 'side' })
+  }
+  const joinAt = (id: string, direction: Direction): Join | undefined => joins.get(`${id} ${direction}`)
+
+  // Every metre of every track lies in exactly one section: a train is always seen, and never by two.
+  const cuts = new Map<string, { from: number; to: number; section: string }[]>()
+  for (const s of line.sections) for (const part of s.parts) {
+    if (part.to <= part.from) wrong(`section ${s.id} has an empty part on ${part.track}`)
+    if (!cuts.has(track(part.track).id)) cuts.set(part.track, [])
+    cuts.get(part.track)!.push({ from: part.from, to: part.to, section: s.id })
+  }
+  for (const t of line.tracks) {
+    const parts = (cuts.get(t.id) ?? wrong(`track ${t.id} lies in no section`)).sort((a, b) => a.from - b.from)
+    let at = 0
+    for (const part of parts) { if (Math.abs(part.from - at) > EPS) wrong(`the sections of track ${t.id} do not meet at ${at.toFixed(1)} m`); at = part.to }
+    if (Math.abs(at - t.lengthM) > EPS) wrong(`the sections of track ${t.id} end at ${at.toFixed(1)} m of ${t.lengthM.toFixed(1)}`)
+    if (t.shape[0]![2] !== 0 || Math.abs(t.shape.at(-1)![2] - t.lengthM) > 0.05) wrong(`the shape of track ${t.id} is not as long as the track`)
+    if (t.speeds[0]![0] !== 0) wrong(`the speed of track ${t.id} is not known from its beginning`)
+    for (let k = 1; k < t.shape.length; k++) if (t.shape[k]![2] <= t.shape[k - 1]![2]) wrong(`the shape of track ${t.id} runs backwards at point ${k}`)
+  }
+
+  const sectionAt = ({ track: id, at }: Place, direction: Direction): string => {
+    const parts = cuts.get(track(id).id)!
+    for (const part of parts) if (direction === 'down' ? at < part.to - EPS : at <= part.to + EPS) return part.section
+    return parts.at(-1)!.section
+  }
+  const sectionsOf = (stretches: ReadonlyArray<Stretch>): ReadonlySet<string> => {
+    const found = new Set<string>()
+    for (const s of stretches) for (const part of cuts.get(s.track)!) if (s.from < part.to - EPS && s.to > part.from + EPS) found.add(part.section)
+    return found
+  }
+  const pointsSections = new Map(line.points.map(p => {
+    const back: Direction = p.opens === 'down' ? 'up' : 'down'
+    const end = (id: string, towards: Direction): string => sectionAt({ track: id, at: towards === 'down' ? track(id).lengthM : 0 }, towards === 'down' ? 'up' : 'down')
+    return [p.id, [...new Set([end(p.stem, p.opens), end(p.main, back), end(p.side, back)])]] as const
+  }))
+
+  const signals = new Map<string, Signal[]>()
+  for (const s of line.signals) {
+    station(s.station)
+    if (s.at > track(s.track).lengthM) wrong(`signal ${s.id} stands past the end of track ${s.track}`)
+    const key = `${s.track} ${s.direction}`
+    if (!signals.has(key)) signals.set(key, [])
+    signals.get(key)!.push(s)
+  }
+  for (const [key, list] of signals) list.sort((a, b) => key.endsWith('down') ? a.at - b.at : b.at - a.at)
+  const signalsOn = (id: string, direction: Direction): ReadonlyArray<Signal> => signals.get(`${id} ${direction}`) ?? []
+
+  interface Way { stretches: Stretch[]; points: Record<string, Leg>; diverging: boolean; lengthM: number; at: Place }
+  /** Every way on from a place in a direction, until `stop` says so on a track or the line ends. */
+  const ways = (from: Place, direction: Direction, stop: (id: string, from: number, lengthM: number) => number | undefined): Way[] => {
+    const out: Way[] = []
+    const go = (at: Place, way: Way): void => {
+      if (way.stretches.length > 60) wrong(`a way on from ${from.track} at ${from.at} m never ends`)
+      const t = track(at.track), end = direction === 'down' ? t.lengthM : 0
+      const until = stop(at.track, at.at, way.lengthM), last = until ?? end
+      const stretch = { track: t.id, from: Math.min(at.at, last), to: Math.max(at.at, last) }
+      const next: Way = { ...way, stretches: stretch.to > stretch.from ? [...way.stretches, stretch] : way.stretches, lengthM: way.lengthM + Math.abs(last - at.at), at: { track: t.id, at: last } }
+      const met = joinAt(t.id, direction)
+      if (until !== undefined || met === undefined) { out.push(next); return }
+      const on = (id: string, leg: Leg): void => go({ track: id, at: direction === 'down' ? 0 : track(id).lengthM }, { ...next, points: { ...next.points, [met.points.id]: leg }, diverging: next.diverging || leg === 'side' })
+      if (met.as === 'stem') { on(met.points.main, 'main'); on(met.points.side, 'side') } else on(met.points.stem, met.as)
+    }
+    go(from, { stretches: [], points: {}, diverging: false, lengthM: 0, at: from })
+    return out
+  }
+  const ordered = (stretches: ReadonlyArray<Stretch>, direction: Direction): string[] => {
+    const found: string[] = []
+    for (const s of stretches) {
+      const here = cuts.get(s.track)!.filter(part => s.from < part.to - EPS && s.to > part.from + EPS)
+      for (const part of direction === 'down' ? here : [...here].reverse()) if (found.at(-1) !== part.section) found.push(part.section)
+    }
+    return found
+  }
+
+  const routes: Route[] = []
+  for (const from of line.signals) {
+    if (from.kind === 'end') continue
+    const { direction } = from
+    const nextSignal = (id: string, at: number): Signal | undefined => signalsOn(id, direction).find(s => s.id !== from.id && (direction === 'down' ? s.at > at - EPS : s.at < at + EPS))
+    const found = ways({ track: from.track, at: from.at }, direction, (id, at) => nextSignal(id, at)?.at)
+    for (const way of found) {
+      const to = signalsOn(way.at.track, direction).find(s => s.id !== from.id && Math.abs(s.at - way.at.at) < EPS) ?? wrong(`the way on from signal ${from.id} runs out on track ${way.at.track} with no signal at its end`)
+      const own = sectionAt({ track: from.track, at: from.at }, direction === 'down' ? 'up' : 'down')
+      // The train itself stands in the section its signal is in.
+      const sections = ordered(way.stretches, direction).filter(id => id !== own)
+      if (sections.length === 0) wrong(`signals ${from.id} and ${to.id} stand in one section`)
+      const safety = ((): Route['safety'] => {
+        // An entry signal stands further than the safety stretch from its points, which is checked below; past the end there is nothing.
+        if (to.kind !== 'exit') return { sections: [], points: {} }
+        const after = ways({ track: to.track, at: to.at }, direction, (id, at, lengthM) => {
+          const left = SAFETY_STRETCH - lengthM, there = direction === 'down' ? at + left : at - left
+          return there >= 0 && there <= track(id).lengthM ? there : undefined
+        })
+        // Facing points past an exit signal are left as they lie on the straight way.
+        const one = after.find(w => !w.diverging) ?? after[0]!
+        const inside = sectionAt({ track: to.track, at: to.at }, direction)
+        return { sections: ordered(one.stretches, direction).filter(id => id !== inside), points: one.points }
+      })()
+      routes.push({
+        id: `${from.id}>${to.id}`, from, to, direction, stretches: way.stretches, sections, points: way.points, lengthM: way.lengthM, diverging: way.diverging, safety,
+      })
+    }
+    if (from.kind === 'entry') {
+      const [first] = ways({ track: from.track, at: from.at }, direction, () => undefined)
+      let far = 0
+      for (const s of first!.stretches) {
+        const at = cuts.get(s.track)!.find(part => section(part.section).kind === 'points' && part.to > s.from + EPS && part.from < s.to - EPS)
+        if (at !== undefined) { far += direction === 'down' ? Math.max(0, at.from - s.from) : Math.max(0, s.to - at.to); break }
+        far += s.to - s.from
+      }
+      if (far < SAFETY_STRETCH) wrong(`entry signal ${from.id} stands ${far.toFixed(0)} m from its points; the safety stretch needs ${SAFETY_STRETCH}`)
+    }
+  }
+  const seen = new Set<string>()
+  for (const r of routes) { if (seen.has(r.id)) wrong(`two ways lead from ${r.from.id} to ${r.to.id}`); seen.add(r.id) }
+  const route = index('route', routes)
+
+  return {
+    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, signalsOn,
+    sectionsOfPoints: id => pointsSections.get(id) ?? wrong(`there are no points ${id}`),
+    km: ({ track: id, at }) => track(id).km + at / 1_000,
+    speedAt: ({ track: id, at }, direction) => {
+      const { speeds } = track(id)
+      let speed = speeds[0]![1]
+      for (const [from, kmh] of speeds) if (direction === 'down' ? from <= at + EPS : from < at - EPS) speed = kmh
+      return speed
+    },
+  }
+}
