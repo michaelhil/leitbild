@@ -1,0 +1,102 @@
+# The cab. Places on its skin are told as in src/lib/cab-skin.ts: 0 in the middle of the front, 1 and 2 where the corner begins and ends, then metres ahead.
+# A piece of skin is a list: [inner side, outer side, rows], then at each place [place, lowest, highest]. A block: [from, to] ahead, to the left, up.
+
+[skin]
+front = { value = [[0.42,5.53],[0.56,5.6],[0.66,5.605],[1.06,5.59],[1.5,5.56],[1.84,5.5],[1.92,5.46],[2.95,5.25],[3.13,5.2]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Outline by the chassis's data sheet seen from the side: how far ahead the middle of the front reaches at each height; the foremost 1.52 ahead of the front axle." }
+wide = { value = [[0.42,1.2],[0.6,1.245],[1.06,1.25],[1.8,1.25],[2.95,1.18],[3.13,1.17]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Half of the width at each height: 2.5 by the data sheet; narrower upward, ours." }
+corner = { value = 0.2, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the front corners seen from above." }
+bow = { value = 0.06, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much further ahead the middle of the front is than where the corners begin." }
+rear = { value = 3.57, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "0.515 behind the front axle by the data sheet." }
+steps = { value = [4,6], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces along half of the front, and round a corner." }
+
+[cab]
+yellow = { value = [[[-0.03,0,3],[0.76,0.68,1.045],[1,0.68,1.045],[2,0.68,1.045],[5.26,0.68,1.045]],[[-0.03,0,1],[5.26,0.98,1.045],[4.8,0.98,1.045]],[[-0.03,0,1],[5.26,0.68,0.71],[4.8,0.68,0.71]],[[-0.03,0,1],[4.8,0.68,1.045],[4.74,0.68,1.045]],[[-0.03,0,6],[0.8,1.06,1.8],[1,1.06,1.8],[1.45,1.06,1.8],[1.47,1.06,1.84],[2,1.06,1.87],[5.192,1.06,1.87]],[[-0.03,0,3],[1.45,1.84,2.95],[2,1.88,2.95]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower corner with the opening for the step, cheek beside the dark field, front post." }
+dark = { value = [[[-0.05,0.012,2],[0,0.42,0.665],[1,0.42,0.665],[2,0.42,0.665],[4.74,0.5,0.665]],[[0,0.005,1],[0.8,0.715,0.945],[1,0.715,0.945],[1.95,0.715,0.945]],[[-0.02,0.004,1],[1.4,1.9,2.92],[1.46,1.9,2.92]],[[-0.04,-0.006,2],[0.66,1.09,1.45],[0.79,1.09,1.45]],[[-0.052,-0.032,2],[0.93,1.6,1.905],[1,1.6,1.905],[2,1.6,1.905],[5.17,1.6,1.905]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bumper, the lamps' surround, the windscreen's dark edge." }
+black = { value = [[[-0.1,-0.075,1],[-0.8,0.6,1.075],[0.8,0.6,1.075]],[[-0.07,-0.045,1],[-0.66,1.09,1.42],[0.66,1.09,1.42]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two grilles' ground." }
+dark_middle = { value = [[[-0.075,0.006,1],[-0.75,0.7,0.735],[0.75,0.7,0.735]],[[-0.075,0.006,1],[-0.75,0.785,0.8200000000000001],[0.75,0.785,0.8200000000000001]],[[-0.075,0.006,1],[-0.75,0.87,0.905],[0.75,0.87,0.905]],[[-0.075,0.006,1],[-0.75,0.955,0.99],[0.75,0.955,0.99]],[[-0.04,-0.006,3],[-0.79,1.45,1.83],[0.79,1.45,1.83]],[[-0.04,-0.006,1],[-0.79,1.06,1.09],[0.79,1.06,1.09]],[[-0.045,-0.006,1],[-0.67,1.44,1.468],[0.67,1.44,1.468]],[[-0.045,-0.006,1],[-0.67,1.2,1.228],[0.67,1.2,1.228]],[[-0.045,-0.006,1],[-0.67,1.27,1.298],[0.67,1.27,1.298]],[[-0.045,-0.006,1],[-0.67,1.34,1.368],[0.67,1.34,1.368]],[[-0.045,-0.006,1],[-0.67,1.41,1.438],[0.67,1.41,1.438]],[[-0.03,0.002,2],[-1.44,1.8,1.925],[1.44,1.8,1.925]],[[-0.02,0.004,1],[-1.44,2.86,2.95],[1.44,2.86,2.95]],[[0,0.05,1],[-1.72,2.92,2.99],[1.72,2.92,2.99]],[[0.04,0.05,1],[-1.72,2.81,2.93],[1.72,2.81,2.93]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower grille's bars, the dark field and its bars, the band under the windscreen and over it, the sun visor." }
+glass = { value = [[[-0.014,-0.008,3],[-1.44,1.9,2.9],[1.44,1.9,2.9]]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: windscreen." }
+lined = { value = [[[-0.05,-0.022,2],[1.4,1.9,2.93],[2,1.9,2.93]],[[-0.05,-0.022,1],[0,2.88,2.94],[1.4,2.88,2.94]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the front post's lining." }
+amber = { value = [[[0.05,0.058,1],[0.35,2.935,2.955],[0.43999999999999995,2.935,2.955]],[[0.05,0.058,1],[1.05,2.935,2.955],[1.1400000000000001,2.935,2.955]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: indicators beside the headlamps, small lamps on the visor." }
+ceiling = { value = [[2.895,-0.045],[2.938,-0.045]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ceiling, as the roof." }
+roof = { value = [[2.934,0],[3.02,0],[3.075,-0.025],[3.115,-0.09],[3.13,-0.3]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the roof's rings [height, outward]; highest 3.13 by the data sheet." }
+arch = { value = [4.085,0.505,0.625,0.665,0.8,1.262], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguard over the front wheel [its middle ahead and up, inner and outer radius, from and to on the left]." }
+arch_turn = { value = [17,183], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from where to where it goes round." }
+beacons = { value = [[3.78,0.86,3.115,0.065,0.12],[3.78,-0.86,3.115,0.065,0.12]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two amber lamps on the roof [ahead, aside, foot, radius, height]." }
+badge = { value = [0.27,0.022,1.6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the make's badge on the dark field [height, thickness, height of its middle above the ground]." }
+rails = { value = [[[0.014,0.04],[3.99,1.235,1.5],[3.99,1.315,1.5],[3.99,1.29,2.4],[3.99,1.2,2.4]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: grab rail behind the door [radius, bend; then its points]." }
+treads = { value = [[4.79,5.27,1.03,1.235,0.665,0.69]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tread of the step." }
+dark_left = { value = [[4.76,5.29,0.985,1.01,0.66,1.06],[5.3,5.42,1.33,1.56,2.2,2.78],[5.31,5.41,1.35,1.54,1.98,2.17],[4.3,4.42,1.25,1.27,1.6,1.64],[4.14,4.28,1.25,1.253,1.58,1.66],[3.4,3.45,0.8,1.25,0.42,0.6]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: back of the step's opening, two mirrors, the door's handle, the mudguard's flap." }
+dark_bars = { value = [[[0.016,0.05],[5.02,1.205,2.72],[5.36,1.3,2.72],[5.36,1.34,2.66]],[[0.016,0.05],[5.14,1.22,2.08],[5.36,1.3,2.08],[5.36,1.36,2.08]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the mirrors' arms." }
+mirror_glass = { value = [[5.294,5.3,1.345,1.545,2.22,2.76],[5.304,5.31,1.365,1.525,1.995,2.155]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the mirrors' faces." }
+dark_blocks = { value = [[3.57,3.605,-1.14,1.14,1.18,2.94],[3.36,3.55,-1.02,-0.72,1.25,3.02],[3.4,3.55,0.6,0.98,1.12,1.7]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rear wall; behind it the air intake on the right and the air filter's box on the left." }
+wipers = { value = [[[0.009,0.05],[5.47,0.05,1.9],[5.43,0.12,1.97],[5.4,0.82,2.02]],[[0.009,0.05],[5.47,-0.75,1.9],[5.43,-0.68,1.97],[5.44,0,2.02]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two wipers at rest." }
+close = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: 1 draws the cab's inside and the badge; 0 leaves them out, for a truck seen from a distance." }
+edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer." }
+corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: corners round the small round parts." }
+arch_steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces along the mudguard." }
+
+[round]
+bar = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: corners round a bar." }
+bend = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces in a bar's bend." }
+
+[door]
+outline = { value = [[4.06,1.18],[4.76,1.18],[4.8,1.085],[5.184,1.085],[5.185,1.87],[5.202,1.9],[4.99,2.93],[4.06,2.93],[4.059,1.8]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the door seen from the left [ahead, up], a gap of 8 mm round it." }
+window = { value = [[4.19,1.96,0.06],[5.125,1.86,0.05],[4.945,2.83,0.05],[4.19,2.83,0.06]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its window [ahead, up, rounding]." }
+lining = { value = [[4.055,1.18],[4.76,1.18],[4.8,1.085],[5.19,1.085],[5.215,1.87],[5.225,1.9],[5.02,2.93],[4.055,2.93],[4.054,1.8]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its lining, seen the same way; it reaches behind the front post." }
+quarter = { value = [[3.57,1.18],[4.05,1.18],[4.051,1.8],[4.05,2.93],[3.57,2.93],[3.569,1.8]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the side behind the door." }
+thick = { value = [-0.028,0,-0.05,-0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sheet's two sides, and those of the lining within it, outward from the skin." }
+rubber = { value = [-0.02,0.004,0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the window's rubber [its two sides outward from the skin, half its width]." }
+pane = { value = [-0.012,-0.007,0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the window's glass [its two sides, how far it reaches into the rubber]." }
+
+[inside]
+board = { value = [[[-0.98,0.98],[5.02,1.62,0.02],[5.36,1.62],[5.36,1.93,0.04],[5.12,1.9,0.05],[5.02,1.8,0.03]],[[-1.17,-0.98],[5.02,1.62],[5.17,1.62],[5.17,1.915],[5.12,1.9],[5.02,1.8]],[[0.98,1.17],[5.02,1.62],[5.17,1.62],[5.17,1.915],[5.12,1.9],[5.02,1.8]],[[0.36,0.86],[4.98,1.74],[5.22,1.74],[5.28,1.99,0.03],[5.1,2.02,0.03],[5.06,1.98]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dashboard and the hood over the dials, seen from the side [from, to on the left], then [ahead, up, rounding]." }
+board_low = { value = [[[-1.16,1.16],[5.06,1.24],[5.16,1.24],[5.16,1.63],[5.03,1.63]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what is under it." }
+dials_at = { value = 5.055, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far ahead the dials stand." }
+dials_lean = { value = 80, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far they lean from lying flat." }
+dials = { value = [[0.7,1.9,0.05],[0.52,1.9,0.05],[0.61,1.87,0.028]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three dials [aside, up, radius]." }
+seats = { value = [0.61,-0.61], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the two seats." }
+seat = { value = [[[-0.25,0.25],[4.12,1.56,0.04],[4.62,1.6,0.05],[4.63,1.72,0.05],[4.14,1.68,0.04]],[[-0.24,0.24],[4.1,1.66,0.04],[4.22,1.68,0.04],[4.12,2.36,0.05],[3.99,2.36,0.05]],[[-0.13,0.13],[3.99,2.4,0.03],[4.09,2.4,0.03],[4.09,2.6,0.04],[3.99,2.6,0.04]],[[-0.19,0.19],[4.16,1.24],[4.56,1.24],[4.5,1.58],[4.2,1.58]]], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cushion, back, head rest and foot of a seat, seen from the side." }
+soft = { value = 0.025, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding of a cushion's edges." }
+wheel = { value = [4.98,0.61,2.08,0.225,0.016], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: steering wheel [ahead, aside, height, radius, half its thickness]." }
+wheel_lean = { value = 35, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it leans from lying flat." }
+hub = { value = [0.065,0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its middle [radius, height]." }
+column = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its column." }
+dark = { value = [[4.1,4.7,0.18,0.3,1.24,1.8],[4.96,5.06,0.42,0.48,1.32,1.5],[4.96,5.06,0.6,0.7,1.32,1.46],[4.99,5.03,-0.42,0.1,1.68,1.78]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the console beside the driver, two pedals, the shelf." }
+light = { value = [[3.605,3.625,-1.13,1.13,1.24,2.9],[4.02,4.12,1.08,1.125,1.24,2.9],[4.02,4.12,-1.125,-1.08,1.24,2.9]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rear wall, the posts behind the doors." }
+levers = { value = [[[0.01,0.03],[4.5,0.24,1.79],[4.52,0.24,1.93]],[[0.022,0.03],[4.52,0.24,1.92],[4.525,0.24,1.98]],[[0.007,0.03],[5,0.61,1.98],[4.98,0.78,2.02]],[[0.007,0.03],[5,0.61,1.98],[4.98,0.44,2.02]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lever that tips, with its knob, and two at the steering wheel." }
+floor = { value = [3.6,5.3,-1.19,1.19,1.18,1.24], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+edge = { value = 0.01, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer." }
+corners = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: corners round small round parts." }
+
+[screen]
+main = { value = [5.04, 0.20, 2.16, 0.20, 0.32, 0.03], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: to the right of the steering wheel [ahead, aside, middle's height, high, wide, deep]." }
+turn = { value = 25, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: turned to the driver." }
+frame = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its black edge." }
+lift = { value = 0.0015, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the picture stands before the glass." }
+
+[eye]
+place = { value = [4.40, 0.61, 2.60], unit = "m", range = 0.1, fact = ["", "", "eye-height"], class = "assumed", basis = "by_eye", tier = "critical", evidence = "The component's fact for the height; the rest from the seat." }
+down = { value = 11, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: he looks a little down, so that the wheel and the screen are in the picture.", label = "How far the driver looks down" }
+across = { value = 82, unit = "deg", label = "Picture from the seat, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: both front posts are just in it." }
+high = { value = [58, 70], unit = "deg", label = "Picture from the seat, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+
+# The make's badge, as on the wheel loader: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+[badge]
+stones = { value = [[[0, 100], [22, 62], [13, 50], [0, 54]], [[33, 84], [61, 44], [26, 48], [27, 62]], [[5, 44], [66, 38], [64, 20], [22, 9], [9, 15]], [[0, 8], [7, 8], [21, -22], [14, -34], [0, -36]], [[27, -14], [52, -8], [65, 10], [62, -24], [46, -37], [28, -30]], [[0, -43], [18, -41], [50, -44], [41, -57], [14, -55], [0, -58]], [[0, -65], [10, -63], [10, -94], [0, -106]], [[17, -62], [31, -63], [28, -88], [22, -95], [17, -91]], [[38, -64], [48, -56], [60, -36], [56, -62], [46, -80], [38, -84]]], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The make's own drawing: outlines of the stones [aside, up]." }
+eye = { value = [[24, 1], [49, 10], [46, -3], [29, -6]], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The make's own drawing: the eye, in the yellow of the machine." }
+grown = { value = [13.5, 10], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The make's own drawing: how far the metal rim and the enamel stand out round the stones." }
+raised = { value = [0.4, 0.55, 1.0], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how high the rim, the enamel and the stones stand, as parts of the whole thickness." }

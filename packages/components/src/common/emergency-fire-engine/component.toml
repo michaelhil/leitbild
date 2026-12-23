@@ -1,0 +1,225 @@
+# A Norwegian crew fire engine (mannskapsbil) with two axles: a crew cab with four doors, and behind it a body with shutters, a water tank and a pump at the back. It brings
+# a crew and the first water to a fire. Not a ladder or platform vehicle, which is a vehicle of its own.
+# Fictional in name and marking only: chassis, body and pump are those of real makers, whose pages are the sources. No page states this vehicle's size and weights together;
+# what is our own estimate says so. For understanding, planning and practice; nobody learns to drive one, or to put out a fire, from it alone.
+#
+# Lengths along the vehicle are told from the rear axle, about which it turns; ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   length      1.48 + 4.50 + 2.32 = 8.30 m.
+#   turning     outer front tyre on a circle of 16 m: sqrt(8.0² - 4.5²) = 6.61 m to its outer edge, less 1.24: the middle runs on 5.37 m, the front wheels stand at 46 and 35 degrees.
+#   weight      13,200 dry + 3,000 water + 4 x 100 crew = 16,600 kg, 1,400 below what the road allows.
+#   axles       the tank lies 1.1 m ahead of the rear axle and puts 0.73 of its 3.0 t in front; the crew sit 3.9 m ahead: 5,900 + 730 + 350 = 7.0 t in front, 9.6 t behind.
+#   pull        309 kW less a sixth for the gearbox and axles are 16 kW for each tonne.
+#   water       3,000 l last 13 minutes at 230 l/min and 6 and a half at 460; a hydrant that gives 1,200 fills them in two and a half.
+label = "Fire engine"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Brings a crew and the first water to a fire or an accident. At the scene its engine drives a pump: water from its own tank for the first minutes, then from a hydrant.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "LIV-180", label = "Model", class = "decided", evidence = "Liv is a Norwegian name and means life. 180 is the weight it may have on the road, 18.0 t. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Outline, axles, doors, shutters and lights by pictures of a real one. The marking is general: it is no real fire service's. The equipment behind the shutters, pipes and cables are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside and from the driver's seat." }
+# what people look up first
+water = { value = "3000 l", label = "Water in the tank", class = "document", evidence = "[1] As on most Norwegian crew engines of the last years [2] [3]." }
+pump-flow = { value = "3500 l/min", label = "Pump, at most, at 10 bar", class = "document", evidence = "[1] It also gives 400 l/min at 40 bar for the hose reel." }
+crew = { value = "4 count", label = "Crew", class = "document", evidence = "[4] The Norwegian rule for a first crew: one leader and three more, one of them the driver." }
+seats = { value = "5 count", label = "Seats", class = "document", evidence = "[1] Two in front, three behind." }
+gross-limit = { value = "18000 kg", label = "Highest weight on the road", class = "document", evidence = "[5] A sister vehicle on the same chassis." }
+mass = { value = "13200 kg", range = 800, label = "Weight ready to go, without water and crew", class = "computed", evidence = "Own sum: chassis with crew cab 8.2 t, body and tank 2.6, pump and reel 0.5, equipment 1.9. An older one of the kind was sold with 12,660 kg [6]." }
+length = { value = "8.3 m", range = 0.1, label = "Length", class = "computed", evidence = "Measured on the maker's square picture from the side [1], set to the wheelbase. A sister vehicle has 8.30 m [5]." }
+width = { value = "2.55 m", label = "Width without mirrors", class = "document", evidence = "[5] And the most the road allows." }
+height = { value = "3.15 m", range = 0.1, label = "Height, with what lies on the roof", evidence = "Own estimate from the picture [1]: the cab's roof at 2.92 m, blue lights and ladders above it." }
+turning-circle = { value = "16 m", range = 0.8, label = "Turning circle between kerbs", class = "computed", evidence = "Own sum from the wheelbase and an outer front wheel that turns by 35 degrees." }
+top-speed = { value = "110 km/h", unit = "km/h", range = 10, label = "Top speed", evidence = "Own estimate. No page states it." }
+power = { value = "309 kW", label = "Engine power", class = "document", evidence = "[1] 420 hp." }
+retarder = { value = "300 kW", range = 80, label = "Retarder and engine brake together, at most", evidence = "Own estimate for a retarder in the gearbox. That it has one is known of another vehicle of the kind [7]." }
+# axles and weights
+wheelbase = { value = "4.5 m", range = 0.05, label = "Between the axles", class = "computed", evidence = "From the same picture [1]: 4.46 to 4.50. The sister vehicle has 4.50 [5]." }
+front-overhang = { value = "1.48 m", range = 0.1, label = "From the front axle to the bumper", class = "computed", evidence = "From the same picture [1]. The box for a winch, which many have before the bumper, is not drawn." }
+rear-overhang = { value = "2.32 m", range = 0.05, label = "From the rear axle to the end", class = "computed", evidence = "From the same picture [1]." }
+front-axle-load = { value = "5900 kg", range = 500, label = "Of the weight without water and crew, on the front axle", class = "computed", evidence = "Own sum of the parts and where they stand." }
+front-axle-limit = { value = "8000 kg", label = "Front axle, at most", evidence = "Own estimate: usual for this chassis." }
+rear-axle-limit = { value = "11500 kg", label = "Rear axle, at most on the road", class = "document", evidence = "[8] The rule for a driven axle." }
+tank-middle = { value = "1.1 m", range = 0.2, label = "Middle of the water, ahead of the rear axle", evidence = "Own estimate: the tank stands ahead of the rear axle, between the lockers." }
+track = { value = "2.1 m", range = 0.03, label = "Between the front wheels, middle to middle", evidence = "Own estimate: wide single tyres within 2.50 m." }
+rear-track = { value = "1.84 m", range = 0.03, label = "Between the twin wheels, middle to middle", evidence = "Own estimate: usual for twin wheels within 2.50 m." }
+tyre-width = { value = "0.385 m", label = "Width of a front tyre", class = "document", evidence = "[1] 385/55 R22.5 in front and 315/70 R22.5 at the back, read on the tyres in the pictures." }
+tyre-radius = { value = "0.5 m", range = 0.01, label = "Middle of a wheel to the tread, not loaded", class = "computed", evidence = "0.498 m in front and 0.506 at the back by their sizes; drawn alike." }
+axle-height = { value = "0.475 m", range = 0.01, label = "Middle of the wheels above the ground", evidence = "Own estimate: the loaded tyre gives some 25 mm." }
+eye-height = { value = "2.4 m", range = 0.1, label = "Driver's eye above the ground", evidence = "Own estimate: the cab's floor at 1.24 m and 1.16 m to the eye." }
+# water at the scene
+reel-flow = { value = "150 l/min", allowed = [100, 200], label = "Hose reel, high pressure", class = "decided", evidence = "[9] Reels of this kind give 100 to 200." }
+nozzle-flow = { value = "230 l/min", allowed = [75, 300], label = "One nozzle on a 38 mm hose", class = "decided", evidence = "[9] A step of the usual nozzles. A crew should be able to reach 200 to 300." }
+hydrant-flow = { value = "1200 l/min", allowed = [1200, 3000], label = "What a hydrant gives", class = "document", evidence = "[10] The least the Norwegian guidance asks for among small houses; 3,000 in towns." }
+mass-beside-parts = { value = "2240 kg", label = "Not among the parts: equipment, fuel, oil", class = "computed", evidence = "What is left of the weight: some 1,800 kg of hoses, breathing sets and tools, and 440 of fuel and oil." }
+sources = { value = [
+  "[1] Body maker's page on a crew engine delivered in 2026, with pictures, https://www.egenes.as/ny-mannskapsbil-til-fitjar-brann-og-redning, read",
+  "[2] The same maker's page on another one of 2026, https://www.egenes.as/mannskapsbil-til-bergen, read",
+  "[3] The same maker's page on three of 2022 and 2023, https://www.egenes.as/brannbil-rogaland-brann-og-redning, read",
+  "[4] Norwegian regulation on fire and rescue services, https://lovdata.no/dokument/SF/forskrift/2021-09-15-2755, extract",
+  "[5] Another body maker's page on a sister vehicle, https://www.wiss.com.pl/en/pojazd/pojazdy-klasy-ciezkiej-strazy-pozarnej-5/, read",
+  "[6] Advertisement of an older one, https://www.finn.no/mobility/item/450784368, read",
+  "[7] A third maker's page on a crew engine of 2025, https://www.braco.no/post/18109676/And%C3%B8y%20Brannvesen, read",
+  "[8] Norwegian rule on weights and sizes of vehicles, chapter 5, https://lovdata.no/dokument/SF/forskrift/1990-01-25-92/KAPITTEL_5, read",
+  "[9] Norwegian trade article on nozzles and hoses, https://brannredning.no/vannforing-og-trykktap-del-4-av-6/, read",
+  "[10] A Norwegian municipality's guide on water for fires, https://hustadvika.kommune.no/_f/p28/ieb084206-9a3a-4f6f-b893-43a55f02e0a8/retningslinjer-for-brannslokkevann.pdf, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Emergency services"
+
+[types.cab]
+is = "machine-part"
+label = "Cab"
+[types.cab.properties]
+function = { value = "Seats for five, four doors. The driver sits on the left. The crew put on their breathing sets on the way: belts stay on while it drives." }
+material = "Steel, glass"
+mass = { value = "1900 kg", range = 300, evidence = "With seats and what the driver works." }
+density = { value = "620 kg/m3", class = "computed", evidence = "1,900 kg over the 3.06 m³ its shapes hold: the roof and the seats are drawn solid." }
+removable = false
+daily-check = "Windows and mirrors clean, belts, horn, radio."
+
+[types.body]
+is = "machine-part"
+label = "Body"
+[types.body.properties]
+function = { value = "Lockers with three shutters on each side for hoses, breathing sets and tools; the tank and the pump stand inside it. Shut before it drives off." }
+material = "Aluminium"
+mass = { value = "2500 kg", range = 400, evidence = "With shutters, shelves and the steps." }
+density = { value = "840 kg/m3", class = "computed", evidence = "2,500 kg over the 2.98 m³ its shapes hold: the box on the roof is drawn solid." }
+removable = false
+daily-check = "Shutters shut and locked, equipment fast."
+
+[types.water-tank]
+is = "machine-part"
+label = "Water tank"
+[types.water-tank.properties]
+function = { value = "The first water, on the vehicle from the start. Walls inside keep it from rushing about. Full, it weighs three tonnes: the engine leans more in a bend and stops later than an empty one." }
+material = "Plastic"
+mass = { value = "250 kg", range = 50, evidence = "Empty." }
+density = { value = "83 kg/m3", class = "computed", evidence = "250 kg over the 3.0 m³ it holds: an empty tank of plastic, drawn solid." }
+removable = false
+daily-check = "Full."
+
+[types.pump]
+is = "machine-part"
+label = "Pump"
+[types.pump.properties]
+function = { value = "Driven by the engine while the vehicle stands: parking brake on, gearbox in neutral, then the pump. It takes water from the tank or from a hydrant and gives it to the hoses." }
+material = "Bronze and aluminium"
+mass = { value = "350 kg", range = 80, evidence = "With pipes and valves." }
+density = { value = "2930 kg/m3", class = "computed", evidence = "350 kg over the 0.12 m³ its shapes hold, much of it hollow." }
+removable = false
+daily-check = "Dry, drains shut, tried once a week."
+
+[types.hose-reel]
+is = "machine-part"
+label = "Hose reel"
+[types.hose-reel.properties]
+function = { value = "A stiff hose on a drum, ready at once, for a car or a small fire. Little water at high pressure." }
+material = "Rubber, aluminium"
+mass = { value = "150 kg", range = 40, evidence = "With its hose." }
+density = { value = "770 kg/m3", class = "computed", evidence = "150 kg over the 0.19 m³ its shapes hold: a drum with hose round it, drawn solid." }
+removable = false
+
+[types.rear-hatch]
+is = "machine-part"
+label = "Rear hatch"
+[types.rear-hatch.properties]
+function = { value = "Covers the pump. Open, it is a roof over whoever works the pump." }
+material = "Aluminium"
+mass = { value = "60 kg", range = 20, evidence = "With the board for text." }
+density = { value = "860 kg/m3", class = "computed", evidence = "60 kg over the 70 l its shape holds: two sheets with a hollow between, drawn solid." }
+removable = false
+
+[types.roof-ladder]
+is = "machine-part"
+label = "Ladders"
+[types.roof-ladder.properties]
+function = { value = "Carried on the roof and taken down by hand, for the first floors of a house. For higher ones a ladder vehicle comes." }
+material = "Aluminium"
+mass = { value = "120 kg", range = 30, evidence = "Two, one in several pieces." }
+density = { value = "2640 kg/m3", class = "computed", evidence = "120 kg over the 45 l its rails and rungs hold: aluminium." }
+removable = false
+
+[types.blue-light-bar]
+is = "machine-part"
+label = "Blue light bar"
+[types.blue-light-bar.properties]
+function = { value = "Flashes to all sides: gives way to an engine on an emergency run and warns others at the scene. Smaller blue lights sit in front, on the sides and at the back." }
+material = "Plastic"
+mass = { value = "20 kg", range = 5, evidence = "With its feet." }
+density = { value = "310 kg/m3", class = "computed", evidence = "20 kg over the 65 l its lamps hold: hollow, drawn solid." }
+removable = false
+daily-check = "All lights tried."
+
+[types.frame]
+is = "machine-part"
+label = "Frame"
+[types.frame.properties]
+function = { value = "Two long steel beams that carry cab, engine and body. On its springs it leans outward in a bend; the higher and the fuller, the more." }
+material = "Steel"
+mass = { value = "1300 kg", range = 300, evidence = "With brackets, air and fuel tanks." }
+density = { value = "1400 kg/m3", class = "computed", evidence = "1,300 kg over the 0.93 m³ its shapes hold: open beams and tanks, drawn solid." }
+removable = false
+
+[types.engine]
+is = "machine-part"
+label = "Engine and gearbox"
+[types.engine.properties]
+function = { value = "Diesel under the cab, and a gearbox that changes by itself. It drives the wheels, or the pump, never both. A retarder in the gearbox slows the engine down without the brakes." }
+material = "Cast iron"
+mass = { value = "1900 kg", range = 250, evidence = "With cooler, exhaust cleaning and retarder." }
+density = { value = "3820 kg/m3", class = "computed", evidence = "1,900 kg over the 0.50 m³ its shapes hold. Cooler, exhaust cleaning and retarder are weighed with it and not drawn." }
+removable = false
+daily-check = "Oil, water, leaks, battery on charge."
+
+[types.front-axle]
+is = "machine-part"
+label = "Front axle"
+[types.front-axle.properties]
+function = { value = "Steers, and carries more than a third of the weight." }
+material = "Steel"
+mass = { value = "650 kg", range = 120, evidence = "With springs and brakes." }
+removable = false
+
+[types.rear-axle]
+is = "machine-part"
+label = "Rear axle"
+[types.rear-axle.properties]
+function = { value = "Drives. On snow it spins early; most engines in Norway carry chains, some that swing in by themselves." }
+material = "Steel"
+mass = { value = "1100 kg", range = 200, evidence = "With springs and brakes." }
+removable = false
+
+[types.wheel]
+is = "machine-part"
+label = "Wheel"
+[types.wheel.properties]
+function = { value = "Single wheels in front, twin wheels at the back." }
+material = "Rubber and steel"
+mass = { value = "110 kg", range = 15, evidence = "Tyre 65, rim 45." }
+density = { value = "660 kg/m3", class = "computed", evidence = "110 kg over the 170 l that tyre, air and rim fill together." }
+removable = false
+count = "6 count"
+daily-check = "Pressure, cuts, nuts tight."
+
+[parts]
+cab = { is = "./cab" }
+body = { is = "./body" }
+water-tank = { is = "./water-tank" }
+pump = { is = "./pump" }
+hose-reel = { is = "./hose-reel" }
+rear-hatch = { is = "./rear-hatch" }
+roof-ladder = { is = "./roof-ladder" }
+blue-light-bar = { is = "./blue-light-bar" }
+frame = { is = "./frame" }
+engine = { is = "./engine" }
+front-axle = { is = "./front-axle" }
+rear-axle = { is = "./rear-axle" }
+wheel = { is = "./wheel" }
