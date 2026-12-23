@@ -19,12 +19,12 @@ test("somebody who lingers at the side of the road is driven past; in a lane, or
   const right = beside(p, me(3102.2)), left = beside(p, me(3097.8)); expect(right.road).toEqual({}); expect(right.at.yaw).toBeCloseTo(Math.PI / 2); expect(left.road).toEqual({}); expect(Math.cos(left.at.yaw - Math.PI * 1.5)).toBeCloseTo(1);
   expect(beside(p, me(3101.4)).road).toBeUndefined(); expect(beside(p, me(3110)).road).toBeUndefined();
 });
-test("a car that is left comes to the side of the road and is told to those who drive there", async () => {
+test("a car that is left comes to the side of the road and is told to those who drive there; the people about it are moved, told of it and drawn", async () => {
   const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
   try {
-    const put: number[][] = [], car = { length: 5, mid: 1.5, wheelbase: 3, half: 1, root: {}, put: (p: number[]) => put.push(p), move() {}, gone() {} }, s = new Streets(), d = new Drive({ step: () => ({}) } as never, undefined, s), w = world(0), still: Hands = { at: {}, look: [0, 0] };
+    const put: number[][] = [], car = { length: 5, mid: 1.5, wheelbase: 3, half: 1, root: {}, put: (p: number[]) => put.push(p), move() {}, gone() {} }, s = new Streets(), did = { step: 0, told: 0, show: 0, clear: 0 }, folk = { step: () => { did.step++; return []; }, told: () => { did.told++; }, show: () => { did.show++; }, clear: () => { did.clear++; } }, d = new Drive({ step: () => ({}) } as never, undefined, s, folk as never), w = world(0), still: Hands = { at: {}, look: [0, 0] };
     (d as unknown as { coming: unknown }).coming = Promise.resolve(car); d.cars.show = () => {}; d.see(w); w.country.onSquare(3, 7, town()); await d.begin(w, { east: 3100, north: 7170, turn: 0 }); d.step(w, 0, still);
-    for (let k = 0; k < 40; k++) d.step(w, .1, { ...still, at: { go: 1 } }); expect(d.ms).toBeGreaterThan(3); expect(d.parked).toBeUndefined(); d.leave();
+    for (let k = 0; k < 40; k++) d.step(w, .1, { ...still, at: { go: 1 } }); expect(d.ms).toBeGreaterThan(3); expect(d.parked).toBeUndefined(); expect(did).toEqual({ step: 40, told: 40, show: 41, clear: 0 }); d.leave(); expect(did.clear).toBe(1);
     const p = d.parked!; expect(p.road).toEqual({}); expect(p.speed).toBe(0);
     // whichever street it has come to: 3 m from its middle, so that a car that passes has room
     const off = Math.abs(Math.sin(p.at.yaw)) > .7 ? Math.abs(((p.at.east - 3100 + 75) % 150 + 150) % 150 - 75) : Math.abs(((p.at.north - 7100 + 75) % 150 + 150) % 150 - 75); expect(off).toBeCloseTo(3, 1); expect(put.at(-1)![0]).toBeCloseTo(p.at.east - Math.cos(p.at.yaw) * 1.5, 5);

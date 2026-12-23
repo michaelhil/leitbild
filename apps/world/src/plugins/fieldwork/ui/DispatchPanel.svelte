@@ -54,6 +54,7 @@
   import ContactsSection from './ContactsSection.svelte'
   import OverviewLists from './OverviewLists.svelte'
   import RideAlong from './RideAlong.svelte'
+  import RideCar from './RideCar.svelte'
   import type { HandPlace } from './ride-along.ts'
   import SelectionCard from './SelectionCard.svelte'
 
@@ -113,12 +114,22 @@
   /** Whether the scene's time stands still, as the panel's own clock sees it: whoever drives by hand waits meanwhile. */
   let still = $state(false)
   let tickedAt: string | undefined
+  /** The car of the background traffic that is ridden along with: the surface chose it by a click on the map. A unit's ride takes its place. */
+  const riddenCarId = $derived(props.selectedItemId?.startsWith('mark:') ? props.selectedItemId.slice('mark:'.length) : null)
+  const leaveCar = (): void => { if (riddenCarId !== null) props.onSelectItem(null) }
+  $effect(() => {
+    if (riddenCarId !== null) untrack(() => {
+      ridingId = null
+      rideShown = null
+      rideAsked = null
+    })
+  })
   /** The unit whose seat is shown beside the map. */
   let ridingId = $state<string | null>(null)
   const ridden = $derived(ridingId === null ? undefined : props.objects.find(object => object.id === ridingId))
   const riddenRow = $derived(ridingId === null ? undefined : situation?.units.find(unit => unit.id === ridingId))
   const panelCover = $derived(dispatchMapCover(layout, panelSize, open))
-  const rideLayout = $derived(ridden === undefined ? null : rideLayoutFor({ width: surfaceWidth, height: surfaceHeight }, panelCover))
+  const rideLayout = $derived(ridden === undefined && riddenCarId === null ? null : rideLayoutFor({ width: surfaceWidth, height: surfaceHeight }, panelCover))
   /** What the panel and the ride hide of the map. */
   const mapCover = $derived(rideLayout?.cover ?? panelCover)
   const elapsedS = $derived.by(() => {
@@ -368,6 +379,7 @@
   /** The zoom at which the map tells one street from the next. */
   const streetZoom = 15
   const ride = (unitId: string): void => {
+    leaveCar()
     ridingId = ridingId === unitId ? null : unitId
     rideShown = null
     rideAsked = null
@@ -412,7 +424,7 @@
       // A frame later: the ride's own cover shifts the camera first, which would end this flight as it begins.
       requestAnimationFrame(() => {
         rideAsked = props.mapView
-        if (ridingId !== null) props.onFocusMap({ kind: 'view', center, zoom: Math.max(streetZoom, view.zoom), bearing: view.bearing })
+        if (ridingId !== null || riddenCarId !== null) props.onFocusMap({ kind: 'view', center, zoom: Math.max(streetZoom, view.zoom), bearing: view.bearing })
       })
     } else if (shown || moved) rideShown = shown
     else if (rideShown) {
@@ -461,6 +473,7 @@
       panelObserver.disconnect()
       release()
       props.onMapTargeting(null)
+      props.onWatchMarks(null)
     }
   })
 
@@ -515,13 +528,20 @@
     untrack(() => props.onMapCover(cover))
   })
 
+  // Where the ride shows the traffic from near by, no car comes out of nothing.
+  $effect(() => {
+    const point = riddenPoint
+    untrack(() => props.onWatchMarks(point === undefined ? null : [point[0]!, point[1]!]))
+  })
+
   // The ride ends with its unit.
   $effect(() => {
     if (ridingId !== null && (ridden === undefined || ridden.lifecycle !== 'active')) ridingId = null
   })
 
   // The map comes to the ridden unit when the ride opens, and follows when the unit drives out of its clear part; not when the operator moved the map away.
-  const riddenPoint = $derived(ridden?.spatial.position?.point.coordinates)
+  const riddenMark = $derived(riddenCarId === null ? undefined : props.movingMarks?.marks.find(([id]) => id === riddenCarId))
+  const riddenPoint = $derived(ridden?.spatial.position?.point.coordinates ?? (riddenMark === undefined ? undefined : [riddenMark[1], riddenMark[2]] as const))
   $effect(() => {
     const view = props.mapView
     const point = riddenPoint
@@ -629,12 +649,26 @@
       unit={ridden}
       flies={riddenRow.travels === 'direct'}
       model={riddenRow.describedBy}
+      marks={props.movingMarks}
       layout={rideLayout}
       commands={riddenRow.commandedBy === null}
       waits={still}
       halt={(unitId: string, halted: boolean) => outcomeOf(async () => await client.halt(unitId, halted))}
       place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
       close={() => { ridingId = null }}
+    />
+  {/key}
+{/if}
+
+{#if riddenCarId !== null && ridden === undefined && rideLayout !== null && props.movingMarks !== null}
+  {#key riddenCarId}
+    <RideCar
+      markId={riddenCarId}
+      marks={props.movingMarks}
+      units={props.objects.filter(object => object.lifecycle === 'active' && situation?.units.some(unit => unit.id === object.id && unit.travels !== 'direct'))}
+      modelOf={(unitId: string) => situation?.units.find(unit => unit.id === unitId)?.describedBy}
+      layout={rideLayout}
+      close={leaveCar}
     />
   {/key}
 {/if}

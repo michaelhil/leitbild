@@ -22,6 +22,8 @@ export class Packs {
   private async bytes(i: number, j: number, kind: "facts" | "forest") { const { name, at } = regionOf(i, j), file = `${name}.${kind}`, h = await this.head(file); if (!h || h[at] === h[at + 1]) return undefined; const b = await this.read(file, h[at]!, h[at + 1]!); if (!b) throw new Error(`${file}: gone`); return squeeze(b, new DecompressionStream("deflate-raw")); }
   /** The forest cells a square owns, kept for its neighbours (the last 200 squares asked). */
   private own(i: number, j: number) { const key = i + "/" + j; let o = this.owns.get(key); if (!o) { o = this.bytes(i, j, "forest").then((b) => { if (!b) return undefined; const f = unpackForest(b), w = ownOf(i, j); if (f.i !== w.i || f.j !== w.j || f.w !== w.w || f.h !== w.h) throw new Error(`forest: square ${i}/${j} holds the cells of another`); return f; }); o.catch(() => this.owns.delete(key)); this.owns.set(key, o); if (this.owns.size > 200) this.owns.delete(this.owns.keys().next().value!); } return o; }
+  /** A square as the maps know it, without its forest; undefined where they know nothing. */
+  async facts(i: number, j: number): Promise<Facts | undefined> { const b = await this.bytes(i, j, "facts"); return b && unpack(b); }
   /** A square's roads alone; none where the maps know nothing. */
   async roads(i: number, j: number): Promise<RoadFact[]> { const b = await this.bytes(i, j, "facts"); return b ? unpack(b).roads : []; }
   async get(i: number, j: number): Promise<Facts | undefined> {

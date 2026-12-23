@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { COMPONENT_SITE, LANDSCAPE_FRAME } from '../../../core/external-screens.ts'
 import type { OperationalObject } from '../../../core/model/index.ts'
+import type { MarksMoved, MovingMark } from '../../../core/plugins/moving-marks.ts'
 
 /**
  * What the Dispatch panel and the framed landscape page say to each other.
@@ -15,46 +16,92 @@ import type { OperationalObject } from '../../../core/model/index.ts'
 /** Whether the unit is driven by hand on the page, or waits meanwhile because the scene is paused. */
 export type RideHand = 'drives' | 'waits'
 
+/** A unit's place as the page reads it. */
+export interface RidePlace {
+  readonly id: string
+  readonly at: readonly [number, number]
+  /** When it was there, in ms, by the clock that stamped the object. */
+  readonly when: number
+  /** The whole way it is on, and the first point of it not reached yet; left out while it stands off its way. */
+  readonly route?: ReadonlyArray<readonly [number, number]>
+  readonly next?: number
+  /** Where it is going, also while it stands off its way. */
+  readonly to?: readonly [number, number]
+  /** m/s */
+  readonly speed?: number
+  readonly flies: boolean
+  /** The shared component that describes the real thing (its type's `described-by`), whose shape the page may show. */
+  readonly model?: string
+}
+/** The cars of the background traffic about whoever is ridden, and when they were there. */
+export interface RideCars {
+  readonly when: number
+  readonly marks: ReadonlyArray<MovingMark>
+}
+
 export interface RideMessage {
   readonly type: 'set'
-  readonly eye: { readonly from: 'seat'; readonly vehicle: string; readonly hand?: RideHand }
-  readonly vehicles: ReadonlyArray<{
-    readonly id: string
-    readonly at: readonly [number, number]
-    /** When it was there, in ms, by the clock that stamped the object. */
-    readonly when: number
-    /** The whole way it is on, and the first point of it not reached yet; left out while it stands off its way. */
-    readonly route?: ReadonlyArray<readonly [number, number]>
-    readonly next?: number
-    /** Where it is going, also while it stands off its way. */
-    readonly to?: readonly [number, number]
-    /** m/s */
-    readonly speed?: number
-    readonly flies: boolean
-    /** The shared component that describes the real thing (its type's `described-by`), whose shape the page may show. */
-    readonly model?: string
-  }>
+  readonly eye:
+    | { readonly from: 'seat'; readonly vehicle: string; readonly hand?: RideHand }
+    | { readonly from: 'behind'; readonly car: string }
+  readonly vehicles: ReadonlyArray<RidePlace>
+  readonly cars?: RideCars
+}
+
+/** m about whoever is ridden: the cars the page is told of, no more than it draws; and the units it is told of beside one. */
+const CARS_WITHIN = 450, CARS_MOST = 60, UNITS_WITHIN = 1_500
+const metresFrom = ([lon, lat]: readonly [number, number]) => (at: readonly [number, number]): number =>
+  Math.hypot((at[0] - lon) * 111_320 * Math.cos(lat * Math.PI / 180), (at[1] - lat) * 111_200)
+
+/** The cars about a point, the nearest first. */
+export const carsAbout = (moved: MarksMoved, middle: readonly [number, number]): RideCars => {
+  const far = metresFrom(middle)
+  return {
+    when: Date.parse(moved.at),
+    marks: moved.marks.map(mark => ({ mark, far: far([mark[1], mark[2]]) })).filter(entry => entry.far <= CARS_WITHIN)
+      .sort((a, b) => a.far - b.far).slice(0, CARS_MOST).map(entry => entry.mark),
+  }
 }
 
 /** The unit's place as the page reads it; null for a unit without one. */
-export const rideMessage = (unit: OperationalObject, flies: boolean, model?: string, hand?: RideHand): RideMessage | null => {
+const placeOf = (unit: OperationalObject, flies: boolean, model?: string): RidePlace | null => {
   const { position, route } = unit.spatial
   if (position === undefined) return null
   const end = route?.planned?.coordinates.at(-1)
   const flat = (point: ReadonlyArray<number>): readonly [number, number] => [point[0]!, point[1]!]
   return {
+    id: unit.id,
+    at: flat(position.point.coordinates),
+    when: Date.parse(position.observedAt),
+    ...(route?.planned === undefined || route.progress === undefined ? {} : { route: route.planned.coordinates.map(flat), next: route.progress.segmentIndex }),
+    ...(end === undefined ? {} : { to: flat(end) }),
+    ...(position.speedMps === undefined ? {} : { speed: position.speedMps }),
+    flies,
+    ...(model === undefined ? {} : { model }),
+  }
+}
+
+/** The ride with a unit, and the cars about it where the scene has any; null for a unit without a place. */
+export const rideMessage = (unit: OperationalObject, flies: boolean, model?: string, hand?: RideHand, moved: MarksMoved | null = null): RideMessage | null => {
+  const place = placeOf(unit, flies, model)
+  return place === null ? null : {
     type: 'set',
     eye: { from: 'seat', vehicle: unit.id, ...(hand === undefined ? {} : { hand }) },
-    vehicles: [{
-      id: unit.id,
-      at: flat(position.point.coordinates),
-      when: Date.parse(position.observedAt),
-      ...(route?.planned === undefined || route.progress === undefined ? {} : { route: route.planned.coordinates.map(flat), next: route.progress.segmentIndex }),
-      ...(end === undefined ? {} : { to: flat(end) }),
-      ...(position.speedMps === undefined ? {} : { speed: position.speedMps }),
-      flies,
-      ...(model === undefined ? {} : { model }),
-    }],
+    vehicles: [place],
+    ...(moved === null ? {} : { cars: carsAbout(moved, place.at) }),
+  }
+}
+
+/** The ride with a car of the background traffic, the cars about it, and the units on the road near it; null once the car is gone. */
+export const carRideMessage = (markId: string, moved: MarksMoved, units: ReadonlyArray<OperationalObject>, modelOf: (unitId: string) => string | undefined): RideMessage | null => {
+  const mark = moved.marks.find(([id]) => id === markId)
+  if (mark === undefined) return null
+  const middle = [mark[1], mark[2]] as const, far = metresFrom(middle)
+  return {
+    type: 'set',
+    eye: { from: 'behind', car: markId },
+    vehicles: units.map(unit => placeOf(unit, false, modelOf(unit.id))).filter(place => place !== null).filter(place => far(place.at) <= UNITS_WITHIN),
+    cars: carsAbout(moved, middle),
   }
 }
 

@@ -11,6 +11,7 @@ const pluginLoaders = {
   'process-plant': async () => (await import('../plugins/process-plant/ui-plugin.ts')).processPlantPluginView,
   'physical-layout': async () => (await import('../plugins/physical-layout/ui-plugin.ts')).physicalLayoutPluginView,
   'electric-grid': async () => (await import('../plugins/electric-grid/ui-plugin.ts')).electricGridPluginView,
+  traffic: async () => (await import('../plugins/traffic/ui-plugin.ts')).trafficPluginView,
 } satisfies Record<string, PluginLoader>
 
 type KnownUiPluginId = keyof typeof pluginLoaders

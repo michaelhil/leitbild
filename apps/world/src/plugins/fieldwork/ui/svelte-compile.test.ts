@@ -36,6 +36,7 @@ describe('Fieldwork Svelte files', () => {
       'DispatchPanel.svelte',
       'OverviewLists.svelte',
       'RideAlong.svelte',
+      'RideCar.svelte',
       'SelectionCard.svelte',
     ])
   })

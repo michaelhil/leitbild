@@ -601,6 +601,9 @@ export interface PluginPresentationContribution {
   /** Keys the layers panel renders for this plugin's map encodings. */
   readonly mapLegends?: ReadonlyArray<PluginMapLegend>
   readonly liveMapLayers?: ReadonlyArray<PluginLiveMapLayer>
+  /** Its runtime tells marks that move (moving-marks.ts): the group that shows and hides them, and the panel that opens with one chosen
+   *  (its selected item is `mark:` and the mark's id), where the scene has that panel. */
+  readonly movingMarks?: { readonly layerGroup: PluginMapLayerGroup; readonly panelId?: string; /** The query that takes `marksWatchSchema`. */ readonly watchCapabilityId?: string }
   /** Credits for licensed data this plugin's `mapFeatures` draw. */
   readonly mapFeatureAttribution?: string
 }
