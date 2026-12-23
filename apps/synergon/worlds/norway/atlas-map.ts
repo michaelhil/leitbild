@@ -16,12 +16,12 @@ function add(map: MapLibreMap, heights: string) {
 }
 /** Draws the map in `element`, at a spot if there is one, else the whole country. `covered`: the part of it, in pixels, that lies under the page's panel. */
 export function open(element: HTMLElement, files: AtlasFiles & { heights: string }, spot: Place | undefined, covered: () => { left: number; top: number }, pick: (spot: Place) => void, came: (all: boolean) => void) {
-  const full = (path: string) => new URL(path, document.baseURI).href, free = () => ({ right: 0, bottom: 0, ...covered() });
+  const full = (path: string) => new URL(path, document.baseURI).href, free = () => ({ right: 0, /* the credits */ bottom: 40, ...covered() });
   const { map, destroy } = createBaseMap({ element, styleUrl: full(files.style), workerUrl: full(files.worker), flat: true, attributionControl: false, doubleClickZoom: false, minZoom: 2, maxZoom: 17, locale: { "Map.Title": "Map of Norway: click to pick a spot" }, bounds: NORWAY, fitBoundsOptions: { padding: free() } });
   const mark = new Marker({ color: "#b3261e" }), put = (at: [number, number]) => mark.setLngLat(at).addTo(map), nearer = () => Math.max(STREETS, map.getZoom());
   let lost = false; map.on("style.load", () => add(map, full(files.heights + "/"))); map.on("error", (e) => { console.warn(`map: ${e.error.message}`); lost = true; came(false); }); map.on("idle", () => { came(!lost); lost = false; });
-  // a spot picked from afar is shown from near, so that the road can be chosen, and one that the panel now covers comes out from under it; the second click of a double one finds the map already moving
-  map.on("click", ({ lngLat, point, originalEvent }) => { if (originalEvent.detail > 1) return; const at: [number, number] = [lngLat.lng, lngLat.lat]; put(at); pick(national(...at)); const far = map.getZoom() < STREETS - 1, under = covered(); if (far || point.x < under.left || point.y < under.top + 40) map.easeTo({ center: at, zoom: far ? STREETS : map.getZoom(), padding: free() }); });
+  // a spot picked from afar is shown from near, so that the road can be chosen, and one that the panel now covers comes out from under it; the second click of a double one has stopped the map on its way to the spot of the first: it goes on
+  let at: [number, number]; map.on("click", ({ lngLat, originalEvent }) => { if (originalEvent.detail < 2) { at = [lngLat.lng, lngLat.lat]; put(at); pick(national(...at)); } const far = map.getZoom() < STREETS - 1, under = covered(), point = map.project(at); if (far || point.x < under.left || point.y < under.top + 40) map.easeTo({ center: at, zoom: far ? STREETS : map.getZoom(), padding: free() }); });
   if (spot) { put(there(spot)); map.jumpTo({ center: there(spot), zoom: STREETS, padding: free() }); }
   return { show(to: Place) { put(there(to)); map.flyTo({ center: there(to), zoom: nearer(), padding: free(), maxDuration: 1500 }); }, close: destroy, /** For the page's check. */ map };
 }
