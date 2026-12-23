@@ -3,7 +3,7 @@
 // ./pilot.ts), of which it tells the page round it where it is. The words, both ways (wiki 50-implementation, framed-page):
 //   out  { type: "ready" }                                                                    once it listens; whoever hears it tells everything anew
 //   in   { type: "set", eye: { from: "seat", vehicle: <id>, hand?: "drives" | "waits" }, vehicles: [<Place, ./track.ts>, …] }   again whenever a place changes; a vehicle left out is gone
-//        … and with it, if there is traffic: cars: { when, marks: [[id, lon, lat, degrees, m/s], …] }, the cars about the vehicle (./told.ts); eye: { from: "behind", car: <id> } is with one of them
+//        … and with it, if there is traffic: cars: { when, marks: [[id, lon, lat, degrees, m/s], …], people: [the same, …] }, the cars and people about the vehicle (./told.ts); eye: { from: "behind", car: <id> } is with one of them
 //   out  { type: "at", vehicle, at: [lon, lat], speed }                                       where a hand has driven it, about once a second, and at the end where it was left
 //   out  { type: "refused", vehicle, why }                                                    it cannot be driven there
 // Only the page round it is heard, and only Leitbild's: whoever else frames this page shows a page that waits.
@@ -20,7 +20,7 @@ const STYLE = `#start, #here { display: none !important; }
   .dr.dr .dr-hud > * { pointer-events: auto; } .dr.dr .dr-hud .dr-reads > span:nth-of-type(n + 2), .dr.dr .dr-hud .dr-size { display: none; } .dr.dr .dr-hud > :is(.dr-reads, .dr-marks) { text-shadow: 0 0 4px #000, 0 0 2px #000; } .dr.dr .dr-says { top: 26px; font-size: 12px; padding: 3px 9px; }
 }`;
 export async function framed(files: Parameters<typeof visit>[0], own: Works) {
-  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(), behind = new Behind(cars, () => others.time());
+  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(files.people), behind = new Behind(cars, () => others.time());
   document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*");
   const page = await visit(files, [ride, drive, pilot, behind], { step(world, dt) { others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }, own); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
   /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
