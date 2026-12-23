@@ -39,7 +39,7 @@ const holders = (card: ComponentCard, node: string): string[] => {
  *  before, and the parts in front of the work as an outline. `about`: what the camera goes to, in each of `outs`, its places; `settled`:
  *  what it goes to when nothing moves any more, if that is somewhere else: the place of the work, an opening from high above. */
 export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { look: Look; about: string[]; outs: Out[]; poses?: Look["pose"][]; moving: number; from?: Side; settled?: { nodes: string[]; out: Out; from?: Side } } {
-  const step = job.steps[at - 1]; if (!step) return { look: { ...PLAIN, out: {}, pose: { ...job.set } }, about: [], outs: [{}], moving: 0 };
+  const step = job.steps[at - 1]; if (!step) return { look: { ...PLAIN, out: {}, pose: { ...job.set }, hidden: nodes(card, job.without) }, about: [], outs: [{}], moving: 0 };
   const before = after(job, card, at - 1), end = after(job, card, at), all = moves(card, step), out = outs(before.out), turned = Object.entries(step.set ?? {}), pose = { ...before.pose };
   turned.forEach(([id, to], i) => { const from = pose[id] ?? to; pose[id] = from + (to - from) * Math.min(1, Math.max(0, t * turned.length - i)); });
   all.forEach(({ part, back }, i) => { const done = Math.min(1, Math.max(0, t * all.length - i)); out[part.node!] = back ? 1 - done : done; });
@@ -49,9 +49,9 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [], opening = end.things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""]));
   // what came off before is not seen, nor what rides on it; but where the step works on something in it or on it, it is seen where it was put
   const held = new Set(lit.flatMap((n) => holders(card, n))), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
-  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
+  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...nodes(card, job.without), ...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
   return {
-    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, ...(step.cut && step.whole ? { whole: nodes(card, step.whole) } : {}), covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut || aside.length ? lit : !opening.length ? place : left || !lit.length ? opening : lit, ...(lies && !aside.length ? { from: ABOVE } : {}), outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
+    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, ...(step.cut && step.whole ? { whole: nodes(card, step.whole) } : {}), covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])), water: things.flatMap((x) => job.things![x]!.is ? nodes(card, [job.things![x]!.over ?? ""]) : []) }, about: all.length || step.cut || aside.length ? lit : !opening.length ? place : left || !lit.length ? opening : lit, ...(lies && !aside.length ? { from: ABOVE } : {}), outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
     ...(opening.length && left && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
   };
 }

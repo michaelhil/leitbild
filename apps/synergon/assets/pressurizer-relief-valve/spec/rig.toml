@@ -1,0 +1,353 @@
+# A representative relief valve of a pressurizer, worked by a coil and a pilot, on its line with the block valve before it and the start of the tailpipe
+# behind it. Fictional: the inside follows a published report on a tested valve ([1] in the sources of the shared component), the outside is our own.
+# Its facts (duty, masses, materials, what must be off first) are the shared component's (packages/components/src/common/pressurizer-relief-valve);
+# the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "main-disc" is the node C_main_disc here, its connection "steam-in" is at D_steam_in. The spring is
+# four pieces, so that it can be pressed by the disc. C_steam and C_lamp are no parts: arrows in the tailpipe that show the flow, and the lamp of the control
+# room. While nothing flows, or the coil has no power, arrows and light stand where nobody sees them: a run can move things, and cannot make them come and go. The hollows they wait in lie behind the cut.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is where the relief valve's axis meets the middle of the pipe, so that a cut across goes through the
+# valve and not through the flange beside it. X points with the steam, the switch box of the
+# block valve towards +Y. Everything that moves lies in the plane of X and Z, so one cut along the pipe shows all of it. Parts are drawn where they
+# stand with both valves shut; the block valve is shown open, as in service.
+
+asset = "pressurizer-relief-valve"
+title = "Pressurizer relief valve with block valve"
+frame = "Metres, right-handed, Z up. The origin is where the axis of the relief valve meets the middle of the pipe; X points with the steam, the switch box of the block valve towards +Y."
+groups = ["relief", "line"]
+stage = { min = [-1.2, -0.5, -1.15], max = [0.7, 0.5, 1.0] }
+
+[materials]
+forged_steel   = { color = "#a9adae", metallic = 0.7, roughness = 0.42 }    # body and bonnet of the relief valve: machined stainless forgings
+cast_steel     = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }   # block valve
+stainless      = { color = "#c2c6c8", metallic = 0.75, roughness = 0.4 }    # pipes and their flanges
+hard_facing    = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # what seals: main disc, wedge, seats
+ring_steel     = { color = "#8f989f", metallic = 0.8, roughness = 0.3 }     # seat ring, piston rings
+bright_steel   = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }    # rod of the pilot, stem, gland, clamps
+magnet_iron    = { color = "#6f7f8f", metallic = 0.75, roughness = 0.34 }   # plunger
+spring_steel   = { color = "#5f6a78", metallic = 0.75, roughness = 0.34 }
+brass          = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }   # plug with the hole that fills the chamber
+copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }    # winding
+coil_paint     = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
+drive_paint    = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }
+fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+sensor         = { color = "#d08a2e", metallic = 0.1, roughness = 0.5 }     # the two that tell the truth: one colour, seen from afar
+steam          = { color = "#eef4f7", metallic = 0.0, roughness = 0.35 }
+lamp_face      = { color = "#2b3033", metallic = 0.0, roughness = 0.5 }     # the lamp, off
+lamp_light     = { color = "#ffd23f", metallic = 0.0, roughness = 0.6, emissive = "#d9a400" }
+
+[nodes.C_pressurizer_relief_valve]
+label = "Pressurizer relief valve with block valve"
+assembly = true
+[nodes.D_floor]
+parent = "C_pressurizer_relief_valve"
+label = "Platform it is worked on from"
+pos = ["0", "0", "-line.platform"]
+
+# ---- the relief valve
+[nodes.C_relief_body]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Body of the relief valve"
+[nodes.C_main_disc]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Main disc with its piston"
+joints = ["J_disc"]
+[nodes.C_main_spring]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Main spring"
+assembly = true
+[nodes.C_spring_1]
+parent = "C_main_spring"
+group = "relief"
+label = "Main spring, lowest turns"
+joints = ["J_spring_1"]
+[nodes.C_spring_2]
+parent = "C_main_spring"
+group = "relief"
+label = "Main spring, second piece"
+joints = ["J_spring_2"]
+[nodes.C_spring_3]
+parent = "C_main_spring"
+group = "relief"
+label = "Main spring, third piece"
+joints = ["J_spring_3"]
+[nodes.C_spring_4]
+parent = "C_main_spring"
+group = "relief"
+label = "Main spring, highest turns"
+[nodes.C_pilot]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Pilot with its plunger"
+joints = ["J_pilot"]
+[nodes.C_relief_bonnet]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Bonnet with the chamber and the pilot's tube"
+[nodes.C_bonnet_studs]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Bonnet studs with their nuts"
+[nodes.C_bonnet_gasket]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Bonnet gasket"
+[nodes.C_coil]
+parent = "C_pressurizer_relief_valve"
+pos = ["relief.at", "0", "0"]
+group = "relief"
+label = "Coil in its housing"
+[nodes.D_coil_power]
+parent = "C_coil"
+label = "Power of the coil: end of its box"
+pos = ["coil.box[1]", "0", "(coil.box[3] + coil.box[4]) / 2"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.C_lamp]
+parent = "C_coil"
+group = "relief"
+label = "The lamp in the control room, drawn at the coil it is wired to (not a part)"
+tags = ["surroundings"]
+joints = ["J_lamp_box"]
+[nodes.C_lamp_light]
+parent = "C_lamp"
+group = "relief"
+label = "Its light"
+tags = ["surroundings"]
+joints = ["J_lamp"]
+
+# ---- the line
+[nodes.C_inlet_pipe]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Pipe from the pressurizer"
+[nodes.D_steam_in]
+parent = "C_inlet_pipe"
+label = "Steam from the pressurizer: end of the pipe"
+pos = ["line.from", "0", "0"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.C_flange_bolts]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Bolts of the two pipe flanges"
+[nodes.C_tailpipe]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Start of the tailpipe"
+[nodes.D_steam_out]
+parent = "C_tailpipe"
+label = "Steam to the relief tank: end of the pipe"
+pos = ["line.from + line.length", "0", "tail.path[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.C_steam]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Steam in the tailpipe, shown as arrows (not a part)"
+tags = ["surroundings"]
+joints = ["J_steam_in", "J_steam"]
+[nodes.C_acoustic_sensor]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Acoustic sensor"
+[nodes.D_noise_signal]
+parent = "C_acoustic_sensor"
+label = "Signal of the acoustic sensor: its end"
+pos = ["relief.at - tail.pipe[0] / 2 - relief.gap - sensors.clamp[1] - sensors.noise[2]", "0", "sensors.noise[0]"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.C_thermocouple]
+parent = "C_pressurizer_relief_valve"
+group = "line"
+label = "Thermocouple of the tailpipe"
+[nodes.D_temperature_signal]
+parent = "C_thermocouple"
+label = "Signal of the thermocouple: top of its head"
+pos = ["sensors.heat[0]", "0", "tail.path[0] + tail.pipe[0] / 2 + relief.gap + sensors.clamp[1] + sensors.heat[2] + sensors.heat[4]"]
+
+# ---- the block valve
+[nodes.C_block_body]
+parent = "C_pressurizer_relief_valve"
+pos = ["block.at", "0", "0"]
+group = "line"
+label = "Body of the block valve"
+[nodes.C_block_wedge]
+parent = "C_pressurizer_relief_valve"
+pos = ["block.at", "0", "0"]
+group = "line"
+label = "Wedge and stem of the block valve"
+joints = ["J_block"]
+[nodes.C_block_bonnet]
+parent = "C_pressurizer_relief_valve"
+pos = ["block.at", "0", "0"]
+group = "line"
+label = "Bonnet and yoke of the block valve"
+[nodes.C_block_actuator]
+parent = "C_pressurizer_relief_valve"
+pos = ["block.at", "0", "0"]
+group = "line"
+label = "Actuator of the block valve"
+[nodes.D_block_power]
+parent = "C_block_actuator"
+label = "Power of the block valve's motor: back of the switch box"
+pos = ["0", "drive.box[1]", "(drive.box[2] + drive.box[3]) / 2"]
+rpy = ["-pi / 2", "0", "0"]
+
+# ---- the joints
+[joints.J_disc]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "disc.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+# The spring is pressed by the disc: its pieces go up with it by their shares (spring.shares).
+[joints.J_spring_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "disc.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_disc", points = [["0", "0"], ["disc.lift", "disc.lift * spring.shares[0]"]] }
+[joints.J_spring_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "disc.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_disc", points = [["0", "0"], ["disc.lift", "disc.lift * spring.shares[1]"]] }
+[joints.J_spring_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "disc.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_disc", points = [["0", "0"], ["disc.lift", "disc.lift * spring.shares[2]"]] }
+[joints.J_pilot]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pilot.stroke"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_block]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "block.stroke"
+neutral = "block.stroke"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+# The run moves these, nobody else. The lamp, out before the box of the cable; and its light, forward out of the lamp.
+[joints.J_lamp_box]
+type = "prismatic"
+axis = [0, -1, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "lamp.way"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_lamp]
+type = "prismatic"
+axis = [0, -1, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "lamp.out"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+# The arrows: out of the wall into the middle of the pipe while steam flows; and from one to the next, and again.
+[joints.J_steam_in]
+type = "prismatic"
+axis = [0, -1, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "arrows.wall"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+[joints.J_steam]
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "arrows.at[1]"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+[motion]
+J_disc = ["C_main_disc"]
+J_spring_1 = ["C_spring_1"]
+J_spring_2 = ["C_spring_2"]
+J_spring_3 = ["C_spring_3"]
+J_pilot = ["C_pilot"]
+J_block = ["C_block_wedge"]
+J_steam_in = ["C_steam"]
+J_steam = ["C_steam"]
+J_lamp_box = ["C_lamp", "C_lamp_light"]
+J_lamp = ["C_lamp_light"]
+
+# ---- the order in which the relief valve is taken apart (params/relief.toml, at the end). The block valve stays in the line: how such a one comes apart is shown at
+# the motor-operated gate valve of this library.
+[ways]
+C_coil = { moves = "ways.coil" }
+C_bonnet_studs = { moves = "ways.bonnet_studs" }
+C_relief_bonnet = { moves = "ways.relief_bonnet" }
+C_pilot = { moves = "ways.pilot" }
+C_main_spring = { moves = "ways.main_spring" }
+C_main_disc = { moves = "ways.main_disc" }
+C_bonnet_gasket = { moves = "ways.bonnet_gasket" }
+
+# ---- what people reach for, standing on the platform before the line
+[work.bonnet_nuts]
+node = "C_bonnet_studs"
+label = "Nuts of the bonnet"
+things = "nuts"
+points = [["relief.at + bonnet.studs[1] / 2", "0", "bonnet.flange[2] + bonnet.nut[1] / 2"], ["relief.at - bonnet.studs[1] / 2", "0", "bonnet.flange[2] + bonnet.nut[1] / 2"], ["relief.at", "-bonnet.studs[1] / 2", "bonnet.flange[2] + bonnet.nut[1] / 2"], ["relief.at", "bonnet.studs[1] / 2", "bonnet.flange[2] + bonnet.nut[1] / 2"]]
+stand = ["relief.at", "-bonnet.flange[0] / 2 - 0.3", "-line.platform"]
+on = "platform"

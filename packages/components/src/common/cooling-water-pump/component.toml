@@ -28,7 +28,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. One in each of two trains; both run.", label = "What it does" }
+function = { value = "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. One in each of two trains; both run. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 length = { value = "3253 mm", range = 40, unit = "mm", label = "Length with motor", class = "computed", evidence = "515 + 730 + 5 ([1] p. 30) + 2,003 mm for the motor ([5] p. 34). Another maker's set for this duty: 3,245 mm ([4] p. 12)." }
 width = { value = "1200 mm", range = 15, unit = "mm", label = "Width, from pipe flange to pipe flange", class = "document", evidence = "[1] p. 18: 650 + 550 mm." }

@@ -1,0 +1,90 @@
+# The vessel: shell, head, tube sheet, openings, supports. "Own" means engineering judgement with no source behind it. Lists name their numbers in the
+# evidence, in order. Heights are above the tube sheet, radii and widths from the axis. [1] to [17] are the sources of the shared component.
+
+[fits]
+edge = { value = 6, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edge on machined parts." }
+gap = { value = 1, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts that fit closely or are welded." }
+sunk = { value = 20, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a welded-on neck is drawn into the wall it stands on." }
+
+[shell]
+lower_width = { value = 3.44, unit = "m", fact = "lower-diameter", range = 0.02, class = "document", tier = "critical", evidence = "[2] 135.42 inches, outside." }
+upper_width = { value = 4.477, unit = "m", fact = "upper-diameter", range = 0.02, class = "document", tier = "critical", evidence = "[2] 176.25 inches, outside." }
+walls = { value = [77, 88.5], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The lower wall from the published widths outside [2] and inside [3]; the upper one our own, read from a published elevation." }
+cone = { value = [8.85, 10.45], unit = "m", range = 0.15, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Read from a published elevation of a unit of the same height: where the cone begins and ends." }
+split = { value = 12.0, unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where we call the shell its top part; it is one welded piece." }
+straight = { value = 17.0, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Read from the same elevation: where the round top begins." }
+crown = { value = 1.0, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how much the round top is higher than its edge, inside." }
+top = { value = 18.35, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "The stated height of 20.62 m less what hangs below the tube sheet." }
+
+[steam_nozzle]
+bore = { value = 0.72, unit = "m", fact = "steam-bore", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Stated by the shared component, as in the plant simulation." }
+neck = { value = 0.46, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of the nozzle." }
+
+[sheet]
+thick = { value = 0.54, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Own, between published thicknesses of 0.53 and 0.6 m." }
+
+[head]
+ball = { value = [1.6, 1.73], unit = "m", range = 0.04, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: inner and outer radius of the half ball; the room inside then agrees with the published one." }
+strip = { value = [25, 45, 65], unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from straight down, the lower edge of the strip that has the openings, their middle, and its upper edge." }
+neck = { value = [0.11, 2.3], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wall of the two nozzles, and how far from the middle of the ball they end." }
+bore_in = { value = 0.737, unit = "m", fact = "coolant-in-bore", range = 0.01, class = "document", tier = "critical", evidence = "[4] 29 inches." }
+bore_out = { value = 0.787, unit = "m", fact = "coolant-out-bore", range = 0.01, class = "document", tier = "critical", evidence = "[4] 31 inches." }
+divider = { value = [50, 6], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the plate, and the gap drawn round it." }
+
+[manway]
+bore = { value = 406, unit = "mm", fact = "manway-bore", range = 10, class = "document", tier = "critical", evidence = "[2] 16 inches." }
+round = { value = [240, 300], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on which side the hot and the cold opening lie, counted from the cold nozzle." }
+boss = { value = [0.39, 1.83], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the raised face, and its distance from the middle of the ball." }
+insert = { value = [0.262, 0.008], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and thickness of the thin plate with its gasket." }
+cover = { value = [0.36, 0.1], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and thickness; a lid of this size weighs what is published [8]." }
+studs = { value = 20, unit = "count", range = 4, class = "document", tier = "layout", evidence = "[7]" }
+stud = { value = [0.31, 0.019, 0.12, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of their circle, radius of a stud [7], how deep it stands in the face, and how far out of its nut." }
+nut = { value = [58, 38], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and height of a nut for such a stud." }
+
+[handholes]
+round = { value = [270, 30, 90, 150, 210, 330], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where they lie; the first is the one that is drawn to come off. It and the third look along the lane between the legs of the tubes." }
+height = { value = 0.25, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: just above the tube sheet, below the edge of the wrapper." }
+bore = { value = 0.075, unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] 6 inches wide: the radius." }
+pad = { value = [0.17, 1.79], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the pad, and how far from the axis its face stands." }
+slot = { value = 0.1, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the height of the opening in the wall behind the pad." }
+cover = { value = [0.14, 0.04], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and thickness." }
+bolts = { value = 8, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bolt = { value = [0.112, 0.03, 0.018], unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of their circle, width and height of a head." }
+
+[upper_manways]
+round = { value = [300, 120], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where they lie." }
+height = { value = 14.95, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: between separators and dryers." }
+bore = { value = 0.203, unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] 16 inches wide: the radius." }
+pad = { value = [0.38, 2.34], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the pad, and how far from the axis its face stands." }
+slot = { value = 0.21, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the height of the opening in the wall behind the pad." }
+cover = { value = [0.34, 0.08], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and thickness." }
+bolts = { value = 16, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bolt = { value = [0.285, 0.05, 0.032], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of their circle, width and height of a head." }
+
+[feed_nozzle]
+height = { value = 11.12, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Read from a published elevation: height of the feedwater nozzle and of the feed ring." }
+shape = { value = [0.2, 0.27, 0.38, 2.34, 2.85], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of its bore, of the neck and of the pad; how far from the axis the pad and the neck end." }
+slot = { value = 0.21, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the height of the opening in the wall behind the pad." }
+
+[supports]
+round = { value = [30, 150, 210, 330], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the four columns stand; that there are four is published [4]." }
+lug = { value = [1.66, 2.08, 0.3, -0.95, -0.6], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the block on the head that rests on a column: from and to how far from the axis, its width, its lower and upper face." }
+column = { value = [1.95, 0.11, 0.075], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance from the axis, radius, and radius of the hinge at each end." }
+foot = { value = [0.5, 0.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: side and thickness of the plate it stands on." }
+
+[taps]
+round = { value = [15, 45], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the narrow and the wide range are tapped, just behind the cut." }
+heights = { value = [9.27, 12.93, 0.4], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "critical", evidence = "Bottom and top of the narrow range, as the shared component states them; bottom of the wide range, our own. Both have the same top." }
+pipe = { value = [22, 12], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outer radius and bore, drawn a little thick so that they are seen." }
+out = { value = [2.5, 2.66], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance from the axis of the lower and of the upper pipe." }
+boxes = { value = [8.4, -0.9], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height at which the pipes of the narrow and of the wide range reach their instrument." }
+box = { value = [0.36, 0.2, 0.24], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: size of an instrument." }
+
+[ways]
+hot_studs = { value = [[-194, -337, -389]], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: straight out along the opening, 0.55 m." }
+hot_cover = { value = [[-124, -214, -247], [-300, -700, 0]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: out along the opening, 0.35 m, then away from it." }
+hot_insert = { value = [[-124, -214, -247], [0, -250, -550]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: out along the opening, then down." }
+cold_studs = { value = [[194, -337, -389]], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: as the hot side." }
+cold_cover = { value = [[124, -214, -247], [300, -700, 0]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: as the hot side." }
+cold_insert = { value = [[124, -214, -247], [0, -250, -550]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: as the hot side." }
+handhole_cover = { value = [[0, -450, 0]], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: straight out." }

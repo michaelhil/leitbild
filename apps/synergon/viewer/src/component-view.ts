@@ -36,10 +36,10 @@ export type Out = Readonly<Record<string, number>>;
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
  *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
- *  parts was. */
+ *  parts was, and water: those of them that are water. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; pose: Record<string, JointValue>;
 }
 /** Somebody at work at an opening of the model or in the open, in the model's own frame: at which place (shared/reach.ts), how high the feet are and how far
  *  the opening's lower edge is above them, whose body, and the points they look for, seen or not. */
@@ -62,6 +62,8 @@ export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
+/** Water from its coldest to its hottest (Simulation.warmth). */
+const COLD = new THREE.Color(0x2f78c4), MILD = new THREE.Color(0xd9c9b4), HOT = new THREE.Color(0xc8402c), warm = (k: number) => k < .5 ? COLD.clone().lerp(MILD, k * 2) : MILD.clone().lerp(HOT, k * 2 - 1);
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -290,7 +292,7 @@ export class ComponentView {
   }
   private clear() {
     this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
-    this.uncap(); this.own.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.warmth.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -529,10 +531,22 @@ export class ComponentView {
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = kept;
       for (const x of [own].flat()) { x.clippingPlanes = kept ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
-        x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(hue, lit);
+        x.userData.plain ??= x.color.clone(); x.color.copy(this.warmth.get(m) ?? x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
     this.cap(); this.draw();
+  }
+
+  private warmth = new Map<THREE.Mesh, THREE.Color>();
+  /** Draws places of the model as warm as they are, 0 to 1, and what is not named as it was made. Only colours change, a cut face's too, so it can follow a run. */
+  warmed(places: Readonly<Record<string, number>>) {
+    const was = this.warmth; this.warmth = new Map(Object.entries(places).flatMap(([n, k]) => { const c = warm(clamp(k, 0, 1)); return [...this.under(n)].map((m) => [m, c] as const); }));
+    for (const m of new Set([...was.keys(), ...this.warmth.keys()])) {
+      const c = this.warmth.get(m), hue = m.userData.hue as THREE.Color, lit = m.userData.lit as number, face = m.userData.face as { colour: THREE.Color; made: THREE.Color } | undefined;
+      for (const x of [this.own.get(m) ?? []].flat()) if (x instanceof THREE.MeshStandardMaterial && x.userData.plain) x.color.copy(c ?? x.userData.plain as THREE.Color).lerp(hue, lit);
+      face?.colour.copy(c ?? face.made).lerp(hue, lit);
+    }
+    this.draw();
   }
 
   /** What is faded is drawn after all else, its depth first (FADED). */
@@ -547,15 +561,15 @@ export class ComponentView {
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     if (!this.look.covers?.length) return;
-    this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
+    this.part({}); const at = this.look.covers.map((n) => [this.bounds(n), !!this.look.water?.includes(n)] as const); this.part(this.look.out);
     const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); this.placed!.holder.updateMatrixWorld(true);
-    for (const b of at) {
+    for (const [b, water] of at) {
       const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
-      const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
+      const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ ...(water ? { color: COLD, transparent: true, opacity: .45, depthWrite: false } : { color: LID }), roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
       b.getCenter(lid.position); ray.far = size.y;
       const edge = Array.from({ length: 32 }, (_, i) => { const a = i * Math.PI / 16, [c, s] = [Math.cos(a), Math.sin(a)], k = .96 * (long ? 1 / Math.max(Math.abs(c), Math.abs(s)) : r * 2 / Math.max(size.x, size.z)); return new THREE.Vector3(lid.position.x + c * k * size.x / 2, b.max.y, lid.position.z + s * k * size.z / 2); });
       const rests = edge.flatMap((p) => { ray.set(p, new THREE.Vector3(0, -1, 0)); return ray.intersectObjects(solid, false)[0]?.point.y ?? []; }).sort((x, y) => x - y);
-      lid.position.y = (rests.at(-3) ?? b.min.y) + r * .03; lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
+      lid.position.y = (rests.at(-3) ?? b.min.y) + r * .03; lid.castShadow = !water; lid.receiveShadow = true; this.lids.add(lid);
     }
   }
 
@@ -567,7 +581,7 @@ export class ComponentView {
     this.uncap(); if (!this.look.cut) return;
     const colours = this.shades(); let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
     for (const [m, own] of this.own) {
-      const cut = !Array.isArray(own) && (colours.get(m)?.clone() ?? cutColour(own));
+      delete m.userData.face; const cut = !Array.isArray(own) && (colours.get(m)?.clone() ?? cutColour(own));
       // a clear solid gets no cut face: its far side is drawn, so that what it holds stays seen where the plane opens it
       if (!Array.isArray(own) && own.transparent && m.visible) own.side = THREE.DoubleSide;
       if (!m.visible || m.material === this.fade || m.userData.whole || !cut) continue;
@@ -581,9 +595,9 @@ export class ComponentView {
       for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
       for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
-        color: cut.lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+        color: (this.warmth.get(m)?.clone() ?? cut.clone()).lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
-      face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
+      m.userData.face = { colour: face.material.color, made: cut }; face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
       const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x2a2d30, transparent: true, opacity: .85, toneMapped: false }));
       line.renderOrder = 1e4; this.caps.add(face, line); order += 2;
     }

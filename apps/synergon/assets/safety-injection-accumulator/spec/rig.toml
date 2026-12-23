@@ -1,0 +1,449 @@
+# A representative accumulator of a four-loop pressurized water reactor, on a piece of floor, with the line to its loop. Fictional: built from published sizes and
+# own judgement, not from photographs or any maker's drawing. Its facts (duty, masses, materials, what must be off first) are the shared component's
+# (packages/components/src/common/safety-injection-accumulator); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "check-disc" is the node C_check_disc here, and one of its connections called "injection" is at D_injection.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the tank's axis, at the lower end of its straight part; X points along the line to the loop. The cut through
+# y = 0 goes through the tank, the line and all three valves.
+#
+# The water is drawn as slices behind that cut. A run can move things and cannot make them go, so a slice whose water is out is turned half round about the tank's axis,
+# and the water of the pipe about the pipe's: into the half that the cut takes away. All of them follow the level, and nobody turns them by hand.
+
+asset = "safety-injection-accumulator"
+title = "Safety injection accumulator"
+frame = "Metres, right-handed, Z up. The origin is on the tank's axis, at the lower end of its straight part; X points along the line to the loop."
+groups = ["tank", "line"]
+stage = { min = [-2.1, -1.9, -2.9], max = [6.4, 1.9, 5.9] }
+
+[materials]
+tank_paint     = { color = "#8fa0a6", metallic = 0.1, roughness = 0.55 }     # painted carbon steel
+skirt_paint    = { color = "#6b7f89", metallic = 0.05, roughness = 0.6 }
+concrete       = { color = "#a29f98", metallic = 0.0, roughness = 0.92 }
+stainless      = { color = "#b9bfc3", metallic = 0.7, roughness = 0.38 }     # pipes
+cast_steel     = { color = "#8d9394", metallic = 0.55, roughness = 0.55 }    # valve bodies
+cover_steel    = { color = "#a5a08f", metallic = 0.5, roughness = 0.5 }      # cover of the check valve, told apart from the body
+hard_facing    = { color = "#e0dccf", metallic = 0.8, roughness = 0.25 }     # what seals
+flap_steel     = { color = "#d08a2e", metallic = 0.2, roughness = 0.45 }     # the two flaps: tinted, so that they are found at once
+bright_steel   = { color = "#d3d7d9", metallic = 0.9, roughness = 0.22 }     # stem
+drive_paint    = { color = "#3f6f8f", metallic = 0.0, roughness = 0.55 }
+valve_paint    = { color = "#a8553f", metallic = 0.05, roughness = 0.55 }
+fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+instrument     = { color = "#59656b", metallic = 0.1, roughness = 0.5 }
+loop_steel     = { color = "#7d8488", metallic = 0.5, roughness = 0.5 }
+water_blue     = { color = "#2f7fbf", metallic = 0.0, roughness = 0.4 }
+water_hot      = { color = "#b5483a", metallic = 0.0, roughness = 0.5 }      # the reactor's water
+arrow_blue     = { color = "#0f5fa8", metallic = 0.0, roughness = 0.5 }
+bead_white     = { color = "#eef3f5", metallic = 0.0, roughness = 0.4 }
+
+[nodes]
+C_safety_injection_accumulator = { label = "Safety injection accumulator", assembly = true }
+D_floor = { parent = "C_safety_injection_accumulator", label = "Floor it stands on", pos = ["0", "0", "-ground.below"] }
+
+# ---- the tank
+C_floor = { parent = "C_safety_injection_accumulator", group = "tank", label = "Floor", tags = ["surroundings"] }
+C_skirt = { parent = "C_safety_injection_accumulator", group = "tank", label = "Skirt" }
+C_tank = { parent = "C_safety_injection_accumulator", group = "tank", label = "Tank" }
+C_nitrogen_line = { parent = "C_safety_injection_accumulator", group = "tank", label = "Nitrogen line" }
+C_relief_valve = { parent = "C_safety_injection_accumulator", group = "tank", label = "Relief valve" }
+C_level_lines = { parent = "C_safety_injection_accumulator", group = "tank", label = "Level and pressure measurement" }
+
+# ---- the line; every valve is drawn about its own axis on the pipe
+C_outlet_pipe = { parent = "C_safety_injection_accumulator", group = "line", label = "Pipe from the tank", pos = ["0", "0", "-line.below"] }
+C_isolation_body = { parent = "C_safety_injection_accumulator", group = "line", label = "Isolation valve, body", pos = ["block.at", "0", "-line.below"] }
+C_isolation_wedge = { parent = "C_safety_injection_accumulator", group = "line", label = "Isolation valve, wedge and stem", pos = ["block.at", "0", "-line.below"], joints = ["J_isolation"] }
+C_isolation_bonnet = { parent = "C_safety_injection_accumulator", group = "line", label = "Isolation valve, bonnet and yoke", pos = ["block.at", "0", "-line.below"] }
+C_isolation_actuator = { parent = "C_safety_injection_accumulator", group = "line", label = "Isolation valve, actuator", pos = ["block.at", "0", "-line.below"] }
+C_test_connections = { parent = "C_safety_injection_accumulator", group = "line", label = "Test connections", pos = ["0", "0", "-line.below"] }
+C_check_body = { parent = "C_safety_injection_accumulator", group = "line", label = "Check valve, body", pos = ["check.at[0]", "0", "-line.below"] }
+C_check_disc = { parent = "C_safety_injection_accumulator", group = "line", label = "Check valve, flap with its arm", joints = ["J_flap"] }
+C_check_gasket = { parent = "C_safety_injection_accumulator", group = "line", label = "Check valve, gasket", pos = ["check.at[0]", "0", "-line.below"] }
+C_check_cover = { parent = "C_safety_injection_accumulator", group = "line", label = "Check valve, cover", pos = ["check.at[0]", "0", "-line.below"] }
+C_check_studs = { parent = "C_safety_injection_accumulator", group = "line", label = "Check valve, studs with their nuts", pos = ["check.at[0]", "0", "-line.below"] }
+C_loop_check_valve = { parent = "C_safety_injection_accumulator", group = "line", label = "Second check valve, at the loop", pos = ["check.at[1]", "0", "-line.below"] }
+C_loop_check_disc = { parent = "C_safety_injection_accumulator", group = "line", label = "Second check valve, flap", joints = ["J_loop_flap"] }
+C_cold_leg = { parent = "C_safety_injection_accumulator", group = "line", label = "Piece of the loop", pos = ["loop.at", "0", "-line.below"] }
+
+# ---- the water, as it is drawn
+C_contents = { parent = "C_safety_injection_accumulator", group = "tank", label = "Water", assembly = true }
+C_slice_1 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 1", joints = ["J_slice_1"] }
+C_slice_2 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 2", joints = ["J_slice_2"] }
+C_slice_3 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 3", joints = ["J_slice_3"] }
+C_slice_4 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 4", joints = ["J_slice_4"] }
+C_slice_5 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 5", joints = ["J_slice_5"] }
+C_slice_6 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 6", joints = ["J_slice_6"] }
+C_slice_7 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 7", joints = ["J_slice_7"] }
+C_slice_8 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 8", joints = ["J_slice_8"] }
+C_slice_9 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 9", joints = ["J_slice_9"] }
+C_slice_10 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 10", joints = ["J_slice_10"] }
+C_slice_11 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 11", joints = ["J_slice_11"] }
+C_slice_12 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 12", joints = ["J_slice_12"] }
+C_slice_13 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 13", joints = ["J_slice_13"] }
+C_slice_14 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 14", joints = ["J_slice_14"] }
+C_slice_15 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 15", joints = ["J_slice_15"] }
+C_slice_16 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 16", joints = ["J_slice_16"] }
+C_slice_17 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 17", joints = ["J_slice_17"] }
+C_slice_18 = { parent = "C_contents", group = "tank", label = "Water in the tank, slice 18", joints = ["J_slice_18"] }
+C_level_arrow = { parent = "C_contents", group = "tank", label = "Arrow that shows the level", pos = ["0", "0", "-shell.inside / 2"], joints = ["J_level"] }
+C_pipe_water = { parent = "C_contents", group = "line", label = "Water in the line", joints = ["J_pipe_water"] }
+C_beads = { parent = "C_contents", group = "line", label = "Beads that run with the flow", pos = ["0", "0", "-line.below"], joints = ["J_beads"] }
+C_loop_water = { parent = "C_contents", group = "line", label = "Water of the reactor", pos = ["0", "0", "-line.below"] }
+
+# ---- connections: z points out
+D_injection = { parent = "C_safety_injection_accumulator", label = "To the reactor, with the water of the loop", pos = ["loop.at", "loop.pipe[2]", "-line.below"], rpy = ["-pi / 2", "0", "0"] }
+D_nitrogen = { parent = "C_safety_injection_accumulator", label = "Nitrogen: end of the line", pos = ["gas_line.nitrogen[0]", "0", "gas_line.nitrogen[2]"], rpy = ["pi", "0", "0"] }
+D_power = { parent = "C_safety_injection_accumulator", label = "Power of the isolation valve's motor", pos = ["block.at", "drive.box[1]", "-line.below + (drive.box[2] + drive.box[3]) / 2"], rpy = ["-pi / 2", "0", "0"] }
+
+# ---- what moves
+# A joint stands in the frame of the whole, and what it turns is drawn about it.
+
+[joints.J_isolation]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "block.stroke"
+neutral = "block.stroke"
+kind = "adjustment"
+evidence = "inferred"
+locked = false
+
+[joints.J_flap]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["check.at[0] + check.pin[0]", "0", "-line.below + check.pin[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "check.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = false
+
+[joints.J_loop_flap]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["check.at[1] + check.pin[0]", "0", "-line.below + check.pin[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "check.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+
+[joints.J_level]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "water.level + 0.01"
+neutral = "water.level"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+[joints.J_slice_1]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["0", "pi"], ["0.01", "0"]] }
+
+[joints.J_slice_2]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["1.49 * water.level / water.slices", "pi"], ["1.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_3]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["2.49 * water.level / water.slices", "pi"], ["2.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_4]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["3.49 * water.level / water.slices", "pi"], ["3.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_5]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["4.49 * water.level / water.slices", "pi"], ["4.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_6]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["5.49 * water.level / water.slices", "pi"], ["5.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_7]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["6.49 * water.level / water.slices", "pi"], ["6.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_8]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["7.49 * water.level / water.slices", "pi"], ["7.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_9]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["8.49 * water.level / water.slices", "pi"], ["8.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_10]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["9.49 * water.level / water.slices", "pi"], ["9.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_11]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["10.49 * water.level / water.slices", "pi"], ["10.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_12]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["11.49 * water.level / water.slices", "pi"], ["11.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_13]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["12.49 * water.level / water.slices", "pi"], ["12.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_14]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["13.49 * water.level / water.slices", "pi"], ["13.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_15]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["14.49 * water.level / water.slices", "pi"], ["14.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_16]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["15.49 * water.level / water.slices", "pi"], ["15.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_17]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["16.49 * water.level / water.slices", "pi"], ["16.51 * water.level / water.slices", "0"]] }
+
+[joints.J_slice_18]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["17.49 * water.level / water.slices", "pi"], ["17.51 * water.level / water.slices", "0"]] }
+
+[joints.J_pipe_water]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "0", "-line.below"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+follows = { joint = "J_level", points = [["0", "pi"], ["0.01", "0"]] }
+
+[joints.J_beads]
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "beads.at[1]"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = true
+
+[motion]
+J_isolation = ["C_isolation_wedge"]
+J_flap = ["C_check_disc"]
+J_loop_flap = ["C_loop_check_disc"]
+J_level = ["C_level_arrow"]
+J_slice_1 = ["C_slice_1"]
+J_slice_2 = ["C_slice_2"]
+J_slice_3 = ["C_slice_3"]
+J_slice_4 = ["C_slice_4"]
+J_slice_5 = ["C_slice_5"]
+J_slice_6 = ["C_slice_6"]
+J_slice_7 = ["C_slice_7"]
+J_slice_8 = ["C_slice_8"]
+J_slice_9 = ["C_slice_9"]
+J_slice_10 = ["C_slice_10"]
+J_slice_11 = ["C_slice_11"]
+J_slice_12 = ["C_slice_12"]
+J_slice_13 = ["C_slice_13"]
+J_slice_14 = ["C_slice_14"]
+J_slice_15 = ["C_slice_15"]
+J_slice_16 = ["C_slice_16"]
+J_slice_17 = ["C_slice_17"]
+J_slice_18 = ["C_slice_18"]
+J_pipe_water = ["C_pipe_water"]
+J_beads = ["C_beads"]
+
+# ---- the order in which the first check valve is opened (params/line.toml, at the end). The isolation valve stays whole: how such a one comes apart is shown at the
+# motor-operated gate valve of this library.
+[ways]
+C_check_studs = { moves = "ways.check_studs", with = "C_check_cover" }
+C_check_cover = { moves = "ways.check_cover" }
+C_check_disc = { moves = "ways.check_disc" }
+C_check_gasket = { moves = "ways.check_gasket" }
+
+# ---- what people reach for, standing on the floor before the line
+[work.cover_nuts]
+node = "C_check_studs"
+label = "Nuts of the cover"
+things = "nuts"
+points = [["check.at[0] + check.body[4] + check.studs[1] / 2 * cos(-5 * pi / 12)", "check.studs[1] / 2 * sin(-5 * pi / 12)", "-line.below + check.flange[2] + check.gasket[2] + line.gap + check.flange[3] + check.studs[3] * 1.25"], ["check.at[0] + check.body[4] + check.studs[1] / 2 * cos(-11 * pi / 12)", "check.studs[1] / 2 * sin(-11 * pi / 12)", "-line.below + check.flange[2] + check.gasket[2] + line.gap + check.flange[3] + check.studs[3] * 1.25"], ["check.at[0] + check.body[4] + check.studs[1] / 2 * cos(-pi / 12)", "check.studs[1] / 2 * sin(-pi / 12)", "-line.below + check.flange[2] + check.gasket[2] + line.gap + check.flange[3] + check.studs[3] * 1.25"]]
+stand = ["check.at[0] + check.body[4]", "-check.flange[0] / 2 - 0.35", "-ground.below"]
+on = "floor"

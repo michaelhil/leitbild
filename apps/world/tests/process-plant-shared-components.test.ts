@@ -31,8 +31,10 @@ describe('a Plant component described by a shared one', () => {
     const library = read([COMMON]), wrong: string[] = []
     for (const { component, plant, values } of referenceSharedComponents) for (const { fact, plant: shown, key, times = 1, less = 0, why } of values) {
       const at = `${component} ${fact}`, own = resolve(library, component, fact)
+      // the parts that state it: a component may be two of the plant's parts, a vessel and its core, and each states its own numbers
       const inForce = parts.filter(({ id }) => plant.some(pattern => statedIdMatches(pattern, id)))
-        .map(({ id, kind }) => valuesAt(compiled, { owner: 'component', id, key })[0]?.value ?? kindDefaultsOf(kind).get(key)?.value)
+        .map(({ id, kind }) => valuesAt(compiled, { owner: 'component', id, key })[0]?.value ?? kindDefaultsOf(kind).get(key)?.value).filter(value => value !== undefined)
+      if (inForce.length === 0 && parts.some(({ id }) => plant.some(pattern => statedIdMatches(pattern, id)))) wrong.push(`${at}: the plant states no ${key}`)
       for (const value of inForce) if (typeof value !== 'number' || Math.abs((value * times - less) / shown - 1) > 0.005) wrong.push(`${at}: the page says ${shown}, the plant ${typeof value === 'number' ? value * times - less : `states no ${key}`}`)
       if (own.status !== 'value' || typeof own.value !== 'number') wrong.push(`${at}: the component states no such number`)
       else if ((Math.abs(own.value / shown - 1) > 0.03) !== (why !== undefined)) wrong.push(`${at}: ${own.value} here and ${shown} in the plant, and ${why === undefined ? 'nothing says why' : 'a reason why they differ'}`)

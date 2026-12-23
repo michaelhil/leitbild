@@ -1,0 +1,27 @@
+# The water as it is drawn. Heights count from the top of the heated length of the fuel.
+
+[water]
+low = { value = 3.658, unit = "m", fact = "heated-length", range = 0.01, class = "document", tier = "critical", evidence = "[1] The level is followed down to the lower end of the heated length." }
+full = { value = 3.6, unit = "m", fact = "full-height", range = 0.15, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: just below the plate under the head." }
+pieces = { value = [3, 2], unit = "count", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: pieces that move, below and above the next height. The spec has as many joints." }
+middle = { value = 0.25, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up to here the water beside the fuel is as wide as the room there; above it the plate on the fuel is lifted past." }
+bowl = { value = [-4.43, -4.812, -5.775, 0.012], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the water in the round bottom: its upper end in the gap, its upper end under the thick plate, the height at which its two halves meet, and its distance from the steel." }
+gap = { value = [1.945, 2.11], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from where to where the water in the gap is drawn." }
+slices = { value = [2.1, 14, 1.2, 1.4], unit = "deg", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut the water in the gap begins, and on the outlet side above the middle height, where a sleeve is in the way; width of a piece; step from one to the next." }
+sheet = { value = [1.874, 0.003, 0.005], unit = "m", range = 0.002, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: outer radius of the water on the barrel's inner wall, thickness of a piece, and step from one to the next." }
+above = { value = 0.17, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from where on it is drawn there: above the wall round the fuel." }
+ends = { value = 2, unit = "deg", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut it ends." }
+top = { value = [1.834, 1.844, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner and outer radius of the ring that shows the surface inside the barrel, and its thickness. The plate on the fuel, whose corners reach 1.831 m, is lifted past it." }
+top_arc = { value = [21, 177.5], unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from where to where the surface is drawn in the gap." }
+beside = { value = [1.65, 1.838, 1.872], unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: water between the wall round the fuel and the barrel: from where to where, and in the middle the place above the fuel from which on nothing is lifted past." }
+layers = { value = [0.012, 0.003, 0.0045], unit = "m", range = 0.001, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut the first piece of it stands, thickness of a piece, and step from one to the next." }
+under = { value = [0.074, 0.003, -4.345, -3.836], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far behind the cut the water below the fuel stands, its thickness, and its two ends between the two plates." }
+skim = { value = 0.004, unit = "m", range = 0.002, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pieces that move are drawn this much lower, so that the highest does not touch the flange of the barrel." }
+
+[beads]
+apart = { value = 0.8, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from one bead to the next. They run this far and start again; the run states the same." }
+radius = { value = 33, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+sides = { value = 8, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: points round a bead.", fine = true }
+count = { value = [8, 9], unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beads on the way down and on the way up." }
+down = { value = [-2.06, 0.04, -3.7], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lowest bead in the gap on the inlet side." }
+up = { value = [0.645, 0.037, -5.0], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lowest bead at the open place, whose middle gives the first number." }

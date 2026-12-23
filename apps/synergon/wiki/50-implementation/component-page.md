@@ -134,6 +134,8 @@ step, and with `leaves` where the work is meant to leave one (a valve it opens);
 
 In the picture of a step, what came off before is not seen, nor what rides on it, unless the step moves or shows something in it or on it
 (a screen cleaned on a cover that was lifted off): then that stands where it was put, and the camera goes there.
+What the model draws and is not there during the work, such as the water of a vessel that is drained, the job names in `without`: no step draws it,
+and the check refuses a step that works on it.
 Where a part moves, the camera takes in where it was and where it is put, and no more. A step that leaves an opening covered ends with a
 look at the cover from above; as long as a cover lies, the later steps are seen from above too.
 
@@ -253,6 +255,11 @@ turns: [{ by: "speed", parts: ["motor-shaft"] }],      // a reading in rpm
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
 - A limit in **`marks`** is passed upwards, as a hottest temperature is. `low: true` makes it one that is passed downwards: a lowest voltage, level
   or pressure. Of several the last passed is the gravest.
+- **`warmth`** draws water, or anything else, as warm as a reading says, on one scale from blue to red that stands beside the picture:
+  `{ what: "Water", unit: "K", from: 293, to: 618, of: [{ by: "surge", parts: ["shell:water-low"] }] }`. Give each layer that has a temperature of
+  its own a part, or a material, of its own. A cut face takes the colour too.
+- **Flow** needs nothing of its own: a row of small beads or arrows on one joint that slides by the distance between two of them, and an `unseen`
+  reading that starts again at each full step. The faster the flow, the faster it runs; the joint is locked, so that nobody is offered it by hand.
 - **`unseen: true`** is for a reading that only moves its joint and has no curve: a worm that turns with the nut, a lever that springs back. Such a
   reading may start again at each full turn, so that it never leaves what its joint can do.
 - What moves is left whole when the model is cut open, as a drawing leaves a shaft, unless it lies wholly in the half the cut takes away

@@ -1,0 +1,79 @@
+# The vessel and what carries it. "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in
+# order. Heights are above the lower end of the straight part, radii and widths from the axis. [1] to [8] are the sources of the shared component.
+
+[fits]
+edge = { value = 6, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edge on machined parts." }
+gap = { value = 1, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts that fit closely." }
+sunk = { value = 8, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a welded-on neck or sleeve is drawn into the wall it stands on." }
+
+[floor]
+below = { value = 4.7, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: floor of the room below, low enough for a heater to come out downwards in one piece." }
+
+[shell]
+inside = { value = 2.134, unit = "m", fact = "inside-diameter", range = 0.01, class = "document", tier = "critical", evidence = "[1] 84 inches." }
+straight = { value = 12.83, unit = "m", fact = "cylinder-length", range = 0.15, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component from the stated room and width." }
+wall = { value = 102, unit = "mm", fact = "wall-thickness", range = 6, class = "assumed", basis = "convention", tier = "critical", evidence = "Computed by the shared component from two published widths." }
+heads = { value = 70, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a ball needs about half the wall of a barrel at the same pressure; a little more is drawn." }
+skirt_land = { value = 0.25, unit = "m", range = 0.08, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the thick wall reaches down past the straight part, where the skirt is welded on." }
+upper_land = { value = 0.04, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it reaches up past the straight part." }
+middles = { value = [0.3, 0.2], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance from the axis at which the smooth middle of the lower and of the upper head ends." }
+
+[surge]
+bore = { value = 284, unit = "mm", fact = "surge-bore", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Stated by the shared component, as in the plant simulation." }
+pipe = { value = 356, unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] A 14 inch pipe: its outside." }
+nozzle = { value = [0.215, -1.4, -1.46, -1.5], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the neck; heights at which its taper begins and ends, and of its weld." }
+mouth = { value = 45, unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding where the nozzle opens into the vessel." }
+
+[sleeves]
+rings = { value = [18, 26, 34], unit = "count", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 78 heaters [1] on three rings, each about 0.16 m from its neighbour." }
+radii = { value = [0.48, 0.66, 0.84], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radii of the three rings, between the surge nozzle and the skirt." }
+land = { value = 0.08, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of the strip of the head that is drawn round each ring." }
+out = { value = 35, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outside of a sleeve." }
+bore = { value = 26, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: bore of a sleeve that takes a rod of 22 mm." }
+low = { value = -1.4, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end of the sleeves, all at one height." }
+
+[top]
+ring = { value = [0.3, 0.93], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner and outer edge of the strip of the upper head that has the openings." }
+pitch = { value = 0.62, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance of the openings from the axis." }
+end = { value = 14.0, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height at which the necks of relief and safety nozzles end." }
+neck = { value = [115, 65, 84], unit = "mm", range = 12, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outer radius, bore and outer radius at the weld of the spray, relief and safety nozzles, for pipes of 6 inches." }
+spray_end = { value = 14.2, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "The stated height of 16.1 m less the foot of the skirt at -1.9 m." }
+weld = { value = 25, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: weld round the foot of a neck; the taper at its upper end is twice as long." }
+
+[manway]
+bore = { value = 410, unit = "mm", fact = "manway-bore", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "Stated by the shared component as an own choice." }
+flange = { value = [0.37, 14.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the flange and height of its face; level, so that the cover lifts straight up." }
+gasket = { value = [0.235, 0.008, 0.022], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: middle radius of the gasket, as the pull of the studs was reckoned with; how high the face stands proud there, and half the width of that ring." }
+cover = { value = 0.13, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness of the cover; 175 mm on a vessel half as large again [2]." }
+studs = { value = 16, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Stated by the shared component as an own choice." }
+stud = { value = [0.31, 0.021, 0.085, 0.02], unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of their circle, radius of a stud, how deep it stands in the flange, and how far it stands out of its nut." }
+nut = { value = [65, 45], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and height of a nut for such a stud." }
+eye = { value = [0.05, 0.016, 0.14], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two lifting eyes of the cover: radius, thickness of the bar, distance from the middle." }
+
+[skirt]
+heights = { value = [-1.9, 0.05, 1.7, 1.78], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of its foot; above the foot, the top of the foot ring, the underside of the top ring, and its upper end on the vessel." }
+shell = { value = [1.212, 1.186], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outer and inner radius, a wall of 26 mm." }
+foot = { value = [1.42, 1.12], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer and inner radius of the foot ring." }
+top = { value = [1.226, 1.171], unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outer and inner radius of the top ring, which lies against the vessel." }
+openings = { value = [0.5, 0.45, 1.1], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of the openings, to the nearest facet of the shell, and height of their lower and upper edge above the foot." }
+openings_count = { value = 4, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: enough to look in from every side." }
+rim = { value = [30, 24, 14], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the frame round an opening, and how far it stands out and in." }
+anchors = { value = 24, unit = "count", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: bolts that hold it down." }
+anchor = { value = [1.33, 0.024, 0.06, 0.04], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of their circle, radius of a hole, width and height of a nut." }
+
+[ring]
+size = { value = [5.2, 0.5, 1.1], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side of the square piece of floor, its thickness, and the radius of the hole under the vessel." }
+pillar = { value = [0.5, 2.2], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side of a pillar, and how far its middle stands from the axis each way." }
+edge = { value = 25, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of the concrete." }
+
+[insulation]
+radii = { value = [1.18, 1.265], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: boxes of 85 mm, a finger's breadth off the vessel." }
+angles = { value = [183, 267], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the quarter of the vessel that is drawn with its insulation; the cut takes it away." }
+tiers = { value = 6, unit = "count", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: boxes one above the other, as many as the shared component counts." }
+heights = { value = [0.02, 12.78], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the skirt to the upper head." }
+joint = { value = 12, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gap between two boxes." }
+latch = { value = [0.05, 0.16, 0.018], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height and thickness of the latches that hold a box to the next." }
+
+[ways]
+manway_studs = { value = [[0, 0, 450]], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: up, out of the flange and the cover." }
+manway_cover = { value = [[0, 0, 700], [-1100, 0, 0]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: up from its flange, then away from the opening." }
