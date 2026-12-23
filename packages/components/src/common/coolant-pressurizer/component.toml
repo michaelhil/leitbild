@@ -1,0 +1,334 @@
+# The pressurizer of a four-loop PWR, with its relief path and safety valves. Fictional: no real vessel has all these values. For understanding
+# and planning, not for carrying out work. It plays the part "pressurizer" of the plant simulation (src/common/pwr-full-unit); where the plant
+# states a number that published plants have too, this states the same. (The id "pressurizer" is taken by the plant's own type.)
+label = "Pressurizer"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Holds the pressure of the reactor's water. It is the one place in the loops where water boils: heaters make steam and the pressure rises, a spray of cooler water makes steam into water again and it falls. A plant like this has one.", label = "What it does" }
+level-warning = { value = "The level shows how much water stands in this vessel, and nothing sure about the water in the reactor. When steam escapes from the top, water is pushed up into the vessel from below: the level can rise while the reactor loses its water. So it was in the accident of 1979, where a relief valve stayed open for over two hours and the crew, seeing a full vessel, cut back the water that was cooling the reactor [6].", label = "What its level does not say", class = "document", evidence = "[6]" }
+# how big it is
+volume = { value = "51 m3", range = 0.5, label = "Room inside", class = "document", evidence = "[1] 1,800 cubic feet; the plant simulation's pressurizer has the same." }
+inside-diameter = { value = "2.134 m", range = 0.01, label = "Width inside", class = "document", evidence = "[1] 84 inches." }
+height = { value = "16.1 m", range = 0.3, label = "Height, from the foot of its skirt to the top nozzle", class = "document", evidence = "[3] 52 feet 9 inches overall, for a vessel of this volume." }
+cylinder-length = { value = "12.83 m", range = 0.15, label = "Length of the straight part, inside", class = "computed", evidence = "What the room inside leaves between two half balls of the stated width." }
+wall-thickness = { value = "102 mm", unit = "mm", range = 6, label = "Wall of the straight part", class = "computed", evidence = "Half the difference of two published widths, 92 inches outside [3] and 84 inside [1]." }
+mass = { value = "88.7 t", range = 5, unit = "t", label = "Mass, empty, with heaters, without valves and pipes", class = "document", evidence = "[3] 195,500 pounds. The parts listed here add up to about that." }
+# the rated point
+operating-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure in service, absolute", class = "document", evidence = "[3] 2,250 psi, absolute; the plant simulation holds the same." }
+operating-temperature = { value = "618 K", range = 1, label = "Temperature of water and steam in service", class = "computed", evidence = "345 °C: water boils there at 15.5 MPa. The water in the loops is some 20 to 55 K cooler and does not boil." }
+design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", range = 0.1, label = "Design pressure, gauge", class = "document", evidence = "[1] 2,485 psi, gauge." }
+design-temperature = { value = "633 K", range = 2, label = "Design temperature", class = "document", evidence = "[1] 680 °F, 360 °C." }
+test-pressure = { value = "21.4 MPa(g)", unit = "MPa(g)", range = 0.1, label = "Pressure of its first water test, gauge", class = "document", evidence = "[1] 3,107 psi, gauge: 1.25 times the design pressure." }
+heat-loss = { value = "150 kW", unit = "kW", allowed = [80, 215], label = "Heat it loses to the room", evidence = "One plant measured 183 kW where its papers had said 83, and another reckons with 213 at most; seen in search extracts only. Some heaters stay on all the time to make up for it. The plant simulation loses none." }
+# the level, as the plant's control room reads it
+level = { value = "55 %", unit = "%", allowed = [25, 60], label = "Level at full power", class = "decided", evidence = "As the plant simulation's pressurizer, which counts the share of the room inside; published: 60 % of the room is water at full power [1]." }
+level-zero-power = { value = "25 %", unit = "%", range = 1, label = "Level with the reactor shut down and hot", class = "document", evidence = "[1] The set point then; the plant simulation has the same. In between it rises with the temperature of the loops, whose water takes more room as it warms." }
+level-heaters-off = { value = "17 %", unit = "%", range = 1, label = "Level at which the heaters are cut off", class = "decided", evidence = "As the plant simulation's pressurizer. The tops of the heaters drawn here lie at 14 %: a heater that is on and dry soon burns out." }
+level-height = { value = "7.13 m", range = 0.1, label = "Height of the water at full power, above the lower end of the straight part", class = "computed", evidence = "55 % of the room inside. Read as a share of the straight part it is 56 %, so the two ways of counting differ little here." }
+# heaters
+heater-count = { value = "78 count", label = "Heaters", class = "document", evidence = "[1] 18 for fine control and 60 in reserve; [3] states 78 too." }
+heater-power = { value = "23 kW", unit = "kW", allowed = [22, 24], label = "Power of one heater", class = "computed", evidence = "1,794 kW over 78 [1]; 24 kW at another plant [2]." }
+heaters-proportional = { value = "0.4 MW", range = 0.02, label = "Heaters for fine control, together", class = "decided", evidence = "As the plant simulation's pressurizer; published 414 kW, 18 heaters [1]." }
+heaters-backup = { value = "1.4 MW", range = 0.02, label = "Backup heaters, together", class = "decided", evidence = "As the plant simulation's pressurizer; published 1,380 kW, 60 heaters [1]." }
+heater-voltage = { value = "400 V", allowed = [400, 480], label = "Voltage of the heaters", class = "document", evidence = "[2] For a 50 Hz plant." }
+heater-rod-diameter = { value = "22 mm", unit = "mm", range = 1, label = "Heater rod, thickness", class = "document", evidence = "[2]" }
+heater-heated-length = { value = "1.1 m", range = 0.1, label = "Part of the rod that heats", class = "document", evidence = "[5] For a rod that reaches 2.15 m into the vessel." }
+heat-up-rate = { value = "30 dK", allowed = [28, 56], label = "Rise of its temperature in an hour with all heaters on", class = "document", evidence = "[1] About 55 °F in an hour." }
+# spray
+spray-flow = { value = "39 kg/s", range = 3, label = "Spray, both valves open", class = "document", evidence = "[1] 840 gallons a minute, at the temperature of the cold leg; [3] states 900. The plant simulation can ask for 120, which is more than we found for any plant." }
+spray-bypass = { value = "0.09 kg/s", allowed = [0.05, 0.2], label = "Spray that always runs", class = "document", evidence = "[1] One gallon a minute past each of the two valves. It keeps the pipe and the nozzle warm." }
+# relief and safety
+relief-opens = { value = "16.2 MPa", range = 0.1, label = "Relief valve opens, absolute", class = "decided", evidence = "As the plant simulation's relief path. The usual figure of published plants, 2,335 psi gauge, is the same; we did not find it in a document we could read." }
+relief-closes = { value = "15.85 MPa", range = 0.1, label = "Relief valve closes again, absolute", class = "decided", evidence = "As the plant simulation's relief path." }
+relief-flow = { value = "26.5 kg/s", range = 0.5, label = "Steam through one open relief valve", class = "document", evidence = "[1] 210,000 pounds an hour. Published plants have two such valves; the plant simulation has one path, and one is drawn here." }
+block-valve-time = { value = "10 s", allowed = [8, 25], label = "Time the block valve takes to shut", class = "decided", evidence = "As the plant simulation's block valve." }
+safety-opens = { value = "17.24 MPa", range = 0.17, label = "Safety valves open, absolute", class = "document", evidence = "[1] 2,485 psi, gauge; the plant simulation has the same." }
+safety-flow = { value = "158.8 kg/s", range = 1, label = "Steam through the three safety valves together", class = "document", evidence = "[1] 420,000 pounds an hour each; the plant simulation has the same." }
+safety-accumulation = { value = "3 %", unit = "%", label = "Rise above the opening pressure until they are fully open", class = "document", evidence = "[1]" }
+safety-blowdown = { value = "5 %", unit = "%", label = "Fall below the opening pressure until they are shut", class = "document", evidence = "[1]" }
+# what keeps the pressure, as the plant's control room has it
+heaters-on-below = { value = "15.35 MPa", label = "All heaters come on below, absolute", class = "decided", evidence = "As the plant simulation's pressure control." }
+spray-on-above = { value = "15.65 MPa", label = "Spray starts above, absolute", class = "decided", evidence = "As the plant simulation's pressure control." }
+low-pressure-stop = { value = "13.8 MPa", label = "The reactor is shut down below, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+high-pressure-stop = { value = "16.55 MPa", label = "The reactor is shut down above, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+injection-starts = { value = "12.7 MPa", label = "Emergency injection starts below, absolute", class = "decided", evidence = "As the plant simulation's protection." }
+# openings
+surge-bore = { value = "284 mm", unit = "mm", range = 5, label = "Opening of the surge nozzle at the bottom", class = "decided", evidence = "As the plant simulation's surge line: a 14 inch pipe with a wall of 1.4 inches. The training manual [1] calls the 14 inches the inside; 325 mm on a vessel half as large again [2]." }
+manway-bore = { value = "410 mm", unit = "mm", allowed = [400, 540], label = "Opening of the manway", evidence = "Own choice for a head of this size; 533 mm on a vessel half as large again [2]." }
+manway-stud-tension = { value = "250 kN", unit = "kN", allowed = [200, 320], label = "Pull each stud of the manway is stretched to", class = "computed", evidence = "The design pressure on a gasket 0.47 m wide presses the cover up with 2.97 MN, 186 kN on each of 16 studs; a third more, so that the gasket stays pressed." }
+heater-clearance = { value = "2.9 m", range = 0.1, label = "Free height a heater needs below the vessel", class = "computed", evidence = "Its own length, as drawn, and a hand's breadth: it comes out downwards in one piece." }
+# lists the work is held to
+before-running = { value = ["Every new weld tested and accepted", "Surge nozzle open again", "Manway closed, its studs stretched to the right pull", "Vessel tight under test pressure", "Tools and parts counted, none missing", "Water above the heaters"], label = "Before it runs again, in this order" }
+over-before-running = { value = ["Vessel drained and dry", "Heater breakers locked off"], label = "Must be over before it runs again, in this order" }
+sources = { value = [
+  "[1] Training manual of the US regulator, section 3.2, tables 3.2-2 to 3.2-5, https://www.nrc.gov/docs/ML1122/ML11223A213.pdf, read",
+  "[2] Safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download, read",
+  "[3] Description of a four-loop PWR, 1984, table 3.5-1, https://www.slideshare.net/slideshow/the-westinghouse-pressurized-water-reactor-nuclear-power-plant/44795720, read",
+  "[4] Slides of an operator on replacing pressurizer heaters, 2021, https://sfrp.asso.fr/wp-content/uploads/2021/11/J-ACHARD.pdf, read",
+  "[5] Patent on a pressurizer heater rod, https://patents.google.com/patent/US9730277B2/en, read",
+  "[6] Account of the accident of 1979, https://world-nuclear.org/information-library/safety-and-security/safety-of-plants/three-mile-island-accident, read",
+  "[7] Patent on repairing a heater of a pressurizer, https://patents.google.com/patent/US4255840A/en, read",
+  "[8] Thesis on pressurizer tests and computer codes, 2006, https://sarjaweb.vtt.fi/pdf/tiedotteet/2006/T2339.pdf, read",
+], label = "Sources" }
+# asked for, and not public
+relief-tailpipe-usual = { unit = "K", label = "Usual temperature of the pipe behind a tight relief valve" }
+heater-dry-time = { unit = "s", label = "How long a dry heater lasts" }
+surge-line-cycles = { unit = "count", label = "How often the surge line may be shocked by cold water" }
+
+[ports.surge]
+kind = "hydraulicThermal"
+dir = "in"
+[ports.spray]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "spray-flow" }
+[ports.discharge]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "relief-flow" }
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+
+[types.vessel]
+is = "machine-part"
+label = "Vessel"
+[types.vessel.properties]
+function = { value = "Holds the pressure. A straight barrel between two half balls. The short sleeves under the bottom, one for each heater, are welded into it; the small nozzles on its side are for the level and the temperature." }
+material = "Manganese-molybdenum steel, clad with stainless steel inside"
+mass = { value = "83000 kg", range = 5000, class = "computed", evidence = "From the stated width, length and walls, with its nozzles." }
+removable = false
+
+[types.skirt]
+is = "machine-part"
+label = "Support skirt"
+[types.skirt.properties]
+function = { value = "Carries the vessel on a ring bolted to the building. Holes in it let air past the hot bottom and the plugs of the heaters." }
+material = "Steel"
+mass = { value = "3300 kg", range = 700, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.surge-screen]
+is = "machine-part"
+label = "Surge nozzle sleeve and screen"
+[types.surge-screen.properties]
+function = { value = "The sleeve keeps sudden cold or hot water off the nozzle. The screen above it spreads the water that comes in, so that it does not shoot up through the steam, and keeps loose things out of the loop." }
+material = "Stainless steel"
+mass = { value = "70 kg", range = 30, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.support-plates]
+is = "machine-part"
+label = "Heater support plates"
+[types.support-plates.properties]
+function = { value = "Hold the long heater rods apart, so that the water rushing in and out does not shake them. The open middle lets the water pass." }
+material = "Stainless steel"
+count = { value = "2 count", evidence = "[1] Two plates in its figure 3.2-7." }
+mass = { value = "300 kg", range = 100, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.heaters]
+is = "machine-part"
+label = "Heaters"
+[types.heaters.properties]
+function = { value = "Boil the water. Each is a rod with a coil in it, welded into its sleeve and plugged in below. 18 are turned up and down for fine control; 60 are only on or off. Drawn without what is inside them, and without their cables." }
+material = "Stainless steel, magnesium oxide, a heating coil"
+count = { value = "77 count", evidence = "All but the one that is drawn to come out." }
+mass = { value = "10 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "7000 kg/m3", range = 700, evidence = "Steel round pressed oxide." }
+removable = false
+
+[types.heater]
+is = "machine-part"
+label = "One heater"
+[types.heater.properties]
+function = { value = "One of the 78, drawn so that it comes out. It leaves downwards, once its weld is cut." }
+material = "Stainless steel, magnesium oxide, a heating coil"
+mass = { value = "9 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "7000 kg/m3", range = 700, evidence = "Steel round pressed oxide." }
+removable = true
+off-first = ["heater-plug"]
+holds-pressure = true
+leaves-open = true
+before-lifting = { value = ["Heater breakers locked off", "Vessel drained and dry", "Surge nozzle plugged", "The right heater marked, found by measuring"] }
+before-refitting = { value = ["Sleeve clean, measured and without a crack", "New heater tested on the bench"] }
+
+[types.heater-plug]
+is = "machine-part"
+label = "Its plug"
+[types.heater-plug.properties]
+function = { value = "Brings the current. It has to stand the heat under the vessel." }
+material = "Steel, ceramic, copper"
+mass = { value = "1 kg", range = 0.5 }
+density = { value = "5000 kg/m3", range = 1500, evidence = "Steel and copper round ceramic." }
+removable = true
+before-lifting = { value = ["Heater breakers locked off"] }
+
+[types.manway-cover]
+is = "machine-part"
+label = "Manway cover"
+[types.manway-cover.properties]
+function = { value = "Closes the one opening through which a person gets in. Its gasket is new each time." }
+material = "Steel, with a stainless face"
+mass = { value = "440 kg", range = 100, class = "computed", evidence = "From the sizes drawn; 175 mm thick on a vessel half as large again [2]." }
+removable = true
+off-first = ["manway-studs"]
+holds-pressure = true
+leaves-open = true
+before-lifting = { value = ["Heater breakers locked off", "No pressure in the vessel, proved at an open vent"] }
+before-refitting = { value = ["Surge nozzle open again", "Nothing left inside, and nobody"] }
+
+[types.manway-studs]
+is = "machine-part"
+label = "Manway studs"
+[types.manway-studs.properties]
+function = { value = "Press the cover on its gasket. They are stretched, not only turned tight." }
+material = "Alloy steel"
+count = { value = "16 count", evidence = "Our choice for this model." }
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "From the sizes drawn, with its nut." }
+removable = true
+
+[types.spray-head]
+is = "machine-part"
+label = "Spray head"
+[types.spray-head.properties]
+function = { value = "Breaks the water into drops that fall through the steam. Each drop warms up to the boiling point on the way, and the steam it takes the heat from turns to water. A sleeve keeps the cool water off the hot nozzle." }
+material = "Stainless steel"
+mass = { value = "30 kg", range = 12, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+
+[types.spray-line]
+is = "machine-part"
+label = "Spray line"
+[types.spray-line.properties]
+function = { value = "Brings water from the cold side of two loops; the pressure of the coolant pumps drives it, so without them there is no such spray. Its dip before the nozzle stays full of water and keeps the steam out. The two spray valves stand further back and are not drawn." }
+material = "Stainless steel"
+removable = false
+
+[types.surge-line]
+is = "machine-part"
+label = "Surge line"
+[types.surge-line.properties]
+function = { value = "Joins the vessel to the hot side of one loop. Water goes in when the loops warm up and swell, and out when they cool. Only its first metres are drawn." }
+material = "Stainless steel"
+removable = false
+
+[types.relief-line]
+is = "machine-part"
+label = "Relief line"
+[types.relief-line.properties]
+function = { value = "Leads steam from the top of the vessel to the relief valve." }
+material = "Stainless steel"
+removable = false
+
+[types.block-valve]
+is = "machine-part"
+label = "Block valve"
+[types.block-valve.properties]
+function = { value = "Shuts off the relief valve when that does not close. Driven by a motor. In 1979 it was the valve that ended the leak, once somebody thought of it [6]." }
+material = "Stainless steel"
+mass = { value = "310 kg", range = 100 }
+density = { value = "5500 kg/m3", range = 1500, evidence = "What a valve with its drive weighs over the room it takes; drawn as a closed body." }
+removable = false
+
+[types.relief-valve]
+is = "machine-part"
+label = "Relief valve"
+[types.relief-valve.properties]
+function = { value = "Opens by itself when the pressure is high, before the safety valves have to, and can be opened from the control room. Drawn plainly." }
+material = "Stainless steel"
+mass = { value = "270 kg", range = 100 }
+density = { value = "5500 kg/m3", range = 1500, evidence = "What a valve with its drive weighs over the room it takes; drawn as a closed body." }
+removable = false
+
+[types.safety-valves]
+is = "machine-part"
+label = "Safety valves"
+[types.safety-valves.properties]
+function = { value = "The last guard of the whole reactor system against too much pressure. A spring holds each shut; nobody can hold them shut or block them off. Drawn plainly." }
+material = "Steel"
+count = { value = "3 count", evidence = "[1]" }
+mass = { value = "480 kg", range = 150 }
+density = { value = "5500 kg/m3", range = 1500, evidence = "What such a valve weighs over the room it takes; drawn as a closed body." }
+removable = false
+
+[types.safety-lines]
+is = "machine-part"
+label = "Safety valve lines"
+[types.safety-lines.properties]
+function = { value = "One from the vessel to each safety valve. Each dips below its valve: the water that stays in the dip keeps the steam off the valve's seat." }
+material = "Stainless steel"
+count = { value = "3 count", evidence = "[1]" }
+removable = false
+
+[types.discharge-line]
+is = "machine-part"
+label = "Discharge line"
+[types.discharge-line.properties]
+function = { value = "Takes what the relief and safety valves let out to a tank half full of cold water, which is not drawn. If the pipe behind a shut valve is hot, that valve leaks." }
+material = "Stainless steel"
+removable = false
+
+[types.level-lines]
+is = "machine-part"
+label = "Level measurement"
+[types.level-lines.properties]
+function = { value = "Compares the weight of the water in the vessel with that of a full pipe beside it. One of three or four such pairs is drawn. It measures the height of water in this vessel, nothing else." }
+material = "Stainless steel"
+removable = false
+
+[types.insulation]
+is = "machine-part"
+label = "Insulation"
+[types.insulation.properties]
+function = { value = "Boxes of thin bright sheet round the whole vessel keep its heat in. One quarter of it is drawn, and the rest left off to show the vessel." }
+material = "Stainless steel sheet"
+count = { value = "6 count", evidence = "As drawn here; the real vessel has many more." }
+mass = { value = "60 kg", range = 25, evidence = "Own judgement for a box of 2.2 by 1.9 m." }
+density = { value = "160 kg/m3", range = 60, evidence = "Thin sheets with air between them." }
+removable = true
+
+[types.water]
+is = "machine-part"
+label = "Water"
+[types.water.properties]
+function = { value = "Boiling hot from top to bottom when nothing changes. The blue on the wall and the round surface show how high it stands, at first 55 %; in the run they move with the level. Below 17 % they stop: the heaters are cut off there." }
+removable = false
+
+[types.support-ring]
+is = "machine-part"
+label = "Ring it stands on"
+[types.support-ring.properties]
+function = { value = "Part of the building. Below it is the room from which the heaters are reached; its walls and its floor are not drawn." }
+material = "Concrete"
+density = { value = "2400 kg/m3", range = 100 }
+removable = false
+
+[parts]
+vessel = { is = "./vessel" }
+skirt = { is = "./skirt" }
+surge-screen = { is = "./surge-screen" }
+support-plates = { is = "./support-plates" }
+heaters = { is = "./heaters" }
+heater = { is = "./heater" }
+heater-plug = { is = "./heater-plug" }
+manway-cover = { is = "./manway-cover" }
+manway-studs = { is = "./manway-studs" }
+spray-head = { is = "./spray-head" }
+spray-line = { is = "./spray-line" }
+surge-line = { is = "./surge-line" }
+relief-line = { is = "./relief-line" }
+block-valve = { is = "./block-valve" }
+relief-valve = { is = "./relief-valve" }
+safety-valves = { is = "./safety-valves" }
+safety-lines = { is = "./safety-lines" }
+discharge-line = { is = "./discharge-line" }
+level-lines = { is = "./level-lines" }
+insulation = { is = "./insulation" }
+water = { is = "./water" }
+support-ring = { is = "./support-ring" }
