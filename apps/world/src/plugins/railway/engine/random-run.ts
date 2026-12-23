@@ -8,7 +8,7 @@ import { beginRailway, createRailway, type Railway } from './railway.ts'
  * come from both ends, and drivers who pay no heed to signals. What must never be is looked for here from outside, with
  * nothing taken from the interlocking's own records but what it holds.
  */
-export const regional: TrainKind = { id: 'regional-train', label: 'Regional train', lengthM: 105.5, massKg: 218_000, turning: 1.06, powerW: 4_500_000, pullN: 240_000, topKmh: 200, resistance: [3.5, 0.03, 0.0007], service: 0.7, emergency: 1.1, buildUpS: 2 }
+export const regional: TrainKind = { id: 'regional-train', label: 'Regional train', lengthM: 105.5, massKg: 230_000, turning: 1.05, powerW: 4_500_000, pullN: 240_000, topKmh: 200, resistance: [1.5, 0.013, 0.00039], service: 0.9, emergency: 1.25, buildUpS: 4.8, emergencyBuildUpS: 2.8 }
 export const kinds: ReadonlyMap<string, TrainKind> = new Map([[regional.id, regional]])
 
 const dice = (seed: number): (() => number) => {

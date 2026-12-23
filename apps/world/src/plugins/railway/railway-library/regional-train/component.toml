@@ -6,21 +6,22 @@ roles = ["train"]
 [origin]
 made = "agent"
 class = "assumed"
-evidence = "Chosen so that the train speeds up and stops as passengers know it from modern regional trains; no maker's data sheet was at hand."
+evidence = "The figures of the shared component that shows it (described-by), whose page names the source of each; a test holds the two equal."
 
 [properties]
 length = { value = "105.5 m", label = "Length", class = "document", evidence = "Public descriptions of the five-car regional trains south of Oslo." }
-mass = { value = "218 t", label = "Mass with passengers" }
-turning-parts = { value = 1.06, label = "How much heavier it feels when it speeds up, for its turning parts" }
+mass = { value = "230 t", label = "Mass with passengers", class = "computed", evidence = "The 218 t it weighs empty, and 150 people of 80 kg." }
+turning-parts = { value = 1.05, label = "How much heavier it feels when it speeds up, for its turning parts" }
 power = { value = "4500 kW", label = "Power at the wheels", class = "document", evidence = "Public descriptions of the five-car regional trains south of Oslo." }
 pull = { value = "240 kN", label = "Most it pulls from standing" }
 top-speed = { value = "200 km/h", label = "Top speed", class = "document", evidence = "Public descriptions of the five-car regional trains south of Oslo." }
-standing-drag = { value = "3.5 kN", label = "Resistance at any speed" }
-rolling-drag = { value = "0.03 kN/(km/h)", label = "Resistance that grows with speed" }
-air-drag = { value = "0.0007 kN/(km/h)2", label = "Resistance that grows with the square of speed" }
-service-brake = { value = "0.7 m/s2", label = "Full service brake" }
-emergency-brake = { value = "1.1 m/s2", label = "Emergency brake" }
-brake-build-up = { value = "2 s", label = "Time until the brake holds in full" }
+standing-drag = { value = "1.5 kN", label = "Resistance at any speed" }
+rolling-drag = { value = "0.013 kN/(km/h)", label = "Resistance that grows with speed" }
+air-drag = { value = "0.00039 kN/(km/h)2", label = "Resistance that grows with the square of speed" }
+service-brake = { value = "0.9 m/s2", label = "Full service brake" }
+emergency-brake = { value = "1.25 m/s2", label = "Emergency brake" }
+brake-build-up = { value = "4.8 s", label = "Time until the service brake holds in full" }
+emergency-build-up = { value = "2.8 s", label = "Time until the emergency brake holds in full" }
 described-by = { value = "electric-regional-train", label = "Which shared component shows it", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the train. A link only: no value here is taken from it." }
 
 # A scene may set each of these on a train of its own, in the unit above.
@@ -36,5 +37,6 @@ rolling-drag = { property = "rolling-drag", label = "Resistance that grows with 
 air-drag = { property = "air-drag", label = "Resistance that grows with the square of speed" }
 service-brake = { property = "service-brake", label = "Full service brake" }
 emergency-brake = { property = "emergency-brake", label = "Emergency brake" }
-brake-build-up = { property = "brake-build-up", label = "Time until the brake holds in full" }
+brake-build-up = { property = "brake-build-up", label = "Time until the service brake holds in full" }
+emergency-build-up = { property = "emergency-build-up", label = "Time until the emergency brake holds in full" }
 described-by = { property = "described-by", holds = "component", label = "Which shared component shows it" }

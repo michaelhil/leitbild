@@ -314,7 +314,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     const next = nextSignal(x)
     if (next === undefined || next.signal.id !== w.signal) { delete x.stop.watches; return }
     const v = x.motion.speed, to = Math.max(w.kmh, w.kmh === 0 ? country.trainStop.creepKmh : w.kmh) / 3.6
-    const goal = w.kmh === 0 ? Math.max(0, next.metres) : next.metres + 60, needs = stopsIn(v, country.trainStop.curve, kind(x.id).buildUpS * 2, to)
+    const goal = w.kmh === 0 ? Math.max(0, next.metres) : next.metres + 60, needs = stopsIn(v, country.trainStop.curve, kind(x.id).emergencyBuildUpS * 2, to)
     if (v > to + 0.5 && needs >= goal) {
       x.stop.state = 'brakes'
       incident('train-stop-braked', `The train stop has braked train ${called(x.id)} before ${next.signal.label}`, { train: x.id, place: next.signal.id })

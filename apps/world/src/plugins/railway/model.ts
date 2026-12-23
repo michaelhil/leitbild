@@ -18,7 +18,7 @@ const seconds = z.number().min(0).max(86_400)
 const placeName = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)
 const numbers = {
   length: z.number().positive(), mass: z.number().positive(), 'turning-parts': z.number().min(1).max(1.5), power: z.number().positive(), pull: z.number().positive(), 'top-speed': z.number().positive(),
-  'standing-drag': z.number().min(0), 'rolling-drag': z.number().min(0), 'air-drag': z.number().min(0), 'service-brake': z.number().positive(), 'emergency-brake': z.number().positive(), 'brake-build-up': z.number().positive(),
+  'standing-drag': z.number().min(0), 'rolling-drag': z.number().min(0), 'air-drag': z.number().min(0), 'service-brake': z.number().positive(), 'emergency-brake': z.number().positive(), 'brake-build-up': z.number().positive(), 'emergency-build-up': z.number().positive(),
 }
 export const timetableStopSchema = z.object({ station: placeName, at: seconds.describe('Seconds after the beginning at which it is due there') }).strict()
 export const trainSettingsSchema = z.object({
@@ -36,7 +36,7 @@ export type TrainSettings = z.infer<typeof trainSettingsSchema>
 /** The component's numbers as the engine takes them: metres, kilograms, watts and newtons. */
 export const kindOf = (id: string, label: string, s: TrainSettings): TrainKind => ({
   id, label, ...(s['described-by'] === undefined ? {} : { shows: s['described-by'] }), lengthM: s.length, massKg: s.mass * 1_000, turning: s['turning-parts'], powerW: s.power * 1_000, pullN: s.pull * 1_000, topKmh: s['top-speed'],
-  resistance: [s['standing-drag'], s['rolling-drag'], s['air-drag']], service: s['service-brake'], emergency: s['emergency-brake'], buildUpS: s['brake-build-up'],
+  resistance: [s['standing-drag'], s['rolling-drag'], s['air-drag']], service: s['service-brake'], emergency: s['emergency-brake'], buildUpS: s['brake-build-up'], emergencyBuildUpS: s['emergency-build-up'],
 })
 
 export const lineDataSchema = z.object({ type: z.literal('railway-line'), line: z.enum(LINES), trains: z.number().int(), routes: z.number().int(), incidents: z.number().int() }).strict()

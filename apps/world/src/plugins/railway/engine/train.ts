@@ -42,7 +42,7 @@ export const body = (net: Network, m: Motion, lengthM: number): Stretch[] => {
 
 /** m/s² the train gets, with the brake as it holds now. */
 export const advance = (m: Motion, kind: TrainKind, demand: number, dt: number): void => {
-  const wants = demand < 0 ? (demand <= -2 ? kind.emergency / kind.service : -demand) : 0, most = dt / kind.buildUpS * (demand <= -2 ? kind.emergency / kind.service : 1)
+  const wants = demand < 0 ? (demand <= -2 ? kind.emergency / kind.service : -demand) : 0, most = demand <= -2 ? dt / kind.emergencyBuildUpS * kind.emergency / kind.service : dt / kind.buildUpS
   m.brake += Math.max(-most, Math.min(most, wants - m.brake))
   const kmh = m.speed * 3.6, [a, b, c] = kind.resistance
   const pull = demand > 0 && kmh < kind.topKmh ? demand * Math.min(kind.pullN, kind.powerW / Math.max(m.speed, 0.1)) : 0

@@ -43,7 +43,7 @@ export const norway: Country = {
   awake: { quietS: 60, warnS: 5 },
 }
 
-/** Numbers of a kind of train. The regional train's: see library/regional-train/component.toml. */
+/** Numbers of a kind of train. The regional train's: see railway-library/regional-train/component.toml. */
 export interface TrainKind {
   readonly id: string
   readonly label: string
@@ -61,6 +61,7 @@ export interface TrainKind {
   /** m/s² */
   readonly service: number
   readonly emergency: number
-  /** s until the brake holds in full. */
+  /** s until the service brake holds in full, and the emergency brake. */
   readonly buildUpS: number
+  readonly emergencyBuildUpS: number
 }
