@@ -1,7 +1,7 @@
 // The cars about a vehicle that a page round this one tells of (./framed.ts), about once a second: background traffic that Leitbild moves for all who watch a
 // scene, drawn as copies of the same bodies as this page's own (./traffic.ts). They come from this very map's roads, so each goes where it is told, gently from
 // place to place, and only the height is looked up. One may be ridden along with, from behind: it has no seat to sit in.
-import { national } from "../../packages/ground/frame.ts"; import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { Roads } from "./moving.ts"; import { CONTROLS } from "./ride.ts"; import { Copies, looksOf, type Drawn } from "./traffic.ts"; import { HUB } from "./cars.ts"; import type { Flat } from "./track.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import { national } from "../../packages/ground/frame.ts"; import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { asideOn, Roads, type Seen as Near } from "./moving.ts"; import { CONTROLS } from "./ride.ts"; import { Copies, looksOf, type Drawn } from "./traffic.ts"; import { HUB } from "./cars.ts"; import type { Flat } from "./track.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** Where a car was told to be: metres on the national grid, which way it points (rad, 0 east, to the left) and m/s, at a time by the teller's clock, ms. */
 export interface ToldCar { id: string; at: Flat; yaw: number; ms: number }
@@ -31,7 +31,7 @@ export function between(a: Fix, b: Fix, u: number): { at: Flat; yaw: number; ms:
 
 export class Told {
   /** The one that is ridden along with: always there, and kept where it was when it is no longer told of. */ seat?: string;
-  private readonly all = new Map<string, One>(); private readonly copies = new Copies(); private roads?: Roads; private readonly drawn = new Map<string, Drawn>();
+  private readonly all = new Map<string, One>(); private readonly copies = new Copies(); private roads?: Roads; private readonly drawn = new Map<string, Drawn & Near>();
   /** Where they are now; one that is not named any more goes once its last place is drawn. */
   hear({ when, cars }: { when: number; cars: readonly ToldCar[] }) {
     for (const o of this.all.values()) o.named = false;
@@ -49,14 +49,16 @@ export class Told {
   }
   /** Where it is drawn, for the camera behind it. */
   seen(id: string) { return this.drawn.get(id); }
+  /** All of them as they were last drawn. */
+  get about(): Iterable<Near> { return this.drawn.values(); }
   /** One picture, `dt` s after the last: all of them at `t`, by the teller's clock. */
   step(world: World, dt: number, t: number) {
-    const c = world.country, roads = this.roads ??= new Roads(c.ways), out: (Drawn & { moves: boolean })[] = []; this.drawn.clear();
+    const c = world.country, roads = this.roads ??= new Roads(c.ways), out: (Drawn & Near & { moves: boolean })[] = []; this.drawn.clear();
     for (const [id, o] of this.all) {
       const p = this.at(id, t); if (!p) { if (!o.named && t > (o.fixes.at(-1)?.when ?? 0)) this.all.delete(id); continue; }
       const [e, n] = p.at, cos = Math.cos(p.yaw), sin = Math.sin(p.yaw), q = roads.near(p.at, NEAR, [cos, sin], o.on), feet = (o.feet ?? c.height(...c.into(e, n)) ?? 0) + .5; if (q) o.on = q.way; else delete o.on;
       const low = (ahead: number) => { const at = { e: e + cos * ahead, n: n + sin * ahead }; return (q && c.onRoad(q.way.id, q.way.from, q.along + ahead * q.sense, undefined, at)) ?? c.stand(...c.into(at.e, at.n), feet); }, back = low(-AXLE), front = low(AXLE);
-      o.turned = (o.turned + p.ms * dt / HUB) % TURN; if (back === undefined || front === undefined) continue; const y = o.feet = (back + front) / 2, [x, z] = c.into(e, n), d = { ...looksOf(id), turned: o.turned, brakes: p.brakes, x, y, z, yaw: p.yaw, up: (front - back) / (2 * AXLE), moves: dt > 0 && p.ms > 0 }; this.drawn.set(id, d);
+      o.turned = (o.turned + p.ms * dt / HUB) % TURN; if (back === undefined || front === undefined) continue; const y = o.feet = (back + front) / 2, [x, z] = c.into(e, n), d = { ...looksOf(id), turned: o.turned, brakes: p.brakes, x, y, z, yaw: p.yaw, up: (front - back) / (2 * AXLE), moves: dt > 0 && p.ms > 0, right: q ? q.off - asideOn(q.way) : 0 }; this.drawn.set(id, d);
       // the one that is ridden is drawn first, so that it is there however many there are
       if (id === this.seat) out.unshift(d); else out.push(d);
     }

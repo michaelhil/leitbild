@@ -19,6 +19,18 @@ test("blue lights told of: whoever is ahead of them makes way, and drives on whe
   expect(made).toBeGreaterThan(5); expect(a.x).toBeGreaterThan(100);
 });
 
+test("one that looks at nobody: whoever crosses its way lets it go first, and whoever it would run into pulls over", () => {
+  // from the side road onto the main road, where it would have to wait
+  const T = traffic({ roads: cross(), seed: "t", cars: 0 }), a = unit(T, "a", -140, -2, 0); T.send("a", [140, -2]); let near = Infinity;
+  for (let k = 0; k < 160; k++) { const y = 80 - k, b: Body = { x: 0, y, h: -Math.PI / 2, half: 3, v: 10, road: { way: [[0, 0], [0, -150]] } }; T.others([b]); T.step(); near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y)); }
+  expect(near).toBeGreaterThan(4.5);
+  // behind one that stands in its lane, held up
+  const L = traffic({ roads: line(), seed: "t", cars: 0 }), c = unit(L, "c", -50, -2, 0); L.send("c", [250, -2]); L.others([]); for (let k = 0; k < 40; k++) L.step(); let met = 99;
+  for (let k = 0; k < 400; k++) { const x = -180 + k * 1.4; if (x > 290) break; L.others([{ x, y: 0, h: 0, half: 3, v: 14, road: {} }]); L.step(); if (Math.abs(x - c.x) < 5) met = Math.min(met, c.lat); }
+  // (still at the edge until the whole of it is past)
+  expect(met).toBeGreaterThan(1.2); expect(c.making).toBe(false);
+});
+
 test("one that stands at a call stands at the road's edge, and is driven past", () => {
   const T = traffic({ roads: line(), seed: "t", cars: 0 }), a = unit(T, "a", -200, -2, 0); T.send("a", [250, -2]);
   for (let k = 0; k < 600; k++) { T.others([{ x: 0, y: 0, h: 0, half: 3, v: 0, road: {} }]); T.step(); }

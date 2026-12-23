@@ -48,6 +48,8 @@ const SIGHT = 0.6, LEAVES = 60, STOOD = 90, BIRTHS = 4, STRETCH = 40;
 const ROOM = 6.5;
 /** m: how far a vehicle standing at the road's edge or making way pulls over to the right, and how far one passing it pulls left. */
 const ASIDE = 1.6, PASS = 1;
+/** s: a vehicle that looks at nobody and would drive into the one before it within this finds it pulling over. */
+const RUNS_UP = 4;
 /** The lamps a vehicle lights, one bit each in this order (`Traffic.signals`): a page lights every lamp group whose bit is on, and blinks
  *  "left" and "right" (indicators, 1.5 times a second). */
 export const SIGNALS = ["brake", "reverse", "left", "right", "blue", "head"] as const;
@@ -532,7 +534,9 @@ export function traffic(setup: TrafficSetup): Traffic {
   const before = (b: Car, a: Car) => b.wait > a.wait || (b.wait === a.wait && b.n < a.n);
   /** `a` drives past `b`, which stands at the road's edge (only blue lights past one that stands there for them), pulling left as it passes. */
   /** Blue lights that others make way and give way for: on, not standing longer than BLUE_STANDS, and not within BLUE_CALM of where they stood. */
-  const calling = (c: Car) => c.blue && c.still <= BLUE_STANDS && c.calm <= 0;
+  const calling = (c: Car) => c.blue && c.still <= BLUE_STANDS && c.calm <= 0 || heedless(c);
+  /** One another map moves (`Body.road`): it looks at nobody, so everybody lets it go first while it drives. */
+  const heedless = (c: Car) => c.n < 0 && !c.free && c.v > 1;
   const passes = (a: Car, b: Car) => b.lat > 1.2 && a.lat < 0.6 && !a.making && b.v < 0.5 && (a.blue || !b.making);
   /** Nobody comes the other way (on its left, not pulled over) before `a` is past `b`, `ahead` m ahead, and there is room for it beyond `b`
    *  (nobody slow on its way within its length and 4 m); once it has pulled out it goes on. */
@@ -566,6 +570,8 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const c of cars) { c.making = false; c.side = c.unit && !c.free && !driven(c) && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
     for (const b of all) {
       if (!calling(b) || b.free || b.turning) continue;
+      // one without blue lights only finds those gone from its way that it would soon drive into
+      if (!b.blue) { for (let i = 0; i < b.path.length; i++) { const d0 = b.off[i]! - b.s; if (d0 > 60) break; for (const o of onIt.get(b.path[i]!) ?? []) { const d = d0 + o.s - o.off[0]!, gap = d - b.half - o.half; if (o !== b && !o.blue && d > 0 && o.v < b.v && gap < 4 + (b.v - o.v) * RUNS_UP) { o.making = true; o.side = ASIDE; } } } continue; }
       for (let i = 0; i < b.path.length; i++) { const d0 = b.off[i]! - b.s; if (d0 > BLUE_REACH) break; for (const o of onIt.get(b.path[i]!) ?? []) { if (o === b || o.blue) continue; const d = d0 + o.s - o.off[0]!; if (d > 0 && d < BLUE_REACH) { o.making = true; o.side = ASIDE; } }
         // and whoever comes the other way on the same road
         const p = P[b.path[i]!]!, rev = p.kind === "lane" ? R.edges[p.edge]!.rev : undefined; if (rev === undefined) continue;
@@ -605,9 +611,9 @@ export function traffic(setup: TrafficSetup): Traffic {
       }
     }
     // one that has pulled out to pass and one at the road's edge keep apart while alongside each other (also where their ways part): the one
-    // out stays out, the one at the edge stays there, until they are clear of each other
-    for (const a of cars) {
-      if (a.free || a.lat > -0.3) continue; const dx = Math.cos(a.h), dy = Math.sin(a.h);
+    // out stays out, the one at the edge stays there, until they are clear of each other; so does one at the edge beside one that looks at nobody
+    for (const a of all) {
+      if (a.free || a.lat > -0.3 && !heedless(a)) continue; const dx = Math.cos(a.h), dy = Math.sin(a.h);
       for (const b of all) {
         if (b === a || b.lat < 0.5) continue; const u = b.x - a.x, v = b.y - a.y; if (Math.abs(u) > 15 || Math.abs(v) > 15) continue;
         const along = u * dx + v * dy, right = u * dy - v * dx; if (dx * Math.cos(b.h) + dy * Math.sin(b.h) < 0.5 || right < 0 || right > 5) continue;
