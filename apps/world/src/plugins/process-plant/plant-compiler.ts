@@ -4,7 +4,9 @@ import {
   plantGraphSpecSchema,
   processVariableValueSchema,
   type CompiledPlantGraph,
+  type ComponentDefinition,
   type ComponentId,
+  type ComponentKind,
   type PlantGraphSpec,
   type ProcessVariableValue,
   type VariablePath,
@@ -55,13 +57,18 @@ export interface ProcessPlantOwnCalculation {
   readonly operatingPointValues: ReadonlyMap<VariablePath, ProcessVariableValue>
 }
 
-const compiledModelCache = new Map<string, CompiledPlantGraph>()
+type ComponentRegistry = ReadonlyMap<ComponentKind, ComponentDefinition>
+
+/** The compiled graphs of each registry: the same graph compiles to different parts with another plugin's kinds. */
+const compiledModelCaches = new WeakMap<ComponentRegistry, Map<string, CompiledPlantGraph>>()
 const maxCompiledModelCacheEntries = 32
 
-const compiledGraphFor = (graph: PlantGraphSpec, digest: string): CompiledPlantGraph => {
+const compiledGraphFor = (graph: PlantGraphSpec, digest: string, registry: ComponentRegistry): CompiledPlantGraph => {
+  const compiledModelCache = compiledModelCaches.get(registry) ?? new Map<string, CompiledPlantGraph>()
+  compiledModelCaches.set(registry, compiledModelCache)
   const cached = compiledModelCache.get(digest)
   if (cached !== undefined) return cached
-  const compiled = compilePlantGraph(graph, processPlantComponentRegistry)
+  const compiled = compilePlantGraph(graph, registry)
   compiledModelCache.set(digest, compiled)
   if (compiledModelCache.size > maxCompiledModelCacheEntries) {
     const oldest = compiledModelCache.keys().next().value
@@ -84,6 +91,8 @@ export interface ResolvedProcessPlantDefinition {
   readonly valueOverrides?: Readonly<Record<string, unknown>>
   readonly automationForGraph: (graph: CompiledPlantGraph) => ProcessPlantProtectionConfig
   readonly validateGraph?: (graph: CompiledPlantGraph) => void
+  /** The component kinds the graph is made of; this plugin's own where none is given. */
+  readonly componentRegistry?: ComponentRegistry
   /** For a Plant its own plugin calculates: its values at the operating point, one for each variable of the graph. */
   readonly operatingPointValues?: (graph: CompiledPlantGraph) => ReadonlyMap<VariablePath, ProcessVariableValue>
 }
@@ -172,7 +181,7 @@ export const compileResolvedProcessPlant = (
     definition.parameterOverrides as Record<string, unknown> | undefined,
   )
   const sourceDigest = processPlantSourceDigest(graph)
-  const compiledGraph = compiledGraphFor(graph, sourceDigest)
+  const compiledGraph = compiledGraphFor(graph, sourceDigest, definition.componentRegistry ?? processPlantComponentRegistry)
   // What calculates the Plant's model decides whether the TS library's defaults are part of it.
   const modelDigest = processPlantModelDigest(sourceDigest, compiledGraph, definition.operatingPointValues !== undefined ? 'own' : runsOnNativeEngine(definition.modelRef) ? 'native' : 'ts')
   const ownCalculation = definition.operatingPointValues === undefined ? undefined : ownCalculationOf(compiledGraph, definition.operatingPointValues(compiledGraph))
