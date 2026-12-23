@@ -4558,3 +4558,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A busy computer closes no quarry
 
 - **A shared quarry is closed for its own work only.** Its limit counted the clock, so a second in which the computer did something else closed it for everybody in it. It now counts the time its thread really worked. One that works too long is closed as before.
+
+## 2026-12-23 · A lower bar with the same words
+
+- **The words under a stick cost less height.** With "Drive" and "View" the closed bar took 19.5 % of a small picture of the fire engine, over the 19 % it may. The letters of a stick stand closer to its rim and the word closer to them: 18.9 %, and the loader, the truck and the police car have a lower bar too.
