@@ -62,6 +62,7 @@ const NOBODY: ReadonlyMap<string, Place> = new Map();
  *  car where it was left. */
 export class Among {
   private S?: Stepper; private parts: { off: number; part: Parcel }[] = []; /** Every road within reach that was here at the start is in the engine. */ private ready = false; private clock = 0; private from: Spot = { east: 0, north: 0, turn: 0 }; private stood = 0; private side?: Box; readonly cars: Cars; /** Whoever was in the middle goes along with one of them now (./along.ts): it goes on, about that one, and nobody stands there. */ lent = false; get people(): ReadonlyMap<string, Place> { return this.folk?.places ?? NOBODY; }
+  /** The car they go along with, while it is lent: the engine never takes it away for standing. */ rides?: string | undefined;
   /** `reach`: m, how far about it there are cars; never more than `most`; `foot`: it stands on the ground, and cars mind it; `left`: the visitor's car. */
   constructor(private readonly streets: Streets, private readonly how: { reach: number; most: number; foot: boolean }, private readonly left: () => Box | undefined = () => undefined, private readonly folk?: Folk) { this.cars = new Cars(how.most); streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p).map((part) => ({ off: Infinity, part }))); }); }
   see(world: World) { this.streets.see(world); }
@@ -82,7 +83,7 @@ export class Among {
     for (this.clock += dt; this.clock >= TICK; this.clock -= TICK) {
       const foot = this.how.foot && !this.lent, v = Math.hypot(at.east - this.from.east, at.north - this.from.north) / TICK, car = this.left(); this.from = { ...at }; this.stood = v > .1 ? 0 : this.stood + TICK; if (!this.stood) this.side = undefined;
       const me: Box = { at: { east: at.east, north: at.north, yaw: Math.PI / 2 - at.turn }, long: .6, width: .6, speed: v }; if (this.stood >= LINGERS) this.side ??= beside(this.streets.parcels.values(), me);
-      S.wake([{ east: at.east, north: at.north, radius: this.how.reach }]); const about = [...(foot ? [me] : []), ...(car ? [car] : [])], onFoot = this.folk?.step(world, at, about) ?? [], { rows } = S.step([], [...(foot ? [this.side ?? me] : []), ...(car ? [car] : []), ...onFoot]); this.cars.hear(world, S, rows, ""); this.folk?.told(rows);
+      S.wake([{ east: at.east, north: at.north, radius: this.how.reach }], this.lent && this.rides ? [{ east: at.east, north: at.north, radius: 0, rides: this.rides }] : []); const about = [...(foot ? [me] : []), ...(car ? [car] : [])], onFoot = this.folk?.step(world, at, about) ?? [], { rows } = S.step([], [...(foot ? [this.side ?? me] : []), ...(car ? [car] : []), ...onFoot]); this.cars.hear(world, S, rows, ""); this.folk?.told(rows);
     }
     this.cars.show(world, Math.min(1, this.clock / TICK), dt); this.folk?.show(world, Math.min(1, this.clock / TICK));
   }

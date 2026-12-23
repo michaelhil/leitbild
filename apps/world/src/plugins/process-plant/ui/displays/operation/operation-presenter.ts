@@ -380,6 +380,17 @@ const holdView = (listed: ListedControl, demand: DemandView | undefined): Contro
   return { text: `No lower than ${formatQuantity(hold.floor.value, demand.control.demand!.unit, demand.step)}: ${hold.floor.basis}`, floor: hold.floor.value, floorShown }
 }
 
+/**
+ * The signals itemControlView reads and writes of an item: its controls'
+ * commands and states, and where its valve stands, which is a signal of its
+ * own where no offered control moves it (a safety valve, a check valve).
+ * Whoever shows an item reads the Plant on these, so each has its unit.
+ */
+export const itemSignals = (item: ListedItem): ReadonlyArray<VariablePath> => [...new Set([
+  ...item.offered.flatMap(({ control }) => [control.path, ...(control.state === undefined ? [] : [control.state])]),
+  ...(item.position === undefined ? [] : [item.position.path]),
+])]
+
 /** The CONTROL section of one item, as it reads now; `resets`, the standing actuations' RESETs, word what lifts a hold. */
 export const itemControlView = (item: ListedItem, now: OperationNow, resets: ReadonlyArray<ListedReset> = []): ItemControlView => ({
   id: item.id,

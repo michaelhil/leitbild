@@ -37,6 +37,8 @@ export function zone(list: Tube[], x: number, z: number, y: number): 0 | 1 | 2 {
       const s = t.run[k - 1]! + u * (t.run[k]! - t.run[k - 1]!), f = floorAt(t, s); if (y > f + .05 && y < f + crown(t.half) + .3) { if (fromMouth(t, s) <= MOUTH) return 1; found = 2; } } }
   return found;
 }
+/** How far forward, for each metre to the right, a tube is cut at `s`: at a bend both pieces end at half its angle, so that their walls meet; nothing elsewhere. */
+export function cut(t: Tube, s: number): number { const k = t.run.findIndex((r) => Math.abs(r - s) < 1e-6); if (k < 1 || k >= t.line.length - 1) return 0; const [a, b, c] = [t.line[k - 1]!, t.line[k]!, t.line[k + 1]!], turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.tan(Math.atan2(Math.sin(turn), Math.cos(turn)) / 2); }
 /** The profile: walls and vault from the left foot over the top to the right foot, across and up from the road's middle. */
 const profile = (half: number, wall = WALL): [number, number][] => { const o: [number, number][] = [[-half, 0], [-half, wall]]; for (let k = 1; k < ARCS; k++) { const a = Math.PI - Math.PI * k / ARCS; o.push([half * Math.cos(a), wall + ARCH * half * Math.sin(a)]); } o.push([half, wall], [half, 0]); return o; };
 const LINING = rgb("#8e8b85"), ROAD = rgb("#3b3a38"), WHITE = rgb("#d8d6cf"), LAMP = rgb("#fff1c8"), CONCRETE = rgb("#a19e97"), DIM = { high: [0, 0, 0, 0] };
@@ -46,10 +48,10 @@ type Pieces = (line: P[], long: number, f: (a: P, e: P, s: number, s1: number) =
 export function draw(t: Tube, to: { b: Batch; decals: Batch }, inner: { b: Batch; decals: Batch }, level: number, pieces: Pieces, own: (p: P) => boolean, ground: (x: number, z: number) => number) {
   const pro = profile(t.half), top = crown(t.half);
   pieces(t.line, level > 1 ? 4 : 8, (a, e, s0, s1) => {
-    const l = Math.hypot(e[0] - a[0], e[1] - a[1]), ya = floorAt(t, s0), d = floorAt(t, s1) - ya, G = new At(a[0], ya, a[1], Math.atan2(e[1] - a[1], e[0] - a[0]));
+    const l = Math.hypot(e[0] - a[0], e[1] - a[1]), ya = floorAt(t, s0), d = floorAt(t, s1) - ya, G = new At(a[0], ya, a[1], Math.atan2(e[1] - a[1], e[0] - a[0])), c0 = cut(t, s0), c1 = -cut(t, s1), at = (end: 0 | 1, y: number, z: number): C3 => end ? [l + z * c1, y + d, z] : [z * c0, y, z];
     const near = (v: number) => [[0, top], [-t.half, WALL], [t.half, WALL]].some(([z, y]) => { const p = G.p(v * l, 0, z!); return ground(p[0], p[2]) < ya + d * v + y! + .3; }), { b, decals } = fromMouth(t, (s0 + s1) / 2) > MOUTH && [0, .5, 1].some(near) ? inner : to;
-    for (let k = 1; k < pro.length; k++) { const [z0, y0] = pro[k - 1]!, [z1, y1] = pro[k]!; b.quad(G, [0, y0, z0], [l, y0 + d, z0], [l, y1 + d, z1], [0, y1, z1], KIND.concrete, LINING, DIM); }
-    b.quad(G, [0, .01, t.half], [l, d + .01, t.half], [l, d + .01, -t.half], [0, .01, -t.half], KIND.asphalt, ROAD, DIM);
+    for (let k = 1; k < pro.length; k++) { const [z0, y0] = pro[k - 1]!, [z1, y1] = pro[k]!; b.quad(G, at(0, y0, z0), at(1, y0, z0), at(1, y1, z1), at(0, y1, z1), KIND.concrete, LINING, DIM); }
+    b.quad(G, at(0, .01, t.half), at(1, .01, t.half), at(1, .01, -t.half), at(0, .01, -t.half), KIND.asphalt, ROAD, DIM);
     if (level > 1 && t.road) for (const z of [-(t.road - .15), t.road - .15]) decals.quad(G, [0, .016, z + .07], [l, d + .016, z + .07], [l, d + .016, z - .07], [0, .016, z - .07], KIND.plain, WHITE);
     for (let m = Math.ceil((s0 - LAMPS / 2) / LAMPS) * LAMPS + LAMPS / 2; m < s1; m += LAMPS) { const x = m - s0, y = top - .12 + d * x / l; b.box(G, x - .6, y - .14, -.13, x + .6, y, .13, KIND.plain, LAMP, "rlfbu"); }
   });

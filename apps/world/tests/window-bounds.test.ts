@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   floatingWindowBoundsForDrag,
   normalizeFloatingWindowBounds,
+  roomAboveFoot,
   type FloatingWindowBounds,
   type FloatingWindowConstraints,
   type FloatingWindowViewport,
@@ -15,6 +16,16 @@ const expectBounds = (actual: FloatingWindowBounds, expected: FloatingWindowBoun
 }
 
 describe('floating window bounds', () => {
+  test('a window as large as its pane ends above the row of the page\'s own bar, however it is dragged', () => {
+    const remembered: FloatingWindowBounds = { x: 12, y: 12, width: 776, height: 576 }
+    const room = roomAboveFoot(viewport, 52)
+
+    expectBounds(normalizeFloatingWindowBounds(remembered, room, constraints), { x: 12, y: 12, width: 776, height: 524 })
+    const dragged = floatingWindowBoundsForDrag({ mode: 'resize-south', origin: { ...remembered, height: 300 }, dx: 0, dy: 900 }, room, constraints)
+    expect(dragged.y + dragged.height).toBe(viewport.height - 52 - constraints.margin)
+    expect(roomAboveFoot(viewport, 0)).toEqual(viewport)
+  })
+
   test('preserves the east edge when resizing from the west down to the minimum width', () => {
     const origin: FloatingWindowBounds = { x: 100, y: 80, width: 300, height: 200 }
 

@@ -48,6 +48,7 @@
   {#if fault !== undefined}<p class="refused" role="alert">{fault}</p>{/if}
   {#if line !== undefined && view !== undefined}
     <Seat {sceneId} seat={DISPATCHER} sits={view.seat} work="Direct the trains" />
+    {#if view.seat === null}<p>Dispatcher: <strong>automatic</strong>. It sets the routes while nobody sits here. Those it has set stay when you take the seat.</p>{/if}
     {#if view.alarms.length > 0}<ul class="alarms" role="alert">{#each view.alarms as alarm (alarm.id)}<li class={alarm.severity}>{alarm.text}</li>{/each}</ul>{/if}
     <div class="diagram"><TrackDiagram {line} {view} {mine} {begin} {section} onSignal={signal} onSection={id => { section = section === id ? null : id; begin = null; why = '' }} /></div>
     <p class="hint" aria-live="polite">

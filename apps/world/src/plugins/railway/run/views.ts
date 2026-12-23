@@ -88,11 +88,15 @@ export const dispatcherView = (known: Known, holder?: string): DispatcherView =>
   }
 }
 
+/** km a train's front may be past the middle of a station while the train still stands there. */
+const THERE_KM = 0.4
 /** m at which a signal looks half as large as beside it. */
 const LOOKS_HALF_M = 60
 export interface DriverView {
   readonly t: number; readonly paused: boolean; readonly train: string; readonly label: string
   readonly seat: SeatView | null
+  /** Who directs the trains, by name; nobody: the automatic dispatcher does. */
+  readonly dispatcher: string | null
   readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
   /** To the tenth, as the posts beside the line say. */
   readonly km: number | null
@@ -103,6 +107,8 @@ export interface DriverView {
   readonly lamps: { readonly main: { readonly label: string; readonly kind: 'entry' | 'exit'; readonly aspect: Aspect; readonly size: number } | null; readonly distant: { readonly label: string; readonly aspect: DistantAspect } | null }
   readonly board: number | null
   readonly timetable: ReadonlyArray<{ readonly station: string; readonly at: number }>
+  /** The next stop of the timetable, and how far it is by the posts beside the line. */
+  readonly next: { readonly station: string; readonly at: number; readonly km: number } | null
   readonly messages: ReadonlyArray<LogEntry>
 }
 export const driverView = (known: Known, id: string, holder?: string): DriverView => {
@@ -129,12 +135,14 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
       if (board === null && ahead(begins) && kmh !== r.limit(id)) board = kmh
     })
   }
+  const km = here ? r.net.km(x.motion.head) : null
+  const next = km === null ? undefined : own.settings.timetable.map(stop => ({ ...stop, km: (r.net.line.stations.find(s => s.id === stop.station)!.km - km) * sign })).find(stop => stop.km > -THERE_KM)
   return {
-    t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), here, driver: x.driver,
+    t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
     speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
-    km: here ? Math.round(r.net.km(x.motion.head) * 10) / 10 : null,
+    km: km === null ? null : Math.round(km * 10) / 10,
     stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
     lamps: { main: main === undefined ? null : { label: main.signal.label, kind: main.signal.kind === 'entry' ? 'entry' : 'exit', aspect: r.aspect(main.signal.id), size: Math.round(100 / (1 + main.metres / LOOKS_HALF_M)) / 100 }, distant }, board,
-    timetable: own.settings.timetable, messages: messagesFor(known, id),
+    timetable: own.settings.timetable, next: next === undefined ? null : { ...next, km: Math.max(0, Math.round(next.km * 10) / 10) }, messages: messagesFor(known, id),
   }
 }

@@ -7,11 +7,13 @@ import type { Refusal } from '../engine/interlocking.ts'
 import type { Network } from '../engine/network.ts'
 import { beginRailway, createRailway, type Railway, type RailwayState } from '../engine/railway.ts'
 import { DISPATCHER, kindOf, seatSchema, type LogEntry, type Seat, type TrainSettings } from '../model.ts'
+import { direct } from './automatic.ts'
 import { beginsAt } from './begins.ts'
+import { forecast } from './forecast.ts'
 import { dispatcherView, driverView, type DispatcherView, type DriverView, type Known } from './views.ts'
 
 /** One run: the railway with the people at it. Who sits where, what was said and done, and when trains are ready. */
-const VERSION = 1
+const VERSION = 2
 /** Entries kept with the run; World's own history keeps every order as well. */
 const KEEPS = 4_000
 
@@ -25,6 +27,8 @@ const runStateSchema = z.object({
   entered: z.record(z.string(), z.object({ section: z.string(), at: z.number() })), estimates: z.record(z.string(), z.number()),
   /** What a station will say about when a train is ready: at which moment, and which. */
   says: z.array(z.object({ at: z.number(), train: z.string(), readyAt: z.number() })),
+  /** Trains that let a clear signal go by while others waited. */
+  missed: z.array(z.string()),
 }).strict()
 export type RunState = z.infer<typeof runStateSchema>
 const markOfLine = (net: Network): string => createHash('sha256').update(JSON.stringify(net.line)).digest('hex')
@@ -55,6 +59,10 @@ export interface Run {
 }
 
 const no = (code: string, reason: string): Refusal => ({ code, reason })
+/** How the automatic dispatcher signs what it orders. */
+const AUTOMATIC = 'automatic'
+/** ms from one look of the automatic dispatcher to the next. */
+const LOOKS_MS = 1_000
 const minutes = (ms: number): number => Math.max(1, Math.round(ms / 60_000))
 
 /** Two numbers from 0 to 1 that hang on the run's name alone, so that a run begun again as another differs and a restored one does not. */
@@ -77,6 +85,8 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     log.push({ n: ++logged, t: state.t, who, what, text, ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) }); changed++
     if (log.length > KEEPS) log = log.slice(-KEEPS)
   }
+  const missed = new Set(old?.missed)
+  if (old === undefined) note(AUTOMATIC, 'dispatcher', 'Dispatcher: automatic, until somebody takes the seat')
   if (old === undefined) for (const { id, label, settings } of given) {
     const [when, off] = drawn(`${name} ${id}`), [first, latest] = settings.ready, readyAt = Math.round((first + (latest - first) * when) * 1_000)
     railway.add({ id, kind: id, direction: settings.direction, comesAt: settings.comes * 1_000, comes: beginsAt(net, id, settings), driver: 'automatic', readyAt })
@@ -127,16 +137,17 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
       const sits = seats[seat]
       const from = sits !== undefined && sits.holder !== holder ? sits.name : undefined
       if (from !== undefined && !over) return { refused: no('taken', `${from} sits there`) }
+      const until = seat === DISPATCHER && sits === undefined ? '; the automatic dispatcher stops, and the routes it has set stay' : ''
       seats[seat] = { holder, name, since: state.t }
       if (seat !== DISPATCHER && state.trains[seat]!.driver !== 'hand') railway.setDriver(seat, 'hand')
-      return { done: `${seat === DISPATCHER ? `${name} directs the trains` : `${name} drives ${label(seat)}`}${from === undefined ? '' : `, taken over from ${from}`}` }
+      return { done: `${seat === DISPATCHER ? `${name} directs the trains` : `${name} drives ${label(seat)}`}${from === undefined ? '' : `, taken over from ${from}`}${until}` }
     },
     'seat.leave': ({ seat, holder }) => {
       const sits = seats[seat]
       if (sits?.holder !== holder) return { refused: no('not_yours', 'You do not sit there') }
       delete seats[seat]
       if (seat !== DISPATCHER) railway.setDriver(seat, 'automatic')
-      return { done: seat === DISPATCHER ? `${sits.name} has left the dispatcher's desk` : `${sits.name} has left ${label(seat)}; the automatic driver has it` }
+      return { done: seat === DISPATCHER ? `${sits.name} has left the dispatcher's desk. Dispatcher: automatic` : `${sits.name} has left ${label(seat)}; the automatic driver has it` }
     },
     'route.set': ({ route }, who) => { const refused = isRoute(route) ?? railway.ask(route, who); return refused === undefined ? { done: `Route set: ${routeName(route)}` } : { refused } },
     'route.cancel': ({ route }) => { const refused = isRoute(route) ?? railway.takeBack(route); return refused === undefined ? { done: `Route taken back: ${routeName(route)}` } : { refused } },
@@ -172,11 +183,26 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
   }
 
   const known = (paused: boolean): Known => ({ railway, country, seats, log, trains, entered, estimates, paused })
+  const dues = new Map(given.map(({ id, settings }) => [id, new Map(settings.timetable.map(stop => [stop.station, stop.at * 1_000]))]))
+  /** The automatic dispatcher gives its orders as a person's go: through the same acts, and into the same record. */
+  const automatic = (): void => {
+    const gives = (kind: 'route.set' | 'route.cancel', route: string): boolean => {
+      const { done } = kind === 'route.set' ? act['route.set']({ route }, AUTOMATIC) : act['route.cancel']({ route }, AUTOMATIC)
+      if (done !== undefined) note(AUTOMATIC, kind, done)
+      return done !== undefined
+    }
+    direct({
+      railway, country, missed, due: train => dues.get(train)!, readyAt: train => estimates[train] ?? state.trains[train]!.readyAt,
+      expected: train => forecast(known(false), state.trains[train]!, trains.get(train)!.settings),
+      driven: train => state.trains[train]!.driver === 'automatic' || seats[train] !== undefined,
+      set: route => gives('route.set', route), takeBack: route => { gives('route.cancel', route) },
+    })
+  }
   let seen = ''
   listen()
   return {
     railway, trains, order,
-    step: () => { railway.step(); listen() },
+    step: () => { railway.step(); listen(); if (seats[DISPATCHER] === undefined && state.t % LOOKS_MS === 0) automatic() },
     dispatcher: (paused, holder) => dispatcherView(known(paused), holder),
     driver: (train, paused, holder) => driverView(known(paused), train, holder),
     record: after => log.filter(entry => entry.n > after),
@@ -187,6 +213,6 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
       return changed
     },
     handDriven: () => Object.values(state.trains).some(x => x.stands === 'here' && x.driver === 'hand'),
-    save: () => ({ version: VERSION, line: markOfLine(net), railway: state, seats, log, logged, heard, entered, estimates, says }),
+    save: () => ({ version: VERSION, line: markOfLine(net), railway: state, seats, log, logged, heard, entered, estimates, says, missed: [...missed] }),
   }
 }

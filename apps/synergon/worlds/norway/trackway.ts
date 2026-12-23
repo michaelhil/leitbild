@@ -7,6 +7,13 @@ import * as THREE from "three"; import type { Course } from "./course.ts"; impor
 /** m: between wire masts, from the track's middle to one, from the rail to the wire that is run under and to the one that carries it. */ const MASTS = 60, ASIDE = 3.1, WIRE = 5.6, CARRIER = 6.9;
 type C3 = [number, number, number]; type V = readonly [number, number, number];
 const STEEL: C3 = [.33, .29, .26], SHINE: C3 = [.62, .62, .62], WOOD: C3 = [.36, .34, .32], CONCRETE: C3 = [.52, .51, .48], ZINC: C3 = [.47, .49, .5], BOARD: C3 = [.2, .19, .18];
+/** m before a lamp mast within which the wire's masts keep to the other side of the track, so that whoever comes sees its lamps from afar. */ const CLEAR = 800;
+/** m: where that other side is taken by a track, they stand on the lamps' side but this far out, clear of the look at them; and none stands so just before the lamps. */ const OUT = 5.2, JUST = 45;
+/** m from the middle of a track to a wire mast, to the right with rising metres: away from the lamps the next to come there reads, and never on another track; 0: there is no room. */
+export function wireAside(course: Course, track: string, m: number): number {
+  let next = CLEAR, lamps: 1 | -1 | 0 = 0; for (const s of course.word.masts) if (s.track === track) { const ahead = (s.m - m) * s.faces; if (ahead > -10 && ahead < next) { next = ahead; lamps = s.faces; } }
+  const s = course.spot(track, m); for (const o of lamps ? [-lamps * ASIDE, ...(next < JUST ? [] : [lamps * OUT])] : [ASIDE, -ASIDE]) if (!course.near(s.e + s.dn * o, s.n - s.de * o, 2.4)) return o; return 0;
+}
 /** Flat faces, each with its colour, put together into one shape. */
 export class Faces {
   private readonly pos: number[] = []; private readonly col: number[] = []; private readonly uv: number[] = [];
@@ -33,8 +40,6 @@ export class Trackway {
     const c = world.country, eye = world.camera.position; let made = 0;
     for (const p of this.pieces) { const [x, z] = c.into(p.e, p.n), far = Math.hypot(x - eye.x, z - eye.z), seen = far < settings.reach + PIECE && c.height(x, z) !== undefined; if (!p.group) { if (!seen || made >= most) continue; made++; this.make(p, (e, n) => c.height(...c.into(e, n))); world.compile(p.group!); world.scene.add(p.group!); } const g = p.group!; g.visible = seen; g.position.set(x, 0, z); p.near!.visible = far < NEAR; p.wired!.visible = far < WIRED; }
   }
-  /** Which side of a track a wire mast stands on: the right with rising metres, the left where another track is, neither between two. */
-  side(track: string, m: number): 1 | -1 | 0 { const s = this.course.spot(track, m); for (const side of [1, -1] as const) { const q = this.course.near(s.e + s.dn * ASIDE * side, s.n - s.de * ASIDE * side, 2.4); if (!q) return side; } return 0; }
   private make(p: Piece, ground: (e: number, n: number) => number | undefined) {
     const { course } = this, bed = new Faces(), hard = new Faces(), ties = new Faces(), wires: number[] = [], steps = Math.max(1, Math.round((p.to - p.from) / 5)), at = (m: number, aside: number, up: number): C3 => { const s = course.spot(p.track, m); return [s.e + s.dn * aside - p.e, s.h + up, -(s.n - s.de * aside - p.n)]; }, m = (k: number) => p.from + (p.to - p.from) * k / steps;
     /** Swept along the line between two places: the profile's points across and up, right to left seen from above. */
@@ -50,7 +55,7 @@ export class Trackway {
     // the wire: a mast every so far with an arm to it, the wire that is run under a little to one side and then the other, the one that carries it hanging between two masts
     const every = (k: number) => k * MASTS, hang = (mm: number): [C3, C3] => { const u = mm / MASTS, f = u - Math.floor(u), zig = .2 * (Math.floor(u) % 2 ? 1 - 2 * f : 2 * f - 1), long = course.tracks.get(p.track)!.long, held = Math.min(mm, long); return [at(held, zig, RAIL + WIRE), at(held, zig * .3, RAIL + CARRIER - 3.2 * f * (1 - f))]; };
     for (let q = p.from; q < p.to - .01; q += 10) { const e = Math.min(p.to, q + 10); if (course.carried(p.track, (q + e) / 2)?.[3] === "tunnel") continue; const [a, b] = hang(q), [c, d] = hang(e); wires.push(...a, ...c, ...b, ...d, ...c, ...d); }
-    for (let k = Math.ceil(p.from / MASTS); every(k) < p.to; k++) { const mm = every(k), side = this.side(p.track, mm); if (!side || course.carried(p.track, mm)?.[3] === "tunnel" || course.word.gates.some((g) => g.track === p.track && Math.abs(g.m - mm) < 8)) continue; const to = on(mm), a = ASIDE * side, bar = (y: number, z0: number, z1: number) => hard.block([-.03, y - .03, Math.min(z0, z1)], [.03, y + .03, Math.max(z0, z1)], ZINC, to); hard.block([-.12, -1.2, a - .12], [.12, RAIL + 7.5, a + .12], ZINC, to); bar(RAIL + CARRIER, a, 0); bar(RAIL + WIRE + .35, a, 0); }
+    for (let k = Math.ceil(p.from / MASTS); every(k) < p.to; k++) { const mm = every(k), a = wireAside(course, p.track, mm); if (!a || course.carried(p.track, mm)?.[3] === "tunnel" || course.word.gates.some((g) => g.track === p.track && Math.abs(g.m - mm) < 8)) continue; const to = on(mm), bar = (y: number, z0: number, z1: number) => hard.block([-.03, y - .03, Math.min(z0, z1)], [.03, y + .03, Math.max(z0, z1)], ZINC, to); hard.block([-.12, -1.2, a - .12], [.12, RAIL + 7.5, a + .12], ZINC, to); bar(RAIL + CARRIER, a, 0); bar(RAIL + WIRE + .35, a, 0); }
     const g = p.group = new THREE.Group(), add = (f: Faces, m: THREE.Material, casts = false) => { const o = new THREE.Mesh(f.shape(), m); o.receiveShadow = true; o.castShadow = casts; return o; }, lines = new THREE.BufferGeometry(); lines.setAttribute("position", new THREE.Float32BufferAttribute(wires, 3)); g.add(add(bed, this.bed), add(hard, this.hard, true), p.near = add(ties, this.hard), p.wired = new THREE.LineSegments(lines, this.line));
   }
 }

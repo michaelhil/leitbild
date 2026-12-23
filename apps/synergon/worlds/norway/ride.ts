@@ -1,10 +1,9 @@
 // Riding along: the picture of a vehicle that somebody else moves, one of those the page is told of (./others.ts draws them all, ./moving.ts says where each
-// is), from behind it or from its seat (./chase.ts). One more way of getting about beside those of the page (./visit.ts `Way`). Nobody steers here: the
-// two sticks move the camera. The left one goes round the vehicle and stays where it is let go; the right one looks away from it for as long as it is held.
+// is), from behind it or from its seat (./chase.ts). One more way of getting about beside those of the page (./visit.ts `Way`). Nobody steers here: there is
+// one stick, the look, on the arrows and the mouse. Behind a vehicle it goes round it and stays; from the seat it comes back by itself.
 import type { Control } from "../../shared/simulation.ts"; import type { Chase } from "./chase.ts"; import type { Others } from "./others.ts"; import type { Hands, Look, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
-export const CONTROLS: readonly Control[] = [{ signal: "camera-round", label: "Go round it", ends: ["Left", "Right"], from: -1, by: [["KeyA", "-axis0"], ["KeyD", "axis0"]], simple: true, stick: "Go round" }, { signal: "camera-up", label: "Higher or lower", ends: ["Higher", "Lower"], from: -1, by: [["KeyW", "-axis1"], ["KeyS", "axis1"]], simple: true, stick: "Go round" },
-  { signal: "aside", label: "Look aside", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Look" }, { signal: "lift", label: "Look up and down", ends: ["Down", "Up"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Look" }];
+export const CONTROLS: readonly Control[] = [{ signal: "camera-round", label: "Look round", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Look" }, { signal: "camera-up", label: "Look up and down", ends: ["Down", "Up"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Look" }];
 
 export class Ride implements Way {
   readonly title = "Ride along"; readonly controls = CONTROLS; readonly road = false; /** Said over the picture. */ note = "";

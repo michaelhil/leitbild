@@ -1,0 +1,6 @@
+import { expect, test } from "bun:test"; import type { P } from "./data.ts"; import { pillars } from "./pillars.ts";
+const along = (...at: number[]) => (p: P) => Math.min(Infinity, ...at.map((x) => Math.abs(p[0] - x)));   // tracks that run north, across a bridge that runs east
+test("pillars stand evenly where nothing runs under a bridge, and a short one has none", () => { expect(pillars([[0, 0], [100, 0]], 4, along())).toEqual([20, 40, 60, 80]); expect(pillars([[0, 0], [30, 0]], 4, along())).toEqual([]); });
+test("a pillar that would stand on a track stands beside it", () => { const [s, ...more] = pillars([[0, 0], [39.4, 0]], 4.5, along(19.7)); expect(more).toEqual([]); expect(Math.abs(s! - 19.7)).toBeGreaterThanOrEqual(3.55); expect(Math.abs(s! - 19.7)).toBeLessThan(4.1); });
+test("a pillar is left out where tracks leave it no place", () => { expect(pillars([[0, 0], [39.4, 0]], 4.5, along(11, 16, 21, 26, 31))).toEqual([]); });
+test("a track that runs under a bridge askew is seen over the whole width of the pillar", () => { const askew = (p: P) => Math.abs(p[0] - 20 - p[1]) / Math.SQRT2, [s] = pillars([[0, 0], [40, 0]], 4, askew); expect(Math.abs(s! - 20)).toBeGreaterThan(8.9); });

@@ -10,7 +10,7 @@ import { LIMITS } from "./limits.ts";
 import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
-import { unpack } from "../packages/place/messages.ts";
+import { unpack, type Outline } from "../packages/place/messages.ts";
 import { placeCommon } from "./scene-answers.ts";
 import { STORE } from "./scene-store.ts";
 
@@ -290,13 +290,14 @@ describe("damaged and newer files", () => {
 });
 
 describe("a place that several people work in", () => {
-  test.concurrent("a page of this site joins one and is told how it lies; a page of another site, and an unknown place, are refused", async () => {
+  test.concurrent("a page of this site joins one and is told how it lies; a page of another site, and an unknown place, are refused; whoever only asks is told where its machines are, once it is open", async () => {
     const s = await start(data("place")), at = s.base + "places/halden-quarry/one", own = new URL(s.base).origin, upgrade = { connection: "Upgrade", upgrade: "websocket", "sec-websocket-version": "13", "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==" };
     expect((await fetch(at, { headers: { ...upgrade, origin: "https://elsewhere.example" } })).status).toBe(403); expect((await fetch(at, { headers: upgrade })).status).toBe(403);
     expect((await fetch(s.base + "places/nowhere/one", { headers: { origin: own } })).status).toBe(404);
+    const outline = async () => Object.keys((await (await fetch(at)).json() as Outline).machines); expect(await outline()).toEqual([]);
     const ws = new WebSocket(at.replace("http", "ws"), { headers: { origin: own } } as unknown as string[]); ws.binaryType = "arraybuffer";
     const { head } = unpack(await new Promise<ArrayBuffer>((resolve, reject) => { ws.onmessage = e => resolve(e.data as ArrayBuffer); ws.onclose = e => reject(new Error(e.reason || "closed")); }));
-    expect(head.whole && Object.keys(head.machines)).toEqual(["loader", "truck"]); ws.close(); await s.stop();
+    expect(head.whole && Object.keys(head.machines)).toEqual(["loader", "truck"]); expect(await outline()).toEqual(["loader", "truck"]); ws.close(); await s.stop();
   }, 60_000);
 });
 

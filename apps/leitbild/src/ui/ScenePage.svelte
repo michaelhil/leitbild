@@ -380,8 +380,10 @@
 </main>
 
 <style>
-  .workspace-identity { min-width: auto; flex-shrink: 100; }
-  .scene-heading { min-width: 4ch; overflow: hidden; color: #dfe8dc; font-size: .82rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  /* The title takes the room the other controls leave and shortens there: its own length (width 0, up to its text)
+     never counts towards the bar's, so a long one cannot make the page wider than the window. Whole on hover. */
+  .workspace-identity { min-width: auto; flex: 1 1 auto; }
+  .scene-heading { width: 0; min-width: 4ch; max-width: max-content; flex: 1 1 0; overflow: hidden; color: #dfe8dc; font-size: .82rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .read { flex-shrink: 0; color: #b9d7f5; font-size: .74rem; font-weight: 600; white-space: nowrap; }
   .read:focus-visible { outline: 2px solid var(--lb-focus-on-dark); outline-offset: 2px; }
   .workspace-bar { height: auto; min-height: 42px; }

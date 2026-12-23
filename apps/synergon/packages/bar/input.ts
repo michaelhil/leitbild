@@ -4,7 +4,8 @@
 // let go. Keys and fingers (or the mouse) work together: each lever goes as far as the one of them that is further from rest.
 // A key, a button or a lever of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
 // While the screen shows the simple way the keyboard is the simple way: W A S D are the arrows, and a key of the real levers does nothing, but for the levers
-// that the table gives the simple way too. Where the table gives W, A, S or D itself to such a lever they are not the arrows (`apart`): what is driven has both, each its own.
+// that the table gives the simple way too. Where the table gives W, A, S or D itself to such a lever they are not the arrows (`apart`): what is driven has both, each its own. Nor are
+// they where the arrows turn the look and nothing is driven: W A S D never move a camera.
 import type { JobStep } from "../../shared/job.ts";
 import { HAND, type Control, type Setting } from "../../shared/simulation.ts";
 import { PadReader } from "./gamepad.ts";
@@ -44,14 +45,14 @@ export class DriveInput {
   /** Levers of this device that have to be let go before they act. */ held: string[] = [];
   /** What the page knows of a controller. */ pad: "none" | "away" | "strange" | "ready" = "none";
   readonly values: Record<string, number> = {};
-  /** The letters W A S D have levers of their own here, and are not the arrows. */ readonly apart: boolean;
+  /** The letters W A S D are not the arrows here: they have levers of their own, or the arrows only turn the look, which no letter does. */ readonly apart: boolean;
   /** Keys that are down, picture by picture, so that a tap shorter than one is still seen; and the name each was taken for when it went down. */ private readonly down = new Keys(); private readonly names = new Map<string, string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
   /** Names seen at rest, and names that act; levers a finger or the mouse moved last, which follow it at once and go back so. */ private readonly rested = new Set<string>(); private readonly acts = new Set<string>(); private readonly quick = new Set<string>(); private readonly paced = new Set<string>();
   /** Drawn levers taken hold of since the last picture, and those of them let go again before one: they go back after it. */ private readonly unseen = new Set<string>(); private readonly gone = new Set<string>();
   /** Keys of the levers that the simple way has too. */ private readonly own: Set<string>;
   private readonly pressing = new Map<string, [string, string[]]>(); private readonly ends: (() => void)[] = [];
   constructor(private readonly controls: readonly Control[], settings: readonly Setting[], private readonly wishes: Wishes, private readonly from = new PadReader(), /** Seconds a key takes to move a lever to its end, and back. */ private readonly pace: { readonly rise: number; readonly fall: number } = HAND) {
-    this.own = new Set(controls.filter((c) => c.simple).flatMap((c) => c.by.flat()).filter(onKeyboard)); this.apart = Object.keys(ARROW).some((k) => this.own.has(k));
+    this.own = new Set(controls.filter((c) => c.simple).flatMap((c) => c.by.flat()).filter(onKeyboard)); this.apart = Object.keys(ARROW).some((k) => this.own.has(k)) || controls.some((c) => c.signal === "camera-round" && c.by.flat().some((k) => k.startsWith("Arrow")));
     for (const s of settings) for (const o of s.options) for (const k of o.by ?? []) { const was = this.pressing.get(k); if (was?.[0] === s.id) was[1].push(o.id); else this.pressing.set(k, [s.id, [o.id]]); }
     const levers = new Set(controls.flatMap((c) => c.by.flat())), /* Shift is for less, unless it is a key of the table itself */ soft = (e: KeyboardEvent) => e.shiftKey && !levers.has("ShiftLeft"), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
     on<KeyboardEvent>(window, "keydown", (e) => {

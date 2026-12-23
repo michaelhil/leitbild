@@ -73,6 +73,8 @@ const harness = (presence: (at: string) => ScenePresence | null, readHistory = t
   return {
     session, calls, snapshots, settle, advance, pending: () => timers.filter(timer => !timer.cancelled).length, last: () => snapshots.at(-1)!,
     wall: () => wall, answerIn: (ms: number) => { latencyMs = ms }, answerBy: (answer: (wall: number) => number) => { answering = answer }, readsAs: (next: typeof quality) => { quality = next },
+    /** The scene is reset: its time goes back by this much, and runs on from there. */
+    goBack: (ms: number) => { runMs -= ms },
   }
 }
 
@@ -137,6 +139,32 @@ describe('vignette session', () => {
     expect(run.calls.slice(before)).toEqual(['presence', 'sample', 'history 600000'])
     expect(run.last().recordsDue).toBeUndefined()
     run.session.close()
+  })
+
+  test('a reset scene is drawn from its first sample on, its records read anew: the display does not wait for the old time', async () => {
+    for (const readHistory of [true, false]) {
+      const run = harness(loaded, readHistory)
+      run.session.start(); await run.settle()
+      await run.advance(120 * SAMPLE_INTERVAL_MS)
+      const before = Date.parse(run.last().latest!.at.at)
+      const drawn = run.snapshots.length, asked = run.calls.length
+      run.goBack(110 * SAMPLE_INTERVAL_MS)
+      await run.advance(SAMPLE_INTERVAL_MS)
+      expect(before - Date.parse(run.last().latest!.at.at)).toBeGreaterThan(100 * SAMPLE_INTERVAL_MS)
+      // What was drawn before is never shown beside a value from after the reset, and the records are read once.
+      if (readHistory) {
+        const first = run.snapshots.slice(drawn).find(snapshot => Date.parse(snapshot.latest!.at.at) < before)!
+        expect([first.series.size, first.recordsDue]).toEqual([0, true])
+      }
+      for (let second = 0; second < 20; second += 1) {
+        await run.advance(SAMPLE_INTERVAL_MS)
+        expect(sampleStale(run.last(), run.wall())).toBe(false)
+      }
+      expect(run.calls.slice(asked).filter(call => call.startsWith('history'))).toHaveLength(readHistory ? 1 : 0)
+      expect(run.last().recordsDue).toBeUndefined()
+      expect(run.last().series.size).toBe(readHistory ? 1 : 0)
+      run.session.close()
+    }
   })
 
   test('a view that draws no record reads no history: one sample, then a sample a second', async () => {

@@ -184,9 +184,9 @@ export const createVignetteSession = (config: {
     const { recordsDue: _drawn, ...rest } = snapshot
     replace({ ...rest, phase: 'live', view: drawn, latest: keptSample(snapshot.latest, sample), series, sampleError: null, lastSampleWallMs: wallNow() })
   }
-  /** Values first: its records stand as they were (none on open; after a gap, not drawn on across it) until they are read. */
-  const absorbValues = (view: VignetteView, sample: VignetteSample): void => {
-    update({ phase: 'live', view: viewWithLeads(view, sample), latest: keptSample(snapshot.latest, sample), sampleError: null, lastSampleWallMs: wallNow(), recordsDue: true })
+  /** Values first: its records stand as they were (none on open or after a reset; after a gap, not drawn on across it) until they are read. */
+  const absorbValues = (view: VignetteView, sample: VignetteSample, reset: boolean): void => {
+    update({ phase: 'live', view: viewWithLeads(view, sample), latest: keptSample(snapshot.latest, sample), sampleError: null, lastSampleWallMs: wallNow(), recordsDue: true, ...(reset ? { series: new Map() } : {}) })
   }
 
   const sampleOnce = async (view: VignetteView, known: ScenePresence | undefined): Promise<void> => {
@@ -211,12 +211,13 @@ export const createVignetteSession = (config: {
     const held = heldLeads(snapshot.view ?? view)
     const sample = decodeSample(await config.routes.sample(config.sceneId, config.state, history, [...held.keys()]), held)
     if (closed) return
-    // The scene's time going back is a reset: what was drawn is no longer its history.
+    // The scene's time going back is a reset: what was drawn is no longer its history. This sample is drawn at once, so the
+    // next is compared with it, not with the time before the reset; the records are read anew after it.
     const reset = snapshot.latest !== undefined && Date.parse(sample.at.at) < Date.parse(snapshot.latest.at.at)
     samples += 1
     lastSampleWall = wallNow()
-    if (reset && !whole) { due = 'values'; asked = new Set(); update({ series: new Map() }); return }
-    if (first) { due = 'records'; absorbValues(view, sample); return }
+    if (reset) asked = new Set()
+    if (first || (reset && horizon > 0)) { due = 'records'; absorbValues(view, sample, reset); return }
     due = null
     if (whole) asked = new Set()
     for (const ref of history?.refs ?? []) asked.add(ref)

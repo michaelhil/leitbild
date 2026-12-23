@@ -16,6 +16,9 @@ export interface Whole { whole: true; step: number; earth: Earth; machines: Read
 /** What is new since the last frame. After it come, for each of `lies`, the squares that changed: which, how high, which, how high … */
 export interface Frame { whole?: undefined; step: number; machines: Readonly<Record<string, Shown>>; lies: readonly { id: string; at: Place }[]; /** Stone on its way down. */ falls: World["falling"] }
 
+/** The place in short, for a map or a list that asks for it now and then over HTTP, at the address the pages join: no ground, no picture. No machines while nobody has opened it. */
+export interface Outline { machines: Readonly<Record<string, { label: string; /** Degrees east and north. */ at: readonly [number, number]; /** Degrees clockwise from north. */ heading: number; /** What the machine says of itself, each in its own unit. */ readings: readonly { id: string; label: string; unit: string; value: number }[]; by?: string }>> }
+
 /** A head and rows of whole numbers as one message, and back. */
 export function pack(head: object, rows: readonly Int32Array[]): Uint8Array {
   const text = new TextEncoder().encode(JSON.stringify({ head, rows: rows.map((r) => r.length) })), from = 4 + Math.ceil(text.length / 4) * 4, out = new Uint8Array(from + rows.reduce((n, r) => n + r.byteLength, 0));
