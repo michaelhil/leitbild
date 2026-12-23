@@ -34,6 +34,6 @@ export const sharedPlacePlugin: WorldPlugin = {
     beforeStart: 'A machine is a part of place-machine: place names the shared place, machine its name there, and at is where it stands until the place is heard. A scene shows one place. Which places and machines there are is the program\'s own.',
     liveChanges: 'Nothing is told to a machine from here: people drive it in the 3D page (world.shared-place.view gives its address).',
     needsArranging: 'Adding or taking away a machine changes the scene\'s arrangement and takes effect when it begins again. The place itself goes on: a Reset of the scene does not put its machines or its ground back.',
-    judging: 'Judge by the machines\' objects: who drives each, its load and where it is. The place keeps its own time, so a paused scene does not stop it.',
+    judging: 'Judge by the machines\' objects: who drives each, its load and where it is, which go on changing while the scene is paused.',
   },
 }
