@@ -26,7 +26,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Keeps instruments, controls and breakers alive when every other supply is gone. How long it lasts decides how long a blackout can be endured.", label = "What it does" }
+function = { value = "Keeps instruments, controls and breakers alive when every other supply is gone. How long it lasts decides how long a blackout can be endured. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 length = { value = "3.75 m", range = 0.1, label = "Length of a rack", class = "computed", evidence = "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4) are 3.66 m; the rails under and beside them end with the rails across the two ends." }
 depth = { value = "1.11 m", range = 0.08, label = "Depth of a rack", class = "computed", evidence = "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found." }

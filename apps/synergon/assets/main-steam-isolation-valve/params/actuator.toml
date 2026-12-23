@@ -1,0 +1,64 @@
+# The actuator above the bonnet: yoke, cylinder with gas above and oil below its piston, two dump valves, oil tank, box, switches, gauge. Millimetres as in
+# params/valve.toml. Sources as in the shared component: [2] a patent, [5] a brochure; they give the layout and some pressures, the sizes are our own.
+
+[yoke]
+foot = { value = [900, 470, 1411, 1461], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its lower ring: outside, inside, from and to." }
+legs = { value = [290, 400, 120], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its two legs: from and to outwards along the pipe, and half their width." }
+top = { value = [930, 360, 2730, 2808], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate the cylinder stands on: outside, inside, from and to." }
+
+[coupling]
+body = { value = [300, 1762, 1898], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, from and to, gate down." }
+rim = { value = [340, 1810, 1850], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rim that moves the switches: across, from and to." }
+slot = { value = [98, 142, 1787, 1873], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its slot, open towards the back: wide at the necks, wide at the heads, and the heads from and to." }
+
+[cylinder]
+bore = { value = 610, unit = "mm", fact = "piston-diameter", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: the piston." }
+wall = { value = [730, 2811, 4855], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside of the tube, and the whole length of the cylinder without its cover. 60 thick for 17 MPa." }
+head = { value = [3010, 144], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: top of its lower end, and the hole for the rod." }
+flange = { value = [930, 90], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flanges at both ends, across and thick." }
+cover = { value = [4856, 4976], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cover, from and to." }
+bolts = { value = [48, 840, 75, 48], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the studs of both flanges: thick, the circle they stand on, nuts across the flats and high." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+pad = { value = [300, 400, 120, 2980, 3245], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flat faces the dump valves sit on: from and to outwards, half their width, from and to in height." }
+port = { value = [60, 3040], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hole to each dump valve, across, and its height." }
+
+# Drawn with the valve shut.
+[piston]
+head = { value = [600, 3070, 3230], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: across, from and to. Drawn 5 mm smaller all round than its bore, so that a cut shows the gap; in truth it fits closely." }
+rings = { value = [3100, 3145, 3190, 12, 14], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: heights of its three seals, high and deep." }
+rod = { value = [140, 1831], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: as thick as the stem, and its lower end." }
+notch = { value = [96, 1871, 1901], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the groove over its head, as at the stem." }
+
+# One of the two; the other is its mirror image.
+[dump]
+block = { value = [401, 620, 110, 2995, 3225], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to outwards, half its width, from and to in height." }
+bore = { value = 30, unit = "mm", fact = "dump-bore", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+room = { value = [500, 90, 3185], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the axis of the valve in the block; the room of its plug, across and up to." }
+plug = { value = [80, 3042, 3135], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plug that shuts the hole: across, from and to." }
+coil = { value = [70, 60, 3226, 3380], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the small valve on top with its coil: across, how far from the axis, from and to." }
+bolts = { value = [84, 85, 36, 22], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: heads of its four bolts: how far from the middle of the outer face, across and in height; across the flats and high." }
+
+[oil]
+tank = { value = [-1000, -450, 40, 600, 1700, 2450], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to along the pipe, across and in height. Room for the 213 litres of the facts." }
+wall = { value = 8, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: of the tank and of the box." }
+motor = { value = [180, -850, 400, 2451, 2720], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: motor of the pump: across, where it stands, from and to." }
+pipes = { value = [48, 36, 34, 24, 90], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: return pipes outside and inside, pressure pipe outside and inside, their bends." }
+ways = { value = [2560, 2640, 120, 240, 330, 3130], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how the pipes run: the height at which the first and the second return cross, how far behind the middle the first comes down, the pressure pipe goes up and the second comes down, and the height at which the pressure pipe goes in." }
+bracket = { value = [1900, 2300, 60, 150], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what holds it to the leg of the yoke: from and to in height, from and to across." }
+
+[box]
+size = { value = [450, 750, 60, 260, 1780, 2500], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the box of the cables: from and to along the pipe, across and in height." }
+door = { value = [14, 8], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far its door stays from the edge, and how thick it is." }
+
+[switches]
+body = { value = [225, 288, 35, 55], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to outwards, half its width and half its height." }
+heights = { value = [1830, 2600], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the lower and the upper one, each at the rim of the coupling at one end of the way." }
+arm = { value = [172, 14], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how near its finger comes to the axis, and how thick it is." }
+
+[gauge]
+dial = { value = [640, 4450, 340, 30, 80], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where its middle is, along the pipe and in height; across, from and to in depth. Drawn twice as large as a real one, so that it can be read." }
+arc = { value = [120, 150, 6], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the coloured band on it, from and to, thick." }
+pipe = { value = [30, 60, 362], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pipe that holds it: thick, how far behind the middle, and where it begins at the cylinder." }
+valve = { value = [44, 90], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the filling valve below it, across and high." }
+low = { value = 0.775, unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: as a share of the scale of 20 MPa: below 15.5 MPa, with the valve open, the band is red: a tenth less than the full charge." }
+high = { value = 0.925, unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: end of the green part, 18.5 MPa." }

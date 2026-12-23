@@ -1,0 +1,33 @@
+# What the run of the accumulator needs beside the tank and the steam tables: the nitrogen, the reactor's pressure, and the picture.
+label = "Nitrogen, and the pressure of a reactor, for one accumulator"
+is = "water-and-steam"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the nitrogen
+gas-constant = { value = 296.8, label = "Nitrogen: gas constant, J for a kilogram and a kelvin", class = "document", evidence = "Tables: 8,314.5 over 28.013." }
+gas-heat = { value = 1080, allowed = [1040, 1120], label = "Nitrogen: heat for a kilogram and a kelvin at steady pressure, J", evidence = "From tables, from memory: 1,040 thin, up to 1,120 at 5 MPa and 300 K." }
+gas-conducts = { value = 0.026, allowed = [0.024, 0.029], label = "Nitrogen: how well it conducts heat, W for a metre and a kelvin", evidence = "From tables, from memory, at 300 K." }
+gas-viscosity = { value = 1.78e-5, allowed = [1.7e-5, 1.9e-5], label = "Nitrogen: viscosity, Pa s", evidence = "From tables, from memory, at 300 K." }
+wall-law = { value = 0.13, allowed = [0.1, 0.15], label = "Heat from the wall to still gas: number in the textbook law", evidence = "Nu = 0.13 Ra^(1/3) for a high upright wall, as textbooks have it, from memory. It was not fitted to the measured tank." }
+gas-choked = { value = 0.75, allowed = [0.7, 0.8], label = "Largest share of its pressure that gas can lose in such a line; more does not make it faster", evidence = "Handbook chart for a line of about seven speed heads, from memory." }
+gas-thins = { value = 0.68, allowed = [0.65, 0.72], label = "Flow at that point as a share of what a liquid as heavy would do", evidence = "The same chart." }
+# the reactor
+reactor-pressure = { value = "15.5 MPa", unit = "MPa", label = "Reactor in service, absolute", class = "decided", evidence = "As the plant simulation." }
+reactor-temperature = { value = "561 K", unit = "K", label = "Cold side of the loops in service", class = "decided", evidence = "As the plant simulation, 288 °C." }
+break-times = { unit = "s", value = [0, 0.5, 3, 8, 13, 18, 24, 35], label = "A big pipe breaks: time", evidence = "Own choice of a typical course: published analyses have the tanks begin 10 to 20 s after such a break." }
+break-pressures = { unit = "MPa", value = [15.5, 11, 9.3, 7, 4.3, 2.2, 0.9, 0.35], label = "The same: pressure in the reactor, absolute", evidence = "Own choice, as the times. At the end it stands at the pressure of the building round it." }
+cooling-rate = { value = "65.5 s", unit = "s", label = "Slow cooling: time for one kelvin", class = "decided", evidence = "55 K an hour: 100 °F an hour, the usual limit for the steel of the reactor." }
+pressure-falls = { value = "60 s", unit = "s", label = "Slow cooling: least time for the pressure to fall by 1 MPa", evidence = "Own choice for spray that lowers it." }
+slow-from = { value = "4.8 MPa", unit = "MPa", label = "Pressure at which the slow start begins, absolute", evidence = "Own choice: some minutes before the tank opens." }
+slow-to = { value = "0.6 MPa", unit = "MPa", label = "Pressure at which the slow cooling ends, absolute", evidence = "Own choice." }
+tube-room = { value = "17.4 m3", unit = "m3", label = "Room in all the tubes of one steam generator", class = "computed", evidence = "5,626 tubes, 15.4 mm wide inside and 16.6 m long, as the steam generator of this library has them." }
+nearly-empty = { value = "7 m3", unit = "m3", label = "Water left when the page says that it is time to shut the valve", evidence = "Own choice. In the slow start that is some ten minutes before the gas comes: enough to give the motor its power." }
+# what only the picture needs
+bead-distance = { value = "160 mm", unit = "mm", label = "Beads that show the flow: from one to the next", evidence = "Own choice; the model has them as far apart." }
+bead-speed = { value = "0.45 m/s", unit = "m/s", label = "Beads that show the flow: greatest speed", evidence = "Own choice, so that an eye can follow them. The real water goes 35 m/s at most." }
+full-flow = { value = "1200 kg/s", unit = "kg/s", label = "Flow at which the beads run fastest", evidence = "Own choice." }

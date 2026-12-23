@@ -67,6 +67,9 @@
 .cp-item span { flex: 1; min-width: 0; } .cp-item small { color: var(--rm-muted); font-size: 11.5px; } .cp-item .rm-icon { color: #67766a; }
 
 .cp-stage { container: stage / inline-size; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 38%, #f8f8f4 0%, #ecede6 55%, #dcdfd6 100%); }
+/* in another page's frame: the picture alone, the chosen part's words over it */
+.cp-shell.cp-framed { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .cp-framed > :not(.cp-stage) { display: none; } .cp-framed > .cp-stage { grid-area: 1 / 1; }
+.cp-caption { position: absolute; left: 12px; top: 12px; max-width: min(340px, 100% - 24px); padding: 8px 12px; border-radius: 8px; background: #fffffff2; border: 1px solid #cfd6cc; pointer-events: none; font-size: 13px; line-height: 1.45; } .cp-caption:empty { display: none; } .cp-caption p { margin: 2px 0 0; color: #43564d; }
 .cp-canvas { position: absolute; inset: 0; } .cp-canvas canvas { display: block; touch-action: none; outline-offset: -3px; }
 .cp-note { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--rm-muted); } .cp-note:empty { display: none; }
 .cp-nomodel { border: 1.5px solid #b9c4b9; border-radius: 10px; background: #fff; padding: 28px 36px; text-align: center; display: grid; gap: 4px; } .cp-nomodel strong { color: var(--rm-ink); font-size: 16px; }
@@ -131,6 +134,7 @@
 .cp-line { fill: none; stroke: var(--rm-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .cp-band { fill: var(--rm-accent); opacity: .18; } .cp-base { stroke: #d5dbd2; } .cp-when { stroke: #a3aea5; stroke-dasharray: 2 2; fill: none; }
 .cp-limit { stroke: #c08a1e; stroke-width: 1; stroke-dasharray: 5 4; } .cp-limit.cp-last { stroke: #b5402c; } .cp-cross { stroke: #43564d; stroke-width: 1; }
 .cp-axis { position: relative; display: flex; justify-content: space-between; margin: 0 128px 8px 140px; font-size: 12px; color: var(--rm-muted); font-variant-numeric: tabular-nums; } .cp-axis strong { position: absolute; transform: translateX(-50%); background: var(--rm-paper); padding: 0 5px; color: var(--rm-ink); font-weight: 600; } .cp-axis strong:empty { display: none; }
+.cp-warmth { display: flex; align-items: center; justify-content: flex-end; gap: 6px; } .cp-warmth i { width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2f78c4, #d9c9b4, #c8402c); }
 .cp-aside { position: absolute; top: 14px; right: 18px; margin: 0; font-size: 12px; color: var(--rm-muted); pointer-events: none; } @container stage (max-width: 560px) { .cp-aside:not(.cp-seen) { max-width: 108px; text-align: right; line-height: 1.35; } }
 .cp-misses { margin: 0; padding: 0 0 4px 16px; list-style: disc; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.45; color: #43564d; }
 /* who can see and reach a piece of work through an opening */

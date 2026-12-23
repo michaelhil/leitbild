@@ -1,0 +1,187 @@
+# Draw the whole inside out of the barrel, put a new one in, fill, vent and test. Written for understanding and planning.
+# Checked against the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change the inside of the pump"
+about = "The inside of this pump is built to come out in one piece: cover, casing, rotor and bearings together, 560 kg. A new one stands ready, and the old one is repaired in the workshop. The barrel stays in its pipes and the motor on its feet. So the pump is away for a day or two, not for weeks. That matters: while it is away, only one such pump is left. The two worst mistakes are made after the hard work is over: gas is left in the pump, or the small return line is left shut. Then the pump runs in its first test, every lamp looks right, and it is ruined within minutes."
+basis = "The order of taking apart, the slings that are moved when the inside is half out, and the measuring of the shaft are from a published manual of a barrel pump with many stages ([9] in the sources of the pump). That only one joint is undone is from a maker's brochure ([10]). The run of 15 minutes on the return line is from a plant's published test ([6]), the locked nut from a published failure ([8]), the venting from another ([7]). Ours, and read in no source: which valves and breakers are locked, the torque, the gear, the people and the hours. A plant has its own written steps for all of it."
+note = "Fictional pump, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["The other pump has been tested today and stands ready", "New inside on site: put together, turned by hand, its numbers checked against the old ones", "Crane, slings and the two stands checked and marked with what they carry"]
+without = ["water", "stage-water-upper", "stage-water-lower", "pipe-water"]
+set = { J_return = "42 mm" }
+
+
+[gear.crane]
+label = "Crane with two slings, and two stands with rollers"
+carries = "1000 kg"
+
+[[step]]
+id = "off"
+do = "Switch off, lock, and shut the return line"
+say = "Draw the breaker of the motor out of its cell, lock it and hang a tag on it. This pump starts by a signal, at any moment and without a warning. Then shut the valve in the pipe from the tank and the one in the pipe to the reactor, and the one in the small return line: the other pump feeds the same line, and its water would come back through here. Lock and tag all three."
+set = { J_return = "0 mm" }
+show = ["return-valve", "motor"]
+hold = { ask = "Has the other pump passed its test today, and may this one be taken away now?", by = "the shift supervisor", then = ["Control room has given this pump free, and the other one stands ready"] }
+then = ["Pump written out of service in the log", "Breaker of the motor open, locked and tagged", "Valves to the tank and to the reactor shut, locked and tagged"]
+wrong = "The return line is forgotten. It is thin, and nobody thinks of water that comes from there."
+facts = ["reactor-pressure", "suction-pressure"]
+who = ["2 operators", "1 electrician", "1 shift supervisor"]
+hours = [0.5, 1]
+
+[[step]]
+id = "empty"
+do = "Empty the barrel and prove that it is empty"
+say = "Open the vent first, then the drain, and lead the water to the plant's drain for borated water. Wait until nothing runs any more, and leave both open. A pressure gauge that shows nought is no proof: it may be broken. Air that is drawn in at the vent is one. Then turn the start switch at the motor, with the breaker still locked out. Nothing may move."
+show = ["barrel"]
+then = ["Barrel empty, vent and drain open and dry", "Motor checked dead: start switch turned, and nothing moves"]
+wrong = "The check valve in the pipe to the reactor leaks a little, and nobody waits long enough to see it."
+facts = ["water-inside", "tank-boron"]
+who = ["1 operator", "2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "coupling"
+do = "Take out the guard and the coupling"
+say = "Lift the guard off. Mark how the two flanges of the spacer stand to each other, then undo its bolts and take it out sideways, 9 kg. Warm the coupling half and draw it off the end of the pump's shaft with a puller, not with a hammer. The motor stays where it is. The gap left by the spacer is the room for the next step."
+off = ["coupling-guard", "coupling-spacer", "coupling-half"]
+wrong = "The marks are missing. Put back half a turn round, the spacer shakes the shaft at 60 turns a second."
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "bearing"
+do = "Draw off the bearing at the motor's end"
+say = "Drain the oil, take the small oil pipes off and cap them. Hang the housing, 43 kg, on the crane before its bolts are undone. Draw it with the shaft seal straight along the shaft into the gap, then out sideways. Keep it level: its bronze shell slides over the shaft with less than a tenth of a millimetre to spare."
+off = ["bearing-drive-end"]
+lift = "crane"
+wrong = "The housing hangs on the shaft when the last bolt is out, and scratches it where the seal runs."
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "bolts"
+do = "Undo the sixteen bolts of the cover"
+say = "Loosen them crosswise, a quarter turn at a time, and stand beside the cover, not before it. When all are loose, press the cover off its seat with the jacking screws, a millimetre on each side in turn, and look whether water comes. Only then take the bolts out. The inside now rests in the barrel and does not fall."
+off = ["cover-bolts"]
+hold = { ask = "Are vent and drain still open and dry, and are the three valves and the breaker still locked?", by = "the shift supervisor", then = ["Barrel empty, vent and drain open and dry"] }
+critical = "These bolts are all that holds the cover. In service the water pushes it with more than a million newtons, the weight of a hundred tonnes."
+wrong = "Somebody trusts a shut valve and does not look at the drain once more."
+facts = ["bolt-torque"]
+who = ["2 mechanics", "1 shift supervisor"]
+hours = [1, 2]
+
+[[step]]
+id = "draw-out"
+do = "Draw the inside out of the barrel"
+say = "Hang the outer end on the crane and take up its weight, no more. Roll the inside out along the shaft until its last end is still just in the barrel. Set the first stand under it, move the slings so that it hangs level on two, and only then draw it clear and lay it on both stands. Keep the shaft in line with the barrel all the way: it is held only by what it slides on. Then bolt the lid on the barrel."
+off = ["inner-casing-lower", "cover-gasket"]
+lift = "crane"
+hold = { ask = "Does it hang level, does everybody stand clear, and does one person alone give the signs to the crane?", by = "the rigger", then = ["The inside hangs level on two slings, and nobody stands beside it"] }
+critical = "560 kg hang between two slings that have to be moved halfway. When the last end leaves the barrel, the weight shifts."
+wrong = "The slings are not moved. The inside tips as it comes free, and the impellers on its end are bent."
+facts = ["cartridge-mass"]
+who = ["2 mechanics", "1 crane driver", "1 rigger"]
+hours = [2, 4]
+
+[[step]]
+id = "clean"
+do = "Clean the barrel and look at the seats"
+say = "Take the lid off only while you work, with every tool tied on. Wipe out the barrel, and clean the groove round the joint and the narrow ring inside. That ring keeps the two pressures apart: a scratch along it lets water back from the outlet to the inlet all the time. Look into both pipes with a lamp. Put the lid back on when you go."
+show = ["barrel"]
+cut = true
+wrong = "A rag stays in the pipe from the tank. It ends in the first impeller, on the day the pump is needed."
+who = ["2 mechanics"]
+hours = [2, 4]
+
+[[step]]
+id = "put-in"
+do = "Put the new inside in"
+say = "Take the lid off and put a new gasket on the cover, never the old one. Bring the new inside on two slings before the barrel, level and in line with it, and slide it in by hand, turning the shaft a little: it has to go without force. Move the slings halfway, as before. Turn the shaft again when it is in. It must turn as easily as on the stands."
+on = ["cover-gasket", "inner-casing-lower"]
+lift = "crane"
+hold = { ask = "Have you looked into the barrel with a lamp yourself, and have you seen with your own eyes that the nut on the end of the new shaft is locked?", by = "a second person who has not done the work", then = ["Barrel clean and dry, looked into with a lamp by a second person", "Locknut of the new shaft locked, seen by a second person"] }
+critical = "This is the last look inside. At one plant the nut had not been locked. It turned back by 6 mm in the first test, the impellers touched the casing, and the pump was ruined."
+wrong = "It sticks, and somebody draws it in with the bolts of the cover."
+facts = ["cartridge-mass"]
+who = ["2 mechanics", "1 crane driver", "1 rigger", "1 second person who checks"]
+hours = [2, 4]
+
+[[step]]
+id = "bolts-on"
+do = "Tighten the bolts of the cover"
+say = "Grease the threads. Tighten the sixteen nuts crosswise in three rounds, a third, two thirds and the full torque, and go round once more. The cover has to lie on the barrel all round: measure the gap at four places."
+on = ["cover-bolts"]
+then = ["Cover bolts tightened crosswise in three rounds"]
+facts = ["bolt-torque", "design-pressure"]
+wrong = "One side is pulled down first, the cover stands askew, and the shaft with it."
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "bearing-on"
+do = "Put the bearing on and measure the shaft"
+say = "Hang the housing on the crane, slide it over the shaft and bolt it on. Set a dial gauge on the shaft at each end and turn it by hand once round, to see how far the shaft is off the middle of its seal. 0.13 mm is the limit, 0.05 can be reached by moving the housing. Then pin the housing, fill in fresh oil and connect the oil pipes."
+on = ["bearing-drive-end"]
+lift = "crane"
+then = ["Shaft runs true, measured at both ends"]
+facts = ["run-out"]
+wrong = "The gauge is read at one end only. The seal at the other one leaks after a week."
+who = ["2 mechanics"]
+hours = [2, 4]
+
+[[step]]
+id = "coupling-on"
+do = "Put the coupling and its guard back"
+say = "Warm the coupling half and push it on to its mark. Measure how the shafts of pump and motor stand to each other before the spacer goes in, and move the motor if need be. Put the spacer in as marked and tighten its bolts. Turn everything by hand once round, then set the guard over it."
+on = ["coupling-half", "coupling-spacer", "coupling-guard"]
+wrong = "The guard is left off because the coupling has to be looked at in the test anyway."
+who = ["2 mechanics"]
+hours = [2, 4]
+
+[[step]]
+id = "fill"
+do = "Fill and vent the pump, and open its return line"
+say = "Shut the drain and leave the vent open. Take the tag off the valve in the pipe from the tank and open it slowly. Water pushes the gas up and out at the vent. Wait for a full stream without bubbles, shut the vent, turn the shaft by hand and vent again: gas hides in the eleven stages. Then open the valve to the reactor and the one in the return line. Go to the return valve and look at its stem. Its lamp in the control room can be wrong, or without power."
+set = { J_return = "42 mm" }
+show = ["return-valve", "return-plug"]
+then = ["Pump filled, and vented until no more gas comes", "Return line open, seen at the valve itself"]
+ends = ["Valves to the tank and to the reactor shut, locked and tagged", "Barrel empty, vent and drain open and dry"]
+facts = ["return-flow", "gas-warning"]
+wrong = "The return valve is still shut from the first day. From here on nothing shows it: the lamp of the pump will come on, and its pressure will be right."
+who = ["2 operators", "1 mechanic"]
+hours = [1, 3]
+
+[[step]]
+id = "power-on"
+do = "Give the motor its power back"
+say = "Count the tools. Everybody steps back from the shaft. Then the electrician takes his lock and his tag off, pushes the breaker into its cell and says so to the control room. From now on the pump can start by itself."
+hold = { ask = "Are all people and tools away from the shaft, and is every sentence of the list signed?", by = "the shift supervisor", then = ["People and tools clear of the shaft"] }
+critical = "The signal that starts this pump asks nobody."
+needs = ["before-power"]
+ends = ["Breaker of the motor open, locked and tagged", "Motor checked dead: start switch turned, and nothing moves"]
+show = ["motor"]
+facts = ["motor-power"]
+who = ["1 electrician", "1 shift supervisor", "2 operators"]
+hours = [0.5, 1]
+
+[[step]]
+id = "test"
+do = "Run it for 15 minutes on its return line"
+say = "Start it from the control room, with somebody beside it. The reactor's pressure is higher than the pump's, so nothing gets in, and only the return line carries water. Lay a hand on it every minute: the thin pipe has to get lukewarm, about 20 degrees warmer than the tank, and the barrel too, and then no warmer. Read the pressure at the outlet and the current of the motor. If the pressure is right and the return pipe stays cold, switch off at once: no water goes through, and you have a few minutes at most."
+show = ["outlet-pipe", "return-valve", "barrel"]
+then = ["Test run passed: the pump stays cool on its return line"]
+facts = ["test-time", "reach", "return-flow", "time-to-damage"]
+wrong = "Only the lamp and the pressure are read. Both are right in a pump that is being ruined."
+who = ["2 operators", "1 mechanic"]
+hours = [0.5, 1]
+
+[[step]]
+id = "hand-back"
+do = "Hand the pump back"
+say = "Switch it off, and see that the shaft runs out by itself and does not stop with a jerk. Look once more at the joint of the cover and at both seals. Then the shift supervisor writes the pump back into service. One thing is still open and goes into the log: that it gives its full flow has not been seen. For that the reactor has to be cold and open."
+needs = ["before-running"]
+ends = ["Pump written out of service in the log"]
+hold = { ask = "Did it run its 15 minutes without getting hot, and does somebody see its switch on automatic?", by = "the shift supervisor", then = ["Pump on automatic, and all valves where a start needs them"] }
+critical = "From here on the plant counts on this pump. If it does not work, the next one who finds out has a leak in the reactor."
+show = ["barrel", "motor"]
+facts = ["rated-flow", "start-pressure"]
+who = ["1 shift supervisor", "2 operators"]
+hours = [0.25, 0.5]

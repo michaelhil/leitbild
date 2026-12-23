@@ -27,7 +27,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. One in each of two trains; both run.", label = "What it does" }
+function = { value = "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. One in each of two trains; both run. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 height = { value = "14055 mm", range = 200, unit = "mm", label = "Height, strainer to top of motor", class = "computed", evidence = "10,010 mm below the floor, 2,000 of the head, 2,044 of the motor." }
 depth = { value = "10010 mm", unit = "mm", label = "Depth below the floor plate", class = "computed", evidence = "Four column sections of 1,525 ([1] p. 2-12), a top piece of 900, the bowls and the strainer ([1] PDF p. 18). How many sections: own choice." }

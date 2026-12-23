@@ -125,6 +125,8 @@ export function settled(lines: readonly RoadLine[], signs: readonly Sign[] = [])
   }
   return { parcel: { roads, nodes: nodes.filter((n) => n.out.length || n.in.length).map((n) => n.key) }, dropped: raw.length - edges.length };
 }
+/** m: a road between two junctions is shorter than this; one that is not, or whose length is no number, is no road. */
+const LONGEST = 100_000;
 /** A parcel's roads into the network, in the order given, those already known left out, and its nodes complete. A road at a node that is
  *  already complete is a fault of the map: refused. */
 export function addRoads(R: Roads, parcel: Parcel, near?: (east: number, north: number) => number): void {
@@ -138,7 +140,7 @@ export function addRoads(R: Roads, parcel: Parcel, near?: (east: number, north: 
       return { id: R.edges.length, from: node(a, ln[0]!), to: node(b, ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: s.level, ...(sign ? { sign } : {}), ends: !!ends, road: name, back, order: [...s.id, dir] };
     };
     const line = against ? [...s.line].reverse() : [...s.line], f = mk(line, against ? s.b : s.a, against ? s.a : s.b, against, 0, s.signs?.[against ? 1 : 0], s.ends?.[against ? 1 : 0]);
-    if (f.len <= 0.5 || f.from === f.to) continue;
+    if (!(f.len > 0.5 && f.len < LONGEST) || f.from === f.to) continue;
     R.known.add(name); R.pieces++; const all = [f];
     if (!oneway) { const r = mk([...s.line].reverse(), s.b, s.a, true, 1, s.signs?.[1], s.ends?.[1]); f.rev = r.id + 1; r.id++; r.rev = f.id; all.push(r); }
     for (const e of all) { R.edges.push(e); R.nodes[e.from]!.out.push(e.id); R.nodes[e.to]!.in.push(e.id); if (near && !e.level) { const a = asideOf(e, near); if (a) e.aside = a; } }
