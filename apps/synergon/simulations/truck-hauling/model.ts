@@ -94,8 +94,9 @@ export function truck(v: V, around: Around, body: Body, s: State): Truck {
   const happened = (text: string, grave?: 1 | 2) => { s.notes.push({ t: now(), text, ...(grave ? { grave } : {}), over: now() }); };
   /** Said of a trouble: told when it comes, over when it is gone, and the same one still when it is back before anybody can have thought it gone. */
   const tell = (id: string, so: boolean, text: string, grave: 1 | 2 = 1) => { const n = s.notes[s.told[id] ?? -1], t = now(); if (!so) { if (n && n.over === undefined) n.over = t; } else if (n && (n.over === undefined || t - n.over < STANDS)) delete n.over; else { s.told[id] = s.notes.length; s.notes.push({ t, text, grave }); } };
+  /** Whether it is said and not yet over. */ const told = (id: string) => { const n = s.notes[s.told[id] ?? -1]; return !!n && n.over === undefined; };
   /** A point beside the truck on the ground, in the yard. */ const out = (x: number, y: number): [number, number] => { const c = Math.cos(s.yaw), q = Math.sin(s.yaw); return [s.x + x * c - y * q, s.y + x * q + y * c]; };
-  const bed = (): Bed => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll + s.sways, tip: s.tip }), kg = () => body.weight().units * UNIT * density, full = () => s.steps % SLIDE === 0;
+  const bed = (): Bed => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll + s.sways, tip: s.tip }), kg = () => body.weight().units * UNIT * density, full = () => s.steps % SLIDE === 0, /** The body is well up and there is stone in it. */ unloads = () => s.tip > .5 && kg() > 300;
 
   /** The simple way: two levers say where to, and a careful driver has wheel, pedals and direction until somebody else takes one of them. He creeps with the body raised, slows down for a
    *  bend, and stops when he is told nothing more. The body lever and the brake a guest works himself. */
@@ -128,7 +129,7 @@ export function truck(v: V, around: Around, body: Body, s: State): Truck {
     const acts = pull + hill, holds = force + retards + rolling * W + heap + .6 * v.air * s.v * s.v + (way && throttle < .05 ? .01 * W : 0), u = s.v + acts / m * STEP, b = holds / m * STEP, was = s.v; s.v = Math.abs(u) <= b ? 0 : u - Math.sign(u) * b; s.surge += ((s.v - was) / STEP - s.surge) * STEP / (STEP + .1);
     const r = fast / (FIRST * GEAR ** s.gear) * v.shifts, hums = on ? Math.max(v.idle, way ? r : v.idle + throttle * 600) : 0; s.engine += (hums - s.engine) * STEP / (STEP + .2); s.effort = on ? clamp(Math.abs(asks) * Math.max(fast, .5) / v.power + (s.valve > .1 ? .3 : 0) + (way ? 0 : throttle * .3), 0, 1) : 0;
     const idle = s.set.direction === "neutral"; tell("neutral", on && !s.driver && throttle > .1 && idle, "It is in neutral. Choose forward or reverse."); tell("parked", on && !s.driver && throttle > .1 && !idle && s.set["parking-brake"] === "on", "The parking brake is on. Let it off.");
-    tell("spin", Math.abs(s.slip) > .3, "The wheels spin. Ease the pedal."); tell("heap", heap > .2 * W && throttle > .2 && fast < .3, "The heap holds the truck. Drive the other way: it does not climb loose stone.");
+    tell("spin", Math.abs(s.slip) > .3, "The wheels spin. Ease the pedal."); const stuck = heap > .2 * W && throttle > .2 && fast < .3, tips = way >= 0 && unloads(); tell("heap", stuck && !tips, "The heap holds the truck. Drive the other way: it does not climb loose stone."); tell("room", tips && (stuck || told("room") && fast < .1), "No room ahead: a heap stands before the truck. Lower the body and tip the rest where the way ahead is free.");
   }
 
   /** The way it goes: no driven axle goes sideways, and a bend is no tighter than the grip allows. */
@@ -161,7 +162,7 @@ export function truck(v: V, around: Around, body: Body, s: State): Truck {
     // told
     const fast = Math.abs(s.v), up = s.tip > .05, away = s.levers[0]! * fast; tell("heavy", M / 1000 > v.gross, `Too heavy for the road: ${(M / 1000).toFixed(1)} t. ${v.gross.toFixed(0)} t are allowed.`); tell("raised", up && fast > 5 / KMH, "The body is up. Lower it before you drive on.", 2);
     tell("leans", up && s.danger > NEARLY, "It leans. Lower the body, or it falls over.", 2); tell("hasty", !up && (s.danger > HASTY || away !== 0 && s.danger > NEARLY && fast > 5), "Too fast for this bend. Slow down.", 2);
-    const deg = (s.tip - s.pitch) * DEG; tell("hangs", s.damp && up && deg > v.repose + 2 && deg < v.dampLetsGo && m > 1000 && !body.runs, "The load hangs. It may come all at once: stay on level ground.", 1); tell("holds", body.held && s.stirs < 50 && fast < .1 && s.tip > .5 && m > 300, "The heap holds the rest back. Drive on a few metres.");
+    const deg = (s.tip - s.pitch) * DEG; tell("hangs", s.damp && up && deg > v.repose + 2 && deg < v.dampLetsGo && m > 1000 && !body.runs, "The load hangs. It may come all at once: stay on level ground.", 1); tell("holds", body.held && fast < .1 && unloads() && !told("room"), "The heap holds stone back. Drive forward slowly with the body up.");
     tell("light", up && fast > .3 && s.onFront < .12 * M * G, "Hardly any weight in front. Drive slowly.");
     const empty = m < 100; if (empty && !s.emptied && up) happened("Empty. Lower the body before you drive on."); s.emptied = empty;
   }

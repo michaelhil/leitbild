@@ -9,7 +9,7 @@ import { given, open, simulation } from "./model.ts";
 import { drive, fallen, keep, lines, now, ours, plane, ready, type Rig } from "./table.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
-const said = (m: Rig, part: string) => m.run.notes().some((n) => n.text.includes(part)), start = (id: string) => open(ours, id), /** So many seconds with these levers. */ go = (m: Rig, levers: Record<string, number>, seconds: number) => { m.run.steer!(levers); m.run.go(seconds); return now(m); };
+const tells = (m: Rig) => m.run.notes().findLast((n) => n.over === undefined)?.text, said = (m: Rig, part: string) => m.run.notes().some((n) => n.text.includes(part)), start = (id: string) => open(ours, id), /** So many seconds with these levers. */ go = (m: Rig, levers: Record<string, number>, seconds: number) => { m.run.steer!(levers); m.run.go(seconds); return now(m); };
 
 describe("beside the yardstick", () => { for (const [id, run] of Object.entries(lines)) test(id, () => { for (const l of run()) if (!l.ok) throw new Error(`${l.what}: ${l.is}`); }); });
 
@@ -73,4 +73,10 @@ test("the cylinder reaches from pin to pin wherever the body is", () => {
   expect(of("gate", "opens")).toBeCloseTo((ours["opens"] as number) * 180 / Math.PI, 6);
 });
 test("values that cannot be are refused, all at once", () => { expect(() => given({ ...ours, mass: 3500, circle: 8 })).toThrow(/heavier than the truck[\s\S]*so small a circle/); expect(simulation.starts.map((s) => s.id)).toEqual(Object.keys(start("loaded").lot.layout.starts)); });
-test("a truck that tips where it stands is told that the heap holds the rest back, and not before", () => { const m = start("loaded"); m.run.set({ tip: "on" }); go(m, {}, 15); expect(said(m, "holds the rest back")).toBe(false); go(m, {}, 20); expect(said(m, "holds the rest back")).toBe(true); });
+test("a truck that tips where it stands is told to drive on when the heap holds stone back, and not before; that empties it", () => {
+  const m = start("loaded"); m.run.set({ tip: "on" }); go(m, {}, 15); expect(said(m, "holds stone back")).toBe(false); go(m, {}, 20); expect(said(m, "holds stone back")).toBe(true); expect(now(m).load).toBeGreaterThan(1); go(m, { go: 1 }, 10); expect(now(m).load).toBeLessThan(.1);
+});
+test("with a heap ahead of it too it is told that there is no room, and no longer to drive on", () => {
+  const m = ready({ load: 16.8 }), lies = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, tip: 0 }; for (let i = 0; i < 40; i++) { m.lot.pour(lies, [7.6, -1.5, 3], [7.6, 1.5, 3], 25e3 / m.v.density / 1e-7 / 40); m.run.go(.2); } m.run.set({ tip: "on" }); go(m, {}, 30); expect(tells(m)).toContain("Drive forward slowly");
+  go(m, { go: 1 }, 6); expect(tells(m)).toContain("No room ahead"); go(m, {}, 5); expect(tells(m)).toContain("No room ahead"); expect(now(m).load).toBeGreaterThan(.3);
+});
