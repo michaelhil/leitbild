@@ -42,7 +42,7 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
     it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to when the road
     opens; a car turns round); `levers` take a unit off the road into the hands of whoever holds it, and without levers it is put back
-    and drives on to where it was sent, or stands; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
+    and drives on to where it was sent, or slows to a stand, its wheels straight; `pull` says how hard a heavy one can speed up just now, or that a hill slows it. What a unit does for each input in each state:
     [A unit and the hands](#a-unit-and-the-hands). Commands are for units only;
   - `others`: what else moves on the road (a vehicle of another engine, somebody walking); everybody keeps clear of it;
   - `kept`: how the whole drive stands, as text. Begun from it on the same roads, it goes on to the last digit as if it had never

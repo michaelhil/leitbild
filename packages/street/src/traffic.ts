@@ -724,12 +724,12 @@ export function traffic(setup: TrafficSetup): Traffic {
         if (f.stops) acc = -Math.sign(f.v) * Math.min(6 * L.grip, Math.abs(f.v) / TICK);
         else if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? Math.min(l.go * 1.5 * L.ease, a.pull ?? Infinity) : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
         else {
-          // nobody holds it: it steers itself back onto the nearest lane going its way within 8 m, at the speed it has (one a person
-          // drives that was told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is
+          // nobody holds it: one that was sent, or told a speed, steers itself back onto the nearest lane going its way within 8 m, at the
+          // speed it has (told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is. So does
+          // one that only a person drives, as it does on its lane, its wheels straight: it goes nowhere they did not steer it
           const s = f.v > -0.1 ? W.near([a.x, a.y], 8, a.h, closed)[0] : undefined, vt = Math.max(Math.abs(f.v), driven(a) && a.set !== undefined ? 3 : 0);
-          if (s && vt >= 0.5) {
-            const p = P[s.piece]!, on = onPiece(p, s.m);
-            if (s.d < 0.4 && Math.abs(turn(a.h, on.h)) < 0.06) { putBack(a, s); continue; }
+          const p = s && P[s.piece]!; if (s && p && vt >= 0.5 && s.d < 0.4 && Math.abs(turn(a.h, onPiece(p, s.m).h)) < 0.06) { putBack(a, s); continue; }
+          if (s && p && vt >= 0.5 && (sent(a) || a.set !== undefined)) {
             const look = Math.max(6, 1.5 * vt), q = onPiece(p, Math.min(p.len, s.m + look));
             aim = Math.max(-most, Math.min(most, Math.atan(2 * wb * Math.sin(turn(a.h, Math.atan2(q.y - a.y, q.x - a.x))) / look)));
             acc = Math.max(-2, Math.min(1, (vt - f.v) / TICK));
