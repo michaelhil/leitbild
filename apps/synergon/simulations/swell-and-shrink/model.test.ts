@@ -77,36 +77,55 @@ describe("our steam generator", () => {
 
 describe("what a person brings about, and reads", () => {
   const begin = (start: string) => simulation.begin(ours, start), find = (r: ReturnType<typeof begin>, like: RegExp) => r.notes().find((n) => like.test(n.text)), num = (r: ReturnType<typeof begin>, id: string) => r.read()[id] as number;
-  test("more load: swell, with less water; the control brings the level back", () => {
-    const r = begin("low"), was = num(r, "level"), held = num(r, "water"); r.set({ demand: "30" }); r.go(15); expect(num(r, "level")).toBeGreaterThan(was + 6); expect(num(r, "water")).toBeLessThan(held); expect(num(r, "bubbles")).toBeGreaterThan(15);
-    expect(find(r, /^Swell/)!.t).toBeLessThan(15); r.go(600); expect(num(r, "level")).toBeWithin(53, 57); expect(num(r, "water")).toBeLessThan(held - 2); expect(find(r, /^Swell/)!.over).toBeDefined();
+  test("the first start shows it within a minute, without a hand: up with less water, down with more", () => {
+    expect(simulation.starts[0]!.id).toBe("swings"); const r = begin("swings"), all: { t: number; level: number; water: number; bubbles: number }[] = [];
+    for (let t = 0; t <= 60; t++) { all.push({ t, level: num(r, "level"), water: num(r, "water"), bubbles: num(r, "bubbles") }); r.go(1); }
+    const [top, low] = [all.reduce((a, x) => x.level > a.level ? x : a), all.reduce((a, x) => x.level < a.level ? x : a)], before = all[26]!;
+    expect(top.level - all[0]!.level).toBeWithin(7, 12); expect(top.t).toBeLessThan(26); expect(top.water).toBeLessThan(all[0]!.water - 0.4); expect(top.bubbles).toBeGreaterThan(all[0]!.bubbles + 5);
+    expect(before.level - low.level).toBeWithin(15, 30); expect(low.t).toBeWithin(27, 50); expect(low.water).toBeGreaterThan(before.water + 0.3); expect(low.bubbles).toBeLessThan(before.bubbles - 8);
+    expect(find(r, /^Swell/)!.t).toBeLessThan(15); expect(find(r, /^Shrink/)!.t).toBeLessThan(45); expect(r.settings.demand).toBe("10"); r.go(600); expect(num(r, "level")).toBeWithin(52, 58); expect(find(r, /^Swell/)!.over).toBeDefined();
+    // whoever takes the turbine in hand first has it
+    const mine = begin("swings"); mine.set({ demand: "50" }); mine.go(60); expect(mine.settings.demand).toBe("50");
   });
   test("less load: shrink, with more water; who then feeds by hand has too much a minute later", () => {
     const calm = begin("full"); calm.set({ demand: "50" }); calm.go(300); expect(find(calm, /^Shrink/)!.t).toBeLessThan(15); expect(calm.settings.reactor).toBe("on"); expect(num(calm, "level")).toBeWithin(50, 62);
-    const r = begin("full"); r.set({ demand: "50" }); r.go(15); expect(num(r, "level")).toBeLessThan(50); r.set({ feed: "120" }); r.go(180); expect(find(r, /above 82 %/)!.t).toBeWithin(40, 180); expect(r.settings.reactor).toBe("off"); expect(r.cannot("feed", "60")).toBe("shut off"); expect(r.cannot("demand", "50")).toBe("turbine stopped");
+    const r = begin("full"); r.set({ demand: "50" }); r.go(15); expect(num(r, "level")).toBeLessThan(50); r.set({ feed: "120" }); r.go(180); expect(find(r, /above 82 %/)!.t).toBeWithin(40, 180); expect(r.settings.reactor).toBe("off"); expect(r.cannot("feed", "120")).toBe("shut off"); expect(r.cannot("demand", "50")).toBe("turbine stopped");
   });
-  test("no feedwater: shut down at 20 %, off the narrow range, auxiliary feedwater half a minute later", () => {
-    const r = begin("full"); r.set({ feed: "0" }); r.go(120); const shut = find(r, /below 20 %/)!; expect(shut.t).toBeWithin(19, 28); expect(shut.grave).toBe(2); expect(find(r, /Auxiliary feedwater starts/)!.t).toBeCloseTo(shut.t + 30, 0);
+  test("feedwater lost after 4 s: shut down at 20 %, off the scale, auxiliary feedwater half a minute later", () => {
+    const r = begin("dry"); r.go(120); expect(r.settings.feed).toBe("0"); const shut = find(r, /below 20 %/)!; expect(shut.t).toBeWithin(23, 32); expect(shut.grave).toBe(2); expect(find(r, /Auxiliary feedwater starts/)!.t).toBeCloseTo(shut.t + 30, 0);
     expect(num(r, "level")).toBe(0); expect(num(r, "wide")).toBeWithin(20, 60); r.go(1800); expect(num(r, "water")).toBeGreaterThan(45); expect(num(r, "level")).toBeGreaterThan(20);
   });
   test("a broken tube: the level says nothing, steam and feedwater do; after the shutdown the level rises by itself", () => {
     const r = begin("broken"); r.go(600); expect(num(r, "level")).toBeWithin(52, 59); expect(num(r, "steam") - num(r, "feed")).toBeWithin(24, 34); expect(find(r, /radiation monitor/)!.grave).toBe(1);
-    r.set({ reactor: "off" }); r.go(3600); expect(find(r, /that is the reactor's water/)).toBeDefined(); expect(num(r, "loop")).toBeWithin(12, 13); expect(num(r, "level")).toBe(100); r.go(7200); expect(find(r, /The run ends here/)!.grave).toBe(2);
+    r.set({ reactor: "off" }); r.go(3600); expect(find(r, /that is the reactor's water/)).toBeDefined(); expect(find(r, /reactor's water is down to 12\.7 MPa/)).toBeDefined(); expect(num(r, "level")).toBe(100); r.go(7200); expect(find(r, /The run ends here/)!.grave).toBe(2);
     const t = r.time; r.go(100); expect(r.time).toBe(t); expect(r.cannot("feed", "auto")).toBe("the run has ended");
   });
   test("a shut-down reactor is not started again, and what is no option is left alone", () => { const r = begin("full"); r.set({ reactor: "off" }); expect(r.cannot("reactor", "on")).toBe("takes hours"); r.set({ reactor: "on", feed: "7" }); expect(r.settings).toEqual({ demand: "0", feed: "auto", reactor: "off" }); });
+  test("what the picture shows: the pointer stands at the level, the beads go round, and every water is as warm as it should be", () => {
+    const r = begin("full"); expect(num(r, "pointer") / v.gauge * 100).toBeCloseTo(num(r, "level"), 6); let most = 0; for (let i = 0; i < 40; i++) { r.go(0.1); most = Math.max(most, num(r, "beads")); } expect(most).toBeWithin(1000 * v.bead - 100, 1000 * v.bead);
+    const warm = ["fed", "sinks", "cold", "bend", "hot"].map((id) => num(r, id)); expect(warm).toEqual([...warm].sort((a, b) => a - b)); expect(warm[0]!).toBeCloseTo(500, 0); expect(warm[2]!).toBeCloseTo(v.cold, 0); expect(warm[4]!).toBeCloseTo(v.hot, 0);
+    const w = simulation.warmth!; for (const { by } of w.of) expect(simulation.readings.find((x) => x.id === by)!.unit).toBe(w.unit);
+  });
+  test("the scale that is drawn is the one the run points at: as long, and its marks where the facts have them", async () => {
+    const drawn = (Bun.TOML.parse(await Bun.file(import.meta.dir + "/../../assets/recirculating-steam-generator/params/around.toml").text()) as { scale: { length: { value: number }; kept: { value: number }; limits: { value: number[] } } }).scale;
+    expect(drawn.length.value).toBe(v.gauge); expect(simulation.readings.find((x) => x.id === "pointer")!.to).toBe(v.gauge); expect(100 * drawn.kept.value).toBeCloseTo(v.level, 6); expect(drawn.limits.value.map((x) => 100 * x)).toEqual([v.trip, v.high]);
+  });
   test("many short calls add up to one long one", () => { const a = begin("full"), b = begin("full"); for (const r of [a, b]) r.set({ demand: "50" }); a.go(20); for (let i = 0; i < 1200; i++) b.go(1 / 60); expect(b.time).toBeCloseTo(a.time, 0); expect(num(b, "level")).toBeWithin(num(a, "level") - 1, num(a, "level") + 1); });
-  test("every reading is a number whatever is set, and the parts they name are there", () => {
-    for (const s of simulation.starts) for (const x of simulation.settings) for (const o of x.options) { const r = begin(s.id); r.set({ [x.id]: o.id }); for (let i = 0; i < 8; i++) { r.go(40); expect(Object.values(r.read()).every(Number.isFinite)).toBeTrue(); } expect(Object.keys(r.read()).sort()).toEqual(simulation.readings.map((y) => y.id).sort()); expect(r.notes().length).toBeLessThan(40); }
-    for (const x of simulation.readings) { expect(generator.parts.map((p) => p.id)).toContain(x.part!); for (const m of x.marks ?? []) expect(ours[m.need] as number).toBeWithin(x.from, x.to); }
+  test("every reading is a number on its own scale whatever is set, and the parts they name are there", () => {
+    // a curve that is drawn stretches upwards; what only moves or colours the picture may not leave its scale at all
+    const off = new Set<string>();
+    for (const s of simulation.starts) for (const x of simulation.settings) for (const o of x.options) { const r = begin(s.id); r.set({ [x.id]: o.id }); for (let i = 0; i < 8; i++) { r.go(40); const is = r.read(); expect(Object.values(is).every(Number.isFinite)).toBeTrue(); for (const { id, from, to, unseen } of simulation.readings) if ((is[id] as number) < from || (unseen && (is[id] as number) > to)) off.add(id); } expect(Object.keys(r.read()).sort()).toEqual(simulation.readings.map((y) => y.id).sort()); expect(r.notes().length).toBeLessThan(40); }
+    expect([...off]).toEqual([]);
+    const drawn = simulation.readings.filter((x) => !x.unseen); expect(drawn.length).toBeLessThanOrEqual(7); expect(simulation.settings.length).toBeLessThanOrEqual(3); expect(drawn.slice(0, 2).map((x) => x.id)).toEqual(["level", "water"]);
+    for (const x of drawn) { expect(generator.parts.map((p) => p.id)).toContain(x.part!); for (const m of x.marks ?? []) expect(ours[m.need] as number).toBeWithin(x.from, x.to); }
   });
 });
 
 describe("values that cannot be", () => {
   const why = (change: Record<string, unknown>) => { try { simulation.begin({ ...ours, ...change } as Values, "full"); return "ran"; } catch (e) { return (e as Error).message; } };
   test.each([
-    ["missing", { ratio: undefined, room: undefined }, /recirculation-ratio \(1\) is not stated\n.*steam-room \(m3\) is not stated/], ["no number", { steam: NaN }, /steam-flow: NaN/], ["one number for a list", { water: 700 }, /water-density: a list of numbers/],
+    ["missing", { ratio: undefined, room: undefined }, /recirculation-ratio \(1\) is not stated\n.*steam-room \(m3\) is not stated/], ["no number", { steam: NaN }, /steam-flow: NaN/], ["one number for a list", { dense: 700 }, /water-density: a list of numbers/],
     ["a level kept below the shutdown", { level: 15 }, /level-trip is not below level/], ["water colder than what boils outside", { cold: 555 }, /no tube could cool it that far/], ["too small a room", { room: 60 }, /cannot hold the rooms inside it/],
-    ["a table that turns back", { p: [...(ours.p as number[])].reverse() }, /pressure does not rise/], ["a table that is too short", { boils: [400, 500] }, /boiling has 2 points/], ["a relief valve above the safety valve", { relief: 9e6 }, /relief-opens is not below safety-opens/],
+    ["a table that turns back", { p: [...(ours.p as number[])].reverse() }, /boiling-pressure does not rise/], ["a table that is too short", { boils: [400, 500] }, /boiling-temperature has 2 points/], ["a relief valve above the safety valve", { relief: 9e6 }, /relief-opens is not below safety-opens/],
   ] as [string, Record<string, unknown>, RegExp][])("%s", (_, change, says) => { expect(why(change)).toMatch(says); });
 });

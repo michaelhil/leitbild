@@ -9,7 +9,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Boils water with the heat of the reactor, and keeps the two waters apart. The reactor's water flows inside thousands of thin tubes; other water boils outside them, and its steam drives the turbine. A plant like this has four.", label = "What it does" }
+function = { value = "Boils water with the heat of the reactor, and keeps the two waters apart. It is about as tall as a seven-storey house. The reactor's water flows inside thousands of thin tubes; other water boils outside them, and its steam drives the turbine. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.", label = "What it does" }
 level-warning = { value = "The level can tell the opposite of the truth for a minute. When the turbine takes more steam, the pressure falls, more bubbles form between the tubes and push water out: the level rises, though there is less water. Cold feedwater makes bubbles vanish: the level falls, though there is more. Crews have been misled by this, mostly at low power, and have cut the feedwater when it was needed.", label = "What the level does not say", class = "document", evidence = "[13] And the training manual [1], pages 3.2-14 to 3.2-16." }
 leak-meaning = { value = "A hole in a tube lets the reactor's water into the steam, because its pressure is more than twice as high. That water carries radioactivity out of the building, past the containment. So the tubes are inspected, a worn one is plugged at both ends, and after a break the crew brings the pressure of the loop down to that of the steam.", label = "What a leaking tube means" }
 # how big it is
@@ -20,8 +20,8 @@ mass = { value = "280 t", range = 30, unit = "t", label = "Mass, empty and dry, 
 # heat, at full power
 heat = { value = "855 MW", range = 15, label = "Heat it passes at full power", class = "computed", evidence = "What it takes to turn the stated feedwater into the stated steam: 475.5 kg/s × 1,797 kJ/kg. Published: 868 MW [2]." }
 coolant-flow = { value = "4250 kg/s", allowed = [3900, 4900], label = "Water of the reactor through the tubes", class = "decided", evidence = "As the plant simulation; published 3,950 to 4,010 [2]." }
-coolant-in = { value = "600 K", range = 2, label = "Reactor's water in, at full power", class = "computed", evidence = "327 °C, from the heat and the flow. Published 326 °C at the same steam pressure [3]. The plant simulation has 323." }
-coolant-out = { value = "565 K", range = 2, label = "Reactor's water out, at full power", class = "computed", evidence = "292 °C, from the heat and the flow; published 292.5. The plant simulation has 288, only 3 K warmer than the steam at 6.9 MPa: published tubes of this surface cannot cool the water that far." }
+coolant-in = { value = "600 K", range = 2, label = "Reactor's water in, at full power", class = "computed", evidence = "327 °C, from the heat and the flow. Published 326 °C, twice: at the same steam pressure [3], and for a plant of the same power [6]. The plant simulation has 323." }
+coolant-out = { value = "565 K", range = 2, label = "Reactor's water out, at full power", class = "computed", evidence = "292 °C, from the heat and the flow. Published 292.5 °C for a plant of the same power, with 4,310 kg/s in each loop [6]. The plant simulation has 288, only 3 K warmer than the steam at 6.9 MPa: published tubes of this surface cannot cool the water that far." }
 coolant-pressure = { value = "15.5 MPa", range = 0.1, label = "Pressure of the reactor's water, absolute", class = "decided", evidence = "As the plant simulation; published 2,250 psi, absolute." }
 coolant-volume = { value = "27.4 m3", range = 0.3, label = "Reactor's water inside", class = "document", evidence = "[2] 966 cubic feet." }
 heat-transfer = { value = "8560 W/(m2.K)", allowed = [7500, 9500], label = "Heat through each square metre of tube, for each kelvin of difference", class = "computed", evidence = "From the stated heat, surface and temperatures." }
@@ -29,18 +29,17 @@ heat-transfer = { value = "8560 W/(m2.K)", allowed = [7500, 9500], label = "Heat
 steam-flow = { value = "475.5 kg/s", range = 3, label = "Steam at full power", class = "decided", evidence = "As the plant simulation; published 3.76 to 3.78 million pounds an hour, 474 to 476 kg/s [2]." }
 steam-pressure = { value = "6.9 MPa", allowed = [5.4, 7.0], label = "Steam pressure at full power, absolute", class = "decided", evidence = "As the plant simulation; published 5.4 to 6.0 [2] and 6.98 [3]." }
 steam-pressure-no-load = { value = "7.6 MPa", range = 0.1, label = "Steam pressure with the reactor hot and no load, absolute", class = "decided", evidence = "As the plant simulation; published 1,092 psi gauge, 7.6 absolute. It is higher because no heat flows: steam and reactor water are equally hot." }
-steam-wetness = { value = "0.25 %", unit = "%", label = "Water left in the steam, at most", class = "document", evidence = "[1] Table 3.2-7, and [2]." }
 feedwater-temperature = { value = "500 K", range = 1, label = "Feedwater at full power", class = "decided", evidence = "227 °C, as the plant simulation; published 432.8 °F, 223 °C [2]." }
 recirculation-ratio = { value = 4.2, allowed = [3.2, 5.2], label = "How often the water goes round before it has all become steam", class = "decided", evidence = "As the plant simulation; published 3.25 [16], 3.7 [15] and 5.2 [13]. At 10 % power 33.5 [13]." }
-water-mass = { value = "45 t", unit = "t", range = 3, label = "Water inside at full power", class = "document", evidence = "[2] 59.5 m³; 47.6 t in [16]. The plant simulation counts 100 t, but uses it as a measure of height: at the usual level it holds about 40 t." }
-water-mass-no-load = { value = "73 t", unit = "t", range = 3, label = "Water inside, hot and without load, at the same level", class = "document", evidence = "[2] 99.8 m³. Without bubbles there is room for more water." }
-steam-room = { value = "160 m3", range = 14, label = "Room for water and steam", class = "document", evidence = "[2] 158 and 166 m³, from its two pairs of figures." }
+water-mass = { value = "45 t", unit = "t", range = 3, label = "Water inside at full power", class = "document", evidence = "[2] 59.5 m³, 44 t, in a generator of the same duty by another maker; 47.6 t in one of an older kind [16]. The plant simulation counts 100 t, but uses it as a measure of height: at the usual level it holds about 40 t." }
+water-mass-no-load = { value = "73 t", unit = "t", range = 3, label = "Water inside, hot and without load, at the same level", class = "document", evidence = "[2] 99.8 m³, in the same other generator; the report marks this figure as one from before the plant ran. Without bubbles there is room for more water." }
+steam-room = { value = "160 m3", range = 14, label = "Room for water and steam", class = "document", evidence = "[2] 158 and 166 m³, water and steam together, in that other generator with load and without." }
 # the level, as the control room reads it
-level = { value = "55 %", unit = "%", allowed = [44, 66], label = "Level kept in service, narrow range", class = "decided", evidence = "As the plant simulation; one published plant kept 43 to 56 % [5]." }
+level = { value = "55 %", unit = "%", allowed = [44, 66], label = "Level kept in service", class = "decided", evidence = "As the plant simulation; one published plant kept 43 to 56 % [5]." }
 level-trip = { value = "20 %", unit = "%", range = 1, label = "Level at which the reactor is shut down and auxiliary feedwater starts", class = "decided", evidence = "As the plant simulation. Below this the tubes would soon no longer be covered well enough to take the reactor's heat." }
 level-high = { value = "82 %", unit = "%", range = 1, label = "Level at which feedwater is cut off and the turbine stopped", class = "decided", evidence = "As the plant simulation; published 82.4 %. Above this the separators drown, and water would go to the turbine with the steam." }
-narrow-range-bottom = { value = "9.27 m", range = 0.2, label = "Height of 0 % narrow range, above the tube sheet", class = "computed", evidence = "Set so that 55 % is the published normal water level, 37 feet above the tube sheet [17]. The tubes end 0.5 m below it." }
-narrow-range-span = { value = "3.66 m", range = 0.1, label = "Height from 0 to 100 % narrow range", class = "document", evidence = "[1] The upper 12 feet. The wide range goes from the tube sheet to the same top: 0 % narrow is 72 % wide." }
+narrow-range-bottom = { value = "9.27 m", range = 0.2, label = "Height of 0 % on the level scale, above the tube sheet", class = "computed", evidence = "Set so that 55 % is the published normal water level, 37 feet above the tube sheet [17]. The tubes end 0.5 m below it." }
+narrow-range-span = { value = "3.66 m", range = 0.1, label = "Height from 0 to 100 % on the level scale", class = "document", evidence = "[1] The upper 12 feet. The wide range goes from the tube sheet to the same top: 0 % narrow is 72 % wide." }
 auxiliary-flow = { value = "27.6 kg/s", range = 1, label = "Auxiliary feedwater into one generator", class = "decided", evidence = "As the plant simulation: 110.4 kg/s for four." }
 auxiliary-temperature = { value = "311 K", range = 10, label = "Auxiliary feedwater, temperature", class = "decided", evidence = "38 °C, as the plant simulation: it comes from a tank, not through the heaters." }
 relief-opens = { value = "7.86 MPa", range = 0.05, label = "Relief valve to the open air opens, absolute", class = "decided", evidence = "As the plant simulation; published 1,125 psi, gauge." }
@@ -70,11 +69,11 @@ before-running = { value = ["Both lower manways shut, their studs stretched to t
 over-before-running = { value = ["Vent path out of the reactor vessel open", "Loop without pressure, drained below the tube sheet", "Steam and feedwater valves of this generator shut and locked", "Coolant pump of this loop locked off"], label = "Must be over before it runs again, in this order" }
 sources = { value = [
   "[1] Training manual of the US regulator, section 3.2, table 3.2-7, https://www.nrc.gov/docs/ML1122/ML11223A213.pdf, read",
-  "[2] Safety report of a four-loop plant, table 5.2-5a, https://www.nrc.gov/docs/ML1704/ML17046A352.pdf, read",
+  "[2] Safety report of a four-loop plant, tables 5.2-5 and 5.2-5a, https://www.nrc.gov/docs/ML1704/ML17046A352.pdf, read",
   "[3] Study of the flow in a steam generator in three dimensions, sections 3 and 4, https://www.osti.gov/servlets/purl/6576598, read",
   "[4] Safety report of a larger four-loop plant, section 5.4, https://www.nrc.gov/docs/ML2214/ML22140A080.pdf, read",
   "[5] Startup test report of a four-loop plant, 1976, tables C-1 to C-9, https://www.nrc.gov/docs/ML1002/ML100271789.pdf, read",
-  "[6] Paper on the level control of a steam generator, table 1, https://www.mdpi.com/2227-9717/10/2/264, read",
+  "[6] Computer study of a four-loop plant, table 3, https://www.osti.gov/servlets/purl/6980402, read",
   "[7] Report on the studs of manways, table 4.1, https://www.nrc.gov/docs/ML2009/ML20099K307.pdf, read",
   "[8] Patent on handling a manway cover, https://patents.google.com/patent/US4865513A/en, read",
   "[9] Patent on plugging a tube, https://patents.google.com/patent/US4369662A/en, read",
@@ -89,7 +88,21 @@ sources = { value = [
 ], label = "Sources" }
 # asked for, and not public
 tubes-plugged-now = { unit = "count", label = "Tubes plugged so far" }
-nozzle-loads = { label = "Forces the pipes may put on it" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant"). Not "sg*": connections of the plant begin with it too
+[carried.leitbild]
+plant = ["sgA", "sgB", "sgC", "sgD"]
+name = "Steam generators A to D, one in each loop"
+note = "The simulated one lets the reactor's water out at 287.8 °C, 3 K above its steam: tubes with the published surface cannot cool it that far, and a computer study of a plant of this power has 292.5. It takes it in at 323.3 °C; published are 326. It holds 15.5 t of steam, which would need some 430 m³; there are 160, for about 3 t."
+[carried.leitbild.values]
+coolant-in = { plant = 596.5, key = "initialPrimaryInletTemperatureC", less = -273.15 }
+coolant-out = { plant = 560.95, key = "initialPrimaryOutletTemperatureC", less = -273.15 }
+steam-flow = { plant = 475.5, key = "nominalSteamFlowKgPerS" }
+steam-pressure = { plant = 6.9, key = "nominalPressureMPa" }
+feedwater-temperature = { plant = 500.15, key = "designFeedwaterTemperatureC", less = -273.15 }
+recirculation-ratio = { plant = 4.2, key = "recirculationRatio" }
+level = { plant = 55, key = "nominalLevelPercent", times = 100 }
+water-mass = { plant = 100, key = "nominalSecondaryInventoryKg", times = 1e-3, why = "Published are 44 to 48 t. The simulated number is a scale for the level: at the usual level some 40 t of it are there." }
 
 [ports.coolant-in]
 kind = "hydraulicThermal"
@@ -173,6 +186,7 @@ label = "Tube bundle"
 function = { value = "5,626 thin tubes, each bent like a U upside down. The reactor's water goes up one leg and down the other; the water outside boils. The tubes are also the wall between the reactor's water and the steam that leaves the building. Only the rows nearest to the cut are drawn tube by tube, the others as one body." }
 material = "Nickel-chromium-iron alloy"
 mass = { value = "42600 kg", range = 3000, class = "computed", evidence = "The stated tubes, 17.7 m long on average with their ends in the tube sheet, at 8.19 t in a cubic metre." }
+density = { value = "780 kg/m3", range = 50, evidence = "Of the drawn bodies. They stand for thin tubes with water between them, so about a tenth is metal." }
 removable = false
 
 [types.support-plates]
@@ -183,6 +197,7 @@ function = { value = "Hold the long tubes apart so that the rising flow does not
 material = "Stainless steel"
 count = { value = "8 count", evidence = "[3] Seven plates, and a thicker one near the bottom that spreads the flow.", class = "document" }
 mass = { value = "640 kg", range = 200, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
+density = { value = "3200 kg/m3", range = 1000, evidence = "Of the drawn plates. The holes for tubes and water, more than half of a plate, are not drawn." }
 removable = false
 
 [types.anti-vibration-bars]
@@ -192,7 +207,7 @@ label = "Anti-vibration bars"
 function = { value = "Lie between the tubes in the bends, where the flow is fastest and no plate holds them. Tubes that shake wear thin." }
 material = "Stainless steel bar"
 count = { value = "4 count", evidence = "[4] Four sets in a published unit.", class = "document" }
-mass = { value = "130 kg", range = 60, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
+mass = { value = "130 kg", class = "computed", evidence = "Own build-up for a whole set, within about half. One bar of each set is drawn." }
 removable = false
 
 [types.wrapper]
@@ -211,6 +226,7 @@ label = "Tube sheet"
 function = { value = "The thick plate that holds both ends of every tube. Below it is the reactor's water at 15.5 MPa, above it the boiling water at 6.9." }
 material = "Forged low-alloy steel, clad with nickel alloy below"
 mass = { value = "28000 kg", range = 5000, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
+density = { value = "5570 kg/m3", range = 300, evidence = "Of the drawn plate. The 11,252 holes for the ends of the tubes, 29 % of it, are not drawn." }
 removable = false
 
 [types.channel-head]
@@ -235,10 +251,10 @@ removable = false
 is = "machine-part"
 label = "Level taps"
 [types.level-taps.properties]
-function = { value = "Small pipes through the shell. An instrument compares the weight of the water between two of them, and the control room reads it as a level. The narrow range is for running, the wide range for filling and for accidents." }
+function = { value = "Small pipes through the shell. An instrument compares the weight of the water between two of them, and the control room reads it as a level. Two scales are in use. The one for running covers only the upper 3.7 m: plants call it the narrow range. The other covers the whole height, for filling and for accidents." }
 material = "Steel pipe"
 count = { value = "4 count", evidence = "Drawn: one set of narrow and wide range. A plant has the narrow one three or four times, so that one wrong instrument decides nothing." }
-mass = { value = "10 kg", range = 5, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
+mass = { value = "10 kg", class = "computed", evidence = "Own build-up for the tap at the shell, within about half; without the pipe to its instrument." }
 removable = false
 
 [types.hot-manway-studs]
@@ -250,7 +266,7 @@ material = "Alloy steel"
 count = { value = "20 count", evidence = "[7] And the same in a notice of the regulator.", class = "document" }
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From their size, 38 mm and some 0.4 m long, with the nut." }
 removable = true
-before-lifting = { value = ["Reactor shut down and cold", "Coolant pump of this loop locked off", "Loop without pressure, drained below the tube sheet", "Steam and feedwater valves of this generator shut and locked", "Vent path out of the reactor vessel open", "Dose measured, time for each person set"] }
+before-lifting = { value = ["Reactor shut down and cold", "Coolant pump of this loop locked off", "Water may go down, the reactor is cooled in another way", "Loop without pressure, drained below the tube sheet", "Steam and feedwater valves of this generator shut and locked", "Vent path out of the reactor vessel open", "Dose measured, time for each person set", "Pressure, water and locks looked at again today"] }
 
 [types.hot-manway-cover]
 is = "machine-part"
@@ -261,6 +277,7 @@ material = "Forged steel"
 mass = { value = "270 kg", range = 40, class = "document", evidence = "[8] Up to 600 pounds." }
 removable = true
 off-first = ["hot-manway-studs"]
+before-lifting = { value = ["Hot-side cover held by the arm, filtered air and masks on"] }
 
 [types.hot-manway-insert]
 is = "machine-part"
@@ -271,8 +288,9 @@ material = "Stainless steel, graphite gasket"
 mass = { value = "15 kg", range = 7, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
 removable = true
 off-first = ["hot-manway-cover"]
+before-lifting = { value = ["Air drawn out of the hot side, the minutes of each person counted"] }
 leaves-open = true
-before-refitting = { value = ["Plugs in both ends of the tube, each checked", "Covers of the pipe openings out, the hot side first", "Tools and parts counted, none missing"] }
+before-refitting = { value = ["Leaking tube named twice, the same on both sides", "Plugs in both ends of the tube, each checked", "Covers of the pipe openings out, the hot side first", "Tools and parts counted, none missing", "Cold side shut, nothing left in the head"] }
 
 [types.cold-manway-studs]
 is = "machine-part"
@@ -284,6 +302,7 @@ count = { value = "20 count", evidence = "[7] And the same in a notice of the re
 mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From their size, 38 mm and some 0.4 m long, with the nut." }
 removable = true
 off-first = ["hot-manway-insert"]
+before-lifting = { value = ["Hot side open to the vent, water still below the tube sheet"] }
 
 [types.cold-manway-cover]
 is = "machine-part"
@@ -294,6 +313,7 @@ material = "Forged steel"
 mass = { value = "270 kg", range = 40, class = "document", evidence = "[8] Up to 600 pounds." }
 removable = true
 off-first = ["cold-manway-studs"]
+before-lifting = { value = ["Cold-side cover held by the arm, filtered air and masks on"] }
 
 [types.cold-manway-insert]
 is = "machine-part"
@@ -304,28 +324,36 @@ material = "Stainless steel, graphite gasket"
 mass = { value = "15 kg", range = 7, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
 removable = true
 off-first = ["cold-manway-cover"]
+before-lifting = { value = ["Air drawn out of the cold side, the minutes of each person counted"] }
 leaves-open = true
-before-refitting = { value = ["Plugs in both ends of the tube, each checked", "Covers of the pipe openings out, the hot side first", "Tools and parts counted, none missing"] }
+before-refitting = { value = ["Leaking tube named twice, the same on both sides", "Plugs in both ends of the tube, each checked", "Covers of the pipe openings out, the hot side first", "Tools and parts counted, none missing"] }
 
 [types.secondary-manway-covers]
 is = "machine-part"
 label = "Manway covers of the steam side"
 [types.secondary-manway-covers.properties]
-function = { value = "Two openings high up, for people who look at the separators and dryers." }
+function = { value = "Two openings high up, for people who look at the separators and dryers. Drawn shut." }
 material = "Forged steel"
 count = { value = "2 count", evidence = "[4] Two, 0.41 m wide.", class = "document" }
 mass = { value = "200 kg", range = 60, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
-removable = true
-leaves-open = true
-before-lifting = { value = ["Steam side without pressure, cool and drained below the opening"] }
+removable = false
 
 [types.handhole-covers]
 is = "machine-part"
-label = "Handhole covers"
+label = "The other handhole covers"
 [types.handhole-covers.properties]
-function = { value = "Six small openings near the tube sheet. Through them the mud that settles there is washed out with water jets, and lost things are looked for: a piece of metal left inside can rub through a tube." }
+function = { value = "Six small openings lie near the tube sheet. These five are drawn shut." }
 material = "Forged steel"
-count = { value = "6 count", evidence = "[2] Six, 0.15 m wide; the same in [4].", class = "document" }
+count = { value = "5 count", evidence = "[2] Six, 0.15 m wide; the same in [4]. All but the one that is drawn to come off.", class = "document" }
+mass = { value = "25 kg", range = 10, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
+removable = false
+
+[types.handhole-cover]
+is = "machine-part"
+label = "One handhole cover"
+[types.handhole-cover.properties]
+function = { value = "One of the six, drawn so that it comes off. Through these openings the mud that settles on the tube sheet is washed out with water jets, and lost things are looked for: a piece of metal left inside can rub through a tube." }
+material = "Forged steel"
 mass = { value = "25 kg", range = 10, class = "computed", evidence = "Own build-up from the sizes stated here and from published elevations; a single part within about 30 %." }
 removable = true
 leaves-open = true
@@ -362,5 +390,6 @@ cold-manway-studs = { is = "./cold-manway-studs" }
 cold-manway-cover = { is = "./cold-manway-cover" }
 cold-manway-insert = { is = "./cold-manway-insert" }
 secondary-manway-covers = { is = "./secondary-manway-covers" }
+handhole-cover = { is = "./handhole-cover" }
 handhole-covers = { is = "./handhole-covers" }
 supports = { is = "./supports" }

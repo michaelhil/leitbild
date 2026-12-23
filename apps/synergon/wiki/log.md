@@ -4496,3 +4496,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · The relief valve that sticks open
 
 - **The relief valve and the block valve of the pressurizer** are a component: a small pilot lets the steam itself lift the disc. In its run the lamp says shut while the tailpipe grows hot; the block valve ends it. Its job opens the valve and laps the seat.
+
+## 2026-12-23 · A steam generator whose level goes the wrong way
+
+- **The steam generator with U-tubes** is a component: cut open with its tubes, separators and dryers. In its run the turbine takes more steam and the level rises although water is lost; feedwater can be lost and a tube can break. Its job opens both manways and plugs a leaking tube.

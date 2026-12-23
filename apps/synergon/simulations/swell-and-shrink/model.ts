@@ -1,10 +1,9 @@
 // One steam generator with a quarter of its reactor: how much water and steam it holds, how the two go round, and what the level says about it.
 // It reads no clock, no file and no default: all it knows arrives as values. SI units inside, temperatures in kelvin, levels in % of the
 // narrow range. Mass and energy are counted exactly; the pressure is whatever makes both fit into the room there is.
-import { refused, type Need, type Note, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
+import { refused, type Need, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
+import { choice, line, LIST as list, need as n, OWN as own, telling, uneven } from "../plant-run.ts";
 
-const n = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own" | "as"> = {}): Need => ({ fact, unit, least, most, ...more });
-const own = { own: true } as const, list = { own: true, as: "list" } as const;
 const needs = {
   // the steam generator at full power
   steam: n("steam-flow", "kg/s", 50, 2000), pressure: n("steam-pressure", "Pa", 2e6, 8e6), noLoad: n("steam-pressure-no-load", "Pa", 2e6, 8.5e6), ratio: n("recirculation-ratio", "1", 1.5, 15), coolant: n("coolant-flow", "kg/s", 500, 2e4), hot: n("coolant-in", "K", 500, 640), cold: n("coolant-out", "K", 500, 620), loop: n("coolant-pressure", "Pa", 5e6, 2e7), room: n("steam-room", "m3", 20, 600),
@@ -18,11 +17,13 @@ const needs = {
   capacity: n("coolant-capacity", "J/K", 5e7, 2e9, own), meanFull: n("mean-full", "K", 500, 640, own), meanNone: n("mean-no-load", "K", 500, 620, own), rods: n("rods", "1", 0.001, 0.2, own), reactorLag: n("reactor-lag", "s", 1, 200, own), rodRate: n("rod-rate", "1", 1e-4, 0.1, own), rate: n("load-rate", "1", 1e-3, 0.5, own), dump: n("dump-size", "1", 0, 1.2, own),
   gain: n("feed-gain", "1", 0, 10, own), feedTime: n("feed-time", "s", 10, 5000, own), feedLag: n("feed-lag", "s", 0.5, 60, own), loads: n("feed-load", "1", 0, 1, list), feedAt: n("feed-temperature", "K", 280, 560, list), delay: n("auxiliary-delay", "s", 0, 600, own),
   lowLoop: n("reactor-low-pressure", "Pa", 5e6, 2e7, own), injects: n("injection-starts", "Pa", 5e6, 2e7, own), makeUp: n("make-up", "kg/s", 0, 50, own), soft: n("loop-softness", "m3", 0.5, 100, own),
+  // what only the picture needs
+  gauge: n("gauge-length", "m", 0.5, 20, own), bead: n("bead-distance", "m", 0.05, 5, own), beads: n("bead-speed", "m/s", 0.01, 5, own),
   // water and steam
-  p: n("pressure", "Pa", 1e4, 2e7, list), boils: n("boiling", "K", 280, 640, list), water: n("water-density", "kg/m3", 400, 1010, list), vapour: n("steam-density", "kg/m3", 0.01, 200, list), waterHeat: n("water-heat", "J/kg", 1e4, 2e6, list), vapourHeat: n("steam-heat", "J/kg", 2e6, 3e6, list),
-  coolAt: n("cool-temperature", "K", 273, 620, list), cool: n("cool-density", "kg/m3", 400, 1010, list), coolHeat: n("cool-heat", "J/kg", 0, 2e6, list),
+  p: n("boiling-pressure", "Pa", 1e4, 2.2e7, list), boils: n("boiling-temperature", "K", 280, 650, list), hw: n("boiling-water-heat", "J/kg", 1e4, 2.2e6, list), hs: n("steam-heat", "J/kg", 2e6, 3e6, list), vapour: n("steam-density", "kg/m3", 0.01, 330, list),
+  heats: n("water-heat", "J/kg", 0, 2.2e6, list), warm: n("water-temperature", "K", 273, 650, list), dense: n("water-density", "kg/m3", 300, 1010, list),
 } satisfies Record<string, Need>;
-type Curves = "heights" | "outside" | "loads" | "feedAt" | "p" | "boils" | "water" | "vapour" | "waterHeat" | "vapourHeat" | "coolAt" | "cool" | "coolHeat";
+type Curves = "heights" | "outside" | "loads" | "feedAt" | "p" | "boils" | "hw" | "hs" | "vapour" | "heats" | "warm" | "dense";
 type Given = { readonly [K in keyof typeof needs]: K extends Curves ? readonly number[] : number };
 /** The same values, and what follows from them. `heat`: at full power, W. `carries`: what the coolant carries for each kelvin, W/K. `passes`: what the
  *  tubes pass for each kelvin, W/K. `resists`: pressure the circulation loses for each (kg/s)², without steam. */
@@ -32,15 +33,13 @@ export type V = Given & { readonly heat: number; readonly carries: number; reado
 const STEP = 0.1, PARTS = 3, ALONG = [0.0469, 0.2308, 0.5, 0.7692, 0.9531], WEIGHT = [0.1185, 0.2393, 0.2844, 0.2393, 0.1185], G = 9.81;
 /** Water of the four loops of a kilogram, m³, near 300 °C; and how much the water of four loops grows with a kelvin, m³. */
 const LITRES = 1 / 730, GROWS = 1.1;
-/** y at x on a curve: straight between its points, and on beyond its ends as the last piece goes. */
-function on(x: number, xs: readonly number[], ys: readonly number[]): number { let i = 1; while (i < xs.length - 1 && xs[i]! < x) i++; return ys[i - 1]! + (ys[i]! - ys[i - 1]!) * (x - xs[i - 1]!) / (xs[i]! - xs[i - 1]!); }
 const within = (x: number, least: number, most: number) => Math.min(most, Math.max(least, x));
 /** Boiling water and its steam at a pressure. */
-export const boiling = (p: number, v: Given) => ({ at: on(p, v.p, v.boils), water: on(p, v.p, v.water), steam: on(p, v.p, v.vapour), hw: on(p, v.p, v.waterHeat), hs: on(p, v.p, v.vapourHeat) });
+export const boiling = (p: number, v: Given) => { const hw = line(p, v.p, v.hw); return { at: line(p, v.p, v.boils), water: line(hw, v.heats, v.dense), steam: line(p, v.p, v.vapour), hw, hs: line(p, v.p, v.hs) }; };
 type Boiling = ReturnType<typeof boiling>;
-const heatOf = (temperature: number, v: Given) => on(temperature, v.coolAt, v.coolHeat);
+const heatOf = (temperature: number, v: Given) => line(temperature, v.warm, v.heats);
 /** Heat a kilogram of feedwater holds at a load (share of full). */
-export const feedHeat = (load: number, v: Given) => heatOf(on(within(load, 0, 1), v.loads, v.feedAt), v);
+export const feedHeat = (load: number, v: Given) => heatOf(line(within(load, 0, 1), v.loads, v.feedAt), v);
 /** Height above the tube sheet, m, as the narrow range shows it, %; and back. */
 export const percent = (height: number, v: Given) => (height - v.bottom) / v.span * 100, height = (level: number, v: Given) => v.bottom + v.span * level / 100;
 const wanted = (load: number, v: Given) => v.meanNone + (v.meanFull - v.meanNone) * within(load, 0, 1);
@@ -67,10 +66,10 @@ const roomUpTo = (h: number, v: Given) => h < v.tall ? v.tubes * h / v.tall : v.
 
 /** How water and steam share the room at a pressure. If the sinking water is too low to lift the mixture up to the separators, the mixture stands lower. */
 function shared(s: State, p: number, v: Given) {
-  const b = boiling(p, v), h = s.down.reduce((a, x) => a + x, 0) / PARTS, density = on(h, v.coolHeat, v.cool), steam = s.rising / b.steam;
+  const b = boiling(p, v), h = s.down.reduce((a, x) => a + x, 0) / PARTS, density = line(h, v.heats, v.dense), steam = s.rising / b.steam;
   const at = (up: number) => {
     const room = roomUpTo(up, v), inside = Math.min(steam, 0.95 * room), wet = (room - inside) * b.water, rest = v.room - room, sinking = (s.mass - wet - inside * b.steam - b.steam * rest) / (density - b.steam);
-    const stands = on(sinking, v.outside, v.heights); return { room, inside, wet, sinking, rest, stands, lifts: density * stands - (wet + inside * b.steam) / room * up };
+    const stands = line(sinking, v.outside, v.heights); return { room, inside, wet, sinking, rest, stands, lifts: density * stands - (wet + inside * b.steam) / room * up };
   };
   let up = v.top, x = at(up); if (x.lifts < 0) { let low = 0.2, high = up; for (let i = 0; i < 26; i++) { up = (low + high) / 2; x = at(up); if (x.lifts < 0) high = up; else low = up; } }
   const energy = (x.inside * b.steam + b.steam * (x.rest - x.sinking)) * b.hs + x.wet * b.hw + density * x.sinking * h - p * v.room;
@@ -92,9 +91,9 @@ export function moment(s: State, u: Inputs, v: V) {
   const above = mean - wanted(off ? 0 : s.load, v), bypass = v.dump * needed * Math.min(1, s.p / v.pressure) * within(off ? above / 15 : (above - 2.8) / 9, 0, 1);
   const relief = 0.1 * v.steam * within((s.p - v.relief) / 0.15e6, 0, 1), safety = 1.1 * v.steam * within((s.p - v.safety) / 0.35e6, 0, 1), steam = turbine + bypass + relief + safety;
   const leak = u.leaks ? v.broken * Math.sqrt(Math.max(0, s.loop - s.p) / (v.loop - v.pressure)) : 0;
-  const into = s.feed + s.spare + leak, brought = s.feed * feedHeat(Math.min(1, s.feed / v.steam), v) + s.spare * heatOf(v.auxiliaryAt, v) + leak * on(s.hot, v.coolAt, v.coolHeat);
+  const into = s.feed + s.spare + leak, brought = s.feed * feedHeat(Math.min(1, s.feed / v.steam), v) + s.spare * heatOf(v.auxiliaryAt, v) + leak * line(s.hot, v.warm, v.heats);
   // boiling water flashes when the pressure falls, and bubbles collapse when it rises
-  const flash = -x.wet * (on(s.p + 5e4, v.p, v.waterHeat) - on(s.p - 5e4, v.p, v.waterHeat)) / 1e5 * s.climbs / (b.hs - b.hw), boils = (heat * (1 - cool)) / (b.hs - b.hw) + flash;
+  const flash = -x.wet * (line(s.p + 5e4, v.p, v.hw) - line(s.p - 5e4, v.p, v.hw)) / 1e5 * s.climbs / (b.hs - b.hw), boils = (heat * (1 - cool)) / (b.hs - b.hw) + flash;
   return { ...x, level, heat, back, boils, out: r.out, bubbles: r.volume / x.room, turbine, steam, relief: relief + safety, bypass, leak, into, brought, mean, round: s.round + r.out };
 }
 
@@ -121,12 +120,12 @@ export function step(s: State, u: Inputs, v: V, dt = STEP): State {
 
 /** Running steadily at a load, as near as a sum by hand gets it; the run itself then settles it. */
 function guessed(load: number, v: Omit<V, "resists"> & { resists?: number }): State & { resists: number } {
-  const heat = load * v.heat, mean = wanted(load, v), half = heat / v.carries / 2, hot = mean + half, cold = mean - half, p = on(hot - 2 * half / (1 - Math.exp(-v.passes / v.carries)), v.boils, v.p), b = boiling(p, v), steam = heat / (b.hs - feedHeat(load, v)), area = v.tubes / v.tall;
+  const heat = load * v.heat, mean = wanted(load, v), half = heat / v.carries / 2, hot = mean + half, cold = mean - half, p = line(hot - 2 * half / (1 - Math.exp(-v.passes / v.carries)), v.boils, v.p), b = boiling(p, v), steam = heat / (b.hs - feedHeat(load, v)), area = v.tubes / v.tall;
   let all = v.ratio * v.steam, resists = v.resists ?? 0, s!: State;
   for (let i = 0; i < 60; i++) {
     const round = Math.max(all - steam, steam), inlet = (round * b.hw + steam * feedHeat(load, v)) / (round + steam), cool = within((round + steam) * (b.hw - inlet) / Math.max(heat, 1e6), 0, 0.95), a = share(steam / b.steam / area, round / b.water / area, v);
     let among = 0; for (let k = 0; k < ALONG.length; k++) among += WEIGHT[k]! * share(steam / b.steam / area * ALONG[k]!, round / b.water / area, v);
-    const volume = v.tubes * (1 - cool) * among + v.riser * a, room = v.tubes + v.riser, wet = (room - volume) * b.water, density = on(inlet, v.coolHeat, v.cool), stands = height(v.level, v), sinking = on(stands, v.heights, v.outside);
+    const volume = v.tubes * (1 - cool) * among + v.riser * a, room = v.tubes + v.riser, wet = (room - volume) * b.water, density = line(inlet, v.heats, v.dense), stands = height(v.level, v), sinking = line(stands, v.heights, v.outside);
     s = { mass: volume * b.steam + wet + density * sinking + b.steam * (v.room - room - sinking), energy: 0, rising: volume * b.steam, round, down: Array<number>(PARTS).fill(inlet), hot, cold, loop: v.loop, power: load, load, feed: steam, spare: 0, error: 0, p, climbs: 0 };
     const x = shared(s, p, v as V); s.energy = x.energy; if (!v.resists) { resists = x.lifts * G / all ** 2 / (1 + v.loss / v.ratio * b.water / b.steam); break; }
     all += 0.3 * (circulates(x.lifts, steam / (round + steam), b, v as V) - all);
@@ -141,62 +140,71 @@ export function settled(v: V, load: number, seconds = 1200): State {
 export function given(values: Values): V {
   const wrong = refused(needs, values), v = values as unknown as Given;
   if (!wrong.length) {
-    for (const [x, ...ys] of [["heights", "outside"], ["loads", "feedAt"], ["p", "boils", "water", "vapour", "waterHeat", "vapourHeat"], ["coolAt", "cool", "coolHeat"]] as Curves[][]) {
-      if (v[x!].some((a, i, all) => i > 0 && a <= all[i - 1]!)) wrong.push(`${needs[x!].fact} does not rise from point to point`);
-      for (const y of ys) if (v[y].length !== v[x!].length) wrong.push(`${needs[y].fact} has ${v[y].length} points and ${needs[x!].fact} ${v[x!].length}`);
-    }
-    for (const x of ["outside", "boils", "waterHeat", "coolHeat"] as const) if (v[x].some((a, i, all) => i > 0 && a <= all[i - 1]!)) wrong.push(`${needs[x].fact} does not rise from point to point`);
+    const table = (...names: Curves[]) => uneven(Object.fromEntries(names.map((k) => [needs[k].fact, v[k]])));
+    wrong.push(...table("heights", "outside"), ...table("loads", "feedAt"), ...table("p", "boils", "hw", "hs", "vapour"), ...table("heats", "warm", "dense"), ...(["outside", "boils", "hw", "warm"] as const).flatMap((k) => table(k)));
     const up = (names: readonly (keyof typeof needs)[]) => { for (const [i, a] of names.entries()) { const b = names[i + 1]; if (b && (v[a] as number) >= (v[b] as number)) wrong.push(`${needs[a].fact} is not below ${needs[b].fact}`); } };
     up(["trip", "level", "high"]); up(["pressure", "noLoad", "relief", "safety", "injects", "lowLoop", "loop"]); up(["tall", "bottom", "top"]); up(["cold", "hot"]); up(["meanNone", "meanFull"]);
     if (v.p[0]! > 1e6 || v.p.at(-1)! < v.safety * 1.05) wrong.push("pressure: the table of water and steam has to reach from 1 MPa to a little above the safety valves");
-    if (v.heights.at(-1)! < height(100, v) || v.heights[0] !== 0) wrong.push("height: the room for the water has to be stated from 0 to the top of the narrow range");
-    const boils = on(v.pressure, v.p, v.boils), most = v.tubes + v.riser + v.outside.at(-1)!;
+    if (v.heights.at(-1)! < height(100, v) || v.heights[0] !== 0) wrong.push("height: the room for the water has to be stated from 0 to the top of the level scale");
+    const boils = line(v.pressure, v.p, v.boils), most = v.tubes + v.riser + v.outside.at(-1)!;
     if (v.cold <= boils + 0.5) wrong.push(`coolant-out: ${v.cold} K is not above the ${boils.toFixed(1)} K at which the water outside boils: no tube could cool it that far`);
-    if (v.room < v.tubes + v.riser + on(height(100, v), v.heights, v.outside)) wrong.push(`steam-room: ${v.room} m3 cannot hold the rooms inside it, ${Math.round(most)} m3`);
+    if (v.room < v.tubes + v.riser + line(height(100, v), v.heights, v.outside)) wrong.push(`steam-room: ${v.room} m3 cannot hold the rooms inside it, ${Math.round(most)} m3`);
   }
   if (wrong.length) throw new Error(`The simulation cannot run:\n  ${wrong.join("\n  ")}`);
   const b = boiling(v.pressure, v), heat = v.steam * (b.hs - feedHeat(1, v)), carries = heat / (v.hot - v.cold), passes = carries * Math.log((v.hot - b.at) / (v.cold - b.at)), most = { ...v, heat, carries, passes };
   return { ...most, resists: guessed(1, most).resists };
 }
 
-const LOADS = [100, 90, 70, 50, 30, 10], HANDS = [0, 5, 15, 30, 60, 100, 120];
+const LOADS = [100, 50, 30, 10], HANDS = [0, 120];
+/** Where a run can begin: the load, and what then happens without anybody's hand, at which second. A step falls away once a person has set the same thing. */
+const STARTS: Record<string, { label: string; load: number; says: string; leaks?: true; then?: readonly { at: number; set: Settings; says: string }[] }> = {
+  swings: { label: "The turbine wants more steam, then less", load: 0.3, says: "30 % power. In a moment the turbine takes more steam. What will the level do?", then: [
+    { at: 4, set: { demand: "50" }, says: "The turbine takes more steam: 50 %." }, { at: 26, set: { demand: "10" }, says: "Now it takes much less: 10 %. What will the level do this time?" },
+  ] },
+  dry: { label: "Feedwater is lost", load: 1, says: "Full power, and all is well.", then: [{ at: 4, set: { feed: "0" }, says: "All feedwater is lost. The turbine still takes 475 kg of steam a second." }] },
+  broken: { label: "A tube breaks", load: 1, says: "Full power. One tube has just broken. Watch steam and feedwater, not only the level.", leaks: true },
+  full: { label: "Full power, nothing wrong", load: 1, says: "The plant has been running at full power for hours. Change the load, or take the feedwater in hand." },
+};
 /** Seconds the bypass and the control get to answer before a note says what the two flows mean; and the height at which water runs into the steam pipe, m below the end of the table. */
 const LATER = 120, SPILLS = 0.5;
 function begin(values: Values, start: string): Run {
-  const v = given(values), leaks = start === "broken", low = start === "low", first = low ? 0.1 : 1;
-  let s = settled(v, first), steps = 0, due = 0, tripped: number | undefined, refill = false, cut = false, over = false, changed = 0; const now = () => Math.round(steps * STEP * 10) / 10;
-  const calm = moment(s, { demand: first, leaks: false, cut: false, refill: false }, v);
+  const v = given(values), { load: first, leaks = false, says, then = [] } = STARTS[start] ?? STARTS.full!;
+  let s = settled(v, first), steps = 0, due = 0, tripped: number | undefined, refill = false, cut = false, over = false, changed = 0, bead = 0, plan = [...then];
+  const now = () => Math.round(steps * STEP * 10) / 10, { notes, happened, tell } = telling(now);
+  const calm = moment(s, { demand: first, leaks: false, cut: false, refill: false }, v), rated = v.steam * v.ratio;
   if (Math.abs(calm.level - v.level) > 3 || Math.abs(calm.mean - wanted(first, v)) > 3) throw new Error(`The simulation cannot run: with these values\n  it would settle at a level of ${Math.round(calm.level)} %, and not at ${v.level} %`);
   let set: Settings = { demand: String(100 * first), feed: "auto", reactor: "on" };
   const inputs = (): Inputs => ({ demand: Number(set.demand) / 100, ...(set.feed === "auto" ? {} : { feed: Number(set.feed) / 100 }), ...(tripped === undefined ? {} : { tripped: now() - tripped }), leaks, cut, refill });
   let m = moment(s, inputs(), v), from = { level: m.level, mass: s.mass };
-  const notes: Note[] = [{ t: 0, text: leaks ? "Full power. One tube has just broken. Watch steam and feedwater, not only the level." : low ? "The plant runs at 10 % power, as after a start." : "The plant has been running at full power for hours." }], open = new Map<string, Note>();
-  const happened = (text: string, grave?: 1 | 2) => { notes.push({ t: now(), text, ...(grave ? { grave } : {}) }); };
-  /** Told once, when it comes to be so, and marked when it no longer is. */
-  const holds = (id: string, so: boolean, grave: 1 | 2 | undefined, text: () => string) => {
-    const n = open.get(id); if (so && !n) { const x: Note = { t: now(), text: text(), ...(grave ? { grave } : {}) }; notes.push(x); open.set(id, x); } else if (!so && n) { n.over = now(); open.delete(id); }
-  };
-  const trip = (why: string, grave: 1 | 2 = 2) => { tripped = now(); set = { ...set, reactor: "off", demand: "0" }; happened(`${why} The reactor is shut down and the turbine stops. The fuel still gives some heat.`, grave); };
+  happened(says);
+  const trip = (why: string, grave: 1 | 2 = 2) => { tripped = now(); plan = []; set = { ...set, reactor: "off", demand: "0" }; happened(`${why} The reactor is shut down and the turbine stops. The fuel still gives some heat.`, grave); };
+  /** Something is set, by a person or by the start: from here on the level is compared with now. */
+  const turn = (change: Settings, text: string) => { set = { ...set, ...change }; changed = now(); from = { level: m.level, mass: s.mass }; for (const k of ["swell", "shrink"]) tell(k, false, String, 1); happened(text); };
   function watch() {
     const off = tripped !== undefined, rise = m.level - from.level, gain = s.mass - from.mass, soon = now() - changed < 90;
     if (!off && m.level < v.trip) trip(`The level is below ${v.trip} %.`);
     if (!cut && m.level > v.high) { cut = true; happened(`The level is above ${v.high} %. Feedwater is cut off, so that no water goes to the turbine with the steam.`, 2); if (tripped === undefined) trip("The turbine is stopped to save its blades."); }
     if (tripped === undefined && s.loop < v.lowLoop) trip("The pressure of the reactor's water is too low.");
-    if (tripped !== undefined && !cut && m.mean < v.meanNone + 3.9) { cut = true; happened("The reactor's water is cool enough: main feedwater is shut off, and only auxiliary feedwater is left."); }
+    if (tripped !== undefined && !cut && m.mean < v.meanNone + 3.9) { cut = true; if (s.feed > 1) happened("The reactor's water is cool enough: main feedwater is shut off, and only auxiliary feedwater is left."); }
     const wants = tripped !== undefined && now() - tripped >= v.delay && m.level < (refill ? 50 : 45);
     if (wants !== refill) { refill = wants; happened(refill ? `Auxiliary feedwater starts, ${Math.round(v.auxiliary)} kg/s from a cold tank.` : "The level is back. Auxiliary feedwater is stopped."); }
-    holds("swell", !off && !leaks && soon && rise > 1.5 && gain < -100, undefined, () => `Swell: the level has risen, and yet there is less water, not more. New bubbles between the tubes push it out into the sinking water, where the level is measured.`);
-    holds("shrink", !off && soon && rise < -1.5 && gain > 100, undefined, () => `Shrink: the level has fallen, and yet there is more water, not less. Bubbles have vanished, and water has moved in between the tubes. Adding much feedwater now ends in too much later.`);
-    holds("empty", m.level < 0, 1, () => "The narrow range shows 0 % and says no more. Read the wide range.");
-    holds("full", m.level > 100, 2, () => "The narrow range shows 100 % and says no more.");
-    holds("bare", m.up < v.tall - 0.5 && tripped !== undefined, 1, () => "Water no longer reaches the tops of the tubes. What is left still takes the heat of the fuel, while auxiliary feedwater comes.");
+    const tonnes = (Math.abs(gain) / 1000).toFixed(1), points = Math.round(Math.abs(rise));
+    tell("swell", !off && !leaks && soon && rise > 5 && gain < -200, () => `Swell: the level is ${points} % higher, and yet there is ${tonnes} t less water inside. New bubbles between the tubes push water out to where the level is measured.`, 1);
+    tell("shrink", !off && soon && rise < -5 && gain > 200, () => `Shrink: the level is ${points} % lower, and yet there is ${tonnes} t more water inside. Bubbles have vanished, and water has moved in between the tubes. Who adds much feedwater now has too much later.`, 1);
+    tell("empty", m.level < 0, () => "The scale beside the vessel ends here: 0 % says no more. Read the level over the whole height.", 1);
+    tell("full", m.level > 100, () => "The scale beside the vessel ends here: 100 % says no more.", 2);
+    tell("bare", m.up < v.tall - 0.5 && tripped !== undefined, () => "Water no longer reaches the tops of the tubes. What is left still takes the heat of the fuel, while auxiliary feedwater comes.", 1);
     if (leaks) {
-      holds("differs", now() >= LATER && tripped === undefined, 1, () => `The level looks normal. But ${Math.round(m.steam - s.feed)} kg/s less feedwater goes in than steam comes out, and the radiation monitor at the steam pipe has its alarm: the rest comes from the reactor.`);
-      holds("injects", s.loop < v.injects, 1, () => "Emergency injection pumps water into the loop. That keeps the pressure up, and so the leak goes on.");
-      holds("fills", tripped !== undefined && m.leak > 5 && s.spare < 1 && s.feed < 1, 1, () => "The level rises, and nobody feeds it: that is the reactor's water. In a plant the crew now shuts this generator off and brings the pressure of the loop down to that of the steam. This run cannot do that.");
+      tell("differs", now() >= LATER && tripped === undefined, () => `The level looks normal. But ${Math.round(m.steam - s.feed)} kg/s less feedwater goes in than steam comes out, and the radiation monitor at the steam pipe has its alarm: the rest comes from the reactor.`, 1);
+      tell("injects", s.loop < v.injects, () => `The reactor's water is down to ${(s.loop / 1e6).toFixed(1)} MPa. Emergency injection pumps water into the loop. That keeps the pressure up, and so the leak goes on.`, 1);
+      tell("fills", tripped !== undefined && m.leak > 5 && s.spare < 1 && s.feed < 1, () => "The level rises, and nobody feeds it: that is the reactor's water. In a plant the crew now shuts this generator off and brings the pressure of the loop down to that of the steam. This run cannot do that.", 1);
     }
-    holds("relief", m.relief > 0, leaks ? 2 : 1, () => `Steam blows off into the open air${leaks ? ", with radioactivity from the reactor's water" : ": the pressure is too high"}.`);
+    tell("relief", m.relief > 0, () => `Steam blows off into the open air${leaks ? ", with radioactivity from the reactor's water" : ": the pressure is too high"}.`, leaks ? 2 : 1);
     if (m.stands > v.heights.at(-1)! - SPILLS) { over = true; happened("Water runs into the steam pipe. The run ends here: nothing after this is calculated.", 2); }
+  }
+  function tick() {
+    while (plan[0] && now() >= plan[0].at) { const next = plan.shift()!; turn(next.set, next.says); }
+    s = step(s, inputs(), v); steps++; m = moment(s, inputs(), v); bead = (bead + v.beads * m.round / rated * STEP) % v.bead; watch();
   }
   watch();
   return {
@@ -208,48 +216,65 @@ function begin(values: Values, start: string): Run {
     set(change) {
       for (const [id, option] of Object.entries(change)) {
         if (set[id] === option || !simulation.settings.find((x) => x.id === id)?.options.some((o) => o.id === option) || this.cannot(id, option)) continue;
+        plan = plan.filter((x) => !(id in x.set));
         if (id === "reactor") { trip("Shut down by hand.", 1); continue; }
-        set = { ...set, [id]: option }; changed = now(); from = { level: m.level, mass: s.mass }; for (const k of ["swell", "shrink"]) holds(k, false, undefined, String);
-        happened(id === "demand" ? `Turbine load to ${option} %.` : option === "auto" ? "The control has the feedwater again." : option === "0" ? "Feedwater shut." : `Feedwater by hand: ${option} % of full flow.`);
+        turn({ [id]: option }, id === "demand" ? `Turbine load to ${option} %.` : option === "auto" ? "The control has the feedwater again." : option === "0" ? "Feedwater shut." : `Feedwater by hand: ${option} % of full flow.`);
       }
     },
-    go(seconds) { due += seconds; while (due >= STEP - 1e-9 && !over) { s = step(s, inputs(), v); steps++; due -= STEP; m = moment(s, inputs(), v); watch(); } },
-    read: () => ({ level: within(m.level, 0, 100), wide: within(m.stands / height(100, v) * 100, 0, 100), water: s.mass / 1000, bubbles: m.bubbles * 100, steam: m.steam, feed: s.feed + s.spare, round: m.round, pressure: s.p / 1e6, cold: s.cold, loop: s.loop / 1e6 }),
+    go(seconds) { due += seconds; while (due >= STEP - 1e-9 && !over) { tick(); due -= STEP; } },
+    read() {
+      const level = within(m.level, 0, 100), feed = s.feed + s.spare, warm = (heat: number) => line(heat, v.heats, v.warm), sinks = warm(s.down.reduce((a, x) => a + x, 0) / PARTS);
+      return {
+        level, water: s.mass / 1000, bubbles: m.bubbles * 100, steam: m.steam, feed, pressure: s.p / 1e6, wide: within(m.stands / height(100, v) * 100, 0, 100),
+        pointer: level / 100 * v.gauge, beads: bead * 1000,
+        hot: s.hot, bend: m.b.at + Math.sqrt(Math.max(0, (s.hot - m.b.at) * (m.back - m.b.at))), cold: s.cold, sinks, fed: feed > 1 ? warm((s.feed * feedHeat(Math.min(1, s.feed / v.steam), v) + s.spare * heatOf(v.auxiliaryAt, v)) / feed) : sinks,
+      };
+    },
     notes: () => notes,
   };
 }
 
+const KELVIN = { unit: "K", from: 480, to: 610, digits: 0, unseen: true } as const;
 export const simulation: Simulation = {
-  label: "Feed it, and watch the level",
-  about: "Change the turbine's load or take the feedwater in hand, and see what the level does first, and what it does later.",
+  label: "The level that goes the wrong way",
+  about: "The turbine takes more steam, and the level in the steam generator rises although water is being lost. Then it takes less, and the level falls. See why, then change the load or take the feedwater in hand yourself.",
   note: "For understanding, not for predicting a real plant.",
   misses: [
     "Our own model of one steam generator with a quarter of its reactor. All four are taken to do the same; only the broken tube is in this one alone.",
-    "Held against six load steps of about ten percent, measured in a similar plant in 1976, to which it was not fitted: the level first moves the same way, and as far as measured within 4 % of the range. After a shutdown from full power it falls below the narrow range or nearly so, as measured there.",
-    "When most of the load is lost at once, the level falls by 14 %, where 9 were measured. How fast the reactor follows was set with this test in view, so it proves nothing.",
-    "Its water at full power and its circulation at low power were fitted to published figures. A published study has the level at 20 % about 27 seconds after all feedwater is lost; here it takes 21.",
+    "Held against load steps of about ten percent, measured in a similar plant in 1976. The level first moves the same way in all six, and in five of them as far within 2 % of the range. In the sixth, from 58 to 71 %, it rises by 4.4 % here, and 0.9 were measured.",
+    "When the turbine suddenly takes only a small part of the steam, the level falls by 14 % here, and 9 were measured. How fast the reactor follows was set with this one test in view, so its result proves little.",
+    "After a shutdown the level falls to 4 % from full power, where 0 was measured, and to 8 % from half power, where 0 to 4 were measured: here it falls a little less than in the plant.",
+    "All feedwater lost at full power: the level is at 20 % after 21 seconds here, and after about 27 in a published study.",
+    "Its water at full power and its circulation at low power were fitted to published figures.",
     "Cold feedwater makes the level of a real one fall at first, mostly at low power. Here the level only stands still for a while: bubbles that are dragged down with the sinking water are not in it.",
     "The water between the tubes is one body with bubbles, not a flow in three dimensions. The hot and the cold side boil alike.",
     "The crew's work after a tube has broken is not in it: shutting this generator off, and bringing the pressure of the loop down.",
+    "In the picture, the water surface follows the level down to 20 %; below that only the pointer beside the vessel goes on. The pale arrow is the level that is usually kept. The beads show which way the water goes round, not its real speed. Water colder than 480 K is drawn as blue as water of 480 K.",
   ],
   needs,
   settings: [
-    { id: "demand", label: "Turbine load", options: LOADS.map((x) => ({ id: String(x), label: `${x} %` })) },
-    { id: "feed", label: "Feedwater", options: [{ id: "auto", label: "Automatic" }, ...HANDS.map((x) => ({ id: String(x), label: x ? `${x} %` : "Shut" }))] },
-    { id: "reactor", label: "Reactor", options: [{ id: "on", label: "Running" }, { id: "off", label: "Shut down" }] },
+    choice("demand", "Turbine load", ...LOADS.map((x): [string, string] => [String(x), `${x} %`])),
+    choice("feed", "Feedwater", ["auto", "Automatic"], ...HANDS.map((x): [string, string] => [String(x), x ? `${x} %` : "Shut"])),
+    choice("reactor", "Reactor", ["on", "Running"], ["off", "Shut down"]),
   ],
   readings: [
-    { id: "level", label: "Level, narrow range", unit: "%", from: 0, to: 100, digits: 0, part: "level-taps", marks: [{ need: "high", label: "feedwater cut off" }, { need: "trip", label: "reactor shut down", low: true }] },
-    { id: "wide", label: "Level, wide range", unit: "%", from: 0, to: 100, digits: 0, part: "level-taps" },
-    { id: "water", label: "Water inside: no control room shows it", unit: "t", from: 20, to: 80, digits: 1, part: "shell" },
-    { id: "bubbles", label: "Share of steam among and above the tubes", unit: "%", from: 0, to: 60, digits: 0, part: "tube-bundle" },
+    { id: "level", label: "Level, as on the scale", unit: "%", from: 0, to: 100, digits: 0, part: "level-taps", marks: [{ need: "high", label: "feed off" }, { need: "trip", label: "stop", low: true }] },
+    { id: "water", label: "Water inside: no control room shows it", unit: "t", from: 30, to: 56, digits: 1, part: "shell" },
+    { id: "bubbles", label: "Steam among the tubes, by volume", unit: "%", from: 0, to: 60, digits: 0, part: "tube-bundle" },
     { id: "steam", label: "Steam out", unit: "kg/s", from: 0, to: 600, digits: 0, part: "flow-restrictor" },
     { id: "feed", label: "Feedwater in", unit: "kg/s", from: 0, to: 600, digits: 0, part: "feed-ring" },
-    { id: "round", label: "Water and steam up between the tubes", unit: "kg/s", from: 0, to: 2500, digits: 0, part: "wrapper" },
-    { id: "pressure", label: "Steam pressure, absolute", unit: "MPa", from: 5, to: 9, digits: 2, part: "steam-dome" },
-    { id: "cold", label: "Reactor's water, going out", unit: "K", from: 543.15, to: 583.15, digits: 0, part: "channel-head" },
-    { id: "loop", label: "Pressure of the reactor's water, absolute", unit: "MPa", from: 12, to: 16, digits: 1, part: "divider-plate" },
+    { id: "pressure", label: "Steam pressure, absolute", unit: "MPa", from: 4, to: 9, digits: 2, part: "steam-dome" },
+    { id: "wide", label: "Level over the whole height", unit: "%", from: 0, to: 100, digits: 0, part: "level-taps" },
+    // what only the picture needs: the pointer, which takes the water surface with it; the beads; and how warm each water is
+    { id: "pointer", label: "Pointer on the scale", unit: "m", from: 0, to: 14, digits: 1, joint: "J_pointer", unseen: true },
+    { id: "beads", label: "Beads that go round with the water", unit: "mm", from: 0, to: 1200, digits: 0, joint: "J_beads", unseen: true },
+    { id: "hot", label: "Reactor's water, coming in", ...KELVIN }, { id: "bend", label: "The same at the top of the tubes", ...KELVIN }, { id: "cold", label: "The same, going out", ...KELVIN },
+    { id: "sinks", label: "Sinking water", ...KELVIN, from: 300 }, { id: "fed", label: "Feedwater", ...KELVIN, from: 300 },
   ],
-  starts: [{ id: "full", label: "Full power" }, { id: "low", label: "Low power" }, { id: "broken", label: "A tube breaks" }],
+  warmth: { what: "Water", unit: "K", from: 480, to: 610, of: [
+    { by: "hot", parts: ["coolant:coolant_hot", "tube-bundle:tube_hot"] }, { by: "bend", parts: ["tube-bundle:tube_bend"] }, { by: "cold", parts: ["coolant:coolant_cold", "tube-bundle:tube_cold"] },
+    { by: "sinks", parts: ["sinking_water:water_blue"] }, { by: "fed", parts: ["feed-ring:feed_steel"] },
+  ] },
+  starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })),
   begin,
 };

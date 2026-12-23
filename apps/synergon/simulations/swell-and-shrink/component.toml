@@ -1,5 +1,7 @@
-# What the run of one steam generator needs beside the steam generator: the shape of the room for the water, the plant round it, and water and steam.
+# What the run of one steam generator needs beside the steam generator: the shape of the room for the water, and the plant round it.
+# Water and steam as numbers are the shared ones.
 label = "One steam generator, and the plant that heats and feeds it"
+is = "water-and-steam"
 
 [origin]
 made = "agent"
@@ -38,17 +40,11 @@ reactor-low-pressure = { value = "13.8 MPa", label = "Pressure in the loop at wh
 injection-starts = { value = "12.7 MPa", label = "Pressure in the loop at which emergency injection starts, absolute", class = "decided", evidence = "As the plant simulation's protection." }
 make-up = { value = "7 kg/s", range = 2, label = "Water the plant adds to the loop by itself", evidence = "One charging pump; own choice." }
 loop-softness = { value = "9 m3", unit = "m3", range = 4, label = "Water lost from the four loops that lowers their pressure by a megapascal", class = "computed", evidence = "Steam in the pressurizer grows and its water boils to fill the room." }
+# what only the picture needs
+gauge-length = { value = "14 m", unit = "m", label = "Scale beside the vessel, on which a pointer shows the level: its length", class = "decided", evidence = "Own choice, so that the pointer can be read from afar; the model has it as long. The real range is 3.66 m." }
+bead-distance = { value = "1.2 m", unit = "m", label = "Beads that go round with the water: from one to the next", class = "decided", evidence = "Own choice; the model has them as far apart." }
+bead-speed = { value = "0.6 m/s", unit = "m/s", label = "Beads that go round with the water: speed at full power", class = "decided", evidence = "Own choice, so that an eye can follow them. The real water sinks at 3 to 4 m/s." }
 sources = { value = [
   "[1] Study of the flow in a steam generator in three dimensions, section 4, https://www.osti.gov/servlets/purl/6576598, read",
   "[2] Computer study of a four-loop plant, tables 3 and 8, https://www.osti.gov/servlets/purl/6980402, read",
 ], label = "Sources" }
-# water and steam, IAPWS-IF97
-pressure = { unit = "MPa", label = "Water and steam: pressure, absolute", class = "document", evidence = "IAPWS-IF97.", value = [0.1, 0.3, 0.6, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9] }
-boiling = { unit = "K", label = "Temperature at which water boils", class = "document", evidence = "IAPWS-IF97.", value = [372.76, 406.67, 431.98, 453.04, 471.44, 485.53, 497.11, 507.01, 515.71, 523.51, 530.59, 537.09, 543.12, 548.74, 554.01, 558.98, 563.69, 568.16, 572.42, 576.5] }
-water-density = { unit = "kg/m3", label = "Boiling water: density", class = "document", evidence = "IAPWS-IF97.", value = [958.637, 931.813, 908.589, 887.127, 866.65, 849.798, 835.116, 821.895, 809.728, 798.358, 787.611, 777.36, 767.512, 757.993, 748.746, 739.724, 730.885, 722.197, 713.63, 705.158] }
-steam-density = { unit = "kg/m3", label = "Its steam: density", class = "document", evidence = "IAPWS-IF97.", value = [0.59, 1.651, 3.169, 5.145, 7.593, 10.042, 12.508, 15.001, 17.526, 20.09, 22.697, 25.351, 28.057, 30.818, 33.639, 36.524, 39.477, 42.503, 45.608, 48.797] }
-water-heat = { unit = "kJ/kg", label = "Boiling water: heat it holds", class = "document", evidence = "IAPWS-IF97.", value = [417.436, 561.455, 670.501, 762.683, 844.717, 908.622, 961.983, 1008.371, 1049.775, 1087.426, 1122.143, 1154.502, 1184.925, 1213.731, 1241.169, 1267.437, 1292.696, 1317.08, 1340.699, 1363.651] }
-steam-heat = { unit = "kJ/kg", label = "Its steam: heat it holds", class = "document", evidence = "IAPWS-IF97.", value = [2674.95, 2724.892, 2756.139, 2777.12, 2791.011, 2798.384, 2802.043, 2803.265, 2802.744, 2800.897, 2797.997, 2794.227, 2789.717, 2784.562, 2778.829, 2772.569, 2765.821, 2758.611, 2750.96, 2742.882] }
-cool-temperature = { unit = "K", label = "Water below boiling, at 6.9 MPa: temperature", class = "document", evidence = "IAPWS-IF97, region 1; the last point is carried on past boiling.", value = [293.15, 313.15, 333.15, 353.15, 373.15, 393.15, 413.15, 433.15, 453.15, 473.15, 493.15, 513.15, 533.15, 553.15, 573.15] }
-cool-density = { unit = "kg/m3", label = "Its density", class = "document", evidence = "As the temperatures.", value = [1001.29, 995.18, 986.15, 974.82, 961.51, 946.42, 929.64, 911.16, 890.89, 868.68, 844.22, 817.06, 786.45, 751.08, 709] }
-cool-heat = { unit = "kJ/kg", label = "Heat it holds", class = "document", evidence = "As the temperatures.", value = [90.39, 173.64, 256.93, 340.4, 424.21, 508.51, 593.46, 679.27, 766.2, 854.59, 944.93, 1037.89, 1134.48, 1236.4, 1347] }
