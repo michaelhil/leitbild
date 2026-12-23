@@ -106,7 +106,9 @@ const labelOf = (plant: CompiledProcessPlant, binding: ProcessSignalBinding): st
     return `${reads} · ${nameOf(graph.components[link.fromComponentIndex]!)} → ${nameOf(graph.components[link.toComponentIndex]!)}`
   }
   const component = graph.components[binding.owner.componentIndex]!
-  return binding.label.toLowerCase().includes(component.label.toLowerCase()) ? reads : `${reads} · ${nameOf(component)}`
+  const whole = `${reads} · ${nameOf(component)}`
+  // A label that names what it reads in full (a native unit's breaker reports) leaves its equipment to its element.
+  return binding.label.toLowerCase().includes(component.label.toLowerCase()) || whole.length > 80 ? reads : whole
 }
 
 /** A bus a diesel generator feeds, directly or through its breaker, is the unit's emergency bus: crews name it so (R37). */

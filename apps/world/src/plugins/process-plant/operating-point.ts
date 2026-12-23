@@ -21,8 +21,9 @@ export const operatingPointReading = (plant: CompiledProcessPlant, path: Variabl
   return runtime.readVariable(path)
 }
 
-/** A signal's value at the Plant's declared operating point; undefined for one that is not a number there. */
+/** A signal's value at the Plant's declared operating point; undefined for one that is not a number there, and for a Plant that runs in its native unit, which states none. */
 export const operatingPointValue = (plant: CompiledProcessPlant, path: VariablePath): number | undefined => {
+  if (runsOnNativeEngine(plant.modelRef)) return undefined
   const value = operatingPointReading(plant, path)
   return typeof value === 'number' ? value : undefined
 }
