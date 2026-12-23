@@ -3,7 +3,7 @@ import { expect, setDefaultTimeout, test } from "bun:test"; import { readFileSyn
 import type { Scene } from "@shared/components"; import type { Values } from "../../shared/simulation.ts"; import { ours } from "../../simulations/wheel-loading/table.ts";
 import { unpack, type ToPage, type Whole } from "./messages.ts"; import { openPlace, groundOf } from "./scene.ts"; import { Session } from "./session.ts";
 setDefaultTimeout(60_000);
-const PLACES = join(import.meta.dir, "../../worlds/norway/places"), json = (f: string) => JSON.parse(readFileSync(join(PLACES, f), "utf8")), TRUCK = { long: 5.4, wide: 2.38, floor: 1.41, side: 1, ahead: 3 };
+const PLACES = join(import.meta.dir, "../../worlds/norway/places"), json = (f: string) => JSON.parse(readFileSync(join(PLACES, f), "utf8")), TRUCK = { long: 5.8, wide: 2.38, floor: 1.41, side: 1, ahead: 2.9 };
 const begin = () => { const scene = json("halden-quarry.json") as Scene; return openPlace(scene, json(groundOf(scene)), (is) => (is === "tipper-truck" ? TRUCK : ours) as unknown as Values); };
 /** A page that keeps what it is told, as the real one does. */
 function page() { const said: ToPage[] = [], heights = new Map<string, Int32Array>(); let whole: Whole | undefined, behind = 0, last: ReturnType<typeof unpack>["head"] | undefined;
@@ -15,6 +15,13 @@ test("one digs, the other sees the same heap, and nothing is lost", () => {
   const load = (a.said.findLast((m) => "readings" in m) as { readings: Record<string, number> }).readings.load!; expect(load).toBeGreaterThan(1); expect(all()).toBeLessThan(before);
   for (const [id, h] of a.heights) { expect(h).toEqual(b.heights.get(id)!); expect(h).toEqual(place.lies().find((l) => l.id === id)!.field.heights); } expect(a.last).toEqual(b.last); expect(b.said).toEqual([]);   // and nobody else is told the load
   expect(JSON.stringify(b.last)).not.toContain('"load"');
+});
+test("one round fills the truck by half: into the heap, back in a bend, up to its side, tip", () => {
+  const place = begin(), run = place.machines[0]!.run, truck = place.standing[0]!.at, is = () => run.read() as Record<string, number>, at = () => run.place!(), go = (levers: Record<string, number>) => { run.steer!(levers); for (let i = 0; i < 12; i++) place.step(); };
+  const hold = (until: () => boolean, ahead: number, turn = () => 0) => { for (let i = 0; i < 200 && !until(); i++) go({ go: ahead, turn: turn() }); }, press = (id: string, ahead = 0) => { run.set({ [id]: "on" }); hold(() => run.settings[id] !== "on", ahead); }, stop = () => hold(() => Math.abs(is().speed!) < .2, 0);
+  const across = () => Math.abs((truck.x - at().x) * Math.sin(truck.yaw) - (truck.y - at().y) * Math.cos(truck.yaw)), towards = () => { const s = at(), e = Math.atan2(truck.y - s.y, truck.x - s.x) - s.yaw - is().bend! * Math.PI / 360, a = Math.atan2(Math.sin(e), Math.cos(e)); return Math.abs(a) < .08 ? 0 : Math.sign(a); };
+  press("return-to-dig"); let still = 0; hold(() => (still = is().load! > 1 && Math.abs(is().speed!) < .4 ? still + 1 : 0) > 3, 1); press("carry", 1); const { x, y } = at(), far = () => Math.hypot(at().x - x, at().y - y); hold(() => far() > 7, -1, () => far() > 1.5 ? -1 : 0); stop();
+  press("raise-to-height"); hold(() => across() < 5.4, 1, towards); stop(); press("tip"); hold(() => across() > 8, -1); expect(is()["on-lorry"]!).toBeGreaterThan(6); expect(is().touches).toBe(0); expect(place.steps / 60).toBeLessThan(90);
 });
 test("a seat belongs to one, is kept for whoever comes back, and is free after ten seconds of silence", () => {
   const place = begin(), s = new Session(place), a = page(), b = page(), again = page(), sit = (p: ReturnType<typeof page>, key: string, name: string) => { s.hear(p, { sit: "loader", key, name }); return p.said.at(-1); }; s.join(a); s.join(b);
