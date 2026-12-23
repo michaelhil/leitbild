@@ -1,7 +1,7 @@
 // With a car or a person of the picture: whoever walks or flies (./visit.ts) points at one, and the camera follows it from behind (./chase.ts), wherever it goes.
 // It goes on as it was: the engine that moves it (./streets.ts `Among`) is the one of the walk or the flight, which is lent for as long as the ride lasts and
 // taken up again afterwards, so that the street one comes back to is the one that was left.
-import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { CONTROLS } from "./ride.ts"; import type { Among } from "./streets.ts"; import { free, type Hands, type Look, type Spot, type Way } from "./visit.ts"; import type { World } from "./world.ts";
+import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { LOOK } from "./ride.ts"; import type { Among } from "./streets.ts"; import { free, type Hands, type Look, type Spot, type Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 type P3 = readonly [number, number, number];
 /** Where something of the picture is: its middle on the ground, on the national grid, m; the height there; which way it points and how much it rises a metre ahead. */
@@ -19,7 +19,7 @@ export function pick(eye: P3, dir: P3, things: Iterable<{ it: Picked; at: P3 }>,
 }
 
 export class Along implements Way {
-  readonly title = "Along"; readonly controls: readonly Control[] = CONTROLS; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; /** The walk or the flight it began in, where "Back" goes. */ from?: Way;
+  readonly title = "Along"; readonly controls: readonly Control[] = LOOK; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; /** The walk or the flight it began in, where "Back" goes. */ from?: Way;
   private host?: Among; private it?: Picked; private last?: Place; private lost = false; private world?: World; private chase = new Chase();
   /** Whom to go with next, and from which way. */
   take(it: Picked, from: Way) { this.it = it; this.lost = false; this.last = undefined; this.chase = new Chase(); if (from !== this) this.from = from; if (this.host && this.world) this.where(this.world); }

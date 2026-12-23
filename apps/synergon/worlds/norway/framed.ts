@@ -15,9 +15,9 @@ import type { Start } from "./builder.ts"; import { lonLat, mercator } from "../
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
-/** The credits are one line, so that they leave the picture free, and open whole under a pointer, a finger or the Tab key. The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
+/** ms a vehicle has to come to a stand once the hands are off it. */ const BRAKES = 10_000;
+/** The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
 const STYLE = `#start, #here { display: none !important; }
-#credits { left: 0; box-sizing: border-box; border-radius: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #credits:is(:hover, :focus-within) { white-space: normal; }
 @media (max-height: 340px) {
   #zoom { top: 16px; transform: none; padding: 3px 2px; }
   #credits { inset: 0 auto auto 0; font-size: 8px; line-height: 1.2; padding: 1px 5px; border-radius: 0 0 6px 0; max-width: 100%; }
@@ -35,8 +35,8 @@ export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "c
   /** The vehicle goes from whoever moves it into the person's hands once it stands where it was stopped; or back, and then stays where it was left. */
   const change = async () => {
     if (!hand) refused = false; if (!!hand === others.byHand || refused) return;
-    if (others.byHand) { at(0); mine().keep(page.at, pilot.high); others.byHand = false; await page.swap(ride, page.at); return; }
-    const by: Way = mine().flies ? pilot : drive; ride.note = "The controls are yours in a moment …"; await others.stands(); const why = hand && (page.live ? await page.swap(by, mine().middle) : "The picture has not come yet."); ride.note = "";
+    if (others.byHand) { const by = mine().flies ? pilot : drive; by.brakes = true; for (const until = performance.now() + BRAKES; by.ms > .3 && !by.waits && performance.now() < until;) await new Promise((r) => setTimeout(r, 50)); by.brakes = false; if (hand) return; told = ""; at(0); mine().keep(page.at, pilot.high); others.byHand = false; await page.swap(ride, page.at); return; }
+    const by: Way = mine().flies ? pilot : drive; ride.note = "Braking, then it is yours"; await others.stands(); const why = hand && (page.live ? await page.swap(by, mine().middle) : "The picture has not come yet."); ride.note = "";
     if (why) { refused = true; tell({ type: "refused", vehicle: others.seat, why }); } else if (hand) { told = ""; others.byHand = true; }
   };
   addEventListener("message", (m) => {

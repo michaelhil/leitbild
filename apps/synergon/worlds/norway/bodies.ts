@@ -1,7 +1,7 @@
 // What runs on a told line (./course.ts), and what stands beside it: bodies that somebody else moves, the lamps on their masts, the barriers across a road. The page round this one
 // says a few times a second which pieces of track each body's way leads over, how far along them its front is, how fast it goes and how much faster it gets; in between it runs on here by that,
 // at most `ON` long, and what the next word corrects it takes up gently. `Aboard` is the way of being in one: its foremost cab, or behind it.
-import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { CONTROLS } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Faces, RAIL, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { LOOK } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Faces, RAIL, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
 /** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
@@ -90,7 +90,7 @@ const HANDLE: Control = { signal: "handle", label: "Handle", ends: ["Brake", "Po
 /** Being in one of the bodies: its foremost cab, or behind it. Who has its handle asks the teller to move it: a step for each press of W or S, and on for as long as one is held. */
 export class Aboard implements Way {
   readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id. */ asks: (does: string) => void = () => {};
-  get controls(): readonly Control[] { return this.hand ? [HANDLE, ...this.hand.keys.map((k): Control => ({ signal: `hand ${k.id}`, label: k.label, ends: ["Off", "On"], from: 0, by: [[], [k.key]], simple: true })), ...CONTROLS] : CONTROLS; }
+  get controls(): readonly Control[] { return this.hand ? [HANDLE, ...this.hand.keys.map((k): Control => ({ signal: `hand ${k.id}`, label: k.label, ends: ["Off", "On"], from: 0, by: [[], [k.key]], simple: true })), ...LOOK] : LOOK; }
   get readings() { return this.hand ? [STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** Of the page that is told it. */ bodies!: Bodies;
   constructor(private readonly chase: Chase) {}
   /** The handle is given into the person's hands, or taken; true: there are other levers now. */

@@ -167,5 +167,10 @@ export const createPlaceTeller = (tell: (place: HandPlace) => Promise<void>): { 
 export { COMPONENT_SITE as RIDE_ORIGIN, LANDSCAPE_FRAME as RIDE_PAGE }
 /** How long the page may take to say it listens before the panel says it cannot be shown. */
 export const RIDE_PATIENCE_MS = 20_000
-/** How long the page may take, once the hand is off, to say where the unit came to stand. */
-export const REST_PATIENCE_MS = 500
+/** How long the page may take, once the hand is off, to brake the unit and say where it came to stand. */
+export const REST_PATIENCE_MS = 11_000
+/** How often the place of a unit that stands is said again while a person drives it: the page is silent then, and a silent driver is taken for gone. */
+export const STANDS_AGAIN_MS = 3_000
+
+/** Whether keys pressed there write text, which the picture must not take away. */
+export const typesIn = (at: Element | null): boolean => at?.closest('textarea, select, input, [contenteditable="true"]') != null

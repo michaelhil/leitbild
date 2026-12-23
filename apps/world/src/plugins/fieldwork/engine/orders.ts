@@ -173,7 +173,7 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
     const action = (verb: LastAction['verb'], targetId?: string, cause?: string): LastAction =>
       ({ ...actionBy(draft, actor, verb, targetId, cause ?? (mode.kind === 'next' ? nextStepCause : undefined)), stepId: step.id })
     const chain = {
-      held: undefined,
+      held: undefined, byHand: undefined,
       orders: [step, ...(mode.kind === 'now' ? keptBehind(before, target) : before.orders.slice(1))],
       stepSerial,
       engage: dropped !== undefined && unit.engage === dropped ? undefined : unit.engage,
@@ -284,7 +284,7 @@ export const planRecall = (state: EngineState, intent: IntentOf<'recall'>, actor
       const leg = legs.get(unit.id)
       putUnit(draft, patch(withdrawn, {
         phase: leg === undefined ? 'available' : 'returning', leg, phaseSinceMs: draft.timeMs, phaseDueMs: undefined, alerts: clearAlerts(withdrawn.alerts, clearedByOrder(actor)), lastAction: order,
-        held: undefined, orders: [], engage: engaging !== undefined && current.engage === engaging ? undefined : current.engage,
+        held: undefined, byHand: undefined, orders: [], engage: engaging !== undefined && current.engage === engaging ? undefined : current.engage,
         ...(actor.commandId === undefined ? {} : { lastCommand: { id: actor.commandId } }),
       }))
     },

@@ -118,11 +118,12 @@ export const openScene = async (options: {
   readonly paused?: boolean
   readonly routing?: RoutingAdapter
   readonly restore?: RestorePoint
+  readonly handSilenceMs?: number
 }): Promise<OpenScene> => {
   const direct = createDirectRoutingAdapter()
   const compiled = await compileScene(options.scene, dispatchPlugins, { routing: direct })
   const sceneRoles = sceneRolesOf(compiled)
-  const adapter = createFieldworkPluginRuntimeAdapter({ routing: options.routing ?? direct })
+  const adapter = createFieldworkPluginRuntimeAdapter({ routing: options.routing ?? direct, ...(options.handSilenceMs === undefined ? {} : { handSilenceMs: options.handSilenceMs }) })
   const weather = compiled.pluginConfigs.weather === undefined ? null : createLocalWeatherPluginRuntimeAdapter()
   const adapters = weather === null ? [adapter] : [weather, adapter]
   let monotonicMs = 0
