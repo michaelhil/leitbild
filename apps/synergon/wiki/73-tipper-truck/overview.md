@@ -14,11 +14,11 @@ tags: [tipper-truck, component, simulation, driving]
 - **What:** a four-axle road truck with a steel body that tips over its tail: 15.1 t empty, 16.8 t of gravel, 32 t on the road. Make and model, Grovberg ROY-320, are fictional.
 - **Where it stands:** three of four steps. It drives, reverses, tips, spills and falls over on a page of its own, it has its finished look, and it can be chosen on the [roads of Norway](#on-the-roads-of-norway).
 - **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md).
-- **Light:** 50,836 triangles in 45 draws, 1.12 MB; the version for a distance 15,140 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
+- **Light:** 50,852 triangles in 45 draws, 1.12 MB; the version for a distance 15,164 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
-*Tipping where it stands. The heap grows until it holds the rest back; then the truck has to creep forward.*
+*Tipping where it stands. The heap grows until it holds stone back; then the display tells the driver to creep forward with the body up, and that empties it. With another heap ahead it says that there is no room.*
 
 ![The finished truck from the front left: yellow cab with a dark grille and the make's badge, dark steel body with yellow sides](../img/tipper-truck/look.jpg)
 *The finished look. The cab's outline, the axles and the wheels follow the data sheets; the rest is the make's own.*
@@ -63,7 +63,7 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 - **Moving parts were swept for touching,** each movement alone over its whole way: steering, tipping, the last axle. Three clashes were found and mended. One was in the plain truck already: high up, the cylinder went through the foot of the body's front wall; its two pins now stand 17 cm further forward. How the truck drives does not depend on them.
 
 ![The dashboard with steering wheel, dials and screen, seen by the driver](../img/tipper-truck/seat.jpg)
-*From the driver's seat.*
+*From the driver's seat. The front posts are slim, and both mirrors stand in the side windows when the driver turns their head. The mirrors show no picture; behind the truck one looks with the camera on the screen.*
 
 ## On the roads of Norway
 

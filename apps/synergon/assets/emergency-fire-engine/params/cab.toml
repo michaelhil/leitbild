@@ -46,7 +46,7 @@ windows = { value = [[[4.56, 1.9, 0.06], [5.48, 1.9, 0.05], [5.31, 2.63, 0.05], 
 glazed = { value = [0, 2], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: in which of the pieces those windows are, counted from nought." }
 darker = { value = [[[4.105, 1.9], [4.445, 1.9], [4.444, 2.63], [4.105, 2.63]], [[5.24, 0.52], [5.6, 0.52], [5.601, 0.9], [5.24, 0.9]], [[3.02, 0.375], [3.72, 0.375], [3.721, 0.595], [3.02, 0.595]]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dark fields on it: the post between the windows, the openings of the steps." }
 thick = { value = [-0.028, 0, -0.05, -0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sheet's two sides, and those of the lining within it, outward from the skin." }
-rubber = { value = [-0.02, 0.004, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a window's rubber [its two sides outward from the skin, half its width]." }
+rubber = { value = [-0.053, 0.004, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a window's rubber [its two sides outward from the skin, half its width]; it covers the edges of sheet and lining." }
 pane = { value = [-0.012, -0.007, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a window's glass [its two sides, how far it reaches into the rubber]." }
 
 [eye]
