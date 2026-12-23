@@ -7,7 +7,7 @@ const PLACES = join(import.meta.dir, "../../worlds/norway/places"), json = (f: s
 const begin = () => { const scene = json("halden-quarry.json") as Scene; return openPlace(scene, json(groundOf(scene)), (is) => is === "tipper-truck" ? hauls : ours); };
 /** A page that keeps what it is told, as the real one does. */
 function page() { const said: ToPage[] = [], heights = new Map<string, Int32Array>(); let whole: Whole | undefined, behind = 0, last: ReturnType<typeof unpack>["head"] | undefined;
-  return { said, heights, get whole() { return whole!; }, get last() { return last!; }, set behind(v: number) { behind = v; }, waits: () => behind, say: (m: ToPage) => { said.push(m); }, send: (b: Uint8Array) => { const { head, rows } = unpack(b.slice().buffer as ArrayBuffer); last = head; if (head.whole) { whole = head; head.lies.forEach((l, k) => heights.set(l.id, rows[k * 2]!.slice())); } else head.lies.forEach((l, k) => { const at = heights.get(l.id)!, r = rows[k]!; for (let i = 0; i < r.length; i += 2) at[r[i]!] = r[i + 1]!; }); } }; }
+  return { said, heights, get whole() { return whole!; }, get last() { return last!; }, set behind(v: number) { behind = v; }, waits: () => behind, end: () => {}, say: (m: ToPage) => { said.push(m); }, send: (b: Uint8Array) => { const { head, rows } = unpack(b.slice().buffer as ArrayBuffer); last = head; if (head.whole) { whole = head; head.lies.forEach((l, k) => heights.set(l.id, rows[k * 2]!.slice())); } else head.lies.forEach((l, k) => { const at = heights.get(l.id)!, r = rows[k]!; for (let i = 0; i < r.length; i += 2) at[r[i]!] = r[i + 1]!; }); } }; }
 
 test("one digs, the other sees the same heap, and nothing is lost", () => {
   const place = begin(), s = new Session(place), a = page(), b = page(), all = () => place.lies().filter((l) => !l.on).reduce((n, { field: f }) => n + f.heights.reduce((m, h, i) => m + h - (f.floor?.[i] ?? 0), 0), 0), before = all();
@@ -26,7 +26,8 @@ test("one round fills the truck by half: into the heap, back in a bend, up to it
 test("a seat belongs to one, is kept for whoever comes back, and is free after ten seconds of silence", () => {
   const place = begin(), s = new Session(place), a = page(), b = page(), again = page(), sit = (p: ReturnType<typeof page>, key: string, name: string) => { s.hear(p, { sit: "loader", key, name }); return p.said.at(-1); }; s.join(a); s.join(b);
   sit(a, "a", "Anna"); expect(sit(b, "b", "Bo")).toEqual({ seat: null, why: "Anna drives it." }); s.leave(a); s.go(.1); s.join(again); expect(sit(again, "a", "Anna")).toEqual({ seat: "loader" });
-  for (let i = 0; i < 90; i++) s.go(.1); expect(sit(b, "b", "Bo")).toMatchObject({ seat: null }); for (let i = 0; i < 12; i++) s.go(.1); expect(sit(b, "b", "Bo")).toEqual({ seat: "loader" });
+  for (let i = 0; i < 90; i++) s.go(.1); expect(sit(b, "b", "Bo")).toMatchObject({ seat: null }); for (let i = 0; i < 12; i++) s.go(.1); expect(sit(b, "b", "Bo")).toEqual({ seat: "loader" }); expect(again.said.at(-1)).toEqual({ seat: null, why: "Bo drives it." });
+  s.leave(b); for (let i = 0; i < 110; i++) s.go(.1); expect(JSON.stringify(again.last)).not.toContain("Bo");   // and whoever has gone is no longer named
 });
 test("who falls silent brakes; who falls behind gets the whole place", () => {
   const place = begin(), s = new Session(place), a = page(), speed = () => Math.abs(place.machines[0]!.run.read().speed as number); s.join(a); s.hear(a, { sit: "loader", key: "a", name: "Anna" }); for (let i = 1; i <= 90; i++) { s.hear(a, { n: i, levers: { go: -1 } }); s.go(1 / 60); } expect(speed()).toBeGreaterThan(2); for (let i = 0; i < 25; i++) s.go(.1); expect(speed()).toBeLessThan(.1);

@@ -3,7 +3,7 @@ import type { Settings } from "../../shared/simulation.ts"; import { STANDS, sta
 import { pack, type Frame, type FromPage, type LiesHead, type Shown, type ToPage, type Whole } from "./messages.ts"; import { STEPS, type Machine, type Workplace } from "./workplace.ts";
 
 /** A page that is joined. `waits`: bytes on their way to it. */
-export interface Page { say(m: ToPage): void; send(b: Uint8Array): void; waits(): number }
+export interface Page { say(m: ToPage): void; send(b: Uint8Array): void; waits(): number; /** The place is no more. */ end(): void }
 /** Seconds without a word from whoever sits there: then the machine brakes and holds still; and then somebody else may have the seat. */ const HOLDS = .5, FREE = 10;
 /** Steps between two frames; bytes on their way beyond which a page gets no frames, but the whole place once they have arrived. */ const EVERY = 3, BEHIND = 1e6;
 /** Steps made up for at most when the computer was held up. */ const LATE = 12;
@@ -15,6 +15,7 @@ export class Session {
   get empty() { return !this.pages.size; }
   private get now() { return this.place.steps / STEPS; }
   join(page: Page) { if (!this.told.size) this.frames(); this.pages.set(page, { behind: false }); page.send(this.whole()); }
+  end() { for (const p of this.pages.keys()) p.end(); this.pages.clear(); }
   /** The seat is kept for whoever comes back with the same key. */
   leave(page: Page) { this.pages.delete(page); for (const s of this.seats.values()) if (s.page === page) delete s.page; }
   private seat(page: Page) { return [...this.seats].find(([, s]) => s.page === page); }
@@ -23,9 +24,9 @@ export class Session {
     if ("sit" in m) {
       if (!this.machine(m.sit)) return page.say({ seat: null, why: "There is no such machine here." }); const had = this.seats.get(m.sit);
       if (had && had.key !== m.key && this.now - had.spoke < FREE) return page.say({ seat: null, why: `${had.name} drives it.` });
-      const mine = this.seat(page); if (mine && mine[0] !== m.sit) this.up(mine[0]); this.seats.set(m.sit, { key: m.key, name: m.name.slice(0, 40) || "Somebody", page, heard: had?.key === m.key ? had.heard : 0, spoke: this.now }); return page.say({ seat: m.sit });
+      const mine = this.seat(page), name = m.name.slice(0, 40) || "Somebody"; if (mine && mine[0] !== m.sit) this.up(mine[0]); if (had?.page && had.page !== page) had.page.say({ seat: null, why: `${name} drives it.` }); this.seats.set(m.sit, { key: m.key, name, page, heard: had?.key === m.key ? had.heard : 0, spoke: this.now }); return page.say({ seat: m.sit });
     }
-    const mine = this.seat(page); if (!mine) return; const [id, seat] = mine, { run, tables } = this.machine(id)!; if ("leave" in m) { this.up(id); return page.say({ seat: null }); }
+    const mine = this.seat(page); if (!mine) return; const [id, seat] = mine, { run, tables } = this.machine(id)!; if ("leave" in m) return this.up(id);
     seat.spoke = this.now; if ("levers" in m) { if (m.n > seat.heard) { seat.heard = m.n; run.steer!(m.levers); } return; }
     const known: Record<string, string> = {}; for (const [k, v] of Object.entries(m.set)) if (tables.settings.find((s) => s.id === k)?.options.some((o) => o.id === v)) known[k] = v; run.set(known as Settings);
   }
@@ -35,7 +36,7 @@ export class Session {
   /** On by so many seconds of the clock, while somebody is there. Every third step the pages are told. */
   go(seconds: number) {
     if (this.empty) return; this.due = Math.min(LATE, this.due + seconds * STEPS);
-    for (; this.due >= 1 - 1e-9; this.due--) { for (const [id, s] of this.seats) if (this.now - s.spoke > HOLDS) this.hold(id); this.place.step(); if (this.place.steps % EVERY === 0) this.tell(); }
+    for (; this.due >= 1 - 1e-9; this.due--) { for (const [id, s] of this.seats) if (!s.page && this.now - s.spoke > FREE) this.up(id); else if (this.now - s.spoke > HOLDS) this.hold(id); this.place.step(); if (this.place.steps % EVERY === 0) this.tell(); }
   }
   private shown({ id, run, tables }: Machine): Shown {
     const is = run.read(), shows: Record<string, number> = {}, seat = this.seats.get(id); for (const r of tables.readings) if (r.joint || tables.controls.some((c) => c.signal === r.id)) { const v = is[r.id]; if (typeof v === "number") shows[r.id] = v; }
@@ -54,7 +55,7 @@ export class Session {
     const head: Frame = { step: this.place.steps, lies, falls: this.place.falls(), machines: Object.fromEntries(this.place.machines.map((m) => [m.id, this.shown(m)])) }; return pack(head, rows);
   }
   private tell() {
-    const frame = this.frames(); let whole: Uint8Array | undefined; for (const [page, p] of this.pages) if (page.waits() > BEHIND) p.behind = true; else if (p.behind) { p.behind = false; page.send(whole ??= this.whole()); } else page.send(frame);
+    const frame = this.frames(); let whole: Uint8Array | undefined; for (const [page, p] of this.pages) if (page.waits() > BEHIND) p.behind = true; else if (p.behind) { if (page.waits()) continue; p.behind = false; page.send(whole ??= this.whole()); } else page.send(frame);
     for (const [id, { page }] of this.seats) if (page) { const { run, tables } = this.machine(id)!, is = run.read(), readings: Record<string, number> = {}; for (const r of tables.readings) { const v = is[r.id]; if (typeof v === "number") readings[r.id] = v; } const note = standing(run.notes(), run.time); page.say({ readings, settings: run.settings, ...(note && (note.over === undefined || run.time - note.t < STANDS) ? { note: { text: note.text, ...(note.grave ? { grave: note.grave } : {}) } } : {}) }); }
   }
 }

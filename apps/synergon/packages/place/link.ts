@@ -3,8 +3,8 @@
 import { STEPS } from "./workplace.ts"; import { unpack, type Frame, type FromPage, type LiesHead, type Shown, type ToPage, type Whole } from "./messages.ts"; import type { Settings } from "../../shared/simulation.ts";
 
 /** ms behind the program: two frames of its twenty a second. */ const LATE = 100;
-/** ms: the levers are said again at least so often, which also says that somebody is there; and how long until a lost line is tried again. */ const AGAIN = 100, RETRY = 1000;
-export interface Lying { head: LiesHead; readonly heights: Int32Array; readonly floor: Int32Array; /** Squares that changed since whoever draws it looked last. */ fresh: number[] }
+/** ms: the levers are said again at least so often, which also says that somebody is there; and how long until a lost line is tried again. */ const AGAIN = 100, RETRY = 1000; /** Frames that wait to be drawn: a page out of sight draws none, and takes the oldest in without. */ const MOST = 40;
+export interface Lying { head: LiesHead; readonly heights: Int32Array; readonly floor: Int32Array; /** Squares that changed since whoever draws it looked last. */ fresh: Set<number> }
 const past = (a: number, b: number, u: number, round = 0) => { let d = b - a; if (round) d -= Math.round(d / round) * round; return a + d * u; };
 
 export class Link {
@@ -14,10 +14,10 @@ export class Link {
   constructor(private readonly address: string, private readonly who: { key: string; name: string }) { this.open(); }
   private open() {
     const s = this.socket = new WebSocket(this.address); s.binaryType = "arraybuffer"; s.onopen = () => { this.joined = true; this.n = Date.now(); if (this.wants) this.tell({ sit: this.wants, ...this.who }); }; s.onclose = () => { this.joined = false; setTimeout(() => this.open(), RETRY); };
-    s.onmessage = ({ data }: MessageEvent<string | ArrayBuffer>) => { if (typeof data === "string") return this.hear(JSON.parse(data) as ToPage); const { head, rows } = unpack(data), ms = head.step / STEPS * 1000; this.late.push(performance.now() - ms); if (this.late.length > 40) this.late.shift(); if (head.whole) this.begin(head, rows); this.frames.push({ ms, head, rows }); };
+    s.onmessage = ({ data }: MessageEvent<string | ArrayBuffer>) => { if (typeof data === "string") return this.hear(JSON.parse(data) as ToPage); const { head, rows } = unpack(data), ms = head.step / STEPS * 1000; this.late.push(performance.now() - ms); if (this.late.length > 40) this.late.shift(); if (head.whole) this.begin(head, rows); this.frames.push({ ms, head, rows }); if (this.frames.length > MOST) { this.frames.shift(); this.take(this.frames[0]!); } };
   }
-  private begin(w: Whole, rows: Int32Array[]) { this.whole = w; this.turn++; this.turns = new Set(Object.values(w.machines).flatMap((m) => m.tables.readings.filter((r) => r.unit === "turn").map((r) => r.id))); this.frames = []; this.late.splice(0, this.late.length - 1); this.lies.clear(); w.lies.forEach((head, k) => { const heights = rows[k * 2]!.slice(), floor = rows[k * 2 + 1]!; this.lies.set(head.id, { head, heights, floor: floor.length ? floor : new Int32Array(heights.length), fresh: [] }); }); }
-  private hear(m: ToPage) { if ("seat" in m) { this.seat = m.seat; this.why = m.why ?? ""; this.answer?.(); } else { this.readings = m.readings; this.settings = m.settings; if (m.note) this.note = m.note; else delete this.note; } }
+  private begin(w: Whole, rows: Int32Array[]) { this.whole = w; this.turn++; this.turns = new Set(Object.values(w.machines).flatMap((m) => m.tables.readings.filter((r) => r.unit === "turn").map((r) => r.id))); this.frames = []; this.late.splice(0, this.late.length - 1); this.lies.clear(); w.lies.forEach((head, k) => { const heights = rows[k * 2]!.slice(), floor = rows[k * 2 + 1]!; this.lies.set(head.id, { head, heights, floor: floor.length ? floor : new Int32Array(heights.length), fresh: new Set() }); }); }
+  private hear(m: ToPage) { if ("seat" in m) { this.seat = m.seat; this.why = m.why ?? ""; if (m.seat === null) delete this.wants; this.answer?.(); } else { this.readings = m.readings; this.settings = m.settings; if (m.note) this.note = m.note; else delete this.note; } }
   private tell(m: FromPage) { if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(m)); }
   /** Asks for a seat; done when the program has answered. */
   sit(machine: string) { this.wants = machine; return new Promise<void>((done) => { this.answer = done; this.tell({ sit: machine, ...this.who }); }); }
@@ -34,5 +34,5 @@ export class Link {
       out[id] = { ...m, at: { x: past(p.x, q.x, u), y: past(p.y, q.y, u), z: past(p.z, q.z, u), yaw: past(p.yaw, q.yaw, u, round), pitch: past(p.pitch, q.pitch, u), roll: past(p.roll, q.roll, u) }, shows: Object.fromEntries(Object.entries(m.shows).map(([k, v]) => [k, past(v, n.shows[k] ?? v, u, this.turns.has(k) ? 1 : 0)])) }; }
     return out;
   }
-  private take({ head, rows }: { head: Whole | Frame; rows: Int32Array[] }) { if (head.whole) return; head.lies.forEach(({ id, at }, k) => { const l = this.lies.get(id), r = rows[k]!; if (!l) return; l.head = { ...l.head, at }; for (let i = 0; i < r.length; i += 2) { l.heights[r[i]!] = r[i + 1]!; l.fresh.push(r[i]!); } }); }
+  private take({ head, rows }: { head: Whole | Frame; rows: Int32Array[] }) { if (head.whole) return; head.lies.forEach(({ id, at }, k) => { const l = this.lies.get(id), r = rows[k]!; if (!l) return; l.head = { ...l.head, at }; for (let i = 0; i < r.length; i += 2) { l.heights[r[i]!] = r[i + 1]!; l.fresh.add(r[i]!); } }); }
 }

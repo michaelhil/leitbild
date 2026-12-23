@@ -40,12 +40,12 @@ export class Crushed {
 export class Stone {
   /** Its own frame: x and z as the field's x and -y, heights upwards. */ readonly root = new THREE.Group(); private readonly tiles = new Map<number, THREE.Mesh>(); private readonly across: number;
   /** `edge`: the outermost points lie on the field's edge, where steel holds the stone. */
-  constructor(private readonly of: Lying, private readonly edge: boolean, private readonly stuff: THREE.Material) { const { long, wide } = of.head; this.across = Math.ceil(long / TILE); for (let k = 0; k < this.across * Math.ceil(wide / TILE); k++) this.make(k); of.fresh.length = 0; }
+  constructor(private readonly of: Lying, private readonly edge: boolean, private readonly stuff: THREE.Material) { const { long, wide } = of.head; this.across = Math.ceil(long / TILE); for (let k = 0; k < this.across * Math.ceil(wide / TILE); k++) this.make(k); of.fresh.clear(); }
   /** Whether anything had changed. */
   show(): boolean {
-    const { head: { long, wide }, fresh } = this.of; if (!fresh.length) return false; const anew = new Set<number>(), rows = Math.ceil(wide / TILE);
+    const { head: { long, wide }, fresh } = this.of; if (!fresh.size) return false; const anew = new Set<number>(), rows = Math.ceil(wide / TILE);
     // a square on a tile's edge is the next one's too, and shapes the light of the one beyond
-    for (const i of fresh) { const x = i % long, y = (i - x) / long; for (const a of [x - 2, x + 1]) for (const b of [y - 2, y + 1]) { const p = Math.floor(a / TILE), q = Math.floor(b / TILE); if (p >= 0 && q >= 0 && p < this.across && q < rows) anew.add(q * this.across + p); } } fresh.length = 0; for (const k of anew) this.make(k); return true;
+    for (const i of fresh) { const x = i % long, y = (i - x) / long; for (const a of [x - 2, x + 1]) for (const b of [y - 2, y + 1]) { const p = Math.floor(a / TILE), q = Math.floor(b / TILE); if (p >= 0 && q >= 0 && p < this.across && q < rows) anew.add(q * this.across + p); } } fresh.clear(); for (const k of anew) this.make(k); return true;
   }
   private make(k: number) {
     const { head: { long, wide, cell, step }, heights, floor } = this.of, X = k % this.across * TILE, Y = Math.floor(k / this.across) * TILE, n = Math.min(TILE + 1, long - X), m = Math.min(TILE + 1, wide - Y), lies = (x: number, y: number) => { const i = y * long + x; return (heights[i]! - floor[i]!) * step > THIN; }, high = (x: number, y: number) => heights[Math.max(0, Math.min(wide - 1, y)) * long + Math.max(0, Math.min(long - 1, x))]! * step;
