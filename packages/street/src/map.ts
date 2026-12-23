@@ -21,7 +21,7 @@ export const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|unclassified|
 export class In {
   n = 0; constructor(readonly b: Uint8Array) {}
   byte() { return this.b[this.n++]!; }
-  u() { let v = 0, k = 1, c: number; do { c = this.b[this.n++]!; v += (c & 127) * k; k *= 128; } while (c >= 128); return v; }
+  u() { let v = 0, k = 1, c: number; do { if (this.n >= this.b.length) throw new Error("the map's bytes end too early"); c = this.b[this.n++]!; v += (c & 127) * k; k *= 128; } while (c >= 128); return v; }
   s() { const v = this.u(); return v % 2 ? -(v + 1) / 2 : v / 2; }
   all(n: number) { return this.b.slice(this.n, this.n += n); }
   line(at: [number, number], step = 1): Int32Array { const n = this.u(), o = new Int32Array(n * 2); for (let k = 0; k < o.length; k += 2) { o[k] = at[0] += this.s() * step; o[k + 1] = at[1] += this.s() * step; } return o; }
