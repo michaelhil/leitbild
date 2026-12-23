@@ -82,6 +82,10 @@ spring-force = { unit = "kN", label = "Force of the closing spring" }
 rod-force = { unit = "N", label = "Force to push the trip rod back" }
 closing-time = { unit = "s", label = "Time in which it trips shut" }
 
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+note = "The simulated plant drives one auxiliary feedwater pump by steam, but has no trip valve and no overspeed trip on it. This valve would stand in front of that turbine."
+
 [ports.steam-in]
 kind = "hydraulicThermal"
 dir = "in"

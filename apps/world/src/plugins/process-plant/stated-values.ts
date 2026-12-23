@@ -1,7 +1,7 @@
 import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
 import type { PlantGraphSpec } from './graph/index.ts'
 import type { ProcessPlantProtectionConfig } from './runtime/ic/control-protection-model.ts'
-import { referenceCoolantPump, referenceCoolantPumpComponent } from './specs/reference-coolant-pump.ts'
+import { referenceCoolantPump } from './specs/reference-coolant-pump.ts'
 import { referenceSetpoints, statedIdMatches, statedKeyMatches, type StatedAddress, type StatedValue, type StatedValues } from './specs/reference-setpoints.ts'
 
 /**
@@ -14,19 +14,13 @@ import { referenceSetpoints, statedIdMatches, statedKeyMatches, type StatedAddre
 export interface StatedSource {
   readonly stated: StatedValues
   readonly file: string
-  /** The shared component the values are taken from: it describes each Plant component they are stated for. */
-  readonly component?: string
 }
 const statedByModel: Readonly<Record<string, ReadonlyArray<StatedSource>>> = {
-  [processPlantPwrReferenceModelRef]: [{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts', component: referenceCoolantPumpComponent }],
+  [processPlantPwrReferenceModelRef]: [{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts' }],
 }
 
 /** The values a model states, with the file, under the plugin, that states them; none for a model that states none. */
 export const statedValuesFor = (modelRef: string): ReadonlyArray<StatedSource> => statedByModel[modelRef] ?? []
-
-/** The shared component that describes a component of a Plant of this model, if one does. */
-export const sharedComponentOf = (modelRef: string, id: string): string | undefined =>
-  statedValuesFor(modelRef).find(({ stated, component }) => component !== undefined && Object.values(stated.values).some(({ at }) => at.some(address => address.owner === 'component' && statedIdMatches(address.id, id))))?.component
 
 interface PlantNumbers {
   readonly sourceGraph: PlantGraphSpec

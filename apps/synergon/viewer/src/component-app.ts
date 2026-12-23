@@ -311,7 +311,15 @@ export async function startComponentApp() {
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
     const size = c.size && h("p", "cp-size", `As drawn: ${c.size.slice(0, 2).map((v) => v.toFixed(2)).join(" × ")} m, ${c.size[2].toFixed(2)} m high`);
-    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts)];
+    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts), ...inPlant(c)];
+  }
+  /** What it is in Leitbild's plant: which of its parts, and the numbers both state: those that differ side by side, the others by name. */
+  function inPlant({ plant, facts }: ComponentCard): Node[] {
+    if (!plant) return [];
+    const both = plant.values.flatMap((v) => { const f = facts.find((x) => x.name === v.fact); return f ? [{ ...v, f }] : []; }), same = both.filter((v) => !v.why).map((v) => v.f.label.toLowerCase());
+    const rows = both.filter((v) => v.why).map(({ f, plant, why }) => h("section", null, h("p", "cp-pair", h("span", "cp-name", f.label), h("span", "cp-value", quantity({ value: plant, unit: f.unit }) ?? "")), h("p", "cp-fine", `Here ${quantity(f)}. ${why}`)));
+    if (same.length) rows.push(h("p", "cp-fine", `The same in both, within 3 %: ${same.join("; ")}.`));
+    return [h("h2", "cp-head2", "In Leitbild’s plant"), h("div", "cp-plant", ...[plant.name, plant.note].filter((x) => x).map((x) => h("p", "cp-about", x!)), ...rows)];
   }
   /** What can be told about what is chosen. */
   const tabsOf = () => { const c = card!, p = part; return ([["facts", "Facts", true], ["parts", "Parts", c.parts.length], ["connections", "Connections", c.ports.length], ["jobs", "Jobs", !p && (c.jobs?.length || c.work?.length)], ["run", "Run", !p && c.simulation]] as const).filter((t) => t[2]); };
@@ -323,7 +331,7 @@ export async function startComponentApp() {
       head.push(h("div", "cp-part", h("span", "cp-ways", rest("With the rest", "shown"), rest("Rest faded", "faded"), rest("Alone", "hidden")), hide));
     }
     const other = p?.type && list.find((x) => x.id === p.type); if (other) fine("The same component on its own: ", link(other.label, hrefOf({ id: other.id })));
-    if (!p && c.within?.length) fine("See it in place: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
+    if (!p && c.within?.length) fine("Part of: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
     const about = p ? p.about : c.about; if (about) head.push(h("p", "cp-about", about));
     if (!p && c.runs) fine("At work in: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
     tell([tab === "parts" ? "" : p?.id, tab], p?.label ?? c.label, [ALL, ...(p ? [undefined, ...above(p)].map((q): [string, () => At] => [q?.label ?? c.label, () => ({ ...at, ...onto(q) })]) : [])], head, body(tab),
@@ -351,16 +359,16 @@ export async function startComponentApp() {
     reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { work: w, k: s.place, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
     tell(["reach", w.id], "See and reach", [...home("jobs"), ...(work ? [[work.job.label, () => ({ ...at, reach: undefined, who: undefined, below: undefined, view: undefined })] as [string, () => At]] : [])], reaching.head, reaching.body, { cls: "cp-jobscroll cp-reach", foot: reaching.note, name: w.label });
   }
-  /** The gallery: every component that has a model, by its picture. It takes the whole page, and stands where it was left when somebody comes back. */
+  /** The gallery: every component that has a model of its own, by its picture; a part of one that has a page too is found by searching. It takes the whole page, and stands where it was left when somebody comes back. */
   function drawList() {
     const search = h("input", "cp-search"); search.type = "search"; search.placeholder = "Find a component"; search.setAttribute("aria-label", "Find a component"); search.value = find;
-    const rows = h("div", "cp-list"), all = list.filter((x) => x.model), of = (from: string) => all.filter((x) => x.from === from).length;
+    const rows = h("div", "cp-list"), all = list.filter((x) => x.model), whole = all.filter((x) => !x.in), of = (from: string) => all.filter((x) => x.from === from).length;
     const tile = (x: CardList[number]) => {
       const img = h("img"); img.alt = ""; img.width = 640; img.height = 480; img.loading = "lazy"; img.decoding = "async"; if (x.picture) img.src = "/components/" + x.picture;
-      const a = h("a", "cp-tile", h("span", "cp-shot", x.picture ? img : icon("cube")), h("strong", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = hrefOf({ id: x.id }); return a;
+      const a = h("a", "cp-tile", h("span", "cp-shot", x.picture ? img : icon("cube")), h("strong", null, x.label), x.in ? h("small", null, `Part of: ${x.in}`) : x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = hrefOf({ id: x.id }); return a;
     };
     const fill = () => {
-      const q = find.trim().toLowerCase(), hits = all.filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
+      const q = find.trim().toLowerCase(), hits = (q ? all : whole).filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
       // the largest group first; those of a single component share a row
       rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => of(b) - of(a) || a.localeCompare(b)).map((from) => h("section", "cp-group", h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map(tile))), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
     };

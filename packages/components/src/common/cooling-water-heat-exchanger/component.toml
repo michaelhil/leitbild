@@ -9,8 +9,8 @@
 #   plates      the longest pack that the published frame of 2,430 mm takes: 185 plates x 5.1 mm = 944 mm.
 #   duty        183 plates carry heat, about 3.4 m2 each: 622 m2. The reference plant's 1.8 MW/K then needs 2,900 W/m2K, usual for a slightly dirty plate exchanger.
 #   flow        92 channels for each water, 4.5 mm wide and 1.15 m across: 0.95 m/s at 1,620 m3/h and 0.73 at 1,260. In the connections 2.7 and 2.1 m/s.
-#   example     13.2 MW: 350 kg/s from 35 to 26 °C, or 450 kg/s from 20 to 27 °C, at 4.18 kJ/kg K. The log-mean difference is 6.95 °C: it asks 1.9 MW/K,
-#               within the range of the 1.8 MW/K stated.
+#   example     12.9 MW: 350 kg/s from 35 to 26.2 °C, or 450 kg/s from 20 to 26.9 °C, at 4.18 kJ/kg K. The log-mean difference is 7.1 °C, which gives the
+#               1.8 MW/K stated.
 #   weight      frame 11,963 kg and 185 x 12.1 kg ([1] p. 2): 14,202 kg; splash guards 30: 14,232. The two covers alone, cut from 130 mm plate with the drawn outline, come to
 #               11.5 t: the published weight fits the published sizes.
 #   plate       the two published weights, 12.1 kg in titanium and 20.4 in steel, give 4.02 m2 of metal 0.6 mm thick and 1.2 kg of rubber: 3.87 x 1.215 m with four holes
@@ -24,7 +24,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Passes the plant's waste heat to water from outside. The two waters flow past each other in every second gap between the plates and never touch.", label = "What it does" }
+function = { value = "Passes the heat of the plant's auxiliary coolers to water from outside. The two waters flow past each other in every second gap between the plates and never touch.", label = "What it does" }
 # how big it is
 length = { value = "2430 mm", range = 10, unit = "mm", label = "Length of the frame", class = "document", evidence = "[1] p. 2, frame for up to 185 plates." }
 width = { value = "1540 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1." }
@@ -44,9 +44,9 @@ area = { value = "622 m2", range = 60, label = "Area that passes heat", class = 
 service-water-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Water from outside", class = "decided", evidence = "450 kg/s, the service water pump of the reference plant." }
 cooling-water-flow = { value = "1260 m3/h", range = 60, unit = "m3/h", label = "Water of the closed circuit", class = "decided", evidence = "350 kg/s, the cooling water pump of the reference plant." }
 pressure-drop = { value = [50, 80], range = 25, unit = "kPa", label = "Pressure lost in it: closed circuit, water from outside", class = "computed", evidence = "From the speeds between the plates and a pattern of 30 degrees to the upright; the pattern is assumed." }
-heat-example = { value = "13.2 MW", unit = "MW", label = "Heat it passes in one example", class = "computed", evidence = "Own example, not the reference plant's duty: the two rated flows with the temperatures below, at 4.18 kJ/kg K. With the log-mean difference of 6.95 K it asks 1.9 MW/K of the heat it passes for each degree." }
-temperature-cooling-water = { value = [308, 299], unit = "K", label = "Closed circuit in that example, in and out", class = "computed", evidence = "35 and 26 °C." }
-temperature-service-water = { value = [293, 300], unit = "K", label = "Water from outside in that example, in and out", class = "computed", evidence = "20 and 27 °C." }
+heat-example = { value = "12.9 MW", unit = "MW", label = "Heat it passes in one example", class = "computed", evidence = "Own example, not the reference plant's duty: the two rated flows with the temperatures below, at 4.18 kJ/kg K. It is what 1.8 MW/K passes between water of 35 °C and water of 20 °C." }
+temperature-cooling-water = { value = [308.15, 299.35], unit = "K", label = "Closed circuit in that example, in and out", class = "computed", evidence = "35 and 26.2 °C." }
+temperature-service-water = { value = [293.15, 300.05], unit = "K", label = "Water from outside in that example, in and out", class = "computed", evidence = "20 and 26.9 °C." }
 # limits
 highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "decided", evidence = "The connections are made for 16 bar ([1] p. 1); the plates' own limit is not in [1]. The cooling water pump gives about 11 bar in ordinary running and 12 with the outlet shut." }
 side-difference = { unit = "bar", label = "Highest pressure on one side while the other is empty; it stands on the name plate" }
@@ -70,6 +70,14 @@ sources = { value = [
   "[2] Instruction manual of another maker's plate heat exchangers, https://prod.xylem.com/siteassets/brand/standard-xchange/resources/manual/buffalo_ht_104-70-revb-plateflow-1_iom-1.pdf, read",
   "[3] Data sheet of the same family with connections of 350 mm, 2019, https://berezniki.teploprofi.com/files/datasheet-sondex-sdn352_sdn354(dn350).pdf, read",
 ], label = "Sources" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["componentCoolingHeatExchangerA", "componentCoolingHeatExchangerB"]
+name = "Component cooling heat exchangers A and B, one in each safety train"
+note = "The simulated one loses 20 kPa on each side. Plates with this flow lose more: 50 and 80 kPa here."
+[carried.leitbild.values]
+heat-transfer = { plant = 1800000, key = "uaMwPerC", times = 1e6 }
 
 [ports.service-water-in]
 kind = "hydraulicThermal"
