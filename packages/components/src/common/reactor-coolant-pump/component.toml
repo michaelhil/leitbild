@@ -8,7 +8,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. A plant like this has four.", label = "What it does" }
+function = { value = "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. This one is for a pressurized water reactor with four loops and 3,400 MW of heat, which has four.", label = "What it does" }
 # how big it is
 height = { value = "8.4 m", range = 0.4, label = "Height without the supports", class = "decided", evidence = "Published pumps of this size stand 8.2 to 8.7 m; 8.40 m when the drawing in the safety report of a 1,650 MWe PWR is scaled to this flow." }
 mass = { value = "87 t", range = 10, unit = "t", label = "Mass, dry, with motor", class = "decided", evidence = "Published pumps of this size weigh 86 to 100 t; the parts listed here add up to 87." }

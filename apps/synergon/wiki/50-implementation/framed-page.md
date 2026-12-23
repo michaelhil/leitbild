@@ -1,12 +1,12 @@
 ---
-title: The framed landscape page
-tldr: The page of Norway in another page's frame (`/worlds/norway/?framed`) - the messages with which Leitbild shows a unit it moves ("Ride along" on the unit's card), and lets a person drive it by hand. Written once, here.
+title: Pages in another page's frame
+tldr: Two pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand) and a component's 3D model (`/components/?framed`, "Open in 3D" on a card) - and the few messages between them. Written once, here.
 status: living
 updated: 2026-12-23
-tags: [implementation, norway, contract, leitbild]
+tags: [implementation, norway, components, contract, leitbild]
 ---
 
-# The framed landscape page
+# Pages in another page's frame
 
 ## TL;DR
 
@@ -82,3 +82,18 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 `worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
+
+## A component's model
+
+`https://synergon.mightwork.ai/components/?framed#reactor-coolant-pump` is the component page without its panel: the model fills the frame, with Move, Cut open, Take apart and Person in its bar. A part that is pressed shows its name and what it does over the picture. Every other address of the component page works here too, but nothing on the page leads to a job or a run.
+
+It says two things to the page round it, and hears nothing:
+
+| Message | When |
+|---|---|
+| `{ "type": "ready" }` | once the first picture stands (or its place says why there is none) |
+| `{ "type": "leave" }` | Escape was pressed and no part was chosen: the page round it may close the frame |
+
+What is chosen changes the address without adding to the browser's history, so Back belongs to the page round it. Leitbild's own numbers for the component stand beside the frame, drawn by Leitbild; nothing about the plant or the vehicle is sent here.
+
+In Leitbild: `apps/world/src/ui/` `ComponentWindow.svelte` (the window), `SiteFrame.svelte` (a page of Synergon's in a frame). Here: `FRAMED` in `viewer/src/component-app.ts`.

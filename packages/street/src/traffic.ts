@@ -44,6 +44,9 @@ const SHORT = 1, PAST = 0.5;
 /** m: no more than this is asked for at once. Real junctions make chains of up to 130 m; where the only way out of a few short roads is
  *  closed or has not come, the places follow one another without end. */
 const CHAIN = 300;
+/** No way that is known holds more pieces than this: real ones hold up to 42 (Halden, Oslo, Bergen), and pieces of no length would follow one another
+ *  without end. A vehicle whose way is this full drives on to its end, and it grows again as the pieces behind it are forgotten. */
+const PIECES = 400;
 /** `wake`: the share of a ring's radius within which nobody comes in or goes (`Ring.sight`); a car is gone this many m outside every ring,
  *  or once it has stood this many s; so many come in a second at the most; a lane is weighed in stretches this long, m. */
 const SIGHT = 0.6, LEAVES = 60, STOOD = 90, BIRTHS = 4, STRETCH = 40;
@@ -267,7 +270,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** Known at least `to` metres ahead, or to its goal; false where it cannot go on (then it stands short of the end and says why). */
   const extend = (c: Car, to: number): boolean => {
     for (;;) {
-      const last = P[c.path.at(-1)!]!, end = c.off.at(-1)! + last.len; if (end - c.s >= to) return true;
+      const last = P[c.path.at(-1)!]!, end = c.off.at(-1)! + last.len; if (end - c.s >= to) return true; if (c.path.length >= PIECES) return false;
       if (!c.route.length && (c.goal ? last.id === c.goal.piece : c.unit && !driven(c))) return true;
       const nx = choose(c, last);
       if (nx === undefined) {
@@ -307,7 +310,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     const s = road && W.near([o.x, o.y], LANE_REACH, o.h)[0]; if (!road || !s) return c;
     c.path = [s.piece]; c.s = s.m; c.free = undefined; c.blue = !!road.blue; c.lat = o.v < 0.5 ? ASIDE : 0;
     const way = road.way, off = (t: number) => { const next = P[P[t]!.next[0] ?? t]!; if (!way?.length) return Math.abs(P[t]!.bend); const q = onPiece(next, Math.min(15, next.len)); return fromLine(q.x, q.y, way); };
-    for (let end = P[s.piece]!.len; end - c.s < BODY_AHEAD;) {
+    for (let end = P[s.piece]!.len; end - c.s < BODY_AHEAD && c.path.length < PIECES;) {
       const last = P[c.path.at(-1)!]!; if (!last.next.length) break;
       const nx = last.kind === "turn" ? last.next[0]! : last.next.reduce((x, y) => off(y) < off(x) ? y : x); c.path.push(nx); c.off.push(end); end += P[nx]!.len;
     }
@@ -478,7 +481,7 @@ export function traffic(setup: TrafficSetup): Traffic {
    *  end of the roads known, at that end). */
   const standAhead = (c: Car) => {
     const off = (x: number) => Math.abs(P[x]!.bend) + (W.shut(x, closed) ? 10 : 0), way = [c.path[0]!]; let m = c.s - c.off[0]! + firm(c), p = P[way[0]!]!;
-    while ((p.kind === "turn" || m > p.len) && p.next.length) { m = Math.max(0, m - p.len); p = P[p.next.reduce((x, y) => off(y) < off(x) ? y : x)]!; way.push(p.id); }
+    while ((p.kind === "turn" || m > p.len) && p.next.length && way.length < PIECES) { m = Math.max(0, m - p.len); p = P[p.next.reduce((x, y) => off(y) < off(x) ? y : x)]!; way.push(p.id); }
     c.route = way.slice(1); c.goal = settle(p.id, m, c.half, c); c.stop = way.length > 1 ? Infinity : c.off[0]! + c.goal.m; extend(c, AHEAD); setNext(c);
   };
   /** A place to stand that the engine gave it (not one it was sent to): it never holds back whoever drives it. */

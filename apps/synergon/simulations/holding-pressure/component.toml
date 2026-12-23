@@ -1,0 +1,31 @@
+# What the run of the pressurizer needs beside the pressurizer: the loops it holds up, how heat gets into its wall, and water and steam.
+is = "water-and-steam"
+label = "Loops, wall and water for one pressurizer"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the reactor and its loops, told as shortly as can be: so much water, as warm as it is, that swells, shrinks and boils
+loops-room = { value = "306 m3", label = "Room for water in the reactor and its loops", class = "decided", evidence = "As the plant simulation's reactor." }
+hot-side = { value = "595 K", range = 3, label = "Water on the hot side of the loops, at full power", class = "decided", evidence = "322 °C, as in the plant simulation: this is what comes in from below." }
+cold-side = { value = "562 K", range = 3, label = "Water on the cold side: the spray", class = "decided", evidence = "289 °C, as in the plant simulation." }
+resting = { value = "565 K", range = 2, label = "All of the loops, some minutes after the reactor is shut down", class = "decided", evidence = "291.7 °C, as the plant simulation: the steam generators hold it there." }
+settles = { value = "40 s", allowed = [20, 90], label = "Time in which the loops cool most of the way after the reactor is shut down", evidence = "Own judgement." }
+pushes = { value = "30 kg/s", allowed = [5, 120], label = "Water that goes in or out while the loops warm up or cool down", evidence = "Own choice for a lesson: the loops warm by about 2.5 K in a minute. A sudden loss of load gives several times as much for a short while." }
+yields = { value = "1000 kg/s", label = "Water the loops push up for each MPa they are above the pressurizer, once they boil", evidence = "Own judgement: large enough that both stand at nearly the same pressure, as the short wide pipe between them makes them." }
+# control
+spray-full-at = { value = "16.03 MPa", unit = "MPa", range = 0.05, label = "Pressure at which the spray is fully open, absolute", class = "document", evidence = "2,310 psi, gauge: training manual of the US regulator, section 10.2, https://www.nrc.gov/docs/ML1122/ML11223A287, read." }
+heaters-fine-from = { value = "15.4 MPa", label = "Pressure below which the heaters for fine control give all they have", class = "decided", evidence = "As the plant simulation's pressure control: it holds between this and the next." }
+heaters-fine-to = { value = "15.6 MPa", label = "Pressure above which they are off", class = "decided", evidence = "As the plant simulation's pressure control." }
+water-share = { value = 2.5, allowed = [2, 3], label = "Times as many kilograms go through an open valve when water goes through it instead of steam", class = "decided", evidence = "As the plant simulation: two to three times." }
+relief-rises = { value = "4 %", unit = "%", label = "Rise above its opening pressure until the relief valve is fully open", class = "decided", evidence = "As the plant simulation." }
+# the wall
+wall-conducts = { value = "40 W/K", allowed = [35, 45], label = "Heat its steel leads through a cube of one metre, for each kelvin", evidence = "Usual for such steel at 345 °C." }
+wall-holds = { value = "4.4 MJ/K", allowed = [4.1, 4.7], label = "Heat a cubic metre of its steel takes up, for each kelvin", evidence = "7,800 kg at 0.56 kJ for each kilogram and kelvin, usual for steel at 345 °C." }
+at-boiling = { value = "10000 W/(m2.K)", allowed = [3500, 20000], label = "Heat between wall and steam that turns to water on it, or water that boils on it", evidence = "Own choice. Nusselt's law for a smooth film of water running down a wall gives about 7,500 to 10,000 for the small test vessel, 6,400 for the one at 12.5 MPa and 4,000 to 5,000 for this one; waves in the film and boiling give more. It decides little: the tests of the run hold half and twice as much against the measurements." }
+at-water = { value = "1000 W/(m2.K)", allowed = [500, 2000], label = "Heat between wall and water that only stands at it", evidence = "Usual for water moved by its own warmth." }
+at-steam = { value = "100 W/(m2.K)", allowed = [20, 300], label = "Heat between wall and steam when the wall is the hotter", evidence = "Own judgement: small in all cases." }
+stirs = { value = 20, allowed = [10, 40], label = "Water that a kilogram of spray brings up to the steam where it falls into the pool", class = "decided", evidence = "Chosen so that the run follows a measured test with spray at 12.5 MPa. The one number here that was fitted to a measurement; the tests without spray do not use it. The test is no proof of the run, for it was used to choose the number, and it is met only roughly: the run is 0.36 MPa too high on average, and 0.84 at most, of a swing of 1.8. Published computer codes were up to 1 MPa too high there. Likely causes, none of them tested: how the spray mixes the water below, and a wall whose thickness is not published." }

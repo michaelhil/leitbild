@@ -1,0 +1,24 @@
+# What the run of the feedwater control valve needs beside the valve: the steam generator whose level it holds, how fast its diaphragm tears, and how hard its stem sticks.
+label = "Steam generator, torn diaphragm and sticking stem for one feedwater valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+water-per-percent = { value = "334 kg", unit = "kg", allowed = [280, 360], label = "Water that moves the level by one percent", class = "computed", evidence = "Own sum with the steam generator of this library: 36.6 mm of level for one percent, 12.4 m² of water at that height, 735 kg/m³. Bubbles under the water, which swell and shrink, are left out." }
+steam-after = { value = "24 kg/s", unit = "kg/s", allowed = [15, 35], label = "Steam that still leaves after the reactor is shut down", evidence = "Own choice: 5 % of full power, the heat a reactor still gives a minute after it is shut down." }
+auxiliary-flow = { value = "27.6 kg/s", unit = "kg/s", label = "Water from the auxiliary feedwater pumps", class = "decided", evidence = "As the plant simulation and the steam generator of this library." }
+tear-after = { value = "3 s", label = "Quiet time before the diaphragm begins to tear", evidence = "Own choice, so that one sees the valve at rest first." }
+tear-rate = { value = "0.25 1/s", unit = "1/s", allowed = [0.1, 0.5], label = "How fast the tear grows: per second, as a share of the largest opening of the positioner", evidence = "Own choice, so that all of it is over within a minute. The published tear held out for ten minutes and then went at once (source [3] of the valve)." }
+tear-most = { value = 6, allowed = [3, 10], label = "The whole tear, as many times the largest opening of the positioner", evidence = "Own choice: no air stays in." }
+stick = { value = "8 %", unit = "%", allowed = [2, 15], label = "How far the air has to pull before a sticking stem lets go, in percent of the travel", evidence = "Own choice, taken after trying 2 to 15 %: the level then swings about as far as in the published plant, which does not tell how much its valve stuck (source [10] of the valve). So that likeness is chosen, not found." }
+jump = { value = "4 %", unit = "%", allowed = [1, 8], label = "How far it then jumps, in percent of the travel", evidence = "Own choice: half of it." }
+stuck-at = { value = "77 %", unit = "%", label = "Where the stem stands when the start with the sticking stem begins", evidence = "Own choice: a little too far open, so that the swing begins and is even." }
+# what only the picture needs
+scale-length = { value = "760 mm", unit = "mm", label = "Drawn board: from 0 to 100 % on its scale", evidence = "The size of the model." }
+arrow-distance = { value = "100 mm", unit = "mm", label = "Arrows that show the water: from one to the next", evidence = "Own choice; the model has them as far apart." }
+arrow-speed = { value = "0.2 m/s", unit = "m/s", label = "Arrows that show the water: speed at full flow", evidence = "Own choice, so that an eye can follow them. The real water goes about 6 m/s." }
+arrow-wall = { value = "168 mm", unit = "mm", label = "Arrows that show the water: from the wall of the pipe, where they wait unseen, to its middle", evidence = "The size of the model." }
+air-out = { value = "90 mm", unit = "mm", label = "Drawn air: how far it stands out of the vent when the diaphragm is torn", evidence = "The size of the model." }

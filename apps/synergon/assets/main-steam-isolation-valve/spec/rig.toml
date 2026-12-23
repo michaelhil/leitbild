@@ -1,0 +1,125 @@
+# A representative main steam isolation valve: a gate valve in the steam pipe of one steam generator, with an actuator of gas and oil above it. Fictional: its
+# layout follows published patents ([2] and [3] in the sources of the shared component), its sizes are our own. Its facts (duty, masses, materials, what must be off
+# first) are the shared component's (packages/components/src/common/main-steam-isolation-valve); a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "dump-valve-a" is the node C_dump_valve_a here, its connection "steam-in" is at D_steam_in.
+# Not parts, tagged surroundings: beads for the steam, colours for gas and oil, the two lamps of the control room, the pointer of the gauge.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is where the stem's axis meets the middle of the pipe. X points with the steam. Everything that moves lies
+# in the plane of X and Z, so one cut along the pipe shows all of it; oil tank and cable box stand behind that plane and stay whole. Parts are drawn with the valve
+# shut; the joint J_gate shows it open, as in service.
+
+asset = "main-steam-isolation-valve"
+title = "Main steam isolation valve"
+frame = "Metres, right-handed, Z up. The origin is where the axis of the stem meets the middle of the pipe; X points with the steam."
+groups = ["valve", "actuator", "around"]
+stage = { min = [-1.7, -0.8, -1], max = [1.7, 0.8, 5.1] }
+
+[materials]
+cast_steel = { color = "#8d9394", metallic = 0.55, roughness = 0.58 }
+forged_steel = { color = "#a3a8aa", metallic = 0.65, roughness = 0.45 }
+pipe_steel = { color = "#a7adb0", metallic = 0.6, roughness = 0.5 }
+hard_facing = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }
+bright_steel = { color = "#d3d7d9", metallic = 0.92, roughness = 0.2 }
+piston_steel = { color = "#9aa3aa", metallic = 0.8, roughness = 0.3 }
+fastener = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+gasket = { color = "#303234", metallic = 0.2, roughness = 0.6 }
+graphite = { color = "#25282a", metallic = 0.2, roughness = 0.6 }
+yoke_paint = { color = "#6d7d85", metallic = 0, roughness = 0.6 }
+cylinder_paint = { color = "#5b7a8c", metallic = 0.05, roughness = 0.5 }
+coupling_paint = { color = "#c98a2b", metallic = 0.2, roughness = 0.5 }
+block_paint = { color = "#8c97a0", metallic = 0.4, roughness = 0.45 }
+coil_paint = { color = "#3c4c5a", metallic = 0.05, roughness = 0.55 }
+tank_paint = { color = "#7f8b83", metallic = 0.05, roughness = 0.6 }
+motor_paint = { color = "#4f6373", metallic = 0.05, roughness = 0.55 }
+box_paint = { color = "#c5cac8", metallic = 0.05, roughness = 0.6 }
+switch_paint = { color = "#d9b13a", metallic = 0.05, roughness = 0.55 }
+brass = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }
+dial_white = { color = "#f3f3ee", metallic = 0, roughness = 0.6 }
+dial_dark = { color = "#22272b", metallic = 0, roughness = 0.6 }
+limit_red = { color = "#c8372d", metallic = 0, roughness = 0.6 }
+good_green = { color = "#3f9a55", metallic = 0, roughness = 0.6 }
+oil = { color = "#a8722c", metallic = 0, roughness = 0.55 }
+gas = { color = "#5fb4e6", metallic = 0, roughness = 0.55 }
+steam = { color = "#f4f8fa", metallic = 0, roughness = 0.35 }
+lamp_face = { color = "#2b3033", metallic = 0, roughness = 0.5 }
+light_red = { color = "#ff4a38", metallic = 0, roughness = 0.6, emissive = "#d8301f" }
+light_green = { color = "#45e07a", metallic = 0, roughness = 0.6, emissive = "#1fae52" }
+
+[nodes]
+C_main_steam_isolation_valve = { label = "Main steam isolation valve", assembly = true }
+D_floor = { parent = "C_main_steam_isolation_valve", label = "Floor of the room below the pipe", pos = ["0", "0", "line.floor"] }
+C_moving = { parent = "C_main_steam_isolation_valve", group = "valve", label = "What goes up and down", assembly = true, joints = ["J_gate"] }
+C_steam_pipe = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Steam pipe on both sides" }
+C_body = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Valve body with its seats" }
+C_gate = { parent = "C_moving", group = "valve", label = "Gate" }
+C_stem = { parent = "C_moving", group = "valve", label = "Stem" }
+C_bonnet_gasket = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Bonnet gasket" }
+C_bonnet = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Bonnet" }
+C_bonnet_studs = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Bonnet studs with their nuts" }
+C_packing = { parent = "C_main_steam_isolation_valve", group = "valve", label = "Packing with its gland" }
+C_yoke = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Yoke" }
+C_coupling = { parent = "C_moving", group = "actuator", label = "Coupling between stem and piston rod" }
+C_cylinder = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Cylinder" }
+C_cylinder_cover = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Cover of the cylinder" }
+C_piston = { parent = "C_moving", group = "actuator", label = "Piston with its rod" }
+C_dump_valve_a = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Dump valve of train A" }
+C_dump_valve_b = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Dump valve of train B" }
+C_oil_unit = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Oil tank with pump" }
+C_terminal_box = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Box where the cables come together" }
+C_position_switches = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Position switches" }
+C_gas_gauge = { parent = "C_main_steam_isolation_valve", group = "actuator", label = "Pressure gauge and filling valve of the gas" }
+
+# ---- not parts
+C_colours = { parent = "C_cylinder", group = "around", label = "Oil (brown) and gas (blue) in the cylinder, as colours on its wall (not a part)", tags = ["surroundings"] }
+C_gas_above = { parent = "C_piston", group = "around", label = "Gas that follows the piston, as a colour (not a part)", tags = ["surroundings"] }
+C_steam = { parent = "C_main_steam_isolation_valve", group = "around", label = "Steam, shown as beads (not a part)", joints = ["J_steam"], tags = ["surroundings"] }
+C_lamp_open = { parent = "C_terminal_box", group = "around", label = "Lamp in the control room: open. Drawn beside the stem (not a part)", tags = ["surroundings"] }
+C_lamp_shut = { parent = "C_terminal_box", group = "around", label = "Lamp in the control room: shut (not a part)", tags = ["surroundings"] }
+C_light_open = { parent = "C_lamp_open", group = "around", label = "Its light", joints = ["J_lamp_open"], tags = ["surroundings"] }
+C_light_shut = { parent = "C_lamp_shut", group = "around", label = "Its light", joints = ["J_lamp_shut"], tags = ["surroundings"] }
+C_pointer = { parent = "C_gas_gauge", group = "around", label = "Pointer of the gas gauge", joints = ["J_gauge"], tags = ["surroundings"] }
+
+# ---- connections: z points out
+D_steam_in = { parent = "C_steam_pipe", label = "Steam from the steam generator: end of the pipe", pos = ["-line.half", "0", "0"], rpy = ["0", "-pi / 2", "0"] }
+D_steam_out = { parent = "C_steam_pipe", label = "Steam to the turbine: end of the pipe", pos = ["line.half", "0", "0"], rpy = ["0", "pi / 2", "0"] }
+D_train_a = { parent = "C_dump_valve_a", label = "Order of train A: top of the coil", pos = ["-dump.room[0]", "0", "dump.coil[3]"], rpy = ["0", "0", "0"] }
+D_train_b = { parent = "C_dump_valve_b", label = "Order of train B: top of the coil", pos = ["dump.room[0]", "0", "dump.coil[3]"], rpy = ["0", "0", "0"] }
+D_pump_power = { parent = "C_oil_unit", label = "Power of the oil pump: top of its motor", pos = ["oil.motor[1]", "oil.motor[2]", "oil.motor[4]"], rpy = ["0", "0", "0"] }
+D_position_signal = { parent = "C_terminal_box", label = "Signal of the position switches: under the box", pos = ["(box.size[0] + box.size[1]) / 2", "(box.size[2] + box.size[3]) / 2", "box.size[4]"], rpy = ["pi", "0", "0"] }
+
+# ---- the joints. J_gate moves gate, stem, coupling and piston, and the colour of the gas over the piston
+[joints]
+J_gate = { type = "prismatic", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "gate.stroke", neutral = "gate.stroke", kind = "adjustment", evidence = "seen", locked = false }
+J_gauge = { type = "revolute", axis = [0, 1, 0], pos = ["gauge.dial[0]", "0", "gauge.dial[1]"], rpy = ["0", "0", "0"], lower = "0", upper = "dial.turn", neutral = "dial.rest", kind = "adjustment", evidence = "assumed", locked = false }
+# the run moves these, nobody else: the beads from one to the next, and again; the light of each lamp, forward out of its box
+J_steam = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.apart", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_lamp_open = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "lamps.out", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_lamp_shut = { type = "prismatic", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "lamps.out", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+
+[motion]
+J_gate = ["C_moving", "C_gate", "C_stem", "C_coupling", "C_piston", "C_gas_above"]
+J_gauge = ["C_pointer"]
+J_steam = ["C_steam"]
+J_lamp_open = ["C_light_open"]
+J_lamp_shut = ["C_light_shut"]
+
+# ---- the order in which it is taken apart (params/around.toml, at the end)
+[ways]
+C_dump_valve_a = { moves = "ways.dump_valve_a" }
+C_dump_valve_b = { moves = "ways.dump_valve_b" }
+C_gas_gauge = { moves = "ways.gas_gauge" }
+C_position_switches = { moves = "ways.position_switches" }
+C_terminal_box = { moves = "ways.terminal_box" }
+C_oil_unit = { moves = "ways.oil_unit" }
+C_cylinder_cover = { moves = "ways.cylinder_cover" }
+C_coupling = { moves = "ways.coupling" }
+C_piston = { moves = "ways.piston" }
+C_cylinder = { moves = "ways.cylinder" }
+C_yoke = { moves = "ways.yoke" }
+C_packing = { moves = "ways.packing" }
+C_bonnet_studs = { moves = "ways.bonnet_studs" }
+C_bonnet = { moves = "ways.bonnet" }
+C_stem = { moves = "ways.stem" }
+C_gate = { moves = "ways.gate", with = "C_stem" }
+C_bonnet_gasket = { moves = "ways.bonnet_gasket" }

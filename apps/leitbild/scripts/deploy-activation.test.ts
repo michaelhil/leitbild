@@ -141,6 +141,9 @@ const fixture = async (fault: string, install = false, fresh = false) => {
   const archive = join(root, 'archive.tgz')
   const tar = Bun.spawn(['tar', '-czf', archive, '-C', join(root, 'package'), '.'], { stdout: 'pipe', stderr: 'pipe' })
   expect(await tar.exited).toBe(0)
+  // It comes in behind the script, as in a release, and the script writes the file anew.
+  const sent = await Bun.file(archive).bytes()
+  await rm(archive)
   const artifact: Parameters<typeof remoteDeploy>[0] = {
     archiveChecksum: 'fixture', lockChecksum: 'lock',
     manifest: { schemaVersion: 1, app: 'leitbild-platform', releaseId: 'next', createdAt: '', baseCommit: '', codeRepository: '', knowledgeRevision: 'wiki-next', branch: '', dirty: false, worktreeStatus: [], sourceDigest: '', dependencyPackagesDigest: 'packages', fileCount: 0, persistentRootsExcluded: [] },
@@ -154,7 +157,7 @@ const fixture = async (fault: string, install = false, fresh = false) => {
     .replaceAll('/var/lib/leitbild', `${root}/state-data`)
     .replaceAll('/proc/', `${root}/proc/`)
   const run = async (overrides = '') => {
-    const proc = Bun.spawn(['bash', '-c', shellFixtures + overrides + script], { env: { ...process.env, FIXTURE: root, FAULT: fault, TEST_OS: process.platform }, stdout: 'pipe', stderr: 'pipe' })
+    const proc = Bun.spawn(['bash', '-c', shellFixtures + overrides + script], { stdin: sent, env: { ...process.env, FIXTURE: root, FAULT: fault, TEST_OS: process.platform }, stdout: 'pipe', stderr: 'pipe' })
     const [code, stdout, stderr] = await Promise.all([proc.exited, new Response(proc.stdout).text(), new Response(proc.stderr).text()])
     return { code, stdout, stderr }
   }

@@ -45,13 +45,16 @@ const BRIEF = "Pre-job brief";
 /** What a name in the address stands for, where that is another word. */
 const GONE: Record<string, string> = { tab: "view", reach: "piece of work", apart: "part", hidden: "part" };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
+/** In another page's frame (`?framed`): the picture and its bar alone, and the chosen part's words over it. It says two words to the page round it, and hears none (wiki 50-implementation, framed-page). */
+const FRAMED = new URLSearchParams(location.search).has("framed"), toFrame = (type: "ready" | "leave") => window.parent.postMessage({ type }, "*");
 
 export async function startComponentApp() {
   document.title = "Components · Synergon"; document.body.className = "room-app"; document.body.replaceChildren();
   const panel = h("aside", "cp-panel"), stage = h("main", "cp-stage"), canvas = h("div", "cp-canvas"), tip = h("div", "cp-tip"), tools = h("div", "cp-tools"), note = h("div", "cp-note"), move = h("section", "cp-move"), inside = h("div", "cp-inside");
   tip.hidden = true; note.setAttribute("role", "status"); panel.id = "component-panel"; panel.setAttribute("aria-label", "About the component");
   stage.append(canvas, note, tools, move, tip); move.hidden = true; move.setAttribute("aria-label", "Move"); move.addEventListener("pointermove", (e) => e.stopPropagation()); panel.append(h("div", "cp-brand", brand()), inside);
-  const hide = iconAction("Collapse panel", () => {}, "back"), open = iconAction("Open panel", () => {}, "next"), grip = h("div", "rm-grip"), shell = h("div", "cp-shell", panel, grip, hide, stage, open);
+  const hide = iconAction("Collapse panel", () => {}, "back"), open = iconAction("Open panel", () => {}, "next"), grip = h("div", "rm-grip"), shell = h("div", "cp-shell", panel, grip, hide, stage, open), caption = h("div", "cp-caption");
+  if (FRAMED) { shell.classList.add("cp-framed"); caption.setAttribute("role", "status"); stage.append(caption); }
   hide.classList.add("rm-edge-tab", "rm-hide"); open.classList.add("rm-edge-tab", "rm-reopen"); document.body.append(shell);
   wirePanel(shell, panel, grip, open, hide, { key: "synergon.componentPanelWidth", min: 320, max: 640, start: 400, leave: 360, narrow: "(max-width: 760px)", over: false });
 
@@ -133,7 +136,7 @@ export async function startComponentApp() {
   function drawMove() {
     if (!view?.placed) return; const v = view, r = release()!, node = part?.node, all = joints(), now = standing(), own = r.joints.filter((j) => r.members.find((m) => m.id === node)?.controls?.includes(j.id)), rows = [...new Set(own.flatMap((j) => leaders(j, r.joints)))].filter((j) => all.includes(j)), moved = rows.filter((j) => at["set." + j.id]);
     // a part picked here is seen among the rest, from where it is not hidden; one that is small, or hidden all round, with the rest faded, as anywhere
-    const name = (p: CardPart) => { const a = partLink(p); a.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const { turn, among } = v.handy(p.node!); location.hash = to({ ...onto(p), ...(at.cut ? {} : { ...(turn ? { view: turn } : {}), rest: among ? "shown" : undefined }) }); }; return a; };
+    const name = (p: CardPart) => { const a = partLink(p); a.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const { turn, among } = v.handy(p.node!), there = to({ ...onto(p), ...(at.cut ? {} : { ...(turn ? { view: turn } : {}), rest: among ? "shown" : undefined }) }); if (FRAMED) location.replace(there); else location.hash = there; }; return a; };
     const hand: Change = (values, how) => { moveTo(values, how); if (how === "live") drawMove(); }, holds = (j: RoomJoint) => partOn(v.partOf(v.placed!.asset.manifest.joints.find((x) => x.id === j.id)!.child));
     move.hidden = !at.move; v.grab = at.move && rows.length ? holdPart(v, node!, rows.map((j) => j.id), standing, hand) : undefined; if (!at.move) return;
     refill(move, ...moveCard({ title: rows.length ? part!.label : "What moves", by: rows.length === 1 && !own.includes(rows[0]!) ? "Moved by: " + holds(rows[0]!)?.label : undefined, rows: rows.map((j) => moveRow(j, rows.length > 1 ? adjWords(j)[0]!.label : part!.label, now[j.id]!, moveTo)), names: [...new Set(all.map(holds))].flatMap((p) => p ? [name(p)] : []),
@@ -348,7 +351,7 @@ export async function startComponentApp() {
   function openRun(sim: Simulation, job?: Job) {
     const driven = card!.jobs?.filter((j) => j.begin) ?? [], after = job && driven[driven.indexOf(job) + 1], lesson = job && new Lesson(job, card!, sim, hrefOf({ id: at.id, tab: "jobs" }), after && hrefOf({ id: at.id, job: after.id }));
     let marked = "{}"; framed &&= "[]"; moving = [...nodes((sim.turns ?? []).flatMap((t) => t.parts)), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
+    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), warm: (parts) => view?.warmed(Object.fromEntries(Object.entries(parts).flatMap(([id, k]) => nodes([id]).map((n) => [n, k])))), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     if (lesson) { tell([job.id, "drive"], job.label, home("jobs"), [h("p", "cp-about", job.about)], [lesson.panel()], { cls: "cp-jobscroll", foot: `${job.note} ${run.note}` }); return; }
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
@@ -405,9 +408,10 @@ export async function startComponentApp() {
     // where the gallery stands is read as it is left: a scroll event may come when it is gone
     if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card);
     if (!card) {
-      part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(); drawList(); return;
+      part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(FRAMED ? h("p", null, "This component is not here (any more).") : ""); drawList(); return;
     }
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
+    if (FRAMED) caption.replaceChildren(...(part ? [h("strong", null, part.label), ...(part.about ? [h("p", null, part.about)] : [])] : []));
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
     const driven = work?.job.begin ? work.job : undefined, sim = at.tab === "run" || driven ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
     if (through) openReach(through); else if (sim && driven && work!.briefing) tell([driven.id, "brief"], BRIEF, home("jobs"), [h("p", "cp-about", driven.about)], new Lesson(driven, card, sim, "").brief(factOf), { cls: "cp-jobscroll", foot: driven.note }); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
@@ -422,8 +426,8 @@ export async function startComponentApp() {
   // what is pressed next goes on from what is shown, and Back from where it leads
   addEventListener("click", () => { if (later) write(); }, true); addEventListener("popstate", () => clearTimeout(later));
   addEventListener("hashchange", () => { clearTimeout(later); at = readAt(location.hash); void go(); });
-  addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape" && part && card?.id === at.id) set({ ...onto(), view: held() }); });
-  await go();
+  addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key !== "Escape") return; if (part && card?.id === at.id) set({ ...onto(), view: held() }); else if (FRAMED) toFrame("leave"); });
+  await go(); if (FRAMED) toFrame("ready");
 }
 
 /** A curve's values as a small line. */

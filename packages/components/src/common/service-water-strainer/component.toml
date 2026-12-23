@@ -21,7 +21,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Catches whatever the river sends along before it can block a heat exchanger. A hollow arm inside goes round the screen and lets the dirt be flushed out while the water keeps flowing.", label = "What it does" }
+function = { value = "Catches whatever the river sends along before it can block a heat exchanger. A hollow arm inside goes round the screen and lets the dirt be flushed out while the water keeps flowing. Many plants have such a machine; this one is sized for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
 # how big it is
 height = { value = "3048 mm", range = 50, unit = "mm", label = "Height to the top of the drive", class = "document", evidence = "[1] p. 2, dimension D: 120 in." }
 width = { value = "1372 mm", range = 15, unit = "mm", label = "Width, from pipe flange to pipe flange", class = "document", evidence = "[1] p. 2, dimension B: 54 in." }

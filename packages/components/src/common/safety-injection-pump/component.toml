@@ -1,0 +1,367 @@
+# A safety injection pump of a four-loop pressurized water reactor, with its motor and the start of its pipes. Fictional: no real pump has all these values.
+# For understanding and planning, not for carrying out work. It plays the safety injection pumps A and B of the plant simulation. That plant gives them the pressure
+# of another pump of such plants, the charging pump; here the published safety injection pump is kept, and [carried.leitbild] says so.
+#
+# Does the value set fit together? (own arithmetic; water of 25 °C, 997 kg/m3)
+#   curve       rise = 10.48 MPa - k x flow2, through the two published points: no flow 1,520 psi, largest flow 650 psi. The flow of the second point is not
+#               published: 650 gallons a minute, 40.9 kg/s, is ours; another plant's pump of this kind has 680. At the rated 26.7 kg/s it makes 7.92 MPa.
+#   stages      216 mm at 3,577 rpm: 40.5 m/s at the rim, u2/g = 167 m. Eleven stages: 97 m each without flow, 0.58 of that; 74 m at the rated flow. Usual shares.
+#   power       26.7 kg/s x 7.92 MPa / 997 = 212 kW into the water; with an efficiency of 0.74, 286 kW at the shaft. The motor has 298.
+#   no flow     186 kW, 0.65 of that, a usual share for pumps of this shape. All of it becomes heat: 1.89 kg/s through the return line leave 22 °C warmer.
+#   shut in     65 kg of water and 335 kg of steel inside: 440 kJ for one degree. 186 kW warm them by 0.42 degrees a second: from 25 to 133 °C in a little over 4 minutes.
+#   cover       11.7 MPa on 370 mm: 1.26 MN; 16 bolts of 33 mm: 79 kN each, tightened to 118.
+# Pressures are absolute unless they say gauge.
+label = "Safety injection pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Presses cold water with boron into the reactor when water is being lost and the pressure falls. It is for a pressurized water reactor with four loops and 3,400 MW of heat, which has two of them, A and B. The whole set is as long as a small car. In service it stands still and waits. A signal starts it.", label = "What it does" }
+how-it-works = { value = "Eleven impellers sit one behind the other on one shaft. Each adds about 1 MPa to the water and passes it to the next. They stand in a thick steel barrel that stays in the pipes: for a repair the whole inside is drawn out of its end in one piece.", label = "How it builds up its pressure" }
+running-warning = { value = "The pump reaches about 10.8 MPa. In service the reactor stands at 15.5. As long as the reactor's pressure is higher than the pump's, the check valve between them stays shut and nothing gets in, however well the pump runs. All its power then heats the little water inside it. A small return line leads some water back to the tank and carries this heat away. Shut that line, and the pump ruins itself within minutes, while the lamp says that it runs and its pressure looks right.", label = "What the lamp does not say" }
+gas-warning = { value = "Gas in the pipe from the tank does harm too: with gas in its first impellers the pump runs and presses hardly at all. At one plant about 230 litres of gas were let out of the casing of such a pump. Its pressure and its current had been too low, and that is how one sees it. So the pump is vented every time after work.", label = "Gas in the pump", class = "document", evidence = "[7] about 8 cubic feet." }
+sources = { value = [
+  "[1] Training manual of the US regulator, section 5.2, emergency core cooling of a four-loop plant, https://www.nrc.gov/docs/ml1122/ML11223A220.pdf, read",
+  "[2] Safety analysis report of a four-loop plant, chapter 15, table 15.6-14, https://www.nrc.gov/docs/ML1508/ML15084A531.pdf, read",
+  "[3] Safety analysis report of another PWR, table 6-3, https://www.nrc.gov/docs/ML1915/ML19154A287.pdf, read",
+  "[4] Bulletin of the US regulator on return lines that shut, 1986, https://www.nrc.gov/documents-reports/generic-communications/bulletins/1986/bl86003, read",
+  "[5] Information notice on pumps that run without flow, 1985, https://www.nrc.gov/documents-reports/generic-communications/information-notices/1985/in85094, read",
+  "[6] Monthly test of a safety injection pump, a plant's procedure, 1991, https://www.nrc.gov/docs/ML2007/ML20079H626.pdf, read",
+  "[7] Information notice on gas in safety injection pumps, https://www.nrc.gov/documents-reports/generic-communications/information-notices/1988/in88023s5, read",
+  "[8] Information notice on pumps that failed after a repair, 1995, https://www.nrc.gov/docs/ML0310/ML031060167.pdf, read",
+  "[9] Maker's manual of a barrel pump with many stages, pages 61 to 76 and 99, https://www.manualsdir.com/manuals/461731/goulds-pumps-7200cb-iom.html, read",
+  "[10] Maker's brochure of a barrel pump, https://motralec.com/public/fichiers/docs/Ksb-CHTR.pdf, read",
+  "[11] Data sheet of a motor of 400 horsepower for 4,000 volts, https://buy.tecowestinghouse.com/EcommerceFiles/Performance/PERF_PG4002.pdf, read",
+], label = "Sources" }
+# how big it is
+shaft-height = { value = "750 mm", unit = "mm", range = 50, label = "Shaft above the floor", class = "decided", evidence = "Own: a good height to work at." }
+mass = { value = "3230 kg", unit = "kg", range = 400, label = "Mass of all that is shown, without water", class = "computed", evidence = "The parts listed here added up." }
+cartridge-mass = { value = "560 kg", unit = "kg", range = 80, label = "What is drawn out in one piece", class = "computed", evidence = "Outer cover, both halves of the inner casing, the rotor and the outer bearing." }
+stages = { value = 11, unit = "count", label = "Impellers", class = "decided", evidence = "Own sum: what the pressure needs at this speed. Published for such pumps: ten and more ([8])." }
+impeller-diameter = { value = "216 mm", unit = "mm", range = 10, label = "Impellers across", class = "computed", evidence = "Own sum, see the top of this file." }
+# what it does
+shutoff-rise = { value = "10.48 MPa", unit = "MPa", range = 0.1, label = "Pressure it adds when nothing flows", class = "document", evidence = "[1] Table 5.2-6: 1,520 psi." }
+rated-flow = { value = "26.7 kg/s", unit = "kg/s", range = 0.2, label = "Rated flow", class = "document", evidence = "[1] Table 5.2-6: 425 gallons a minute, 96.5 m³ an hour." }
+rated-rise = { value = "7.92 MPa", unit = "MPa", label = "Pressure it adds at the rated flow", class = "computed", evidence = "On the curve through the two published points." }
+largest-flow = { value = "40.9 kg/s", unit = "kg/s", allowed = [37, 43], label = "Largest flow", class = "decided", evidence = "Own: 650 gallons a minute. The source gives the pressure at the largest flow and not the flow. Another plant's pump of this kind has 680 ([3])." }
+rise-at-largest = { value = "4.48 MPa", unit = "MPa", label = "Pressure it adds at the largest flow", class = "document", evidence = "[1] Table 5.2-6: 650 psi." }
+suction-pressure = { value = "0.3 MPa", unit = "MPa", allowed = [0.15, 0.4], label = "Pressure in front of the pump", class = "decided", evidence = "Own: air, and about 20 m of water above the pump in the tank." }
+reach = { value = "10.78 MPa", unit = "MPa", label = "Highest pressure it reaches", class = "computed", evidence = "What it adds without flow, and the pressure in front of it." }
+design-pressure = { value = "11.7 MPa(g)", unit = "MPa(g)", label = "Design pressure, gauge", class = "document", evidence = "[1] Table 5.2-6: 1,700 psi." }
+speed = { value = "3577 rpm", unit = "rpm", range = 25, label = "Speed", class = "document", evidence = "[11] For a motor of this power in a grid of 60 Hz." }
+run-up-time = { value = "4 s", label = "Time to full speed", class = "document", evidence = "[3] Table 6-3." }
+motor-power = { value = "298 kW", unit = "kW", label = "Power of the motor", class = "document", evidence = "[3] and [11]: 400 horsepower." }
+efficiency = { value = 0.74, allowed = [0.68, 0.8], label = "Share of its power that the water gets, at the rated flow", class = "decided", evidence = "Own: usual for a pump of this size with many stages." }
+power-without-flow = { value = "186 kW", unit = "kW", allowed = [150, 220], label = "Power it takes when nothing flows", class = "computed", evidence = "Own: 0.65 of what it takes at the rated flow, a usual share for this shape." }
+# the return line
+return-flow = { value = "1.89 kg/s", unit = "kg/s", range = 0.05, label = "Flow in the return line", class = "document", evidence = "[3] Table 6-3: 30 gallons a minute in service, 25 at least." }
+water-inside = { value = "65 kg", unit = "kg", range = 15, label = "Water in the pump", class = "computed", evidence = "From the sizes drawn: 57 litres round the impellers and an estimate of those in them." }
+steel-inside = { value = "335 kg", unit = "kg", range = 50, label = "Steel that this water touches on all sides", class = "computed", evidence = "From the sizes drawn: rotor and inner casing. The thick barrel warms much more slowly and is left out." }
+boils-at = { value = "406.7 K", range = 0.5, label = "Its water boils at", class = "computed", evidence = "Steam tables, IAPWS-IF97, for the pressure in front of the pump: there it boils first. 134 °C." }
+time-to-damage = { value = "Within a few minutes ([4]); for another pump of the emergency cooling as little as one minute ([5])", label = "Published: a pump that runs against a shut line is damaged", class = "document", evidence = "[4] and [5]; neither gives a measured run." }
+# the plant round it
+tank-temperature = { value = "298.15 K", allowed = [276, 305.4], label = "Water in the tank", class = "decided", evidence = "25 °C, as the plant simulation's tank; published limits 37 to 90 °F ([1])." }
+tank-boron = { value = 2200, allowed = [2000, 2500], label = "Boron in the tank's water, parts in a million", class = "decided", evidence = "As the plant simulation's tank; published 2,000 to 2,500 ([1]). The boron keeps the reactor from starting again." }
+reactor-pressure = { value = "15.5 MPa", unit = "MPa", label = "Pressure of the reactor in service", class = "decided", evidence = "As the plant simulation's; published 2,235 psi gauge." }
+start-pressure = { value = "12.7 MPa", unit = "MPa", label = "The pump is started below", class = "decided", evidence = "As the plant simulation's protection." }
+# a published table with which the run is compared; it was not used for the curve
+table-pressures = { value = [0, 1.38, 2.76, 4.14, 5.52, 6.89, 8.27, 8.96, 9.65, 9.93], unit = "MPa(g)", label = "Published table: pressure of the reactor, gauge", class = "document", evidence = "[2] 0, 200, 400, 600, 800, 1,000, 1,200, 1,300, 1,400 and 1,440 psi." }
+table-flows = { value = [37.7, 35, 32.2, 29, 25.4, 21.2, 15.8, 12.1, 6.17, 0], unit = "kg/s", label = "Published table: flow of one pump into the pipes at these", class = "document", evidence = "[2] Water that arrives and water lost through the break added: 599.8 to 0 gallons a minute. No measurement: a pump made weaker on purpose, for a safety calculation." }
+# putting it together
+bolt-torque = { value = "600 N.m", range = 100, label = "Torque of the cover bolts", class = "computed", evidence = "Own sum: sixteen bolts of 33 mm, greased, each stretched with 118 kN; at the design pressure the water pushes with 79 on each. No maker's number was found." }
+run-out = { value = "0.05 mm", allowed = [0, 0.13], label = "The shaft may be off the middle of its seal by", class = "document", evidence = "[9] 0.127 mm at most, and 0.05 mm can be reached." }
+test-time = { value = "15 min", unit = "min", label = "Test run on the return line", class = "document", evidence = "[6] No instrument measures the return flow there. That the pump runs for 15 minutes without getting hot is the proof that water comes back." }
+before-power = { value = ["Cover bolts tightened crosswise in three rounds", "Shaft runs true, measured at both ends", "Pump filled, and vented until no more gas comes", "Return line open, seen at the valve itself", "People and tools clear of the shaft"], label = "Before the motor gets its power back, in this order" }
+over-before-running = { value = ["Valves to the tank and to the reactor shut, locked and tagged", "Barrel empty, vent and drain open and dry", "Breaker of the motor open, locked and tagged", "Pump written out of service in the log"], label = "Must be over before it counts as ready again, in this order" }
+before-running = { value = ["Test run passed: the pump stays cool on its return line", "Pump on automatic, and all valves where a start needs them"], label = "Before it counts as ready again, in this order" }
+# asked for, and found in no open source
+measured-curve = { label = "Measured curve of a real pump of this kind" }
+time-shut-in = { unit = "min", label = "Measured time until such a pump is ruined with its return line shut" }
+outside-sizes = { label = "Outside sizes and weight of a real pump of this kind" }
+
+# what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["safetyInjectionPumpA", "safetyInjectionPumpB"]
+name = "Safety injection pumps A and B, one in each safety train"
+note = "The simulated plant has two pumps for this duty where real four-loop plants have four: two charging pumps, which reach 18.5 MPa and deliver little, and two like this one, which reach 10.8 and deliver more. Its numbers are nearer to the first kind. It has no return line and no heat in the pump, so there a pump can run without flow for ever."
+[carried.leitbild.values]
+shutoff-rise = { plant = 18.5, key = "reactorCoolantShutoffPressureMPa", why = "The simulated pump delivers at any pressure below 18.5 MPa. That is a charging pump. The published safety injection pump stops at 10.5 gauge." }
+rated-flow = { plant = 35, key = "nominalFlowKgPerS", why = "The published pump has 26.7 as its rated flow; it gives 35 when the reactor's pressure is low." }
+rated-rise = { plant = 17.3, key = "nominalHeadPa", times = 1e-6, why = "As for the highest pressure: the number of a charging pump." }
+speed = { plant = 3600, key = "nominalSpeedRpm" }
+efficiency = { plant = 0.82, key = "hydraulicEfficiencyFraction", why = "0.82 is much for a pump of this size with many small stages." }
+
+[ports.suction]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.outlet]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.return-line]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "return-flow" }
+[ports.motor-power]
+kind = "electricalAc"
+dir = "in"
+
+# ---- the pump
+[types.barrel]
+is = "machine-part"
+label = "Barrel"
+[types.barrel.properties]
+function = { value = "The thick outer wall that holds the full pressure. It is closed at the motor's end, welded into the pipes and never moved. A narrow ring inside keeps the water that comes in apart from the water that goes out." }
+material = "Forged stainless steel"
+mass = { value = "490 kg", unit = "kg", range = 60, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.cover-bolts]
+is = "machine-part"
+label = "Bolt of the outer cover with its nut"
+[types.cover-bolts.properties]
+function = { value = "Sixteen of them hold the outer cover against 1.1 MN, the weight of a hundred tonnes and more. This is the only joint that is undone for a repair of the inside." }
+material = "Alloy steel"
+mass = { value = "1.7 kg", unit = "kg", range = 0.3, class = "computed", evidence = "From the sizes drawn." }
+count = "16 count"
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Breaker of the motor open, locked and tagged", "Valves to the tank and to the reactor shut, locked and tagged", "Barrel empty, vent and drain open and dry"] }
+
+[types.outlet-cover]
+is = "machine-part"
+label = "Outer cover"
+[types.outlet-cover.properties]
+function = { value = "Closes the open end of the barrel and carries the outer bearing. The inside of the pump hangs on it." }
+material = "Forged stainless steel"
+mass = { value = "180 kg", unit = "kg", range = 25, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["cover-bolts", "bearing-outer-end"]
+
+[types.cover-gasket]
+is = "machine-part"
+label = "Gasket of the outer cover"
+[types.cover-gasket.properties]
+function = { value = "Seals the joint. It lies in a groove, so that it cannot be blown out. A new one each time." }
+material = "Stainless steel and graphite, wound"
+mass = { value = "0.5 kg", unit = "kg", range = 0.2, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "4500 kg/m3", evidence = "Wound steel and graphite." }
+removable = true
+off-first = ["inner-casing-lower"]
+
+[types.inner-casing-lower]
+is = "machine-part"
+label = "Inner casing, lower half"
+[types.inner-casing-lower.properties]
+function = { value = "Together with the upper half it makes eleven chambers. In each the water leaves the rim of one impeller, slows down, turns round a wall and comes to the next impeller. When the inside is drawn out, this half carries all the rest: cover, rotor and outer bearing. Other pumps have a ring for each stage instead of two halves." }
+material = "Cast stainless steel"
+mass = { value = "118 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["cover-bolts", "bearing-drive-end"]
+before-lifting = { value = ["The inside hangs level on two slings, and nobody stands beside it"] }
+before-refitting = { value = ["Barrel clean and dry, looked into with a lamp by a second person", "Locknut of the new shaft locked, seen by a second person"] }
+
+[types.inner-casing-upper]
+is = "machine-part"
+label = "Inner casing, upper half"
+[types.inner-casing-upper.properties]
+function = { value = "The other half of the eleven chambers. Lifted off, it shows the rotor." }
+material = "Cast stainless steel"
+mass = { value = "118 kg", unit = "kg", range = 20, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["outlet-cover"]
+
+[types.rotor]
+is = "machine-part"
+label = "Rotor: shaft with eleven impellers"
+[types.rotor.properties]
+function = { value = "Each impeller takes the water in at its middle and throws it out at its rim. The thick piece behind the last one, the balance drum, takes most of the push that the pressure puts on the shaft. Between impeller and casing there are only some tenths of a millimetre: when the water boils away, nothing cools or carries the shaft any more, and it rubs." }
+material = "Stainless steel"
+mass = { value = "100 kg", unit = "kg", range = 15, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["inner-casing-upper", "outlet-cover", "bearing-outer-end"]
+
+[types.bearing-drive-end]
+is = "machine-part"
+label = "Bearing and shaft seal at the motor's end"
+[types.bearing-drive-end.properties]
+function = { value = "Carries the shaft on a film of oil. The seal in front of it keeps the water in where the shaft comes out of the barrel." }
+material = "Cast iron housing, bronze shell"
+mass = { value = "43 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["coupling-half"]
+before-lifting = { value = ["Breaker of the motor open, locked and tagged", "Valves to the tank and to the reactor shut, locked and tagged", "Barrel empty, vent and drain open and dry"] }
+
+[types.bearing-outer-end]
+is = "machine-part"
+label = "Bearing and shaft seal at the outer end"
+[types.bearing-outer-end.properties]
+function = { value = "As the other one, and more: a steel collar on the shaft, held by a locknut, runs in it and keeps the shaft from moving lengthwise. At one plant this nut had not been locked. It turned back by 6 mm, the impellers rubbed on the casing, and the pump failed in the test after the repair ([8])." }
+material = "Cast iron housing, bronze shell, steel collar"
+mass = { value = "44 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["cover-bolts"]
+
+[types.water]
+is = "machine-part"
+label = "Water in the pump"
+[types.water.properties]
+function = { value = "In the run its colour shows how warm it is, from blue to red. Only 65 kg: this is why it is hot so soon." }
+removable = false
+[types.stage-water-upper]
+is = "machine-part"
+label = "Water in the upper half of the stages"
+[types.stage-water-upper.properties]
+function = { value = "From the rim of each impeller over the wall behind it and inwards to the next one." }
+removable = false
+[types.stage-water-lower]
+is = "machine-part"
+label = "Water in the lower half of the stages"
+[types.stage-water-lower.properties]
+function = { value = "As in the upper half." }
+removable = false
+
+# ---- what drives it, and what it stands on
+[types.coupling-guard]
+is = "machine-part"
+label = "Coupling guard"
+[types.coupling-guard.properties]
+function = { value = "Keeps hands and clothes away from the coupling, which turns 60 times a second and starts without a warning." }
+material = "Steel sheet"
+mass = { value = "8.6 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+before-lifting = { value = ["Control room has given this pump free, and the other one stands ready", "Breaker of the motor open, locked and tagged", "Motor checked dead: start switch turned, and nothing moves"] }
+
+[types.coupling-spacer]
+is = "machine-part"
+label = "Coupling spacer"
+[types.coupling-spacer.properties]
+function = { value = "A short tube between the two shafts. Taken out, it leaves room to pull the bearing and the seal off the pump's shaft, and the heavy motor can stay where it is." }
+material = "Steel"
+mass = { value = "9 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["coupling-guard"]
+
+[types.coupling-half]
+is = "machine-part"
+label = "Coupling half on the pump's shaft"
+[types.coupling-half.properties]
+function = { value = "Shrunk onto the end of the shaft. It has to come off before the bearing." }
+material = "Steel"
+mass = { value = "7.3 kg", unit = "kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["coupling-spacer"]
+
+[types.motor]
+is = "machine-part"
+label = "Motor, housing and winding"
+[types.motor.properties]
+function = { value = "298 kW at 4,000 volts, as much as three cars. Drawn as an outline. How such a motor is made is shown at the motor of the coolant pump in this library." }
+material = "Steel housing, iron core, copper winding"
+mass = { value = "1290 kg", unit = "kg", range = 250, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+[types.motor-rotor]
+is = "machine-part"
+label = "Rotor of the motor"
+[types.motor-rotor.properties]
+function = { value = "Turns the pump directly, without a gear." }
+material = "Iron core on a steel shaft"
+mass = { value = "360 kg", unit = "kg", range = 60, class = "computed", evidence = "From the sizes drawn, with its half of the coupling." }
+removable = false
+[types.base-frame]
+is = "machine-part"
+label = "Base frame"
+[types.base-frame.properties]
+function = { value = "Carries pump and motor so that their shafts stay in one line. The barrel rests on it at the height of its shaft: when it gets warm, it grows up and down alike, and the shaft stays where it is." }
+material = "Welded steel beams"
+mass = { value = "330 kg", unit = "kg", range = 60, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "2000 kg/m3", evidence = "Its hollow beams are drawn as closed ones: this makes them weigh what a wall of 10 to 12 mm does." }
+removable = false
+
+# ---- pipes and valves
+[types.suction-pipe]
+is = "machine-part"
+label = "Pipe from the tank"
+[types.suction-pipe.properties]
+function = { value = "Brings the water from the large tank outside. The beads show how much comes." }
+material = "Stainless steel"
+mass = { value = "15 kg", unit = "kg", range = 3, class = "computed", evidence = "From the sizes drawn; it is cut off at the top." }
+removable = false
+[types.outlet-pipe]
+is = "machine-part"
+label = "Pipe to the reactor, with the return line"
+[types.outlet-pipe.properties]
+function = { value = "The upright pipe leads to the reactor. The thin one that branches off is the return line to the tank. In a real plant it is longer, and there are valves in it for both pumps together: shut one of them, and both pumps are shut in ([4])." }
+material = "Stainless steel"
+mass = { value = "23 kg", unit = "kg", range = 5, class = "computed", evidence = "From the sizes drawn; the pipes are cut off." }
+removable = false
+[types.check-valve]
+is = "machine-part"
+label = "Check valve"
+[types.check-valve.properties]
+function = { value = "Lets water go to the reactor and never back. A real plant has two of them one behind the other in each way ([1]); one is drawn." }
+material = "Stainless steel"
+mass = { value = "34 kg", unit = "kg", range = 7, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+[types.check-door]
+is = "machine-part"
+label = "Door of the check valve"
+[types.check-door.properties]
+function = { value = "The reactor's pressure lies on it from above, the pump's from below. The stronger wins. No motor and no person can open it." }
+material = "Stainless steel, painted red here so that it is seen"
+mass = { value = "1.3 kg", unit = "kg", range = 0.4, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+[types.return-valve]
+is = "machine-part"
+label = "Valve of the return line"
+[types.return-valve.properties]
+function = { value = "Open while the pump waits and runs. The operators shut it only when the pump takes its water from the floor of the containment, much later in an accident, so that this water does not get into the tank ([1])." }
+material = "Stainless steel, drive in an aluminium housing"
+mass = { value = "24 kg", unit = "kg", range = 8, class = "computed", evidence = "From the sizes drawn; the drive is a closed outline." }
+density = { value = "6500 kg/m3", evidence = "Between a steel body and a light drive." }
+removable = false
+[types.return-plug]
+is = "machine-part"
+label = "Plug of the return valve"
+[types.return-plug.properties]
+function = { value = "Lowered, it shuts the small pipe, and with it the only way out for the pump's heat." }
+material = "Stainless steel, painted red here so that it is seen"
+mass = { value = "0.7 kg", unit = "kg", range = 0.2, class = "computed", evidence = "From the sizes drawn." }
+removable = false
+[types.pipe-water]
+is = "machine-part"
+label = "Water in the pipes"
+[types.pipe-water.properties]
+function = { value = "The beads are drawn far too large. They run as fast as water flows there, on one scale for each pipe. Beads that stand still mean that nothing flows." }
+removable = false
+
+[parts]
+barrel = { is = "./barrel" }
+cover-bolts = { is = "./cover-bolts" }
+outlet-cover = { is = "./outlet-cover" }
+cover-gasket = { is = "./cover-gasket" }
+inner-casing-lower = { is = "./inner-casing-lower" }
+inner-casing-upper = { is = "./inner-casing-upper" }
+rotor = { is = "./rotor" }
+bearing-drive-end = { is = "./bearing-drive-end" }
+bearing-outer-end = { is = "./bearing-outer-end" }
+water = { is = "./water" }
+stage-water-upper = { is = "./stage-water-upper" }
+stage-water-lower = { is = "./stage-water-lower" }
+coupling-guard = { is = "./coupling-guard" }
+coupling-spacer = { is = "./coupling-spacer" }
+coupling-half = { is = "./coupling-half" }
+motor = { is = "./motor" }
+motor-rotor = { is = "./motor-rotor" }
+base-frame = { is = "./base-frame" }
+suction-pipe = { is = "./suction-pipe" }
+outlet-pipe = { is = "./outlet-pipe" }
+check-valve = { is = "./check-valve" }
+check-door = { is = "./check-door" }
+return-valve = { is = "./return-valve" }
+return-plug = { is = "./return-plug" }
+pipe-water = { is = "./pipe-water" }

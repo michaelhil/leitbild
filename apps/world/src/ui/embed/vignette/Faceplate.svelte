@@ -15,8 +15,10 @@
   import { severityStyle, severityTable } from '../../displays/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { loadEmbedPlugin } from '../plugin-embed-loader.ts'
-  import type { DisplayOpening } from '../view-host.ts'
+  import { COMPONENT_WINDOW_ROOM, openComponentWindow } from '../../component-window.ts'
+  import { embeddedDisplayFrame, type DisplayOpening } from '../view-host.ts'
   import AlertsSection from './AlertsSection.svelte'
+  import ElementNumbers from './ElementNumbers.svelte'
   import { worstChip } from './alerts.ts'
   import { FACEPLATE_ALERTS, FACEPLATE_READINGS, faceplateRows, ownAlerts, shortOfRoom, shownReadings, type FaceplateReadings } from './faceplate.ts'
   import { VIGNETTE_ROW_PX } from './grid.ts'
@@ -120,6 +122,8 @@
   const rows = $derived(readings === null ? [] : faceplateRows(readings, fit.shown, { title, elementId, frozen }))
   /** The shared component that describes it, which has a page of its own. */
   const about = $derived(group ? undefined : readings?.values.find(value => value.element?.id === elementId)?.element?.component)
+  /** Its 3D model opens over the display where there is room for it, with its readings beside it. */
+  const in3d = $derived(about !== undefined && room.width * zoom >= COMPONENT_WINDOW_ROOM.width && room.height * zoom >= COMPONENT_WINDOW_ROOM.height)
   const width = $derived(Math.min(pinned?.width ?? FACEPLATE_WIDTH, maxWidth))
   const place = $derived(pinned !== null ? { x: pinned.x, y: pinned.y } : anchor !== null ? faceplatePlacement(anchor, { width, height }, room, zoom, avoid)
     : faceplatePlacement({ ...(at ?? { x: room.x, y: room.y }), width: 0, height: 0 }, { width, height }, room, zoom, avoid))
@@ -298,7 +302,7 @@
             <AlertsSection rows={alerts} section={{ objectIds: [objectId], elements: [...alertElements] }} room={1 + Math.min(FACEPLATE_ALERTS, own.length)} />
           </div>
         {/if}
-        {#if about !== undefined}<p class="about"><a href={componentPageHref(about)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
+        {#if about !== undefined}<p class="about">{#if in3d}<button type="button" onclick={() => openComponentWindow({ component: about, name, host: embeddedDisplayFrame(), beside: { component: ElementNumbers, props: { sceneId, objectId, elementId, title } } })}>Open in 3D</button>{/if}<a href={componentPageHref(about)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
         {#if related !== null && related.entries.length > 0}
           <ul class="related" aria-label={related.heading}>
             {#each related.entries as entry (entry.element)}
@@ -355,8 +359,10 @@
   /* On a touch screen its press target reaches 40 px, an unseen margin round its one row (W8.3). */
   @media (pointer: coarse) { button.more { position: relative; } button.more::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); } }
   .about { margin: 0; }
+  .about button { min-height: 40px; padding: 0 12px 0 4px; border: none; background: none; font: inherit; font-weight: 600; color: var(--element-active-color); cursor: pointer; }
+  .about button:hover { text-decoration: underline; }
   .about a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; color: var(--element-active-color); }
-  .about a:focus-visible { outline: 2px solid var(--border-focus-color); }
+  .about a:focus-visible, .about button:focus-visible { outline: 2px solid var(--border-focus-color); }
   .related { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; padding: 0; list-style: none; }
   .related li { display: inline-flex; align-items: center; }
   .related button { height: 40px; padding: 0 4px; border: none; background: none; font: inherit; color: var(--element-active-color); cursor: pointer; }
