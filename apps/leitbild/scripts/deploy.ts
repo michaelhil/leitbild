@@ -131,22 +131,23 @@ export const unixProgram = async (name: 'ssh' | 'tar', platform: NodeJS.Platform
 
 /** What one login sends: the script, a zero byte and, right behind it, the bytes the script reads from its standard input. The script does not
  *  go into the command, which Git's programs on Windows cut off at 8 KB. The shell itself reads it, and no further than the zero byte: another
- *  program may read ahead and swallow what follows (macOS' head does). A script cut short on the way has no zero byte and does not run. */
-export const remoteInput = (script: string, body?: Blob): { readonly command: string; readonly stdin: Blob } => ({
+ *  program may read ahead and swallow what follows (macOS' head does). A script cut short on the way has no zero byte and does not run.
+ *  The file is read here: as a part of a Blob, Bun 1.4.0 takes a file it has not read for an empty one, and says nothing. */
+export const remoteInput = async (script: string, file?: string): Promise<{ readonly command: string; readonly stdin: Blob }> => ({
   command: `exec bash -c 'IFS= read -r -d "" script && exec bash -c "$script"'`,
-  stdin: new Blob([script, '\0', ...(body === undefined ? [] : [body])]),
+  stdin: new Blob([script, '\0', ...(file === undefined ? [] : [await Bun.file(file).bytes()])]),
 })
 
 /** Every call is a login of its own. Several within seconds can look like an attack and get this machine shut out, so a release makes two:
  *  one before the build and one after it. */
-const onHost = async (script: string, body?: Blob): Promise<string> => {
-  const { command, stdin } = remoteInput(script, body)
+const onHost = async (script: string, file?: string): Promise<string> => {
+  const { command, stdin } = await remoteInput(script, file)
   const child = Bun.spawn([await unixProgram('ssh'), SSH_HOST, command], { stdin, stdout: 'pipe', stderr: 'inherit' })
   const said: string[] = [], decoder = new TextDecoder()
   for await (const part of child.stdout) {
     const text = decoder.decode(part, { stream: true })
     said.push(text)
-    if (body !== undefined) process.stdout.write(text)
+    if (file !== undefined) process.stdout.write(text)
   }
   const code = await child.exited
   if (code !== 0) throw new Error(`The command on ${SSH_HOST} failed with exit code ${code}`)
@@ -635,7 +636,7 @@ fi
 mkdir -p ${shellQuote(RELEASES_DIR)} ${shellQuote(DEPS_DIR)}
 # The archive follows this script on the same login.
 cat > "$archive"
-printf '%s  %s\n' ${shellQuote(artifact.archiveChecksum)} "$archive" | sha256sum --check --status
+printf '%s  %s\n' ${shellQuote(artifact.archiveChecksum)} "$archive" | sha256sum --check --status || { echo "The archive did not arrive whole: $(wc -c < "$archive") bytes came" >&2; exit 1; }
 mkdir "$incoming"
 tar -xzf "$archive" --no-same-owner -C "$incoming"
 test "$(jq -r .app "$incoming/DEPLOYMENT.json")" = ${shellQuote(APP_ID)}
@@ -732,7 +733,7 @@ const main = async (): Promise<void> => {
     confirmMutation(artifact.manifest.releaseId, options.yes)
     const remoteArchive = `/tmp/leitbild-${artifact.manifest.releaseId}.tgz`
     console.log('\n→ Check production, upload and activate the Leitbild release')
-    await onHost(remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null), Bun.file(artifact.archivePath))
+    await onHost(remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null), artifact.archivePath)
     console.log(`✓ Release activation and ${PUBLIC_HEALTH_URL} verified on the host`)
   } finally {
     await artifact.cleanup()
