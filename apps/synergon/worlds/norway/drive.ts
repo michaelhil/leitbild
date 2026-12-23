@@ -4,7 +4,7 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // so does the traffic about it (./traffic.ts), which the same engine moves. Shared drives come from the server.
 import { addRoads, CAR, Hands as Hand, network, street, type Box, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
-import { now, span } from "./trace.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { BEGIN, FILL_MS, SEEN_MS, nearFirst, partsOf, sideOf, Streets } from "./streets.ts"; import { Chase } from "./chase.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import { ABOUT, Cars, MOST, PER_KM, under } from "./traffic.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
+import { now, span } from "./trace.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { BEGIN, FILL_MS, SEEN_MS, nearFirst, partsOf, sideOf, Streets } from "./streets.ts"; import { Chase } from "./chase.ts"; import type { Folk } from "./folk.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import { ABOUT, Cars, MOST, PER_KM, under } from "./traffic.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step; /** s: a vehicle that is left has this long to come to a stand; m: so far from the middle of a road, and of a one-way road, it then stands, half on the pavement where that is what it takes for others to pass. */ const PARKS = 25, ASIDE = 3, ASIDE_ONE = 1.9;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
@@ -46,7 +46,7 @@ export class Drive implements Going {
   private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** The asset it is, by its name; left out: the usual one. */ private asset?: string; private asks?: string; private blue = { on: false, held: false }; private pressed = 0; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private wheel = 0;
   /** The other cars about it. */ readonly cars = new Cars();
   /** `taken`: the vehicle that somebody hands over where it stands, instead of a new one; a street has to be this near, m, or nobody drives. `waits`: nothing moves for now. */
-  constructor(private readonly chase = new Chase(false), private readonly taken?: { car(): Promise<Vehicle | undefined>; near: number }, /** A drive begun again takes all the roads that are here, then those still to come. */ private readonly streets = new Streets()) { streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p)); }); }
+  constructor(private readonly chase = new Chase(false), private readonly taken?: { car(): Promise<Vehicle | undefined>; near: number }, /** A drive begun again takes all the roads that are here, then those still to come. */ private readonly streets = new Streets(), private readonly folk?: Folk) { streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p)); }); }
   waits = false; /** m/s */ get ms() { return this.waits ? 0 : this.now?.ms ?? 0; }
   eye() { return this.chase.eye(); }
   view() { this.chase.view(); }
@@ -114,7 +114,7 @@ export class Drive implements Going {
     for (this.clock += dt; this.clock >= TICK; this.clock -= TICK) {
       if (load) this.said.push({ thing: ME, word: "pull", with: { most: load.pull(this.now!.ms, this.now!.pitch) } });
       const inputs = [...this.said, ...(this.levers !== undefined ? [{ thing: ME, levers: this.levers }] : [])]; this.said = []; this.levers = undefined;
-      if (!this.taken) S.wake([{ east: this.now!.east, north: this.now!.north, radius: ABOUT }]); const out = S.step(inputs, []); this.cars.hear(world, S, out.rows, ME); for (const a of out.answers) if (a.refused) this.tell(a.refused); this.was = this.now; this.now = this.pose(world, out.rows);
+      if (!this.taken) S.wake([{ east: this.now!.east, north: this.now!.north, radius: ABOUT }]); const n = this.now!, own = this.car!, onFoot = this.folk?.step(world, { east: n.east, north: n.north, turn: 0 }, [{ at: { east: n.east, north: n.north, yaw: n.yaw }, long: own.length, width: own.width ?? 1.9, speed: Math.abs(n.ms) }]) ?? [], out = S.step(inputs, onFoot); this.cars.hear(world, S, out.rows, ME); this.folk?.told(out.rows, { id: ME, half: own.length / 2 }); for (const a of out.answers) if (a.refused) this.tell(a.refused); this.was = this.now; this.now = this.pose(world, out.rows);
     }
     const a = this.was ?? this.now!, b = this.now!, f = Math.min(1, this.clock / TICK), east = a.east + (b.east - a.east) * f, north = a.north + (b.north - a.north) * f, yaw = turned(a.yaw, b.yaw, f), y = a.y + (b.y - a.y) * f;
     this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f, roll = a.roll + (b.roll - a.roll) * f;

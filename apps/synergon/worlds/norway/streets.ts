@@ -1,6 +1,6 @@
 // The roads of the squares about a visitor, as the street engine takes them (Leitbild's package, packages/street in the house), read once for whoever
 // has cars drive on them: the visitor's own (./drive.ts), and those about somebody who walks or flies (`Among`, below).
-import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
+import { addRoads, network, street, type Box, type Parcel, type Stepper, type Stretch } from "@leitbild/street"; import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import { overNet, Packs } from "./packs.ts"; import type { Folk } from "./folk.ts"; import { Cars, PER_KM } from "./traffic.ts"; import type { Spot } from "./visit.ts"; import { wayOf, type Way } from "./ways.ts"; import type { World } from "./world.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 export const BEGIN = 250, FILL_MS = 16;
@@ -40,14 +40,14 @@ export function endsOf(p: Parcel, i: number, j: number): [number, number][] {
 }
 /** Every square's roads, once each (a square that comes again is the same), in the order they first came. */
 export class Streets {
-  readonly parcels = new Map<string, Parcel>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; private readonly told: ((p: Parcel) => void)[] = [];
+  readonly parcels = new Map<string, Parcel>(); /** All ways of those squares, for whoever goes on foot. */ readonly ways = new Map<string, readonly Way[]>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; private readonly told: ((p: Parcel) => void)[] = [];
   /** `f` is told of the roads of every square that comes from now on. */
   hear(f: (p: Parcel) => void) { this.told.push(f); }
   /** Joined to the world at a go, before the go waits for any square; from then on it keeps the roads of every square that comes. */
   see(world: World) { if (this.packs) return; this.packs = new Packs(overNet(world.files.facts)); world.country.onSquare = (i, j, ways) => { void this.stood(i, j, this.take(i, j, ways)); }; }
   /** A square that is drawn, and the roads of every square its own roads end in, so that the engine can drive all of them. */
   private stood(i: number, j: number, p: Parcel) { this.drawn.add(i + "/" + j); return Promise.allSettled(endsOf(p, i, j).map(([a, b]) => this.roads(a, b))); }   // one that fails is asked for again with the next square that needs it
-  private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); for (const f of this.told) f(p); return p; }
+  private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); this.ways.set(key, ways); for (const f of this.told) f(p); return p; }
   /** Reads a square's roads, unless they are here or on their way. */
   roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.roads(i, j).then((r) => { this.take(i, j, r.map((f) => wayOf(f, i, j))); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
   /** The squares that stood before anybody asked for their roads are read for them as a square on its way is. */
@@ -62,7 +62,7 @@ export class Streets {
 export class Among {
   private S?: Stepper; private parts: { off: number; part: Parcel }[] = []; /** Every road within reach that was here at the start is in the engine. */ private ready = false; private clock = 0; private from: Spot = { east: 0, north: 0, turn: 0 }; private stood = 0; private side?: Box; readonly cars: Cars;
   /** `reach`: m, how far about it there are cars; never more than `most`; `foot`: it stands on the ground, and cars mind it; `left`: the visitor's car. */
-  constructor(private readonly streets: Streets, private readonly how: { reach: number; most: number; foot: boolean }, private readonly left: () => Box | undefined = () => undefined) { this.cars = new Cars(how.most); streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p).map((part) => ({ off: Infinity, part }))); }); }
+  constructor(private readonly streets: Streets, private readonly how: { reach: number; most: number; foot: boolean }, private readonly left: () => Box | undefined = () => undefined, private readonly folk?: Folk) { this.cars = new Cars(how.most); streets.hear((p) => { if (this.S) this.parts.push(...partsOf(p).map((part) => ({ off: Infinity, part }))); }); }
   see(world: World) { this.streets.see(world); }
   /** Where somebody stands who has just got out of the visitor's car near this place: at its side away from the traffic, looking ahead past it; nothing where it was not left here. */
   out(at: Spot): Spot | undefined { const c = this.left(); if (!c || Math.hypot(c.at.east - at.east, c.at.north - at.north) > 60) return undefined; const { east, north, yaw } = c.at, r = (c.width ?? 2) / 2 + 1.2, b = c.long / 2 + 2.5; return { east: east + Math.sin(yaw) * r - Math.cos(yaw) * b, north: north - Math.cos(yaw) * r - Math.sin(yaw) * b, turn: Math.PI / 2 - yaw }; }
@@ -71,7 +71,7 @@ export class Among {
     for (const p of nearFirst([...this.streets.parcels.values()], at)) if (p.off <= BEGIN) addRoads(R, p.part); else this.parts.push(p);
     this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [], perKm: PER_KM, most: this.how.most }); span("among.street", T);
   }
-  leave() { this.cars.clear(); this.S = undefined; this.parts = []; }
+  leave() { this.cars.clear(); this.folk?.clear(); this.S = undefined; this.parts = []; }
   /** One picture, `dt` s after the last, with the visitor `at` a place. The first cars are spread over the roads that are here, so they come once all of those within reach are in the engine. */
   step(world: World, dt: number, at: Spot) {
     const S = this.S; if (!S) return; const unseen = world.pieces.unseen, T = now(), until = performance.now() + (unseen ? FILL_MS : SEEN_MS);
@@ -80,9 +80,9 @@ export class Among {
     for (this.clock += dt; this.clock >= TICK; this.clock -= TICK) {
       const v = Math.hypot(at.east - this.from.east, at.north - this.from.north) / TICK, car = this.left(); this.from = { ...at }; this.stood = v > .1 ? 0 : this.stood + TICK; if (!this.stood) this.side = undefined;
       const me: Box = { at: { east: at.east, north: at.north, yaw: Math.PI / 2 - at.turn }, long: .6, width: .6, speed: v }; if (this.stood >= LINGERS) this.side ??= beside(this.streets.parcels.values(), me);
-      S.wake([{ east: at.east, north: at.north, radius: this.how.reach }]); this.cars.hear(world, S, S.step([], [...(this.how.foot ? [this.side ?? me] : []), ...(car ? [car] : [])]).rows, "");
+      S.wake([{ east: at.east, north: at.north, radius: this.how.reach }]); const about = [...(this.how.foot ? [me] : []), ...(car ? [car] : [])], onFoot = this.folk?.step(world, at, about) ?? [], { rows } = S.step([], [...(this.how.foot ? [this.side ?? me] : []), ...(car ? [car] : []), ...onFoot]); this.cars.hear(world, S, rows, ""); this.folk?.told(rows);
     }
-    this.cars.show(world, Math.min(1, this.clock / TICK), dt);
+    this.cars.show(world, Math.min(1, this.clock / TICK), dt); this.folk?.show(world, Math.min(1, this.clock / TICK));
   }
 }
 /** Somebody who stands on the road, told as one who stands at its edge, headed as the traffic on that side goes; in the middle of the road or
