@@ -93,7 +93,7 @@ const writeReferenceDataset = async (root: string, datasetId: string, buildId: s
   await mkdir(releaseDir, { recursive: true })
   const currentLink = join(releaseDir, 'current')
   await rm(currentLink, { force: true })
-  await symlink(buildDir, currentLink)
+  await symlink(buildDir, currentLink, 'junction')
 }
 
 describe('vector map artifacts', () => {

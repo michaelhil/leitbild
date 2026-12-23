@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { geoPointFromLonLat } from '../../../core/model/index.ts'
 import type { CapabilityInvocationResponse } from '../../../ui/types.ts'
 import { createFieldworkClient, createIconCache, dispatchCommandIds, dispatchQueryIds, refusalOf } from './fieldwork-client.ts'
 
@@ -32,6 +33,18 @@ describe('Fieldwork client', () => {
     // An input the Capability would refuse never leaves the browser.
     await expect(client.order({ units: [], stops: [{ taskId: 'j1' }] })).rejects.toThrow()
     await expect(client.undo('r1', '')).rejects.toThrow()
+  })
+
+  test('a unit is stopped, let go on and placed by its own commands', async () => {
+    const sent: Array<[string, unknown]> = []
+    const client = createFieldworkClient({
+      query: async () => { throw new Error('no query expected') },
+      invoke: async (capabilityId, input) => { sent.push([capabilityId, input]); return accepted('cmd') },
+    })
+    const point = geoPointFromLonLat(11, 59)
+    await client.halt('r1', true)
+    await client.place('r1', point, 9)
+    expect(sent).toEqual([['world.fieldwork.unit.halt', { unitId: 'r1', halted: true }], ['world.fieldwork.unit.place', { unitId: 'r1', at: point, speedMps: 9 }]])
   })
 
   test('a refusal\'s code is the one the result sets, never read out of its text', () => {

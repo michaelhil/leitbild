@@ -128,6 +128,14 @@ const intentFor = (context: CommandContext, kind: FieldworkCommandId, payload: u
       const input = parse(fieldworkCommandIds.siteSet)
       return ok({ kind: 'site.set', ...input }, commanded(context, input.siteId))
     }
+    case fieldworkCommandIds.halt: {
+      const input = parse(fieldworkCommandIds.halt)
+      return ok({ kind: 'unit.halt', ...input }, commanded(context, input.unitId))
+    }
+    case fieldworkCommandIds.place: {
+      const input = parse(fieldworkCommandIds.place)
+      return ok({ kind: 'unit.place', ...input }, commanded(context, input.unitId))
+    }
     case fieldworkCommandIds.setRoe: {
       const input = parse(fieldworkCommandIds.setRoe)
       return ok({ kind: 'set-roe', ...input }, commanded(context, input.unitId))

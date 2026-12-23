@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from './slash-paths.ts'
 import { isPlantRuntimeModule, pageLeaves } from './process-plant-runtime-modules.ts'
 
 // No page loads the plant simulator (process-plant-runtime-modules.ts): from

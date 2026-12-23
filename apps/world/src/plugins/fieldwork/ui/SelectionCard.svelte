@@ -27,6 +27,8 @@
     readonly recall: (unitId: string) => void
     /** Opens the view from this unit's seat, or closes it when it is open. */
     readonly ride: (unitId: string) => void
+    /** Lets this stopped unit go on to where it was going. */
+    readonly goOn: (unitId: string) => void
     /** Whether that view is open for the shown unit. */
     readonly riding: boolean
     /** A tap on a greyed control: says why, in the card's slot, since a touch screen shows no tooltip. */
@@ -104,6 +106,9 @@
         {/each}
         {#if card.predicted !== null}<li class="predicted"><span class="index">┄</span><span class="what">{card.predicted}</span></li>{/if}
       </ol>
+    {/if}
+    {#if card.stopped && card.readOnly === null}
+      <button type="button" class="secondary" disabled={props.unitPending} onclick={() => props.goOn(card.id)}>{dispatchWords.goOn}</button>
     {/if}
     {#if card.rideable}
       <button type="button" class="ride" class:pressed={props.riding} aria-pressed={props.riding} onclick={() => props.ride(card.id)}><Clapperboard size={16} aria-hidden="true" /> {dispatchWords.rideAlong}</button>

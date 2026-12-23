@@ -28,7 +28,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. Two run, one waits.", label = "What it does" }
+function = { value = "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. One in each of two trains; both run.", label = "What it does" }
 # how big it is
 length = { value = "3253 mm", range = 40, unit = "mm", label = "Length with motor", class = "computed", evidence = "515 + 730 + 5 ([1] p. 30) + 2,003 mm for the motor ([5] p. 34). Another maker's set for this duty: 3,245 mm ([4] p. 12)." }
 width = { value = "1200 mm", range = 15, unit = "mm", label = "Width, from pipe flange to pipe flange", class = "document", evidence = "[1] p. 18: 650 + 550 mm." }
@@ -61,11 +61,11 @@ hook-height = { value = "2.5 m", range = 0.2, label = "Height of the hook for th
 reach-joint-bolts = { value = [0.10, 0.21], unit = "m", label = "Reach from the edge of the casing to the near and far joint bolts on one side", class = "computed", evidence = "Scaled from the drawings in [1] p. 7 and 18: the joint flange ends about 450 mm from the shaft's line, the bolts stand 240 to 355 mm from it. The flange hangs out over the frame, so it stops the body." }
 before-running = { value = ["Shafts run true", "Coupling guard on", "Pump filled and vented"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Pump shut off and drained", "Motor locked off"], label = "Must be over before it runs, in this order" }
-joint-bolt-torque = { value = "557 N.m", range = 150, unit = "N.m", label = "Tightening torque of the casing joint bolts", class = "assumed", evidence = "[3] p. 26 gives it for casing nuts of 24 mm; that this pump has bolts of 24 mm is our own guess." }
 # asked for, and not known from an open document
 bearing-life = { unit = "h", label = "Running time after which the bearings are changed" }
 overhaul-time = { unit = "h", label = "Time to open and overhaul it" }
 noise = { label = "Noise at one metre" }
+joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the casing joint bolts" }
 sources = { value = [
   "[1] Axially split volute casing pumps, type series booklet 1384.5/6-10, 2005, https://jaescompany.com/productsdatasheets/datasheet-KSB-00370494-383992.pdf, read",
   "[2] Operating manual of a third maker's double-suction split-case pumps, 2009, 120 pages, https://www.manualsdir.com/manuals/461674/goulds-pumps-3420-iom.html, read",
@@ -74,6 +74,15 @@ sources = { value = [
   "[5] Catalogue of motors from 200 to 2,500 kW, 2024, https://cdn.shopify.com/s/files/1/0595/8903/4099/files/VEM_Compact_Catalog.pdf, read",
   "[6] Data sheet of flexible claw couplings, MD 10.1, 2015, https://www.hellopro.fr//documentation/pdf_prod/7/0/3/2089462_00c0ded6e15ecb81dce4baea978e914b.pdf, read",
 ], label = "Sources" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["componentCoolingWaterPumpA", "componentCoolingWaterPumpB"]
+name = "Component cooling water pumps A and B, one in each safety train"
+[carried.leitbild.values]
+rated-flow = { plant = 1260, key = "nominalFlowKgPerS", times = 3.6 }
+rated-head = { plant = 102, key = "nominalHeadPa", times = 1.0194e-4 }
+efficiency = { plant = 0.583, key = "hydraulicEfficiencyFraction", why = "The simulated pump takes 600 kW, more than a pump of this size needs. The figure here is the likelier one." }
 
 [ports.suction]
 kind = "hydraulicThermal"

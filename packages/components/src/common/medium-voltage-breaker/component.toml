@@ -23,7 +23,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Switches the power of one big motor or of a whole row of cubicles on and off, and breaks a short circuit within three or four beats of the grid.", label = "What it does" }
+function = { value = "Switches the power of one big motor on and off, and breaks a short circuit within three or four beats of the grid.", label = "What it does" }
 sources = { value = [
   "[1] Maker's catalogue of vacuum circuit breakers 12 to 24 kV, 1VCP000001, 2009, https://library.e.abb.com/public/050f1c7c18cd23dec125766c003835ec/TK%20521_VD4_40kA_E.pdf, read",
   "[2] Maker's technical guide to the switchgear it stands in, 1VLM000005 rev. 4, 2005, https://library.e.abb.com/public/40813c97d07812bdc1257b13005735d2/Guide_UNIGEAR%28en%29_1VLM000005%20Rev4.pdf, read",

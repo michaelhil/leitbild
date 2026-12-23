@@ -126,6 +126,8 @@ export const unitDataSchema = z.object({
   orders: ordersSchema,
   /** The number of the last step the unit was given; absent before its first. Step ids never repeat on a unit. */
   stepSerial: z.number().int().positive().optional(),
+  /** Stopped where it is by a person (`unit.halt`), its plan and leg kept: it moves only as it is placed, and no standing order runs on it. */
+  held: z.literal(true).optional(),
   /**
    * The latest command that changed the unit's plan, which `unit.undo` must
    * name: the first stop an order gave the unit (`stepId`; an undo is
@@ -177,6 +179,8 @@ export interface UnitMotion {
   readonly progressMs: number
   readonly impacts: ReadonlyArray<RouteImpact>
   readonly reflexAttemptMs?: number
+  /** How fast a held unit is driven, as told with its last place; every other unit's speed follows from its leg. */
+  readonly speedMps?: number
 }
 
 /** The configuration indexed for lookups. Load classes and priorities keep their declared order; priorities are highest first. */

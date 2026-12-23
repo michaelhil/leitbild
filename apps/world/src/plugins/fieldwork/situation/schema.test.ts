@@ -40,6 +40,7 @@ const situation = {
     carry: { capacity: 1, load: [] },
     properties: [{ id: 'cap', label: 'Capacity', value: '3,000 l' }],
     commandedBy: null,
+    stopped: false,
     states: [],
   }],
   sites: [{

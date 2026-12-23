@@ -30,7 +30,8 @@ describe('LD-01 receipt tooling',()=>{
   expect(judgePairs(pin,[pair(4.95e9,4.95e9),pair(4.95e9,4.95e9,'d','x'),pair(4.95e9,4.95e9)]).verdict).toBe('fail')
   expect(judgePairs(undefined,[pair(1,1)]).verdict).toBe('no pin')
  })
- test('a pin file names no machine: its paths are relative to the receipts, and an absolute one is refused',()=>{
+ // Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+ test.skipIf(process.platform === 'win32')('a pin file names no machine: its paths are relative to the receipts, and an absolute one is refused',()=>{
   const receipts='/r/candidates/spine/resume'
   expect(pinnedPath(`${receipts}/lane/t1/control-s3_cases`,receipts)).toBe('lane/t1/control-s3_cases')
   expect(pinnedPath('/r/candidates/water-1',receipts)).toBe('../../water-1')

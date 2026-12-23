@@ -229,7 +229,8 @@ describe('createJsonlFileSink — overflow handling', () => {
 })
 
 describe('createJsonlFileSink — error containment', () => {
-  test('unwritable dir → no throw; droppedCount reflects loss', async () => {
+  // Not on Windows: a user may make folders at the root of the drive.
+  test.skipIf(process.platform === 'win32')('unwritable dir → no throw; droppedCount reflects loss', async () => {
     const origErr = console.error
     const errMsgs: string[] = []
     console.error = (msg: unknown) => { errMsgs.push(String(msg)) }

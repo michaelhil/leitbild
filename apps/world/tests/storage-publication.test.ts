@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mkdtemp, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { writeAtomic } from '../src/core/storage/atomic-write.ts'
@@ -16,7 +16,22 @@ test('failed atomic publication cleans only its own temporary file', async () =>
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
 
-test('map promotion replaces only a symlink and preserves the current release after validation failure', async () => {
+test('a file is replaced while another reader has it open', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'atomic-publication-')), path = join(dir, 'state.json')
+  try {
+    await writeAtomic(path, 'first')
+    const reader = await open(path)
+    const saved = writeAtomic(path, 'second').then(() => null, (error: unknown) => error)
+    await Bun.sleep(100)
+    await reader.close()
+    expect(await saved).toBeNull()
+    expect(await readFile(path, 'utf8')).toBe('second')
+    expect(await readdir(dir)).toEqual(['state.json'])
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
+
+// Not on Windows: a release is a symbolic link that is replaced in one step.
+test.skipIf(process.platform === 'win32')('map promotion replaces only a symlink and preserves the current release after validation failure', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'map-publication-'))
   try {
     for (const id of ['one', 'two']) {

@@ -2,15 +2,13 @@
 
 import { chmod, copyFile, lstat, mkdir, mkdtemp, readlink, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, posix, relative, resolve } from 'node:path'
 import { validateKnowledgeSources } from '@leitbild/knowledge/publish'
 import { cleanRevision, knowledgeRepositoryPath, withPreparedPlatform } from '../../../scripts/prepare-platform.ts'
 import type { KnowledgeSnapshot } from '@leitbild/knowledge'
 
 const APP_ID = 'leitbild-platform'
 const SSH_HOST = process.env.LEITBILD_SSH_HOST ?? 'samsinn'
-/** Preflight, upload and activation share one login, kept until it has been idle for a minute: several logins within seconds can look like an attack and get this machine shut out. */
-const SHARED_LOGIN = ['-o', 'ControlMaster=auto', '-o', 'ControlPath=~/.ssh/leitbild-%C', '-o', 'ControlPersist=60'] as const
 const WORKSPACE_ROOT = resolve(import.meta.dir, '../../..')
 export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/contracts',
@@ -124,6 +122,37 @@ const capture = async (command: ReadonlyArray<string>, cwd = WORKSPACE_ROOT): Pr
   return stdout
 }
 
+/** ssh and tar. On Windows Git's own, so that a release is the same one from PowerShell and from Git Bash: Windows' own tar cannot set file modes. */
+export const unixProgram = async (name: 'ssh' | 'tar', platform: NodeJS.Platform = process.platform): Promise<string> => {
+  if (platform !== 'win32') return name
+  const path = resolve((await capture(['git', '--exec-path'])).trim(), '../../../usr/bin', `${name}.exe`)
+  if (!await Bun.file(path).exists()) throw new Error(`Git for Windows is needed for its ${name}: not found at ${path}`)
+  return path
+}
+
+/** What one login sends: the script and, right behind it, the bytes the script reads from its standard input. The script does not go into
+ *  the command, which Git's programs on Windows cut off at 8 KB. */
+export const remoteInput = (script: string, body?: Blob): { readonly command: string; readonly stdin: Blob } => ({
+  command: `exec bash -c "$(head -c ${Buffer.byteLength(script)})"`,
+  stdin: new Blob(body === undefined ? [script] : [script, body]),
+})
+
+/** Every call is a login of its own. Several within seconds can look like an attack and get this machine shut out, so a release makes two:
+ *  one before the build and one after it. */
+const onHost = async (script: string, body?: Blob): Promise<string> => {
+  const { command, stdin } = remoteInput(script, body)
+  const child = Bun.spawn([await unixProgram('ssh'), SSH_HOST, command], { stdin, stdout: 'pipe', stderr: 'inherit' })
+  const said: string[] = [], decoder = new TextDecoder()
+  for await (const part of child.stdout) {
+    const text = decoder.decode(part, { stream: true })
+    said.push(text)
+    if (body !== undefined) process.stdout.write(text)
+  }
+  const code = await child.exited
+  if (code !== 0) throw new Error(`The command on ${SSH_HOST} failed with exit code ${code}`)
+  return said.join('')
+}
+
 const trackedFiles = async (root: string): Promise<string[]> => {
   const raw = await capture(['git', 'ls-files', '-z', '--cached'], root)
   return raw.split('\0').filter(Boolean).sort()
@@ -212,7 +241,7 @@ const directoryFiles = async (root: string, child: string): Promise<string[]> =>
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const path = join(directory, entry.name)
       if (entry.isDirectory()) await visit(path)
-      else files.push(relative(root, path))
+      else files.push(relative(root, path).replaceAll('\\', '/'))
     }
   }
   await visit(join(root, child))
@@ -235,7 +264,7 @@ const entriesFor = async (
       throw error
     })
     if (stat === null) continue
-    if (stat.isFile() || stat.isSymbolicLink()) entries.push({ source, target: join(targetRoot, path) })
+    if (stat.isFile() || stat.isSymbolicLink()) entries.push({ source, target: posix.join(targetRoot, path) })
   }
   return entries
 }
@@ -288,9 +317,11 @@ export const referencedInspectionEntries = async (
   return additions
 }
 
-/** Darwin's tar needs these flags to exclude host metadata; GNU tar uses its normal archive format. */
-export const artifactTarCommand = (archivePath: string, stageRoot: string, platform: NodeJS.Platform = process.platform): string[] =>
-  ['tar', ...(platform === 'darwin' ? ['--no-mac-metadata', '--no-xattrs'] : []), '-czf', archivePath, '-C', stageRoot, '.']
+/** Darwin's tar needs its flags to exclude host metadata. Windows keeps no Unix modes and tar guesses them there, so they are stated: files
+ *  0644, folders 0755, as on the other platforms, where no released file is executable; --force-local, or "C:" would name another computer. */
+export const artifactTarArguments = (archivePath: string, stageRoot: string, platform: NodeJS.Platform = process.platform): string[] =>
+  [...(platform === 'darwin' ? ['--no-mac-metadata', '--no-xattrs'] : platform === 'win32' ? ['--force-local', '--mode=a-x,u=rwX,go=rX'] : []),
+    '-czf', archivePath, '-C', stageRoot, '.']
 
 export const createArtifact = async (root: string, baseCommit: string, branch: string, knowledge: KnowledgeSnapshot) => {
   const tempRoot = await mkdtemp(join(tmpdir(), 'leitbild-release-'))
@@ -315,7 +346,7 @@ export const createArtifact = async (root: string, baseCommit: string, branch: s
       .map(path => ({ source: join(root, path), target: path }))
     const installManifestEntries: ArtifactEntry[] = INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS.map(path => ({
       source: join(root, path, 'package.json'),
-      target: join(path, 'package.json'),
+      target: posix.join(path, 'package.json'),
     }))
     const dependencyPackageEntries = (await Promise.all(
       PRODUCTION_DEPENDENCY_WORKSPACE_PATHS.map(path => entriesFor(join(root, path), path, 'package')),
@@ -356,7 +387,7 @@ export const createArtifact = async (root: string, baseCommit: string, branch: s
     await copyEntries(entries, stageRoot)
     await validateKnowledgeSources(knowledge, stageRoot)
     await writeFile(join(stageRoot, 'DEPLOYMENT.json'), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o644 })
-    await run('Create immutable Leitbild artifact', artifactTarCommand(archivePath, stageRoot))
+    await run('Create immutable Leitbild artifact', [await unixProgram('tar'), ...artifactTarArguments(archivePath, stageRoot)])
     return {
       archivePath,
       archiveChecksum: await sha256File(archivePath),
@@ -602,6 +633,8 @@ if test ${install ? '1' : '0'} -eq 1; then
   install -d -o root -g root -m 0755 /etc/leitbild
 fi
 mkdir -p ${shellQuote(RELEASES_DIR)} ${shellQuote(DEPS_DIR)}
+# The archive follows this script on the same login.
+cat > "$archive"
 printf '%s  %s\n' ${shellQuote(artifact.archiveChecksum)} "$archive" | sha256sum --check --status
 mkdir "$incoming"
 tar -xzf "$archive" --no-same-owner -C "$incoming"
@@ -652,14 +685,14 @@ const confirmMutation = (id: string, yes: boolean): void => {
 
 const observeActiveRelease = async (baseCommit: string, install: boolean) => {
   const current = shellQuote(CURRENT_LINK)
-  const output = await capture(['ssh', ...SHARED_LOGIN, SSH_HOST, `set -eu
+  const output = await onHost(`set -eu
 if test -L ${current}; then
   jq -ce '{releaseId,baseCommit,knowledgeRevision,dirty}' ${current}/DEPLOYMENT.json
 elif test -e ${current}; then
   echo 'current must be a release symlink' >&2; exit 1
 else
   echo null
-fi`])
+fi`)
   const active = JSON.parse(output) as { releaseId?: string; baseCommit?: string; knowledgeRevision?: string; dirty?: boolean } | null
   if (active === null && install) return null
   if (active?.dirty !== false || !active.releaseId || !active.baseCommit || !active.knowledgeRevision
@@ -697,10 +730,9 @@ const main = async (): Promise<void> => {
     console.log(`Files: ${artifact.manifest.fileCount}`)
     if (options.dryRun) return console.log('\n✓ Dry run complete; production was not changed')
     confirmMutation(artifact.manifest.releaseId, options.yes)
-    await run('Production preflight', ['ssh', ...SHARED_LOGIN, SSH_HOST, remotePreflight(options.install)])
     const remoteArchive = `/tmp/leitbild-${artifact.manifest.releaseId}.tgz`
-    await run('Upload immutable Leitbild artifact', ['scp', ...SHARED_LOGIN, artifact.archivePath, `${SSH_HOST}:${remoteArchive}`])
-    await run('Activate Leitbild release', ['ssh', ...SHARED_LOGIN, SSH_HOST, remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null)])
+    console.log('\n→ Check production, upload and activate the Leitbild release')
+    await onHost(remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null), Bun.file(artifact.archivePath))
     console.log(`✓ Release activation and ${PUBLIC_HEALTH_URL} verified on the host`)
   } finally {
     await artifact.cleanup()

@@ -4,7 +4,7 @@ import { fieldworkCapabilities, fieldworkGuidance } from './capabilities.ts'
 import { fieldworkPlugin } from './plugin.ts'
 
 /**
- * The Fieldwork Capability surface an agent reads: seventeen Capabilities, each
+ * The Fieldwork Capability surface an agent reads: twenty Capabilities, each
  * public one described in at most 600 characters with an example, every
  * input field described, search terms set, and one line of plugin guidance.
  * The planning projection is World core's system read, not an agent's.
@@ -23,10 +23,13 @@ const fields = (schema: JsonSchema, path: string): Array<readonly [string, boole
 ]
 
 describe('Fieldwork Capability descriptions', () => {
-  test('eighteen Capabilities: seven queries, eleven commands, none of the cut ids', () => {
-    expect(fieldworkCapabilities).toHaveLength(18)
+  test('twenty Capabilities: seven queries, thirteen commands, none of the cut ids', () => {
+    expect(fieldworkCapabilities).toHaveLength(20)
     expect(fieldworkCapabilities.filter(capability => capability.kind === 'query')).toHaveLength(7)
     const ids = fieldworkCapabilities.map(capability => capability.id)
+    // Driving by hand is no step of a scene and no command of an AI agent.
+    const byHand = fieldworkCapabilities.filter(capability => capability.kind === 'command' && capability.schedulable !== true)
+    expect(byHand.map(capability => [capability.id, capability.withheldFromAgents?.({})])).toEqual([['world.fieldwork.unit.place', true]])
     for (const cut of ['send', 'queue', 'step.remove', 'resume', 'clear', 'hold', 'plan.reorder']) expect(ids).not.toContain(`world.fieldwork.unit.${cut}`)
   })
 

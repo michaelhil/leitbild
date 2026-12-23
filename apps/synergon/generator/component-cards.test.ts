@@ -28,8 +28,9 @@ test("every asset has one card, each id is there once, and the list and the file
   expect(cardFiles(cards).map(([name]) => name)).toEqual(["index.json", ...cards.map((c) => c.id + ".json")]);
 });
 
-// a model's digest is the same on every Mac; another system's arithmetic may differ in the last digit, and the pictures are made on a Mac
-test.if(process.platform === "darwin")("every component with a model has its picture in the gallery, of this model and no earlier one", () => {
+// Another system's arithmetic may differ in the last digit, and so a model's digest. Where a release is made (a Mac, the Windows PC) an unchanged model is the
+// live one (tools/live-models.ts), and its picture's name holds there; GitHub's Linux machine has no live copy.
+test.if(process.platform !== "linux")("every component with a model has its picture in the gallery, of this model and no earlier one", () => {
   const want = cards.flatMap((c) => pictureOf(c) ?? []), there = pictures(); some(want.length);
   expect({ "missing, made by bun tools/component-pictures.ts": want.filter((f) => !there.includes(f)), "of an earlier model": PART ? [] : there.filter((f) => !want.includes(f)) }).toEqual({ "missing, made by bun tools/component-pictures.ts": [], "of an earlier model": [] });
 });

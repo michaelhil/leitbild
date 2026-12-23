@@ -88,6 +88,8 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/?demos=${encodeURIComponent(d.demo)}` }] : []; });
+  const there = b.carried.find((x) => x.owner === "leitbild")?.data as { name?: string; note?: string; values?: Record<string, { plant: number; why?: string }> } | undefined;
+  const plant = there && (there.name || there.note) ? { ...(there.name ? { name: there.name } : {}), ...(there.note ? { note: there.note } : {}), values: Object.entries(there.values ?? {}).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) } : undefined;
   const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
   const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
   // two parts of one short name keep their whole ones
@@ -95,7 +97,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   return {
     id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release, glb: edition.manifest.glb.sha256.slice(0, 12) } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}),
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.whole ? { whole: m.whole } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}), ...(plant ? { plant } : {}),
   };
 }
 
@@ -165,7 +167,7 @@ export const PICTURES = join(ROOT, "viewer", "components"), pictureOf = (c: Comp
 export const pictures = (): string[] => existsSync(PICTURES) ? readdirSync(PICTURES).filter((f) => f.endsWith(".webp")).sort() : [];
 export function cardList(cards: readonly ComponentCard[]): CardList {
   const made = new Map(pictures().map((f) => [f.split(".")[0]!, f]));
-  return cards.map(({ id, label, from, release, parts }) => ({ id, label, from, model: release !== undefined, parts: parts.length, ...(release && made.has(id) ? { picture: made.get(id)! } : {}) }));
+  return cards.map(({ id, label, from, release, parts, root, within }) => ({ id, label, from, model: release !== undefined, parts: parts.length, ...(release && made.has(id) ? { picture: made.get(id)! } : {}), ...(root ? { in: within![0]!.label } : {}) }));
 }
 /** The files the page reads, as the local server and the release serve them under /components/. */
 export const cardFiles = (cards: readonly ComponentCard[]): [string, string][] => cards.length ? [["index.json", JSON.stringify(cardList(cards))], ...cards.map((c) => [c.id + ".json", JSON.stringify(c)] as [string, string])] : [];

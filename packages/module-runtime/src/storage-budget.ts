@@ -63,7 +63,7 @@ export const createStorageBudget = (options: {
   }
   const scopePath = (workspace: string) => {
     const path = resolve(workspace), child = relative(root, path)
-    if (child === '..' || child.startsWith('../')) throw new Error('Storage scope is outside its Module root')
+    if (child === '..' || child.startsWith('../') || child.startsWith('..\\')) throw new Error('Storage scope is outside its Module root')
     return path
   }
   const inspect = async (workspace: string): Promise<StorageBudgetStatus> => {

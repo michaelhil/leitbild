@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-18
+updated: 2026-12-23
 tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 ---
 
@@ -44,6 +44,8 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 It takes the whole page; a component that is chosen takes its place, and Back, or **All components**, ends where the gallery stood. The largest
 group comes first, and groups of a single component share a row. The search goes over names and headings.
 
+- **A part of a machine is not in it**, also when it has a description of its own (the coolant pump's motor, the battery's cell): the machine is, with
+  the part inside it. Its own address still opens, and the search finds it, marked "Part of: …". `index.json` says so with `in`.
 - **A component without a model is not in it**: at present the types of Leitbild's plant simulation ([below](#the-types-of-the-plant-simulation)). Their own
   addresses still open, and `/components/index.json` still lists them, with `model: false`.
 - **The pictures** are made by `bun tools/component-pictures.ts`: each component alone, whole, from the side its page shows first, as large as every other's.
@@ -113,6 +115,9 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
   model is drawn with is held against it: its volume times the part's `density`, or 7,850 kg/m³ where none is stated.
 - **Connections.** Every connection of a shared component that has a model of its own has a place in it, `D_<its name>`, and what can be
   taken out of one has a mass. Tests hold both.
+- **In Leitbild's plant.** Where the reference plant of Leitbild has this machine, the page names which ones they are, shows the numbers that
+  differ side by side with the reason, and names those that agree. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`); tests in
+  Leitbild's World hold each pair to the plant and refuse a difference of more than 3 % without a reason.
 - **Units** are written with their signs (`viewer/src/component-facts.ts`); a test refuses one the library has and the page cannot write.
 
 ## A job
@@ -278,6 +283,22 @@ values are facts of the shared pump; the test loop and the table of water are it
 
 Before it starts it also checks that the values fit together: a pump that would not run at its own rated speed and flow, or that would
 stand above an alarm in normal running, is refused with the reason.
+
+## The simulation of a water pump
+
+One model, `simulations/water-pump/model.ts`; each pump it runs is a row in `rows.ts` that says where its values stand and what the water in front of
+it is called. So far the cooling water pump, in a closed circuit under its tank, and the service water pump, in its basin. A person starts and stops
+the motor, throttles or shuts the outlet, lets the water in front run low, or takes the supply away. The head follows a maker's chart, moved to
+the pump's size and speed; how the efficiency falls beside the rated flow is an assumption, and the page says so.
+
+| Held against | Result |
+|---|---|
+| The maker's chart, at every published flow | the head within 2 % |
+| Flow, head, speed and power each page states | within 3 % |
+| Its energy account | closes within 0.2 % |
+| Steps five times shorter | the same within 1 % |
+
+Another water pump needs a row and the same facts: a curve of head over flow, the rated point, the speed, and its motor's name plate.
 
 ## The simulation of the vital battery
 

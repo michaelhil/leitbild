@@ -80,7 +80,7 @@ label = "Cab"
 function = { value = "Seats for five, four doors. The driver sits on the left. The crew put on their breathing sets on the way: belts stay on while it drives." }
 material = "Steel, glass"
 mass = { value = "1900 kg", range = 300, evidence = "With seats and what the driver works." }
-density = { value = "620 kg/m3", class = "computed", evidence = "1,900 kg over the 3.06 m³ its shapes hold: the roof and the seats are drawn solid." }
+density = { value = "480 kg/m3", class = "computed", evidence = "1,900 kg over the 3.98 m³ its shapes hold: the roof and the seats are drawn solid." }
 removable = false
 daily-check = "Windows and mirrors clean, belts, horn, radio."
 

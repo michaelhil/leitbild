@@ -43,11 +43,14 @@ export interface ComponentCard {
   simulation?: { label: string; values: Values; own: Fact[]; joints?: Record<string, { by: string; times: number; node: string }> };
   /** Where it runs in a whole plant, in another app. */
   runs?: { label: string; href: string }[];
+  /** What it is in Leitbild's reference plant: which of its parts, a remark, and the facts both state, `plant` in the fact's unit, with `why` where they differ. */
+  plant?: { name?: string; note?: string; values: { fact: string; plant: number; why?: string }[] };
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }
-/** `picture`: the file that shows it in the gallery, beside this list. */
-export type CardList = { id: string; label: string; from: string; model: boolean; parts: number; picture?: string }[];
+/** `picture`: the file that shows it in the gallery, beside this list. `in`: the machine it is a part of, for one that has no model of its own
+ *  and is shown in that machine's: the gallery shows the machine, and this one only to somebody who searches for it. */
+export type CardList = { id: string; label: string; from: string; model: boolean; parts: number; picture?: string; in?: string }[];
 
 /** The steps in which a part comes out, counted from 1: its own, or the first and the last of the parts it is made of. Absent: it stays. */
 export function comesOut(card: ComponentCard, part: CardPart): { first: number; last: number } | undefined {

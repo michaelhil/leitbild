@@ -20,7 +20,7 @@ const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; read
 const speakOfThem = new Set(['scripts/old-words.test.ts', 'bun.lock'])
 
 test('no file says a word that was given up', async () => {
-  const root = new URL('../', import.meta.url).pathname
+  const root = Bun.fileURLToPath(new URL('../', import.meta.url))
   const listed = Bun.spawnSync(['git', 'ls-files', '-z'], { cwd: root })
   expect(listed.exitCode).toBe(0)
   const files = listed.stdout.toString().split('\0').filter(file => file !== '' && !speakOfThem.has(file) && !hasOwnCheck(file))

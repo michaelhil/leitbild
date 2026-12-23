@@ -6,7 +6,7 @@ import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from '../capabilities.ts'
 import { config, dispatchPlugins, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
-import { compiledScene, engineSceneWith, isoAt, lonLat, openScene, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
+import { compiledScene, engineSceneWith, isoAt, lonLat, openScene, operator, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
 import { fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import { refusalCode } from '../refusal.ts'
@@ -510,6 +510,38 @@ describe('Fieldwork on the scene timeline', () => {
       expect(scene.object('call')?.label).toBe('Cue task')
       expect(scene.task('call')).toMatchObject({ createdAtMs: start + 10_000, priority: config.priorities.at(-1)!.id, lastAction: { verb: 'create', by: 'actor:scene-timeline' } })
       expect(scene.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
+    })
+  })
+})
+
+describe('a unit driven by hand', () => {
+  test('its places move it for everyone and none is written into the history', async () => {
+    const written = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.03), { [top]: 1 }) })
+    await withScene({ scene: written }, async scene => {
+      await accepted(scene, ids.order, send(['c1'], { taskId: 't1' }))
+      await accepted(scene, ids.halt, { unitId: 'c1', halted: true })
+      // Its turnout runs on while it is stopped.
+      scene.forward(5_000)
+      await accepted(scene, ids.place, { unitId: 'c1', at: point(0.001), speedMps: 9 })
+      const before = scene.journal.length
+      for (const east of [0.002, 0.003, 0.004]) {
+        scene.forward(1_000)
+        await accepted(scene, ids.place, { unitId: 'c1', at: point(east), speedMps: 9 })
+        expect(scene.object('c1')?.spatial.position).toMatchObject({ point: point(east), speedMps: 9 })
+      }
+      // Coming to rest where it already is shows too.
+      await accepted(scene, ids.place, { unitId: 'c1', at: point(0.004), speedMps: 0 })
+      expect(scene.object('c1')?.spatial.position?.speedMps).toBe(0)
+      expect(scene.journal.length).toBe(before)
+      healthy(scene)
+    })
+  })
+
+  test('an AI agent may stop a unit but not drive it', async () => {
+    const agent = { ...operator, id: 'actor:agent' as typeof operator.id, role: 'ai_agent' as const }
+    await withScene({ scene: engineSceneWith(unitItem('c1', types.roadCarrier, lonLat(0))) }, async scene => {
+      expect(await scene.invoke(ids.halt, { unitId: 'c1', halted: true }, agent)).toMatchObject({ ok: true })
+      expect(await scene.refusal(ids.place, { unitId: 'c1', at: point(0.001), speedMps: 9 }, agent)).toMatchObject({ code: 'command_not_accepted' })
     })
   })
 })

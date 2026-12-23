@@ -2,10 +2,10 @@
 # everything back and the pump started. Written for understanding and planning. Checked against the pump's facts (shared/job.ts) and its
 # 3-D model (tools/ways.ts).
 job = "Replace the mechanical seals"
-about = "Both seals are changed, because the same work reaches both. The upper half of the casing comes off, the rotor comes out whole and is taken apart on a stand beside the pump. The motor stays where it is. The pump is one of three: the other two carry the load meanwhile."
+about = "Both seals are changed, because the same work reaches both. The upper half of the casing comes off, the rotor comes out whole and is taken apart on a stand beside the pump. The motor stays where it is. This train is out of service meanwhile and the other train's pump runs on; the rules for such plants usually allow that for 72 hours."
 basis = "The order is that of another maker's published manual for the same kind of pump, a casing split along the shaft with two ball bearings and two seal chambers (number 3 among the pump's sources: pages 21 to 26 for taking apart and putting together, 15 and 16 for stopping and starting, 9 for lining up). Taken from the type series' sectional drawing: the seal covers, the snap ring at the drive end and the lugs. Our own, and said so in the step: pulling back the coupling's claw ring, unbolting the bearing housings from their brackets, draining the suction pipe and proving the valves tight, breaking the joint with the nuts still on, the sheet over the open casing, and every hold. The people and the hours are our own estimate; no open document gives a total time for this job to compare it with."
 note = "Fictional pump. Nobody who maintains pumps has read this job yet. For understanding and planning, not for carrying out work."
-start = ["Another pump running in this one's place", "Two new seals, two new bearings, a joint gasket and a set of rubber rings on site, checked against the pump's record"]
+start = ["The other train running, and nothing planned that would stop it", "Two new seals, two new bearings, a joint gasket and a set of rubber rings on site, checked against the pump's record"]
 
 [gear.hoist]
 label = "Chain hoist on a trolley, on a beam that runs across the pump, with a load cell under its hook"
@@ -212,7 +212,7 @@ hours = [0.3, 0.6]
 [[step]]
 id = "bolts-in"
 do = "Pin and bolt the joint"
-say = "From the same places as before: drive in the two taper pins, put in the bolts, washers and nuts, and tighten them crosswise in three rounds, to the torque, with a torque wrench on a multiplier. Turn the shaft by hand: it must turn as freely as before."
+say = "From the same places as before: drive in the two taper pins, put in the bolts, washers and nuts, and tighten them crosswise in three rounds, to the maker's torque (not published), with a torque wrench on a multiplier. Turn the shaft by hand: it must turn as freely as before."
 on = ["joint-bolts"]
 ends = ["Joint broken loose all round"]
 wrong = "Tightened in one round, or not crosswise, the half sits crooked and the joint leaks."

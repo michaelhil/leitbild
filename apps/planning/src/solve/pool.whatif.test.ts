@@ -10,7 +10,7 @@ const at43 = { kind: 'span-limit' as const, key: 'W43', group: 'COOL-A', limit: 
 
 describe('a sub-solve that never answers', () => {
   test('keeps the what-if\'s extra rule and lead on its unresolved option', async () => {
-    const ending = createSolverPool({ childEntry: new URL('./fixtures/child-ends.ts', import.meta.url).pathname })
+    const ending = createSolverPool({ childEntry: Bun.fileURLToPath(new URL('./fixtures/child-ends.ts', import.meta.url)) })
     try {
       const task = { inputs: flagship, revision: 1, variant: { key: 'plan-w43', label: 'At most 43 h out', buy: 'allowed' as const, also: [at43], lead: { goal: 1 } }, combo: [{ choice: 'SWA-method', option: 'swap' }], budget: { evals: 100, cpuMs: 400, wallMs: 1_000 }, seed: 1 }
       const outcome = await ending.subSolver(task, new AbortController().signal)

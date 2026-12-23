@@ -321,7 +321,8 @@ test('real private worker reaches both cases, keeps source immutable, supports k
   expect((await registry.engineering.cancel(scene.id, { jobId: replay.jobId })).status).toBe('cancelled')
 }, 120_000)
 
-test('a worker the kernel kills, as it does when memory runs out, fails only its comparison; scenes the next one', async () => {
+// Left out on Windows: it finds the worker with `ps` and kills it with a signal.
+test.skipIf(process.platform === 'win32')('a worker the kernel kills, as it does when memory runs out, fails only its comparison; scenes the next one', async () => {
   const { registry } = await setup(), scene = await registry.create({ preparedId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
     variant: { label: 'Trip at ten seconds', actions: [{ atSeconds: 10, path: 'manualReactorTrip.pushbutton', value: true }] } }

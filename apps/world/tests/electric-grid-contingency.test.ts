@@ -34,6 +34,7 @@ import { scenes } from './fixtures/scenes.ts'
 import { referenceComputation, referenceQuietMs, threadCpuMs } from './cpu-cost.ts'
 import { corridorDefinition, parallelCircuitCorridorModel, steppedGrid } from './fixtures/grid-corridor.ts'
 import { gridDefinitionForModel } from './fixtures/synthetic-grid.ts'
+import { threadCpuUsage } from './thread-cpu.ts'
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
   id: 'norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
@@ -55,9 +56,9 @@ const asyncCostInReferences = async (run: () => Promise<unknown>, rounds: number
   const ratios: number[] = []
   for (let round = 0; round < rounds; round += 1) {
     const referenceMs = threadCpuMs(referenceComputation)
-    const before = process.threadCpuUsage()
+    const before = threadCpuUsage()
     await run()
-    const used = process.threadCpuUsage(before)
+    const used = threadCpuUsage(before)
     ratios.push((used.user + used.system) / 1_000 / referenceMs)
   }
   return ratios.sort((a, b) => a - b)[Math.floor(rounds / 2)]!

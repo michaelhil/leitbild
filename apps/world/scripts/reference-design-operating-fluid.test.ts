@@ -1,4 +1,5 @@
 import {expect,test} from 'bun:test'
+import {python3} from './python3.ts'
 import {fuelMaterialPython} from './reference-design-fuel-materials'
 import {operatingFuelCaloric,operatingCladCaloric,parseOperatingHotReference,prepareOperatingFluid,prepareOperatingMaterials,admitSolidNode,
   fuelFeedbackTemperature,steadySolidsSchema,type SteadySolids,
@@ -25,7 +26,7 @@ test('SI caloric port agrees with the original reviewed Python primitives',async
   // Independent original-source implementation, not a production test double.
   // hc/cpf/hf need only the standard library; unused quad/np functions are not called.
   const python=`import math,json\n${fuelMaterialPython}\nprint(json.dumps([[t,hf(t)-hf(300),cpf(t),hc(t)] for t in [300,350,600,850,1100,1200,1500,1800]]))`
-  const child=Bun.spawn(['python3','-c',python],{stdout:'pipe',stderr:'pipe'}),
+  const child=Bun.spawn([python3,'-c',python],{stdout:'pipe',stderr:'pipe'}),
     [out,err,status]=await Promise.all([new Response(child.stdout).text(),new Response(child.stderr).text(),child.exited])
   if(status!==0)throw Error(err)
   for(const [T,e,cp,ec]of JSON.parse(out) as number[][]){

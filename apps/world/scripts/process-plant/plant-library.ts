@@ -42,7 +42,7 @@ if (mode !== undefined && mode !== '--check') throw new Error(`unknown option ${
 
 const files = plantLibraryFiles(shipped)
 // A kind's defaults file and the root's units file are written by hand (step 8); they are not generated.
-const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
+const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
 const stale = [...new Set([...committed, ...files.keys()])].filter(path => !existsSync(join(plugin, path)) || files.get(path) !== readFileSync(join(plugin, path), 'utf8')).sort()
 if (mode === '--check') {
   for (const path of stale) console.log(`${files.has(path) ? (committed.includes(path) ? 'differs' : 'missing') : 'not generated'}: src/plugins/process-plant/${path}`)

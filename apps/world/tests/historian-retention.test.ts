@@ -174,9 +174,9 @@ describe('Scene Historian retention', () => {
         CREATE INDEX recording_samples_subject_time ON recording_samples(runtime_id, observed_at, sequence);
         PRAGMA user_version = 1;
       `)
-      const series = earlier.prepare('INSERT INTO recording_series VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      const series = earlier.query('INSERT INTO recording_series VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       for (const id of ['level', 'trip']) series.run('rt', id, 'unit', id, id, id === 'trip' ? 'boolean' : 'number', null, null)
-      const insert = earlier.prepare(`INSERT INTO recording_samples (runtime_id, series_id, observed_at, simulation_time, elapsed_ms, value_type, value_number, value_text, value_boolean, quality)
+      const insert = earlier.query(`INSERT INTO recording_samples (runtime_id, series_id, observed_at, simulation_time, elapsed_ms, value_type, value_number, value_text, value_boolean, quality)
         VALUES ('rt', ?, ?, ?, NULL, ?, ?, NULL, ?, 'good')`)
       insert.run('trip', iso(t0), iso(t0), 'boolean', null, 1)
       // Earlier code stored repeated values: they stay as written.

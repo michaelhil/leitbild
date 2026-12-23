@@ -175,7 +175,8 @@ describe('the skeleton the manual shows', () => {
 })
 
 describe('the wrappers the manual shows', () => {
-  test('lb asks for a scene and sends the skeleton; door advances a session to a scene time and waits for it', async () => {
+  // Left out on Windows: the wrappers are shell scripts that need jq.
+  test.skipIf(process.platform === 'win32')('lb asks for a scene and sends the skeleton; door advances a session to a scene time and waits for it', async () => {
     // One origin, as the public site is: World answers /api/scenes, the Host the rest.
     const site = Bun.serve({
       hostname: '127.0.0.1', port: 0,

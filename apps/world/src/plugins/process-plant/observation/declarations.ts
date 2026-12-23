@@ -15,7 +15,7 @@ import { criterionObservables, elementCriteria, elementTables } from './criteria
 import { derivedObservables } from './derived.ts'
 import { withDecidingElements } from './deciding.ts'
 import { shortLabelOf } from './short-labels.ts'
-import { sharedComponentOf } from '../stated-values.ts'
+import { sharedComponentOf } from '../shared-components.ts'
 import { invalidWhileOf, readingWords } from './reading-words.ts'
 import { elementLeads, elementStops, leadDigest } from './leads.ts'
 import {lineStateSignals} from './line-state.ts'

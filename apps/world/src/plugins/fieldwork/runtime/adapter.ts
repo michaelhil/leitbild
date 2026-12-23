@@ -50,9 +50,9 @@ const routingAttempts = 3
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error)
 const samePoint = (a: GeoJsonPoint, b: GeoJsonPoint): boolean => a.coordinates[0] === b.coordinates[0] && a.coordinates[1] === b.coordinates[1]
-/** What was last published of a unit's motion: where it was, how far along its leg, and the route impacts on it. */
-type PublishedMotion = Pick<UnitMotion, 'point' | 'progressMs' | 'impacts'>
-const sameMotion = (a: PublishedMotion, b: PublishedMotion): boolean => samePoint(a.point, b.point) && a.progressMs === b.progressMs && a.impacts === b.impacts
+/** What was last published of a unit's motion: where it was, how far along its leg, the route impacts on it, and the speed it is driven at by hand. */
+type PublishedMotion = Pick<UnitMotion, 'point' | 'progressMs' | 'impacts' | 'speedMps'>
+const sameMotion = (a: PublishedMotion, b: PublishedMotion): boolean => samePoint(a.point, b.point) && a.progressMs === b.progressMs && a.impacts === b.impacts && a.speedMps === b.speedMps
 
 /** A command whose commit is being published, and what its caller sees. */
 export interface Commander {
@@ -195,7 +195,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
       const last = publishedMotion.get(unit.id)
       if (last !== undefined && sameMotion(last, motion)) continue
       upsert(unitObject(state, unit, motion, stamp(unit.id, audienceOf(state, unit), at, commander)), 'snapshot-only')
-      publishedMotion.set(unit.id, { point: motion.point, progressMs: motion.progressMs, impacts: motion.impacts })
+      publishedMotion.set(unit.id, motion)
     }
     for (const track of state.combat.tracks.values()) {
       const sighting = sightingOf(state.combat, track.id)
@@ -326,6 +326,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     }
     if (unavailable()) return refused(unavailableReason)
     if (!isFieldworkCommand(command.kind)) return refused(refusal('command_not_accepted', `Fieldwork does not accept ${command.kind}`))
+    if (command.kind === fieldworkCommandIds.place && context.origin === 'ai') return refused(refusal('command_not_accepted', 'Only a person drives a unit by hand; order it instead'))
     try {
       await advance(clockMs())
     } catch (error) {
@@ -435,5 +436,7 @@ export const createFieldworkPluginRuntimeAdapter = (adapterConfig: { readonly ro
   pluginId: fieldworkPluginId,
   clock: 'simulation',
   capabilities: fieldworkCapabilities,
+  // A place a second is no history: the scene keeps where the unit is, not each word of it.
+  commandEventHistory: { [fieldworkCommandIds.place]: 'snapshot-only' },
   connect: async config => await connectFieldwork(config, adapterConfig.routing),
 })

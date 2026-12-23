@@ -51,7 +51,7 @@ const actorSchema = z.object({
 }).strict().describe('Who gave an order.')
 
 const statusSchema = z.object({
-  word: text.describe('The unit\'s phase in the lexicon\'s words, e.g. "En route".'),
+  word: text.describe('The unit\'s phase in the lexicon\'s words, e.g. "En route"; "Stopped" while a person holds it.'),
   tone: z.enum(unitTones).describe('The colour class the status is drawn in.'),
 }).strict().describe('A unit\'s status.')
 
@@ -90,6 +90,7 @@ const unitRowSchema = z.object({
     .describe('The declared group the unit belongs to; null when none.'),
   status: statusSchema,
   phase: z.enum(unitPhases).describe('The unit\'s phase.'),
+  stopped: z.boolean().describe('Whether a person stopped it where it is (world.fieldwork.unit.halt): it keeps its plan and moves only driven by hand, until it is let go on or ordered.'),
   phaseDueInS: seconds.nullable().describe('Seconds until the current phase ends (work on task, a handover, turnout); null when it has no set end.'),
   plan: z.array(planStopSchema).describe('The unit\'s stops in order; the first, when active, is its current stop. Empty when it has none.'),
   predictedDelivery: z.object({

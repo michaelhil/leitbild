@@ -82,7 +82,7 @@ const toneOf = (unit: UnitRecord): UnitTone => {
   return isFree(unit) ? 'free' : 'busy'
 }
 
-const statusOf = (state: EngineState, unit: UnitRecord) => ({ word: wordFor(state.catalog.config.lexicon, unit.phase, unitTypeOf(state.catalog, unit).lexicon), tone: toneOf(unit) })
+const statusOf = (state: EngineState, unit: UnitRecord) => ({ word: unit.held === true ? 'Stopped' : wordFor(state.catalog.config.lexicon, unit.phase, unitTypeOf(state.catalog, unit).lexicon), tone: toneOf(unit) })
 
 const naturalOrder = (a: { readonly label: string; readonly id: string }, b: { readonly label: string; readonly id: string }): number =>
   a.label.localeCompare(b.label, 'en', { numeric: true }) || byId(a, b)
@@ -128,6 +128,7 @@ const unitRow = (state: EngineState, viewer: FieldworkViewer, roles: ReadonlyArr
     group: group === undefined ? null : { id: group.id, label: group.label },
     status: statusOf(state, unit),
     phase: unit.phase,
+    stopped: unit.held === true,
     phaseDueInS: unit.phaseDueMs === undefined ? null : Math.max(0, (unit.phaseDueMs - state.timeMs) / 1_000),
     plan: unit.orders.map((step, index) => ({
       id: step.id,

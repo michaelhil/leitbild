@@ -1,0 +1,27 @@
+# What the run of a water pump needs beside the pump: the pipes it stands in, and how its valve is moved. One set of words for every pump
+# that rows.ts names; what differs from pump to pump carries the pump's name.
+label = "Pipes round one water pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+valve-time = { value = "30 s", unit = "s", label = "Time to open or shut the outlet valve by motor", evidence = "Own: usual for a butterfly valve of this size." }
+valve-half = { value = 1.8, label = "Pressure lost in the half shut valve, against all the rest of the pipes at rated flow", evidence = "Own: chosen so that somewhat more than half of the flow is left." }
+valve-nearly = { value = 60, label = "The same in the nearly shut valve", evidence = "Own: chosen so that about a seventh of the flow is left." }
+inertance = { value = "760 1/m", unit = "1/m", label = "Inertia of the water in the pipes", class = "computed", evidence = "Length over area: some 150 m of pipe half a metre wide." }
+# the closed circuit of the cooling water pump
+circuit-lift = { value = "0 m", unit = "m", label = "Height the pump has to lift the water of a closed circuit", class = "computed", evidence = "None: what goes up comes down again." }
+circuit-suction = { value = "15 m", unit = "m", label = "Suction head it is offered, tank full", evidence = "Own: a tank some 5 m above the pump, open to the air." }
+circuit-suction-low = { value = "3 m", unit = "m", label = "Suction head it is offered, tank nearly empty and air drawn in", evidence = "Own." }
+circuit-water = { value = "308 K", unit = "K", label = "Temperature of the water that comes to it", evidence = "Own: 35 °C, as in the heat exchanger's example." }
+# the basin of the service water pump
+basin-lift = { value = "8 m", unit = "m", label = "Height from the water in the full basin to where the water leaves again", evidence = "Own: it runs back to the river a little above the ground." }
+basin-cover = { value = "7.3 m", unit = "m", label = "Water over the pump's inlet, basin full", class = "computed", evidence = "Water 2 m below the floor, the lower edge of the inlet 9.28 m below it." }
+basin-cover-low = { value = "0.5 m", unit = "m", label = "Water over the pump's inlet, basin nearly empty", class = "computed", evidence = "The lowest level at which it may be started." }
+basin-cover-still = { value = "0.6 m", unit = "m", label = "Water over the inlet that keeps air out with next to no flow", class = "computed", evidence = "The same formula with F = 0: the width of the inlet." }
+basin-cover-needed = { value = "1.6 m", range = 0.2, unit = "m", label = "Water over the inlet that keeps air out at rated flow", class = "computed", evidence = "The usual formula against air being drawn down from the surface, D (1 + 2.3 F): 1.5 to 1.8 m at 450 kg/s." }
+basin-water = { value = "293 K", unit = "K", label = "Temperature of the water in the basin", evidence = "Own: 20 °C, as in the heat exchanger's example." }
+basin-held = { value = "1260 kg", unit = "kg", label = "Water in the pump and its long pipe", class = "computed", evidence = "126 kg in a metre of pipe, ten metres." }

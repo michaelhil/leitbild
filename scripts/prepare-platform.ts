@@ -46,7 +46,8 @@ export const withCleanCopy = async <T>(options: CleanInputs, consume: (root: str
   try {
     // Only committed inputs enter this checkout. In particular, an ignored
     // snapshot, build output or local configuration cannot enter the release.
-    await git(directory, 'clone', '--quiet', '--shared', '--no-checkout', codeRoot, root)
+    // The files are exactly those committed: Git for Windows would give them Windows' line endings.
+    await git(directory, 'clone', '--config', 'core.autocrlf=false', '--quiet', '--shared', '--no-checkout', codeRoot, root)
     await git(root, 'checkout', '--quiet', '--detach', codeRevision)
     const expectedBun = (await Bun.file(join(root, '.bun-version')).text()).trim()
     if (Bun.version !== expectedBun) throw new Error(`Bun ${expectedBun} required; found ${Bun.version}`)

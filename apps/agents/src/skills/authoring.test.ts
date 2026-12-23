@@ -43,7 +43,8 @@ test('skill creation rejects path/frontmatter/type attacks before filesystem mut
   expect(restored.get('personal')).toMatchObject(valid)
 })
 
-test('symlinks cannot redirect creation or an admitted skill edit', async () => {
+// Not on Windows: an ordinary user may make no symbolic link to a file there.
+test.skipIf(process.platform === 'win32')('symlinks cannot redirect creation or an admitted skill edit', async () => {
   const env = await setup()
   const outside = join(env.directory, 'outside'); await mkdir(outside)
   await mkdir(env.root)

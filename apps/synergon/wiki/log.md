@@ -4471,3 +4471,20 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **"Drive anywhere" now shows Leitbild's own map,** with every road down to the small streets, over a soft relief. Search by name is as before: [The map to pick a spot on](50-implementation/deployment.md#the-map-to-pick-a-spot-on).
 - **The map is one shared part** of the house, `packages/map`, used by Leitbild and by this page. It is loaded only when it is seen.
 - **A click on a road begins the drive on that road.** Before, a straighter road up to 500 m away could be taken instead.
+
+## 2026-12-23 · The tipper truck's cab: the driver sees out of it
+
+- **Repaired:** the wide pale strip on the left of the driver's view was the front post. The windscreen now goes round the corners and the door's window begins further ahead, so that a post hides 9 degrees and not 14; both mirrors stand in the side windows.
+- **The cause of the seams on it:** the cab's flat side pieces (door, lining, window) were built inside out, so one looked through their near side. Repaired in the function that makes them; the cab's drawn shapes hold 2.67 m³, not 2.27.
+
+## 2026-12-23 · The fire engine's cab: slimmer front posts
+
+- **As on the tipper truck:** the windscreen goes round the corners and the doors' windows begin 2 cm further ahead. The left post hides 9 degrees of the driver's view, not 12, the right one 5, not 7. Both mirrors stand 23 cm further back, in the side windows, clear of the posts.
+- **Also:** the lining over the windscreen reaches 1 cm lower and covers a red edge that was seen from the seat.
+
+## 2026-12-23 · The nuclear components, looked at one by one
+
+- **The gallery shows machines.** The coolant pump's motor, the battery's cell and ten more stood beside the machine they are a part of, with its picture. They are found inside it, or by searching: [the gallery](50-implementation/component-page.md). The rule is in `packages/components/GUIDE.md`, "Parts and connections".
+- **"In Leitbild's plant" on the page of each:** which parts of the reference plant it is, the numbers both state, and why where they differ. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`), and World's tests hold it to the plant; from Leitbild's next release each of those parts leads to its component's page.
+- **Corrected after two engineers recalculated all eleven:** both water pumps run, none waits; two jobs shut valves on a running pump; the strainer was rated below its pump; the heat exchanger's example did not follow from its own heat transfer; the diesel's start time.
+- **Both water pumps can be run:** start, throttle, let the water run low. One small model for both, `simulations/water-pump`; another pump is a row in it and the same facts ([The simulation of a water pump](50-implementation/component-page.md)).

@@ -55,7 +55,7 @@ do = "Wind the breaker back, behind the shut door"
 say = "Stand in front of the door, a little to the side of the hole, both hands on the crank, as in the maker's photograph; bend, or go down on one knee if the crank is below your hands. Turn anticlockwise, steadily, about 20 turns, until it stops. The fingers leave their contacts, then the two shutters slide over the sleeves."
 hold = { ask = "Is the door shut, with all its locks? Is the cable door shut? Does the sign on the breaker say open, and spring wound? Is the control plug in, and the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person, before the first one touches the crank", then = ["Control plug in, spring wound", "Door shut", "Control plug in", "Earthing switch open", "Cable door shut"] }
 needs = ["before-racking"]
-critical = "Contacts at 6.6 kV are pulled apart close to a person. If the breaker were still closed, they would draw an arc; a lock stops the crank after half a turn, and the shut door is what is left if the lock fails."
+critical = "Contacts at 6.6 kV are pulled apart close to a person. If the breaker were still closed, they would draw an arc; a lock stops the crank after half a turn, and the shut door is what is left if the lock fails; it holds an arc only with the gas duct on the roof, which is not drawn here."
 wrong = "It turns hard: more than 25 newton metres means that something is locked. Do not force it, find out what is missing. And never leave it half way: between its two places it is neither in nor out."
 set = { J_breaker = "200 mm" }
 cut = true
@@ -82,7 +82,7 @@ do = "Earth the cable"
 say = "Press the slide down, put the lever on the shaft and turn it half a turn clockwise, to its stop. A spring does the last part by itself: the three blades snap onto the cable bars. The slide stays down, and with it the breaker cannot come in."
 hold = { ask = "Are both doors shut? Were the lamps alight before, and are all three out now? Does the motor stand still? If anybody is in doubt: what does a tester say at the sockets of the lamps?", by = "the second person", then = ["Both doors shut", "Motor stands still, all three lamps out", "In doubt: a tester at the sockets of the lamps", "Three lamps out"] }
 needs = ["before-earthing"]
-critical = "On a live cable this makes a short circuit. The switch is made to be closed on one and the doors to hold the arc, but nobody plans to find out."
+critical = "On a live cable this makes a short circuit. The switch is made to be closed on one and the doors to hold the arc if the gas duct is on the roof, but nobody plans to find out."
 wrong = "The motor still turns and feeds the cable, or another supply does. Stopped, and lamps out: both, not one of them."
 set = { J_earthing = "85 deg" }
 cut = true

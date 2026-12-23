@@ -81,9 +81,10 @@ let watching = false
 /** The frame that touched a watched value: always on the stack, since it is running. */
 const topFrame = (): Site | undefined => {
   for (const line of (new Error().stack ?? '').split('\n').slice(1)) {
-    const match = /\(?(\/[^()]+?):(\d+):\d+\)?\s*$/u.exec(line)
+    const match = /\(?((?:[A-Z]:)?[\\/][^()]+?):(\d+):\d+\)?\s*$/u.exec(line)
     if (match === null || match[1] === import.meta.path) continue
-    return { file: match[1]!.includes('/node_modules/') ? match[1]! : relative(pluginDir, match[1]!), line: Number(match[2]) }
+    const file = /[\\/]node_modules[\\/]/u.test(match[1]!) ? match[1]! : relative(pluginDir, match[1]!)
+    return { file: file.replaceAll('\\', '/'), line: Number(match[2]) }
   }
   return undefined
 }
