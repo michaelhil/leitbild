@@ -4466,19 +4466,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
   The short answer itself was not caught in the act, so this rests on the tries.
 - **Times and lessons** are in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **On the list:** `tools/windows-flush.ts` can go; the Norway page has no favicon (404).
-## 2026-12-23 · The tipper truck in a yard that others work in
-
-- **The loader can fill the real truck:** it stands in the loader's yard, gets heavy, drives off and tips on the same ground: [Together with the loader](73-tipper-truck/overview.md#together-with-the-loader).
-- **Repaired:** gravel that runs over the sides of the lorry or the truck now counts as spilt. Before, 2.2 t lay beside it and the page said none.
-- **The truck's program is in two parts now:** the stone in its body (`body.ts`) knows nothing of the ground; the ground round one truck alone is `lot.ts`. 19 wild drives on its own page came out the same to the last digit.
-- **Lesson 6 of the loader allows 2,200 kg spilt, no longer 800:** two good buckets lose 1.4 t over the sides whoever drives, which nobody counted before; the 800 kg for mistakes stay.
-- **Known limit:** with two loaders at one truck, both are told all that runs over its sides.
 
 ## 2026-12-23 · The tipper truck's cab: the driver sees out of it
 
 - **Repaired:** the wide pale strip on the left of the driver's view was the front post. The windscreen now goes round the corners and the door's window begins further ahead, so that a post hides 9 degrees and not 14; both mirrors stand in the side windows.
 - **The cause of the seams on it:** the cab's flat side pieces (door, lining, window) were built inside out, so one looked through their near side. Repaired in the function that makes them; the cab's drawn shapes hold 2.67 m³, not 2.27.
-- **Advice while tipping:** as soon as the heap holds stone back the display says to drive forward slowly with the body up; that empties the truck. With a heap ahead too it says "No room ahead" instead of two pieces of advice that contradict each other.
 
 ## 2026-12-23 · The fire engine's cab: slimmer front posts
 

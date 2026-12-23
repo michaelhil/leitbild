@@ -18,7 +18,7 @@ tags: [tipper-truck, component, simulation, driving]
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
-*Tipping where it stands. The heap grows until it holds stone back; then the display tells the driver to creep forward with the body up, and that empties it. With another heap ahead it says that there is no room.*
+*Tipping where it stands. The heap grows until it holds the rest back; then the truck has to creep forward.*
 
 ![The finished truck from the front left: yellow cab with a dark grille and the make's badge, dark steel body with yellow sides](../img/tipper-truck/look.jpg)
 *The finished look. The cab's outline, the axles and the wheels follow the data sheets; the rest is the make's own.*
