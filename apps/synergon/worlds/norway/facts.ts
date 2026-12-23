@@ -43,7 +43,7 @@ export const VERSION = 5;
  *  on is, sooner or later, to turn round; towards B or A, a sign on its last 30 m says give way (or stop). */
 export const ALONE = 1, ENDS_B = 2, ENDS_A = 4, YIELD_B = 8, YIELD_A = 16;
 /** The roads the street engine drives (packages/street, roads.ts): the bake settles only these (bake/streets.ts), and the page hands only these
- *  to the engine (drive.ts parcelOf). */
+ *  to the engine (streets.ts parcelOf). */
 export const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$/;
 
 class Out { b = new Uint8Array(4096); n = 0; byte(v: number) { if (this.n === this.b.length) { const a = new Uint8Array(this.n * 2); a.set(this.b); this.b = a; } this.b[this.n++] = v; }

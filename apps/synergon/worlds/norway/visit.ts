@@ -1,7 +1,7 @@
 // What a visitor does: finds a spot on the small map or by its name, and walks or flies on from there, as far as they like.
 // Every way of getting about is one `Way`: it says what it is steered by in a table (shared/simulation.ts, as a machine of the library does), is told where to
 // begin and where its levers stand, and says where the eye is. Driving is joined in here as one more of them. One bar serves them all (packages/bar/bar.ts). Places are kept on the national grid, so the scene may lie wherever it likes (./country.ts).
-import { ask, onVain } from "../../packages/ground/ask.ts"; import { Atlas, type AtlasFiles } from "./atlas.ts"; import { VERSION } from "./facts.ts"; import { openBar, type Driven } from "../../packages/bar/bar.ts"; import { button } from "../../packages/bar/dom.ts"; import type { Control } from "../../shared/simulation.ts"; import { Names, type Place, type Table } from "./names.ts"; import { roadsNear, WEST, type Edition } from "./packs.ts"; import { begin, along, type P } from "./start.ts"; import type { C3 } from "./town.ts"; import { crew, World } from "./world.ts"; import { settings } from "./settings.ts"; import { now, span } from "./trace.ts";
+import { ask, onVain } from "../../packages/ground/ask.ts"; import { Atlas, type AtlasFiles } from "./atlas.ts"; import { VERSION } from "./facts.ts"; import { openBar, type Driven } from "../../packages/bar/bar.ts"; import { button } from "../../packages/bar/dom.ts"; import type { Control } from "../../shared/simulation.ts"; import { Names, type Place, type Table } from "./names.ts"; import { roadsNear, WEST, type Edition } from "./packs.ts"; import { begin, along, type P } from "./start.ts"; import type { C3 } from "./town.ts"; import { crew, World } from "./world.ts"; import { settings } from "./settings.ts"; import type { Among } from "./streets.ts"; import { now, span } from "./trace.ts";
 /** Where somebody stands, metres on the national grid, and which way they look: clockwise from the grid's north. */
 export interface Spot { east: number; north: number; turn: number }
 /** What the hands do now: where each lever of the way's table stands, by its signal, and how far the look has been dragged since last time. */
@@ -18,26 +18,28 @@ const EYE = 1.65, REACH = 30, aimed = (eye: C3, turn: number, tilt: number): C3 
 export const free = (world: World, x: number, z: number, from?: readonly [number, number]) => { const c = world.country, wall = c.near(x, z)?.wall ?? 9, deep = (p: number, q: number) => { const s = c.surface(p, q); return s === undefined ? 0 : s - (c.stand(p, q, s + 2) ?? s); }, d = deep(x, z); return (wall > .35 || !!from && wall >= (c.near(...from)?.wall ?? 9)) && (d < .5 || !!from && d <= deep(...from)); };
 /** On foot: a brisk walk, faster when hurrying. */
 export class Walk implements Way {
-  readonly title = "Walk"; readonly controls = moves("Walk", "Run"); readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.05; private feet?: number; private pace = [0, 0];
-  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.05; this.feet = undefined; this.pace = [0, 0]; }
+  readonly title = "Walk"; readonly controls = moves("Walk", "Run"); readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.05; private feet?: number; private pace = [0, 0]; constructor(private readonly among?: Among) {}
+  see(world: World) { this.among?.see(world); } leave() { this.among?.leave(); }
+  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.05; this.feet = undefined; this.pace = [0, 0]; this.among?.begin(world, at); }
   step(world: World, dt: number, h: Hands): Look {
     const a = this.at, { on = 0, side = 0, fast = 0 } = h.at, v = fast ? settings.runSpeed : settings.walkSpeed, k = Math.min(1, dt * 8), n = Math.max(1, Math.hypot(on, side)); a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.4, 1.3); this.pace = [this.pace[0]! + (on / n * v - this.pace[0]!) * k, this.pace[1]! + (side / n * v - this.pace[1]!) * k];
     const s = Math.sin(a.turn), c = Math.cos(a.turn), de = (s * this.pace[0]! + c * this.pace[1]!) * dt, dn = (c * this.pace[0]! - s * this.pace[1]!) * dt, [x, z] = world.country.into(a.east, a.north);
     if (world.country.height(x + de, z - dn) !== undefined) { if (free(world, x + de, z - dn, [x, z])) { a.east += de; a.north += dn; } else if (free(world, x + de, z, [x, z])) a.east += de; else if (free(world, x, z - dn, [x, z])) a.north += dn; }   // along a wall rather than stopped by it
-    const [X, Z] = world.country.into(a.east, a.north), low = world.country.stand(X, Z, this.feet ?? 1e4) ?? this.feet ?? 0; this.feet = this.feet === undefined ? low : this.feet + (low - this.feet) * Math.min(1, dt * 10); const eye: C3 = [X, this.feet + EYE, Z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.walkFov };
+    const [X, Z] = world.country.into(a.east, a.north), low = world.country.stand(X, Z, this.feet ?? 1e4) ?? this.feet ?? 0; this.feet = this.feet === undefined ? low : this.feet + (low - this.feet) * Math.min(1, dt * 10); this.among?.step(world, dt, a); const eye: C3 = [X, this.feet + EYE, Z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.walkFov };
   }
 }
 /** In the air: where one looks is where one flies; hurrying, fast enough to cross a fjord. */
 export class Fly implements Way {
-  readonly title = "Fly"; readonly controls: Control[] = [...moves("Fly", "Faster"), { signal: "up", label: "Up and down", ends: ["Down", "Up"], from: -1, by: [["KeyQ"], ["KeyE"]], simple: true }, { signal: "sink", label: "Down", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "rise", label: "Up", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] }]; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.35; private high = 90; private last = 0; private pace = [0, 0, 0];
-  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.35; this.high = settings.flyHeight; this.pace = [0, 0, 0]; this.last = this.low(world); }
+  readonly title = "Fly"; readonly controls: Control[] = [...moves("Fly", "Faster"), { signal: "up", label: "Up and down", ends: ["Down", "Up"], from: -1, by: [["KeyQ"], ["KeyE"]], simple: true }, { signal: "sink", label: "Down", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "rise", label: "Up", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] }]; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.35; private high = 90; private last = 0; private pace = [0, 0, 0]; constructor(private readonly among?: Among) {}
+  see(world: World) { this.among?.see(world); } leave() { this.among?.leave(); }
+  begin(world: World, at: Spot) { this.at = { ...at }; this.among?.begin(world, at); this.tilt = -.35; this.high = settings.flyHeight; this.pace = [0, 0, 0]; this.last = this.low(world); }
   private low(world: World) { const [x, z] = world.country.into(this.at.east, this.at.north); return world.country.height(x, z) ?? this.last; }
   /** Looks along `turn` and `tilt` (radians) from `high` metres above the ground here, and stays so until a key moves the eye (for lab/lab.ts). */
   hold(world: World, turn: number, tilt: number, high: number) { this.at.turn = turn; this.tilt = round(tilt, -1.45, 1.2); this.high = round(high, 3, 600); this.pace = [0, 0, 0]; this.last = this.low(world); }
   step(world: World, dt: number, h: Hands): Look {
     const a = this.at, { on = 0, side = 0, up = 0, rise = 0, sink = 0, fast = 0 } = h.at, v = fast ? settings.flyFast : settings.flySpeed, k = Math.min(1, dt * 3), want = [on * v, side * v, round(up + rise - sink, -1, 1) * v * .6]; a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.45, 1.2); this.pace = this.pace.map((p, i) => p + (want[i]! - p) * k);
     const s = Math.sin(a.turn), c = Math.cos(a.turn), y = this.last + this.high; a.east += (s * this.pace[0]! + c * this.pace[1]!) * dt; a.north += (c * this.pace[0]! - s * this.pace[1]!) * dt; this.last = this.low(world); this.high = round(y + this.pace[2]! * dt - this.last, 3, 600);   // the height above the sea is kept, the ground only lifts whoever comes too low
-    const [x, z] = world.country.into(a.east, a.north), eye: C3 = [x, this.last + this.high, z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.flyFov };
+    this.among?.step(world, dt, a); const [x, z] = world.country.into(a.east, a.north), eye: C3 = [x, this.last + this.high, z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.flyFov };
   }
 }
 /** The best spot to set off from on the road nearest to a place, and which way the road goes there. */
