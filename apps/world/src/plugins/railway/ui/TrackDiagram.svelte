@@ -8,6 +8,8 @@
     begin: string | null; section: string | null
     onSignal: (id: string) => void; onSection: (id: string) => void
   } = $props()
+  /** How far a signal stands from its track: clear of a train's number. */
+  const OFF = 17
   const drawn = $derived(layOut(line))
   const ends = $derived(new Set(begin === null ? [] : line.routes.filter(r => r.from === begin).map(r => r.to)))
   const says = { free: 'free', set: 'route set', safety: 'safety stretch', taken: 'taken', closed: 'closed' } as const
@@ -15,14 +17,15 @@
   const press = (event: KeyboardEvent, act: () => void): void => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); act() } }
 </script>
 
-<svg viewBox="0 0 {drawn.width} {drawn.height}" style:min-width="{drawn.width}px" role="group" aria-label="Track diagram: {line.label}">
+<svg viewBox="0 0 {drawn.width} {drawn.height}" style:min-width="{Math.round(drawn.width * 0.8)}px" role="group" aria-label="Track diagram: {line.label}">
   {#each drawn.stations as s (s.id)}<text class="station" x={s.x} y="20" text-anchor="middle">{s.label}</text>{/each}
   {#each drawn.sections as s (s.id)}
     {@const now = view.sections[s.id]!}
+    <!-- A long train lies in more than one section; its number stands once, where its front is. -->
+    {@const words = view.trains.filter(t => t.here && t.section === s.id).map(t => t.label).join(' ')}
     <g class="section {now.state}" class:looked={section === s.id} role="button" tabindex="0" aria-label="{s.label}: {says[now.state]}{now.trains.length > 0 ? ` by ${now.trains.join(', ')}` : ''}" onclick={() => onSection(s.id)} onkeydown={event => press(event, () => onSection(s.id))}>
-      {#each s.lines as part, n (n)}<path class="touch" d={pathText(part)} /><path class="rail" d={pathText(part)} />{/each}
-      {#if now.trains.length > 0}
-        {@const words = now.trains.join(' ')}
+      {#each s.lines as { way, leg }, n (n)}<path class="touch" d={pathText(way)} /><path class="rail" class:aside={leg !== undefined && view.points[leg.points] !== leg.lies && view.points[leg.points] !== 'moving'} d={pathText(way)} />{/each}
+      {#if words !== ''}
         <rect class="plate" x={s.middle[0] - words.length * 4.4 - 6} y={s.middle[1] - 10} width={words.length * 8.8 + 12} height="20" rx="3" /><text class="number" x={s.middle[0]} y={s.middle[1] + 4.5} text-anchor="middle">{words}</text>
       {:else if now.state === 'closed'}<path class="cross" d="M{s.middle[0] - 6} {s.middle[1] - 6}l12 12m0 -12l-12 12" />{/if}
     </g>
@@ -45,13 +48,13 @@
     {@const now = view.signals[s.id]!}
     {#if s.kind === 'end'}<path class="end" d="M{s.at[0]} {s.at[1] - 7}v14" />
     {:else}
-      <g class="signal" class:begin={begin === s.id} class:may={ends.has(s.id)} class:idle={!mine} transform="translate({s.at[0]} {s.at[1] + side * 14}) scale({side} {side})" role="button" tabindex="0"
+      <g class="signal" class:begin={begin === s.id} class:may={ends.has(s.id)} class:idle={!mine} transform="translate({s.at[0]} {s.at[1] + side * OFF}) scale({side} {side})" role="button" tabindex="0"
         aria-label="Signal {s.label}: {shows[now]}{ends.has(s.id) ? '; end the route here' : ''}" onclick={() => onSignal(s.id)} onkeydown={event => press(event, () => onSignal(s.id))}>
         <circle class="touch" r="14" /><circle class="ring" r="11" />
         <path class="mast" d="M-8 -5v10" />
         {#if now === 'stop'}<rect class="stop" x="-4" y="-4.5" width="9" height="9" />{:else}<path class="go" d="M-5 -6L8 0L-5 6Z" />{#if now === 'reduced'}<path class="slow" d="M-2 -2.6v5.2" />{/if}{/if}
       </g>
-      <text class="name" x={s.at[0]} y={s.at[1] + side * 14 + (side === 1 ? 19 : -12)} text-anchor="middle">{s.label.split(' ').at(-1)}</text>
+      <text class="name" x={s.at[0]} y={s.at[1] + side * OFF + (side === 1 ? 17 : -10)} text-anchor="middle">{s.label.split(' ').at(-1)}</text>
     {/if}
   {/each}
 </svg>
@@ -67,6 +70,8 @@
   .section.safety .rail { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 5 4; }
   .section.taken .rail { stroke: var(--text); stroke-width: 8; }
   .section.closed .rail { stroke: var(--muted); stroke-width: 5; stroke-dasharray: 2 5; }
+  /* The leg the points do not lie to: held with its section, but no part of the way. */
+  .section:not(.closed) .rail.aside { stroke: var(--muted); stroke-width: 2; stroke-dasharray: none; }
   .section.looked .rail, .section:focus-visible .rail { filter: drop-shadow(0 0 3px var(--accent)); }
   .plate { fill: var(--text); }
   .number { fill: var(--panel); font-size: 13px; font-weight: 700; }

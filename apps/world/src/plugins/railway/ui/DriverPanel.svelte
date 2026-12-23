@@ -85,12 +85,12 @@
 </section>
 
 <style>
-  .panel { position: absolute; z-index: 13; left: 16px; right: 16px; bottom: 16px; max-height: calc(100% - 32px); overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
+  .panel { position: absolute; z-index: 13; left: 16px; right: 16px; top: 16px; bottom: 88px; overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   h2 { margin: 0; font-size: 16px; } h3 { margin: 0 0 6px; font-size: 13px; }
   .clock { font-variant-numeric: tabular-nums; } .close { margin-left: auto; font-size: 18px; }
   .desk { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin: 12px 0; padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-strong); }
-  .speed { min-width: 200px; } .big { font-size: 16px; } output { display: inline-block; min-width: 2.2ch; font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .speed { min-width: 200px; } .big { font-size: 16px; } output { display: inline-block; min-width: 3ch; text-align: right; font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
   .bar { position: relative; height: 12px; margin: 8px 0; border: 1px solid var(--border); background: var(--panel); } .bar i { display: block; height: 100%; background: var(--accent); } .bar b { position: absolute; top: -4px; width: 3px; height: 20px; background: var(--text); }
   .small, footer { color: var(--muted); font-size: 11px; } footer { margin-top: 10px; }
   .stop { width: 190px; min-height: 92px; box-sizing: border-box; padding: 8px 12px; border: 2px solid var(--border); border-radius: 6px; background: var(--panel); } .shows { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }

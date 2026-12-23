@@ -3,12 +3,12 @@
 // length on it means anything; which section is which does. Pure: numbers in, numbers out.
 import type { LineView } from '../run/views.ts'
 
-export const LOOKS = { stationW: 232, lineW: 178, edge: 34, rowH: 46, top: 58, slant: 34 } as const
+export const LOOKS = { stationW: 170, lineW: 72, edge: 24, rowH: 46, top: 58, slant: 26 } as const
 export type Point = readonly [number, number]
 export interface Diagram {
   readonly width: number
   readonly height: number
-  readonly sections: ReadonlyArray<{ readonly id: string; readonly label: string; readonly lines: ReadonlyArray<ReadonlyArray<Point>>; /** Where its train's number stands. */ readonly middle: Point }>
+  readonly sections: ReadonlyArray<{ readonly id: string; readonly label: string; readonly lines: ReadonlyArray<{ readonly way: ReadonlyArray<Point>; /** The leg of points this piece is, if it is one: it is on the way only while they lie to it. */ readonly leg?: { readonly points: string; readonly lies: 'main' | 'side' } }>; /** Where its train's number stands. */ readonly middle: Point }>
   readonly points: ReadonlyArray<{ readonly id: string; readonly label: string; readonly at: Point; readonly main: Point; readonly side: Point }>
   readonly signals: ReadonlyArray<{ readonly id: string; readonly label: string; readonly kind: 'entry' | 'exit' | 'end'; readonly at: Point; readonly direction: 'down' | 'up' }>
   readonly crossings: ReadonlyArray<{ readonly id: string; readonly label: string; readonly at: Point }>
@@ -52,13 +52,18 @@ export const layOut = (line: LineView): Diagram => {
   }
   const place = (id: string, at: number): Point => { const px = x(id, at); return [px, yAt(id, px)] }
   const cut = (id: string, from: number, to: number): Point[] => { const a = place(id, from), b = place(id, to); return [a, ...paths.get(id)!.filter(([px]) => px > a[0] + 0.01 && px < b[0] - 0.01), b] }
+  /** Which leg of points a piece is, when the points lie in the same section. */
+  const legOf = (parts: ReadonlyArray<{ readonly track: string }>, id: string): { leg?: { points: string; lies: 'main' | 'side' } } => {
+    const p = line.points.find(o => (o.main === id || o.side === id) && parts.some(part => part.track === o.stem))
+    return p === undefined ? {} : { leg: { points: p.id, lies: p.main === id ? 'main' : 'side' } }
+  }
   const rows = Math.max(...row.values()) + 1
   return {
     width: left(stations.length - 1) + LOOKS.stationW + LOOKS.edge, height: y(rows - 1) + 44,
     sections: line.sections.map(s => {
       const longest = [...s.parts].sort((a, b) => x(b.track, b.to) - x(b.track, b.from) - x(a.track, a.to) + x(a.track, a.from))[0]!
       const a = place(longest.track, longest.from), b = place(longest.track, longest.to)
-      return { id: s.id, label: s.label, lines: s.parts.map(p => cut(p.track, p.from, p.to)), middle: [(a[0] + b[0]) / 2, yAt(longest.track, (a[0] + b[0]) / 2)] }
+      return { id: s.id, label: s.label, lines: s.parts.map(p => ({ way: cut(p.track, p.from, p.to), ...legOf(s.parts, p.track) })), middle: [(a[0] + b[0]) / 2, yAt(longest.track, (a[0] + b[0]) / 2)] }
     }),
     points: line.points.map(p => {
       const s = p.opens === 'down' ? 1 : -1, tip = place(p.stem, p.opens === 'down' ? track.get(p.stem)!.lengthM : 0)

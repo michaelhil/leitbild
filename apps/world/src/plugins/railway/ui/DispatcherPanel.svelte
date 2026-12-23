@@ -53,7 +53,7 @@
     <p class="hint" aria-live="polite">
       {#if begin !== null}Route from <strong>{labelOf(begin)}</strong>: choose the signal it ends at (dashed ring). <button type="button" onclick={() => { begin = null }}>Never mind</button>
       {:else if said !== undefined}<span class:refused={said.refused}>{said.text}</span>
-      {:else}Set a route: click the signal it begins at, then the one it ends at. Square: stop. Triangle: go.{/if}
+      {:else}{#if mine}Set a route: click the signal it begins at, then the one it ends at.{/if} Square: stop. Triangle: go.{/if}
     </p>
     {#if looked !== undefined}
       {@const now = view.sections[looked.id]!}
@@ -77,7 +77,7 @@
                 <td><strong>{t.label}</strong> {t.direction === 'down' ? '→' : '←'}</td>
                 <td>{t.stands ?? (t.section === null ? 'not here yet' : line.sections.find(s => s.id === t.section)?.label)}</td>
                 <td>{t.driver}{t.held ? ', told to wait' : ''}</td>
-                <td>{#each t.forecast as f (f.station)}<div>{line.stations.find(s => s.id === f.station)?.label} {clockAt(view.began, f.expectedMs)}{#if f.dueMs !== null} <small>({late(f.dueMs, f.expectedMs)})</small>{/if}</div>{:else}<small>nothing further</small>{/each}</td>
+                <td>{#each t.forecast as f (f.station)}<div>{line.stations.find(s => s.id === f.station)?.label} {clockAt(view.began, f.expectedMs)}{#if f.dueMs !== null}{' '}<small>({late(f.dueMs, f.expectedMs)})</small>{/if}</div>{:else}<small>nothing further</small>{/each}</td>
                 <td>{#if mine && t.driver === 'automatic'}<button type="button" onclick={() => tell('train.order', { train: t.id, order: t.held ? 'depart' : 'hold' }, t.held ? `${t.label} may leave when its signal clears` : `${t.label} is told to wait`)}>{t.held ? 'Let it leave' : 'Tell it to wait'}</button>{/if}</td>
               </tr>
             {/each}
@@ -98,7 +98,7 @@
 </section>
 
 <style>
-  .panel { position: absolute; z-index: 12; left: 16px; right: 16px; bottom: 16px; max-height: calc(100% - 32px); overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
+  .panel { position: absolute; z-index: 12; left: 16px; right: 16px; top: 16px; bottom: 88px; overflow: auto; box-sizing: border-box; padding: 12px 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 18px 44px rgba(15, 23, 42, .18); font-size: 13px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
   h2 { margin: 0; font-size: 16px; } h3 { margin: 0 0 6px; font-size: 13px; }
   .clock { font-variant-numeric: tabular-nums; }

@@ -14,11 +14,14 @@ export const typedName = (): string => sessionStorage.getItem(NAME) ?? ''
 export const keepName = (name: string): void => { sessionStorage.setItem(NAME, name) }
 
 export const askRailway = async <T>(sceneId: SceneId, what: 'line' | 'dispatcher' | 'driver' | 'record', input: object = {}): Promise<T> => await querySceneCapability<T>(sceneId, `world.railway.${what}`, input)
-/** Gives an order; the answer is why not, or nothing. */
+/** Gives an order; the answer is why not, or nothing. The railway's own no comes as an answer, a failure on the way as an error. */
 export const orderRailway = async (sceneId: SceneId, order: RailwayOrder, input: object): Promise<string | undefined> => {
   try {
-    await invokeSceneCapability(sceneId, { capabilityId: `world.railway.${order}`, input: { ...input, holder: markOf(sceneId) } })
-    return undefined
+    const answer = await invokeSceneCapability(sceneId, { capabilityId: `world.railway.${order}`, input: { ...input, holder: markOf(sceneId) } })
+    if (answer.kind !== 'command') throw new Error(`${order} was answered as a question`)
+    if (answer.result.ok) return undefined
+    const { reason } = answer.result
+    return reason.charAt(0).toUpperCase() + reason.slice(1)
   } catch (error) { return error instanceof Error ? error.message : String(error) }
 }
 
