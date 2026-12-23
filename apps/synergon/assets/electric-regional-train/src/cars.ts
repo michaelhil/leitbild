@@ -2,9 +2,28 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import { pierced } from "../../../generator/skin.ts";
-import { along, doorsOf, ends, facing, lowFloor, middle, ofCar, type Vec2 } from "./lib/plain.ts";
+import { along, doorsOf, ends, facing, line, list, lowFloor, middle, ofCar, pair, type Vec2, type Vec3 } from "./lib/plain.ts";
 import { shut } from "./lib/leaf.ts";
-import { nose, PAINT, ring, roofline, section, wall, type Hole } from "./lib/shell.ts";
+import { written } from "./lib/letters.ts";
+import { half, nose, PAINT, ring, roofline, section, wall, type Hole } from "./lib/shell.ts";
+
+/** The boxes on a car's roof, in units with sloping tops; what is dark on them, openings for air and a fan, goes to `dark`. */
+function onRoof(c: Ctx, mid: number, car: number, dark: Mesh[]): Mesh[] {
+  const k = c.kit, [long, gap] = c.arr("onroof.unit") as Vec2, rings = list<Vec3>(c, "onroof.rings"), [part, n, low, step, high, proud] = c.arr("onroof.slats") as [number, number, number, number, number, number], [r, hub, up] = c.arr("onroof.fan") as Vec3, segments = c.p("onroof.corners");
+  return ofCar(c, "onroof.boxes", car).flatMap(([s0, s1, y0, y1, z0]) => { const count = Math.round((s1! - s0!) / long), each = (s1! - s0! + gap) / count; return Array.from({ length: count }, (_, i) => {
+    const a = s0! + i * each, b = a + each - gap, m = (a + b) / 2, reach = part * (b - a) / 2, top = z0! + rings.at(-1)![0];
+    if (c.p("draw.detail") > 0) {
+      for (let j = 0; j < n; j++) { const z = low + j * step, inset = line(rings.map(([h, , y]): Vec2 => [h, y]), z); dark.push(along(k, mid, [m - reach, m + reach, y0! + inset - proud, y1! - inset + proud, z0! + z, z0! + z + high])); }
+      dark.push(k.translate(k.tube(r, r - up, up, { segments }), [mid - m, (y0! + y1!) / 2, top]), k.translate(k.cylinder(hub, up, { segments }), [mid - m, (y0! + y1!) / 2, top]), ...[0, 1, 2].map((q) => k.translate(k.rotate(k.box(2 * r - up, up, up), [0, 0, 1], q * Math.PI / 3), [mid - m, (y0! + y1!) / 2, top])));
+    }
+    return k.loft(rings.map(([h, x, y]): Vec3[] => [[mid - a - x, y0! + y, z0! + h], [mid - a - x, y1! - y, z0! + h], [mid - b + x, y1! - y, z0! + h], [mid - b + x, y0! + y, z0! + h]]), { capStart: true, capEnd: true });
+  }); });
+}
+/** The names on both sides of an end car, on its wall. */
+function names(c: Ctx, mid: number): Mesh[] {
+  const w = half(c), proud = c.p("name.proud"), at = c.arr("name.at") as number[], high = c.arr("name.high") as number[];
+  return list(c, "name.words").flatMap((word, i) => [1, -1].flatMap((side) => written(c, String.fromCharCode(...word), list<[number, number, number, number]>(c, "name.pen")[i]!, (right, up, face) => { const z = high[i]! + up; return [mid - at[i]! - side * right, side * (w(z) + (face ? 0 : proud)), z]; })));
+}
 
 function body(c: Ctx, car: number): Part[] {
   const k = c.kit, mid = middle(c, car), [start, end] = ends(c, car), first = car === 1, inside = c.p("draw.inside") > 0, SIDES = [1, -1];
@@ -24,7 +43,7 @@ function body(c: Ctx, car: number): Part[] {
   }
   const [sh, s0, s1, sy] = c.arr("door.step") as [number, number, number, number]; for (const s of doorsOf(c, car)) dark.push(along(k, mid, [s - sh, s + sh, -sy, sy, s0, s1]));
   // roof, and what stands on it
-  white.push(facing(k, k.extrude(roofline(c), end - from), mid - end), ...ofCar(c, "onroof.boxes", car).map((b) => along(k, mid, b, c.p("onroof.bevel"))));
+  white.push(facing(k, k.extrude(roofline(c), end - from), mid - end), ...onRoof(c, mid, car, dark));
   (c.arr("collector.places") as number[]).forEach((s) => { const [l, y, z0, z1] = c.arr("collector.base") as [number, number, number, number]; if (s > start && s < end) dark.push(along(k, mid, [s - l, s + l, -y, y, z0, z1])); });
   // the ends: a wall with the opening of the gangway, and this car's sleeve of it
   const kinds = c.arr("gangway.kinds") as Vec2[], thick = c.p("gangway.wall"), gaps = c.arr("train.gaps") as number[], [plate, ...foot] = c.arr("shell.end_wall") as [number, number, number], widest = Math.max(...gaps), reach = c.arr("gangway.reach") as Vec2[];
@@ -38,9 +57,10 @@ function body(c: Ctx, car: number): Part[] {
   dark.push(...ofCar(c, "under.boxes", car).map((b) => along(k, mid, b)));
   if (first) {
     const n = nose(c, mid); clear.push(...n.glass());
-    const [p0, p1] = c.arr("plough.high") as Vec2, plan = (c.arr("plough.plan") as Vec2[]).map(([s, y]): Vec2 => [mid - s, y]);
-    paint.forEach((l, i) => l.push(n.skin(i))); white.push(n.lid());
-    dark.push(along(k, mid, c.arr("coupler.block")), k.translate(k.extrude([...plan, ...plan.slice(1, -1).reverse().map(([x, y]): Vec2 => [x, -y])], p1 - p0), [0, 0, p0]), n.on(c.arr("nose.sign") as Vec2[], c.arr("nose.proud") as Vec2));
+    paint.forEach((l, i) => l.push(n.skin(i))); white.push(n.lid(), ...(c.p("draw.detail") > 0 ? names(c, mid) : []));
+    // the coupler: its bar, and the cover in two halves that close over its head
+    const cover = along(k, mid, c.arr("coupler.cover") as number[], c.p("coupler.edge"));
+    dark.push(...n.dark(), n.plough(), along(k, mid, c.arr("coupler.bar") as number[]), ...pair(k, cover), ...["nose.sign", "coupler.field"].map((key) => n.on(c.arr(key) as Vec2[], c.arr("nose.proud") as Vec2)));
   }
   if (inside) {
     const [a, b] = lowFloor(c, car), t = c.p("floor.thick"), tread = c.p("floor.tread"), [lowHalf, highHalf] = c.arr("floor.half") as Vec2, step = (floors[0] + floors[1]) / 2, begin = first ? c.arr("cab.wall")[0] as number : start;

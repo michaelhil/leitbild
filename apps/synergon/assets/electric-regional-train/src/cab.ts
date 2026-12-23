@@ -3,6 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import { pierced } from "../../../generator/skin.ts";
 import { across, along, block, facing, list, middle, pair, wide, type Vec2, type Vec3 } from "./lib/plain.ts";
+import { written } from "./lib/letters.ts";
 import { nose } from "./lib/shell.ts";
 
 const box = (y: number, z: number, w: number, h: number): Vec2[] => [[y - w / 2, z - h / 2], [y + w / 2, z - h / 2], [y + w / 2, z + h / 2], [y - w / 2, z + h / 2]];
@@ -13,21 +14,12 @@ const clockwise = (c: Ctx, m: Mesh, angle: number) => c.kit.rotate(m, [1, 0, 0],
 /** Where a speed stands on the dial, from straight up. */
 export const angleOf = (c: Ctx, speed: number) => c.p("dial.sweep") * (speed / c.p("dial.most") - 1 / 2);
 
-/** A number as if printed: each figure a line of short strokes (params: dial.figures), upright, round the place given. */
-function written(c: Ctx, value: number, [y, z]: Vec2, out: number, thick: number): Mesh[] {
-  const [, high, wide_, pen, room] = c.arr("dial.number") as number[] as [number, number, number, number, number], figures = [...String(value)].map(Number), w = wide_ - pen, h = high - pen;
-  return figures.flatMap((f, i) => {
-    const drawn = list(c, "dial.figures").find((l) => l[0] === f)?.slice(1); if (!drawn) throw new Error(`dial.figures has no strokes for the figure ${f}`);
-    const to = (i - (figures.length - 1) / 2) * (wide_ + room), points = Array.from({ length: drawn.length / 2 }, (_, n): Vec2 => [y - to - (drawn[2 * n]! - 1 / 2) * w, z + (drawn[2 * n + 1]! - 1 / 2) * h]);
-    return points.slice(1).map((q, n) => { const p = points[n]!, long = Math.hypot(q[0] - p[0], q[1] - p[1]), [u, v] = [(q[0] - p[0]) / long * pen / 2, (q[1] - p[1]) / long * pen / 2], e = c.p("dial.overlap"); return sheet(c, [[p[0] - e * u - v, p[1] - e * v + u], [p[0] - e * u + v, p[1] - e * v - u], [q[0] + e * u + v, q[1] + e * v - u], [q[0] + e * u - v, q[1] + e * v + u]], out, thick); });
-  });
-}
 /** Lines and numbers of the speedometer, round its middle. */
 function scale(c: Ctx): Mesh[] {
-  const [short, long, named] = c.arr("dial.step") as Vec3, [r1, a, b, thin, broad] = c.arr("dial.lines") as number[] as [number, number, number, number, number], proud = c.p("dial.proud"), out = (c.arr("dial.plate") as Vec3)[0] + proud, r = (c.arr("dial.number") as number[])[0]!;
+  const [short, long, named] = c.arr("dial.step") as Vec3, [r1, a, b, thin, broad] = c.arr("dial.lines") as number[] as [number, number, number, number, number], proud = c.p("dial.proud"), out = (c.arr("dial.plate") as Vec3)[0] + proud, [r, ...size] = c.arr("dial.number") as [number, number, number, number, number];
   return Array.from({ length: Math.round(c.p("dial.most") / short) + 1 }, (_, i) => i * short).flatMap((v) => {
     const angle = angleOf(c, v), main = v % long === 0, r0 = main ? b : a, line = clockwise(c, sheet(c, box(0, (r0 + r1) / 2, main ? broad : thin, r1 - r0), out, proud), angle);
-    return v % named ? [line] : [line, ...written(c, v, [-r * Math.sin(angle), r * Math.cos(angle)], out, proud)];
+    return v % named ? [line] : [line, ...written(c, String(v), size, (right, up, face) => [face * proud - out, -r * Math.sin(angle) - right, r * Math.cos(angle) + up])];
   });
 }
 /** A lever of the desk about its axle: rod and hub, and the grip that lies across in the hand. All in one colour, so that the one that moves is one draw. */

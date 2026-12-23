@@ -56,7 +56,7 @@ test("the driver sees the track over glass edge and desk from about 8 m ahead of
 test("the main handle and the needle of the front cab have a signal each, and stay out of what the driver looks at", () => {
   const signals = Object.entries(spec.joints).flatMap(([id, j]) => (j.signal ? [`${j.signal} ${id}`] : [])).sort(); expect(signals).toEqual(["handle J_cab_front_handle", "speed J_cab_front_speed"]);
   // where the hand holds the handle, at its highest, is under the line from the eye over the window's lower edge
-  const eye = [params.num("eye.back"), params.num("eye.high")] as const, sill = params.arr("nose.glass")[0] as number, low = list("nose.rows")[sill]![0]!, edge = list("nose.line").find((p) => p[0] === low)![1]!, over = (s: number) => eye[1] - (eye[0] - s) * (eye[1] - low) / (eye[0] - edge);
+  const eye = [params.num("eye.back"), params.num("eye.high")] as const, low = params.arr("nose.glass")[0] as number, edge = list("nose.line").find((p) => p[0] === low)![1]!, over = (s: number) => eye[1] - (eye[0] - s) * (eye[1] - low) / (eye[0] - edge);
   const [at, , high] = params.arr("handle.at") as number[], [long] = params.arr("handle.stem") as number[], [thick] = params.arr("handle.grip") as number[], most = params.num("handle.throw");
   for (const a of [-most, 0, most]) expect(high! + long! * Math.cos(a) + thick!).toBeLessThan(over(at! - long! * Math.sin(a)));
   // the dial goes beyond the train's highest speed, and every number on it has a whole step
