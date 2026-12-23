@@ -22,12 +22,13 @@ test('the vessel holds what it says, and stands as full as it says', () => {
 test('heaters, spray and valves agree with themselves', () => {
   expect(Math.abs(value('heater-count') * value('heater-power') / 1000 - value('heaters-proportional') - value('heaters-backup'))).toBeLessThan(.02)
   expect((at(at0('heaters'), 'count').value as number) + 1).toBe(value('heater-count'))
-  // 20 to 50 W on a square centimetre of the rod, as published for such rods
+  // the heat goes through the rod's skin at a rate its boiling water can take: some tens of watts on a square centimetre
   const load = value('heater-power') * 1000 / (Math.PI * value('heater-rod-diameter') / 10 * value('heater-heated-length') * 100)
   expect(load).toBeGreaterThan(20); expect(load).toBeLessThan(50)
   // pounds an hour, as published
   const lb = .45359237 / 3600
   expect(210_000 * lb).toBeCloseTo(value('relief-flow'), 1)
+  expect((at(at0('safety-valves'), 'count').value as number) + 1).toBe(3)
   expect(3 * 420_000 * lb).toBeCloseTo(value('safety-flow'), 0)
   // 840 gallons a minute of water at 292 °C and 15.5 MPa, 742 kg/m³
   expect(Math.abs(840 * 3.785411784e-3 / 60 * 742 - value('spray-flow'))).toBeLessThan(1)

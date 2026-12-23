@@ -87,10 +87,14 @@ dir = "in"
 kind = "hydraulicThermal"
 dir = "in"
 values = { flow = "spray-flow" }
-[ports.discharge]
+[ports.relief]
 kind = "hydraulicThermal"
 dir = "out"
 values = { flow = "relief-flow" }
+[ports.safety]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "safety-flow" }
 [ports.power]
 kind = "electricalAc"
 dir = "in"
@@ -222,37 +226,31 @@ removable = false
 is = "machine-part"
 label = "Relief line"
 [types.relief-line.properties]
-function = { value = "Leads steam from the top of the vessel to the relief valve." }
+function = { value = "Leads steam from the top of the vessel to the relief valve and the block valve before it, which are not drawn: the pipe ends at a flange. When steam is let off in the run, a pale plume shows it. In 1979 the relief valve stayed open, and shutting the block valve ended the leak, once somebody thought of it [6]." }
 material = "Stainless steel"
 removable = false
 
-[types.block-valve]
+[types.safety-valve]
 is = "machine-part"
-label = "Block valve"
-[types.block-valve.properties]
-function = { value = "Shuts off the relief valve when that does not close. Driven by a motor. In 1979 it was the valve that ended the leak, once somebody thought of it [6]." }
-material = "Stainless steel"
-mass = { value = "310 kg", range = 100 }
-density = { value = "5500 kg/m3", range = 1500, evidence = "What a valve with its drive weighs over the room it takes; drawn as a closed body." }
-removable = false
-
-[types.relief-valve]
-is = "machine-part"
-label = "Relief valve"
-[types.relief-valve.properties]
-function = { value = "Opens by itself when the pressure is high, before the safety valves have to, and can be opened from the control room. Drawn plainly." }
-material = "Stainless steel"
-mass = { value = "270 kg", range = 100 }
-density = { value = "5500 kg/m3", range = 1500, evidence = "What a valve with its drive weighs over the room it takes; drawn as a closed body." }
-removable = false
+label = "One safety valve"
+[types.safety-valve.properties]
+function = { value = "One of the three, drawn so that it comes off. It goes to a workshop to be tested and set, and a tested one takes its place." }
+material = "Steel"
+mass = { value = "480 kg", range = 150 }
+density = { value = "5500 kg/m3", range = 1500, evidence = "What such a valve weighs over the room it takes; drawn as a closed body." }
+removable = true
+holds-pressure = true
+leaves-open = true
+before-lifting = { value = ["No pressure in the vessel, proved at an open vent"] }
+before-refitting = { value = ["Valve tested and set in the workshop"] }
 
 [types.safety-valves]
 is = "machine-part"
-label = "Safety valves"
+label = "Other safety valves"
 [types.safety-valves.properties]
-function = { value = "The last guard of the whole reactor system against too much pressure. A spring holds each shut; nobody can hold them shut or block them off. Drawn plainly." }
+function = { value = "The last guard of the whole reactor system against too much pressure. A spring holds each shut; nobody can hold them shut or block them off. Drawn plainly, and without the pipes behind them, which lead to a tank half full of cold water." }
 material = "Steel"
-count = { value = "3 count", evidence = "[1]" }
+count = { value = "2 count", evidence = "[1] All but the one that is drawn to come off." }
 mass = { value = "480 kg", range = 150 }
 density = { value = "5500 kg/m3", range = 1500, evidence = "What such a valve weighs over the room it takes; drawn as a closed body." }
 removable = false
@@ -264,14 +262,6 @@ label = "Safety valve lines"
 function = { value = "One from the vessel to each safety valve. Each dips below its valve: the water that stays in the dip keeps the steam off the valve's seat." }
 material = "Stainless steel"
 count = { value = "3 count", evidence = "[1]" }
-removable = false
-
-[types.discharge-line]
-is = "machine-part"
-label = "Discharge line"
-[types.discharge-line.properties]
-function = { value = "Takes what the relief and safety valves let out to a tank half full of cold water, which is not drawn. If the pipe behind a shut valve is hot, that valve leaks." }
-material = "Stainless steel"
 removable = false
 
 [types.level-lines]
@@ -291,13 +281,13 @@ material = "Stainless steel sheet"
 count = { value = "6 count", evidence = "As drawn here; the real vessel has many more." }
 mass = { value = "60 kg", range = 25, evidence = "Own judgement for a box of 2.2 by 1.9 m." }
 density = { value = "160 kg/m3", range = 60, evidence = "Thin sheets with air between them." }
-removable = true
+removable = false
 
 [types.water]
 is = "machine-part"
 label = "Water"
 [types.water.properties]
-function = { value = "Boiling hot from top to bottom when nothing changes. The blue on the wall and the round surface show how high it stands, at first 55 %; in the run they move with the level. Below 17 % they stop: the heaters are cut off there." }
+function = { value = "Boiling hot from top to bottom when nothing changes. The blue on the wall and the round surface show how high it stands, at first 55 %; in the run they move with the level, and darker blue below is cooler water that has come in. Drops under the spray head and bubbles over the heaters show how much each is doing. Below 20 % the drawn water no longer sinks: read the level then." }
 removable = false
 
 [types.support-ring]
@@ -323,11 +313,9 @@ spray-head = { is = "./spray-head" }
 spray-line = { is = "./spray-line" }
 surge-line = { is = "./surge-line" }
 relief-line = { is = "./relief-line" }
-block-valve = { is = "./block-valve" }
-relief-valve = { is = "./relief-valve" }
+safety-valve = { is = "./safety-valve" }
 safety-valves = { is = "./safety-valves" }
 safety-lines = { is = "./safety-lines" }
-discharge-line = { is = "./discharge-line" }
 level-lines = { is = "./level-lines" }
 insulation = { is = "./insulation" }
 water = { is = "./water" }
