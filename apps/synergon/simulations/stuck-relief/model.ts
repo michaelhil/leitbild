@@ -152,7 +152,7 @@ export const simulation: Simulation = {
     choice("block", "Block valve", ["open", "Open"], ["shut", "Shut"]),
   ],
   readings: [
-    { id: "pressure", label: "Pressure", unit: "MPa", from: 7, to: 17, digits: 2, marks: [{ need: "tripAt", label: "reactor shut down", low: true }, { need: "injectionAt", label: "emergency water", low: true }] },
+    { id: "pressure", label: "Pressure", unit: "MPa", from: 7, to: 17, digits: 2, marks: [{ need: "tripAt", label: "reactor stop", low: true }, { need: "injectionAt", label: "emergency water", low: true }] },
     // what the lamp knows, as the number it hangs on: power, or none. A 1 and a 0 would have to be explained
     { id: "lamp", label: "Lamp: power on the coil", unit: "V", from: 0, to: 140, digits: 0, part: "coil" },
     // past their alarms the page draws the hot pipe and the sensor that hears the steam red; cold and quiet they stay as they are made
