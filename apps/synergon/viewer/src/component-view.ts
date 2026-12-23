@@ -36,10 +36,10 @@ export type Out = Readonly<Record<string, number>>;
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
  *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
- *  parts was. */
+ *  parts was, and water: those of them that are water. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; pose: Record<string, JointValue>;
 }
 /** Somebody at work at an opening of the model or in the open, in the model's own frame: at which place (shared/reach.ts), how high the feet are and how far
  *  the opening's lower edge is above them, whose body, and the points they look for, seen or not. */
@@ -561,15 +561,15 @@ export class ComponentView {
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     if (!this.look.covers?.length) return;
-    this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
+    this.part({}); const at = this.look.covers.map((n) => [this.bounds(n), !!this.look.water?.includes(n)] as const); this.part(this.look.out);
     const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); this.placed!.holder.updateMatrixWorld(true);
-    for (const b of at) {
+    for (const [b, water] of at) {
       const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
-      const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
+      const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ ...(water ? { color: COLD, transparent: true, opacity: .45, depthWrite: false } : { color: LID }), roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
       b.getCenter(lid.position); ray.far = size.y;
       const edge = Array.from({ length: 32 }, (_, i) => { const a = i * Math.PI / 16, [c, s] = [Math.cos(a), Math.sin(a)], k = .96 * (long ? 1 / Math.max(Math.abs(c), Math.abs(s)) : r * 2 / Math.max(size.x, size.z)); return new THREE.Vector3(lid.position.x + c * k * size.x / 2, b.max.y, lid.position.z + s * k * size.z / 2); });
       const rests = edge.flatMap((p) => { ray.set(p, new THREE.Vector3(0, -1, 0)); return ray.intersectObjects(solid, false)[0]?.point.y ?? []; }).sort((x, y) => x - y);
-      lid.position.y = (rests.at(-3) ?? b.min.y) + r * .03; lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
+      lid.position.y = (rests.at(-3) ?? b.min.y) + r * .03; lid.castShadow = !water; lid.receiveShadow = true; this.lids.add(lid);
     }
   }
 

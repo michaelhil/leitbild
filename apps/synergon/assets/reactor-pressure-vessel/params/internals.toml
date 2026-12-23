@@ -1,0 +1,41 @@
+# Sizes of what holds the core. Heights count from the top of the heated length of the fuel. [n] are the sources of the shared component.
+
+[barrel]
+radii = { value = [1.878, 1.935], unit = "m", range = 0.06, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own, after [1]: 3.74 m wide; a little wider here, so that the wall round the fuel and the water behind it fit." }
+flange = { value = [2.205, 3.602, 3.75], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of its flange, lower and upper face; it hangs on the step in the vessel." }
+sleeve = { value = [0.42, 0.03, 2.14], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of the short sleeve that leads the hot water through the gap to an outlet, how far its foot widens, and how far from the axis it ends." }
+
+[plates]
+hole = { value = 70, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the opening under and over an assembly. Real plates have four smaller ones for each [1]." }
+slot = { value = 97, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half width of the opening where the water is drawn." }
+
+[lower]
+radius = { value = 1.88, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the plates reach 2 mm into the barrel, to which they are welded." }
+support = { value = [-4.807, -4.35], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own height; 457 mm, 18 inches, thick [1]." }
+plate = { value = [-3.831, -3.78], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own height, under the fuel; 51 mm, 2 inches, thick [1]." }
+near = { value = 1, unit = "count", range = 0.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: rows of openings drawn on each side of the cut. In a real plate they are everywhere." }
+
+[baffle]
+wall = { value = [0.003, 0.028, -3.77, 0.16], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: gap to the outer assemblies, thickness, lower and upper end of the wall that follows the edge of the core." }
+formers = { value = [-3.4, -2.3, -1.2, -0.1], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the plates that hold it; a real one has twice as many." }
+former = { value = 35, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their thickness." }
+open = { value = 60, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: they stop so far from the cut, so that the water beside the fuel is seen. Real ones go all round and have holes." }
+
+[pads]
+count = { value = 4, unit = "count", range = 0, class = "document", tier = "layout", evidence = "[1]" }
+size = { value = [1.9365, 1.22, -3.7, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own places; 48 inches wide and 147 inches high [1]. Inner radius, width, lower and upper end." }
+thick = { value = 70, unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[1] 2.7 to 2.8 inches." }
+
+[foot]
+disc = { value = [0.9, -5.8, -5.75], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, lower and upper face of the plate that would catch the core just above the bottom." }
+columns = { value = [0.05, 0.75], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a column over it, and of the circle they stand on." }
+
+[upper]
+support = { value = [2.185, 3.752, 3.879], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own height, on the barrel's flange; 172 inches wide and 5 inches thick [1]." }
+plate = { value = [1.8, 0.283, 0.356], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own height, on the fuel; 3 inches thick [1]. Drawn 70 mm narrower than published, so that the water behind it is seen." }
+column = { value = 45, unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a column." }
+columns = { value = [[1, 1], [1, 3], [3, 1], [3, 3], [1, 5], [5, 1], [5, 5], [1, 7], [7, 1], [3, 7], [7, 3], [7, 0], [0, 7]], unit = "count", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own places in one quarter; with their mirror pictures 48, as in [1]." }
+
+[guides]
+tube = { value = [0.095, 0.088, 4.75], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the outer and half the inner width of a guide tube, and its upper end above the thick plate." }
+way = { value = 90, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half width of the openings in the two plates under and round a guide tube." }

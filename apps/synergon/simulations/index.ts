@@ -14,6 +14,7 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "tipper-truck": { name: "truck-hauling", load: () => import("./truck-hauling/model.ts") },
   "police-patrol-car": { name: "patrol-driving", load: () => import("./patrol-driving/model.ts") },
   "emergency-fire-engine": { name: "fire-engine", load: () => import("./fire-engine/model.ts") },
+  "reactor-pressure-vessel": { name: "heat-after-shutdown", load: () => import("./heat-after-shutdown/model.ts") },
   "heavy-lift-multirotor": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).lifter) }) },
   "inspection-quadcopter": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).quadcopter) }) },
   "supply-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).carrier.simulation }) },

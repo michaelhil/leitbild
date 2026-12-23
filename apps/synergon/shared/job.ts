@@ -46,8 +46,8 @@ export interface Job {
   through?: string[];
   /** Parts that are not there while the work is done, such as the water of a vessel that is drained: no step draws them. */
   without?: string[];
-  /** What is brought along and taken away again; `over`: it lies where this part was. */
-  things?: Record<string, { label: string; over?: string }>;
+  /** What is brought along and taken away again; `over`: it lies where this part was; `is`: drawn as water, blue and see-through, and not as a lid. */
+  things?: Record<string, { label: string; over?: string; is?: "water" }>;
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */

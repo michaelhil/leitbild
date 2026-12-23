@@ -8,7 +8,7 @@ import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
 const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "texts", "set?": "places", "leaves?": "places", "through?": "texts", "without?": "texts", "things?": "table", "gear?": "table", step: "steps" };
-const THING = { label: "text", "over?": "text" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
+const THING = { label: "text", "over?": "text", "is?": "water" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
 const STEP = { id: "text", do: "text", say: "text", "off?": "texts", "on?": "texts", "show?": "texts", "lift?": "text", "cut?": "yes", "whole?": "texts", "set?": "places", "needs?": "texts", "hold?": "table", "critical?": "text", "wrong?": "text", "then?": "texts", "ends?": "texts", "facts?": "texts", "who?": "texts", "hours?": "range" };
 /** The words of a job that is driven, which has a `begin`. */
 const DRIVEN = { job: "text", about: "text", basis: "text", note: "text", start: "texts", begin: "text", "view?": "text", "score?": "limits", "brief?": "texts", step: "steps" }, TURN = { id: "text", do: "text", say: "text", "show?": "texts", until: "limits", "wrong?": "text", "wrong-when?": "limits" };
@@ -18,12 +18,12 @@ const PLACE = /^(-?\d+(?:\.\d+)?) (mm|deg)$/, place = (s: string) => { const [, 
 const placed = (t: unknown) => Object.fromEntries(Object.entries(t as Record<string, string>).map(([j, v]) => [j, place(v)]));
 const text = (v: unknown) => typeof v === "string" && !!v.trim(), table = (v: unknown) => typeof v === "object" && !!v && !Array.isArray(v);
 const IS: Record<string, (v: unknown) => boolean> = {
-  text, table, yes: (v) => v === true, texts: (v) => Array.isArray(v) && v.length > 0 && v.every(text), steps: (v) => Array.isArray(v) && v.length > 0 && v.every(table),
+  text, table, yes: (v) => v === true, water: (v) => v === "water", texts: (v) => Array.isArray(v) && v.length > 0 && v.every(text), steps: (v) => Array.isArray(v) && v.length > 0 && v.every(table),
   places: (v) => table(v) && Object.keys(v as Table).length > 0 && Object.values(v as Table).every((x) => typeof x === "string" && PLACE.test(x)),
   limits: (v) => table(v) && Object.keys(v as Table).some((k) => k !== "for") && Object.values(v as Table).every(text),
   kilograms: (v) => text(v) && /^\d+ kg$/.test(v as string), range: (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && x > 0) && v[0] <= v[1],
 };
-const SAYS: Record<string, string> = { text: "a sentence", texts: "a list of sentences or names", table: "a table", yes: "true", steps: "a list of steps", kilograms: 'kilograms ("2000 kg")', places: 'joints of the model, each in mm or deg ({ J_door = "100 deg" })', range: "least and most, two numbers", limits: 'readings and settings of the run ({ speed = "at least 5 km/h", direction = "forward", for = "2 s" })' };
+const SAYS: Record<string, string> = { text: "a sentence", texts: "a list of sentences or names", table: "a table", yes: "true", water: '"water"', steps: "a list of steps", kilograms: 'kilograms ("2000 kg")', places: 'joints of the model, each in mm or deg ({ J_door = "100 deg" })', range: "least and most, two numbers", limits: 'readings and settings of the run ({ speed = "at least 5 km/h", direction = "forward", for = "2 s" })' };
 
 export function readJob(source: string, id: string, file = id): Job {
   const wrong: string[] = [], t = Bun.TOML.parse(source) as Table;
