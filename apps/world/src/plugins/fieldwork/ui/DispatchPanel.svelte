@@ -40,12 +40,14 @@
     initialSelection,
     optionsAnswer,
     reduceSelection,
+    secondHalf,
     selectedObjectOf,
     selectionChangeEvent,
     type ClickedObject,
     type DispatchObjectKind,
     type SelectionEffect,
     type SelectionEvent,
+    type Tap,
     type SelectionState,
   } from './selection.ts'
   import DispatchDecision from './DispatchDecision.svelte'
@@ -153,6 +155,16 @@
     if (!activationActs(quietFromMs, now)) return
     quietFromMs = now
     run(...args)
+  }
+
+  /** The last click anywhere, and the one before it. */
+  let taps: { readonly before: Tap | null; readonly last: Tap | null } = { before: null, last: null }
+  const tapped = (event: MouseEvent): void => { taps = { before: taps.last, last: { x: event.clientX, y: event.clientY, atMs: Date.now() } } }
+  /** Ride along gives no order, so it acts as soon as the card stands: only the second half of a double-click, which lands where the first did, does nothing. */
+  const rideTapped = (unitId: string): void => {
+    if (taps.last !== null && secondHalf(taps.before, taps.last)) return
+    quietFromMs = Date.now()
+    ride(unitId)
   }
 
   // ——— Reads ———
@@ -520,6 +532,8 @@
   })
 </script>
 
+<svelte:window onclickcapture={tapped} />
+
 <section
   class="dispatch"
   data-mode={layout.mode}
@@ -570,7 +584,7 @@
               targetRow={(target: Stop) => send({ kind: 'target-row', target })}
               removeStop={(stopId: string) => send({ kind: 'stop', stopId })}
               recall={(unitId: string) => { void editUnit(unitId, async () => await client.recall(unitId), { unitIds: [unitId], target: situation === null ? dispatchWords.panel : situation.words.return, undoable: false }) }}
-              ride={act(ride)}
+              ride={rideTapped}
               goOn={act((unitId: string) => { void editUnit(unitId, async () => await client.halt(unitId, false)) })}
               riding={ridingId !== null && ridingId === card.id}
               undo={act((unitId: string, commandId: string) => undo([unitId], commandId))}
