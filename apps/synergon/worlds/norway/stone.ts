@@ -22,6 +22,8 @@ export class Crushed {
         if (on > 0.) { float mid = 1e3; for (int i = 1; i < ${this.road.length}; i++) { vec2 a = uRoad[i - 1], b = uRoad[i] - a, q = vec2(p.x, -p.y) - a; mid = min(mid, length(q - b * clamp(dot(q, b) / dot(b, b), 0., 1.))); }
           float e = ${f(this.file.road.half)} - mid + (chSoft(p * .17) - .5) * 1.3 + (chSoft(p * .9) - .5) * .5, track = max(smoothstep(.7, .15, abs(e - 1.4)), smoothstep(.7, .15, abs(e - 3.3))) * (.55 + .45 * chSoft(p * .11 + 7.)), driven = smoothstep(0., 1.3, e), thrown = smoothstep(-.8, 0., e) * (1. - driven);
           vec3 up = vec3(lean.x * uPlace.z - lean.z * uPlace.w, lean.y, lean.x * uPlace.w + lean.z * uPlace.z), slope; float seen; vec3 laid = chips(vec3(p.x, vWorld.y, p.y), up, far, ${f(FLOOR[0] as number)}, .7 * thrown, 0., 0., slope, seen) * mix(${FLOOR[1]}, ${ROAD} * mix(1.15, .82, track), driven);
+          // up close the packed fines have a grain of their own: the same stones, small
+          float by = smoothstep(16., 4., far); if (by > 0.) { vec4 k = texture2D(tShape, mat2(.8, -.6, .6, .8) * p / ${f(FLOOR[0] as number * .29)}); laid *= mix(1., .7 + .5 * k.a, by); slope = normalize(slope + vec3(k.x * 2. - 1., 0., k.y * 2. - 1.) * .55 * by); }
           diffuseColor.rgb = mix(diffuseColor.rgb, laid, on); lean = normalize(mix(lean, vec3(slope.x * uPlace.z + slope.z * uPlace.w, slope.y, -slope.x * uPlace.w + slope.z * uPlace.z), on)); t.gb = mix(t.gb, vec2(.5), on); shade *= mix(1., seen, on); } }
         #include <alphatest_fragment>`); };
     return m;
