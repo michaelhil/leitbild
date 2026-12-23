@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { X } from 'lucide-svelte'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
@@ -10,6 +11,9 @@
   const props: SurfacePanelProps = $props()
 
   const ASKED_EVERY_MS = 3_000
+  const GAP_PX = 16
+  /** How wide the panel is: the map keeps the machines beside it. */
+  let width = $state(0)
   let view = $state<PlaceView | null>(null)
   let fault = $state<string | null>(null)
   const trouble = $derived(fault ?? view?.trouble ?? null)
@@ -24,6 +28,11 @@
     for (const [key, value] of Object.entries(words)) address.searchParams.set(key, value)
     return address.href
   }
+
+  $effect(() => {
+    const cover = { top: 0, right: width === 0 ? 0 : width + GAP_PX, bottom: 0, left: 0 }
+    untrack(() => props.onMapCover(cover))
+  })
 
   runOnMount(() => {
     let closed = false
@@ -47,7 +56,7 @@
   })
 </script>
 
-<section class="place" aria-label="Shared place">
+<section class="place" bind:offsetWidth={width} aria-label="Shared place">
   <header>
     <h2>Shared place</h2>
     <button type="button" class="close" title="Close" aria-label="Close" onclick={props.onClose}><X size={17} aria-hidden="true" /></button>
