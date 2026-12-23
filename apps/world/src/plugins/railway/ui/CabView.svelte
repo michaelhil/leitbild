@@ -25,7 +25,9 @@
     /** Why the last order was not done. */
     readonly said: string | undefined
   } = $props()
-  let frame = $state<HTMLIFrameElement | null>(null), place = $state<HTMLElement | null>(null), phase = $state<'opening' | 'late' | 'ready'>('opening'), fault = $state<string>(), refused = $state<string>(), large = $state(false)
+  let frame = $state<HTMLIFrameElement | null>(null), place = $state<HTMLElement | null>(null), phase = $state<'opening' | 'late' | 'ready'>('opening'), fault = $state<string>(), large = $state(false)
+  /** ms a browser has to give the whole screen. */
+  const ANSWERS_MS = 700
   let ready = false, track: Promise<TrackView> | undefined, sight: SightView | undefined
   const mine = $derived(view.seat?.mine === true), forced = $derived(view.stop.state === 'brakes' || view.awake === 'brakes'), warns = $derived(!forced && (view.stop.state !== 'quiet' || view.awake === 'warns'))
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
@@ -47,7 +49,11 @@
       const what = askedIn(siteSaid(event, from), train)
       if (what !== undefined) does(what)
     }
-    const sized = (): void => { large = document.fullscreenElement === place }
+    const sized = (): void => {
+      large = document.fullscreenElement === place
+      // The screen came after all: the page is no longer needed.
+      if (large && place?.matches(':popover-open')) { place.hidePopover(); place.popover = null }
+    }
     window.addEventListener('message', hear); document.addEventListener('fullscreenchange', sized)
     const patience = window.setTimeout(() => { if (phase === 'opening') phase = 'late' }, SITE_PATIENCE_MS)
     return () => { window.removeEventListener('message', hear); document.removeEventListener('fullscreenchange', sized); window.clearTimeout(patience) }
@@ -56,9 +62,16 @@
   $effect(() => { void notch; void mine; untrack(show) })
   // Whoever sits down to drive has the picture's keys at once.
   $effect(() => { if (mine && phase === 'ready' && !untrack(() => typesIn(document.activeElement))) frame?.focus() })
+  /** The whole screen; where the browser does not give that, refusing or never answering, the whole of World's own page. */
   const enlarge = async (): Promise<void> => {
-    refused = undefined
-    try { if (large) await document.exitFullscreen(); else await place?.requestFullscreen() } catch (error) { refused = `The picture cannot be made larger here: ${error instanceof Error ? error.message : String(error)}` }
+    const at = place
+    if (at === null) return
+    if (document.fullscreenElement === at) await document.exitFullscreen()
+    else if (at.matches(':popover-open')) { at.hidePopover(); at.popover = null; large = false }
+    else {
+      await Promise.race([at.requestFullscreen?.().catch(() => undefined), new Promise(done => { window.setTimeout(done, ANSWERS_MS) })])
+      if (document.fullscreenElement !== at) { at.popover = 'manual'; at.showPopover(); large = true }
+    }
     frame?.focus()
   }
 </script>
@@ -74,12 +87,13 @@
   </div>
   {#if !mine}<div class="seat-here"><Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" /></div>{/if}
   {#if forced || warns}<p class="protection" class:brakes={forced} role="status">{protectionSays(view)}</p>{/if}
-  {#if fault !== undefined || said !== undefined || refused !== undefined}<p class="fault" role="alert">{fault ?? said ?? refused}</p>{/if}
+  {#if fault !== undefined || said !== undefined}<p class="fault" role="alert">{fault ?? said}</p>{/if}
 </div>
 
 <style>
   .view { position: relative; height: clamp(320px, 64vh, 900px); overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-strong); container: picture / inline-size; }
   .view:fullscreen { height: 100%; border: 0; border-radius: 0; }
+  .view:popover-open { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--text); }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
   p { margin: 0; }
   .cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--panel); color: var(--muted); }
