@@ -18,7 +18,7 @@
     return data === null ? [] : [{ object, data }]
   }))
   /** The page's address does not change while the panel is open, so the frame is never loaded again. */
-  const page = $derived(view?.page)
+  const page = $derived(view?.page ?? null)
   const opened = (words: Readonly<Record<string, string>>): string => {
     const address = new URL(page!)
     for (const [key, value] of Object.entries(words)) address.searchParams.set(key, value)
@@ -63,13 +63,13 @@
         <dl>
           {#each data.state?.readings ?? [] as reading (reading.id)}<div><dt>{reading.label}</dt><dd>{readingText(reading)}</dd></div>{/each}
         </dl>
-        {#if page !== undefined && data.state?.by === undefined}<a href={opened({ seat: data.machine })} target="_blank" rel="noreferrer">Drive it</a>{/if}
+        {#if page !== null && data.state?.by === undefined}<a href={opened({ seat: data.machine })} target="_blank" rel="noreferrer">Drive it</a>{/if}
       </li>
     {/each}
   </ul>
   <div class="view">
-    {#if page !== undefined}<iframe src={opened({ watch: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
-    {:else}<p role="status">Opening the view from the air …</p>{/if}
+    {#if page !== null}<iframe src={opened({ watch: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
+    {:else if trouble === null}<p role="status">Opening the view from the air …</p>{/if}
   </div>
   <p class="aside">The place keeps its own time: pausing this scene does not stop the machines.</p>
 </section>

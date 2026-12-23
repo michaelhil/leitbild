@@ -58,7 +58,7 @@ test('the machines stand where the place says, with their driver and load; a sil
   }
 }, 20_000)
 
-test('a server without shared places says so, and half a setting is refused', () => {
+test('no setting is a server without shared places, and half a setting is refused', () => {
   expect(placeAddressesFromEnv({})).toBeNull()
   expect(() => placeAddressesFromEnv({ LEITBILD_PLACES_URL: 'http://127.0.0.1:4341' })).toThrow()
 })

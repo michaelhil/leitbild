@@ -56,13 +56,14 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
   capabilities: [viewCapability],
   connect: async ({ sceneId, scene, initialObjects }) => {
     const addresses = config.addresses === undefined ? placeAddressesFromEnv() : config.addresses
-    if (addresses === null) throw new Error('This server has no shared places: LEITBILD_PLACES_URL and LEITBILD_PLACES_PAGE are not set')
     const ask = config.ask ?? askOverHttp
     const objects = new Map((initialObjects ?? scene.initialObjects).filter(object => object.pluginId === sharedPlacePluginId).map(object => [object.id, object]))
     const places = [...new Set([...objects.values()].map(object => machineDataSchema.parse(object.pluginData).place))]
     const [place] = places
     if (place === undefined || places.length > 1) throw new Error('A scene shows the machines of exactly one shared place')
-    const address = placeAddress(addresses, place, sceneId)
+    const address = addresses && placeAddress(addresses, place, sceneId)
+    const page = addresses && new URL(addresses.page)
+    page?.searchParams.set('session', sceneId)
     const handlers = new Set<PluginRuntimeEventHandler>()
     let health: PluginRuntimeHealth = { runtimeId: sharedPlaceRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
     let closed = false
@@ -70,6 +71,7 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
 
     const hear = async (): Promise<void> => {
       try {
+        if (address === null) throw new Error('This server has no shared places (LEITBILD_PLACES_URL and LEITBILD_PLACES_PAGE are not set)')
         const { machines } = await ask(address)
         if (closed) return
         const changed: OperationalObject[] = []
@@ -92,7 +94,7 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
     }
     const goOn = async (): Promise<void> => {
       await hear()
-      if (!closed) timer = setTimeout(goOn, ASKED_EVERY_MS)
+      if (!closed && address !== null) timer = setTimeout(goOn, ASKED_EVERY_MS)
     }
     timer = setTimeout(goOn, 0)
 
@@ -105,9 +107,7 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
       sendCommand: async command => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason: 'The machines of a shared place are driven in its 3D page' }),
       invokeQuery: async ({ capabilityId }): Promise<PlaceView> => {
         if (capabilityId !== viewCapability.id) throw new Error(`Unknown shared-place query: ${capabilityId}`)
-        const page = new URL(addresses.page)
-        page.searchParams.set('session', sceneId)
-        return { page: page.href, trouble: health.state === 'ready' ? null : health.lastFailure!.message }
+        return { page: page?.href ?? null, trouble: health.state === 'ready' ? null : health.lastFailure!.message }
       },
       observeCommittedEvents: async events => {
         for (const event of events) if (event.type === 'object.deleted') objects.delete(event.objectId)
