@@ -5,8 +5,8 @@ import { builtinScene } from '../../src/scenes/definitions.ts'
 /**
  * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The
  * offsite-power scene's plants, drawings and grid without its events, the supply run's depots, trucks, calls and their
- * kinds with its desk's words, a weather area and probe, a feed the monitor does not read, and a machine of a
- * shared place that this server does not have.
+ * kinds with its desk's words, a weather area and probe, a feed the monitor does not read, a machine of a shared
+ * place that this server does not have, and a train on a line.
  */
 export const allPluginAuthoringExample = (): GivenScene => {
   const { arranged: { events: _events, ...power }, told: { says: _says, ...told } } = givenSceneOf(builtinScene('halden-offsite-power-restoration'))
@@ -21,6 +21,8 @@ export const allPluginAuthoringExample = (): GivenScene => {
         'example-probe': { is: 'weather-probe', label: 'Example weather probe', at: { lon: 11.4, lat: 59.1 } },
         'example-disabled': { is: 'feed', label: 'Explicitly disabled source', set: { adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 } },
         'example-loader': { is: 'place-machine', label: 'Example machine at a shared place', at: { lon: 11.474, lat: 59.0042 }, set: { place: 'halden-quarry', machine: 'loader' } },
+        'example-line': { is: 'railway-line', label: 'Example line', set: { line: 'sarpsborg-halden' } },
+        'example-train': { is: 'regional-train', label: 'Example train', set: { direction: 'down', from: 'skjeberg-1' } },
       },
       types: { ...power.types, ...supply.types },
     },

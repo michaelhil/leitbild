@@ -24,6 +24,14 @@
     ]
   },
   {
+    "preparedId": "two-trains-one-track",
+    "summary": "Two people, two desks: a dispatcher chooses where two trains meet on a single track in Østfold, and a driver takes one of them there by the signals.",
+    "tags": [
+      "Railway",
+      "Two people, 15 min"
+    ]
+  },
+  {
     "preparedId": "halden-cold-leg-recirculation",
     "summary": "Transfer the PWR’s ECCS source from RWST to the sump through cooled RHR and same-train SI piggyback paths, with actual cold-leg delivery and a continuing-duty handoff.",
     "tags": [

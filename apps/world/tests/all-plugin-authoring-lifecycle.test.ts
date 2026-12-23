@@ -86,7 +86,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
-      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
+      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['railway', 'world.railway.line', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
       ['shared-place', 'world.shared-place.view', {}],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {
@@ -97,6 +97,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
       ['world.weather.set-enabled', { objectId: 'example-weather', enabled: false }],
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
       ['world.fieldwork.unit.order', { units: ['truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
+      ['world.railway.seat.take', { seat: 'dispatcher', name: 'Example', holder: 'example-mark' }],
       ['world.process-plant.control.write', { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0 }],
     ] as const) {
       const answer = await invoke(capabilityId, input, 'human', { resource })

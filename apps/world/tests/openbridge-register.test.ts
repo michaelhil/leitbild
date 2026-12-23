@@ -133,8 +133,8 @@ const unlistedInternals = (sources: Sources, listed: ReadonlyArray<Internal>): R
 })
 
 // A plugin's display panels the embed loads (plugins/<plugin>/ui/embed.ts) are embed sources as well.
-const displays = sourcesUnder('ui/embed', 'ui/displays', 'ui/map/physical-scene', 'ui/physical-layout', 'plugins/process-plant/ui/displays')
-const embed = new Map([...displays].filter(([file]) => file.startsWith('ui/embed/') || file.startsWith('plugins/')))
+const displays = sourcesUnder('ui/embed', 'ui/displays', 'ui/map/physical-scene', 'ui/physical-layout', 'plugins/process-plant/ui/displays', 'plugins/railway/ui')
+const embed = new Map([...displays].filter(([file]) => file.startsWith('ui/embed/') || file.startsWith('plugins/process-plant/')))
 const sites = drawingSites(displays)
 const registered = registeredSites(customShapes, surfaces)
 
