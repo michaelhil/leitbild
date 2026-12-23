@@ -15,6 +15,8 @@ export class Sessions {
     const o: { session: Promise<Session>; is?: Session; since: number; over: number } = { session: this.begin(address.split("/")[0]!), since: this.clock(), over: 0 }; this.open.set(address, o);
     try { return o.is = await o.session; } catch (e) { this.open.delete(address); throw e; }
   }
+  /** The place at an address if it is open: whoever only asks opens none and keeps none open. */
+  at(address: string) { return this.open.get(address)?.is; }
   /** Somebody has left it. */
   left(session: Session) { for (const [a, o] of this.open) if (o.is === session && !session.pages) { o.since = this.clock(); if (!session.used) this.open.delete(a); } }
   private forget() { for (const [a, o] of this.open) if (o.is && !o.is.pages && this.clock() - o.since > KEPT) this.open.delete(a); for (const [a, at] of this.closed) if (this.clock() - at > REST) this.closed.delete(a); }

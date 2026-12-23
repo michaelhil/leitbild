@@ -1,6 +1,6 @@
 // One shared place and the pages joined to it: who sits where, whose levers count, and what each page is told. It knows no sockets: ./serve.ts brings the pages.
 import type { Settings } from "../../shared/simulation.ts"; import { STANDS, standing } from "../../shared/simulation.ts";
-import { pack, type Frame, type FromPage, type LiesHead, type Shown, type ToPage, type Whole } from "./messages.ts"; import { STEPS, type Machine, type Workplace } from "./workplace.ts";
+import { anchorAt, toGrid } from "../ground/anchor.ts"; import { lonLat, mercator } from "../ground/frame.ts"; import { pack, type Frame, type FromPage, type LiesHead, type Outline, type Shown, type ToPage, type Whole } from "./messages.ts"; import { STEPS, type Machine, type Workplace } from "./workplace.ts";
 
 /** A page that is joined. `waits`: bytes on their way to it. */
 export interface Page { say(m: ToPage): void; send(b: Uint8Array): void; waits(): number; /** The place is no more. */ end(): void }
@@ -42,6 +42,11 @@ export class Session {
   private shown({ id, run, tables }: Machine): Shown {
     const is = run.read(), shows: Record<string, number> = {}, seat = this.seats.get(id); for (const r of tables.readings) if (r.joint || tables.controls.some((c) => c.signal === r.id)) { const v = is[r.id]; if (typeof v === "number") shows[r.id] = v; }
     return { at: run.place!(), shows, heard: seat?.heard ?? 0, ...(seat ? { by: seat.name } : {}) };
+  }
+  /** Told to somebody who only asks. Of the readings those a guest is shown. */
+  outline(): Outline {
+    const { earth, machines } = this.place, anchor = anchorAt(earth.lon, earth.lat);
+    return { machines: Object.fromEntries(machines.map(({ id, label, run, tables }) => { const at = run.place!(), is = run.read(), by = this.seats.get(id)?.name; return [id, { label, at: lonLat(...mercator(...toGrid(anchor, at.x, at.y))), heading: ((90 - at.yaw / Math.PI * 180) % 360 + 360) % 360, readings: tables.readings.flatMap(({ id, label, unit, simple }) => { const value = is[id]; return simple && typeof value === "number" ? [{ id, label, unit, value }] : []; }), ...(by === undefined ? {} : { by }) }]; })) };
   }
   private whole() {
     const { place } = this, rows: Int32Array[] = [], lies = place.lies().map(({ id, field: f, at, on }): LiesHead => { rows.push(this.told.get(id)?.heights ?? f.heights, f.floor ?? new Int32Array(0)); return { id, long: f.long, wide: f.wide, cell: f.cell, step: f.step, at, ...(on ? { on } : {}) }; });

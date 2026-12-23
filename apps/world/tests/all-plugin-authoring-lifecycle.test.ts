@@ -15,7 +15,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { currentPhysicalDesignRef } from '../src/plugins/physical-layout/design.ts'
 import { allPluginAuthoringExample } from './fixtures/all-plugin-authoring.ts'
 
-test('all six owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {
+test('all seven owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-plugin-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
@@ -87,6 +87,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
       ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
+      ['shared-place', 'world.shared-place.view', {}],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {
       expect((await invoke(capabilityId, input, actor, { resource })).status).toBe(200)

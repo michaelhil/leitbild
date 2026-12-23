@@ -9,7 +9,7 @@ function ways() { const streets = new Streets(), folk = new Folk(streets, files.
 /** The visitor's page; an address that names the quarry opens there: on foot, or `as` the loader, the truck or a drone over it. */
 async function visitor() {
   const page = await visit(files, [...ways(), new Operate(works, "loader", "Loader"), new Operate(works, "truck", "Truck")], undefined, works, new Along()); if (ask.get("place") !== Works.id) return;
-  if (ask.get("as") === "above") { await page.go(...works.grid(0, -30), "Fly"); (window as unknown as { visiting: { hold(turn: number, tilt: number, high: number): void } }).visiting.hold(0, -.95, 42); return; }
+  if (ask.get("as") === "above") { await page.go(...works.grid(8, -12), "Fly"); (window as unknown as { visiting: { hold(turn: number, tilt: number, high: number): void } }).visiting.hold(0, -.95, 42); return; }
   await page.go(...works.spot, ({ loader: "Loader", truck: "Truck" } as Record<string, string>)[ask.get("as") ?? ""] ?? "Walk");
 }
 if (told || !ask.has("still")) (ask.has("framed") ? framed(files, works) : visitor()).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });

@@ -1,0 +1,48 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "halden-quarry",
+    "label": "Halden quarry",
+    "about": "Three people move stone in the Halden quarry: one drives the wheel loader, one the truck, and a supervisor sees both on the map and from the air.",
+    "conditions": {
+      "date": "2026-06-15T09:00:00.000Z"
+    },
+    "parts": {
+      "loader": {
+        "is": "place-machine",
+        "label": "Wheel loader",
+        "at": {
+          "lon": 11.4741,
+          "lat": 59.004243
+        },
+        "set": {
+          "place": "halden-quarry",
+          "machine": "loader"
+        }
+      },
+      "truck": {
+        "is": "place-machine",
+        "label": "Truck",
+        "at": {
+          "lon": 11.4741,
+          "lat": 59.004243
+        },
+        "set": {
+          "place": "halden-quarry",
+          "machine": "truck"
+        }
+      }
+    },
+    "opens": {
+      "lon": 11.4741,
+      "lat": 59.004243,
+      "zoom": 17
+    }
+  },
+  "told": {
+    "objectives": [
+      "Fill the truck and tip its load, without the machines touching."
+    ],
+    "version": 0
+  }
+}
