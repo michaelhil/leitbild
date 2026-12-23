@@ -11,8 +11,17 @@ export const sharedPlacePluginId = pluginIdSchema.parse('shared-place')
 export const sharedPlaceRuntimeId = adapterIdSchema.parse('shared-place-remote')
 
 const word = z.string().regex(/^[a-z0-9-]{1,40}$/)
-/** What a scene says of a machine: the place, and the machine's name there. */
-export const placeMachineSchema = z.object({ place: word, machine: word }).strict()
+/** What a scene says of a machine: the place, the machine's name there, and its sign on the map (a name of world.map.symbols). */
+export const placeMachineSchema = z.object({ place: word, machine: word, symbol: z.string().min(1).default('truck') }).strict()
+/** What a scene says of a task: so many tonnes brought by one machine to within so many metres of where it stands, in so many minutes. */
+export const placeTaskSchema = z.object({
+  place: word,
+  /** The machine whose load counts when it is tipped there. */
+  carrier: word,
+  tonnes: z.number().positive().max(1_000),
+  minutes: z.number().positive().max(240),
+  withinM: z.number().positive().max(500),
+}).strict()
 
 const readingSchema = z.object({ id: z.string().min(1), label: z.string().min(1), unit: z.string(), value: z.number() })
 /** How a machine stands, as the place says it (Outline, apps/synergon/packages/place/messages.ts). */
@@ -32,6 +41,27 @@ export type Outline = z.infer<typeof outlineSchema>
 export const machineDataSchema = placeMachineSchema.extend({ state: machineStateSchema.omit({ at: true, heading: true }).optional() }).strict()
 export type MachineData = z.infer<typeof machineDataSchema>
 
+const seconds = z.number().nonnegative(), tonnesCounted = z.number().nonnegative()
+/** What one machine did while the task ran: who sat in it, and for how long it moved, stood with a driver, and had none. */
+const taskWorkSchema = z.object({ by: z.array(z.string().min(1)), movedS: seconds, stoodS: seconds, emptyS: seconds }).strict()
+export type TaskWork = z.infer<typeof taskWorkSchema>
+export const taskStateSchema = z.object({
+  /** Time in which the place was heard, since the first driver sat down. */
+  spentS: seconds,
+  /** The carrier's load up to which it has been counted. */
+  load: tonnesCounted,
+  loadedT: tonnesCounted,
+  broughtT: tonnesCounted,
+  elsewhereT: tonnesCounted,
+  work: z.record(z.string(), taskWorkSchema),
+  /** All of it was brought, or the time was over first. */
+  ended: z.enum(['done', 'late']).optional(),
+}).strict()
+export type TaskState = z.infer<typeof taskStateSchema>
+/** What the task's object carries; no state before the first driver. */
+export const taskDataSchema = placeTaskSchema.extend({ state: taskStateSchema.optional() }).strict()
+export type TaskData = z.infer<typeof taskDataSchema>
+
 export const sharedPlaceConfigSchema = z.object({}).strict()
 
 /** Where the program that plays the places answers, and the page that shows one. */
@@ -49,5 +79,7 @@ export const placeViewSchema = z.object({
   page: z.url().nullable(),
   /** Why nothing is heard from the place now; null while it answers. */
   trouble: z.string().nullable(),
+  /** Whether the scene is paused; the place goes on all the same. */
+  paused: z.boolean(),
 }).strict()
 export type PlaceView = z.infer<typeof placeViewSchema>

@@ -12,11 +12,11 @@ import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { placeViewSchema, type Outline } from './model.ts'
 import { sharedPlacePlugin } from './plugin.ts'
 import { createSharedPlaceRuntimeAdapter, placeAddressesFromEnv } from './runtime.ts'
-import { machineDataOf } from './ui-plugin.ts'
-import quarry from './halden-quarry.scene.json'
+import { machineDataOf, taskDataOf } from './ui-plugin.ts'
+import quarry from '../../scenes/halden-quarry.scene.json'
 
 const addresses = { program: 'http://127.0.0.1:1', page: 'http://127.0.0.1:2/norway/' }
-const load = (value: number) => [{ id: 'load', label: 'Load in the body', unit: 't', value }]
+const load = (value: number) => [{ id: 'speed', label: 'Speed', unit: 'km/h', value: 0 }, { id: 'load', label: 'Load in the body', unit: 't', value }]
 
 test('the machines stand where the place says, with their driver and load; a silent place is said and moves nothing', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-shared-place-')), plugins = [sharedPlacePlugin], asked: string[] = []
@@ -31,11 +31,12 @@ test('the machines stand where the place says, with their driver and load; a sil
     if (now instanceof Error) throw now
     return now
   }
-  const registry = createSceneRegistry({
-    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [storedSceneSchema.parse(quarry)],
+  const workspaceId = newWorkspaceId(), started = () => createSceneRegistry({
+    dataDir, workspaceId, preparedScenes: [storedSceneSchema.parse(quarry)],
     runtimeAdapters: [createSharedPlaceRuntimeAdapter({ addresses, ask })], sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
     compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }),
   })
+  let registry = started()
   const until = async (is: () => boolean | Promise<boolean>): Promise<void> => {
     for (let i = 0; i < 60 && !await is(); i++) await Bun.sleep(50)
     expect(await is()).toBe(true)
@@ -52,12 +53,28 @@ test('the machines stand where the place says, with their driver and load; a sil
     await until(() => machineDataOf(truck())?.state !== undefined)
     expect(truck().spatial.position).toMatchObject({ point: { coordinates: [11.4742, 59.0043] }, headingDeg: 105 })
     expect(machineDataOf(truck())?.state).toMatchObject({ by: 'Tor', readings: load(12.3) })
+    // the task began with the truck's driver, who already carried stone that nobody was seen to load
+    const task = () => taskDataOf(scene.snapshot().objects.find(object => object.id === 'task')!)!.state
+    await until(() => (task()?.spentS ?? 0) > 0)
+    expect(task()).toMatchObject({ load: 12.3, loadedT: 0, broughtT: 0, work: { truck: { by: ['Tor'] }, loader: { by: [] } } })
     expect(new Set(asked)).toEqual(new Set([`http://127.0.0.1:1/halden-quarry/${scene.id}`]))
-    expect(await view()).toEqual({ page: `http://127.0.0.1:2/norway/?place=halden-quarry&with=${scene.id}`, trouble: null })
+    expect(await view()).toEqual({ page: `http://127.0.0.1:2/norway/?place=halden-quarry&with=${scene.id}`, trouble: null, paused: false })
+    await scene.setClock({ paused: true })
+    expect((await view()).paused).toBe(true)
     now = new Error('nobody answers')
     const before = truck().revision
     await until(async () => (await view()).trouble === 'nobody answers')
     expect(truck().revision).toBe(before)
+    // a restart of World goes on with the task, a Reset begins it anew
+    const spent = task()!.spentS
+    await registry.shutdown()
+    registry = started()
+    const again = await registry.load(scene.id), kept = (from: typeof scene) => taskDataOf(from.snapshot().objects.find(object => object.id === 'task')!)!.state
+    expect(kept(again)?.spentS).toBe(spent)
+    now = stand
+    await until(() => kept(again)!.spentS > spent)
+    now = { machines: {} }
+    expect(kept(await registry.reset(scene.id))).toBeUndefined()
   } finally {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })

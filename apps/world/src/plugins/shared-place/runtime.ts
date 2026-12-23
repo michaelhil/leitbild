@@ -2,7 +2,9 @@ import { z } from 'zod'
 import { geoPointFromLonLat, nowIso, type OperationalObject } from '../../core/model/index.ts'
 import { defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { PluginRuntimeAdapter, PluginRuntimeEventHandler, PluginRuntimeHealth } from '../../simulation/protocol.ts'
-import { machineDataSchema, outlineSchema, placeAddress, placeViewSchema, sharedPlacePluginId, sharedPlaceRuntimeId, type MachineState, type Outline, type PlaceAddresses, type PlaceView } from './model.ts'
+import { machineDataSchema, outlineSchema, placeAddress, placeViewSchema, sharedPlacePluginId, sharedPlaceRuntimeId, type MachineState, type Outline, type PlaceAddresses, type PlaceView, type TaskState, taskDataSchema } from './model.ts'
+import { taskAfter } from './task.ts'
+import { isTask } from './ui-plugin.ts'
 
 /** How often the place is asked, and how long it may take to answer. */
 const ASKED_EVERY_MS = 1_000
@@ -48,6 +50,22 @@ export const withState = (object: OperationalObject, state: MachineState): Opera
   }
 }
 
+const machineOf = (object: OperationalObject, machines: Outline['machines']): MachineState => {
+  const { machine } = machineDataSchema.parse(object.pluginData), state = machines[machine]
+  if (state === undefined) throw new Error(`The place has no machine ${machine}`)
+  return state
+}
+const positionOf = (object: OperationalObject): [number, number] => {
+  const [lon, lat] = object.spatial.position!.point.coordinates
+  return [lon!, lat!]
+}
+/** The task's object as it now stands; the same object when nothing has changed. */
+const withTask = (object: OperationalObject, state: TaskState | undefined): OperationalObject => {
+  const data = taskDataSchema.parse(object.pluginData)
+  if (state === undefined || JSON.stringify(data.state) === JSON.stringify(state)) return object
+  return { ...object, revision: object.revision + 1, timestamps: { ...object.timestamps, updatedAt: nowIso() }, pluginData: { ...data, state } }
+}
+
 export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: PlaceAddresses | null; readonly ask?: AskPlace } = {}): PluginRuntimeAdapter => ({
   id: sharedPlaceRuntimeId,
   version: '1.0.0',
@@ -58,9 +76,10 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
     const addresses = config.addresses === undefined ? placeAddressesFromEnv() : config.addresses
     const ask = config.ask ?? askOverHttp
     const objects = new Map((initialObjects ?? scene.initialObjects).filter(object => object.pluginId === sharedPlacePluginId).map(object => [object.id, object]))
-    const places = [...new Set([...objects.values()].map(object => machineDataSchema.parse(object.pluginData).place))]
+    const places = [...new Set([...objects.values()].map(object => (isTask(object) ? taskDataSchema : machineDataSchema).parse(object.pluginData).place))]
     const [place] = places
     if (place === undefined || places.length > 1) throw new Error('A scene shows the machines of exactly one shared place')
+    if ([...objects.values()].filter(isTask).length > 1) throw new Error('A scene has at most one task at its shared place')
     const address = addresses && placeAddress(addresses, place, sceneId)
     const page = addresses && new URL(addresses.page)
     page?.searchParams.set('place', place)
@@ -68,6 +87,9 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
     const handlers = new Set<PluginRuntimeEventHandler>()
     let health: PluginRuntimeHealth = { runtimeId: sharedPlaceRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
     let closed = false
+    let paused = false
+    /** When the place was last heard (performance.now), as long as it is heard; what happens in a silence is not counted. */
+    let heard: number | undefined
     let timer: ReturnType<typeof setTimeout> | undefined
 
     const hear = async (): Promise<void> => {
@@ -75,12 +97,12 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
         if (address === null) throw new Error('This server has no shared places (LEITBILD_PLACES_URL and LEITBILD_PLACES_PAGE are not set)')
         const { machines } = await ask(address)
         if (closed) return
+        const now = performance.now(), seconds = heard === undefined ? 0 : (now - heard) / 1000
+        heard = now
         const changed: OperationalObject[] = []
         // Until somebody opens the place it has no machines: they stand where the scene puts them.
         if (Object.keys(machines).length > 0) for (const object of objects.values()) {
-          const { machine } = machineDataSchema.parse(object.pluginData), state = machines[machine]
-          if (state === undefined) throw new Error(`The place has no machine ${machine}`)
-          const next = withState(object, state)
+          const next = isTask(object) ? withTask(object, taskAfter(taskDataSchema.parse(object.pluginData), positionOf(object), machines, seconds)) : withState(object, machineOf(object, machines))
           if (next === object) continue
           objects.set(next.id, next)
           changed.push(next)
@@ -91,6 +113,7 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
         const events = changed.map(object => ({ type: 'object.upserted' as const, object, at, provenance: object.provenance, history: 'snapshot-only' as const }))
         for (const handler of handlers) handler({ type: 'event.emission', runtimeId: sharedPlaceRuntimeId, emittedAt: at, events })
       } catch (error) {
+        heard = undefined
         health = { ...health, state: 'degraded', failureCount: health.failureCount + 1, lastFailure: { at: nowIso(), operation: 'ask', message: error instanceof Error ? error.message : String(error) } }
       }
     }
@@ -109,13 +132,13 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
       sendCommand: async command => ({ ok: false, commandId: command.id, rejectedAt: nowIso(), reason: 'The machines of a shared place are driven in its 3D page' }),
       invokeQuery: async ({ capabilityId }): Promise<PlaceView> => {
         if (capabilityId !== viewCapability.id) throw new Error(`Unknown shared-place query: ${capabilityId}`)
-        return { page: page?.href ?? null, trouble: health.state === 'ready' ? null : health.lastFailure!.message }
+        return { page: page?.href ?? null, trouble: health.state === 'ready' ? null : health.lastFailure!.message, paused }
       },
       observeCommittedEvents: async events => {
         for (const event of events) if (event.type === 'object.deleted') objects.delete(event.objectId)
       },
-      // The place keeps its own time: World's pause and speed do not reach it (ui/PlacePanel.svelte says so).
-      setClock: async () => {},
+      // The place keeps its own time: World's pause does not reach it, and the panel says so (ui/PlacePanel.svelte).
+      setClock: async clock => { paused = clock.paused },
       health: () => [health],
       close: async () => {
         closed = true
