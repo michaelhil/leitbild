@@ -1,6 +1,6 @@
 // How many quarries are open at once, and when one is forgotten.
 import { expect, test } from "bun:test"; import { FULL, Sessions, STOPPED } from "./sessions.ts"; import type { Session } from "./session.ts";
-const fake = () => ({ pages: 0, used: false, ended: false, go() {}, end() { this.ended = true; this.pages = 0; } }), at = (now: { ms: number }, made: ReturnType<typeof fake>[] = []) => new Sessions(async () => { const s = fake(); made.push(s); return s as unknown as Session; }, () => now.ms);
+const fake = () => ({ pages: 0, used: false, ended: false, go() {}, end() { this.ended = true; this.pages = 0; } }), at = (now: { ms: number }, made: ReturnType<typeof fake>[] = []) => new Sessions(async () => { const s = fake(); made.push(s); return s as unknown as Session; }, () => now.ms, () => now.ms);
 /** Somebody comes to an address; somebody goes. */
 const come = async (s: Sessions, address: string, sits = false) => { const one = await s.join(address) as unknown as ReturnType<typeof fake>; one.pages++; one.used ||= sits; return one; }, leave = (s: Sessions, one: ReturnType<typeof fake>) => { one.pages--; s.left(one as unknown as Session); };
 
@@ -20,6 +20,13 @@ test("one that fails, and one that works too long, is closed and says so; the ot
     s.go(.1); expect([bad.ended, slow.ended]).toEqual([true, false]); for (let k = 0; k < 8; k++) s.go(.1); expect([slow.ended, good.ended, went]).toEqual([true, false, 9]);
   } finally { console.error = error; }
   await expect(s.join("q/slow")).rejects.toThrow(STOPPED); now.ms += 31_000; expect(await s.join("q/slow") as unknown).not.toBe(slow);
+});
+test("one that the computer holds up is not closed for it, one that works as long is", async () => {
+  const s = new Sessions(async () => fake() as unknown as Session), held = await come(s, "q/held", true), stuck = await come(s, "q/stuck", true), error = console.error, own = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000; }; console.error = () => {};
+  try {
+    held.go = () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1200); }; stuck.go = () => { const from = own(); while (own() - from < 1200); };   // when 100 ms are due
+    s.go(.1); expect([held.ended, stuck.ended]).toEqual([false, true]);
+  } finally { console.error = error; }
 });
 test("whoever only asks finds the open one, and opens none", async () => { const now = { ms: 0 }, s = at(now); expect(s.at("q/a")).toBeUndefined(); expect(s.count).toBe(0); const a = await come(s, "q/a"); expect(s.at("q/a") as unknown).toBe(a); });
 test("nothing runs where nobody is", async () => { const now = { ms: 0 }, s = at(now), a = await come(s, "q/a", true); expect(s.go(.1)).toBe(true); leave(s, a); expect(s.go(.1)).toBe(false); });
