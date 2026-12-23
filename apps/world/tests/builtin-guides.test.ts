@@ -16,9 +16,9 @@ import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
 test('all bundled guides compile with exact owner targets and perspective-compatible human paths', async () => {
-  expect(builtinScenes).toHaveLength(12)
+  expect(builtinScenes).toHaveLength(13)
   const panelIds = new Set(worldPlugins.flatMap(plugin => plugin.ui?.surfacePanels.map(panel => panel.id) ?? []))
-  const startsRunning = new Set(['norway-situation-monitor'])
+  const startsRunning = new Set(['norway-situation-monitor', 'halden-quarry'])
   let stateTasks = 0, promptTasks = 0
   for (const scene of builtinScenes) {
     const { id } = scene.arranged, compiled = await compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })
