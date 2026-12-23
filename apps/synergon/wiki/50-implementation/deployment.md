@@ -44,6 +44,7 @@ the single-station server.
 | `/api/scenes`, `/api/scenes/<S>`, `/api/scenes/<S>/sessions[/<R>]`, `/api/scenes/<S>/versions[/<n>]` | Make, read and send scenes, start and read sessions, list and read versions (the contract with Leitbild) |
 | `/api/scenes/<scene>/command\|live\|mcp\|discover\|meta\|content\|seen` | One scene: commands, live events, MCP; what its screens show and the viewers' reports of it ([live screen content](live-screen-content.md)) |
 | `/api/catalog`, `/api/library/<digest>/` | Installed editions and their verified, immutable dependency files; the people's files under the digest of the person packages (`peopleUrl` in the catalogue), so that a rig built again does not make browsers fetch them again. Since release B they lie in the release's `server/library/`, which Caddy never hands out: until then every file also answered under `/library/<digest>/`, without the server's limits |
+| `/api/places/<place>/<session>` | A socket to a place that several people work in, today the Halden quarry ([below](#the-halden-quarry-in-the-norway-page)); Synergon's own pages only |
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
@@ -446,6 +447,22 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 - **A click on a road begins the drive on that road,** at most 150 m along it (`worlds/norway/start.ts`); on a service road (a car park, a lane to a yard)
   the car takes the nearest street, where there is one (`drive.ts`). Before, a straighter road up to 500 m away could win.
 - Leitbild's roads are of May 2026, the world's of October: a very new road may stand in the world and not on the map.
+
+<a id="the-halden-quarry-in-the-norway-page"></a>
+
+### The Halden quarry in the Norway page
+
+A place with machines of its own in the country (`worlds/norway/works.ts`, `packages/place`): marked on the map to pick a spot on, and found by its name.
+
+- **Its ground is the country's ground,** for walking, driving and flying too. The heights lie beside the page (`halden-quarry-heights.<hash>.json`) and are fetched with the first
+  square that touches the quarry.
+- **Near it the page also offers Loader, Truck and Invite.** Every visitor has a quarry of their own; an invitation (`?place=halden-quarry&with=<word>`) brings others into it.
+  `as=loader`, `as=truck` or `as=above` says how one arrives, `name` what the others read.
+- **The program that moves the machines runs in Synergon's own server** (`packages/place/host.ts`, under `/api/places/`), so nothing is set up on the host for it. A page release does not
+  bring it: when what page and server say to each other changes (`packages/place/messages.ts`), the whole site has to go.
+- **At most five quarries at once and eight pages in one** (`packages/place/sessions.ts`), since they share the server's core with the scenes. One in which nobody sat goes with its last
+  visitor; any other after an hour empty, or when its room is needed; a release empties all.
+- **Where the program does not answer** the quarry is scenery, and whoever asks for a machine is told so.
 
 <a id="the-norway-page-by-itself"></a>
 

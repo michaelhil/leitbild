@@ -4496,3 +4496,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **"In Leitbild's plant" on the page of each:** which parts of the reference plant it is, the numbers both state, and why where they differ. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`), and World's tests hold it to the plant; from Leitbild's next release each of those parts leads to its component's page.
 - **Corrected after two engineers recalculated all eleven:** both water pumps run, none waits; two jobs shut valves on a running pump; the strainer was rated below its pump; the heat exchanger's example did not follow from its own heat transfer; the diesel's start time.
 - **Both water pumps can be run:** start, throttle, let the water run low. One small model for both, `simulations/water-pump`; another pump is a row in it and the same facts ([The simulation of a water pump](50-implementation/component-page.md)).
+
+- **The Halden quarry in the Norway page** (23 December, branch `claude/shared-quarry`, not released): the owner asked for it in the normal map instead of a page of its own. Marked and found
+  by name, with Loader, Truck and Invite near it; its program runs in Synergon's own server ([how](50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)).
