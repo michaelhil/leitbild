@@ -325,6 +325,40 @@ describe('trend strip', () => {
     expect(bandStretches([{ t: 0, v: 1 }, { t: 4_000, v: 0 }], x, window, 90_000)).toEqual([{ x: 0, width: 40, on: true }, { x: 40, width: 60, on: false }])
   })
 
+  const seconds = (length: number, value: (second: number) => number) => ({ holdMs: 90_000, points: Array.from({ length: length + 1 }, (_, second) => ({ t: second * 1_000, v: value(second) })) })
+  const ratesOf = (record: ReturnType<typeof seconds>, from: number) => record.points.slice(from).map(({ t }) => rateNow({ ...record, points: record.points.filter(point => point.t <= t) }, t, 0.01))
+
+  test('a rate never says the way a value no longer goes: one that has turned shows none within seconds, until both changes go its new way', () => {
+    // A turbine trip's pressure: up 0.1 MPa a second to its peak at 200 s, then down 0.03.
+    const peak = seconds(400, second => second <= 200 ? 15 + 0.01 * second : 17 - 0.03 * (second - 200))
+    const rates = ratesOf(peak, 0)
+    expect(rates[200]).toBeCloseTo(0.6, 6)
+    expect(rates.slice(203).every(rate => rate === null || rate < 0)).toBe(true)
+    expect(rates[300]).toBeCloseTo(-1.8, 6)
+    // The arrow goes once and comes once: it does not blink on the way.
+    expect(rates.slice(150).map(rate => Math.sign(rate ?? 0)).filter((way, index, ways) => index === 0 || way !== ways[index - 1])).toEqual([1, 0, -1])
+    // Slowing is not turning.
+    expect(rateNow(seconds(200, second => 17 - 2 * Math.exp(-second / 60)), 200_000, 0.01)).toBeGreaterThan(0)
+  })
+
+  test('noise about a steady value shows no rate, and a rise shows through it without blinking', () => {
+    // The same made-up noise each run, about 0.03 to either side: three steps of its decimals.
+    const noise = (second: number): number => 0.05 * (((Math.sin(second * 12.9898) * 43_758.5453) % 1 + 1) % 1 - 0.5) * 2
+    expect(ratesOf(seconds(600, second => 15 + noise(second)), 121).filter(rate => rate !== null).length).toBeLessThan(5)
+    expect(ratesOf(seconds(600, second => 15 + 0.02 * second + noise(second)), 121).every(rate => rate !== null && rate > 0)).toBe(true)
+  })
+
+  test('no rate is read across the moment its object was put in another state: it starts afresh', () => {
+    // Tripped to 200 MW, taken back to 3400 MW at 300 s while the clock ran on, steady since.
+    const back = { ...seconds(500, second => second <= 300 ? 200 : 3_400), recordFrom: 300_000 }
+    expect(rateNow({ holdMs: back.holdMs, points: back.points.slice(0, 321) }, 320_000, 1)).toBe(6_400)
+    expect([301, 320, 430, 500].map(second => rateNow({ ...back, points: back.points.slice(0, second + 1) }, second * 1_000, 1))).toEqual([null, null, null, null])
+    // A rise after it reads once two minutes of its own record stand.
+    const rising = { ...seconds(500, second => second <= 300 ? 200 : 3_000 + second), recordFrom: 300_000 }
+    expect(rateNow({ ...rising, points: rising.points.slice(0, 401) }, 400_000, 1)).toBeNull()
+    expect(rateNow(rising, 500_000, 1)).toBe(60)
+  })
+
   test('time ticks count back from now in round steps', () => {
     expect(timeTicks(600_000, 600_000).map(tick => tick.label)).toEqual(['−10 min', '−8 min', '−6 min', '−4 min', '−2 min', 'now'])
     expect(timeTicks(120_000, 120_000).map(tick => tick.label)).toEqual(['−2 min', '−90 s', '−1 min', '−30 s', 'now'])
