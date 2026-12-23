@@ -64,7 +64,7 @@
   <header>
     <h2>Train {view?.label ?? ''}</h2>
     {#if trains.length > 1 && !mine}<label>Look at <select value={train} onchange={event => { chosen = event.currentTarget.value }}>{#each trains as t (t.id)}<option value={t.id}>{t.label}</option>{/each}</select></label>{/if}
-    {#if view !== undefined}<span class="clock">{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span>{/if}
+    {#if view !== undefined}<span class="clock">{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span>Dispatcher: <strong>{view.dispatcher ?? 'automatic'}</strong></span>{/if}
     <button type="button" aria-pressed={cab} disabled={view?.here !== true && !cab} onclick={() => { cab = !cab }}>View from the cab</button>
     <button type="button" class="close" onclick={onClose} aria-label="Close">×</button>
   </header>

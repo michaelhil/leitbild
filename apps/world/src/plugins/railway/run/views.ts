@@ -95,6 +95,8 @@ const LOOKS_HALF_M = 60
 export interface DriverView {
   readonly t: number; readonly paused: boolean; readonly train: string; readonly label: string
   readonly seat: SeatView | null
+  /** Who directs the trains, by name; nobody: the automatic dispatcher does. */
+  readonly dispatcher: string | null
   readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
   /** To the tenth, as the posts beside the line say. */
   readonly km: number | null
@@ -136,7 +138,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
   const km = here ? r.net.km(x.motion.head) : null
   const next = km === null ? undefined : own.settings.timetable.map(stop => ({ ...stop, km: (r.net.line.stations.find(s => s.id === stop.station)!.km - km) * sign })).find(stop => stop.km > -THERE_KM)
   return {
-    t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), here, driver: x.driver,
+    t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
     speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
     km: km === null ? null : Math.round(km * 10) / 10,
     stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
