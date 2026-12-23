@@ -52,7 +52,8 @@ vec3 stepped(highp isampler2D t) { int a = int(moment.x); vec3 p = mix(at(t, a),
     if (!this.group.parent) world.scene.add(this.group);
   }
 }
-async function load({ bin, f, m }: FolkFiles, most: number) {
+export type { Figures };
+export async function load({ bin, f, m }: FolkFiles, most: number) {
   const get = async (u: string) => { const a = await fetch(u); if (!a.ok) throw new Error(`${u}: ${a.status}`); return a.blob(); };
   const skin = async (u: string) => Object.assign(new THREE.Texture(await createImageBitmap(await get(u))), { colorSpace: THREE.SRGBColorSpace, flipY: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, needsUpdate: true });
   const [b, sf, sm] = await Promise.all([get(bin).then((x) => new Response(x.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), skin(f), skin(m)]); return new Figures(b, { f: sf, m: sm }, most);
