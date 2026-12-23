@@ -4514,3 +4514,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A pump that water in its own steam line stops
 
 - **The turbine-driven auxiliary feedwater pump** is a component. In its run it starts with water in the cold steam line: the governor opens fully, the steam follows, the wheel runs too fast and trips. With the line drained it holds its speed. Its job runs the pump by hand, without the battery.
+## 2026-12-23 · A valve that passes its test and does not shut
+
+- **The main steam isolation valve** is a component: gas shuts it, oil holds it open. In its run it passes the usual small test, and when the steam pipe breaks it sticks three quarters down, because its gas has leaked away; both lamps say no more than in the test, the gauge does. Its job changes a dump valve and refills the gas.

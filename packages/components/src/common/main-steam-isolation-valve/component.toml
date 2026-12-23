@@ -1,0 +1,313 @@
+# The isolation valve in the main steam line of one steam generator, with its actuator. Fictional: no real valve has all these values. For understanding and
+# planning, not for carrying out work. It plays the four isolation valves of the plant simulation; where the plant states a number that published plants
+# have too, this states the same.
+# Chosen: a gate valve with two parallel discs, shut by compressed nitrogen and held open by oil. Four-loop plants have this kind and others (a slanted
+# globe valve held open by air and shut by springs, a stop valve that the steam shuts). This kind shows best where its energy is stored and what holds it back.
+#
+# Does the value set fit together? (own arithmetic, held by tests/main-steam-isolation-valve.test.ts and by the run)
+#   push open     17.2 MPa over a piston of 610 mm: 5.0 MN. The oil below, on the piston less the stem, holds it with 17.8 MPa.
+#   push shut     the gas has room 0.25 m3 above the piston, and the piston leaves 0.225 m3 more: at rest 17.2 x 0.25 / 0.475 = 9.05 MPa. Just after a quick
+#                 closing it is colder and at about 7.0 MPa: 2.0 MN.
+#   needed        7.6 MPa over the seat of 760 mm: 3.4 MN on the gate; 0.4 of that is friction, 1.38 MN; the stem 0.12, the packing 0.05: 1.55 MN.
+#                 Standing still it is 0.5 instead of 0.4: 1.9 MN. So a full charge shuts the valve in every case, and half a charge does not.
+#   time          213 l of oil leave through two holes of 30 mm, or through one of them, also with the higher friction, in less than 5 s.
+# Pressures are absolute unless they say gauge.
+label = "Main steam isolation valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Shuts the big steam pipe between a steam generator and the turbine within seconds, without needing any power. That matters when a steam pipe breaks: the steam rushes out, takes heat with it, and cools the reactor far too fast. Shutting the valve ends that. There is one in the steam line of each steam generator. With its actuator it is as tall as a giraffe. This one is for a pressurized water reactor with four loops and 3,400 MW of heat.", label = "What it does" }
+how-it-shuts = { value = "Above the piston on top stands compressed nitrogen: that is the stored energy. Oil under the piston holds it up, and with it the gate. To shut, the oil only has to be let out: two dump valves do that, each with its own power supply and its own wires from the protection system (train A and train B). One of them is enough. To open again, a pump presses the oil back in, which takes minutes.", label = "How it shuts" }
+lamp-warning = { value = "Two switches report where the gate is, one near each end of its way. Each puts out a lamp: \"open\" goes out when the gate is fully shut, \"shut\" goes out when it is fully open. In between both are lit, and nobody can see from them whether the gate is one tenth or nine tenths down. In 2012 two such valves of another kind did not shut in a test. Their lamps said \"in between\"; a person at the valves saw that they stood almost fully open. They shut by themselves one and four and a half hours later ([1]).", label = "What the lamps do not say" }
+test-warning = { value = "While the plant runs, the valve is only tested part of the way, about a tenth: shut all the way, it would stop the plant. That test shows that the gate moves. It does not show that the valve can shut: with the gate nearly open no steam presses on it, so even weak gas passes the test. The full way is tested in an outage, about every 18 months, and then without the full stream of steam.", label = "What the test does not say" }
+sources = { value = [
+  "[1] Report of the US regulator on isolation valves that did not shut in a test in 2012, https://www.nrc.gov/docs/ML1219/ML12194A281.pdf, read",
+  "[2] Patent on a gas and oil actuator for isolation gate valves, 1978, https://patents.google.com/patent/US4103863A/en, read",
+  "[3] Patent on a gate valve with two parallel discs for main steam, 1977, https://patents.google.com/patent/US4007906A/en, read",
+  "[4] Training manual of the US regulator, section 7.1, main steam of a four-loop plant, https://www.nrc.gov/docs/ml1122/ML11223A244.pdf, read",
+  "[5] Maker's brochure of actuators with gas and oil for nuclear plants, https://www.trilliumflow.com/wp-content/uploads/2023/05/New-Hiller-NGC-Nuclear-brochure_8.5X11_Web-2.pdf, read",
+  "[6] Paper of a public laboratory on the friction of gate valves under load, https://www.osti.gov/servlets/purl/6843252, read",
+  "[7] News of the delivery of isolation valves for another, larger plant, https://turbomachinerymag.com/view/chinese-nuclear-power-plant-acquires-flowserve-msiv, read",
+  "[8] Patent on a hydraulic actuator for such valves, 1977, https://patents.google.com/patent/US4065094A/en, read",
+], label = "Sources" }
+# how big it is
+height = { value = "5.5 m", unit = "m", range = 0.1, label = "Height of all that is shown", class = "computed", evidence = "From the sizes drawn, which are mostly our own. A published valve for a larger plant is over 6.1 m tall ([7])." }
+mass = { value = "15.7 t", unit = "t", range = 3, label = "Mass of all that is shown", class = "computed", evidence = "The parts listed here added up. A published valve for a larger plant weighs over 25.9 t ([7])." }
+bore = { value = "720 mm", unit = "mm", range = 5, label = "Opening, as wide as the pipe inside", class = "decided", evidence = "As the plant simulation's steam pipe, 0.72 m; a 32 inch pipe with a wall of 46 mm. A four-loop plant has 28 inch pipes ([4]), a plant with three loops 32 inch valves ([1])." }
+stroke = { value = "770 mm", unit = "mm", range = 5, label = "Travel of the gate", class = "decided", evidence = "The opening and 50 mm more, so that the gate is clear of the steam. A patent for a smaller valve has about 24 inches, 610 mm ([8])." }
+# steam
+steam-flow = { value = "475.5 kg/s", unit = "kg/s", label = "Steam through it at full power", class = "decided", evidence = "As the plant simulation's steam generators. Published for a four-loop plant: 15.07 million pounds an hour in four pipes, 475 kg/s each ([4])." }
+steam-pressure = { value = "6.9 MPa", unit = "MPa", allowed = [6.0, 7.6], label = "Steam pressure at full power, absolute", class = "decided", evidence = "As the plant simulation. Published for a four-loop plant: 895 psi gauge, 6.27 MPa ([4])." }
+no-load-pressure = { value = "7.6 MPa", unit = "MPa", range = 0.1, label = "Steam pressure without load, absolute", class = "decided", evidence = "As this library's steam generator: boiling at 291 °C." }
+design-pressure = { value = "8.17 MPa(g)", unit = "MPa(g)", label = "Design pressure, gauge", class = "decided", evidence = "As this library's steam generator: 1,185 psi." }
+# how fast
+closing-time = { value = "2.1 s", unit = "s", allowed = [2, 5], label = "Time to shut with both dump valves, full gas and the full stream of steam", class = "computed", evidence = "From the run of this page. The patent of a smaller valve gives 2 to 3 s after a dump valve has opened ([2])." }
+closing-time-one = { value = "4.1 s", unit = "s", allowed = [3, 5], label = "The same with one dump valve", class = "computed", evidence = "From the run of this page. With the higher friction, that of a gate that stands still, 4.7 s." }
+closing-limit = { value = "5 s", unit = "s", label = "It has to be shut after, at the latest", class = "document", evidence = "[1] and [4], and the patents: 5 s from the signal." }
+dump-delay = { value = "0.2 s", unit = "s", allowed = [0.1, 0.5], label = "From the order until the dump valves are open", evidence = "Own: a small valve with a coil opens a larger one." }
+test-stroke = { value = "77 mm", unit = "mm", range = 10, label = "Way down in the usual test", class = "document", evidence = "[1] and [3]: about 10 % of the way." }
+switch-distance = { value = "38 mm", unit = "mm", range = 15, label = "How far from its end the gate is when a position switch changes over", evidence = "Own: 5 % of the way." }
+slow-end = { value = "50 mm", unit = "mm", range = 10, label = "Last part of the way, which it goes more slowly", class = "document", evidence = "[2] 2 inches for a 30 inch valve, so that it does not slam." }
+# the gas, the oil and what they have to overcome
+gas-pressure = { value = "17.2 MPa", unit = "MPa", range = 1, label = "Gas above the piston, valve open, absolute", class = "document", evidence = "[2] About 2,500 psi, for a smaller valve." }
+gas-pressure-shut = { value = "9.05 MPa", unit = "MPa", range = 0.6, label = "The same charge, valve shut, at rest", class = "computed", evidence = "The gas then has 0.475 m³ instead of 0.25. At this pressure it is filled in." }
+gas-room = { value = "250 l", unit = "l", range = 10, label = "Room for the gas, valve open", class = "decided", evidence = "Own: so that the push still shuts the gate against the full pressure at the end of its way." }
+oil-pressure = { value = "17.8 MPa", unit = "MPa", range = 1, label = "Oil under the piston that holds the valve open", class = "computed", evidence = "The push of the gas over the ring round the stem. 2,750 psi, 19 MPa, in [2]." }
+oil-volume = { value = "213 l", unit = "l", range = 10, label = "Oil that has to leave to shut the valve", class = "computed", evidence = "The ring under the piston times its way." }
+oil-density = { value = "860 kg/m3", unit = "kg/m3", range = 40, label = "Density of the oil", evidence = "A usual hydraulic oil." }
+dump-bore = { value = "30 mm", unit = "mm", range = 2, label = "Opening of each dump valve", class = "computed", evidence = "Chosen so that one dump valve alone, with the higher friction as well, shuts the gate within the limit." }
+piston-diameter = { value = "610 mm", unit = "mm", range = 2, label = "Piston", class = "document", evidence = "[5] Up to 24 inches, the largest size of the brochure." }
+stem-diameter = { value = "140 mm", unit = "mm", range = 10, label = "Stem", evidence = "Own: pushed with 5 MN it is under 325 MPa, which strong stem steel carries." }
+seat-diameter = { value = "760 mm", unit = "mm", range = 10, label = "Ring on which the gate seals, middle", evidence = "Own: 20 mm outside the opening." }
+friction-sliding = { value = 0.4, allowed = [0.35, 0.5], label = "Friction of the gate on its seat, sliding", class = "document", evidence = "[6] Measured with full-size valves in water near boiling; steam is said to lubricate as well." }
+friction-standing = { value = 0.5, allowed = [0.4, 0.6], label = "Friction of the gate on its seat, once it stands", class = "document", evidence = "[6] The higher of its two measured values, taken here for a gate that stands still." }
+packing-friction = { value = "50 kN", unit = "kN", range = 25, label = "Friction of the packing round the stem", evidence = "Own estimate." }
+# work on it
+raise-pressure = { value = "0.05 MPa", unit = "MPa", label = "Gauge at which the gas counts as let off", evidence = "Own: what the gauge can no longer show. The open vent is the proof, not the gauge." }
+gas-tolerance = { value = "0.45 MPa", unit = "MPa", label = "Most that the filled gas may be off", evidence = "Own: 5 %. The pressure is read against a table for the temperature of the room." }
+# the whole
+before-running = { value = ["Gas filled and its pressure the same after a day", "Everybody clear of stem and yoke, asked before the gate moves", "Oil side filled and without air, no leak under pressure", "Valve shut by each train alone, all the way, within its time", "Lamps compared with the gate itself, at both ends", "Tools, tags and people gone from the valve"], label = "Before steam may come again, in this order" }
+over-before-running = { value = ["Steam pipe without pressure, shown at an open drain"], label = "Must be over before steam may come again" }
+# asked for, and found in no open source
+seat-leakage = { label = "Steam it may leak when shut" }
+gas-leak-rate = { label = "Gas a sound actuator loses in a year" }
+close-force = { unit = "kN", label = "Push on the pipe when it shuts against a full stream" }
+
+# what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["mainSteamIsolationValve*"]
+name = "Main steam isolation valves A to D, one behind each steam generator"
+note = "The simulated valves shut almost at once and always. They get their order from high pressure in the containment, 0.147 MPa; published four-loop plants also shut them on much steam flow together with low steam pressure or cold reactor water. The break shown here lies outside the containment, so there the simulated plant would wait for the operators."
+[carried.leitbild.values]
+steam-pressure = { plant = 6.9, key = "initialPressureMPa" }
+closing-time = { plant = 0.1, key = "strokeTimeConstantS", why = "The simulated valve needs a fraction of a second. Real ones are allowed 5 s, and gas and oil cannot do it much faster than 2 s." }
+
+[ports.steam-in]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "steam-flow" }
+[ports.steam-out]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "steam-flow" }
+[ports.train-a]
+kind = "electricalDc"
+dir = "in"
+[ports.train-b]
+kind = "electricalDc"
+dir = "in"
+[ports.pump-power]
+kind = "electricalAc"
+dir = "in"
+[ports.position-signal]
+kind = "logicSignal"
+dir = "out"
+
+# ---- what the steam meets
+[types.body]
+is = "machine-part"
+label = "Valve body with its seats"
+[types.body.properties]
+function = { value = "Welded into the steam pipe. Its long neck takes the gate when the valve is open. Two hard rings in it are the seats: the steam presses the gate against the one behind it, and that seals." }
+material = "Cast carbon steel, seats faced with a hard cobalt alloy"
+mass = { value = "5300 kg", range = 1000, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.gate]
+is = "machine-part"
+label = "Gate"
+[types.gate.properties]
+function = { value = "Two round discs side by side with a carrier between them. Down, it closes the pipe. The full steam pressure presses it against its seat with the weight of about 350 tonnes, and it has to slide on under that load." }
+material = "Forged carbon steel, faces of a hard cobalt alloy"
+mass = { value = "860 kg", range = 150, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bonnet"]
+
+[types.stem]
+is = "machine-part"
+label = "Stem"
+[types.stem.properties]
+function = { value = "Pushes the gate down and pulls it up." }
+material = "Hardened stainless steel"
+mass = { value = "165 kg", range = 30, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bonnet"]
+
+[types.bonnet]
+is = "machine-part"
+label = "Bonnet"
+[types.bonnet.properties]
+function = { value = "Lid of the body. The stem goes through it, and the yoke stands on it." }
+material = "Forged carbon steel"
+mass = { value = "1660 kg", range = 300, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["bonnet-studs", "packing"]
+
+[types.bonnet-studs]
+is = "machine-part"
+label = "Bonnet stud with its nut"
+[types.bonnet-studs.properties]
+function = { value = "Twenty of them hold the bonnet down against the steam, which lifts it with 5 MN." }
+material = "Alloy steel"
+mass = { value = "14 kg", range = 3, class = "computed", evidence = "From the sizes drawn, which are our own." }
+count = "20 count"
+removable = true
+off-first = ["yoke"]
+holds-pressure = true
+
+[types.bonnet-gasket]
+is = "machine-part"
+label = "Bonnet gasket"
+[types.bonnet-gasket.properties]
+function = { value = "Seals the joint between body and bonnet." }
+material = "Stainless steel and graphite, wound"
+mass = { value = "3 kg", range = 1, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "4500 kg/m3", evidence = "Wound steel and graphite." }
+removable = true
+off-first = ["bonnet"]
+
+[types.packing]
+is = "machine-part"
+label = "Packing with its gland"
+[types.packing.properties]
+function = { value = "Rings of graphite round the stem, pressed down by a flange. They keep the steam in. Too tight, they hold the stem back." }
+material = "Graphite, gland of stainless steel"
+mass = { value = "23 kg", range = 5, class = "computed", evidence = "From the sizes drawn, which are our own." }
+density = { value = "6000 kg/m3", evidence = "Mostly the steel of the gland, with the graphite." }
+removable = true
+off-first = ["yoke"]
+
+# ---- the actuator
+[types.yoke]
+is = "machine-part"
+label = "Yoke"
+[types.yoke.properties]
+function = { value = "Carries the actuator above the bonnet and takes its push. Through its window one sees the stem, the only place where a person sees where the gate really is." }
+material = "Cast steel"
+mass = { value = "1050 kg", range = 250, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["cylinder", "position-switches", "oil-unit", "terminal-box"]
+
+[types.coupling]
+is = "machine-part"
+label = "Coupling between stem and piston rod"
+[types.coupling.properties]
+function = { value = "A horseshoe of steel, slid over the heads of both and pinned. Its rim moves the position switches." }
+material = "Alloy steel"
+mass = { value = "54 kg", range = 12, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["position-switches"]
+
+[types.cylinder]
+is = "machine-part"
+label = "Cylinder"
+[types.cylinder.properties]
+function = { value = "Holds the gas above the piston and the oil below it. The gas needs no pump, no wire and no air to do its work: that is why it is there." }
+material = { value = "Carbon steel, bore plated with chrome", class = "document", evidence = "[5] As the brochure says of such actuators." }
+mass = { value = "2900 kg", range = 600, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["dump-valve-a", "dump-valve-b", "piston", "oil-unit"]
+
+[types.piston]
+is = "machine-part"
+label = "Piston with its rod"
+[types.piston.properties]
+function = { value = "Gas pushes it down with 5 MN, oil holds it up. If its seal leaks, gas goes into the oil and is lost." }
+material = { value = "Steel, rod plated with chrome; seals of a fluorine rubber", class = "document", evidence = "[5] As the brochure says of such actuators." }
+mass = { value = "520 kg", range = 100, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["cylinder-cover", "coupling"]
+
+[types.gas-gauge]
+is = "machine-part"
+label = "Pressure gauge and filling valve of the gas"
+[types.gas-gauge.properties]
+function = { value = "Shows how much push is stored. When this pointer is low, the valve may not shut, whatever the lamps and the last test say. Drawn twice as large as it is." }
+material = "Brass and steel"
+mass = { value = "9 kg", range = 3, class = "assumed", evidence = "Own estimate." }
+density = { value = "1770 kg/m3", evidence = "Drawn twice as large as it is, and solid: this gives the drawn body the weight of the real one." }
+removable = true
+
+[types.dump-valve]
+is = "machine-part"
+label = "Dump valve of one train"
+[types.dump-valve.properties]
+function = { value = "Lets the oil out from under the piston. A small valve with a coil opens it. This one or the other: each alone shuts the gate." }
+material = "Steel block"
+mass = { value = "90 kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+holds-pressure = true
+before-lifting = { value = ["Steam pipe without pressure, shown at an open drain", "Valve shut, seen at the stem", "Hose for the gas led outdoors, air at the valve measured", "Gas let off, its vent open and tagged", "Power of the oil pump off, locked and tagged", "Power of both trains off, locked and tagged", "Oil side without pressure, shown at its open drain"] }
+before-refitting = { value = ["Face and hole clean, new rings laid in, seen by a second person"] }
+
+[types.oil-unit]
+is = "machine-part"
+label = "Oil tank with pump"
+[types.oil-unit.properties]
+function = { value = "Takes the oil that the dump valves let out. Its pump raises the gate again, slowly." }
+material = "Sheet steel, electric motor"
+mass = { value = "225 kg", range = 60, class = "computed", evidence = "From the sizes drawn, without the oil, which weighs another 180 kg." }
+removable = true
+
+[types.position-switches]
+is = "machine-part"
+label = "Position switches"
+[types.position-switches.properties]
+function = { value = "Two switches at the yoke. The lower one says fully shut, the upper one fully open, and nothing tells what lies between." }
+material = "Cast housings"
+mass = { value = "8 kg", range = 2, class = "computed", evidence = "Both, from the sizes drawn." }
+removable = true
+
+[types.terminal-box]
+is = "machine-part"
+label = "Box where the cables come together"
+[types.terminal-box.properties]
+function = { value = "The cables of both trains, of the pump and of the switches end here. In a real valve the two trains have separate boxes." }
+material = "Sheet steel"
+mass = { value = "80 kg", range = 20, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+
+[types.steam-pipe]
+is = "machine-part"
+label = "Steam pipe on both sides"
+[types.steam-pipe.properties]
+function = { value = "Brings the steam from the steam generator, on the left, and leads it to the turbine. It ends here where the picture ends." }
+material = "Carbon steel"
+mass = { value = "1750 kg", range = 300, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = false
+
+[types.cylinder-cover]
+is = "machine-part"
+label = "Cover of the cylinder"
+[types.cylinder-cover.properties]
+function = { value = "Closes the room of the gas, which pushes it up with 5 MN. It must never be loosened before the gas is let off." }
+material = "Forged carbon steel"
+mass = { value = "670 kg", range = 150, class = "computed", evidence = "From the sizes drawn, which are our own." }
+removable = true
+off-first = ["gas-gauge"]
+holds-pressure = true
+
+[parts]
+body = { is = "./body" }
+gate = { is = "./gate" }
+stem = { is = "./stem" }
+bonnet = { is = "./bonnet" }
+bonnet-studs = { is = "./bonnet-studs" }
+bonnet-gasket = { is = "./bonnet-gasket" }
+packing = { is = "./packing" }
+yoke = { is = "./yoke" }
+coupling = { is = "./coupling" }
+cylinder = { is = "./cylinder" }
+cylinder-cover = { is = "./cylinder-cover" }
+piston = { is = "./piston" }
+gas-gauge = { is = "./gas-gauge" }
+dump-valve-a = { is = "./dump-valve" }
+dump-valve-b = { is = "./dump-valve" }
+oil-unit = { is = "./oil-unit" }
+position-switches = { is = "./position-switches" }
+terminal-box = { is = "./terminal-box" }
+steam-pipe = { is = "./steam-pipe" }

@@ -8,6 +8,7 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "cooling-water-pump": { name: "water-pump", load: async () => ({ simulation: (await import("./water-pump/rows.ts")).coolingWater }) },
   "service-water-pump": { name: "water-pump", load: async () => ({ simulation: (await import("./water-pump/rows.ts")).serviceWater }) },
   "recirculating-steam-generator": { name: "swell-and-shrink", load: () => import("./swell-and-shrink/model.ts") },
+  "main-steam-isolation-valve": { name: "half-shut", load: () => import("./half-shut/model.ts") },
   "vital-battery": { name: "blackout", load: () => import("./blackout/model.ts") },
   "coolant-pressurizer": { name: "holding-pressure", load: () => import("./holding-pressure/model.ts") },
   "wheel-loader": { name: "wheel-loading", load: () => import("./wheel-loading/model.ts") },
