@@ -33,6 +33,7 @@
     }
     return null
   })
+  const timeRuns = $derived(task !== null && task.data.state?.ended === undefined)
   const labelOf = (machine: string): string => machines.find(one => one.data.machine === machine)?.object.label ?? machine
   /** The page's address does not change while the panel is open, so the frame is never loaded again. */
   const page = $derived(view?.page ?? null)
@@ -119,8 +120,8 @@
     {#if page !== null}<iframe src={opened({ as: 'above', name: 'Supervisor' })} title="The place from the air"></iframe>
     {:else if trouble === null}<p role="status">Opening the view from the air …</p>{/if}
   </div>
-  {#if view?.paused === true}<p class="aside paused" role="status"><strong>This scene is paused, but the place goes on:</strong> the machines move and the task's time runs.</p>
-  {:else}<p class="aside">Pausing this scene does not stop the place: the machines move on and the task's time runs.</p>{/if}
+  {#if view?.paused === true}<p class="aside paused" role="status"><strong>This scene is paused, but the place goes on:</strong> the machines move{timeRuns ? " and the task's time runs" : ''}.</p>
+  {:else}<p class="aside">Pausing this scene does not stop the place: the machines move on{timeRuns ? " and the task's time runs" : ''}.</p>{/if}
 </section>
 
 <style>

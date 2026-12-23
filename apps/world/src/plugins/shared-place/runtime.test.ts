@@ -31,11 +31,12 @@ test('the machines stand where the place says, with their driver and load; a sil
     if (now instanceof Error) throw now
     return now
   }
-  const registry = createSceneRegistry({
-    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [storedSceneSchema.parse(quarry)],
+  const workspaceId = newWorkspaceId(), started = () => createSceneRegistry({
+    dataDir, workspaceId, preparedScenes: [storedSceneSchema.parse(quarry)],
     runtimeAdapters: [createSharedPlaceRuntimeAdapter({ addresses, ask })], sceneRuntimeResolver: createSceneRuntimeResolver({ plugins }),
     compileScene: stored => compileScene(stored, plugins, { routing: createDirectRoutingAdapter() }),
   })
+  let registry = started()
   const until = async (is: () => boolean | Promise<boolean>): Promise<void> => {
     for (let i = 0; i < 60 && !await is(); i++) await Bun.sleep(50)
     expect(await is()).toBe(true)
@@ -64,6 +65,16 @@ test('the machines stand where the place says, with their driver and load; a sil
     const before = truck().revision
     await until(async () => (await view()).trouble === 'nobody answers')
     expect(truck().revision).toBe(before)
+    // a restart of World goes on with the task, a Reset begins it anew
+    const spent = task()!.spentS
+    await registry.shutdown()
+    registry = started()
+    const again = await registry.load(scene.id), kept = (from: typeof scene) => taskDataOf(from.snapshot().objects.find(object => object.id === 'task')!)!.state
+    expect(kept(again)?.spentS).toBe(spent)
+    now = stand
+    await until(() => kept(again)!.spentS > spent)
+    now = { machines: {} }
+    expect(kept(await registry.reset(scene.id))).toBeUndefined()
   } finally {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })
