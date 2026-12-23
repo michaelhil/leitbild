@@ -24,7 +24,10 @@ ends = { value = 4.4, unit = "m", range = 0.2, class = "assumed", basis = "by_ey
 rows = { value = [[0.56,0.56],[0.8,0.7],[1.1,0.82],[1.45,0.95],[1.75,1.55],[2.02,2],[2.25,2.16],[2.7,2.47],[3.15,2.72],[3.44,2.85],[3.58,2.95],[3.88,3.55],[4.02,3.88],[4.09,4.09],[4.14,4.14]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lines round the nose that part its colours and hold the glass [height in the middle, height where the nose ends]: they come down from the front to the bands of the wall." }
 sweep = { value = 0.7, unit = "1", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a line has come down to its height at the side after this part of the nose's length." }
 paint = { value = [0,0,0,1,0,0,0,0,0,0,1,1,1,1], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own colours: what is between one line and the next, from below: 0 petrol blue, 1 white." }
-skin = { value = 0.05, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the nose's wall." }
+skin = { value = 0.05, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the nose's wall with its lining." }
+painted = { value = 0.003, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep the outside colour goes into it; from there on it is the lining, so that the edges of the windows have its colour too." }
+lined = { value = [2,13,0.98], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lining goes from the first to the second of these lines round the nose, from just under the cab's floor to the roof, and this far aside, as a part of half the width: about to the wall behind the driver." }
+dark = { value = [4,10,0.86], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lining is dark and matt round the front window, so that nothing shines in it [lowest line, highest line, how far aside, as a part of half the width]; elsewhere it is light." }
 glass = { value = [5,9,0.7], unit = "1", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the front window [its lowest line, its highest line, how far aside, as a part of half the width]. Its lower edge stands 2.02 m high and 0.99 m behind the coupler's face, so that the driver sees the track from about 8 m ahead of the nose." }
 side_glass = { value = [5,9,0.52,0.75], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the driver's side window [lowest line, highest line, from and to along the nose, as parts of its length]." }
 sign = { value = [[-0.46,3.68],[0.46,3.68],[0.42,3.84],[-0.42,3.84]], unit = "1", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: dark field over the front window for the name of where it goes [aside as a part of half the width, height in the middle]." }
@@ -32,7 +35,7 @@ proud = { value = [0.008,0.02], unit = "m", class = "assumed", basis = "by_eye",
 pieces = { value = [16,3], unit = "count", fine = true, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces of what lies on the nose, along and up." }
 
 [coupler]
-block = { value = [0,1.3,-0.2,0.2,0.93,1.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: a plain block that begins at the coupler's face, at a height usual for such trains." }
+block = { value = [0,0.723,-0.2,0.2,0.93,1.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own shape: a plain block that begins at the coupler's face and ends in the wall of the nose, at a height usual for such trains." }
 
 [plough]
 plan = { value = [[1.0,0],[1.15,0.8],[1.55,1.15],[1.75,1.15],[1.4,0.75],[1.25,0]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plough under the nose from above, one half [behind the coupler's face, aside]." }
@@ -56,10 +59,11 @@ half = { value = [1.33,1.41], unit = "m", range = 0.03, class = "assumed", basis
 [ceiling]
 clear = { value = [2.25,2.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: headroom over the low floor and over the high one." }
 half = { value = [1.4,1.37], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width there." }
+in_nose = { value = 1.3, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width between the driver's back wall and where the nose ends, which is narrower." }
 thick = { value = 0.04, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
 
 [room]
-boxes = { value = [[1,3.6,6.9,0.62,1.36,1.18,3.2],[1,3.6,6.9,-1.36,-0.62,1.18,3.2],[2,22.75,24.72,-1.36,-0.36,1.18,3.2],[2,42.15,43.2,0.62,1.36,1.18,2.7],[2,42.15,43.2,-1.36,-0.62,1.18,2.7],[3,44.5,47.1,0.62,1.36,1.18,3.2],[3,44.5,47.1,-1.36,-0.62,1.18,3.2],[3,52.1,54.2,-1.3,0.35,0.8,3.03],[4,80.6,82.4,-1.36,-0.36,1.18,3.2]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own arrangement: machine rooms on both sides of a passage in cars 1 and 3, a toilet in car 2, luggage racks behind it, a toilet for wheelchairs in car 3, a toilet in car 4 [car, from, to, aside from, to, height from, to]. The passage keeps 0.8 m and more." }
+boxes = { value = [[1,3.6,6.9,0.62,1.34,1.18,3.2],[1,3.6,6.9,-1.34,-0.62,1.18,3.2],[2,22.75,24.72,-1.36,-0.36,1.18,3.2],[2,42.15,43.2,0.62,1.36,1.18,2.7],[2,42.15,43.2,-1.36,-0.62,1.18,2.7],[3,44.5,47.1,0.62,1.36,1.18,3.2],[3,44.5,47.1,-1.36,-0.62,1.18,3.2],[3,52.1,54.2,-1.3,0.35,0.8,3.03],[4,80.6,82.4,-1.36,-0.36,1.18,3.2]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own arrangement: machine rooms on both sides of a passage in cars 1 and 3, a toilet in car 2, luggage racks behind it, a toilet for wheelchairs in car 3, a toilet in car 4 [car, from, to, aside from, to, height from, to]. The passage keeps 0.8 m and more." }
 
 [under]
 boxes = { value = [[1,2.2,3.4,-0.95,0.95,0.6,1.1],[1,8.1,19.4,-1.12,1.12,0.42,0.66],[2,25.3,37.6,-1.12,1.12,0.42,0.66],[3,49.95,62.2,-1.12,1.12,0.42,0.66],[4,68.2,80.2,-1.12,1.12,0.42,0.66]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what hangs under the floor between the bogies, as plain boxes [car, from, to, aside from, to, height from, to]." }
@@ -78,7 +82,6 @@ reach = { value = [[0.12,0.1],[0.2,0.17]], unit = "m", range = 0.03, class = "as
 [cab]
 floor = { value = [[1.15,0.6],[1.7,1.1],[2.6,1.35],[3.6,1.41]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cab's floor from above, one half [behind the coupler's face, aside]." }
 wall = { value = [3.55,0.4,1.2,3.2], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wall behind the driver and the opening of its door [place, half its width, bottom, top]." }
-desk = { value = [[1.25,1.95,-0.85,0.85,1.72,1.92],[1.3,1.42,-0.8,0.8,1.18,1.72],[1.7,1.76,-0.62,0.62,1.92,2.2],[2.42,2.92,-0.25,0.25,1.62,1.72],[2.88,2.98,-0.25,0.25,1.72,2.5],[2.6,2.76,-0.08,0.08,1.18,1.62]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, plain: desk, its foot, the screens on it, the driver's seat with its back and post [from, to, aside from, to, height from, to]. The screens stay under the line from the driver's eye over the glass's edge." }
 
 [eye]
 back = { value = 2.72, unit = "m", range = 0.1, label = "Driver's eye, behind the coupler's face", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the driver's eye behind the coupler's face, in the middle." }

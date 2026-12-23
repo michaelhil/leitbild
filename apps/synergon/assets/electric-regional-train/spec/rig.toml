@@ -1,6 +1,6 @@
 # An electric regional train of five cars on seven bogies, driven from either end. Its facts are the shared component's (packages/components/src/common/electric-regional-train); a size
-# that is drawn too names its fact (`fact` in params/). Fictional in name, nose and colours, and it bears no emblem. A first, plain model: true sizes and all that moves; the desk,
-# the seats and the nose are simple shapes, which numbers in params/ and the materials below change.
+# that is drawn too names its fact (`fact` in params/). Fictional in name, nose and colours, and it bears no emblem. True sizes and all that moves; the seats
+# and the nose are simple shapes, which numbers in params/ and the materials below change.
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on top of the rail under the middle of the train; X points the way car 1 leads, Y to the left.
 # A place s metres behind the face of the front coupler is at x = train.length / 2 - s.
@@ -13,11 +13,14 @@
 # and _right open the doors of one side, J_car_2_current_collector and J_car_4_current_collector raise the two collectors; the other joints follow these.
 # Car 5's body is car 1's turned round, so what hangs on it (lamps, the driver's eye) has its place as in car 1.
 # Lamps by the words that vehicles have: `head` is the train led by car 1, white in front and red behind; `reverse` the train led by car 5, the other way round.
+# The driver's place at the front is moved by two signals. `handle`, from -1 (full brake) to 1 (full power): the joint's angle is that part of its upper limit (below nought, of its
+# lower one). `speed`, in km/h: the angle is that part of its upper limit which the speed is of the last one on the dial. A program reads that last speed from the joint's `says`, so they
+# keep the form ["0 km/h", "<number> km/h"], the number being dial.most in params/cab.toml (a test holds them together). The rear cab's joints have no signal and rest.
 
 asset = "electric-regional-train"
 title = "Electric regional train"
 frame = "Metres, right-handed, Z up. The origin is on top of the rail under the middle of the train; X points the way car 1 leads, Y to the left."
-groups = ["cars", "seats", "doors", "bogies", "wheels", "roof", "lamps"]
+groups = ["cars", "cab", "seats", "doors", "bogies", "wheels", "roof", "lamps"]
 stage = { min = [-53.2, -2.2, -0.2], max = [53.2, 2.2, 6.5] }
 budget = { equal_once = true, primitives = 130 }   # five vehicles in one, each to be laid on the track by itself: an exception agreed on 23 December 2026
 
@@ -25,15 +28,20 @@ budget = { equal_once = true, primitives = 130 }   # five vehicles in one, each 
 # the lamps; without what is inside, wheels and current collectors.
 [light]
 groups = ["cars", "bogies", "lamps"]
-materials = { glass_clear = "under_dark" }
+materials = { glass_clear = "under_dark", glass_cab = "under_dark" }
 triangles = 16000
 
 [materials]
 warm_white  = { color = "#eceae4", metallic = 0.0, roughness = 0.45 }   # roof, one band, the inner walls
 petrol_blue = { color = "#1f4a5c", metallic = 0.0, roughness = 0.35 }   # the band of the windows, the skirt, the nose
 door_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.40 }
-under_dark  = { color = "#33373a", metallic = 0.0, roughness = 0.65 }   # floors, desk, sleeves between the cars, frames, what is under the floor
+under_dark  = { color = "#33373a", metallic = 0.0, roughness = 0.65 }   # floors, hood of the desk, sleeves between the cars, frames, what is under the floor
 glass_clear = { color = "#22313a", metallic = 0.0, roughness = 0.08, opacity = 0.35 }   # tinted; seen through
+glass_cab   = { color = "#8fa3a6", metallic = 0.0, roughness = 0.08, opacity = 0.05 }   # the driver's windows: almost clear, so that signals keep their colours
+cab_grey    = { color = "#b9bdbd", metallic = 0.0, roughness = 0.75 }   # walls and ceiling round the driver
+desk_grey   = { color = "#767d80", metallic = 0.0, roughness = 0.85 }   # the desk, lighter than the hood round dial and screens, so that its form is seen in shade
+screen_black = { color = "#0d1114", metallic = 0.0, roughness = 0.35 }   # screens that are off, the face of the speedometer
+mark_white  = { color = "#e9ebe6", metallic = 0.0, roughness = 0.60 }   # lines and numbers of the speedometer, the horn's button
 seat_blue   = { color = "#4d6f86", metallic = 0.0, roughness = 0.85 }
 seat_brown  = { color = "#8a5a3c", metallic = 0.0, roughness = 0.80 }   # car 5
 wheel_steel = { color = "#7d8286", metallic = 0.5, roughness = 0.45 }
@@ -64,6 +72,10 @@ C_lamp_front_low = { parent = "C_car_1_body", group = "lamps", label = "Front en
 C_lamp_front_high = { parent = "C_car_1_body", group = "lamps", label = "Front end: high white lamp", lit = "#ffffff", lamp = "head", from = [20,10] }
 C_lamp_front_red = { parent = "C_car_1_body", group = "lamps", label = "Front end: red lamps", lit = "#ff2010", lamp = "reverse", from = [20,10] }
 D_eye_front = { parent = "C_car_1_body", label = "Eye of the driver at the front end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+C_cab_front = { parent = "C_car_1_body", group = "cab", label = "Front end: driver's place", from = [150,25] }
+C_cab_front_speedometer = { parent = "C_cab_front", group = "cab", label = "Front end: speedometer, x through its middle, z up on its face", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
+C_cab_front_speed_needle = { parent = "C_cab_front_speedometer", group = "cab", label = "Front end: needle of the speedometer", joints = ["J_cab_front_speed"], from = [150,25] }
+C_cab_front_handle = { parent = "C_cab_front", group = "cab", label = "Front end: main handle, ahead to pull, back to brake", joints = ["J_cab_front_handle"], from = [150,25] }
 # ---- car 2
 C_car_2 = { parent = "C_electric_regional_train", group = "cars", label = "Car 2, with a toilet", assembly = true, pos = ["train.length / 2 - (bogie.places[1] + bogie.places[2]) / 2","0","0"] }
 D_car_2_bogie_front = { parent = "C_car_2", label = "Car 2: where it lies on its front bogie, on top of the rail", pos = ["(bogie.places[1] + bogie.places[2]) / 2 - bogie.places[1]","0","0"] }
@@ -136,6 +148,10 @@ C_lamp_rear_low = { parent = "C_car_5_body", group = "lamps", label = "Rear end:
 C_lamp_rear_high = { parent = "C_car_5_body", group = "lamps", label = "Rear end: high white lamp", lit = "#ffffff", lamp = "reverse", from = [160,10] }
 C_lamp_rear_red = { parent = "C_car_5_body", group = "lamps", label = "Rear end: red lamps", lit = "#ff2010", lamp = "head", from = [160,10] }
 D_eye_rear = { parent = "C_car_5_body", label = "Eye of the driver at the rear end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Rear cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+C_cab_rear = { parent = "C_car_5_body", group = "cab", label = "Rear end: driver's place", from = [30,25] }
+C_cab_rear_speedometer = { parent = "C_cab_rear", group = "cab", label = "Rear end: speedometer, x through its middle, z up on its face", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
+C_cab_rear_speed_needle = { parent = "C_cab_rear_speedometer", group = "cab", label = "Rear end: needle of the speedometer", joints = ["J_cab_rear_speed"], from = [30,25] }
+C_cab_rear_handle = { parent = "C_cab_rear", group = "cab", label = "Rear end: main handle, ahead to pull, back to brake", joints = ["J_cab_rear_handle"], from = [30,25] }
 
 [joints]
 J_car_1_doors_left_forward_out = { type = "prismatic", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - door.places[0]","0","0"], lower = "0", upper = "door.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_car_1_doors_left", points = [["0","0"],["door.first","door.out"],["door.slide","door.out"]] } }
@@ -205,6 +221,10 @@ J_car_5_doors_right_backward = { type = "prismatic", axis = [-1,0,0], pos = ["0"
 J_bogie_7 = { type = "revolute", axis = [0,0,1], pos = ["(bogie.places[5] + bogie.places[6]) / 2 - bogie.places[6]","0","0"], lower = "-bogie.turn", upper = "bogie.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"] }
 J_car_5_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_bogie_7_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_5_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
+J_cab_front_speed = { type = "revolute", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "dial.sweep", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["0 km/h", "220 km/h"], signal = "speed" }
+J_cab_front_handle = { type = "revolute", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - handle.at[0]","handle.at[1]","handle.at[2]"], lower = "-handle.throw", upper = "handle.throw", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["Full brake", "Full power"], signal = "handle" }
+J_cab_rear_speed = { type = "revolute", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "dial.sweep", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, says = ["0 km/h", "220 km/h"] }
+J_cab_rear_handle = { type = "revolute", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - handle.at[0]","handle.at[1]","handle.at[2]"], lower = "-handle.throw", upper = "handle.throw", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, says = ["Full brake", "Full power"] }
 
 [motion]
 J_car_1_doors_left_forward_out = ["C_car_1_doors_left_forward"]
@@ -274,3 +294,7 @@ J_car_5_doors_right_backward = ["C_car_5_doors_right_backward"]
 J_bogie_7 = ["C_bogie_7","C_bogie_7_wheelset_front","C_bogie_7_wheelset_rear"]
 J_car_5_wheels = ["C_bogie_7_wheelset_front"]
 J_bogie_7_wheelset_rear = ["C_bogie_7_wheelset_rear"]
+J_cab_front_speed = ["C_cab_front_speed_needle"]
+J_cab_front_handle = ["C_cab_front_handle"]
+J_cab_rear_speed = ["C_cab_rear_speed_needle"]
+J_cab_rear_handle = ["C_cab_rear_handle"]

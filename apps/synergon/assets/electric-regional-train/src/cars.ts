@@ -1,4 +1,4 @@
-// The five car bodies: everything of a car that does not move by itself, in four materials, so that a car is few draws.
+// The five car bodies: everything of a car that does not move by itself, in five materials, so that a car is few draws.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import { pierced } from "../../../generator/skin.ts";
@@ -8,7 +8,7 @@ import { nose, PAINT, ring, roofline, section, wall, type Hole } from "./lib/she
 
 function body(c: Ctx, car: number): Part[] {
   const k = c.kit, mid = middle(c, car), [start, end] = ends(c, car), first = car === 1, inside = c.p("draw.inside") > 0, SIDES = [1, -1];
-  const paint: Mesh[][] = [[], []], dark: Mesh[] = [], glass: Mesh[] = [], yellow: Mesh[] = [], white = paint[1]!, from = first ? c.p("nose.ends") : start;
+  const paint: Mesh[][] = [[], []], dark: Mesh[] = [], glass: Mesh[] = [], clear: Mesh[] = [], yellow: Mesh[] = [], white = paint[1]!, from = first ? c.p("nose.ends") : start;
   // the walls: openings for windows and doors, then the bands of paint, the inner wall and the panes
   const [dw, low, high] = c.arr("door.opening") as [number, number, number], w = c.p("window.wide") / 2, heights = [c.arr("window.low"), c.arr("window.high")] as Vec2[];
   const windows = ofCar(c, "window.places", car).map(([s, up]): Hole => [s! - w, s! + w, ...(heights[up!] as [number, number])]), doors = doorsOf(c, car).map((s): Hole => [s - dw, s + dw, low, high]), holes = [...windows, ...doors];
@@ -37,8 +37,9 @@ function body(c: Ctx, car: number): Part[] {
   // under the floor
   dark.push(...ofCar(c, "under.boxes", car).map((b) => along(k, mid, b)));
   if (first) {
-    const n = nose(c, mid), [p0, p1] = c.arr("plough.high") as Vec2, plan = (c.arr("plough.plan") as Vec2[]).map(([s, y]): Vec2 => [mid - s, y]);
-    paint.forEach((l, i) => l.push(n.skin(i))); white.push(n.lid()); glass.push(...n.glass());
+    const n = nose(c, mid); clear.push(...n.glass());
+    const [p0, p1] = c.arr("plough.high") as Vec2, plan = (c.arr("plough.plan") as Vec2[]).map(([s, y]): Vec2 => [mid - s, y]);
+    paint.forEach((l, i) => l.push(n.skin(i))); white.push(n.lid());
     dark.push(along(k, mid, c.arr("coupler.block")), k.translate(k.extrude([...plan, ...plan.slice(1, -1).reverse().map(([x, y]): Vec2 => [x, -y])], p1 - p0), [0, 0, p0]), n.on(c.arr("nose.sign") as Vec2[], c.arr("nose.proud") as Vec2));
   }
   if (inside) {
@@ -47,15 +48,14 @@ function body(c: Ctx, car: number): Part[] {
     dark.push(slab(a, b, lowHalf, floors[0]), slab(begin, a - tread, highHalf, floors[1]), slab(b + tread, end, highHalf, floors[1]));
     for (const [s0, s1, edge] of [[a - tread, a, a - tread - t], [b, b + tread, b + tread]] as const) dark.push(slab(s0, s1, lowHalf, step, step - floors[0] + t), slab(edge, edge + t, lowHalf, floors[1] - t / 2, floors[1] - step));
     const [c0, c1] = c.arr("ceiling.clear") as Vec2, [y0, y1] = c.arr("ceiling.half") as Vec2, ct = c.p("ceiling.thick"), h0 = floors[0] + c0, h1 = floors[1] + c1;
-    white.push(slab(a, b, y0, h0 + ct, ct), slab(begin, a, y1, h1 + ct, ct), slab(b, end, y1, h1 + ct, ct), slab(a, a + ct, y1, h1 + ct, h1 - h0), slab(b - ct, b, y1, h1 + ct, h1 - h0));
+    white.push(slab(a, b, y0, h0 + ct, ct), ...(first ? [slab(begin, from, c.p("ceiling.in_nose"), h1 + ct, ct)] : []), slab(first ? from : begin, a, y1, h1 + ct, ct), slab(b, end, y1, h1 + ct, ct), slab(a, a + ct, y1, h1 + ct, h1 - h0), slab(b - ct, b, y1, h1 + ct, h1 - h0));
     white.push(...ofCar(c, "room.boxes", car).map((r) => along(k, mid, r)));
     if (first) {
-      const [s, door, sill, head] = c.arr("cab.wall") as [number, number, number, number], plan = (c.arr("cab.floor") as Vec2[]).map(([p, y]): Vec2 => [mid - p, y]);
-      white.push(facing(k, pierced(k, nose(c, mid).across(s, floors[1]), [[[door, sill], [door, head], [-door, head], [-door, sill]]], plate), mid - s));
-      dark.push(k.translate(k.extrude([...plan, ...plan.slice().reverse().map(([x, y]): Vec2 => [x, -y])], t), [0, 0, floors[1] - t]), ...(c.arr("cab.desk") as number[][]).map((r) => along(k, mid, r)));
+      const plan = (c.arr("cab.floor") as Vec2[]).map(([p, y]): Vec2 => [mid - p, y]);
+      dark.push(k.translate(k.extrude([...plan, ...plan.slice().reverse().map(([x, y]): Vec2 => [x, -y])], t), [0, 0, floors[1] - t]));
     }
   }
-  return [...paint.map((l, i) => k.part(PAINT[i]!, ...l)), k.part("under_dark", ...dark), k.part("glass_clear", ...glass), ...(yellow.length ? [k.part("door_yellow", ...yellow)] : [])];
+  return [...paint.map((l, i) => k.part(PAINT[i]!, ...l)), k.part("under_dark", ...dark), k.part("glass_clear", ...glass), ...(clear.length ? [k.part("glass_cab", ...clear)] : []), ...(yellow.length ? [k.part("door_yellow", ...yellow)] : [])];
 }
 /** Car 5 is car 1 turned round: the same body. */
 export const components: GroupModule["components"] = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`C_car_${n}_body`, (c: Ctx) => body(c, n === 5 ? 1 : n)]));
