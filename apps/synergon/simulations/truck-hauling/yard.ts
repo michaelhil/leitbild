@@ -1,6 +1,6 @@
 // The yard the truck is shown in: level ground with room to tip, a loose heap against a wall, and a road over a low hill. Beyond it the hard floor goes on, level.
 import { CELL, SIDE } from "../wheel-loading/yard.ts";
-import type { Layout } from "./site.ts";
+import type { Layout } from "./lot.ts";
 
 const HALF = SIDE * CELL / 2, WALL = 22, HEAP = 13, ROAD = -14.5;
 /** The hill: half as long as it goes; half of its level top; metres in which the road bends from level to its full slope; half the road's width; how steep its sides are. */
