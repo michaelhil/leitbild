@@ -4554,3 +4554,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A sign where the stone is to be tipped
 
 - **The Halden quarry shows where a task wants the stone.** Leitbild's quarry scene hands the place over in the page's address, and the sign that shows where a ride goes stands on it: with the distance for a driver, and "Tip here" where it counts.
+
+## 2026-12-23 · A busy computer closes no quarry
+
+- **A shared quarry is closed for its own work only.** Its limit counted the clock, so a second in which the computer did something else closed it for everybody in it. It now counts the time its thread really worked. One that works too long is closed as before.
