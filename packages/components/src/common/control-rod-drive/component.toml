@@ -1,0 +1,222 @@
+# The drive of one control rod cluster on the head of a pressurized water reactor: a magnetic jack with three coils. Fictional: no real drive has all these
+# values. For understanding and planning, not for carrying out work. Leitbild's plant has the rods and their steps in its core, and no drive.
+#
+# Does the value set fit together? (own arithmetic; the test of the same name repeats it)
+#   travel      228 steps of 5/8 inch (15.875 mm) = 142.5 inch = 3.62 m.
+#   indicator   a coil every 3.75 inch = 95.25 mm = 6 steps: 38 of them for the travel and one at the bottom.
+#   pace        one step takes 780 ms at any speed; at 48 steps a minute the next order comes after 1,250 ms, at 72 after 833.
+#   fall        128 kg pulled by 1.11 kN: 8.7 m/s2 at the start, less than g because the water carries a part.
+#   room        neighbours stand 215 x 1.414 = 304 mm apart at the nearest, a coil stack is 272 mm wide: 32 mm are left for the air.
+#   lift        two times the weight is what the lift coil is said to pull ([4]): 2.2 kN.
+label = "Control rod drive"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Lifts, holds and lowers one cluster of 24 control rods in the core of a pressurized water reactor with four loops and 3,400 MW of heat. It climbs like a jack: two sets of latches hold a grooved steel rod in turn. Three coils move them by magnetism, through the closed steel wall. The front half of everything round the rod is left out here, so that the inside is seen. A real one is as tall as a giraffe, 4.75 m, and only 27 cm wide. Fictional, for understanding, not for work.", label = "What it does" }
+how-it-steps = { value = "One step out: the movable latches close. The stationary latches open. The lift coil pulls the movable latches up, and the rod with them. The stationary latches close again and hold the rod. The movable latches open, and drop back to the next groove. Between two steps only the stationary coil has current.", label = "How it makes a step" }
+how-it-falls = { value = "It needs current to hold the rod up. To shut the reactor down, two switches cut it for all drives at once: the trip breakers. The three coils lose it, the latches fall open, and the rod drops into the core by its own weight. Nothing has to start and nothing has to push.", label = "How it falls" }
+counter-warning = { value = "The counter in the control room counts the steps that were ordered. It does not see the rod. If the latches do not hold, the counter climbs and the rod lies on the bottom. The position indicator is a separate row of coils round the upper tube. It feels where the end of the steel rod is. If the two differ by 12 steps or more, there is an alarm: believe the indicator, stop, and find out.", label = "What the counter does not say" }
+sources = { value = [
+  "[1] Training manual of the US regulator, section 3.1, reactor vessel and internals, https://www.nrc.gov/docs/ML1122/ML11223A212.pdf, read",
+  "[2] Training manual of the US regulator, section 8.1, rod control system, https://www.nrc.gov/docs/ML1122/ML11223A252.pdf, read",
+  "[3] Ageing assessment of such rod drives, a public laboratory for the US regulator, 1991, https://www.nrc.gov/docs/ml0403/ml040340763.pdf, read",
+  "[4] Description of a magnetic jack in a safety report, https://www.nrc.gov/docs/ML1931/ML19317D000.pdf, read",
+  "[5] Start-up tests of a four-loop plant with the fall times of its 53 rods, https://www.nrc.gov/docs/ML2009/ML20094H223.pdf, read",
+  "[6] Start-up tests of a second four-loop plant, https://www.nrc.gov/docs/ML2010/ML20108C808.pdf, read",
+  "[7] Safety report of a four-loop plant, chapter on accidents, https://www.nrc.gov/docs/ML1508/ML15084A531.pdf, read",
+  "[8] Training manual of the US regulator, section 8.4, rod position indication, https://www.nrc.gov/docs/ML1122/ML11223A255.pdf, read",
+  "[9] Weights of rods and drive rods in water, https://www.nrc.gov/docs/ML1815/ML18151A620.pdf, read",
+  "[10] Measured falls of the rods of an older two-loop plant, https://www.nrc.gov/docs/ML1118/ML111880543.pdf, read",
+  "[11] Report on a start-up test in 2016 in which a rod stayed on the bottom while the counter climbed, https://www.nrc.gov/docs/ML1621/ML16210A524.pdf, read",
+], label = "Sources" }
+# how big it is
+full-height = { value = "4.75 m", range = 0.4, label = "Height of a real one above the reactor's head", class = "assumed", evidence = "Not published in what we read. It has to hold the travel of 3.62 m above its latches; the reactor vessel of this library says some 3 m more than the 1.75 it draws." }
+stack-width = { value = "272 mm", unit = "mm", label = "Coil stack, across its square", class = "document", evidence = "[1] 10.718 inches." }
+stack-bore = { value = "185.5 mm", unit = "mm", range = 0.13, label = "Hole of a cold coil stack", class = "document", evidence = "[3] 7.303 inches." }
+housing-width = { value = "185.5 mm", unit = "mm", label = "Latch housing, outside, at its widest and hottest", class = "document", evidence = "[3] 7.302 inches: a hair less than the hole of the cold stack. So a cold stack does not go over a hot housing." }
+drive-pitch = { value = "304 mm", unit = "mm", label = "From one drive to its nearest neighbour", class = "computed", evidence = "The squares of the fuel are 215 mm wide, and the nearest clusters touch at the corners. Between two coil stacks 32 mm are left for the cooling air." }
+drives = { value = "53 count", label = "Drives on the reactor", class = "document", evidence = "[3] One for each cluster; as in the reactor vessel of this library." }
+# how the rod moves
+step = { value = "15.875 mm", unit = "mm", label = "One step", class = "document", evidence = "[1] and [2]: 5/8 inch." }
+travel-steps = { value = "228 count", label = "Steps from quite in to quite out", class = "document", evidence = "[3] The plant simulation counts the same." }
+travel = { value = "3.62 m", label = "The same way", class = "document", evidence = "[3] 142.5 inches." }
+step-time = { value = "780 ms", unit = "ms", label = "Time one step takes, at any speed", class = "document", evidence = "[2] and [3]: The speed is set by the pause between two steps." }
+step-interval = { value = "1.25 s", unit = "s", allowed = [0.83, 10], label = "From one step to the next, moved by hand", class = "document", evidence = "[2] 48 steps a minute. The fastest is 72 a minute." }
+# the coils
+lift-pull-current = { value = "40 A", unit = "A", label = "Lift coil: current to pull up", class = "document", evidence = "[3] In the text on how a step works." }
+lift-hold-current = { value = "16 A", unit = "A", label = "Lift coil: current to stay up", class = "document", evidence = "[3] Less is enough once the gap has closed, and it goes faster when it has to let go." }
+gripper-current = { value = "7.5 A", unit = "A", label = "Both latch coils: current during a step", class = "document", evidence = "[3] In the text on how a step works." }
+holding-current = { value = "4.3 A", unit = "A", range = 0.1, label = "Stationary coil: current that holds the rod between steps", class = "document", evidence = "[3] 4.2 in one place, 4.4 in another. Less than during a step, so that the coil stays cooler." }
+coil-resistance = { value = "16 Ohm", unit = "Ohm", range = 2, label = "Resistance of a latch coil", class = "computed", evidence = "From the 125 V that drive 7.5 A, and the 70 V that hold 4.4 A in repairs ([2], [3])." }
+coil-limit = { value = "473 K", label = "Hottest a coil may be for long", class = "document", evidence = "[3] 200 °C." }
+air-needed = { value = "450 K", label = "Cooling air has to flow when the reactor's water is hotter than", class = "document", evidence = "[1] 350 °F, 177 °C." }
+design-pressure = { value = "17.13 MPa(g)", unit = "MPa(g)", label = "Design pressure of the housing, gauge", class = "document", evidence = "[1] 2,485 psi; as the reactor vessel's." }
+# the fall
+falling-mass = { value = "128 kg", unit = "kg", range = 5, label = "Rod cluster and drive rod together, dry", class = "computed", evidence = "68 kg for a cluster and 60 for its drive rod, from their weights in water ([9]). The vessel of this library has a cluster of 71 kg, of another plant." }
+weight-in-water = { value = "1.11 kN", unit = "kN", label = "Their weight in cold water", class = "document", evidence = "[9] 249 pounds." }
+brake-steps = { value = "30 count", range = 6, label = "Last steps of the way in, where narrow tubes brake the rod", class = "document", evidence = "[7] The rod is braked after about 85 % of its way." }
+measured-fall = { value = "1.554 s", unit = "s", label = "Measured: from the loss of the current to those last steps, one four-loop plant", class = "document", evidence = "[5] Mean of 53 rods, hot, all pumps running; 1.512 to 1.648. The run's resistance of the water is chosen so that it gives this." }
+second-fall = { value = [1.44, 1.47], unit = "s", label = "Measured: the same in a second four-loop plant", class = "document", evidence = "[6] Averages. Nothing in the run was taken from them." }
+measured-braking = { value = "0.523 s", unit = "s", label = "Measured: from there to the bottom, an older two-loop plant", class = "document", evidence = "[10] Mean at the start of a fuel cycle, 0.47 to 0.56. The scan is poor." }
+longest-fall = { value = "2.7 s", unit = "s", allowed = [2.2, 2.7], label = "Longest time allowed from the loss of the current to those last steps", class = "decided", evidence = "[5], [7]; the plant simulation lets its rods take this time for the whole way. 2.2 s was an older limit ([3])." }
+# where the rod is
+indicator-spacing = { value = "95.25 mm", unit = "mm", label = "Coils of the position indicator, from one to the next", class = "document", evidence = "[3] and [8]: 3.75 inches, 6 steps." }
+indicator-error = { value = "4 count", label = "Steps by which the indicator may be wrong", class = "document", evidence = "[8] With both of its groups of coils at work." }
+difference-alarm = { value = "12 count", label = "Difference between counter and indicator that gives the alarm, in steps", class = "document", evidence = "[8] In the text on its alarms." }
+# the whole
+before-running = { value = ["New coil stack down on its ledge all round", "Resistance of the three coils measured through the whole cable", "Nobody on the reactor's head"], label = "Before the drive gets current again, in this order" }
+over-before-running = { value = ["Fuses of this drive out", "Trip breakers open, locked and tagged"], label = "Must be over before it steps again, in this order" }
+before-startup = { value = ["Counter and indicator agree after ten steps", "Fall timed: under 2.7 s", "Fall, currents and resistances compared with last time"], label = "Before the reactor is started again, in this order" }
+# asked for, and found in no open source
+order-times = { label = "When each coil gets its order within the 780 ms" }
+real-mass = { unit = "kg", label = "Weight of a real drive and of its coil stack" }
+
+# what it is in Leitbild's reference plant (packages/components/GUIDE.md, "What a component is in the plant"). No `plant` line: the rods are numbers of
+# the part "core" there, and a part of the plant leads to one component only, the reactor vessel.
+[carried.leitbild]
+name = "Drive of a control rod"
+note = "The simulated plant has no drives: its core knows how many steps each bank of rods is out. There the rods follow an order at once, and fall in evenly within the 2.7 s that are allowed. Real ones make at most 72 steps a minute, and are down sooner."
+[carried.leitbild.values]
+travel-steps = { plant = 228, key = "rodTravelSteps" }
+longest-fall = { plant = 2.7, key = "scram.insertionTimeS" }
+
+[ports.coil-power]
+kind = "electricalDc"
+dir = "in"
+[ports.position-signal]
+kind = "logicSignal"
+dir = "out"
+
+# ---- what comes off with the reactor's head still on
+[types.cables]
+is = "machine-part"
+label = "Cables with their connectors"
+[types.cables.properties]
+function = { value = "Bring the current to the three coils, and the signal of the position indicator away. A bad pin in such a connector has dropped rods in real plants ([3])." }
+material = "Copper in plastic, steel connectors"
+mass = { value = "1 kg", range = 0.5, class = "computed", evidence = "From the sizes drawn; only the first piece is drawn." }
+removable = true
+before-lifting = { value = ["Every rod on the bottom, read on the position indicator", "Trip breakers open, locked and tagged", "Fuses of this drive out", "Cable proved dead at all six pins", "Connectors marked"] }
+
+[types.indicator-stack]
+is = "machine-part"
+label = "Coils of the position indicator"
+[types.indicator-stack.properties]
+function = { value = "Feel through the steel tube how far up the drive rod reaches. One coil stands for six steps. A real one has 42 coils on 4 m; two pieces of it are drawn." }
+material = "Copper coils on a tube of stainless steel"
+mass = { value = "100 kg", class = "computed", evidence = "Own sum: 42 coils and 4 m of tube, whole, of the sizes drawn here." }
+removable = true
+off-first = ["cables"]
+before-lifting = { value = ["Way up free, lifting gear checked"] }
+
+[types.coil-stack]
+is = "machine-part"
+label = "Coil stack"
+[types.coil-stack.properties]
+function = { value = "Three ring coils in iron housings: on top the lift coil, in the middle the coil of the movable latches, below the coil of the stationary latches. It stands on a ledge and nothing holds it down, so it lifts off without opening the reactor's water. The lowest coil has current all the time: it is the one that fails most often ([3])." }
+material = { value = "Copper windings in housings of ductile iron, zinc plated", class = "document", evidence = "[3] In the text on how a step works." }
+mass = { value = "265 kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out. Its height is our own choice, and so is this weight." }
+removable = true
+off-first = ["indicator-stack"]
+before-lifting = { value = ["Nobody under the load, nothing hooked on the housing"] }
+before-refitting = { value = ["Housing clean and dry, seen all round", "New stack tested: resistance, insulation, direction of the three coils"] }
+
+# ---- what holds the reactor's water, and stays
+[types.latch-housing]
+is = "machine-part"
+label = "Latch housing"
+[types.latch-housing.properties]
+function = { value = "A closed steel tube on the reactor's head, full of the reactor's water and under its pressure. Its steel is not magnetic, so the coils reach through it. No shaft and no seal goes through it. It is screwed on and welded tight, and stays when the coils are changed." }
+material = { value = "Stainless steel, not magnetic", class = "document", evidence = "[1] The same in [3]." }
+mass = { value = "74 kg", class = "computed", evidence = "Twice what is drawn, because the front half is left out." }
+removable = false
+
+[types.upper-tube]
+is = "machine-part"
+label = "Upper tube"
+[types.upper-tube.properties]
+function = { value = "Room for the drive rod when the control rods are out: a real one is about 4 m long, closed at the top. Here a long piece is left out at the gap; the small drive beside it shows the full height." }
+material = "Stainless steel, not magnetic"
+mass = { value = "95 kg", class = "computed", evidence = "Own sum for a whole one of 3.8 m. Its width of 95 mm is read off a figure, without certainty." }
+removable = false
+
+[types.magnet-poles]
+is = "machine-part"
+label = "Fixed poles"
+[types.magnet-poles.properties]
+function = { value = "Iron rings that stay where they are. The upper one pulls the movable latches up by one step, the lower one closes the stationary latches." }
+material = { value = "Magnetic stainless steel", class = "document", evidence = "[3] In the text on how a step works." }
+mass = { value = "25 kg", class = "computed", evidence = "Twice what is drawn. Their sizes are our own." }
+removable = false
+
+[types.movable-gripper]
+is = "machine-part"
+label = "Movable latches"
+[types.movable-gripper.properties]
+function = { value = "Three latches that hold the drive rod while it is lifted or lowered. An iron ring below pushes them into a groove through three links; the lift coil pulls the whole set up by one step. Two latches are drawn, the third stands in the half that is left out. They swing further here than in reality, 1.6 mm, so that it can be seen." }
+material = { value = "Stainless steel, tips of the latches faced with a hard cobalt alloy", class = "document", evidence = "[3] In the text on how a step works." }
+mass = { value = "32 kg", class = "computed", evidence = "Twice what is drawn. Their sizes are our own." }
+removable = false
+
+[types.stationary-gripper]
+is = "machine-part"
+label = "Stationary latches"
+[types.stationary-gripper.properties]
+function = { value = "Three latches that hold the drive rod between the steps, all the time the reactor runs. Without current they fall open, and the rod drops. When they take the load they lift the rod by 1.6 mm; that is not shown." }
+material = "Stainless steel, tips of the latches faced with a hard cobalt alloy"
+mass = { value = "3 kg", class = "computed", evidence = "Twice what is drawn, without their pole. Their sizes are our own." }
+removable = false
+
+[types.drive-rod]
+is = "machine-part"
+label = "Drive rod"
+[types.drive-rod.properties]
+function = { value = "A steel rod with a groove every 15.9 mm. The rod cluster hangs on its lower end. It is magnetic, so the position indicator feels its upper end. It comes out only when the reactor's head is off. Only a short piece is drawn, and its grooves are deeper than they are in reality." }
+material = { value = "Magnetic stainless steel", class = "document", evidence = "[1] The same in [3]." }
+mass = { value = "60 kg", class = "computed", evidence = "Of the whole rod, some 6 m long, from what it weighs in water, as much as 52 kg do in air ([9]). The reactor vessel of this library draws a shorter one of 52 kg." }
+removable = false
+
+# ---- the small drive beside it
+[types.small-drive]
+is = "machine-part"
+label = "The whole drive, one quarter as high"
+[types.small-drive.properties]
+function = { value = "Shows what does not fit into the picture: the whole way of the rod, 3.62 m. Every short line beside it stands for 38 steps. It is drawn wider than it is, and it is no part of a real drive." }
+removable = false
+[types.small-rod]
+is = "machine-part"
+label = "Upper end of the rod, in the small drive"
+[types.small-rod.properties]
+function = { value = "Stands where the rod really is: at the bottom when the control rods are in the core, at the top when they are out." }
+removable = false
+[types.counter-pointer]
+is = "machine-part"
+label = "Pointer of the counter"
+[types.counter-pointer.properties]
+function = { value = "Blue. Points to where the rod should be: the steps that were ordered, one by one." }
+removable = false
+[types.indicator-pointer]
+is = "machine-part"
+label = "Pointer of the position indicator"
+[types.indicator-pointer.properties]
+function = { value = "Orange. Points to where the rod is, as the coils of the position indicator feel it. It jumps six steps at a time." }
+removable = false
+
+[parts]
+cables = { is = "./cables" }
+indicator-stack = { is = "./indicator-stack" }
+coil-stack = { is = "./coil-stack" }
+latch-housing = { is = "./latch-housing" }
+upper-tube = { is = "./upper-tube" }
+magnet-poles = { is = "./magnet-poles" }
+movable-gripper = { is = "./movable-gripper" }
+stationary-gripper = { is = "./stationary-gripper" }
+drive-rod = { is = "./drive-rod" }
+small-drive = { is = "./small-drive" }
+small-rod = { is = "./small-rod" }
+counter-pointer = { is = "./counter-pointer" }
+indicator-pointer = { is = "./indicator-pointer" }

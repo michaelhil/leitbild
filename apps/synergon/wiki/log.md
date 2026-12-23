@@ -4504,3 +4504,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · The reactor vessel, and the heat that stays
 
 - **The reactor vessel with its core and rods** is a component: 193 fuel assemblies, three of them drawn rod by rod. In its run the rods fall in and the heat does not end; hours later the water boils away unless some is sent in. Its job lifts the head and takes out one assembly.
+
+## 2026-12-23 · The control rod drive: a counter and a rod
+
+- **The control rod drive** is a component: three coils and two sets of latches lift the rods step by step. In its run the latches fail: the counter climbs on while the rod lies on the bottom, and the position indicator tells the truth. Its job changes the stack of coils.
