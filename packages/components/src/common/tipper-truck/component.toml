@@ -155,7 +155,7 @@ label = "Cab"
 function = { value = "Day cab for two. The driver sits on the left and tips from the seat. Belt on: who jumps from a falling truck is crushed by it." }
 material = "Steel, glass"
 mass = { value = "1250 kg", range = 250, evidence = "With seats and what the driver works." }
-density = { value = "550 kg/m3", class = "computed", evidence = "1,250 kg over the 2.27 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
+density = { value = "470 kg/m3", class = "computed", evidence = "1,250 kg over the 2.67 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
 removable = false
 daily-check = "Windows and mirrors clean, horn and reversing sound work."
 

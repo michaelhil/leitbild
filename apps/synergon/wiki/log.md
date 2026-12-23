@@ -4465,3 +4465,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The truck's program is in two parts now:** the stone in its body (`body.ts`) knows nothing of the ground; the ground round one truck alone is `lot.ts`. 19 wild drives on its own page came out the same to the last digit.
 - **Lesson 6 of the loader allows 2,200 kg spilt, no longer 800:** two good buckets lose 1.4 t over the sides whoever drives, which nobody counted before; the 800 kg for mistakes stay.
 - **Known limit:** with two loaders at one truck, both are told all that runs over its sides.
+
+## 2026-12-23 · The tipper truck's cab: the driver sees out of it
+
+- **Repaired:** the wide pale strip on the left of the driver's view was the front post. The windscreen now goes round the corners and the door's window begins further ahead, so that a post hides 9 degrees and not 14; both mirrors stand in the side windows.
+- **The cause of the seams on it:** the cab's flat side pieces (door, lining, window) were built inside out, so one looked through their near side. Repaired in the function that makes them; the cab's drawn shapes hold 2.67 m³, not 2.27.
+- **Advice while tipping:** as soon as the heap holds stone back the display says to drive forward slowly with the body up; that empties the truck. With a heap ahead too it says "No room ahead" instead of two pieces of advice that contradict each other.

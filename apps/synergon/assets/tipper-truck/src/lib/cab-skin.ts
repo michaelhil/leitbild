@@ -29,7 +29,9 @@ export const panels = (c: Ctx, at: At, key: string): Mesh[] => (c.arr(key) as un
 export function plate(c: Ctx, at: At, outline: Corner[], holes: Corner[][], inner: number, outer: number): Mesh {
   const m = pierced(c.kit, rounded(outline), holes.map((h) => rounded(h)), outer - inner), p = m.positions.slice();
   for (let i = 0; i < p.length; i += 3) p.splice(i, 3, ...at(p[i]!, p[i + 1]!, inner + p[i + 2]!));
-  return c.kit.recomputeNormals({ ...m, positions: p, indices: m.indices });
+  // a drawing [ahead, up] laid on the left side is seen from behind: each triangle is turned round, so that its outside stays outside
+  const turned = m.indices.slice(); for (let i = 0; i < turned.length; i += 3) [turned[i + 1], turned[i + 2]] = [turned[i + 2]!, turned[i + 1]!];
+  return c.kit.recomputeNormals({ ...m, positions: p, indices: turned });
 }
 /** A frame on the left side between two outlines of equally many corners. */
 export function frame(c: Ctx, at: At, outside: Corner[], within: Corner[], inner: number, outer: number): Mesh {
