@@ -1,4 +1,4 @@
-// The program that runs shared places, all in one: a page joins one by its address, /<place>/<session>, over a socket. A session begins with its first page, waits
+// The program that runs shared places, all in one: a page joins one by its address, /<place>/<session>, over a socket; asked there without one, it says in short how things stand (Outline). A session begins with its first page, waits
 // while nobody is there, and lasts as long as the program.
 //   bun packages/place/serve.ts [--port 4341] [--library http://127.0.0.1:4340]      `library`: where the components' cards are, as Synergon serves them
 import { existsSync, readFileSync } from "node:fs"; import { join } from "node:path"; import type { Scene } from "@shared/components"; import type { Values } from "../../shared/simulation.ts";
@@ -12,11 +12,12 @@ async function begin(place: string) {
 }
 interface Joined { address: string; session: Promise<Session>; page?: Page }
 const server = Bun.serve<Joined>({ port: Number(word("port", "4341")), hostname: "127.0.0.1",
-  fetch(q, s) {
-    const m = /^\/([a-z0-9-]+)\/([A-Za-z0-9_-]{1,40})$/.exec(new URL(q.url).pathname), from = q.headers.get("origin"); if (!m || !existsSync(join(PLACES, m[1] + ".json"))) return new Response("There is no such place.", { status: 404 });
+  async fetch(q, s) {
+    const m = /^\/([a-z0-9-]+)\/([A-Za-z0-9_-]{1,64})$/.exec(new URL(q.url).pathname), from = q.headers.get("origin"); if (!m || !existsSync(join(PLACES, m[1] + ".json"))) return new Response("There is no such place.", { status: 404 });
     if (from && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(from)) return new Response("This place is not open to that page.", { status: 403 });
     const address = m[0]; let session = sessions.get(address); if (!session) { sessions.set(address, session = begin(m[1]!)); session.catch((e: Error) => { sessions.delete(address); console.error(e.message); }); }
-    return s.upgrade(q, { data: { address, session } }) ? undefined : new Response("A page joins this address over a socket.", { status: 426 });
+    if (q.headers.get("upgrade")) return s.upgrade(q, { data: { address, session } }) ? undefined : new Response("This socket could not be opened.", { status: 400 });
+    try { return Response.json((await session).outline(), { headers: { "cache-control": "no-store" } }); } catch (e) { return new Response((e as Error).message, { status: 503 }); }
   },
   websocket: { perMessageDeflate: true, maxPayloadLength: 64 * 1024,
     async open(ws) { try { const s = await ws.data.session; if (ws.readyState !== 1) return; ws.data.page = { say: (m) => { ws.send(JSON.stringify(m)); }, send: (b) => { ws.send(b, b.length > 1000); }, waits: () => ws.getBufferedAmount(), end: () => { ws.close(1011, "the place stopped"); } }; s.join(ws.data.page); } catch (e) { ws.close(1011, (e as Error).message.slice(0, 120)); } },

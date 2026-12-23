@@ -40,3 +40,7 @@ test("two people: one drives the truck to another place in the pit and tips ther
   hold({}, 3); expect(says().load!).toBeGreaterThan(6); hold({ go: 1 }, 2.5); hold({}, 3); const at = truck.run.place!(); expect(Math.hypot(at.x - from.x, at.y - from.y)).toBeGreaterThan(5); s.hear(b, { set: { tip: "on" } }); hold({}, 18); hold({ go: 1 }, 14); hold({}, 4); expect(says().load!).toBeLessThan(.5); expect(all()).toBe(before);
   for (const [id, h] of a.heights) { expect(h).toEqual(b.heights.get(id)!); expect(h).toEqual(place.lies().find((l) => l.id === id)!.field.heights); }
 });
+test("whoever only asks is told where the machines are on the earth, who drives and what they carry", () => {
+  const place = begin(), s = new Session(place), a = page(); s.join(a); s.hear(a, { sit: "loader", key: "a", name: "Anna" }); const { machines } = s.outline(), l = machines.loader!, at = place.machines[0]!.run.place!(), { lon, lat } = place.earth;
+  expect((l.at[0] - lon) * 111320 * Math.cos(lat * Math.PI / 180)).toBeCloseTo(at.x, 0); expect(Math.abs((l.at[1] - lat) * 111420 - at.y)).toBeLessThan(.5); expect(l.heading).toBeCloseTo(123, 0); expect(l.by).toBe("Anna"); expect(machines.truck!.by).toBeUndefined(); expect(l.readings.find((r) => r.id === "load")).toMatchObject({ unit: "t", value: 0 });
+});

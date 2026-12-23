@@ -29,7 +29,7 @@ export class Walk implements Way {
 }
 /** In the air: where one looks is where one flies; hurrying, fast enough to cross a fjord. */
 export class Fly implements Way {
-  readonly title = "Fly"; readonly controls: Control[] = [...moves("Fly", "Faster"), { signal: "up", label: "Up and down", ends: ["Down", "Up"], from: -1, by: [["KeyQ"], ["KeyE"]], simple: true }, { signal: "sink", label: "Down", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "rise", label: "Up", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] }]; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.35; private high = 90; private last = 0; private pace = [0, 0, 0];
+  readonly title: string = "Fly"; readonly controls: Control[] = [...moves("Fly", "Faster"), { signal: "up", label: "Up and down", ends: ["Down", "Up"], from: -1, by: [["KeyQ"], ["KeyE"]], simple: true }, { signal: "sink", label: "Down", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "rise", label: "Up", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] }]; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.35; private high = 90; private last = 0; private pace = [0, 0, 0];
   begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.35; this.high = settings.flyHeight; this.pace = [0, 0, 0]; this.last = this.low(world); }
   private low(world: World) { const [x, z] = world.country.into(this.at.east, this.at.north); return world.country.height(x, z) ?? this.last; }
   /** Looks along `turn` and `tilt` (radians) from `high` metres above the ground here, and stays so until a key moves the eye (for lab/lab.ts). */
