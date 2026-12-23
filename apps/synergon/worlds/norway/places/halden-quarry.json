@@ -1,0 +1,51 @@
+{
+  "format": "scene/1",
+  "id": "halden-quarry",
+  "label": "The Halden quarry",
+  "about": "A wheel loader fills a truck from a heap of crushed stone.",
+  "place": {
+    "lon": 11.4740999,
+    "lat": 59.0042432,
+    "up": 109.1
+  },
+  "conditions": {},
+  "parts": {
+    "ground": {
+      "is": "loose-ground",
+      "at": {
+        "pos": [
+          0,
+          0,
+          0
+        ]
+      },
+      "set": {
+        "heights": "halden-quarry-ground.json"
+      }
+    },
+    "loader": {
+      "is": "wheel-loader",
+      "label": "Wheel loader",
+      "at": {
+        "pos": [
+          31.5,
+          45,
+          0
+        ],
+        "turn": -68
+      }
+    },
+    "truck": {
+      "is": "tipper-truck",
+      "label": "Tipper truck",
+      "at": {
+        "pos": [
+          7,
+          13,
+          0
+        ],
+        "turn": 225
+      }
+    }
+  }
+}
