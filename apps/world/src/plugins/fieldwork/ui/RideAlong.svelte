@@ -1,6 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte'
   import type { OperationalObject } from '../../../core/model/index.ts'
+  import type { MarksMoved } from '../../../core/plugins/moving-marks.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import type { RideLayout } from './dispatch-layout.ts'
   import { dispatchWords } from './dispatch-words.ts'
@@ -20,6 +21,8 @@
     /** The shared component its type names, whose shape the page shows; without one the page shows another vehicle, which is said. */
     readonly model: string | undefined
     readonly layout: RideLayout
+    /** The background traffic, of which the page shows what is near; null in a scene that has none. */
+    readonly marks: MarksMoved | null
     /** Whether this screen commands the unit. */
     readonly commands: boolean
     /** Whether the scene is paused. */
@@ -141,7 +144,7 @@
 
   $effect(() => {
     if (ready === 0) return
-    const message = rideMessage(props.unit, props.flies, props.model, driving ? props.waits ? 'waits' : 'drives' : undefined)
+    const message = rideMessage(props.unit, props.flies, props.model, driving ? props.waits ? 'waits' : 'drives' : undefined, props.marks)
     if (message !== null) frame?.contentWindow?.postMessage(message, RIDE_ORIGIN)
   })
 

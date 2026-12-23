@@ -5,6 +5,7 @@ import type { WorldPlugin } from '../../../core/plugins/protocol.ts'
 import { sceneConfigs } from '../../../core/scenes/compile.ts'
 import { formGiven } from '../../../core/scenes/components.ts'
 import { storedSceneSchema, textsOf, type StoredScene } from '../../../core/scenes/stored.ts'
+import { trafficPlugin } from '../../traffic/plugin.ts'
 import { weatherPlugin } from '../../weather/plugin.ts'
 import type { StepTarget } from '../steps.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
@@ -29,7 +30,7 @@ import { capabilities, capabilityOf, hasCapability } from '../unit-capabilities.
 
 /** The plugins a dispatch test reads and plays its scenes with: the dispatch plugin and the weather beside it. One list,
  *  so that a scene's form is read once for it (formGiven). */
-export const dispatchPlugins: ReadonlyArray<WorldPlugin> = [fieldworkPlugin, weatherPlugin]
+export const dispatchPlugins: ReadonlyArray<WorldPlugin> = [fieldworkPlugin, weatherPlugin, trafficPlugin]
 
 /** The neutral engine fixture as a scene: its unit types, calls, load classes, priorities and words, and no things. Read by
  *  the one reader, as a shipped scene is. */

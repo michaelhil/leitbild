@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { OperationalObject } from '../../../core/model/index.ts'
 import { minMapWidthPx, minRideWidthPx, rideLayoutFor, panelBottomClearancePx } from './dispatch-layout.ts'
-import { createPlaceTeller, RIDE_ORIGIN, rideMessage, rideWordOf, type HandPlace } from './ride-along.ts'
+import { carRideMessage, createPlaceTeller, RIDE_ORIGIN, rideMessage, rideWordOf, type HandPlace } from './ride-along.ts'
 
 const unit = (spatial: object): OperationalObject => ({ id: 'a1', kind: 'mobile_entity', label: 'A1', pluginData: { type: 'unit', side: 'blue', load: { crate: 2 } }, spatial: { frame: { kind: 'wgs84' }, ...spatial } }) as unknown as OperationalObject
 const position = { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: '2026-12-22T10:00:00.000Z', speedMps: 14 }
@@ -63,6 +63,17 @@ describe('What the ride tells the framed page', () => {
     answer()
     await teller.settled()
   })
+})
+
+describe('The ride with a car of the background traffic', () => {
+  const marks = [['car1', 11.39, 59.125, 90, 10], ['car2', 11.391, 59.125, 270, 10], ['far', 11.41, 59.125, 0, 10]] as const
+  const moved = { pluginId: 'traffic', at: '2026-12-23T04:00:00.000Z', marks: marks.map(mark => [...mark] as [string, number, number, number, number]), labels: {} }
+  test('the page is told of the cars near it, the nearest first, and which one to be behind', () => {
+    expect(carRideMessage('car1', moved, [], () => undefined)).toEqual({
+      type: 'set', eye: { from: 'behind', car: 'car1' }, vehicles: [], cars: { when: Date.parse(moved.at), marks: [moved.marks[0]!, moved.marks[1]!] },
+    })
+  })
+  test('nothing is told once it is gone', () => { expect(carRideMessage('car9', moved, [], () => undefined)).toBeNull() })
 })
 
 describe('Where the ride lies', () => {
