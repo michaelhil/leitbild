@@ -24,8 +24,7 @@ export const components: GroupModule["components"] = {
     const [r0, r1, right, left] = c.arr("frame.guards") as unknown as Vec4, [a0, a1] = c.arr("frame.guard_turn") as Vec2, driven = c.p("axles.driven"), guards = [driven, -driven, c.p("axles.last")].map((x) => wide(k, arc([x, c.p("axles.height")], r0, r1, a0, a1, c.p("frame.guard_steps")), right, left));
     const bottles = (c.arr("frame.bottles") as unknown as Vec5[]).map(([a, b, y, z, r]) => k.translate(ahead(k, k.cylinder(r, b - a, { segments: c.p("axles.corners"), bevel: e })), [a, y, z]));
     return [k.part("frame_dark", ...from(k, up, [...pair(k, ...["rails", "subframe", "hinge", "bar_arms"].map((s) => block(k, six(c, `frame.${s}`))), ...guards, ...blocks(c, "frame.flaps"), ...blocks(c, "frame.dark_pair"), block(k, six(c, "cylinder.cradle"))), ...beams, ...blocks(c, "frame.dark_one", e), ...bottles, block(k, six(c, "frame.bar"), e), block(k, six(c, "frame.box"), e)])),
-      k.part("rim_grey", ...from(k, up, pair(k, ...blocks(c, "frame.rails_side", thin)))), k.part("lamp_amber", ...from(k, up, pair(k, ...blocks(c, "frame.amber")))),
-      k.part("lamp_red", ...from(k, up, pair(k, ...blocks(c, "frame.lamps"))))];
+      k.part("rim_grey", ...from(k, up, pair(k, ...blocks(c, "frame.rails_side", thin))))];
   },
   C_fuel_tank(c) {
     const k = c.kit, [a, b, right, left, low, high] = six(c, "tank.block"), q = c.p("tank.corner"), [first, second, broad, out] = c.arr("tank.straps") as unknown as Vec4, [x, y, r, tall] = c.arr("tank.cap") as unknown as Vec4;

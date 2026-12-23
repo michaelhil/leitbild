@@ -36,7 +36,6 @@ bar_arms = { value = [-3.02, -2.67, 0.39, 0.47, 0.50, 0.73], unit = "m", range =
 guards = { value = [0.665,0.68,0.72,1.26], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: mudguards over the rear wheels [inner and outer radius, from and to on the left]." }
 box = { value = [1.50, 2.85, -1.20, -0.58, 0.50, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: oil tank and batteries on the right." }
 edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the larger pieces." }
-lamps = { value = [[-3.115,-3.095,0.85,1.17,0.47,0.56]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the red lamps at the bar's ends, below the way of the open tailgate." }
 guard_turn = { value = [14,166], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where each goes round its wheel." }
 guard_steps = { value = 12, unit = "count", fine = true, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces along a mudguard." }
 bevel = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer of the thin plates." }
@@ -45,7 +44,6 @@ dark_pair = { value = [[-2.75,-2.67,0.39,0.47,0.70,0.90],[-1.05,-0.95,0.47,0.74,
 dark_one = { value = [[-2.98,-2.72,-0.16,0.16,0.56,0.74],[-3.04,-2.96,-0.07,0.07,0.60,0.70],[-3.10,-3.05,-0.045,0.045,0.57,0.655],[2.1,2.8,-1.17,-0.6,0.95,1.05]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: coupling at the tail, the rear camera, lid of the batteries." }
 rails_side = { value = [[1.36,3.34,1.205,1.235,0.8,0.93],[1.36,3.34,1.205,1.235,0.5,0.63],[1.36,1.42,1.2,1.234,0.5,0.93],[3.28,3.34,1.2,1.234,0.5,0.93]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side guard on both sides between the axles, of aluminium." }
 bottles = { value = [[1.62,2.75,-0.9,0.34,0.115],[1.55,1.95,0.3,0.62,0.11],[1.55,1.95,-0.3,0.62,0.11]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: air bottles [from, to ahead, aside, height, radius]." }
-amber = { value = [[-3.115,-3.095,0.72,0.83,0.47,0.56],[-0.7,-0.64,1.255,1.262,1.02,1.06],[1.9,1.98,1.232,1.24,0.845,0.885],[2.72,2.8,1.232,1.24,0.845,0.885]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: indicators at the tail, side lamps." }
 
 [tank]
 block = { value = [1.50, 3.00, 0.58, 1.20, 0.50, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the left, between front and rear wheels." }

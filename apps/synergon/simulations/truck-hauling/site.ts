@@ -11,7 +11,7 @@ export interface Made { long: number; wide: number; side: number; front: number;
 /** Where the truck stands and how far its body is tipped. */
 export interface Bed extends Place { tip: number }
 export interface Layout {
-  /** Where the ground that holds loose stone begins; from there it goes SIDE squares each way. */ corner: readonly [number, number];
+  /** Where the ground that holds loose stone begins; from there it goes `side` squares each way, or SIDE. */ corner: readonly [number, number]; side?: number;
   floor(x: number, y: number): number; loose(x: number, y: number): number; things: World["things"];
   starts: Readonly<Record<string, Stand & { load: number; damp?: true }>>;
 }
@@ -27,8 +27,8 @@ export class Site {
   /** Units that ran over the tail in the last slide, and whether the heap behind holds stone back. */ runs = 0; held = false;
   private seen = -1; private was: Load = { units: 0, x: 0, y: 0, z: 0 };
   constructor(readonly made: Made, readonly layout: Layout, state?: SiteState) {
-    const [x, y] = layout.corner; this.at = { x, y, z: 0, yaw: 0, pitch: 0, roll: 0 };
-    this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground, (a, b) => layout.floor(x + a, y + b)); if (!state) this.ground.lay((a, b) => layout.loose(x + a, y + b));
+    const [x, y] = layout.corner, side = layout.side ?? SIDE; this.at = { x, y, z: 0, yaw: 0, pitch: 0, roll: 0 };
+    this.ground = new Ground(side, side, CELL, made.repose, made.more, state?.ground, (a, b) => layout.floor(x + a, y + b)); if (!state) this.ground.lay((a, b) => layout.loose(x + a, y + b));
     this.load = new Ground(Math.round(made.long / CELL), Math.round(made.wide / CELL), CELL, made.repose, made.more, state?.load);
     this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [], tipped: 0, spilt: 0, beyond: 0 };
     this.solid = layout.things.flatMap(({ at: o, boxes }) => boxes.map(({ at: [a, b, c], size: [l, w, h] }) => ({ x: o.x + a * Math.cos(o.yaw) - b * Math.sin(o.yaw), y: o.y + a * Math.sin(o.yaw) + b * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: o.z + c - h / 2, hi: o.z + c + h / 2 })));
