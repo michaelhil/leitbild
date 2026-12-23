@@ -98,6 +98,8 @@ export const fieldworkRecordSchema = z.discriminatedUnion('type', [
     load: z.record(z.string(), z.number()),
     /** Stopped where it is by a person, its plan kept. */
     held: z.literal(true).optional(),
+    /** Stopped so that a person drives it by hand. */
+    byHand: z.literal(true).optional(),
     /** Present on a receiving site only. */
     accepting: z.boolean().optional(),
   }).loose(),

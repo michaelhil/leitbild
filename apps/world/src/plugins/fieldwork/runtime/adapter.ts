@@ -11,8 +11,9 @@ import { readUnitOptions } from '../situation/unit-options.ts'
 import { readOutcomes } from '../outcomes.ts'
 import { prepareCommand } from '../commands.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
-import { advanceEngine, commitIntent, planIntent, prepareLegs, type EnginePorts } from '../engine/engine.ts'
+import { advanceEngine, commitIntent, executeIntent, planIntent, prepareLegs, type EnginePorts } from '../engine/engine.ts'
 import { loadedText } from '../engine/intent-support.ts'
+import { commandsEveryUnit } from '../engine/intents.ts'
 import { motionOf, type EngineState, type Transition, type UnitMotion } from '../engine/model.ts'
 import { audienceOf, readEngineState, runtimeStateOf, transitionObject, unitObject, type ObjectStamp } from '../engine/objects.ts'
 import { sightingOf, trackDeletionRefusal, trackIndexObject, trackObject, type TrackStamp } from '../engine/track-objects.ts'
@@ -24,7 +25,8 @@ import { withRoadWeather } from '../interactions/road-weather.ts'
 import { actorFor, attributionOf, resolveViewer } from '../viewer.ts'
 import { removeRecords } from './removal.ts'
 import { createQueuedRouteReader } from './queued-routes.ts'
-import { fieldworkAdapterId, fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
+import { fieldworkAdapterId, fieldworkPluginId, fieldworkRuntimeId, handLostBy } from '../ids.ts'
+import { createHandWatch, handSilenceMs } from './hand-watch.ts'
 import { savedStateSchema, type SavedState } from './saved-state.ts'
 
 /**
@@ -74,7 +76,7 @@ export const causedBy = (commander: Commander | undefined, audience: ObjectAudie
   return audience.length > 0 && audience.every(side => sees.includes(side)) ? commander.id : undefined
 }
 
-const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: RoutingAdapter): Promise<PluginRuntimeConnection> => {
+const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: RoutingAdapter, silenceMs: number): Promise<PluginRuntimeConnection> => {
   const sceneClock = config.sceneClock
   if (sceneClock === undefined) throw new Error('The Fieldwork runtime runs only on its scene clock')
   const clockMs = (): number => Date.parse(sceneClock.read().currentTime)
@@ -108,6 +110,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     throw error
   }
   const ports: EnginePorts = { routing }
+  const hands = createHandWatch(silenceMs)
   const readQueuedRoutes = createQueuedRouteReader(routing)
 
   /** The object last published for each record, and each unit's motion then. */
@@ -359,6 +362,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
         const settled = await advanceEngine(outcome.state, outcome.state.timeMs, ports)
         serials = nextSerials
         commit(settled.state, [...outcome.transitions, ...settled.transitions], { id: command.id, sees: viewer.sees })
+        if (prepared.intent.kind === 'unit.place' || prepared.intent.kind === 'unit.halt') hands.heard(prepared.intent.unitId)
         succeeded()
         return { ok: true, commandId: command.id, acceptedAt: nowIso() }
       }
@@ -370,6 +374,23 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
   }
 
   /**
+   * Lets the units go on whose driver is silent, by the wall clock, as a
+   * person's hands are: a paused scene does not count, nor does a time this
+   * host itself stood still. One that finds no way stands and is tried again
+   * after as long a silence.
+   */
+  let watchedAt = performance.now()
+  const watchHands = async (): Promise<void> => {
+    const nowMs = performance.now(), passedMs = Math.min(nowMs - watchedAt, 2 * tickIntervalMs)
+    watchedAt = nowMs
+    if (unavailable() || sceneClock.read().paused) return
+    for (const unitId of hands.passed(passedMs, [...current.units.values()].filter(unit => unit.byHand === true).map(unit => unit.id))) {
+      const outcome = await executeIntent(current, { kind: 'unit.halt', unitId, halted: false }, { by: handLostBy, commandable: commandsEveryUnit }, ports)
+      if (outcome.ok) commit(outcome.state, outcome.transitions)
+    }
+  }
+
+  /**
    * One wall-time tick. It has no caller to report to: a fault has already
    * failed the runtime in `advance`, and recording it again changes nothing,
    * so runtime health is where it shows.
@@ -377,7 +398,10 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
   let tickPending = false
   const tick = async (): Promise<void> => {
     try {
-      await serialize(() => advance(clockMs()))
+      await serialize(async () => {
+        await advance(clockMs())
+        await watchHands()
+      })
     } catch (error) {
       fault('advance', error, 'failed')
     } finally {
@@ -430,7 +454,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
 }
 
 /** The local Fieldwork runtime. Road units route through `routing`; recommendations take their ETAs from its table. */
-export const createFieldworkPluginRuntimeAdapter = (adapterConfig: { readonly routing: RoutingAdapter }): PluginRuntimeAdapter => ({
+export const createFieldworkPluginRuntimeAdapter = (adapterConfig: { readonly routing: RoutingAdapter; readonly handSilenceMs?: number }): PluginRuntimeAdapter => ({
   id: fieldworkRuntimeId,
   version: '1.0.0',
   pluginId: fieldworkPluginId,
@@ -438,5 +462,5 @@ export const createFieldworkPluginRuntimeAdapter = (adapterConfig: { readonly ro
   capabilities: fieldworkCapabilities,
   // A place a second is no history: the scene keeps where the unit is, not each word of it.
   commandEventHistory: { [fieldworkCommandIds.place]: 'snapshot-only' },
-  connect: async config => await connectFieldwork(config, adapterConfig.routing),
+  connect: async config => await connectFieldwork(config, adapterConfig.routing, adapterConfig.handSilenceMs ?? handSilenceMs),
 })

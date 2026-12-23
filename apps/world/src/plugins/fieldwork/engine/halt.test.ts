@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp } from '../../../core/model/index.ts'
 import { advance, arrivalAt, at, commanding, config, emptyState, low, newTask, newUnit, pointOf, refusalOf, run, runAll, send, start, taskOf, templates, types, unitOf } from '../fixtures/engine-harness.ts'
 import { readSituation } from '../situation/situation.ts'
+import { handLostBy } from '../ids.ts'
 import { openViewer } from '../viewer.ts'
 import type { Intent } from './intents.ts'
 import { motionOf, type EngineState } from './model.ts'
@@ -94,6 +95,21 @@ describe('a stopped unit', () => {
     const again = await run(state, place('g1', 0.004))
     // Only the first place changes the record: the rest is motion.
     expect(unitOf(again, 'g1')).toBe(unitOf(state, 'g1'))
+  })
+
+  test('stopped to be driven, it goes on without its driver and its record says so; stopped by somebody meanwhile, it stays stopped', async () => {
+    const byHand: Intent = { kind: 'unit.halt', unitId: 'u1', halted: true, byHand: true }
+    const driven = await run(await run(await underway(), byHand), place('u1', 0.003, 0.002))
+    expect(unitOf(driven, 'u1')).toMatchObject({ held: true, byHand: true })
+    const left = unitOf(await run(driven, halt('u1', false), { ...commanding('command-3'), by: handLostBy }), 'u1')
+    expect(left).toMatchObject({ phase: 'en-route', taskId: 't1', lastAction: { verb: 'resume', by: handLostBy }, lastCommand: { id: 'command-1' } })
+    expect([left.held, left.byHand]).toEqual([undefined, undefined])
+    // Let go by its driver it is no news.
+    expect(unitOf(await run(driven, halt('u1', false)), 'u1').lastAction).toEqual(unitOf(driven, 'u1').lastAction)
+    const stopped = unitOf(await run(driven, halt('u1')), 'u1')
+    expect([stopped.held, stopped.byHand]).toEqual([true, undefined])
+    // One that was stopped before is driven as it is.
+    expect(unitOf(await run(await run(await underway(), halt('u1')), byHand), 'u1').byHand).toBeUndefined()
   })
 
   test('an order, the same order again, or a recall starts it', async () => {
