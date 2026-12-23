@@ -430,6 +430,22 @@ What a receipt does not cover is said where it is checked: the deploy compares B
 machine (`node_modules` against the lockfile, `private/`); a release worktree sees only its own receipts
 (`work/check-receipts/` is per worktree), so the check runs in the worktree that deploys. To publish a wiki fix without regenerating the images, add `--no-images`.
 
+<a id="the-map-to-pick-a-spot-on"></a>
+
+### The map to pick a spot on
+
+Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild's own map**, with every road, instead of a relief drawn by the page.
+
+- **One map for both sites.** The map itself is the house's package `packages/map`; Leitbild draws its scenes on it, this page lets a visitor click on it
+  (`worlds/norway/atlas-map.ts` adds the land's relief, the towns seen from afar and the mark).
+- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows every site to read them.
+  So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
+- **When Leitbild does not answer** the page says so, and finding a place by its name still works.
+- **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.mjs`) lie beside the page and are fetched
+  when the map comes in sight; [the framed page](framed-page.md) never loads them. The map goes when the world opens.
+- **A click on a road begins the drive on that road,** at most 150 m along it (`worlds/norway/start.ts`). Before, a straighter road up to 500 m away could win.
+- Leitbild's roads are of May 2026, the world's of October: a very new road may stand in the world and not on the map.
+
 <a id="the-norway-page-by-itself"></a>
 
 ## The Norway page by itself (2026-12-20)

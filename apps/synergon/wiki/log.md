@@ -4466,3 +4466,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
   The short answer itself was not caught in the act, so this rests on the tries.
 - **Times and lessons** are in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **On the list:** `tools/windows-flush.ts` can go; the Norway page has no favicon (404).
+## 2026-12-23 · Pick a spot on Leitbild's map
+
+- **"Drive anywhere" now shows Leitbild's own map,** with every road down to the small streets, over a soft relief. Search by name is as before: [The map to pick a spot on](50-implementation/deployment.md#the-map-to-pick-a-spot-on).
+- **The map is one shared part** of the house, `packages/map`, used by Leitbild and by this page. It is loaded only when it is seen.
+- **A click on a road begins the drive on that road.** Before, a straighter road up to 500 m away could be taken instead.

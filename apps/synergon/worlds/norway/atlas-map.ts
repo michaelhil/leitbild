@@ -1,0 +1,27 @@
+// Leitbild's own map (the house's packages/map, on the style and tiles Leitbild serves) as this page needs it: seen from straight above, with the land's relief under the roads,
+// towns named from afar, and a mark. A script of its own, which ./atlas.ts loads when the map comes in sight, so that nobody who does not pick a spot waits for it.
+import { createBaseMap, Marker, type MapLibreMap } from "@shared/map"; import { mapSheet } from "@shared/map/sheet"; import { lonLat, mercator, national } from "../../packages/ground/frame.ts"; import type { AtlasFiles, Place } from "./atlas.ts";
+/** Zoom: the first at which every street is drawn; a spot that is shown is shown from here or nearer. */ const STREETS = 13;
+/** West, south, east and north of the mainland. */ const NORWAY: [number, number, number, number] = [4.3, 57.7, 31.2, 71.3];
+const there = ([east, north]: Place) => lonLat(...mercator(east, north)) as [number, number];
+/** What this page adds to Leitbild's style: relief from the height tiles the ground is made of, drawn over the fields and woods and under the water and the roads; and the
+ *  cities and towns of the tiles, written as Leitbild writes a place, at the levels where it names none yet. */
+function add(map: MapLibreMap, heights: string) {
+  map.addSource("relief", { type: "raster-dem", tiles: [`${heights}/{z}/{x}/{y}.webp`], encoding: "terrarium", tileSize: 1024, maxzoom: 12 });
+  map.addLayer({ id: "relief", type: "hillshade", source: "relief", paint: { "hillshade-exaggeration": .45, "hillshade-shadow-color": "#4d5a52", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#4d5a52" } }, "water");
+  const place = map.getStyle().layers.find((l) => l.id === "place-label"); if (place?.type !== "symbol") return;
+  map.addLayer({ ...place, id: "towns", minzoom: 0, maxzoom: place.minzoom ?? 8, filter: ["in", ["get", "class"], ["literal", ["city", "town"]]], layout: { ...place.layout, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 14, 12] } });
+  map.setFilter("overview-labels", ["==", ["get", "kind"], "country"]);
+}
+/** Draws the map in `element`, at a spot if there is one, else the whole country. `covered`: the part of it, in pixels, that lies under the page's panel. */
+export function open(element: HTMLElement, files: AtlasFiles, spot: Place | undefined, covered: () => { left: number; top: number }, pick: (spot: Place) => void, failed: () => void) {
+  if (!document.getElementById("map-sheet")) document.head.prepend(Object.assign(document.createElement("style"), { id: "map-sheet", textContent: mapSheet }));
+  const full = (path: string) => new URL(path, document.baseURI).href, free = () => ({ right: 0, bottom: 0, ...covered() });
+  const { map, destroy } = createBaseMap({ element, styleUrl: full(files.style), workerUrl: full(files.worker), flat: true, attributionControl: false, minZoom: 2, maxZoom: 17, locale: { "Map.Title": "Map of Norway: click to pick a spot" }, bounds: NORWAY, fitBoundsOptions: { padding: free() } });
+  const mark = new Marker({ color: "#b3261e" }), put = (at: [number, number]) => mark.setLngLat(at).addTo(map), nearer = () => Math.max(STREETS, map.getZoom());
+  map.on("style.load", () => add(map, full(files.heights))); map.on("error", (e) => { console.warn(`map: ${e.error.message}`); failed(); });
+  // a spot picked from afar is shown from near, so that the road can be chosen
+  map.on("click", ({ lngLat }) => { const at: [number, number] = [lngLat.lng, lngLat.lat]; put(at); pick(national(...at)); if (map.getZoom() < STREETS - 1) map.easeTo({ center: at, zoom: STREETS, padding: free() }); });
+  if (spot) { put(there(spot)); map.jumpTo({ center: there(spot), zoom: STREETS, padding: free() }); }
+  return { show(to: Place) { put(there(to)); map.flyTo({ center: there(to), zoom: nearer(), padding: free(), maxDuration: 1500 }); }, close: destroy, /** For the page's check. */ map };
+}
