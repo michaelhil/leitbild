@@ -1,0 +1,118 @@
+# A Norwegian police patrol car: a diesel estate car with four driven wheels, raised a little, with blue lights, radio and map screen, and what a crew of two takes along.
+# Fictional in name and marking: the car under it is a real one, whose published numbers are [1] to [4]. White with one blue band and the word POLITI in plain letters. It bears no
+# emblem and not the police's own pattern, which are protected; it has nothing to do with the police and was not approved by them.
+# For exercises, planning and understanding. Nobody learns emergency driving from it alone.
+#
+# Lengths along the car are told from the rear axle; ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   length      1.125 + 2.941 + 0.893 = 4.959 m.
+#   weight      1,982 kg for the car and 298 for what the police add are 2,280; two officers with gear 200 more. 2,600 are allowed: 120 are left for a third person.
+#   turning     outer front tyre on a circle of 11.8 m: sqrt(5.9² - 2.941²) = 5.11 m to its outer edge, less 0.94: the middle runs on 4.17 m, the front wheels stand at 41 and 30 degrees.
+#   pulling     140 kW, less 15 % for gears and axles, bring 2,480 kg from 0 to 100 km/h in about 10.5 s. The car without police load needs 8.8 s [1].
+#   stopping    from 100 km/h at 0.95 of its weight 43 m, and 28 m more that it drives in the second before the foot is on the brake.
+label = "Police patrol car"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Brings two officers to a call, quickly when it is urgent, warns others with blue lights and siren, and shields a scene on the road. It takes along what they need in the first minutes.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "VIK-260", label = "Model", class = "decided", evidence = "VIK stands for the Norwegian words vakt, innsats, kontroll: watch, response, checks. 260 is the weight it may have, 2.60 t. A fictional make and model that stands in for the real ones." }
+marking = { value = "White, one blue band along each side, the word POLITI in plain letters of our own on sides, front and back. No emblem.", label = "Marking", class = "decided", evidence = "Not the real marking: the police claim their pattern as a registered design, and a public emblem, or anything easily mistaken for one, may not be used without leave [5]." }
+not-drawn = { value = ["Weapons, and where they are kept", "Breath tester and speed measuring", "Doors and a tailgate that open, and what lies in the boot", "People", "The siren's sound"], label = "Left out", class = "decided", evidence = "Not needed to drive it or to send it." }
+# what people look up first
+crew = { value = "2 count", label = "Crew", class = "assumed", evidence = "The usual patrol. No source read says so as a rule." }
+seats = { value = "5 count", label = "Seats", class = "document", evidence = "[1] With the equipment it may not carry five grown people." }
+mass = { value = "2280 kg", range = 60, label = "Weight, equipped, nobody on board", class = "computed", evidence = "The car 1,982 kg [2] and about 300 kg of police equipment [4], rounded." }
+gross-limit = { value = "2600 kg", label = "Highest weight allowed", class = "assumed", evidence = "The car and the 650 kg it may carry as a police car [4] are 2,632; rounded down. The figure on a real one's plate was not found." }
+length = { value = "4.959 m", label = "Length", class = "document", evidence = "[1] Stated on the page." }
+width = { value = "1.879 m", label = "Width without mirrors", class = "document", evidence = "[1] Stated on the page." }
+width-with-mirrors = { value = "2.052 m", label = "Width with mirrors", class = "document", evidence = "[1] Stated on the page." }
+height = { value = "1.67 m", range = 0.03, label = "Height, with blue lights", class = "computed", evidence = "The roof at 1.537 m [1] and a light bar with its feet, 0.13 m: own estimate." }
+top-speed = { value = "180 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[1] Held by a limiter." }
+power = { value = "140 kW", label = "Engine power", class = "document", evidence = "[8] Diesel, 190 hp. That this engine is the police's rests on one source." }
+speeds-up = { value = "10.5 s", range = 1, label = "From 0 to 100 km/h, two on board", class = "computed", evidence = "The car alone needs 8.8 s [1]; ours weighs 500 kg more." }
+stops-in = { value = "43 m", range = 4, label = "Stops from 100 km/h, dry road, foot on the brake", class = "computed", evidence = "From the grip when braking, and the moment in which the brakes come on. The car alone was measured with 35 m [1]; other tests come out at about 40." }
+turning-circle = { value = "11.8 m", range = 0.3, label = "Turning circle between kerbs", class = "document", evidence = "[3] 11.8 to the left, 12.0 to the right. Whether kerb or wall is meant is not said." }
+# lengths and axles
+wheelbase = { value = "2.941 m", label = "Between the axles", class = "document", evidence = "[1] Stated on the page." }
+front-overhang = { value = "0.893 m", label = "From the front axle to the nose", class = "document", evidence = "[1] Stated on the page." }
+track = { value = "1.652 m", label = "Between the front wheels, middle to middle", class = "document", evidence = "[1] Stated on the page." }
+rear-track = { value = "1.643 m", label = "Between the rear wheels, middle to middle", class = "document", evidence = "[1] Stated on the page." }
+clearance = { value = "0.2 m", range = 0.01, label = "Free under the car", class = "document", evidence = "[1] 201 mm; others give 195 to 210." }
+front-share = { value = "48 %", unit = "%", range = 2, label = "Of the weight on the front wheels, on patrol", class = "computed", evidence = "Empty 53 [3]; the equipment lies over the rear axle and the crew sits in the middle." }
+tyre-width = { value = "0.235 m", label = "Width of a tyre", class = "document", evidence = "[3] 235/50 R19." }
+tyre-radius = { value = "0.359 m", label = "Middle of a wheel to the tread", class = "computed", evidence = "Half of 19 inches and 50 % of 235 mm." }
+eye-height = { value = "1.2 m", range = 0.05, label = "Driver's eye above the ground", evidence = "Own estimate; not published." }
+air-area = { value = "0.95 m2", range = 0.1, label = "Area with which it meets the air, times its shape", class = "computed", evidence = "0.36 [1] by 2.37 m² are 0.85; the light bar adds a tenth: own estimate." }
+grip-along = { value = 0.95, allowed = [0.85, 1.05], label = "Grip on a dry road when braking, as a share of the weight", class = "computed", evidence = "Between 0.98 to 1.1, which tests of the car alone give, and 0.86 in a bend; less for its load." }
+grip = { value = 0.85, allowed = [0.8, 0.95], label = "Grip on a dry road in a bend, as a share of the weight", class = "assumed", evidence = "Measured in a circle: 0.86. Read in a search extract only." }
+# what warns and what tells
+blue-flashes = { value = "2 Hz", allowed = [1.7, 3.3], label = "Blue lights flash", class = "decided", evidence = "[6] The rule for the two extra lights in front is 100 to under 200 flashes a minute. Roof and rear are drawn alike." }
+siren = { value = "Two tones, one slow and one quick. Only together with blue lights, and only when needed; the quick one for 10 s at most.", label = "Siren", class = "document", evidence = "[6] [7]" }
+free-way = { value = "Who demands free way must show blue lights. The siren may be added. The car may go faster than the limit, but the driver must be able to stop at a red light.", label = "Emergency driving", class = "document", evidence = "[7] No highest speed is named." }
+sources = { value = [
+  "[1] A database's page on the car, https://www.auto-data.net/en/volvo-v90-cross-country-facelift-2020-2.0-b4-diesel-197hp-mild-hybrid-awd-geartronic-52422, read",
+  "[2] Another database, https://www.ultimatespecs.com/car-specs/Volvo/134201/Volvo-V90-Cross-Country-B4-Diesel-AWD-Auto.html, read",
+  "[3] A motor magazine's test data, https://www.auto-motor-und-sport.de/mittelklasse/volvo-v90-cc-b5-diesel/technische-daten/, read",
+  "[4] A report from inside the police's cars, https://www.tv2.no/broom/en-spesiell-nyhet-bli-med-pa-innsiden-i-de-nye-politibilene/14054815/, read",
+  "[5] Norwegian penal code, section 165, https://lovdata.no/dokument/NL/lov/2005-05-20-28/KAPITTEL_2-4, read",
+  "[6] Norwegian rule on vehicles, chapter 12, https://lovdata.no/dokument/SF/forskrift/2022-06-28-1233, read",
+  "[7] Norwegian traffic rules, https://lovdata.no/dokument/SF/forskrift/1986-03-21-747, read",
+  "[8] The same database on the engine before it, https://www.auto-data.net/en/volvo-v90-cross-country-facelift-2020-2.0-d4-190hp-awd-automatic-40860, read",
+], label = "Sources" }
+
+[carried.leitbild]
+demo = "world:halden-emergency"
+[carried.synergon]
+group = "Emergency services"
+
+[types.body]
+is = "machine-part"
+label = "Body"
+[types.body.properties]
+function = { value = "Shell, engine, cabin and all that is fitted to them, with the closed boxes in the boot. Stands high enough for forest roads." }
+material = "Steel, glass"
+mass = { value = "2146 kg", class = "computed", evidence = "What is left of the whole." }
+removable = false
+
+[types.wheel]
+is = "machine-part"
+label = "Wheel"
+[types.wheel.properties]
+function = { value = "All four pull. Those in front steer." }
+material = "Rubber, light alloy"
+count = "4 count"
+mass = { value = "26 kg", range = 3 }
+density = { value = "475 kg/m3", class = "computed", evidence = "26 kg over the 55 l that tyre, air and rim fill together." }
+removable = false
+daily-check = "Pressure, cuts, tread."
+
+[types.warning-lights]
+is = "machine-part"
+label = "Blue lights"
+[types.warning-lights.properties]
+function = { value = "Demand free way, and warn others at a scene. On the roof to all sides, two in front, two at the back." }
+material = "Plastic, lamps"
+mass = { value = "15 kg", range = 5 }
+density = { value = "390 kg/m3", class = "computed", evidence = "15 kg over the 39 l that the housings fill, air and all." }
+removable = false
+daily-check = "All of them flash; siren answers."
+
+[types.map-screen]
+is = "machine-part"
+label = "Map screen and radio"
+[types.map-screen.properties]
+function = { value = "The task, the way there, and where other units are. The radio speaks with the operations centre and the other services." }
+mass = { value = "15 kg", range = 5, evidence = "With the computer and the radio sets." }
+removable = false
+
+[parts]
+body = { is = "./body" }
+wheel = { is = "./wheel" }
+warning-lights = { is = "./warning-lights" }
+map-screen = { is = "./map-screen" }

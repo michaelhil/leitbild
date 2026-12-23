@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { House, X } from 'lucide-svelte'
+  import { Clapperboard, House, X } from 'lucide-svelte'
   import { componentPageHref } from '../../../core/external-screens.ts'
   import { fieldworkColors } from '../colors.ts'
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
@@ -25,6 +25,10 @@
     readonly back: () => void
     readonly targetRow: (target: Stop) => void
     readonly recall: (unitId: string) => void
+    /** Opens the view from this unit's seat, or closes it when it is open. */
+    readonly ride: (unitId: string) => void
+    /** Whether that view is open for the shown unit. */
+    readonly riding: boolean
     /** A tap on a greyed control: says why, in the card's slot, since a touch screen shows no tooltip. */
     readonly explain: (text: string) => void
     readonly undo: (unitId: string, commandId: string) => void
@@ -100,6 +104,9 @@
         {/each}
         {#if card.predicted !== null}<li class="predicted"><span class="index">┄</span><span class="what">{card.predicted}</span></li>{/if}
       </ol>
+    {/if}
+    {#if card.rideable}
+      <button type="button" class="ride" class:pressed={props.riding} aria-pressed={props.riding} onclick={() => props.ride(card.id)}><Clapperboard size={16} aria-hidden="true" /> {dispatchWords.rideAlong}</button>
     {/if}
     {#if card.readOnly === null}
       {@const undo = card.undo}
@@ -259,6 +266,8 @@
   .target { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
   .plan li, .stop-target { display: flex; align-items: center; gap: 6px; }
   .stop-target { flex: 1; min-width: 44px; padding: 4px; }
+  .ride { display: inline-flex; align-items: center; gap: 6px; justify-self: start; }
+  .ride.pressed { border-color: var(--accent); color: var(--accent); }
   .undo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .plan li.active .what { font-weight: 650; }
   .plan .predicted { color: var(--muted); font-style: italic; }

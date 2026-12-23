@@ -1,0 +1,20 @@
+# The four wheels, turned about their axle with the outside up, and how they steer.
+[wheels]
+wheelbase = { value = 2.941, unit = "m", fact = "wheelbase", class = "document", tier = "critical", evidence = "The component's fact." }
+track = { value = [1.652, 1.643], unit = "m", fact = ["track", "rear-track"], class = "document", tier = "critical", evidence = "The component's facts, in front and at the back." }
+high = { value = 0.355, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Height of the axles: the tyre's radius less what the load presses flat." }
+tyre = { value = [0.359, 0.1175], unit = "m", fact = ["tyre-radius", ""], class = "document", tier = "critical", evidence = "The component's facts: radius, half its width." }
+wall = { value = [[0.700, 0.80], [0.760, 0.95], [0.850, 0.99], [0.930, 0.93], [0.975, 0.82], [0.997, 0.64], [1.0, 0.30], [1.0, 0]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the tyre from the rim to the middle of its tread, as shares of radius and half width; the other half is its mirror image." }
+turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evidence = "A wheel turns on and on; the joint takes half a turn each way." }
+faces = { value = 48, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the tyre." }
+[rim]
+dish = { value = [[0.245, 0.094], [0.232, 0.096], [0.222, 0.080], [0.150, 0.066], [0.082, 0.060], [0.026, 0.064]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: face of the rim, from its edge to its middle: radius, distance from the wheel's middle." }
+thick = { value = 0.024, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+spokes = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plain spokes, five pairs." }
+faces = { value = 60, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the rim; a multiple of three times the spokes." }
+barrel = { value = [0.236, 0.222, -0.105, 0.078], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the well the tyre sits on: radius outside and inside, from and to." }
+brake = { value = [0.165, 0.010, 0.030, 0.090], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: brake disc: radius, from and to; radius of the hub behind it." }
+cap = { value = [0.034, 0.030, 0.070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plain cap: radius, from and to. No badge." }
+[steer]
+angle = { value = 35, unit = "deg", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "How far a single wheel in the middle of the axle would turn: what the component's turning circle of 11.8 m needs. The inner wheel then stands at 41 degrees, the outer at 30." }
+ratio = { value = 14, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how many times as far the steering wheel turns as the front wheels: 2.7 turns from end to end." }

@@ -4,11 +4,12 @@ import type { ComponentCard, Fact } from "../../shared/component-card.ts";
 import type { RoomRelease } from "../../shared/room.ts";
 import type { Note, Read, Reading, Run, Settings, Simulation } from "../../shared/simulation.ts";
 import type { At } from "./component-address.ts";
-import { KNOWN, number, sign } from "./component-facts.ts";
-import { button, h, refill } from "./dom.ts";
-import { icon } from "./room-controls.ts";
+import { KNOWN } from "./component-facts.ts"; import { number, sign } from "../../packages/bar/words.ts";
+import { button, h, refill } from "../../packages/bar/dom.ts";
+import { icon } from "../../packages/bar/icons.ts";
 import type { Lesson } from "./component-lesson.ts";
 import type { Drive } from "./drive-stage.ts";
+import { clock, ends, keyCap, known, plain, told } from "../../packages/bar/words.ts";
 
 /** How many times faster than life it can run where it says nothing of its own, and how many seconds its curves show at life speed: the curves move equally fast at each. */
 const FASTER = [1, 10, 60], WINDOW = 60;
@@ -17,8 +18,6 @@ const SLOWER = 60;
 /** The curves: their own units across and down, milliseconds between two drawings. */
 const WIDE = 300, HIGH = 36, EVERY = 60;
 
-/** What a key of a run's table is called, by the letter at its place on an English keyboard; nothing for what is no key. */
-export const keyCap = (by: readonly string[] = []) => by.find((k) => !/^-?(axis|button|station:)/.test(k))?.replace(/^(Key|Digit|Arrow)/, "").replace(/(Left|Right|ape)$/, "");
 
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
@@ -27,16 +26,6 @@ export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
-export const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
-const ends = (v: Read[string]): readonly [number, number] => typeof v === "number" ? [v, v] : v;
-const plain = (r: Pick<Reading, "unit" | "digits">, x: number) => number(Number(sign(r.unit).of(x).toFixed(r.digits)));
-/** "288 °C", "55 to 288 °C", "over 150 °C". */
-export const told = (r: Pick<Reading, "unit" | "digits" | "end">, v: Read[string]) => {
-  const s = sign(r.unit).sign, [lo, hi] = ends(v), end = r.end, text = end !== undefined && hi > end ? (lo > end ? "" : plain(r, lo) + " to ") + "over " + plain(r, end) : plain(r, lo) === plain(r, hi) ? plain(r, lo) : `${plain(r, lo)} to ${plain(r, hi)}`;
-  return text + (s ? " " + s : "");
-};
-/** The same, or "unknown" for what can be anything on its whole scale: nobody is told a number that says nothing. */
-export const known = (r: Pick<Reading, "unit" | "digits" | "end" | "from" | "to">, v: Read[string]) => { const [lo, hi] = ends(v); return lo < hi && lo <= r.from && hi >= r.to ? "unknown" : told(r, v); };
 /** The top of a curve's scale: where it stands at first, or higher in quarters of that, as high as the curve goes. */
 export const scaleTop = (r: Pick<Reading, "from" | "to" | "end">, highest: number) => { const part = (r.to - r.from) / 4; return Math.min(r.end ?? Infinity, Math.max(r.to, r.from + Math.ceil((highest - r.from) / part - 1e-6) * part)); };
 

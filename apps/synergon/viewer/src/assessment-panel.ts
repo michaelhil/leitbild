@@ -3,8 +3,8 @@ import type { AssessmentReport,Evidence,Finding,ProfileInfo,Settings } from "../
 import type { SceneView } from "../../shared/scene-view.ts";
 import type { AssessShown } from "./assess-room.ts";
 import { createViewingCheck,type FindingSelection } from "./assess-view.ts";
-import { h,link } from "./dom.ts";
-import { action,field,section,select } from "./room-controls.ts";
+import { h,link } from "../../packages/bar/dom.ts";
+import { action, field, section, select } from "./room-controls.ts";
 import type { RoomMeasurement } from "./room-view.ts";
 import { PUBLIC_ROOM } from "./room-paths.ts";
 import { commandHeaders, refusalText } from "./edit-link.ts";

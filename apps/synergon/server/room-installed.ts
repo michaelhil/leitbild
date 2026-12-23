@@ -108,10 +108,13 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
   if (inventory.digest !== digest || (payload.has("inventory.json") && !inventory.bytes.equals(required(payload,"inventory.json"))))
     throw new Error("Release inventory or file digest mismatch for " + pin);
   verifyReleaseFiles(payload);
-  const manifest: Manifest & {redistributable?:boolean; rights?:{redistributable?:boolean}} = JSON.parse(required(payload,"manifest.json").toString());
+  const manifest: Manifest & {light?:{sha256:string}; redistributable?:boolean; rights?:{redistributable?:boolean}} = JSON.parse(required(payload,"manifest.json").toString());
   const glb = required(payload,"model.glb");
   if (manifest.schema !== "synergon-manifest/1" || manifest.asset !== asset || hash(glb) !== manifest.glb.sha256 || manifest.glb.bytes !== glb.length)
     throw new Error("Geometry, manifest or asset identity mismatch for " + pin);
+  // its lighter version for a distance, when its build made one (an edition kept from before this was served has none)
+  const light = payload.get("light.glb");
+  if (light && hash(light) !== manifest.light?.sha256) throw new Error("The light version and the manifest disagree for " + pin);
   const packages: Record<string,PersonPackage> = {};
   for (const id of ["operator-m","operator-f"]) {
     const base = "manikin/" + id + "/", json = payload.get(base + id + ".avatar.json");
@@ -139,7 +142,7 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
   const seat = station ? !rigMissing(manifest).length : roles.includes("seat") && !chairMissing(manifest).length;
   const release: RoomRelease = { id:pin,label:manifest.title,
     kind,roles:[...roles],...(carried ? {carried} : {}),asset,version,digest,
-    modelUrl:base+"model.glb",manifestUrl:base+"manifest.json",anchor,frame:manifest.conventions?.frame,seat,...(people ? {people:true} : {}),
+    modelUrl:base+"model.glb",...(light ? {lightUrl:base+"light.glb"} : {}),manifestUrl:base+"manifest.json",anchor,frame:manifest.conventions?.frame,seat,...(people ? {people:true} : {}),
     ...(variant ? {variant} : {}),
     members:[...manifest.components,...manifest.surfaces,...manifest.datums,...manifest.joints].map(n=>({
       id:n.id,...(adjustments.has(n.id) ? {controls:adjustments.get(n.id)} : {}),label:people || n.id.startsWith("J_") ? labelOf(info,n.id) : "label" in n ? n.label : n.id,

@@ -21,8 +21,8 @@
 //   again when it is assigned again. A deficient one takes a note saying what is wrong.
 //
 // Every change is one design.set command (shared/room-design.ts; one undoable edit of that object).
-import { h } from './dom.ts';
-import { action, icon, iconAction, store, stored } from './room-controls.ts';
+import { h } from '../../packages/bar/dom.ts';
+import { action, iconAction } from './room-controls.ts'; import { store, stored } from '../../packages/bar/dom.ts'; import { icon } from '../../packages/bar/icons.ts';
 import { DESIGN_CYCLE, DESIGN_LIMITS, ROOM_OBJECT, decisionState, designCounts, designObjects, designOf, designStatus, overdue, settled,
   type Decision, type DecisionState, type DesignMark, type DesignObject, type DesignPrev, type DesignState, type DesignStatus } from '../../shared/room-design.ts';
 import type { RoomRelease } from "../../shared/room.ts";

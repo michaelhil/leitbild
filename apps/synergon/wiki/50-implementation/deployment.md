@@ -312,7 +312,7 @@ Headers that only an administrator can add, because Caddy serves Synergon's page
 
 | Header | Value | Why |
 |---|---|---|
-| `Content-Security-Policy` | `frame-ancestors 'none'` (in addition to the meta tag's `frame-src`, which stays in the page) | no other site can frame Synergon (frame-ancestors cannot be set by a meta tag) |
+| `Content-Security-Policy` | `frame-ancestors 'none'` (in addition to the meta tag's `frame-src`, which stays in the page) | no other site can frame Synergon (frame-ancestors cannot be set by a meta tag). One page is excepted (the owner, 22 December 2026): `/worlds/norway/` must allow `https://leitbild.app https://leitbild.ai`, which show it as [the framed page](framed-page.md); with `'none'` there, Leitbild's "Ride along" stays empty |
 | `X-Frame-Options` | `DENY` | the same, for older browsers |
 | `Permissions-Policy` | deny what no page on a screen needs (for example camera, microphone, geolocation, payment, usb) and delegate nothing to frames | a page on a screen cannot ask for these through Synergon |
 | `Origin-Agent-Cluster` | `?1` | Synergon's page runs in its own process group, apart from pages on the screens |

@@ -4,9 +4,9 @@ import type { ComponentCard, Fact } from "../../shared/component-card.ts";
 import { factOf, so, type Job, type When } from "../../shared/job.ts";
 import { STANDS, type Read, type Run, type Simulation } from "../../shared/simulation.ts";
 import { quantity } from "./component-facts.ts";
-import { told } from "./component-run.ts";
-import { h } from "./dom.ts";
-import { simply } from "./drive-input.ts";
+import { told } from "../../packages/bar/words.ts";
+import { h } from "../../packages/bar/dom.ts";
+import { simply } from "../../packages/bar/input.ts";
 
 export class Lesson {
   /** How many steps are done. */ at = 0;

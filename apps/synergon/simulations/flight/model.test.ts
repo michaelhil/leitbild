@@ -1,7 +1,7 @@
 // The six aircraft: beside what is known of them (table.ts), against their own sheets and their own records, and against values that cannot be.
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { FIXED } from "../../viewer/src/drive-input.ts";
+import { FIXED } from "../../packages/bar/input.ts";
 import { PLACE, ROOM } from "../practice-place.ts";
 import { sight, type Point } from "../unmanned.ts";
 import { flight, G, given, open, thin, type State } from "./model.ts";

@@ -1,0 +1,22 @@
+# Tank, pump and hose reel. Metres as in chassis.toml.
+
+[tank]
+block = { value = [0.15, 2.05, -0.58, 0.58, 1.12, 2.5], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: holds the 3 m3 of the component's facts; its middle is where they have it." }
+corner = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding." }
+
+[pump]
+case = { value = [-1.95, -1.4, 0.2, 1.13], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pump's round case [from, to ahead, radius, height of its middle]." }
+foot = { value = [[-1.85, -1.5, -0.16, 0.16, 0.692, 0.95], [-2.02, -1.94, -0.55, 0.55, 0.9, 1.02]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its foot, and the pipe across that feeds the outlets." }
+outlets = { value = [[-0.45, 0.96, 0.045], [-0.22, 0.96, 0.045], [0.22, 0.96, 0.045], [0.45, 0.96, 0.045], [0, 1.13, 0.075]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: four outlets and the inlet [aside, up, radius]." }
+outlet = { value = [-2.09, -2.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from, to ahead." }
+panel = { value = [-1.9, -1.86, -0.52, 0.52, 1.42, 1.66], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the board with the dials." }
+dials = { value = [[-0.36, 1.54, 0.07], [-0.16, 1.54, 0.07], [0.1, 1.54, 0.045], [0.24, 1.54, 0.045], [0.38, 1.54, 0.045]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dials and switches on it [aside, up, radius]." }
+dial = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far they stand out." }
+corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: corners round what is round in the hatch." }
+
+[reel]
+at = { value = [-1.62, 2.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hose reel's axle over the pump [ahead, up]." }
+drum = { value = [0.27, 0.84, 0.3, 0.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wound hose [radius, width] and the discs beside it [radius, thickness]." }
+turns = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: turns of the hose that are seen side by side." }
+nozzle = { value = [-1.98, -1.8, 0.3, 0.025, 1.75], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nozzle at its side [from, to ahead, aside, radius, up]." }
+feet = { value = [[-1.65, -1.59, 0.45, 0.47, 1.7, 2.36]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what it hangs on, left and right." }

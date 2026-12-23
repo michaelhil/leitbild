@@ -1,0 +1,55 @@
+# The body with its lockers, what stands on it and what the rear hatch covers. Metres as in chassis.toml.
+
+[body]
+ends = { value = [-2.18, 2.57], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from, to ahead; 30 mm behind the cab." }
+half = { value = 1.275, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Half of the component's width of 2.55 m." }
+low = { value = [0.46, 0.6, -1.62], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower edge, the same at the tail, and where it begins to rise." }
+high = { value = 2.76, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: top of the sides, under the roof." }
+sheet = { value = 0.04, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of a side." }
+roof = { value = 0.04, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the roof." }
+arch = { value = [0.66, 0.635, 1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening over the rear wheels [radius; inner radius of its lip; how far in it reaches, on the left]." }
+arch_steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round it." }
+shutters = { value = [[0.73, 2.18, 0.89, 2.39], [-0.66, 0.66, 1.25, 2.39], [-2.12, -0.74, 0.89, 2.39]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: three on each side [from, to ahead; from, to up]." }
+deep = { value = [0.034, 0.075], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far behind the side a shutter's face and its back lie." }
+slats = { value = 30, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: slats of a shutter." }
+slat = { value = [0.007, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the groove between two slats [deep, wide]." }
+pull = { value = [0.05, 0.09, 0.024], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bar one pulls it by [from, to above its lower edge, how far it stands out]." }
+rims = { value = [-2.18, 2.57, 1.235, 1.275, 2.8, 2.87], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: raised edge along the roof." }
+walls = { value = [[2.53, 2.57, -1.234, 1.234, 1.07, 2.76], [2.53, 2.57, 0.58, 1.234, 0.48, 1.07], [2.53, 2.57, -1.234, -0.58, 0.48, 1.07]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front wall." }
+inner = { value = [[-1.16, 2.53, -1.19, 1.19, 1.065, 1.1], [0.72, 2.52, 0.62, 1.2, 0.47, 0.5], [-2.1, -0.72, 0.66, 1.2, 0.62, 0.65]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: floor over the frame, floors of the low lockers." }
+hatch_hole = { value = [-0.61, 0.61, 0.7, 2.36], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the opening behind which the pump stands [aside, up]." }
+house = { value = [[-2.14, -1.19, -0.64, 0.64, 0.665, 0.69], [-2.14, -1.19, 0.62, 0.645, 0.69, 2.37], [-2.14, -1.19, -0.645, -0.62, 0.69, 2.37], [-1.215, -1.19, -0.62, 0.62, 0.69, 2.37], [-2.14, -1.19, -0.645, 0.645, 2.37, 2.395]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the walls round the pump." }
+chequers = { value = [[1.9762, 2.57, 1.57, 1.87], [1.3825, 1.9762, 1.27, 1.57], [0.7887, 1.3825, 1.57, 1.87], [0.195, 0.7887, 1.27, 1.57], [-0.3988, 0.195, 1.57, 1.87], [-0.9925, -0.3988, 1.27, 1.57], [-1.5863, -0.9925, 1.57, 1.87], [-2.18, -1.5863, 1.27, 1.57]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cab's yellow fields go on [from, to ahead; from, to up]." }
+line = { value = [-2.18, 2.57, 2.46, 2.69], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the yellow line above the shutters, with the words in it." }
+mark = { value = [0.003, 0.0025], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how thick a coloured field and a letter are." }
+box = { value = [-1.9, 1.3, 0.3, 1.08, 2.8, 3.06], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a box for hoses on the roof." }
+text_field = { value = [-0.92, 0.92, 2.46, 2.69], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the field with the words over the rear hatch." }
+rails = { value = [[[0.016, 0.04], [-2.18, 0.7, 0.95], [-2.25, 0.7, 0.95], [-2.25, 0.7, 2.3], [-2.18, 0.7, 2.3]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rail on each side of the hatch." }
+camera = { value = [-2.225, -2.18, -0.05, 0.05, 2.41, 2.45], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rear camera's housing." }
+edge = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: chamfer." }
+
+[words]
+side = { value = [0, 2.575, 0.15], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: BRANN OG REDNING along each side [middle ahead, middle up, height of the letters]." }
+rear = { value = [2.575, 0.115], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same over the hatch [middle up, height]." }
+number = { value = [0, 2.13, 0.34], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 110, the number to call, on the middle shutter." }
+thick = { value = 0.17, unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a stroke's width as a part of the letter's height." }
+wide = { value = 0.62, unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a letter's width as a part of its height." }
+draw = { value = 1, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: 1 draws the words; 0 leaves them out, for a distance from which nobody reads them." }
+gap = { value = 0.3, unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the space between two letters as a part of their height." }
+
+[stripes]
+pitch = { value = 0.4, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: red and yellow by turns, rising to the middle [one of each, measured upward]." }
+fields = { value = [[0.74, 1.255, 1.3, 2.42]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where they are beside the hatch, on the left [aside, up]." }
+hatch = { value = [0, 0.625, 0.72, 2.35], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: and on the hatch." }
+lift = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far they stand out." }
+
+[hatch]
+panel = { value = [-2.214, -2.183, -0.635, 0.635, 0.69, 2.38], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rear hatch, shut." }
+opens = { value = 90, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it stands level when it is open." }
+handle = { value = [-2.24, -2.217, -0.12, 0.12, 0.78, 0.82], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[ladder]
+rails = { value = [-2.05, 2.35, 0.025, 0.07], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the roof at the right [from, to ahead, thickness, height of a rail]." }
+at = { value = [[-1.02, 2.87], [-0.55, 2.87], [-0.98, 2.96], [-0.59, 2.96]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its four rails, in two parts one on the other [aside, foot]." }
+rungs = { value = [15, 0.016], unit = "1", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: rungs of each part [how many, radius]." }
+feet = { value = [[-1.8, -1.72, -1.05, -0.5, 2.8, 2.87], [1.9, 1.98, -1.05, -0.5, 2.8, 2.87]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what it lies on." }

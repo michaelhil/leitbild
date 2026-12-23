@@ -1,0 +1,23 @@
+# Where the axles stand and how they are made; the engine. Metres in the truck's own frame, as in chassis.toml.
+
+[axles]
+front = { value = 4.085, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: 3.4 to the first driven axle and half of 1.37." }
+driven = { value = 0.685, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: half of 1.37, ahead and behind." }
+last = { value = -2.065, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: half of 1.37 and 1.38 behind the middle." }
+height = { value = 0.505, unit = "m", range = 0.015, fact = "axle-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+track = { value = 2.06, unit = "m", range = 0.03, fact = "track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+rear_track = { value = 1.84, unit = "m", range = 0.03, fact = "rear-track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+beam = { value = [0.075, 0.30, 0.08], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the round beam, and the drum of the gears in the middle of a driven axle [radius, radius, how far the beam ends inside the wheel's middle]." }
+steered = { value = [0.062, 0.075, 0.55, 0.08], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the slimmer beam of an axle that steers, clear of the rims at full lock, and its heavy middle [radius; half its length ahead, across and up]." }
+drum = { value = 0.34, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the drum along the truck." }
+spring = { value = 1.2, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length of a spring, plain blocks." }
+springs = { value = [0.36, 0.47, 0.070, 0.185], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two springs of an axle, under the rails [from, to the left; from, to above the middle of the wheels]." }
+brake = { value = [0.150, 0.10], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a brake [radius, width], inside the rim." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: corners round a beam." }
+bellows = { value = [-0.24,0.41,0.1,0.27,0.1], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: air spring [ahead of the axle, aside, foot above the axle, height, radius]." }
+
+[engine]
+block = { value = [3.70, 4.80, -0.37, 0.37, 0.55, 1.02], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under the cab, between the rails." }
+gears = { value = [2.75, 3.10, -0.25, 0.25, 0.55, 0.90], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the gearbox behind it, ahead of the cylinder's foot not drawn." }
+shaft = { value = [0.95, 2.75, 0.06, 0.70], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shaft to the driven axles [from, to, radius, height]." }
+parts = { value = [[4.86,4.93,-0.42,0.42,0.56,1.12],[4.8,4.86,-0.3,0.3,0.62,1.08],[3.78,4.72,-0.2,0.2,1.02,1.12],[3.8,4.7,-0.24,0.24,0.42,0.55],[3.1,3.45,-0.3,0.3,0.52,0.80],[4,4.6,-0.56,-0.38,0.72,0.94]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cooler, fan, cover, sump, clutch housing, exhaust side." }

@@ -2,8 +2,8 @@
 // (recent-scenes.ts), each a link to the session it last showed. In the editor its trigger names the open scene and the
 // scene's version, and the menu copies the scene link, which gives whoever opens it a fresh session. No import from the engine:
 // the homepage uses it.
-import { h, link } from './dom.ts';
-import { copyText, icon } from './room-controls.ts';
+import { h, link } from '../../packages/bar/dom.ts';
+import { copyText } from './room-controls.ts'; import { icon } from '../../packages/bar/icons.ts';
 import { recentLink, recentScenes } from './recent-scenes.ts';
 
 export interface Here { scene: string; label: string; version: number; editing: boolean }

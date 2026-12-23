@@ -55,6 +55,9 @@ export const editions = [
   { asset: "first-person-view-drone", version: "1" },
   { asset: "scout-ground-vehicle", version: "1" },
   { asset: "long-endurance-aircraft", version: "1" },
+  { asset: "tipper-truck", version: "1" },
+  { asset: "police-patrol-car", version: "1" },
+  { asset: "emergency-fire-engine", version: "1" },
 ] as const;
 /** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
  *  and without one all of them. */
@@ -135,7 +138,8 @@ export async function loadRoomLibrary(buildDir: string) {
   for (const edition of toBuild) {
     const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
     await buildEdition(edition, dir);
-    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))], ...peopleFiles(asset, roles)]);
+    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))],
+      ...(existsSync(join(dir, asset + ".light.glb")) ? [["light.glb", readFileSync(join(dir, asset + ".light.glb"))] as const] : []), ...peopleFiles(asset, roles)]);
     const { digest } = releaseInventory(payload), id = name + "#" + digest;
     frozen.push(editionRelease({ asset, version, lifted: join(dir, "lifted"), build: digest }));
     made.push({ asset, release: id, lifted: join(dir, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });

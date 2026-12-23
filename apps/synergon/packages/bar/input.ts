@@ -4,10 +4,11 @@
 // let go. Keys and fingers (or the mouse) work together: each lever goes as far as the one of them that is further from rest.
 // A key, a button or a lever of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
 // While the screen shows the simple way the keyboard is the simple way: W A S D are the arrows, and a key of the real levers does nothing, but for the levers
-// that the table gives the simple way too.
+// that the table gives the simple way too. Where the table gives W, A, S or D itself to such a lever they are not the arrows (`apart`): what is driven has both, each its own.
 import type { JobStep } from "../../shared/job.ts";
 import { HAND, type Control, type Setting } from "../../shared/simulation.ts";
 import { PadReader } from "./gamepad.ts";
+import { Keys } from "./keys.ts";
 
 /** What a key reaches with Shift. */
 const GENTLE = .5;
@@ -43,20 +44,22 @@ export class DriveInput {
   /** Levers of this device that have to be let go before they act. */ held: string[] = [];
   /** What the page knows of a controller. */ pad: "none" | "away" | "strange" | "ready" = "none";
   readonly values: Record<string, number> = {};
-  /** Keys that are down, each with the name it was taken for when it went down. */ private readonly down = new Map<string, string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
+  /** The letters W A S D have levers of their own here, and are not the arrows. */ readonly apart: boolean;
+  /** Keys that are down, picture by picture, so that a tap shorter than one is still seen; and the name each was taken for when it went down. */ private readonly down = new Keys(); private readonly names = new Map<string, string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
   /** Names seen at rest, and names that act; levers a finger or the mouse moved last, which follow it at once and go back so. */ private readonly rested = new Set<string>(); private readonly acts = new Set<string>(); private readonly quick = new Set<string>(); private readonly paced = new Set<string>();
+  /** Drawn levers taken hold of since the last picture, and those of them let go again before one: they go back after it. */ private readonly unseen = new Set<string>(); private readonly gone = new Set<string>();
   /** Keys of the levers that the simple way has too. */ private readonly own: Set<string>;
   private readonly pressing = new Map<string, [string, string[]]>(); private readonly ends: (() => void)[] = [];
-  constructor(private readonly controls: readonly Control[], settings: readonly Setting[], private readonly wishes: Wishes, private readonly from = new PadReader()) {
-    this.own = new Set(controls.filter((c) => c.simple).flatMap((c) => c.by.flat()).filter(onKeyboard));
+  constructor(private readonly controls: readonly Control[], settings: readonly Setting[], private readonly wishes: Wishes, private readonly from = new PadReader(), /** Seconds a key takes to move a lever to its end, and back. */ private readonly pace: { readonly rise: number; readonly fall: number } = HAND) {
+    this.own = new Set(controls.filter((c) => c.simple).flatMap((c) => c.by.flat()).filter(onKeyboard)); this.apart = Object.keys(ARROW).some((k) => this.own.has(k));
     for (const s of settings) for (const o of s.options) for (const k of o.by ?? []) { const was = this.pressing.get(k); if (was?.[0] === s.id) was[1].push(o.id); else this.pressing.set(k, [s.id, [o.id]]); }
-    const levers = new Set(controls.flatMap((c) => c.by.flat())), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
+    const levers = new Set(controls.flatMap((c) => c.by.flat())), /* Shift is for less, unless it is a key of the table itself */ soft = (e: KeyboardEvent) => e.shiftKey && !levers.has("ShiftLeft"), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
     on<KeyboardEvent>(window, "keydown", (e) => {
-      const at = e.target as Element, k = this.simple ? ARROW[e.code] ?? e.code : e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = e.shiftKey;
+      const at = e.target as Element, k = this.simple && !this.apart ? ARROW[e.code] ?? e.code : e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = soft(e);
       const lever = levers.has(k) && this.mine(k); if (!this.playing && !e.repeat && k !== "Escape" && (lever || this.pressing.has(k) && this.mine(k))) this.wake();
-      if (lever) { e.preventDefault(); this.down.set(e.code, k); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
+      if (lever) { e.preventDefault(); this.names.set(e.code, k); this.down.add(e.code); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
     });
-    on<KeyboardEvent>(window, "keyup", (e) => { this.gentle = e.shiftKey; this.down.delete(e.code); });
+    on<KeyboardEvent>(window, "keyup", (e) => { this.gentle = soft(e); this.down.delete(e.code); });
     const left = () => { this.down.clear(); for (const s in this.hand) this.hand[s] = 0; wishes.play(false); };
     // the window itself is left: what is listened to here also hears every button that another one takes the keyboard from
     on(window, "blur", (e) => { if (e.target === window) left(); }); on(document, "visibilitychange", () => { if (document.hidden) left(); }); this.begin();
@@ -73,10 +76,10 @@ export class DriveInput {
     if (PLAY.includes(k) || k === GO && !this.playing) this.wishes.play(); else if (VIEW.includes(k)) this.wishes.view(); else if (s) { if (this.playing) this.wishes.choose(...s); } else if (k === "Escape") this.wishes.play(false); else return false; return true;
   }
   /** A hand on a drawn lever, or (nothing) no longer; `paced`: it moves the lever as a key does, a button held for a pedal. */
-  pull(signal: string, value: number | undefined, by: "Mouse" | "Touch", paced = false) { if (value !== undefined) this.wake(); this.by = by; this.hand[signal] = value ?? 0; if (paced) this.paced.add(signal); else this.paced.delete(signal); }
+  pull(signal: string, value: number | undefined, by: "Mouse" | "Touch", paced = false) { if (value !== undefined) { this.wake(); this.unseen.add(signal); this.gone.delete(signal); } else if (this.unseen.has(signal)) { this.gone.add(signal); return; } this.by = by; this.hand[signal] = value ?? 0; if (paced) this.paced.add(signal); else this.paced.delete(signal); }
   /** On by so many seconds: what every lever asks for now. Nothing while the run waits. */
   step(seconds: number, playing: boolean): Readonly<Record<string, number>> {
-    const pad = this.from.read(), was = this.pad, keys = new Set(this.down.values()), far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : keys.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
+    const pad = this.from.read(), was = this.pad, keys = new Set([...this.down.picture()].map((k) => this.names.get(k)!)), far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : keys.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
     if (pad.state === "ready" && was === "none" && !this.acts.size) this.device = "Game controller"; if (playing && this.device === "Game controller" && pad.state !== "ready") if (was === "ready") this.wishes.play(false); else this.device = undefined;      // gone, and somebody goes on without it
     for (const b of pad.pressed) { if (!playing && b !== GO && this.pressing.has(b)) this.wake(); this.press(b, "Game controller"); }
     const look = far(LOOK[0]) - far(LOOK[1]); if (look !== this.looking) this.wishes.look(this.looking = look, 0);
@@ -89,9 +92,9 @@ export class DriveInput {
       // a key moves its lever as fast as a hand does; a controller and a finger move it at once
       const most = (by: readonly string[]) => Math.max(0, ...by.map((k) => this.acts.has(k) ? far(k) : 0)), pad = this.device === "Game controller", stands = this.values[signal]!, hand = this.acts.has("hand " + signal) ? this.hand[signal]! : 0;
       const pressed = (most(last) - most(first)) * (!pad && this.gentle ? GENTLE : 1), finger = Math.abs(hand) > Math.abs(pressed), to = Math.max(from, finger ? hand : pressed); if (finger && !this.paced.has(signal)) this.quick.add(signal); else if (pressed || finger) this.quick.delete(signal);
-      const way = pad || this.quick.has(signal) ? 2 : seconds / (to * stands < 0 || Math.abs(to) < Math.abs(stands) ? HAND.fall : HAND.rise); this.values[signal] = Math.abs(to - stands) <= way ? to : stands + Math.sign(to - stands) * way;
+      const way = pad || this.quick.has(signal) ? 2 : seconds / (to * stands < 0 || Math.abs(to) < Math.abs(stands) ? this.pace.fall : this.pace.rise); this.values[signal] = Math.abs(to - stands) <= way ? to : stands + Math.sign(to - stands) * way;
     }
-    return this.values;
+    for (const s of this.gone) this.hand[s] = 0; this.gone.clear(); this.unseen.clear(); return this.values;
   }
   dispose() { for (const end of this.ends) end(); }
 }

@@ -8,7 +8,7 @@
   import { neutralLexicon } from '../lexicon.ts'
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
   import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
-  import { dispatchMapCover, panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx, sheetOpen, shownClearOfPanel } from './dispatch-layout.ts'
+  import { dispatchMapCover, panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx, rideLayoutFor, sheetOpen, shownClearOfPanel } from './dispatch-layout.ts'
   import { dispatchWords } from './dispatch-words.ts'
   import { createIconCache, runFieldworkClient, situationIconIds, type CommandOutcome } from './fieldwork-client.ts'
   import {
@@ -51,6 +51,7 @@
   import DispatchDecision from './DispatchDecision.svelte'
   import ContactsSection from './ContactsSection.svelte'
   import OverviewLists from './OverviewLists.svelte'
+  import RideAlong from './RideAlong.svelte'
   import SelectionCard from './SelectionCard.svelte'
 
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
@@ -106,6 +107,14 @@
   const decision = $derived(selection.selection.kind === 'unit' ? selection.selection.decision : undefined)
   const layout = $derived(panelLayoutFor(surfaceWidth, surfaceHeight, selection.selection.kind === 'unit'))
   const open = $derived(layout.mode === 'docked' || sheetOpen(sheetOpenedByOperator, selectedObjectOf(selection.selection) !== null))
+  /** The unit whose seat is shown beside the map. */
+  let ridingId = $state<string | null>(null)
+  const ridden = $derived(ridingId === null ? undefined : props.objects.find(object => object.id === ridingId))
+  const riddenRow = $derived(ridingId === null ? undefined : situation?.units.find(unit => unit.id === ridingId))
+  const panelCover = $derived(dispatchMapCover(layout, panelSize, open))
+  const rideLayout = $derived(ridden === undefined ? null : rideLayoutFor({ width: surfaceWidth, height: surfaceHeight }, panelCover))
+  /** What the panel and the ride hide of the map. */
+  const mapCover = $derived(rideLayout?.cover ?? panelCover)
   const elapsedS = $derived.by(() => {
     void clock
     const now = props.currentTime()
@@ -336,10 +345,19 @@
     const view = props.mapView
     const point = props.objects.find(entry => entry.id === object.id)?.spatial.position?.point
     if (view === null || point === undefined || surfaceWidth <= 0 || surfaceHeight <= 0) return
-    const cover = dispatchMapCover(layout, panelSize, open)
-    if (shownClearOfPanel(view, { width: surfaceWidth, height: surfaceHeight }, cover, point.coordinates)) return
+    if (shownClearOfPanel(view, { width: surfaceWidth, height: surfaceHeight }, mapCover, point.coordinates)) return
     props.onFocusMap({ kind: 'point', center: [point.coordinates[0], point.coordinates[1]] })
   }
+
+  /** The zoom at which the map tells one street from the next. */
+  const streetZoom = 15
+  const ride = (unitId: string): void => {
+    ridingId = ridingId === unitId ? null : unitId
+    rideShown = null
+    rideAsked = null
+  }
+  /** Whether the map showed the ridden unit last time; null until the map was brought to it. */
+  let rideShown: boolean | null = null
 
   /**
    * A map click while one of the plugin's units is selected: the surface hands every one to the panel and never sends.
@@ -363,6 +381,28 @@
   const fold = (): void => {
     sheetOpenedByOperator = false
     send({ kind: 'back' })
+  }
+
+  let rideView: SurfacePanelProps['mapView'] = null
+  let rideAsked: SurfacePanelProps['mapView'] = null
+  const followRide = (view: NonNullable<SurfacePanelProps['mapView']>, center: readonly [number, number], shown: boolean): void => {
+    // A camera still on its way reports its old view: nothing is asked of it until it has arrived.
+    if (rideAsked === view) return
+    const moved = rideView !== view
+    rideView = view
+    if (rideShown === null) {
+      rideShown = true
+      rideAsked = view
+      // A frame later: the ride's own cover shifts the camera first, which would end this flight as it begins.
+      requestAnimationFrame(() => {
+        rideAsked = props.mapView
+        if (ridingId !== null) props.onFocusMap({ kind: 'view', center, zoom: Math.max(streetZoom, view.zoom), bearing: view.bearing })
+      })
+    } else if (shown || moved) rideShown = shown
+    else if (rideShown) {
+      rideAsked = view
+      props.onFocusMap({ kind: 'point', center })
+    }
   }
 
   const editable = (target: EventTarget | null): boolean =>
@@ -450,10 +490,26 @@
     untrack(() => { if (shown !== null) body?.scrollTo({ top: 0 }) })
   })
 
-  // The camera centres clear of the docked panel or the open sheet.
+  // The camera centres clear of the docked panel or the open sheet, and of the ride.
   $effect(() => {
-    const cover = dispatchMapCover(layout, panelSize, open)
+    const cover = mapCover
     untrack(() => props.onMapCover(cover))
+  })
+
+  // The ride ends with its unit.
+  $effect(() => {
+    if (ridingId !== null && (ridden === undefined || ridden.lifecycle !== 'active')) ridingId = null
+  })
+
+  // The map comes to the ridden unit when the ride opens, and follows when the unit drives out of its clear part; not when the operator moved the map away.
+  const riddenPoint = $derived(ridden?.spatial.position?.point.coordinates)
+  $effect(() => {
+    const view = props.mapView
+    const point = riddenPoint
+    const cover = mapCover
+    if (view === null || point === undefined || surfaceWidth <= 0 || surfaceHeight <= 0) return
+    const shown = shownClearOfPanel(view, { width: surfaceWidth, height: surfaceHeight }, cover, point)
+    untrack(() => followRide(view, [point[0], point[1]], shown))
   })
 </script>
 
@@ -507,6 +563,8 @@
               targetRow={(target: Stop) => send({ kind: 'target-row', target })}
               removeStop={(stopId: string) => send({ kind: 'stop', stopId })}
               recall={(unitId: string) => { void editUnit(unitId, async () => await client.recall(unitId), { unitIds: [unitId], target: situation === null ? dispatchWords.panel : situation.words.return, undoable: false }) }}
+              ride={act(ride)}
+              riding={ridingId !== null && ridingId === card.id}
               undo={act((unitId: string, commandId: string) => undo([unitId], commandId))}
               explain={say}
               order={act(order)}
@@ -542,6 +600,12 @@
     {/if}
   {/if}
 </section>
+
+{#if ridden !== undefined && rideLayout !== null && riddenRow !== undefined}
+  {#key ridden.id}
+    <RideAlong unit={ridden} flies={riddenRow.travels === 'direct'} model={riddenRow.describedBy} layout={rideLayout} close={() => { ridingId = null }} />
+  {/key}
+{/if}
 
 {#if decision !== undefined}
   <DispatchDecision title={decisionTitle} text={decisionText} actions={decisionActions} cancel={() => send({ kind: 'decide', choice: 'cancel' })} />

@@ -1,0 +1,48 @@
+# What the run of a fire engine needs beside the fire engine: how it pulls, brakes, leans and holds the road, and what it does at the scene.
+label = "Drive, brakes, springs and water for one fire engine"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# pull and brakes
+drive-share = { value = 0.85, range = 0.03, label = "Share of the engine's work that gearbox and axle pass on", evidence = "Usual for an automatic gearbox with a converter." }
+pull-most = { value = "60 kN", range = 8, label = "Push at the wheels in the lowest gears, at most", evidence = "Own estimate: a little less than the rear wheels hold on a dry road." }
+reverse-speed = { value = "12 km/h", range = 4, label = "Fastest in reverse", evidence = "Own estimate." }
+cylinders = { value = 6, label = "Cylinders of the engine", evidence = "Usual for this size. Only what is heard uses it." }
+idle-speed = { value = "600 rpm", range = 80, label = "Engine speed at idle", evidence = "Usual for an engine of this size." }
+pump-speed = { value = "1300 rpm", range = 300, label = "Engine speed while the pump runs", evidence = "Own estimate; only heard." }
+shift-speed = { value = "1700 rpm", range = 200, label = "Engine speed at which the gearbox changes up", evidence = "Own estimate." }
+gear-ends = { value = [28, 52, 70, 100, 135], unit = "km/h", label = "Where each gear ends", evidence = "Own sum from the steps usual for a six-speed automatic of this size; the sixth is not needed." }
+push-builds = { value = "0.3 s", range = 0.15, label = "Time in which the push has built up to two thirds", evidence = "Own estimate for an automatic gearbox, which changes gear under load." }
+brake = { value = "5.5 m/s2", allowed = [5, 6.5], label = "What the brakes take off the speed at the highest weight, each second", evidence = "Own estimate: 5 is the least the law asks of a new one." }
+brake-builds = { value = "0.35 s", range = 0.15, label = "Time in which the air brakes come on", evidence = "Own estimate; the law allows 0.6." }
+ease = { value = "0.8 m/s2", range = 0.3, label = "What the retarder takes off the speed when the foot comes off the pedal, each second", evidence = "Own estimate for its first step." }
+rolling = { value = 0.008, allowed = [0.006, 0.012], label = "Rolling resistance, as a share of the weight", evidence = "Usual for truck tyres on a road." }
+air-area = { value = "6 m2", range = 1, label = "Area with which it meets the air, times its shape", evidence = "Own estimate: 2.55 by 3 m and an upright cab." }
+grip-dry = { value = 0.7, allowed = [0.6, 0.8], label = "Grip on a dry road, as a share of the weight on a wheel", evidence = "Usual for truck tyres." }
+grip-wet = { value = 0.45, allowed = [0.35, 0.55], label = "Grip on a wet road", evidence = "Usual for truck tyres." }
+grip-snow = { value = 0.2, allowed = [0.15, 0.3], label = "Grip on hard snow", evidence = "Usual for winter tyres. Ice has less." }
+steer-rate = { value = "20 deg", unit = "deg", range = 5, label = "Turn of the front wheels in a second at walking pace; the faster it drives, the calmer the hands", evidence = "As for the tipper truck." }
+# springs and height
+dry-middle = { value = "1.4 m", range = 0.15, label = "Middle of the weight above the ground, without water and crew", evidence = "Own estimate." }
+water-middle = { value = "1.6 m", range = 0.15, label = "Middle of the full tank above the ground", evidence = "Own estimate: the tank stands on the frame. It sinks with the water." }
+tank-height = { value = "1 m", range = 0.2, label = "Height of the tank", evidence = "Own estimate." }
+half-base = { value = "1 m", range = 0.05, label = "From the middle to the line about which it falls over", evidence = "Own estimate: the middle of the outer tyres, a little less because they bend." }
+lean-moment = { value = "20 kN.m", allowed = [16, 26], label = "Moment that makes it lean by one degree on its springs, tyres and frame", class = "computed", evidence = "Set so that, full, it falls over in a steady bend at about half its own weight pushing sideways, as is written of such vehicles. No maker publishes it." }
+bend-warns = { value = "2.9 m/s2", allowed = [2, 3.5], label = "Push sideways from which it is told that the bend is taken fast", class = "decided", evidence = "0.3 of its weight; it falls over at about 0.55. What is written of such vehicles names 0.2 as where drivers feel uneasy." }
+# crew
+person = { value = "100 kg", range = 15, label = "One of the crew with what they wear", evidence = "Own estimate." }
+crew-place = { value = "3.9 m", range = 0.4, label = "Where the crew sit, ahead of the rear axle, on average", evidence = "Own estimate from the cab's outline." }
+crew-height = { value = "1.9 m", range = 0.2, label = "Middle of a seated person above the ground", evidence = "Own estimate." }
+# at the scene
+hydrant-reach = { value = "50 m", range = 25, label = "So near a hydrant has to be", class = "decided", evidence = "Our choice: two lengths of hose. Norwegian guidance wants one within 25 to 50 m of a building." }
+supply-time = { value = "180 s", allowed = [60, 480], label = "Time to lay and fill the hose from the hydrant", class = "decided", evidence = "Our choice for a hydrant close by. Farther away it takes a crew 5 to 8 minutes." }
+water-low = { value = 0.25, label = "Share of the tank at which the pump's operator calls out", class = "decided", evidence = "Our choice: with one nozzle it leaves three minutes to get out." }
+# the simple way: what the careful driver does who moves pedals and wheel when somebody only says where to
+driver-speed = { value = "30 km/h", allowed = [15, 50], label = "Speed the driver aims at, straight on", class = "decided", evidence = "Our choice for a practice field." }
+driver-speed-blue = { value = "50 km/h", allowed = [30, 80], label = "With blue lights", class = "decided", evidence = "Our choice." }
+driver-speed-back = { value = "6 km/h", allowed = [4, 12], label = "In reverse", class = "decided", evidence = "Our choice." }
+driver-bend = { value = "1.5 m/s2", allowed = [0.5, 2.5], label = "How hard he lets a bend push sideways", class = "decided", evidence = "Our choice: less than a third of what tips it, and less than snow holds." }

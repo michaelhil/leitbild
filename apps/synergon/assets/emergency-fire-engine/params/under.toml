@@ -1,0 +1,6 @@
+# Engine and shaft, under the cab. Metres as in chassis.toml.
+
+[engine]
+block = { value = [4.15, 5.3, -0.36, 0.36, 0.57, 0.97], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under the cab, between the rails." }
+gears = { value = [3.35, 4.15, -0.25, 0.25, 0.52, 0.88], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: gearbox and the pump's drive behind it." }
+shaft = { value = [0.24, 3.35, 0.05, 0.62], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shaft to the rear axle [from, to, radius, height]." }

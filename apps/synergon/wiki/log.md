@@ -4405,3 +4405,43 @@ threads on one core for minutes, and everything took 40 % longer.
 - **On the list:** a first visitor on a cable may be guessed below 2 Mbit/s by a fresh Chrome, and then nothing is fetched ahead for them; a connected
   flight stick brings the note on game controllers into every room; and the server's test of a body too
   large can see the closed connection before the 413 when the computer is busy (once in a short check beside another check, never alone).
+- **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
+
+## 2026-12-22 · A plain tipper truck that works
+
+- **The Grovberg ROY-320**, a four-axle tipper of 32 t, of plain shapes: it drives full and empty, reverses, tips, spills, holds on a slope of 10 % and falls over when it is driven badly.
+  Ten open and seven held-back checks hold, two of them narrowly: [Tipper truck](73-tipper-truck/overview.md). On a branch, not released.
+- **Found, not repaired:** gravel that runs over the sides of the wheel loader's lorry is not counted as spilt: with two buckets 2.2 t lie beside it, and the page says none.
+
+## 2026-12-23 · A Norwegian fire engine
+
+- **The Grovberg LIV-180**, a crew engine of 18 t with 3,000 l of water: it drives on a practice road, slides, falls over in a bend taken too fast, and works at a scene with pump, crew, nozzles and hydrant: [Fire engine](72-fire-engine/overview.md). It has a lighter version for a distance.
+- **Leitbild:** its fire engine now names this component as what it looks like.
+## 2026-12-22 · One control bar for whatever is driven
+
+- **`packages/bar`.** The bar of the wheel loader's page, its keys and its game controller are a package of their own, taken out of `viewer/src`. The loader's page uses it from there and looks as before.
+- **The Norway page.** Walking, driving and flying each have a table of levers in the form a simulation has (`shared/simulation.ts`). The white card with its help line is gone; the place's name stays small at the top. C changes the view, V no longer does.
+- **Letters and arrows.** W A S D are the arrows, unless a table gives the letters levers of their own, as the ambulance does: then the arrows are a second stick, on the right.
+- **Short clicks.** A click on a drawn button that is shorter than one picture is no longer lost; keys already had this.
+- **Open:** the drive lab's `lab.state()` reads the old help line (`#help`), which is gone, and its list of keys still has V.
+**2026-12-22, evening** — The page of Norway can stand in another page's frame (`?framed`) and shows the view from the seat of a
+vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units keep to this map's lanes, flying ones go
+60 m over the ground. The planned `frame-ancestors 'none'` needs an exception for this page
+([deployment](50-implementation/deployment.md)). [The framed page](50-implementation/framed-page.md).
+**2026-12-23** — [A patrol car](71-patrol-car/overview.md), the Grovberg VIK-260: its page has a practice road with a stop line and bends, dry
+or wet, and its blue lights flash. The component page lights whatever lamps a run says are on. On the Norway page a visitor chooses what
+to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what has them.
+## 2026-12-22 · The tipper truck gets its finished look
+
+- **The ROY-320 looks like the loader's sister:** yellow cab with glass, lamps, mirrors and a place to work in, dark steel body, the make's badge. 50,812 triangles in 44 draws, 1.11 MB.
+- **A lighter version for a distance** from the same numbers: 15,116 triangles, 0.39 MB: [Tipper truck](73-tipper-truck/overview.md#its-look).
+- **Lighter versions are now served and used,** for every component that has one: the release carries `light.glb`, and the Norway page shows it from 40 m on. So far the emergency ambulance and the truck have one; a page draws one vehicle at a time still.
+- **Every movement was swept for touching parts;** three clashes mended, one of them (the cylinder through the body's front wall) in the plain truck already.
+- **On every component's page** the stated facts now come first and what only the drawing says (what a camera sees) last: make, model and weight stood behind the cameras, on the wheel loader's page too.
+
+## 2026-12-23 · The tipper truck on the roads of Norway
+
+- **The ROY-320 can be chosen in "drive anywhere"** and starts full. It pulls against its weight and the slope with the numbers of its own page, and it tips 16.8 t onto the real ground: [On the roads of Norway](73-tipper-truck/overview.md#on-the-roads-of-norway), which also says what is different there.
+- **The street engine has one new word, `pull`:** how hard a vehicle can speed up just now. Whoever does not say it drives as before.
+- **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
+- **Its lamps are parts of their own** now, so that they can be switched on.

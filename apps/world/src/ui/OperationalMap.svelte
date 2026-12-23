@@ -1095,7 +1095,7 @@
     right: var(--map-cover-right);
   }
 
-  .map :global(.maplibregl-ctrl-top-left),
+  /* Not the top left: deck.gl's overlay, which draws every unit and route, lies in that corner and must stay on the map. */
   .map :global(.maplibregl-ctrl-bottom-left) {
     left: var(--map-cover-left);
   }
