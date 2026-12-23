@@ -65,7 +65,7 @@ export const buildLine = (draft: LineDraft): Line => {
         const entryId = `${at.id}-${direction === 'down' ? 'a' : 'b'}`
         const entered = direction === 'down' ? near !== undefined : far !== undefined
         signals.push({
-          id: `${at.id}-${direction === 'down' ? 's' : 'n'}${t.number}`, label: `${at.code} ${direction === 'down' ? 'S' : 'N'}${t.number}`, station: at.id,
+          id: `${at.id}-${direction === 'down' ? 's' : 'n'}${t.number}`, label: `${at.label} ${direction === 'down' ? 'S' : 'N'}${t.number}`, station: at.id,
           kind: ends ? 'end' : 'exit', direction, track: t.id, at: place, ...(entered ? { distant: { mast: entryId } } : {}),
         })
       }
@@ -88,8 +88,8 @@ export const buildLine = (draft: LineDraft): Line => {
     put(farSection.id, farSection.label, 'points', far.station, { track: t.id, from: t.lengthM - RULES.lead, to: t.lengthM })
     const A = station(far.station), B = station(near.station)
     signals.push(
-      { id: `${A.id}-a`, label: `${A.code} A`, station: A.id, kind: 'entry', direction: 'down', track: t.id, at: down, distant: { track: t.id, at: down - RULES.distant } },
-      { id: `${B.id}-b`, label: `${B.code} B`, station: B.id, kind: 'entry', direction: 'up', track: t.id, at: up, distant: { track: t.id, at: up + RULES.distant } },
+      { id: `${A.id}-a`, label: `${A.label} A`, station: A.id, kind: 'entry', direction: 'down', track: t.id, at: down, distant: { track: t.id, at: down - RULES.distant } },
+      { id: `${B.id}-b`, label: `${B.label} B`, station: B.id, kind: 'entry', direction: 'up', track: t.id, at: up, distant: { track: t.id, at: up + RULES.distant } },
     )
   }
   return { ...draft, tracks: [...draft.tracks], points: [...draft.points], crossings: [...draft.crossings], sections: [...sections.values()], signals }

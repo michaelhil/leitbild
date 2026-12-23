@@ -48,7 +48,7 @@ export const signalSchema = z.object({
 
 export const crossingSchema = z.object({ id, label: z.string().min(1), track: id, at: metres }).strict()
 
-export const stationSchema = z.object({ id, label: z.string().min(1), code: z.string().min(1).max(4), km: z.number().finite() }).strict()
+export const stationSchema = z.object({ id, label: z.string().min(1), km: z.number().finite() }).strict()
 
 export const lineSchema = z.object({
   id, label: z.string().min(1),

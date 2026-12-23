@@ -91,7 +91,7 @@ test('a run from start to end by two people: driven, met, recorded by name', asy
   const r = await open()
   await r.advance(1)
   await r.tell('seat.take', { seat: 'dispatcher', name: 'Kari', holder: KARI }); await r.tell('seat.take', { seat: 't8101', name: 'Ola', holder: OLA })
-  expect((await driver(r, OLA)).lamps.main).toEqual({ label: 'S0 S1', kind: 'exit', aspect: 'stop', size: 0.75 })
+  expect((await driver(r, OLA)).lamps.main).toEqual({ label: 'Station 0 S1', kind: 'exit', aspect: 'stop', size: 0.75 })
   expect(await r.tell('route.set', { route: 'st0-s1>st1-a', holder: KARI })).toBeUndefined()
   expect(await r.tell('route.set', { route: 'st1-a>st1-s1', holder: KARI })).toBeUndefined()
   expect(await r.tell('message.send', { from: 'dispatcher', to: 't8101', text: 'You meet 8104 at Station 1', holder: KARI })).toBeUndefined()
@@ -99,7 +99,7 @@ test('a run from start to end by two people: driven, met, recorded by name', asy
   const start = await driver(r, OLA)
   expect(start.lamps.main?.aspect).toBe('proceed')
   expect(start.messages.map(m => m.text)).toEqual(['You meet 8104 at Station 1'])
-  for (let k = 0; k < 900; k++) { const v = await driveASecond(r, 't8101', OLA); if (v.lamps.main?.label === 'S1 S1' && v.lamps.main.aspect === 'stop' && v.speedKmh === 0) break }
+  for (let k = 0; k < 900; k++) { const v = await driveASecond(r, 't8101', OLA); if (v.lamps.main?.label === 'Station 1 S1' && v.lamps.main.aspect === 'stop' && v.speedKmh === 0) break }
   await r.advance(100)
   const v = await dispatcher(r, KARI)
   expect(v.trains.find(t => t.id === 't8101')!.section).toBe('st1-1')
@@ -159,7 +159,7 @@ test('a train past a signal at stop is an alarm on the map until its way is set 
   await r.advance(1)
   await r.tell('seat.take', { seat: 'dispatcher', name: 'Kari', holder: KARI }); await r.tell('seat.take', { seat: 't8101', name: 'Ola', holder: OLA })
   await r.tell('handle.set', { train: 't8101', notch: 5, holder: OLA }); await r.advance(40)
-  expect((await dispatcher(r)).alarms.map(a => a.text)).toEqual(['8101 stands past S0 S1 without leave'])
+  expect((await dispatcher(r)).alarms.map(a => a.text)).toEqual(['8101 stands past Station 0 S1 without leave'])
   expect((await r.runtime.getSnapshot()).objects.find(o => o.id === 'line')!.alerts.map(a => a.severity)).toEqual(['critical'])
   await r.tell('handle.set', { train: 't8101', notch: -3, holder: OLA })
   expect(await r.tell('brake.release', { train: 't8101', holder: OLA })).toContain('Call the dispatcher')

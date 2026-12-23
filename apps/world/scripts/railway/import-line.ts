@@ -11,7 +11,7 @@ import { sarpsborgHalden } from './sarpsborg-halden.ts'
 /** A piece of track between two nodes of the map, by the way it takes through a third where there are several. */
 export interface Stretch { readonly from: number; readonly to: number; readonly through?: number }
 export interface StationRecipe {
-  readonly id: string; readonly label: string; readonly code: string
+  readonly id: string; readonly label: string
   /** Its kilometre, as the map's stopping place gives it. */
   readonly km: number
   readonly tracks: ReadonlyArray<Stretch & { readonly number: string }>
@@ -128,7 +128,7 @@ export const lineFrom = (map: RailMap, recipe: LineRecipe): Line => {
   return lineSchema.parse(buildLine({
     id: recipe.id, label: recipe.label, about: `${recipe.about} Map of ${map.osm3s.timestamp_osm_base.slice(0, 10)}.`,
     attribution: 'Tracks © OpenStreetMap contributors, ODbL.',
-    stations: recipe.stations.map(({ id, label, code, km }) => ({ id, label, code, km })), tracks, points, crossings,
+    stations: recipe.stations.map(({ id, label, km }) => ({ id, label, km })), tracks, points, crossings,
   }))
 }
 

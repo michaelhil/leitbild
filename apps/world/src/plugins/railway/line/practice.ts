@@ -15,7 +15,7 @@ export const practiceLine = ({ loops, between }: PracticeLine): Line => {
   }
   loops.forEach((loop, n) => {
     const id = `st${n}`, first = n === 0, last = n === loops.length - 1
-    stations.push({ id, label: `Station ${n}`, code: `S${n}`, km })
+    stations.push({ id, label: `Station ${n}`, km })
     // Three tracks need two sets of points at each end, with a short piece between them.
     const joint = loop.tracks === 3 ? 60 : 0
     for (let k = 1; k <= loop.tracks; k++) lay(`${id}-t${k}`, k > 1 && !first ? joint : 0, loop.lengthM - (k > 1 && joint > 0 ? ((first ? 0 : joint) + (last ? 0 : joint)) : 0), k === 1 ? 100 : 40, { station: id, number: String(k) })

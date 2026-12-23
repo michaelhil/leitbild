@@ -53,7 +53,7 @@ test('two trains meet at the middle station and both reach the end, each standin
 test('what cannot be had is refused in words that name what stands in the way', () => {
   const r = begin(south(), north())
   expect(r.ask('st0-s1>st1-a', 'a')).toBeUndefined()
-  expect(r.ask('st1-n1>st0-b', 'a')?.reason).toBe('the line Station 0 to Station 1 is held for the route from S0 S1 to S1 A')
+  expect(r.ask('st1-n1>st0-b', 'a')?.reason).toBe('the line Station 0 to Station 1 is held for the route from Station 0 S1 to Station 1 A')
   expect(r.ask('st0-s2>st1-a', 'a')?.code).toBe('held')
   expect(r.close('l1', 'Kari', 'tree on the line')).toBeUndefined()
   expect(r.ask('st2-n1>st1-b', 'a')?.reason).toBe('the line Station 1 to Station 2 is closed by Kari: tree on the line')

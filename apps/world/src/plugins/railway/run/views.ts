@@ -22,7 +22,7 @@ const messagesFor = (known: Known, seat: string): LogEntry[] => known.log.filter
 
 export interface LineView {
   readonly id: string; readonly label: string; readonly about: string; readonly attribution: string
-  readonly stations: ReadonlyArray<{ id: string; label: string; code: string; km: number }>
+  readonly stations: ReadonlyArray<{ id: string; label: string; km: number }>
   readonly tracks: ReadonlyArray<{ id: string; km: number; lengthM: number; station?: string | undefined; number?: string | undefined }>
   readonly points: ReadonlyArray<{ id: string; label: string; station: string; opens: 'down' | 'up'; stem: string; main: string; side: string }>
   readonly sections: ReadonlyArray<{ id: string; label: string; kind: string; parts: ReadonlyArray<{ track: string; from: number; to: number }> }>
