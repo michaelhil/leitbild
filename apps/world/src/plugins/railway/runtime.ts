@@ -8,10 +8,12 @@ import { norway } from './engine/country.ts'
 import type { Network } from './engine/network.ts'
 import { STEP_MS } from './engine/railway.ts'
 import { networkOf } from './line/lines.ts'
+import { shapeOf } from './line/shape.ts'
 import { headingAt, lonLatAt } from './line/places.ts'
 import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf, type LineData } from './model.ts'
 import { createRecorder } from './recording.ts'
 import { createRun, savedRun, type Run, type RunTrain } from './run/run.ts'
+import { sightView, trackView } from './run/sight.ts'
 import { alarmsOf, lineView } from './run/views.ts'
 
 /** ms: how often it looks at the scene's clock, how long one round of steps may take before the server goes on, how often the map is told. */
@@ -151,6 +153,8 @@ export const createRailwayRuntimeAdapter = (lines: (line: LineData['line']) => N
         if (query.capabilityId === 'world.railway.line') return lineView(r.railway)
         if (query.capabilityId === 'world.railway.dispatcher') return { ...r.dispatcher(paused, input.holder), began: config.scene.world.startsAt }
         if (query.capabilityId === 'world.railway.driver') return { ...r.driver(input.train!, paused, input.holder), began: config.scene.world.startsAt, stations: Object.fromEntries(r.railway.net.line.stations.map(s => [s.id, s.label])) }
+        if (query.capabilityId === 'world.railway.track') return trackView(r.railway.net, shapeOf(lineDataOf(lineObject!)!.line), norway.crossingClosesS)
+        if (query.capabilityId === 'world.railway.sight') return sightView(r.railway, shapeOf(lineDataOf(lineObject!)!.line), input.train!, paused)
         if (query.capabilityId === 'world.railway.record') return { entries: r.record(input.after ?? 0) }
         throw new Error(`The railway has no query ${query.capabilityId}`)
       },

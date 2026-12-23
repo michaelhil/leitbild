@@ -13,7 +13,7 @@ const NAME = 'railway:name'
 export const typedName = (): string => sessionStorage.getItem(NAME) ?? ''
 export const keepName = (name: string): void => { sessionStorage.setItem(NAME, name) }
 
-export const askRailway = async <T>(sceneId: SceneId, what: 'line' | 'dispatcher' | 'driver' | 'record', input: object = {}): Promise<T> => await querySceneCapability<T>(sceneId, `world.railway.${what}`, input)
+export const askRailway = async <T>(sceneId: SceneId, what: 'line' | 'dispatcher' | 'driver' | 'record' | 'track' | 'sight', input: object = {}): Promise<T> => await querySceneCapability<T>(sceneId, `world.railway.${what}`, input)
 /** Gives an order; the answer is why not, or nothing. The railway's own no comes as an answer, a failure on the way as an error. */
 export const orderRailway = async (sceneId: SceneId, order: RailwayOrder, input: object): Promise<string | undefined> => {
   try {
