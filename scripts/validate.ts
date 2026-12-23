@@ -45,6 +45,7 @@ export const readsTheClock = (file: string): boolean => READS_THE_CLOCK.some(ent
 export const NOT_ON_WINDOWS: Readonly<Record<string, string>> = {
   'apps/agents/src/core/calculations/script-runner.test.ts': 'calculations run on Linux and macOS only: their memory guard reads that system',
   'apps/world/tests/process-plant-ld01-shell.test.ts': 'the LD-01 unit is a program for Linux and macOS; its double is started by a shell script',
+  // Whoever changes apps/leitbild/scripts/deploy.ts runs this one on the Mac before the commit goes on.
   'apps/leitbild/scripts/deploy-activation.test.ts': 'runs the server\'s own commands, which make symbolic links',
 }
 const runsHere = (file: string): boolean => process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined
