@@ -143,7 +143,10 @@ export interface Body { x: number; y: number; h: number; half: number; v: number
   /** It drives by the rules of the road on another map's word for where the road is: it is taken onto the nearest lane going its way (LANE_REACH), so
    *  that nobody meets it in the middle of the road, and stands at the road's edge while it stands. `blue`: with blue lights, and others make way;
    *  `way`: the points it comes to next, from which its way through the next junctions is read (left out: straight on). */
-  road?: { blue?: boolean; way?: readonly XY[] } }
+  road?: { blue?: boolean; way?: readonly XY[] };
+  /** Somebody on foot: on the road; beside it, whom nobody on a lane minds; or where one on the road walks next. A car held by hand goes where no
+   *  lane is, so it stops before everybody on foot, wherever they are. */
+  foot?: "road" | "beside" | "next" }
 export interface Traffic {
   roads: Roads; lanes: Lanes; zones: Zones; router: Router; cars: Car[]; stats: Stats; facts: Fact[];
   /** Seconds since the start. */ readonly t: number;
@@ -206,7 +209,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   const take = () => { addLanes(R, L); const grew = addZones(R, L, Z); W.grow(); while (holders.length < Z.zones.length) holders.push([[], []]); stats.zones = Z.zones.length; J = junctionsOf(R, L); return grew; };
   const was = setup.kept === undefined ? undefined : JSON.parse(setup.kept, (_, v) => v === "Infinity" ? Infinity : v) as { roads: string; fills: number; steps: number; births: number; closed: number[]; cars: KeptCar[]; wake?: { rings: Ring[]; eyes: Eye[]; perM: number; most: number; cleared: number } };
   while (L.fills < (was ? was.fills : R.fills.length)) take();
-  let steps = 0, births = 0, bodies: Car[] = [];
+  let steps = 0, births = 0, bodies: Car[] = [], onFoot: readonly Body[] = [];
   /** The vehicles, and everything else on the road. */
   const everybody = () => bodies.length ? [...cars, ...bodies] : cars;
   const now = () => steps * TICK;
@@ -300,7 +303,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   };
   /** Somebody else on the road, as a vehicle others see: held by nobody here, off the rails, or on the lane it drives (`Body.road`). */
   const told = (o: Body): Car => {
-    const { road, ...at } = o, c: Car = { ...newCar(-1, "", true, o.half, 0, 0, 0), ...at, lat: right(o), free: { v: o.v, steer: 0 } };
+    const { road, foot: _, ...at } = o, c: Car = { ...newCar(-1, "", true, o.half, 0, 0, 0), ...at, lat: right(o), free: { v: o.v, steer: 0 } };
     const s = road && W.near([o.x, o.y], LANE_REACH, o.h)[0]; if (!road || !s) return c;
     c.path = [s.piece]; c.s = s.m; c.free = undefined; c.blue = !!road.blue; c.lat = o.v < 0.5 ? ASIDE : 0;
     const way = road.way, off = (t: number) => { const next = P[P[t]!.next[0] ?? t]!; if (!way?.length) return Math.abs(P[t]!.bend); const q = onPiece(next, Math.min(15, next.len)); return fromLine(q.x, q.y, way); };
@@ -309,6 +312,17 @@ export function traffic(setup: TrafficSetup): Traffic {
       const nx = last.kind === "turn" ? last.next[0]! : last.next.reduce((x, y) => off(y) < off(x) ? y : x); c.path.push(nx); c.off.push(end); end += P[nx]!.len;
     }
     spot(c); return c;
+  };
+  /** How fast a car held by hand may go and still stop short of whoever is on foot on the arc it steers, m/s. Bridges have nobody on foot. */
+  const spares = (c: Car, v: number, steer: number) => {
+    let most = Infinity; if (c.level !== 0) return most; const bend = Math.tan(steer) / (1.2 * c.half), r = Math.abs(bend) < 1e-4 ? 0 : 1 / Math.abs(bend), cos = Math.cos(c.h), sin = Math.sin(c.h);
+    for (const b of onFoot) {
+      const dx = b.x - c.x, dy = b.y - c.y; if (Math.abs(dx) > 200 || Math.abs(dy) > 200) continue;
+      // along: metres it drives until it is level with them; off: how far beside its middle they then are
+      const u = (dx * cos + dy * sin) * Math.sign(v), left = (dy * cos - dx * sin) * (bend < 0 ? -1 : 1), along = r ? r * Math.atan2(u, r - left) : u, off = r ? Math.abs(Math.hypot(u, r - left) - r) : Math.abs(left);
+      const gap = along - c.half - 0.35; if (gap < -0.6 || off > (c.width ?? 1.9) / 2 + 0.35) continue; most = Math.min(most, Math.sqrt(2 * 5 * Math.max(0, gap - 0.3)));
+    }
+    return most;
   };
   /** Where its way is at s (its own metres). */
   const pointAt = (c: Car, s: number) => { let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++; return onPiece(P[c.path[i]!]!, s - c.off[i]!); };
@@ -705,7 +719,8 @@ export function traffic(setup: TrafficSetup): Traffic {
         }
         f.steer += Math.sign(aim - f.steer) * Math.min(Math.abs(aim - f.steer), 0.8 * TICK);
         const was = f.v; f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1 || l.go > 0 && was >= 0 && f.v < 0) f.v = 0;
-        brakes(a, l.go > 0 ? 0 : (Math.abs(f.v) - Math.abs(was)) / TICK);
+        const may = f.v ? spares(a, f.v, f.steer) : Infinity, spared = Math.abs(f.v) > may; if (spared) f.v = Math.sign(f.v) * may;
+        brakes(a, l.go > 0 && !spared ? 0 : (Math.abs(f.v) - Math.abs(was)) / TICK);
         a.h += f.v * Math.tan(f.steer) / (1.2 * a.half) * TICK; a.x += Math.cos(a.h) * f.v * TICK; a.y += Math.sin(a.h) * f.v * TICK;
         a.v = Math.abs(f.v); a.lat = right(a); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
       }
@@ -815,7 +830,7 @@ export function traffic(setup: TrafficSetup): Traffic {
 
   return {
     roads: R, lanes: L, zones: Z, router: W, cars, stats, facts, get t() { return now(); }, closed, step, car: get,
-    others(list) { bodies = P.length ? list.map(told) : []; },
+    others(list) { bodies = P.length ? list.filter((b) => b.foot !== "beside").map(told) : []; onFoot = list.filter((b) => b.foot === "road" || b.foot === "beside"); },
     roadAt(p) { const s = W.near(p, 15)[0]; return s && W.road(s.piece); },
     unit(id, at, vehicle, h) {
       const was = byId.get(id); if (was && !was.unit) return `${id} is not a unit`;

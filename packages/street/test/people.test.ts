@@ -1,0 +1,66 @@
+// People on foot: they walk, cross where a footway crosses, let cars pass that cannot stop, and are never driven into; the cars get by as well.
+import { expect, test } from "bun:test";
+import { addRoads, network, people, street, type FootLine, type Row, type Stretch, type Walking, type XY } from "../src/index.ts";
+
+const name = (p: XY) => `${Math.round(p[0] * 100)},${Math.round(p[1] * 100)}`;
+const foot = (id: number, kind: FootLine["kind"], ...line: XY[]): FootLine => ({ id: [id, 0], a: name(line[0]!), b: name(line.at(-1)!), line, kind, wide: kind === "path" ? 2 : 6, drawn: kind === "road" ? 0 : 1 });
+/** A street 300 m long, east to west, with a footway on both sides and a crossing in its middle; the whole lies in the square 0/0. */
+const Y = 500, cross: XY = [500, Y], lines: FootLine[] = [
+  foot(1, "road", [350, Y], cross), foot(2, "road", cross, [650, Y]), foot(3, "path", [440, Y + 6], [500, Y + 6]), foot(4, "path", [500, Y + 6], [560, Y + 6]), foot(5, "path", [440, Y - 6], [500, Y - 6]), foot(6, "path", [500, Y - 6], [560, Y - 6]),
+  foot(7, "path", [500, Y + 6], cross), foot(8, "path", cross, [500, Y - 6])];
+const stretch = (id: number, a: XY, b: XY): Stretch => ({ id: [id], a: name(a), b: name(b), line: [a, b], kind: "tertiary", oneway: 0, round: false, level: 0 });
+
+/** Ten minutes of both together: everybody after every step is shown to `look`. */
+function run(most: number, perKm: number, cars: number, look: (walking: Walking[], rows: readonly Row[], step: number) => void, steps = 6000) {
+  const R = network(); addRoads(R, { nodes: [name([350, Y]), name(cross), name([650, Y])], roads: [stretch(1, [350, Y], cross), stretch(2, cross, [650, Y])] });
+  const S = street.begin({ roads: R, seed: "people", cars, things: [] }), E = people({ seed: "people", most, perKm }); E.fill("0/0", lines); E.wake({ east: 500, north: Y, radius: 100 });
+  let rows: readonly Row[] = []; for (let k = 0; k < steps; k++) { const w = E.step(rows.map(([, at, [speed = 0]]) => ({ at, speed }))); rows = S.step([], E.boxes()).rows; look(w, rows, k); } return E;
+}
+
+test("people cross at the crossing, no car touches one, and the cars get by", () => {
+  const side = new Map<string, number>(), passed = new Map<string, number>(); let over = 0, cars = 0, nearest = 99, off = 0;
+  run(12, 60, 5, (walking, rows) => {
+    for (const w of walking) {
+      const dy = w.at.north - Y; if (Math.abs(dy) < 3 && Math.abs(w.at.east - 500) > 2) off++;
+      if (Math.abs(dy) > 4) { const s = Math.sign(dy), was = side.get(w.id); if (was && was !== s) over++; side.set(w.id, s); }
+      for (const [, at] of rows) { const u = w.at.east - at.east, v = w.at.north - at.north, along = Math.abs(u * Math.cos(at.yaw) + v * Math.sin(at.yaw)), beside = Math.abs(v * Math.cos(at.yaw) - u * Math.sin(at.yaw)); nearest = Math.min(nearest, Math.max(along - 2.25, beside - 0.9)); }
+    }
+    for (const [id, at] of rows) { const s = Math.sign(at.east - 500), was = passed.get(id); if (was && was !== s) cars++; passed.set(id, s); }
+  });
+  console.log(`ten minutes: ${over} times over the road, ${cars} cars past, nobody nearer to a car than ${nearest.toFixed(2)} m`);
+  expect(off).toBe(0); expect(over).toBeGreaterThan(20); expect(cars).toBeGreaterThan(60); expect(nearest).toBeGreaterThan(0.2);
+});
+test("nobody stands for long, and nobody walks through another", () => {
+  const still = new Map<string, number>(); let longest = 0, through = 0;
+  run(12, 60, 5, (walking) => {
+    for (const w of walking) { const s = w.speed < 0.1 ? (still.get(w.id) ?? 0) + 0.1 : 0; still.set(w.id, s); longest = Math.max(longest, s); }
+    for (const a of walking) for (const b of walking) if (a.id < b.id && Math.hypot(a.at.east - b.at.east, a.at.north - b.at.north) < 0.25) through++;
+  });
+  console.log(`the longest stand ${longest.toFixed(1)} s, ${through} steps with two closer than 25 cm`); expect(longest).toBeLessThan(45); expect(through).toBeLessThan(120);
+});
+test("the same seed gives the same people", () => { const all = [0, 1].map(() => { let last = ""; run(12, 60, 5, (w, _, k) => { if (k === 1499) last = JSON.stringify(w); }, 1500); return last; }); expect(all[0]!.length).toBeGreaterThan(100); expect(all[0]).toBe(all[1]!); });
+test("along a street without a footway people keep to its edge, and go round its end", () => {
+  const E = people({ seed: "edge", most: 8, perKm: 80 }); E.fill("0/0", [foot(1, "street", [450, Y], [500, Y]), foot(2, "street", [500, Y], [560, Y]), foot(3, "street", [500, Y], [500, 560])]); E.wake({ east: 500, north: Y, radius: 100 });
+  let on = 0, all = 0; const turned = new Set<string>(); for (let k = 0; k < 6000; k++) for (const w of E.step([])) { all++; const d = Math.min(w.at.east < 560 && w.at.east > 450 ? Math.abs(w.at.north - Y) : 9, w.at.north > Y ? Math.abs(w.at.east - 500) : 9); if (d < 2.9) on++; if (w.at.north > 520) turned.add(w.id); }
+  console.log(`${(100 * on / all).toFixed(1)} % of the time on the road itself, ${turned.size} went into the side street`); expect(on / all).toBeLessThan(0.15); expect(turned.size).toBeGreaterThan(0);
+});
+test("a street with a footway beside it is left to the footway, and people stop where the map has not come", () => {
+  const E = people({ seed: "x", most: 8, perKm: 80 }); E.fill("0/0", [foot(1, "street", [900, Y], [1080, Y]), foot(2, "path", [900, Y + 5], [1080, Y + 5])]); E.wake({ east: 960, north: Y, radius: 100 });
+  let far = 0; for (let k = 0; k < 6000; k++) for (const w of E.step([])) { expect(Math.abs(w.at.north - Y - 5)).toBeLessThan(1.5); far = Math.max(far, w.at.east); } expect(E.many).toBeGreaterThan(0); expect(far).toBeLessThanOrEqual(1080);
+});
+test("a car steered by hand stops before somebody on foot, beside the road too; one on its lane drives past them", () => {
+  const drive = (steer: number, foot: "road" | "beside" | "next" | undefined, on: XY) => {
+    const R = network(); addRoads(R, { nodes: [name([0, 0]), name([400, 0])], roads: [stretch(1, [0, 0], [400, 0])] });
+    const S = street.begin({ roads: R, seed: "hand", cars: 0, things: [{ id: "me", at: { east: 100, north: -1.5, yaw: 0 }, length: 5, width: 2 }] }); let at = { east: 0, north: 0, yaw: 0 };
+    for (let k = 0; k < 300; k++) at = S.step([{ thing: "me", levers: { steer: k < 6 ? steer : 0, go: 1 } }], foot ? [{ at: { east: on[0], north: on[1], yaw: 0 }, long: 0.6, width: 0.6, speed: 0, foot }] : []).rows[0]![1]; return at;
+  };
+  // by hand, with nobody there: a point it comes past; then somebody on foot stands there
+  const free = drive(-0.5, undefined, [0, 0]), way = Math.atan2(free.north + 1.5, free.east - 100), there: XY = [100 + 40 * Math.cos(way), -1.5 + 40 * Math.sin(way)]; expect(Math.hypot(free.east - 100, free.north + 1.5)).toBeGreaterThan(60);
+  for (const foot of ["road", "beside"] as const) { const at = drive(-0.5, foot, there), d = Math.hypot(at.east - there[0], at.north - there[1]); expect(d).toBeGreaterThan(2.7); expect(d).toBeLessThan(5); }
+  expect(drive(-0.5, "next", there)).toEqual(free); expect(drive(0, "beside", [140, -3.4]).east).toBeGreaterThan(200);
+});
+test("a car across the footway is walked round, not through", () => {
+  const E = people({ seed: "round", most: 8, perKm: 80 }), car = { at: { east: 500, north: Y, yaw: Math.PI / 2 }, long: 4.6, width: 1.9, speed: 0 }; E.fill("0/0", [foot(1, "path", [420, Y], [580, Y])]); E.wake({ east: 500, north: Y, radius: 100 });
+  const side = new Map<string, number>(); let past = 0, inside = 0; for (let k = 0; k < 6000; k++) for (const w of E.step([], [car])) { const u = w.at.east - 500, s = Math.sign(u); if (k > 100 && Math.abs(u) < 0.95 && Math.abs(w.at.north - Y) < 2.3) inside++; if (Math.abs(u) > 2) { if (side.get(w.id) === -s) past++; side.set(w.id, s); } }
+  console.log(`${past} times past the car, ${inside} steps inside it`); expect(past).toBeGreaterThan(10); expect(inside).toBe(0);
+});

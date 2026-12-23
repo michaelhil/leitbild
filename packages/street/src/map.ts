@@ -3,7 +3,8 @@
 // squares; then they lie one after another, each squeezed by itself, and a reader asks for exactly the bytes it wants. Positions are whole
 // centimetres of the national grid (UTM 33, EPSG:25833). Here is only the form of the bytes and what the engine takes from them;
 // whoever reads says where the files are (`Read`).
-import type { Parcel, Stretch } from "./roads.ts";
+import type { FootLine } from "./people.ts";
+import { WIDE, type Parcel, type Stretch } from "./roads.ts";
 
 /** The zone of the national grid the map lies in; m, a square's side; the form of the bytes this code reads. */
 export const ZONE = 33, SQUARE = 1000, FORM = 5;
@@ -64,6 +65,16 @@ export function parcelOf(i: number, j: number, ways: readonly Placed[]): Parcel 
     if (mine(l[0]!, l[1]!)) nodes.add(a); if (mine(l[m - 2]!, l[m - 1]!)) nodes.add(b);
   }
   roads.sort((p, q) => p.id[0]! - q.id[0]! || p.id[1]! - q.id[1]!); return { roads, nodes: [...nodes] };
+}
+/** What people walk along, and how much each kind draws them: footways above all, then the edge of quiet streets. */
+const FOOT: Record<string, number> = { footway: 1, pedestrian: 1, steps: 0.6, cycleway: 0.4, path: 0.3, track: 0.15 }, STREETS: Record<string, number> = { residential: 0.35, living_street: 0.5, unclassified: 0.1 };
+/** A square's ways as people use them: those they walk along, and the roads they cross. No bridge or tunnel is walked. */
+export function footOf(ways: readonly (Placed & { width?: number })[]): FootLine[] {
+  const out: FootLine[] = []; for (const w of ways) {
+    const l = w.line, m = l.length, flat = !w.closed && !w.bridge && !w.tunnel && !w.layer, foot = FOOT[w.kind], street = STREETS[w.kind], road = DRIVEN.test(w.kind); if (m < 4 || !road && !(foot && flat)) continue; const line: [number, number][] = []; for (let k = 0; k < m; k += 2) line.push([l[k]! / 100, l[k + 1]! / 100]);
+    out.push({ id: [w.id, w.from], a: `${l[0]},${l[1]}`, b: `${l[m - 2]},${l[m - 1]}`, line, kind: !road ? "path" : street && flat ? "street" : "road", wide: road ? WIDE[w.kind.replace("_link", "")]! : w.width || 2, drawn: road ? street ?? 0 : foot! });
+  }
+  return out;
 }
 /** A square's roads in parts of a few junctions each: the engine takes a whole town square in 0.1 to 0.2 s, a part in a few thousandths, so
  *  that whoever steps it goes on while the roads come in. Each road comes with the first of its junctions. */

@@ -4,7 +4,7 @@
 // scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
 import type { XY } from "./geo.ts";
 import type { Parcel, Roads } from "./roads.ts";
-import { SIGNALS, TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
+import { SIGNALS, TICK, traffic, type Ahead, type Body, type Conditions, type Fact, type Traffic } from "./traffic.ts";
 
 /** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
 export interface At { east: number; north: number; yaw: number }
@@ -14,7 +14,7 @@ export interface Reading { id: string; label: string; unit: string; from: number
 /** A thing the scene gives it to play, with the facts of its component it needs. */
 export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number; /** m, the body's without mirrors (they pass above a kerb): its sides keep inside the road */ width?: number }
 /** Anything else in the scene, as last written. */
-export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number; /** m; left out: a car's */ width?: number; /** It drives on the roads (`Body.road`): with blue lights; the points it comes to next, east and north. */ road?: { blue?: boolean; way?: readonly XY[] } }
+export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number; /** m; left out: a car's */ width?: number; /** It drives on the roads (`Body.road`): with blue lights; the points it comes to next, east and north. */ road?: { blue?: boolean; way?: readonly XY[] }; /** Somebody on foot (`Body.foot`). */ foot?: Body["foot"] }
 /** What is said at a step: a word with its values, or levers (`null`: nobody holds them any more). `key` comes back with the answer. */
 export interface Input { thing?: string; word?: string; with?: Readonly<Record<string, unknown>>; levers?: { steer: number; go: number } | null; key?: string }
 /** Taken, or refused and why. */
@@ -78,7 +78,7 @@ export const street = {
     };
     return {
       step(inputs, others) {
-        T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed, ...(o.width === undefined ? {} : { width: o.width }), ...(o.road ? { road: o.road } : {}) })));
+        T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed, ...(o.width === undefined ? {} : { width: o.width }), ...(o.road ? { road: o.road } : {}), ...(o.foot ? { foot: o.foot } : {}) })));
         const answers = inputs.map(answer), had = new Set(T.cars.flatMap((c) => c.unit ? [] : [c.id])); T.step();
         // the background traffic that came and went
         const has = new Set<string>(); for (const c of T.cars) if (!c.unit) { has.add(c.id); if (!had.has(c.id)) born.push(c.id); }
