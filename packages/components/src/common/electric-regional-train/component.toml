@@ -23,7 +23,7 @@ evidence = "Own judgement, read from no source. No maker publishes the weight of
 function = { value = "Carries people between a city and the towns around it. It takes its current from a wire over the track, and gives some back when it brakes.", label = "What it does" }
 make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
 model = { value = "FREM 200", label = "Model", class = "decided", evidence = "Frem is Norwegian for forward. 200 is its top speed in km/h. A fictional make and model that stands in for the real ones." }
-drawn = { value = "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' seats are plain shapes so far. Cables, pipes and what is in the machine rooms are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside, from a seat and from the driver's place." }
+drawn = { value = "Cars, bogies, doors and windows by the sizes of real ones. Nose, colours and the order of the seats are our own. The driver's desk has its handles, dial, screens and buttons where such trains have them, at sizes of our own. The passengers' rooms have seats, shelves, poles and light in plain shapes. Cables, pipes and what is in the machine rooms are not drawn.", label = "What is drawn", class = "decided", evidence = "What is looked at from outside, from a seat and from the driver's place." }
 # what people look up first
 top-speed = { value = "200 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[2] Where the line allows it: most lines in Norway do not." }
 seats = { value = "240 count", label = "Seats", class = "document", evidence = "[1] Two and two across." }
@@ -114,7 +114,7 @@ label = "End car"
 function = { value = "A driver's place, machine rooms on both sides of a passage behind it, and seats. Both ends of the train are alike." }
 material = "Aluminium, glass"
 mass = { value = "35400 kg", range = 5000, evidence = "Own sum: body 25,200, machine rooms 8,000, coupler 600, desk 250, half a gangway 250, 44 seats of 25." }
-density = { value = "751 kg/m3", class = "computed", evidence = "35,400 kg over the 47.16 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "744 kg/m3", class = "computed", evidence = "35,400 kg over the 47.58 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.toilet-car]
@@ -124,7 +124,7 @@ label = "Car with a toilet"
 function = { value = "The floor is low at the doors and two steps higher over the bogies. A toilet in front, room for bicycles and luggage, and a current collector on the roof." }
 material = "Aluminium, glass"
 mass = { value = "26200 kg", range = 4000, evidence = "Own sum: body 24,200, two halves of gangways 500, 60 seats of 25." }
-density = { value = "637 kg/m3", class = "computed", evidence = "26,200 kg over the 41.13 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "629 kg/m3", class = "computed", evidence = "26,200 kg over the 41.68 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.wheelchair-car]
@@ -134,7 +134,7 @@ label = "Car for wheelchairs"
 function = { value = "The wide toilet and the places for wheelchairs stand on the low floor beside a door. Machine rooms in front." }
 material = "Aluminium, glass"
 mass = { value = "33750 kg", range = 5000, evidence = "Own sum: body 24,200, machine rooms 8,000, two halves of gangways 500, 42 seats of 25." }
-density = { value = "642 kg/m3", class = "computed", evidence = "33,750 kg over the 52.59 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "636 kg/m3", class = "computed", evidence = "33,750 kg over the 53.05 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.short-car]
@@ -144,7 +144,7 @@ label = "Short car"
 function = { value = "Three metres shorter than the other middle ones, with a toilet and the second current collector." }
 material = "Aluminium, glass"
 mass = { value = "22950 kg", range = 4000, evidence = "Own sum: body 21,200, two halves of gangways 500, 50 seats of 25." }
-density = { value = "670 kg/m3", class = "computed", evidence = "22,950 kg over the 34.27 m³ its plain shapes hold: what is not drawn is weighed with them." }
+density = { value = "661 kg/m3", class = "computed", evidence = "22,950 kg over the 34.74 m³ its plain shapes hold: what is not drawn is weighed with them." }
 removable = false
 
 [types.doors]

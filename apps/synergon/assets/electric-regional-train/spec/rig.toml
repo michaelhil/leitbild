@@ -42,6 +42,7 @@ cab_grey    = { color = "#b9bdbd", metallic = 0.0, roughness = 0.75 }   # walls 
 desk_grey   = { color = "#767d80", metallic = 0.0, roughness = 0.85 }   # the desk, lighter than the hood round dial and screens, so that its form is seen in shade
 screen_black = { color = "#0d1114", metallic = 0.0, roughness = 0.35 }   # screens that are off, the face of the speedometer
 mark_white  = { color = "#e9ebe6", metallic = 0.0, roughness = 0.60 }   # lines and numbers of the speedometer, the horn's button
+light_strip = { color = "#f4f1e8", metallic = 0.0, roughness = 0.6, emissive = "#fff4dc" }   # the strips of light under the ceiling
 seat_blue   = { color = "#4d6f86", metallic = 0.0, roughness = 0.85 }
 seat_brown  = { color = "#8a5a3c", metallic = 0.0, roughness = 0.80 }   # car 5
 wheel_steel = { color = "#7d8286", metallic = 0.5, roughness = 0.45 }

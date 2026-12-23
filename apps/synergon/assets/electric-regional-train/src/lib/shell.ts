@@ -46,8 +46,8 @@ export function nose(c: Ctx, mid: number) {
     const g = back(f), side = line(rows, z), e = Math.min(1, g / sweep), h = z + (side - z) * e * e * (3 - 2 * e), s = smooth(front, z) * (1 - g) + end * g;
     return [mid - s - t * (1 - g), f * (w(h) - t), h - t * Math.max(0, (h - flat) / (top - flat))];
   };
-  const quarter = c.arr("nose.columns") as number[], Q = [...quarter.slice(1).map((q) => -q).reverse(), ...quarter], F = Q.map((q) => Math.sign(q) * Math.pow(Math.sin(Math.abs(q) * Math.PI / 2), 2 / n));
-  const has = (i: number, r: number, [z0, z1, q0, q1]: Field) => { const q = Math.abs(Q[i]! + Q[i + 1]!) / 2, z = (rows[r]![0] + rows[r + 1]![0]) / 2; return z > z0 && z < z1 && q > q0 && q < q1; };
+  const quarter = c.arr("nose.columns") as number[], Q = [...quarter.slice(1).map((q) => -q).reverse(), ...quarter], wide = (q: number) => Math.sign(q) * Math.pow(Math.sin(Math.abs(q) * Math.PI / 2), 2 / n), F = Q.map(wide);
+  const has = (i: number, r: number, [z0, z1, q0, q1]: Field, round = Q) => { const q = Math.abs(round[i]! + round[i + 1]!) / 2, z = (rows[r]![0] + rows[r + 1]![0]) / 2; return z > z0 && z < z1 && q > q0 && q < q1; };
   const field = (key: string) => c.arr(key) as unknown as Field, panes = [field("nose.glass"), field("nose.side_glass")], slot = field("nose.slot"), visor = field("nose.visor"), lined = field("nose.lined"), shade = field("nose.dark"), bands = list<Vec3>(c, "nose.bands");
   const open = (i: number, r: number) => [...panes, slot].some((o) => has(i, r, o)), plate = (t: Vec2, on: (i: number, r: number) => boolean) => cellPlate(c.kit, F.length - 1, rows.length - 1, on, (i, r, d) => at(F[i]!, rows[r]![0], t[d]!));
   /** What lies on the nose: a drawing of four corners [aside, height in the middle], round them once. */
@@ -62,8 +62,8 @@ export function nose(c: Ctx, mid: number) {
     skin: (which: number) => plate([0, painted], (i, r) => !open(i, r) && !has(i, r, visor) && bands.some(([z0, z1, k]) => k === which && has(i, r, [z0, z1, 0, 1]))),
     /** What is dark on its outside: that field, and the floor of the recess the lamps stand in. */
     dark: () => [plate([0, painted], (i, r) => !open(i, r) && has(i, r, visor)), plate([recess, floor], (i, r) => has(i, r, slot))],
-    /** A lamp in that recess. */
-    lamp: (key: string, t: Vec2) => plate(t, (i, r) => has(i, r, field(key))),
+    /** A lamp in that recess. It ends at its own edges, also where the nose is drawn from fewer lines, as in the light version. */
+    lamp: (key: string, t: Vec2) => { const own = field(key), some = lines(own[2], own[3], quarter), round = [...some.map((q) => -q).reverse(), ...some]; return cellPlate(c.kit, round.length - 1, rows.length - 1, (i, r) => has(i, r, own, round), (i, r, d) => at(wide(round[i]!), rows[r]![0], t[d]!)); },
     /** What the driver has round them of it: dark round the front window, or the light rest. */
     lining: (dark: boolean) => plate([painted, deep], (i, r) => has(i, r, lined) && !open(i, r) && has(i, r, shade) === dark),
     glass: () => panes.map((o) => plate(c.arr("window.pane") as Vec2, (i, r) => has(i, r, o))),
