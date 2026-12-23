@@ -51,7 +51,7 @@ const actorSchema = z.object({
 }).strict().describe('Who gave an order.')
 
 const statusSchema = z.object({
-  word: text.describe('The unit\'s phase in the lexicon\'s words, e.g. "En route"; "Stopped" while a person holds it.'),
+  word: text.describe('The unit\'s phase in the lexicon\'s words, e.g. "En route"; "Stopped" while a person holds it, "Driven by hand" while one drives it.'),
   tone: z.enum(unitTones).describe('The colour class the status is drawn in.'),
 }).strict().describe('A unit\'s status.')
 

@@ -101,6 +101,7 @@ describe('a stopped unit', () => {
     const byHand: Intent = { kind: 'unit.halt', unitId: 'u1', halted: true, byHand: true }
     const driven = await run(await run(await underway(), byHand), place('u1', 0.003, 0.002))
     expect(unitOf(driven, 'u1')).toMatchObject({ held: true, byHand: true })
+    expect(rowOf(driven, 'u1')).toMatchObject({ status: { word: 'Driven by hand' }, stopped: true })
     const left = unitOf(await run(driven, halt('u1', false), { ...commanding('command-3'), by: handLostBy }), 'u1')
     expect(left).toMatchObject({ phase: 'en-route', taskId: 't1', lastAction: { verb: 'resume', by: handLostBy }, lastCommand: { id: 'command-1' } })
     expect([left.held, left.byHand]).toEqual([undefined, undefined])
