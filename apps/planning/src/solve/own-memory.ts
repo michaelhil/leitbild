@@ -7,6 +7,7 @@
 // - Linux: its anonymous resident memory (RssAnon in /proc/self/status). The runtime's file pages are the same
 //   files the service has mapped in the same unit, so what a child adds to the unit's memory is its own
 //   anonymous memory; the allocator's returned pages leave it at once on Linux.
+// - Windows: its private working set (K32GetProcessMemoryInfo), the same figure as Linux's.
 // Any other platform is refused when this module loads: there is no figure to hold the ceiling against.
 import { readFileSync } from 'node:fs'
 import { dlopen, FFIType, ptr } from 'bun:ffi'
@@ -38,10 +39,26 @@ const darwinFootprint = (): (() => number) => {
 
 const linuxAnonymous = (): (() => number) => () => rssAnonBytesOf(readFileSync('/proc/self/status', 'utf8'))
 
+/** PROCESS_MEMORY_COUNTERS_EX2 (<psapi.h>) is 12 words of 64 bits: its size in bytes in the first half of word 0, the private working set in word 10. */
+const PRIVATE_WORKING_SET_WORD = 10
+const windowsPrivate = (): (() => number) => {
+  const { symbols } = dlopen('kernel32.dll', {
+    GetCurrentProcess: { args: [], returns: FFIType.ptr },
+    K32GetProcessMemoryInfo: { args: [FFIType.ptr, FFIType.ptr, FFIType.u32], returns: FFIType.i32 },
+  })
+  const info = new BigUint64Array(12), at = ptr(info), self = symbols.GetCurrentProcess()
+  return () => {
+    info[0] = BigInt(info.byteLength)
+    if (symbols.K32GetProcessMemoryInfo(self, at, info.byteLength) === 0) throw new Error('K32GetProcessMemoryInfo failed for this process')
+    return Number(info[PRIVATE_WORKING_SET_WORD])
+  }
+}
+
 const measure = (): (() => number) => {
   if (process.platform === 'darwin') return darwinFootprint()
   if (process.platform === 'linux') return linuxAnonymous()
-  throw new Error(`Planning measures a solver's own memory on macOS and Linux only, not on ${process.platform}`)
+  if (process.platform === 'win32') return windowsPrivate()
+  throw new Error(`Planning measures a solver's own memory on macOS, Linux and Windows only, not on ${process.platform}`)
 }
 
 /** This process's own memory in use, in bytes. */

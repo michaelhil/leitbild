@@ -5,7 +5,8 @@ import { trainAInputs } from './fixtures/train-a-case.ts'
 
 // The kernel kills a solver child, as it does when Planning's memory runs out: that solve ends, said as such, and
 // the slot is free for the next. Planning itself runs on (its unit has OOMPolicy=continue).
-test('a solver child the kernel kills ends only its solve and frees the slot', async () => {
+// Left out on Windows: it finds the child with `ps` and kills it with a signal.
+test.skipIf(process.platform === 'win32')('a solver child the kernel kills ends only its solve and frees the slot', async () => {
   const compiled = compile(trainAInputs({ read: true }), { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
   if (!compiled.ok) throw new Error('compiles')
   const entry = Bun.fileURLToPath(new URL('./fixtures/child-silent.ts', import.meta.url))

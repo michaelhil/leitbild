@@ -185,7 +185,7 @@ const serveStatic = async (pathname: string, uiDistPath: string): Promise<Respon
   if (!filePath.startsWith(uiDistPath)) return new Response('Forbidden', { status: 403 })
   const file = Bun.file(filePath)
   if (!await file.exists()) return null
-  return new Response(file, { headers: { 'Content-Type': staticContentTypeForPath(filePath), ...staticCacheControl(filePath.slice(uiDistPath.length)) } })
+  return new Response(file, { headers: { 'Content-Type': staticContentTypeForPath(filePath), ...staticCacheControl(filePath.slice(uiDistPath.length).replaceAll('\\', '/')) } })
 }
 
 const withSecurityHeaders = (response: Response, pathname: string): Response => {
