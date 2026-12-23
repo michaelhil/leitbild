@@ -173,6 +173,7 @@ const matt = (color: number, roughness = .7, metalness = 0) => new THREE.MeshSta
 /** What is drawn plainly, as its boxes: colour, roughness, metal. */
 const PLAIN: Readonly<Record<string, readonly [number, number, number]>> = {
   room: [0x85827b, .95, 0], pad: [0xb4b6b1, .9, 0], mast: [0x9aa0a2, .55, .6], wire: [0x2c3033, .6, .4], insulator: [0x5d3527, .25, 0], crate: [0x8f7048, .85, 0], load: [0xd3d5d2, .6, 0], mark: [0xe9eae6, .7, 0],
+  road: [0x45474a, .92, 0], line: [0xe4e5e0, .8, 0], house: [0xb7a68c, .9, 0], hydrant: [0xb3261c, .5, .1],
 };
 /** One box of concrete, or, where it is large, as many as it takes: blocks in bond, each a little off its neighbours in tone and place. */
 function blocks({ at, size }: Boxes[number]): THREE.Object3D {

@@ -1,0 +1,24 @@
+# The light version for traffic seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[fine]
+house_steps = [2, 2, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1]
+house_rows = [0.5]
+nose = [0.20, 0.40, 0.54, 0.63, 0.735, 0.81, 0.88]
+tail = [0.30, 0.52, 0.645, 0.73, 0.805, 0.87]
+side = [2.2, 1.3, 0.7]
+arch = 8
+rows = [0.22, 0.50, 0.75, 0.92]
+bonnet = [6, 4]
+roof = [6, 4]
+hidden = 0
+small = 0
+across = 1
+line = 0.5
+turn = 2
+
+[wheels]
+faces = 16
+
+[rim]
+faces = 30

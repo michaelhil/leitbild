@@ -1,0 +1,213 @@
+# A road-legal tipper with four axles: one steered axle in front, three close together at the back, of which the first two are driven and the last steers along and is lifted
+# when the truck is empty. An open body of wear steel tips over the tail. It takes gravel and crushed rock from a wheel loader and drives them out on public roads.
+# Fictional in name only: chassis and body are those of real makers, whose data sheets are [1] and [2]. For understanding, planning and practice; nothing here replaces the
+# manual of a real truck, and nobody learns to drive one from it alone.
+#
+# Lengths along the truck are told from the middle between the two driven axles, about which it turns; ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   turning     outer front tyre on a circle of 14.5 m: sqrt(7.25² - 4.085²) = 5.99 m to its outer edge, less 1.19: the middle of the truck runs on 4.80 m, the front wheels stand at 47 and 35 degrees.
+#   weight      the maker lets the middle of the load lie 0.48 to 1.00 m behind the first driven axle. The middle of our body lies 0.69 m behind it.
+#               16.8 t there put 2.1 t more on the front axle and 14.7 on the three at the back: 8.5 and 23.4 t, allowed are 9 and 24.
+#   climbing    405 kW less a tenth for gears and axles drive 31.9 t up a slope of 10 % at 37 km/h.
+#   holding     down the same slope at 30 km/h it takes 233 kW to hold it; the engine brake gives 340.
+#   volume      5.8 x 2.38 x 1.0 m are 13.8 m³, less 0.4 where the tailgate is lower than the sides. 16.8 t of gravel are 10.5 m³: it is full by weight long before it is full to the brim.
+label = "Tipper truck"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Carries gravel and crushed rock from a quarry or a pit to a building site, a road or a plant, on public roads, and tips it over its tail.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "ROY-320", label = "Model", class = "decided", evidence = "ROY stands for Road Or Yard: it works on both. 320 is the weight it may have on the road, 32.0 t. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Outline, axles, pins and wheels by the sources; the look of the cab, the body and all that is on them is the make's own. Pipes, cables and the inside of the engine are not drawn.", label = "What is drawn", class = "decided", evidence = "The finished look (the owner, 2026-12-22)." }
+# what people look up first
+mass = { value = "15100 kg", range = 300, label = "Weight, empty, without driver", class = "document", evidence = "[3] A registered truck of this kind with a body of this kind: 15,140 kg. The bare chassis weighs 9,545 kg, give or take 3 %, without fuel [1]." }
+gross-limit = { value = "32000 kg", label = "Highest weight on the road", class = "document", evidence = "[4] Norwegian rule for a truck with four axles. The truck itself is built for more: 35 t [1] to 44 t [3], off the road." }
+payload = { value = "16800 kg", label = "Load on the road, at most", class = "computed", evidence = "32,000 less 15,100, less 75 for the driver, rounded down. As the registered truck [3]." }
+body-volume = { value = "13.8 m3", label = "Body, level full", class = "computed", evidence = "5.8 by 2.38 by 1.0 m. Another of the kind is listed with 14.8 [3]." }
+length = { value = "8.71 m", label = "Length", class = "document", evidence = "[3] The registered truck." }
+width = { value = "2.55 m", label = "Width", class = "document", evidence = "[2] The body outside, and the most the road allows." }
+height = { value = "3.13 m", range = 0.05, label = "Height, body down", class = "document", evidence = "[1] The roof of the day cab, 3,132 mm, unladen." }
+height-raised = { value = "6.5 m", range = 0.3, label = "Height, body fully up", class = "computed", evidence = "The front wall, 5.4 m from the hinge and half a metre higher than the sides, turned by 50 degrees. Power lines and roofs are the danger." }
+turning-circle = { value = "14.5 m", label = "Turning circle between kerbs", class = "document", evidence = "[1] For this wheelbase; between walls 16.0. The maker says that it is worked out, not measured." }
+top-speed = { value = "80 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[4] The law's limit for a truck of this weight. A limiter holds it." }
+power = { value = "405 kW", label = "Engine power", class = "document", evidence = "[3] The registered truck. The chassis is sold with engines up to 412 kW [1]." }
+engine-brake = { value = "340 kW", label = "Engine brake, at most", class = "document", evidence = "[5] At 2,300 rpm. A retarder, which this one does not have, gives up to 440." }
+tip-angle = { value = "50 deg", range = 3, allowed = [47, 53], label = "Body fully up", evidence = "No maker of such bodies publishes it. 45 to 50 degrees are usual behind a front cylinder." }
+raise-time = { value = "30 s", allowed = [27, 35], label = "Time to raise the body", class = "decided", evidence = "[6] Front cylinders of this class are listed with 27 to 35 s." }
+lower-time = { value = "20 s", allowed = [15, 24], label = "Time to lower the body", class = "decided", evidence = "[6] Listed with 15 to 35 s; the shorter ones belong to the usual pumps." }
+# axles and weights
+wheelbase = { value = "3.4 m", label = "From the front axle to the first driven one", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
+axle-gap = { value = "1.37 m", label = "Between the two driven axles", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
+last-axle-gap = { value = "1.38 m", label = "From the second driven axle to the last one", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
+front-overhang = { value = "1.52 m", label = "From the front axle to the bumper", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
+front-axle-load = { value = "6400 kg", range = 400, label = "Of the empty weight, on the front axle, last axle down", class = "computed", evidence = "Own sum: 4,635 kg of the bare chassis [1], 0.8 t of the body, 0.5 of the front cylinder with its oil tank and 0.4 of driver, fuel and brackets. Two sums made before the sheet was read gave 6.7 and 6.8 t." }
+load-point = { value = "1.259 m", label = "Behind the first driven axle: where the three rear axles together carry", class = "document", evidence = "[1] The maker's theoretical wheelbase of 4,659 mm less 3,400." }
+load-middle = { value = [0.483, 1.002], unit = "m", label = "Behind the first driven axle: where the middle of a legal load may lie", class = "document", evidence = "[1] For its own weights and an evenly spread load." }
+front-axle-limit = { value = "9000 kg", label = "Front axle, at most on the road", class = "document", evidence = "[3] The registered truck. The chassis is sold with 7.5 to 10 t [1]." }
+rear-axles-limit = { value = "24000 kg", label = "The three rear axles together, at most on the road", class = "document", evidence = "[4] That the rule for three axles close together is meant for this layout is our reading." }
+track = { value = "2.06 m", range = 0.03, label = "Between the front wheels, middle to middle", evidence = "Own estimate: 2.37 m over the tyres less one tyre of 0.315. The last axle the same." }
+rear-track = { value = "1.84 m", range = 0.03, label = "Between the twin wheels of a driven axle, middle to middle", evidence = "Own estimate: usual for twin wheels within 2.50 m." }
+tyre-width = { value = "0.315 m", label = "Width of a tyre", class = "document", evidence = "[1] 315/80 R22.5 on every axle." }
+tyre-radius = { value = "0.538 m", label = "Middle of a wheel to the tread, not loaded", class = "computed", evidence = "Half of 22.5 inches and 80 % of 315 mm." }
+axle-height = { value = "0.505 m", range = 0.015, label = "Middle of the wheels above the ground", evidence = "Own estimate: the loaded tyre gives some 33 mm." }
+last-axle-locks = { value = "38 km/h", unit = "km/h", label = "Above this speed the last axle no longer steers", class = "document", evidence = "[5] Stated on the page." }
+# the body and its hinge
+body-length = { value = "5.8 m", range = 0.2, label = "Body, inside: long", class = "document", evidence = "[3] Trucks of the kind are listed with 5.6 to 5.8 m." }
+body-width = { value = "2.38 m", label = "Body, inside: wide", class = "document", evidence = "[2] Stated on the sheet." }
+body-side = { value = "1 m", label = "Body, inside: height of its sides", class = "decided", evidence = "[2] Made from 0.9 to 1.4 m." }
+body-front = { value = "2.9 m", range = 0.1, label = "Inside of the body's front wall, ahead of the middle between the driven axles", class = "decided", evidence = "So that the cylinder has room behind the cab and the middle of the load lies where the maker wants it." }
+floor-height = { value = "1.41 m", range = 0.03, label = "Body's floor above the ground", class = "computed", evidence = "1,064 mm to the top of the frame [1] and 340 from there to the floor plate [2], with the plate." }
+side-height = { value = "2.41 m", range = 0.03, label = "Top of the body's sides above the ground", class = "computed", evidence = "The floor and a side of 1.0 m. A loader that dumps at 3.22 m clears it by 0.8." }
+tailgate-height = { value = "0.4 m", label = "Height of the tailgate", class = "document", evidence = "[2] It opens by itself as the body rises, and stops when it lies in line with the floor." }
+frame-height = { value = "1.064 m", label = "Top of the frame above the ground", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
+hinge-behind = { value = "2.45 m", range = 0.1, label = "Hinge of the body, behind the middle between the driven axles", evidence = "Own estimate: 0.45 m ahead of the floor's end, behind the last axle. No sheet states it." }
+hinge-height = { value = "1.15 m", range = 0.05, label = "Hinge of the body above the ground", evidence = "Own estimate: just above the frame." }
+eye-height = { value = "2.6 m", range = 0.15, label = "Driver's eye above the ground", evidence = "Own estimate from the cab's outline. Not published." }
+gears = { value = "12 count", label = "Gears", class = "document", evidence = "[1] They change by themselves; the run does not show them." }
+mass-beside-parts = { value = "280 kg", label = "Not among the parts: fuel, oil, water", class = "computed", evidence = "What is left of the empty weight." }
+sources = { value = [
+  "[1] Maker's data sheet of the chassis, tridem 8x4, 2026, https://stpi.it.volvo.com/STPIFiles/Volvo/ModelRange/fmx84rt3a_swe_swe.pdf, read",
+  "[2] Maker's data sheet of the body, 2026, https://zetterbergs.se/wp-content/uploads/2026/11/Dumper-ZD4-2026.pdf, read",
+  "[3] Advertisement of a registered truck of this kind, https://www.finn.no/mobility/item/446078353, read",
+  "[4] Norwegian rule on weights and sizes of vehicles, chapter 5, https://lovdata.no/dokument/SF/forskrift/1990-01-25-92/KAPITTEL_5, read",
+  "[5] Maker's page of the chassis, https://www.volvotrucks.co.uk/en-gb/trucks/models/volvo-fmx/specifications.html, extract",
+  "[6] Dealer's list of front cylinders, https://www.hydraulic-stock.com/uploads/Products/product_23781/70527730.pdf, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Earth moving"
+
+# ---- body
+[types.tipper-body]
+is = "machine-part"
+label = "Body"
+[types.tipper-body.properties]
+function = { value = "An open box of wear steel, hinged behind the last axle. Raised, its load runs out over the tail. Never drive on with it up: it catches wires and bridges, and the truck stands badly." }
+material = "Wear steel"
+mass = { value = "3900 kg", range = 500, evidence = "With its frame, ladders and the guard over the cab." }
+density = { value = "1820 kg/m3", class = "computed", evidence = "3,900 kg over the 2.14 m³ its drawn shapes hold: its plates are drawn thicker than they are." }
+removable = false
+daily-check = "Lies on the frame before the truck drives on. No cracks at the hinge."
+
+[types.tailgate]
+is = "machine-part"
+label = "Tailgate"
+[types.tailgate.properties]
+function = { value = "Closes the tail while driving. It lets go and folds down by itself as the body rises, and the stone runs over it." }
+material = "Wear steel"
+mass = { value = "250 kg", range = 60 }
+density = { value = "4400 kg/m3", class = "computed", evidence = "250 kg over the 57 l its drawn shape holds: a plate with ribs, drawn solid." }
+removable = false
+daily-check = "Shut and locked before driving."
+
+[types.tipping-cylinder]
+is = "machine-part"
+label = "Tipping cylinder"
+[types.tipping-cylinder.properties]
+function = { value = "Five tubes that slide out of each other, behind the cab. Oil pushes the body up; it comes down by its own weight. A side slope bends it: tip on level, firm ground only." }
+material = "Steel"
+mass = { value = "300 kg", range = 80 }
+density = { value = "2590 kg/m3", evidence = "300 kg over the 116 l of its drawn tubes: with oil and air in them, drawn solid and one in the other." }
+removable = false
+daily-check = "Dry. Nobody under a raised body that is not propped."
+
+# ---- chassis
+[types.frame]
+is = "machine-part"
+label = "Frame"
+[types.frame.properties]
+function = { value = "Two long steel beams that carry cab, engine and body. On its springs it leans to the side of the load: with the body up that lean is the only warning before it falls." }
+material = "Steel"
+mass = { value = "1700 kg", range = 400, evidence = "With the body's own subframe, brackets and air tanks." }
+density = { value = "1270 kg/m3", class = "computed", evidence = "1,700 kg over the 1.34 m³ its drawn shapes hold: open beams and hollow boxes, drawn solid." }
+removable = false
+
+[types.engine]
+is = "machine-part"
+label = "Engine and gearbox"
+[types.engine.properties]
+function = { value = "Diesel with six cylinders in a row, under the cab, and a gearbox that changes by itself. Going downhill it brakes the truck: stronger the faster it turns, and hardly at walking pace." }
+material = "Cast iron"
+mass = { value = "1900 kg", range = 250, evidence = "With cooler and exhaust cleaning." }
+density = { value = "2770 kg/m3", class = "computed", evidence = "1,900 kg over the 0.69 m³ its drawn shapes hold. Exhaust cleaning is weighed with it and not drawn." }
+removable = false
+daily-check = "Oil, water, belts, leaks."
+
+[types.fuel-tank]
+is = "machine-part"
+label = "Fuel tank"
+[types.fuel-tank.properties]
+function = { value = "Diesel for a day's trips." }
+material = "Aluminium"
+mass = { value = "150 kg", range = 40, evidence = "Empty, with straps and steps." }
+density = { value = "300 kg/m3", class = "computed", evidence = "150 kg over the 0.50 m³ its drawn shape holds: hollow, drawn solid." }
+removable = false
+
+[types.cab]
+is = "machine-part"
+label = "Cab"
+[types.cab.properties]
+function = { value = "Day cab for two. The driver sits on the left and tips from the seat. Belt on: who jumps from a falling truck is crushed by it." }
+material = "Steel, glass"
+mass = { value = "1250 kg", range = 250, evidence = "With seats and what the driver works." }
+density = { value = "550 kg/m3", class = "computed", evidence = "1,250 kg over the 2.27 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
+removable = false
+daily-check = "Windows and mirrors clean, horn and reversing sound work."
+
+[types.front-axle]
+is = "machine-part"
+label = "Front axle"
+[types.front-axle.properties]
+function = { value = "Steers. It has to carry at least a fifth of the weight, or the truck no longer answers the wheel: load too far back takes it away." }
+material = "Steel"
+mass = { value = "800 kg", range = 150, evidence = "With springs and brakes." }
+removable = false
+
+[types.driven-axles]
+is = "machine-part"
+label = "Driven axles"
+[types.driven-axles.properties]
+function = { value = "Two axles that push. How hard depends on the weight on them: empty on loose stone they spin early." }
+material = "Steel"
+count = "2 count"
+mass = { value = "1250 kg", range = 250, evidence = "Each, with springs and brakes." }
+removable = false
+
+[types.last-axle]
+is = "machine-part"
+label = "Last axle"
+[types.last-axle.properties]
+function = { value = "Carries, and steers against the front axle, so that the truck turns tightly. Empty it is lifted: the driven axles then have the weight, and its tyres last longer." }
+material = "Steel"
+mass = { value = "750 kg", range = 150, evidence = "With springs, brakes and lift." }
+removable = false
+
+[types.wheel]
+is = "machine-part"
+label = "Wheel"
+[types.wheel.properties]
+function = { value = "Single wheels in front and on the last axle, twin wheels on the driven ones." }
+material = "Rubber and steel"
+count = "12 count"
+mass = { value = "110 kg", range = 10, evidence = "Tyre 65, rim 45." }
+density = { value = "550 kg/m3", class = "computed", evidence = "110 kg over the 200 l that tyre, air and rim fill together." }
+removable = false
+daily-check = "Pressure, cuts, stones between the twin wheels, nuts tight."
+
+[parts]
+cab = { is = "./cab" }
+frame = { is = "./frame" }
+engine = { is = "./engine" }
+fuel-tank = { is = "./fuel-tank" }
+tipper-body = { is = "./tipper-body" }
+tailgate = { is = "./tailgate" }
+tipping-cylinder = { is = "./tipping-cylinder" }
+front-axle = { is = "./front-axle" }
+driven-axles = { is = "./driven-axles" }
+last-axle = { is = "./last-axle" }
+wheel = { is = "./wheel" }

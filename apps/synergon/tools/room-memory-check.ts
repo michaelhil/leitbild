@@ -18,7 +18,8 @@ import { Browser } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { readScene } from "./scene-read.ts";
 
-const KEEP_S = 2;
+// (on Windows longer: Direct3D's compiler holds the page for seconds between two people of the first picture)
+const KEEP_S = process.platform === "win32" ? 20 : 2;
 /** A scene of one's own in daylight is drawn: at most this share of the view is the background colour (60 % on 2026-12-03; drawn empty, nearly all). */
 const DAY_BARE = 0.8, THREE_RED = 1028;
 /** In every page before its scripts: the workers made and ended (a transcoder is terminated; a meshopt decoder is told to

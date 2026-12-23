@@ -6,6 +6,7 @@ import { build } from "../generator/build.ts";
 import { componentCards, type BuiltEdition } from "../generator/component-cards.ts";
 import { addSimulations } from "../generator/simulations.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { keepLive } from "../tools/live-models.ts";
 import { writeFolder } from "./durable.ts";
 import { body, read, release, type Release } from "@shared/components";
 import { releaseId } from "../shared/room.ts";
@@ -54,6 +55,9 @@ export const editions = [
   { asset: "first-person-view-drone", version: "1" },
   { asset: "scout-ground-vehicle", version: "1" },
   { asset: "long-endurance-aircraft", version: "1" },
+  { asset: "tipper-truck", version: "1" },
+  { asset: "police-patrol-car", version: "1" },
+  { asset: "emergency-fire-engine", version: "1" },
 ] as const;
 /** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
  *  and without one all of them. */
@@ -105,13 +109,15 @@ export function peopleFiles(asset: string, roles: Roles) {
   return files;
 }
 
-/** Builds an edition from source into `dir`; or, inside a run of the check, copies it from the folder that run has built all of them
+/** Builds an edition from source into `dir`, where the live release's own model takes its place when its sources have not changed (tools/live-models.ts;
+ *  the answer says so, or why it stays); or, inside a run of the check, copies it from the folder that run has built all of them
  *  into (tools/check.ts names it in SYNERGON_EDITIONS for its own tools, and removes it at its end). */
 export async function buildEdition(edition: { asset: string; version: string }, dir: string, shared = process.env.SYNERGON_EDITIONS) {
   const name = edition.asset + "@" + edition.version, ready = shared && join(shared, name);
   if (ready && existsSync(ready)) { cpSync(ready, dir, { recursive: true }); return; }
   const built = await build({ asset: edition.asset, ...editionSources(edition), outDir: dir, quiet: true });
   if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
+  return keepLive({ ...edition, ...editionSources(edition) }, dir);
 }
 
 /** Builds the current editions from source (buildEdition); the library holds them alone. Each build is also kept in

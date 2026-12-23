@@ -10,7 +10,7 @@ import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Browser, type Page } from "./render.ts";
+import { Browser, type Page, FAST_LINE } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { readScene } from "./scene-read.ts";
 
@@ -27,7 +27,7 @@ try {
   /** The scene in a page of its own; people hold still (the pixels of two moments are compared). */
   const open = async (query = "") => {
     const page = await browser.page("about:blank");
-    await page.call("Page.addScriptToEvaluateOnNewDocument", { source: "performance.setResourceTimingBufferSize(3000)" });
+    await page.call("Page.addScriptToEvaluateOnNewDocument", { source: "performance.setResourceTimingBufferSize(3000); " + FAST_LINE });
     await page.viewport(1280, 880);
     await page.call("Page.navigate", { url: `${site}${view}&person_idle=0${query}` });
     await settled(page, (await readScene(`${site}/api/scenes/${scene}`)).view.people.length);

@@ -4388,8 +4388,35 @@ threads on one core for minutes, and everything took 40 % longer.
   broke off in its upload, with the logins 8 seconds apart: the server locked the address out. The live site did not change. What the PC needs is in [deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22).
 - **An older server on Windows.** The live release's own server, with which a page is checked, did not start there; `tools/windows-flush.ts` helps it in the check only.
 - **The checks on Windows.** File paths, Python, ending a tool, and Direct3D's remark X3595 on a texture read in a loop. Six causes, none of them a fault of the site.
+- **The first person on a component's page.** In a browser that has no programs kept the page stood still for 17 s on Windows, on the live site too: all programs of a
+  person were made by the drawing that needed them. They are now built beside the page first (`component-view.ts`), and 4.6 s remain. On the list: the
+  scenes' `ShaderQueue` for the component page, with which a scene has no such stall.
+
+## 2026-12-22 · The Norway page released from the PC, and what a whole release needs there
+
+- **Released.** The Norway page went live from Windows at 21:59 UTC (d4f77a4ca, 557 s, a login a minute), and a second time at 22:57 UTC with the control bar.
+- **The first whole check on Windows** found 9 failures in 36 minutes. One was a fault of what would have shipped: the release records named the folders with
+  Windows' own strokes (`generator/lift.ts`). The others were the checks': a page behind another one is not drawn, headless Chrome waits for ever for a
+  yes to a screen capture, a fresh Chrome guesses a slow line, links need an administrator, and Direct3D's compiler outlasts a wait of 2 s.
+- **Back from a driving page** a component's picture was framed for a square until the browser told it its size, for a moment, or longer in a busy
+  browser; it now looks for itself (`component-view.ts`).
+- **The models stay those of the live release** when their sources have not changed (`tools/live-models.ts`): the PC's mathematics gave 22 of 37 another digest.
+  [Deployment](50-implementation/deployment.md#from-a-windows-pc-2026-12-22) says how.
+- **On the list:** a first visitor on a cable may be guessed below 2 Mbit/s by a fresh Chrome, and then nothing is fetched ahead for them; a connected
+  flight stick brings the note on game controllers into every room; and the server's test of a body too
+  large can see the closed connection before the 413 when the computer is busy (once in a short check beside another check, never alone).
 - **Found, not repaired:** in a browser that has no programs kept, a component's page stands still for 17 seconds on the PC when it draws its first person.
 
+## 2026-12-22 · A plain tipper truck that works
+
+- **The Grovberg ROY-320**, a four-axle tipper of 32 t, of plain shapes: it drives full and empty, reverses, tips, spills, holds on a slope of 10 % and falls over when it is driven badly.
+  Ten open and seven held-back checks hold, two of them narrowly: [Tipper truck](73-tipper-truck/overview.md). On a branch, not released.
+- **Found, not repaired:** gravel that runs over the sides of the wheel loader's lorry is not counted as spilt: with two buckets 2.2 t lie beside it, and the page says none.
+
+## 2026-12-23 · A Norwegian fire engine
+
+- **The Grovberg LIV-180**, a crew engine of 18 t with 3,000 l of water: it drives on a practice road, slides, falls over in a bend taken too fast, and works at a scene with pump, crew, nozzles and hydrant: [Fire engine](72-fire-engine/overview.md). It has a lighter version for a distance.
+- **Leitbild:** its fire engine now names this component as what it looks like.
 ## 2026-12-22 · One control bar for whatever is driven
 
 - **`packages/bar`.** The bar of the wheel loader's page, its keys and its game controller are a package of their own, taken out of `viewer/src`. The loader's page uses it from there and looks as before.
@@ -4409,3 +4436,20 @@ vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units 
 - **Shadows.** The sun's shadows were drawn anew only when the eye or the scenery changed; a vehicle that drives past an eye that stands still now says so (`World.moved`).
 - **Ten vehicles** on one road near Lom, 1280 x 720, the owner's PC, other checks running beside it: 5.4 to 6.0 ms a picture in the middle, 8 to 11 ms at the 95th of a hundred, 1,540 draws; the same view without them 1.0 to 1.2 ms and 378 draws, its shadows standing still. Only the ambulance had a lighter version.
 - **Not there yet:** Leitbild sends only the ridden unit. Vehicles do not make room for each other: several units at one station stand in one another.
+**2026-12-23** — [A patrol car](71-patrol-car/overview.md), the Grovberg VIK-260: its page has a practice road with a stop line and bends, dry
+or wet, and its blue lights flash. The component page lights whatever lamps a run says are on. On the Norway page a visitor chooses what
+to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what has them.
+## 2026-12-22 · The tipper truck gets its finished look
+
+- **The ROY-320 looks like the loader's sister:** yellow cab with glass, lamps, mirrors and a place to work in, dark steel body, the make's badge. 50,812 triangles in 44 draws, 1.11 MB.
+- **A lighter version for a distance** from the same numbers: 15,116 triangles, 0.39 MB: [Tipper truck](73-tipper-truck/overview.md#its-look).
+- **Lighter versions are now served and used,** for every component that has one: the release carries `light.glb`, and the Norway page shows it from 40 m on. So far the emergency ambulance and the truck have one; a page draws one vehicle at a time still.
+- **Every movement was swept for touching parts;** three clashes mended, one of them (the cylinder through the body's front wall) in the plain truck already.
+- **On every component's page** the stated facts now come first and what only the drawing says (what a camera sees) last: make, model and weight stood behind the cameras, on the wheel loader's page too.
+
+## 2026-12-23 · The tipper truck on the roads of Norway
+
+- **The ROY-320 can be chosen in "drive anywhere"** and starts full. It pulls against its weight and the slope with the numbers of its own page, and it tips 16.8 t onto the real ground: [On the roads of Norway](73-tipper-truck/overview.md#on-the-roads-of-norway), which also says what is different there.
+- **The street engine has one new word, `pull`:** how hard a vehicle can speed up just now. Whoever does not say it drives as before.
+- **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
+- **Its lamps are parts of their own** now, so that they can be switched on.

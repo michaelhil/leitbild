@@ -1,9 +1,11 @@
 // The Unix programs a release and its check need (ssh, rsync, bash, diff, python3), found on Windows too. There they are those of Git for
 // Windows, and commands go through its shell, so that one quoting holds everywhere. Git for Windows has no rsync: that lies in work/tools/rsync
 // of the main checkout (rsync.exe with the libraries Git lacks; wiki/50-implementation/deployment.md, "From a Windows PC").
-import { spawnSync, type SpawnSyncOptions } from "node:child_process"; import { existsSync, readdirSync } from "node:fs"; import { delimiter, join, resolve } from "node:path";
+import { spawnSync, type SpawnSyncOptions } from "node:child_process"; import { cpSync, existsSync, readdirSync, symlinkSync } from "node:fs"; import { delimiter, join, resolve } from "node:path";
 import { mainCheckout } from "./source.ts";
 
+/** `to` stands for `from` in a test's folder: a link, or on Windows, which lets only an administrator make one, a copy. */
+export const standIn = (from: string, to: string) => { if (process.platform === "win32") cpSync(from, to, { recursive: true }); else symlinkSync(from, to); };
 export const WINDOWS = process.platform === "win32";
 /** Shell quoting for printed, remote and Windows' own commands. */
 export const quote = (s: string) => (/^[A-Za-z0-9_./:=@%+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);

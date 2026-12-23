@@ -11,3 +11,4 @@ icon = "car"
 tags = ["police"]
 public = false
 mobility-mode = "road"
+described-by = { value = "police-patrol-car", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the vehicle. A link only: no value here is taken from it." }

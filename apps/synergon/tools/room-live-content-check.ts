@@ -489,6 +489,8 @@ try {
   await sleep(300);
   const wallPoint = (await debug(B))[wall]?.point;
   await B.call("Page.setDownloadBehavior", { behavior: "allow", downloadPath: temp });
+  // the person declines the capture: headless Chrome does so by itself on a Mac, and on Windows waits for an answer for ever
+  await B.evaluate(`navigator.mediaDevices.getDisplayMedia = () => Promise.reject(new DOMException('declined', 'NotAllowedError')), 0`);
   await press(B, `document.querySelector('[aria-label="Save picture"]')`);
   const saved = await until<string>(B, `(() => { const t = document.querySelector('.rm-notice')?.innerText || ''; return /Room picture saved/.test(t) ? t : null; })()`, 15_000);
   let png: string | undefined;
