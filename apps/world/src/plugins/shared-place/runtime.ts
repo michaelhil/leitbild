@@ -84,6 +84,9 @@ export const createSharedPlaceRuntimeAdapter = (config: { readonly addresses?: P
     const page = addresses && new URL(addresses.page)
     page?.searchParams.set('place', place)
     page?.searchParams.set('with', sceneId)
+    // the drivers and the view from above see the task's place too, by the same numbers it is counted by
+    const task = [...objects.values()].find(isTask)
+    if (task !== undefined) page?.searchParams.set('tip', [...positionOf(task), taskDataSchema.parse(task.pluginData).withinM].join(','))
     const handlers = new Set<PluginRuntimeEventHandler>()
     let health: PluginRuntimeHealth = { runtimeId: sharedPlaceRuntimeId, state: 'ready', failureCount: 0, lastSuccessfulInteractionAt: nowIso() }
     let closed = false

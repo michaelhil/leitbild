@@ -58,7 +58,7 @@ test('the machines stand where the place says, with their driver and load; a sil
     await until(() => (task()?.spentS ?? 0) > 0)
     expect(task()).toMatchObject({ load: 12.3, loadedT: 0, broughtT: 0, work: { truck: { by: ['Tor'] }, loader: { by: [] } } })
     expect(new Set(asked)).toEqual(new Set([`http://127.0.0.1:1/halden-quarry/${scene.id}`]))
-    expect(await view()).toEqual({ page: `http://127.0.0.1:2/norway/?place=halden-quarry&with=${scene.id}`, trouble: null, paused: false })
+    expect(await view()).toEqual({ page: `http://127.0.0.1:2/norway/?place=halden-quarry&with=${scene.id}&tip=11.474726%2C59.004665%2C12`, trouble: null, paused: false })
     await scene.setClock({ paused: true })
     expect((await view()).paused).toBe(true)
     now = new Error('nobody answers')
