@@ -4511,3 +4511,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A component's model in a window of Leitbild
 
 - **`/components/?framed#<id>` is the component page for another page's frame:** the model alone, with Move, Cut open, Take apart and Person. Leitbild opens it from a card with "Open in 3D" and shows its own live numbers beside it. The words between the two pages stand in [Pages in another page's frame](50-implementation/framed-page.md).
+## 2026-12-23 · A pump that water in its own steam line stops
+
+- **The turbine-driven auxiliary feedwater pump** is a component. In its run it starts with water in the cold steam line: the governor opens fully, the steam follows, the wheel runs too fast and trips. With the line drained it holds its speed. Its job runs the pump by hand, without the battery.

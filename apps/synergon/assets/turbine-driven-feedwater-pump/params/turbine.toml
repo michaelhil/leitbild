@@ -1,0 +1,77 @@
+# The turbine with its bearing housings, the coupling and its guard. Millimetres; X along the shaft, Z up, from the middle of the shaft. A profile is a list of
+# [radius, along X]. Wheel, nozzles, chambers and gap follow published numbers (the facts); everything outside is own.
+# The nozzles stand every 36 degrees, five in the upper half and five in the lower.
+
+[wheel]
+at = { value = -400, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle of the wheel along X." }
+across = { value = 610, unit = "mm", fact = "wheel-diameter", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say: 24 inches." }
+half = { value = [45, 52], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its thickness, and its bore." }
+pockets = { value = 48, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many pockets. No open source gives the number." }
+pocket = { value = [25, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a pocket, and the wall between two." }
+cell = { value = [4, 0.5], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the wheel is found." }
+shaft = { value = [[0, -692], [43, -692], [45, -690], [45, -460], [52, -460], [52, -340], [45, -340], [45, -95], [62, -95], [62, -42], [88, -42], [88, -20], [0, -20]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shaft with its half of the coupling." }
+
+[ring]
+size = { value = [360, 34], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside radius, half its width." }
+gap = { value = 8, unit = "mm", fact = "wheel-gap", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+nozzles = { value = 10, unit = "count", fact = "nozzles", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say." }
+chambers = { value = 4, unit = "count", fact = "chambers", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts say, behind each nozzle." }
+chamber = { value = [25, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of a chamber, and the wall between two." }
+start = { value = 14.4, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the first nozzle, so that no wall stands in the joint." }
+jet = { value = [[372, -62], [306, 14]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a nozzle: where it begins and ends, as [radius, how far round]." }
+jet_bore = { value = 7, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its radius." }
+cell = { value = [4, 0.6], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the ring is found." }
+
+[casing]
+outline = { value = [[0, -540], [318, -540], [350, -515], [350, -475], [430, -460], [430, -340], [350, -325], [350, -285], [318, -260], [0, -260]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the outside, turned." }
+room = { value = [318, 118], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room for the used steam: radius, half as wide." }
+channel = { value = [340, 402, 22], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the channel that brings steam to all nozzles: radii, half as wide." }
+bore = { value = 52, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the shaft goes through. The rings that seal it are left out." }
+flange = { value = [185, 485, 40, 134], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flange between the halves: half as long, half as wide, thick, and half the gap left for a bearing housing." }
+bolts = { value = [[-163, 150], [-163, 240], [-163, 330], [163, 150], [163, 240], [163, 330], [0, 458], [-120, 440], [120, 440]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the bolts on one side, from the middle of the wheel." }
+bolt = { value = [8, 30, 16, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a bolt: radius, across flats, height of its head, how deep it goes into the lower half." }
+inlet = { value = [-384, 52, 30, -597, -424], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the boss where the steam comes in: height, radius, its bore, its face, where the bore meets the channel." }
+outlet = { value = [[-140, 300, -384], [140, 540, -36]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the box at the back that gathers the used steam, corner to corner, from the middle of the wheel." }
+outlet_room = { value = [[-118, 436, -355], [118, 516, -115]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its inside." }
+outlet_ways = { value = [64, 240], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two ways into it, beside the channel: from here to the wall of the room, and where they begin." }
+exhaust = { value = [-235, 119, 202, 520, 545], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the exhaust pipe sits: height, bore, flange radius, from and to." }
+cell = { value = [7, 0.5], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the casing is found." }
+
+[exhaust]
+pipe = { value = [136.5, 127], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "10 inch pipe: outside and inside radius, from memory of the pipe standard." }
+path = { value = [[-400, 545, -235], [-400, 830, -235], [-400, 830, 520]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: out at the back and up." }
+bend = { value = 230, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+flange = { value = [202, 25], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and thickness." }
+
+[bearing]
+turbine = { value = [-620, -180], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the turbine's two bearings along X." }
+pump = { value = [360, 1380], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the pump's two bearings." }
+house = { value = [76, 105, 150, 130, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half as long, half as wide, how deep, half the width of its lip, and the lip's thickness." }
+sump = { value = [66, 90, 136, 80], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the oil sump: half as long, half as wide, its floor and ceiling below the shaft." }
+slot = { value = [14, 82], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the room in the middle for the oil ring: half as wide, radius above." }
+seat = { value = [62, 55, 48], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the seat of the shells: radius, half as long; the hole for the shaft at the ends." }
+shell = { value = [45.5, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the shells: inside radius, and where they begin beside the slot." }
+cap = { value = 100, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the cap." }
+cap_bolts = { value = [60, 118, 20, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its four bolts: along, beside, across flats, height." }
+ring = { value = [70, 78, 4, -25], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the oil ring: radii, half as wide, how far its middle hangs below the shaft's." }
+oil = { value = -104, unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the oil's surface below the middle of the shaft; the ring dips into it." }
+glass = { value = [26, 34, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sight glass: its glass, its rim, how far it stands out. Its middle is the oil's surface." }
+cell = { value = [5, 0.5], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the housings are found." }
+
+[coupling]
+spacer = { value = [[40, -20], [88, -20], [88, 2], [58, 2], [58, 168], [88, 168], [88, 190], [40, 190]], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the middle piece." }
+bolts = { value = [73, 18, 11], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its bolts on each side: circle radius, across flats, height." }
+guard = { value = [120, 5, -150, 40, -85, 270], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the guard: inside radius, sheet, how far down, its feet, from and to along X." }
+
+[way]
+guard = { value = [[0, 0, 800]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, by hand." }
+coupling = { value = [[0, 0, 400]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up between the shafts." }
+turbine_bolts = { value = [[0, 0, 1500]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+turbine_upper = { value = [[0, 0, 950]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, until it is clear of the wheel." }
+turbine_caps = { value = [[0, 0, 700]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+turbine_rings = { value = [[0, 0, 15]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The rings stay on the shaft: they only hang a little higher, and go up with it." }
+turbine_rotor = { value = [[0, 0, 450]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, until the wheel is clear of the lower half." }
+pump_bolts = { value = [[0, 0, 1100]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+pump_upper = { value = [[0, 0, 700]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, until it is clear of the impellers." }
+pump_caps = { value = [[0, 0, 560]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+pump_rotor = { value = [[0, 0, 330]], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up." }

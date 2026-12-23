@@ -1,0 +1,186 @@
+# Run the turbine-driven auxiliary feedwater pump by hand when no battery power is left for its control. Written for understanding and planning. Checked against the
+# machine's facts (shared/job.ts). Nothing is taken apart; the drain, the governor's lever and the trip valve move.
+job = "Run it by hand without battery power"
+about = "All mains power is lost, and the battery that feeds the pump's control is empty. The steam is still there. Two people start the pump with their hands: one hand wheel takes the place of the governor. The surprise: whoever turns the wheel is now the speed control, and goes by one pressure gauge."
+basis = "The order follows a published operator test for a plant of this size, which allows 17 minutes at the machine (source [12] of the pump, https://www.nrc.gov/docs/ML0807/ML080720606.pdf). It ends with the report that the pump runs. Three things are our own: draining the steam line first, taken from the reports on trips caused by water; the second person at the trip valve while a hand is at the lever; and all steps from stopping on. How many people is our own judgement too."
+note = "Fictional machine. Nobody who operates such pumps has read this job yet. For understanding and planning, not for carrying out work."
+start = ["All mains power lost, the pump stands still, no lamp is lit at its control", "Steam stands before the shut trip valve", "Order from the control room to start it by hand"]
+set = { J_trip = "0 mm", J_governor = "40 mm", J_drain = "0 deg" }
+leaves = { J_trip = "45 mm", J_governor = "51 mm" }
+without = ["steam"]
+
+[[step]]
+id = "call"
+do = "Take the procedure and try the radio"
+say = "The two who go take the written procedure, a torch each and a radio. Before they leave, the control room answers on it. Without the radio nobody can say how much water the generators need."
+show = ["trip-valve", "discharge-gauge"]
+hold = { ask = "Do you hear us, and may we start the pump by hand?", by = "the control room", then = ["Control room answers on the radio"] }
+wrong = "The radio does not work beside the machine, and the pump runs without anybody watching the generators."
+who = ["2 operators"]
+hours = [0.02, 0.05]
+
+[[step]]
+id = "still"
+do = "See that the pump stands still"
+say = "Look at the shaft between the guard and the bearings: it does not turn, and nothing is heard. At the trip valve the orange collar on the stem is down: the valve is shut. Steam stands right before it. Pipes and casings are hot."
+show = ["trip-stem", "coupling-guard"]
+then = ["Trip valve seen shut, shaft seen standing still"]
+wrong = "Taken for stopped because the lamps are out: they are out because the battery is empty."
+facts = ["trip-valve-stroke"]
+who = ["1 operator"]
+hours = [0.01, 0.03]
+
+[[step]]
+id = "supply"
+do = "Move the control to the other battery"
+say = "In the cabinet of the control supply, which is not drawn here, open the breaker of the normal battery first. Then close the breaker of the other one. If lamps light up now, tell the control room. In this job they stay dark."
+show = ["governor"]
+then = ["Normal control supply off, the other one on"]
+wrong = "Both breakers closed at once: the dead battery pulls down the good one."
+who = ["1 operator"]
+hours = [0.02, 0.05]
+
+[[step]]
+id = "latch"
+do = "Look at the latch of the trip valve"
+say = "The latch lever lies on its hook, and the linkage from the shaft stands in its reset position. Look at the valve itself, with the torch. If it has tripped, reset it first: that is a job of its own, shown at the trip-and-throttle valve of this library."
+show = ["trip-valve"]
+then = ["Trip valve latched and its linkage reset, seen at the valve"]
+wrong = "A valve that is not latched cannot be opened: the hand wheel turns and the disc stays down."
+who = ["1 operator"]
+hours = [0.01, 0.03]
+
+[[step]]
+id = "drain"
+do = "Open the drain of the steam line"
+say = "Open the small red wheel beside the steam trap. First water comes, then water and steam. Wait until only steam comes. Stand beside the open end of the pipe, never before it. This step is our own addition: water in this line is what makes such turbines run too fast."
+show = ["drain-wheel", "steam-drain"]
+set = { J_drain = "270 deg" }
+hold = { ask = "Can you still not run the pump from your desk?", by = "the control room", then = ["Control room still cannot run the pump from its desk"] }
+wrong = "Left out: water reaches the wheel before the steam, and the wheel runs away when the steam follows."
+facts = ["cold-line"]
+who = ["1 operator"]
+hours = [0.03, 0.08]
+
+[[step]]
+id = "drain-shut"
+do = "Shut the drain when only steam comes"
+say = "Turn the wheel back until it is shut. The trap beside it goes on letting water out by itself."
+show = ["drain-wheel", "steam-drain"]
+set = { J_drain = "0 deg" }
+then = ["Steam line blown dry, its drain shut"]
+wrong = "Shut at the first steam, while water still comes with it."
+who = ["1 operator"]
+hours = [0.01, 0.02]
+
+[[step]]
+id = "lift"
+do = "Lift the lever until two inches of stem show"
+say = "Look at the stem of the governor valve. Two inches, 51 mm, have to show; here it is less. The governor has no oil pressure while the shaft stands, so nothing holds the valve back: lift the orange lever on the side of the valve until the stem is fully up. The trip valve is still shut, so the wheel cannot start with a hand in the lever. The second person stands at the trip valve all that time."
+show = ["governor-lever", "governor-stem", "governor-valve"]
+cut = true
+whole = ["governor-lever", "governor-stem", "governor-rod", "governor"]
+set = { J_governor = "51 mm" }
+needs = ["before-linkage"]
+hold = { ask = "Do you stand at the trip valve, and will you let nobody touch it until my hands are out?", by = "the second person, at the trip valve", then = ["A second person stays at the trip valve and lets nobody touch it"] }
+critical = "A hand is in the lever of a machine that has steam right before its valve."
+then = ["Stem of the governor valve shows two inches"]
+wrong = "Left out: the governor valve lets too little steam through, and the pump does not reach the pressure of the generators."
+facts = ["governor-stroke"]
+who = ["2 operators"]
+hours = [0.01, 0.03]
+
+[[step]]
+id = "pressure"
+do = "Ask for the highest pressure in the generators"
+say = "The pump has to push harder than the generator with the highest pressure. The control room reads it out; in the published example it is 6.93 MPa on the gauge. Add 0.35 to 0.7 MPa: that is the pressure to hold. Write both numbers down."
+show = ["discharge-gauge"]
+hold = { ask = "What is the highest pressure in the four generators now?", by = "the control room", then = ["Highest generator pressure known"] }
+wrong = "Asked once and never again: the pressure in the generators changes while the pump runs."
+facts = ["example-pressure", "above-generator"]
+who = ["1 operator"]
+hours = [0.01, 0.03]
+
+[[step]]
+id = "gauge"
+do = "Stand so that both see the gauge"
+say = "The person at the hand wheel looks at the gauge on the pump's discharge pipe. If it cannot be read from there, the second person stands before it and calls out what it shows. Try it once before any steam comes."
+show = ["discharge-gauge", "trip-valve"]
+then = ["Discharge gauge in view from the hand wheel"]
+wrong = "Nobody sees the gauge, and the wheel is turned by ear."
+who = ["2 operators"]
+hours = [0.01, 0.02]
+
+[[step]]
+id = "open"
+do = "Open the trip valve slowly by its hand wheel"
+say = "Turn the wheel anticlockwise, a little at a time, and wait each time until the sound no longer changes. The shaft begins to turn. The governor valve stands fully open and nobody holds the speed but you. The first pressure on the gauge brings no water yet: the valves to the generators open only when the pump pushes harder than they do."
+show = ["trip-stem", "trip-valve"]
+cut = true
+whole = ["trip-stem"]
+set = { J_trip = "6 mm" }
+needs = ["before-opening"]
+hold = { ask = "Is everybody away from the shaft, the lever and the exhaust pipe, with their hands out?", by = "the second person", then = ["Nobody at the shaft, the lever or the exhaust"] }
+critical = "Steam comes, and no governor holds the speed: a quick turn of the wheel makes the turbine run too fast."
+wrong = "Opened as fast as by motor, the turbine runs past its trip speed, and the valve falls shut."
+facts = ["rated-speed", "mechanical-trip-speed"]
+who = ["2 operators"]
+hours = [0.03, 0.08]
+
+[[step]]
+id = "hold"
+do = "Stop a little above the generators' pressure"
+say = "Turn on until the gauge shows 0.35 to 0.7 MPa more than the highest generator; in the published example water begins to flow at 7.45 MPa. Leave the wheel there. Report that the pump runs, at what time and at what pressure. Stay: open or shut it a little only when the control room asks. It watches the water levels: too much water spills over into the steam line and drowns this turbine."
+show = ["trip-stem", "discharge-gauge"]
+set = { J_trip = "10 mm" }
+wrong = "Left alone: when the generators need less water, the pressure and the speed rise, and nobody is there."
+facts = ["example-discharge", "above-generator", "job-time"]
+who = ["2 operators"]
+hours = [0.03, 0.1]
+
+[[step]]
+id = "stop"
+do = "Power is back: shut the trip valve by hand"
+say = "The control room has another pump running. Turn the hand wheel clockwise until the valve is shut, and wait until the shaft stands still. The control room shuts the steam supply valves; they get a lock and a tag."
+show = ["trip-stem", "coupling-guard"]
+set = { J_trip = "0 mm" }
+hold = { ask = "Do the generators get their water from another pump now, and may we stop this one?", by = "the control room", then = ["Control room no longer needs the pump"] }
+then = ["Steam supply valves shut and tagged"]
+wrong = "Stopped before the other pump brings water."
+who = ["2 operators"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "ready"
+do = "Put everything back as it stood"
+say = "Look at the oil glasses with the shaft standing still: the oil has to stand in the narrow good band of each. See that the governor's lever is free and its valve still fully open. Then change the control supply back: the other breaker off first, then the normal one on. The oil in the governor may need up to 30 minutes to settle before a new start."
+show = ["turbine-bearing-housings", "governor-lever", "governor"]
+then = ["Oil in both sight glasses in the good band", "Governor's lever free, its valve open", "Normal control supply on again"]
+wrong = "The normal supply forgotten: the next start by itself finds no control."
+facts = ["oil-band", "oil-settles"]
+who = ["1 operator"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "stand-by"
+do = "Open the trip valve again, on its motor"
+say = "Ready to start means: the trip valve latched and fully open, the governor valve fully open, and the steam held back by the supply valves alone. With those still locked, open the trip valve all the way and give it back to its motor. The orange collar then stands 45 mm higher than with the valve shut."
+show = ["trip-stem", "trip-valve"]
+set = { J_trip = "45 mm" }
+then = ["Trip valve latched and open, on its motor"]
+wrong = "Left shut or on the hand wheel: at the next start the steam stops here."
+facts = ["trip-valve-stroke"]
+who = ["1 operator"]
+hours = [0.03, 0.08]
+
+[[step]]
+id = "hand-back"
+do = "Hand it back to the control room"
+say = "Everybody leaves the machine. Then the locks and tags come off the steam supply valves. From here on the pump can start by itself at any moment."
+show = ["trip-valve", "coupling-guard"]
+hold = { ask = "Is everybody away from the machine, and is the trip lamp on your desk out?", by = "the control room and the second person", then = ["Control room sees the trip lamp out"] }
+critical = "From here on steam can come and the shaft can turn at any moment."
+ends = ["A second person stays at the trip valve and lets nobody touch it", "Steam supply valves shut and tagged"]
+wrong = "Nobody asks about the lamp, and the pump stands tripped until it is needed."
+who = ["2 operators"]
+hours = [0.03, 0.08]

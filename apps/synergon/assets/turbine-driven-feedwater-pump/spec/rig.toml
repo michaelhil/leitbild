@@ -1,0 +1,127 @@
+# The auxiliary feedwater pump that a small steam turbine drives, with its steam line from the trip valve on. Fictional: no open source shows the outside of such a
+# machine, so sizes and shapes are our own, round the few numbers that are published (wheel, nozzles, gap, strokes). Its facts are the shared component's
+# (packages/components/src/common/turbine-driven-feedwater-pump); a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "turbine-rotor" is the node C_turbine_rotor here, its connection "steam-in" is at D_steam_in. The trip valve is
+# only an outline: it is a component of its own (trip-throttle-valve). C_steam is no part: beads in the steam pipe that show what comes, water or steam.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the axis of the shafts, in the middle of the coupling's room; X points from the turbine to the pump.
+# The whole way of the steam and all that moves with it lie in the plane of X and Z, so one cut along the shaft shows all of it. Both valves of the steam line are
+# shown open, as the machine stands ready.
+
+asset = "turbine-driven-feedwater-pump"
+title = "Turbine-driven auxiliary feedwater pump"
+frame = "Metres, right-handed, Z up. The origin is on the axis of the shafts; X points from the turbine to the pump."
+groups = ["steam", "turbine", "pump"]
+stage = { min = [-2.3, -1.0, -0.95], max = [1.8, 1.2, 1.7] }
+
+[materials]
+pipe_steel    = { color = "#9aa0a3", metallic = 0.6, roughness = 0.5 }     # steam pipes, drain, exhaust
+cast_steel    = { color = "#8f979b", metallic = 0.45, roughness = 0.6 }    # governor valve
+outline_grey  = { color = "#c9ced1", metallic = 0.1, roughness = 0.7 }     # trip valve: only an outline here
+turbine_paint = { color = "#6f8792", metallic = 0.05, roughness = 0.6 }    # turbine casing and its bearing housings
+pump_paint    = { color = "#4f7f8a", metallic = 0.05, roughness = 0.58 }   # pump casing and its bearing housings
+wheel_steel   = { color = "#cfd3d4", metallic = 0.85, roughness = 0.28 }   # turbine wheel and shaft
+ring_steel    = { color = "#b3a88f", metallic = 0.75, roughness = 0.38 }   # nozzle ring
+impeller_steel = { color = "#c4cdd2", metallic = 0.8, roughness = 0.32 }   # pump rotor
+bright_steel  = { color = "#dadddf", metallic = 0.9, roughness = 0.22 }    # stems, rods, pins
+lever_paint   = { color = "#c9812f", metallic = 0.05, roughness = 0.5 }    # what moves the governor valve, and the collar: seen from afar
+white_metal   = { color = "#d9d6cc", metallic = 0.6, roughness = 0.4 }     # lining of the bearings
+bronze        = { color = "#b08a4a", metallic = 0.75, roughness = 0.38 }   # oil rings
+oil           = { color = "#b97a1e", metallic = 0.0, roughness = 0.25 }
+glass         = { color = "#dfe8ea", metallic = 0.0, roughness = 0.15 }
+wheel_paint   = { color = "#b23a30", metallic = 0.05, roughness = 0.5 }    # hand wheels
+guard_yellow  = { color = "#d9b63a", metallic = 0.05, roughness = 0.55 }
+fastener      = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }
+governor_paint = { color = "#54606a", metallic = 0.1, roughness = 0.5 }
+frame_paint   = { color = "#5d666c", metallic = 0.05, roughness = 0.7 }
+dial_white    = { color = "#f2f2ee", metallic = 0.0, roughness = 0.5 }
+steam         = { color = "#eef4f7", metallic = 0.0, roughness = 0.35 }
+
+[nodes]
+C_turbine_driven_feedwater_pump = { label = "Turbine-driven auxiliary feedwater pump", assembly = true }
+D_floor = { parent = "C_turbine_driven_feedwater_pump", label = "Floor", pos = ["0", "0", "frame.floor"] }
+
+# ---- the way of the steam
+C_steam_pipe = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Steam pipe with its pot for water" }
+D_steam_in = { parent = "C_steam_pipe", label = "Steam from the generators: cut end of the pipe", pos = ["line.ends[0]","0","line.height"], rpy = ["0","-pi / 2","0"] }
+C_steam_drain = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Drain with its steam trap" }
+C_drain_wheel = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Wheel of the valve beside the trap", joints = ["J_drain"] }
+C_trip_valve = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Trip valve, outline" }
+C_trip_stem = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Stem and disc of the trip valve", joints = ["J_trip"] }
+C_governor_valve = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Governor valve" }
+C_governor_stem = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Stem and plug of the governor valve", joints = ["J_governor"] }
+C_governor_lever = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Governor's lever", joints = ["J_lever"] }
+C_governor_rod = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Governor's rod", joints = ["J_rod"] }
+C_governor = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Governor" }
+C_steam = { parent = "C_turbine_driven_feedwater_pump", group = "steam", label = "Water or steam in the pipe, shown as beads (not a part)", tags = ["surroundings"], assembly = true }
+C_steam_line = { parent = "C_steam", group = "steam", label = "Water or steam: beads in the 4 inch pipe", tags = ["surroundings"], joints = ["J_steam"] }
+C_steam_down = { parent = "C_steam", group = "steam", label = "Water or steam: beads below the governor valve", tags = ["surroundings"], joints = ["J_steam_down"] }
+C_steam_under = { parent = "C_steam", group = "steam", label = "Water or steam: beads in the last pipe", tags = ["surroundings"], joints = ["J_steam_under"] }
+# ---- the turbine
+C_turbine_casing_lower = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Lower half of the turbine casing" }
+C_turbine_casing_upper = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Upper half of the turbine casing" }
+C_turbine_bolts = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Bolts of the turbine casing" }
+C_turbine_rotor = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Turbine wheel with its shaft", joints = ["J_shaft"] }
+C_turbine_bearing_housings = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Bearing housings of the turbine" }
+C_turbine_bearing_caps = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Bearing caps of the turbine" }
+C_turbine_oil_rings = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Oil rings of the turbine" }
+C_exhaust_pipe = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Exhaust pipe" }
+D_steam_out = { parent = "C_exhaust_pipe", label = "Used steam to the open air: cut end of the pipe", pos = ["exhaust.path[2][0]","exhaust.path[2][1]","exhaust.path[2][2]"] }
+C_coupling = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Middle piece of the coupling", joints = ["J_spacer"] }
+C_coupling_guard = { parent = "C_turbine_driven_feedwater_pump", group = "turbine", label = "Coupling guard" }
+# ---- the pump, and what all stands on
+C_pump_casing_lower = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Lower half of the pump casing" }
+D_suction = { parent = "C_pump_casing_lower", label = "Water from the tank: face of the flange", pos = ["pump.suction[0]","pump.suction[4]","pump.suction[1]"], rpy = ["-pi / 2","0","0"] }
+D_discharge = { parent = "C_pump_casing_lower", label = "Water to the steam generators: face of the flange", pos = ["pump.discharge[0]","pump.discharge[4]","pump.discharge[1]"], rpy = ["pi / 2","0","0"] }
+C_pump_casing_upper = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Upper half of the pump casing" }
+C_pump_bolts = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Bolts of the pump casing" }
+C_pump_rotor = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Pump shaft with its six impellers", joints = ["J_pump_shaft"] }
+C_pump_bearing_housings = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Bearing housings of the pump" }
+C_pump_bearing_caps = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Bearing caps of the pump" }
+C_discharge_gauge = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Discharge pressure gauge" }
+C_oil_cooler = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Oil cooler" }
+C_return_line = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Return pipe to the tank" }
+D_return = { parent = "C_return_line", label = "Water back to the tank: cut end of the pipe", pos = ["return.path[2][0]","return.path[2][1]","return.path[2][2]"], rpy = ["0","pi / 2","0"] }
+C_baseplate = { parent = "C_turbine_driven_feedwater_pump", group = "pump", label = "Frame and stands" }
+
+[joints]
+J_trip = { type = "prismatic", axis = [0,0,1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "trip.stroke", neutral = "trip.stroke", kind = "adjustment", evidence = "seen", locked = false }
+J_governor = { type = "prismatic", axis = [0,0,1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "governor_valve.stroke", neutral = "governor_valve.stroke", kind = "adjustment", evidence = "seen", locked = false }
+J_lever = { type = "revolute", axis = [0,1,0], pos = ["lever.at[0]", "0", "lever.at[1]"], rpy = ["0", "0", "0"], lower = "-lever.tilt", upper = "lever.tilt", neutral = "lever.tilt", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_governor", points = [["0","-lever.tilt"],["governor_valve.stroke","lever.tilt"]] } }
+J_rod = { type = "prismatic", axis = [0,0,1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "governor_valve.stroke", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_governor", points = [["0","governor_valve.stroke"],["governor_valve.stroke","0"]] } }
+J_drain = { type = "revolute", axis = [0,1,0], pos = ["line.pot[0]", "0", "(drain.heights[1] + drain.heights[2]) / 2"], rpy = ["0", "0", "0"], lower = "0", upper = "drain.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_shaft = { type = "revolute", axis = [1,0,0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = false }
+J_spacer = { type = "revolute", axis = [1,0,0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_shaft", points = [["0","0"],["2 * pi","2 * pi"]] } }
+J_pump_shaft = { type = "revolute", axis = [1,0,0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "2 * pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_shaft", points = [["0","0"],["2 * pi","2 * pi"]] } }
+# From one bead to the next, and again: the run moves the first, the others follow it round the corners.
+J_steam = { type = "prismatic", axis = [1,0,0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.apart", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true }
+J_steam_down = { type = "prismatic", axis = [0,0,-1], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.apart", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_steam", points = [["0","0"],["beads.apart","beads.apart"]] } }
+J_steam_under = { type = "prismatic", axis = [1,0,0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "beads.apart", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_steam", points = [["0","0"],["beads.apart","beads.apart"]] } }
+
+[motion]
+J_trip = ["C_trip_stem"]
+J_governor = ["C_governor_stem"]
+J_lever = ["C_governor_lever"]
+J_rod = ["C_governor_rod"]
+J_drain = ["C_drain_wheel"]
+J_shaft = ["C_turbine_rotor"]
+J_spacer = ["C_coupling"]
+J_pump_shaft = ["C_pump_rotor"]
+J_steam = ["C_steam_line"]
+J_steam_down = ["C_steam_down"]
+J_steam_under = ["C_steam_under"]
+
+# ---- the order in which turbine and pump are opened (params/turbine.toml, at the end). The steam line stays: how such a valve comes apart is shown at the trip valve.
+[ways]
+C_coupling_guard = { moves = "way.guard" }
+C_coupling = { moves = "way.coupling" }
+C_turbine_bolts = { moves = "way.turbine_bolts" }
+C_turbine_casing_upper = { moves = "way.turbine_upper" }
+C_turbine_bearing_caps = { moves = "way.turbine_caps" }
+C_turbine_oil_rings = { moves = "way.turbine_rings", with = "C_turbine_rotor" }
+C_turbine_rotor = { moves = "way.turbine_rotor" }
+C_pump_bolts = { moves = "way.pump_bolts" }
+C_pump_casing_upper = { moves = "way.pump_upper" }
+C_pump_bearing_caps = { moves = "way.pump_caps" }
+C_pump_rotor = { moves = "way.pump_rotor" }
