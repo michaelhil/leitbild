@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { askedIn, BUTTONS, createDeskKeys, handleAt, HORN, stepped } from './hand.ts'
+import { askedIn, braked, BUTTONS, createDeskKeys, handleAt, HORN, keyOf, protectionSays, soundKey, stepped } from './hand.ts'
 
 const key = (code: string, repeat = false, more = {}) => ({ code, repeat, ctrlKey: false, metaKey: false, altKey: false, ...more })
 test('W and S go one notch a press and on while held, and never into the emergency brake', () => {
@@ -14,7 +14,15 @@ test('W and S go one notch a press and on while held, and never into the emergen
 test('a button has its key and is asked once however long it is held; A, D and a key with Ctrl are nobody\'s', () => {
   const read = createDeskKeys()
   for (const { id, key: code } of BUTTONS) { expect(read(key(code))).toBe(id); expect(read(key(code, true))).toBeUndefined() }
+  expect([key('KeyM'), key('KeyM', true), key('KeyM', false, { ctrlKey: true }), key('KeyN')].map(soundKey)).toEqual([true, false, false, false])
   for (const other of [key('KeyA'), key('KeyD'), key('KeyS', false, { ctrlKey: true })]) expect(read(other)).toBeNull()
+})
+test('Space brakes to a stand and never lets the emergency brake go; Awake has another key, which is named when it is asked for', () => {
+  const read = createDeskKeys()
+  expect(read(key('Space'))).toBe('brake'); expect(read(key('KeyQ'))).toBe('awake')
+  expect([5, 0, -3, -5, -6].map(braked)).toEqual([-5, -5, -5, -5, -6])
+  expect(protectionSays({ stop: { state: 'quiet', shows: null, past: false }, awake: 'warns' })).toBe('Press Awake: Q')
+  expect(BUTTONS.map(b => keyOf(b.id))).toEqual(['Space', 'Q', 'Backspace', 'R'])
 })
 test('the picture is heard for the train it shows, and only in words the desk has', () => {
   expect(askedIn({ type: 'hand', body: 't', does: 'up' }, 't')).toBe('up')

@@ -6,7 +6,7 @@
   import { askRailway, clockAt, markOf, oneAtATime, orderRailway } from './client.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import CabView from './CabView.svelte'
-  import { createDeskKeys, EMERGENCY, handleSays, MOST, protectionSays, stepped, typesIn, type Does } from './hand.ts'
+  import { braked, createDeskKeys, EMERGENCY, handleSays, keyOf, MOST, protectionSays, stepped, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Messages from './Messages.svelte'
   import Seat from './Seat.svelte'
@@ -40,6 +40,7 @@
   const does = (what: Does): void => {
     if (!mine) return
     if (what === 'up' || what === 'down') { const to = stepped(notch, what); if (to !== notch) put(to) }
+    else if (what === 'brake') { if (braked(notch) !== notch) put(braked(notch)) }
     else if (what === 'emergency') put(EMERGENCY)
     else if (what === 'awake') void tell('awake.press')
     else if (forced) void tell('brake.release')
@@ -95,9 +96,10 @@
           <button type="button" disabled={!mine || notch >= MOST} onclick={() => put(notch + 1)}>Power + <kbd>W</kbd></button>
         </div>
         <div class="buttons">
-          <button type="button" disabled={!mine} onclick={() => tell('awake.press')}>Awake <kbd>Space</kbd></button>
-          <button type="button" disabled={!mine || !forced} onclick={() => tell('brake.release')}>Let the forced brake go <kbd>R</kbd></button>
-          <button type="button" class="emergency" disabled={!mine} onclick={() => put(EMERGENCY)}>Emergency brake <kbd>Backspace</kbd></button>
+          <button type="button" disabled={!mine} onclick={() => does('brake')}>Full brake <kbd>{keyOf('brake')}</kbd></button>
+          <button type="button" disabled={!mine} onclick={() => does('awake')}>Awake <kbd>{keyOf('awake')}</kbd></button>
+          <button type="button" disabled={!mine || !forced} onclick={() => tell('brake.release')}>Let the forced brake go <kbd>{keyOf('release')}</kbd></button>
+          <button type="button" class="emergency" disabled={!mine} onclick={() => put(EMERGENCY)}>Emergency brake <kbd>{keyOf('emergency')}</kbd></button>
         </div>
       </div>
     </div>

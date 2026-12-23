@@ -7,7 +7,7 @@
   import type { SightView, TrackView } from '../run/sight.ts'
   import type { DriverView } from '../run/views.ts'
   import { askRailway, clockAt, oneAtATime } from './client.ts'
-  import { askedIn, BUTTONS, handleAt, handleSays, HORN, protectionSays, typesIn, type Does } from './hand.ts'
+  import { askedIn, BUTTONS, handleAt, handleSays, HORN, protectionSays, soundKey, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Seat from './Seat.svelte'
 
@@ -55,9 +55,11 @@
       // The screen came after all: the page is no longer needed.
       if (large && place?.matches(':popover-open')) { place.hidePopover(); place.popover = null }
     }
-    window.addEventListener('message', hear); document.addEventListener('fullscreenchange', sized)
+    // The picture reads M itself while it has the keys; this is for the page round it.
+    const key = (event: KeyboardEvent): void => { if (soundKey(event) && !typesIn(event.target)) sound = !sound }
+    window.addEventListener('keydown', key); window.addEventListener('message', hear); document.addEventListener('fullscreenchange', sized)
     const patience = window.setTimeout(() => { if (phase === 'opening') phase = 'late' }, SITE_PATIENCE_MS)
-    return () => { window.removeEventListener('message', hear); document.removeEventListener('fullscreenchange', sized); window.clearTimeout(patience) }
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('message', hear); document.removeEventListener('fullscreenchange', sized); window.clearTimeout(patience) }
   })
   $effect(() => { void dataRevision; void train; void untrack(tell) })
   $effect(() => { void notch; void mine; void sound; untrack(show) })
