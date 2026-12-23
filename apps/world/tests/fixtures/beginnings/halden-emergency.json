@@ -10,7 +10,8 @@
   ],
   "plugins": [
     "fieldwork",
-    "weather"
+    "weather",
+    "traffic"
   ],
   "pluginRuntimes": {},
   "pluginConfigs": {
@@ -349,6 +350,54 @@
           "category": "Fire and rescue"
         }
       ]
+    },
+    "traffic": {
+      "traffic": {
+        "level": "normal",
+        "area": {
+          "at": [
+            11.39,
+            59.125
+          ],
+          "radiusM": 2000
+        },
+        "trips": {
+          "taxi": {
+            "label": "Taxi",
+            "leave": 20,
+            "from": [
+              11.41,
+              59.138
+            ],
+            "via": [
+              {
+                "at": [
+                  11.392,
+                  59.126
+                ],
+                "waitS": 40
+              }
+            ],
+            "to": [
+              11.384,
+              59.121
+            ]
+          },
+          "visitor": {
+            "label": "Visitor's car",
+            "leave": 60,
+            "from": [
+              11.384,
+              59.121
+            ],
+            "via": [],
+            "to": [
+              11.41,
+              59.138
+            ]
+          }
+        }
+      }
     },
     "weather": {
       "gridResolution": 7,

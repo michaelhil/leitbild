@@ -5,6 +5,8 @@ import { electricGridReferenceDatasetBuilders } from './plugins/electric-grid/re
 import { processPlantPlugin } from './plugins/process-plant/plugin.ts'
 import { physicalLayoutPlugin } from './plugins/physical-layout/plugin.ts'
 import { weatherPlugin } from './plugins/weather/plugin.ts'
+import { trafficPlugin } from './plugins/traffic/plugin.ts'
+import { createTrafficRuntimeAdapter } from './plugins/traffic/runtime.ts'
 import { situationMonitorPlugin } from './plugins/situation-monitor/plugin.ts'
 import { createSituationMonitorRuntimeAdapter } from './plugins/situation-monitor/runtime.ts'
 import type { RoutingAdapter } from './routing/protocol.ts'
@@ -32,6 +34,7 @@ export const worldPlugins: ReadonlyArray<WorldPlugin> = [
   situationMonitorPlugin,
   processPlantPlugin,
   physicalLayoutPlugin,
+  trafficPlugin,
   withReferenceDatasetBuilders(electricGridPlugin, electricGridReferenceDatasetBuilders),
 ]
 
@@ -49,6 +52,7 @@ export const createWorldApplicationAssembly = (config: {
       createSituationMonitorRuntimeAdapter(),
       createLocalProcessPlantPluginRuntimeAdapter(),
       createLocalElectricGridPluginRuntimeAdapter(),
+      createTrafficRuntimeAdapter(),
     ]
   return validateWorldAssembly({ plugins: worldPlugins, runtimeAdapters })
 }
