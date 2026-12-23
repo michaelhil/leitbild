@@ -150,16 +150,26 @@ test('every credibility report the plant window offers is in the repository and 
   }
 })
 
-test('a release logs in twice, and a script and the bytes behind it arrive whole through one login', async () => {
+test('a release logs in twice, and a script and the file behind it arrive whole through one login', async () => {
   const source = await readFile(resolve(import.meta.dir, 'deploy.ts'), 'utf8')
   expect(source.match(/unixProgram\('ssh'\)/g)).toHaveLength(1)
   expect(source.match(/await onHost\(/g)).toHaveLength(2)
-  // Longer than Git's programs on Windows take in a command, with letters of two bytes; and bytes that are no text.
+  // The release sends its archive the way this test does: by its path.
+  expect(source).toContain('?? null), artifact.archivePath)')
+  // Longer than Git's programs on Windows take in a command, with letters of two bytes; and a file of bytes that are no text, longer than a pipe holds.
   const script = `${'# æøå "quoted" \\ $HOME\n'.repeat(1000)}echo begin; cat | od -An -v -tu1 | tr -s ' \\n' ' '; echo end`
-  const bytes = Uint8Array.from({ length: 256 }, (_, index) => index), { command, stdin } = remoteInput(script, new Blob([bytes]))
-  const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
-  expect((await new Response(child.stdout).text()).trim()).toBe(`begin\n ${[...bytes].join(' ')} end`)
-  expect(await child.exited).toBe(0)
+  const root = await mkdtemp(resolve(tmpdir(), 'leitbild-sent-')), file = resolve(root, 'archive')
+  try {
+    const bytes = Uint8Array.from({ length: 300_000 }, (_, index) => index % 251), numbers = ` ${[...bytes].join(' ')} `
+    await writeFile(file, bytes)
+    const { command, stdin } = await remoteInput(script, file)
+    const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
+    const came = await new Response(child.stdout).text()
+    expect(came.length).toBe(`begin\n${numbers}end\n`.length)
+    expect(came === `begin\n${numbers}end\n`).toBe(true)
+    expect(await child.exited).toBe(0)
+  } finally { await rm(root, { recursive: true, force: true }) }
+  const { command } = await remoteInput('')
   const cut = Bun.spawn(['bash', '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
   expect(await new Response(cut.stdout).text()).toBe('')
   expect(await cut.exited).not.toBe(0)
