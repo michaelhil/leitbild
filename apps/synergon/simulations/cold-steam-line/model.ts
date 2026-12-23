@@ -132,7 +132,7 @@ export const simulation: Simulation = {
     choice("feed", "Feed, kg/s", ["some", "15"], ["full", "55"]),
   ],
   readings: [
-    { id: "speed", label: "Speed", unit: "rpm", from: 0, to: 6000, digits: 0, part: "turbine-rotor", marks: [{ need: "trip", label: "trips at" }] },
+    { id: "speed", label: "Speed", unit: "rpm", from: 0, to: 6000, digits: 0, part: "turbine-rotor", marks: [{ need: "trip", label: "trip speed" }] },
     { id: "governor", label: "Governor valve open", unit: "mm", from: 0, to: 60, digits: 0, part: "governor-stem", joint: "J_governor" },
     { id: "water", label: "Water in the steam line", unit: "kg", from: 0, to: 120, digits: 0, part: "steam-pipe" },
     { id: "steam", label: "Steam to the wheel", unit: "kg/s", from: 0, to: 6, digits: 1, part: "governor-valve" },

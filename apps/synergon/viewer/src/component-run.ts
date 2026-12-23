@@ -78,7 +78,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const rows = h("div", "cp-read", ...plots.map((p) => {
     const { reading: r, marks } = p, pic = svg("svg", { viewBox: `0 0 ${WIDE} ${HIGH}`, preserveAspectRatio: "none", "aria-hidden": "true" });
     pic.append(svg("line", { class: "cp-base", x1: 0, x2: WIDE, y1: HIGH - 1, y2: HIGH - 1 }), ...marks.map((m) => m.line), p.when, p.band, p.line, p.cross);
-    const row = h("section", null, h("h3", null, r.label, marks.length ? h("small", null, marks.map((m) => `${m.label} ${plain(r, m.at)}`).join(", ") + " " + sign(r.unit).sign) : null), pic as unknown as HTMLElement, p.value), at = place(r), parts = at ? [at] : [];
+    const row = h("section", null, h("h3", null, r.label, marks.length ? h("small", null, marks.map((m) => `${m.label}\u00a0${plain(r, m.at)}`).join(", ") + "\u00a0" + sign(r.unit).sign) : null), pic as unknown as HTMLElement, p.value), at = place(r), parts = at ? [at] : [];
     row.onpointerenter = () => page.light(parts); row.onpointerleave = () => { page.light([]); look = undefined; draw(); };
     pic.onpointermove = (e) => { const b = pic.getBoundingClientRect(), [from, to] = span(); point(from + (e.clientX - b.left) / b.width * (to - from)); };
     return row;
