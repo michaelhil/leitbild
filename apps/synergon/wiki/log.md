@@ -4433,3 +4433,11 @@ vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units 
 - **The street engine has one new word, `pull`:** how hard a vehicle can speed up just now. Whoever does not say it drives as before.
 - **Any road vehicle whose body tips** gets the load and the two buttons: a joint with the signal `tip` and a card with the truck's simulation are all the page asks for.
 - **Its lamps are parts of their own** now, so that they can be switched on.
+
+## 2026-12-23 · The tipper truck in a yard that others work in
+
+- **The loader can fill the real truck:** it stands in the loader's yard, gets heavy, drives off and tips on the same ground: [Together with the loader](73-tipper-truck/overview.md#together-with-the-loader).
+- **Repaired:** gravel that runs over the sides of the lorry or the truck now counts as spilt. Before, 2.2 t lay beside it and the page said none.
+- **The truck's program is in two parts now:** the stone in its body (`body.ts`) knows nothing of the ground; the ground round one truck alone is `lot.ts`. 19 wild drives on its own page came out the same to the last digit.
+- **Lesson 6 of the loader allows 2,200 kg spilt, no longer 800:** two good buckets lose 1.4 t over the sides whoever drives, which nobody counted before; the 800 kg for mistakes stay.
+- **Known limit:** with two loaders at one truck, both are told all that runs over its sides.

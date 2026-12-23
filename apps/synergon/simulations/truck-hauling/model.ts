@@ -1,8 +1,9 @@
 // One tipper truck in a yard: what engine, brakes, springs, wheels and stone make of its levers and pedals. It reads no clock, no file and no default: all it knows arrives as
 // values, and all that decides how it goes on stands in one plain record (State). SI units inside. x forward, y left, z up from the ground under the middle between the driven axles.
 import { HAND, refused, STANDS, type Control, type Need, type Note, type Place, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
-import { overlap, type Box } from "../wheel-loading/yard.ts";
-import { Site, type Bed, type Layout, type SiteState } from "./site.ts";
+import { overlap, type Box, type Stand, type Yard } from "../wheel-loading/yard.ts";
+import { Body, type Bed, type Made, type Round } from "./body.ts";
+import { Lot, type Layout, type LotState } from "./lot.ts";
 import { yard } from "./yard.ts";
 
 const n = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own"> = {}): Need => ({ fact, unit, least, most, ...more }), own = { own: true } as const;
@@ -84,13 +85,17 @@ export function first(v: V, start: string, { starts }: Layout): State {
   };
 }
 
-function machine(v: V, site: Site, s: State): Run {
-  const p = plan(v), density = s.damp ? v.dampDensity : v.density, floor = site.layout.floor, now = () => Math.round(s.steps * STEP * 100) / 100, set = (change: Settings) => { s.set = { ...s.set, ...change }; };
+/** What a truck asks of the place it is in: how high the hard floor lies, how much loose stone lies on it, and what is solid there (itself left out). Where other things move, that list is a new one at every step. */
+export interface Around extends Round { floor(x: number, y: number): number; loose(x: number, y: number): number; /** Whether stone that is tipped at a point can lie there. */ holds(x: number, y: number): boolean; readonly solid: readonly Box[] }
+/** A truck in a place that others are in too. Whoever has the place calls `tick` for each step (STEP), after every second one lets the stone go on, its body's too (`bed`), and then calls `settled`. */
+export interface Truck { run: Omit<Run, "go" | "boxes">; tick(): void; settled(): void; bed(): Bed; /** What nobody else may go into. */ boxes(): Box[] }
+export function truck(v: V, around: Around, body: Body, s: State): Truck {
+  const p = plan(v), density = s.damp ? v.dampDensity : v.density, floor = (x: number, y: number) => around.floor(x, y), now = () => Math.round(s.steps * STEP * 100) / 100, set = (change: Settings) => { s.set = { ...s.set, ...change }; };
   const happened = (text: string, grave?: 1 | 2) => { s.notes.push({ t: now(), text, ...(grave ? { grave } : {}), over: now() }); };
   /** Said of a trouble: told when it comes, over when it is gone, and the same one still when it is back before anybody can have thought it gone. */
   const tell = (id: string, so: boolean, text: string, grave: 1 | 2 = 1) => { const n = s.notes[s.told[id] ?? -1], t = now(); if (!so) { if (n && n.over === undefined) n.over = t; } else if (n && (n.over === undefined || t - n.over < STANDS)) delete n.over; else { s.told[id] = s.notes.length; s.notes.push({ t, text, grave }); } };
   /** A point beside the truck on the ground, in the yard. */ const out = (x: number, y: number): [number, number] => { const c = Math.cos(s.yaw), q = Math.sin(s.yaw); return [s.x + x * c - y * q, s.y + x * q + y * c]; };
-  const bed = (): Bed => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll + s.sways, tip: s.tip }), kg = () => site.weight().units * UNIT * density, full = () => s.steps % SLIDE === 0;
+  const bed = (): Bed => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll + s.sways, tip: s.tip }), kg = () => body.weight().units * UNIT * density, full = () => s.steps % SLIDE === 0;
 
   /** The simple way: two levers say where to, and a careful driver has wheel, pedals and direction until somebody else takes one of them. He creeps with the body raised, slows down for a
    *  bend, and stops when he is told nothing more. The body lever and the brake a guest works himself. */
@@ -108,9 +113,9 @@ function machine(v: V, site: Site, s: State): Run {
   function drive() {
     const { throttle, brake } = s.hands, on = s.set.engine === "on", parked = s.set["parking-brake"] === "on" || !on, want = parked ? 0 : WAY[s.set.direction!]!, against = want !== 0 && s.v * want < -.3, way = against ? 0 : want, m = v.mass + kg(), fast = Math.abs(s.v), W = m * G;
     // of the ground under the wheels: how loose it is, how much it rises, and whether a heap stands before them
-    const front = [1, -1].map((q) => out(p.front, q * v.track / 2)), rear = [1, -1].map((q) => out(0, q * v.rearTrack / 2)), loose = (at: [number, number]) => clamp(site.loose(...at) / .05, 0, 1), lF = (loose(front[0]!) + loose(front[1]!)) / 2, lR = (loose(rear[0]!) + loose(rear[1]!)) / 2, share = s.onRear / (s.onFront + s.onRear), rolling = v.rolling + (v.rollingLoose - v.rolling) * (lF * (1 - share) + lR * share);
+    const front = [1, -1].map((q) => out(p.front, q * v.track / 2)), rear = [1, -1].map((q) => out(0, q * v.rearTrack / 2)), loose = (at: [number, number]) => clamp(around.loose(...at) / .05, 0, 1), lF = (loose(front[0]!) + loose(front[1]!)) / 2, lR = (loose(rear[0]!) + loose(rear[1]!)) / 2, share = s.onRear / (s.onFront + s.onRear), rolling = v.rolling + (v.rollingLoose - v.rolling) * (lF * (1 - share) + lR * share);
     const driven = s.onRear * (s.lifted > .5 ? 1 : 2 / 3), gripR = v.grip + (v.gripLoose - v.grip) * lR, grip = gripR * driven, hill = W * Math.sin(s.pitch), goes = fast > .01 ? Math.sign(s.v) : way || Math.sign(hill), [lead, wide, edge] = goes < 0 ? [s.lifted > .5 ? -v.gap / 2 : p.last, v.rearTrack, p.end] : [p.front, v.track, p.bumper];
-    let steep = 0, deep = 0; for (const q of [1, -1]) { const y = q * wide / 2; steep = Math.max(steep, (site.loose(...out(lead + goes * LOOKS, y)) - site.loose(...out(lead, y))) / LOOKS); for (let d = 0; d < 1.5; d += .1) if (site.loose(...out(edge - goes * d, y)) > v.roll) deep = Math.max(deep, d + .1); }
+    let steep = 0, deep = 0; for (const q of [1, -1]) { const y = q * wide / 2; steep = Math.max(steep, (around.loose(...out(lead + goes * LOOKS, y)) - around.loose(...out(lead, y))) / LOOKS); for (let d = 0; d < 1.5; d += .1) if (around.loose(...out(edge - goes * d, y)) > v.roll) deep = Math.max(deep, d + .1); }
     const heap = 2 * W * clamp((steep - STEEP) / .2, 0, 1) + v.heapHolds * deep;
     // the pedal asks for a share of what the engine gives; a limiter holds the top speed
     // it changes up only where it can afford the time without push: on a steep climb it stays where it is
@@ -133,9 +138,11 @@ function machine(v: V, site: Site, s: State): Run {
     const way = s.v * STEP, mid = s.yaw + way * bend / 2; s.x += way * Math.cos(mid); s.y += way * Math.sin(mid); s.yaw += way * bend; for (const i of [0, 1] as const) { const at = s.turned[i] + (way * (1 + (i ? 1 : -1) * bend * v.rearTrack / 2) + s.slip * STEP) / (2 * Math.PI * v.roll); s.turned[i] = at - Math.round(at); } return bend;
   }
 
+  /** Behind its tail the ground takes no stone. */ const noRoom = () => !around.holds(...out(v.ahead - v.long - LOOKS, 0));
   /** The body on its cylinder, and the last axle. */
   function oil(h: Levers) {
     const on = s.set.engine === "on"; if (Math.abs(h.body) > .1) set(OFF); let want = Math.abs(h.body) > .1 ? h.body : s.set.tip === "on" ? 1 : s.set.lower === "on" ? -1 : 0; if (!on && want > 0) want = 0;
+    const no = want > 0 && s.tip < .02 && noRoom(); tell("nowhere", no, "Stone cannot be tipped here. Drive to where the ground is made ready for it."); if (no) { want = 0; set(OFF); }
     if (s.set.tip === "on" && s.tip >= v.tips || s.set.lower === "on" && s.tip <= 0) set(OFF); s.valve += (want - s.valve) * STEP / (STEP + .3); s.tip = clamp(s.tip + (Math.abs(s.valve) > .02 ? s.valve * v.tips / (s.valve > 0 ? v.up : v.down) : 0) * STEP, 0, v.tips);
     if (on) s.lifted = towards(s.lifted, s.set["last-axle"] === "auto" && s.tip < .02 && kg() < v.liftBelow * (s.lifted > .5 ? 1.2 : 1) ? 1 : 0, STEP / v.liftTime);
   }
@@ -143,9 +150,9 @@ function machine(v: V, site: Site, s: State): Run {
   /** On its wheels: how the ground tilts it, how the weight lies on the axles, and how it leans on its springs. */
   function stand(bend: number) {
     // a tyre sinks half into loose stone, and only by rolling: what falls beside a standing wheel does not lift it
-    const at = [[p.front, v.track / 2], [p.front, -v.track / 2], [0, v.rearTrack / 2], [0, -v.rearTrack / 2]].map(([x, y]) => out(x!, y!)), rolls = Math.min(1, Math.abs(s.v) * STEP / LOOKS); at.forEach((q, i) => { s.stands[i]! += (site.loose(...q) / 2 - s.stands[i]!) * rolls; });
+    const at = [[p.front, v.track / 2], [p.front, -v.track / 2], [0, v.rearTrack / 2], [0, -v.rearTrack / 2]].map(([x, y]) => out(x!, y!)), rolls = Math.min(1, Math.abs(s.v) * STEP / LOOKS); at.forEach((q, i) => { s.stands[i]! += (around.loose(...q) / 2 - s.stands[i]!) * rolls; });
     const high = at.map((q, i) => floor(...q) + s.stands[i]!) as [number, number, number, number], f = (high[0] + high[1]) / 2, r = (high[2] + high[3]) / 2; s.pitch = -Math.atan((f - r) / p.front); const tilt = Math.atan(((high[0] - high[1]) / v.track + (high[2] - high[3]) / v.rearTrack) / 2);
-    const load = site.weight(), m = kg(), M = v.mass + m, c = Math.cos(s.tip), q = Math.sin(s.tip), turned = (x: number, z: number) => [-v.hingeX + (x + v.hingeX) * c - (z - v.hingeZ) * q, v.hingeZ + (x + v.hingeX) * q + (z - v.hingeZ) * c] as const, [bx, bz] = turned(p.bodyX, v.floor + v.bodyLow), [lx, lz] = turned(load.x, load.z);
+    const load = body.weight(), m = kg(), M = v.mass + m, c = Math.cos(s.tip), q = Math.sin(s.tip), turned = (x: number, z: number) => [-v.hingeX + (x + v.hingeX) * c - (z - v.hingeZ) * q, v.hingeZ + (x + v.hingeX) * q + (z - v.hingeZ) * c] as const, [bx, bz] = turned(p.bodyX, v.floor + v.bodyLow), [lx, lz] = turned(load.x, load.z);
     const x = (p.chassis * p.chassisX + p.body * bx + m * lx) / M, h = (p.chassis * v.low + p.body * bz + m * lz) / M, y = m * load.y / M, rear = p.carries * (1 - s.lifted), shifts = h * (s.surge - G * Math.sin(s.pitch)); s.onFront = Math.max(0, M * (G * (x - rear) - shifts) / (p.front - rear)); s.onRear = M * G - s.onFront;
     // one spring that gives until the wheels of one side carry all; past that it turns over them
     const tot = tilt + s.lean, push = s.v * s.v * bend * h / G, turns = h * Math.sin(tot) - y * Math.cos(tot) + push, most = M * G * v.half, inert = M * (h * h + 1), stiff = p.stiff, damp = .5 * Math.sqrt(stiff * inert); s.leans += (M * G * turns - clamp(stiff * s.lean, -most, most) - damp * s.leans) / inert * STEP; s.lean += s.leans * STEP;
@@ -154,7 +161,7 @@ function machine(v: V, site: Site, s: State): Run {
     // told
     const fast = Math.abs(s.v), up = s.tip > .05, away = s.levers[0]! * fast; tell("heavy", M / 1000 > v.gross, `Too heavy for the road: ${(M / 1000).toFixed(1)} t. ${v.gross.toFixed(0)} t are allowed.`); tell("raised", up && fast > 5 / KMH, "The body is up. Lower it before you drive on.", 2);
     tell("leans", up && s.danger > NEARLY, "It leans. Lower the body, or it falls over.", 2); tell("hasty", !up && (s.danger > HASTY || away !== 0 && s.danger > NEARLY && fast > 5), "Too fast for this bend. Slow down.", 2);
-    const deg = (s.tip - s.pitch) * DEG; tell("hangs", s.damp && up && deg > v.repose + 2 && deg < v.dampLetsGo && m > 1000 && !site.runs, "The load hangs. It may come all at once: stay on level ground.", 1); tell("holds", site.held && s.stirs < 50 && fast < .1 && s.tip > .5 && m > 300, "The heap holds the rest back. Drive on a few metres.");
+    const deg = (s.tip - s.pitch) * DEG; tell("hangs", s.damp && up && deg > v.repose + 2 && deg < v.dampLetsGo && m > 1000 && !body.runs, "The load hangs. It may come all at once: stay on level ground.", 1); tell("holds", body.held && s.stirs < 50 && fast < .1 && s.tip > .5 && m > 300, "The heap holds the rest back. Drive on a few metres.");
     tell("light", up && fast > .3 && s.onFront < .12 * M * G, "Hardly any weight in front. Drive slowly.");
     const empty = m < 100; if (empty && !s.emptied && up) happened("Empty. Lower the body before you drive on."); s.emptied = empty;
   }
@@ -162,7 +169,7 @@ function machine(v: V, site: Site, s: State): Run {
   /** On its side: nothing of it works any more, and it comes to lie; what is in the body runs out. */
   function fall() {
     const far = Math.abs(s.roll); s.leans = far < 1.5 ? s.leans + 5 * Math.sin(far) * STEP : 0; s.roll = clamp(s.roll + s.over * s.leans * STEP, -1.5, 1.5); s.sways = towards(s.sways, 0, .2 * STEP); s.z = floor(s.x, s.y) + Math.abs(Math.sin(s.roll)) * v.width / 2; s.v = towards(s.v, 0, 6 * STEP); s.x += s.v * Math.cos(s.yaw) * STEP; s.y += s.v * Math.sin(s.yaw) * STEP;
-    s.engine = towards(s.engine, 0, 600 * STEP); s.effort = s.stirs = s.slip = s.valve = 0; if (far > .9 && full()) site.pourOut(bed(), s.over);
+    s.engine = towards(s.engine, 0, 600 * STEP); s.effort = s.stirs = s.slip = s.valve = 0; if (far > .9 && full()) body.pourOut(bed(), around, s.over);
   }
 
   /** The truck as upright boxes: cab, frame, and the body in slices from its tail to its front. */
@@ -170,37 +177,55 @@ function machine(v: V, site: Site, s: State): Run {
     const all: Box[] = [], add = (from: number, to: number, half: number, lo: number, hi: number) => { const [x, y] = out((from + to) / 2, 0); all.push({ x, y, yaw: s.yaw, a: (to - from) / 2, b: half, lo: s.z + lo, hi: s.z + hi }); }, half = v.width / 2, tail = v.ahead - v.long, cab = v.ahead + .65, c = Math.cos(s.tip), q = Math.sin(s.tip), n = 5;
     add(cab, p.bumper, half, .4, v.height); add(p.end, cab, half - .05, .4, 1.1); for (let i = 0; i < n; i++) { const pts = [i, i + 1].flatMap((k) => [0, v.side].map((z) => { const x = tail + v.long * k / n + v.hingeX, w = v.floor + z - v.hingeZ; return [x * c - w * q - v.hingeX, v.hingeZ + x * q + w * c] as const; })), X = pts.map((e) => e[0]), Z = pts.map((e) => e[1]); add(Math.min(...X), Math.max(...X), half, Math.min(...Z), Math.max(...Z)); } return all;
   }
-  /** How deep each box is in each solid thing, with so much air around it. */ const meets = (air = 0) => boxes().flatMap((b) => site.solid.map((q) => overlap({ ...b, a: b.a + air, b: b.b + air }, q))); let deep = meets();
+  /** How deep each box is in each solid thing, with so much air around it. */ const meets = (air = 0) => boxes().flatMap((b) => around.solid.map((q) => overlap({ ...b, a: b.a + air, b: b.b + air }, q))); let solid = around.solid, deep = meets();
   /** On by a step. Steel does not go into a wall: what would take it deeper in than it stood is undone, so the way out is always open. */
   function tick() {
-    s.steps++; const h = held(s.levers); driver(h); if (s.over) { fall(); if (full()) site.step(bed()); return; }
+    s.steps++; const h = held(s.levers); driver(h); if (s.over) { fall(); return; } if (around.solid !== solid) { solid = around.solid; deep = meets(); }
     const { x, y, yaw, tip } = s, before = s.v; drive(); const bend = goOn(); oil(h); const met = meets(); if (met.some((d, i) => d > deep[i]! + 1e-9)) { Object.assign(s, { x, y, yaw, tip, v: 0, slip: 0 }); if (!s.touching) { s.touching = true; if (Math.abs(before) > .1) s.touches++; } tell("touch", true, "It touches the wall. Drive away from it.", 2); } else { deep = met; if (s.touching && full() && !meets(AIR).some((d) => d > 0)) { s.touching = false; tell("touch", false, ""); } }
-    stand(bend); if (!full()) return; site.step(bed()); s.stirs += (site.runs * UNIT * density / STEP / SLIDE - s.stirs) * .1;
+    stand(bend); if (!Number.isFinite(s.x + s.v + s.z + s.lean + s.onFront + s.tip)) throw new Error("the simulation lost its numbers");
   }
-  const cannot = (setting: string, option: string) => s.over ? "it has fallen over" : setting === "engine" && option === "on" ? s.set.direction !== "neutral" ? "put it in neutral" : undefined : ["direction", "tip"].includes(setting) && !["neutral", "off"].includes(option) && s.set.engine !== "on" ? "start the engine" : undefined;
-  return {
+  /** How much runs out, after the stone has gone on. */ const settled = () => { if (!s.over) s.stirs += (body.runs * UNIT * density / STEP / SLIDE - s.stirs) * .1; };
+  const cannot = (setting: string, option: string) => s.over ? "it has fallen over" : setting === "engine" && option === "on" ? s.set.direction !== "neutral" ? "put it in neutral" : undefined : ["direction", "tip"].includes(setting) && !["neutral", "off"].includes(option) && s.set.engine !== "on" ? "start the engine" : setting === "tip" && option === "on" && s.tip < .02 && noRoom() ? "stone cannot be tipped here" : undefined;
+  const run: Truck["run"] = {
     get time() { return now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot,
     set(change) { for (const [id, to] of Object.entries(change)) { if (s.set[id] === to) continue; const why = cannot(id, to); if (why) { const text = `${simulation.settings.find((x) => x.id === id)!.label}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; }
       set({ ...(to === "on" && (SWITCH as readonly string[]).includes(id) ? OFF : {}), [id]: to }); if (id === "parking-brake") happened(`The parking brake is ${to}.`); if (id === "parking-brake" || id === "direction") s.driver = false; if (id === "engine") { if (to === "off") set({ direction: "neutral", ...OFF }); else happened("The engine runs."); tell("off", to === "off", "The engine is off and the brakes hold. Start it to go on."); } } },
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
-    go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) tick(); if (!Number.isFinite(s.x + s.v + s.z + s.lean + s.onFront + s.tip)) throw new Error("the simulation lost its numbers"); },
     read() {
       const m = kg(), h = held(s.levers), bend = Math.tan(s.steer) / p.front, last = Math.tan(s.last) / p.last, left = (l: number, b: number) => Math.atan(l * b / (1 - b * v.track / 2)) * DEG, t = (units: number) => units * UNIT * density / 1000;
-      return { speed: Math.abs(s.v) * KMH, load: m / 1000, gross: (v.mass + m) / 1000, angle: s.tip * DEG, lean: Math.abs(s.roll + s.sways) * DEG, front: s.over ? 0 : s.onFront / G / 1000, rear: s.over ? 0 : s.onRear / G / 1000, tipped: t(site.state.tipped), spill: t(site.state.spilt), touches: s.touches, gear: WAY[s.set.direction!]!,
+      return { speed: Math.abs(s.v) * KMH, load: m / 1000, gross: (v.mass + m) / 1000, angle: s.tip * DEG, lean: Math.abs(s.roll + s.sways) * DEG, front: s.over ? 0 : s.onFront / G / 1000, rear: s.over ? 0 : s.onRear / G / 1000, tipped: t(body.state.tipped), spill: t(body.state.spilt), touches: s.touches, gear: WAY[s.set.direction!]!,
         steered: left(p.front, bend), followed: left(p.last, last), tips: s.tip * DEG, leaned: clamp(s.sways * DEG, -16, 16), lifted: s.lifted * .1, "wheel-left": s.turned[0], "wheel-right": s.turned[1], danger: s.danger,
         steer: s.hands.steer, body: s.valve, throttle: s.hands.throttle, brake: s.hands.brake, horn: h.horn, go: h.go, turn: h.turn, /* in four strokes each cylinder fires once in two turns */ beat: s.engine / 60 * v.cylinders / 2, effort: s.effort, slip: Math.abs(s.slip), stirs: s.stirs };
     },
     place: (): Place => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll }),
-    world() { const b = bed(), tail = v.ahead - v.long - v.gate, half = v.wide * .45, from = site.point(b, tail, half, v.floor), to = site.point(b, tail, -half, v.floor); return { fields: site.fields(), things: site.layout.things, falling: site.runs ? [{ from, to, floor: site.high((from[0] + to[0]) / 2, (from[1] + to[1]) / 2), rate: site.runs * UNIT * density / STEP / SLIDE }] : [] }; },
+    world() { const b = bed(), tail = v.ahead - v.long - v.gate, half = v.wide * .45, from = body.point(b, tail, half, v.floor), to = body.point(b, tail, -half, v.floor); return { fields: [body.field()], things: [], falling: body.runs ? [{ from, to, floor: around.high((from[0] + to[0]) / 2, (from[1] + to[1]) / 2), rate: body.runs * UNIT * density / STEP / SLIDE }] : [] }; },
   };
+  return { run, tick, settled, bed, boxes };
+}
+
+/** The body and its stone, from the values. `letsGo`: the angle at which the stone lets go of the steel, degrees. */
+const made = (v: V, damp = false, letsGo = damp ? v.dampLetsGo : 0): Made => ({ long: v.long, wide: v.wide, side: v.side, front: v.ahead, floor: v.floor, gate: v.gate, hinge: [-v.hingeX, v.hingeZ], opens: v.opens, repose: damp ? v.dampRepose : v.repose, more: v.more, slow: v.slow, fast: v.fast, letsGo });
+
+/** A truck in a yard where others work too, empty: a loader may fill it, and it drives off and tips. Whoever runs the yard calls the run's `go`, a sixtieth of a second at a time, and then the
+ *  yard's `step`, once, for all of them. `others`: what else moves there. */
+export function join(values: Values, yard: Yard, { x, y, yaw }: Stand, others: () => readonly Box[] = () => []): { run: Run; body: Body; state: State; v: V } {
+  const v = given(values), { layout } = yard, state = first(v, "here", { ...layout, starts: { here: { x, y, yaw, load: 0 } } }), body = new Body(made(v)), rest = yard.solid.filter((_, i) => yard.kinds[i] !== "lorry"); state.z = layout.floor(x, y); state.notes[0]!.text = BEGINS.empty!;
+  const around = { floor: layout.floor, loose: (a: number, b: number) => yard.loose(a, b), high: (a: number, b: number) => yard.high(a, b), fall: (a: number, b: number, z: number, units: number) => yard.fall(a, b, z, units), holds: (a: number, b: number) => yard.ground.at(a - yard.at.x, b - yard.at.y) >= 0, solid: [...rest, ...others()] as readonly Box[] };
+  const t = truck(v, around, body, state), off = v.ahead - v.long / 2, at = (ahead: number, left: number, up: number): Place => { const c = Math.cos(state.yaw), s = Math.sin(state.yaw); return { x: state.x + ahead * c - left * s, y: state.y + ahead * s + left * c, z: state.z + up, yaw: state.yaw, pitch: 0, roll: 0 }; };
+  yard.loads({ load: body.load, lorry: () => at(off, 0, 0), body: () => at(v.ahead - v.long, -v.wide / 2, v.floor), boxes: t.boxes, under: (a, b) => body.under(t.bed(), a, b), add: (a, b, units) => body.add(t.bed(), a, b, units), step() { const over = body.step(t.bed(), around); t.settled(); around.solid = [...rest, ...others()]; return over; } });
+  return { run: Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(t.run), ...Object.getOwnPropertyDescriptors({ go(seconds: number) { state.due += seconds; for (; state.due >= STEP - 1e-9; state.due -= STEP) t.tick(); }, boxes: t.boxes }) }) as Run, body, state, v };
 }
 
 /** A truck and its yard from values and a start, or going on from what was kept of both; in the yard it is shown in, or in another. `letsGo`: the angle at which its stone lets go of the steel, degrees. */
-export function open(values: Values, start: string, more: { lay?: Layout; letsGo?: number; kept?: { machine: State; site: SiteState } } = {}) {
+export function open(values: Values, start: string, more: { lay?: Layout; letsGo?: number; kept?: { machine: State; lot: LotState } } = {}) {
   const v = given(values), damp = start === "damp", repose = damp ? v.dampRepose : v.repose, layout = more.lay ?? yard({ repose, heap: v.heap, climb: v.climb });
-  const site = new Site({ long: v.long, wide: v.wide, side: v.side, front: v.ahead, floor: v.floor, gate: v.gate, hinge: [-v.hingeX, v.hingeZ], opens: v.opens, repose, more: v.more, slow: v.slow, fast: v.fast, letsGo: more.letsGo ?? (damp ? v.dampLetsGo : 0) }, layout, more.kept?.site), state = more.kept?.machine ?? first(v, start, layout);
-  if (!more.kept) { const { load } = layout.starts[start] ?? Object.values(layout.starts)[0]!; if (load) site.fill(load * v.payload / UNIT / (damp ? v.dampDensity : v.density)); }
-  return { run: machine(v, site, state), site, state, v, kept: { machine: state, site: site.state } };
+  const lot = new Lot(made(v, damp, more.letsGo), layout, more.kept?.lot), state = more.kept?.machine ?? first(v, start, layout);
+  if (!more.kept) { const { load } = layout.starts[start] ?? Object.values(layout.starts)[0]!; if (load) lot.body.fill(load * v.payload / UNIT / (damp ? v.dampDensity : v.density)); }
+  const t = truck(v, lot, lot.body, state), run: Run = Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(t.run), ...Object.getOwnPropertyDescriptors({
+    go(seconds: number) { state.due += seconds; for (; state.due >= STEP - 1e-9; state.due -= STEP) { t.tick(); if (state.steps % SLIDE === 0) { lot.step(t.bed()); t.settled(); } } },
+    world: () => ({ ...t.run.world!(), fields: lot.fields(), things: layout.things }),
+  }) }) as Run;
+  return { run, lot, state, v, kept: { machine: state, lot: lot.state } };
 }
 
 const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
