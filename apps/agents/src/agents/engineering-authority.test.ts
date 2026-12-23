@@ -6,7 +6,8 @@ import { createExecutionStore } from '../core/executions/store.ts'
 import { createWorkspaceCapabilityTools } from '../tools/built-in/workspace-capability-tools.ts'
 import { createEngineering } from './engineering.ts'
 
-test('actual owner transport refuses revoked reads and results revoked during computation', async () => {
+// Not on Windows: a calculation runs only where its memory can be watched.
+test.skipIf(process.platform === 'win32')('actual owner transport refuses revoked reads and results revoked during computation', async () => {
   const workspaceId=newWorkspaceId()
   const source={workspaceId,moduleId:'world',type:'world.scene',id:'run'}
   const now='2026-11-08T12:00:00.000Z'

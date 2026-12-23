@@ -72,6 +72,11 @@ parent = "origin"
 pos = [-0.305, 0, 0.72]
 joint = { type = "prismatic", axis = [1, 0, 0], use = "control", position = "breaker-position" }
 
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["componentCoolingWaterPumpBreaker*", "serviceWaterPumpBreaker*"]
+name = "Breakers of the cooling water and service water pumps on the 6.6 kV safety buses"
+
 [ports.bus]
 kind = "electricalAc"
 dir = "both"

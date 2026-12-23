@@ -36,7 +36,7 @@ cylinder-count = { value = "16 count", label = "Cylinders, in two rows of eight"
 bore = { value = "260 mm", unit = "mm", label = "Diameter of a cylinder", class = "document", evidence = "[1] p. 1." }
 stroke = { value = "260 mm", unit = "mm", label = "Travel of a piston", class = "document", evidence = "[1] p. 1." }
 # what it gives
-power = { value = "3200 kW", unit = "kW", label = "Power", class = "document", evidence = "[1] p. 1. Smaller than the set in the demo plant, which gives 7 MW." }
+power = { value = "3200 kW", unit = "kW", label = "Power", class = "document", evidence = "[1] p. 1." }
 highest-power = { value = "3520 kW", unit = "kW", label = "Highest power, for a short time", class = "document", evidence = "[1] p. 1." }
 speed = { value = "1000 rpm", unit = "rpm", label = "Speed", class = "document", evidence = "[1] p. 1." }
 voltage = { value = "6.3 kV", unit = "kV", label = "Voltage", class = "document", evidence = "[1] p. 1." }
@@ -50,7 +50,7 @@ fuel-flow = { value = "0.8 m3/h", unit = "m3/h", range = 0.06, label = "Diesel o
 air-flow = { value = "6 kg/s", range = 1, unit = "kg/s", label = "Air the engine takes in at full power", class = "computed", evidence = "Own estimate, usual for such an engine." }
 heat-to-water = { value = "2.4 MW", range = 0.4, unit = "MW", label = "Heat that the cooling water carries away", class = "computed", evidence = "Own estimate: 30 % of the fuel's heat." }
 cooling-water-flow = { value = "170 m3/h", range = 40, unit = "m3/h", label = "Cooling water", class = "computed", evidence = "Own estimate: that heat at 12 degrees of warming; 1.4 m/s in two pipes of 150 mm." }
-start-time = { value = "15 s", unit = "s", label = "Longest time from the start signal to taking load", evidence = "A sister set of 4,000 kW for the same use; seen in a search extract of the maker's older page only." }
+start-time = { value = "10 s", unit = "s", label = "Longest time from the start signal to taking load", class = "decided", evidence = "What is usually asked of such sets, and the reference plant's. This maker's own time was not found; a sister set of 4,000 kW is said to need 15 s (search extract only)." }
 # limits
 overspeed-trip = { value = "1135 rpm", range = 20, unit = "rpm", label = "Speed at which it stops itself, as on a sister engine", class = "document", evidence = "[2] p. 5: 1,115 to 1,155 rpm, the engine with 12 cylinders of the same family and speed." }
 work-temperature = { value = "323 K", label = "Warmest that water and oil may be when work starts", class = "document", evidence = "[3] section 1.4 (no page numbers): 40 to 50 °C." }
@@ -74,6 +74,16 @@ sources = { value = [
   "[6] Railway workers' site, page on the injector of this family of engines (in Russian), https://myswitcher.ru/teplovoznye-dizeli-tipa-d49/forsunka.html, read",
   "[7] The same site, page on the injection pump (in Russian), https://myswitcher.ru/teplovoznye-dizeli-tipa-d49/toplivnyi-nasos-vysokogo-davleniya.html, read",
 ], label = "Sources" }
+
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["dieselGeneratorA", "dieselGeneratorB"]
+name = "Diesel generators A and B, one for each safety train"
+[carried.leitbild.values]
+power = { plant = 7000, key = "nominalPowerMw", times = 1000, why = "The simulated sets must carry about 5 MW when the grid fails and 6 MW if a pipe breaks too. This is a smaller set, because only for it are the sizes and weights public." }
+voltage = { plant = 6.6, key = "nominalVoltageKv", why = "The maker's own standard. A set for this plant would be wound for 6.6 kV." }
+start-time = { plant = 10, key = "startDelayS" }
+frequency = { plant = 50, key = "nominalFrequencyHz" }
 
 [ports.power-out]
 kind = "electricalAc"

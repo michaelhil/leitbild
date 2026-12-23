@@ -430,6 +430,23 @@ What a receipt does not cover is said where it is checked: the deploy compares B
 machine (`node_modules` against the lockfile, `private/`); a release worktree sees only its own receipts
 (`work/check-receipts/` is per worktree), so the check runs in the worktree that deploys. To publish a wiki fix without regenerating the images, add `--no-images`.
 
+<a id="the-map-to-pick-a-spot-on"></a>
+
+### The map to pick a spot on
+
+Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild's own map**, with every road, instead of a relief drawn by the page.
+
+- **One map for both sites.** The map itself is the house's package `packages/map`; Leitbild draws its scenes on it, this page lets a visitor click on it
+  (`worlds/norway/atlas-map.ts` adds the land's relief, the towns seen from afar and the mark).
+- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
+  So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
+- **When Leitbild does not answer** the page says so, and finding a place by its name still works.
+- **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.js`) lie beside the page and are fetched
+  when the map comes in sight; [the framed page](framed-page.md) never loads them. The map goes when the world opens.
+- **A click on a road begins the drive on that road,** at most 150 m along it (`worlds/norway/start.ts`); on a service road (a car park, a lane to a yard)
+  the car takes the nearest street, where there is one (`drive.ts`). Before, a straighter road up to 500 m away could win.
+- Leitbild's roads are of May 2026, the world's of October: a very new road may stand in the world and not on the map.
+
 <a id="the-norway-page-by-itself"></a>
 
 ## The Norway page by itself (2026-12-20)
@@ -510,12 +527,31 @@ switch back (`bun tools/deploy-tests/page-release.ts` tests it there; run it bef
 
 **An older server.** The page is checked with the live release's own server. One built before 22 December 2026 does not start on Windows, which refuses to
 wait for a folder to be on the disk; the check passes over that one refusal (`tools/windows-flush.ts`), and what ships is not touched. The file can
-go once the live whole release has the repaired `server/durable.ts`.
+go now: the live whole release has the repaired `server/durable.ts` since 23 December 2026.
 
 **Set up on 22 December 2026:** all four on the PC. The kept `dist/` has the digest of its receipt and the live `version.json`, and the server answered the new
 login with the live release.
 
-**Not proven yet:** a whole release from Windows (the page alone was released twice on 22 December 2026). The tests that end a tool or a
+**Proven on 23 December 2026:** the whole site and, after it, the Norway page were released from the PC in one night. How long each step took there:
+
+| Step | Time |
+|---|---|
+| Whole check, with the PC to itself (`bun run check --run-on`) | 39 min |
+| Dry run of the whole release | 4 s |
+| Whole release: nine logins, upload, switch, live checks | 9 min |
+| The page's own check (`bun run check --worlds`) | 35 s |
+| Dry run of the page release | 34 s |
+| Page release | 9.5 min |
+
+What helps, learned that night:
+
+- **One session holds the PC and the server.** Others say what they need and get their turn. A short check of another session beside a whole check or a recording spoils one of the two.
+- **15 minutes without a login before a release**, from any computer: the Mac's releases go through the same server.
+- **`bun run check` knows no `--help`:** any word it does not know is passed over and a check begins.
+- **A browser of the checks reaches only this machine.** To look at the live site, open it with `Browser.launch({ outside: true })`.
+- **Look at the live page after the release**, not only at the checks' answers: six visits near Halden, each with half a minute of driving, take a minute and a half.
+
+The tests that end a tool or a
 browser by a signal, and those that need a symbolic link, are left out on Windows; GitHub's Linux machine runs them. A check killed outright on Windows can leave a
 browser or a server running. The documentation images are not drawn again there, because its graphics draw them a little differently.
 

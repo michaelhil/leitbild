@@ -28,7 +28,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 
 - Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
 - It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
-- It may use `packages/components` and `packages/street`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
+- It may use `packages/components`, `packages/street` and `packages/map`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
 
 ## Checking and releasing
@@ -46,6 +46,13 @@ The owner's rules of 22 December 2026, for Leitbild and Synergon. They replace t
 - Never start a whole check beside other heavy work, and never stop one to add a line.
 - Work on test tools is a task of its own, never part of a feature's release.
 - After 30 minutes without progress towards live, tell the owner in two sentences.
+
+## Releasing Leitbild from a Windows PC
+
+- The commands are the same: `bun run validate`, `bun run deploy -- --dry-run`, `bun run deploy -- --yes`. Run them in Git Bash, with Bun 1.4.0 first in `PATH`. Git for Windows supplies `ssh`, `tar` and the shell; WSL is not used.
+- A receipt counts on the machine that made it, so a release from the PC needs a whole check on the PC. The run and its receipt name every test that cannot run on Windows (`NOT_ON_WINDOWS` in `scripts/validate.ts`, `skipIf(process.platform === 'win32')` in a test file); add one only with its reason.
+- The server is reached by the SSH alias `samsinn` with a key of the PC's own. A release logs in twice, once before the build and once after it: the server cuts off a machine that logs in many times in a row, so nothing else logs in meanwhile.
+- `pgrep` is missing there. In PowerShell: `Get-CimInstance Win32_Process | Where-Object CommandLine -match 'bun.*scripts[/\\]deploy\.ts'`.
 
 ## Concurrent agents
 

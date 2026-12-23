@@ -64,6 +64,14 @@ laydown-area = { label = "Floor space its parts need when out" }
 [carried.leitbild]   # where it runs in a whole plant: a featured demo
 demo = "world:halden-offsite-power-restoration"
 label = "Halden: loss of offsite power"
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant"); the plant takes these numbers from here
+plant = ["rcp*"]
+name = "Four reactor coolant pumps, one in each loop"
+[carried.leitbild.values]
+rated-flow = { plant = 4250, key = "nominalFlowKgPerS" }
+rated-pressure-rise = { plant = 650, key = "nominalHeadPa", times = 1e-3 }
+rated-speed = { plant = 1485, key = "nominalSpeedRpm" }
+coastdown-time = { plant = 12.1, key = "coastdownTimeConstantS" }
 
 [ports.suction]
 kind = "hydraulicThermal"

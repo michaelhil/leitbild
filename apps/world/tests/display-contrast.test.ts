@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 
 // Every text/background pair the embedded displays draw with, read from the
 // OpenBridge palettes and the display tokens in embed.css, at 4.5:1 or more

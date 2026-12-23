@@ -48,6 +48,7 @@ const citation = (path: string, revision: string): string =>
   `/wiki?${new URLSearchParams({ path, revision })}`
 
 const syncDirectory = async (path: string): Promise<void> => {
+  if (process.platform === 'win32') return // Windows has no fsync of a folder.
   const directory = await open(path, 'r')
   try { await directory.sync() } finally { await directory.close() }
 }

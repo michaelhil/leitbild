@@ -90,7 +90,15 @@ describe('server health', () => {
         decompress: false,
       })
       expect(coded.headers.get('content-encoding')).toBe('gzip')
-      expect(coded.headers.get('vary')).toBe('Accept-Encoding')
+      expect(coded.headers.get('vary')).toBe('Accept-Encoding, Origin')
+      // Synergon's pages may read the map, also where a tile is missing; no other site may, and nothing but the map.
+      const allowed = async (path: string, origin: string): Promise<string | null> =>
+        (await fetch(`http://127.0.0.1:${server.port}${path}`, { headers: { Origin: origin } })).headers.get('access-control-allow-origin')
+      expect(await allowed('/map/style.json', 'https://synergon.mightwork.ai')).toBe('https://synergon.mightwork.ai')
+      expect(await allowed('/map/tiles/current/0/0/0.mvt', 'https://synergon.mightwork.ai')).toBe('https://synergon.mightwork.ai')
+      expect(await allowed('/map/tiles/current/0/0/9.mvt', 'https://synergon.mightwork.ai')).toBe('https://synergon.mightwork.ai')
+      expect(await allowed('/map/style.json', 'https://example.org')).toBeNull()
+      expect(await allowed('/health', 'https://synergon.mightwork.ai')).toBeNull()
       expect(new Uint8Array(gunzipSync(new Uint8Array(await coded.arrayBuffer())))).toEqual(tileBytes)
       await mkdir(join(dataDir, 'overview'))
       await Bun.write(join(dataDir, 'overview', 'current.pmtiles'), '0123456789')
@@ -173,7 +181,7 @@ describe('server health', () => {
     await mkdir(glyphDir, { recursive: true })
     await Bun.write(join(releaseDir, 'norway.pmtiles'), 'pmtiles')
     await Bun.write(join(glyphDir, '0-255.pbf'), 'glyphs')
-    await symlink(releaseDir, join(mapRoot, 'current'))
+    await symlink(releaseDir, join(mapRoot, 'current'), 'junction')
     const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
@@ -190,7 +198,7 @@ describe('server health', () => {
 
       expect(details.ok).toBe(true)
       expect(details.process.memory.rssBytes).toBeGreaterThan(0)
-      expect(details.registry.dataDir).toContain(`/workspaces/${registry.workspaceId}/world`)
+      expect(details.registry.dataDir).toContain(join('workspaces', registry.workspaceId, 'world'))
       expect(details.registry.storage.totalBytes).toBeGreaterThan(0)
       expect(details.registry.scenes).toContainEqual(expect.objectContaining({
         id: runtime.id,

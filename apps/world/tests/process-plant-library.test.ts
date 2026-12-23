@@ -63,7 +63,7 @@ const reference = (loopCount: number, operatingPoint: Record<string, unknown> = 
 describe('the plant library', () => {
   test('the committed files are a fresh generation', () => {
     const files = plantLibraryFiles(shipped)
-    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
+    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
     expect(committed).toEqual([...files.keys()])
     for (const [path, text] of files) expect(readFileSync(join(plugin, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
   }, 120_000)

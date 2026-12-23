@@ -46,7 +46,7 @@ export const PRODUCTION_SCENES = FROZEN_SPECS.map(spec => spec.id).filter(id => 
 /** The operator-displays skill exactly as Agents injects it ("[name] description" and body, workspace-runtime.ts). */
 export const injectedSkill = async (): Promise<string> => {
   const store = createSkillStore()
-  await loadSkills(new URL('../../apps/agents/skills', import.meta.url).pathname, store, createToolRegistry())
+  await loadSkills(Bun.fileURLToPath(new URL('../../apps/agents/skills', import.meta.url)), store, createToolRegistry())
   const skill = store.get('operator-displays')!
   return `[${skill.name}] ${skill.description}\n${skill.body}`
 }

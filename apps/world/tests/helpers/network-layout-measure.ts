@@ -4,6 +4,7 @@
 // quiet milliseconds; ELK runs on the main thread, so its time is all there.
 import { referenceComputation, referenceQuietMs, threadCpuMs } from '../cpu-cost.ts'
 import type { TopologyLayout } from '../../src/features/displays/topology/layout.ts'
+import { threadCpuUsage } from '../thread-cpu.ts'
 
 interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 const overlap = (a: Box, b: Box): boolean => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
@@ -21,9 +22,9 @@ export const edgesThroughNodes = (layout: TopologyLayout, endsOf: (edge: string)
 })
 
 const cpuMsOf = async (run: () => Promise<unknown>): Promise<number> => {
-  const before = process.threadCpuUsage()
+  const before = threadCpuUsage()
   await run()
-  const used = process.threadCpuUsage(before)
+  const used = threadCpuUsage(before)
   return (used.user + used.system) / 1_000
 }
 

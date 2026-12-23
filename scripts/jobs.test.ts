@@ -15,9 +15,11 @@ const testFile = async (root: string, name: string, body: string): Promise<Job> 
 }
 const quiet = { say: () => undefined }
 /** Gone, or dead and not yet cleared away (`Z`), as Linux keeps a process whose parent ended first. A signal takes a moment to arrive. */
+const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true } catch { return false } }
 const hasEnded = async (pid: number): Promise<boolean> => {
   for (let tries = 0; tries < 100; tries++) {
-    const state = Bun.spawnSync(['ps', '-o', 'stat=', '-p', String(pid)]).stdout.toString().trim()
+    if (process.platform === 'win32' ? !alive(pid) : false) return true
+    const state = process.platform === 'win32' ? 'runs' : Bun.spawnSync(['ps', '-o', 'stat=', '-p', String(pid)]).stdout.toString().trim()
     if (state === '' || state.startsWith('Z')) return true
     await Bun.sleep(20)
   }
@@ -54,7 +56,14 @@ test('the first failure stops the run: what is under way is ended and counts as 
   expect(await Bun.file(join(root, 'unreached')).exists()).toBe(false)
 }), 20_000)
 
-test('what a job started ends with it, whether the job ended by itself or was ended', async () => withFolder(async root => {
+test.skipIf(process.platform !== 'win32')('on Windows a job that is ended takes what it started with it', async () => withFolder(async root => {
+  const starts = script(root, 'ended', `const child = Bun.spawn([process.execPath, '-e', 'await Bun.sleep(60000)']); await Bun.write(${JSON.stringify(join(root, 'ended.pid'))}, String(child.pid)); await Bun.sleep(60000)`, 9)
+  const failing = script(root, 'failing', `while (!await Bun.file(${JSON.stringify(join(root, 'ended.pid'))}).exists()) await Bun.sleep(20); await Bun.sleep(100); process.exit(1)`)
+  await runJobs([starts, failing], { workers: 2, ...quiet })
+  expect(await hasEnded(Number(await Bun.file(join(root, 'ended.pid')).text()))).toBe(true)
+}), 20_000)
+
+test.skipIf(process.platform === 'win32')('what a job started ends with it, whether the job ended by itself or was ended', async () => withFolder(async root => {
   const starts = (name: string, then: string): Job => script(root, name, `const child = Bun.spawn([process.execPath, '-e', "process.on('SIGTERM', () => {}); await Bun.sleep(60000)"], { stdout: 'ignore', stderr: 'ignore' }); await Bun.write(${JSON.stringify(root)} + '/${name}.pid', String(child.pid)); child.unref(); ${then}`, 9)
   const failing = script(root, 'failing', `while (!await Bun.file(${JSON.stringify(join(root, 'ended.pid'))}).exists()) await Bun.sleep(20); await Bun.sleep(100); process.exit(1)`)
   await runJobs([starts('by-itself', 'process.exit(0)'), starts('ended', 'await Bun.sleep(60000)'), failing], { workers: 3, ...quiet })
@@ -85,7 +94,7 @@ test('a test file that runs no test has failed, even where it ends well', async 
   expect([done[0]!.ok, done[0]!.said]).toEqual([false, 'nothing here\n(it ran no test)'])
 }))
 
-test.each([['SIGTERM', 143], ['SIGHUP', 129]] as const)('%s ends what is under way, starts nothing more and says who called', async (name, code) => withFolder(async root => {
+test.skipIf(process.platform === 'win32').each([['SIGTERM', 143], ['SIGHUP', 129]] as const)('%s ends what is under way, starts nothing more and says who called', async (name, code) => withFolder(async root => {
   const marker = join(root, 'pid')
   const program = `import { runJobs } from ${JSON.stringify(join(import.meta.dir, 'jobs.ts'))}
     const ran = await runJobs([

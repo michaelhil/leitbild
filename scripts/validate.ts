@@ -40,15 +40,32 @@ export const READS_THE_CLOCK: ReadonlyArray<string> = [
 ]
 export const readsTheClock = (file: string): boolean => READS_THE_CLOCK.some(entry => entry.endsWith('/') ? file.startsWith(entry) : file === entry)
 
+/** Test files that cannot run on Windows, each with the reason. GitHub's Linux machine runs them (Planning's only when its workflow is started). The run names them, and the receipt too;
+ *  a single test left out there says `skipIf(process.platform === 'win32')` in its file and is named the same way. */
+export const NOT_ON_WINDOWS: Readonly<Record<string, string>> = {
+  'apps/agents/src/core/calculations/script-runner.test.ts': 'calculations run on Linux and macOS only: their memory guard reads that system',
+  'apps/world/tests/process-plant-ld01-shell.test.ts': 'the LD-01 unit is a program for Linux and macOS; its double is started by a shell script',
+  'apps/leitbild/scripts/deploy-activation.test.ts': 'runs the server\'s own commands, which make symbolic links',
+}
+const runsHere = (file: string): boolean => process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined
+export const leftOut = async (root: string): Promise<string[]> => process.platform !== 'win32' ? [] : (await Promise.all(testFiles(root).map(async file => {
+  if (!runsHere(file)) return [`${file}: ${NOT_ON_WINDOWS[file]}`]
+  const text = await Bun.file(join(root, file)).text()
+  return [...text.matchAll(/skipIf\(process\.platform === 'win32'\)(?:\.each\(.+?\))?\((['"`])(.+?)\1,/g)].map(match => `${file}: "${match[2]}"`)
+}))).flat()
+
 /** From this many seconds on a test file is slow: it stands in slow-tests.json, and the short check leaves it out. */
 const SLOW_S = 2
 const slowTests: Readonly<Record<string, number>> = slow
 
+/** Paths as Git writes them, on Windows too: the lists and the rules here are written so. */
+const found = (root: string, pattern: string, dot = false): string[] => [...new Bun.Glob(pattern).scanSync({ cwd: root, onlyFiles: true, dot })].map(path => path.replaceAll('\\', '/'))
+
 export const testFiles = (root: string): string[] => ['apps', 'packages', 'scripts'].flatMap(folder =>
-  [...new Bun.Glob(`${folder}/**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`).scanSync({ cwd: root, onlyFiles: true, dot: true })])
+  found(root, `${folder}/**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`, true))
   .filter(path => !hasOwnCheck(path) && !path.split('/').slice(0, -1).some(part => part === 'node_modules' || part.startsWith('.'))).sort()
 
-const packages = (root: string): string[] => [...new Bun.Glob('{apps,packages}/*/package.json').scanSync({ cwd: root, onlyFiles: true })].map(dirname).filter(folder => !hasOwnCheck(folder)).sort()
+const packages = (root: string): string[] => found(root, '{apps,packages}/*/package.json').map(dirname).filter(folder => !hasOwnCheck(folder)).sort()
 
 // A Bun process per file: a long scene once crashed Bun 1.4.0 while one file's world was torn down for the next
 // (https://github.com/oven-sh/bun/issues/47245), and no file can lean on what another one left behind.
@@ -68,7 +85,7 @@ const buildJobs = async (root: string): Promise<Job[]> => (await Promise.all(pac
 
 export interface Work { readonly name: string; readonly workers: number; readonly jobs: ReadonlyArray<Job> }
 export const wholeWork = async (root: string, workers: number): Promise<Work[]> => {
-  const files = testFiles(root).map(testJob(root))
+  const files = testFiles(root).filter(runsHere).map(testJob(root))
   return [
     { name: 'types and tests', workers, jobs: [...await typeJobs(root), ...files.filter(({ name }) => !readsTheClock(name))] },
     { name: 'page bundles', workers, jobs: await buildJobs(root) },
@@ -79,13 +96,13 @@ export const shortWork = async (root: string, workers: number, named: ReadonlyAr
   const files = testFiles(root), unknown = named.filter(path => !files.includes(path))
   if (unknown.length > 0) throw new Error(`No such test file: ${unknown.join(', ')}`)
   // The integration tests start several servers each: named, not by default.
-  const quick = files.filter(file => named.includes(file) || slowTests[file] === undefined && !readsTheClock(file) && !file.startsWith('packages/integration-tests/'))
+  const quick = files.filter(runsHere).filter(file => named.includes(file) || slowTests[file] === undefined && !readsTheClock(file) && !file.startsWith('packages/integration-tests/'))
   return [{ name: 'types and quick tests', workers, jobs: [...await typeJobs(root), ...quick.map(testJob(root))] }]
 }
 
 // ---- running -------------------------------------------------------------------------------------------------------------------------
 
-const runWork = async (work: ReadonlyArray<Work>, runOn: boolean): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
+const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
   const began = performance.now(), done: Done[] = [], notRun: string[] = []
   let stoppedBy: number | null = null
   for (const { name, workers, jobs } of work) {
@@ -98,12 +115,14 @@ const runWork = async (work: ReadonlyArray<Work>, runOn: boolean): Promise<Omit<
   }
   const sum = (of: 'pass' | 'fail' | 'skip'): number => done.reduce((total, job) => total + job[of], 0)
   const tests = { pass: sum('pass'), fail: sum('fail'), skip: sum('skip') }, seconds = Math.round((performance.now() - began) / 1000)
+  const notHere = await leftOut(root)
+  if (notHere.length > 0) console.log(`Left out on Windows, ${notHere.length}:\n  ${notHere.join('\n  ')}`)
   const failed = done.filter(job => !job.ok), result = stoppedBy !== null ? 'stopped' : failed.length > 0 ? 'failed' : 'passed'
   const changed = done.filter(({ name, ok, seconds: took }) => ok && took >= 2 * SLOW_S && slowTests[name] === undefined && testName.test(name) && !readsTheClock(name))
   if (changed.length > 0) console.log(`Slow and not in scripts/slow-tests.json: ${changed.map(job => `${job.name} ${job.seconds} s`).join(', ')}`)
   console.log(`${result.toUpperCase()}: ${tests.pass} tests passed, ${tests.fail} failed, ${tests.skip} skipped; ${done.length} jobs in ${Math.floor(seconds / 60)} min ${seconds % 60} s`
     + `${failed.length > 0 ? `\nFailed: ${failed.map(job => job.name).join(', ')}` : ''}${notRun.length > 0 ? `\nNot run: ${notRun.length} (--run-on runs all)` : ''}`)
-  return { result, seconds, tests, jobs: done, notRun, exit: stoppedBy ?? (result === 'passed' ? 0 : 1) }
+  return { result, seconds, tests, jobs: done, notRun, ...(notHere.length > 0 ? { leftOut: notHere } : {}), exit: stoppedBy ?? (result === 'passed' ? 0 : 1) }
 }
 const testName = /[._](test|spec)\.[a-z]+$/
 
@@ -111,7 +130,7 @@ const validateCommit = async (knowledgeRoot: string, workers: number, runOn: boo
   withCleanCopy({ codeRoot: repository, knowledgeRoot }, async (root, code, knowledge) => {
     const { path, tree } = await receiptFile(repository, code, knowledge.revision), at = new Date().toISOString()
     const publication = await publicationIn(root)
-    const { exit, ...run } = await runWork(await wholeWork(root, workers), runOn)
+    const { exit, ...run } = await runWork(root, await wholeWork(root, workers), runOn)
     // A test that writes into the code it tests would have the rest of the run check other files than the release ships.
     const written = [await git(root, 'status', '--porcelain', '--untracked-files=no'), await publicationIn(root) === publication ? '' : 'knowledge/snapshot.json'].filter(Boolean).join('\n')
     if (written) console.error(`FAILED: the run changed the files it checks:\n${written}`)
@@ -133,19 +152,20 @@ if (import.meta.main) {
   if (flag !== undefined || given !== undefined && !(Number.isInteger(given) && given > 0)) throw new Error(`${flag ?? '--workers'}: see the head of scripts/validate.ts. For Bun's own options use \`bun test\` with a file.`)
   // Two cores are left to the machine. The short check runs beside other sessions' work.
   const workers = given ?? Math.max(2, availableParallelism() - 2), few = given ?? Math.min(3, workers)
-  const under = paths.map(path => relative(repository, resolve(process.cwd(), path)))
-  const exitOf = async (work: ReadonlyArray<Work>): Promise<number> => (await runWork(work.filter(({ jobs }) => jobs.length > 0), runOn)).exit
+  const inRepository = (path: string): string => relative(repository, path).replaceAll('\\', '/')
+  const under = paths.map(path => inRepository(resolve(process.cwd(), path)))
+  const exitOf = async (work: ReadonlyArray<Work>): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn)).exit
   // A path that names nothing is refused, so that a package that moved cannot drop out of a list of paths unseen.
   const picked = (work: ReadonlyArray<Work>, place: (job: Job) => string): Work[] => {
     const within = (path: string) => (job: Job): boolean => path === '' || place(job) === path || place(job).startsWith(`${path}/`)
-    const folders = under.length > 0 ? under : [relative(repository, process.cwd())]
+    const folders = under.length > 0 ? under : [inRepository(process.cwd())]
     const empty = folders.filter(path => !work.some(({ jobs }) => jobs.some(within(path))))
     if (empty.length > 0) throw new Error(`Nothing to check under ${empty.join(', ')}`)
     return work.map(part => ({ ...part, jobs: part.jobs.filter(job => folders.some(path => within(path)(job))) }))
   }
   if (mode === 'whole') process.exit(await validateCommit(paths[0] ? resolve(paths[0]) : knowledgeRepositoryPath(repository), workers, runOn))
   else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under)))
-  else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => relative(repository, job.cwd))))
+  else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => inRepository(job.cwd))))
   else if (mode === 'tests') process.exit(await exitOf(picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)))
   else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] | short [file…] | types [path…] | tests [path…]  [--run-on] [--workers <n>]')
 }

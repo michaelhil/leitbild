@@ -29,25 +29,25 @@ describe('Leitbild path policy', () => {
 
   it('keeps deployment and Workspace roots separate', () => {
     process.env.LEITBILD_HOME = '/tmp/x'
-    expect(sharedPaths.providers()).toBe('/tmp/x/providers.json')
-    expect(sharedPaths.plugins()).toBe('/tmp/x/plugins')
-    expect(sharedPaths.tools()).toBe('/tmp/x/authoring/tools')
-    expect(sharedPaths.skills()).toBe('/tmp/x/authoring/skills')
-    expect(sharedPaths.scripts()).toBe('/tmp/x/authoring/scripts')
-    expect(sharedPaths.geodata()).toBe('/tmp/x/authoring/geodata')
-    expect(sharedPaths.workspacesRoot()).toBe('/tmp/x/workspaces')
+    expect(sharedPaths.providers()).toBe(join('/tmp/x/providers.json'))
+    expect(sharedPaths.plugins()).toBe(join('/tmp/x/plugins'))
+    expect(sharedPaths.tools()).toBe(join('/tmp/x/authoring/tools'))
+    expect(sharedPaths.skills()).toBe(join('/tmp/x/authoring/skills'))
+    expect(sharedPaths.scripts()).toBe(join('/tmp/x/authoring/scripts'))
+    expect(sharedPaths.geodata()).toBe(join('/tmp/x/authoring/geodata'))
+    expect(sharedPaths.workspacesRoot()).toBe(join('/tmp/x/workspaces'))
   })
 
   it('places Leitbild state in the Workspace-owned module shard', () => {
     process.env.LEITBILD_HOME = '/tmp/x'
     const paths = workspaceModulePaths(workspaceId)
-    expect(paths.root).toBe(`/tmp/x/workspaces/${workspaceId}`)
-    expect(paths.rooms.snapshot).toBe(`/tmp/x/workspaces/${workspaceId}/agents/rooms/snapshot.json`)
-    expect(paths.rooms.documents).toBe(`/tmp/x/workspaces/${workspaceId}/agents/rooms/documents`)
-    expect(paths.agents.snapshot).toBe(`/tmp/x/workspaces/${workspaceId}/agents/snapshot.json`)
-    expect(paths.agents.memory).toBe(`/tmp/x/workspaces/${workspaceId}/agents/memory`)
-    expect(paths.agents.vectors).toBe(`/tmp/x/workspaces/${workspaceId}/agents/vectors.jsonl`)
-    expect(paths.agents.people).toBe(`/tmp/x/workspaces/${workspaceId}/agents/people.sqlite`)
+    expect(paths.root).toBe(join(`/tmp/x/workspaces/${workspaceId}`))
+    expect(paths.rooms.snapshot).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/rooms/snapshot.json`))
+    expect(paths.rooms.documents).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/rooms/documents`))
+    expect(paths.agents.snapshot).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/snapshot.json`))
+    expect(paths.agents.memory).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/memory`))
+    expect(paths.agents.vectors).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/vectors.jsonl`))
+    expect(paths.agents.people).toBe(join(`/tmp/x/workspaces/${workspaceId}/agents/people.sqlite`))
   })
 
   it('rejects non-UUID and traversal-shaped identifiers', () => {

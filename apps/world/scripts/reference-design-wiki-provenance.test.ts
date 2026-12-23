@@ -26,7 +26,8 @@ async function sample(root:string){
   await symlink('index.md',join(root,'link.md'))
 }
 
-test('the tree hash is git\'s own for files, modes, links, nesting and name order',async()=>{
+// Not on Windows: an ordinary user may make no symbolic link to a file there.
+test.skipIf(process.platform === 'win32')('the tree hash is git\'s own for files, modes, links, nesting and name order',async()=>{
   const temporary=await mkdtemp(join(tmpdir(),'wiki-provenance-'))
   try{
     const root=join(temporary,'wiki')
@@ -40,7 +41,8 @@ test('the tree hash is git\'s own for files, modes, links, nesting and name orde
   }finally{await rm(temporary,{recursive:true,force:true})}
 })
 
-test('a named commit is accepted only when its tree is the directory read',async()=>{
+// Not on Windows: an ordinary user may make no symbolic link to a file there.
+test.skipIf(process.platform === 'win32')('a named commit is accepted only when its tree is the directory read',async()=>{
   const temporary=await mkdtemp(join(tmpdir(),'wiki-provenance-'))
   try{
     const repository=join(temporary,'repository'),archive=join(temporary,'archive')
@@ -68,7 +70,8 @@ test('a named commit is accepted only when its tree is the directory read',async
   }finally{await rm(temporary,{recursive:true,force:true})}
 })
 
-test('the water build pins its compiler and archives deterministically on each platform',()=>{
+// Not on Windows: the reactor study's own programs are built on macOS and Linux only.
+test.skipIf(process.platform === 'win32')('the water build pins its compiler and archives deterministically on each platform',()=>{
   const darwin=waterToolchain('darwin'),linux=waterToolchain('linux')
   expect(darwin.archiver).toBe('libtool -static -D (ZERO_AR_DATE=1)')
   expect(linux.archiver).toBe('ar rcsD')

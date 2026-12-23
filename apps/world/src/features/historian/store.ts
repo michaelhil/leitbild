@@ -356,13 +356,14 @@ export const createSceneHistorian = (path: string, options: { readonly limits?: 
     if (count > 0) forget(evictOldest.run(count).changes)
   }
 
-  const insertSeries = database.prepare(`
+  // Queries, not prepared statements: they are closed with the database, and Windows removes no open file.
+  const insertSeries = database.query(`
     INSERT INTO recording_series (
       runtime_id, series_id, subject_id, signal_id, title, value_type, quantity, unit
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(runtime_id, series_id) DO NOTHING
   `)
-  const insertSample = database.prepare(`
+  const insertSample = database.query(`
     INSERT INTO recording_samples (
       runtime_id, series_id, observed_at, simulation_time, elapsed_ms,
       value_type, value_number, value_text, value_boolean, quality

@@ -3,9 +3,7 @@ import { body, COMMON, read, show } from '@shared/components'
 import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { processPlantLibraryRoot } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
 import { processPlantReadRecord } from '../src/plugins/process-plant/read-record.ts'
-import { sharedComponentOf, statedOrderFindings, statedValuesFor, valuesAt } from '../src/plugins/process-plant/stated-values.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
-import { componentPageHref } from '../src/core/external-screens.ts'
+import { statedOrderFindings, statedValuesFor, valuesAt } from '../src/plugins/process-plant/stated-values.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { builtinFeaturedSceneDefinitionsFor } from '../src/scenes/featured.ts'
 import { referenceCoolantPump } from '../src/plugins/process-plant/specs/reference-coolant-pump.ts'
@@ -23,14 +21,8 @@ const plant = (loopCount = 4, parameterOverrides?: Record<string, unknown>) => {
 }
 
 describe('a Plant component described by a shared one', () => {
-  test('the coolant pumps name the shared pump, in the Plant\'s declaration and as a displayed value\'s element; nothing else does', () => {
-    const compiled = plant(), { elements } = plantDeclaration('stated' as never, compiled, null)
-    expect(elements.filter(element => element.component !== undefined).map(element => [element.id, element.component])).toEqual(['A', 'B', 'C', 'D'].map(loop => [`rcp${loop}`, 'reactor-coolant-pump']))
-    expect(sharedComponentOf('another-model', 'rcpA')).toBeUndefined()
-    expect(componentPageHref('reactor-coolant-pump')).toBe('https://synergon.mightwork.ai/components/#reactor-coolant-pump')
-  })
   test('a shared component that names a demo here names one that is featured', () => {
-    const library = read([COMMON]), named = [...library.comps.keys()].flatMap(id => body(library, id).carried.filter(entry => entry.owner === 'leitbild').map(entry => entry.data as { demo: string }))
+    const library = read([COMMON]), named = [...library.comps.keys()].flatMap(id => body(library, id).carried.filter(entry => entry.owner === 'leitbild' && 'demo' in entry.data).map(entry => entry.data as { demo: string }))
     expect(named.length).toBeGreaterThan(0)
     const featured = new Set(builtinFeaturedSceneDefinitionsFor(builtinScenes).definitions.map(({ definition }) => `${definition.moduleId}:${definition.id}`))
     for (const { demo } of named) expect(featured.has(demo)).toBe(true)
@@ -57,7 +49,7 @@ describe('stated trip and relief setpoints', () => {
   })
 
   test('a model ref names its stated values and their file; another ref states none', () => {
-    expect(statedValuesFor('process-plant.pwr.reference')).toEqual([{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts', component: 'reactor-coolant-pump' }])
+    expect(statedValuesFor('process-plant.pwr.reference')).toEqual([{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts' }])
     expect(statedValuesFor('process-plant.ld01.unit')).toEqual([])
   })
 

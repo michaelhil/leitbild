@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 import { definedIn, embedDrawnTags, embedRunning, openBridgeRoot } from './openbridge-elements.ts'
 
 // Every OpenBridge element property and enum value Leitbild sets exists in the

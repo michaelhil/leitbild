@@ -15,6 +15,8 @@ export interface Run {
   readonly tests: { readonly pass: number; readonly fail: number; readonly skip: number }
   readonly jobs: ReadonlyArray<Done>
   readonly notRun: ReadonlyArray<string>
+  /** What cannot run on this kind of machine (Windows), by name. */
+  readonly leftOut?: ReadonlyArray<string>
 }
 export interface Receipt { readonly tree: string; readonly knowledge: string; readonly runs: ReadonlyArray<Run> }
 
@@ -47,6 +49,7 @@ export const requireReceipt = async (codeRoot: string, code: string, knowledge: 
   const last = receipt!.runs.at(-1)!
   if (last.result === 'failed') console.warn(`RELEASED ALTHOUGH THESE FAILED (--force-check, ${last.at}): ${failedJobs(last).join(', ')}. Say why in the log.`)
   console.log(`The whole check passed on exactly these files at ${last.at}: ${last.tests.pass} tests in ${Math.round(last.seconds / 60)} minutes`)
+  if (last.leftOut !== undefined) console.log(`Left out of it on this machine: ${last.leftOut.length} (named in the receipt)`)
   // Passing after a failure on the same files means a check that does not always say the same: the person who releases sees it.
   const before = receipt!.runs.slice(0, -1).filter(run => run.result === 'failed').flatMap(run => run.jobs.filter(job => !job.ok).map(job => `${job.name} (${run.at})`))
   if (before.length > 0) console.warn(`On the same files these failed in an earlier run: ${before.join(', ')}`)

@@ -28,7 +28,7 @@ import { workspaceIdSchema, type ModuleFeaturedDefinitionCollection, type Worksp
 import { createOpenAccessContext } from '../workspaces/request-context.ts'
 import type { WorldWorkspaceRuntime, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { handleWorldFeaturedDefinitions, handleWorldModuleApi } from './workspace-module-api.ts'
-import { frameAncestorsFor } from '../external-screens.ts'
+import { frameAncestorsFor, isScreenParentOrigin } from '../external-screens.ts'
 import { createSceneStoreApi } from './scene-store-api.ts'
 import type { SceneStore } from '../scenes/scene-store.ts'
 
@@ -185,14 +185,20 @@ const serveStatic = async (pathname: string, uiDistPath: string): Promise<Respon
   if (!filePath.startsWith(uiDistPath)) return new Response('Forbidden', { status: 403 })
   const file = Bun.file(filePath)
   if (!await file.exists()) return null
-  return new Response(file, { headers: { 'Content-Type': staticContentTypeForPath(filePath), ...staticCacheControl(filePath.slice(uiDistPath.length)) } })
+  return new Response(file, { headers: { 'Content-Type': staticContentTypeForPath(filePath), ...staticCacheControl(filePath.slice(uiDistPath.length).replaceAll('\\', '/')) } })
 }
 
-const withSecurityHeaders = (response: Response, pathname: string): Response => {
+const withSecurityHeaders = (response: Response, pathname: string, origin: string | null): Response => {
   // Keep the original body: reconstructing a Bun file response from its stream
   // discards a sliced file's offsets and serves the whole archive for a range.
   response.headers.set('Content-Security-Policy', frameAncestorsFor(pathname))
   response.headers.delete('X-Frame-Options')
+  // The map's style, tiles and fonts are read by the pages of the sites that may show Leitbild's screens too: Synergon's
+  // place picker draws this map. The answer names the site that asked, so a cache keeps one answer for each.
+  if (pathname.startsWith('/map/')) {
+    response.headers.append('Vary', 'Origin')
+    if (origin !== null && isScreenParentOrigin(origin)) response.headers.set('Access-Control-Allow-Origin', origin)
+  }
   return response
 }
 
@@ -339,7 +345,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     development: false,
     async fetch(req, serverApi) {
       const url = new URL(req.url)
-      const secure = (response: Response): Response => withSecurityHeaders(response, url.pathname)
+      const secure = (response: Response): Response => withSecurityHeaders(response, url.pathname, req.headers.get('origin'))
       if (url.pathname === '/health') {
         return secure(json({
           ok: true,

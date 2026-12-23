@@ -2,7 +2,7 @@ import { geoPointFromLonLat, routeDistanceMeters, type GeoJsonLineString, type G
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { Mobility } from '../unit-capabilities.ts'
 import { refusal } from '../refusal.ts'
-import { legSchema, type Leg } from './model.ts'
+import { legSchema, type Leg, type UnitMotion, type UnitRecord } from './model.ts'
 
 /** The one routing operation the engine uses: a route between two points. */
 export type RoutePort = Pick<RoutingAdapter, 'id' | 'route'>
@@ -50,7 +50,17 @@ export const legPosition = (leg: Leg, progressMs: number): { readonly point: Geo
 export const legEnd = (leg: Leg): GeoJsonPoint => geoPointFromLonLat(...leg.geometry.coordinates.at(-1)!)
 
 /** The slowest canonical route impact sets the pace; without impacts a unit moves at full speed, and a factor of 0 stops it. */
-export const speedFactor = (impacts: ReadonlyArray<RouteImpact>): number => Math.min(1, ...impacts.map(impact => impact.speedFactor ?? 1))
+const speedFactor = (impacts: ReadonlyArray<RouteImpact>): number => Math.min(1, ...impacts.map(impact => impact.speedFactor ?? 1))
+
+/** A unit's pace now: 0 while it is held, else what its route impacts leave of full speed. */
+export const paceOf = (unit: Pick<UnitRecord, 'held'>, impacts: ReadonlyArray<RouteImpact>): number => unit.held === true ? 0 : speedFactor(impacts)
+
+/** Whether a held unit was driven off its leg, so that its progress no longer says where it is. One still at its base has not left. */
+export const offWay = (unit: Pick<UnitRecord, 'held' | 'leg' | 'atBase'>, motion: Pick<UnitMotion, 'point' | 'progressMs'>): boolean => {
+  if (unit.held !== true || unit.leg === undefined || unit.atBase) return false
+  const [lon, lat] = legPosition(unit.leg, motion.progressMs).point.coordinates
+  return motion.point.coordinates[0] !== lon || motion.point.coordinates[1] !== lat
+}
 
 export const hasArrived = (leg: Leg, progressMs: number): boolean => progressMs >= leg.durationMs - arrivalToleranceMs
 

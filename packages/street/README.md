@@ -11,8 +11,10 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   it), settled over the whole map first; the network grows by them (`addRoads`, `Traffic.fill`). A whole place is one parcel. A lane is
   made once both its nodes are complete, a curve once both its lanes are; a vehicle at the end of the roads known waits for the road
   ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
-  Told what is watched (`wake`: rings), only the roads near it keep background traffic: a road that wakes gets cars, on one that sleeps
-  they are gone, and one that drives out of what is awake is gone and comes back where it left. A unit sent where the roads have not come
+  Told what is watched (`wake`: rings), only the roads within them have background traffic: as many cars as the roads call for (`perKm`
+  on the smallest at 30 km/h), `most` at the most. Once a second new ones come in, and those that drove out go, away from the middle
+  of the rings and from wherever else somebody looks (`eyes`). A car that has stood for 90 s where nobody looks is taken away; `cleared`
+  counts them, and many of them mean a fault. The drivers of this traffic differ a little in pace and in the distance they keep. A unit sent where the roads have not come
   yet drives along the way it was given as far as they reach, and waits there for the road ahead.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
@@ -58,7 +60,10 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 
-Not here yet: roads that come in squares, and wake and sleep by distance; traffic lights, walkers, stop signs as a full
+Vehicles another part of the scene moves are told as bodies (`others`); with `road` they are met as vehicles on their own lane: others
+give way to them, make way for their blue lights, and drive past one that stands.
+
+Not here yet: traffic lights, walkers, stop signs as a full
 stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
 with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
 
@@ -122,5 +127,8 @@ run. The bar: seeds 17, 23 and 29; Halden 45, 90 and 120 cars and Aurland 14, 28
 time; touches (two cars closer than 2 m) per 1,000 km no worse than the engine before. `UNITS=n` adds units on planned trips (every
 other with blue lights) and reports their trips, how late they came against the time they were told, and how long they stood.
 `SIGNS=real` adds the give-way and stop signs of the national road database (`fixtures/give-way-signs.json`).
+
+`bun tools/live.ts <place> <minutes> <radius> <cars a km> <most> <units> <seeds...>` plays it as a visitor or a scene has it, within a ring,
+and says how many cars stand for good at the end, how many were taken away, and how often a unit's body lay in a car's.
 
 The test places in `fixtures/` are OpenStreetMap data under the ODbL ([licence](fixtures/LICENSE.md)).

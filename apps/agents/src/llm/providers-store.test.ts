@@ -37,13 +37,15 @@ describe('providers-store', () => {
       defaults,
     })
     const { data, warnings } = await loadProviderStore(path)
-    expect(warnings).toHaveLength(0)
+    // Windows keeps no file modes: there the store is always said to be open to others.
+    if (process.platform !== 'win32') expect(warnings).toHaveLength(0)
     expect(data.providers.cerebras).toEqual({ apiKey: 'sk-cere', enabled: true, maxConcurrent: 5 })
     expect(data.providers.groq).toEqual({ apiKey: 'gsk-groq', enabled: false })
     expect(data.providers.ollama).toEqual({ enabled: true, maxConcurrent: 4 })
   })
 
-  test('save sets file mode 0600', async () => {
+  // Not on Windows: it keeps no file modes.
+  test.skipIf(process.platform === 'win32')('save sets file mode 0600', async () => {
     await saveProviderStore(path, { version: STORE_VERSION, providers: { cerebras: { apiKey: 'x' } }, defaults })
     const s = await stat(path)
     // Mode bits only (mask off type). On some systems temp dir permissions

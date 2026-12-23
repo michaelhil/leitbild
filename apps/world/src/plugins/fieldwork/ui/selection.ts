@@ -204,6 +204,14 @@ export const optionsAnswer = (feedback: string | null, unit: TargetingUnit | und
 
 export const activationActs = (quietFromMs: number | null, atMs: number): boolean => quietFromMs === null || atMs - quietFromMs >= doubleClickMs
 
+/** Where and when a person clicked, in the window's pixels; a key's click is at 0, 0. */
+export interface Tap { readonly x: number; readonly y: number; readonly atMs: number }
+/** As far as a finger strays between the two taps of a double-tap, px. */
+export const doubleClickPx = 24
+/** Whether a click is the second half of a double-click: soon after the last one, and at its place. */
+export const secondHalf = (last: Tap | null, tap: Tap): boolean =>
+  last !== null && tap.atMs - last.atMs < doubleClickMs && Math.hypot(tap.x - last.x, tap.y - last.y) <= doubleClickPx
+
 export const selectionChangeEvent = (state: SelectionState, objectId: string | null, kindOf: (objectId: string) => DispatchObjectKind | null, atMs: number): SelectionEvent | null => {
   if (objectId === selectedObjectOf(state.selection)) return null
   if (objectId === null) return { kind: 'cleared' }

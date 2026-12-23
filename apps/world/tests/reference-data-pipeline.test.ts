@@ -193,7 +193,8 @@ describe('buildDataset', () => {
 })
 
 describe('promoteBuild', () => {
-  test('creates the current symlink pointing at the build', async () => {
+  // Not on Windows: a release is a symbolic link that is replaced in one step.
+  test.skipIf(process.platform === 'win32')('creates the current symlink pointing at the build', async () => {
     const env = await mkEnv()
     const outcome = await buildDataset(validConfig, env)
     await promoteBuild(env.referenceRoot, validConfig.id, outcome.buildId)
@@ -201,7 +202,8 @@ describe('promoteBuild', () => {
     expect(current).toBe(outcome.buildId)
   })
 
-  test('replaces the symlink on subsequent promote', async () => {
+  // Not on Windows: a release is a symbolic link that is replaced in one step.
+  test.skipIf(process.platform === 'win32')('replaces the symlink on subsequent promote', async () => {
     const env = await mkEnv()
     const first = await buildDataset(validConfig, env)
     await promoteBuild(env.referenceRoot, validConfig.id, first.buildId)
@@ -222,7 +224,8 @@ describe('promoteBuild', () => {
     ).rejects.toThrow(/build directory does not exist/)
   })
 
-  test('promoted build directory contains the expected artifacts', async () => {
+  // Not on Windows: a release is a symbolic link that is replaced in one step.
+  test.skipIf(process.platform === 'win32')('promoted build directory contains the expected artifacts', async () => {
     const env = await mkEnv()
     const outcome = await buildDataset(validConfig, env)
     await promoteBuild(env.referenceRoot, validConfig.id, outcome.buildId)
@@ -233,7 +236,8 @@ describe('promoteBuild', () => {
 })
 
 describe('removeStaleBuilds', () => {
-  test('keeps the current build plus the requested newest builds', async () => {
+  // Not on Windows: a release is a symbolic link that is replaced in one step.
+  test.skipIf(process.platform === 'win32')('keeps the current build plus the requested newest builds', async () => {
     const env = await mkEnv()
     const builds = ['build-01', 'build-02', 'build-03', 'build-04', 'build-05']
     for (const id of builds) {

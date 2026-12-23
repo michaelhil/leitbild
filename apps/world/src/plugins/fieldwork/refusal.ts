@@ -91,6 +91,8 @@ export const engineRefusalCodes = [
   'nothing_to_undo',
   'step_not_found',
   'plan_changed',
+  'unit_not_stopped',
+  'place_too_far',
   'group_required',
   'unknown_group',
   'group_not_declared',

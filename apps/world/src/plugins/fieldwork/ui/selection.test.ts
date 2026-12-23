@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { answersLastTap, initialSelection, optionsAnswer, planExpectation, reduceSelection, type ClickedObject, type SelectionEvent, type SelectionState } from './selection.ts'
+import { answersLastTap, initialSelection, optionsAnswer, planExpectation, reduceSelection, secondHalf, type ClickedObject, type SelectionEvent, type SelectionState } from './selection.ts'
 import type { UnitOptions } from '../situation/schema.ts'
 import { dispatchWords } from './dispatch-words.ts'
 
@@ -181,4 +181,15 @@ describe('map-first dispatch', () => {
       expect(feedbackAfter([refused, { event: click({ kind: 'call', id: 'call:c' }, 1_100), options }])).toBe('This need is covered')
     })
   })
+})
+
+test('a quick click elsewhere is a click of its own; only one at the same place is the second half of a double-click', () => {
+  const row = { x: 1_250, y: 240, atMs: 1_000 }
+  expect(secondHalf(null, row)).toBe(false)
+  // The card has opened under the pointer: the second half lands on whatever stands there now.
+  expect(secondHalf(row, { ...row, atMs: 1_120 })).toBe(true)
+  expect(secondHalf(row, { x: 1_262, y: 255, atMs: 1_120 })).toBe(true)
+  // A person who knows the card goes straight to its button.
+  expect(secondHalf(row, { x: 1_150, y: 262, atMs: 1_120 })).toBe(false)
+  expect(secondHalf(row, { ...row, atMs: 1_500 })).toBe(false)
 })

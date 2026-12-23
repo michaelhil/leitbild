@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { Drive, endsOf, nearFirst, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { Drive, endsOf, nearFirst, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "@leitbild/street"; import { noseAlong } from "./traffic.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 import { leanOf } from "./chase.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
@@ -67,5 +67,16 @@ test("nothing of the car is asked for before a go by car: then the vehicle, once
     d.see(world); const hook = country.onSquare; expect(hook).toBeDefined(); d.see(world); expect(country.onSquare).toBe(hook!);
     hook!(3, 7, [way(9, 0, [350000, 750000, 450000, 750000])]); await Bun.sleep(10); expect(asked.slice(1)).toEqual(["facts/20_0.facts"]);   // its road ends in 4/7: that square's roads are read
     await expect(d.begin(world, { east: 3500, north: 7500, turn: 0 })).rejects.toThrow("The library offers no vehicle for the road.");
+  } finally { globalThis.fetch = was; }
+});
+test("a drive begins on a road of the squares that stand now, not on a street of a place looked at before", async () => {
+  const was = globalThis.fetch; globalThis.fetch = (async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
+  try {
+    const car = { length: 5, mid: 1.5, wheelbase: 3, half: 1 }, d = new Drive(undefined, { car: async () => car as never, near: 5000 });
+    const country: { onSquare?: (i: number, j: number, ways: readonly Way[]) => void; [k: string]: unknown } = { state: { squares: ["3/7"] }, ways: new Map(), into: (e: number, n: number) => [e, -n], height: () => 0, stand: () => 0 }, world = { files: { facts: "facts" }, country, scene: { add() {} } } as never;
+    d.going(); d.see(world); country.onSquare!(3, 7, [way(1, 0, [350000, 750000, 390000, 750000])]);
+    // the next place, 3 km on: a yard with a service road and no street
+    country.state = { squares: ["6/7"] }; country.onSquare!(6, 7, [way(2, 0, [650000, 750000, 690000, 750000], { kind: "service" })]);
+    await d.begin(world, { east: 6600, north: 7510, turn: 0 }); expect(d.at.east).toBeGreaterThan(6500); expect(d.at.north).toBeCloseTo(7500, -1);
   } finally { globalThis.fetch = was; }
 });

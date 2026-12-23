@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative } from './slash-paths.ts'
 import { getAlertBadgeComponent, getAlertColorTokens } from '@oicl/openbridge-webcomponents/dist/alert-severity.js'
 import { AlertType } from '@oicl/openbridge-webcomponents/dist/types.js'
 import { alertSeveritySchema, alertStateSchema, priorityLevels, type AlertSeverity, type AlertState, type Priority } from '../src/core/model/alerts.ts'

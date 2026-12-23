@@ -7,7 +7,7 @@
 // The page script is ./page.ts (window.lab, ./lab.ts, then the page itself) and the builder ./builder.ts (the builder, watched); the released page is not touched:
 // this file only calls its server's functions (../serve.ts).
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { dirname, join, resolve } from "node:path";
-import { bundle, part } from "../serve.ts"; import { flags } from "./flags.ts";
+import { atlasFile, bundle, part } from "../serve.ts"; import { flags } from "./flags.ts";
 import { ASSETS, DEFAULT_MAP, DEFAULT_PORT, KEPT_HEIGHTS, KEPT_MOST, KEPT_SCENERY, MAPS, PUBLIC_HEIGHTS, WORLD } from "./paths.ts";
 
 /** The files a build was made of, as the bundler itself reports them (its metafile, which Bun has at run time but its type file lacks: what the two entries import, TOML data included; three stays outside),
@@ -82,6 +82,7 @@ export async function serveLab({ port = DEFAULT_PORT, host = "127.0.0.1", map = 
       try { const s = await build(); return new Response(p === "/page.js" ? s.page : scenery ? `globalThis.KEEP = "${scenery.of(s.builder)}";\n${s.builder}` : s.builder, { headers: { ...js, "x-built-ms": s.ms.toFixed(0) } }); }
       catch (e) { const m = ((e as AggregateError).errors?.map((x) => { const p = (x as { position?: { file: string; line: number } }).position; return (p ? `${p.file}:${p.line}: ` : "") + String(x); }).join("\n") ?? (e as Error).message); console.error(m); return new Response(p === "/page.js" ? `const w = document.getElementById("wait"); w.hidden = false; w.style.maxWidth = "90vw"; w.style.whiteSpace = "pre-wrap"; w.textContent = ${JSON.stringify(m)};` : `throw new Error(${JSON.stringify(m)});`, { status: 500, headers: js }); }
     }
+    const a = await atlasFile(p); if (a) return a;
     if (p === "/") { if (!u.searchParams.has("facts")) return Response.redirect(u.origin + address(map, heights), 302); return new Response(Bun.file(join(WORLD, "page.html")), { headers: { "content-type": "text/html;charset=utf-8", ...plain } }); }
     const named = /^\/(national|nine)$/.exec(p); if (named && !has(named[1]!)) return new Response(absent(named[1]!), { status: 404 }); if (named) return Response.redirect(u.origin + address(named[1]!, u.searchParams.get("heights") === "kept" ? "kept" : u.searchParams.get("heights") === "public" ? "public" : heights), 302);
     const m = /^\/maps\/(\w+)\/(\d+_\d+\.(?:facts|forest)|edition\.json|names\.json|roads\.bin)$/.exec(p); if (m) return has(m[1]!) ? part(join(MAPS[m[1]!]!, m[2]!), q) : new Response(absent(m[1]!), { status: 404 });

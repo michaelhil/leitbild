@@ -11,7 +11,7 @@
 // too, but only by accident (trading an enum for its string drops the
 // element), so only a bare import (`import '…/x.js'`) counts as defining one.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from './slash-paths.ts'
 
 export const worldRoot = join(import.meta.dir, '..')
 export const openBridgeRoot = join(worldRoot, 'node_modules/@oicl/openbridge-webcomponents')

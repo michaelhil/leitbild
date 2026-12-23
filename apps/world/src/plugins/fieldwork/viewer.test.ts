@@ -88,6 +88,11 @@ describe('Fieldwork viewer', () => {
     expect(prepareCommand(contextFor(state, ground), ids.order, { units: ['c1'], stops: [{ taskId: 'n1' }] }).ok).toBe(true)
     expect(refusalOf(state, ground, ids.taskClose, { taskId: 'n1' })).toBe('task_not_in_role_queue: N1 is not in the queue of Ground lead')
     expect(prepareCommand(contextFor(state, ground), ids.taskClose, { taskId: 't1' }).ok).toBe(true)
+    // Stopping a unit and driving it take the authority of an order.
+    expect(refusalCode(refusalOf(state, ground, ids.halt, { unitId: 'd1', halted: true }))).toBe('unit_not_authorized')
+    expect(refusalCode(refusalOf(state, ground, ids.place, { unitId: 'd1', at: at(0), speedMps: 0 }))).toBe('unit_not_authorized')
+    expect(prepareCommand(contextFor(state, ground), ids.halt, { unitId: 'c1', halted: true }).ok).toBe(true)
+    expect(prepareCommand(contextFor(state, ground), ids.place, { unitId: 'c1', at: at(0), speedMps: 0 }).ok).toBe(true)
     expect(refusalOf(state, ground, ids.order, { units: [], stops: [{ taskId: 't1' }] })).toStartWith('invalid_input: units: ')
     expect(refusalOf(state, ground, ids.unitCreate, { type: types.roadCarrier, at: at(0) })).toBe('role_controller_only: Creating a unit needs a controller role')
     expect(refusalCode(refusalOf(state, ground, ids.taskCreate, { template: templates.load, at: at(0), loads: { [low]: 1 }, label: 'X' }))).toBe('role_controller_only')

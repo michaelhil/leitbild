@@ -26,7 +26,8 @@ const fixture=(owner?:Tool)=>{
 const assumption=(name:string,value:number,quantity='dimensionless',unit='1')=>({kind:'assumption',name,value,quantity,unit,note:'Independent synthetic oracle; not a plant reading'})
 const receiptFrom=(result:unknown):EngineeringReceipt=>(result as {data:{results:Array<{data:EngineeringReceipt}>}}).data.results[0]!.data
 
-test('recorded flow evidence drives heat-transport arithmetic and changed assumptions through actual tools',async()=>{
+// Calculations run on Linux and macOS only (script-runner.ts): the tests that run one are left out on Windows.
+test.skipIf(process.platform === 'win32')('recorded flow evidence drives heat-transport arithmetic and changed assumptions through actual tools',async()=>{
   // The owner fixture tests the Agents boundary; World tests admit and acquire
   // the actual maintenance profile. No model provider or plant is simulated here.
   const source={workspaceId:'6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',moduleId:'world',type:'world.scene',id:'flow-fixture'}
@@ -77,7 +78,7 @@ test('engineering discovery publishes the current capture schema and directs qua
   expect(result).toMatchObject({success:true,data:{capture:{operationId:'world.engineering.inputs.capture',inputSchema:{type:'object',properties:{profile:{enum:expect.arrayContaining(['plant-thermal','grid-balance'])}}},discovery:expect.stringContaining('quantity ids returned by a successful capture')}}})
 })
 
-test('HTTP-owner execution retains source for reuse with changed inputs and unique immutable results',async()=>{
+test.skipIf(process.platform === 'win32')('HTTP-owner execution retains source for reuse with changed inputs and unique immutable results',async()=>{
   const {service,store}=fixture()
   const first=await service.runForPerson('room',{operation:'run',input:{title:'Assumption sensitivity',bindings:[assumption('x',3)],program:{source:'({square:input.x.value ** 2})'}}},{kind:'anonymous'})
   const second=await service.runForPerson('room',{operation:'run',input:{title:'Changed assumption',bindings:[assumption('x',4)],program:{reuse:{turnId:first.turnId,toolCallId:first.toolCallId}}}},{kind:'anonymous'})
@@ -94,7 +95,7 @@ for(const scene of [
   {name:'thermal',bindings:[assumption('C',120,'heat-capacity','MJ/K'),assumption('T0',180,'temperature','°C'),assumption('Ta',30,'temperature','°C'),assumption('Q0',0.8,'power','MW'),assumption('h',0.020,'heat-transfer-coefficient','MW/K'),assumption('lambda',1/3600,'inverse-time','1/s'),assumption('t',1800,'time','s')],source:'const {C,T0,Ta,Q0,h,lambda,t}=Object.fromEntries(Object.entries(input).map(([k,v])=>[k,v.value])); const a=h/C; ({temperature:Ta+(T0-Ta)*Math.exp(-a*t)+(Q0/C)*(Math.exp(-lambda*t)-Math.exp(-a*t))/(a-lambda)})',expected:{temperature:149.1799867604}},
   {name:'grid',bindings:[assumption('supply',80,'power','MW'),assumption('d1',70,'power','MW'),assumption('d2',90,'power','MW'),assumption('d3',60,'power','MW'),assumption('hours',1/6,'time','h')],source:'const supply=input.supply.value, hours=input.hours.value; const net=[input.d1,input.d2,input.d3].map(d=>supply-d.value); ({netEnergy:net.reduce((s,x)=>s+x*hours,0),deficitEnergy:net.reduce((s,x)=>s+Math.max(0,-x)*hours,0)})',expected:{netEnergy:10/3,deficitEnergy:5/3}},
   {name:'repair',bindings:[assumption('x',3)],source:'({square:input.x.value ** 2})',expected:{square:9}},
-])test(`scripted Agent loop executes, inspects and presents ${scene.name} through actual tools`,async()=>{
+])test.skipIf(process.platform === 'win32')(`scripted Agent loop executes, inspects and presents ${scene.name} through actual tools`,async()=>{
   const {service,registry,store}=fixture()
   const turnId=`turn-${scene.name}`
   store.beginTurn({id:turnId,roomId:'room',agentId:'agent',startedAt:Date.now()})

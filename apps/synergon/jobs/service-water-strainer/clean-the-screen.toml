@@ -1,10 +1,10 @@
 # Lift the cover of the representative service water strainer, clean the screen, and put it all back. Written for understanding and
 # planning. Checked against the strainer's facts and its 3-D model (shared/job.ts, generator/jobs.ts).
 job = "Lift the cover and clean the screen"
-about = "When the pressure lost across the strainer keeps rising although the arm rinses, the screen has to be cleaned by hand. The other train's strainer carries the flow meanwhile. The cover comes off with the drive, the arm and the screen hanging from it; on the floor the dome is lifted off the screen, and the screen is brushed and hosed where it stands."
+about = "When the pressure lost across the strainer keeps rising although the arm rinses, the screen has to be cleaned by hand. The strainer stands alone behind its train's pump, so the train is out of service meanwhile and the other train carries the plant; the rules for such plants usually allow that for 72 hours. The cover comes off with the drive, the arm and the screen hanging from it; on the floor the dome is lifted off the screen, and the screen is brushed and hosed where it stands."
 basis = "The order is that of the maker's manual for this strainer ([2] of its sources: stopping on page 4, the cover off on page 6, the screen on page 7, cleaning on page 5, starting on page 3); the isolation of the drive too (page 6: power off at its source, fuses out, the motor's cable off). Our own: the drive is isolated before the strainer is drained (the manual switches the motor off last), the platform round it, the slings on before the bolts swing out, the laydown place, the trestles, the sheet over the open body, the last look before the cover goes back, new locking nuts every time, the stop before the first filling, the people and the hours. Not published: the weight of the second lift, the dome with drive, seal, vent and arm, which is worked out from the parts; a torque for the swing bolts; a time for the whole job."
 note = "Fictional strainer. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work."
-start = ["The other train's strainer carries the flow", "Two trestles that carry the cover by its ring, a second low trestle, a sheet, a hose, a new rubber ring and four new locking nuts on site", "A platform 0.6 m high all round the strainer; on the rinsing side it stands beyond the rinsing valve", "A laydown place for the cover clear of both pipelines, between the outlet and the rinsing side"]
+start = ["The other train running, and nothing planned that would stop it", "Two trestles that carry the cover by its ring, a second low trestle, a sheet, a hose, a new rubber ring and four new locking nuts on site", "A platform 0.6 m high all round the strainer; on the rinsing side it stands beyond the rinsing valve", "A laydown place for the cover clear of both pipelines, between the outlet and the rinsing side"]
 
 [gear.crane]
 label = "Crane or hoist with three slings of equal length"
@@ -37,7 +37,7 @@ hours = [0.5, 1]
 [[step]]
 id = "drain"
 do = "Shut off, drain and vent"
-say = "Close and lock the inlet, the outlet and the rinsing valve. From the platform beside the inlet open the vent's valve, where its pipe comes down the side of the dome. Open the drain at the bottom, and the drain of the clean side beside the outlet: the slanting wall holds back the water above it, and only that drain lets it out. Open both taps of the gauge, one on each side."
+say = "The control room stops this train's service water pump, and its breaker is locked open. Then close and lock the inlet, the outlet and the rinsing valve. From the platform beside the inlet open the vent's valve, where its pipe comes down the side of the dome. Open the drain at the bottom, and the drain of the clean side beside the outlet: the slanting wall holds back the water above it, and only that drain lets it out. Open both taps of the gauge, one on each side."
 show = ["cover/vent-valve"]
 wrong = "The clean side forgotten: its water stands above the joint and comes out when the cover is loosened. A valve that does not close fills the strainer again, and the water comes out at chest height."
 who = ["1 operator"]
@@ -150,7 +150,7 @@ hours = [0.5, 1]
 [[step]]
 id = "bolts-in"
 do = "Swing the bolts in and tighten them"
-say = "Swing each bolt up into its slot and run its nut down by hand. Tighten them crosswise, in three rounds. No torque is published: use the site's figure. For the 70 kN on each bolt that our sums assume, about 250 to 340 N·m on an M24 (our own figure)."
+say = "Swing each bolt up into its slot and run its nut down by hand. Tighten them crosswise, in three rounds. No torque is published: use the site's figure. For the 100 kN on each bolt that our sums assume, about 360 to 490 N·m on an M24 (our own figure)."
 on = ["swing-bolts"]
 ends = ["All swing bolts hang clear"]
 then = ["Swing bolts tightened in three rounds"]

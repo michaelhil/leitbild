@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from './slash-paths.ts'
 
 // The display boundaries of plan v3.1 §2.10 (T29) beside the plant rule
 // (process-plant-display-boundary.test.ts):

@@ -14,6 +14,9 @@ const result = await Bun.build({
   target: 'browser',
   format: 'esm',
   minify: true,
+  // Bun 1.4.0 on Windows overlooks a package's list of files with side effects and drops them: d3-transition lost the methods it adds,
+  // which Mermaid calls. So no such list is read, on any machine: the diagram parts grow by 60 KB packed, the page's start by nothing.
+  ignoreDCEAnnotations: true,
   splitting: true,
   naming: { entry: '[name].js', chunk: 'chunk-[hash].js', asset: 'asset-[name]-[hash].[ext]' },
 })

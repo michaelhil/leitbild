@@ -87,7 +87,8 @@ describe('product knowledge tools', () => {
     expect(JSON.stringify(first).length).toBeLessThan(30_000)
   })
 
-  test('a source replaced by an outside symlink after catalog admission remains unreadable', async () => {
+  // Not on Windows: an ordinary user may make no symbolic link to a file there.
+  test.skipIf(process.platform === 'win32')('a source replaced by an outside symlink after catalog admission remains unreadable', async () => {
     const root = await fixture(), path = 'apps/world/src/execution.ts'
     const [search, read] = createProductKnowledgeTools({ repoRoot: root })
     const context = { callerId: 'a', callerName: 'A' }

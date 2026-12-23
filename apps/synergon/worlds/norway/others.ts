@@ -1,6 +1,6 @@
 // Every vehicle the page round this one tells of (./framed.ts): each stands or goes where it is (./moving.ts), with its own model, and one of them may be sat in
 // (./ride.ts). All are drawn at one moment, a little late (LATE), so that the next place, one a second, has always come.
-import { Moving, Roads } from "./moving.ts"; import { settings } from "./settings.ts"; import type { Flat, Place } from "./track.ts"; import type { World } from "./world.ts";
+import { Moving, Roads, type Seen } from "./moving.ts"; import { settings } from "./settings.ts"; import type { Flat, Place } from "./track.ts"; import type { World } from "./world.ts";
 
 /** ms behind the teller: a second to the next place, a second that `Track.gently` looks ahead, and half a second for the line. With less the picture jerks at every place. */
 export const LATE = 2500;
@@ -15,10 +15,13 @@ export class Others {
   private readonly all = new Map<string, One>(); private readonly late: number[] = []; private roads?: Roads;
   /** All the vehicles there are now; one that is not named any more is gone. */
   hear(places: readonly Place[], now = clock()) {
-    if (places.length) { this.late.push(now - Math.max(...places.map((p) => p.when))); if (this.late.length > 40) this.late.shift(); }
+    if (places.length) this.word(Math.max(...places.map((p) => p.when)), now);
     for (const p of places) { let one = this.all.get(p.id); if (!one) this.all.set(p.id, one = { at: new Moving() }); one.at.hear(p); }
     const named = new Set(places.map((p) => p.id)); for (const [id, { at }] of this.all) if (!named.has(id) && id !== this.seat) { at.car?.root.removeFromParent(); this.all.delete(id); }
   }
+  /** A word has come about a moment of the teller's clock. */
+  word(when: number, now = clock()) { this.late.push(now - when); if (this.late.length > 40) this.late.shift(); }
+  /** Whether any has come yet. */ get heard() { return this.late.length > 0; }
   of(id: string) { return this.all.get(id)?.at; }
   /** The moment that is drawn now, by the teller's clock: the quickest of the last messages says how far that differs from ours. */
   time(now = clock()) { return now - Math.min(...this.late) - LATE; }
@@ -30,14 +33,14 @@ export class Others {
   join(world: World, id: string): Promise<boolean> {
     const one = this.all.get(id)!; return one.joined ??= one.at.load().then((car) => { if (!car || this.all.get(id) !== one) return false; one.at.into(this.roads ??= new Roads(world.country.ways)); world.compile(car.root); world.scene.add(car.root); return true; });
   }
-  /** One picture: whoever is within reach, where the ground stands, is put where it is; the others are out of sight. */
-  step(world: World, dt: number) {
+  /** One picture: whoever is within reach, where the ground stands, is put where it is; the others are out of sight. `cars`: the traffic about them, whose cars pull over for them. */
+  step(world: World, dt: number, cars: Iterable<Seen> = []) {
     if (!this.late.length) return; const t = this.time(), eye = world.camera.position, c = world.country;
     for (const [id, { at }] of this.all) {
       if (this.byHand && id === this.seat) { world.moved = true; continue; }
       const [x, z] = c.into(...at.spot(t)), far = Math.hypot(x - eye.x, z - eye.z), shown = id === this.seat || far < settings.reach && c.height(x, z) !== undefined;
       if (at.car) at.car.root.visible = shown; if (!shown) { at.anew(); continue; } if (!at.car?.root.parent) { void this.join(world, id); continue; }
-      if (at.step(world, dt, t) && far < SHADOW) world.moved = true;
+      if (at.step(world, dt, t, cars) && far < SHADOW) world.moved = true;
     }
   }
 }

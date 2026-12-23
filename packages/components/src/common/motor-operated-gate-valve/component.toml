@@ -79,6 +79,13 @@ before-opening-by-hand = { value = ["Breaker of the motor opened, locked and tag
 nozzle-loads = { label = "Forces the pipe may put on it" }
 seat-leakage = { label = "Leak allowed past the shut wedge" }
 
+# what it is in Leitbild's reference plant (GUIDE.md, "What a component is in the plant")
+[carried.leitbild]
+plant = ["rhr*Valve*", "si*Valve*"]
+name = "Fourteen valves of the emergency core cooling"
+[carried.leitbild.values]
+stroke-time = { plant = 8, key = "strokeOpenTimeS", why = "The simulated valves are quicker than a gate valve of this size with this motor can be. The figure here is the likelier one." }
+
 [ports.pipe-a]
 kind = "hydraulicThermal"
 dir = "both"
