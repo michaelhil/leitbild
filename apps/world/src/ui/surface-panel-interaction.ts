@@ -1,5 +1,6 @@
 import type { GeoJsonPoint, IsoTimestamp, ObjectId, OperationalObject, SceneId } from '../core/model/index.ts'
 import type { ActivePluginViews } from '../core/plugins/active-views.ts'
+import type { MarksMoved } from '../core/plugins/moving-marks.ts'
 import type { PluginMapTarget, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview, WorldPluginView } from '../core/plugins/protocol.ts'
 import type { PanelKey } from './keys/panel-key.ts'
 import type { MapCover, PanelRoleSet } from './surface-panel-contract.ts'
@@ -185,6 +186,10 @@ export interface SurfacePanelProps {
    * drawn; a panel clears its own when it unmounts.
    */
   readonly onMapTargeting: (targeting: MapTargeting | null) => void
+  /** Where the marks that move are, as last told (core/plugins/moving-marks.ts); null in a scene that has none. */
+  readonly movingMarks: MarksMoved | null
+  /** Where the panel shows the marks from near by (longitude, latitude), or null: none comes or goes there meanwhile. */
+  readonly onWatchMarks: (at: readonly [number, number] | null) => void
 }
 
 /** A panel connects the handlers its contribution declares, and only those. */

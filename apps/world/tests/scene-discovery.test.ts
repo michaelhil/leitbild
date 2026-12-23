@@ -40,7 +40,7 @@ describe('bundled scene discovery', () => {
     for (const id of ['halden-border', 'supply-run']) {
       expect(plugins(id)).toEqual(['fieldwork'])
     }
-    expect(plugins('halden-emergency')).toEqual(['fieldwork', 'weather'])
+    expect(plugins('halden-emergency')).toEqual(['fieldwork', 'traffic', 'weather'])
     expect(plugins('norway-situation-monitor')).toEqual(['situation-monitor'])
   })
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {

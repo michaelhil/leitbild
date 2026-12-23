@@ -39,5 +39,5 @@
 <style>
   .view { flex: 1 1 auto; min-width: 0; min-height: 0; position: relative; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
-  p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; background: var(--panel, #fff); color: var(--muted, #555); font-size: 13px; text-align: center; }
+  p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; background: var(--panel, var(--container-global-color)); color: var(--muted, var(--element-neutral-color)); font-size: 13px; text-align: center; }
 </style>
