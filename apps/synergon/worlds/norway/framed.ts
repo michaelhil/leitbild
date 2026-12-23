@@ -1,17 +1,41 @@
-// The page in another page's frame (`?framed`): no map to start from, and the bar out of sight (it goes on listening to the keys); it waits to be told what to show: where
-// the vehicles are (./others.ts draws them all) and which of them to sit in (./ride.ts), by the page round it, which plays the session. The words, both ways (wiki 50-implementation, framed-page):
+// The page in another page's frame (`?framed`): no map to start from; it waits to be told what to show: where the vehicles are (./others.ts draws them all) and which
+// of them to be with (./ride.ts), by the page round it, which plays the session; and whether the person drives that one by hand from now on (./drive.ts, in the air
+// ./pilot.ts), of which it tells the page round it where it is. The words, both ways (wiki 50-implementation, framed-page):
 //   out  { type: "ready" }                                                                    once it listens; whoever hears it tells everything anew
-//   in   { type: "set", eye: { from: "seat", vehicle: <id> }, vehicles: [<Place, ./track.ts>, …] }   again whenever a place changes; a vehicle left out is gone
+//   in   { type: "set", eye: { from: "seat", vehicle: <id>, hand?: "drives" | "waits" }, vehicles: [<Place, ./track.ts>, …] }   again whenever a place changes; a vehicle left out is gone
+//   out  { type: "at", vehicle, at: [lon, lat], speed }                                       where a hand has driven it, about once a second, and at the end where it was left
+//   out  { type: "refused", vehicle, why }                                                    it cannot be driven there
 // Only the page round it is heard, and only Leitbild's: whoever else frames this page shows a page that waits.
-import { Others } from "./others.ts"; import { Ride } from "./ride.ts"; import { placesIn, seatIn } from "./track.ts"; import { visit } from "./visit.ts";
+import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { Chase } from "./chase.ts"; import { Drive } from "./drive.ts"; import { Goal } from "./goal.ts"; import { Others } from "./others.ts"; import { Pilot } from "./pilot.ts"; import { Ride } from "./ride.ts"; import { handIn, placesIn, seatIn } from "./track.ts"; import { visit, type Spot, type Way } from "./visit.ts";
 
 const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/;
+/** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
+/** The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
+const STYLE = `#start, #here { display: none !important; }
+@media (max-height: 340px) {
+  #zoom { top: 16px; transform: none; padding: 3px 2px; }
+  #credits { inset: 0 auto auto 0; font-size: 8px; line-height: 1.2; padding: 1px 5px; border-radius: 0 0 6px 0; box-sizing: border-box; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #credits:is(:hover, :focus-within) { white-space: normal; }
+  .dr.dr .dr-hud { left: 0 !important; right: 0; bottom: 2px !important; transform: none; width: auto; max-width: none; font-size: 11px !important; flex-wrap: nowrap; justify-content: space-between; padding: 0 .3em; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+  .dr.dr .dr-hud > * { pointer-events: auto; } .dr.dr .dr-hud .dr-reads > span:nth-of-type(n + 2), .dr.dr .dr-hud .dr-size { display: none; } .dr.dr .dr-hud > :is(.dr-reads, .dr-marks) { text-shadow: 0 0 4px #000, 0 0 2px #000; } .dr.dr .dr-says { top: 26px; font-size: 12px; padding: 3px 9px; }
+}`;
 export async function framed(files: Parameters<typeof visit>[0]) {
-  const others = new Others(), ride = new Ride(others), wait = document.getElementById("wait")!, view = Object.assign(document.createElement("button"), { type: "button", textContent: "From the seat", id: "view" }), style = document.createElement("style");
-  style.textContent = "#start, #here, .dr-hud, .dr-says { display: none !important; } #view { position: fixed; right: 12px; top: 12px; } @media (max-height: 340px) { #credits { font-size: 8px; line-height: 1.2; padding: 2px 6px; } #view { right: 6px; top: 6px; padding: 4px 8px; font-size: 12px; } }"; document.head.append(style); view.hidden = true; document.body.append(view);
-  ride.turnedTo = (behind) => { view.textContent = behind ? "From the seat" : "From behind"; }; view.onclick = () => { ride.view(); view.blur(); };
-  await visit(files, [ride], others); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
-  const page = (window as unknown as { visiting: { go(e: number, n: number, title: string): Promise<void> } }).visiting;
-  addEventListener("message", (m) => { if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); const seat = seatIn(m.data, all); if (!seat || seat === others.seat) return; others.seat = seat; view.hidden = false; void page.go(...others.spot(seat)! as [number, number], ride.title); });
-  window.parent.postMessage({ type: "ready" }, "*");
+  const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase);
+  document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*");
+  const page = await visit(files, [ride, drive, pilot], { step(world, dt) { others.step(world, dt); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
+  /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
+  /** Says where the vehicle is that is driven by hand; not again while it stands. */
+  let told = ""; const at = (speed: number) => { const { east, north } = page.at, p = lonLat(...mercator(east, north)), word = [...p, speed].join(); if (word === told) return; told = word; tell({ type: "at", vehicle: others.seat, at: p, speed }); };
+  setInterval(() => { if (others.byHand) at((mine().flies ? pilot : drive).ms); }, 1000);
+  /** The vehicle goes from whoever moves it into the person's hands once it stands where it was stopped; or back, and then stays where it was left. */
+  const change = async () => {
+    if (!hand) refused = false; if (!!hand === others.byHand || refused) return;
+    if (others.byHand) { at(0); mine().keep(page.at, pilot.high); others.byHand = false; await page.swap(ride, page.at); return; }
+    const by: Way = mine().flies ? pilot : drive; ride.note = "The controls are yours in a moment …"; await others.stands(); const why = hand && (page.live ? await page.swap(by, mine().middle) : "The picture has not come yet."); ride.note = "";
+    if (why) { refused = true; tell({ type: "refused", vehicle: others.seat, why }); } else if (hand) { told = ""; others.byHand = true; }
+  };
+  addEventListener("message", (m) => {
+    if (m.source !== window.parent || !LEITBILD.test(m.origin)) return; const all = placesIn(m.data); if (!all) return; others.hear(all); hand = handIn(m.data); drive.waits = pilot.waits = hand === "waits";
+    const seat = seatIn(m.data, all); if (seat && seat !== others.seat) doing = doing.then(async () => { others.byHand = false; others.seat = seat; await page.go(...others.spot(seat)! as [number, number], ride.title); }); doing = doing.then(change);
+  });
+  tell({ type: "ready" });
 }

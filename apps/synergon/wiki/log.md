@@ -4436,6 +4436,10 @@ vehicle it is told of: Leitbild's new "Ride along" on a unit's card. Road units 
 - **Shadows.** The sun's shadows were drawn anew only when the eye or the scenery changed; a vehicle that drives past an eye that stands still now says so (`World.moved`).
 - **Ten vehicles** on one road near Lom, 1280 x 720, the owner's PC, other checks running beside it: 5.4 to 6.0 ms a picture in the middle, 8 to 11 ms at the 95th of a hundred, 1,540 draws; the same view without them 1.0 to 1.2 ms and 378 draws, its shadows standing still. Only the ambulance had a lighter version.
 - **Not there yet:** Leitbild sends only the ridden unit. Vehicles do not make room for each other: several units at one station stand in one another.
+
+**01:20** — The ride along with one of Leitbild's units can be steered (the owner, 23 December): the camera from behind goes round it by mouse,
+by two round sticks and a slider; a tall mark stands on where it is going; and a person can take control, on the road and in the air, while
+Leitbild's map follows. [The framed landscape page](50-implementation/framed-page.md).
 **2026-12-23** — [A patrol car](71-patrol-car/overview.md), the Grovberg VIK-260: its page has a practice road with a stop line and bends, dry
 or wet, and its blue lights flash. The component page lights whatever lamps a run says are on. On the Norway page a visitor chooses what
 to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what has them.

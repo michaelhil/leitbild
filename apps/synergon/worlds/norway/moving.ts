@@ -8,7 +8,7 @@ import { seated } from "./drive.ts"; import type { Spot } from "./visit.ts"; imp
 const NEAR = 14, SPREAD = 8; /** m: a vehicle that stands beside the road and is on no way is drawn at the roadside if one is this near (a station is a point on the map, often inside a house). */ const PARKED = 120;
 const CELL = 100, KEEP = 4;
 /** In the air: m over the ground, m/s up and down. It rises before it sets off, as its first metres are known by then, and sinks where it stops. */
-const HIGH = 60, RISE = 15, SINK = 6; /** rad/s: how fast its rotors are drawn turning; the real ones are a blur. */ const SPIN = 40;
+export const HIGH = 60, RISE = 15, SINK = 6; /** rad/s: how fast its rotors are drawn turning; the real ones are a blur. */ export const SPIN = 40;
 /** What a flying unit is shown as when its kind names nothing: the library's aircraft that rises and lands upright. */ const DRONE = "vtol-surveillance-aircraft";
 /** What a road of this map says for a point near it: the road, how far along it (m) and the way the vehicle goes in the traffic's own lane. */
 interface On { way: Way; along: number; at: Flat; /** Along the road as travelled, a unit vector; 1 as the road was drawn, -1 against it. */ dir: Flat; sense: number; off: number }
@@ -37,13 +37,20 @@ const turned = (a: number) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
 
 export class Moving {
   /** Its model, once that has come. */ car?: Vehicle; /** Which way it points, rad: 0 east, to the left. */ yaw?: number; at: Spot = { east: 0, north: 0, turn: 0 };
-  private readonly track = new Track(); private flies = false; private model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
+  private track = new Track(); /** Where it is going, if anywhere. */ to?: Flat; /** Left where somebody has driven it by hand, until it is on a way again. */ private kept = false; flies = false; private model?: string; private asked?: Promise<Vehicle | undefined>; private feet?: number; private up?: number; private level = 0; private wheel = 0; private was?: { d: number; t: number; yaw: number };
   /** At every whole metre along its way: the point in its lane, or on the line told, and the road; after how many turnings. */ private readonly found = new Map<number, { at: Flat; road?: On }>(); private foundFor = 0;
   /** The world's roads: those of a new world are given with `into`. */ private roads!: Roads;
   /** A place it was at. */
-  hear(p: Place) { this.flies = p.flies === true; this.model = p.model ?? (this.flies ? DRONE : undefined); const flat = (q: readonly [number, number]): Flat => national(q[0], q[1]); this.track.add({ at: flat(p.at), when: p.when, ...(p.route ? { route: p.route.map(flat), next: p.next! } : {}), ...(p.speed === undefined ? {} : { speed: p.speed }) }); }
+  hear(p: Place) { const to = p.to ?? p.route?.at(-1); this.to = to && national(...to as [number, number]); if (this.kept) { if (!p.route) return; this.kept = false; } this.flies = p.flies === true; this.model = p.model ?? (this.flies ? DRONE : undefined); const flat = (q: readonly [number, number]): Flat => national(q[0], q[1]); this.track.add({ at: flat(p.at), when: p.when, ...(p.route ? { route: p.route.map(flat), next: p.next! } : {}), ...(p.speed === undefined ? {} : { speed: p.speed }) }); }
   /** Where it is at a time, on the national grid. */
-  spot(t: number): Flat { return this.track.at(this.track.gently(t)).at; }
+  spot(t: number): Flat { return !this.track.newest ? [this.at.east, this.at.north] : this.track.at(this.track.gently(t)).at; }
+  /** Whether it has come to where it was last told to be. */
+  arrived(t: number) { return !this.track.newest || this.track.newest.d - this.track.gently(t) < .1; }
+  /** The middle of it, where it stands now, and which way it looks; its height over the ground in the air. */
+  get middle(): Spot { const { east, north, turn } = this.at, m = this.flies ? 0 : this.car?.mid ?? 0; return { east: east + Math.sin(turn) * m, north: north + Math.cos(turn) * m, turn }; }
+  get high() { return this.up ?? 0; }
+  /** It stays as it is now, where somebody has left it: its middle, and its height over the ground in the air. What was told of it before no longer counts. */
+  keep(at: Spot, high = 0) { const m = this.flies ? 0 : this.car?.mid ?? 0; this.kept = true; this.track = new Track(); this.foundFor = 0; this.found.clear(); this.anew(); this.yaw = Math.PI / 2 - at.turn; this.at = { east: at.east - Math.sin(at.turn) * m, north: at.north - Math.cos(at.turn) * m, turn: at.turn }; this.up = high; }
   /** Asks for its model; the same one however often. */
   load() { return this.asked ??= vehicle(this.model).then((v) => (this.car = v)); }
   /** Begins in a world, as if it had not been seen before. */
@@ -63,6 +70,7 @@ export class Moving {
   }
   /** One picture, `dt` s after the last: where it is at `t`, by the teller's clock. Says whether it has moved. */
   step(world: World, dt: number, t: number): boolean {
+    if (!this.track.newest) { const spins = this.flies && this.high > 0; this.car!.move(dt, 0, 0, new Set(), spins ? SPIN : 0); return spins; }
     const car = this.car!, track = this.track, d = track.gently(t), before = this.was?.d, high = this.up;
     if (track.turned !== this.foundFor) { this.foundFor = track.turned; this.found.clear(); this.anew(); }
     const yaw = this.yaw = this.flies ? this.fly(world, dt, d) : this.drive(world, d);

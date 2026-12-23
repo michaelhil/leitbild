@@ -4,11 +4,11 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // traffic and shared drives come from the server (coordinator, 18 December).
 import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
-import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
+import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { Chase } from "./chase.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 /** Metres round the start whose junctions the engine begins with, and milliseconds a picture it is given for more of them while nobody looks yet. */
 const BEGIN = 250, FILL_MS = 16;
-const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;
+const ME = "me", TICK = street.step, CM = SIDE * 100;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
 const READS = street.plays["road-vehicle"].readings, AT = Object.fromEntries(READS.map((r, k) => [r.id, k])) as Record<string, number>, LAMPS = READS.find((r) => Array.isArray(r.lamps)), GROUPS = (LAMPS?.lamps ?? []) as readonly string[];
 /** A square's roads as the engine takes them: every road ordinary cars may use and traffic keeps, whole, in the order of id and `from`; the
@@ -57,8 +57,6 @@ export const noseAlong = (line: ArrayLike<number>, along: number, yaw: number) =
 /** How a vehicle stands on four wheels, `base` m from axle to axle and `half` m from its middle to each wheel: the height of its rear axle's middle, its
  *  nose up and its lean to the right, rad. Where the four do not lie in one plane, each is missed by the same quarter of what they are out. */
 export const seated = (w: { rl: number; rr: number; fl: number; fr: number }, base: number, half: number) => { const back = (w.rl + w.rr) / 2, front = (w.fl + w.fr) / 2; return { low: back, pitch: Math.atan2(front - back, base), roll: Math.atan2((w.rl + w.fl - w.rr - w.fr) / 2, 2 * half) }; };
-/** How far a picture from `eye` to `aim` leans to the right, rad, when `top` is a point straight over the eye in the cab. */
-export const leanOf = (eye: C3, aim: C3, top: C3) => { const f = [0, 1, 2].map((k) => aim[k]! - eye[k]!), u = [0, 1, 2].map((k) => top[k]! - eye[k]!), l = Math.hypot(f[0]!, f[2]!) || 1, r = [-f[2]! / l, 0, f[0]! / l], n = Math.hypot(...f) || 1, c = [r[1]! * f[2]! - r[2]! * f[1]!, r[2]! * f[0]! - r[0]! * f[2]!, r[0]! * f[1]! - r[1]! * f[0]!].map((v) => v / n), dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!; return Math.atan2(dot(u, r), dot(u, c)); };
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
 
 /** By car: the arrows tell it (faster, slower, the next road left or right), Space stops, T turns round; W A S D drive with one's own hands. A controller has the same:
@@ -80,14 +78,18 @@ export class Drive implements Going {
    *  them all, then those still to come. */
   private readonly parcels = new Map<string, Parcel>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; private begun = 0; /** Roads on their way into the engine, one part a picture. */ private parts: Parcel[] = [];
   private S?: Stepper; private hand = new Hand(CAR); private clock = 0; private was?: Pose; private now?: Pose;
-  private said: Input[] = []; private levers: HandsOut["levers"]; private look: [number, number] = [0, -.06]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
+  private said: Input[] = []; private levers: HandsOut["levers"]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
   /** The vehicle drawn (./vehicle.ts), once the library has given it; where it was a step ago; the view from behind. */
-  private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** The asset it is, by its name; left out: the usual one. */ private asset?: string; private asks?: string; private blue = { on: false, held: false }; private pressed = 0; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private behind = false; private wheel = 0;
-  eye() { return this.behind ? { label: "Behind", next: "Driver's seat", icon: "view-around" as const } : { label: "Driver's seat", next: "Behind", icon: "view-cab" as const }; }
-  view() { this.behind = !this.behind; }
+  private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; /** The asset it is, by its name; left out: the usual one. */ private asset?: string; private asks?: string; private blue = { on: false, held: false }; private pressed = 0; /** Whether a hand is on the levers (W A S D): an object from the hands sets it, null clears it. */ private hands = false; /** The engine's rows, while no ground is known under the car they place. */ private unlaid?: Row[]; private prev?: { east: number; north: number }; private wheel = 0;
+  /** `taken`: the vehicle that somebody hands over where it stands, instead of a new one; a street has to be this near, m, or nobody drives. `waits`: nothing moves for now. */
+  constructor(private readonly chase = new Chase(false), private readonly taken?: { car(): Promise<Vehicle | undefined>; near: number }) {}
+  waits = false; /** m/s */ get ms() { return this.waits ? 0 : this.now?.ms ?? 0; }
+  eye() { return this.chase.eye(); }
+  view() { this.chase.view(); }
+  zoom(to?: number) { return this.car && this.chase.zoom(this.car, to); }
   /** Told that a go by car begins, before the world is made where there is none yet: the vehicle is asked for at the pick, once, and comes while
    *  the world is made. Nobody who walks or flies asks for it. */
-  going() { if (this.coming && this.asks === this.asset) return; this.asks = this.asset; this.coming = vehicle(this.asset); }
+  going() { if (this.taken) { this.coming = this.taken.car(); return; } if (this.coming && this.asks === this.asset) return; this.asks = this.asset; this.coming = vehicle(this.asset); }
   /** What can be driven, and the choice of it for the next go. */
   readonly models = { all: choices, take: (asset: string) => { this.asset = asset; } };
   /** Joined to the world at a go by car, before the go waits for any square; from then on it keeps the roads of every square that comes. */
@@ -102,10 +104,11 @@ export class Drive implements Going {
   async begin(world: World, at: Spot) {
     // the squares that stood before the car was first chosen (the visitor walked or flew here) are read for their roads as a square on its way is
     const B0 = now(), mine = ++this.begun, before = Promise.allSettled(world.country.state.squares.filter((k) => !this.drawn.has(k)).map((k) => { const [i, j] = k.split("/").map(Number) as [number, number]; return this.roads(i, j).then(() => this.stood(i, j, this.parcels.get(k)!)); }));
-    const car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } if (this.car !== car) { this.car?.gone(); this.car = car; car.load?.begin(); world.compile(car.root); } else car.load?.begin();   // its programs made beside the page before it is first drawn
+    const car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } if (!this.taken && this.car !== car) { this.car?.gone(); world.compile(car.root); } this.car = car;   // one that was handed over is somebody else's: only one of its own is taken away; its programs made beside the page before it is first drawn
     await before; await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
-    span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.blue = { on: false, held: false }; this.now = undefined; this.prev = undefined; this.wheel = 0;
-    const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set(parcels.flatMap((p) => p.nodes))); if (!s) throw new Error(none);
+    span("drive.wait", B0); const B1 = now(), R = network(), parcels = [...this.parcels.values()]; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.failed = ""; this.blue = { on: false, held: false }; this.now = undefined; this.prev = undefined; this.wheel = 0;
+    const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set(parcels.flatMap((p) => p.nodes))); if (!s || this.taken && Math.hypot(s.east - at.east, s.north - at.north) > this.taken.near) throw new Error(this.taken ? "There is no street here to drive on." : none);
+    car.load?.begin();
     this.parts = []; for (const { off, part } of nearFirst(parcels, s)) if (off <= BEGIN) addRoads(R, part); else this.parts.push(part);
     // what it plays, from its facts: its width keeps its body inside the road
     const me = { id: ME, at: { east: s.east, north: s.north, yaw: Math.PI / 2 - at.turn }, length: car.length, ...(car.width === undefined ? {} : { width: car.width }), ...(car.top === undefined ? {} : { top: car.top }) };
@@ -114,8 +117,8 @@ export class Drive implements Going {
     span("drive.street", B1);
     this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; world.scene.add(car.root);
   }
-  /** Somebody walks or flies on: the car stays where it is, its lamps off. */
-  leave() { this.car?.move(0, 0, 0, new Set()); }
+  /** Somebody walks or flies on: the car stays where it is, its lamps off; one that was handed over is moved by whoever it belongs to. */
+  leave() { if (!this.taken) this.car?.move(0, 0, 0, new Set()); }
   /** Where the car is after a step, and how it stands there: each wheel on the road it is on, at its axle's metres along it and its own side of the
    *  middle, or, off the roads, on the ground. */
   private pose(world: World, rows: Row[]): Pose {
@@ -132,11 +135,11 @@ export class Drive implements Going {
   step(world: World, dt: number, h: Hands): Look {
     // before the first picture: the ground under the car may have come since it was put there
     if (!dt && this.unlaid) this.now = this.was = this.pose(world, this.unlaid);
-    const S = this.S!, ahead = S.ahead(ME), now = this.now!; this.t += dt;
+    const S = this.S!, ahead = S.ahead(ME), now = this.now!, real = dt; this.t += dt; if (this.waits) { dt = 0; this.tell("The scene is paused"); }
     // the roads that came: one part a picture, or for a few milliseconds while nobody looks yet, so that the page goes on asking for scenery
     if (this.parts.length && (dt || world.pieces.unseen)) this.fill(S, world.pieces.unseen ? FILL_MS : 0);
     // where the land a second ahead has not come yet, the drive stands still until it has: nobody drives out over nothing
-    if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } } this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(.9, this.look[1] + h.look[1]))];
+    if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } }
     // the levers every picture, so that no tap is lost, each named as the key that moves it so; what they say goes to the engine at its next step
     const { steer = 0, gas = 0, brake = 0 } = h.at, go = Math.max(-1, Math.min(1, (h.at.go ?? 0) + gas - brake)), down = new Set(CONTROLS.flatMap(({ signal, by }) => { const v = signal === "go" ? go : h.at[signal] ?? 0, k = v && by[v > 0 ? 1 : 0].find(onKeyboard); return k ? [k] : []; }));
     const set = ahead?.set === undefined ? undefined : ahead.set === Infinity ? "road" as const : Math.round(ahead.set * 3.6 * 1000) / 1000, o = this.hand.step(dt, down, { allowsKmh: (ahead?.allows ?? 0) * 3.6, kmh: now.kmh, set, side: ahead?.choice?.side });
@@ -149,7 +152,7 @@ export class Drive implements Going {
       const out = S.step(inputs, []); for (const a of out.answers) if (a.refused) this.tell(a.refused); this.was = this.now; this.now = this.pose(world, out.rows);
     }
     const a = this.was ?? this.now!, b = this.now!, f = Math.min(1, this.clock / TICK), east = a.east + (b.east - a.east) * f, north = a.north + (b.north - a.north) * f, yaw = turned(a.yaw, b.yaw, f), y = a.y + (b.y - a.y) * f;
-    this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f, roll = a.roll + (b.roll - a.roll) * f; let eye: C3 = [x, y, z], tilt = this.look[1], seat: Vehicle | undefined;
+    this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f, roll = a.roll + (b.roll - a.roll) * f;
     // the road chosen, found, and 150 m or less ahead: the indicator and the arrow on the bar blink together, 1.5 times a second
     const ch = ahead?.choice, near = ch?.metres !== undefined && ch.metres <= 150, beat = Math.floor(this.t * 3) % 2 === 0;
     if (car) {
@@ -160,16 +163,12 @@ export class Drive implements Going {
       if (Math.abs(b.ms) > .5) this.wheel = Math.atan(car.wheelbase * (turned(a.yaw, b.yaw, 1) - a.yaw) / TICK / b.ms);
       const lit = new Set(GROUPS.filter((g, k) => b.lamps & (1 << k) && (beat || (g !== "left" && g !== "right"))));
       load?.step(dt, { ...this.stands(b, car), pitch: -pitch, roll }, (e, n) => world.country.into(e, n)); car.move(dt, ms, this.wheel, lit);
-      if (this.behind) { const t = yaw - this.look[0], m = car.at([car.mid, 0, 1.4]); const back = settings.behind; eye = [m[0] - Math.cos(t) * back, m[1] + Math.max(1, 3.2 - this.look[1] * 5), m[2] + Math.sin(t) * back]; tilt = Math.atan2(m[1] - eye[1], back); }
-      else { eye = car.at(car.eye); seat = car; }
     }
-    const turn = Math.PI / 2 - yaw + this.look[0]; let aim: C3 = [eye[0] + Math.sin(turn) * Math.cos(tilt) * REACH, eye[1] + Math.sin(tilt) * REACH, eye[2] - Math.cos(turn) * Math.cos(tilt) * REACH], leans = 0;
-    // from the seat the head goes with the cab: it looks and leans as the cab does
-    if (seat) { const [X, Y, Z] = seat.eye, [h, v] = this.look; aim = seat.at([X + Math.cos(h) * Math.cos(v) * REACH, Y - Math.sin(h) * Math.cos(v) * REACH, Z + Math.sin(v) * REACH]); leans = leanOf(eye, aim, seat.at([X, Y, Z + 1])); }
+    const picture = car ? this.chase.step(world, real, car, yaw, { ...h, at: {} }) : { eye: [x, y, z] as C3, aim: [x + Math.cos(yaw), y, z - Math.sin(yaw)] as C3, fov: settings.driveFov };
     // the bar: the speed now; the speed it keeps by itself once no hand is on it; the road it will take, the metres in steps of 5; a message for 4 s
     const allows = Math.round((ahead?.allows ?? 0) * 3.6), keeps = set === undefined ? "–" : set === "road" ? this.blue.on ? "blue lights" : "road limit" : allows < set - .5 ? `${Math.round(set)}, here ${allows}` : `${Math.round(set)} km/h`;
     const next = ch ? `${near && !beat ? "\u2003" : ch.side > 0 ? "←" : "→"} ${ch.metres === undefined ? "ahead" : `${Math.max(5, Math.round(ch.metres / 5) * 5)} m`}` : "–";
-    return { eye, aim, fov: settings.driveFov, roll: leans, note: this.failed || (this.t < this.noteUntil ? this.note : ""), says: { speed: `${Math.round(b.kmh)} km/h`, keeps, way: next, ...(load ? { load: `${load.tonnes.toFixed(1)} t` } : {}) } };
+    return { ...picture, note: this.failed || (this.t < this.noteUntil ? this.note : ""), says: { speed: `${Math.round(b.kmh)} km/h`, keeps, way: next, ...(load ? { load: `${load.tonnes.toFixed(1)} t` } : {}) } };
   }
   /** Where the vehicle's origin stands, on the national grid. */
   private stands(p: Pose, v: Vehicle) { return { x: p.east - Math.cos(p.yaw) * v.mid, y: p.north - Math.sin(p.yaw) * v.mid, z: p.low, yaw: p.yaw, pitch: -p.pitch, roll: p.roll }; }
