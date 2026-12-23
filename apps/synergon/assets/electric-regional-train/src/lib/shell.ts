@@ -52,11 +52,13 @@ export function nose(c: Ctx, mid: number) {
     const [n, m] = c.arr("nose.pieces") as Vec2, [p, q, r, s] = corners as [Vec2, Vec2, Vec2, Vec2], mix = (u: Vec2, v: Vec2, by: number): Vec2 => [u[0] + (v[0] - u[0]) * by, u[1] + (v[1] - u[1]) * by];
     return cellPlate(c.kit, n, m, () => true, (i, up, d) => { const [f, z] = mix(mix(p, q, i / n), mix(s, r, i / n), up / m); return at(f, z, d ? -out : -out - thick); });
   };
-  const paint = c.arr("nose.paint") as number[], glass = (i: number, r: number) => front_(i, r) || aside(i, r);
+  const [d0, d1, d2] = c.arr("nose.dark") as Vec3, [lined, over, behind] = c.arr("nose.lined") as Vec3, paint = c.arr("nose.paint") as number[], glass = (i: number, r: number) => front_(i, r) || aside(i, r);
   return {
     at, on,
     /** The wall in one paint, without its windows. */
-    skin: (which: number) => plate([0, c.p("nose.skin")], (i, r) => paint[r] === which && !glass(i, r)),
+    skin: (which: number) => plate([0, c.p("nose.painted")], (i, r) => paint[r] === which && !glass(i, r)),
+    /** What the driver has round them of it: dark round the front window, or the light rest. */
+    lining: (dark: boolean) => plate([c.p("nose.painted"), c.p("nose.skin")], (i, r) => r >= lined && r < over && cell(i).f < behind && !glass(i, r) && (cell(i).f < d2 && r >= d0 && r < d1) === dark),
     glass: () => [front_, aside].map((o) => plate(c.arr("window.pane") as Vec2, o)),
     /** What fits inside it across the car at the place `s`, from a height up, as a drawing [aside, up]. */
     across: (s: number, low: number): Vec2[] => {
