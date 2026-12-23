@@ -55,7 +55,7 @@
   import OverviewLists from './OverviewLists.svelte'
   import RideAlong from './RideAlong.svelte'
   import RideCar from './RideCar.svelte'
-  import type { HandPlace } from './ride-along.ts'
+  import { markOf, type HandPlace } from './ride-along.ts'
   import SelectionCard from './SelectionCard.svelte'
 
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
@@ -540,7 +540,7 @@
   })
 
   // The map comes to the ridden unit when the ride opens, and follows when the unit drives out of its clear part; not when the operator moved the map away.
-  const riddenMark = $derived(riddenCarId === null ? undefined : props.movingMarks?.marks.find(([id]) => id === riddenCarId))
+  const riddenMark = $derived(riddenCarId === null || props.movingMarks === null ? undefined : markOf(props.movingMarks, riddenCarId))
   const riddenPoint = $derived(ridden?.spatial.position?.point.coordinates ?? (riddenMark === undefined ? undefined : [riddenMark[1], riddenMark[2]] as const))
   $effect(() => {
     const view = props.mapView

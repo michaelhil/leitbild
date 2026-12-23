@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { COMPONENT_SITE, LANDSCAPE_FRAME } from '../../../core/external-screens.ts'
 import type { OperationalObject } from '../../../core/model/index.ts'
-import type { MarksMoved, MovingMark } from '../../../core/plugins/moving-marks.ts'
+import { metresApart, type MarksMoved, type MovingMark } from '../../../core/plugins/moving-marks.ts'
 
 /**
  * What the Dispatch panel and the framed landscape page say to each other.
@@ -33,10 +33,11 @@ export interface RidePlace {
   /** The shared component that describes the real thing (its type's `described-by`), whose shape the page may show. */
   readonly model?: string
 }
-/** The cars of the background traffic about whoever is ridden, and when they were there. */
+/** The cars of the background traffic and the people about whoever is ridden, and when they were there. */
 export interface RideCars {
   readonly when: number
   readonly marks: ReadonlyArray<MovingMark>
+  readonly people: ReadonlyArray<MovingMark>
 }
 
 export interface RideMessage {
@@ -50,18 +51,23 @@ export interface RideMessage {
 
 /** m about whoever is ridden: the cars the page is told of, no more than it draws; and the units it is told of beside one. */
 const CARS_WITHIN = 450, CARS_MOST = 60, UNITS_WITHIN = 1_500
-const metresFrom = ([lon, lat]: readonly [number, number]) => (at: readonly [number, number]): number =>
-  Math.hypot((at[0] - lon) * 111_320 * Math.cos(lat * Math.PI / 180), (at[1] - lat) * 111_200)
+/** The same for people, who are small. */
+const PEOPLE_WITHIN = 280, PEOPLE_MOST = 60
+const nearest = (marks: ReadonlyArray<MovingMark>, middle: readonly [number, number], within: number, most: number): ReadonlyArray<MovingMark> =>
+  marks.map(mark => ({ mark, far: metresApart(middle, [mark[1], mark[2]]) })).filter(entry => entry.far <= within)
+    .sort((a, b) => a.far - b.far).slice(0, most).map(entry => entry.mark)
 
-/** The cars about a point, the nearest first. */
-export const carsAbout = (moved: MarksMoved, middle: readonly [number, number]): RideCars => {
-  const far = metresFrom(middle)
-  return {
-    when: Date.parse(moved.at),
-    marks: moved.marks.map(mark => ({ mark, far: far([mark[1], mark[2]]) })).filter(entry => entry.far <= CARS_WITHIN)
-      .sort((a, b) => a.far - b.far).slice(0, CARS_MOST).map(entry => entry.mark),
-  }
-}
+/** The cars and people about a point, the nearest first. */
+export const carsAbout = (moved: MarksMoved, middle: readonly [number, number]): RideCars => ({
+  when: Date.parse(moved.at),
+  marks: nearest(moved.marks, middle, CARS_WITHIN, CARS_MOST),
+  people: nearest(moved.people, middle, PEOPLE_WITHIN, PEOPLE_MOST),
+})
+
+/** The car or the person of that name, where it is now; undefined once it is gone. */
+export const markOf = (moved: MarksMoved, id: string): MovingMark | undefined => moved.marks.find(mark => mark[0] === id) ?? moved.people.find(mark => mark[0] === id)
+/** Whether that name is somebody on foot, as the street engine names them. */
+export const isPerson = (id: string): boolean => /^person\d+$/.test(id)
 
 /** The unit's place as the page reads it; null for a unit without one. */
 const placeOf = (unit: OperationalObject, flies: boolean, model?: string): RidePlace | null => {
@@ -92,15 +98,15 @@ export const rideMessage = (unit: OperationalObject, flies: boolean, model?: str
   }
 }
 
-/** The ride with a car of the background traffic, the cars about it, and the units on the road near it; null once the car is gone. */
+/** The ride with a car of the background traffic, or the walk with a person, the cars and people about it, and the units on the road near it; null once it is gone. */
 export const carRideMessage = (markId: string, moved: MarksMoved, units: ReadonlyArray<OperationalObject>, modelOf: (unitId: string) => string | undefined): RideMessage | null => {
-  const mark = moved.marks.find(([id]) => id === markId)
+  const mark = markOf(moved, markId)
   if (mark === undefined) return null
-  const middle = [mark[1], mark[2]] as const, far = metresFrom(middle)
+  const middle = [mark[1], mark[2]] as const
   return {
     type: 'set',
     eye: { from: 'behind', car: markId },
-    vehicles: units.map(unit => placeOf(unit, false, modelOf(unit.id))).filter(place => place !== null).filter(place => far(place.at) <= UNITS_WITHIN),
+    vehicles: units.map(unit => placeOf(unit, false, modelOf(unit.id))).filter(place => place !== null).filter(place => metresApart(middle, place.at) <= UNITS_WITHIN),
     cars: carsAbout(moved, middle),
   }
 }
