@@ -22,7 +22,7 @@ Out, to the page round it, each time the page has loaded and listens:
 { "type": "ready" }
 ```
 
-Out, while `eye.hand` is given: where the vehicle is, about once a second while it moves, and once more with speed 0 where it was left when `eye.hand` goes; or why it cannot be driven there (the nearest street is more than 30 m off):
+Out, while `eye.hand` is given: where the vehicle is, about once a second while it moves, and nothing while it stands. When `eye.hand` goes the page brakes it, however fast it was, and says once more, with speed 0, where it was left; or why it cannot be driven there (the nearest street is more than 30 m off):
 
 ```json
 { "type": "at", "vehicle": "a1", "at": [11.391, 59.121], "speed": 8.3 }
@@ -98,8 +98,8 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 ## What is drawn
 
 - **From behind the vehicle,** until the button in the bar (or C) goes to the driver's seat.
-- **The camera** is moved by the mouse (drag to look round, the wheel for nearer and farther), by the slider at the right edge, and by the bar's one round stick, "Look", on the arrow keys. From behind it goes round the vehicle and stays there; from the seat the look comes back by itself a second after it was let go. W A S D never move the camera.
-- **By hand:** the same bar then holds the vehicle's own levers: on the road those of Drive, in the air a drone's (left stick: turn and climb; right stick: ahead and aside). The camera stays where it was. The vehicle first comes to rest where the sender stopped it. When it is given back it stays where it was left until it is told a way again.
+- **The camera** is moved by the mouse (drag to look round, the wheel for nearer and farther), by the slider at the right edge, and by the bar's round stick "Look" on the arrow keys, the same whether one rides or drives. From behind it goes round the vehicle and stays there while one rides; from the seat, and from behind while one drives faster than 10 km/h, the look comes back by itself a second after it was let go. W A S D never move the camera.
+- **By hand:** the same bar then holds the vehicle's own levers: on the road those of Drive (W A S D, Space stops, F lets it drive itself, and then Q and E take the next road left or right), in the air those of Fly (W and S ahead and back, A and D turn, E and Q up and down). The camera looks straight ahead as the person takes over. The vehicle first comes to rest where the sender stopped it. When it is given back it stays where it was left until it is told a way again.
 - **A body's handle:** W is one step towards power, S one towards brake, and on for as long as one is held. The bar draws the handle where the sender says it stands, and its keys as buttons. A and D do nothing.
 - **Where it is going:** a tall mark with the distance on it stands on the place. It is drawn over everything, as large from any distance, and at most 800 m away.
 - **2.5 seconds behind the sender:** a second to the next place, a second the motion is evened out over, half a second for the line. With less the picture jerks at every place.

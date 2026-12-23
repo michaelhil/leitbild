@@ -97,9 +97,9 @@ export function openBar(o: Driven) {
   const lines = controls.map((c) => part(c, false)).filter((c) => c.by.flat().length), sticks = [0, 2].flatMap((n) => { const on = lines.filter((c) => [n, n + 1].includes(axisOf(c)?.n ?? -1)); return on.length ? [on] : []; }), rest = lines.filter((c) => !sticks.flat().includes(c)).sort((a, b) => (foot(a) ?? "") < (foot(b) ?? "") ? -1 : 1), levers = [...sticks, ...rest.map((c) => [c])].map((all) => { const l = drawn(all.map((c) => ({ c, ...(axisOf(c) ?? lies(c)) })), input); reach(l.at, all.flatMap((c) => c.by.flat())); return { all, ...l }; });
   // the simple way's levers, those of the left stick and those of the right: the two of a stick on one round stick, one alone by itself; one that is held beside the left stick
   const offered = simple ? (o.whole ?? controls).filter((c) => c.simple || c.by.flat().some((k) => EASY.test(k))).map((c) => plainly(c, input.apart)) : [], plains: (Lever & { all: Control[] })[] = [], side = (s: number) => {
-    const all = offered.filter((a) => (a.c.from === 0 ? 0 : Math.floor(a.n / 2)) === s), y = all.find((a) => a.c.from < 0 && a.n === 2 * s + 1), x = all.find((a) => a.c.from < 0 && a.n === 2 * s), pair = x && y ? [y, x] : [];
+    const all = offered.filter((a) => (a.c.from === 0 ? 0 : Math.floor(a.n / 2)) === s), pairs = all.filter((a) => a.c.from < 0 && a.n === 2 * s + 1).flatMap((y) => { const x = all.find((a) => a.c.from < 0 && a.n === 2 * s && a.c.stick === y.c.stick); return x ? [[y, x]] : []; });
     const made = (along: Along[]) => { const l = drawn(along, input, true); l.at.classList.add("dr-no-keys", "dr-no-pad"); plains.push({ all: along.map((a) => a.c), ...l }); return l.at; };
-    return [...pair.length ? [made(pair)] : [], ...all.filter((a) => !pair.includes(a)).map((a) => made([a]))];
+    return [...pairs.map(made), ...all.filter((a) => !pairs.flat().includes(a)).map((a) => made([a]))];
   }, left = side(0), right = side(1);
   const some = (is: (c: Control) => boolean) => levers.filter(({ all }) => is(all[0]!)).map((l) => l.at), stick = (n: number) => some((c) => Math.floor((axisOf(c)?.n ?? -2) / 2) === n), feet = some((c) => !axisOf(c) && c.from === 0 && !!foot(c)), presses = some((c) => !axisOf(c) && c.from === 0 && !foot(c)), slides = some((c) => !axisOf(c) && c.from < 0);
   // a setting of two positions is one button, named for the position it has a key for (not for "Off", where both have it); pressed, it goes there, or back. One of more, each with its key, is a row; where the
@@ -162,8 +162,8 @@ export function openBar(o: Driven) {
     /** It is there from now on: the pictures and the words are as things stand. */ ready() { named(); open(!simple, false); },
     /** Reads the hands, and says what they ask of every lever. */
     step(real: number, playing: boolean) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); return now; },
-    /** Where every lever stands, and what every reading says; `stale`: nobody hears from it any more, so these are the last. */
-    show(now: Readonly<Record<string, number>>, says: (r: Reading) => string, stale = false) { old.hidden = !stale; can(); for (const l of [...levers, ...plains]) l.show(now); for (const { r, value } of numbers) { const t = says(r); if (value.textContent !== t) value.textContent = t; } },
+    /** Where every lever stands, and what every reading says; `stale`: nobody hears from it any more, so these are the last; `without`: what does nothing now, by signal and id, is not there. */
+    show(now: Readonly<Record<string, number>>, says: (r: Reading) => string, stale = false, without?: ReadonlySet<string>) { old.hidden = !stale; can(); for (const l of [...levers, ...plains]) { l.show(now); l.at.classList.toggle("dr-gone", !!without && l.all.every((c) => without.has(c.signal))); } for (const { r, value } of numbers) { const t = says(r); value.parentElement!.classList.toggle("dr-gone", !!without?.has(r.id)); if (value.textContent !== t) value.textContent = t; } },
     /** The line above the picture: a warning, the place in what is learned, and what is told; `view`: that C looks from elsewhere. */
     say(warns: string, at: string, text: string, view = false) { for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } next.hidden = !view; says.hidden = !warns && !text; },
     /** What a step of a lesson uses is lit; `view`: looking from elsewhere too. */

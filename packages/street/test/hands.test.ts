@@ -1,51 +1,35 @@
-// The hands: arrows pressed tell the vehicle, W A S D held are the person's own; a mistake shows its help and is counted.
+// The hands: W A S D held are the person's own, F lets the vehicle drive by itself, and only then Q and E choose the next road.
 import { expect, test } from "bun:test";
-import { CAR, Hands, type Seen } from "../src/index.ts";
+import { Hands, type Seen } from "../src/index.ts";
 
-const seen = (more: Partial<Seen> = {}): Seen => ({ allowsKmh: 50, kmh: 0, set: undefined, side: undefined, ...more });
-/** Keys held for so many pictures of 1/60 s. */
-const hold = (H: Hands, keys: string[], frames: number, s: Seen = seen()) => { const outs = []; for (let i = 0; i < frames; i++) outs.push(H.step(1 / 60, new Set(keys), s)); return outs; };
+const alone: Seen = { drives: true, side: undefined }, mine: Seen = { drives: false, side: undefined };
+/** Keys held for so many pictures. */
+const hold = (H: Hands, keys: string[], frames = 1, s = mine) => { const outs = []; for (let i = 0; i < frames; i++) outs.push(H.step(new Set(keys), s)); return outs; };
 const said = (outs: ReturnType<Hands["step"]>[]) => outs.flatMap((o) => o.words.map((w) => `${w.word}${w.with && Object.keys(w.with).length ? " " + Object.values(w.with).join(" ") : ""}`));
 
-test("up: from nothing to what the road allows, never past it; down counts from what the road allows, at last no set speed", () => {
-  const H = new Hands(); expect(said(hold(H, ["ArrowUp"], 1))).toEqual(["speed road"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowUp"], 1, seen({ set: "road" })))).toEqual(["speed road"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowDown"], 1, seen({ set: "road" })))).toEqual(["speed 45"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowDown"], 1, seen({ set: 60, allowsKmh: 30 })))).toEqual(["speed 25"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowUp"], 1, seen({ set: 45 })))).toEqual(["speed road"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowDown"], 1, seen({ set: 5 })))).toEqual(["speed"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowDown"], 1, seen()))).toEqual([]);
+test("F lets it drive by itself, held or not only once, and F again ends that with the road it had chosen", () => {
+  const H = new Hands(); expect(said(hold(H, ["KeyF"], 30))).toEqual(["speed road"]); hold(H, [], 1, alone);
+  expect(said(hold(H, ["KeyF"], 1, alone))).toEqual(["speed"]); hold(H, []);
+  expect(said(hold(H, ["KeyF"], 1, { drives: true, side: 1 }))).toEqual(["speed", "turn"]);
 });
 
-test("held up steps on every 0.4 s after 0.6 s, and on letting go says it drives on by itself", () => {
-  const H = new Hands(), outs = hold(H, ["ArrowUp"], 90, seen({ set: 20 })); expect(said(outs).length).toBe(4);
-  const after = H.step(1 / 60, new Set(), seen({ set: 30 })); expect(after.hint?.id).toBe("drives-on");
+test("Q and E do nothing for whoever drives; while it drives itself the same side again does nothing, the other side takes it back", () => {
+  const H = new Hands(); expect(said(hold(H, ["KeyQ"]))).toEqual([]); hold(H, []);
+  expect(said(hold(H, ["KeyQ"], 5, alone))).toEqual(["turn left"]); hold(H, [], 1, alone);
+  expect(said(hold(H, ["KeyQ"], 1, { drives: true, side: 1 }))).toEqual([]); hold(H, [], 1, alone);
+  expect(said(hold(H, ["KeyE"], 1, { drives: true, side: 1 }))).toEqual(["turn"]); hold(H, [], 1, alone);
+  expect(said(hold(H, ["KeyE"], 1, alone))).toEqual(["turn right"]);
 });
 
-test("left: the same side again does nothing, the other side takes it back, pressed once more it chooses that side", () => {
-  const H = new Hands(); expect(said(hold(H, ["ArrowLeft"], 1))).toEqual(["turn left"]); hold(H, [], 1, seen({ side: 1 }));
-  expect(said(hold(H, ["ArrowLeft"], 1, seen({ side: 1 })))).toEqual([]); hold(H, [], 1, seen({ side: 1 }));
-  expect(said(hold(H, ["ArrowRight"], 1, seen({ side: 1 })))).toEqual(["turn"]); hold(H, [], 1);
-  expect(said(hold(H, ["ArrowRight"], 1))).toEqual(["turn right"]);
+test("each of W A S D held is a lever and ends the driving by itself; let go, the levers are let go once", () => {
+  for (const [key, levers] of [["KeyW", { steer: 0, go: 1 }], ["KeyS", { steer: 0, go: -1 }], ["KeyA", { steer: 1, go: 0 }], ["KeyD", { steer: -1, go: 0 }]] as const) {
+    const H = new Hands(), [first] = hold(H, [key], 1, alone); expect(first!.levers).toEqual(levers); expect(said([first!])).toEqual(["speed"]);
+    expect(H.step(new Set(), mine).levers).toBeNull(); expect(H.step(new Set(), mine).levers).toBeUndefined();
+  }
 });
 
-test("W A S D held are levers; let go, the levers are let go; braking ends the set speed; Space stops and never starts", () => {
-  const H = new Hands(), w = hold(H, ["KeyW", "KeyA"], 3); expect(w.at(-1)!.levers).toEqual({ steer: 1, go: 1 });
-  expect(H.step(1 / 60, new Set(), seen()).levers).toBeNull(); expect(H.step(1 / 60, new Set(), seen()).levers).toBeUndefined();
-  expect(said(hold(H, ["KeyS"], 1, seen({ set: "road" })))).toEqual(["speed"]); hold(H, [], 1);
-  expect(said(hold(H, ["Space"], 1, seen({ set: 40 })))).toEqual(["speed", "stop"]); hold(H, [], 1);
-  expect(said(hold(H, ["KeyT"], 1))).toEqual(["turn-round"]);
-});
-
-test("the mistakes: an arrow held to steer, A tapped to turn, W tapped to drive; each shows its help once and is counted", () => {
-  const H = new Hands(), held = hold(H, ["ArrowLeft"], 60); expect(held.filter((o) => o.hint).map((o) => o.hint!.id)).toEqual(["steer-with-hands"]); hold(H, [], 1);
-  hold(H, ["KeyA"], 5); expect(H.step(1 / 60, new Set(), seen()).hint?.id).toBe("turn-with-arrows");
-  hold(H, ["KeyW"], 5); expect(H.step(1 / 60, new Set(), seen()).hint?.id).toBe("hold-to-go");
-  expect(H.mistakes).toEqual({ "steer-with-hands": 1, "turn-with-arrows": 1, "hold-to-go": 1, "drives-on": 0 });
-});
-
-test("the switched way (one sitting only): telling, every key is pressed; own hands, every key is held; a key held at the switch waits to be let go", () => {
-  const H = new Hands({ ...CAR, scheme: "switch" }); expect(H.mode).toBe("telling"); expect(said(hold(H, ["KeyW"], 1))).toEqual(["speed road"]); hold(H, [], 1);
-  hold(H, ["ArrowUp", "KeyQ"], 1); expect(H.mode).toBe("own hands"); expect(hold(H, ["ArrowUp"], 5).some((o) => o.levers)).toBe(false); hold(H, [], 1);
-  expect(hold(H, ["ArrowUp"], 2).at(-1)!.levers).toEqual({ steer: 0, go: 1 });
+test("Space stops, whoever drives and whatever else is held, and never starts; T turns round", () => {
+  const H = new Hands(); expect(said(hold(H, ["Space"], 5))).toEqual(["stop"]); hold(H, []); expect(said(hold(H, ["Space"], 1, alone))).toEqual(["speed", "stop"]); hold(H, []);
+  hold(H, ["KeyW", "KeyA"]); expect(hold(H, ["KeyW", "KeyA", "Space"]).at(-1)).toEqual({ words: [{ word: "stop" }], levers: { steer: 1, go: 0 } }); hold(H, []);
+  expect(said(hold(H, ["KeyT"]))).toEqual(["turn-round"]);
 });

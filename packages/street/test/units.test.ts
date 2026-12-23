@@ -131,6 +131,14 @@ test("held by hand: off the road on levers; let go, it steers itself back onto t
   run(T, 90); expect(u.arrived).toBeDefined(); expect(u.x).toBeGreaterThan(200);
 });
 
+test("told to stop off the road it brakes to a stand where it is, straight on or steered, and stands until it is driven or told a speed again", () => {
+  for (const steer of [0, .4]) {
+    const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]); T.levers("u", { steer: .3, go: 1 }); run(T, 6); expect(u.v).toBeGreaterThan(5); T.levers("u", { steer, go: 0 }); expect(T.hold("u")).toBeUndefined(); if (!steer) T.levers("u");
+    run(T, 3); expect(u.v).toBe(0); const at = [u.x, u.y]; T.levers("u"); run(T, 10); expect([u.x, u.y]).toEqual(at); expect(u.free).toBeDefined(); expect(T.turnRound("u")).toBe("It has to be back in its lane first");
+    T.levers("u", { steer: 0, go: 1 }); run(T, 2); expect(u.v).toBeGreaterThan(1);
+  }
+});
+
 test("two units sent to one place stand one behind the other; a unit is never placed on another", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 0 }), a = unit(T, "a", [-250, -1.7]), b = unit(T, "b", [-230, -1.7], POLICE), c = unit(T, "c", [-250, -1.7]);
   expect(Math.abs(c.s - a.s)).toBeGreaterThan(a.half + c.half);

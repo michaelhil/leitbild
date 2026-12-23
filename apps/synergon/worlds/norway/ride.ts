@@ -3,10 +3,13 @@
 // one stick, the look, on the arrows and the mouse. Behind a vehicle it goes round it and stays; from the seat it comes back by itself.
 import type { Control } from "../../shared/simulation.ts"; import type { Chase } from "./chase.ts"; import type { Others } from "./others.ts"; import type { Hands, Look, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
-export const CONTROLS: readonly Control[] = [{ signal: "camera-round", label: "Look round", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Look" }, { signal: "camera-up", label: "Look up and down", ends: ["Down", "Up"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Look" }];
+/** Looking is the arrows, a controller's right stick and a drag on the picture, whatever one does (./visit.ts turns it into `Hands.look`). */
+export const LOOK: readonly Control[] = [{ signal: "camera-round", label: "Look round", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]], stick: "Look" }, { signal: "camera-up", label: "Look up and down", ends: ["Down", "Up"], from: -1, by: [["ArrowDown", "axis3"], ["ArrowUp", "-axis3"]], stick: "Look" }];
+/** Up and down in the air, whoever flies: beside W A S D, and on a controller's triggers. */
+export const RISES: readonly Control[] = [{ signal: "up", label: "Up and down", ends: ["Down", "Up"], from: -1, by: [["KeyQ"], ["KeyE"]], simple: true, stick: "Up, down" }, { signal: "sink", label: "Down", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "rise", label: "Up", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] }];
 
 export class Ride implements Way {
-  readonly title = "Ride along"; readonly controls = CONTROLS; readonly road = false; /** Said over the picture. */ note = "";
+  readonly title = "Ride along"; readonly controls = LOOK; readonly road = false; /** Said over the picture. */ note = "";
   constructor(private readonly others: Others, private readonly chase: Chase) {}
   private get vehicle() { return this.others.of(this.others.seat!)!; }
   get at() { return this.vehicle.middle; }

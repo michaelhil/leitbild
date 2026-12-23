@@ -2,7 +2,7 @@
 // joins a quarry: one of their own, or the one an invitation names. Its machines and the loose stone are then as the program that runs it says; where that does not answer, the
 // quarry lies there as scenery. And the way of sitting in one of its machines. Which machine moves which joints with which reading is on the component's card.
 import * as THREE from "three"; import { ask } from "../../packages/ground/ask.ts"; import { anchorAt, fromGrid, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { Link, type Lying } from "../../packages/place/link.ts"; import type { Shown } from "../../packages/place/messages.ts"; import type { Scene } from "@shared/components";
-import { known } from "../../packages/bar/words.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, GroundFile, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import type { C3 } from "./town.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import { ARROW } from "../../packages/bar/input.ts"; import { known } from "../../packages/bar/words.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, GroundFile, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import { Chase } from "./chase.ts"; import { LOOK } from "./ride.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 import scene from "./places/halden-quarry.json"; import ground from "./places/halden-quarry-ground.json";
 
 /** Where its hard floor is to be had, and the program that runs it (ws or a path of this site); without a program it is scenery alone. */ export interface Site { heights: string; line?: string }
@@ -77,31 +77,34 @@ function lay(o: THREE.Object3D, { x, y, z, yaw, pitch, roll }: Shown["at"], part
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(roll, pitch, yaw, "ZYX")); if (part) { o.position.set(x, y, z); o.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } else { o.position.set(x, z, -y); o.quaternion.set(q.x, q.z, -q.y, q.w); }
 }
 
-/** From outside: metres away, and how far up, rad; the middle of what is looked at, m above its place. */ const AWAY = 15, UP = .33, MIDDLE = 1.6, /** rad to the side of straight behind */ ASIDE = .5, /** m to its left, where one gets out */ BESIDE = 6;
+/** From behind: metres away, and rad to the side of straight behind it and up; rad it looks up from the seat, down to where the work is; m to its left, where one gets out. */ const AWAY = 15, BESIDE_IT: readonly [number, number] = [.5, -.14], DOWN = -.16, BESIDE = 6;
+/** A machine's own table as it is driven here: what its page has on the arrows is on W A S D, and the arrows look (and a drag; a controller's second stick is the machine's). */
+const LETTER = Object.fromEntries(Object.entries(ARROW).map(([key, arrow]) => [arrow, key])), keysOf = (c: Control, of: (k: string) => string[]): Control => ({ ...c, by: [c.by[0].flatMap(of), c.by[1].flatMap(of)] });
+export const seatTable = (controls: readonly Control[]): Control[] => [...controls.map((c) => c.by.flat().some((k) => k in LETTER) ? { ...keysOf(c, (k) => [LETTER[k] ?? k]), simple: true as const } : keysOf(c, (k) => k in ARROW ? [] : [k])), ...LOOK.map((c) => keysOf(c, (k) => /axis/.test(k) ? [] : [k]))];
 export class Operate implements Way {
-  readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private look: [number, number] = [0, 0]; private outside = false;
+  readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private chase = new Chase(false);
   /** It takes the seat, if that is free; else one looks on from outside. */
   constructor(private readonly works: Works, private readonly machine: string, readonly title: string) {}
   /** It can be had only there. */ near = (east: number, north: number) => this.works.near(east, north);
   /** Beside it, where one gets out, looking at it. */
   get out(): Spot { const m = this.works.now[this.machine]; if (!m) return this.at; const { x, y, yaw } = m.at, [east, north] = this.works.grid(x - Math.sin(yaw) * BESIDE, y + Math.cos(yaw) * BESIDE); return { east, north, turn: Math.atan2(this.at.east - east, this.at.north - north) }; }
   private get tables() { const { link } = this.works; return link?.seat === this.machine ? link.whole?.machines[this.machine]?.tables : undefined; }
-  get controls(): readonly Control[] { return this.tables?.controls ?? []; }
+  get controls(): readonly Control[] { const t = this.tables; return t ? seatTable(t.controls) : LOOK; }
   get readings(): readonly Reading[] { return this.tables?.readings.filter((r) => !r.unseen) ?? []; }
   get switches(): Way["switches"] { const t = this.tables, { link } = this.works; return t && link && { settings: t.settings, now: () => link.settings, cannot: () => undefined, choose: (id, option) => link.set({ [id]: option }) }; }
-  eye = () => ({ label: this.outside ? "From outside" : "The driver's", next: this.outside ? "the driver's" : "from outside", icon: this.outside ? "view-around" as const : "view-cab" as const });
-  view() { this.outside = !this.outside; this.look = [0, 0]; }
+  eye() { return this.chase.eye(); }
+  view() { this.chase.view(); }
+  zoom(to?: number) { const car = this.works.car(this.machine); return car && this.chase.zoom(car, to); }
   leave() { const { link } = this.works; if (link?.seat === this.machine) link.leave(); }
   async begin(world: World) {
     const { works } = this, link = works.join(), until = Date.now() + WAITS, [east, north] = works.spot; while (!link?.whole) { if (!link || Date.now() > until) throw new Error(`${link?.trouble || "The quarry's machines do not answer."} You can still walk, drive and fly here.`); await new Promise((r) => setTimeout(r, 50)); }
-    await link.sit(this.machine); works.step(world, 0, { east, north, turn: 0 }); while (!works.car(this.machine) && Date.now() < until) await new Promise((r) => setTimeout(r, 50)); this.outside = !this.tables; this.look = [0, 0]; works.step(world, 0, { east, north, turn: 0 }); this.stand();
+    await link.sit(this.machine); works.step(world, 0, { east, north, turn: 0 }); while (!works.car(this.machine) && Date.now() < until) await new Promise((r) => setTimeout(r, 50)); if (!works.car(this.machine)) throw new Error("The machine cannot be shown now."); this.chase = new Chase(!this.tables, BESIDE_IT, AWAY, DOWN); works.step(world, 0, { east, north, turn: 0 }); this.stand();
   }
   private stand() { const m = this.works.now[this.machine]; if (!m) return; const [east, north] = this.works.grid(m.at.x, m.at.y); this.at = { east, north, turn: Math.PI / 2 - this.works.heading(m.at.yaw) }; }
-  step(world: World, _dt: number, h: Hands): Look {
-    const { link, now } = this.works, m = now[this.machine], car = this.works.car(this.machine), c = world.country; if (this.tables) link!.steer(h.at); this.stand(); this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(1.2, this.look[1] + h.look[1]))];
-    const [x, z] = c.into(this.at.east, this.at.north), y = (earth.up ?? 0) + (m?.at.z ?? 0), yaw = this.works.heading(m?.at.yaw ?? 0), by = m?.by; const note = !link?.joined ? link?.trouble || "The line to the quarry is lost. Trying again …" : this.tables ? link.note?.text ?? "" : by ? `${by} drives it. You are looking on.` : link.why;
-    const says = Object.fromEntries(this.readings.map((r) => [r.id, known(r, link?.readings[r.id] ?? 0)])), more = { note, says };
-    if (!this.outside && car) { const eye = car.at(car.eye), a = yaw - this.look[0], t = this.look[1] - .16; return { eye, aim: [eye[0] + Math.cos(a) * Math.cos(t) * 30, eye[1] + Math.sin(t) * 30, eye[2] - Math.sin(a) * Math.cos(t) * 30], fov: 62, ...more }; }
-    const a = yaw + Math.PI + ASIDE - this.look[0], t = Math.max(-.05, Math.min(1.45, UP - this.look[1])), eye: C3 = [x + Math.cos(a) * Math.cos(t) * AWAY, y + MIDDLE + Math.sin(t) * AWAY, z - Math.sin(a) * Math.cos(t) * AWAY]; eye[1] = Math.max(eye[1], world.ground(eye[0], eye[2], y) + .8); return { eye, aim: [x, y + MIDDLE, z], fov: 50, ...more };
+  step(world: World, dt: number, h: Hands): Look {
+    const { link, now } = this.works, m = now[this.machine], { "camera-round": _round, "camera-up": _up, ...levers } = h.at; if (this.tables) link!.steer(levers); this.stand();
+    const by = m?.by, note = !link?.joined ? link?.trouble || "The line to the quarry is lost. Trying again …" : this.tables ? link.note?.text ?? "" : by ? `${by} drives it. You are looking on.` : link.why;
+    const says = Object.fromEntries(this.readings.map((r) => [r.id, known(r, link?.readings[r.id] ?? 0)]));
+    return { ...this.chase.step(world, dt, this.works.car(this.machine)!, this.works.heading(m?.at.yaw ?? 0), { ...h, at: {} }), note, says };
   }
 }

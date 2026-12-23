@@ -1,7 +1,7 @@
 // The cars about a vehicle that a page round this one tells of (./framed.ts), about once a second: background traffic that Leitbild moves for all who watch a
 // scene, drawn as copies of the same bodies as this page's own (./traffic.ts). They come from this very map's roads, so each goes where it is told, gently from
 // place to place, and only the height is looked up. One may be ridden along with, from behind: it has no seat to sit in.
-import { national } from "../../packages/ground/frame.ts"; import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { asideOn, Roads, type Seen as Near } from "./moving.ts"; import { CONTROLS } from "./ride.ts"; import { Copies, looksOf, type Drawn } from "./traffic.ts"; import { HUB } from "./cars.ts"; import type { Flat } from "./track.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import { national } from "../../packages/ground/frame.ts"; import type { Control } from "../../shared/simulation.ts"; import { Chase, type Seen } from "./chase.ts"; import { asideOn, Roads, type Seen as Near } from "./moving.ts"; import { LOOK } from "./ride.ts"; import { Copies, looksOf, type Drawn } from "./traffic.ts"; import { HUB } from "./cars.ts"; import type { Flat } from "./track.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** Where a car was told to be: metres on the national grid, which way it points (rad, 0 east, to the left) and m/s, at a time by the teller's clock, ms. */
 export interface ToldCar { id: string; at: Flat; yaw: number; ms: number }
@@ -69,7 +69,7 @@ export class Told {
 
 /** The picture from behind one of them: the stick "Look" moves the camera, as behind a vehicle (./ride.ts). */
 export class Behind implements Way {
-  readonly title = "Ride along with a car"; readonly controls: readonly Control[] = CONTROLS; readonly road = false; private readonly chase = new Chase(); private last?: Drawn; private readonly spot: Spot = { east: 0, north: 0, turn: 0 };
+  readonly title = "Ride along with a car"; readonly controls: readonly Control[] = LOOK; readonly road = false; private readonly chase = new Chase(); private last?: Drawn; private readonly spot: Spot = { east: 0, north: 0, turn: 0 };
   constructor(private readonly cars: Told, private readonly time: () => number) {}
   /** A car as the camera sees it: its middle is the point that is told. */
   private readonly car: Seen = { length: 4.4, mid: 0, eye: [0, 0, 1.2], at: ([X, Y, Z]) => { const { x, y, z, yaw, up } = this.last!, c = Math.cos(yaw), s = Math.sin(yaw); return [x + c * X - s * Y, y + up * X + Z, z - s * X - c * Y]; } };

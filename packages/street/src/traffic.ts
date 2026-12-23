@@ -120,7 +120,7 @@ export interface Car {
   /** Why it cannot go on, while it cannot: whoever holds it reads this. */ blocked: string | undefined; retry: number;
   /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
-  /** Held by hand: off the road, driven by levers (each -1 to 1). */ free: { v: number; steer: number } | undefined; levers: { steer: number; go: number };
+  /** Held by hand: off the road, driven by levers (each -1 to 1); `stops`: told to stop there, until a lever or a speed moves it again. */ free: { v: number; steer: number; stops?: boolean } | undefined; levers: { steer: number; go: number };
   /** A person drives it (nobody sent it, and it was started by a set speed above nought): it chooses its own ways and drives while it
    *  has a set speed; it never stands aside by itself. */ driven: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
@@ -504,8 +504,9 @@ export function traffic(setup: TrafficSetup): Traffic {
   const remove = (c: Car) => { dropAll(c); cars.splice(cars.indexOf(c), 1); byId.delete(c.id); };
   /** Commands are for units only (the background traffic drives itself). */
   const need = (id: string): Car | string => { const c = byId.get(id); return !c ? `there is no vehicle ${id}` : c.unit ? c : `${id} is not a unit`; };
+  /** Said to who asks something of a vehicle that is steered by hand and only the road can give. */ const OFF = "It has to be back in its lane first";
   const turnRound = (c: Car): string | undefined => {
-    if (c.free) return "held by hand"; if (c.turning) return "turning already"; if (c.v > 1) return "still moving";
+    if (c.free) return OFF; if (c.turning) return "turning already"; if (c.v > 1) return "still moving";
     const p = P[c.path[0]!]!; if (p.kind !== "lane") return "in a junction";
     const rev = R.edges[p.edge]!.rev; if (rev === undefined) return "a one-way road";
     const other = L.laneOf[rev]!;
@@ -720,7 +721,8 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (a.free) {
         // less lock the faster it goes (no more than 4 m/s² sideways)
         const f = a.free, l = a.levers, wb = 1.2 * a.half, most = Math.min(0.55, Math.atan(4 * wb / Math.max(1, f.v * f.v))); let aim = l.steer * most, acc: number;
-        if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? Math.min(l.go * 1.5 * L.ease, a.pull ?? Infinity) : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
+        if (f.stops) acc = -Math.sign(f.v) * Math.min(6 * L.grip, Math.abs(f.v) / TICK);
+        else if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? Math.min(l.go * 1.5 * L.ease, a.pull ?? Infinity) : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
         else {
           // nobody holds it: it steers itself back onto the nearest lane going its way within 8 m, at the speed it has (one a person
           // drives that was told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is
@@ -861,13 +863,13 @@ export function traffic(setup: TrafficSetup): Traffic {
       const blue = c.blue; c.blue = !!how?.blue; const why = sendTo(c, to, how?.way, "sent"); if (why) c.blue = blue; return why;
     },
     hold(id, ahead = 0) {
-      const c = need(id); if (typeof c === "string") return c; if (c.free) return "held by hand";
+      const c = need(id); if (typeof c === "string") return c; if (c.free) { c.free.stops = true; return undefined; }
       const s = c.s + Math.max(ahead, c.v * c.v / (2 * FIRM * L.grip)); extend(c, s - c.s + 1);
       let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++; c.hold = { piece: c.path[i]!, m: s - c.off[i]! }; return undefined;
     },
-    go(id) { const c = need(id); if (typeof c === "string") return c; c.hold = undefined; return undefined; },
+    go(id) { const c = need(id); if (typeof c === "string") return c; c.hold = undefined; if (c.free) c.free.stops = false; return undefined; },
     turnRound(id) {
-      const c = need(id); if (typeof c === "string") return c; if (c.free) return "held by hand"; if (c.turning || c.round) return "turning already";
+      const c = need(id); if (typeof c === "string") return c; if (c.free) return OFF; if (c.turning || c.round) return "turning already";
       const p = P[c.path[0]!]!; if (p.kind === "lane" && R.edges[p.edge]!.rev === undefined) return "a one-way road";
       // where it stands: its braking distance on, never in a junction
       let s = c.s + c.v * c.v / (2 * FIRM * L.grip); extend(c, s - c.s + 30); let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++;
@@ -879,7 +881,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
       c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (c.set && !sent(c)) c.driven = true;
-      if (c.set !== undefined) { c.hold = undefined; if (c.driven && !sent(c) && !c.free) unstand(c); }
+      if (c.set !== undefined) { c.hold = undefined; if (c.free) c.free.stops = false; if (c.driven && !sent(c) && !c.free) unstand(c); }
       return undefined;
     },
     turn(id, side) {
@@ -933,7 +935,7 @@ export function traffic(setup: TrafficSetup): Traffic {
         c.level = P[c.path[0]!]!.level; dropAll(c); c.free = { v: c.v, steer: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
         c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };
       }
-      c.levers = { steer, go }; return undefined;
+      c.levers = { steer, go }; if (go !== 0) c.free.stops = false; return undefined;
     },
     remove(id) { const c = need(id); if (typeof c === "string") return c; remove(c); return undefined; },
     fill(parcel) { addRoads(R, parcel); fillAll(); },
