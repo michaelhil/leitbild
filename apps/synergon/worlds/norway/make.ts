@@ -1,6 +1,6 @@
 // One square kilometre of Norway, ready to be built: what the maps know (./facts.ts) and the heights become houses, roads, trees, water and
 // the one ground that everything stands on. The same code for every place; what a place is like follows from its class (./character.ts).
-import { halfOf, lay, runOut, STRIP } from "./beds.ts"; import { region, type Cls } from "./character.ts"; import { heightOn as bedHeight, SHORE, type House, type P, type Place, type Road } from "./data.ts"; import { ACROSS, CELL, SIDE, townAt, type Facts, type Line } from "./facts.ts"; import { regionOf as landOf } from "./house-types.ts"; import { growth, type Home } from "./growth.ts"; import { house, type Built } from "./house.ts"; import { at, far, fill, frameOf, HALF, inn, runs, S, sheet, stroke, toLine, type Frame } from "./region.ts"; import { seat } from "./seats.ts"; import { shores, walls } from "./shore.ts"; import { deckAt, WIDE } from "./street.ts"; import { water } from "./water.ts";
+import { halfOf, lay, runOut, STRIP } from "./beds.ts"; import type { Course } from "./course.ts"; import { region, type Cls } from "./character.ts"; import { heightOn as bedHeight, SHORE, type House, type P, type Place, type Road } from "./data.ts"; import { ACROSS, CELL, SIDE, townAt, type Facts, type Line } from "./facts.ts"; import { regionOf as landOf } from "./house-types.ts"; import { growth, type Home } from "./growth.ts"; import { house, type Built } from "./house.ts"; import { at, far, fill, frameOf, HALF, inn, runs, S, sheet, stroke, toLine, type Frame } from "./region.ts"; import { seat } from "./seats.ts"; import { shores, walls } from "./shore.ts"; import { deckAt, WIDE } from "./street.ts"; import { water } from "./water.ts";
 import { heightOn as wayHeight, isDrive, wayKey, wayOf, type DeckEnd } from "./ways.ts"; import { REGION } from "./rules.ts"; import { tubes as tubesOf, zone } from "./tunnel.ts"; import type { RoadFact } from "./facts.ts"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import type { Area, Height } from "../../packages/ground/heights.ts"; import { laps, now, span } from "./trace.ts";
 /** Heights for a piece of the country, at the finest level the builder reads. */
 export type Survey = (area: Area) => Promise<Height>;
@@ -8,7 +8,7 @@ export type Survey = (area: Area) => Promise<Height>;
 export interface Deck { line: P[]; kind: string; width: number; y0: number; y1: number }
 export interface Made { place: Place; bed: Int16Array; /** For each road stretch (./ways.ts wayKey) that leads on from a road deck's end: where, and how it slides onto the road. */ onto: Map<string, DeckEnd[]> }
 const WALK: Record<string, number> = { footway: 1.05, cycleway: 1.4, pedestrian: 2.2, path: .7, track: 1.2, rail: 1.9 };
-export async function make(facts: Facts, survey: Survey): Promise<Made> {
+export async function make(facts: Facts, survey: Survey, /** A line that is told lies on ground of its own (./course.ts). */ course?: Course): Promise<Made> {
   const f = frameOf(facts.i, facts.j), E0 = facts.i * SIDE, N0 = facts.j * SIDE, to = (l: Line): P[] => { const o: P[] = []; for (let k = 0; k < l.length; k += 2) o.push([l[k]! / 100 - SIDE / 2, SIDE / 2 - l[k + 1]! / 100]); return o; };
   const cls = (p: P): Cls => { const i = Math.floor((p[0] + HALF) / CELL), j = Math.floor((HALF - p[1]) / CELL); return i < 0 || j < 0 || i >= ACROSS || j >= ACROSS ? "none" : facts.classes[j * ACROSS + i]!; };
   // the heights: the square with its 100 m, and as much more as a house on its edge reaches out
@@ -26,7 +26,7 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
   const COVER: Record<string, number> = { forest: 1, wood: 1, farmland: 2, meadow: 2, heath: 3, bare_rock: 3, glacier: 3, quarry: 3, wetland: 4 }; for (const a of areas) { const k = COVER[a.kind]; if (k && (a.broad || k < 4)) fill(a.rings, (c) => { cover[c] = k; }); } for (let c = 0; c < S * S; c++) shut[c] = wet[c] || wall[c] || road[c] ? 1 : 0; for (const a of areas) if (a.kind === "parking") fill(a.rings, (c) => { shut[c] = 1; }); const houseNear = far(wall), roadNear = far(road);
   LP?.lap("sheets");
   // the roads' own ground, from the survey alone; water leaves it alone
-  const { own, high } = lay(facts.roads, raw), bed = raw.slice(), surface = water(raw, wet, own, bed);
+  const { own, high } = lay(facts.roads, raw); course?.lay(facts, own, high); const bed = raw.slice(), surface = water(raw, wet, own, bed);
   LP?.lap("lay+water");
   const corner = new Map<number, { lat: number; region: string }>(), where = (p: P) => { const i = Math.floor((p[0] + f.e) / SIDE), j = Math.floor((f.n - p[1]) / SIDE), k = j * 10000 + i; let v = corner.get(k); if (!v) { const [lon, lat] = lonLat(...mercator(i * SIDE, j * SIDE)); corner.set(k, v = { lat, region: region(lat, lon) }); } return v; };
   // small houses and the street each one fronts on
@@ -41,7 +41,7 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
   const decks = await Promise.all([...joined(facts.decks.map((d) => ({ line: to(d.line), kind: d.kind as string, width: d.width }))), ...shore.piers.map((p) => ({ ...p, kind: "pier" }))].filter((d) => WIDE[d.kind] || WALK[d.kind] || d.kind === "pier").map((d) => deck(d, f, survey)));
   LP?.lap("decks");
   // the roads are laid, never under the sea's edge; their ends are brought to bridges and tunnels, and what they moved runs out into the land; houses come after and leave the roads' own ground alone
-  const land = bed.slice(); for (let c = 0; c < S * S; c++) if (own[c]) bed[c] = Math.max(SHORE, high[c]!); for (const r of roads) if (r.tunnel && half(r)) stroke(r.line, half(r) + 2, (c) => { still[c] = 1; });
+  const land = bed.slice(); for (let c = 0; c < S * S; c++) if (own[c]) bed[c] = Math.max(SHORE, high[c]!); for (const r of roads) if (r.tunnel && (half(r) || course && r.kind === "rail")) stroke(r.line, (half(r) || 2.5) + 2, (c) => { still[c] = 1; });
   const mouths = mouthsOf(facts.roads, to), { onto, reach } = deckEnds(decks, mouths, facts.roads, to, bed); meet(decks, mouths, bed, own, open, reach); runOut(own, land, bed, still); seat(houses, bed, S, own); let hi = -1e9, lo = 1e9; for (const v of bed) { hi = Math.max(hi, v); lo = Math.min(lo, v); } const base = hi < 640 && lo > -640 ? 0 : Math.round((hi + lo) / 2); if (hi - base > 655 || lo - base < -655) throw new Error("more than 1,310 m of height in one square"); const steps = new Int16Array(S * S); for (let c = 0; c < S * S; c++) steps[c] = Math.round(bed[c]! * 50) - base * 50;   // steps of 2 cm, the same steps in every square
   LP?.lap("roads");
   // a tunnel's floor under each point, by the page's one height function on this ground: the same in every square that reads the mouth

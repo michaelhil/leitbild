@@ -16,7 +16,7 @@ export const wayKey = (w: { id: number; from: number }) => w.id + ":" + w.from;
 /** A square's road as the engine gets it. */
 export function wayOf(r: RoadFact, i: number, j: number): Way {
   const line = new Int32Array(r.line.length); for (let k = 0; k < line.length; k += 2) { line[k] = r.line[k]! + i * KM; line[k + 1] = r.line[k + 1]! + j * KM; }
-  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || (r.tunnel && !(WIDE[r.kind] && r.heights?.length && r.heights.every((h) => h !== undefined))), line, low: !!WIDE[r.kind] && !isDrive(r.kind, r.service) };
+  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || (r.tunnel && !((WIDE[r.kind] || r.kind === "rail") && r.heights?.length && r.heights.every((h) => h !== undefined))), line, low: !!WIDE[r.kind] && !isDrive(r.kind, r.service) };
 }
 /** The point `along` metres from a line's first point (cm in, metres out), the segment it lies on and how far into it, 0 to 1. Before the start or past the end: the end. */
 export function pointAlong(line: ArrayLike<number>, along: number): { e: number; n: number; k: number; u: number } {

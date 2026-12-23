@@ -9,16 +9,16 @@ import type { P, Road } from "./data.ts"; import { WIDE } from "./street.ts"; im
 const SHOULDER = 1, WALL = 3.2, ARCH = .6, LAMPS = 20, ARCS = 10, COLLAR = 1.2, DEEP = 1;
 /** How far into a tube from a mouth the ground is opened, metres. */
 export const MOUTH = 30;
-/** Half the width of a tube for a road of this kind, metres. */
-export const halfOf = (kind: string) => (WIDE[kind] ?? 0) / 2 + SHOULDER;
+/** Half the width of a tube for a road of this kind, or for a track (only of a line that is told, ./course.ts: the map knows no floor of the others), metres. */
+export const halfOf = (kind: string) => kind === "rail" ? 3.5 : (WIDE[kind] ?? 0) / 2 + SHOULDER;
 export interface Tube { line: P[]; y: number[]; run: number[]; half: number; road: number; box: [number, number, number, number]; mouth: [boolean, boolean] }
 export const crown = (half: number) => WALL + ARCH * half;
 /** The tunnels of a place that have a floor under every point. */
 export function tubes(roads: Road[]): Tube[] {
   const out: Tube[] = [];
-  for (const r of roads) { if (!r.tunnel || !r.heights || !WIDE[r.kind] || r.line.length < 2 || r.heights.some((h) => !Number.isFinite(h))) continue;
+  for (const r of roads) { if (!r.tunnel || !r.heights || !WIDE[r.kind] && r.kind !== "rail" || r.line.length < 2 || r.heights.some((h) => !Number.isFinite(h))) continue;
     const run = [0]; for (let k = 1; k < r.line.length; k++) run.push(run.at(-1)! + Math.hypot(r.line[k]![0] - r.line[k - 1]![0], r.line[k]![1] - r.line[k - 1]![1]));
-    const road = WIDE[r.kind]! / 2, half = halfOf(r.kind), xs = r.line.map((p) => p[0]), zs = r.line.map((p) => p[1]);
+    const road = (WIDE[r.kind] ?? 0) / 2, half = halfOf(r.kind), xs = r.line.map((p) => p[0]), zs = r.line.map((p) => p[1]);
     out.push({ line: r.line, y: r.heights, run, half, road, box: [Math.min(...xs) - half, Math.max(...xs) + half, Math.min(...zs) - half, Math.max(...zs) + half], mouth: r.mouth ?? [false, false] }); }
   return out;
 }
@@ -50,7 +50,7 @@ export function draw(t: Tube, to: { b: Batch; decals: Batch }, inner: { b: Batch
     const near = (v: number) => [[0, top], [-t.half, WALL], [t.half, WALL]].some(([z, y]) => { const p = G.p(v * l, 0, z!); return ground(p[0], p[2]) < ya + d * v + y! + .3; }), { b, decals } = fromMouth(t, (s0 + s1) / 2) > MOUTH && [0, .5, 1].some(near) ? inner : to;
     for (let k = 1; k < pro.length; k++) { const [z0, y0] = pro[k - 1]!, [z1, y1] = pro[k]!; b.quad(G, [0, y0, z0], [l, y0 + d, z0], [l, y1 + d, z1], [0, y1, z1], KIND.concrete, LINING, DIM); }
     b.quad(G, [0, .01, t.half], [l, d + .01, t.half], [l, d + .01, -t.half], [0, .01, -t.half], KIND.asphalt, ROAD, DIM);
-    if (level > 1) for (const z of [-(t.road - .15), t.road - .15]) decals.quad(G, [0, .016, z + .07], [l, d + .016, z + .07], [l, d + .016, z - .07], [0, .016, z - .07], KIND.plain, WHITE);
+    if (level > 1 && t.road) for (const z of [-(t.road - .15), t.road - .15]) decals.quad(G, [0, .016, z + .07], [l, d + .016, z + .07], [l, d + .016, z - .07], [0, .016, z - .07], KIND.plain, WHITE);
     for (let m = Math.ceil((s0 - LAMPS / 2) / LAMPS) * LAMPS + LAMPS / 2; m < s1; m += LAMPS) { const x = m - s0, y = top - .12 + d * x / l; b.box(G, x - .6, y - .14, -.13, x + .6, y, .13, KIND.plain, LAMP, "rlfbu"); }
   });
   // a collar round each mouth: its face, its outer shell and its inside, a metre out of the hill

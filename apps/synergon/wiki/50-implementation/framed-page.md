@@ -62,6 +62,30 @@ The background traffic about the vehicle, when the sender has any, comes in the 
 | `cars.marks` | every car near whoever is ridden: id, longitude, latitude, degrees clockwise from north, m/s; one no longer named is gone |
 | `eye.from: "behind"`, `eye.car` | to be behind one of these cars; it has no seat and cannot be driven by hand |
 
+A line and what runs on it. A sender with a railway tells its line once, after `ready`, and before the first `set` that needs it:
+
+```json
+{ "type": "line", "tracks": { "main": { "long": 1200, "at": [11.11, 59.28, 37.5, 11.12, 59.28, 37.6] } },
+  "spans": [["main", 300, 320, "bridge"]], "masts": [{ "id": "a", "track": "main", "m": 700, "faces": 1, "boards": [["green", "red", "green"]] }],
+  "gates": [{ "id": "g", "track": "main", "m": 500, "shutsS": 25 }] }
+```
+
+| Field | Meaning |
+|---|---|
+| `tracks` | by id: the length in metres, and places evenly along it: longitude, latitude, height above the sea of the top of its sleepers, m |
+| `spans` | track, from, to (m): there it lies on a `bridge` or in a `tunnel` |
+| `masts` | a mast with lamps beside the track at `m`; `faces` 1: read by whoever goes the way the metres count, -1 the other way; `boards`: the colours of each board's lamps from above |
+| `gates` | half barriers and lamps where a road crosses; `shutsS`: how long they take |
+
+After that `set` may hold, up to five times a second, `rate` (how fast the sender's clock runs, 0 paused), `lit` (by mast, a letter a lamp: `d` dark, `l` lit, `b` blinking), `shut` (the gates that are shut) and:
+
+| Field | Meaning |
+|---|---|
+| `bodies` | what runs on the line: `id`, `way` (the pieces of track it is on and comes to: id, from, to), `front` (m along `way`), `run` (m run in all), `speed`, `gain` (m/s, m/s²), `long` (m) |
+| `eye.from: "body"`, `eye.body` | to be in the front of one of these |
+
+The page knows no railway: which way a route is set, what a lamp means and when a gate shuts is the sender's. A `line` that is not in this form, or names a track it does not have, is ignored whole.
+
 A message that is not in this form is ignored, and so is a single vehicle that is not; another vehicle in `eye` changes the seat. New fields and new kinds of `eye` may be added; a page that does not know them ignores them.
 
 ## What is drawn
@@ -74,12 +98,14 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 - **On the road:** the way told is another copy of the roads than this map's, so the vehicle goes in the right-hand lane of this map's nearest road that runs the same way, at most 14 m off; where there is none, on the line told.
 - **Every vehicle told of** that is within the page's reach (`settings.reach`) and whose ground stands, each on its own way and all at one moment. They know nothing of each other: two told to stand at one point stand in one another.
 - **The cars of the traffic:** at most 60, the three bodies that also stand parked, each going where it is told in even bends, with turning wheels and brake lamps. They stand on this map's roads and take no notice of the vehicles.
+- **A told line** is laid into the ground before the squares are built: the ground comes level to it for 3.4 m on each side, a road that crosses is eased up to it over 16 m, trees within 6.5 m are gone, the map's own rails there are left out, and a tunnel opens the hill as a road's does. Rails, sleepers, bridges, masts and wire are drawn along it.
+- **What runs on a line** is drawn where it is said to be, not 2.5 seconds behind: it runs on by its speed for at most 1.5 seconds after a word, eases into the next one, and never goes backwards. Until a train is in the library it is a plain five-car stand-in.
 - **The vehicle:** the library's asset the unit's `model` names, its lighter version from 40 m on where it has one; without one, or while the library does not have it, the ambulance on the road and the survey aircraft that takes off upright in the air.
 - The page's own start map is hidden; its credits stay in sight. In a frame lower than 340 px the sticks stand in the lower corners.
 
 ## Where it is
 
-`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
+`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
 

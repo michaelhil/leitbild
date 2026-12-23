@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { BED, Course, courseIn, UNDER } from "./course.ts"; import { HALO, nothing, SIDE, type Facts, type RoadFact } from "./facts.ts"; import { S } from "./region.ts";
+
+const I = 250, J = 6550, place = (e: number, n: number, h: number) => [...lonLat(...mercator(e, n)), h];
+/** A track in a wide bend over the line between two squares, a place every 5 m, rising by 1 in 100. */
+const long = 800, count = 161, R = 900, at = Array.from({ length: count }, (_, k) => { const s = k * 5, a = s / R; return place(I * SIDE + 600 + R * Math.sin(a), J * SIDE + 500 + R * (1 - Math.cos(a)), 40 + s / 100); }).flat();
+const word = { type: "line", tracks: { one: { long, at } }, spans: [["one", 300, 320, "bridge"]], masts: [{ id: "a", track: "one", m: 200, faces: 1, boards: [["green", "red", "green"]] }], gates: [{ id: "g", track: "one", m: 100, shutsS: 25 }] }, course = new Course(courseIn(word)!);
+const cm = (e: number, n: number, i: number, j: number) => [Math.round((e - i * SIDE) * 100), Math.round((n - j * SIDE) * 100)] as const;
+const road = (i: number, line: number[], more: Partial<RoadFact> = {}): RoadFact => ({ id: i, kind: "residential", from: 0, long: 10_000, surface: "", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, closed: false, lit: false, round: false, line, ...more }) as unknown as RoadFact;
+
+test("a message that is not a line is none, and one that names a track there is not is refused whole", () => {
+  expect(courseIn(word)).toBeDefined(); for (const bad of [null, {}, { ...word, type: "set" }, { ...word, tracks: {} }, { ...word, tracks: { one: { long, at: at.slice(1) } } }, { ...word, tracks: { one: { long, at: [...at.slice(0, 5), NaN] } } }, { ...word, spans: [["two", 0, 1, "bridge"]] }, { ...word, masts: [{ ...word.masts[0], track: "two" }] }, { ...word, masts: [{ ...word.masts[0], boards: [["blue"]] }] }]) expect(courseIn(bad)).toBeUndefined();
+});
+test("whoever runs along it goes evenly, and its way turns without a corner", () => {
+  let was = course.spot("one", 0); for (let m = .5; m <= long; m += .5) { const s = course.spot("one", m); expect(Math.hypot(s.e - was.e, s.n - was.n)).toBeCloseTo(.5, 2); expect(s.h - was.h).toBeCloseTo(.005, 3); expect(Math.acos(Math.min(1, s.de * was.de + s.dn * was.dn))).toBeLessThan(.002); was = s; }
+});
+test("two squares lay the same ground under it, in the places they share", () => {
+  const lay = (i: number) => { const own = new Uint8Array(S * S), high = new Float32Array(S * S).fill(30); course.lay(nothing(i, J), own, high); return { own, high }; }, a = lay(I), b = lay(I + 1); let shared = 0;
+  for (let y = 0; y < S; y++) for (let x = SIDE; x < S; x++) { const c = y * S + x, d = y * S + x - SIDE; expect([a.own[c], a.high[c]]).toEqual([b.own[d], b.high[d]]); if (a.own[c]) shared++; } expect(shared).toBeGreaterThan(500);
+  // under the track the ground is level across and lies just under the sleepers; under the bridge it is left alone
+  const s = course.spot("one", 150), c = (e: number, n: number) => Math.floor((J + 1) * SIDE + HALO - n) * S + Math.floor(e - I * SIDE + HALO); for (const o of [-2, 0, 2]) expect(a.high[c(s.e + s.dn * o, s.n - s.de * o)]!).toBeCloseTo(s.h - UNDER, 1); const w = course.spot("one", 310); expect(a.own[c(w.e, w.n)]).toBe(0);
+  const away = a.own[c(s.e + s.dn * (BED + 1.5), s.n - s.de * (BED + 1.5))]; expect(away).toBe(0);
+});
+test("a road that crosses comes up to the track over some metres, and one that runs beside stays where it was", () => {
+  const s = course.spot("one", 100), [x0, y0] = cm(s.e + s.dn * 60, s.n - s.de * 60, I, J), [x1, y1] = cm(s.e - s.dn * 60, s.n + s.de * 60, I, J), [p0, q0] = cm(s.e - s.de * 90 + s.dn * 9, s.n - s.dn * 90 - s.de * 9, I, J), [p1, q1] = cm(s.e - s.de * 30 + s.dn * 9, s.n - s.dn * 30 - s.de * 9, I, J);
+  const f: Facts = { ...nothing(I, J), roads: [road(1, [x0, y0, x1, y1]), road(2, [p0, q0, p1, q1])] }, own = new Uint8Array(S * S).fill(1), high = new Float32Array(S * S).fill(40); course.lay(f, own, high); const cell = (o: number, on = 0) => high[Math.floor((J + 1) * SIDE + HALO - (s.n - s.de * o + s.dn * on)) * S + Math.floor(s.e + s.dn * o + s.de * on - I * SIDE + HALO)]!;
+  expect(cell(4)).toBeGreaterThan(40.7); expect(cell(9)).toBeGreaterThan(40.05); expect(cell(9)).toBeLessThan(cell(4)); expect(cell(17)).toBe(40); expect(cell(9, -60)).toBe(40); for (let o = 3; o < 16; o++) expect(Math.abs(cell(o) - cell(o + 1))).toBeLessThan(.25);
+});
+test("the map's own rail is left out where the told one lies, and goes on where that ends", () => {
+  const pts = [0, 100, 200].map((m) => course.spot("one", m)), on = pts.flatMap((s) => [...cm(s.e + .4, s.n, I, J)]), away = cm(pts[0]!.e - 200, pts[0]!.n + 5, I, J), f: Facts = { ...nothing(I, J), roads: [road(1, [...away, ...on], { kind: "rail" }), road(2, [0, 0, 5000, 0], { kind: "rail" }), road(3, on)] }, out = course.without(f);
+  const left = out.roads.filter((r) => r.id === 1); expect(left).toHaveLength(1); expect([left[0]!.line[0], left[0]!.line[1]]).toEqual([...away]); const last = left[0]!.line.length - 2; expect(left[0]!.line[last]! / 100).toBeWithin(pts[0]!.e - I * SIDE - 25, pts[0]!.e - I * SIDE + 1); expect(out.roads.filter((r) => r.id !== 1)).toEqual(f.roads.slice(1));
+});

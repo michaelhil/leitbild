@@ -1,0 +1,95 @@
+// What runs on a told line (./course.ts), and what stands beside it: bodies that somebody else moves, the lamps on their masts, the barriers across a road. The page round this one
+// says a few times a second which pieces of track each body's way leads over, how far along them its front is, how fast it goes and how much faster it gets; in between it runs on here by that,
+// at most `ON` long, and what the next word corrects it takes up gently. `Aboard` is the way of being in one: its foremost cab, or behind it.
+import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { CONTROLS } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import { Faces, RAIL, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+
+/** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
+/** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
+/** m from the eye: masts and barriers are drawn, a moving body has the sun's shadows drawn anew. */ const BESIDE = 1600, SHADOW = 200;
+/** Dots: a lamp that burns is never drawn smaller, so that red is told from green as far off as an eye would. */ export const DOTS = 3.2;
+type Piece = readonly [track: string, from: number, to: number];
+export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; long: number }
+export interface Sight { /** ms of the teller's clock, and how fast that runs: 0 while nothing moves. */ when: number; rate: number; bodies: Body[]; lit: Record<string, string>; shut: string[]; seat: string }
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** What a message says of them, or nothing if it is not in this form or names a track the line has not. */
+export function sightIn(data: unknown, course: Course): Sight | undefined {
+  const d = data as { type?: unknown; eye?: { from?: unknown; body?: unknown }; when?: unknown; rate?: unknown; bodies?: unknown; lit?: unknown; shut?: unknown } | null; if (!d || typeof d !== "object" || d.type !== "set" || d.eye?.from !== "body" || typeof d.eye.body !== "string" || !num(d.when) || !num(d.rate) || d.rate < 0 || !Array.isArray(d.bodies) || d.bodies.length > 200 || !d.lit || typeof d.lit !== "object" || !Array.isArray(d.shut)) return undefined;
+  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
+  return { when: d.when, rate: d.rate, bodies: d.bodies.filter(good) as Body[], lit: d.lit as Record<string, string>, shut: d.shut as string[], seat: d.eye.body };
+}
+/** Where a place `m` metres along a body's way is, and which way the body goes there. */
+export function along(course: Course, way: readonly Piece[], m: number): Place { let k = 0; while (k < way.length - 1 && m > Math.abs(way[k]![2] - way[k]![1])) { m -= Math.abs(way[k]![2] - way[k]![1]); k++; } const [track, from, to] = way[k]!, s = Math.sign(to - from), p = course.spot(track, from + s * m); return s > 0 ? p : { ...p, de: -p.de, dn: -p.dn, climb: -p.climb }; }
+/** How far a body has come by `ms` after a word, m, and how fast it goes then: it does not run backwards when it brakes to a stand. */
+export function onward({ run, speed, gain }: Pick<Body, "run" | "speed" | "gain">, ms: number) { let t = Math.max(0, Math.min(ON, ms)) / 1000; if (gain < 0) t = Math.min(t, speed / -gain); return { run: run + speed * t + gain * t * t / 2, speed: Math.max(0, speed + gain * t) }; }
+/** The teller's clock as it is read here: the quickest of the last words says how far it is from ours. */
+export class Teller {
+  private readonly late: number[] = []; private last?: { when: number; rate: number };
+  hear(when: number, rate: number, now: number) { if (!this.last || this.last.rate !== rate || when < this.last.when) this.late.length = 0; this.last = { when, rate }; this.late.push(now * rate - when); if (this.late.length > 40) this.late.shift(); }
+  /** ms of the teller's clock since the last word. */
+  since(now: number) { return !this.last || !this.last.rate ? 0 : Math.max(0, now * this.last.rate - Math.min(...this.late) - this.last.when); }
+}
+/** One car: where its two bogies stand is where it stands. */
+interface Car { at: number; root: THREE.Group; shell: THREE.Object3D; cab?: THREE.Object3D }
+interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** m from the front of the body to the back. */ pitch: number }
+const LAMP: Record<Colour, number> = { red: 0xff2a18, yellow: 0xffb300, green: 0x18f08c }, DARK = 0x15181b, POST: [number, number, number] = [.45, .47, .48], BLACK: [number, number, number] = [.018, .019, .021];
+interface Lamps { mast: Mast; e: number; n: number; root: THREE.Group; discs: { on: THREE.Mesh; colour: Colour }[] }
+interface Barrier { id: string; e: number; n: number; shutsS: number; root?: THREE.Group; arms: THREE.Object3D[]; lamps: THREE.Mesh[]; /** 0 down, 1 up; s it has been asked to shut. */ up: number; asked: number }
+
+export class Bodies {
+  seat?: string; readonly trackway: Trackway; private readonly all = new Map<string, Run>(); private readonly teller = new Teller(); private sight?: Sight; private readonly lamps: Lamps[]; private readonly gates: Barrier[]; private readonly paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }); private readonly lit = Object.fromEntries((["red", "yellow", "green"] as const).map((c) => [c, new THREE.MeshBasicMaterial({ color: LAMP[c], toneMapped: false, fog: false })])) as Record<Colour, THREE.MeshBasicMaterial>; private joined = false;
+  constructor(readonly course: Course) { this.trackway = new Trackway(course); const disc = new THREE.CircleGeometry(.1, 20).rotateY(-Math.PI / 2); this.lamps = course.word.masts.map((mast) => this.mast(mast, disc)); this.gates = course.word.gates.map((g) => { const s = course.spot(g.track, g.m); return { id: g.id, e: s.e, n: s.n, shutsS: g.shutsS, arms: [], lamps: [], up: 1, asked: 0 }; }); }
+  /** What there is now: a body no longer named is gone. */
+  hear(s: Sight, now = performance.now()) {
+    this.teller.hear(s.when, s.rate, now); if (!this.sight) for (const g of this.gates) if (s.shut.includes(g.id)) { g.up = 0; g.asked = 1e3; } this.sight = s; this.seat = s.seat; const named = new Set(s.bodies.map((b) => b.id)); for (const [id, r] of this.all) if (!named.has(id)) { for (const c of r.cars) c.root.removeFromParent(); this.all.delete(id); }
+    for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; this.all.set(b.id, { told: b, speed: 0, pitch, cars: Array.from({ length: n }, (_, k) => ({ at: (k + .5) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }); } }
+  }
+  of(id: string | undefined) { return id === undefined ? undefined : this.all.get(id); }
+  /** The body somebody is in: how fast it goes, m/s; ms since the last word when that is too long ago. */
+  get speed() { return this.of(this.seat)?.speed ?? 0; } get silent() { const s = this.teller.since(performance.now()); return s > ON ? s : 0; } get stands() { return this.sight?.rate === 0; }
+  /** Where the middle of its first car is, on the national grid. */
+  spot(id: string): Place | undefined { const r = this.of(id); return r && this.place(r, r.cars[0]!.at); }
+  private place(r: Run, back: number) { return along(this.course, r.told.way, r.told.front + (r.run === undefined ? 0 : r.run - r.told.run) - back); }
+  /** One picture. */
+  step(world: World, dt: number, inside: boolean) {
+    const c = world.country, eye = world.camera.position, since = this.teller.since(performance.now()); this.trackway.step(world, this.joined ? 2 : 30); if (!this.joined) { this.joined = true; for (const l of this.lamps) world.scene.add(l.root); }
+    for (const [id, r] of this.all) {
+      const want = onward(r.told, since), off = r.run === undefined ? 0 : want.run - r.run; r.speed = since > ON ? 0 : want.speed;
+      if (r.run === undefined || Math.abs(off) > JUMP) r.run = want.run; else { const next = r.run + r.speed * dt, left = want.run - next; r.run = Math.max(r.run, next + left * Math.min(1, dt * EASE)); }
+      for (const [k, car] of r.cars.entries()) { const half = r.pitch * .36, a = this.place(r, car.at - half), b = this.place(r, car.at + half), [x, z] = c.into((a.e + b.e) / 2, (a.n + b.n) / 2), far = Math.hypot(x - eye.x, z - eye.z), g = car.root; if (!g.parent) { world.compile(g); world.scene.add(g); }
+        g.visible = id === this.seat || c.height(x, z) !== undefined; g.position.set(x, (a.h + b.h) / 2 + RAIL, z); g.rotation.set(0, Math.atan2(a.n - b.n, a.e - b.e), Math.atan2(a.h - b.h, 2 * half), "YZX"); g.updateMatrixWorld(); if (car.cab) { const sat = inside && id === this.seat && k === 0; car.cab.visible = sat; car.shell.visible = !sat; } if (far < SHADOW && r.speed > 0) world.moved = true; }
+    }
+    // a lamp that burns is as large as it is, and never smaller than a few dots
+    const dot = 2 * Math.tan(world.camera.fov * Math.PI / 360) / world.renderer.domElement.height, on = performance.now() % 1000 < 500; for (const l of this.lamps) { const [x, z] = c.into(l.e, l.n), far = Math.hypot(x - eye.x, z - eye.z); l.root.visible = far < BESIDE && c.height(x, z) !== undefined; if (!l.root.visible) continue; l.root.position.x = x; l.root.position.z = z; const says = this.sight?.lit[l.mast.id] ?? "", size = Math.max(1, DOTS * dot * far / .2); l.discs.forEach((d, k) => { d.on.visible = says[k] === "l" || says[k] === "b" && on; d.on.scale.setScalar(size); }); }
+    for (const g of this.gates) this.gate(g, world, dt, on);
+  }
+  /** A mast on the right of whoever reads it, its boards towards them. */
+  private mast(mast: Mast, disc: THREE.BufferGeometry): Lamps {
+    const s = this.course.spot(mast.track, mast.m), de = s.de * mast.faces, dn = s.dn * mast.faces, e = s.e + dn * 2.75, n = s.n - de * 2.75, root = new THREE.Group(), f = new Faces(), discs: Lamps["discs"] = [], out = new THREE.MeshBasicMaterial({ color: DARK }); let top = mast.boards.length > 1 || mast.boards[0]!.length > 2 ? 5.4 : 4.6; f.block([-.07, -1.5, -.07], [.07, top - .2, .07], POST);
+    for (const board of mast.boards) { const high = board.length * .36 + .2; f.block([-.12, top - high, -.27], [-.06, top, .27], BLACK); board.forEach((colour, k) => { const y = top - .28 - k * .36; for (const lit of [false, true]) { const o = new THREE.Mesh(disc, lit ? this.lit[colour] : out); o.position.set(lit ? -.15 : -.13, y, 0); root.add(o); if (lit) { o.renderOrder = 2; discs.push({ on: o, colour }); } } f.block([-.3, y + .11, -.12], [-.12, y + .13, .12], BLACK); }); top -= high + .15; }
+    const pole = new THREE.Mesh(f.shape(), this.paint); pole.castShadow = true; root.add(pole); root.position.y = s.h; root.rotation.y = Math.atan2(dn, de); return { mast, e, n, root, discs };
+  }
+  /** Half barriers, one for each side of the road, right of whoever drives up to the track; made once the road there is known. */
+  private gate(g: Barrier, world: World, dt: number, on: boolean) {
+    const c = world.country, [x, z] = c.into(g.e, g.n), eye = world.camera.position, seen = Math.hypot(x - eye.x, z - eye.z) < BESIDE && c.height(x, z) !== undefined; if (g.root) g.root.visible = seen; if (!seen) return;
+    if (!g.root) { let dir: [number, number] | undefined, least = 9; for (const { line } of c.streets()) for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1]!, line[k]!], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (!l) continue; const u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l / l)), d = Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u); if (d < least) { least = d; dir = [dx / l, dz / l]; } }
+      const t = this.course.word.gates.find((q) => q.id === g.id)!, s = this.course.spot(t.track, t.m); dir ??= [s.dn, s.de]; const slant = Math.max(.35, Math.abs(dir[0] * s.dn + dir[1] * s.de)), far = 4.2 / slant; g.root = new THREE.Group(); for (const way of [1, -1]) { const side = new THREE.Group(), fx = dir[0] * way, fz = dir[1] * way, post = new Faces(), arm = new Faces(), px = -fx * far - fz * 3.6, pz = -fz * far + fx * 3.6; side.position.set(px, (c.height(x + px, z + pz) ?? s.h), pz); side.rotation.y = Math.atan2(-fz, fx);
+        post.block([-.15, -.5, -.15], [.15, 1.1, .15], POST); post.block([-.06, 1.1, -.06], [.06, 2.7, .06], POST); post.block([-.1, 2, -.35], [-.05, 2.5, .35], BLACK); for (let k = 0; k < 7; k++) arm.block([-.04, -.06, -.5 * (k + 1)], [.04, .06, -.5 * k], k % 2 ? [.7, .03, .02] : [.85, .7, .05]); const a = new THREE.Mesh(arm.shape(), this.paint), p = new THREE.Mesh(post.shape(), this.paint); a.position.set(-.2, 1, 0); a.castShadow = p.castShadow = true; for (const w of [-.18, .18]) { const l = new THREE.Mesh(new THREE.CircleGeometry(.09, 16).rotateY(-Math.PI / 2), this.lit.red); l.position.set(-.12, 2.25, w); side.add(l); g.lamps.push(l); } side.add(a, p); g.arms.push(a); g.root.add(side); } world.compile(g.root); world.scene.add(g.root); }
+    g.root.position.set(x, 0, z); const shut = this.sight?.shut.includes(g.id) ?? false, live = this.sight?.rate ? dt : 0; g.asked = shut ? g.asked + live : 0; if (!shut) g.up = Math.min(1, g.up + live / 7); else if (g.asked > g.shutsS * .35) g.up = Math.max(0, g.up - live / (g.shutsS * .4)); g.arms.forEach((a) => { a.rotation.x = g.up * 1.45; }); g.lamps.forEach((l, k) => { l.visible = (shut || g.up < 1) && on === (k % 2 === 0); });
+  }
+}
+/** Being in one of the bodies: its foremost cab, or behind it. Nobody steers here. */
+export class Aboard implements Way {
+  readonly title = "Ride the line"; readonly controls = CONTROLS; readonly road = false; /** Of the page that is told it. */ bodies!: Bodies;
+  constructor(private readonly chase: Chase) {}
+  private get lead() { return this.bodies.of(this.bodies.seat)?.cars[0]; }
+  get inside() { return this.chase.eye().icon === "view-cab"; }
+  get at(): Spot { const s = this.bodies.seat === undefined ? undefined : this.bodies.spot(this.bodies.seat); return s ? { east: s.e, north: s.n, turn: Math.atan2(s.de, s.dn) } : { east: 0, north: 0, turn: 0 }; }
+  eye() { return this.chase.eye(); } view() { this.chase.view(); }
+  private seen(root: THREE.Object3D, long: number): Seen { const v = new THREE.Vector3(); return { length: long, mid: 0, eye: [long / 2 - 2.1, 0, 2.75], at: ([X, Y, Z]) => { v.set(X, Z, -Y).applyMatrix4(root.matrixWorld); return [v.x, v.y, v.z]; } }; }
+  zoom(to?: number) { const l = this.lead; return l && this.chase.zoom(this.seen(l.root, 21), to); }
+  begin(world: World) { world.nearest = .2; }
+  step(world: World, dt: number, h: Hands): Look {
+    const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
+    const car = this.seen(r.cars[0]!.root, r.pitch), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note };
+  }
+}

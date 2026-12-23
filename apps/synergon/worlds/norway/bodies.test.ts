@@ -1,0 +1,14 @@
+import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { along, ON, onward, sightIn, Teller, type Body } from "./bodies.ts"; import { Course, courseIn } from "./course.ts";
+
+const flat = (n0: number, k: number) => Array.from({ length: k + 1 }, (_, i) => [...lonLat(...mercator(250_000, n0 + i * 5)), 40]).flat(), course = new Course(courseIn({ type: "line", tracks: { a: { long: 500, at: flat(6_550_000, 100) }, b: { long: 500, at: flat(6_550_500, 100) } }, spans: [], masts: [], gates: [] })!);
+const body: Body = { id: "t", way: [["a", 300, 500], ["b", 0, 400]], front: 250, run: 1000, speed: 20, gain: -.5, long: 105 }, word = { type: "set", eye: { from: "body", body: "t" }, vehicles: [], when: 5000, rate: 1, bodies: [body], lit: { m: "dld" }, shut: [] };
+
+test("a message about bodies is read, and one that names a track the line has not is left out", () => { expect(sightIn(word, course)!.bodies).toHaveLength(1); expect(sightIn({ ...word, bodies: [{ ...body, way: [["c", 0, 1]] }] }, course)!.bodies).toHaveLength(0); for (const bad of [null, {}, { ...word, eye: { from: "seat", vehicle: "t" } }, { ...word, when: "now" }]) expect(sightIn(bad, course)).toBeUndefined(); });
+test("a place along a body's way runs over the joint of two tracks, either way", () => {
+  expect(along(course, body.way, 150).n).toBeCloseTo(6_550_450, 1); expect(along(course, body.way, 250).n).toBeCloseTo(6_550_550, 1); expect(along(course, body.way, 250).dn).toBeCloseTo(1, 3);
+  const back = [["b", 100, 0], ["a", 500, 200]] as const; expect(along(course, back, 150).n).toBeCloseTo(6_550_450, 1); expect(along(course, back, 150).dn).toBeCloseTo(-1, 3);
+});
+test("between two words a body runs on by its speed, never backwards, and no longer than so long", () => { expect(onward(body, 1000).run).toBeCloseTo(1019.75); const rest = onward({ run: 0, speed: .2, gain: -1 }, 1000); expect(rest.run).toBeCloseTo(.02); expect(rest.speed).toBe(0); expect(onward(body, 60_000)).toEqual(onward(body, ON)); });
+test("the teller's clock is read from its quickest word, and stands while it is paused", () => {
+  const t = new Teller(); t.hear(1000, 1, 50_080); t.hear(1200, 1, 50_230); t.hear(1400, 1, 50_480); expect(t.since(50_480)).toBe(50); expect(t.since(50_680)).toBe(250); t.hear(1500, 0, 50_700); expect(t.since(90_000)).toBe(0); t.hear(1500, 1, 95_000); expect(t.since(95_100)).toBe(100);
+});

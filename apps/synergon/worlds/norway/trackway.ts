@@ -1,0 +1,56 @@
+// The picture of a told line (./course.ts): ballast, sleepers and rails, bridge decks, boards where a road crosses, and the wire over it on its masts. All from the line itself, in
+// pieces of a hundred metres that are made as somebody comes near and stay; the ground under them is the builders' (./make.ts).
+import * as THREE from "three"; import type { Course } from "./course.ts"; import { settings } from "./settings.ts"; import type { World } from "./world.ts";
+
+/** m over the height told (the sleepers' top): where a wheel runs. */ export const RAIL = .17;
+/** m: a piece's length; nearer than this its sleepers and its wire are drawn. */ const PIECE = 100, NEAR = 260, WIRED = 600;
+/** m: between wire masts, from the track's middle to one, from the rail to the wire that is run under and to the one that carries it. */ const MASTS = 60, ASIDE = 3.1, WIRE = 5.6, CARRIER = 6.9;
+type C3 = [number, number, number]; type V = readonly [number, number, number];
+const STEEL: C3 = [.33, .29, .26], SHINE: C3 = [.62, .62, .62], WOOD: C3 = [.36, .34, .32], CONCRETE: C3 = [.52, .51, .48], ZINC: C3 = [.47, .49, .5], BOARD: C3 = [.2, .19, .18];
+/** Flat faces, each with its colour, put together into one shape. */
+export class Faces {
+  private readonly pos: number[] = []; private readonly col: number[] = []; private readonly uv: number[] = [];
+  /** Four corners, against the clock as seen from outside. */
+  quad(a: V, b: V, c: V, d: V, k: C3, uv: readonly [number, number][] = [[0, 0], [0, 0], [0, 0], [0, 0]]) { for (const [p, q] of [[a, 0], [b, 1], [c, 2], [a, 0], [c, 2], [d, 3]] as [V, number][]) { this.pos.push(...p); this.col.push(...k); this.uv.push(...uv[q]!); } }
+  /** A block between two corners, in a frame that `at` puts into place. */
+  block([x0, y0, z0]: V, [x1, y1, z1]: V, k: C3, at: (p: V) => V = (p) => p) { const p = (x: number, y: number, z: number) => at([x, y, z]), a = p(x0, y0, z0), b = p(x1, y0, z0), c = p(x1, y0, z1), d = p(x0, y0, z1), e = p(x0, y1, z0), f = p(x1, y1, z0), g = p(x1, y1, z1), h = p(x0, y1, z1); this.quad(h, g, f, e, k); this.quad(a, b, c, d, k); this.quad(d, c, g, h, k); this.quad(b, a, e, f, k); this.quad(a, d, h, e, k); this.quad(c, b, f, g, k); }
+  get empty() { return !this.pos.length; }
+  shape() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.col, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2)); g.computeVertexNormals(); return g; }
+}
+/** Broken stone, two metres across: grey and brown stones of a few centimetres with dark between them, the same on every page. */
+function stones() {
+  const N = 256, d = new Uint8Array(N * N * 4); let a = 7; const r = () => { a = (Math.imul(a, 1103515245) + 12345) >>> 0; return (a >>> 8) / 16777216; }; for (let k = 0; k < N * N; k++) d.set([46, 43, 40, 255], k * 4);
+  for (let q = 0; q < 5200; q++) { const x = r() * N, y = r() * N, w = 1.5 + r() * 2.4, h = 1.3 + r() * 2, t = r() * Math.PI, g = 78 + r() * 74, warm = r() * 16, c = Math.cos(t), s = Math.sin(t); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const u = (i * c + j * s) / w, v = (j * c - i * s) / h; if (u * u + v * v > 1) continue; const l = g * (1 - .25 * (u + v) * .7); d.set([l + warm, l + warm * .5, l, 255], ((Math.floor(y + j) + N) % N * N + (Math.floor(x + i) + N) % N) * 4); } }
+  return Object.assign(new THREE.DataTexture(d, N, N), { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, colorSpace: THREE.SRGBColorSpace, needsUpdate: true });
+}
+interface Piece { track: string; from: number; to: number; e: number; n: number; group?: THREE.Group; near?: THREE.Object3D; wired?: THREE.Object3D }
+
+export class Trackway {
+  private readonly pieces: Piece[] = []; private readonly bed = new THREE.MeshStandardMaterial({ map: stones(), vertexColors: true, roughness: 1 }); private readonly hard = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25 }); private readonly line = new THREE.LineBasicMaterial({ color: 0x23262a, transparent: true, opacity: .7 });
+  constructor(private readonly course: Course) { for (const t of course.tracks.values()) { const n = Math.max(1, Math.round(t.long / PIECE)); for (let k = 0; k < n; k++) { const from = t.long * k / n, to = t.long * (k + 1) / n, s = course.spot(t.id, (from + to) / 2); this.pieces.push({ track: t.id, from, to, e: s.e, n: s.n }); } } }
+  /** One picture: what is in reach and has ground stands where it lies; at most two pieces are made at a time. */
+  step(world: World, most = 2) {
+    const c = world.country, eye = world.camera.position; let made = 0;
+    for (const p of this.pieces) { const [x, z] = c.into(p.e, p.n), far = Math.hypot(x - eye.x, z - eye.z), seen = far < settings.reach + PIECE && c.height(x, z) !== undefined; if (!p.group) { if (!seen || made >= most) continue; made++; this.make(p, (e, n) => c.height(...c.into(e, n))); world.compile(p.group!); world.scene.add(p.group!); } const g = p.group!; g.visible = seen; g.position.set(x, 0, z); p.near!.visible = far < NEAR; p.wired!.visible = far < WIRED; }
+  }
+  /** Which side of a track a wire mast stands on: the right with rising metres, the left where another track is, neither between two. */
+  side(track: string, m: number): 1 | -1 | 0 { const s = this.course.spot(track, m); for (const side of [1, -1] as const) { const q = this.course.near(s.e + s.dn * ASIDE * side, s.n - s.de * ASIDE * side, 2.4); if (!q) return side; } return 0; }
+  private make(p: Piece, ground: (e: number, n: number) => number | undefined) {
+    const { course } = this, bed = new Faces(), hard = new Faces(), ties = new Faces(), wires: number[] = [], steps = Math.max(1, Math.round((p.to - p.from) / 5)), at = (m: number, aside: number, up: number): C3 => { const s = course.spot(p.track, m); return [s.e + s.dn * aside - p.e, s.h + up, -(s.n - s.de * aside - p.n)]; }, m = (k: number) => p.from + (p.to - p.from) * k / steps;
+    /** Swept along the line between two places: the profile's points across and up, right to left seen from above. */
+    const sweep = (f: Faces, a: number, b: number, profile: readonly [number, number][], k: C3 | C3[], size = 0) => { let run = 0; for (let q = 1; q < profile.length; q++) { const [x0, y0] = profile[q - 1]!, [x1, y1] = profile[q]!, w = Math.hypot(x1 - x0, y1 - y0); f.quad(at(a, x0, y0), at(b, x0, y0), at(b, x1, y1), at(a, x1, y1), Array.isArray(k[0]) ? (k as C3[])[q - 1]! : k as C3, size ? [[a / size, run / size], [b / size, run / size], [b / size, (run + w) / size], [a / size, (run + w) / size]] : undefined); run += w; } };
+    for (let k = 0; k < steps; k++) { const a = m(k), b = m(k + 1), by = course.carried(p.track, (a + b) / 2)?.[3], w = by === "bridge" ? 2.3 : 2.9, low = by === "bridge" ? -.1 : -.55;
+      sweep(bed, a, b, [[w, low], [1.45, -.03], [-1.45, -.03], [-w, low]], [.95, .93, .9], 2);
+      for (const c of [.7535, -.7535]) sweep(hard, a, b, [[c + .07, .02], [c + .036, .04], [c + .036, RAIL], [c - .036, RAIL], [c - .036, .04], [c - .07, .02]], [STEEL, STEEL, SHINE, STEEL, STEEL]);
+      if (by === "bridge") { sweep(hard, a, b, [[2.3, -.1], [2.3, .25], [2.6, .25], [2.6, -.9], [-2.6, -.9], [-2.6, .25], [-2.3, .25], [-2.3, -.1]], CONCRETE); for (const s of [2.5, -2.5]) for (const h of [.7, 1.15]) { const [q, r] = [at(a, s, h), at(b, s, h)]; hard.quad([q[0], q[1] - .03, q[2]], [r[0], r[1] - .03, r[2]], [r[0], r[1] + .03, r[2]], [q[0], q[1] + .03, q[2]], ZINC); hard.quad([q[0], q[1] + .03, q[2]], [r[0], r[1] + .03, r[2]], [r[0], r[1] - .03, r[2]], [q[0], q[1] - .03, q[2]], ZINC); } } }
+    /** Blocks that stand on the line, their first axis along it. */ const on = (mm: number) => { const s = course.spot(p.track, mm); return ([x, y, z]: V): C3 => [s.e + s.de * x + s.dn * z - p.e, s.h + y + s.climb * x, -(s.n + s.dn * x - s.de * z - p.n)]; };
+    for (let q = Math.ceil(p.from / .6) * .6; q < p.to; q += .6) ties.block([-.12, -.1, -1.25], [.12, 0, 1.25], WOOD, on(q));
+    for (const s of course.word.spans) if (s[0] === p.track && s[3] === "bridge" && s[2] - s[1] > 32) { const n = Math.floor((s[2] - s[1]) / 24); for (let q = 1; q <= n; q++) { const mm = s[1] + (s[2] - s[1]) * q / (n + 1); if (mm < p.from || mm >= p.to) continue; const o = course.spot(p.track, mm), g = ground(o.e, o.n); if (g !== undefined && o.h - g > 2.5) hard.block([-.7, g - o.h - 1.5, -1.9], [.7, -.9, 1.9], CONCRETE, on(mm)); } }
+    for (const g of course.word.gates) if (g.track === p.track && g.m >= p.from && g.m < p.to) for (const [a, b] of [[-.66, .66], [.86, 1.9], [-1.9, -.86]] as const) hard.block([-4, -.1, a], [4, RAIL - .01, b], BOARD, on(g.m));
+    // the wire: a mast every so far with an arm to it, the wire that is run under a little to one side and then the other, the one that carries it hanging between two masts
+    const every = (k: number) => k * MASTS, hang = (mm: number): [C3, C3] => { const u = mm / MASTS, f = u - Math.floor(u), zig = .2 * (Math.floor(u) % 2 ? 1 - 2 * f : 2 * f - 1), long = course.tracks.get(p.track)!.long, held = Math.min(mm, long); return [at(held, zig, RAIL + WIRE), at(held, zig * .3, RAIL + CARRIER - 3.2 * f * (1 - f))]; };
+    for (let q = p.from; q < p.to - .01; q += 10) { const e = Math.min(p.to, q + 10); if (course.carried(p.track, (q + e) / 2)?.[3] === "tunnel") continue; const [a, b] = hang(q), [c, d] = hang(e); wires.push(...a, ...c, ...b, ...d, ...c, ...d); }
+    for (let k = Math.ceil(p.from / MASTS); every(k) < p.to; k++) { const mm = every(k), side = this.side(p.track, mm); if (!side || course.carried(p.track, mm)?.[3] === "tunnel" || course.word.gates.some((g) => g.track === p.track && Math.abs(g.m - mm) < 8)) continue; const to = on(mm), a = ASIDE * side, bar = (y: number, z0: number, z1: number) => hard.block([-.03, y - .03, Math.min(z0, z1)], [.03, y + .03, Math.max(z0, z1)], ZINC, to); hard.block([-.12, -1.2, a - .12], [.12, RAIL + 7.5, a + .12], ZINC, to); bar(RAIL + CARRIER, a, 0); bar(RAIL + WIRE + .35, a, 0); }
+    const g = p.group = new THREE.Group(), add = (f: Faces, m: THREE.Material, casts = false) => { const o = new THREE.Mesh(f.shape(), m); o.receiveShadow = true; o.castShadow = casts; return o; }, lines = new THREE.BufferGeometry(); lines.setAttribute("position", new THREE.Float32BufferAttribute(wires, 3)); g.add(add(bed, this.bed), add(hard, this.hard, true), p.near = add(ties, this.hard), p.wired = new THREE.LineSegments(lines, this.line));
+  }
+}

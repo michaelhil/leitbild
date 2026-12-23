@@ -4541,3 +4541,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-23 · A tank that nobody starts
 
 - **The safety injection accumulator** is a component: water under nitrogen behind two check valves. In its run nothing comes as long as the reactor's pressure is higher than the gas's; then the tank empties by itself within a minute, and the gas follows unless the valve is shut in time. A third start has the valve left shut. Its job looks inside a check valve.
+## 2026-12-23 · A line of rails told from outside
+
+- **The page of Norway** can be told a line of rails, what runs on it, its lamps and its gates by the page round it, and shows the view from the front (`framed-page.md`). It lays the ground to the line before it builds a square and leaves the map's own rails there out. It knows no railway: the truth about every train stays with the sender. The heights along Sarpsborg-Halden come from the public tiles (`lab/line.ts`).
