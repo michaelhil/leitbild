@@ -4645,3 +4645,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
 - What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
 - Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
+
+## 2026-12-24 · The regional train's rear cab moves, and its card agrees with itself
+
+- **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
+- **On its card** the weight of an end car says that its 44 seats are the mean of car 1's 46 and car 5's 42; the driver's eye is the cab's floor at 1.18 m and 1.27 m to the eye, which is the 2.45 m that is drawn; the two speedometers are named without their axes; and what is drawn says that the step under a door stays in.

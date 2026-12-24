@@ -13,9 +13,10 @@
 # and _right open the doors of one side, J_car_2_current_collector and J_car_4_current_collector raise the two collectors; the other joints follow these.
 # Car 5's body is car 1's turned round, so what hangs on it (lamps, the driver's eye) has its place as in car 1.
 # Lamps by the words that vehicles have: `head` is the train led by car 1, white in front and red behind; `reverse` the train led by car 5, the other way round.
-# The driver's place at the front is moved by two signals. `handle`, from -1 (full brake) to 1 (full power): the joint's angle is that part of its upper limit (below nought, of its
-# lower one). `speed`, in km/h: the angle is that part of its upper limit which the speed is of the last one on the dial. A program reads that last speed from the joint's `says`, so they
-# keep the form ["0 km/h", "<number> km/h"], the number being dial.most in params/cab.toml (a test holds them together). The rear cab's joints have no signal and rest.
+# The driver's place at each end is moved by two signals, the same two at both ends. `handle`, from -1 (full brake) to 1 (full power): the joint's angle is that part of its upper limit
+# (below nought, of its lower one). `speed`, in km/h: the angle is that part of its upper limit which the speed is of the last one on the dial. A program reads that last speed from the
+# joint's `says`, so they keep the form ["0 km/h", "<number> km/h"], the number being dial.most in params/cab.toml (a test holds them together). A program that sets every joint of a
+# signal moves both desks alike, whichever end leads. Only the front cab has pictures for its two screens (S_cab_front_screen_left and _right): the rear cab's screens stay dark.
 
 asset = "electric-regional-train"
 title = "Electric regional train"
@@ -73,7 +74,8 @@ C_lamp_front_white = { parent = "C_car_1_body", group = "lamps", label = "Front 
 C_lamp_front_red = { parent = "C_car_1_body", group = "lamps", label = "Front end: red lamps", lit = "#ff2010", lamp = "reverse", from = [20,10] }
 D_eye_front = { parent = "C_car_1_body", label = "Eye of the driver at the front end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
 C_cab_front = { parent = "C_car_1_body", group = "cab", label = "Front end: driver's place", from = [150,25] }
-C_cab_front_speedometer = { parent = "C_cab_front", group = "cab", label = "Front end: speedometer, x through its middle, z up on its face", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
+# The speedometer's own frame, at both ends: x through its middle, z up on its face.
+C_cab_front_speedometer = { parent = "C_cab_front", group = "cab", label = "Front end: speedometer", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
 C_cab_front_speed_needle = { parent = "C_cab_front_speedometer", group = "cab", label = "Front end: needle of the speedometer", joints = ["J_cab_front_speed"], from = [150,25] }
 C_cab_front_handle = { parent = "C_cab_front", group = "cab", label = "Front end: main handle, ahead to pull, back to brake", joints = ["J_cab_front_handle"], from = [150,25] }
 S_cab_front_screen_left = { parent = "C_cab_front", group = "cab", label = "Front end: picture of the left screen", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean) * cos(panel.turn) - panel.screen[0] * sin(panel.turn)","(panel.middle + panel.long / 2 * sin(panel.lean) * sin(panel.turn) + panel.screen[0] * cos(panel.turn))","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","panel.turn"] }
@@ -150,7 +152,7 @@ C_lamp_rear_white = { parent = "C_car_5_body", group = "lamps", label = "Rear en
 C_lamp_rear_red = { parent = "C_car_5_body", group = "lamps", label = "Rear end: red lamps", lit = "#ff2010", lamp = "head", from = [160,10] }
 D_eye_rear = { parent = "C_car_5_body", label = "Eye of the driver at the rear end, seated; x the way they look, z up", pos = ["(bogie.places[0] + bogie.places[1]) / 2 - eye.back","0","eye.high"], rpy = ["0","eye.down","0"], view = { label = "Rear cab", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
 C_cab_rear = { parent = "C_car_5_body", group = "cab", label = "Rear end: driver's place", from = [30,25] }
-C_cab_rear_speedometer = { parent = "C_cab_rear", group = "cab", label = "Rear end: speedometer, x through its middle, z up on its face", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
+C_cab_rear_speedometer = { parent = "C_cab_rear", group = "cab", label = "Rear end: speedometer", assembly = true, pos = ["(bogie.places[0] + bogie.places[1]) / 2 - panel.foot + panel.long / 2 * sin(panel.lean)","0","desk.high[1] + panel.long / 2 * cos(panel.lean)"], rpy = ["0","panel.lean","0"] }
 C_cab_rear_speed_needle = { parent = "C_cab_rear_speedometer", group = "cab", label = "Rear end: needle of the speedometer", joints = ["J_cab_rear_speed"], from = [30,25] }
 C_cab_rear_handle = { parent = "C_cab_rear", group = "cab", label = "Rear end: main handle, ahead to pull, back to brake", joints = ["J_cab_rear_handle"], from = [30,25] }
 
@@ -224,8 +226,8 @@ J_car_5_wheels = { type = "revolute", axis = [0,1,0], pos = ["bogie.wheelbase[0]
 J_bogie_7_wheelset_rear = { type = "revolute", axis = [0,1,0], pos = ["-bogie.wheelbase[0] / 2","0","wheel.across / 2"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_car_5_wheels", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
 J_cab_front_speed = { type = "revolute", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "dial.sweep", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["0 km/h", "220 km/h"], signal = "speed" }
 J_cab_front_handle = { type = "revolute", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - handle.at[0]","handle.at[1]","handle.at[2]"], lower = "-handle.throw", upper = "handle.throw", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["Full brake", "Full power"], signal = "handle" }
-J_cab_rear_speed = { type = "revolute", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "dial.sweep", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, says = ["0 km/h", "220 km/h"] }
-J_cab_rear_handle = { type = "revolute", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - handle.at[0]","handle.at[1]","handle.at[2]"], lower = "-handle.throw", upper = "handle.throw", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, says = ["Full brake", "Full power"] }
+J_cab_rear_speed = { type = "revolute", axis = [1,0,0], pos = ["0","0","0"], lower = "0", upper = "dial.sweep", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["0 km/h", "220 km/h"], signal = "speed" }
+J_cab_rear_handle = { type = "revolute", axis = [0,1,0], pos = ["(bogie.places[0] + bogie.places[1]) / 2 - handle.at[0]","handle.at[1]","handle.at[2]"], lower = "-handle.throw", upper = "handle.throw", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["Full brake", "Full power"], signal = "handle" }
 
 [motion]
 J_car_1_doors_left_forward_out = ["C_car_1_doors_left_forward"]

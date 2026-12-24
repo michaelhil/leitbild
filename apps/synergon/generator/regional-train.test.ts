@@ -54,8 +54,8 @@ test("the driver sees the track over glass edge and desk from about 8 m ahead of
     for (const y of [-3, 0, 3]) expect(met(near, eye, [way * (tip + 10), y, 6.3])).toBe(false);
   }
 });
-test("the main handle and the needle of the front cab have a signal each, and stay out of what the driver looks at", () => {
-  const signals = Object.entries(spec.joints).flatMap(([id, j]) => (j.signal ? [`${j.signal} ${id}`] : [])).sort(); expect(signals).toEqual(["handle J_cab_front_handle", "speed J_cab_front_speed"]);
+test("the main handle and the needle of each cab have a signal each, the same at both ends, and stay out of what the driver looks at", () => {
+  const signals = Object.entries(spec.joints).flatMap(([id, j]) => (j.signal ? [`${j.signal} ${id}`] : [])).sort(); expect(signals).toEqual(["handle J_cab_front_handle", "handle J_cab_rear_handle", "speed J_cab_front_speed", "speed J_cab_rear_speed"]);
   // where the hand holds the handle, at its highest, is under the line from the eye over the window's lower edge
   const eye = [params.num("eye.back"), params.num("eye.high")] as const, low = params.arr("nose.glass")[0] as number, edge = list("nose.line").find((p) => p[0] === low)![1]!, over = (s: number) => eye[1] - (eye[0] - s) * (eye[1] - low) / (eye[0] - edge);
   const [at, , high] = params.arr("handle.at") as number[], [long] = params.arr("handle.stem") as number[], [thick] = params.arr("handle.grip") as number[], most = params.num("handle.throw");
