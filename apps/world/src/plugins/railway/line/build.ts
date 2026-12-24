@@ -52,7 +52,7 @@ export const entrySignals = (t: Track, crossings: ReadonlyArray<number>, nearTra
   return { down, up, downM, upM, fits: down - up >= Math.max(downM, upM) + 500 }
 }
 
-export interface LineDraft extends Pick<Line, 'id' | 'label' | 'about' | 'attribution' | 'stations' | 'points' | 'joints' | 'crossings'> {
+export interface LineDraft extends Pick<Line, 'id' | 'label' | 'about' | 'attribution' | 'stations' | 'halts' | 'points' | 'joints' | 'crossings'> {
   /** A track with a number is one trains stand on; one of a station without a number joins points; any other is open line. */
   readonly tracks: ReadonlyArray<Track>
 }

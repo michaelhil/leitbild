@@ -41,7 +41,7 @@ const query = (id: string, title: string, description: string, input: z.ZodType 
   defineSimulationQueryCapability({ id: `world.railway.${id}`, title, description, input, output: answer, searchTerms: ['railway', 'train', 'signal', 'jernbane', 'tog'] })
 
 export const railwayCapabilities: ReadonlyArray<SimulationCapability> = [
-  query('line', 'Read the railway line', 'The line as it is built: stations, tracks, points, sections, signals, level crossings and every route from one signal to the next, with the ids the commands take. Signals and sections are placed by rule, not as in reality.'),
+  query('line', 'Read the railway line', 'The line as it is built: stations, halts (platforms without signals of their own, where trains stop too), tracks, points, sections, signals, level crossings and every route from one signal to the next, with the ids the commands take. Signals and sections are placed by rule, not as in reality.'),
   query('dispatcher', 'Read what the dispatcher sees', 'Which sections are free, set, taken or closed, how points, signals and level crossings stand, which train is in which section and when it is expected at each station, messages and alarms. A train is known by its section only, never by its exact place.', z.object({ holder }).strict()),
   query('driver', 'Read what a driver sees', 'Speed, handle, brake, speed limit, the train stop\'s panel, the timetable, messages, and the lamps in sight of one train.', z.object({ train, holder }).strict()),
   query('track', 'Read how the line lies in the country', 'For the picture from the cab: every track as longitude, latitude and height above the sea every few metres, bridges and tunnels, and where the masts with lamps, the speed boards and the barriers stand.'),

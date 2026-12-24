@@ -38,7 +38,7 @@ export const createRailwaySceneSupport = (lines: Lines): PluginSceneSupport => (
     if (own.length > 0 && count !== 1) throw new Error(`a scene with trains has one railway line; this one has ${count}`)
     if (own.length > 0 && sides.length > 0) throw new Error('a scene with sides has no railway: every side would see the same trains, whatever it can see')
     if (own.length === 0) return
-    const { net } = lines.opened(lineDataOf(own.find(object => lineDataOf(object) !== undefined)!)!), stations = new Set(net.line.stations.map(s => s.id)), stand = new Map<string, string>()
+    const { net } = lines.opened(lineDataOf(own.find(object => lineDataOf(object) !== undefined)!)!), stations = new Set(net.stops.map(s => s.id)), stand = new Map<string, string>()
     for (const object of own) {
       const data = trainDataOf(object)
       if (data === undefined) continue

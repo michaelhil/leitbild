@@ -116,6 +116,8 @@ export const beginRailway = (net: Network): RailwayState => ({ t: 0, trains: {},
 
 /** m from its place at a platform within which a train has arrived, and so many past it a running train leaves the stop out. */
 const THERE_M = 3, MISSED_M = 10
+/** m past its place at which a train that stands on the open line still counts as standing at a halt. */
+const STANDS_BY_M = 400
 
 export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap<string, TrainKind>, state: RailwayState, called: (train: string) => string = id => id): Railway => {
   const locks = createInterlocking(net, country, state.interlocking, called)
@@ -272,24 +274,24 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     return Math.min(slow, kind(x.id).topKmh, ...(all.length === 0 ? [net.speedAt(x.motion.head, x.direction)] : all))
   }
 
-  /** The station track ahead or under its head at which it calls next, and metres from the head to where it stands there: past that place they are less than nothing. */
+  /** The platform ahead or beside it at which it calls next, and metres from the head to where it stands there: past that place they are less than nothing. */
   const nextCall = (x: TrainState): { readonly metres: number } | undefined => {
     const down = x.direction === 'down'
     for (let call = x.calls?.[0]; call !== undefined; call = x.calls![0]) {
-      const at = call.station, tracks = net.line.tracks.filter(t => t.station === at), here = tracks.find(t => t.id === x.motion.head.track)
-      const passed = here === undefined && tracks.every(t => (net.km(x.motion.head) - t.km - (down ? t.lengthM / 1_000 : 0)) * rises(x.direction) > 0)
-      if (!passed) {
+      const at = call.station, head = x.motion.head, long = kind(x.id).lengthM, tracks = net.tracksAt(at), here = tracks.some(t => t.id === head.track), place = net.standsAt(at, head.track, x.direction, long)
+      if (place !== undefined) {
+        const metres = (place - head.at) * rises(x.direction)
+        if (metres > -MISSED_M || x.motion.speed === 0 && (net.track(head.track).station === at || metres > -STANDS_BY_M)) return { metres }
+      }
+      const passed = tracks.every(t => (net.km(x.motion.head) - t.km - (down ? t.lengthM / 1_000 : 0)) * rises(x.direction) > 0)
+      if (!here && !passed) {
         let far = 0
         for (const s of ahead(x, stopsIn(x.motion.speed, kind(x.id).service * 0.75, kind(x.id).buildUpS) + 1_000, 'all').stretches) {
-          const t = net.track(s.track), place = net.standsAt(t.id, x.direction, kind(x.id).lengthM)
-          if (t.station === at && place !== undefined) {
-            const metres = far + (down ? place - s.from : s.to - place)
-            if (metres > -MISSED_M || x.motion.speed === 0) return { metres }
-            break
-          }
+          const there = net.standsAt(at, s.track, x.direction, long)
+          if (there !== undefined) return { metres: far + (down ? there - s.from : s.to - there) }
           far += s.to - s.from
         }
-        if (here === undefined) return undefined
+        return undefined
       }
       // A person has driven it past, or it got this driver too late to stop.
       x.calls = x.calls!.slice(1); delete x.leavesAt

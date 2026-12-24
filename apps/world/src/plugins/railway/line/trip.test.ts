@@ -5,6 +5,7 @@ import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
 import { BEGIN, driverOf, openSession, type Session } from '../test-session.ts'
 import { norway } from '../engine/country.ts'
+import { markOfLine } from '../run/run.ts'
 import { trackView } from '../run/sight.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
 import { wordOf } from './word.ts'
@@ -100,6 +101,22 @@ test('a train stops where its timetable says: its middle at the platform\'s midd
   await again.advance(900); expect(await trainOf(again)).toMatchObject({ motion: { speed: 0, head: { track: 'ost-1' } }, calls: [{ station: 'ost', standsMs: null }] }); expect(stateOf(again).incidents).toEqual([])
   // The record names every stop once, over the server's pause too.
   const { entries } = await again.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Ås', 'left Ås', 'stopped at Øst'])
+})
+test('where there is no room for signals of its own a stop is a halt, and trains stop at its platform too', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [halt] = net.halts, [from, to] = halt!.platform
+  expect(net.halts.length).toBe(1); expect(halt).toMatchObject({ id: 'haug', label: 'Haug', track: 'as-ost' }); expect(to - from).toBeCloseTo(100, 0)
+  const things = await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable: [{ station: 'haug', stands: 60 }, { station: 'ost', stands: 60 }] }), r = await openSession({ net, lines, things })
+  expect((await r.read<{ halts: unknown[] }>('line')).halts).toEqual([{ id: 'haug', label: 'Haug', km: halt!.km }]); expect((await driverOf(r, 'train-1'))).toMatchObject({ next: { station: 'haug', stops: true } })
+  for (let second = 0; (await driverOf(r, 'train-1')).speedKmh > 0 || second < 60; second++) { await r.advance(1); if (second > 900) throw new Error('it never stops') }
+  // The platform is a little shorter than the train, which covers all of it.
+  const { motion: { head } } = await trainOf(r); expect(head.track).toBe('as-ost'); expect(Math.abs(head.at - to)).toBeLessThan(4)
+  await r.advance(900); expect(await trainOf(r)).toMatchObject({ motion: { speed: 0, head: { track: 'ost-1' } } }); expect(stateOf(r).incidents).toEqual([])
+  const { entries } = await r.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Haug', 'left Haug', 'stopped at Øst'])
+  // A run saved before the line knew its halts goes on.
+  const { halts: _, ...without } = net.line; expect(markOfLine({ line: without })).toBe(markOfLine(net))
+  // A run may end at one.
+  const last = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'haug', stands: 60 }] }) })
+  await last.advance(1_500); expect(await trainOf(last)).toMatchObject({ motion: { speed: 0, head: { track: 'as-ost' } } }); expect(stateOf(last).incidents).toEqual([])
 })
 test('a long stop leaves the way out to others until shortly before it ends', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'as', stands: 400 }, { station: 'ost', stands: 60 }] }) })

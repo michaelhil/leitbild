@@ -53,6 +53,9 @@ export const signalSchema = z.object({
 
 export const crossingSchema = z.object({ id, label: z.string().min(1), track: id, at: metres }).strict()
 
+/** Where trains stop and nothing else: a platform beside a track, without signals or a section of its own. */
+export const haltSchema = z.object({ id, label: z.string().min(1), km: z.number().finite(), track: id, platform: z.tuple([metres, metres]) }).strict()
+
 export const stationSchema = z.object({ id, label: z.string().min(1), km: z.number().finite() }).strict()
 
 export const lineSchema = z.object({
@@ -60,6 +63,7 @@ export const lineSchema = z.object({
   about: z.string().min(1),
   attribution: z.string().min(1),
   stations: z.array(stationSchema).min(2),
+  halts: z.array(haltSchema).optional(),
   tracks: z.array(trackSchema).min(1),
   points: z.array(pointsSchema),
   joints: z.array(jointSchema).optional(),
@@ -68,6 +72,7 @@ export const lineSchema = z.object({
   crossings: z.array(crossingSchema),
 }).strict()
 export type Line = z.infer<typeof lineSchema>
+export type Halt = z.infer<typeof haltSchema>
 export type Track = z.infer<typeof trackSchema>
 export type Points = z.infer<typeof pointsSchema>
 export type Section = z.infer<typeof sectionSchema>

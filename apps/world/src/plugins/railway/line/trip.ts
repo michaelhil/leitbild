@@ -20,6 +20,8 @@ export const TRIP = {
   before: 60, past: RULES.exitBefore + 10,
   /** m a station's track has at least. */
   track: 400,
+  /** m of platform a halt has at least. */
+  halt: 20,
   /** m within which places where a road crosses the rails are one level crossing. */
   crossing: 30,
 } as const
@@ -64,7 +66,7 @@ export const cutTrip = (net: CountryNetwork, way: TrainWay, ground: GroundOf): T
   }
   const openLine = (a: Stop, b: Stop): Track => trackOf(`${a.id}-${b.id}`.slice(0, 61), a.to, b.from), long = (s: Stop): number => s.to - s.from
   const fits = (a: Stop, b: Stop): boolean => b.from - a.to > 0 && entrySignals(openLine(a, b), roads.filter(at => at > a.to && at < b.from).map(at => at - a.to), long(a), long(b)).fits
-  // Not every place where trains stop has room for signals of its own; a halt gives way to a station, and all to the end.
+  // Not every place where trains stop has room for signals of its own; one without becomes a halt. What the map calls a halt gives way to a station, and all to the end.
   const kept: Stop[] = [first]
   for (const stop of stops.slice(1)) {
     const gives = (s: Stop): boolean => kept.length > 1 && (stop === last || stop.kind === 'station' && s.kind === 'halt')
@@ -84,10 +86,16 @@ export const cutTrip = (net: CountryNetwork, way: TrainWay, ground: GroundOf): T
     const n = starts.filter(start => start <= at).length - 1, after = kept.filter(s => s.at <= at).at(-1) ?? first
     return { id: `crossing-${k + 1}`, label: `Crossing ${((at - after.at) / 1_000).toFixed(1)} km past ${after.label}`, track: tracks[n]!.id, at: round(Math.min(tracks[n]!.lengthM, at - starts[n]!)) }
   })
+  // Where there is no room for signals trains stop all the same, at the platform beside the track it lies along.
+  const halts = stops.flatMap(({ id, label, at, platform }) => {
+    if (platform === undefined || kept.some(s => s.id === id)) return []
+    const n = starts.filter(start => start <= (platform[0] + platform[1]) / 2).length - 1, { id: track, lengthM } = tracks[n]!, from = round(Math.max(0, platform[0] - starts[n]!)), to = round(Math.min(lengthM, platform[1] - starts[n]!))
+    return to - from < TRIP.halt ? [] : [{ id, label, km: at / 1_000, track, platform: [from, to] as [number, number] }]
+  })
   const line = buildLine({
     id: `${first.id}-${last.id}`.slice(0, 61), label: `${first.label} to ${last.label}`,
     about: `The tracks a train takes from ${first.label} to ${last.label}, ${(way.lengthM / 1_000).toFixed(0)} km, cut from the map of ${net.source.date}. Only these tracks: no points, no trains that pass on another. Signals and sections are placed by our rule, not as in reality.${way.warnings.map(warning => ` ${warning.text}`).join('')}`,
-    attribution: `${net.source.credit}, ${net.source.licence}.`, stations: kept.map(({ id, label, at }) => ({ id, label, km: at / 1_000 })), tracks, points: [], joints, crossings,
+    attribution: `${net.source.credit}, ${net.source.licence}.`, stations: kept.map(({ id, label, at }) => ({ id, label, km: at / 1_000 })), ...(halts.length === 0 ? {} : { halts }), tracks, points: [], joints, crossings,
   })
   return { line, shape: shapeOf(net, way, tracks, ground) }
 }

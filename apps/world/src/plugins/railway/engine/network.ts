@@ -1,4 +1,4 @@
-import type { Direction, Leg, Line, Points, Section, Signal, Track } from '../line/schema.ts'
+import type { Direction, Halt, Leg, Line, Points, Section, Signal, Track } from '../line/schema.ts'
 
 /**
  * A line made ready for running trains: who meets whom, which section a place lies in, and every route from one main
@@ -59,8 +59,14 @@ export interface Network {
   readonly km: (place: Place) => number
   /** Main signals on a track for one direction, in the order a train meets them. */
   readonly signalsOn: (track: string, direction: Direction) => ReadonlyArray<Signal>
-  /** m along a station's track where the head of a train of this length stands when it stops there: its middle at the platform's middle, or, without a platform, before the signal. */
-  readonly standsAt: (track: string, direction: Direction, lengthM: number) => number | undefined
+  /** Where a train can stop, by its id: a station or a halt. */
+  readonly stop: (id: string) => { readonly id: string; readonly label: string; readonly km: number }
+  readonly stops: ReadonlyArray<{ readonly id: string; readonly label: string; readonly km: number }>
+  readonly halts: ReadonlyArray<Halt>
+  /** The tracks trains stop on there. */
+  readonly tracksAt: (stop: string) => ReadonlyArray<Track>
+  /** m along a track where the head of a train of this length stands when it stops there: its middle at the platform's middle, or, at a station without one, before the signal. None on a track that does not belong to the stop. */
+  readonly standsAt: (stop: string, track: string, direction: Direction, lengthM: number) => number | undefined
   readonly speedAt: (place: Place, direction: Direction) => number
 }
 
@@ -76,6 +82,9 @@ export const createNetwork = (line: Line): Network => {
   const track = index('track', line.tracks), points = index('points', line.points), section = index('section', line.sections)
   const signal = index('signal', line.signals), station = index('station', line.stations)
   index('crossing', line.crossings)
+  const halts = line.halts ?? [], stops = [...line.stations, ...halts], stop = index('station or halt', stops)
+  for (const { id: name, track: on, platform: [from, to] } of halts) if (from >= to || to > track(on).lengthM) wrong(`the platform of ${name} does not lie on track ${on}`)
+  const tracksAt = (id: string): ReadonlyArray<Track> => { const halt = halts.find(h => h.id === id); return halt === undefined ? line.tracks.filter(t => t.station === id) : [track(halt.track)] }
 
   const joins = new Map<string, Join>()
   const join = (id: string, end: Direction, value: Join): void => {
@@ -137,12 +146,14 @@ export const createNetwork = (line: Line): Network => {
   for (const [key, list] of signals) list.sort((a, b) => key.endsWith('down') ? a.at - b.at : b.at - a.at)
   const warns = new Map(line.signals.flatMap(s => s.distant === undefined || 'mast' in s.distant ? [] : [[s.id, Math.round(Math.abs(s.at - s.distant.at) * 1_000) / 1_000] as const]))
   const signalsOn = (id: string, direction: Direction): ReadonlyArray<Signal> => signals.get(`${id} ${direction}`) ?? []
-  const standsAt = (id: string, direction: Direction, lengthM: number): number | undefined => {
-    const { station, number, platform } = track(id), signal = signalsOn(id, direction).at(-1), sign = direction === 'down' ? 1 : -1
-    if (station === undefined || number === undefined || signal === undefined) return undefined
+  const standsAt = (at: string, id: string, direction: Direction, lengthM: number): number | undefined => {
+    const sign = direction === 'down' ? 1 : -1, along = ([from, to]: readonly [number, number]): number => (from + to) / 2 + sign * Math.min(lengthM, to - from) / 2, halt = halts.find(h => h.id === at)
+    if (halt !== undefined) return halt.track === id ? along(halt.platform) : undefined
+    const { station, number, platform } = track(id), signal = signalsOn(id, direction).at(-1)
+    if (station !== at || number === undefined || signal === undefined) return undefined
     const last = signal.at - sign * STANDS_BEFORE
     if (platform === undefined) return last
-    const [from, to] = platform, head = (from + to) / 2 + sign * Math.min(lengthM, to - from) / 2
+    const head = along(platform)
     return sign > 0 ? Math.min(head, last) : Math.max(head, last)
   }
 
@@ -221,7 +232,7 @@ export const createNetwork = (line: Line): Network => {
   const route = index('route', routes)
 
   return {
-    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, standsAt,
+    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, stop, stops, halts, tracksAt, standsAt,
     sectionsOfPoints: id => pointsSections.get(id) ?? wrong(`there are no points ${id}`),
     km: ({ track: id, at }) => track(id).km + at / 1_000,
     speedAt: ({ track: id, at }, direction) => {

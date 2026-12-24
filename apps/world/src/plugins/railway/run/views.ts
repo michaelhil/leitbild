@@ -23,6 +23,8 @@ const messagesFor = (known: Known, seat: string): LogEntry[] => known.log.filter
 export interface LineView {
   readonly id: string; readonly label: string; readonly about: string; readonly attribution: string
   readonly stations: ReadonlyArray<{ id: string; label: string; km: number }>
+  /** Where trains stop too, at a platform without signals of its own. */
+  readonly halts: ReadonlyArray<{ id: string; label: string; km: number }>
   readonly tracks: ReadonlyArray<{ id: string; km: number; lengthM: number; station?: string | undefined; number?: string | undefined }>
   readonly points: ReadonlyArray<{ id: string; label: string; station: string; opens: 'down' | 'up'; stem: string; main: string; side: string }>
   readonly sections: ReadonlyArray<{ id: string; label: string; kind: string; parts: ReadonlyArray<{ track: string; from: number; to: number }> }>
@@ -31,7 +33,7 @@ export interface LineView {
   readonly routes: ReadonlyArray<{ id: string; from: string; to: string; label: string }>
 }
 export const lineView = ({ net }: Railway): LineView => ({
-  id: net.line.id, label: net.line.label, about: net.line.about, attribution: net.line.attribution, stations: net.line.stations, points: net.line.points, sections: net.line.sections, crossings: net.line.crossings,
+  id: net.line.id, label: net.line.label, about: net.line.about, attribution: net.line.attribution, stations: net.line.stations, halts: net.halts.map(({ id, label, km }) => ({ id, label, km })), points: net.line.points, sections: net.line.sections, crossings: net.line.crossings,
   tracks: net.line.tracks.map(({ id, km, lengthM, station, number }) => ({ id, km, lengthM, ...(station === undefined ? {} : { station }), ...(number === undefined ? {} : { number }) })),
   signals: net.line.signals.map(({ id, label, station, kind, direction, track, at }) => ({ id, label, station, kind, direction, track, at })),
   routes: net.routes.map(r => ({ id: r.id, from: r.from.id, to: r.to.id, label: `${r.from.label} to ${r.to.label}` })),
@@ -147,7 +149,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
   }
   const km = here ? r.net.km(x.motion.head) : null
   const timetable = own.settings.timetable.map(({ station, at, stands }, k, all): TimetableRow => ({ station, at: at ?? null, stops: stands !== undefined || k === all.length - 1 }))
-  const next = km === null ? undefined : timetable.map(stop => ({ ...stop, km: (r.net.line.stations.find(s => s.id === stop.station)!.km - km) * sign })).find(stop => stop.km > -THERE_KM)
+  const next = km === null ? undefined : timetable.map(stop => ({ ...stop, km: (r.net.stop(stop.station).km - km) * sign })).find(stop => stop.km > -THERE_KM)
   return {
     t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
     speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,

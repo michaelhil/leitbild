@@ -77,7 +77,9 @@ export const direct = (p: Directs): void => {
     // Before it comes, a train keeps its track at its first station.
     const near = x.stands === 'coming' ? begins === undefined ? undefined : spotOf(begins) : next === undefined ? undefined : spotOf(next.signal.station)
     if (near === undefined) continue
-    const due = [...p.due(x.id).keys()].map(spotOf), last = due.length === 0 ? way > 0 ? (stations.length - 1) * 2 : 0 : way > 0 ? Math.max(...due) : Math.min(...due)
+    // A run that ends at a halt needs its way free as far as the station past it.
+    const past = (stop: string): Spot => { const { km } = net.stop(stop), spot = spotOf(stop); if (spot >= 0) return spot; const before = stations.filter(s => s.km < km).length; return Math.max(0, Math.min(stations.length - 1, way > 0 ? before : before - 1)) * 2 }
+    const due = [...p.due(x.id).keys()].map(past), last = due.length === 0 ? way > 0 ? (stations.length - 1) * 2 : 0 : way > 0 ? Math.max(...due) : Math.min(...due)
     const inside = x.stands === 'coming' || next!.signal.kind !== 'entry', let_ = x.stands === 'here' && routeAt(next!.signal.id) !== undefined
     // A route that is set counts as run: its track is kept for this train.
     const at = inside ? let_ ? near + way : near : let_ ? near : near - way, goal = (last - at) * way >= 0 ? last : at % 2 === 0 ? at : at + way
