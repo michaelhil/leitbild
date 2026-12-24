@@ -9,7 +9,7 @@
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
   import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
   import { dispatchMapCover, panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx, rideLayoutFor, sheetOpen, shownClearOfPanel } from './dispatch-layout.ts'
-  import { dispatchWords } from './dispatch-words.ts'
+  import { dispatchWords, markRideWords } from './dispatch-words.ts'
   import { createIconCache, runFieldworkClient, situationIconIds, type CommandOutcome } from './fieldwork-client.ts'
   import {
     cardFor,
@@ -55,7 +55,8 @@
   import OverviewLists from './OverviewLists.svelte'
   import RideAlong from './RideAlong.svelte'
   import RideCar from './RideCar.svelte'
-  import { markOf, type HandPlace } from './ride-along.ts'
+  import RideFrame from './RideFrame.svelte'
+  import { isPerson, markOf, type HandPlace, type RideLink } from './ride-along.ts'
   import SelectionCard from './SelectionCard.svelte'
 
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
@@ -130,6 +131,13 @@
   const riddenRow = $derived(ridingId === null ? undefined : situation?.units.find(unit => unit.id === ridingId))
   const panelCover = $derived(dispatchMapCover(layout, panelSize, open))
   const rideLayout = $derived(ridden === undefined && riddenCarId === null ? null : rideLayoutFor({ width: surfaceWidth, height: surfaceHeight }, panelCover))
+  /** Whose ride the frame beside the map shows; null while there is none. */
+  const rideLabel = $derived.by(() => {
+    if (ridden !== undefined) return riddenRow === undefined ? null : `${dispatchWords.rideAlong}: ${ridden.label}`
+    if (riddenCarId === null || props.movingMarks === null) return null
+    const words = markRideWords(isPerson(riddenCarId))
+    return `${words.along}: ${props.movingMarks.labels[riddenCarId] ?? words.name}`
+  })
   /** What the panel and the ride hide of the map. */
   const mapCover = $derived(rideLayout?.cover ?? panelCover)
   const elapsedS = $derived.by(() => {
@@ -643,35 +651,37 @@
   {/if}
 </section>
 
-{#if ridden !== undefined && rideLayout !== null && riddenRow !== undefined}
-  {#key ridden.id}
-    <RideAlong
-      unit={ridden}
-      flies={riddenRow.travels === 'direct'}
-      model={riddenRow.describedBy}
-      marks={props.movingMarks}
-      layout={rideLayout}
-      commands={riddenRow.commandedBy === null}
-      waits={still}
-      halt={(unitId: string, halted: boolean, byHand?: true) => outcomeOf(async () => await client.halt(unitId, halted, byHand))}
-      place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
-      close={() => { ridingId = null }}
-    />
-  {/key}
-{/if}
-
-{#if riddenCarId !== null && ridden === undefined && rideLayout !== null && props.movingMarks !== null}
-  {#key riddenCarId}
-    <RideCar
-      markId={riddenCarId}
-      marks={props.movingMarks}
-      units={props.objects.filter(object => object.lifecycle === 'active' && situation?.units.some(unit => unit.id === object.id && unit.travels !== 'direct'))}
-      modelOf={(unitId: string) => situation?.units.find(unit => unit.id === unitId)?.describedBy}
-      layout={rideLayout}
-      close={leaveCar}
-    />
-  {/key}
-{/if}
+<!-- One frame for all rides: only its head is made anew for another. -->
+<RideFrame layout={rideLabel === null ? null : rideLayout} label={rideLabel ?? ''} header={rideHeader} />
+{#snippet rideHeader(link: RideLink)}
+  {#if ridden !== undefined && riddenRow !== undefined}
+    {#key ridden.id}
+      <RideAlong
+        {link}
+        unit={ridden}
+        flies={riddenRow.travels === 'direct'}
+        model={riddenRow.describedBy}
+        marks={props.movingMarks}
+        commands={riddenRow.commandedBy === null}
+        waits={still}
+        halt={(unitId: string, halted: boolean, byHand?: true) => outcomeOf(async () => await client.halt(unitId, halted, byHand))}
+        place={(unitId: string, place: HandPlace) => outcomeOf(async () => await client.place(unitId, geoPointFromLonLat(place.at[0], place.at[1]), place.speedMps))}
+        close={() => { ridingId = null }}
+      />
+    {/key}
+  {:else if riddenCarId !== null && ridden === undefined && props.movingMarks !== null}
+    {#key riddenCarId}
+      <RideCar
+        {link}
+        markId={riddenCarId}
+        marks={props.movingMarks}
+        units={props.objects.filter(object => object.lifecycle === 'active' && situation?.units.some(unit => unit.id === object.id && unit.travels !== 'direct'))}
+        modelOf={(unitId: string) => situation?.units.find(unit => unit.id === unitId)?.describedBy}
+        close={leaveCar}
+      />
+    {/key}
+  {/if}
+{/snippet}
 
 {#if decision !== undefined}
   <DispatchDecision title={decisionTitle} text={decisionText} actions={decisionActions} cancel={() => send({ kind: 'decide', choice: 'cancel' })} />
