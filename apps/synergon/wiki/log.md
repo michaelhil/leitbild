@@ -4700,3 +4700,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
 - The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
+## 2026-12-24 · The Norway page test keeps the pictures that differ
+
+- Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
+- The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.

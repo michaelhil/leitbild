@@ -352,9 +352,9 @@ try {
   await home.evaluate("document.querySelector('.hy-scenes a.hy-item').click()");
   await wait(home, `location.pathname + location.search===${JSON.stringify(listed[0]![1])} && document.querySelector('.rw-toolbar')`);
   assert.notEqual(demoPath, listed[0]![1]);
-  // a scene neither this site nor the other holds
+  // a scene this site does not hold, while the other site gives no answer (the check has no internet)
   await home.call("Page.navigate", { url: site + "/?scene=00000000-0000-4000-8000-00000000abcd" });
-  await wait(home, "document.querySelector('h1')?.textContent==='There is no such scene.'");
+  await wait(home, "document.querySelector('h1')?.textContent==='The other site could not be reached.'");
 
   console.log(
     "Passed the My scenes menu (keyboard, marks, Copy scene link, its list on the homepage), Open demo (no creation on load, a fresh session of the Examples scene on each click, the scene unchanged), a missing scene, asset isolation and sharing, room camera restoration, focused asset removal, operator POV, PNG export, reset/undo, trace and settings, and the cabling view (off by default with its equipment hidden, on in plan and 3D, read again on an edit, #layers=cabling).",
