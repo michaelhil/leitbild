@@ -1,0 +1,4 @@
+# The light version, for a scene in which many pumps stand (spec/rig.toml [light], generator/light.ts): only records with `fine = true`.
+[outside]
+round = 32
+inside = 0

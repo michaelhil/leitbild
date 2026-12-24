@@ -12,9 +12,15 @@
 asset = "lead-coolant-pump"
 title = "Lead pump"
 frame = "Metres, right-handed, Z up. The origin is on the shaft, at the top of the vessel's lid; the steam generator stands towards -X."
-groups = ["pump", "head", "around"]
+groups = ["pump", "head", "outside", "around"]
 stage = { min = [-1.9, -0.5, -5.4], max = [2.8, 1.0, 1.7] }
 whole = ["C_shaft", "C_impeller", "C_flywheel", "C_beads_generator", "C_beads_duct", "C_beads_pump", "C_outlet_lead"]
+
+# A light version for a scene with many pumps (the reactor building of LFR-01): what is seen from outside, four parts.
+[light]
+groups = ["outside"]
+materials = { box_paint = "motor_paint" }
+triangles = 7636
 
 [materials]
 column_steel   = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
@@ -61,7 +67,7 @@ C_lead_coolant_pump = { label = "Lead pump", assembly = true }
 D_floor = { parent = "C_lead_coolant_pump", label = "Top of the vessel's lid", pos = ["0", "0", "0"] }
 
 # ---- in the lead
-C_column = { parent = "C_lead_coolant_pump", group = "pump", label = "Column with the head of the pump" }
+C_column = { parent = "C_lead_coolant_pump", group = "outside", label = "Column with the head of the pump" }
 D_lead_in = { parent = "C_column", label = "Lead from the steam generator: window in the column", pos = ["-column.r[0]", "0", "(column.window[0] + column.window[1]) / 2"], rpy = ["0", "-pi / 2", "0"] }
 C_shaft = { parent = "C_lead_coolant_pump", group = "pump", label = "Shaft", joints = ["J_shaft"] }
 C_impeller = { parent = "C_lead_coolant_pump", group = "pump", label = "Pump wheel", joints = ["J_impeller"], from = [-60, 20] }
@@ -75,13 +81,13 @@ C_head_gasket = { parent = "C_lead_coolant_pump", group = "head", label = "Metal
 C_head_bolts = { parent = "C_lead_coolant_pump", group = "head", label = "Bolts of the head" }
 C_gas_seal = { parent = "C_lead_coolant_pump", group = "head", label = "Shaft seal for the argon" }
 D_argon = { parent = "C_gas_seal", label = "Argon for the seal: end of the pipe", pos = ["gas_seal.pipe[3] * cos(gas_seal.pipe_at)", "gas_seal.pipe[3] * sin(gas_seal.pipe_at)", "gas_seal.pipe[2]"], rpy = ["0", "pi / 2", "gas_seal.pipe_at"] }
-C_bearing_stand = { parent = "C_lead_coolant_pump", group = "head", label = "Bearing stand" }
+C_bearing_stand = { parent = "C_lead_coolant_pump", group = "outside", label = "Bearing stand" }
 C_top_bearing = { parent = "C_bearing_stand", group = "head", label = "Top bearing" }
 C_clutch_ring = { parent = "C_bearing_stand", group = "head", label = "One-way clutch: fixed ring" }
 C_clutch_rollers = { parent = "C_lead_coolant_pump", group = "head", label = "One-way clutch: rollers", joints = ["J_rollers"] }
 C_flywheel = { parent = "C_lead_coolant_pump", group = "head", label = "Flywheel", joints = ["J_flywheel"] }
-C_flywheel_casing = { parent = "C_lead_coolant_pump", group = "head", label = "Hood of the flywheel" }
-C_motor = { parent = "C_lead_coolant_pump", group = "head", label = "Motor, housing and winding" }
+C_flywheel_casing = { parent = "C_lead_coolant_pump", group = "outside", label = "Hood of the flywheel" }
+C_motor = { parent = "C_lead_coolant_pump", group = "outside", label = "Motor, housing and winding" }
 D_motor_power = { parent = "C_motor", label = "Power of the motor: its cable box", pos = ["motor.box[1] * cos(motor.box_at)", "motor.box[1] * sin(motor.box_at)", "(motor.box[3] + motor.box[4]) / 2"], rpy = ["0", "pi / 2", "motor.box_at"] }
 C_motor_rotor = { parent = "C_motor", group = "head", label = "Rotor of the motor", joints = ["J_motor_rotor"] }
 
