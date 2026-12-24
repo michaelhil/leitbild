@@ -10,9 +10,14 @@ export const LINE = 'railway-line', TRAIN = 'train'
 
 /** The lines it knows, by the name of their file in line/. */
 export const LINES = ['sarpsborg-halden'] as const
+const placeWords = z.string().trim().min(1).max(60)
 export const lineSettingsSchema = z.object({
-  line: z.enum(LINES).describe('Which line it is'),
-}).strict()
+  line: z.enum(LINES).optional().describe('One of the lines that are ready, with passing tracks, for trains that meet. Say either this or trip'),
+  trip: z.object({
+    from: placeWords.describe('The station where the trip begins, by its name on the map, such as Oslo S'),
+    to: placeWords.describe('The station where it ends, such as Halden'),
+  }).strict().optional().describe('Instead of line: the tracks a train takes between any two stations of Norway, found in the map of the railway. Its trains all run down, from the first station towards the last. Its stations go by their names in small letters without spaces and accents: oslo-s, ski, as, moss'),
+}).strict().refine(s => (s.line === undefined) !== (s.trip === undefined), 'say which line it is: either line, one that is ready, or trip, from one station to another')
 
 const seconds = z.number().min(0).max(86_400)
 const placeName = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)
@@ -46,7 +51,14 @@ export const kindOf = (id: string, label: string, s: TrainSettings): TrainKind =
   resistance: [s['standing-drag'], s['rolling-drag'], s['air-drag']], service: s['service-brake'], emergency: s['emergency-brake'], buildUpS: s['brake-build-up'], emergencyBuildUpS: s['emergency-build-up'],
 })
 
-export const lineDataSchema = z.object({ type: z.literal('railway-line'), line: z.enum(LINES), trains: z.number().int(), routes: z.number().int(), incidents: z.number().int() }).strict()
+const lineRefFields = {
+  line: z.enum(LINES).optional(),
+  /** `map`: the edition of the country's railway it is cut from. */
+  trip: z.object({ from: z.string(), to: z.string(), map: z.string() }).strict().optional(),
+}
+/** Which line a scene has: one that is ready, or a trip. */
+export type LineRef = { readonly [K in keyof typeof lineRefFields]?: z.infer<typeof lineRefFields[K]> }
+export const lineDataSchema = z.object({ type: z.literal('railway-line'), ...lineRefFields, trains: z.number().int(), routes: z.number().int(), incidents: z.number().int() }).strict()
 export const trainDataSchema = z.object({
   type: z.literal('train'), settings: trainSettingsSchema,
   now: z.object({ here: z.boolean(), section: z.string().nullable().describe('Where its head is, as the dispatcher knows it'), driver: z.enum(['hand', 'automatic']), state: z.string() }).strict(),

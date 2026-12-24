@@ -4,7 +4,8 @@ import { commandsOf } from '../../core/scenes/words.ts'
 import { AT_THE_CONTROLS, railwayCapabilities } from './capabilities.ts'
 import { LINE, railwayPluginId, TRAIN, trainDataOf } from './model.ts'
 import { railwayRecordingProfiles, SERIES_A_TRAIN } from './recording.ts'
-import { railwayPlays, railwaySceneSupport } from './scene.ts'
+import { publishedLines } from './line/published.ts'
+import { createRailwaySceneSupport, railwayPlays } from './scene.ts'
 import { railwayPluginView } from './ui-plugin.ts'
 import { z } from 'zod'
 
@@ -17,10 +18,10 @@ export const railwayPlugin: WorldPlugin = {
   components: [join(import.meta.dir, 'railway-library')],
   plays: railwayPlays,
   answers: { tells: (_, roles) => roles.includes(TRAIN) ? commands.filter(c => c.input.includes('train')).map(c => c.name) : roles.includes(LINE) ? commands.filter(c => !c.input.includes('train')).map(c => c.name) : undefined },
-  scene: railwaySceneSupport,
+  scene: createRailwaySceneSupport(publishedLines),
   recording: { profiles: railwayRecordingProfiles, estimateSeries: objects => objects.filter(object => trainDataOf(object) !== undefined).length * SERIES_A_TRAIN },
   guide: {
-    beforeStart: 'A railway is one part of railway-line, with line, and after it the trains, each with direction (down is away from the capital), from (the track it begins on), and driver: hand for one a person drives, automatic otherwise. comes is when it comes onto the line, ready the earliest and latest second it is ready to leave, drawn anew for each run, timetable when it is due where. world.railway.line lists tracks, signals and routes of a scene that plays. Signals and sections are placed by rule, not as in reality.',
+    beforeStart: 'A railway is one part of railway-line and after it the trains. The line is either line, one that is ready with passing tracks, or trip: from one station of Norway to another by their names, such as Oslo S and Halden, up to 500 km, on the tracks a train would take. A trip has only those tracks: its trains all run down, and none can pass another. For somebody who wants to be on a train somewhere, take a trip and one train on-the-way past its first station. Each train has direction (down is away from the capital, or along the trip), from (the track it begins on) or on-the-way (the station it has passed last), and driver: hand for one a person drives, automatic otherwise. comes is when it comes onto the line, ready the earliest and latest second it is ready to leave, drawn anew for each run, timetable when it is due where. world.railway.line lists tracks, signals and routes of a scene that plays. Signals and sections are placed by rule, not as in reality.',
     liveChanges: 'Tell the line to set or take back routes and to close or reopen sections, and an automatic train to depart or hold. Only the person in a seat gives its orders; an agent may direct while the dispatcher\'s seat is empty and never holds a handle.',
     needsArranging: 'Changing the line, a train, where it begins or its timetable takes effect when the scene begins again. A restored scene goes on with its trains, routes and people where they were.',
     judging: 'Read world.railway.record for who did what and when, with every refusal and incident, and world.railway.dispatcher for how the line stands and when trains are expected.',

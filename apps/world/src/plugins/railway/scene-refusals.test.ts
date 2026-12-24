@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
-import { railwaySceneSupport } from './scene.ts'
+import { publishedLines } from './line/published.ts'
+import { createRailwaySceneSupport } from './scene.ts'
+
+const railwaySceneSupport = createRailwaySceneSupport(publishedLines)
 
 const NUMBERS = { length: 105.5, mass: 230, 'turning-parts': 1.05, power: 4_500, pull: 240, 'top-speed': 200, 'standing-drag': 1.5, 'rolling-drag': 0.013, 'air-drag': 0.00039, 'service-brake': 0.9, 'emergency-brake': 1.25, 'brake-build-up': 4.8, 'emergency-build-up': 2.8 }
 /** Makes the things of a scene as World does and has them judged; the answer is why not, or nothing. */

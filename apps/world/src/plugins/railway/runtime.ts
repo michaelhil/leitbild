@@ -5,10 +5,8 @@ import { geoPointFromLonLat, meters, nowIso, type AlertState, type IsoTimestamp,
 import type { PluginRuntimeAdapter, PluginRuntimeEvent, PluginRuntimeEventHandler } from '../../simulation/protocol.ts'
 import { railwayCapabilities, railwayCommandId, railwayInputs, type RailwayOrder } from './capabilities.ts'
 import { norway } from './engine/country.ts'
-import type { Network } from './engine/network.ts'
 import { STEP_MS } from './engine/railway.ts'
-import { networkOf } from './line/lines.ts'
-import { shapeOf } from './line/shape.ts'
+import type { LineInUse, Lines } from './line/lines.ts'
 import { headingAt, lonLatAt } from './line/places.ts'
 import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf, type LineData } from './model.ts'
 import { createRecorder } from './recording.ts'
@@ -26,11 +24,11 @@ const SAVE_MS = 10_000
 const trainsOf = (objects: Iterable<OperationalObject>): RunTrain[] => [...objects].flatMap((o): RunTrain[] => { const data = trainDataOf(o); return data === undefined ? [] : [{ id: o.id, label: o.label, settings: data.settings }] })
 const lineOf = (objects: Iterable<OperationalObject>): OperationalObject | undefined => [...objects].find(o => lineDataOf(o) !== undefined)
 
-export const createRailwayRuntimeAdapter = (lines: (line: LineData['line']) => Network = networkOf): PluginRuntimeAdapter => ({
+export const createRailwayRuntimeAdapter = (lines: Lines): PluginRuntimeAdapter => ({
   id: railwayRuntimeId, version: '1.0.0', pluginId: railwayPluginId, clock: 'simulation', capabilities: railwayCapabilities,
-  refuseRestore: ({ objects, runtimeState }) => {
+  refuseRestore: async ({ objects, runtimeState }) => {
     const line = lineOf(objects)
-    if (line !== undefined) savedRun(lines(lineDataOf(line)!.line), trainsOf(objects).map(train => train.id), runtimeState)
+    if (line !== undefined) savedRun((await lines.open(lineDataOf(line)!)).net, trainsOf(objects).map(train => train.id), runtimeState)
   },
   connect: async config => {
     const clock = config.sceneClock
@@ -40,8 +38,10 @@ export const createRailwayRuntimeAdapter = (lines: (line: LineData['line']) => N
     const beganAtMs = Date.parse(config.scene.world.startsAt), nowMs = (): number => Date.parse(clock.read().currentTime) - beganAtMs
     const handlers = new Set<PluginRuntimeEventHandler>()
     let run: Run | undefined, closed = false, failed: string | undefined, lastGoodAt = nowIso(), revision = 0
+    let inUse: LineInUse | undefined
     if (lineObject !== undefined) {
-      const net = lines(lineDataOf(lineObject)!.line), trains = trainsOf(objects.values()), saved = await config.runtimeStateStore?.load()
+      inUse = await lines.open(lineDataOf(lineObject)!)
+      const { net } = inUse, trains = trainsOf(objects.values()), saved = await config.runtimeStateStore?.load()
       run = createRun(net, norway, trains, config.sceneId, config.initialObjects === undefined ? saved : savedRun(net, trains.map(train => train.id), saved))
     }
     const recorder = run === undefined || config.recording === undefined ? undefined : createRecorder(run, config.recording)
@@ -153,8 +153,8 @@ export const createRailwayRuntimeAdapter = (lines: (line: LineData['line']) => N
         if (query.capabilityId === 'world.railway.line') return lineView(r.railway)
         if (query.capabilityId === 'world.railway.dispatcher') return { ...r.dispatcher(paused, input.holder), began: config.scene.world.startsAt }
         if (query.capabilityId === 'world.railway.driver') return { ...r.driver(input.train!, paused, input.holder), began: config.scene.world.startsAt, stations: Object.fromEntries(r.railway.net.line.stations.map(s => [s.id, s.label])) }
-        if (query.capabilityId === 'world.railway.track') return trackView(r.railway.net, shapeOf(lineDataOf(lineObject!)!.line), norway.crossingClosesS)
-        if (query.capabilityId === 'world.railway.sight') return sightView(r.railway, shapeOf(lineDataOf(lineObject!)!.line), input.train!, paused)
+        if (query.capabilityId === 'world.railway.track') return trackView(r.railway.net, inUse!.shape, norway.crossingClosesS)
+        if (query.capabilityId === 'world.railway.sight') return sightView(r.railway, inUse!.shape, input.train!, paused)
         if (query.capabilityId === 'world.railway.record') return { entries: r.record(input.after ?? 0) }
         throw new Error(`The railway has no query ${query.capabilityId}`)
       },

@@ -12,6 +12,7 @@ import { createSituationMonitorRuntimeAdapter } from './plugins/situation-monito
 import { sharedPlacePlugin } from './plugins/shared-place/plugin.ts'
 import { createSharedPlaceRuntimeAdapter } from './plugins/shared-place/runtime.ts'
 import { railwayPlugin } from './plugins/railway/plugin.ts'
+import { publishedLines } from './plugins/railway/line/published.ts'
 import { createRailwayRuntimeAdapter } from './plugins/railway/runtime.ts'
 import type { RoutingAdapter } from './routing/protocol.ts'
 import type { PluginRuntimeAdapter } from './simulation/protocol.ts'
@@ -60,7 +61,7 @@ export const createWorldApplicationAssembly = (config: {
       createLocalProcessPlantPluginRuntimeAdapter(),
       createLocalElectricGridPluginRuntimeAdapter(),
       createTrafficRuntimeAdapter(),
-      createRailwayRuntimeAdapter(),
+      createRailwayRuntimeAdapter(publishedLines),
     ]
   return validateWorldAssembly({ plugins: worldPlugins, runtimeAdapters })
 }

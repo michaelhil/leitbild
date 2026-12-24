@@ -6,7 +6,7 @@ import { createNetwork } from './engine/network.ts'
 import { practiceLine } from './line/practice.ts'
 import { trainDataOf, trainSettingsSchema, type LogEntry } from './model.ts'
 import { createRailwayRuntimeAdapter } from './runtime.ts'
-import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from './test-session.ts'
+import { BEGIN, dispatcherOf, driveASecond, driverOf, onlyLine, openSession, type Session } from './test-session.ts'
 
 const net = createNetwork(practiceLine({ loops: [{ tracks: 2, lengthM: 700 }, { tracks: 2, lengthM: 780 }, { tracks: 2, lengthM: 700 }], between: [{ lengthM: 5_000, kmh: 130, crossings: [2_500] }, { lengthM: 5_000, kmh: 130, crossings: [] }] }))
 const library = read([COMMON, join(import.meta.dir, 'railway-library')]), numbers = Object.fromEntries(['length', 'mass', 'turning-parts', 'power', 'pull', 'top-speed', 'standing-drag', 'rolling-drag', 'air-drag', 'service-brake', 'emergency-brake', 'brake-build-up', 'emergency-build-up'].map(name => [name, resolve(library, 'regional-train', name).value]))
@@ -69,14 +69,14 @@ test('before anything moves the trains stand in their sections and the run is sa
 })
 
 test('a saved run that does not fit is refused before the scene is opened, with the reason', async () => {
-  const r = await open(), { refuseRestore } = createRailwayRuntimeAdapter(() => net), saved = structuredClone(r.state()) as { line: string }
+  const r = await open(), { refuseRestore } = createRailwayRuntimeAdapter(onlyLine(net)), saved = structuredClone(r.state()) as { line: string }
   await r.runtime.close()
-  expect(() => refuseRestore!({ objects: things, runtimeState: saved })).not.toThrow()
-  expect(() => refuseRestore!({ objects: things, runtimeState: null })).toThrow('saved run is missing')
-  expect(() => refuseRestore!({ objects: things, runtimeState: { ...saved, line: 'another' } })).toThrow('line has changed')
-  expect(() => refuseRestore!({ objects: things.slice(0, 2), runtimeState: saved })).toThrow('other trains')
-  expect(() => refuseRestore!({ objects: things, runtimeState: { ...saved, version: 0 } })).toThrow()
-  expect(() => refuseRestore!({ objects: [], runtimeState: null })).not.toThrow()
+  await expect(Promise.resolve(refuseRestore!({ objects: things, runtimeState: saved }))).resolves.toBeUndefined()
+  await expect(Promise.resolve(refuseRestore!({ objects: things, runtimeState: null }))).rejects.toThrow('saved run is missing')
+  await expect(Promise.resolve(refuseRestore!({ objects: things, runtimeState: { ...saved, line: 'another' } }))).rejects.toThrow('line has changed')
+  await expect(Promise.resolve(refuseRestore!({ objects: things.slice(0, 2), runtimeState: saved }))).rejects.toThrow('other trains')
+  await expect(Promise.resolve(refuseRestore!({ objects: things, runtimeState: { ...saved, version: 0 } }))).rejects.toThrow()
+  await expect(Promise.resolve(refuseRestore!({ objects: [], runtimeState: null }))).resolves.toBeUndefined()
 })
 
 test('an agent directs an empty desk, gives way to a person, and never holds the handle', async () => {

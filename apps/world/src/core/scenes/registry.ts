@@ -777,7 +777,7 @@ export const createSceneRegistry = (config: {
     if (restoredSnapshot) {
       for (const adapter of config.runtimeAdapters.filter(candidate => sceneRuntime.runtimes.some(runtime => runtime.runtimeId === candidate.id))) {
         if (adapter.refuseRestore === undefined) continue
-        adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.pluginId === adapter.pluginId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
+        await adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.pluginId === adapter.pluginId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
       }
     }
     const eventLogBytes = await eventLog.sizeBytes()

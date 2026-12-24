@@ -1,0 +1,76 @@
+import { expect, test } from 'bun:test'
+import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
+import { railwayOf } from '../country/source.ts'
+import { drawn, type Drawing } from '../country/test-drawing.ts'
+import { createRailwaySceneSupport } from '../scene.ts'
+import { BEGIN, driverOf, openSession } from '../test-session.ts'
+import { createLines, type LineInUse, type Lines } from './lines.ts'
+import { wordOf } from './trip.ts'
+
+// Eighteen kilometres of double track from Vest by Ås and a halt to Øst, with a tunnel, a bridge and a road; the lower track is the right one towards Øst. The branch to Nord leaves the wrong way.
+const country: Drawing = {
+  points: {
+    a: [0, 0], p: [1_000, 0, { kind: ['switch'] }], u: [1_100, 5], t1: [2_000, 0], t2: [5_000, 0], x: [8_000, 0], h: [8_400, 0], r: [9_000, 0, { kind: ['level'], barrier: 'full' }], r2: [9_010, 0, { kind: ['foot'], barrier: 'full' }],
+    b1: [11_000, 0], b2: [11_120, 0], v: [15_900, 5], q: [16_000, 0, { kind: ['switch'] }], w: [17_000, 0, { kind: ['switch'] }], z: [18_000, 0], n1: [16_900, 4], n2: [16_500, 60], n: [15_000, 330],
+  },
+  rails: [
+    { through: 'a p', speed: 80, track: '3' }, { through: 'p t1', speed: 130 }, { through: 't1 t2', speed: 200, tunnel: 'yes' }, { through: 't2 x h', speed: 200, track: '2' }, { through: 'h r r2 b1', speed: 130 }, { through: 'b1 b2', speed: 130, bridge: 'yes' },
+    { through: 'b2 q', speed: 130 }, { through: 'p u v q', speed: 100 }, { through: 'q w z', track: '1' }, { through: 'w n1 n2 n', speed: 40 },
+  ],
+  stations: { Vest: [200, 10], Ås: [8_200, 10], Haug: [9_600, 10, 'halt'], Øst: [17_800, 10], Nord: [15_050, 330] },
+  platforms: [{ rail: 0, side: 'right', from: 100, to: 300, ref: '3' }, { rail: 3, side: 'left', from: 3_100, to: 3_300 }, { rail: 4, side: 'right', from: 1_150, to: 1_250 }, { rail: 8, side: 'right', from: 700, to: 900 }],
+}
+const rails = JSON.stringify(drawn(country)), sha256 = new Bun.CryptoHasher('sha256').update(rails).digest('hex')
+/** The ground rises from 10 m to 100 m and carries a hill of 150 m over the tunnel. */
+const heights = (more: object = {}): string => {
+  const { pieces } = JSON.parse(rails) as { pieces: number[][] }, hill = [1_000, 1_000, 15_000, 1_000]
+  return JSON.stringify({ form: 1, about: 'Made up.', of: { date: '2026-10-08', sha256 }, credit: 'Heights: none', every: 10, pieces: pieces.map((row, k) => [k, ...(row[0] === 2 ? hill : Array.from({ length: 30 }, () => 1_000))]), ...more })
+}
+const linesOf = (edition = 'one', files: Readonly<Record<string, string>> = { 'rails.json': rails, 'rail-heights.json': heights() }): Lines => createLines(edition, () => railwayOf(async name => files[name]!, edition))
+const trip = (from: string, to: string, lines = linesOf()): Promise<LineInUse> => lines.open({ trip: { from, to, map: lines.edition } })
+
+const NUMBERS = { length: 105.5, mass: 230, 'turning-parts': 1.05, power: 4_500, pull: 240, 'top-speed': 200, 'standing-drag': 1.5, 'rolling-drag': 0.013, 'air-drag': 0.00039, 'service-brake': 0.9, 'emergency-brake': 1.25, 'brake-build-up': 3, 'emergency-build-up': 1.5 }
+const scene = async (lines: Lines, set: object, train: object): Promise<OperationalObject[]> => {
+  const support = createRailwaySceneSupport(lines), objects: OperationalObject[] = []
+  for (const thing of [{ id: 'line', as: 'railway-line', inForce: set }, { id: 'train-1', as: 'train', inForce: { ...NUMBERS, direction: 'down', ...train } }]) objects.push(...(await support.make!({ ...thing, is: thing.as, set: {} } as never, { at: BEGIN as IsoTimestamp, objects } as never)).objects ?? [])
+  support.validateInitialObjects!(objects, {} as never, BEGIN as never, []); return objects
+}
+
+test('a trip has the stations on its way, the tracks\' own numbers, speeds and crossings', async () => {
+  const { line } = (await trip('Vest', 'Øst')).net
+  expect(line.label).toBe('Vest to Øst'); expect(line.points).toEqual([]); expect(line.stations.map(s => s.id)).toEqual(['vest', 'as', 'ost'])
+  expect(line.tracks.map(t => t.id)).toEqual(['vest-3', 'vest-as', 'as-2', 'as-ost', 'ost-1']); expect(line.tracks.reduce((sum, t) => sum + t.lengthM, 0)).toBeCloseTo(17_600, 0)
+  // One road with a path beside it is one crossing; where the map has no speed, it is the rule's.
+  expect(line.crossings.length).toBe(1); expect(line.crossings[0]!.label).toBe('Crossing 0.8 km past Ås'); expect(line.tracks.at(-1)!.speeds).toEqual([[0, 50]])
+  expect(line.about).toContain('No speed is known for 1.8 km'); expect(line.attribution).toContain('Heights: none.')
+})
+test('its shape is a railway\'s: even in the tunnel, whatever hill is over it, and its tracks meet', async () => {
+  const { net: { line }, shape } = await trip('Vest', 'Øst')
+  expect(shape.spans.map(([track, from, to, kind]) => [track, Math.round(to - from), kind])).toEqual([['as-ost', 120, 'bridge'], ['vest-as', 3_000, 'tunnel']])
+  for (const [k, t] of line.tracks.entries()) {
+    const at = shape.tracks[t.id]!, up = Array.from({ length: at.length / 3 }, (_, n) => at[n * 3 + 2]!)
+    for (const h of up) expect(h).toBeWithin(9.9, 10.1)
+    if (k > 0) expect(at.slice(0, 3)).toEqual(shape.tracks[line.tracks[k - 1]!.id]!.slice(-3))
+  }
+})
+test('a train put on its way runs to the end, sees its signals and is braked by nobody but its driver', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), things = await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' } }), r = await openSession({ net, lines, things })
+  await r.advance(60); expect((await driverOf(r, 'train-1')).speedKmh).toBeGreaterThan(100)
+  await r.advance(900); const end = await driverOf(r, 'train-1')
+  expect(end.speedKmh).toBe(0); await r.runtime.checkpoint!(); expect((r.state() as { railway: { trains: Record<string, { motion: { head: { track: string } } }>; incidents: unknown[] } }).railway).toMatchObject({ incidents: [], trains: { 'train-1': { motion: { head: { track: 'ost-1' } } } } })
+  // The same words cut the same line in another server, and the saved run goes on there.
+  const other = linesOf(), again = await openSession({ net, lines: other, things }, r.state(), undefined, true)
+  expect(JSON.stringify((await trip('Vest', 'Øst', other)).net.line)).toBe(JSON.stringify(net.line)); expect((await driverOf(again, 'train-1')).speedKmh).toBe(0)
+  await expect(openSession({ net, lines: linesOf('two'), things }, r.state(), undefined, true)).rejects.toThrow('another edition')
+})
+test('what cannot be cut is refused in words', async () => {
+  await expect(trip('Vest', 'Østby')).rejects.toThrow('the railway has no station Østby; perhaps Øst'); await expect(trip('Vest', 'Vest')).rejects.toThrow('begins and ends at Vest')
+  await expect(trip('Vest', 'Nord')).rejects.toThrow('Vest to Nord: the train must turn round at Øst'); await expect(trip('Ås', 'Haug')).rejects.toThrow('too close together')
+  await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' } }, { direction: 'up', from: 'ost-1' })).rejects.toThrow('turn the trip round')
+  await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' }, line: 'sarpsborg-halden' }, {})).rejects.toThrow('either line')
+  const other = { 'rails.json': rails, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: '0'.repeat(64) } }) }, few = { ...other, 'rail-heights.json': heights({ pieces: [[0, 1, 1]] }) }
+  await expect(trip('Vest', 'Øst', linesOf('one', other))).rejects.toThrow('another file'); await expect(trip('Vest', 'Øst', linesOf('one', few))).rejects.toThrow('not known everywhere')
+})
+test('names become words a scene can call stations by', () => {
+  expect(['Oslo S', 'Ås', 'Råde', 'Trondheim lufthavn (Værnes)', 'Kjosfossen haldeplass', 'Bådåddjo'].map(wordOf)).toEqual(['oslo-s', 'as', 'rade', 'trondheim-lufthavn-vaernes', 'kjosfossen-haldeplass', 'badaddjo'])
+})

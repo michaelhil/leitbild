@@ -4,17 +4,21 @@ import { createSimulationClock } from '../../core/model/time.ts'
 import type { CommandOrigin, PluginRuntimeStateStore } from '../../simulation/protocol.ts'
 import { railwayCapabilities } from './capabilities.ts'
 import type { Network } from './engine/network.ts'
+import type { Lines } from './line/lines.ts'
+import { shapeOf } from './line/shape.ts'
 import { createRailwayRuntimeAdapter } from './runtime.ts'
 import type { DispatcherView, DriverView } from './run/views.ts'
 
 export const BEGIN = '2026-09-03T14:00:00.000Z' as IsoTimestamp
-export interface Played { readonly net: Network; readonly things: ReadonlyArray<OperationalObject> }
+/** One line for every scene, whatever the scene calls it. */
+export const onlyLine = (net: Network): Lines => { const use = { net, shape: shapeOf('sarpsborg-halden') }; return { edition: 'none', open: async () => use, opened: () => use } }
+export interface Played { readonly net: Network; /** Where the lines come from, if not from `net`. */ readonly lines?: Lines; readonly things: ReadonlyArray<OperationalObject> }
 
-export const openSession = async ({ net, things }: Played, saved: unknown = null, currentTime: IsoTimestamp = BEGIN, restored = false, sceneId = 'run:railway') => {
+export const openSession = async ({ net, things, lines = onlyLine(net) }: Played, saved: unknown = null, currentTime: IsoTimestamp = BEGIN, restored = false, sceneId = 'run:railway') => {
   let state: unknown = saved, n = 0
   const store: PluginRuntimeStateStore = { load: async () => state, save: async next => { state = structuredClone(next) } }
   const clock = createSimulationClock({ currentTime, updatedAt: BEGIN, paused: true })
-  const runtime = await createRailwayRuntimeAdapter(() => net).connect({
+  const runtime = await createRailwayRuntimeAdapter(lines).connect({
     sceneId: sceneId as SceneId, scene: { preparedId: 'x', world: { startsAt: BEGIN }, initialObjects: things } as never, runtimeStateStore: store, sceneClock: clock, ...(restored ? { initialObjects: things } : {}),
     recording: { pluginId: 'railway', profileId: 'driving' },
   })
