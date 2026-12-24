@@ -205,6 +205,14 @@
         "typescript": "^6.0.3",
       },
     },
+    "packages/sea": {
+      "name": "@leitbild/sea",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@types/bun": "1.4.0",
+        "typescript": "^6.0.3",
+      },
+    },
     "packages/street": {
       "name": "@leitbild/street",
       "version": "1.0.0",
@@ -272,6 +280,8 @@
     "@leitbild/planning": ["@leitbild/planning@workspace:apps/planning"],
 
     "@leitbild/procmd": ["@leitbild/procmd@workspace:packages/procmd"],
+
+    "@leitbild/sea": ["@leitbild/sea@workspace:packages/sea"],
 
     "@leitbild/street": ["@leitbild/street@workspace:packages/street"],
 
