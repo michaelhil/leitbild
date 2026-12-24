@@ -4672,3 +4672,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
 - Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
 - Seen from the cab out of Oslo S.
+
+## 2026-12-24 · Drive lab: a train trip's scenery is kept too
+
+- The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
+- A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
+- The released page was not touched by this: it keeps in the visitor's browser.
