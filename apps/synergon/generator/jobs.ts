@@ -8,7 +8,7 @@ import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
 const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "texts", "set?": "places", "leaves?": "places", "through?": "texts", "without?": "texts", "things?": "table", "gear?": "table", step: "steps" };
-const THING = { label: "text", "over?": "text", "is?": "water", "high?": "length" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
+const THING = { label: "text", "over?": "text", "is?": "water", "high?": "length", "wide?": "length" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
 const STEP = { id: "text", do: "text", say: "text", "off?": "texts", "on?": "texts", "show?": "texts", "lift?": "text", "cut?": "yes", "whole?": "texts", "set?": "places", "needs?": "texts", "hold?": "table", "critical?": "text", "wrong?": "text", "then?": "texts", "ends?": "texts", "facts?": "texts", "who?": "texts", "hours?": "range" };
 /** The words of a job that is driven, which has a `begin`. */
 const DRIVEN = { job: "text", about: "text", basis: "text", note: "text", start: "texts", begin: "text", "view?": "text", "score?": "limits", "brief?": "texts", step: "steps" }, TURN = { id: "text", do: "text", say: "text", "show?": "texts", until: "limits", "wrong?": "text", "wrong-when?": "limits" };
@@ -38,7 +38,7 @@ export function readJob(source: string, id: string, file = id): Job {
   for (const [i, s] of (Array.isArray(t.step) ? t.step as Table[] : []).entries()) { const at = `step ${i + 1}${text(s.id) ? " (" + s.id + ")" : ""}: `; look(s, driven ? TURN : STEP, at); if (table(s.hold)) look(s.hold as Table, HOLD, at + "hold: "); }
   if (wrong.length) throw new Error(`${file}:\n  ${wrong.join("\n  ")}`);
   const { job, step, gear, things, ...rest } = t as Table & { gear?: Record<string, { label: string; carries: string }>; things?: Record<string, Record<string, string>> };
-  return { id, label: job, ...rest, ...(things ? { things: Object.fromEntries(Object.entries(things).map(([k, { high, ...x }]) => [k, { ...x, ...(high ? { high: place(high) } : {}) }])) } : {}), ...(gear ? { gear: Object.fromEntries(Object.entries(gear).map(([k, g]) => [k, { label: g.label, carries: parseInt(g.carries) }])) } : {}), ...(t.set ? { set: placed(t.set) } : {}), ...(t.leaves ? { leaves: placed(t.leaves) } : {}), steps: (step as JobStep[]).map((s) => s.set ? { ...s, set: placed(s.set) } : s) } as unknown as Job;
+  return { id, label: job, ...rest, ...(things ? { things: Object.fromEntries(Object.entries(things).map(([k, { high, wide, ...x }]) => [k, { ...x, ...(high ? { high: place(high) } : {}), ...(wide ? { wide: place(wide) } : {}) }])) } : {}), ...(gear ? { gear: Object.fromEntries(Object.entries(gear).map(([k, g]) => [k, { label: g.label, carries: parseInt(g.carries) }])) } : {}), ...(t.set ? { set: placed(t.set) } : {}), ...(t.leaves ? { leaves: placed(t.leaves) } : {}), steps: (step as JobStep[]).map((s) => s.set ? { ...s, set: placed(s.set) } : s) } as unknown as Job;
 }
 /** What a job sets that the model cannot do: a joint it does not have, one that only follows another, a place past its end. */
 export function strangeJoints(job: Job, joints: readonly ManifestJoint[]): string[] {

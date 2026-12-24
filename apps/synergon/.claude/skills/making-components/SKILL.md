@@ -190,6 +190,7 @@ and what the check refuses). Write `jobs/<id>/<job>.toml`.
   `over = "<that part>"`. It covers only that part's opening, as big as its outline, and lies on the
   highest places under its edge. A thing that is water says `is = "water"`: it is blue and see-through.
   `high = "6500 mm"` draws a see-through tube instead of a lid, in the step that brings it or takes it away: over the part, or round it when it is out.
+  `wide = "530 mm"` draws a round lid so wide, where the opening is narrower than the part and something round it (a seal) is worked on.
 - Where nothing comes off, a step `set`s joints (`set = { J_stem = "274 mm" }`); the job's own `set` says where they stand first, and
   `leaves` where the work is meant to leave one. A step that may only be done when a whole list is true `needs` it and is `critical`.
   `show` names first what the step is about; `cut = true` with `whole = ["<part>"]` keeps a lever whole in the cut.

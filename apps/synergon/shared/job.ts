@@ -48,8 +48,9 @@ export interface Job {
   without?: string[];
   /** What is brought along and taken away again; `over`: it lies where this part was; `is`: drawn as water, blue and see-through, and not as a lid.
    *  `high`: no lid but a tube this high, drawn see-through in the step that brings it or takes it away: over the part while
-   *  that is in its place, round it when it is out. */
-  things?: Record<string, { label: string; over?: string; is?: "water"; high?: number }>;
+   *  that is in its place, round it when it is out.
+   *  `wide`: a round lid this wide in the middle of where the part was, for an opening that is narrower than its part: what lies round the opening, a seal, stays seen. */
+  things?: Record<string, { label: string; over?: string; is?: "water"; high?: number; wide?: number }>;
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */

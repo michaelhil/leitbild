@@ -36,10 +36,10 @@ export type Out = Readonly<Record<string, number>>;
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
  *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
  *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
- *  parts was, water: those of them that are water. tubes: a see-through tube over a part, or round one that is out. */
+ *  parts was, water: those of them that are water, wide: how wide it is where the opening is narrower than the part. tubes: a see-through tube over a part, or round one that is out. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; tubes?: readonly { node: string; high: number }[]; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; water?: readonly string[]; wide?: Readonly<Record<string, number>>; tubes?: readonly { node: string; high: number }[]; pose: Record<string, JointValue>;
 }
 /** Somebody at work at an opening of the model or in the open, in the model's own frame: at which place (shared/reach.ts), how high the feet are and how far
  *  the opening's lower edge is above them, whose body, and the points they look for, seen or not. */
@@ -508,7 +508,7 @@ export class ComponentView {
   set(look: Look) {
     if (!this.placed) return;
     const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.posed(look.pose);
-    const moved = look.out !== this.look.out, lids = JSON.stringify([look.covers, look.tubes]) !== JSON.stringify([this.look.covers, this.look.tubes]);
+    const moved = look.out !== this.look.out, lids = JSON.stringify([look.covers, look.wide, look.tubes]) !== JSON.stringify([this.look.covers, this.look.wide, this.look.tubes]);
     if (moved) this.part(look.out);
     this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);
     this.planes.length = 0;
@@ -561,7 +561,7 @@ export class ComponentView {
     if (twin) twin.visible = fades; m.renderOrder = fades ? FADED + 1 : 0;
   }
 
-  /** A lid over the opening a part has left: a disc as wide as the part, or, for a long one, a board as long and wide. It lies on the
+  /** A lid over the opening a part has left: a disc as wide as the part, or as its opening where that is told, or, for a long part, a board as long and wide. It lies on the
    *  three highest places under its edge, or, where there are none, at the part's foot. */
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
@@ -570,7 +570,7 @@ export class ComponentView {
       b.getCenter(o.position); o.renderOrder = FADED; this.lids.add(o);
     }
     if (!this.look.covers?.length) return;
-    this.part({}); const at = this.look.covers.map((n) => [this.bounds(n), !!this.look.water?.includes(n)] as const); this.part(this.look.out);
+    this.part({}); const at = this.look.covers.map((n) => { const b = this.bounds(n), wide = this.look.wide?.[n]; if (wide) { const c = b.getCenter(new THREE.Vector3()); [b.min.x, b.max.x, b.min.z, b.max.z] = [c.x - wide / 2, c.x + wide / 2, c.z - wide / 2, c.z + wide / 2]; } return [b, !!this.look.water?.includes(n)] as const; }); this.part(this.look.out);
     const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); this.placed!.holder.updateMatrixWorld(true);
     for (const [b, water] of at) {
       const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
