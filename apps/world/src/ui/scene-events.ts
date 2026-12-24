@@ -11,6 +11,7 @@ import {
   sceneIdSchema,
 } from '../core/model/index.ts'
 import type { RealtimePerspective } from './roles/perspective.ts'
+import type { BegunAgain } from './begun-again.ts'
 
 export interface SceneEventPayload {
   readonly type: string
@@ -62,6 +63,7 @@ export interface RealtimeReadyMessage {
   readonly snapshotSeq: number
   readonly clock?: SimulationClockState
   readonly inputSession?: string
+  readonly begunAgain?: BegunAgain
   readonly perspective?: RealtimePerspective
 }
 
@@ -237,6 +239,9 @@ export const parseSceneWebSocketMessage = (raw: string): SceneWebSocketMessage |
       snapshotSeq: parsed.snapshotSeq,
       ...(isRecord(parsed.clock) ? { clock: parsed.clock as unknown as SimulationClockState } : {}),
       ...(typeof parsed.inputSession === 'string' ? { inputSession: parsed.inputSession } : {}),
+      ...(isRecord(parsed.begunAgain) && typeof parsed.begunAgain.id === 'string' && typeof parsed.begunAgain.reason === 'string'
+        ? { begunAgain: { id: parsed.begunAgain.id, reason: parsed.begunAgain.reason } }
+        : {}),
       ...(perspective === undefined ? {} : { perspective }),
     }
   }

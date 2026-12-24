@@ -59,7 +59,7 @@ test('retired Perspective operations are absent and guessed private references n
         const response = await f.invoke(`world.perspective.${operation}`, privateRef, {}, actor)
         expect(response).toMatchObject({ status: 404, body: { error: { code: 'capability_not_found' } } })
       }
-      await expect(f.invoke('world.scene.inspect', privateRef, {}, actor)).rejects.toThrow('requires a world.scene Resource')
+      expect(await f.invoke('world.scene.inspect', privateRef, {}, actor)).toMatchObject({ status: 400, body: { error: { code: 'capability_scope_mismatch', message: expect.stringContaining('requires a world.scene Resource') } } })
     }
     const sceneRef = f.ref('world.scene', f.scene.id)
     expect(await f.invoke('world.scene.inspect', sceneRef, {}, 'ai')).toMatchObject({ status: 403, body: { error: { code: 'ai_role_scene_unsupported' } } })

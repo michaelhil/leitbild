@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { presentationPromptLinkSchema, workspaceRoomScopeSchema } from '@leitbild/contracts'
 import { isRetiredPerspectiveScope } from '../rooms/retired-private-state.ts'
 import type { Agent, AIAgentConfig } from '../types/agent.ts'
-import type { DeliveryMode, Message, RoomProfile } from '../types/messaging.ts'
+import { MESSAGE_TYPES, type DeliveryMode, type Message, type RoomProfile } from '../types/messaging.ts'
 import type { GenerationQueryRecord, Room } from '../types/room.ts'
 import type { Bookmark } from '../workspaces/bookmark-store.ts'
 import type { SummaryConfig } from '../types/summary.ts'
@@ -151,7 +151,7 @@ const messageSchema = z.object({
   senderName: z.string().optional(),
   content: z.string(),
   timestamp: z.number().finite(),
-  type: z.enum(['chat', 'join', 'leave', 'system', 'room_summary', 'pass', 'mute', 'error']),
+  type: z.enum(MESSAGE_TYPES),
   roomId: z.string(),
   correlationId: z.string().optional(),
   inReplyTo: z.array(z.string()).optional(),
@@ -644,6 +644,10 @@ export interface ModuleAutoSaver {
   readonly scheduleSave: () => void
   readonly flush: () => Promise<void>
   readonly dispose: () => Promise<void>
+  /** Whether the last try to save failed; false again once a save has succeeded. */
+  readonly failed: () => boolean
+  /** Told each time a scheduled save has given up; a flush tells its own caller by throwing. */
+  readonly setOnSaveFailed: (listener: () => void) => void
 }
 
 const MAX_DEFER_MS = 30_000
@@ -654,16 +658,20 @@ export const createModuleAutoSaver = (
   runtime: SerializableRuntime,
   paths: WorkspaceModulePaths,
   debounceMs = 5_000,
+  retryBackoffMs = SAVE_RETRY_BACKOFF_MS,
 ): ModuleAutoSaver => {
   let timer: Timer | undefined
   let pending: Promise<void> | null = null
   let dirty = false
   let disposed = false
   let firstDeferredAt: number | null = null
+  let failed = false
+  let onSaveFailed: (() => void) | undefined
 
   const runScheduledSave = (): void => {
     void save().catch(error => {
       console.error('[workspace-snapshot] scheduled Module save failed', error)
+      onSaveFailed?.() // No listener: nobody has asked to be told; failed() still says it.
     })
   }
 
@@ -677,9 +685,11 @@ export const createModuleAutoSaver = (
           firstDeferredAt = null
           try {
             await saveWorkspaceModuleSnapshots(serializeModuleSnapshots(runtime), paths)
+            failed = false
           } catch (error) {
             dirty = true
-            const delay = SAVE_RETRY_BACKOFF_MS[failures++]
+            failed = true
+            const delay = retryBackoffMs[failures++]
             if (delay === undefined) throw error
             await new Promise(resolve => setTimeout(resolve, delay))
           }
@@ -718,5 +728,5 @@ export const createModuleAutoSaver = (
     await pending
   }
 
-  return { scheduleSave, flush, dispose }
+  return { scheduleSave, flush, dispose, failed: () => failed, setOnSaveFailed: listener => { onSaveFailed = listener } }
 }

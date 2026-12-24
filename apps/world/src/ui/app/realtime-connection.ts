@@ -8,12 +8,14 @@ import {
 import { createPerspectiveGate, type PerspectiveGate, type RealtimePerspective } from '../roles/perspective.ts'
 import { roleSetQueryParameter } from '../roles/role-session.ts'
 import { activeWorkspaceId, workspaceApiPath } from '../workspace-context.ts'
+import type { BegunAgain } from '../begun-again.ts'
 import type { SceneSocket } from './shared-scene-socket.ts'
 
 export interface RealtimeReadyMessage {
   readonly sceneId: SceneId
   readonly preparedId?: string
   readonly clock?: SimulationClockState
+  readonly begunAgain?: BegunAgain
   /** Role scenes: the adopted epoch's role set and the snapshot that replaces every scene store. */
   readonly perspective?: RealtimePerspective
 }

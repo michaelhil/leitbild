@@ -43,3 +43,42 @@ test('a retry and concurrent flush persist the latest state', async () => {
     await rm(root,{recursive:true,force:true})
   }
 },120_000) // A watchdog, not a budget: the saves are disk writes a loaded machine delays.
+
+test('a save that fails is said so, until one succeeds', async () => {
+  const root = await mkdtemp(join(tmpdir(),'audit-agents-save-failed-'))
+  const previous = process.env.LEITBILD_HOME
+  process.env.LEITBILD_HOME = root
+  const paths = workspaceModulePaths('5a3c1c0e-8f0b-4a53-9a55-0d2f6c1f7b21' as never)
+  const runtime = {
+    rooms:{listAllRooms:()=>[],getRoom:()=>undefined},team:{listAgents:()=>[]},
+    bookmarks:{list:()=>[]},settings:{getPrompt:()=>'',getResponseFormat:()=>''},
+  }
+  const originalWrite = Bun.write
+  let broken = true
+  Bun.write = (async (...args: Parameters<typeof Bun.write>) => {
+    if(broken && String(args[0]).startsWith(root)) throw new Error('injected disk failure')
+    return originalWrite(...args)
+  }) as typeof Bun.write
+  // Short waits between the tries, so giving up does not take four seconds here.
+  const saver = createModuleAutoSaver(runtime as never,paths,1,[5,5])
+  let told = 0, tell!:()=>void
+  const wasTold = new Promise<void>(resolve=>{tell=resolve})
+  saver.setOnSaveFailed(()=>{told++;tell()})
+  const logged = console.error
+  console.error = () => {}
+  try {
+    expect(saver.failed()).toBe(false)
+    saver.scheduleSave()
+    await wasTold
+    expect(saver.failed()).toBe(true)
+    broken = false
+    await saver.flush()
+    expect(saver.failed()).toBe(false)
+    expect(told).toBe(1)
+  } finally {
+    console.error = logged
+    await saver.dispose();Bun.write=originalWrite
+    if(previous===undefined)delete process.env.LEITBILD_HOME;else process.env.LEITBILD_HOME=previous
+    await rm(root,{recursive:true,force:true})
+  }
+},30_000)

@@ -96,6 +96,7 @@
   import ControlRail from '../ControlRail.svelte'
   import SceneGuidance from '../SceneGuidance.svelte'
   import WorldStatusLine from '../WorldStatusLine.svelte'
+  import { begunAgainToShow, rememberDismissed, type BegunAgain } from '../begun-again.ts'
   import AlertStrip from '../displays/AlertStrip.svelte'
   import AlarmSoundButton from '../alarm-sound/AlarmSoundButton.svelte'
   import type { AlarmSoundView } from '../alarm-sound/alarm-sound.ts'
@@ -188,6 +189,11 @@
   let realtimeAttached = $state(false)
   /** Said on the status line from a close the screen did not ask for until the reconnected screen has read the scene again. */
   let liveUpdatesProblem = $state<string | null>(null)
+  let begunAgain = $state.raw<BegunAgain | null>(null)
+  const dismissBegunAgain = (): void => {
+    if (begunAgain !== null && sceneId !== null) rememberDismissed(sceneId, begunAgain)
+    begunAgain = null
+  }
   let routeRevision = $state(0)
   let procedureRevision = $state(0)
   let procedureEvidenceRevision = $state(0)
@@ -1796,6 +1802,7 @@
         if (screenLive) screenGreeting?.status('live')
         procedureEvidenceRevision += 1
         if (parsed.clock) clock = clockOrder.published(parsed.clock)
+        begunAgain = begunAgainToShow(id, parsed.begunAgain)
         // Said first: a change of role says after it why the private windows closed.
         status = 'Connected'
         if (parsed.perspective) adoptPerspective(parsed.perspective)
@@ -2606,7 +2613,7 @@
           <button type="button" aria-label="Dismiss scene cue notice" onclick={() => { dismissedTimelineOutcome = timelineOutcome }}>×</button>
         </div>
       {/if}
-      <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
+      <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} begunAgain={begunAgain?.reason ?? null} {dismissBegunAgain} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
       {#if sceneRoles && heldRoleIds}
         <RoleBar declaration={sceneRoles} held={heldRoleIds} switchingTo={pendingRoleIds} request={requestRoleChange} openDialog={() => { roleDialogOpen = true }} />
       {/if}
