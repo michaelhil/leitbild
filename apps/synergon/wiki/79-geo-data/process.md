@@ -75,6 +75,10 @@ with `--map trial`.
 The edition it made is the served one to the byte: all 518 files have the SHA-256 that the edition of 19 December lists; its
 `edition.json` differs only in the time it was made and the licence line, which the bake writes since 19 December (2805d010).
 
+**The railway file, a step of its own (24 December 2026, not yet made from the full map).** `bun worlds/norway/bake/rails.ts <extract.osm.pbf> <out folder>` writes `rails.json`
+from the same extract: the country's rails with what a train needs and the squares leave out (where a train can change track, speeds above 130 and by direction, stations, stops, platforms as
+drawn, crossings with their barriers). What the map does not say is absent and counted, never guessed. The form stands at the head of `rails.ts`; Leitbild reads the file by a description of its own.
+
 ## 3. Check before serving
 
 | Check | Passes when |
