@@ -39,8 +39,7 @@ describe('loadToolDirectory', () => {
 
   test('valid single-tool file is loaded and registered', async () => {
     const registry = makeRegistry()
-    // Use a subdirectory containing only single-tool.ts via a temp symlink-free approach:
-    // Write a temp dir with just this file to avoid picking up other fixtures
+    // Write a temp dir with just this file
     const dir = await mkdtemp(join(tmpdir(), 'leitbild-loader-test-'))
     try {
       await writeFile(join(dir, 'my-tool.ts'), `export default {

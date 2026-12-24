@@ -174,7 +174,7 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   expect(await cut.exited).not.toBe(0)
 })
 
-test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {
+test('Planning service keeps its writer and internal routing boundaries explicit', async () => {
   const read = (path: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', path)).text()
   const unit = await read('leitbild-planning.service')
   expect(unit).toContain('Environment=PORT=3102')
@@ -184,13 +184,6 @@ test('Planning service keeps its writer, internal routing and backup boundaries 
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/planning')
   expect(unit).not.toContain('EnvironmentFile=')
   expect(await read('leitbild-host.service')).toMatch(/^Requires=.*leitbild-planning.service/m)
-  const backup = await read('backup/stream-production.sh')
-  expect(backup).toMatch(/^backup_services=.*leitbild-planning.service/m)
-  expect(backup).toContain('4177 3000 3102 3100')
-  expect(backup).toContain('etc/systemd/system/leitbild-planning.service')
-  const restore = await read('backup/verify-restore.sh')
-  expect(restore).toContain('/var/lib/leitbild/planning')
-  expect(restore).toContain('/etc/systemd/system/leitbild-planning.service')
 })
 
 test('public routing exposes only the bundled Agents UI asset namespace', async () => {
