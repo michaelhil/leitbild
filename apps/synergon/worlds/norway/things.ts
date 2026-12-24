@@ -45,7 +45,7 @@ export function shrubs(homes: Map<any, Home>, measured: (p: P, r: number) => boo
       const high = span(r, S.high), wide = span(r, S.wide); put(p, high, wide, r()); h.shrubs.push([p, wide / 2]); k++; } }
 }
 
-export interface Here { b: Batch; level: number; g: (p: P, y?: number, turn?: number) => At; road: (p: P) => number; wall: (p: P) => number; hard: (p: P) => number; free: (p: P, room?: number) => boolean; wet: (p: P) => boolean; field: (p: P) => boolean;
+export interface Here { b: Batch; /** Where a piece that stands on the ground from `a` to `e` is drawn: with that ground, which may be open or hidden at a tunnel. */ on: (a: P, e: P) => Batch; level: number; g: (p: P, y?: number, turn?: number) => At; road: (p: P) => number; wall: (p: P) => number; hard: (p: P) => number; free: (p: P, room?: number) => boolean; wet: (p: P) => boolean; field: (p: P) => boolean;
   tuft: (p: C3, s: number) => void; fence: (a: P, e: P, style: number) => void; lowWall: (a: P, e: P) => void; cars: string[]; plotted: Set<any>; edged: Set<any> }
 
 /** m: how far along its drive from its house wall a home's car stands at most (its middle). */
@@ -75,7 +75,7 @@ function home(x: Here, h: Home) {
   if (style < 3 && !x.edged.has(h.q)) {   /* a street plot that has its own fence or wall keeps it */ const ends = h.L + E.beyond, A = add(add(h.c, h.n, h.D + o), h.t, -ends), B = add(add(h.c, h.n, h.D + o), h.t, ends), back = -(2 * h.D + o + E.back), gate = add(h.c, h.n, h.D + o), gated = !lane || toSeg(gate, lane.a, lane.e) > E.gate_drive;
     edge(E.piece, sides ? [add(A, h.n, back), A, B, add(B, h.n, back)] : [A, B], (p) => x.road(p) > .9 && x.wall(p) > .9 && x.hard(p) > .35 && !x.wet(p) && (!lane || toSeg(p, lane.a, lane.e) > 2.1) && (!gated || Math.hypot(p[0] - gate[0], p[1] - gate[1]) > E.gate) && apart(p, h.others) > E.others && room(p, .3), (a, e, front) => {
       taken.push([[(a[0] + e[0]) / 2, (a[1] + e[1]) / 2], style === 0 ? wide / 2 + .2 : .3]);
-      if (style === 0) hedge(x, a, e, high, wide, r); else if (style === 2) x.lowWall(a, e); else if (front && level > 1) x.fence(a, e, light ? .3 : .8); else rails(b, g, a, e, light ? rgb("#dddbd2") : rgb("#6a5a48"));
+      if (style === 0) hedge(x, a, e, high, wide, r); else if (style === 2) x.lowWall(a, e); else if (front && level > 1) x.fence(a, e, light ? .3 : .8); else rails(x.on(a, e), g, a, e, light ? rgb("#dddbd2") : rgb("#6a5a48"));
     }); }
   // the garden things, one of each at most, round the back and sides
   const G = K.garden, rad = Math.max(h.L, h.D), inside = (p: P, need: number) => { const v: P = [p[0] - h.c[0], p[1] - h.c[1]], dt = Math.abs(dot(v, h.t)), dn = dot(v, h.n); return dt < h.L + E.beyond - need && dn > -(h.D + E.back - need) && dn < h.D + o - need - .5; };
@@ -109,9 +109,9 @@ function edge(piece: number, line: P[], clear: (p: P) => boolean, draw: (a: P, e
   put();
 }
 function hedge(x: Here, a: P, e: P, high: number, wide: number, r: () => number) {
-  const L = Math.hypot(e[0] - a[0], e[1] - a[1]), f = x.g(a, 0, Math.atan2(e[1] - a[1], e[0] - a[0])), dy = ground(...e) - ground(...a), H = high + dy / 2 + (r() - .5) * .14, col = tint(rgb("#34502a"), .82 + .3 * r()), W = wide / 2;
-  x.b.box(f, -.06, Math.min(0, dy) - .15, -W, L + .06, H, W, KIND.leaves, col, "rlfbt", { low: true });
-  if (x.level > 1) { x.b.box(f, .1, H, -W + .12, L - .1, H + .1 + r() * .06, W - .12, KIND.leaves, tint(col, 1.08), "rlfbt"); for (const s of [-1, 1]) if (r() < .5) x.tuft(f.p(L * r(), Math.min(0, dy) + .02, s * (W + .08)), .14 + r() * .18); }
+  const L = Math.hypot(e[0] - a[0], e[1] - a[1]), f = x.g(a, 0, Math.atan2(e[1] - a[1], e[0] - a[0])), dy = ground(...e) - ground(...a), H = high + dy / 2 + (r() - .5) * .14, col = tint(rgb("#34502a"), .82 + .3 * r()), W = wide / 2, b = x.on(a, e);
+  b.box(f, -.06, Math.min(0, dy) - .15, -W, L + .06, H, W, KIND.leaves, col, "rlfbt", { low: true });
+  if (x.level > 1) { b.box(f, .1, H, -W + .12, L - .1, H + .1 + r() * .06, W - .12, KIND.leaves, tint(col, 1.08), "rlfbt"); for (const s of [-1, 1]) if (r() < .5) x.tuft(f.p(L * r(), Math.min(0, dy) + .02, s * (W + .08)), .14 + r() * .18); }
 }
 
 function rails(b: Batch, g: Here["g"], a: P, e: P, col: C3) {

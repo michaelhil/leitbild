@@ -4637,3 +4637,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **A page that tells of a line may tell of three-cornered yellow boards beside it** (`signs`, [the framed page](50-implementation/framed-page.md)), drawn by `worlds/norway/signs.ts` with a black border and figures, or plain where one only marks a place. Leitbild tells them as Norway's traffic rules, chapter 8, have them: the corner down warns of a lower speed (68 A), which holds from the plain marker (68 D); the corner up is a higher speed (68 B). The large figures are tens of km/h, a small 5 five more.
 - Where they stand is worked out from the speeds of the map and not known from the real line. Their size (0.9 m a side, the marker 0.6 m) and height are ours: the drawings of the signs could not be read.
+
+## 2026-12-24 · Tunnel mouths without points of rock and without holes
+
+- **At a tunnel's mouth the ground is now cut exactly along the opening** (`openings` and `outside` in `worlds/norway/tunnel.ts`, used by the ground of every square). It was kept or dropped cell by cell, by each cell's middle: at a steep mouth points of rock stood in the opening, and white corners were seen at the floor where a cell was missing.
+- Where the cut leaves earth standing over the floor, its face is drawn down to under the floor, so that nobody looks under the ground from inside. The cut begins 2 m before a mouth, or a cell where the ground is drawn coarser.
+- Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
+- What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
+- Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
