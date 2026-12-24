@@ -4698,3 +4698,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
 - The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.
+
+## 2026-12-24 · The Norway page no longer stops at the steepest places
+
+- Where one square of 1 km, with the 100 m round it, holds more than 1,310 m of height, the page ended with "The map stopped loading", the released page too. Seen in Romsdal (square 123/6947, 287 to 1,610 m, beside Trollstigen).
+- The ground is held in steps of 2 cm in 16 bits, which reach no further. Such a square now holds the same steps in 32 bits (`worlds/norway/make.ts`): nothing is coarser or cut off, and it meets its neighbours as before. Kept scenery holds it too.
+- Ten squares that span less, eight of them beside it or one further and two in Oslo, are the same to the last bit. There the page was opened, driven, walked and flown in the drive lab.
