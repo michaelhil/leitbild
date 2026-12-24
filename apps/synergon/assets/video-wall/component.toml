@@ -1,1 +1,15 @@
 roles = ["display", "wall-mounted", "tiled"]
+
+# What Synergon reads of this asset beside its roles. display-centre: the member a reading of its display is bound to
+# (the assessment, shared/assessment.ts).
+[carried.synergon]
+display-centre = "D_screen_center"
+
+# What the thing is: the sentence its card on the component page opens with.
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Our own description of the model; read from no source."
+
+[properties]
+function = { value = "The overview display at the head of a control room, built of LED cabinets behind one frame. A concept of ours for the control-room demo; no real wall was measured.", label = "What it does" }

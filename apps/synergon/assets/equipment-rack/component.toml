@@ -1,1 +1,10 @@
 roles = ["equipment", "rack"]
+
+# What the thing is: the sentence its card on the component page opens with.
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Our own description of the model; read from no source."
+
+[properties]
+function = { value = "A quiet cabinet on the floor for the network, video and computer equipment of a control room. A concept of ours with the usual sizes of such cabinets, not a particular product.", label = "What it does" }
