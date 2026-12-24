@@ -42,7 +42,7 @@
             {@render badge(row.icon, fieldworkColors.task)}
             <span class="text">
               <span class="line"><span class="code">{row.code}</span><strong>{row.label}</strong>{#if row.isNew}<span class="new">{dispatchWords.newBadge}</span>{/if}{#if row.overdue}<span class="overdue">{dispatchWords.overdue}</span>{/if}<span class="num age">{row.waiting}</span></span>
-              <span class="line sub">{row.needs}{#if row.assigned !== null} · {row.assigned}{/if}</span>
+              <span class="line sub">{row.needs}{#if row.assigned !== null}{row.needs === '' ? '' : ' · '}{row.assigned}{/if}</span>
               {#each row.states as state, index (index)}<span class="line state">{state}</span>{/each}
             </span>
           </button>

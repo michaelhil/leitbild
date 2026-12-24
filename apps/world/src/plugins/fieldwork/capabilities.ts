@@ -10,10 +10,10 @@ import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema,
 import { outcomesSchema } from './outcomes.ts'
 import { fieldworkPlanningCapability } from './planning-source.ts'
 import { recommendAnswerSchema } from './recommendation-schema.ts'
-import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
+import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
 
 /**
- * The Fieldwork Capabilities: seven queries and thirteen commands. Commands are
+ * The Fieldwork Capabilities: eight queries and sixteen commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
  * words and sets `code`. Every command but `unit.place`, a hand at the
@@ -28,6 +28,12 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  *
  * `unit.halt` stops a unit where it is with its plan kept and lets it go on;
  * `unit.place` says where a stopped one is while a person drives it.
+ *
+ * `task.advice.shown` is the desk's own report: it showed a call's scripted
+ * advice to a person (`engine/desk.ts`). `task.ask` asks one of the questions
+ * a call's kind states; the scene answers it after its delay. `task.type.set`
+ * gives a call one of the scene's incident types, and the query
+ * `task.package` picks the units that type proposes (`recommend.ts`).
  */
 
 export const fieldworkCommandIds = {
@@ -36,6 +42,9 @@ export const fieldworkCommandIds = {
   undo: 'world.fieldwork.unit.undo',
   recall: 'world.fieldwork.unit.recall',
   taskClose: 'world.fieldwork.task.close',
+  adviceShown: 'world.fieldwork.task.advice.shown',
+  ask: 'world.fieldwork.task.ask',
+  typeSet: 'world.fieldwork.task.type.set',
   siteSet: 'world.fieldwork.site.set',
   taskCreate: 'world.fieldwork.task.create',
   unitCreate: 'world.fieldwork.unit.create',
@@ -48,6 +57,7 @@ export const fieldworkCommandIds = {
 export const fieldworkQueryIds = {
   situation: 'world.fieldwork.situation',
   recommend: 'world.fieldwork.recommend',
+  package: 'world.fieldwork.task.package',
   unitOptions: 'world.fieldwork.unit.options',
   queuedRoutes: queuedPlanRoutesId,
   configuration: 'world.fieldwork.configuration',
@@ -61,6 +71,9 @@ export const commandInputSchemas = {
   [fieldworkCommandIds.undo]: unitUndoInputSchema,
   [fieldworkCommandIds.recall]: unitRecallInputSchema,
   [fieldworkCommandIds.taskClose]: z.object(intentFields.taskClose).strict(),
+  [fieldworkCommandIds.adviceShown]: z.object(intentFields.adviceShown).strict(),
+  [fieldworkCommandIds.ask]: z.object(intentFields.questionAsk).strict(),
+  [fieldworkCommandIds.typeSet]: z.object(intentFields.incidentSet).strict(),
   [fieldworkCommandIds.siteSet]: z.object(intentFields.siteSet).strict(),
   [fieldworkCommandIds.taskCreate]: z.object({ ...intentFields.taskCreate, id: idSchema.optional().describe('The task\'s id, which no record of the scene holds; without one the runtime gives one. A call an event of a scene adds is given its name in the scene.') }).strict(),
   [fieldworkCommandIds.unitCreate]: z.object({ ...intentFields.unitCreate, label: intentFields.unitCreate.label.optional().describe('The unit\'s label; without one, the type\'s label and the next free number.') }).strict(),
@@ -76,6 +89,7 @@ export type CommandInput<K extends FieldworkCommandId> = z.output<typeof command
 export const isFieldworkCommand = (kind: string): kind is FieldworkCommandId => Object.hasOwn(commandInputSchemas, kind)
 
 export const recommendInputSchema = z.object({ taskId: idSchema.describe('The task to recommend units for, as world.fieldwork.situation lists it.') }).strict()
+export const packageInputSchema = z.object({ taskId: idSchema.describe('The call whose incident type\'s proposed units to pick, as world.fieldwork.situation lists it.') }).strict()
 
 /** How an agent searching the Workspace finds the dispatch surface: plugin-owned words, never a domain's. */
 const dispatchTerms = ['dispatch', 'send', 'assign', 'respond', 'transport', 'deliver', 'status', 'what is running'] as const
@@ -126,6 +140,14 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     output: recommendAnswerSchema,
   }),
   defineSimulationQueryCapability({
+    id: fieldworkQueryIds.package,
+    title: 'Pick the units a call\'s incident type proposes',
+    description: 'Only in a scene that states incident types (`features.incidentTypes` in world.fieldwork.situation), for a call that has been given one (world.fieldwork.task.type.set). Picks the units its package proposes beyond those already on the call: for each unit type the nearest free units by ETA, as world.fieldwork.recommend picks. All or nothing: `order` is ready for world.fieldwork.unit.order, or it is null and `refusal` names what is not free. The package is a proposal, never what the call needs, so the order is judged as any other. Example: `{taskId:\'c-4\'}`.',
+    searchTerms: [...dispatchTerms, 'package', 'proposed units', 'incident type', 'nearest'],
+    input: packageInputSchema,
+    output: packageAnswerSchema,
+  }),
+  defineSimulationQueryCapability({
     id: fieldworkQueryIds.unitOptions,
     title: 'Where a unit may be ordered',
     description: 'For one unit: its ordered stop ids and states, and valid targets with a verb, travel estimate, and separate permission to replace the active stop or add to the queue. Use when "after" for a target marked afterOnly. Copy plan into expectedPlan to reject an order if another edit or the run has changed the stops. A busy unit names the task an order with when "now" drops. A target carrying `planned` is already covered by other units\' later stops: say so before sending this unit too. Example: `{unitId:"a4"}`.',
@@ -144,7 +166,7 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
   defineSimulationQueryCapability({
     id: fieldworkQueryIds.configuration,
     title: 'Read the Fieldwork configuration',
-    description: 'The whole configuration in force (unit types, properties, task templates, load classes, priorities, groups, wording) and its revision. Authoring material: no instances or positions. Example: `{}`.',
+    description: 'The configuration in force (unit types, properties, task templates, load classes, priorities, groups, wording) and its revision. Authoring material: no instances or positions, and nothing of scripted advice or of the answers to a call\'s questions, which the scene says at their time. Example: `{}`.',
     searchTerms: ['configuration', 'unit types', 'task templates', 'priorities'],
     input: z.object({}).strict(),
     output: configurationOutputSchema,
@@ -195,6 +217,31 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     description: 'Close a task, such as a report that needs no unit. Load not yet picked up is dropped; units still on it stop and are free. A served task closes by itself. Example: `{taskId:\'c-4\', reason:\'False alarm\'}`.',
     searchTerms: ['close', 'cancel call', 'false alarm'],
     idempotent: false,
+    targets: input => objectIds(input.taskId),
+  }),
+  command({
+    id: fieldworkCommandIds.adviceShown,
+    title: 'Record that a call\'s advice was shown',
+    description: 'The desk\'s own report, in a scene with scripted advice (`scriptedAdvice`), where the desk suggests nothing itself: a person has been shown the advice the scene said for a call (`advice` on the call in world.fieldwork.situation). The call\'s record keeps the first time; a repeat changes nothing. Orders that then send units to the call are recorded with it: when the first came, and whether the units on the call are exactly those the advice proposes. Refused no_advice while the scene has said none for the call. Example: `{taskId:\'c-4\'}`.',
+    searchTerms: ['advice', 'advice shown', 'adviser'],
+    idempotent: true,
+    byHand: true,
+    targets: input => objectIds(input.taskId),
+  }),
+  command({
+    id: fieldworkCommandIds.ask,
+    title: 'Ask a question on a call',
+    description: 'Ask one of the questions a call lists (`questions` on the call in world.fieldwork.situation; a scene states them per kind of call). Each can be asked once. The scene\'s answer shows on the call after the question\'s delay, with the scene time it came: read world.fieldwork.situation again then. The call\'s record keeps who asked what and when, and when the answer came. Refused unknown_question for an id the call does not list, already_asked for a repeat. Example: `{taskId:\'c-4\', question:\'<question id>\'}`.',
+    searchTerms: ['ask', 'question', 'answer', 'more information'],
+    idempotent: false,
+    targets: input => objectIds(input.taskId),
+  }),
+  command({
+    id: fieldworkCommandIds.typeSet,
+    title: 'Give a call an incident type',
+    description: 'Only in a scene that states incident types (`features.incidentTypes` in world.fieldwork.situation: each with a name and the units proposed for it). Gives a call one of them, or another one later; a call has none until then (`incidentType` on the call). The call\'s record keeps every change with the old and the new type, when and by whom. The type proposes units and decides nothing: for them, call world.fieldwork.task.package. The same type again changes nothing. Refused unknown_incident_type for an id the scene does not state. Example: `{taskId:\'c-4\', type:\'<incident type id>\'}`.',
+    searchTerms: ['incident type', 'type', 'classify', 'category'],
+    idempotent: true,
     targets: input => objectIds(input.taskId),
   }),
   command({

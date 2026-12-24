@@ -33,7 +33,9 @@ import { fieldworkRecordOf, tierWord, trackAgeText, type FieldworkRecord } from 
  * closed; a task, its label; a track, its serial and the age of its last
  * detection. Committed assets and calls with all needs covered recede.
  * A call with uncovered needs keeps its pulsing status, even after a
- * partial allocation. Completed calls keep a small history dot.
+ * partial allocation. Completed calls keep a small history dot. Where the
+ * scene hides what calls need (`needsHidden`, which each call's record
+ * carries), every open call keeps that status: the map says nothing of cover.
  *
  * The Dispatch panel is the plugin's one surface panel and its only list, so
  * no category takes a rail section. Open by default, it takes every map
@@ -150,9 +152,11 @@ const presentFieldworkObject = (object: OperationalObject, context: PluginObject
       }
     }
     case 'task': {
-      const summary = data.presentation.typeLabel
+      // Where the scene states incident types, a call has none until a person picks one.
+      const summary = data.presentation.untyped === true ? 'No type yet' : data.presentation.typeLabel
       const coverage = data.coverage as TaskData['coverage'] | undefined
-      const covered = fullyCovered(coverage)
+      // Where the scene hides what calls need, an open call looks the same whatever its cover.
+      const covered = data.presentation.needsHidden !== true && fullyCovered(coverage)
       const lastAction = data.lastAction as TaskData['lastAction']
       const closed = object.lifecycle !== 'active'
       return {

@@ -1,6 +1,6 @@
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './model.ts'
 import { msToArrival, paceOf } from './movement.ts'
-import { isMoving } from './rules.ts'
+import { isMoving, isStandingBy } from './rules.ts'
 import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
@@ -30,9 +30,11 @@ export const arrivalInS = (state: EngineState, unit: UnitRecord): number | undef
  * Seconds until a unit is done with its active stop: under way, its arrival
  * (`arrivalInS`), then its whole time on task when the stop is a task; once
  * there, what is left of the phase it stands in (work on task, a handover).
- * Undefined while it is held or its route impacts stop it.
+ * Undefined while it is held or its route impacts stop it, and while it
+ * stands by at its task, which has no set end.
  */
 export const stopDoneInS = (state: EngineState, unit: UnitRecord): number | undefined => {
+  if (isStandingBy(unit)) return undefined
   const onSceneS = unit.taskId === undefined || unit.phase === 'on-task' ? 0 : capabilityOf(unitTypeOf(state.catalog, unit), 'service')?.['on-scene-time'] ?? 0
   if (!legUnderWay(unit)) return (unit.phaseDueMs === undefined ? 0 : Math.max(0, (unit.phaseDueMs - state.timeMs) / 1_000)) + onSceneS
   const arrival = arrivalInS(state, unit)

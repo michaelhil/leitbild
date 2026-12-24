@@ -1,13 +1,14 @@
 import { unitCapabilities } from './config-components.ts'
 import type { ConfigCheck, ConfigIssue } from './config-issues.ts'
 import { consistentProperties, satisfiableRequirements } from './config-properties.ts'
-import { catalogueIcons, hostilityPairs, knownReferences, uniqueIds } from './config-references.ts'
+import { catalogueIcons, hostilityPairs, knownReferences, packagesKeepNeedsHidden, uniqueIds } from './config-references.ts'
 import { fieldworkConfigShapeSchema, type FieldworkConfig } from './config-schema.ts'
 import { refusal } from './refusal.ts'
 
 const checks: ReadonlyArray<ConfigCheck> = [
   uniqueIds,
   knownReferences,
+  packagesKeepNeedsHidden,
   consistentProperties,
   satisfiableRequirements,
   unitCapabilities,
