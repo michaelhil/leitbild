@@ -67,7 +67,7 @@ export class World {
   /** Until a builder says something, or `ms` have gone by. */
   word(ms: number) { return new Promise<void>((go) => { const t = setTimeout(go, ms); this.heard = () => { clearTimeout(t); go(); }; }); }
   /** Asks for the squares around a place, the nearest first, while nobody looks yet. */
-  seek(e: number, n: number) { this.speed.set(0, 0, 0); this.saw = undefined; const [x, z] = this.country.into(e, n); if (this.country.update(new THREE.Vector3(x, 0, z), this.speed)) this.face(e, n); }
+  seek(e: number, n: number) { this.speed.set(0, 0, 0); this.saw = undefined; this.pieces.see(undefined, 0); const [x, z] = this.country.into(e, n); if (this.country.update(new THREE.Vector3(x, 0, z), this.speed)) this.face(e, n); }
   /** The sun's direction as the map's grid has it here. */
   private face(e: number, n: number) { const a = anchorAt(...lonLat(...mercator(e, n))), [x, y] = wayToGrid(a, 0, 0, SUN.x, -SUN.z), k = Math.hypot(SUN.x, SUN.z) / Math.hypot(x, y); this.light.set(x * k, SUN.y, -y * k); const u = (this.sky.material as THREE.ShaderMaterial).uniforms; u.sunPosition!.value.copy(this.light); }
   size() { this.renderer.setSize(innerWidth, innerHeight); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }

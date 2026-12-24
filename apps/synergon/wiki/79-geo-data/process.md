@@ -102,7 +102,7 @@ height tile is asked for twice. Of a tunnel only the two ends are asked; whoever
 ## 5. At the visitor
 
 1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings). The picture opens when all that lies in it within 1 km stands at its detail: 4.4 s after "go" in the middle of 24 places, 10.2 s at the worst ([measured](measurements.md#the-first-picture-and-a-lost-connection-19-december)). What is behind the visitor comes while they look.
-2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, and a missing piece near the visitor before a square far off; a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
+2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, the one the visitor stands in first, and every piece near the visitor that is missing or too coarse before a square far off (also before the first picture, since 24 December 2026); a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
    - assembling the tile (ground, evened out under roads and lowered under houses; houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;
