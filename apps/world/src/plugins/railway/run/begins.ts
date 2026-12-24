@@ -10,7 +10,10 @@ const ENDS_BEFORE = 200
 const onTheWay = (net: Network, id: string, s: Begins, { past, km }: NonNullable<TrainSettings['on-the-way']>): Place => {
   const { stations, tracks } = net.line, station = stations.find(x => x.id === past), down = s.direction === 'down', back = down ? 'up' : 'down'
   if (station === undefined) throw new Error(`${id}: the line has no station ${past}; it has ${stations.map(x => x.id).join(', ')}`)
-  const open = tracks.find(t => t.station === undefined && net.joinAt(t.id, back)?.points.station === past)
+  const open = tracks.find(t => {
+    const met = t.station === undefined ? net.joinAt(t.id, back) : undefined
+    return met !== undefined && ('on' in met ? net.track(met.on) : met.points).station === past
+  })
   if (open === undefined) throw new Error(`${id}: the line does not go on past ${station.label} for a train that runs ${s.direction}`)
   const ahead = net.signalsOn(open.id, s.direction).at(-1)!, gone = (at: number): number => Math.abs(net.km({ track: open.id, at }) - station.km)
   const least = s.length + RULES.lead, first = down ? least : open.lengthM - least, last = down ? ahead.at - ENDS_BEFORE : ahead.at + ENDS_BEFORE

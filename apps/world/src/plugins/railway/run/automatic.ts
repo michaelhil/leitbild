@@ -88,7 +88,7 @@ export const direct = (p: Directs): void => {
     // The next signal; or, where that one is set already, the one after it, whose distant signal a driver may see sooner.
     const wanted = let_ ? signals[1] : next!
     if (wanted === undefined || wanted.signal.kind === 'end' || routeAt(wanted.signal.id) !== undefined) continue
-    const { distant } = wanted.signal, seenAt = distant === undefined ? wanted.metres : 'mast' in distant ? signals.find(s => s.signal.id === distant.mast)?.metres ?? 0 : wanted.metres - country.distantM
+    const { distant } = wanted.signal, seenAt = distant === undefined ? wanted.metres : 'mast' in distant ? signals.find(s => s.signal.id === distant.mast)?.metres ?? 0 : wanted.metres - (net.warnsAt(wanted.signal.id) ?? country.distantM)
     const fast = Math.max(x.motion.speed, r.limit(x.id) / 3.6)
     if (seenAt - country.sightM > fast * lead) continue
     const from = let_ ? spotOf(wanted.signal.station) - (wanted.signal.kind === 'entry' ? way : 0) : at

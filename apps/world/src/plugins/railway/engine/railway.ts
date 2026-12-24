@@ -126,11 +126,13 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     state.incidents = [...state.incidents, { n: ++state.incidentCount, t: state.t, what, text, ...more }].slice(-200)
   }
 
+  const farthest = Math.max(net.farthestWarning, country.distantM)
   const rises = (d: Direction): 1 | -1 => d === 'down' ? 1 : -1
   /** The track after this one for a train, as the points lie; undefined where there is no way on. */
   const onwards = (track: string, direction: Direction): { track?: string; wrong?: string } => {
     const met = net.joinAt(track, direction)
     if (met === undefined) return { wrong: 'end' }
+    if ('on' in met) return { track: met.on }
     const lies = state.interlocking.points[met.points.id]!.lies
     if (met.as === 'stem') return lies === null ? { wrong: met.points.id } : { track: met.points[lies] }
     return lies === met.as ? { track: met.points.stem } : { track: met.points.stem, wrong: met.points.id }
@@ -166,8 +168,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     occupied,
     approaching: id => here().some(x => {
       const next = nextSignal(x)
-      return next?.signal.id === id && next.metres <= country.distantM + country.sightM + stopsIn(x.motion.speed, 0.5, 2)
-    }) || here().some(x => ahead(x, country.distantM * 2 + country.sightM, 'set').signals.some(s => s.signal.id === id)),
+      return next?.signal.id === id && next.metres <= (net.warnsAt(id) ?? country.distantM) + country.sightM + stopsIn(x.motion.speed, 0.5, 2)
+    }) || here().some(x => ahead(x, farthest * 2 + country.sightM, 'set').signals.some(s => s.signal.id === id)),
     slippedPast: id => { const x = here().find(x => x.stop.past === id); return x === undefined ? undefined : { train: x.id, runs: x.motion.speed > 0 } },
   })
 
@@ -178,8 +180,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       const on = bodyOf(x)
       for (const c of net.line.crossings) if (on.some(s => s.track === c.track && c.at >= s.from - 10 && c.at <= s.to + 10)) wanted.add(c.id)
       const fast = Math.max(40, ...x.motion.way.slice(0, 1).map(id => Math.max(...net.track(id).speeds.map(([, kmh]) => kmh)))) / 3.6
-      const shuts = country.crossingClosesS + 11, sees = country.distantM + country.sightM + fast * shuts
-      const way = ahead(x, sees + country.distantM + 200, 'set')
+      const shuts = country.crossingClosesS + 11, sees = (signal: string): number => (net.warnsAt(signal) ?? country.distantM) + country.sightM + fast * shuts
+      const way = ahead(x, farthest + country.sightM + fast * shuts + country.distantM + 200, 'set')
       // Shut for the signal the train has passed, they stay shut until it is over them.
       const guards = Object.values(state.interlocking.routes).flatMap(r => r.state === 'passed' && r.train === x.id ? locks.guards(r.id) : [])
       let far = 0
@@ -189,7 +191,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
           const m = far + (x.direction === 'down' ? c.at - s.from : s.to - c.at)
           // Near after a signal, the signal waits for it: then it must be shut before the driver sees the distant signal.
           const before = way.signals.filter(({ signal, metres }) => metres < m && m - metres <= country.distantM && locks.routeFrom(signal.id) !== undefined)
-          if (m <= fast * shuts || guards.includes(c.id) || before.some(({ metres }) => metres <= sees)) wanted.add(c.id)
+          if (m <= fast * shuts || guards.includes(c.id) || before.some(({ signal, metres }) => metres <= sees(signal.id))) wanted.add(c.id)
         }
         far += s.to - s.from
       }
@@ -218,7 +220,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
         for (const st of route.stretches) {
           const met = net.joinAt(st.track, x.direction)
           far += st.to - st.from
-          if (met !== undefined && route.points[met.points.id] === 'side') { first ??= far; last = far }
+          if (met !== undefined && 'points' in met && route.points[met.points.id] === 'side') { first ??= far; last = far }
         }
         // Slow from the clear of the other track on, whichever way the points are taken, until the tail is over them.
         x.slow = { kmh: country.divergingKmh, from: x.motion.run - Math.abs(to - s.at) + Math.max(0, first! - 80), until: x.motion.run - Math.abs(to - s.at) + last + 80 + kind(x.id).lengthM }
@@ -447,8 +449,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       while (covered < t.lengthM) {
         const met = net.joinAt(way.at(-1)!, back)
         if (met === undefined) throw new Error(`train ${plan.id} does not fit where it comes onto the line`)
-        const leg: 'stem' | Leg = met.as === 'stem' ? 'main' : 'stem'
-        way.push(met.points[leg]); covered += net.track(way.at(-1)!).lengthM
+        way.push('on' in met ? met.on : met.points[met.as === 'stem' ? 'main' : 'stem']); covered += net.track(way.at(-1)!).lengthM
       }
       state.trains[plan.id] = {
         id: plan.id, kind: plan.kind, direction: plan.direction, stands: 'coming', comesAt: plan.comesAt, comes: plan.comes,
