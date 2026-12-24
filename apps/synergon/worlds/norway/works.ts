@@ -57,9 +57,9 @@ export class Works {
     for (const [id, l] of lies ?? []) { let s = this.stones.get(id); const { on, at } = l.head, holds = on ? this.drawn.get(on.machine)?.car.part(on.node)[0] : this.root; if (!holds) continue; if (!s) { this.stones.set(id, s = new Stone(l, !!on || l.head.long * l.head.cell < 20, this.stuff ??= this.floor.loose())); holds.add(s.root); moved = true; } moved = s.show() || moved; lay(s.root, at, !!on); }
     this.falling!.follow(w ? link!.falls : [], dt); if (moved) world.moved = true;
   }
-  /** The crushing plant, on the country's ground as it is drawn. */
+  /** The crushing plant, on the country's ground as it is drawn. It begins when the first picture stands: before, its programs would hold up those of the country. */
   private works(world: World, dt: number) {
-    if (!this.plant) { const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => world.compile(o)); this.root.add(p.root); world.scene.add(this.root); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
+    if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => { world.compile(o); return world.renderer.compileAsync(o, world.camera, world.scene); }); this.root.add(p.root); world.scene.add(this.root); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
     const eye = this.root.worldToLocal(world.camera.position.clone()), at = new THREE.Vector3(), up = earth.up ?? 0;
     if (this.plant.step(dt, [eye.x, -eye.z, eye.y], (x, y) => { const p = this.root.localToWorld(at.set(x, 0, -y)), h = world.country.height(p.x, p.z); return h === undefined ? undefined : h - up; })) world.moved = true;
   }

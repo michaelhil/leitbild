@@ -29,13 +29,15 @@ interface Told { parameters: Record<string, { value: unknown }>; joints: { id: s
 export class Plant {
   /** In the place's own frame, Z up. */ readonly root = new THREE.Group();
   private pieces: Piece[] = []; private layout?: Layout; private size: (key: string) => any = () => 0; private readonly standing: Standing[] = []; private waits: Belt[]; private gone = 0; private late = 0; private stones: { full: boolean; mesh: THREE.InstancedMesh; of: Standing[] }[] = []; private readonly eye = new THREE.Vector3();
-  constructor(file: PlantFile, private readonly compile: (o: THREE.Object3D) => void) { this.root.rotation.x = -Math.PI / 2; this.waits = [...file.belts]; this.root.add(plain(file.things)); }
-  /** Fetches its models; the first time only. */
+  /** `compile`: makes the programs of what it is given beside the page, and says when they are there. */
+  constructor(private readonly file: PlantFile, private readonly compile: (o: THREE.Object3D) => Promise<unknown>) { this.root.rotation.x = -Math.PI / 2; this.root.visible = false; this.waits = [...file.belts]; }
+  /** Fetches its models and shows it all once it can be drawn without a stop; the first time only. */
   async load() {
-    const { releases = [] } = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, r = releases.find((x) => x.asset === CONVEYOR); if (!r) return;
+    this.root.add(plain(this.file.things));
+    const { releases = [] } = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, r = releases.find((x) => x.asset === CONVEYOR); if (!r) throw new Error("the library has no " + CONVEYOR);
     const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [told, full, light, { layout }] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Told>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, LAYOUTS[CONVEYOR]!()]);
     this.size = (key) => told.parameters[key]!.value; const first = layout(Object.fromEntries(told.joints.filter((j) => j.setting).map((j) => [j.id, j.neutral])), this.size);
-    this.pieces = [...taken(full, first, true), ...(light ? taken(light, first, false) : [])]; this.layout = layout; for (const p of this.pieces) this.root.add(p.mesh); this.compile(this.root);
+    this.pieces = [...taken(full, first, true), ...(light ? taken(light, first, false) : [])]; for (const p of this.pieces) this.root.add(p.mesh); await this.compile(this.root); this.layout = layout; this.root.visible = true;
   }
   /** One picture. `eye`: where it is seen from, in the place's own frame; `ground`: how high the ground lies there, nothing where none has come yet. Whether something is drawn otherwise than before (its shadow too). */
   step(dt: number, eye: P3, ground: (x: number, y: number) => number | undefined): boolean {

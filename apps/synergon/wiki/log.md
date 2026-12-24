@@ -4693,3 +4693,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
 - A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
 - The released page was not touched by this: it keeps in the visitor's browser.
+
+## 2026-12-24 · A belt conveyor of any size, and the Halden quarry's crushing plant
+
+- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`shared/layouts/`); the build, the page and the quarry ask the same one.
+- The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
+- The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).

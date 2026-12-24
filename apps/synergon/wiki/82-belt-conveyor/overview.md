@@ -34,6 +34,7 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 
 - `worlds/norway/places/halden-quarry-plant.json` says for each belt where stone gets on and where it falls off, and for each other thing its place, turn and size. Only the page reads it.
 - `worlds/norway/plant.ts` takes the pieces out of the conveyor's model once; all belts together are one drawing a piece. Within 45 m of the eye a belt has its full pieces, beyond that those of its light version.
+- The plant begins when the page's first picture stands, and is shown when its programs are ready. So it holds up nothing before that: the first picture took 3.59 s with it and 3.56 s without in the quietest of five pairs (this PC, busy, 24 December 2026).
 - Each trestle stands on the ground **as the page draws it**, which is not everywhere the measured one.
 - `worlds/norway/plant-machines.ts` draws the rest plainly. What one of the screens (S58) is is a guess, and so is the way some belts run.
 - **The lower floor is missing.** The page's height map is older than the survey the plant was measured in: where that has a floor 17 m deeper, the page still has ground. The six belts, the crusher, the screen and the boulders down there are left out, and so is what a heap covers (one belt, one group of boulders). The chain begins at the crusher on the upper floor.
