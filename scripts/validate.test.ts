@@ -7,7 +7,7 @@ import { cleanRevision } from './prepare-platform.ts'
 import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
-import { leftOut, NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+import { leftOut, NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortLeavesOut, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
@@ -31,6 +31,10 @@ test('the short check leaves out what is slow, reads the clock or starts several
   const left = files.filter(file => (process.platform !== 'win32' || NOT_ON_WINDOWS[file] === undefined) && !short!.jobs.some(job => job.name === file))
   expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
   expect([left.includes(some), named!.jobs.some(job => job.name === some)]).toEqual([true, true])
+  // And it says so, each file once, the named one no longer.
+  const told = (lines: ReadonlyArray<string>): string[] => lines.slice(1).flatMap(line => { const [, folder, names] = /^ {2}[^,]+, ([^:]+): (.+)$/.exec(line)!; return names!.split(' ').map(name => `${folder}/${name}`) }).sort()
+  expect(told(shortLeavesOut(root, []))).toEqual(left)
+  expect(told(shortLeavesOut(root, [some]))).toEqual(left.filter(file => file !== some))
   expect(shortWork(root, 3, ['apps/world/tests/gone.test.ts'])).rejects.toThrow('No such test file')
 })
 

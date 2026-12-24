@@ -8,7 +8,7 @@ import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
 const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "texts", "set?": "places", "leaves?": "places", "through?": "texts", "without?": "texts", "things?": "table", "gear?": "table", step: "steps" };
-const THING = { label: "text", "over?": "text", "is?": "water" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
+const THING = { label: "text", "over?": "text", "is?": "water", "high?": "length", "wide?": "length" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
 const STEP = { id: "text", do: "text", say: "text", "off?": "texts", "on?": "texts", "show?": "texts", "lift?": "text", "cut?": "yes", "whole?": "texts", "set?": "places", "needs?": "texts", "hold?": "table", "critical?": "text", "wrong?": "text", "then?": "texts", "ends?": "texts", "facts?": "texts", "who?": "texts", "hours?": "range" };
 /** The words of a job that is driven, which has a `begin`. */
 const DRIVEN = { job: "text", about: "text", basis: "text", note: "text", start: "texts", begin: "text", "view?": "text", "score?": "limits", "brief?": "texts", step: "steps" }, TURN = { id: "text", do: "text", say: "text", "show?": "texts", until: "limits", "wrong?": "text", "wrong-when?": "limits" };
@@ -21,9 +21,10 @@ const IS: Record<string, (v: unknown) => boolean> = {
   text, table, yes: (v) => v === true, water: (v) => v === "water", texts: (v) => Array.isArray(v) && v.length > 0 && v.every(text), steps: (v) => Array.isArray(v) && v.length > 0 && v.every(table),
   places: (v) => table(v) && Object.keys(v as Table).length > 0 && Object.values(v as Table).every((x) => typeof x === "string" && PLACE.test(x)),
   limits: (v) => table(v) && Object.keys(v as Table).some((k) => k !== "for") && Object.values(v as Table).every(text),
+  length: (v) => text(v) && /^\d+ mm$/.test(v as string),
   kilograms: (v) => text(v) && /^\d+ kg$/.test(v as string), range: (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && x > 0) && v[0] <= v[1],
 };
-const SAYS: Record<string, string> = { text: "a sentence", texts: "a list of sentences or names", table: "a table", yes: "true", water: '"water"', steps: "a list of steps", kilograms: 'kilograms ("2000 kg")', places: 'joints of the model, each in mm or deg ({ J_door = "100 deg" })', range: "least and most, two numbers", limits: 'readings and settings of the run ({ speed = "at least 5 km/h", direction = "forward", for = "2 s" })' };
+const SAYS: Record<string, string> = { text: "a sentence", texts: "a list of sentences or names", table: "a table", yes: "true", water: '"water"', length: 'millimetres ("6500 mm")', steps: "a list of steps", kilograms: 'kilograms ("2000 kg")', places: 'joints of the model, each in mm or deg ({ J_door = "100 deg" })', range: "least and most, two numbers", limits: 'readings and settings of the run ({ speed = "at least 5 km/h", direction = "forward", for = "2 s" })' };
 
 export function readJob(source: string, id: string, file = id): Job {
   const wrong: string[] = [], t = Bun.TOML.parse(source) as Table;
@@ -36,8 +37,8 @@ export function readJob(source: string, id: string, file = id): Job {
   for (const [k, v] of Object.entries(table(t.gear) ? t.gear as Table : {})) look(v as Table, GEAR, k + ": ");
   for (const [i, s] of (Array.isArray(t.step) ? t.step as Table[] : []).entries()) { const at = `step ${i + 1}${text(s.id) ? " (" + s.id + ")" : ""}: `; look(s, driven ? TURN : STEP, at); if (table(s.hold)) look(s.hold as Table, HOLD, at + "hold: "); }
   if (wrong.length) throw new Error(`${file}:\n  ${wrong.join("\n  ")}`);
-  const { job, step, gear, ...rest } = t as Table & { gear?: Record<string, { label: string; carries: string }> };
-  return { id, label: job, ...rest, ...(gear ? { gear: Object.fromEntries(Object.entries(gear).map(([k, g]) => [k, { label: g.label, carries: parseInt(g.carries) }])) } : {}), ...(t.set ? { set: placed(t.set) } : {}), ...(t.leaves ? { leaves: placed(t.leaves) } : {}), steps: (step as JobStep[]).map((s) => s.set ? { ...s, set: placed(s.set) } : s) } as unknown as Job;
+  const { job, step, gear, things, ...rest } = t as Table & { gear?: Record<string, { label: string; carries: string }>; things?: Record<string, Record<string, string>> };
+  return { id, label: job, ...rest, ...(things ? { things: Object.fromEntries(Object.entries(things).map(([k, { high, wide, ...x }]) => [k, { ...x, ...(high ? { high: place(high) } : {}), ...(wide ? { wide: place(wide) } : {}) }])) } : {}), ...(gear ? { gear: Object.fromEntries(Object.entries(gear).map(([k, g]) => [k, { label: g.label, carries: parseInt(g.carries) }])) } : {}), ...(t.set ? { set: placed(t.set) } : {}), ...(t.leaves ? { leaves: placed(t.leaves) } : {}), steps: (step as JobStep[]).map((s) => s.set ? { ...s, set: placed(s.set) } : s) } as unknown as Job;
 }
 /** What a job sets that the model cannot do: a joint it does not have, one that only follows another, a place past its end. */
 export function strangeJoints(job: Job, joints: readonly ManifestJoint[]): string[] {

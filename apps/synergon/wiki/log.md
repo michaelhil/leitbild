@@ -4601,3 +4601,12 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - The heights cover the ways between the stations from Oslo S to Halden in both directions; before, the way back was refused, because the parallel tracks had none. Three tiles more, 249 in all.
 - [Deployment](50-implementation/deployment.md#the-map-data-of-the-norway-page) says where the file lies on the server, who reads it and in which order it comes and goes. Nothing is published.
+## 2026-12-23 · A pump that hangs in lead
+
+- **The lead pump** is a component, the first of LFR-01, the fictional lead-cooled plant in Leitbild. In its run one of eight pumps loses its power: its lead turns round after three seconds, a one-way clutch holds the shaft, and the core still gets 88 %. With a broken clutch it loses more. The run is held against the plant's own results. Its job lifts the pump out of the lead in a flask full of argon.
+- A component that is a part of another plant than the PWR says so in that plant's own table: `[carried.leitbild.lfr-1]`.
+
+## 2026-12-24 · The seal under the lid is seen
+
+- **A lid in a job may be narrower than its part** (`wide`): the slide over the lead pump's opening lies inside the seal, and the step that lays in a new seal shows it.
+- **The lead pump was looked at by somebody who had not built it.** Its cables are now measured dead before they are touched, its flask has a weight and a crane that carries it, and what no source gives is no longer laid to one. Its page says that LFR-01 is not open to visitors yet.

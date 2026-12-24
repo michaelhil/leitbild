@@ -141,6 +141,8 @@ rated-flow = { plant = 1620, key = "nominalFlowKgPerS", times = 3.6 }       # th
 efficiency = { plant = 0.6, key = "hydraulicEfficiencyFraction", why = "..." }   # they differ by more than 3 %: say why
 ```
 
+A part of another plant says the same in a table with the name of that plant's World plugin, `[carried.leitbild.lfr-1]`, with `title = "LFR-01"`, the plant's name for the heading on the component's page; a component may carry several.
+
 A joint may say `locked = true` (it is not offered to a scene) and `assumed = true` (the joint is an assumption, not seen
 on the thing: a locked one is offered all the same, "What a component offers a scene"). A joint's position is a length
 for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three

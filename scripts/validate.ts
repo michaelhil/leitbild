@@ -4,13 +4,13 @@
 //                                  receipt `bun run deploy` asks for, so the same files are never tested twice. The Mac to itself.
 //   bun run check:short [file…]    for a commit on a branch, on the folder as it is: every type check and every test file but the slow
 //                                  ones and those that read the clock, and whatever files are named. A fixed rule: nothing is worked
-//                                  out from what changed.
+//                                  out from what changed. At its end it names the files it left out.
 //   bun run check [path…]          every type check, or those under the paths
 //   bun run test [path…]           every test file, or those under the paths (inside a package: that package's)
 //   --run-on     go on after a failure and show them all      --workers <n>     how many side by side
 import { mkdir, rename } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { runJobs, type Done, type Job } from './jobs.ts'
 import { git } from './git.ts'
 import { hasOwnCheck } from './own-check.ts'
@@ -93,17 +93,26 @@ export const wholeWork = async (root: string, workers: number): Promise<Work[]> 
     { name: 'tests that read the clock, two at a time', workers: Math.min(2, workers), jobs: files.filter(({ name }) => readsTheClock(name)) },
   ]
 }
+/** Why the short check leaves a test file out, unless it is named. */
+const notShort = (file: string): 'start several servers' | 'read the clock' | 'are slow' | undefined =>
+  file.startsWith('packages/integration-tests/') ? 'start several servers' : readsTheClock(file) ? 'read the clock' : slowTests[file] !== undefined ? 'are slow' : undefined
+/** What the short check leaves out, by reason and folder: whoever changed what such a file tests names it. */
+export const shortLeavesOut = (root: string, named: ReadonlyArray<string>): string[] => {
+  const left = testFiles(root).filter(runsHere).filter(file => !named.includes(file) && notShort(file) !== undefined)
+  if (left.length === 0) return []
+  return [`Left out by the short check, ${left.length}; name those that test what you changed, with their folder:`,
+    ...[...Map.groupBy(left, file => `${notShort(file)}, ${dirname(file)}`)].sort(([a], [b]) => a < b ? -1 : 1).map(([group, files]) => `  ${group}: ${files.map(file => basename(file)).join(' ')}`)]
+}
 export const shortWork = async (root: string, workers: number, named: ReadonlyArray<string>): Promise<Work[]> => {
   const files = testFiles(root), unknown = named.filter(path => !files.includes(path))
   if (unknown.length > 0) throw new Error(`No such test file: ${unknown.join(', ')}`)
-  // The integration tests start several servers each: named, not by default.
-  const quick = files.filter(runsHere).filter(file => named.includes(file) || slowTests[file] === undefined && !readsTheClock(file) && !file.startsWith('packages/integration-tests/'))
+  const quick = files.filter(runsHere).filter(file => named.includes(file) || notShort(file) === undefined)
   return [{ name: 'types and quick tests', workers, jobs: [...await typeJobs(root), ...quick.map(testJob(root))] }]
 }
 
 // ---- running -------------------------------------------------------------------------------------------------------------------------
 
-const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
+const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean, notes: ReadonlyArray<string> = []): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
   const began = performance.now(), done: Done[] = [], notRun: string[] = []
   let stoppedBy: number | null = null
   for (const { name, workers, jobs } of work) {
@@ -118,6 +127,7 @@ const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean):
   const tests = { pass: sum('pass'), fail: sum('fail'), skip: sum('skip') }, seconds = Math.round((performance.now() - began) / 1000)
   const notHere = await leftOut(root)
   if (notHere.length > 0) console.log(`Left out on Windows, ${notHere.length}:\n  ${notHere.join('\n  ')}`)
+  if (notes.length > 0) console.log(notes.join('\n'))
   const failed = done.filter(job => !job.ok), result = stoppedBy !== null ? 'stopped' : failed.length > 0 ? 'failed' : 'passed'
   const changed = done.filter(({ name, ok, seconds: took }) => ok && took >= 2 * SLOW_S && slowTests[name] === undefined && testName.test(name) && !readsTheClock(name))
   if (changed.length > 0) console.log(`Slow and not in scripts/slow-tests.json: ${changed.map(job => `${job.name} ${job.seconds} s`).join(', ')}`)
@@ -155,7 +165,7 @@ if (import.meta.main) {
   const workers = given ?? Math.max(2, availableParallelism() - 2), few = given ?? Math.min(3, workers)
   const inRepository = (path: string): string => relative(repository, path).replaceAll('\\', '/')
   const under = paths.map(path => inRepository(resolve(process.cwd(), path)))
-  const exitOf = async (work: ReadonlyArray<Work>): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn)).exit
+  const exitOf = async (work: ReadonlyArray<Work>, notes: ReadonlyArray<string> = []): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn, notes)).exit
   // A path that names nothing is refused, so that a package that moved cannot drop out of a list of paths unseen.
   const picked = (work: ReadonlyArray<Work>, place: (job: Job) => string): Work[] => {
     const within = (path: string) => (job: Job): boolean => path === '' || place(job) === path || place(job).startsWith(`${path}/`)
@@ -165,7 +175,7 @@ if (import.meta.main) {
     return work.map(part => ({ ...part, jobs: part.jobs.filter(job => folders.some(path => within(path)(job))) }))
   }
   if (mode === 'whole') process.exit(await validateCommit(paths[0] ? resolve(paths[0]) : knowledgeRepositoryPath(repository), workers, runOn))
-  else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under)))
+  else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under), shortLeavesOut(repository, under)))
   else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => inRepository(job.cwd))))
   else if (mode === 'tests') process.exit(await exitOf(picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)))
   else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] | short [file…] | types [path…] | tests [path…]  [--run-on] [--workers <n>]')
