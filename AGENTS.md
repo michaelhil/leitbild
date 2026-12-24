@@ -21,7 +21,7 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Do not add silent fallbacks, mocks in production, compatibility behavior, API versions, migrations, aliases, or legacy parsing. The wiki Archive's reference procedures are served to people as reference documents, marked as not written for this plant; they are content, not a runtime compatibility layer.
 - Commit each logical phase separately.
 - Before every commit on a branch: `bun run check:short`, with the slow test files of what you touched named after it (`scripts/slow-tests.json` lists them; it leaves them out). It is an ordinary job, about two minutes.
-- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again.
+- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the machine to itself. "Checking and releasing" below says when it is run. It leaves a receipt for exactly those files, on that machine, and a deploy ships only files that have one and tests nothing again. In place of that receipt a release may stand on GitHub's passed run on `main`: of the same code, when nothing has run on it here, and only with a wiki that has already passed a whole check here.
 - A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
 ## Synergon (`apps/synergon`)
