@@ -319,6 +319,19 @@
     void command(async () => await client.order(input), { unitIds: input.units, target: input.stops.map(stopLabel).join(' → '), undoable: true })
   }
 
+  /** Sends the units the call's incident type proposes: the desk picks them, and the order is given as any other; where some are not free, it says which. */
+  const sendProposed = async (callId: string): Promise<void> => {
+    say(null)
+    try {
+      const answer = await client.package(callId)
+      if (disposed) return
+      if (answer.order === null) say(answer.refusal)
+      else order(answer.order)
+    } catch (error) {
+      if (!disposed) say(messageOf(error))
+    }
+  }
+
   /** Takes back a command's order of each unit it named, in turn; the engine's refusal stops there and leaves that unit card's Undo disabled with it. */
   const undoEach = async (unitIds: ReadonlyArray<string>, commandId: string): Promise<CommandOutcome> => {
     const [unitId, ...rest] = unitIds
@@ -646,6 +659,8 @@
               cancelClose={act(() => { confirming = null })}
               closeTask={act((taskId: string) => { confirming = null; void command(async () => await client.closeTask(taskId), null) })}
               ask={act((taskId: string, question: string) => { void command(async () => await client.ask(taskId, question), null) })}
+              setType={act((taskId: string, type: string) => { void command(async () => await client.setType(taskId, type), null) })}
+              sendProposed={act((callId: string) => { void sendProposed(callId) })}
               setSite={act((siteId: string, accepting: boolean) => { void command(async () => await client.setSite(siteId, accepting), null) })}
             />
           {:else}

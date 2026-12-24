@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { idSchema } from '../../core/model/ids.ts'
 import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
+import { maxOrderUnits } from './order-schema.ts'
 
 /**
  * The structure of a Fieldwork plugin Selection config. It names no asset type:
@@ -135,6 +136,18 @@ export const callQuestionSchema = z.object({
 }).strict()
 
 /**
+ * A type of incident the person at the desk may give a call, with the units the scene proposes for it. The package is
+ * a proposal only: it is never what the call needs, and no order is judged by it (`engine/desk.ts`, `recommend.ts`).
+ */
+export const incidentTypeSchema = z.object({
+  id: configIdSchema.describe('The incident type\'s id'),
+  label: labelSchema.describe('Its name, as the person reads it'),
+  package: z.array(unitCountSchema).min(1).max(maxOrderUnits)
+    .refine(units => units.reduce((sum, entry) => sum + entry.count, 0) <= maxOrderUnits, { message: `A package is sent as one order, so it proposes at most ${maxOrderUnits} units` })
+    .describe(`The units proposed for it, as unit types and counts, at most ${maxOrderUnits} units in all`),
+}).strict()
+
+/**
  * `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority.
  * `extra-units` lets units the task does not need be sent to it (`engine/coverage.ts`, `takesExtraUnits`); without it such an order is refused.
  */
@@ -199,6 +212,7 @@ export const fieldworkConfigShapeSchema = z.object({
   groups: z.array(groupSchema).max(100).default([]),
   needsHidden: z.boolean().optional().describe('Whether the desk hides what calls need: the card, the list, the map and the reasons of refusals then say nothing of what a call needs or whether it is covered; the needs still hold, and the record keeps them'),
   scriptedAdvice: z.boolean().optional().describe('Whether the desk shows scripted advice in place of its own suggestion: it then asks for and shows no suggestion of its own, and a call shows the advice its kind states (advice) once the time for it has come'),
+  incidentTypes: z.array(incidentTypeSchema).min(1).max(40).optional().describe('The incident types the person at the desk picks from for a call, each with its name (label) and the units proposed for it (package: unit types and counts). Where a scene states them, a call has no type until the person picks one, and the desk sends the proposed units in one step; the package is a proposal only, never what the call needs, so the kinds of call it may be sent to set extra-units, and must where needsHidden is set'),
 }).strict()
 
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>
@@ -230,6 +244,7 @@ export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
 export type Advice = z.output<typeof adviceSchema>
 export type CallQuestion = z.output<typeof callQuestionSchema>
+export type IncidentType = z.output<typeof incidentTypeSchema>
 export type UnitCount = z.output<typeof unitCountSchema>
 export type Condition = z.output<typeof conditionSchema>
 export type LoadClass = z.output<typeof loadClassSchema>

@@ -45,6 +45,10 @@
     readonly closeTask: (callId: string) => void
     /** Asks one of the call's questions. */
     readonly ask: (callId: string, questionId: string) => void
+    /** Gives the call an incident type. */
+    readonly setType: (callId: string, typeId: string) => void
+    /** Sends the units the call's incident type proposes. */
+    readonly sendProposed: (callId: string) => void
     readonly setSite: (siteId: string, accepting: boolean) => void
   }
 
@@ -158,6 +162,26 @@
     <ul class="needs">
       {#each card.needs as need, index (index)}<li class:met={need.met}>{need.met ? '✓' : '✗'} {need.text}</li>{/each}
     </ul>
+    {#if card.incident !== null}
+      {@const incident = card.incident}
+      <div class="incident" role="group" aria-label={dispatchWords.incidentType}>
+        <label class="chips-label" for="incident-type">{dispatchWords.incidentType}</label>
+        <!-- The picker shows what the call's record says: a pick is sent, and shows once the record has it. -->
+        <select id="incident-type" value={incident.picked ?? ''} onchange={event => {
+          const select = event.currentTarget
+          const picked = select.value
+          select.value = incident.picked ?? ''
+          if (picked !== '') props.setType(card.id, picked)
+        }}>
+          {#if incident.picked === null}<option value="" disabled>{dispatchWords.chooseType}</option>{/if}
+          {#each incident.types as type (type.id)}<option value={type.id}>{type.label}</option>{/each}
+        </select>
+        {#if incident.proposed !== null}
+          <p class="facts">{dispatchWords.proposed}: {incident.proposed}</p>
+          <button type="button" class:primary={card.advice !== null} class:secondary={card.advice === null} onclick={() => props.sendProposed(card.id)}>{dispatchWords.sendProposed}</button>
+        {/if}
+      </div>
+    {/if}
     {#if card.advice !== null}
       <div class="advice" role="group" aria-label={dispatchWords.advice}>
         <span class="chips-label">{dispatchWords.advice}</span>
@@ -284,6 +308,10 @@
   .advice { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 8px; }
   .advice-text { font-size: 14px; overflow-wrap: anywhere; }
   .advice-text.none { color: var(--muted); font-size: 12px; }
+  /* A call's incident type: the picker, then what the picked type proposes and the button that sends it. */
+  .incident { display: grid; gap: 4px; }
+  select { min-height: 44px; width: 100%; padding: 4px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; font-size: 13px; }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   /* A call's questions: one to ask is a full-width button; one asked stands as text, its answer under it. */
   .questions { display: grid; gap: 4px; }
   .ask { text-align: left; overflow-wrap: anywhere; }

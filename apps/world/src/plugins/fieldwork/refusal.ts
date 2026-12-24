@@ -28,6 +28,7 @@ export const configurationRefusalCodes = [
   'invalid_range',
   'default_out_of_range',
   'too_many_shown_properties',
+  'extra_units_required',
   'incomplete_capability',
   'refused_combination',
   'identify_exceeds_detect',
@@ -101,6 +102,8 @@ export const engineRefusalCodes = [
   'no_advice',
   'unknown_question',
   'already_asked',
+  'unknown_incident_type',
+  'no_incident_type',
 ] as const
 
 export type EngineRefusalCode = typeof engineRefusalCodes[number]

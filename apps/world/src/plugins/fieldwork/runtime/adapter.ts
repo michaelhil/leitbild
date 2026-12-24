@@ -3,7 +3,7 @@ import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persiste
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { PluginCommandContext, PluginRuntimeAdapter, PluginRuntimeConnection, PluginRuntimeConnectionConfig, PluginRuntimeEvent, PluginRuntimeEventHandler, PluginRuntimeHealth, PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { fieldworkCapabilities, fieldworkCommandIds, fieldworkQueryIds, isFieldworkCommand, recommendInputSchema } from '../capabilities.ts'
+import { fieldworkCapabilities, fieldworkCommandIds, fieldworkQueryIds, isFieldworkCommand, packageInputSchema, recommendInputSchema } from '../capabilities.ts'
 import { queuedPlanRoutesInputSchema } from '../chain-path.ts'
 import { situationInputSchema, unitOptionsInputSchema } from '../situation/schema.ts'
 import { readSituation } from '../situation/situation.ts'
@@ -19,7 +19,7 @@ import { motionOf, type EngineState, type Transition, type UnitMotion } from '..
 import { audienceOf, readEngineState, runtimeStateOf, transitionObject, unitObject, type ObjectStamp } from '../engine/objects.ts'
 import { sightingOf, trackDeletionRefusal, trackIndexObject, trackObject, type TrackStamp } from '../engine/track-objects.ts'
 import { hasLoad } from '../engine/rules.ts'
-import { recommend } from '../recommend.ts'
+import { proposePackage, recommend } from '../recommend.ts'
 import { refusal, refusalCode } from '../refusal.ts'
 import { readFieldworkPlanningSource } from '../planning-source.ts'
 import { withRoadWeather } from '../interactions/road-weather.ts'
@@ -305,6 +305,8 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
       readSituation({ state: withoutDeleted(current).state, viewer, roles, ...situationInputSchema.parse(query.input) }),
     [fieldworkQueryIds.recommend]: async (query, viewer) =>
       await recommend({ state: withoutDeleted(current).state, viewer, taskId: recommendInputSchema.parse(query.input).taskId, routing }),
+    [fieldworkQueryIds.package]: async (query, viewer) =>
+      await proposePackage({ state: withoutDeleted(current).state, viewer, taskId: packageInputSchema.parse(query.input).taskId, routing }),
     [fieldworkQueryIds.unitOptions]: async (query, viewer) => {
       const state = withoutDeleted(current).state
       return await readUnitOptions({ state, viewer, roles, actor: actorFor(state.catalog, viewer, 'options'), unitId: unitOptionsInputSchema.parse(query.input).unitId, routing })

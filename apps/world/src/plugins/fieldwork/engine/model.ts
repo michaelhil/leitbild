@@ -76,8 +76,12 @@ export const workReturnedCode = 'work_returned'
 
 /** Presentation copied from the configuration when the object is created. */
 const presentationSchema = z.object({ icon: z.string().min(1).max(100), typeLabel: z.string().min(1).max(120) }).strict()
-/** A task's also says when the scene hides what calls need (`needsHidden`), so the map, which reads only the object, says nothing of its cover. */
-const taskPresentationSchema = presentationSchema.extend({ needsHidden: z.literal(true).optional() }).strict()
+/**
+ * A task's also says when the scene hides what calls need (`needsHidden`), so the map, which reads only the object, says
+ * nothing of its cover; and, where the scene states incident types, that the call has none yet (`untyped`): once a
+ * person picks one, `typeLabel` is that type's name.
+ */
+const taskPresentationSchema = presentationSchema.extend({ needsHidden: z.literal(true).optional(), untyped: z.literal(true).optional() }).strict()
 
 export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 
@@ -187,6 +191,16 @@ export const taskDataSchema = z.object({
     answeredAtMs: simulationMs.optional(),
     by: z.string().trim().min(1).max(lastActionByMaxLength),
   }).strict()).optional(),
+  /** The incident type a person gave the call (`desk.ts`), absent until one has: the type now, and every change of it with the old and the new type, when and by whom. */
+  incident: z.object({
+    type: configIdSchema,
+    changes: z.array(z.object({
+      atMs: simulationMs,
+      from: configIdSchema.optional(),
+      to: configIdSchema,
+      by: z.string().trim().min(1).max(lastActionByMaxLength),
+    }).strict()).min(1),
+  }).strict().optional(),
   lastAction: lastActionSchema.optional(),
   alerts: alertsSchema,
 }).strict()

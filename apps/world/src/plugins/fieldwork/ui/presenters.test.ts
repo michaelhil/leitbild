@@ -624,3 +624,26 @@ describe('Questions on a call', () => {
     expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).questions).toEqual([])
   })
 })
+
+describe('Incident types', () => {
+  const incidentTypes = [
+    { id: 'small', label: 'Small', package: [{ type: 'crew', label: 'Crew', count: 1 }] },
+    { id: 'large', label: 'Large', package: [{ type: 'crew', label: 'Crew', count: 2 }, { type: 'kite', label: 'Kite', count: 1 }] },
+  ]
+  const typed = (incidentType?: string): Situation => {
+    const base = situationOf({ features: { ...baseSituation.features, incidentTypes } })
+    return incidentType === undefined ? base : { ...base, calls: base.calls.map((call, index) => index === 0 ? { ...call, incidentType } : call) }
+  }
+  const incidentOf = (at: Situation) => callCard(at, at.calls[0]!, null, opened, 0).incident
+  const picker = [{ id: 'small', label: 'Small' }, { id: 'large', label: 'Large' }]
+
+  test('a call shows no type until one is picked; then the card lists what the type proposes', () => {
+    expect(incidentOf(typed())).toEqual({ types: picker, picked: null, proposed: null })
+    expect(incidentOf(typed('small'))).toEqual({ types: picker, picked: 'small', proposed: '1 × Crew' })
+    expect(incidentOf(typed('large'))).toEqual({ types: picker, picked: 'large', proposed: '2 × Crew · 1 × Kite' })
+  })
+
+  test('where the scene states no incident types the card has no picker', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).incident).toBeNull()
+  })
+})

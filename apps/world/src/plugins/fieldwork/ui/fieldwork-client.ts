@@ -6,7 +6,7 @@ import type { FieldworkCommandId, fieldworkQueryIds } from '../capabilities.ts'
 import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema, type PlanExpectation, type UnitOrderInput } from '../order-schema.ts'
 import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
 import { refusalText } from './presenters.ts'
-import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema, type Situation, type UnitOptions } from '../situation/schema.ts'
+import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema, type PackageAnswer, type Situation, type UnitOptions } from '../situation/schema.ts'
 
 /**
  * The Dispatch panel's calls to its scene, through the World-direct scene-scoped
@@ -30,6 +30,7 @@ export const dispatchQueryIds = {
   situation: 'world.fieldwork.situation',
   unitOptions: 'world.fieldwork.unit.options',
   recommend: 'world.fieldwork.recommend',
+  package: 'world.fieldwork.task.package',
 } as const satisfies Readonly<Record<string, FieldworkQueryId>>
 
 export const dispatchCommandIds = {
@@ -42,6 +43,7 @@ export const dispatchCommandIds = {
   taskClose: 'world.fieldwork.task.close',
   adviceShown: 'world.fieldwork.task.advice.shown',
   ask: 'world.fieldwork.task.ask',
+  typeSet: 'world.fieldwork.task.type.set',
   siteSet: 'world.fieldwork.site.set',
 } as const satisfies Readonly<Record<string, FieldworkCommandId>>
 
@@ -70,6 +72,10 @@ export interface FieldworkClient {
   readonly adviceShown: (taskId: string) => Promise<CommandOutcome>
   /** Asks one of the questions a call lists. */
   readonly ask: (taskId: string, question: string) => Promise<CommandOutcome>
+  /** Gives a call one of the scene's incident types. */
+  readonly setType: (taskId: string, type: string) => Promise<CommandOutcome>
+  /** The units the call's incident type proposes, picked: an order to send, or why there is none. */
+  readonly package: (taskId: string) => Promise<PackageAnswer>
   readonly setSite: (siteId: string, accepting: boolean) => Promise<CommandOutcome>
 }
 
@@ -102,6 +108,8 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
     closeTask: async taskId => await command(dispatchCommandIds.taskClose, { taskId }),
     adviceShown: async taskId => await command(dispatchCommandIds.adviceShown, { taskId }),
     ask: async (taskId, question) => await command(dispatchCommandIds.ask, { taskId, question }),
+    setType: async (taskId, type) => await command(dispatchCommandIds.typeSet, { taskId, type }),
+    package: async taskId => packageAnswerSchema.parse(await ports.query(dispatchQueryIds.package, { taskId })),
     setSite: async (siteId, accepting) => await command(dispatchCommandIds.siteSet, { siteId, accepting }),
   }
 }

@@ -242,6 +242,7 @@ const callRow = (state: EngineState, viewer: FieldworkViewer, task: TaskRecord, 
         ...(asked?.answeredAtMs === undefined ? {} : { answer: { text: question.answer, at: new Date(asked.answeredAtMs).toISOString() } }),
       }
     }) }),
+    ...(task.incident === undefined ? {} : { incidentType: task.incident.type }),
     states: [
       ...task.alerts.map(alert => ({ code: alert.code, text: alert.message })),
       ...(overdue === true ? [{ code: 'overdue', text: `Waiting past its ${priorityOf(state.catalog, task.priority).code} response target` }] : []),
@@ -336,6 +337,11 @@ export const readSituation = (input: {
       hasSites: types.some(type => hasCapability(type, 'receiving')),
       hasContacts: types.some(type => hasCapability(type, 'sensor') || hasCapability(type, 'effector')),
       propertyColumns: shown.filter((property, index) => shown.findIndex(entry => entry.id === property.id) === index).map(property => ({ id: property.id, label: property.label })),
+      ...(config.incidentTypes === undefined ? {} : { incidentTypes: config.incidentTypes.map(type => ({
+        id: type.id,
+        label: type.label,
+        package: type.package.map(entry => ({ type: entry.type, label: state.catalog.types.get(entry.type)!.label, count: entry.count })),
+      })) }),
       ...(config.scriptedAdvice === true ? { scriptedAdvice: true as const } : {}),
       ...(config.needsHidden === true ? { needsHidden: true as const } : {}),
     },

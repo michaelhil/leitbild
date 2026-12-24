@@ -112,7 +112,7 @@ export const planTaskCreate = (state: EngineState, intent: IntentOf<'task.create
       label: intent.label,
       type: 'task',
       ...(intent.side === undefined ? {} : { side: intent.side }),
-      presentation: { icon: template.icon, typeLabel: template.label, ...(draft.catalog.config.needsHidden === true ? { needsHidden: true as const } : {}) },
+      presentation: { icon: template.icon, typeLabel: template.label, ...(draft.catalog.config.needsHidden === true ? { needsHidden: true as const } : {}), ...(draft.catalog.config.incidentTypes === undefined ? {} : { untyped: true as const }) },
       point: intent.at,
       createdAtMs: draft.timeMs,
       pickedUp: {},

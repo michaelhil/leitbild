@@ -21,6 +21,11 @@ import { patch } from './values.ts'
  * Questions (a template's `questions`): a person asks one, once (`asked`,
  * with who and when); the scene's answer comes so long after (`dueMs`), and
  * the record says when it came (`answeredAtMs`).
+ *
+ * Incident type (the scene's `incidentTypes`): a person gives the call one
+ * and may change it; the record keeps the type and every change, with the
+ * old and the new one. The type's package is a proposal read elsewhere
+ * (`recommend.ts`): nothing here is judged by it.
  */
 
 const unchanged = (note: string): Plan => ({ ok: true, routes: [], notes: [note], apply: () => undefined })
@@ -78,6 +83,25 @@ export const planQuestionAsk = (state: EngineState, intent: IntentOf<'question.a
     const current = taskIn(draft, task.id)
     const asked: Asked = { question: question.id, askedAtMs: draft.timeMs, dueMs: Math.ceil(draft.timeMs + question.delay * 1_000), by: actor.by }
     stageTask(draft, patch(current, { asked: [...current.asked ?? [], asked] }))
+  })
+}
+
+/** A person gives a call an incident type, or another one. The same type again changes nothing. */
+export const planIncidentSet = (state: EngineState, intent: IntentOf<'incident.set'>, actor: EngineActor): Plan => {
+  const task = state.tasks.get(intent.taskId)
+  if (task === undefined) return notInPicture()
+  if (task.closedAtMs !== undefined) return refused('task_closed', `${task.label} is closed`)
+  const type = state.catalog.config.incidentTypes?.find(entry => entry.id === intent.type)
+  if (type === undefined) return refused('unknown_incident_type', `Incident type "${intent.type}" is not declared`)
+  if (task.incident?.type === type.id) return unchanged(`${task.label} is ${type.label} already`)
+  return applied(draft => {
+    const current = taskIn(draft, task.id)
+    const from = current.incident?.type
+    const change = { atMs: draft.timeMs, ...(from === undefined ? {} : { from }), to: type.id, by: actor.by }
+    stageTask(draft, patch(current, {
+      incident: { type: type.id, changes: [...current.incident?.changes ?? [], change] },
+      presentation: patch(current.presentation, { typeLabel: type.label, untyped: undefined }),
+    }))
   })
 }
 

@@ -152,7 +152,8 @@ const presentFieldworkObject = (object: OperationalObject, context: PluginObject
       }
     }
     case 'task': {
-      const summary = data.presentation.typeLabel
+      // Where the scene states incident types, a call has none until a person picks one.
+      const summary = data.presentation.untyped === true ? 'No type yet' : data.presentation.typeLabel
       const coverage = data.coverage as TaskData['coverage'] | undefined
       // Where the scene hides what calls need, an open call looks the same whatever its cover.
       const covered = data.presentation.needsHidden !== true && fullyCovered(coverage)

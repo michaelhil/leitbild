@@ -103,7 +103,7 @@ export const fieldworkRecordSchema = z.discriminatedUnion('type', [
     /** Present on a receiving site only. */
     accepting: z.boolean().optional(),
   }).loose(),
-  z.object({ type: z.literal('task'), presentation: presentationSchema.extend({ needsHidden: z.literal(true).optional() }).strict() }).loose(),
+  z.object({ type: z.literal('task'), presentation: presentationSchema.extend({ needsHidden: z.literal(true).optional(), untyped: z.literal(true).optional() }).strict() }).loose(),
   z.object({
     type: z.literal('track'),
     tier: z.enum(trackTiers),
@@ -414,6 +414,11 @@ export interface CallCardView {
    * and when its answer came, in scene time; `answer` is null until it has.
    */
   readonly questions: ReadonlyArray<{ readonly id: string; readonly text: string; readonly times: string | null; readonly answer: string | null }>
+  /**
+   * Where the scene states incident types: the types to pick from, the one this call has (null until a person picks
+   * one), and the units that type proposes, "2 × Crew · 1 × Kite". Null where the scene states none.
+   */
+  readonly incident: { readonly types: ReadonlyArray<{ readonly id: string; readonly label: string }>; readonly picked: string | null; readonly proposed: string | null } | null
   /** The proposed carriers' Deliver-to chips, directly under the command block: shown from pinning, live once the carrier is on the call. */
   readonly deliverTo: ReadonlyArray<DeliverToView>
   /** Per need: other free units, each a labelled order ("Dispatch E3 · 9 min"). */
@@ -446,6 +451,18 @@ const questionViews = (call: SituationCall): CallCardView['questions'] => (call.
     : `${dispatchWords.asked} ${sceneClock(question.askedAt)} · ${question.answer === undefined ? dispatchWords.waitingForAnswer : `${dispatchWords.answered} ${sceneClock(question.answer.at)}`}`,
   answer: question.answer?.text ?? null,
 }))
+
+/** A call's incident type for its card: the scene's types, the picked one and what it proposes. */
+const incidentView = (situation: Situation, call: SituationCall): CallCardView['incident'] => {
+  const types = situation.features.incidentTypes
+  if (types === undefined) return null
+  const picked = types.find(type => type.id === call.incidentType)
+  return {
+    types: types.map(type => ({ id: type.id, label: type.label })),
+    picked: picked?.id ?? null,
+    proposed: picked === undefined ? null : picked.package.map(entry => `${entry.count} × ${entry.label}`).join(' · '),
+  }
+}
 
 /** A need, "1 crate 0/1 · 1 planned": met by current stops, and whether it is once later stops come up. */
 const needText = (need: SituationCall['needs'][number]): { readonly text: string; readonly met: boolean; readonly metOncePlanned: boolean } => {
@@ -526,6 +543,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
     proposal: proposalView(situation, answer, coverOf(needs)),
     advice: situation.features.scriptedAdvice !== true ? null : { text: call.advice?.text ?? null, unreported: call.advice?.shown === false },
     questions: questionViews(call),
+    incident: incidentView(situation, call),
     deliverTo: answer === null ? [] : answer.answer.deliverTo.map(entry => {
       const enabled = live && assignedIds.has(entry.unitId)
       const carrier = situation.units.find(unit => unit.id === entry.unitId)

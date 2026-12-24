@@ -15,6 +15,9 @@ export const uniqueIds: ConfigCheck = config => [
     repeatedValues((template.advice?.units ?? []).map(entry => entry.type), entry => ['taskTemplates', index, 'advice', 'units', entry, 'type'], 'Advised unit type')),
   ...config.taskTemplates.flatMap((template, index) =>
     repeatedValues((template.questions ?? []).map(question => question.id), entry => ['taskTemplates', index, 'questions', entry, 'id'], 'Question')),
+  ...repeatedValues((config.incidentTypes ?? []).map(type => type.id), index => ['incidentTypes', index, 'id'], 'Incident type'),
+  ...(config.incidentTypes ?? []).flatMap((type, index) =>
+    repeatedValues(type.package.map(entry => entry.type), entry => ['incidentTypes', index, 'package', entry, 'type'], 'Proposed unit type')),
   ...repeatedValues(config.priorities.map(priority => priority.id), index => ['priorities', index, 'id'], 'Priority'),
   ...repeatedValues(config.priorities.map(priority => priority.code), index => ['priorities', index, 'code'], 'Priority code', 'duplicate_code'),
   ...Object.entries(config.hostility).flatMap(([side, hostile]) => repeatedValues(hostile, listItem(['hostility', side]), 'Hostile side')),
@@ -58,11 +61,21 @@ export const knownReferences: ConfigCheck = config => {
       : [configIssue(['taskTemplates', index, 'priority'], 'unknown_priority', notDeclared('Priority')(template.priority))]),
     ...config.taskTemplates.flatMap((template, index) => (template.advice?.units ?? []).flatMap((entry, at) => unitTypes.has(entry.type) ? []
       : [configIssue(['taskTemplates', index, 'advice', 'units', at, 'type'], 'unknown_unit_type', notDeclared('Unit type')(entry.type))])),
+    ...(config.incidentTypes ?? []).flatMap((type, index) => type.package.flatMap((entry, at) => unitTypes.has(entry.type) ? []
+      : [configIssue(['incidentTypes', index, 'package', at, 'type'], 'unknown_unit_type', notDeclared('Unit type')(entry.type))])),
     ...(config.taskTemplates.length > 0 && config.priorities.length === 0
       ? [configIssue(['priorities'], 'priorities_required', 'Task templates are declared, so declare priorities, highest first: every task ranks by one')]
       : []),
   ]
 }
+
+/**
+ * Where the desk hides what calls need and offers incident types, every kind of call takes extra units: a type's units
+ * refused for what the call needs would tell the person of the need.
+ */
+export const packagesKeepNeedsHidden: ConfigCheck = config => config.needsHidden !== true || config.incidentTypes === undefined ? []
+  : config.taskTemplates.flatMap((template, index) => template['extra-units'] === true ? []
+    : [configIssue(['taskTemplates', index, 'extra-units'], 'extra_units_required', `${template.label} must take extra units (extra-units): the scene hides what calls need, and a refused package would tell of it`)])
 
 /** A step loss creates a task from a declared template, with load of declared classes. */
 const stepLossReferences = (type: UnitType, at: ConfigPath, loadClasses: ReadonlySet<string>, templates: ReadonlyMap<string, TaskTemplate>): ConfigIssue[] => {
