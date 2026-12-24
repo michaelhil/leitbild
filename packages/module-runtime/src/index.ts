@@ -28,29 +28,36 @@ export type ModuleCapabilityRegistry<TContext, TResult> = Readonly<{
   ) => Promise<TResult | undefined>
 }>
 
+/** A call that names the wrong target for its Capability (none, a Resource where none is taken, one of another type): the
+ *  caller's mistake, which no retry mends. A Module answers it 400 with this code. */
+export const CAPABILITY_SCOPE_MISMATCH = 'capability_scope_mismatch'
+const scopeMismatch = (message: string): Error => Object.assign(new Error(message), { code: CAPABILITY_SCOPE_MISMATCH })
+export const isCapabilityScopeMismatch = (error: unknown): error is Error =>
+  error instanceof Error && 'code' in error && error.code === CAPABILITY_SCOPE_MISMATCH
+
 const assertInvocationScope = (
   descriptor: ModuleCapabilityDescriptor,
   invocation: ModuleCapabilityInvocation,
 ): void => {
   if (descriptor.scope.kind === 'workspace') {
     if (invocation.definition !== undefined || invocation.resource !== undefined) {
-      throw new Error(`Workspace Capability ${descriptor.id} does not accept a Definition or Resource`)
+      throw scopeMismatch(`Workspace Capability ${descriptor.id} does not accept a Definition or Resource`)
     }
     return
   }
 
   if (descriptor.scope.kind === 'definition') {
     if (invocation.definition === undefined) {
-      throw new Error(`Definition Capability ${descriptor.id} requires a Definition`)
+      throw scopeMismatch(`Definition Capability ${descriptor.id} requires a Definition`)
     }
     if (invocation.resource !== undefined) {
-      throw new Error(`Definition Capability ${descriptor.id} does not accept a Resource`)
+      throw scopeMismatch(`Definition Capability ${descriptor.id} does not accept a Resource`)
     }
     if (
       invocation.definition.moduleId !== descriptor.moduleId
       || invocation.definition.type !== descriptor.scope.definitionType
     ) {
-      throw new Error(
+      throw scopeMismatch(
         `Capability ${descriptor.id} requires a ${descriptor.scope.definitionType} Definition`,
       )
     }
@@ -58,16 +65,16 @@ const assertInvocationScope = (
   }
 
   if (invocation.resource === undefined) {
-    throw new Error(`Resource Capability ${descriptor.id} requires a Resource`)
+    throw scopeMismatch(`Resource Capability ${descriptor.id} requires a Resource`)
   }
   if (invocation.definition !== undefined) {
-    throw new Error(`Resource Capability ${descriptor.id} does not accept a Definition`)
+    throw scopeMismatch(`Resource Capability ${descriptor.id} does not accept a Definition`)
   }
   if (
     invocation.resource.moduleId !== descriptor.moduleId
     || invocation.resource.type !== descriptor.scope.resourceType
   ) {
-    throw new Error(
+    throw scopeMismatch(
       `Capability ${descriptor.id} requires a ${descriptor.scope.resourceType} Resource`,
     )
   }
