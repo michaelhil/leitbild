@@ -1,0 +1,88 @@
+---
+title: Moss harbour
+tldr: One of the special places of the Norway page - the ferry quay with two berths and the container port south of it, placed from the open map and the open height survey. What stands there, what the three sets show, what is measured and what is assumed.
+status: living
+updated: 2026-12-24
+tags: [norway, places, harbour, containers, ferry]
+---
+
+# Moss harbour
+
+## TL;DR
+
+- **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
+- **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
+- **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
+- **Checked against the data, not yet on the page:** no standing part lies in the water, on a road or in another. How it looks is *not verified*: the page's reader of places and the components are not in this branch yet.
+- **Not as in reality:** both ferry berths have their side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
+
+## What is there
+
+The state is that of 2026, as far as open sources tell it.
+
+| Part of the harbour | What a visitor sees |
+|---|---|
+| Ferry quay | Two berths one behind the other, both open to the south, each with its bridge. Between them a guide wall of 79 m and two dolphins with walkways. A charging tower on the quay beside the outer berth |
+| Entry of the ferry queue | Three toll gantries, then a roof over three passages. The nineteen waiting lanes are the map's own roads |
+| Container quay | 145 m, facing west, deck 1.9 m above the sea. On it the mark of the harbour: a gantry crane on two rails 15 m apart |
+| Yard | A strip about 70 to 95 m wide between the quay and the railway, 600 m long: 30 blocks of boxes, two reach stackers, one light mast |
+| Small pier south of the quay | A mobile harbour crane, the reserve |
+| Way in | Two main gates side by side in the north, a gate to the ferry quay, a north gate, two lift gates |
+| South end | A bulk store, 13.4 m high, 59 x 55 m |
+
+The large shed on the ferry quay, the warehouse north of it and all other houses are the generator's, with the measured height where one was read.
+
+## The three sets
+
+| Set | Address | Shows |
+|---|---|---|
+| `base` | always | Everything that stands there. The gantry crane has its boom up (80 degrees), as a crane without a ship has; so it stood in a street picture of July 2018 |
+| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south, and a car ferry in the inner berth. The gantry crane stands in place of the one in `base`, with its boom down over the ship. The outer berth stays free |
+| `incident` | `?sets=moss-harbour/incident` | One forty-foot box lying across the road through the yard at the north end of the quay, and beside it a reach stacker with its boom at 55 degrees and run out 4 m |
+
+A crane that works a ship has its boom down, one without a ship has it up. So the crane is in two files under one name: a part of `incident` goes
+before one of `afloat`, and that before one of `base`. It is written whole in both, since nothing is merged.
+
+In both survey and set the ship lies bow south and the ferry in the inner berth: that is how they lay when the height survey was flown.
+
+## How sure it is
+
+| What | How it is known |
+|---|---|
+| Berths, guide wall, dolphins, container quay, gates, houses | *Measured* on the open map; two independent maps agree within about 1.5 m |
+| Gantry crane: place, direction, rails 15 m apart | *Measured* in the height survey, about 1 m |
+| Blocks of boxes: place, number of rows, height | *Measured* in the height survey: at least 65 % of every block's ground was higher than half a box, and its highest stacks are as written |
+| Light mast | *Measured*: the only tall thin thing in the yard. It is 19 m high in the survey; the component is 30 m |
+| Mobile crane | *Read* from one published picture of September 2022; its exact spot on the pier is *judgment* |
+| Charging tower | *Judgment*: the map has three small footprints of 2026 there, and it is where the berth's drawing asks for the charger. No source names the tower's place |
+| Fence along the railway | *Assumed*: no open map has it. A street picture of July 2018 shows a fence on that side just inside the main gate; how it goes on is not seen. Drawn along the port's mapped edge |
+| Fence from the main gate to the warehouse | *Judgment*: seen by eye in the same picture; its line is drawn between the mapped gate and the mapped house |
+| Leaf of each gate, booths beside the lift gates, reach stackers | *Assumed*; the gates' and lift gates' places are mapped |
+| The accident | Invented for exercises |
+
+## What differs from the real harbour, on purpose
+
+- **Side quays.** Both real berths have their quay on the right as one drives ashore; the berth in the library has it on the left. It is used as it is. A mirrored berth is asked for.
+- **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
+- **Colours** of the boxes are drawn by chance from five. The survey has no colours.
+- **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
+- **The gates and the fence.** In July 2018 the two main gates were folding ones, and the fence beside them was plain mesh on a low concrete wall, with no barbed wire to be seen. The library's gate slides, and its fence stands on the ground and has barbed wire.
+- **The roof** at the ferry entry is the library's, 16 x 22 m; the real one is 18 x 26 m with a cut corner.
+- **Step at the berths.** The bridge's own drawing has its quay at 2.20 m; the real abutments lie at 2.87 and 2.88 m. The berth is set to meet the road.
+
+## What we do not know
+
+- The date of the height survey. It shows a store built in 2020, so it is from 2020 or later.
+- Whether the yard has more light masts than the one that the survey shows.
+- The gantry crane's own drawings: rail gauge and reach are not published. The survey gives 15 m and about 41 m.
+- Where the yard's fence runs beyond the main gate.
+- What the charging tower looks like: it was built in 2021. The newest street picture at the main gate is of July 2018, and those by the berths, whose dates were not read, do not show it.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The place's entry: outline, reach, houses changed | `worlds/norway/places/register.json` |
+| The sets | `worlds/norway/places/moss-harbour.json`, `moss-harbour-afloat.json`, `moss-harbour-incident.json` |
+| Every part, its position and its source | [Positions and sources](positions-and-sources.md) |
+| How the generator reads the country | [Geo data, overview](../79-geo-data/overview.md) |
