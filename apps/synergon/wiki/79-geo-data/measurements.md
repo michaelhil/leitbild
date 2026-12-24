@@ -2,7 +2,7 @@
 title: Geo data sizes, speeds and proofs
 tldr: The numbers behind the Norway scenery data, as of 19 December 2026. About 9–10 GB downloaded, about 3.4 GB served as planned (the national edition of facts 2.245 GB in form 5, after 2.86 GB in form 4) and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
 status: living
-updated: 2026-12-19
+updated: 2026-12-24
 order: 7
 tags: [geo-data, measurements, proofs, sizes]
 ---
@@ -394,6 +394,25 @@ On the owner's Windows PC (32 threads, 12 to 19 % busy), four builders, Chrome 1
 - **The first visit is no slower for the keeping:** 8.0 and 7.9 s with it, 8.8 and 7.6 s without, in turn, on the same PC at 68 % load.
 - **Room:** nine squares of Oslo took 502 MB. Under a cap of 0.3 GB a real Chrome came down to 271 MB. A square of 16 MB is read in about 30 ms, one of 40 MB in 70 ms, in Chrome and in Edge, in a worker of a frame on another site.
 - **Exact:** a kept square, its pieces, and a piece made from what was kept are the same to the last bit as those of a builder that keeps nothing (`builder.test.ts`).
+
+## The land first (24 December 2026)
+
+The page before (ce8a8d06b) and with the land first, by car, nothing kept in the browser, heights from this PC, in a Chrome without a window (RTX 4090), the two versions taking turns, middle of three runs, on a PC other work kept busy (*measured*, `lab/time.ts --against`):
+
+| Place | The land is seen | Hands are given | Everything within reach stands |
+|---|---|---|---|
+| Oslo | 1.1 s | 6.3 → 4.2 s | 13.3 → 12.0 s |
+| Lillehammer | 1.1 s | 4.9 → 4.1 s | 9.0 → 7.7 s |
+| Lom | 1.2 s | 2.7 → 2.7 s | 5.0 → 4.6 s |
+| Hjerkinn | 1.0 s | 2.2 → 2.0 s | 3.6 → 3.3 s |
+| Lillehammer, two builders | 1.1 s | 8.7 → 4.5 s | 14.3 → 13.4 s |
+| Hjerkinn, two builders | 0.9 s | 2.8 → 2.6 s | 6.0 → 4.6 s |
+| Lillehammer, one builder | after the square under the visitor | 10.1 → 5.9 s | 17.1 → 18.5 s |
+
+- **The graphics card** needs the same for a picture, 3.0–3.5 ms, within what one run differs from the next.
+- **A height service that refuses** the coarse tiles: the page opens as before. One that never answers: the hands after 4.9 s in Lillehammer; before the far land was held to three tiles at a time it was 28 s, as its open questions held all of the browser's connections.
+- **Coarse first for everything was tried and left out:** everything stood 34 % later in Lom and 69 % later in Hjerkinn, as each piece fades over the one before.
+- **What this does not say:** how an office computer without a graphics card of its own does, or a slow line: the coarse tiles are about 2.5 MB a place.
 
 ## Not measured yet
 

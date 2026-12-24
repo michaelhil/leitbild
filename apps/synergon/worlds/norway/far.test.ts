@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { farLand, INNER, rings, ROUND, tone, treeLine } from "./far.ts";
+import { expect, test } from "bun:test"; import { farLand, INNER, rings, ROUND, tone, treeLine, once } from "./far.ts";
 /** A country of one slope, 1 m up for 10 m east, that ends in the sea in the west; a still lake in the north. */
 const up = (e: number, n: number) => n > 6_702_000 ? 300 : Math.max(-1, (e - 250_000) / 10), heights = { over: () => Promise.resolve(up) };
 test("the far land has the country's heights, faces up, and is stored from the farthest ring to the nearest", async () => {
@@ -11,4 +11,15 @@ test("the far land has the country's heights, faces up, and is stored from the f
 test("what lies on a place follows its height: woods, open mountain, snow; the woods end higher inland in the south than in the north", () => {
   const green = tone(200, .3, 900, .5), high = tone(1500, .1, 700, .5), snow = tone(2300, .1, 1000, .8); expect(green[1]).toBeGreaterThan(green[0]); expect(high[0]).toBeGreaterThan(green[0]); expect(snow[2]).toBeGreaterThan(.5);
   expect(treeLine(240_000, 6_800_000)).toBeGreaterThan(treeLine(-20_000, 6_700_000)); expect(treeLine(650_000, 7_700_000)).toBeLessThan(600);
+});
+test("the far land's tiles leave connections free, and after one that fails no more are asked for", async () => {
+  let now = 0, most = 0, all = 0, bad = false; const s = Bun.serve({ port: 0, hostname: "127.0.0.1", async fetch(q) { all++; most = Math.max(most, ++now); await Bun.sleep(5); now--; return bad ? new Response("no", { status: 503 }) : q.url.endsWith("/7.webp") ? new Response(null, { status: 404 }) : new Response("tile"); } });
+  try { const ten = (t: ReturnType<typeof once>) => Promise.allSettled(Array.from({ length: 10 }, (_, y) => t(9, 1, y))), got = await ten(once(s.url.origin)); expect(got.every((g) => g.status === "fulfilled")).toBe(true); expect((got[7] as { value?: unknown }).value).toBeUndefined(); expect(all).toBe(10); expect(most).toBe(3);
+    all = 0; bad = true; expect((await ten(once(s.url.origin))).every((g) => g.status === "rejected")).toBe(true); expect(all).toBeLessThanOrEqual(3); } finally { s.stop(true); }
+});
+test("a lake that lies on two steps of the tiles' heights is water all over; a field that falls gently is land", async () => {
+  // west a lake at 46.75 m, which the tiles have as 46.5 or 47 m, a patch of 200 m each; east a field that falls 1 m in 50
+  const flat = (e: number, n: number) => e < 250_000 ? 46.5 + (Math.floor(e / 200) + Math.floor(n / 200) & 1) / 2 : 47 + Math.round((e - 250_000) / 50 * 2) / 2;
+  const l = await farLand({ over: () => Promise.resolve(flat) }, [250_000, 6_700_000], 2800); let lake = 0, field = 0, w = 0, f = 0;
+  for (let p = 0; p < l.pos.length / 3; p++) { const x = l.pos[p * 3]!, wet = l.col[p * 4 + 3]! > 0; if (x < -100) { lake++; if (wet) w++; } else if (x > 200) { field++; if (wet) f++; } } expect(w / lake).toBeGreaterThan(.99); expect(f / field).toBeLessThan(.01);
 });
