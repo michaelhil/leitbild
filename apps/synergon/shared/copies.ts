@@ -1,5 +1,5 @@
 // A model whose settings change how many pieces it has: a conveyor's length, slope and width. Each of its parts is a row of equal copies of one piece,
-// and one plain function (shared/layouts/) says for any setting where each copy stands. The build sets the copies of the stored setting into the model file, so
+// and one plain function (simulations/layouts/) says for any setting where each copy stands. The build sets the copies of the stored setting into the model file, so
 // that the file holds a whole machine; whoever shows another setting takes the piece out of the file again (`pieceOf`) and sets it anew (`standing`).
 import { type Mat4 } from "./math.ts";
 

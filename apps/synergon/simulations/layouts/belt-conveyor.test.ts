@@ -5,9 +5,9 @@ import { assemble, loadSpec } from "../../generator/assemble.ts";
 import type { OutNode } from "../../generator/glb.ts";
 import type { Mesh } from "../../generator/kit.ts";
 import { loadParams } from "../../generator/params.ts";
-import { pieceOf, standing, undone, type Copies } from "../copies.ts";
-import { matMul, quatRotate, translation, type Mat4, type Quat, type Vec3 } from "../math.ts";
-import { layout } from "./belt-conveyor.ts";
+import { pieceOf, standing, undone, type Copies } from "../../shared/copies.ts";
+import { matMul, quatRotate, translation, type Mat4, type Quat, type Vec3 } from "../../shared/math.ts";
+import { layout } from "./belt-conveyor.ts"; import { LAYOUTS } from "./index.ts";
 
 const dir = join(import.meta.dir, "../../assets/belt-conveyor"), spec = loadSpec(join(dir, "spec")), params = loadParams(join(dir, "params"), spec.groups), made = await assemble(spec, params, { srcDir: join(dir, "src") });
 const size = (key: string): any => { try { return params.num(key); } catch { return params.arr(key); } };
@@ -66,6 +66,9 @@ test("the belt is one closed band, as wide as it is set, and stone lies on it fr
 });
 test("a conveyor above five metres has a pull cord on both sides from end to end, with a switch at each end", () => {
   each((at, out, name) => { expect(out.C_pull_cord!.map((m) => Math.sign(m[7]!)), name).toEqual([1, -1]); expect(stretch(out.C_pull_cord![0]!), name).toBeCloseTo(at.J_length - 1.4, 6); expect(out.C_cord_switches!.length, name).toBe(4); });
+});
+test("every setting is a joint of the model that nothing else moves, with a step or with choices inside its limits", () => {
+  for (const [id, { step, choices }] of Object.entries(LAYOUTS["belt-conveyor"]!.settings)) { const j = made.joints.find((j) => j.id === id)!; expect(j, id).toBeDefined(); expect([j.type === "ball", !!j.follows], id).toEqual([false, false]); if (choices) { expect(choices.length, id).toBeGreaterThan(1); for (const [, v] of choices) expect(v, id).toBeWithin(j.lower, j.upper + 1e-9); } else expect(step, id).toBeGreaterThan(0); }
 });
 test("two belts that are one with a bend meet there: cord, frame, belt and return belt go up to it, and no end stands in the way", () => {
   const at = { ...stored, J_length: 30, J_slope: 0, J_foot_height: 4 }, reaches = (out: Copies, node: string) => { const b = boxes(out, node); return [Math.min(...b.map((x) => x.lo[0]!)), Math.max(...b.map((x) => x.hi[0]!))] as const; };

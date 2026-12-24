@@ -4696,7 +4696,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 ## 2026-12-24 · A belt conveyor of any size, and the Halden quarry's crushing plant
 
-- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`shared/layouts/`); the build, the page and the quarry ask the same one.
+- New component `belt-conveyor`: length, slope, belt width, foot height, cover and load are set on its page. One function says where every piece stands (`simulations/layouts/`); the build, the page and the quarry ask the same one.
 - The Halden quarry on the Norway page has its crushing plant: 22 belts, a crusher, four screens, a house, a platform, containers and boulders. Only drawn: the exercise, its walls and its rules are as before.
 - The page's height map is older than the quarry's survey and has no lower floor. What stands down there is left out.
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).

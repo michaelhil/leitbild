@@ -14,8 +14,8 @@ function model() {
   const holder = new THREE.Group(), root = new THREE.Group(); holder.position.set(3, 1, -2); holder.rotation.set(-Math.PI / 2, 0, 1); holder.add(root);
   const row = (node: string, places: number) => { const one = new THREE.BoxGeometry(.2, .2, .2), n = one.attributes.position!.count, g = new THREE.BufferGeometry(), pos: number[] = [], nor: number[] = [], index: number[] = []; for (let i = 0; i < places; i++) { for (let k = 0; k < n; k++) { pos.push(one.attributes.position!.getX(k) + i, one.attributes.position!.getY(k), one.attributes.position!.getZ(k)); nor.push(...[0, 1, 2].map((q) => one.attributes.normal!.getComponent(k, q))); } index.push(...[...one.index!.array].map((k) => k + i * n)); }
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(index); const m = new THREE.Mesh(g); m.userData.roomMember = node; root.add(m); return m; };
-  const posts = row("C_posts", 3), lid = row("C_lid", 1), manifest = { asset: "t", parameters: {}, components: [{ id: "C_all" }], joints: [{ id: "J_length", neutral: 3, setting: { step: 1 } }, { id: "J_lid", neutral: 1, setting: { choices: [] } }] };
-  return { posts, lid, rows: settingRows({ asset: { manifest }, holder, objects: new Map([["C_all", root]]), parts: [posts, lid] } as unknown as PlacedAsset, layout) };
+  const posts = row("C_posts", 3), lid = row("C_lid", 1), manifest = { asset: "t", parameters: {}, components: [{ id: "C_all" }], joints: [{ id: "J_length", neutral: 3 }, { id: "J_lid", neutral: 1 }] };
+  return { posts, lid, rows: settingRows({ asset: { manifest }, holder, objects: new Map([["C_all", root]]), parts: [posts, lid] } as unknown as PlacedAsset, layout, new Set(["J_length", "J_lid"])) };
 }
 const far = (m: THREE.Mesh) => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox!.max.x; };
 

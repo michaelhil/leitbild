@@ -3,8 +3,8 @@
 // J_stone_load (above a half: stone lies on it) and, for a belt that runs empty or fills, J_load_from and J_load_to (m, from where stone first can lie).
 // Only a caller who draws a whole plant gives these: `tail` and `head` 0 leave that end out, where two belts are one with a bend.
 // Along the belt runs s, from the tail drum; n stands square on it, nought where the belt's middle lies; y across. The frame stretches with the belt.
-import type { Mat4 } from "../math.ts";
-import type { Copies, Layout } from "../copies.ts";
+import type { Mat4 } from "../../shared/math.ts";
+import type { Copies, Layout } from "../../shared/copies.ts";
 
 export const layout: Layout = (at, size, ground = () => 0) => {
   const L = at.J_length!, B = at.J_belt_width!, foot = at.J_foot_height!, C = Math.cos(at.J_slope!), S = Math.sin(at.J_slope!), k = B / size("belt.width");

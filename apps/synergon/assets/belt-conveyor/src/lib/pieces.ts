@@ -1,9 +1,9 @@
-// What the groups share: bars and wire panels, and the copies of a piece at the stored setting (shared/layouts/belt-conveyor.ts says where they stand).
+// What the groups share: bars and wire panels, and the copies of a piece at the stored setting (simulations/layouts/belt-conveyor.ts says where they stand).
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Kit, Mesh, Part } from "../../../../generator/kit.ts";
 import { cross, len, norm, sub, type Mat4, type Vec3 } from "../../../../shared/math.ts";
 import { standing } from "../../../../shared/copies.ts";
-import { layout } from "../../../../shared/layouts/belt-conveyor.ts";
+import { layout } from "../../../../simulations/layouts/belt-conveyor.ts";
 
 export const sizes = (c: Ctx) => (key: string) => { try { return c.p(key); } catch { return c.arr(key); } };
 /** The settings the model is stored with. */

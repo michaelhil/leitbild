@@ -46,8 +46,6 @@ export interface ManifestJoint extends JointKinematics {
   /** where the component's own page first shows it and takes the component apart, when that is not where it is stored (neutral): a door
    *  stored shut, shown open */
   shown?: number;
-  /** a setting of the whole model (shared/layouts/): offered in steps of `step` metres or degrees, or as named choices with their values */
-  setting?: { step?: number; choices?: [string, number][] };
   /** stored node transform (at neutral): translation and quaternion x, y, z, w in the parent frame */
   rest: { t: number[]; q: number[] };
   origin: number[];

@@ -19,10 +19,10 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 ## How a length becomes a machine
 
 - The model file holds one **whole** conveyor at its stored size. Each part of it (a roller, a girder section, a trestle) is a row of equal copies.
-- `shared/layouts/belt-conveyor.ts` says for any settings where each copy stands. The build, the component's page and the quarry all ask this one function, so they cannot disagree.
-- A joint with `setting` in `spec/rig.toml` is a setting and not a movement: the page shows it as a slider in metres or degrees, or as buttons (`viewer/src/component-move.ts`).
+- `simulations/layouts/belt-conveyor.ts` says for any settings where each copy stands. The build, the component's page and the quarry all ask this one function, so they cannot disagree.
+- `simulations/layouts/index.ts` says which joints of the model are settings and not movements: the page shows them as sliders in metres or degrees, or as buttons (`viewer/src/component-move.ts`).
 - When one changes, the page takes a piece out of its row and sets it down again at the new places (`shared/copies.ts`, `viewer/src/setting-rows.ts`). Cut, picking and shadow go on working.
-- Another machine of this kind needs its own layout function, one line in `shared/layouts/index.ts`, and the marks on its joints. One that also has movable parts needs more: the page measures the whole machine once and frames it by that.
+- Another machine of this kind needs its own layout function and an entry in `simulations/layouts/index.ts`. One that also has movable parts needs more: the page measures the whole machine once and frames it by that.
 
 **Limits.** In a scene the conveyor stands as it is stored, 30 m long; a scene refuses to change its settings. The run is of the stored conveyor too. Setting a slider takes 4 to 33 ms of work, the more the longer the belt (this PC, 24 December 2026).
 
@@ -33,6 +33,7 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 ## In the quarry
 
 ![The plant from above](../img/belt-conveyor/plant.jpg)
+*The plant from above, on the local page, 24 December 2026.*
 
 - `worlds/norway/places/halden-quarry-plant.json` says for each belt where stone gets on and where it falls off, and for each other thing its place, turn and size. Only the page reads it.
 - `worlds/norway/plant.ts` takes the pieces out of the conveyor's model once; all belts together are one drawing a piece. Within 45 m of the eye a belt has its full pieces, beyond that those of its light version.
@@ -44,5 +45,6 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 - **The lower floor is missing.** The page's height map is older than the survey the plant was measured in: where that has a floor 17 m deeper, the page still has ground. The six belts, the crusher, the screen and the boulders down there are left out, and so is what a heap covers (one belt, one group of boulders). The chain begins at the crusher on the upper floor.
 
 ![A belt fills a screen, a chute leads to the next belt](../img/belt-conveyor/screen.jpg)
+*Screen S53: the belt behind fills it, its coarse stone goes down the chute.*
 
 **What to know there.** Outside the exercise's own square a car can drive through the steel. Nobody can walk on the plant, and it makes no sound.

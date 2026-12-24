@@ -81,9 +81,6 @@ export interface JointSpec {
   /** Where the component's own page first shows it, and takes the component apart, when that is not where it is stored: a door stored
    *  shut, so that a scene that does not move it has it shut, shown open on the page. Not on a ball joint or one that follows. */
   shown?: string | number;
-  /** The joint is a setting of the model: it changes how many pieces there are and where they stand (shared/layouts/), not only where a part is. Its page offers
-   *  steps of `step` (metres, or degrees where it turns), or the named `choices`, each with its value in metres or radians. */
-  setting?: { step?: number; choices?: [string, number][] };
 }
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults, and `equal_once` (generator/glb.ts). `clearance`: run the clearance sweep at the joint
@@ -184,7 +181,6 @@ export function loadSpec(dir: string): Spec {
       if (!Array.isArray(j.follows.points) || j.follows.points.length < 2 || j.follows.points.some((p) => !Array.isArray(p) || p.length !== 2)) say("follows needs two or more [value of the other, own value] pairs");
     }
     if (j.says !== undefined && (j.type === "ball" || !Array.isArray(j.says) || j.says.length !== 2 || j.says.some((w) => typeof w !== "string" || !w.trim()))) errs.push(`joint '${id}': says is a word for its lower end and one for its upper end (a ball joint has none)`);
-    if (j.setting !== undefined && (j.type === "ball" || j.follows || (j.setting.choices ? !Array.isArray(j.setting.choices) || j.setting.choices.length < 2 || j.setting.choices.some((x) => !Array.isArray(x) || typeof x[0] !== "string" || typeof x[1] !== "number") : !(j.setting.step! > 0)))) errs.push(`joint '${id}': a setting has a step above nought, or two or more choices [name, value]`);
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
@@ -327,7 +323,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         };
         (parentOut ? parentOut.children : []).push(node);
         parentWorld = matMul(parentWorld, matMul(translation(t), matFromQuat(q)));
-        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(shown !== undefined ? { shown } : {}), ...(j.says ? { says: j.says } : {}), ...(j.setting ? { setting: j.setting } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
+        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(shown !== undefined ? { shown } : {}), ...(j.says ? { says: j.says } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
         parentOut = node; chainParent = jid;
       }
       const pos = ev3(n.pos, reader, "pos"), rpy = ev3(n.rpy, reader, "rpy");

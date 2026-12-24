@@ -19,6 +19,7 @@ import { worldFrames } from "../shared/kinematics.ts";
 import { bodyOf, ergonomics, readPackage, type PersonPackage } from "../shared/person-model.ts";
 import type { RoomCatalog, AssetPlace, RoomPoint, RoomPort, RoomRelease, StandPoints, StandSpot } from "../shared/room.ts";
 import type { PersonState } from "../shared/person-state.ts";
+import { LAYOUTS } from "../simulations/layouts/index.ts";
 import { LIVE, type SurfaceInfo } from "../shared/room-content.ts";
 import { oneLine } from "../shared/room-cabling.ts";
 
@@ -128,7 +129,7 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
   if (station && !person) throw new Error(pin + " is missing its seated operator dependency");
   const people = person ? {packages,defaultPerson:person} : null;
   const carried = carriedOf(asset, facts?.carried);
-  const info: AssetInfo = {...assetFromFiles(manifest,glb),releaseDigest:digest,people};
+  const settings = LAYOUTS[asset]?.settings, info: AssetInfo = {...assetFromFiles(manifest,glb),releaseDigest:digest,people};
   const anchor = manifest.datums.find(d=>d.id === "D_floor")?.origin as RoomPoint;
   if (!Array.isArray(anchor) || anchor.length !== 3 || !anchor.every(Number.isFinite)) throw new Error(pin + " requires a floor anchor");
   const {min,max} = manifest.totals.bbox;
@@ -147,7 +148,7 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
     members:[...manifest.components,...manifest.surfaces,...manifest.datums,...manifest.joints].map(n=>({
       id:n.id,...(adjustments.has(n.id) ? {controls:adjustments.get(n.id)} : {}),label:people || n.id.startsWith("J_") ? labelOf(info,n.id) : "label" in n ? n.label : n.id,
       kind:n.id.startsWith("D_") ? "datum" : n.id.startsWith("J_") ? "joint" : "part" })),
-    joints:manifest.joints.map(({id,type,axis,lower,upper,neutral,locked,evidence,kind,follows,says,shown,setting})=>({id,label:labelOf(info,id),type,axis,lower,upper,neutral,locked,assumed:evidence==="assumed",...(kind==="control"?{control:true}:{}),...(follows?{follows}:{}),...(says?{says}:{}),...(shown!==undefined?{shown}:{}),...(setting?{setting}:{})})),
+    joints:manifest.joints.map(({id,type,axis,lower,upper,neutral,locked,evidence,kind,follows,says,shown})=>({id,label:labelOf(info,id),type,axis,lower,upper,neutral,locked,assumed:evidence==="assumed",...(kind==="control"?{control:true}:{}),...(follows?{follows}:{}),...(says?{says}:{}),...(shown!==undefined?{shown}:{}),...(settings?.[id]?{setting:settings[id]}:{})})),
     footprint:{min:[min[0]-anchor[0],min[1]-anchor[1]],max:[max[0]-anchor[0],max[1]-anchor[1]]},
     ...(manifest.layer ? {layer:manifest.layer} : {}),...(ports.length ? {ports} : {}),
     height:max[2]-anchor[2],

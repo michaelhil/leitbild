@@ -1,3 +1,3 @@
 # The 3-D shape of the shared component of the same name (packages/components/src/common): its facts are stated there, once.
-# In a scene it stands as it is stored; its page and the quarry of the Norway page set another length (shared/layouts/belt-conveyor.ts).
+# In a scene it stands as it is stored; its page and the quarry of the Norway page set another length (simulations/layouts/belt-conveyor.ts).
 roles = ["equipment"]

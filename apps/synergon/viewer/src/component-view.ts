@@ -276,7 +276,7 @@ export class ComponentView {
     const own = root && p.objects.get(root); if (own) { this.footing.quaternion.copy(upright(own.getWorldQuaternion(new THREE.Quaternion()))); this.footing.updateMatrixWorld(true); }
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
-    if (layout && !root) this.rows = settingRows(p, layout);
+    if (layout && !root) this.rows = settingRows(p, layout, new Set(release.joints.flatMap((j) => j.setting ? [j.id] : [])));
     this.measure(this.own.keys());
     // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
     const free = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"), joints = free.filter((j) => !j.setting); this.room = joints.length ? this.box.clone() : undefined;

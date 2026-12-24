@@ -20,28 +20,28 @@ function = { value = "Carries broken stone up from a crusher or a screen to the 
 length = { value = "30 m", unit = "m", label = "Length, from drum to drum", class = "decided", evidence = "A common size beside a crushing plant." }
 slope = { value = "15 deg", unit = "deg", label = "Slope", class = "decided", evidence = "Under the usual limit for crushed stone." }
 steepest = { value = "18 deg", unit = "deg", label = "Steepest slope for crushed stone", class = "document", evidence = "[1] and [3]; washed round gravel begins to roll back at about 12 degrees [3]." }
-belt-width = { value = "800 mm", unit = "mm", label = "Width of the belt", class = "document", evidence = "[1]." }
+belt-width = { value = "800 mm", unit = "mm", label = "Width of the belt", class = "document", evidence = "[1] the worked example." }
 foot-height = { value = "1.0 m", unit = "m", label = "Height of the belt at its foot", class = "decided", evidence = "Low enough for a loader or another belt to fill the hopper." }
-belt-speed = { value = "1.6 m/s", range = 0.2, unit = "m/s", label = "Speed of the belt", class = "document", evidence = "[1]; [2] allows up to 1.5 to 2.5 m/s for stone, faster on a wider belt." }
-flow = { value = "400 t/h", unit = "t/h", label = "Stone it carries in an hour", class = "document", evidence = "[1]." }
+belt-speed = { value = "1.6 m/s", range = 0.2, unit = "m/s", label = "Speed of the belt", class = "document", evidence = "[1] and [2]: allows up to 1.5 to 2.5 m/s for stone, faster on a wider belt." }
+flow = { value = "400 t/h", unit = "t/h", label = "Stone it carries in an hour", class = "document", evidence = "[1] the worked example." }
 stone-on-a-metre = { value = "69.4 kg/m", unit = "kg/m", label = "Stone on each metre of belt", class = "computed", evidence = "400 t an hour at 1.6 m/s; [1] has the same." }
-stone-density = { value = "1500 kg/m3", range = 100, unit = "kg/m3", label = "Density of loose broken stone", class = "document", evidence = "[1]: limestone." }
+stone-density = { value = "1500 kg/m3", range = 100, unit = "kg/m3", label = "Density of loose broken stone", class = "document", evidence = "[1] limestone." }
 surcharge-angle = { value = "20 deg", range = 5, unit = "deg", label = "How steep the heap lies on the moving belt", class = "document", evidence = "[3] crushed rock. Standing still, it would lie at almost twice that." }
 trough-angle = { value = "35 deg", unit = "deg", label = "Tilt of the outer rollers", class = "assumed", evidence = "The usual one; [1] does not say." }
-roller-spacing = { value = "1.0 m", unit = "m", label = "Between two rows of rollers under the stone", class = "document", evidence = "[1]; [2] at most 1.07 to 1.2 m for these widths and stone." }
-return-roller-spacing = { value = "3.0 m", unit = "m", label = "Between two rollers under the empty belt", class = "document", evidence = "[2]: 10 feet; [1] has 2.2 m." }
-belt-mass = { value = "14.3 kg/m", unit = "kg/m", label = "Belt, each metre", class = "document", evidence = "[1], at 800 mm." }
-carrying-rollers-mass = { value = "18.3 kg/m", unit = "kg/m", label = "What turns under the stone, each metre", class = "document", evidence = "[1], a row every metre." }
+roller-spacing = { value = "1.0 m", unit = "m", label = "Between two rows of rollers under the stone", class = "document", evidence = "[1] and [2]: at most 1.07 to 1.2 m for these widths and stone." }
+return-roller-spacing = { value = "3.0 m", unit = "m", label = "Between two rollers under the empty belt", class = "document", evidence = "[2] 10 feet; [1] has 2.2 m." }
+belt-mass = { value = "14.3 kg/m", unit = "kg/m", label = "Belt, each metre", class = "document", evidence = "[1] at 800 mm." }
+carrying-rollers-mass = { value = "18.3 kg/m", unit = "kg/m", label = "What turns under the stone, each metre", class = "document", evidence = "[1] a row every metre." }
 return-rollers-mass = { value = "4.8 kg/m", unit = "kg/m", label = "What turns under the empty belt, each metre", class = "computed", evidence = "[1] has 6.5 kg/m with a roller every 2.2 m; here every 3 m." }
 drum-diameter = { value = "500 mm", unit = "mm", label = "Both drums, across with the belt on", class = "decided", evidence = "From the usual row of drum sizes." }
 motor-power = { value = "15 kW", unit = "kW", label = "Power of the motor", class = "computed", evidence = "Own arithmetic: about 12 kW at the drum when it runs full; the next usual size that also starts it full." }
-rolling-friction = { value = 0.02, range = 0.005, label = "Friction of a belt on its rollers", class = "document", evidence = "[1], after the standard method; 0.03 where it is dusty or badly kept is own." }
-tail-guard-reach = { value = "600 mm", unit = "mm", label = "The guard reaches past the place where the belt runs onto the tail drum by at least", class = "document", evidence = "[4]." }
-cord-from-length = { value = "5 m", unit = "m", label = "Length from which it must have a pull cord", class = "document", evidence = "[4]: along every side a person can reach; pulled in either direction it stops the belt, and the switch stays off until someone resets it by hand." }
+rolling-friction = { value = 0.02, range = 0.005, label = "Friction of a belt on its rollers", class = "document", evidence = "[1] after the standard method; 0.03 where it is dusty or badly kept is own." }
+tail-guard-reach = { value = "600 mm", unit = "mm", label = "The guard reaches past the place where the belt runs onto the tail drum by at least", class = "document", evidence = "[4] tail guard." }
+cord-from-length = { value = "5 m", unit = "m", label = "Length from which it must have a pull cord", class = "document", evidence = "[4] along every side a person can reach; pulled in either direction it stops the belt, and the switch stays off until someone resets it by hand." }
 unknown = { value = "How large across a drum must be for each belt: no open source found. Ours is 500 mm, own choice.", label = "Not found" }
 sources = { value = [
   "[1] A worked example of a stone conveyor, four methods compared, 2019, https://mgu.bg/wp-content/uploads/2025/02/Journal-3-MEMF-2019-54-59.pdf, read",
-  "[2] A conveyor maker's tables of roller spacing and belt speed, https://superior-ind.com/knowledge-base/003-correct-conveyor-maintenance, read as text",
+  "[2] A conveyor maker's tables of roller spacing and belt speed, https://superior-ind.com/knowledge-base/003-correct-conveyor-maintenance, read",
   "[3] Tables of conveyor slopes and of how loose materials lie, https://www.engineeringtoolbox.com, read",
   "[4] A safety authority's training pack on guards in quarries, https://hsa.ie/eng/your_industry/quarrying/maintenance_operations/machinery_guarding_training_pack.pdf, read",
 ], label = "Sources" }

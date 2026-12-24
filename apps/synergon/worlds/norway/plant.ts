@@ -2,7 +2,7 @@
 // A belt is the library's conveyor at a length, slope and foot of its own: its pieces are taken out of its model once, and every belt sets copies of them (shared/copies.ts), so that
 // all belts together are one drawing a piece. Near the eye they are the full pieces, farther off those of its light version. Stone goes along the belts that run.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { pieceOf, undone, type Copies, type Layout } from "../../shared/copies.ts"; import { LAYOUTS } from "../../shared/layouts/index.ts"; import { matMul, type Mat4 } from "../../shared/math.ts"; import { DRAWN, gives, Heap, type Thing } from "./plant-machines.ts";
+import { pieceOf, undone, type Copies, type Layout } from "../../shared/copies.ts"; import { LAYOUTS } from "../../simulations/layouts/index.ts"; import { matMul, type Mat4 } from "../../shared/math.ts"; import { DRAWN, gives, Heap, type Thing } from "./plant-machines.ts";
 
 type P3 = readonly [number, number, number];
 /** From where stone gets on to where it falls off, in the place's own frame (the middle of the belt); `bend`: at which end it goes on as another without a drum;
@@ -25,7 +25,7 @@ export function laid(b: Belt, ground: (x: number, y: number) => number) {
 }
 
 interface Release { asset: string; modelUrl: string; lightUrl?: string; manifestUrl: string }
-interface Told { parameters: Record<string, { value: unknown }>; joints: { id: string; neutral: number; setting?: unknown }[] }
+interface Told { parameters: Record<string, { value: unknown }>; joints: { id: string; neutral: number }[] }
 /** One piece of the model in one material, and the drawing that holds its copies. */ interface Piece { node: string; full: boolean; mesh: THREE.InstancedMesh; geometry: THREE.BufferGeometry; thin: boolean }
 /** One belt as it stands. */ interface Standing { belt: Belt; copies: Record<string, THREE.Matrix4[]>; near: boolean; a: THREE.Vector3; b: THREE.Vector3; /** Along it, m. */ way: THREE.Vector3; pitch: number }
 
@@ -39,8 +39,8 @@ export class Plant {
     this.root.add(plain(this.file));
     const answer = await fetch("/api/catalog"); if (!answer.ok) throw new Error("the library answered " + answer.status);
     const { releases = [] } = await answer.json() as { releases?: Release[] }, r = releases.find((x) => x.asset === CONVEYOR); if (!r?.lightUrl) throw new Error("the library has no " + CONVEYOR + " with a light version");
-    const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [told, full, light, { layout }] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Told>), load(r.modelUrl), load(r.lightUrl), LAYOUTS[CONVEYOR]!()]);
-    this.size = (key) => told.parameters[key]!.value; const first = layout(Object.fromEntries(told.joints.filter((j) => j.setting).map((j) => [j.id, j.neutral])), this.size);
+    const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [told, full, light, { layout }] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Told>), load(r.modelUrl), load(r.lightUrl), LAYOUTS[CONVEYOR]!.load()]);
+    this.size = (key) => told.parameters[key]!.value; const { settings } = LAYOUTS[CONVEYOR]!, first = layout(Object.fromEntries(told.joints.filter((j) => j.id in settings).map((j) => [j.id, j.neutral])), this.size);
     this.pieces = [...taken(full, first, true), ...taken(light, first, false)]; for (const p of this.pieces) this.root.add(p.mesh); await this.compile(this.root); this.layout = layout; this.root.visible = true;
   }
   /** One picture. `eye`: where it is seen from, in the place's own frame; `ground`: how high the ground lies there, nothing where none has come yet. Whether something is drawn otherwise than before (its shadow too). */

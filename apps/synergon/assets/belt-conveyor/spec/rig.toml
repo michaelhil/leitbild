@@ -1,5 +1,5 @@
 # A belt conveyor for broken stone, whose length, slope, belt width and foot a person sets. Its facts are the shared component's (packages/components/src/common/belt-conveyor).
-# The file holds a whole one, as it is stored (params/frame.toml). Each part is a row of equal copies of one piece; shared/layouts/belt-conveyor.ts says for any
+# The file holds a whole one, as it is stored (params/frame.toml). Each part is a row of equal copies of one piece; simulations/layouts/belt-conveyor.ts says for any
 # setting where each copy stands, and the page and whoever draws a plant of them set the pieces anew (shared/copies.ts).
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the tail drum; the belt runs towards +X.
@@ -71,16 +71,16 @@ D_cover = { parent = "C_belt_conveyor", joints = ["J_cover"], label = "Covered o
 D_load = { parent = "C_belt_conveyor", joints = ["J_stone_load", "J_load_from", "J_load_to"], label = "Stone on the belt, or none: one or nought; and between which places" }
 
 [joints]
-J_length = { type = "prismatic", axis = [1, 0, 0], lower = "setting.length_limits[0]", upper = "setting.length_limits[1]", neutral = "setting.length", kind = "adjustment", evidence = "assumed", locked = false, setting = { step = 1 } }
-J_slope = { type = "revolute", axis = [0, -1, 0], lower = "setting.slope_limits[0]", upper = "setting.slope_limits[1]", neutral = "setting.slope", kind = "adjustment", evidence = "assumed", locked = false, setting = { step = 1 } }
-J_belt_width = { type = "prismatic", axis = [0, 1, 0], lower = "setting.belt_limits[0]", upper = "setting.belt_limits[1]", neutral = "setting.belt", kind = "adjustment", evidence = "assumed", locked = false, setting = { choices = [["500 mm", 0.5], ["650 mm", 0.65], ["800 mm", 0.8], ["1,000 mm", 1.0], ["1,200 mm", 1.2]] } }
-J_foot_height = { type = "prismatic", axis = [0, 0, 1], lower = "setting.foot_limits[0]", upper = "setting.foot_limits[1]", neutral = "setting.foot", kind = "adjustment", evidence = "assumed", locked = false, setting = { step = 0.1 } }
+J_length = { type = "prismatic", axis = [1, 0, 0], lower = "setting.length_limits[0]", upper = "setting.length_limits[1]", neutral = "setting.length", kind = "adjustment", evidence = "assumed", locked = false }
+J_slope = { type = "revolute", axis = [0, -1, 0], lower = "setting.slope_limits[0]", upper = "setting.slope_limits[1]", neutral = "setting.slope", kind = "adjustment", evidence = "assumed", locked = false }
+J_belt_width = { type = "prismatic", axis = [0, 1, 0], lower = "setting.belt_limits[0]", upper = "setting.belt_limits[1]", neutral = "setting.belt", kind = "adjustment", evidence = "assumed", locked = false }
+J_foot_height = { type = "prismatic", axis = [0, 0, 1], lower = "setting.foot_limits[0]", upper = "setting.foot_limits[1]", neutral = "setting.foot", kind = "adjustment", evidence = "assumed", locked = false }
 # stored covered, so that the cover is in the file; shown open, so that the belt is seen
-J_cover = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", shown = "0", kind = "adjustment", evidence = "assumed", locked = false, setting = { choices = [["Open", 0], ["Covered", 1]] } }
-J_stone_load = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", kind = "adjustment", evidence = "assumed", locked = false, setting = { choices = [["None", 0], ["Loaded", 1]] } }
+J_cover = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", shown = "0", kind = "adjustment", evidence = "assumed", locked = false }
+J_stone_load = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "1", neutral = "1", kind = "adjustment", evidence = "assumed", locked = false }
 # only the run moves these: stone lies from here to there along the belt, counted from where it first can
-J_load_from = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, setting = { step = 1 } }
-J_load_to = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "setting.length_limits[1]", kind = "adjustment", evidence = "inferred", locked = true, setting = { step = 1 } }
+J_load_from = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+J_load_to = { type = "prismatic", axis = [1, 0, 0], lower = "0", upper = "setting.length_limits[1]", neutral = "setting.length_limits[1]", kind = "adjustment", evidence = "inferred", locked = true }
 J_stone = { type = "prismatic", axis = [1, 0, 0], pos = ["0", "0", "setting.foot"], rpy = ["0", "-setting.slope", "0"], lower = "0", upper = "stone.run[2]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
 J_tail_drum = { type = "revolute", axis = [0, 1, 0], pos = ["ends.drum[0] * sin(setting.slope)", "0", "setting.foot - ends.drum[0] * cos(setting.slope)"], rpy = ["0", "-setting.slope", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
 J_head_drum = { type = "revolute", axis = [0, 1, 0], pos = ["setting.length * cos(setting.slope) + ends.drum[0] * sin(setting.slope)", "0", "setting.foot + setting.length * sin(setting.slope) - ends.drum[0] * cos(setting.slope)"], rpy = ["0", "-setting.slope", "0"], lower = "-pi", upper = "pi", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
