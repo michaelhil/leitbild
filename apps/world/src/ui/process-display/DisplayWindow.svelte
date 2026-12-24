@@ -240,18 +240,20 @@
     height: viewport.height - 2 * windowConstraints.margin,
   })
 
-  const rememberedWindowBounds = (): ProcessDisplayWindowBounds => {
+  const rememberedWindowBounds = (): ProcessDisplayWindowBounds | null => {
     try {
-      return readProcessDisplayWindowBounds({ sceneId: openSceneId }) ?? defaultWindowBounds(currentPane())
+      return readProcessDisplayWindowBounds({ sceneId: openSceneId })
     } catch (err) {
       notice = `The remembered window position could not be read: ${errorText(err)}`
-      return defaultWindowBounds(currentPane())
+      return null
     }
   }
 
   let pane = $state.raw<DisplaySize>(currentPane())
   const viewport = $derived(roomAboveFoot(pane, asSurface ? 0 : foot))
-  let windowBounds = $state.raw<ProcessDisplayWindowBounds>(rememberedWindowBounds())
+  /** Where a person put the window; null while nobody has: it then fills the pane, and follows it as the pane changes. */
+  let placedBounds = $state.raw<ProcessDisplayWindowBounds | null>(rememberedWindowBounds())
+  const windowBounds = $derived(placedBounds ?? defaultWindowBounds(pane))
   let windowDrag = $state.raw<WindowDragState | null>(null)
   let maximised = $state(untrack(() => asSurface))
   let shown = $state.raw<ShownDeckEntry | null>(null)
@@ -802,14 +804,14 @@
   const updateWindowDrag = (event: PointerEvent): void => {
     const drag = windowDrag
     if (!drag || drag.pointerId !== event.pointerId) return
-    windowBounds = nextBoundsForDrag(drag, event)
+    placedBounds = nextBoundsForDrag(drag, event)
   }
 
   const finishWindowDrag = (event: PointerEvent): void => {
     const drag = windowDrag
     if (!drag || drag.pointerId !== event.pointerId) return
     const next = nextBoundsForDrag(drag, event)
-    windowBounds = next
+    placedBounds = next
     windowDrag = null
     try {
       storeProcessDisplayWindowBounds({ sceneId: openSceneId, bounds: next })

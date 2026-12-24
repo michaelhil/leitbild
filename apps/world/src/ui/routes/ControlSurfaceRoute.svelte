@@ -1779,8 +1779,9 @@
         if (screenLive) screenGreeting?.status('live')
         procedureEvidenceRevision += 1
         if (parsed.clock) clock = clockOrder.published(parsed.clock)
-        if (parsed.perspective) adoptPerspective(parsed.perspective)
+        // Said first: a change of role says after it why the private windows closed.
         status = 'Connected'
+        if (parsed.perspective) adoptPerspective(parsed.perspective)
         completeStep('realtime')
         completeReadyWhenReady()
         // A role scene's ready carries the perspective's snapshot, and adoptPerspective has already read it in.

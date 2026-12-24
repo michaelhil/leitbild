@@ -17,7 +17,7 @@ const LEITBILD = /^(https:\/\/leitbild\.(app|ai)|http:\/\/(127\.0\.0\.1|localhos
 /** m: a street this near to where the vehicle stands is the one it is driven on. */ const NEAR = 30;
 /** ms a vehicle has to come to a stand once the hands are off it. */ const BRAKES = 10_000;
 /** The levers stand in the lower corners where the frame is low, so that the vehicle between them stays in sight. */
-const STYLE = `#start, #here { display: none !important; }
+const STYLE = `#start, #here { display: none !important; } #gone { top: calc(50% - 40px); transform: translate(-50%, -100%); }   /* over what the page waits for: the top is the frame owner's (the cab's strip) */
 @media (max-height: 340px) {
   #zoom { top: 16px; transform: none; padding: 3px 2px; }
   #credits { inset: 0 auto auto 0; font-size: 8px; line-height: 1.2; padding: 1px 5px; border-radius: 0 0 6px 0; max-width: 100%; }
@@ -27,7 +27,7 @@ const STYLE = `#start, #here { display: none !important; }
 export async function framed(files: Parameters<typeof visit>[0] & Pick<Start, "course">, own: Works) {
   const others = new Others(), goal = new Goal(), chase = new Chase(), wait = document.getElementById("wait")!, mine = () => others.of(others.seat!)!, ride = new Ride(others, chase), drive = new Drive(chase, { car: () => mine().load(), near: NEAR }), pilot = new Pilot(mine, chase), cars = new Told(files.people), behind = new Behind(cars, () => others.time()), aboard = new Aboard(new Chase(false, [.5, -.12], 40)); let line: Bodies | undefined;
   document.head.append(Object.assign(document.createElement("style"), { textContent: STYLE })); const tell = (word: object) => window.parent.postMessage(word, "*"); aboard.asks = (does) => tell({ type: "hand", body: line?.seat, does });
-  const page = await visit(files, [ride, drive, pilot, behind, aboard], { step(world, dt) { line?.step(world, dt, aboard.inside); others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }, own); wait.textContent = "Waiting for the ride …"; wait.hidden = false;
+  const page = await visit(files, [ride, drive, pilot, behind, aboard], { step(world, dt) { line?.step(world, dt, aboard.inside); others.step(world, dt, cars.about); if (others.heard) cars.step(world, dt, others.time()); const it = others.seat === undefined ? undefined : others.of(others.seat); goal.step(world, it && [page.at.east, page.at.north], it?.to); } }, own); wait.textContent = "Waiting for the ride …"; wait.hidden = false; wait.toggleAttribute("data-goes-on", true);
   /** Whether a hand is asked for; whether it was refused, until it is no longer asked for; what is being done about it, one thing after another. */ let hand: ReturnType<typeof handIn>, refused = false, doing = Promise.resolve();
   /** Says where the vehicle is that is driven by hand; not again while it stands. */
   let told = ""; const at = (speed: number) => { const { east, north } = page.at, p = lonLat(...mercator(east, north)), word = [...p, speed].join(); if (word === told) return; told = word; tell({ type: "at", vehicle: others.seat, at: p, speed }); };
