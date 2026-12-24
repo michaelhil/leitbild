@@ -4576,3 +4576,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-24 · A builder for the country's railway file
 
 - **`worlds/norway/bake/rails.ts`** makes one file of a country's railway from the extract of the map ([from download to scene](79-geo-data/process.md)). Tried on small extracts written by hand; not yet on the full map, and nothing serves it.
+## 2026-12-24 · The cab's picture shows the keys of today
+
+- **The picture from the regional train's cab at Halden is new:** Space brakes to a stand and Q says that the driver is awake, as in the page. The old one still had Awake on Space.

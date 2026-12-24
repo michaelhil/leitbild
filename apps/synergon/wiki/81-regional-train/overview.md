@@ -56,7 +56,7 @@ The tones follow from the wheel, the gear's ratio and teeth, the motor's poles a
 sheet, most of them *assumed*.
 
 ![The view from the cab, at Halden](../img/regional-train/cab-at-halden.jpg)
-*From the driver's seat, coming into Halden. Map data © OpenStreetMap contributors (ODbL); heights, land and buildings © Kartverket
+*From the driver's seat in Halden, at the end of the trip. Map data © OpenStreetMap contributors (ODbL); heights, land and buildings © Kartverket
 (CC BY 4.0).*
 
 ## Unlike any real one
