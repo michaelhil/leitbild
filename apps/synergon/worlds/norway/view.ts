@@ -51,7 +51,7 @@ export class Pieces {
   private geometry(a: Arrays) { const g = shapeOf(a); if (a.split) g.userData.split = a.split; return g; }
   /** Shapes with triangles drawn only while the eye is inside a tunnel's tube, or only while it is outside every one (./tunnel.ts). */
   private splits = new Set<THREE.BufferGeometry>(); private inTube = false;
-  private range(g: THREE.BufferGeometry) { const { at, when } = g.userData.split as NonNullable<Arrays["split"]>; g.setDrawRange(0, (when === "inside") === this.inTube ? Infinity : at); }
+  private range(g: THREE.BufferGeometry) { const { at, when, from = 0 } = g.userData.split as NonNullable<Arrays["split"]>; g.setDrawRange(this.inTube ? from : 0, (when === "inside") === this.inTube ? Infinity : at); }
   /** A mesh sent to the graphics card as nothing is drawn from now on. */
   private whole(o: THREE.Mesh) { if (o instanceof THREE.InstancedMesh) o.count = o.instanceMatrix.count; else if (o.geometry.userData.split) this.range(o.geometry); else o.geometry.setDrawRange(0, Infinity); o.frustumCulled = true; }
   /** Whether the eye is inside a tunnel's tube now. */
