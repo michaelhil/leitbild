@@ -160,7 +160,7 @@ tags: [meta, generated]
 
 ## Regional train
 
-- [Electric regional train: driven, ridden in and heard](81-regional-train/overview.md): The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own. *(stable, updated 2026-12-23)*
+- [Electric regional train: driven, ridden in and heard](81-regional-train/overview.md): The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own. *(stable, updated 2026-12-24)*
 
 ## Standards
 
