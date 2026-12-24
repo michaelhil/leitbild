@@ -1,0 +1,107 @@
+# An open motor boat of about 6 m with a steering console and one outboard engine. Its facts are the shared component's (packages/components/src/common/open-motor-boat); a size that is
+# drawn too names its fact (`fact` in params/). Fictional in name: it bears no maker's mark.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is amidships on the middle line at the waterline it floats at with two on board and a full tank; X points ahead, Y to port.
+# Names: the component's part "helm-seat" is the node C_helm_seat here; of seats there are two: one assembly for the kind and a node a place under it. Its four cleats are one node.
+# Hull, deck moulding and rubbing strake are three closed bodies on the same sections (src/lib/form.ts); the hull's aft end leans with the transom.
+# It has no motion of its own: trim, planing and wake are the vessel run's. The bathing ladder is drawn stowed.
+
+asset = "open-motor-boat"
+title = "Open motor boat"
+frame = "Metres, right-handed, Z up. The origin is amidships on the middle line at the waterline; X points ahead, Y to port."
+groups = ["hull", "helm", "fittings", "engine", "lamps"]
+stage = { min = [-3.6, -1.6, -1.2], max = [3.4, 1.6, 2.3] }
+
+# The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: hull, deck, console, seats, engine and lamps;
+# without rails, cleats, wheel, lever, ladder, tank and battery. The page of Norway shows it from 40 m.
+[light]
+groups = ["hull", "helm", "engine", "lamps"]
+triangles = 6800
+
+[materials]
+gelcoat         = { color = "#eef0ee", metallic = 0.0, roughness = 0.32 }
+strake_dark     = { color = "#25282b", metallic = 0.0, roughness = 0.80 }
+steel_bright    = { color = "#b9bec2", metallic = 0.9, roughness = 0.28 }
+screen_tint     = { color = "#27323a", metallic = 0.0, roughness = 0.06, opacity = 0.30 }
+cushion_grey    = { color = "#7c8791", metallic = 0.0, roughness = 0.85 }
+tank_grey       = { color = "#5a5f63", metallic = 0.0, roughness = 0.70 }
+battery_dark    = { color = "#1f2124", metallic = 0.0, roughness = 0.60 }
+engine_dark     = { color = "#2c3036", metallic = 0.2, roughness = 0.40 }   # the cowl
+engine_band     = { color = "#b4b9bd", metallic = 0.3, roughness = 0.40 }   # the light band round it
+engine_leg      = { color = "#4a4f55", metallic = 0.4, roughness = 0.50 }   # brackets, casing, leg
+propeller_bright = { color = "#c9ccce", metallic = 0.9, roughness = 0.30 }
+switch_red      = { color = "#b3201c", metallic = 0.0, roughness = 0.45 }   # the emergency stop
+trim_dark       = { color = "#17191c", metallic = 0.1, roughness = 0.35 }   # the instrument panel
+lamp_red        = { color = "#7c1418", metallic = 0.0, roughness = 0.20 }   # dark until it is lit
+lamp_green      = { color = "#0f5a34", metallic = 0.0, roughness = 0.20 }
+lamp_clear      = { color = "#e4e9ec", metallic = 0.1, roughness = 0.15 }
+
+[nodes]
+C_open_motor_boat = { label = "Open motor boat", assembly = true }
+D_floor = { parent = "C_open_motor_boat", label = "Amidships on the middle line, at the waterline" }
+C_hull = { parent = "C_open_motor_boat", group = "hull", label = "Hull, with the towing eye in its stem" }
+C_deck = { parent = "C_open_motor_boat", group = "hull", label = "Deck moulding" }
+C_rubbing_strake = { parent = "C_open_motor_boat", group = "hull", label = "Rubbing strake" }
+C_console = { parent = "C_open_motor_boat", group = "helm", label = "Steering console" }
+C_windscreen = { parent = "C_console", group = "helm", label = "Windscreen" }
+C_helm_seat = { parent = "C_open_motor_boat", group = "helm", label = "Helm seats", assembly = true }
+C_helm_seat_port = { parent = "C_helm_seat", group = "helm", label = "Helm seat, port: the helmsman's", pos = ["seats.at[0]", "seats.at[1]", "deck.sole"] }
+C_helm_seat_starboard = { parent = "C_helm_seat", group = "helm", label = "Helm seat, starboard", pos = ["seats.at[0]", "-seats.at[1]", "deck.sole"] }
+C_bench_lid = { parent = "C_open_motor_boat", group = "helm", label = "Bench lid with its cushion" }
+C_bow_cushion = { parent = "C_open_motor_boat", group = "helm", label = "Bow cushion" }
+C_steering_wheel = { parent = "C_console", group = "fittings", label = "Steering wheel", joints = ["J_steering_wheel"] }
+C_control_lever = { parent = "C_console", group = "fittings", label = "Engine lever", joints = ["J_control_lever"] }
+C_rails = { parent = "C_open_motor_boat", group = "fittings", label = "Rails" }
+C_cleat = { parent = "C_open_motor_boat", group = "fittings", label = "Mooring cleats" }
+C_bathing_ladder = { parent = "C_open_motor_boat", group = "fittings", label = "Bathing ladder, stowed and pushed together" }
+C_fuel_tank = { parent = "C_open_motor_boat", group = "fittings", label = "Fuel tank" }
+C_battery = { parent = "C_open_motor_boat", group = "fittings", label = "Battery" }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_sidelight_port = { parent = "C_open_motor_boat", group = "lamps", label = "Sidelight, port (red)", lit = "#ff2a1a", lamp = "side" }
+C_sidelight_starboard = { parent = "C_open_motor_boat", group = "lamps", label = "Sidelight, starboard (green)", lit = "#18d060", lamp = "side" }
+C_light_mast = { parent = "C_open_motor_boat", group = "lamps", label = "Light mast" }
+C_all_round_light = { parent = "C_light_mast", group = "lamps", label = "All-round white light", lit = "#ffffff", lamp = "mast" }
+# the engine hangs on the middle of the transom's upper edge, at its aft face
+C_outboard = { parent = "C_open_motor_boat", group = "engine", label = "Outboard engine", assembly = true, pos = ["hull.transom - tan(hull.transom_lean) * engine.transom_height", "0", "engine.transom_height - hull.draught"] }
+C_clamp_bracket = { parent = "C_outboard", group = "engine", label = "Clamp bracket" }
+C_swivel_bracket = { parent = "C_outboard", group = "engine", label = "Swivel bracket", joints = ["J_tilt"] }
+C_drive_unit = { parent = "C_swivel_bracket", group = "engine", label = "Engine and drive", joints = ["J_steer"] }
+C_cowl = { parent = "C_drive_unit", group = "engine", label = "Cowl" }
+C_propeller = { parent = "C_drive_unit", group = "engine", label = "Propeller", joints = ["J_propeller_main"] }
+D_eye_helm = { parent = "C_open_motor_boat", label = "Eye of the helmsman, seated; x the way they look, z up", pos = ["eye.at[0]", "eye.at[1]", "eye.at[2]"], view = { label = "Helmsman", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
+D_eye_helm_standing = { parent = "C_open_motor_boat", label = "Eye of the helmsman, standing; x the way they look, z up", pos = ["eye.standing[0]", "eye.standing[1]", "eye.standing[2]"], view = { label = "Helmsman, standing", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"] } }
+D_place_companion = { parent = "C_open_motor_boat", label = "Where a person sits beside the helmsman; x the way they look", pos = ["places.companion[0]", "places.companion[1]", "places.companion[2]"] }
+D_place_aft_port = { parent = "C_open_motor_boat", label = "Where a person sits on the bench, port; x the way they look", pos = ["places.aft_port[0]", "places.aft_port[1]", "places.aft_port[2]"] }
+D_place_aft_starboard = { parent = "C_open_motor_boat", label = "Where a person sits on the bench, starboard; x the way they look", pos = ["places.aft_starboard[0]", "places.aft_starboard[1]", "places.aft_starboard[2]"] }
+D_cleat_bow_port = { parent = "C_open_motor_boat", label = "Mooring cleat at the bow, port", pos = ["cleats.bow_port[0]", "cleats.bow_port[1]", "cleats.bow_port[2]"] }
+D_cleat_bow_starboard = { parent = "C_open_motor_boat", label = "Mooring cleat at the bow, starboard", pos = ["cleats.bow_port[0]", "-cleats.bow_port[1]", "cleats.bow_port[2]"] }
+D_cleat_stern_port = { parent = "C_open_motor_boat", label = "Mooring cleat at the stern, port", pos = ["cleats.stern_port[0]", "cleats.stern_port[1]", "cleats.stern_port[2]"] }
+D_cleat_stern_starboard = { parent = "C_open_motor_boat", label = "Mooring cleat at the stern, starboard", pos = ["cleats.stern_port[0]", "-cleats.stern_port[1]", "cleats.stern_port[2]"] }
+D_fender_fore_port = { parent = "C_open_motor_boat", label = "Where the forward fender hangs, port", pos = ["fenders.fore[0]", "fenders.fore[1]", "fenders.fore[2]"] }
+D_fender_fore_starboard = { parent = "C_open_motor_boat", label = "Where the forward fender hangs, starboard", pos = ["fenders.fore[0]", "-fenders.fore[1]", "fenders.fore[2]"] }
+D_fender_aft_port = { parent = "C_open_motor_boat", label = "Where the after fender hangs, port", pos = ["fenders.aft[0]", "fenders.aft[1]", "fenders.aft[2]"] }
+D_fender_aft_starboard = { parent = "C_open_motor_boat", label = "Where the after fender hangs, starboard", pos = ["fenders.aft[0]", "-fenders.aft[1]", "fenders.aft[2]"] }
+
+# The wheel is what is steered with: the engine follows it, 35 degrees for two and a half turns. The engine tilts on the clamp bracket and turns in the swivel bracket; a value above
+# nought swings the propeller to port, which turns the boat to port. The lever: upright is neutral, ahead is ahead; the gear is in at 35 degrees (the component's fact gear-engages).
+[joints]
+J_steering_wheel = { type = "revolute", axis = [0, 0, 1], pos = ["helm.wheel_at[0]", "helm.wheel_at[1]", "deck.sole + helm.wheel_at[2]"], rpy = ["0", "-helm.lean", "0"], lower = "-helm.turns * pi", upper = "helm.turns * pi", neutral = "0", kind = "control", evidence = "inferred", locked = false, signal = "steer", says = ["Starboard", "Port"] }
+J_control_lever = { type = "revolute", axis = [0, 1, 0], pos = ["helm.lever_at[0]", "helm.lever_at[1]", "deck.sole + helm.lever_at[2]"], lower = "helm.lever_ends[0]", upper = "helm.lever_ends[1]", neutral = "0", kind = "control", evidence = "assumed", locked = false, signal = "ahead", says = ["Full astern", "Full ahead"] }
+J_tilt = { type = "revolute", axis = [0, 1, 0], pos = ["engine.pivot[0]", "engine.pivot[1]", "engine.pivot[2]"], lower = "engine.tilt[0]", upper = "engine.tilt[1]", neutral = "0", kind = "control", evidence = "inferred", locked = false, signal = "tilt", says = ["Trimmed in", "Tilted up"] }
+J_steer = { type = "revolute", axis = [0, 0, -1], pos = ["engine.steer_axis[0]", "engine.steer_axis[1]", "engine.steer_axis[2]"], lower = "-engine.steer", upper = "engine.steer", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steering_wheel", points = [["-helm.turns * pi", "-engine.steer"], ["helm.turns * pi", "engine.steer"]] } }
+J_propeller_main = { type = "revolute", axis = [1, 0, 0], pos = ["engine.shaft[0] - engine.case[6][1]", "0", "engine.shaft[1]"], lower = "-engine.turn", upper = "engine.turn", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true }
+
+[motion]
+J_steering_wheel = ["C_steering_wheel"]
+J_control_lever = ["C_control_lever"]
+J_tilt = ["C_swivel_bracket", "C_drive_unit", "C_cowl", "C_propeller"]
+J_steer = ["C_drive_unit", "C_cowl", "C_propeller"]
+J_propeller_main = ["C_propeller"]
+
+# ---- the order in which it comes apart (params/fittings.toml, at the end). The outboard comes off whole, with its brackets; its propeller after it, where the engine then hangs.
+[ways]
+C_light_mast = { moves = "ways.light_mast" }
+C_bench_lid = { moves = "ways.bench_lid" }
+C_battery = { moves = "ways.battery" }
+C_outboard = { moves = "ways.outboard" }
+C_propeller = { moves = "ways.propeller" }

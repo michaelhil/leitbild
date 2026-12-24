@@ -1,0 +1,391 @@
+# An open motor boat of about 6 m with a steering console and one outboard engine: the commonest boat on the Norwegian coast. Glass fibre, a V bottom with a hard
+# chine, a cockpit that drains itself, seven people at most. Fictional in name. Its sizes are those of three production boats, [1] to [5]; its engine's are those of
+# three makers' 115 hp engines, [6] to [9]. Where our number is one boat's, the evidence says whose; where it is ours, the label says so.
+# It is here as small, fast traffic that a larger vessel must see and keep clear of, and as a boat somebody steers by hand. Nobody learns to handle a boat from it alone.
+#
+# Lengths along the boat are told from its middle, half way along its length over all; ahead is more. Heights are told from the waterline it floats at with two people
+# on board and a full tank.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight      850 kg of boat, 180 kg of engine, 82 kg of petrol (110 l at 0.75 kg/l) and two people of 75 kg are 1,262 kg: the displacement at the waterline drawn.
+#               850 + 180 + 82 and the 650 kg it may carry are 1,762 kg, fully loaded. Boat B states 1,780 kg at full load [4].
+#   floating    the drawn hull, its keel 0.34 m deep, pushes aside 1.29 m³ of sea water, 1,318 kg; the 1,262 kg float 7 mm higher. Worked out from the drawn sections, whose numbers are in the asset's params/hull.toml.
+#               Published draughts: about 0.30 m, load not stated [4]; 0.40 to 0.42 m loaded [1] [4]. The middle of that volume lies 0.46 m aft of amidships.
+#   draught     the skeg reaches 0.39 m below the plate over the propeller, which lies level with the keel: 0.34 + 0.39 = 0.73 m with the engine down.
+#   speeds      36 knots are 66.7 km/h, 22 knots 40.7 km/h, 14 knots 25.9 km/h, 7 knots 13.0 km/h, 2 knots 3.7 km/h.
+#   propeller   5,800 rpm through 2.15 are 2,698 rpm; times a pitch of 0.432 m that is 19.4 m/s or 37.7 knots without slip. 36 knots leave 5 % of slip.
+#   planing     a waterline of 5.2 m: at a length Froude number of 0.4 it goes 5.5 knots, at 0.5 6.9 knots, at 1.0 13.9 knots, at 1.2 16.7 knots.
+#   turning     the standard's test: 6 hull lengths and 2 m for each knot above 30 are 36.6 + 12 = 48.6 m at 36 knots.
+#   range       110 l at 0.7 l a nautical mile are 157 nautical miles, 290 km, with nothing kept back.
+#   lamps       the lantern at the stem ends 0.84 m over the water, the white lamp 2.00 m: 1.16 m higher, where the rule asks for 1 m.
+#   eyes        the sole 0.15 m over the water, the seat 0.67 m over the sole, the eye 0.78 m over the seat: 1.60 m. Standing 0.15 + 1.63 = 1.78 m.
+label = "Open motor boat"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Carries up to seven people on day trips in sheltered and coastal water, to the cabin, to fish, to bathe. Fast, low and quick to turn; most are steered by people without training.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "HOLM 6", label = "Model", class = "decided", evidence = "A holm is a small island, where such a boat goes; 6 is its length in metres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["People", "Canopy", "Anchor, ropes and fenders", "Life jackets and what else is carried", "Bilge pump", "Trailer", "Spray rails under the hull", "Gauges and switches but the emergency stop", "The stop's cord"], label = "Left out", class = "decided", evidence = "Not needed to see it, to steer it or to set it in front of a ferry." }
+# what people look up first
+length = { value = "6.1 m", range = 0.15, label = "Length over all", class = "document", evidence = "[5] Boat C. The others: 6.02 m [1] and 6.25 m [4]." }
+width = { value = "2.25 m", range = 0.05, label = "Beam", class = "document", evidence = "[5] Boat C. The others: 2.20 m [1] and 2.26 m [4]." }
+draught = { value = "0.73 m", range = 0.06, label = "Draught as it goes, with the engine down (our own sum)", class = "computed", evidence = "The hull's draught and the 0.39 m by which the skeg reaches below the plate over the propeller [8]. Not published. One boat's declaration gives 0.87 m, with a longer engine and without saying how loaded [2]." }
+draught-engine-up = { value = "0.34 m", range = 0.05, label = "Draught of the hull alone, engine tilted up, two on board and a full tank", class = "computed", evidence = "The drawn hull floats so deep at its displacement. Published: about 0.30 m on one boat's declaration, load not stated [4]; 0.40 to 0.42 m fully loaded [1] [4]." }
+air-draught = { value = "2 m", range = 0.1, label = "Height over the water, to the white lamp on its mast", class = "computed", evidence = "Own drawing. Without the mast the top of the windscreen is highest, 1.70 m; boats A and B state 1.55 and 1.65 m over the water, light, without naming the point [1] [4]." }
+displacement = { value = "1262 kg", range = 60, label = "Displacement at the waterline drawn: two on board, full tank", class = "computed", evidence = "Boat, engine, 110 l of petrol and two people of 75 kg." }
+mass = { value = "850 kg", range = 100, label = "Weight without engine, fuel and people", class = "decided", evidence = "Between the two glass-fibre boats: 825 kg [4] and about 950 kg [5]. The aluminium one weighs 740 kg [1]." }
+full-mass = { value = "1762 kg", range = 100, label = "Weight fully loaded", class = "computed", evidence = "Boat, engine, a full tank and the greatest load. Boat B states 1,780 kg [4]." }
+load-limit = { value = "650 kg", range = 70, label = "Greatest load: people and what they bring", class = "decided", evidence = "Between 615 kg for 8 people [4] and 754 kg for 6 [1]. The fuel in the fixed tank is not in it." }
+persons = { value = "7 count", label = "People at most", class = "document", evidence = "[5] Boat C. The others: 6 [1] and 8 [4]." }
+design-category = { value = "C: wind up to force 6, waves up to 2 m of significant height", label = "Design category", class = "document", evidence = "[1] [4] [5] All three are of category C; what C means: [12] Annex I A." }
+top-speed = { value = "66.7 km/h", unit = "km/h", range = 4, label = "Top speed (36 knots), lightly loaded", class = "document", evidence = "[1] p. 18: 36 knots with 115 hp. A like boat of 1,228 kg with the same engine did 36.3 knots [9]." }
+service-speed = { value = "40.7 km/h", unit = "km/h", range = 6, label = "Cruising speed (22 knots)", class = "document", evidence = "[9] 22.4 knots at 4,000 rpm. One maker gives its fuel use for 22 to 28 knots [5]." }
+power = { value = "84.6 kW", label = "Engine power at the propeller shaft (115 hp)", class = "document", evidence = "[6] p. 4: at 5,800 rpm. It is the greatest boat A may carry and the smallest that the makers of B and C recommend." }
+eye-height = { value = "1.6 m", range = 0.08, label = "Helmsman's eye over the water, seated (our own sum)", evidence = "Not published. The sole 0.15 m over the water, the seat 0.67 m over the sole, the eye of a person of middle size 0.78 m over the seat. He looks through the windscreen." }
+eye-height-standing = { value = "1.78 m", range = 0.08, label = "Helmsman's eye over the water, standing (our own sum)", evidence = "Not published. The sole 0.15 m over the water and the eye of a standing person of middle size, 1.63 m. He looks over the windscreen." }
+sole-height = { value = "0.15 m", range = 0.03, label = "Sole over the water; it drains itself. Fully loaded about 0.09 m (our own sum)", evidence = "Own drawing. Half a tonne more sinks a waterplane of 7.6 m2 by 0.06 m." }
+# how the hull goes
+deadrise = { value = "19 deg", range = 3, label = "Deadrise of the bottom at the transom (our own estimate)", evidence = "No maker of the three publishes it. Read off one side drawing: the chine about 0.32 m over the keel at a half width of about 0.95 m [1] p. 19." }
+slowest-speed = { value = "3.7 km/h", unit = "km/h", range = 1, label = "Slowest steady speed, in gear at idle (2 knots)", class = "document", evidence = "[10] A like boat: 2.0 knots at 700 rpm." }
+hump-speed = { value = "13 km/h", unit = "km/h", range = 2, label = "Above this it leaves displacement going: the bow rises and it uses more fuel for the mile than at any speed up to about 30 knots (7 knots)", class = "decided", evidence = "A like boat uses 1.0 l a nautical mile at 7.8 knots and 0.7 again at 13.9; only above 33 knots is it more [10]. A test of it names 7.5 knots as where it starts to plane [11]. Computed for this waterline: a length Froude number of 0.5 is 6.9 knots." }
+planing-speed = { value = "25.9 km/h", unit = "km/h", range = 9, label = "From about this speed it planes (14 knots; one test says 9)", class = "decided", evidence = "Two tests of a like boat disagree: 13.9 knots at 3,000 rpm, where its fuel use by the mile falls again [10]; \"lowest planing speed 9 knots\" at the same engine speed, load not stated [11]. A length Froude number of 1.0 is 13.9 knots here [13]. We take the higher." }
+time-to-plane = { value = "3.5 s", range = 1, label = "From standing to planing, full throttle", class = "document", evidence = "[9] 3.45 s with the same engine on a like boat of 1,228 kg." }
+speeds-up = { value = "6.4 s", range = 1.5, label = "From standing to 26 knots (30 mph), full throttle", class = "document", evidence = "[9] The same test." }
+turning-circle = { value = "12 m", range = 4, label = "Turning circle at slow speed, in gear, ahead or astern (one test: about two boat lengths)", class = "computed", evidence = "[11] Said of a like boat with 130 hp, of manoeuvring in harbour; two of our lengths. Not a figure for planing speed." }
+turning-circle-planing = { unit = "m", label = "Turning circle at planing speed" }
+avoidance-distance = { value = "48.6 m", label = "Distance within which it must be able to turn away at full throttle, by the standard's test", class = "computed", evidence = "[14] pp. 2 to 5: six hull lengths, and 2 m for each knot of top speed above 30. A requirement on the boat, not a measurement of it." }
+stopping-distance = { unit = "m", label = "Crash stop: distance from cruising speed with the lever full astern" }
+fuel-tank = { value = "110 l", range = 30, label = "Fuel tank, fixed under the sole", class = "decided", evidence = "Between 107 l [4] and 160 l [1]; boat C has 140 l [5]." }
+fuel-use = { value = "15 l/h", unit = "l/h", range = 3, label = "Fuel used at cruising speed", class = "document", evidence = "[9] 14.8 l/h at 22.4 knots; a like boat 0.7 l a nautical mile [10]. One boat's own sheet says more: 1.1 l a nautical mile with 115 hp at 22 to 28 knots, 24 to 31 l/h [5]." }
+# the engine and what steers it
+engine-mass = { value = "180 kg", range = 10, label = "Weight of the engine, dry, with propeller", class = "document", evidence = "[7] 175 to 185 kg with propeller. Another maker's weighs 188 kg [8]. The boats allow 235 and 259 kg [4] [1]." }
+engine-speed = { value = "5800 rpm", range = 500, label = "Engine speed at full throttle", class = "document", evidence = "[6] p. 4: the range is 5,300 to 6,300 rpm." }
+gear-ratio = { value = 2.15, label = "Engine turns for one turn of the propeller", class = "document", evidence = "[6] p. 4: 28 to 13. Other makers: 2.14 and 2.59." }
+propeller-diameter = { value = "0.33 m", range = 0.01, label = "Propeller, across (13 in), three blades", class = "document", evidence = "[9] 13 in by 19 in on a like boat; 13 1/8 by 16 on another [10]. Three blades is our own: the usual." }
+propeller-pitch = { value = "0.432 m", range = 0.05, label = "Propeller pitch (17 in)", class = "decided", evidence = "Between the 16 in and 19 in of the tests [9] [10]." }
+transom-height = { value = "0.516 m", range = 0.01, label = "Transom height for the engine's long shaft", class = "document", evidence = "[6] p. 4. Others state 508 mm (20 in)." }
+steering-angle = { value = "35 deg", range = 5, label = "Engine turns to each side", class = "document", evidence = "[7] 35 degrees. Another maker states 30 degrees [15]." }
+steering-turns = { value = "5 count", unit = "count", label = "Turns of the wheel from side to side", class = "document", evidence = "[16] pp. 2 and 4: a hydraulic steering for boats of up to 150 hp." }
+trim-range = { value = ["-4 deg", "16 deg"], label = "Engine trimmed in and out, from the propeller shaft level", class = "document", evidence = "[7] [15]" }
+tilt-up = { value = "70 deg", range = 2, label = "Engine tilted right up", class = "document", evidence = "[7] 70 degrees. Others: 69 [8] and 68 [15]." }
+gear-engages = { value = "35 deg", range = 3, label = "Lever from upright until the gear is in; further on it opens the throttle", class = "document", evidence = "[17] p. 35: about 35 degrees, where a notch is felt." }
+lever-ends = { value = ["-60 deg", "80 deg"], label = "Lever at full astern and at full ahead (our own ends)", evidence = "No manual read gives the lever's angle at full throttle." }
+stop-cord = { value = "A cord from a switch by the lever to the helmsman. Pulled out, the engine stops. Worn by few: a boat whose helmsman has fallen out goes on in circles.", label = "Emergency stop", class = "document", evidence = "[17] p. 38; [19] pp. 3 and 8: in 2019, 25 died after falling overboard, 17 of them from motor boats; in three of those accidents the boat went on circling. It also says that probably many do not attach the cord." }
+# what others see of it
+lights = { value = "Under way at night: a two-colour lantern on the centreline at the stem, red to port and green to starboard, seen 1 nautical mile, and one white light seen from all round, 2 nautical miles, at least 1 m higher, on a mast at the port quarter. At anchor the white one alone. A person standing in its line hides the white one.", label = "Lights it shows", class = "document", evidence = "[20] rules 21 to 23 and 30: a power-driven vessel of less than 12 m may show these in place of masthead light and sternlight; the white one may stand off the centreline only where it cannot be fitted on it, and if the sidelights are one lantern on the centreline or in line with the white one. [21] p. 27: the height. The place is our own choice within the rule: of the boats read, one has a single fitting at the stem, two have a sidelight on each gunwale [1] [2] [4]. That a person hides the white one is our own remark." }
+transponder = { value = "None. Of open motor boats in Norway, 4 in 100 are said by their owners to have one", label = "Transponder (AIS)", class = "document", evidence = "[18] The owners' own answers, which do not tell a transmitter from a receiver." }
+radio = { value = "None fixed. 9 in 100 open motor boats have one", label = "Radio (VHF)", class = "document", evidence = "[18] The share of open motor boats whose owners say they have one." }
+radar-reflector = { value = "None", label = "Radar reflector", class = "decided", evidence = "An open boat has no place 4 m over the water, where guidance wants it." }
+radar-echo = { unit = "m2", label = "Radar echo (area that reflects)" }
+goes-wrong = { value = ["Falling into the water, most often between boat and quay", "Capsizing, often while fishing", "Engine stop", "Rope in the propeller", "Grounding in the dark at speed", "Collision"], label = "What goes wrong with such boats", class = "document", evidence = "[19] [22] [23] Of 40 dead in leisure craft in 2024, 15 died with an open motor boat; 30 of the 40 wore no life jacket." }
+mass-beside-parts = { value = "51 kg", range = 30, label = "Not drawn: wiring, pumps, hatches' fittings, fuel lines, foam", class = "computed", evidence = "What is left of the weight without engine." }
+sources = { value = [
+  "[1] Boat A, of aluminium: owner's manual 2026, https://manuals.buster.fi/content/GUID-888AB351-7904-4A5E-A7D9-3451DABF56D0/4.0.0.2026-en/en/GUID-888AB351-7904-4A5E-A7D9-3451DABF56D0-4.0.0.2026-en-en.pdf, read",
+  "[2] Boat A's sister on the same hull: owner's manual 2022 with declarations, https://www.buster.fi/sites/default/files/2023-03/Buster_Owners_Manual_XL_XXL_2022_rev2.pdf, read",
+  "[3] Boat A, its maker's page, https://www.buster.fi/en/models/buster-xl-cc, read",
+  "[4] Boat B, of glass fibre: owner's manual, https://www.yamarin.com/sites/default/files/2018-09/Owner%27s%20manual%2061%20CC.pdf, read",
+  "[5] Boat C, of glass fibre: data sheet 2026, https://www.askeladden.no/wp-content/uploads/2020/10/C61CC-2026.pdf, read",
+  "[6] Engine 1: fact sheet, https://cdn2.yamaha-motor.eu/prod/product-assets/2017/F115/Factsheets/2017-F115_en.pdf, read",
+  "[7] Engine 1: its maker's pages, https://yamahaoutboards.com/outboards/115-30-hp/115-75-hp, read",
+  "[8] Engine 2: brochure with a drawing of its sizes, p. 5, https://www.suzukimarine.com.au/assets/Uploads/DF140B-DF115B-DF100C.pdf, read",
+  "[9] Engine 1 on a console boat of 5.84 m: performance bulletin, https://yamahaoutboards.com/getmedia/1830d050-4995-42b3-b573-30724ba78257/pb_stg_186cc_f115xb_2016-12-02_occ, read",
+  "[10] The earlier hull of boat A with 130 hp: performance bulletin, https://cdn.yamaha-motor.eu/local_assets/eu/binary/hq/pdf/performance-bulletins/Perf_Bulletin_BUSTER-XL_F130AETL.pdf, read",
+  "[11] A magazine's test of that boat, https://www.boote-magazin.de/en/boats/sport-boats/test-buster-xl-pro-light-metal/, read",
+  "[12] Directive 2013/53/EU on recreational craft, https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32013L0053, read",
+  "[13] A paper on hard-chine hulls, 2021, https://www.mdpi.com/2077-1312/9/2/184, read",
+  "[14] ISO 11592-1:2016, the free preview, https://cdn.standards.iteh.ai/samples/67603/83c943b92fff40f48b376da6a1d749e0/ISO-11592-1-2016.pdf, read",
+  "[15] Engine 3: data sheet, https://marine.honda.ca/-/media/Brands/Marine/Downloads/Drive-by-Wire/2026-07/BF115-DBW-FRc.pdf?rev=-1, read",
+  "[16] A hydraulic steering: brochure, https://media.dometic.com/externalassets/part_9600032036_114776.pdf, read",
+  "[17] Engine 1: owner's manual, https://www.manualslib.com/manual/2312313/Yamaha-F115.html?page=41, read",
+  "[18] The national survey of boating 2023, https://www.statsforvalteren.no/contentassets/392d676416b3418ebe8c8dc7904d0126/nasjonal_rapport_batlivundersokelsen_2023.pdf, read",
+  "[19] A study on an automatic emergency stop for leisure craft, https://www.regjeringen.no/globalassets/departementene/nfd/dokumenter/vedlegg/utredning-om-automatisk-nodstopp-for-fritidsfartoy.pdf, read",
+  "[20] The collision regulations, rules 20 to 31, https://www.navcen.uscg.gov/sites/default/files/pdf/navRules/Rules20-31.pdf, read",
+  "[21] Annex I of the collision regulations in a notice to shipping, https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf, read",
+  "[22] Fatal accidents with leisure craft 2024, https://www.sdir.no/contentassets/44fd3ca888bb46299c5fd11c4b9cfd5c/arsstatistikk---dodsulykker-med-fritidsfartoy-for-2024.pdf, read",
+  "[23] The rescue society's missions in 2025, https://kommunikasjon.ntb.no/pressemelding/18775538/flere-trengte-assistanse-fra-redningsselskapet-i-fjor, read",
+  "[24] Engine 1: its maker's table of sizes and weights, https://global.yamaha-motor.com/business/outboards/products/4st/l4-200-115/spec.html, read",
+  "[25] The collision regulations as Norwegian law, https://lovdata.no/dokument/SF/forskrift/1975-12-01-5, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Vessels"
+
+[types.hull]
+is = "machine-part"
+label = "Hull"
+[types.hull.properties]
+function = { value = "The outer shell: a V bottom that lifts the boat onto the plane, a hard chine that throws the water aside, the transom that carries the engine, and a bathing platform on each side of it." }
+material = "Glass-fibre laminate"
+mass = { value = "400 kg", range = 80 }
+density = { value = "787 kg/m3", class = "computed", evidence = "400 kg over the 508 l its closed shapes hold: the shell is drawn thicker than its laminate and the platforms full; stiffeners are weighed with it." }
+removable = false
+daily-check = "No water in the bilge; the drain plug in."
+
+[types.deck]
+is = "machine-part"
+label = "Deck moulding"
+[types.deck.properties]
+function = { value = "The inside of the boat in one piece: sole, gunwale, foredeck, bow locker, bench and engine well. Water on the sole runs out aft." }
+material = "Glass-fibre laminate"
+mass = { value = "240 kg", range = 60 }
+density = { value = "542 kg/m3", class = "computed", evidence = "240 kg over the 443 l its closed shapes hold: the moulding is drawn thicker than its laminate." }
+removable = false
+
+[types.rubbing-strake]
+is = "machine-part"
+label = "Rubbing strake"
+[types.rubbing-strake.properties]
+function = { value = "A rubber strip round the boat where hull and deck meet. It takes the quay." }
+material = "Rubber"
+mass = { value = "12 kg", range = 4 }
+density = { value = "476 kg/m3", class = "computed", evidence = "12 kg over the 25.2 l its closed shapes hold." }
+removable = false
+
+[types.rails]
+is = "machine-part"
+label = "Rails"
+[types.rails.properties]
+function = { value = "A low rail on each side of the bow and a grab rail on each side of the console. People hold on to them at speed." }
+material = "Stainless steel tube"
+mass = { value = "16 kg", range = 5 }
+density = { value = "5880 kg/m3", class = "computed", evidence = "16 kg over the 2.72 l its closed shapes hold: the tubes are drawn solid." }
+removable = false
+
+[types.cleat]
+is = "machine-part"
+label = "Mooring cleat"
+[types.cleat.properties]
+function = { value = "Where a mooring rope is made fast: two at the bow, two at the stern." }
+material = "Stainless steel"
+count = "4 count"
+mass = { value = "0.6 kg", range = 0.2 }
+density = { value = "7430 kg/m3", class = "computed", evidence = "0.6 kg each, 4 of them, over the 0.32 l their closed shapes hold." }
+removable = false
+
+[types.console]
+is = "machine-part"
+label = "Steering console"
+[types.console.properties]
+function = { value = "Carries wheel, engine lever, chart plotter and switches, with a locker inside. It stands on the centreline, so that people pass on both sides." }
+material = "Glass-fibre laminate"
+mass = { value = "46 kg", range = 12 }
+density = { value = "62.7 kg/m3", class = "computed", evidence = "46 kg over the 733 l its closed shapes hold: drawn as a full block; it is a hollow moulding, with the lever's housing, the cables and the instruments in it." }
+removable = false
+
+[types.windscreen]
+is = "machine-part"
+label = "Windscreen"
+[types.windscreen.properties]
+function = { value = "Keeps wind and spray off the two at the console. A seated helmsman looks through it, a standing one over it." }
+material = "Tinted acrylic glass"
+mass = { value = "7 kg", range = 2 }
+density = { value = "1660 kg/m3", class = "computed", evidence = "7 kg over the 4.21 l its closed shapes hold." }
+removable = false
+
+[types.steering-wheel]
+is = "machine-part"
+label = "Steering wheel"
+[types.steering-wheel.properties]
+function = { value = "Turns the engine through a hydraulic line: five turns from side to side. With the engine out of gear it steers next to nothing." }
+material = "Stainless steel, plastic rim"
+mass = { value = "2 kg", range = 0.6 }
+density = { value = "2820 kg/m3", class = "computed", evidence = "2 kg over the 0.71 l its closed shapes hold." }
+removable = false
+
+[types.control-lever]
+is = "machine-part"
+label = "Engine lever"
+[types.control-lever.properties]
+function = { value = "One lever for gear and throttle. Upright is neutral; ahead puts the ahead gear in and then opens the throttle, astern the same backwards. Let go, it stays where it is: there is no brake." }
+material = "Aluminium, plastic"
+mass = { value = "0.5 kg", range = 0.3, evidence = "The lever alone. Its housing and cables are weighed with the console." }
+density = { value = "4990 kg/m3", class = "computed", evidence = "0.5 kg over the 0.10 l its closed shapes hold: drawn as a slim bar." }
+removable = false
+
+[types.helm-seat]
+is = "machine-part"
+label = "Helm seat"
+[types.helm-seat.properties]
+function = { value = "Two seats behind the console, the helmsman's to port. Their sides hold a person in a turn." }
+material = "Plastic shell, cushion, aluminium foot"
+count = "2 count"
+mass = { value = "11 kg", range = 3 }
+density = { value = "304 kg/m3", class = "computed", evidence = "11 kg each, 2 of them, over the 72.4 l their closed shapes hold: shell, cushion and post are drawn full." }
+removable = false
+
+[types.bench-lid]
+is = "machine-part"
+label = "Bench lid with its cushion"
+[types.bench-lid.properties]
+function = { value = "The seat of the aft bench for three. Under it are the battery and room for ropes and fenders." }
+material = "Glass-fibre laminate, cushion"
+mass = { value = "9 kg", range = 3 }
+density = { value = "102 kg/m3", class = "computed", evidence = "9 kg over the 88.5 l its closed shapes hold: the cushion is drawn full." }
+removable = true
+
+[types.bow-cushion]
+is = "machine-part"
+label = "Bow cushion"
+[types.bow-cushion.properties]
+function = { value = "Seat for two on the bow locker, in which the anchor lies." }
+material = "Foam, coated cloth"
+mass = { value = "3 kg", range = 1 }
+density = { value = "204 kg/m3", class = "computed", evidence = "3 kg over the 14.7 l its closed shapes hold." }
+removable = false
+
+[types.fuel-tank]
+is = "machine-part"
+label = "Fuel tank"
+[types.fuel-tank.properties]
+function = { value = "110 l of petrol, fixed under the sole ahead of the bench, filled through a cap on the gunwale. It is not taken out on site." }
+material = "Plastic"
+mass = { value = "12 kg", range = 4, evidence = "Empty. Full, 82 kg of petrol more." }
+density = { value = "107 kg/m3", class = "computed", evidence = "12 kg over the 112 l its closed shapes hold: the empty tank is drawn as a full block." }
+removable = false
+
+[types.battery]
+is = "machine-part"
+label = "Battery"
+[types.battery.properties]
+function = { value = "Starts the engine and feeds lamps and plotter; the engine charges it. Under the bench, starboard, with the main switch." }
+material = "Lead-acid, 12 V"
+mass = { value = "20 kg", range = 4 }
+density = { value = "1780 kg/m3", class = "computed", evidence = "20 kg over the 11.2 l its closed shapes hold." }
+removable = true
+off-first = ["bench-lid"]
+before-lifting = { value = ["Main switch off, the black cable off first"], evidence = "The trade's rule for any battery: the earthed pole first, so that a tool cannot short it." }
+
+[types.bathing-ladder]
+is = "machine-part"
+label = "Bathing ladder"
+[types.bathing-ladder.properties]
+function = { value = "Telescopic. It lies pushed together on the port platform, is swung over its edge and drawn out under the water. It is also how somebody who fell in comes back on board: it must be reachable from the water. Drawn stowed, as long as it is pushed together." }
+material = "Stainless steel tube"
+mass = { value = "5 kg", range = 2 }
+density = { value = "7120 kg/m3", class = "computed", evidence = "5 kg over the 0.70 l its closed shapes hold: the tubes are drawn solid." }
+removable = false
+
+[types.light-mast]
+is = "machine-part"
+label = "Light mast"
+[types.light-mast.properties]
+function = { value = "Carries the white lamp over people's heads, at the port quarter. It is pulled out of its socket by day and under a bridge." }
+material = "Aluminium tube"
+mass = { value = "1.5 kg", range = 0.5 }
+density = { value = "2270 kg/m3", class = "computed", evidence = "1.5 kg over the 0.66 l its closed shapes hold: the tube is drawn solid." }
+removable = true
+
+[types.sidelight]
+is = "machine-part"
+label = "Sidelight"
+[types.sidelight.properties]
+function = { value = "One half of the lantern at the stem: red to port, green to starboard, each seen from right ahead to a little abaft the beam on its own side. From them another vessel tells which way this one heads." }
+material = "Plastic, light-emitting diodes"
+mass = { value = "0.2 kg", range = 0.1 }
+density = { value = "5370 kg/m3", class = "computed", evidence = "0.2 kg over the 0.04 l its closed shapes hold: its fitting and cable are weighed with it." }
+removable = false
+daily-check = "Both light before dark."
+
+[types.all-round-light]
+is = "machine-part"
+label = "All-round white light"
+[types.all-round-light.properties]
+function = { value = "White, seen from every side. Under way it stands for masthead light and sternlight, at anchor it is the anchor light." }
+material = "Plastic, light-emitting diodes"
+mass = { value = "0.2 kg", range = 0.1 }
+density = { value = "2600 kg/m3", class = "computed", evidence = "0.2 kg over the 0.08 l its closed shapes hold." }
+removable = false
+daily-check = "It lights before dark."
+
+[types.outboard]
+is = "machine-part"
+label = "Outboard engine"
+[types.outboard.properties]
+function = { value = "Engine, gear and propeller in one unit that hangs on the transom. It pushes, steers by turning as a whole, and tilts up out of the water. It comes off the transom as one piece." }
+material = "Aluminium, steel, plastic"
+mass = { value = "180 kg", evidence = "Its five parts together; the fact engine-mass." }
+removable = true
+before-lifting = { value = ["Battery cables, fuel line, steering line and control cables off the engine", "A sling on the lifting eye under the cowl: it weighs 180 kg"], evidence = "The makers' manuals name the lifting eye; the order is the trade's." }
+
+[types.clamp-bracket]
+is = "machine-part"
+label = "Clamp bracket"
+[types.clamp-bracket.properties]
+function = { value = "Bolted to the transom with four bolts. The engine tilts on the tube through its top; the trim rams between its cheeks push it." }
+material = "Cast aluminium"
+mass = { value = "14 kg", range = 4 }
+density = { value = "4540 kg/m3", class = "computed", evidence = "14 kg over the 3.09 l its closed shapes hold." }
+removable = false
+
+[types.swivel-bracket]
+is = "machine-part"
+label = "Swivel bracket"
+[types.swivel-bracket.properties]
+function = { value = "Tilts on the clamp bracket and holds the steering shaft, on which the engine turns 35 degrees to each side." }
+material = "Cast aluminium"
+mass = { value = "9 kg", range = 3 }
+density = { value = "2240 kg/m3", class = "computed", evidence = "9 kg over the 4.02 l its closed shapes hold." }
+removable = false
+
+[types.drive-unit]
+is = "machine-part"
+label = "Engine and drive"
+[types.drive-unit.properties]
+function = { value = "Four cylinders on top; a shaft down the leg to the gears in the torpedo-shaped housing, which turn the propeller shaft: 2.15 turns of the engine for one of the propeller. Cooling water is drawn in at the leg. The plate over the propeller keeps air from it; the skeg under it guards it and holds the course." }
+material = "Aluminium, steel"
+mass = { value = "149 kg", range = 12 }
+density = { value = "3050 kg/m3", class = "computed", evidence = "149 kg over the 48.8 l its closed shapes hold: the engine itself is weighed here and sits under the cowl." }
+removable = false
+
+[types.cowl]
+is = "machine-part"
+label = "Cowl"
+[types.cowl.properties]
+function = { value = "The engine's hood. It keeps spray out and noise in, and lifts off after two latches. Drawn closed and full." }
+material = "Plastic"
+mass = { value = "5 kg", range = 2 }
+density = { value = "42.6 kg/m3", class = "computed", evidence = "5 kg over the 117 l its closed shapes hold: drawn as a full block; it is a thin cover." }
+removable = false
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Three blades, 0.33 m across, turning to the right seen from astern. A rope round it stops the boat: the rescue service's commonest job after a stopped engine." }
+material = "Aluminium"
+mass = { value = "3 kg", range = 1 }
+density = { value = "2700 kg/m3" }
+removable = true
+before-lifting = { value = ["Engine stopped, the stop cord pulled out, the lever in neutral"], evidence = "The makers' manuals: nobody puts a hand to a propeller that can turn." }
+
+[parts]
+hull = { is = "./hull" }
+deck = { is = "./deck" }
+rubbing-strake = { is = "./rubbing-strake" }
+rails = { is = "./rails" }
+cleat = { is = "./cleat" }
+console = { is = "./console" }
+windscreen = { is = "./windscreen" }
+steering-wheel = { is = "./steering-wheel" }
+control-lever = { is = "./control-lever" }
+helm-seat = { is = "./helm-seat" }
+bench-lid = { is = "./bench-lid" }
+bow-cushion = { is = "./bow-cushion" }
+fuel-tank = { is = "./fuel-tank" }
+battery = { is = "./battery" }
+bathing-ladder = { is = "./bathing-ladder" }
+light-mast = { is = "./light-mast" }
+sidelight-port = { is = "./sidelight", label = "Sidelight, port (red)" }
+sidelight-starboard = { is = "./sidelight", label = "Sidelight, starboard (green)" }
+all-round-light = { is = "./all-round-light" }
+outboard = { is = "./outboard" }
+clamp-bracket = { is = "./clamp-bracket" }
+swivel-bracket = { is = "./swivel-bracket" }
+drive-unit = { is = "./drive-unit" }
+cowl = { is = "./cowl" }
+propeller = { is = "./propeller" }
