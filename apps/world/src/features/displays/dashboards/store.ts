@@ -1,5 +1,5 @@
 /**
- * A scene's stored dashboards (A4, D-I): `runs/<id>/dashboards.json` holds, per scope, the pins people and the Assistant
+ * A scene's stored dashboards (A4, D-I): `scenes/<id>/dashboards.json` holds, per scope, the pins people and the Assistant
  * put on it and a revision that refuses a stale change, and nothing else (D-72: no history, revert or Undo). A pin holds
  * a vignette state by value, as an answer's vignette is held. World computes each scope's default and never stores it.
  * The file is read when a dashboard is asked for, never when the scene loads; a copy of the scene copies it; a reset keeps it.
