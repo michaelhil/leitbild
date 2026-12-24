@@ -82,6 +82,7 @@ A line and what runs on it. A sender with a railway tells its line once, after `
 |---|---|
 | `tracks` | by id: the length in metres, and places evenly along it: longitude, latitude, height above the sea of the top of its sleepers, m |
 | `spans` | track, from, to (m): there it lies on a `bridge` or in a `tunnel` |
+| `signs` | need not be there: three-cornered yellow boards beside the track at `m`, read as a mast is by `faces`; `points`: `"up"` or `"down"`; `says` and `small`: the large figures on it and a small one after them; without `says` a plain marker |
 | `masts` | a mast with lamps beside the track at `m`; `faces` 1: read by whoever goes the way the metres count, -1 the other way; `boards`: the colours of each board's lamps from above |
 | `gates` | half barriers and lamps where a road crosses; `shutsS`: how long they take |
 | `floors` | may be left out: raised floors beside the tracks that people board from. `at`: the border as the map has it, longitude and latitude in turn; `up`: m over where the wheels run; `aside`: m from the middle of a track to the edge. A border that lies at a track is brought to that distance; a floor at a track in a tunnel is not drawn |
