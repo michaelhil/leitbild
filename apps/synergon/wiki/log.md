@@ -4579,3 +4579,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-24 · The cab's picture shows the keys of today
 
 - **The picture from the regional train's cab at Halden is new:** Space brakes to a stand and Q says that the driver is awake, as in the page. The old one still had Awake on Space.
+
+## 2026-12-24 · Heights along a railway
+
+- **`worlds/norway/bake/rail-heights.ts`** looks up the ground's height along the pieces of the railway file that are asked for ([from download to scene](79-geo-data/process.md)). Written and tested on made-up rails; not yet run on real ones, and nothing serves its file.
+- The railway file itself has been made from the full map once, on the PC. Nothing serves it yet.

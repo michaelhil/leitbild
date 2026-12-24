@@ -75,9 +75,13 @@ with `--map trial`.
 The edition it made is the served one to the byte: all 518 files have the SHA-256 that the edition of 19 December lists; its
 `edition.json` differs only in the time it was made and the licence line, which the bake writes since 19 December (2805d010).
 
-**The railway file, a step of its own (24 December 2026, not yet made from the full map).** `bun worlds/norway/bake/rails.ts <extract.osm.pbf> <out folder>` writes `rails.json`
+**The railway file, a step of its own (24 December 2026; made once from the full map, on the PC; not published).** `bun worlds/norway/bake/rails.ts <extract.osm.pbf> <out folder>` writes `rails.json`
 from the same extract: the country's rails with what a train needs and the squares leave out (where a train can change track, speeds above 130 and by direction, stations, stops, platforms as
 drawn, crossings with their barriers). What the map does not say is absent and counted, never guessed. The form stands at the head of `rails.ts`; Leitbild reads the file by a description of its own.
+
+**Heights along the rails (24 December 2026, tried on made-up rails only).** `bun worlds/norway/bake/rail-heights.ts <rails.json> <out folder> --pieces <file> [--tiles <folder>]`
+writes `rail-heights.json`: the ground's height every ten metres along the pieces a list names, for exactly that `rails.json`. Pieces it has are kept, and with `--tiles` no
+height tile is asked for twice. Of a tunnel only the two ends are asked; whoever lays a line evens the heights out.
 
 ## 3. Check before serving
 

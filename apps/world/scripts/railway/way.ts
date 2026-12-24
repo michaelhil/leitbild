@@ -1,5 +1,6 @@
 // Shows the ways a train can take between two stations of a country's railway file, station by station, with the track used.
-//   bun scripts/railway/way.ts <the country's rails.json> <from> <to>
+//   bun scripts/railway/way.ts <the country's rails.json> <from> <to> [--pieces <file>]
+// The file gets the numbers of the pieces of all the ways shown, for the tool that looks up the heights along them (Synergon's bake/rail-heights.ts).
 import { type CountryNetwork } from '../../src/plugins/railway/country/network.ts'
 import { readCountry } from '../../src/plugins/railway/country/read.ts'
 import { findStation } from '../../src/plugins/railway/country/stations.ts'
@@ -36,4 +37,6 @@ const show = (net: CountryNetwork, way: TrainWay, title: string): void => {
 const t0 = performance.now(), net = await readCountry(path), t1 = performance.now(), from = station(net, fromName), to = station(net, toName), answer = findWays(net, from, to)
 console.log(`${net.source.name}, ${net.source.date}. Read in ${(t1 - t0).toFixed(0)} ms, asked in ${(performance.now() - t1).toFixed(0)} ms.`)
 if (answer.is === 'none') { console.log(answer.why); process.exit(2) }
+const file = process.argv.indexOf('--pieces')
+if (file > 0) await Bun.write(process.argv[file + 1]!, JSON.stringify([...new Set(answer.ways.flatMap(way => way.legs.map(leg => leg.piece)))].sort((a, b) => a - b)))
 answer.ways.forEach((way, k) => show(net, way, k === 0 ? `${from.name} to ${to.name}` : `Another way`))
