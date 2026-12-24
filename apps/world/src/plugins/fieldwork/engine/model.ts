@@ -76,6 +76,8 @@ export const workReturnedCode = 'work_returned'
 
 /** Presentation copied from the configuration when the object is created. */
 const presentationSchema = z.object({ icon: z.string().min(1).max(100), typeLabel: z.string().min(1).max(120) }).strict()
+/** A task's also says when the scene hides what calls need (`needsHidden`), so the map, which reads only the object, says nothing of its cover. */
+const taskPresentationSchema = presentationSchema.extend({ needsHidden: z.literal(true).optional() }).strict()
 
 export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 
@@ -154,7 +156,7 @@ export const taskDataSchema = z.object({
   type: z.literal('task'),
   template: configIdSchema,
   side: sideIdSchema.optional(),
-  presentation: presentationSchema,
+  presentation: taskPresentationSchema,
   point: pointSchema,
   createdAtMs: simulationMs,
   loads: countsSchema,

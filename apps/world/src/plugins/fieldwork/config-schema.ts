@@ -167,6 +167,7 @@ export const fieldworkConfigShapeSchema = z.object({
   taskTemplates: z.array(taskTemplateSchema).max(100).default([]),
   priorities: z.array(prioritySchema).max(12).default([]).describe('The priorities of calls, the most urgent first: each with its id, label, short code and, if stated, how long a call of it may wait before it is overdue (responseTargetS, in seconds)'),
   groups: z.array(groupSchema).max(100).default([]),
+  needsHidden: z.boolean().optional().describe('Whether the desk hides what calls need: the card, the list, the map and the reasons of refusals then say nothing of what a call needs or whether it is covered; the needs still hold, and the record keeps them'),
 }).strict()
 
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>

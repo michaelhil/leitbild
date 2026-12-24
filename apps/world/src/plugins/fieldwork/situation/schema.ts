@@ -219,6 +219,7 @@ export const situationSchema = z.object({
       id: configIdSchema.describe('The property id.'),
       label: text.describe('The property\'s label.'),
     }).strict()).describe('The properties unit types show, in declaration order.'),
+    needsHidden: z.literal(true).optional().describe('Present when the scene hides what calls need from the desk: a surface for a person then shows no need, no cover and no state that tells of either. This read still carries them.'),
   }).strict().describe('What the configuration declares, which decides the sections and columns.'),
 }).strict()
 export type Situation = z.output<typeof situationSchema>

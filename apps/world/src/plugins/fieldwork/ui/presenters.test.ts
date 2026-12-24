@@ -549,3 +549,35 @@ describe('Contacts', () => {
     expect(fieldworkRecordsKey([{ ...record, lifecycle: 'inactive' } as OperationalObject])).not.toBe(key)
   })
 })
+
+describe('Hidden needs', () => {
+  const hidden = situationOf({ features: { ...baseSituation.features, needsHidden: true } })
+  const [first, second] = hidden.calls as [Situation['calls'][number], Situation['calls'][number]]
+
+  test('the call card lists no need, no cover and no reason that tells of either; the suggested units stay', () => {
+    const card = callCard(hidden, first, pinnedOf({}, hidden), opened, 0)
+    expect(card.needs).toEqual([])
+    expect(card.proposal).toMatchObject({ covers: null, remainder: null, units: [{ unitId: 'r1' }, { unitId: 'k1' }] })
+    expect(card.proposal.button).toMatchObject({ enabled: true })
+    expect(card.whyNot).toEqual([])
+    expect(card.alternatives).toEqual([{ heading: dispatchWords.otherUnits, units: [{ unitId: 'r3', text: 'Task R3 · 9 min', order: { units: ['r3'], stops: [{ taskId: 'job-1' }] } }] }])
+    // Shown as before where needs are not hidden.
+    const plain = callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0)
+    expect(plain.needs).toHaveLength(2)
+    expect(plain.proposal).toMatchObject({ covers: 'covers 2 of 3', remainder: 'still needs 1 crate' })
+    expect(plain.alternatives.map(entry => entry.heading)).toEqual(['Other: crates'])
+  })
+
+  test('with nothing suggested the card says only that, and a call\'s state that tells of cover is left out', () => {
+    const card = callCard(hidden, second, { ...pinnedOf({ answer: answer({ taskId: 'job-2', proposal: null, alternatives: [], whyNot: [], deliverTo: [] }) }, hidden), callId: 'job-2' }, opened, 0)
+    expect(card.proposal.button).toEqual({ label: 'Task', enabled: false, reason: dispatchWords.noSuggestion })
+    expect(card.states).toEqual([])
+    expect(callCard(situation, situation.calls[1]!, null, opened, 0).states).toEqual(['No free crew can serve'])
+  })
+
+  test('a call\'s row names no need and never shows as covered', () => {
+    const rows = overview(hidden, none, opened, 0).calls.rows
+    expect(rows.map(row => [row.needs, row.assigned, row.progress, row.states])).toEqual([['', null, null, []], ['', 'R2', null, []]])
+    expect(overview(situation, none, opened, 0).calls.rows.map(row => row.needs)).toEqual(['2 crates 0/2 · 1 kite (Camera = yes) 0/1', '1 crate 1/1'])
+  })
+})

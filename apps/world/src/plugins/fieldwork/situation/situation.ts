@@ -326,6 +326,7 @@ export const readSituation = (input: {
       hasSites: types.some(type => hasCapability(type, 'receiving')),
       hasContacts: types.some(type => hasCapability(type, 'sensor') || hasCapability(type, 'effector')),
       propertyColumns: shown.filter((property, index) => shown.findIndex(entry => entry.id === property.id) === index).map(property => ({ id: property.id, label: property.label })),
+      ...(config.needsHidden === true ? { needsHidden: true as const } : {}),
     },
   }
 }

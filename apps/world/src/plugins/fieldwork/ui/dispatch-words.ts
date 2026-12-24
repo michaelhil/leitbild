@@ -21,6 +21,10 @@ export const dispatchWords = {
   cancel: 'Cancel',
   noFreeUnit: 'No free unit can help',
   covered: 'Every need is covered',
+  /** Why Dispatch is off where the scene hides what calls need: it says nothing of the need or its cover. */
+  noSuggestion: 'No suggestion',
+  /** The heading of the other free units where the scene hides what calls need. */
+  otherUnits: 'Other units',
   /** A need's count of what later stops in other units' plans will add: "0/1 · 1 planned". */
   planned: 'planned',
   plannedAs: 'planned as',

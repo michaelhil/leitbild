@@ -8,7 +8,7 @@ import { engageRefusal } from './engagement-orders.ts'
 import { actionBy, immobile, loadedText, notInPicture, refused, type Refused } from './intent-support.ts'
 import type { EngineActor, IntentOf, Plan } from './intents.ts'
 import { clearAlerts, unitTypeOf, type EngineState, type LastAction, type TaskRecord, type UnitRecord } from './model.ts'
-import { planDoNow, planStart, resolveTarget, siteRefusal, type Target } from './orders.ts'
+import { addsNothingRefusal, planDoNow, planStart, resolveTarget, siteRefusal, type Target } from './orders.ts'
 import { releaseFromTask } from './phases.ts'
 import { hasLoad, linksToTask } from './rules.ts'
 import { countOf, countsOf, patch, total, type Counts } from './values.ts'
@@ -103,10 +103,7 @@ const queueRefusal = (state: EngineState, unit: UnitRecord, target: Target, load
   // By then the unit carries nothing and serves no other task.
   const free = patch(unit, { load: {}, taskId: undefined })
   const contribution = contributionOf(state.catalog, task, assignedTo(state.units.values(), task), free)
-  if (contribution.adds) return undefined
-  if (contribution.unmet[0] !== undefined) return refused('requirement_unmet', contribution.unmet[0])
-  if (contribution.covered) return refused('requirement_covered', `${task.label} needs nothing more than ${unit.label} provides`)
-  return refused('requirement_unmet', `${unit.label} provides nothing ${task.label} needs`)
+  return contribution.adds ? undefined : addsNothingRefusal(state, task, unit, contribution)
 }
 
 /**

@@ -40,7 +40,8 @@ export const releaseFromTask = (draft: Draft, unit: UnitRecord, action: LastActi
   const task = taskIn(draft, unit.taskId)
   // A unit that stood by did none of the task's work, so none returns.
   if (task.closedAtMs === undefined && !undone && !isStandingBy(unit)) {
-    const waiting = total(task.loads) > 0 ? ` · ${loadText(draft.catalog, task.loads)} waiting` : ''
+    // Where the scene hides what calls need, the alert names no waiting load.
+    const waiting = total(task.loads) > 0 && draft.catalog.config.needsHidden !== true ? ` · ${loadText(draft.catalog, task.loads)} waiting` : ''
     stageTask(draft, patch(task, { alerts: raiseAlert(task.alerts, { code: workReturnedCode, message: `${unit.label} released from ${task.label}${waiting}`, sinceMs: draft.timeMs }) }))
   }
   return patch(unit, { taskId: undefined, lastAction: action })
