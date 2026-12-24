@@ -656,6 +656,7 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
   if (checked?.forced.length) say(`  released in spite of failed check(s), named with --force-check: ${checked.forced.join(", ")}`);
   if (warn.length) say(`  ${warn.length} warning(s) about the server configuration: ${warn.map((c) => c.what).join("; ")}`);
   say(`  receipt: ${relative(ROOT, join(dist, "deploy-receipt.json"))}`);
+  if (checked && !version.page) say("  still to do, once, when nothing else needs this computer: bun run check --walks --run-on (every component's links, moves and driving, about 15 minutes). What fails goes on the list with the component's name");
   timeline("deploy", secs(t0), `${name} live at ${cfg.publicUrl}; ${checks.filter((c) => c.ok).length}/${checks.length} checks ok${checked?.forced.length ? `; FORCED past failed: ${checked.forced.join(", ")}` : ""}`);
 }
 

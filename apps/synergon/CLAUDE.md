@@ -17,6 +17,7 @@ bun install                  # the only install step
 bun run build                # parameters + sources -> assets/rig-b/build/rig-b.glb + manifest
 bun run check                # every check, stops at the first failure (--run-on: all), about 30 min; at most once per release
 bun run check --short        # the fixed short check of every commit on a branch, 6 to 7 min; --asset <id> adds that asset's row
+bun run check --walks        # once after each release: links, moves and driving of every component, about 15 min
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
 bun run serve                # viewer and API at http://127.0.0.1:4173/
 bun run wiki index|lint|build

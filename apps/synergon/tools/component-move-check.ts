@@ -1,4 +1,4 @@
-// bun tools/component-move-check.ts [component | --first] — every component that moves can be moved with the panel closed, in headless Chrome; no
+// bun tools/component-move-check.ts [component,… | --first] — every component that moves can be moved with the panel closed, in headless Chrome; no
 // component, part or joint is named here. For each part that the card "What moves" names: it is pressed, every end word goes to the joint's
 // own limit (in the address and in the model), a typed value is taken as it was typed, "As built" undoes it; then five drags on the part, which
 // move it and never the camera, and five beside it, which turn the camera and never move anything. All that moves has a row under one of the
@@ -108,9 +108,9 @@ async function fingers(address: string) {
 
 try {
   // --first: only the first component that moves, in the library's list (index.json, by name), for `bun run check --short`
-  const first = process.argv[2] === "--first", only = first ? undefined : process.argv[2], list = await get<CardList>("/components/index.json"), { releases } = await get<{ releases: RoomRelease[] }>("/api/catalog"), jobs: (() => Promise<void>)[] = []; let some = "";
+  const first = process.argv[2] === "--first", only = first ? undefined : process.argv[2]?.split(","), list = await get<CardList>("/components/index.json"), { releases } = await get<{ releases: RoomRelease[] }>("/api/catalog"), jobs: (() => Promise<void>)[] = []; let some = "";
   for (const { id, model } of list) {
-    if (first && jobs.length) break; if (!model || (only && id !== only)) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && !j.setting && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
+    if (first && jobs.length) break; if (!model || (only && !only.includes(id))) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && !j.setting && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
     const { joints } = await get<Manifest>(new URL(release.manifestUrl, service.url.origin).pathname); jobs.push(() => check(id, card, release, joints)); const big = card.parts.find((x) => x.node === joints.find((j) => !j.locked)!.child); some ||= big ? hrefOf({ id, part: big.id, move: "yes" }) : "";
   }
   if (!jobs.length) wrong.push("no component moves"); await Promise.all([0, 1, 2].map(async () => { for (let run; (run = jobs.shift());) await run(); })); if (some) await fingers(some);
