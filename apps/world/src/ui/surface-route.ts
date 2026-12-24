@@ -5,6 +5,7 @@ import {
   type WorkspaceSurfacePlaceMessage,
 } from '@leitbild/contracts'
 import { objectIdSchema, type ObjectId } from '../core/model/index.ts'
+import type { InsideAs } from '../core/plugins/protocol.ts'
 import { ASSET_CAPTION, DASHBOARD_CAPTION, DASHBOARD_TITLE, type DeckEntry } from './process-display/display-deck.ts'
 
 // A surface is one thing of a scene that its page shows filling the pane, so a
@@ -12,12 +13,14 @@ import { ASSET_CAPTION, DASHBOARD_CAPTION, DASHBOARD_TITLE, type DeckEntry } fro
 // of a later scene. World owns the strings and alone reads into them. The Host
 // stores and forwards them whole (packages/contracts/src/surfaces.ts); it
 // offers `map:scene` itself as a screen's "Map" and knows that string and
-// `display:dashboard` as the two that name no object. There are four:
+// `display:dashboard` as the two that name no object. There are six:
 //
 //   map:scene                 the scene's map alone: no rail, dock or plugin panels
 //   display:<objectId>      that observed asset's overview display
 //   display:dashboard       the scene's dashboard
 //   procedures:<objectId>   that unit's procedure window
+//   ride:<objectId>         the view from inside that vehicle, for whoever rides along
+//   drive:<objectId>        the same view, for whoever sits down to drive it
 //
 // A string names no Workspace and no scene: object ids come from the scene
 // Definition, so they repeat in every scene started from it. Every decision
@@ -28,6 +31,7 @@ export type WorldSurface =
   | { readonly kind: 'display'; readonly objectId: ObjectId }
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'procedures'; readonly objectId: ObjectId }
+  | { readonly kind: 'ride' | 'drive'; readonly objectId: ObjectId }
 
 /** What the page's address asks for: the scene page itself, one surface, or text that is no surface of World's. */
 export type SurfaceRoute =
@@ -45,7 +49,7 @@ export const parseWorldSurface = (text: string): WorldSurface | null => {
   if (text === DASHBOARD_SURFACE) return { kind: 'dashboard' }
   const colon = text.indexOf(':')
   const kind = text.slice(0, colon)
-  if (kind !== 'display' && kind !== 'procedures') return null
+  if (kind !== 'display' && kind !== 'procedures' && kind !== 'ride' && kind !== 'drive') return null
   const objectId = objectIdSchema.safeParse(text.slice(colon + 1))
   return objectId.success ? { kind, objectId: objectId.data } : null
 }
@@ -82,6 +86,8 @@ export interface SurfaceSubject {
   readonly hasOverview: boolean
   /** A plugin runs procedures for it. */
   readonly runsProcedures: boolean
+  /** Its plugin shows the view from inside it. */
+  readonly hasInside: boolean
 }
 
 /** The scene's map alone, or the window a surface opens filling the pane, or why this scene cannot show it. */
@@ -89,6 +95,7 @@ export type SurfacePresentation =
   | { readonly kind: 'map' }
   | { readonly kind: 'display'; readonly target: { readonly kind: 'dashboard' } | { readonly kind: 'asset'; readonly objectId: ObjectId } }
   | { readonly kind: 'procedures'; readonly objectId: ObjectId }
+  | { readonly kind: 'inside'; readonly objectId: ObjectId; readonly as: InsideAs }
   | { readonly kind: 'refused'; readonly reason: string }
 
 const refusedTextLimit = 80
@@ -107,7 +114,7 @@ export const presentSurface = (
   sceneHasMap: boolean,
 ): SurfacePresentation => {
   if (route.kind === 'unknown') {
-    return { kind: 'refused', reason: `World has nothing to show for ${quoted(route.text)}. A screen shows the scene's map, an asset's overview display, the scene's dashboard or a unit's procedures.` }
+    return { kind: 'refused', reason: `World has nothing to show for ${quoted(route.text)}. A screen shows the scene's map, an asset's overview display, the scene's dashboard, a unit's procedures or the view from inside a vehicle.` }
   }
   const surface = route.surface
   if (surface.kind === 'map') return sceneHasMap ? { kind: 'map' } : { kind: 'refused', reason: 'This scene has no map.' }
@@ -116,13 +123,18 @@ export const presentSurface = (
   if (subject === null) {
     return {
       kind: 'refused',
-      reason: `This scene has no object ${quoted(surface.objectId)} that this screen can see, so its ${surface.kind === 'display' ? 'overview display' : 'procedures'} cannot be shown.`,
+      reason: `This scene has no object ${quoted(surface.objectId)} that this screen can see, so its ${surface.kind === 'display' ? 'overview display' : surface.kind === 'procedures' ? 'procedures' : 'view from inside'} cannot be shown.`,
     }
   }
   if (surface.kind === 'display') {
     return subject.hasOverview
       ? { kind: 'display', target: { kind: 'asset', objectId: surface.objectId } }
       : { kind: 'refused', reason: `${subject.label} has no overview display in this scene.` }
+  }
+  if (surface.kind !== 'procedures') {
+    return subject.hasInside
+      ? { kind: 'inside', objectId: surface.objectId, as: surface.kind }
+      : { kind: 'refused', reason: `${subject.label} has no view from inside in this scene.` }
   }
   return subject.runsProcedures
     ? { kind: 'procedures', objectId: surface.objectId }

@@ -26,6 +26,8 @@ const surfaces: ReadonlyArray<readonly [string, WorldSurface]> = [
   ['display:plant-u1', { kind: 'display', objectId: unit1 }],
   ['display:dashboard', { kind: 'dashboard' }],
   ['procedures:plant-u1', { kind: 'procedures', objectId: unit1 }],
+  ['ride:train-1', { kind: 'ride', objectId: 'train-1' as ObjectId }],
+  ['drive:train-1', { kind: 'drive', objectId: 'train-1' as ObjectId }],
 ]
 
 describe('World\'s surface strings', () => {
@@ -82,8 +84,9 @@ describe('World\'s surface strings', () => {
 
 describe('what a surface opens in the joined scene', () => {
   const subjects: Readonly<Record<string, SurfaceSubject>> = {
-    [unit1]: { label: 'Unit 1', hasOverview: true, runsProcedures: true },
-    'front': { label: 'Cold front', hasOverview: false, runsProcedures: false },
+    [unit1]: { label: 'Unit 1', hasOverview: true, runsProcedures: true, hasInside: false },
+    'front': { label: 'Cold front', hasOverview: false, runsProcedures: false, hasInside: false },
+    'train-1': { label: '8101', hasOverview: false, runsProcedures: false, hasInside: true },
   }
   const asked: string[] = []
   const subjectOf = (objectId: ObjectId): SurfaceSubject | null => { asked.push(objectId); return subjects[objectId] ?? null }
@@ -121,7 +124,7 @@ describe('what a surface opens in the joined scene', () => {
   })
 
   test('text that is no surface is refused with what a screen can show', () => {
-    const canShow = 'A screen shows the scene\'s map, an asset\'s overview display, the scene\'s dashboard or a unit\'s procedures.'
+    const canShow = 'A screen shows the scene\'s map, an asset\'s overview display, the scene\'s dashboard, a unit\'s procedures or the view from inside a vehicle.'
     expect(present('map')).toEqual({ kind: 'refused', reason: `World has nothing to show for “map”. ${canShow}` })
     // Only `map:scene` is the map: no other subject names it, and none is quietly read as it.
     expect(present('map:x')).toEqual({ kind: 'refused', reason: `World has nothing to show for “map:x”. ${canShow}` })
@@ -139,6 +142,13 @@ describe('what a surface opens in the joined scene', () => {
     expect(present('display:front')).toEqual({ kind: 'refused', reason: 'Cold front has no overview display in this scene.' })
   })
 
+  test('a vehicle is shown from inside, for whoever rides along and for whoever drives; what has no inside is refused by its label', () => {
+    expect(present('ride:train-1')).toEqual({ kind: 'inside', objectId: 'train-1' as ObjectId, as: 'ride' })
+    expect(present('drive:train-1', false)).toEqual({ kind: 'inside', objectId: 'train-1' as ObjectId, as: 'drive' })
+    expect(present('ride:front')).toEqual({ kind: 'refused', reason: 'Cold front has no view from inside in this scene.' })
+    expect(present('drive:train-9')).toEqual({ kind: 'refused', reason: 'This scene has no object “train-9” that this screen can see, so its view from inside cannot be shown.' })
+  })
+
   test('an object no plugin runs procedures for is refused by its label', () => {
     expect(present('procedures:front')).toEqual({ kind: 'refused', reason: 'Cold front has no procedures in this scene.' })
   })
@@ -149,8 +159,8 @@ describe('what a surface opens in the joined scene', () => {
       if (route.kind === 'scene') throw new Error('a surface was expected')
       return presentSurface(route, () => subject, true).kind
     }
-    expect(only({ label: 'Unit 2', hasOverview: true, runsProcedures: false })('procedures:plant-u2')).toBe('refused')
-    expect(only({ label: 'Unit 2', hasOverview: false, runsProcedures: true })('display:plant-u2')).toBe('refused')
+    expect(only({ label: 'Unit 2', hasOverview: true, runsProcedures: false, hasInside: false })('procedures:plant-u2')).toBe('refused')
+    expect(only({ label: 'Unit 2', hasOverview: false, runsProcedures: true, hasInside: false })('display:plant-u2')).toBe('refused')
   })
 })
 

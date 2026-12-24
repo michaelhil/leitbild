@@ -5,7 +5,8 @@
   import { SITE_PATIENCE_MS, siteSaid, siteWord } from '../../../ui/site-frame.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import type { SightView, TrackView } from '../run/sight.ts'
-  import type { DriverView } from '../run/views.ts'
+  import type { InsideAs } from '../../../core/plugins/protocol.ts'
+  import type { DeskView } from './desk.svelte.ts'
   import { askRailway, clockAt, oneAtATime } from './client.ts'
   import { arrivedAt, askedIn, BUTTONS, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
@@ -16,14 +17,16 @@
    * can be seen from the train. Over it stands what the driver's desk shows. The handle in the picture is moved by the desk:
    * the picture says what a hand asks for, and is told where the handle stands.
    */
-  const { sceneId, train, dataRevision, view, notch, does, said }: {
+  const { sceneId, train, dataRevision, view, notch, does, said, page }: {
     readonly sceneId: SceneId; readonly train: string; readonly dataRevision: number
-    readonly view: DriverView & { readonly began: string; readonly stations: Readonly<Record<string, string>> }
+    readonly view: DeskView
     /** Where the handle stands, at once when a hand has moved it. */
     readonly notch: number
     readonly does: (what: Does) => void
     /** Why the last order was not done. */
     readonly said: string | undefined
+    /** The view has the whole page, for whoever rides along or sits down to drive. */
+    readonly page?: InsideAs
   } = $props()
   let frame = $state<HTMLIFrameElement | null>(null), place = $state<HTMLElement | null>(null), phase = $state<'opening' | 'late' | 'ready'>('opening'), fault = $state<string>(), large = $state(false), sound = $state(true)
   /** ms a browser has to give the whole screen. */
@@ -32,6 +35,8 @@
   const mine = $derived(view.seat?.mine === true), forced = $derived(view.stop.state === 'brakes' || view.awake === 'brakes'), warns = $derived(!forced && (view.stop.state !== 'quiet' || view.awake === 'warns'))
   const arrived = $derived(arrivedAt(view)), standing = $derived(standingSays(view, notch, arrived)), holds = $derived(holdsTo(view))
   /** Where its run ends it stops; at the others it is due, and only a signal holds it. */
+  /** Whoever only rides along is asked for no name before they want to drive. */
+  let asks = $state(untrack(() => page !== 'ride'))
   const last = $derived(view.next !== null && view.next.station === view.timetable.at(-1)?.station)
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
   const show = (): void => {
@@ -68,6 +73,12 @@
   $effect(() => { void notch; void mine; void sound; void forced; untrack(show) })
   // Whoever sits down to drive has the picture's keys at once.
   $effect(() => { if (mine && phase === 'ready' && !untrack(() => typesIn(document.activeElement))) frame?.focus() })
+  // On a page of its own whoever rides along has the picture's keys at once, and whoever comes to drive types the name.
+  $effect(() => {
+    if (page === undefined || phase !== 'ready' || untrack(() => mine || typesIn(document.activeElement))) return
+    const name = page === 'drive' ? place?.querySelector<HTMLInputElement>('.seat-here input') : undefined
+    if (name) name.focus(); else frame?.focus()
+  })
   /** The whole screen; where the browser does not give that, refusing or never answering, the whole of World's own page. */
   const enlarge = async (): Promise<void> => {
     const at = place
@@ -82,7 +93,7 @@
   }
 </script>
 
-<div class="view" bind:this={place}>
+<div class="view" class:page={page !== undefined} bind:this={place}>
   <iframe bind:this={frame} src={LANDSCAPE_FRAME} title="View from the cab" referrerpolicy="no-referrer" allow="autoplay"></iframe>
   {#if phase !== 'ready'}<p class="cover" role="status">{phase === 'late' ? 'The view from the cab does not answer. The desk below works without it.' : 'Opening the view from the cab …'}</p>{/if}
   <div class="strip">
@@ -91,7 +102,7 @@
     <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : arrived ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
-  {#if !mine}<div class="seat-here"><Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" /></div>{/if}
+  {#if !mine}<div class="seat-here">{#if asks || view.seat !== null}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{:else}<button type="button" onclick={() => { asks = true }}>Drive this train</button>{/if}</div>{/if}
   {#if forced || warns}<p class="protection" class:brakes={forced} role="status">{protectionSays(view)}</p>{:else if mine && standing !== undefined}<p class="protection hint" role="status">{standing}</p>{/if}
   {#if fault !== undefined || said !== undefined}<p class="fault" role="alert">{fault ?? said}</p>{/if}
 </div>
@@ -100,6 +111,7 @@
   .view { position: relative; height: clamp(320px, 64vh, 900px); overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-strong); container: picture / inline-size; }
   .view:fullscreen { height: 100%; border: 0; border-radius: 0; }
   .view:popover-open { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--text); }
+  .view.page { height: 100%; border: 0; border-radius: 0; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
   p { margin: 0; }
   .cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--panel); color: var(--muted); }

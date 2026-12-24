@@ -775,6 +775,18 @@ export interface PluginWindowToolsProps {
   readonly paused: boolean
 }
 
+/** Whether somebody rides along in a vehicle or sits down to drive it. */
+export type InsideAs = 'ride' | 'drive'
+/** What the view from inside a vehicle is mounted with, on a page that shows nothing else (ui/surface-route.ts). */
+export interface PluginInsideViewProps {
+  readonly sceneId: SceneId
+  /** The vehicle, as the page holds it now. */
+  readonly object: OperationalObject
+  readonly as: InsideAs
+  /** The newest `plugin.data.changed` revision of the plugin. */
+  readonly dataRevision: number
+}
+
 export interface PluginUiContribution {
   readonly surfacePanels: ReadonlyArray<PluginSurfacePanelContribution>
   readonly mapInteraction?: PluginMapInteraction
@@ -784,6 +796,11 @@ export interface PluginUiContribution {
    * pending proposals, status): main-app components, so never OpenBridge (that is PluginEmbedContribution's).
    */
   readonly windowTools?: () => Promise<{ readonly default: Component<PluginWindowToolsProps> }>
+  /** The view from inside this plugin's vehicles, filling a page of its own: the addresses `ride:<id>` and `drive:<id>`. */
+  readonly insideView?: {
+    readonly offers: (object: OperationalObject) => boolean
+    readonly load: () => Promise<{ readonly default: Component<PluginInsideViewProps> }>
+  }
   /** A press on one of this plugin's objects (its map icon or rail row) that orders nothing opens its display in the display window, where the scene observes it. */
   readonly displayOnPress?: true
   /**

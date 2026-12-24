@@ -31,7 +31,7 @@
   } from '../../core/model/index.ts'
   import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, sceneRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
   import { createPluginPresentationComposer } from '../../core/plugins/presentation-composer.ts'
-  import type { PluginCreateObjectType, PluginMapFeatureQuery, PluginObjectPresentation, PluginObjectPresentationTier, PluginObjectStatusPresentation, PluginPresentationContribution, PluginProcedureContribution, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview } from '../../core/plugins/protocol.ts'
+  import type { PluginCreateObjectType, PluginInsideViewProps, PluginMapFeatureQuery, PluginObjectPresentation, PluginObjectPresentationTier, PluginObjectStatusPresentation, PluginPresentationContribution, PluginProcedureContribution, PluginSurfacePanelContribution, PluginTargetContext, PluginTargetPreview } from '../../core/plugins/protocol.ts'
   import type { PluginLiveMapLayerBinding } from '../map-runtime/plugin-live-layer.ts'
   import type { PhysicalLayoutBinding } from '../physical-layout/sources.ts'
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
@@ -1401,17 +1401,32 @@
     void loadProcedureSystemModal()
   }
 
+  const insideViewOf = (object: OperationalObject) => {
+    const view = activePlugin?.pluginForObject(object).ui?.insideView
+    return view?.offers(object) === true ? view : undefined
+  }
+
   // The surface's window opens once the scene is joined, and again after a reset or a role change closed it; a surface
   // this scene cannot show is said in the pane instead (surface-route.ts decides which).
   const surfacePresentation = $derived(surfaceRoute.kind === 'scene' || !startupDismissed || !snapshotReady || activePlugin === null || sceneId === null
     ? null
     : presentSurface(surfaceRoute, objectId => {
         const object = objectById.get(objectId)
-        return object === undefined ? null : { label: object.label, hasOverview: observedAssetObjects.some(asset => asset.id === object.id), runsProcedures: procedureScopeForObject(object) !== null }
+        return object === undefined ? null : { label: object.label, hasOverview: observedAssetObjects.some(asset => asset.id === object.id), runsProcedures: procedureScopeForObject(object) !== null, hasInside: insideViewOf(object) !== undefined }
       }, mapVisible))
   const surfaceRefusal = $derived(externalScreen?.kind === 'refused' ? externalScreen.reason : surfacePresentation?.kind === 'refused' ? surfacePresentation.reason : null)
   const surfaceOpens = $derived(surfacePresentation !== null && surfacePresentation.kind !== 'refused')
   let surfaceProcedureWindowId = $state<string | null>(null)
+  const insideShown = $derived(surfacePresentation?.kind === 'inside' ? surfacePresentation : null)
+  const insideObject = $derived(insideShown === null ? undefined : objectById.get(insideShown.objectId))
+  let InsideView = $state<Component<PluginInsideViewProps> | null>(null)
+  $effect(() => {
+    if (insideShown === null) return
+    untrack(() => {
+      if (insideObject === undefined) throw new Error('A view from inside was presented for an object the scene does not hold')
+      void insideViewOf(insideObject)!.load().then(module => { InsideView = module.default })
+    })
+  })
   $effect(() => {
     void perspectiveEpoch
     if (!surfaceOpens) return
@@ -1419,6 +1434,8 @@
       const presentation = surfacePresentation
       // The map surface opens no window: the map is already there.
       if (presentation === null || presentation.kind === 'refused' || presentation.kind === 'map') return
+      // Nor does a view from inside: it is drawn below, over the whole page.
+      if (presentation.kind === 'inside') return
       if (presentation.kind === 'display') {
         requestDisplayWindow(presentation.target, false)
         return
@@ -1451,7 +1468,7 @@
     // The map surface shows once the map is ready, a procedures surface once its window is open. Out of sight
     // (rate 0) nothing draws, so the joined scene with its surface ready to open is live already: the site cuts the
     // screen's hole on live and only then shows the screen, which draws once it is in sight again.
-    if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)
+    if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null) || InsideView !== null)) untrack(screenShown)
   })
   $effect(() => {
     const failed = startupSteps.find(step => step.status === 'failed')
@@ -2626,6 +2643,10 @@
   <div class="surface-refusal" role="alert"><p>{surfaceRefusal}</p></div>
 {/if}
 
+{#if InsideView && insideShown !== null && insideObject !== undefined && sceneId !== null}
+  <div class="surface-inside"><InsideView {sceneId} object={insideObject} as={insideShown.as} dataRevision={pluginDataRevisions[insideObject.pluginId] ?? 0} /></div>
+{/if}
+
 {#if DisplayWindow && displayWindowSceneId && displayWindowOpen && displayWindowRequest}
   <DisplayWindow
     sceneId={displayWindowSceneId}
@@ -2761,6 +2782,7 @@
   :global(:where(.presentation-panel-host) > :where(*)) { pointer-events: auto; }
   :global(.world-presentation-target) { outline: 3px solid var(--accent) !important; outline-offset: 3px; }
   /* A surface this scene cannot show, said over the whole pane: above the map and its chrome, below the dialogs and windows. */
+  .surface-inside { position: fixed; inset: 0; z-index: 39; background: var(--panel); color: var(--text); }
   .surface-refusal { position: fixed; inset: 0; z-index: 39; display: grid; place-items: center; padding: 24px; background: var(--panel); color: var(--text); }
   .surface-refusal p { max-width: 56ch; margin: 0; font-size: 18px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 

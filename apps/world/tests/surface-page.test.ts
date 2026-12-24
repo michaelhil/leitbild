@@ -129,6 +129,13 @@ describe('the scene page as a screen\'s surface', () => {
     expect(modal).toMatch(/\{#if placeOnScreen\}\s*<button type="button" title="Open on another screen…"[^>]*onclick=\{placeOnScreen\}/)
   })
 
+  test('a view from inside a vehicle is its plugin\'s, fills the page and opens no window', () => {
+    expect(route).toContain("if (presentation.kind === 'inside') return")
+    expect(route).toContain('const view = activePlugin?.pluginForObject(object).ui?.insideView')
+    expect(route).toContain('<div class="surface-inside"><InsideView {sceneId} object={insideObject} as={insideShown.as}')
+    expect(route).toMatch(/\.surface-inside \{ position: fixed; inset: 0;/)
+  })
+
   test('the map surface is the scene\'s map alone: no rail and no plugin panel, and the map, its status line and the role bar stay', () => {
     expect(route).toContain("const mapSurface = surfaceRoute.kind === 'surface' && surfaceRoute.surface.kind === 'map'")
     // It opens no window: the map is the surface.

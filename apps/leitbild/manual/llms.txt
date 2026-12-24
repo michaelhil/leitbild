@@ -1,6 +1,6 @@
 # Leitbild: the manual for agents
 
-Leitbild (https://leitbild.app, also https://leitbild.ai) simulates plants, power grids, dispatch, supply and weather on a map. You, an agent with a shell, write scenes for a person: you keep the scene as a file in their folder, send it whole over plain web requests, test it in sessions of your own and hand the person a link.
+Leitbild (https://leitbild.app, also https://leitbild.ai) simulates plants, power grids, dispatch, supply, trains and weather on a map. You, an agent with a shell, write scenes for a person: you keep the scene as a file in their folder, send it whole over plain web requests, test it in sessions of your own and hand the person a link.
 
 Read this file with curl, never as a page summary: `curl -s https://leitbild.app/llms.txt`.
 
@@ -65,7 +65,7 @@ They save this as `~/.claude/skills/leitbild/SKILL.md`. It only points at this m
 ```
 ---
 name: leitbild
-description: Makes and changes Leitbild scenes (simulated plants, grids, dispatch, supply and weather on a map) at leitbild.app. Use when the person asks for a Leitbild scene, or gives a leitbild.app scene link or an edit token.
+description: Makes and changes Leitbild scenes (simulated plants, grids, dispatch, supply, trains and weather on a map) at leitbild.app. Use when the person asks for a Leitbild scene, or gives a leitbild.app scene link or an edit token.
 ---
 Before anything else, read the live manual with curl, never as a page summary: curl -s https://leitbild.app/llms.txt
 Follow it exactly: it is the one source of truth, and it changes.
@@ -116,6 +116,7 @@ A send whose scene has at least one thing, and none that this site plays, is ref
 
 - `/?scene=<S>`, the scene link: each opening starts a fresh session of the newest version. Open it again after each send: a reload stays in the old session, which shows its old version.
 - `/?scene=<S>&session=<R>`, the session link: everyone at it sees one session, live. To share a session, send the address bar. A lapsed session gives a fresh one and says so.
+- `&surface=<part>` after a scene link or a session link opens it on one part of the session, which fills the page: `ride:<thing>` sits the person in a vehicle as it runs, `drive:<thing>` also asks for the name of whoever takes its handle, `map:scene` is the map alone, `display:<thing>` a thing's overview, `display:dashboard` the dashboard, `procedures:<thing>` a unit's procedures. `<thing>` is its id in `arranged.parts`. "Put me in the train" is answered with `/?scene=<S>&surface=ride:<train>`. Hand over the scene link, not a session your tests have played: the ride then begins at its beginning. Only trains have a view from inside now; the page says so where there is none.
 - `/?scene=<S>#edit=<T>`, the edit link: it starts a session as the scene link does and offers "Keep in the scene", which sends that session to the scene with the token. With it the person changes the scene by hand.
 
 ## The shape of a scene

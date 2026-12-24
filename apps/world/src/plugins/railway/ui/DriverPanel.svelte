@@ -1,63 +1,23 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
-  import type { DriverView } from '../run/views.ts'
   import { DISPATCHER, trainDataOf } from '../model.ts'
-  import { askRailway, clockAt, markOf, oneAtATime, orderRailway } from './client.ts'
-  import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
+  import { clockAt } from './client.ts'
   import CabView from './CabView.svelte'
-  import { braked, createDeskKeys, EMERGENCY, handleSays, keyOf, MOST, protectionSays, stepped, typesIn, type Does } from './hand.ts'
+  import { createDesk } from './desk.svelte.ts'
+  import { EMERGENCY, handleSays, keyOf, MOST, protectionSays } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Messages from './Messages.svelte'
   import Seat from './Seat.svelte'
 
   const { sceneId, dataRevision, objects, onClose }: SurfacePanelProps = $props()
   const trains = $derived(objects.filter(object => trainDataOf(object) !== undefined))
-  let chosen = $state<string>(), view = $state.raw<DriverView & { readonly began: string; readonly stations: Readonly<Record<string, string>> }>(), fault = $state<string>(), said = $state<string>()
-  /** The handle where the hand has put it, until the train has been asked again after it was told. */
-  let hand = $state<number>()
+  let chosen = $state<string>()
   // The train that is there to be driven by hand is the one offered first.
   const train = $derived(chosen ?? trains.find(object => trainDataOf(object)!.settings.driver === 'hand')?.id ?? trains[0]?.id)
-  const refresh = oneAtATime(async () => {
-    if (train === undefined) return
-    try { view = await askRailway(sceneId, 'driver', { train, holder: markOf(sceneId) }); fault = undefined } catch (error) { fault = error instanceof Error ? error.message : String(error) }
-  })
-  $effect(() => { void dataRevision; void train; void untrack(refresh) })
-
+  const desk = createDesk(() => sceneId, () => train, () => dataRevision)
+  const { put, tell, does } = desk
+  const view = $derived(desk.view), said = $derived(desk.said), mine = $derived(desk.mine), notch = $derived(desk.notch), forced = $derived(desk.forced)
   let cab = $state(false)
-  const mine = $derived(view?.seat?.mine === true)
-  const notch = $derived(hand ?? view?.notch ?? 0)
-  const tell = async (order: Parameters<typeof orderRailway>[1], input: object = {}): Promise<void> => { said = await orderRailway(sceneId, order, { train, ...input }); void refresh() }
-  let puts = 0
-  const send = oneAtATime(async () => {
-    const put = puts, why = await orderRailway(sceneId, 'handle.set', { train, notch: hand })
-    said = why
-    void refresh().then(() => { if (put === puts) hand = undefined })
-  })
-  const put = (to: number): void => { puts++; hand = Math.max(EMERGENCY, Math.min(MOST, to)); void send() }
-  const forced = $derived(view !== undefined && (view.stop.state === 'brakes' || view.awake === 'brakes'))
-  /** What a key or the picture asks for goes the way of the desk's own buttons. */
-  const does = (what: Does): void => {
-    if (!mine) return
-    if (what === 'up' || what === 'down') { const to = stepped(notch, what); if (to !== notch) put(to) }
-    else if (what === 'brake') { if (braked(notch) !== notch) put(braked(notch)) }
-    else if (what === 'emergency') put(EMERGENCY)
-    else if (what === 'awake') void tell('awake.press')
-    else if (forced) void tell('brake.release')
-  }
-  const read = createDeskKeys(() => notch)
-  runOnMount(() => {
-    const key = (event: KeyboardEvent): void => {
-      if (!mine || event.defaultPrevented || event.isComposing || typesIn(event.target)) return
-      const what = read(event)
-      if (what === null) return
-      // A button that has the focus is not pressed by the key as well.
-      event.preventDefault(); event.stopPropagation()
-      if (what !== undefined) does(what)
-    }
-    window.addEventListener('keydown', key, { capture: true })
-    return () => { window.removeEventListener('keydown', key, { capture: true }) }
-  })
   const share = (kmh: number): number => Math.min(100, kmh / 1.6)
 </script>
 
@@ -69,7 +29,7 @@
     <button type="button" aria-pressed={cab} disabled={view?.here !== true && !cab} onclick={() => { cab = !cab }}>View from the cab</button>
     <button type="button" class="close" onclick={onClose} aria-label="Close">×</button>
   </header>
-  {#if fault !== undefined}<p role="alert">{fault}</p>{/if}
+  {#if desk.fault !== undefined}<p role="alert">{desk.fault}</p>{/if}
   {#if view !== undefined && train !== undefined}
     {#if mine || !cab}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{/if}
     {#if view.stuck !== null}<p class="alarm" role="alert">The train cannot go on: it has run into {view.stuck}. Begin the scene again.</p>{/if}

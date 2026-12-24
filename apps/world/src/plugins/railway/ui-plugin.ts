@@ -37,6 +37,7 @@ export const railwayPluginView = {
     presentObject: presentation,
   },
   ui: {
+    insideView: { offers: object => trainDataOf(object) !== undefined, load: async () => await import('./ui/InsideTrain.svelte') },
     surfacePanels: [
       { id: 'railway.dispatcher', label: 'Train dispatcher', defaultOpen: true, load: async () => await import('./ui/DispatcherPanel.svelte') },
       { id: 'railway.driver', label: 'Train driver', defaultOpen: false, load: async () => await import('./ui/DriverPanel.svelte') },
