@@ -1,0 +1,29 @@
+{
+  "format": "scene/1",
+  "id": "horten-harbour",
+  "label": "Horten harbour",
+  "about": "Two ferry berths with their bridges, the ticket point before the waiting lanes, and the cargo pier with its crane on rails.",
+  "place": { "lon": 10.48938, "lat": 59.412143 },
+  "conditions": {},
+  "parts": {
+    "berth-north": { "is": "ferry-berth", "label": "Ferry berth, north", "at": { "pos": [-19.52, -0.02, 0], "turn": 180, "frame": "D_road" } },
+    "berth-south": {
+      "is": "ferry-berth",
+      "label": "Ferry berth, south",
+      "at": { "pos": [-29.73, -28.17, 0], "turn": 120.7, "frame": "D_road" },
+      "parts": { "charging-tower": { "is": "charging-tower", "label": "Charging tower", "at": { "pos": [-84.502, 12.7, 0], "turn": -90 } } }
+    },
+    "gantry-1": { "is": "toll-gantry", "label": "Toll gantry 1", "at": { "lon": 10.4864479, "lat": 59.4087537, "turn": 77.3 } },
+    "gantry-2": { "is": "toll-gantry", "label": "Toll gantry 2", "at": { "lon": 10.4865489, "lat": 59.4087404, "turn": 74.2 } },
+    "gantry-3": { "is": "toll-gantry", "label": "Toll gantry 3", "at": { "lon": 10.4866627, "lat": 59.4087255, "turn": 71.1 } },
+    "gantry-4": { "is": "toll-gantry", "label": "Toll gantry 4", "at": { "lon": 10.4867812, "lat": 59.4087049, "turn": 46.8 } },
+    "ticket-roof": { "is": "ticket-roof", "label": "Ticket point", "at": { "lon": 10.4866418, "lat": 59.4089050, "turn": -105.4 } },
+    "portal-crane": { "is": "portal-slewing-crane", "label": "Portal crane", "at": { "lon": 10.4939109, "lat": 59.4143054, "turn": 25.9 }, "set": { "lit": ["obstacle"] } },
+    "boxes": {
+      "is": "freight-container-20",
+      "label": "A short row of boxes",
+      "at": { "lon": 10.4933836, "lat": 59.4145262, "turn": -64.1 },
+      "set": { "block": { "long": 26, "wide": 2.5, "tiers": 2, "fill": 1, "seed": 7, "gap": [0.45, 0.3] }, "colours": ["#8a3f2c"] }
+    }
+  }
+}
