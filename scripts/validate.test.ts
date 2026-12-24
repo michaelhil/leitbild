@@ -65,8 +65,11 @@ test('a change only in an app with a check of its own leaves the receipt standin
     const tree = async (code: string) => (await receiptFile(repo, code, 'k')).tree
     expect(await tree(inOwn)).toBe(await tree(first))
     expect(await tree(outside)).not.toBe(await tree(first))
+    // An earlier commit is asked for when the folder has moved on in that app: GitHub's run on it still counts.
+    expect(await tree(await commit(`${own}/b`, 'four'))).toBe(await tree(outside))
+    expect(await tree(inOwn)).toBe(await tree(first))
     await Bun.write(join(repo, own, 'c'), 'not committed')
-    expect(await cleanRevision(repo)).toBe(outside)
+    expect(await cleanRevision(repo)).toBe(await git(repo, 'rev-parse', 'HEAD'))
     await Bun.write(join(repo, 'd'), 'not committed')
     expect(cleanRevision(repo)).rejects.toThrow('Commit or move outstanding files')
   } finally { await rm(repo, { recursive: true, force: true }) }

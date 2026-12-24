@@ -11,9 +11,10 @@ on:
 permissions:
   contents: read
 
-# A run on main goes on to its end: a release may stand on it (scripts/receipt.ts).
+# A run on main goes on to its end: a release may stand on it (scripts/receipt.ts). Each commit there has a group of its own:
+# in a shared one GitHub drops a run that still waits as soon as the next push comes.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
