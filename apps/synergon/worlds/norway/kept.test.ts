@@ -34,8 +34,8 @@ test("where nothing is kept everything is made, in the order it was asked for", 
 });
 test("a square eight days old is made again; another map, builder or browser finds nothing, and the old goes", async () => {
   const m = memory(), a = await open(m); a.store.write("1_1", some(5)); await tick(); expect((await a.store.read("1_1"))!.byteLength).toBe(5); m.at.now = 8 * day; expect(await a.store.read("1_1")).toBeUndefined(); expect(m.squares()).toEqual([]);
-  a.store.write("2_2", some(5)); await tick(); const other = await open(m, { ...START, places: [] }); expect(await other.store.read("2_2")).toBeUndefined(); expect(m.squares()).toEqual(["2_2"]);   // another start of the same builder leaves it
-  await open(m, START, "two"); expect(m.squares()).toEqual([]); expect(a.said).toEqual(["on"]);
+  a.store.write("2_2", some(5)); await tick(); const other = await open(m, { ...START, places: [] }); await tick(); expect(await other.store.read("2_2")).toBeUndefined(); expect(m.squares()).toEqual(["2_2"]);   // another start of the same builder leaves it
+  await open(m, START, "two"); await tick(); expect(m.squares()).toEqual([]); expect(a.said).toEqual(["on"]);
 });
 test("over the cap the square made longest ago goes whole, never the one being kept", async () => {
   const was = settings.keepMost; settings.keepMost = 25e-9; try { const m = memory(), { store, said } = await open(m); for (const [k, n] of ["1_1", "2_2", "3_3"].entries()) { m.at.now = k + 1; store.write(n, some(8)); store.write(n + "_0_0_1", some(1)); await tick(); } expect(m.squares()).toEqual(["2_2", "3_3"]); store.write("4_4", some(40)); await tick(); expect(m.squares()).toEqual(["4_4"]); expect(said).toEqual(["on", "full"]); } finally { settings.keepMost = was; }

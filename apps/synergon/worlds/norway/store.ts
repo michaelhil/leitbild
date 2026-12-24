@@ -16,7 +16,9 @@ export async function browserStore(s: Start, say: (word: string) => void, browse
     const version = `${HOME}${await sum([s.keep, agent])}/`, start = version + await sum([s.facts, s.heights, s.level, s.places, s.course]) + "/", square = (name: string) => name.split("_").slice(0, 2).join("_");
     /** When a cache's square was made; 0 where it holds none. */
     const made = async (cache: string) => Number((await caches.match("/" + cache.split("/").at(-1)!, { cacheName: cache }))?.headers.get(MADE) ?? 0), old = (t: number) => now() - t > DAYS * 864e5;
-    const all = async () => (await caches.keys()).filter((c) => c.startsWith(HOME)); for (const c of await all()) if (!c.startsWith(version) || old(await made(c))) await caches.delete(c);
+    const all = async () => (await caches.keys()).filter((c) => c.startsWith(HOME)); await caches.keys();
+    // what is out of date goes beside the work: the first square does not wait for it, and whoever reads looks at the age too
+    const tidy = async () => { for (const c of await all()) if (!c.startsWith(version) || old(await made(c))) await caches.delete(c); }; tidy().catch((e) => console.warn("scenery: " + (e as Error).message));
     let full = false, refused = false; const cap = () => settings.keepMost * 1e9;
     /** Lets the square go that was made longest ago, but not `but`; false where there is none. */
     const less = async (but: string) => { if (!full) { full = true; say("full"); } const by = (await Promise.all((await all()).filter((c) => c !== but).map(async (c) => ({ c, t: await made(c) })))).sort((a, b) => a.t - b.t)[0]; return !!by && caches.delete(by.c); };
