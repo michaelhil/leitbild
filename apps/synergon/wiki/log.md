@@ -4679,3 +4679,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Every other solid thing that reaches into a tube from above goes the same way, found over its whole surface and not by its corners (`tunnel.ts`, `reaching`). In four squares of Oslo that took 89 to 1,019 triangles in all. Cars do not park, and trees and bushes do not grow, where the ground itself lies inside a tube.
 - Building time in three of those squares, twice with and without: no difference beyond the spread between runs.
 - Left: leaves of a tree that stands beside a tunnel can still come through (a branch at 258707, 6650516).
+
+## 2026-12-24 · A roof without walls is drawn as one
+
+- What the map calls `roof` or `carport` was drawn as a closed shed. At Ski the sheds stood along both platforms up to the edge, and 6 of the 16 people who wait there stood inside one. Now it is a slab on posts (`worlds/norway/open-roof.ts`), everywhere: over platforms, pumps, bus stops and cars.
+- Ours, as the map seldom tells a height: 4.2 m for a roof of 40 m² or more, 3.3 m for a smaller one, 2.5 m for a carport. Posts stand at most 8 m apart, in one row under a slim roof, else in two; a carport has them at its sides.
+- A car or a walker meets the posts only. A road that runs under such a roof may still be drawn as a tunnel.
