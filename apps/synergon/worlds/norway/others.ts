@@ -19,14 +19,16 @@ export class Others {
     for (const p of places) { let one = this.all.get(p.id); if (!one) this.all.set(p.id, one = { at: new Moving() }); one.at.hear(p); }
     const named = new Set(places.map((p) => p.id)); for (const [id, { at }] of this.all) if (!named.has(id) && id !== this.seat) { at.car?.root.removeFromParent(); this.all.delete(id); }
   }
+  /** Nobody looks and nobody is sat in: all of them are told of anew when somebody does. */
+  rest() { delete this.seat; this.byHand = false; this.hear([]); this.late.length = 0; }
   /** A word has come about a moment of the teller's clock. */
   word(when: number, now = clock()) { this.late.push(now - when); if (this.late.length > 40) this.late.shift(); }
   /** Whether any has come yet. */ get heard() { return this.late.length > 0; }
   of(id: string) { return this.all.get(id)?.at; }
   /** The moment that is drawn now, by the teller's clock: the quickest of the last messages says how far that differs from ours. */
   time(now = clock()) { return now - Math.min(...this.late) - LATE; }
-  /** Waits until the one that is sat in stands where it was last told to be, for `most` ms. */
-  async stands(most = 6000) { const end = performance.now() + most; while (!this.of(this.seat!)!.arrived(this.time()) && performance.now() < end) await new Promise((go) => setTimeout(go, 100)); }
+  /** Waits until the one that is sat in stands where it was last told to be, for `most` ms, or nobody sits in it any more. */
+  async stands(most = 6000) { const end = performance.now() + most, { seat } = this; while (seat !== undefined && this.seat === seat && !this.of(seat)!.arrived(this.time()) && performance.now() < end) await new Promise((go) => setTimeout(go, 100)); }
   /** Where one is now, for the page to go to. */
   spot(id: string): Flat | undefined { return this.of(id)?.spot(this.time()); }
   /** Has a vehicle's model fetched and puts it into the world; says whether the library has one to show. */

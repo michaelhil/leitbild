@@ -81,7 +81,7 @@ export class Drive implements Going {
     try { this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [me], ...(this.taken ? {} : { perKm: PER_KM, most: MOST }) }); }
     catch (e) { console.warn(e); throw new Error(none); }
     span("drive.street", B1);
-    this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; world.scene.add(car.root);
+    this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; if (!this.taken) world.scene.add(car.root);
   }
   /** Somebody walks or flies on: the car comes to the side of the road and stays there, its lamps off; one that was handed over is moved by whoever it belongs to. */
   leave() { if (!this.taken && this.car && this.world && this.now) { this.park(this.world); this.put(this.car, this.world, this.now); this.car.move(0, 0, 0, new Set()); this.parked = { at: { east: this.now.east, north: this.now.north, yaw: this.now.yaw }, long: this.car.length, speed: 0, ...(this.car.width === undefined ? {} : { width: this.car.width }), ...(this.aside ? { road: {} } : {}) }; } this.cars.clear(); this.folk?.clear(); }

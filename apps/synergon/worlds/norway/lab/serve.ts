@@ -46,7 +46,7 @@ export function keptHeights(folder: string) {
 
 const sum = (...parts: (string | Uint8Array)[]) => { const h = new Bun.CryptoHasher("sha256"); for (const p of parts) h.update(p); return h.digest("hex").slice(0, 16); };
 /** Scenery the lab's builders have finished, kept in a folder of this computer for the next page that wants it (./keep.ts asks and hands in). A name is
- *  `<hash of the builder script and the maps' editions>/<map, heights and level>/<square>[_<piece>_<level>]`, so what is found was made by the very same
+ *  `<hash of the builder script and the maps' editions>/<map, heights and level>/<square>[_made|_<piece>_<level>]`, so what is found was made by the very same
  *  code from the very same map. When a server starts, whole builds go, the longest unused first, until `most` bytes are left. */
 export function keptScenery(folder: string, most = KEPT_MOST) {
   const builds = existsSync(folder) ? readdirSync(folder).map((b) => { let bytes = 0, used = 0; for (const p of readdirSync(join(folder, b))) { used = Math.max(used, statSync(join(folder, b, p)).mtimeMs); for (const f of readdirSync(join(folder, b, p))) bytes += statSync(join(folder, b, p, f)).size; } return { b, bytes, used }; }).sort((a, b) => b.used - a.used) : [];
@@ -56,7 +56,7 @@ export function keptScenery(folder: string, most = KEPT_MOST) {
     /** Under what a builder script's scenery is kept. */
     of(builder: string) { let k = named.get(builder); if (!k) { k = sum(builder, ...Object.values(MAPS).map((m) => join(m, "edition.json")).filter((f) => existsSync(f)).map((f) => readFileSync(f))); named.clear(); named.set(builder, k); } return "/keep/" + k; },
     async answer(path: string, q: Request) {
-      const m = /^\/keep\/([0-9a-f]{16})\/([^/]+)\/(\d+_\d+(?:_\d+_\d+_\d)?)$/.exec(path); if (!m) return new Response("none", { status: 404 }); const f = join(folder, m[1]!, sum(m[2]!), m[3]!);
+      const m = /^\/keep\/([0-9a-f]{16})\/([^/]+)\/(-?\d+_\d+(?:_made|_\d+_\d+_\d)?)$/.exec(path); if (!m) return new Response("none", { status: 404 }); const f = join(folder, m[1]!, sum(m[2]!), m[3]!);
       if (q.method === "PUT") { const b = new Uint8Array(await q.arrayBuffer()), to = `${f}.${process.pid}-${++part}.part`; mkdirSync(dirname(f), { recursive: true }); writeFileSync(to, b); renameSync(to, f); count.kept++; return new Response(null, { status: 204 }); }   // whole or not at all
       if (!existsSync(f)) return new Response(null, { status: 204 }); count.served++; return new Response(Bun.file(f), { headers: { "content-type": "application/octet-stream", "cache-control": "no-store" } });
     } };

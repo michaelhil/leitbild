@@ -2,7 +2,7 @@
 title: Pages in another page's frame
 tldr: Two pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand) and a component's 3D model (`/components/?framed`, "Open in 3D" on a card) - and the few messages between them. Written once, here.
 status: living
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [implementation, norway, components, contract, leitbild]
 ---
 
@@ -12,6 +12,7 @@ tags: [implementation, norway, components, contract, leitbild]
 
 - Leitbild moves the units; this page draws them, and moves only the one a person has taken control of. Leitbild's Dispatch panel shows `https://synergon.mightwork.ai/worlds/norway/?framed` in a frame and tells it where the units are: today the one that is ridden, and any others it names are drawn as well.
 - The page says `ready`, the page round it answers with `set`, again whenever a place changes (about once a second). While a person drives, the page says `at`: where the vehicle is now.
+- One frame serves every ride: when nobody looks, the page round it hides the frame and says `rest`; the next `set` then finds the place still built.
 - No server is involved, and nothing about a unit but its place, way, speed and the name of its model is sent.
 
 ## The messages
@@ -101,6 +102,16 @@ After that `set` may hold, up to five times a second, `rate` (how fast the sende
 
 The page knows no railway: which way a route is set, what a lamp means and when a gate shuts is the sender's. A `line` that is not in this form, or names a track it does not have, is ignored whole.
 
+In, when nobody looks at the frame any more, while the page round it keeps it for the next time:
+
+```json
+{ "type": "rest" }
+```
+
+The page then draws, moves and builds nothing, forgets every vehicle it was told of, who was sat in and a hand that was asked for, and keeps the ground and all that stands on it. It answers nothing. The next `set` is taken as if it were the first, but `ready` is not said again: what is told there may be another vehicle, or the same one elsewhere. A hand that was given is not taken back with a last `at`: the vehicle was last at the place of the `at` before. A page that was told a `line` does not rest. One whose map has failed loads again instead, and says `ready` when it listens.
+
+Another vehicle or car in `eye` than before has the same effect as a `rest` just before it: nothing of the ride before is waited for, also while its place is still being built.
+
 A message that is not in this form is ignored, and so is a single vehicle that is not; another vehicle in `eye` changes the seat. New fields and new kinds of `eye` may be added; a page that does not know them ignores them.
 
 ## What is drawn
@@ -122,7 +133,7 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 
 ## Where it is
 
-`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `desk-screen.ts` (what stands on the screens of the desk), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `waiting.ts` (who waits on its floors), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideAlong.svelte` and `ride-along.ts`. `worlds/norway/check-page.ts` rides and drives by hand once in a frame before every release of the page.
+`worlds/norway/`: `framed.ts` (the frame's side), `track.ts` (from places to an even way, and what a message may hold), `moving.ts` (one vehicle: where it stands on this map, and its model), `others.ts` (all of them), `told.ts` (the cars of the traffic, and the ride behind one), `ride.ts` (the ride), `drive.ts` and `pilot.ts` (by hand, on the road and in the air), `chase.ts` (their one camera), `goal.ts` (the mark), `desk-screen.ts` (what stands on the screens of the desk), `course.ts` (a told line, and the ground under it), `trackway.ts` (what is drawn along it), `waiting.ts` (who waits on its floors), `bodies.ts` (what runs on it, lamps, gates, the ride in front), `stand-in.ts` (the plain train). To see several: `worlds/norway/lab/serve.ts`, then `/others`. In Leitbild: `apps/world/src/plugins/fieldwork/ui/` `RideFrame.svelte` (the one frame), `RideAlong.svelte` and `RideCar.svelte` (the heads over it) and `ride-along.ts`. `worlds/norway/check-page.ts` rides, drives by hand, rests and rides with another vehicle once in a frame before every release of the page.
 
 If the page is ever released back to a state before `?framed`, Leitbild's button opens the ordinary start map: take Leitbild back first.
 

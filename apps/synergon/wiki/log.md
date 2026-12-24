@@ -4616,6 +4616,30 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Where a tunnel lies so shallow that its tube comes up through the ground, the map's tracks and fences on that ground no longer lie across it inside.** They go with the ground they lie on (`crossed`, `worlds/norway/tunnel.ts`): seen from outside, not from inside a tube, and not at all where the ground is opened at a mouth. Seen on the train's way out of Oslo S.
 - **A road's tunnel no longer cuts through the tunnel of a train.** The map knows how deep a road's tunnel lies, but a railway's only at its ends, and between them it is laid evenly: so under Oslo two of them met, and the road's vault stood across the rails. Where they meet the road's is left open; the train's is whole. A house that would stand in the train's tunnel is left out for the same reason, on the map that is told a railway and nowhere else. The train's depth between the ends stays a guess.
 
+## 2026-12-24 · What is near a visitor is built before far squares, also before the first picture
+
+- **The builders no longer begin far squares while something near is missing.** The rule was there, but switched off until the first picture had been drawn, and it did not count a piece that stood too coarse. So after a move of a few hundred metres every free builder took a square of 2 to 4 seconds' work, and the pieces in view waited behind it. Now only the square the visitor stands in waits for nothing (`worlds/norway/country.ts`, `view.ts` `next`, `world.ts` `seek`).
+- **Measured** in Oslo on the PC with 32 threads, two spots 400 m apart, back and forth, by hand driving, everything built anew, old and new in turn: the first picture at the other spot after 1.8 to 2.4 s, before 4.3 to 6.5 s; squares finished before it 0 or 1, before 3. The first visit of all: 5.6 and 5.9 s, before 5.7 and 6.2 s.
+
+## 2026-12-24 · The framed page rests between rides
+
+- **A page that shows a ride in a frame can be kept and told `rest`** ([framed-page.md](50-implementation/framed-page.md)): it draws, moves and builds nothing, forgets whom it was with, and keeps the ground and houses. The next vehicle told of is shown in the same world. Until now Leitbild made the frame anew for every ride, so each began with loading the page, the map and the whole place.
+- **Another vehicle told of while the place of the one before is still being built is gone to at once,** and the one before is not waited for (`worlds/norway/framed.ts`). A quick press on two units one after the other no longer waits for both.
+- **Seen** with a local Leitbild and this page, in the Halden scene: the first opening took 4 to 5 s; the same unit opened again where it stood was there within 0.1 s with nothing built; units 340 to 450 m away after 0.6 to 1.2 s with no square built; a car of the traffic after 0.7 s. The page said `ready` once in all. A unit 2.5 km away and back is still built anew: 1.7 to 4.4 s.
+
+## 2026-12-24 · Finished scenery is kept in the visitor's browser
+
+- **A place seen before opens without being made** ([process.md](79-geo-data/process.md#5-at-the-visitor), [measured](79-geo-data/measurements.md#scenery-kept-in-the-browser-24-december-2026)): along with a unit in Halden, back from 2.5 km in 0.16 to 0.33 s instead of about 4; Oslo by car after another town in 1.35 s instead of 5.5. It also holds after the page is loaded again.
+- **One code path for the lab and the page:** `worlds/norway/kept.ts` stands between the page and a builder; the store is the browser's (`store.ts`) or the lab's server (`lab/keep.ts`). `pack.ts` moved out of the lab.
+- **What a square is made into is kept beside it,** so a piece nobody had asked for costs its plan alone. In the lab such a piece cost the whole square again.
+- **The lab's key was too short:** it did not name the places and the line a page is started with. It does now.
+- **Not reached:** 200 m from a spot seen before, by car in Oslo, takes 2.5 s where 2 was the aim; one builder has all the work there.
+
+## 2026-12-24 · A house's survey asks the ground once for one point
+
+- **The part of a square that makes its houses is 23 to 25 % faster, and nothing is different.** The survey measured the slope beside every spot by asking the ground four times more, though the neighbouring spots had just been asked (`worlds/norway/house.ts`; the same for a house's parts in `boxes.ts`). An answer is used again only where the place is the same to the last bit.
+- **Checked:** 1,009 fingerprints of all that is made of seven squares (three of the fixtures, Oslo, Lillehammer, Hjerkinn, Lom) are equal before and after. Time of the houses alone, old and new in turn: Oslo 1,229 and 940 ms, Lillehammer 651 and 492, Halden 642 and 488. Ground reads fell by about three quarters. `house.test.ts` pins the numbers from now on.
+- **Counted and not built: a builder that remembers houses it has made.** A house in the strip between two squares is made for both, but seldom by the same builder: 363 of 8,241 houses round a spot in Oslo (4 %), 74 of 8,809 in Lillehammer, none of 9,200 in Halden.
 ## 2026-12-24 · The screens of the driver's desk show something
 
 - **The two dark screens before the driver of the regional train show what Leitbild says:** on the left the speed, what is allowed and what the train stop holds it to, on the right the signals with their lamps and the next stop ([the framed page](50-implementation/framed-page.md), `eye.desk`). The same words as in the strip over the picture; the page works nothing out. Without them the screens stay dark, as in the component's own page.

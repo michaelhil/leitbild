@@ -37,9 +37,9 @@ itself, as the released page does. Timings are taken with the heights kept.
 **From another computer**: without `--host` only this computer reaches the lab. With `--host <this computer's address on the home network>` others on
 that network do. The lab has no password: whoever reaches that address can use it, and write into the kept scenery.
 
-**Scenery kept** (`keep.ts`, the server's `keptScenery`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
+**Scenery kept** (`../kept.ts` with the lab's server for a store: `keep.ts`, the server's `keptScenery`; the released page keeps in the visitor's browser, `../store.ts`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
 to the next page that asks for it, in any browser, so that a place opened before opens again without being made (Oslo by car on the PC: 3.3 s
-instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights and their level:
+instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights, their level, and the places and line the page was started with:
 a change of a builder's code or tables finds nothing old and makes everything anew, a change of the page alone keeps it all. At most 10 GB; the
 build longest unused goes when a server starts. `--fresh` (here and in `run.ts`) keeps and hands over nothing; `time.ts` always works so.
 Pictures from kept scenery are those of made scenery but for a few dozen dots of a million, which the order of arrival decides (as between 2
@@ -256,6 +256,7 @@ after `lab.rebuild()`.
 | firstBuilders | 2 | 1 to 8, whole | now | How many of them make squares before the first picture after a go (with four or more builders all do, as the computer has cores to spare): more would take cores from the page and from the square the visitor stands in, and the picture would come later. |
 | heightLevel | 15 | 10 to 16, whole | after rebuild | The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=). |
 | heightTiles | 48 | 4 to 128, whole | after rebuild | Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth. |
+| keepMost | 2 | 0 to 50 | after rebuild | Gigabytes of finished scenery the visitor's browser keeps for the next time (./store.ts); a place is about a third of one. Over it the squares made longest ago go. Nothing is kept by the lab's page this way. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
 | firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |

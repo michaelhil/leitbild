@@ -13,6 +13,7 @@ export const SETTINGS = {
   firstBuilders: { value: 2, min: 1, max: 8, whole: true, what: "How many of them make squares before the first picture after a go (with four or more builders all do, as the computer has cores to spare): more would take cores from the page and from the square the visitor stands in, and the picture would come later.", shows: "now" },
   heightLevel: { value: 15, min: 10, max: 16, whole: true, what: "The finest level of height tiles asked for; each level halves the cell, 15 is about a metre. Outside the release the address may set it (?level=).", shows: "rebuild" },
   heightTiles: { value: 48, min: 4, max: 128, whole: true, what: "Height tiles each builder keeps between squares, about 1 MB each; 48 hold about two squares' worth.", shows: "rebuild" },
+  keepMost: { value: 2, min: 0, max: 50, what: "Gigabytes of finished scenery the visitor's browser keeps for the next time (./store.ts); a place is about a third of one. Over it the squares made longest ago go. Nothing is kept by the lab's page this way.", shows: "rebuild" },
   // which squares are wanted
   reach: { value: 1000, min: 250, max: 4000, what: "Metres: squares nearer than this to the visitor, or to where they will be, are built.", shows: "now" },
   slack: { value: 100, min: 0, max: 1000, what: "Metres beyond the reach before a square is let go, so that standing on the line changes nothing.", shows: "now" },

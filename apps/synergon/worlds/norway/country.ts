@@ -1,6 +1,7 @@
 // The squares around a visitor. Every square that comes within reach of where they are, or of where they will be in a few seconds, is asked
 // for, those in the picture first, the nearest first; a square that both have left behind is let go. Each builder makes one square at a time,
-// and only when none of its pieces nearer than that square is still missing: what stands by the visitor never waits for what lies far off. Before the
+// and only when none of its pieces nearer than that square is still missing or too coarse: what stands by the visitor never waits for what lies far off.
+// Only the square they stand in waits for nothing. Before the
 // first picture only some of them do (settings.firstBuilders); where there are four or more, the computer has cores to spare (./world.ts `roomFor`) and
 // all do. The scene's middle is the middle of one square: numbers stay small,
 // and when somebody has gone far it is laid under them anew.
@@ -12,7 +13,7 @@ const FAR = 32000;
 const STEP = 1;
 interface Tile { i: number; j: number; /** Its builder. */ by: number; ground?: Ground; told?: Opened; end: (() => void)[]; asked: number; came?: number }
 export class Country {
-  private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string; /** The square each builder is at. */ private readonly making: (string | undefined)[]; /** Which builders ask for a file without an answer, and which file. */ private readonly vain = new Map<number, string>(); private eye = new THREE.Vector3();
+  private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string; /** Whether the builders keep what they make: "on", "off", "full" or "refused: …" (./store.ts). */ kept?: string; /** The square each builder is at. */ private readonly making: (string | undefined)[]; /** Which builders ask for a file without an answer, and which file. */ private readonly vain = new Map<number, string>(); private eye = new THREE.Vector3();
   /** Every road a square has brought, by way id and `from`; none is let go. */
   readonly ways = new Map<string, Way>();
   /** Told of every road a square brings as it comes, known before or not, in the order of the facts (id, then `from`). */
@@ -59,7 +60,7 @@ export class Country {
   /** The streets of the squares that stand, in the scene. */
   *streets() { for (const t of this.tiles.values()) if (t.told) for (const s of t.told.streets) yield { kind: s.kind, line: s.line.map(([x, z]): [number, number] => [x + t.ground!.mid.x, z + t.ground!.mid.y]) }; }
   /** A word from a builder. */
-  hear(m: Told, by: number) { if ("failed" in m) this.failed = m.failed; else if ("vain" in m) { if (m.vain) this.vain.set(by, m.vain); else this.vain.delete(by); } else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j, by); else { this.making[by] = undefined; if ("opened" in m) this.take(m.opened, by); } }
+  hear(m: Told, by: number) { if ("failed" in m) this.failed = m.failed; else if ("kept" in m) { if (!this.kept || m.kept !== "on") this.kept = m.kept; } else if ("vain" in m) { if (m.vain) this.vain.set(by, m.vain); else this.vain.delete(by); } else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j, by); else { this.making[by] = undefined; if ("opened" in m) this.take(m.opened, by); } }
   /** A file of the map that stays without an answer, if there is one. */
   get waits(): string | undefined { return this.vain.values().next().value; }
   private take(o: Opened, by: number) {
@@ -79,9 +80,10 @@ export class Country {
     this.eye.copy(eye);
     const [e, n] = this.out(eye.x, eye.z), to = [e + speed.x * settings.ahead, n - speed.z * settings.ahead] as const, off = (i: number, j: number) => Math.min(Country.off(i, j, e, n), Country.off(i, j, ...to));
     for (const [k, t] of this.tiles) if (off(t.i, t.j) > settings.reach + settings.slack) this.drop(k, t);
-    const crew = (!frame || this.pieces.unseen) && this.making.length < 4 ? settings.firstBuilders : Infinity, free = this.making.flatMap((v, by) => v === undefined && by < crew ? [by] : []), want: { i: number; j: number; turn: number }[] = []; { const lo = [Math.min(e, to[0]), Math.min(n, to[1])] as const, hi = [Math.max(e, to[0]), Math.max(n, to[1])] as const; for (let j = this.index(lo[1] - settings.reach); j <= this.index(hi[1] + settings.reach); j++) for (let i = this.index(lo[0] - settings.reach); i <= this.index(hi[0] + settings.reach); i++) { const t = this.tiles.get(i + "/" + j); if (t?.told) continue; const d = off(i, j), [x, z] = this.into(i * SIDE, (j + 1) * SIDE); if (d < settings.reach) want.push({ i, j, turn: turnOf(d, frame, x, z, SIDE, eye.y) }); } }
+    const crew = (!frame || this.pieces.unseen) && this.making.length < 4 ? settings.firstBuilders : Infinity, free = this.making.flatMap((v, by) => v === undefined && by < crew ? [by] : []), want: { i: number; j: number; turn: number }[] = []; { const lo = [Math.min(e, to[0]), Math.min(n, to[1])] as const, hi = [Math.max(e, to[0]), Math.max(n, to[1])] as const; for (let j = this.index(lo[1] - settings.reach); j <= this.index(hi[1] + settings.reach); j++) for (let i = this.index(lo[0] - settings.reach); i <= this.index(hi[0] + settings.reach); i++) { const t = this.tiles.get(i + "/" + j); if (t?.told) continue; const d = off(i, j), [x, z] = this.into(i * SIDE, (j + 1) * SIDE); if (d < settings.reach) want.push({ i, j, turn: i === this.index(e) && j === this.index(n) ? -1 : turnOf(d, frame, x, z, SIDE, eye.y) }); } }
     this.whole = !want.length; this.gap = Math.min(Infinity, ...want.filter((w) => w.turn < UNSEEN).map((w) => w.turn)); const held = (by: number) => { let n = 0; for (const t of this.tiles.values()) if (t.by === by) n++; return n; };
-    if (free.length) for (const w of want.filter((w) => !this.tiles.has(w.i + "/" + w.j)).sort((a, b) => a.turn - b.turn)) { const by = free.filter((b) => !frame || this.pieces.next(b, eye) > w.turn).sort((a, b) => held(a) - held(b))[0]; if (by === undefined) break; free.splice(free.indexOf(by), 1); const key = w.i + "/" + w.j; this.tiles.set(key, { i: w.i, j: w.j, by, end: [], asked: performance.now() }); this.making[by] = key; this.ask({ open: [w.i, w.j] }, by); }
+    const open = free.length ? want.filter((w) => !this.tiles.has(w.i + "/" + w.j)).sort((a, b) => a.turn - b.turn) : [], next = open.length ? this.making.map((_, by) => free.includes(by) ? this.pieces.next(by, eye) : 0) : [];
+    for (const w of open) { const by = free.filter((b) => next[b]! > w.turn).sort((a, b) => held(a) - held(b))[0]; if (by === undefined) break; free.splice(free.indexOf(by), 1); const key = w.i + "/" + w.j; this.tiles.set(key, { i: w.i, j: w.j, by, end: [], asked: performance.now() }); this.making[by] = key; this.ask({ open: [w.i, w.j] }, by); }
     if (Math.max(Math.abs(eye.x), Math.abs(eye.z)) < FAR) return; const a = this.middle; this.middle = [Math.floor(e / SIDE), Math.floor(n / SIDE)]; const by: [number, number] = [(a[0] - this.middle[0]) * SIDE, (this.middle[1] - a[1]) * SIDE];
     for (const [k, t] of this.tiles) if (t.told) { this.lay(t); this.growth.lay(k, t.ground!.mid.x, t.ground!.mid.y); } this.scene.traverse((o) => { if (this.tiles.has(o.name)) { o.position.x += by[0]; o.position.z += by[1]; } }); this.pieces.moved(); return by;
   }
