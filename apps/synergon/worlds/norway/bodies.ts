@@ -1,7 +1,7 @@
 // What runs on a told line (./course.ts), and what stands beside it: bodies that somebody else moves, the lamps on their masts, the barriers across a road. The page round this one
 // says a few times a second which pieces of track each body's way leads over, how far along them its front is, how fast it goes and how much faster it gets; in between it runs on here by that,
 // at most `ON` long, and what the next word corrects it takes up gently. `Aboard` is the way of being in one: its foremost cab, or behind it.
-import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import { Consist, type Car as Laid } from "./consist.ts"; import { LineSound } from "./line-sound.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { LOOK } from "./ride.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { RAIL } from "./course.ts"; import { Faces, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import { Consist, type Car as Laid } from "./consist.ts"; import { LineSound } from "./line-sound.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { LOOK } from "./ride.ts"; import type { Desk } from "./desk-screen.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { RAIL } from "./course.ts"; import { Faces, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
 /** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
@@ -99,7 +99,7 @@ const HANDLE: Control = { signal: "handle", label: "Handle", ends: ["Brake", "Po
 export class Aboard implements Way {
   readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private rested = false; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id. */ asks: (does: string) => void = () => {};
   get controls(): readonly Control[] { return this.hand ? [HANDLE, ...this.hand.keys.map((k): Control => ({ signal: `hand ${k.id}`, label: k.label, ends: ["Off", "On"], from: 0, by: [[], [k.key]], simple: true })), ...LOOK] : LOOK; }
-  get readings() { return this.hand ? [STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** Of the page that is told it. */ bodies!: Bodies;
+  get readings() { return this.hand ? [STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** What stands on the screens before the driver. */ desk?: Desk; /** Of the page that is told it. */ bodies!: Bodies;
   private readonly heard = new LineSound();
   constructor(private readonly chase: Chase) { globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && this.lead) this.asks("sound"); }); }
   /** The handle is given into the person's hands, or taken; true: there are other levers now. */
@@ -119,6 +119,6 @@ export class Aboard implements Way {
   begin(world: World) { world.nearest = .2; }
   step(world: World, dt: number, h: Hands): Look {
     if (this.hand && dt) this.feel(dt, h.at); const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
-    this.sounds(r); if (r.consist) r.consist.handle = this.hand?.at ?? 0; const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
+    this.sounds(r); if (r.consist) { r.consist.handle = this.hand?.at ?? 0; r.consist.desk = this.desk; } const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
   }
 }

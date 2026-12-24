@@ -4615,3 +4615,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **Where a tunnel lies so shallow that its tube comes up through the ground, the map's tracks and fences on that ground no longer lie across it inside.** They go with the ground they lie on (`crossed`, `worlds/norway/tunnel.ts`): seen from outside, not from inside a tube, and not at all where the ground is opened at a mouth. Seen on the train's way out of Oslo S.
 - **A road's tunnel no longer cuts through the tunnel of a train.** The map knows how deep a road's tunnel lies, but a railway's only at its ends, and between them it is laid evenly: so under Oslo two of them met, and the road's vault stood across the rails. Where they meet the road's is left open; the train's is whole. A house that would stand in the train's tunnel is left out for the same reason, on the map that is told a railway and nowhere else. The train's depth between the ends stays a guess.
+
+## 2026-12-24 · The screens of the driver's desk show something
+
+- **The two dark screens before the driver of the regional train show what Leitbild says:** on the left the speed, what is allowed and what the train stop holds it to, on the right the signals with their lamps and the next stop ([the framed page](50-implementation/framed-page.md), `eye.desk`). The same words as in the strip over the picture; the page works nothing out. Without them the screens stay dark, as in the component's own page.
+- The model has a sheet for each screen of the front cab, `S_cab_front_screen_left` and `_right`, 1 mm before the glass. The heads of the levers stand before the middle of the screens, so two rows stand above them and the third under them.
+- While a person drives, the key bar lies over the third row.
