@@ -1,0 +1,45 @@
+{
+  "about": "The special places of Norway: harbours and works whose standing parts, cleared ground and changed buildings are said here and in the scene files beside this one, not generated. ../register.ts says what each word means.",
+  "places": {
+    "halden-cable-works": {
+      "name": "Halden cable works",
+      "outline": [[11.325011,59.118962],[11.322813,59.119496],[11.322443,59.119402],[11.321673,59.119328],[11.321612,59.118761],[11.321476,59.118347],[11.3225,59.118082],[11.323441,59.117741],[11.324211,59.117574],[11.324485,59.117365],[11.324998,59.11732],[11.326962,59.116645],[11.327098,59.116632],[11.327697,59.116321],[11.328176,59.115912],[11.32848,59.115847],[11.328882,59.11591],[11.329201,59.115964],[11.329593,59.116126],[11.329639,59.116082],[11.329528,59.116015],[11.329675,59.115954],[11.330286,59.116316],[11.33002,59.116426],[11.330612,59.116899],[11.330769,59.117163],[11.330776,59.117423],[11.330912,59.117602],[11.332023,59.117883],[11.332519,59.117939],[11.332652,59.117995],[11.332639,59.118188],[11.332794,59.118246],[11.3328,59.118333],[11.332899,59.118351],[11.3331,59.118543],[11.33312,59.11872],[11.332899,59.119091],[11.331769,59.119112],[11.328698,59.118959],[11.326423,59.118943],[11.325468,59.118877]],
+      "reach": 4000,
+      "clears": ["growth"],
+      "houses": [
+        {"at":[11.330148,59.118738],"gone":true},
+        {"at":[11.324486,59.118571],"gone":true},
+        {"at":[11.325362,59.118501],"gone":true},
+        {"at":[11.32631,59.118412],"gone":true},
+        {"at":[11.3306,59.118216],"gone":true},
+        {"at":[11.331396,59.118286],"gone":true},
+        {"at":[11.331367,59.118741],"height":10,"roof":"flat","kind":"industrial","colour":"#8f979c"},
+        {"at":[11.326519,59.117813],"height":11.5,"roof":"flat","kind":"industrial","colour":"#8a9094"},
+        {"at":[11.328243,59.118203],"height":10.2,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.329636,59.117099],"height":33.5,"roof":"flat","kind":"industrial","colour":"#d9612c"},
+        {"at":[11.329252,59.116875],"height":15.1,"roof":"flat","kind":"industrial","colour":"#c9cdcd"},
+        {"at":[11.328965,59.116486],"height":6,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.328255,59.116681],"height":5.4,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.328418,59.116496],"height":12.3,"roof":"hipped","kind":"industrial","colour":"#9aa1a4"},
+        {"at":[11.328508,59.116105],"height":16.8,"roof":"flat","kind":"industrial","colour":"#d5d8d8"},
+        {"at":[11.329523,59.118727],"height":12.8,"roof":"flat","kind":"industrial","colour":"#4d535a"},
+        {"at":[11.330202,59.118844],"height":6.8,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.332464,59.118804],"height":18.5,"roof":"flat","kind":"industrial","colour":"#c9cdcd"},
+        {"at":[11.332217,59.118361],"height":18.5,"roof":"flat","kind":"industrial","colour":"#c9cdcd"},
+        {"at":[11.329507,59.118128],"height":5.6,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.328541,59.118814],"height":10.2,"roof":"flat","kind":"industrial","colour":"#4d535a"},
+        {"at":[11.326407,59.118834],"height":5.4,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.32981,59.118106],"height":6.2,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.328255,59.117505],"height":9.1,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.32943,59.117912],"height":26.7,"roof":"flat","kind":"industrial","colour":"#e2e5e5"},
+        {"at":[11.327276,59.118519],"height":17.1,"roof":"flat","kind":"industrial","colour":"#4d535a"},
+        {"at":[11.329506,59.117494],"height":17,"roof":"flat","kind":"industrial","colour":"#c9cdcd"},
+        {"at":[11.329535,59.116569],"height":6.7,"roof":"flat","kind":"industrial","colour":"#e2e5e5"},
+        {"at":[11.328292,59.118763],"height":5.1,"roof":"flat","kind":"industrial","colour":"#b4babc"},
+        {"at":[11.323465,59.118643],"height":17,"roof":"flat","kind":"industrial","colour":"#7d868c"}
+      ],
+      "sets": { "base": "halden-cable-works.json", "afloat": "halden-cable-works-afloat.json", "incident": "halden-cable-works-incident.json" },
+      "awaits": ["cable-tower-122","cable-tower-153","cable-turntable","cable-turntable-22","cable-roller-way","sliding-gate","guard-booth","security-fence","turntable-barge"]
+    }
+  }
+}
