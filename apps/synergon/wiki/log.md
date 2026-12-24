@@ -4698,3 +4698,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
 - The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.
+
+## 2026-12-24 · The guides name the answer a refused undo really gives
+
+- An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
+- The local server (`tools/room-serve.ts`) no longer passes on `/mcp`: nothing answered there. The door is `/api/scenes/<id>/mcp`.
