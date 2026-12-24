@@ -113,7 +113,7 @@ test('what cannot be cut is refused in words', async () => {
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' } }, { direction: 'up', from: 'ost-1' })).rejects.toThrow('turn the trip round')
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' }, line: 'sarpsborg-halden' }, {})).rejects.toThrow('either line')
   const other = { 'rails.json': rails, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: '0'.repeat(64) } }) }, few = { ...other, 'rail-heights.json': heights({ pieces: [[0, 1, 1]] }) }
-  await expect(trip('Vest', 'Øst', linesOf('one', other))).rejects.toThrow('another file'); await expect(trip('Vest', 'Øst', linesOf('one', few))).rejects.toThrow('not known everywhere')
+  await expect(trip('Vest', 'Øst', linesOf('one', other))).rejects.toThrow('another file'); await expect(trip('Vest', 'Øst', linesOf('one', few))).rejects.toThrow('heights are known only between')
 })
 test('names become words a scene can call stations by', () => {
   expect(['Oslo S', 'Ås', 'Råde', 'Trondheim lufthavn (Værnes)', 'Kjosfossen haldeplass', 'Bådåddjo'].map(wordOf)).toEqual(['oslo-s', 'as', 'rade', 'trondheim-lufthavn-vaernes', 'kjosfossen-haldeplass', 'badaddjo'])

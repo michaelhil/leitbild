@@ -1,4 +1,5 @@
 import type { CountryNetwork } from '../country/network.ts'
+import { RAILWAY_REACH } from '../country/source.ts'
 import { RULE } from '../country/search.ts'
 import type { TrainWay } from '../country/way.ts'
 import { buildLine, entrySignals, RULES } from './build.ts'
@@ -140,7 +141,7 @@ const shapeOf = (net: CountryNetwork, way: TrainWay, tracks: ReadonlyArray<Track
   const heights = new Float64Array(at.length); let k = 0, start = 0
   for (const leg of way.legs) {
     const long = Math.abs(leg.to - leg.from), end = start + long, row = ground(leg.piece), piece = net.pieces[leg.piece]!
-    if (row === undefined || row.length < 2) throw new Error(`the heights along the way are not known everywhere: none ${(start / 1_000).toFixed(1)} km from the start`)
+    if (row === undefined || row.length < 2) throw new Error(`the ground's heights are known only between ${RAILWAY_REACH}; this way has none ${(start / 1_000).toFixed(1)} km from its start`)
     for (; k < at.length && (at[k]! <= end || leg === way.legs.at(-1)); k++) {
       const x = Math.max(0, Math.min(1, (leg.from + Math.sign(leg.to - leg.from) * (at[k]! - start)) / piece.lengthM)) * (row.length - 1), n = Math.min(row.length - 2, Math.floor(x))
       heights[k] = row[n]! + (row[n + 1]! - row[n]!) * (x - n)

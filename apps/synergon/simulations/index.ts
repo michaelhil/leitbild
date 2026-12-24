@@ -29,4 +29,5 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "scout-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).scout.simulation }) },
   "long-endurance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).endurance) }) },
   "safety-injection-accumulator": { name: "water-then-gas", load: () => import("./water-then-gas/model.ts") },
+  "lead-coolant-pump": { name: "one-pump-stops", load: () => import("./one-pump-stops/model.ts") },
 };

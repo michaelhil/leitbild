@@ -8,6 +8,8 @@ import { countryRailsSchema } from './schema.ts'
 
 /** The edition of the files. An edition is never changed once published, so a trip cut from it is the same line for ever. */
 export const RAILWAY_EDITION = 'norway-railway-20261008'
+/** Between which stations this edition holds the ground's heights, both ways; a trip that leaves that stretch is refused. */
+export const RAILWAY_REACH = 'Oslo S and Halden, by Ski, Moss and Fredrikstad'
 export const railHeightsSchema = z.object({
   form: z.literal(1), about: z.string(), of: z.object({ date: z.string(), sha256: z.string().length(64) }).strict(), credit: z.string().min(1), every: z.number().positive(),
   /** The piece, and centimetres above the sea at even steps from its start to its end. */
