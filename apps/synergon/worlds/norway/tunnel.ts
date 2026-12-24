@@ -78,6 +78,15 @@ export function crossed(list: Tube[], a: P, e: P, half: number, ground: (x: numb
   for (let k = 0; k <= n; k++) for (const o of half ? [-half, 0, half] : [0]) { const x = a[0] + dx * k / n - dz / l * o, z = a[1] + dz * k / n + dx / l * o, at = zone(list, x, z, ground(x, z), FRONT); if (at === 1) return 1; if (at) found = at; }
   return found;
 }
+/** Takes out of a batch every triangle that reaches into a tube, seen at places a metre apart, and gives them: what stands on the ground over a shallow tunnel, or the foot of its wall, comes through the vault. `own`: where the tubes' own pieces lie, from and to; they stay. */
+export function reaching(list: Tube[], { pos, idx }: Pick<Batch, "pos" | "idx">, own: readonly [number, number]): number[] {
+  if (!list.length) return []; const out: number[] = [], levels = list.map((t) => [Math.min(...t.y) - .3, Math.max(...t.y) + crown(t.half) + .3] as const); let kept = 0;
+  const inside = (a: number, b: number, c: number) => {
+    const v = (i: number, o: number) => pos[i * 3 + o]!, low = [0, 1, 2].map((o) => Math.min(v(a, o), v(b, o), v(c, o))), high = [0, 1, 2].map((o) => Math.max(v(a, o), v(b, o), v(c, o))), by = list.filter((t, k) => high[0]! > t.box[0] - .3 && low[0]! < t.box[1] + .3 && high[2]! > t.box[2] - .3 && low[2]! < t.box[3] + .3 && high[1]! > levels[k]![0] && low[1]! < levels[k]![1]);
+    if (!by.length) return false; const n = Math.max(2, Math.ceil(Math.max(...[0, 1, 2].map((o) => high[o]! - low[o]!)))); for (let p = 0; p <= n; p++) for (let q = 0; q <= n - p; q++) { const at = (o: number) => v(a, o) + (v(b, o) - v(a, o)) * p / n + (v(c, o) - v(a, o)) * q / n; if (zone(by, at(0), at(2), at(1))) return true; } return false; };
+  for (let k = 0; k < idx.length; k += 3) { const a = idx[k]!, b = idx[k + 1]!, c = idx[k + 2]!; if ((k < own[0] || k >= own[1]) && inside(a, b, c)) out.push(a, b, c); else { idx[kept] = a; idx[kept + 1] = b; idx[kept + 2] = c; kept += 3; } }
+  idx.length = kept; return out;
+}
 /** Whether a house with this ground plan, from `low` to `high`, stands in a tube. */
 export const housed = (list: Tube[], ring: P[], low: number, high: number) => list.some((t) => ring.some((a, k) => { const e = ring[(k + 1) % ring.length]!, n = Math.max(1, Math.ceil(Math.hypot(e[0] - a[0], e[1] - a[1]) / 2));
   for (let q = 0; q < n; q++) for (let y = low; y < high + 2; y += 2) if (zone([t], a[0] + (e[0] - a[0]) * q / n, a[1] + (e[1] - a[1]) * q / n, Math.min(y, high))) return true; return false; }));

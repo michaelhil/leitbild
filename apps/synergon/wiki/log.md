@@ -4672,3 +4672,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
 - Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
 - Seen from the cab out of Oslo S.
+
+## 2026-12-24 · What stands over a shallow tunnel no longer hangs inside it
+
+- In the shallow road tunnel at Smestad in Oslo a parked car and pointed pieces came through the vault. The pieces were the skirt that hangs 1.2 m down from the edge of each piece of ground: it goes with the ground now, drawn only while the eye is outside (`worlds/norway/squares.ts`).
+- Every other solid thing that reaches into a tube from above goes the same way, found over its whole surface and not by its corners (`tunnel.ts`, `reaching`). In four squares of Oslo that took 89 to 1,019 triangles in all. Cars do not park, and trees and bushes do not grow, where the ground itself lies inside a tube.
+- Building time in three of those squares, twice with and without: no difference beyond the spread between runs.
+- Left: leaves of a tree that stands beside a tunnel can still come through (a branch at 258707, 6650516).
