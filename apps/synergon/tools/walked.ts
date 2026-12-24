@@ -8,8 +8,9 @@ import { SIMULATIONS } from "../simulations/index.ts";
 import { mainCheckout } from "./source.ts";
 import { ROOT } from "./timeline.ts";
 
-/** Two that are steered, one on wheels and one that flies, and one that is only opened and shut. */
-export const UNLIKE = ["wheel-loader", "inspection-quadcopter", "motor-operated-gate-valve"];
+/** Two that are steered, one on wheels and one that flies, and one that is only opened and shut. Not the wheel loader: it has 33 joints to
+ *  walk, and the short check drives it at every commit. */
+export const UNLIKE = ["scout-ground-vehicle", "inspection-quadcopter", "motor-operated-gate-valve"];
 /** The components with a file of their own among these: their model, their jobs, their simulation. Then the three. */
 export function walked(changed: readonly string[], there = (id: string) => existsSync(join(ROOT, "assets", id, "component.toml"))): string[] {
   const of = (file: string) => { const [folder, name] = file.split("/"); return folder === "assets" || folder === "jobs" ? [name!] : folder === "simulations" ? Object.keys(SIMULATIONS).filter((id) => SIMULATIONS[id]!.name === name) : []; };

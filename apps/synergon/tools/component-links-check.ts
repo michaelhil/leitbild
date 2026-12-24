@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CardList, ComponentCard } from "../shared/component-card.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
+import { SIMULATIONS } from "../simulations/index.ts";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 
@@ -203,7 +204,9 @@ try {
   // the fewest components that have every sort of picture between them
   const cards = await Promise.all(list.map((c) => read<ComponentCard>(c.id + ".json"))), has = (c: ComponentCard) => [c.release && "model", !c.release && "none", c.parts.some((p) => p.parent) && "parts", c.jobs && "jobs", c.work && "work", c.simulation && "run", c.ways && "ways"].filter((x) => x), left = new Set(cards.flatMap(has)), few: ComponentCard[] = [];
   while (left.size) { const c = cards.reduce((a, x) => has(x).filter((k) => left.has(k)).length > has(a).filter((k) => left.has(k)).length ? x : a); few.push(c); for (const k of has(c)) left.delete(k); }
-  const run = cards.find((c) => c.simulation && !c.jobs?.some((j) => j.begin)), shown = run ?? cards.find((c) => c.release); await Promise.all([each(few, dead), shown?.release && panel("#" + shown.id, hrefOf({ id: shown.id, tab: run && "run" }))]);
+  // a picture that moves by itself: a machine that is steered is drawn elsewhere (its yard), and stands until somebody drives it
+  let run: ComponentCard | undefined; for (const c of cards) if (!run && c.simulation && !c.jobs?.some((j) => j.begin) && !(await SIMULATIONS[c.id]?.load())?.simulation.controls) run = c;
+  const shown = run ?? cards.find((c) => c.release); await Promise.all([each(few, dead), shown?.release && panel("#" + shown.id, hrefOf({ id: shown.id, tab: run && "run" }))]);
   { const p = await open("#not-there"); await p.waitFor("location.hash.length < 2 && document.querySelector('.cp-gone')", "a component that is not there to end at the list", 4000).catch((e) => wrong.push(String(e).slice(0, 160))); if (await p.evaluate("history.length") !== await (async () => { const q = await open("#" + list[0]!.id), n = await q.evaluate("history.length"); await q.close(); return n; })()) wrong.push("#not-there: a Back step that leads back to it"); await p.close(); }
   { const p = await open("#%E0%A4"); await p.waitFor("document.querySelector('.cp-list, .cp-gone')", "a broken address to end at the list", 4000).catch((e) => wrong.push(String(e).slice(0, 160))); if (p.errors.length) wrong.push(`#%E0%A4, console: ${p.errors[0]!.slice(0, 150)}`); await p.close(); }
   console.log(wrong.map((w) => "- " + w).join("\n") + (wrong.length ? `\ncomponent links: ${wrong.length} faults` : `component links: ${list.length} components, ${count.pressed} presses, ${count.cold} addresses opened cold and ${count.warm} in an open page, ${sorts.size} sorts of picture, ${count.dead} dead addresses, ${Math.round((performance.now() - t0) / 1000)} s`));
