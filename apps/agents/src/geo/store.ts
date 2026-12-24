@@ -56,9 +56,11 @@ const readFile_ = async (): Promise<GeoFeatureCollection> => {
     return { type: 'FeatureCollection', features: [] }
   }
   const raw = await readFile(path, 'utf8')
-  const parsed = JSON.parse(raw) as GeoFeatureCollection
-  if (parsed.type !== 'FeatureCollection' || !Array.isArray(parsed.features)) {
-    throw new Error(`malformed geodata file: ${path}`)
+  let parsed: GeoFeatureCollection | null
+  try { parsed = JSON.parse(raw) as GeoFeatureCollection | null }
+  catch (error) { throw new Error(`damaged geodata file (not JSON), left as it is: ${path}`, { cause: error }) }
+  if (parsed?.type !== 'FeatureCollection' || !Array.isArray(parsed.features)) {
+    throw new Error(`malformed geodata file, left as it is: ${path}`)
   }
   return parsed
 }
@@ -254,12 +256,9 @@ export const categoryStats = async (category: GeoCategory): Promise<{
 // stays local until merge precedence kicks in at read time).
 export const upsertFeature = async (feature: GeoFeature): Promise<{ replaced: boolean }> => {
   return withMutex(async () => {
-    let fc: GeoFeatureCollection
-    try {
-      fc = await readFile_()
-    } catch {
-      fc = { type: 'FeatureCollection', features: [] }
-    }
+    // A missing file reads as empty (readFile_). A damaged one is refused here: read as
+    // empty, this write would replace everything that was in it with one feature.
+    const fc = await readFile_()
     const key = canonical(feature.properties.name)
     const cat = feature.properties.category
     let replaced = false
