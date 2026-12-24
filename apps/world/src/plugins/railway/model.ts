@@ -17,7 +17,7 @@ export const lineSettingsSchema = z.object({
     from: placeWords.describe('The station where the trip begins, by its name on the map, such as Oslo S'),
     to: placeWords.describe('The station where it ends, such as Halden'),
   }).strict().optional().describe('Instead of line: the tracks a train takes between any two stations of Norway, found in the map of the railway. Its trains all run down, from the first station towards the last. Its stations go by their names in small letters without spaces and accents: oslo-s, ski, as, moss'),
-}).strict().refine(s => (s.line === undefined) !== (s.trip === undefined), 'say which line it is: either line, one that is ready, or trip, from one station to another')
+}).strict().refine(s => (s.line === undefined) !== (s.trip === undefined), { path: ['line'], message: 'say which line it is: either line, one that is ready, or trip, from one station to another' })
 
 const seconds = z.number().min(0).max(86_400)
 const placeName = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)

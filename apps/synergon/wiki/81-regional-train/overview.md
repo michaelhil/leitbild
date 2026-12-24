@@ -68,7 +68,7 @@ Real makers' and models' names stand only in the links of the sources; the check
 
 ## Open
 
-- The screens in the cab are dark; the air brake's lever and the buttons do not move.
+- The screens in the cab are dark here; on the Norway page those of the front cab show what the page round it says. The air brake's lever and the buttons do not move.
 - The sleeves between the cars are plain shapes, not bellows. The ceiling is too dark.
 - No sound of points, tunnels or other trains.
 - The desk rests on one private page about a similar train; a driver has not looked at it.

@@ -48,3 +48,7 @@ test("a bridge over the track leaves room for a train: a long one rises between 
   expect(room({ y0: h + 9, y1: h + 8 }, 20).more).toBeUndefined(); expect(course.over({ y0: h, y1: h, kind: "footway" }, [beside(140, 5), beside(160, 5)])).toBeUndefined(); expect(course.over({ y0: h, y1: h, kind: "footway" }, line(20, 310))).toBeUndefined();
   const short = room({ y0: h, y1: h + .5 }, 8), long = room({ y0: h + 3, y1: h + 3 }, 80); for (const r of [short, long]) expect(r.free).toBeWithin(HEAD - .05, HEAD + .1); expect(short.more!.y0).toBeGreaterThan(h + 4.5); expect(long.more).toMatchObject({ y0: h + 3, y1: h + 3 }); expect(long.more!.rise!.by).toBeGreaterThan(1.5);
 });
+test("three-cornered boards may be told: their corner up or down, two figures and a small one at most, on a track there is", () => {
+  const sign = { track: "one", m: 50, faces: 1, points: "down", says: "13", small: "5" }; expect(courseIn({ ...word, signs: [sign, { track: "one", m: 90, faces: -1, points: "down" }] })?.signs).toHaveLength(2); expect(courseIn(word)?.signs).toBeUndefined();
+  for (const bad of [{ ...sign, track: "two" }, { ...sign, m: "50" }, { ...sign, faces: 0 }, { ...sign, points: "left" }, { ...sign, says: "135" }, { ...sign, says: "<b>" }, { ...sign, small: 5 }]) expect(courseIn({ ...word, signs: [bad] })).toBeUndefined();
+});

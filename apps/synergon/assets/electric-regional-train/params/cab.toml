@@ -22,8 +22,9 @@ back = { value = [0.05,0.14], unit = "m", range = 0.03, class = "assumed", basis
 middle = { value = 0.14, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of its middle part, which has the dial." }
 side = { value = 0.46, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of each of its two sides, which have a screen." }
 turn = { value = 9, unit = "deg", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far they are turned towards the driver." }
-screen = { value = [0.235,0.4,0.225], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a screen [its middle from the inner edge of its part, width, height]. It is dark: it shows no reading." }
+screen = { value = [0.235,0.4,0.225], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a screen [its middle from the inner edge of its part, width, height]. It is dark until a program paints its picture." }
 frame = { value = [0.008,0.006,0.003], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the frame round a screen: how wide, how far it stands out, how far the glass does." }
+picture = { value = 0.001, unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the picture of a screen lies before its glass, so that the two never show through each other." }
 
 [dial]
 radius = { value = 0.118, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the speedometer, as large as the panel lets it be." }
