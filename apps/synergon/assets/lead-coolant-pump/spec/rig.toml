@@ -20,7 +20,7 @@ whole = ["C_shaft", "C_impeller", "C_flywheel", "C_beads_generator", "C_beads_du
 [light]
 groups = ["outside"]
 materials = { box_paint = "motor_paint" }
-triangles = 8276
+triangles = 8532
 
 [materials]
 column_steel   = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
