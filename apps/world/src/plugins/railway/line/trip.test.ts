@@ -25,7 +25,7 @@ const country: Drawing = {
 const rails = JSON.stringify(drawn(country)), sha256 = new Bun.CryptoHasher('sha256').update(rails).digest('hex')
 /** The ground rises from 10 m to 100 m and carries a hill of 150 m over the tunnel. */
 const heights = (more: object = {}): string => {
-  const { pieces } = JSON.parse(rails) as { pieces: number[][] }, hill = [1_000, 1_000, 15_000, 1_000]
+  const { pieces } = JSON.parse(rails) as { pieces: number[][] }, hill = [1_000, ...Array.from({ length: 28 }, () => 15_000), 1_000]
   return JSON.stringify({ form: 1, about: 'Made up.', of: { date: '2026-10-08', sha256 }, credit: 'Heights: none', every: 10, pieces: pieces.map((row, k) => [k, ...(row[0] === 2 ? hill : Array.from({ length: 30 }, () => 1_000))]), ...more })
 }
 const linesOf = (edition = 'one', files: Readonly<Record<string, string>> = { 'rails.json': rails, 'rail-heights.json': heights() }): Lines => createLines(edition, () => railwayOf(async name => files[name]!, edition))

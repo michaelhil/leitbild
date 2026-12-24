@@ -14,8 +14,8 @@ import { wordOf } from './word.ts'
  * the way the trip runs, and kilometres are counted from where it begins.
  */
 export const TRIP = {
-  /** m a trip may be long. */
-  most: 500_000,
+  /** m a trip may be long: more than the longest way there is, Stavanger to Bodø, which is 1,860 km and laid in two seconds. */
+  most: 2_000_000,
   /** m of track before a platform and past it that belong to the station; the exit signal stands a little past the platform's end. */
   before: 60, past: RULES.exitBefore + 10,
   /** m a station's track has at least. */
@@ -149,7 +149,7 @@ const shapeOf = (net: CountryNetwork, way: TrainWay, tracks: ReadonlyArray<Track
     start = end
   }
   const nearest = (m: number): number => { let lo = 0, hi = at.length - 1; while (lo < hi) { const i = (lo + hi) >> 1; if (at[i]! < m) lo = i + 1; else hi = i } return lo }
-  const carried = [...way.bridges, ...way.tunnels].map(({ from, to }) => ({ from: nearest(from), to: Math.max(nearest(from), nearest(to)) })), h = heightsOf(heights, carried, COURSE.step)
+  const carried = [way.bridges, way.tunnels].flatMap((all, under) => all.map(({ from, to }) => ({ from: nearest(from), to: Math.max(nearest(from), nearest(to)), under: under === 1 }))), h = heightsOf(heights, carried, COURSE.step)
   const spans: [string, number, number, 'bridge' | 'tunnel'][] = []
   for (const [kind, all] of [['bridge', way.bridges], ['tunnel', way.tunnels]] as const) for (const { from, to } of all) for (const { id, from: begins, n, step } of runs) {
     const a = Math.max(0, from - at[begins]!), b = Math.min(n * step, to - at[begins]!)

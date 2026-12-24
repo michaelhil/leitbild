@@ -151,7 +151,7 @@ export const createNetwork = (line: Line): Network => {
   const ways = (from: Place, direction: Direction, stop: (id: string, from: number, lengthM: number) => number | undefined): Way[] => {
     const out: Way[] = []
     const go = (at: Place, way: Way): void => {
-      if (way.stretches.length > 60) wrong(`a way on from ${from.track} at ${from.at} m never ends`)
+      if (way.stretches.some(s => s.track === at.track)) wrong(`a way on from ${from.track} at ${from.at} m comes back to track ${at.track} and never ends`)
       const t = track(at.track), end = direction === 'down' ? t.lengthM : 0
       const until = stop(at.track, at.at, way.lengthM), last = until ?? end
       const stretch = { track: t.id, from: Math.min(at.at, last), to: Math.max(at.at, last) }
@@ -165,6 +165,11 @@ export const createNetwork = (line: Line): Network => {
     }
     go(from, { stretches: [], points: {}, diverging: false, lengthM: 0, at: from })
     return out
+  }
+  /** Ends a way after so many metres. */
+  const after = (metres: number, direction: Direction) => (id: string, at: number, lengthM: number): number | undefined => {
+    const left = metres - lengthM, there = direction === 'down' ? at + left : at - left
+    return there >= 0 && there <= track(id).lengthM ? there : undefined
   }
   const ordered = (stretches: ReadonlyArray<Stretch>, direction: Direction): string[] => {
     const found: string[] = []
@@ -190,12 +195,9 @@ export const createNetwork = (line: Line): Network => {
       const safety = ((): Route['safety'] => {
         // An entry signal stands further than the safety stretch from its points, which is checked below; past the end there is nothing.
         if (to.kind !== 'exit') return { sections: [], points: {} }
-        const after = ways({ track: to.track, at: to.at }, direction, (id, at, lengthM) => {
-          const left = SAFETY_STRETCH - lengthM, there = direction === 'down' ? at + left : at - left
-          return there >= 0 && there <= track(id).lengthM ? there : undefined
-        })
+        const on = ways({ track: to.track, at: to.at }, direction, after(SAFETY_STRETCH, direction))
         // Facing points past an exit signal are left as they lie on the straight way.
-        const one = after.find(w => !w.diverging) ?? after[0]!
+        const one = on.find(w => !w.diverging) ?? on[0]!
         const inside = sectionAt({ track: to.track, at: to.at }, direction)
         return { sections: ordered(one.stretches, direction).filter(id => id !== inside), points: one.points }
       })()
@@ -204,14 +206,14 @@ export const createNetwork = (line: Line): Network => {
       })
     }
     if (from.kind === 'entry') {
-      const [first] = ways({ track: from.track, at: from.at }, direction, () => undefined)
+      const [first] = ways({ track: from.track, at: from.at }, direction, after(SAFETY_STRETCH, direction))
       let far = 0
       for (const s of first!.stretches) {
         const at = cuts.get(s.track)!.find(part => section(part.section).kind === 'points' && part.to > s.from + EPS && part.from < s.to - EPS)
         if (at !== undefined) { far += direction === 'down' ? Math.max(0, at.from - s.from) : Math.max(0, s.to - at.to); break }
         far += s.to - s.from
       }
-      if (far < SAFETY_STRETCH) wrong(`entry signal ${from.id} stands ${far.toFixed(0)} m from its points; the safety stretch needs ${SAFETY_STRETCH}`)
+      if (far < SAFETY_STRETCH - EPS) wrong(`entry signal ${from.id} stands ${far.toFixed(0)} m from its points; the safety stretch needs ${SAFETY_STRETCH}`)
     }
   }
   const seen = new Set<string>()

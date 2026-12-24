@@ -52,7 +52,8 @@ export const createLines = (edition: string, read: () => Promise<Railway>): Line
       country ??= read().catch((error: unknown) => { country = undefined; throw error })
       const railway = await country, answer = findWays(railway.net, stationOf(railway, from), stationOf(railway, to))
       if (answer.is === 'none') throw new Error(answer.why)
-      const { line, shape } = cutTrip(railway.net, answer.ways[0]!, railway.ground), use = { net: createNetwork(lineSchema.parse({ ...line, attribution: `${line.attribution} ${railway.heightsCredit}.` })), shape }
+      // The first is the passengers'; where a train must turn round on it, another one that is offered beside it, which says what it does not pass.
+      const { line, shape } = cutTrip(railway.net, answer.ways.find(way => way.turns.length === 0) ?? answer.ways[0]!, railway.ground), use = { net: createNetwork(lineSchema.parse({ ...line, attribution: `${line.attribution} ${railway.heightsCredit}.` })), shape }
       trips.set(nameOf(ref), use)
       if (trips.size > KEPT) trips.delete(trips.keys().next().value!)
       return use

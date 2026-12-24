@@ -79,6 +79,10 @@ test('a gap in the map is not run over: it is said how far the ends are apart', 
   const gap: Drawing = { points: { a: [0, 0], b: [1_000, 0], c: [1_012, 0], d: [2_000, 0] }, rails: [{ through: 'a b' }, { through: 'c d' }], stations: { West: [100, 10], East: [1_900, 10] } }
   expect(refused(gap, 'West', 'East')).toBe('The rails at West and those at East do not join in the map; at the nearest there are 10 m between their ends.')
 })
+test('a gap between two stretches of one speed is filled at the end of a way too', () => {
+  const [way] = ways({ points: { a: [0, 0], b: [3_000, 0], c: [6_000, 0], d: [7_000, 0], e: [10_000, 0] }, rails: [{ through: 'a b', speed: 80 }, { through: 'b c', speed: 130 }, { through: 'c d' }, { through: 'd e', speed: 130 }], stations: { West: [100, 10], East: [9_900, 10] } }, 'West', 'East')
+  expect(way!.speeds.map(([at, kmh]) => [Math.round(at / 100), kmh])).toEqual([[0, 80], [29, 130]]); expect(way!.warnings.map(w => w.kind)).toEqual(['assumed'])
+})
 test('a stretch without a speed is named', () => {
   const drawing: Drawing = { points: { a: [0, 0], b: [2_000, 0], c: [3_200, 0], d: [6_000, 0] }, rails: [{ through: 'a b', speed: 100 }, { through: 'b c' }, { through: 'c d', speed: 80 }], stations: { West: [100, 10], East: [5_900, 10] } }, [way] = ways(drawing, 'West', 'East')
   expect(way!.speeds.map(([, kmh]) => kmh)).toEqual([100, undefined, 80]); expect(way!.warnings).toMatchObject([{ kind: 'speed', text: 'No speed is known for 1.2 km of the way; the longest stretches are 2.5 km after West (1.2 km).' }])
@@ -92,6 +96,10 @@ test('the way for passengers comes first, with its turn; the freight link stands
   const points: Drawing['points'] = { ...drawing.points, ...Object.fromEntries(Array.from({ length: 17 }, (_, k) => { const turn = (90 + k * 11.25) * Math.PI / 180; return [`o${k}`, [1_600 + Math.cos(turn) * 400, Math.sin(turn) * 400] as const] })), u1: [2_000, 380], u2: [2_600, 270], v1: [2_000, -380], v2: [2_600, -270], a2: [3_200, 260], b2: [3_200, -260] }
   const looped: Drawing = { ...drawing, points, rails: [drawing.rails[0]!, { through: 'p a a2 n', speed: 60, passenger: true }, { through: 'p b b2 s', speed: 60, passenger: true }, { through: `a2 u2 u1 ${Array.from({ length: 17 }, (_, k) => `o${k}`).join(' ')} v1 v2 b2`, speed: 60, use: 'freight' }] }, all = ways(looped, 'North', 'South')
   expect(all.map(way => rails(looped, way))).toEqual([[2, 1, 3], [2, 4, 3]]); expect(kinds(all[0]!)).toEqual(['turn'])
+  // Real minutes decide between the two, not what a siding or a wrong track counts for in the choice of a way.
+  const slow = ways({ ...looped, rails: looped.rails.map((rail, k) => k === 0 ? { ...rail, speed: 7, prefers: 'backward' } : rail) }, 'North', 'South'); expect(slow.map(way => rails(looped, way))).toEqual([[2, 1, 3], [2, 4, 3]])
+  // On a long trip the two are nearly the same, and the one without a turn is offered all the same.
+  const far = { ...looped, points: { ...looped.points, n: [90_000, 900], s: [90_000, -900] } as Drawing['points'], stations: { ...looped.stations, North: [89_900, 899] as const, South: [89_900, -899] as const } }; expect(ways(far, 'North', 'South').map(way => way.turns.length)).toEqual([1, 0])
   expect(all[1]!.warnings[0]).toMatchObject({ kind: 'misses', text: 'This way does not pass Terminus.' }); expect(kinds(all[1]!)).toContain('freight'); expect(all[1]!.warnings.find(w => w.kind === 'freight')!.text).toContain('are for freight trains, by the map')
 })
 
@@ -121,6 +129,7 @@ test('a station is found by name, by another name and by code; a name that fits 
   const file = drawn({ points: { a: [0, 0], b: [9_000, 0] }, rails: [{ through: 'a b' }], stations: { 'Øvre Dal': [100, 10], Nes: [3_000, 10], Vik: [6_000, 10], Far: [6_000, 900] } })
   const net = createCountryNetwork({ ...file, stations: file.stations.flatMap(row => row.name === 'Nes' ? [row, { ...row, id: 90, at: [row.at[0] + 200_000, row.at[1]] as [number, number] }] : row.name === 'Vik' ? [{ ...row, names: ['Vika'], code: 'VIK' }] : [row]) })
   expect(findStation(net, 'øvre-dal')).toMatchObject({ is: 'one', station: { name: 'Øvre Dal' } }); expect(findStation(net, 'Vika')).toMatchObject({ is: 'one' }); expect(findStation(net, 'Nes')).toMatchObject({ is: 'several', stations: [{ id: 2 }, { id: 90 }] })
+  expect(findStation(net, 'Nes Stasjon')).toMatchObject({ is: 'several' }); expect(findStation(net, 'Øvre Dal stasjon')).toMatchObject({ is: 'one', station: { name: 'Øvre Dal' } })
   expect(findStation(net, 'Dal')).toEqual({ is: 'none', like: ['Øvre Dal'] }); expect(findStation(net, 'Far')).toEqual({ is: 'none', like: [] })   // no rail near it
 })
 test('the same question has the same answer', () => { expect(ways(double(), 'East', 'West')).toEqual(ways(double(), 'East', 'West')) })
