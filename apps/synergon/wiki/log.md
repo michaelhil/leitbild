@@ -4584,3 +4584,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **`worlds/norway/bake/rail-heights.ts`** looks up the ground's height along the pieces of the railway file that are asked for ([from download to scene](79-geo-data/process.md)). Written and tested on made-up rails; not yet run on real ones, and nothing serves its file.
 - The railway file itself has been made from the full map once, on the PC. Nothing serves it yet.
+
+## 2026-12-24 · What stands beside and over a told line
+
+- A page that shows the Norway page can tell it raised floors beside a line, `floors` ([the framed page](50-implementation/framed-page.md)): their edge is laid along the track, the ground close under them. Tried with the 51 platforms along the way from Oslo S to Halden: 28 lie near enough to that track to be laid, and every stop has one beside the whole train.
+- The map's own things now give way to a told line: a house is cut off 2.6 m from the middle of a track (three buildings on that way), and a bridge over the open track leaves 5 m free over the rails (20 of the 67 bridges measured there lay lower, some at the height of the rails, because the ground at their ends is the foot of their stairs or ramp).
+- Known and left: the map's other rails beside a told line are still flat bands, and stairs up to a raised footbridge are not drawn.

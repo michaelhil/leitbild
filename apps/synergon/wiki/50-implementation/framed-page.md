@@ -84,6 +84,9 @@ A line and what runs on it. A sender with a railway tells its line once, after `
 | `spans` | track, from, to (m): there it lies on a `bridge` or in a `tunnel` |
 | `masts` | a mast with lamps beside the track at `m`; `faces` 1: read by whoever goes the way the metres count, -1 the other way; `boards`: the colours of each board's lamps from above |
 | `gates` | half barriers and lamps where a road crosses; `shutsS`: how long they take |
+| `floors` | may be left out: raised floors beside the tracks that people board from. `at`: the border as the map has it, longitude and latitude in turn; `up`: m over where the wheels run; `aside`: m from the middle of a track to the edge. A border that lies at a track is brought to that distance; a floor at a track in a tunnel is not drawn |
+
+The rails stay where they are told, and the map's own things give way: its rails under a told track are left out, no tree stands within 6.5 m, and a house is cut off 2.6 m from the middle of a track, because the map draws houses and rails each a little off. A bridge over the open track leaves 5 m free over the rails: the map says that it crosses, but the ground at its ends is often the foot of its ramp or stairs. All of this is in `worlds/norway/course.ts`.
 
 After that `set` may hold, up to five times a second, `rate` (how fast the sender's clock runs, 0 paused), `lit` (by mast, a letter a lamp: `d` dark, `l` lit, `b` blinking), `shut` (the gates that are shut) and:
 
