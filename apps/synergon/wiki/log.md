@@ -4688,3 +4688,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 ## 2026-12-24 · A scene link no longer calls a scene missing when the other site gave no answer
 
 - **A link to a scene this site does not hold said "There is no such scene." whenever the other site did not answer**, and took the scene out of My scenes: a site that was down for a moment looked like a mistyped link. Now only that site's own answer that it has no such scene (`scene_not_found`) says so. No answer, or any other answer, gives "The other site could not be reached.", and the scene stays in My scenes (`openAddress`, `viewer/src/scene-address.ts`, with its test). Page: [[scenes-and-sessions]]. Not tried in a browser against the live sites.
+## 2026-12-24 · Drive lab: a train trip's scenery is kept too
+
+- The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
+- A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
+- The released page was not touched by this: it keeps in the visitor's browser.
