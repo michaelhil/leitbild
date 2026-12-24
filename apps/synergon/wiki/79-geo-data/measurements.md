@@ -409,8 +409,9 @@ The page before (ce8a8d06b) and with the land first, by car, nothing kept in the
 | Hjerkinn, two builders | 0.9 s | 2.8 → 2.6 s | 6.0 → 4.6 s |
 | Lillehammer, one builder | after the square under the visitor | 10.1 → 5.9 s | 17.1 → 18.5 s |
 
-- **The graphics card** needs the same for a picture, 3.0–3.5 ms, within what one run differs from the next.
-- **A height service that refuses** the coarse tiles: the page opens as before. One that never answers: the hands after 4.9 s in Lillehammer; before the far land was held to three tiles at a time it was 28 s, as its open questions held all of the browser's connections.
+- **The graphics card** needs the same for a picture, 3.0–3.5 ms, within what one run differs from the next. The far land switched on and off in one running page, eight times two seconds: 199–200 pictures a second either way. It takes 8.1 MB of the card's memory (182,784 points, reckoned from the arrays).
+- **A second visit,** scenery kept: the hands after 2.7 s instead of 4.5 in Lillehammer (one run each), straight in the seat. A key pressed as the eye begins to come down puts it there at once.
+- **A height service that refuses** the coarse tiles: the page opens as before. One that never answers: the hands after 4.9 s in Lillehammer; before the far land was held to three tiles at a time it was 28 s, as its open questions held all of the browser's connections. With 80 ms a tile, three at a time bring the land after 1.6 s and six after 1.4 s; the hands are given at the same time.
 - **Coarse first for everything was tried and left out:** everything stood 34 % later in Lom and 69 % later in Hjerkinn, as each piece fades over the one before.
 - **What this does not say:** how an office computer without a graphics card of its own does, or a slow line: the coarse tiles are about 2.5 MB a place.
 
