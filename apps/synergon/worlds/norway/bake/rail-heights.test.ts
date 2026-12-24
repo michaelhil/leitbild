@@ -10,5 +10,6 @@ test("heights are asked for at even steps along the piece, both ends included; o
 });
 test("a tile is asked for once, one that is not there too", async () => {
   const folder = mkdtempSync(join(tmpdir(), "rail-heights-")), count = { asked: 0, bytes: 0 }, tiles = keptIn(folder, async (z) => z === 1 ? new Uint8Array([1, 2, 3]) : undefined, count);
-  try { for (let k = 0; k < 2; k++) { expect(await tiles(1, 0, 0)).toEqual(new Uint8Array([1, 2, 3])); expect(await tiles(2, 0, 0)).toBeUndefined(); } expect(count).toEqual({ asked: 2, bytes: 3 }); } finally { rmSync(folder, { recursive: true, force: true }); }
+  try { for (let k = 0; k < 2; k++) { expect(await tiles(1, 0, 0)).toEqual(new Uint8Array([1, 2, 3])); expect(await tiles(2, 0, 0)).toBeUndefined(); } expect(count).toEqual({ asked: 2, bytes: 3 });
+    let now = 0, most = 0; const slow = keptIn(folder, async () => { most = Math.max(most, ++now); await Bun.sleep(1); now--; return undefined; }); await Promise.all([1, 2, 3, 4].map((x) => slow(9, x, 0))); expect(most).toBe(1); } finally { rmSync(folder, { recursive: true, force: true }); }
 });

@@ -6,9 +6,9 @@
 //   pieces     [piece, h, h, …]: centimetres above the sea at even steps of at most `every` metres from the piece's start to its end, both ends included. It is the ground's height, not the
 //              rail's: over a tunnel that of the hill (of its two ends only), under a bridge that of the valley. Whoever lays a line evens it out.
 import { dirname, join } from "node:path"; import { mkdirSync } from "node:fs";
-import { national } from "../../../packages/ground/frame.ts"; import { Heights, tilesAt, type Tiles } from "../../../packages/ground/heights.ts"; import { SIDE } from "../facts.ts"; import { step, type CountryRails } from "./rails.ts";
+import { national } from "../../../packages/ground/frame.ts"; import { Heights, tilesAt, type Tiles } from "../../../packages/ground/heights.ts"; import { step, type CountryRails } from "./rails.ts";
 
-export const EVERY = 10; /** The level of the height tiles: points about 0.6 m apart. */ const LEVEL = 15;
+export const EVERY = 10; /** m of ground looked up together: small, so that no tile is asked for that the rails do not touch. */ const CELL = 100; /** The level of the height tiles: points about 0.6 m apart. */ const LEVEL = 15;
 export interface RailHeights { form: 1; about: string; of: { date: string; sha256: string }; credit: string; every: number; pieces: number[][] }
 
 /** Where along a piece heights are asked for: longitude and latitude in degrees. */
@@ -20,19 +20,20 @@ export function placesOf(rails: Pick<CountryRails, "ways" | "joints" | "pieces">
   for (let q = 0; q <= n; q++) { const m = long * q / n; while (k < line.length - 1 && at[k]! < m) k++; const u = Math.min(1, (m - at[k - 1]!) / (at[k]! - at[k - 1]! || 1)), p = line[k - 1]!, r = line[k]!; out.push([(p[0] + (r[0] - p[0]) * u) / 1e7, (p[1] + (r[1] - p[1]) * u) / 1e7]); }
   return out;
 }
-/** Centimetres above the sea at each place, square kilometre by square kilometre. */
+/** Centimetres above the sea at each place. */
 export async function heightsAt(places: readonly [number, number][], tiles: Tiles): Promise<number[]> {
   const heights = new Heights(tiles, 256), squares = new Map<string, number[]>(), flat = places.map(([lon, lat]) => national(lon, lat)), out = new Array<number>(places.length);
-  flat.forEach(([e, n], q) => { const k = `${Math.floor(e / SIDE)}/${Math.floor(n / SIDE)}`, l = squares.get(k); if (l) l.push(q); else squares.set(k, [q]); });
+  flat.forEach(([e, n], q) => { const k = `${Math.floor(e / CELL)}/${Math.floor(n / CELL)}`, l = squares.get(k); if (l) l.push(q); else squares.set(k, [q]); });
   for (const all of squares.values()) { let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity; for (const q of all) { const [x, y] = flat[q]!; w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
     const h = await heights.over([w - 4, s - 4, e + 4, n + 4], LEVEL); for (const q of all) { const [x, y] = flat[q]!; out[q] = Math.round((h(x, y) * 2 + h(x + 1, y) + h(x - 1, y) + h(x, y + 1) + h(x, y - 1)) / 6 * 100); } }
   return out;
 }
-/** A server's tiles, each kept in a folder once it has come. */
-export const keptIn = (folder: string, from: Tiles, count = { asked: 0, bytes: 0 }): Tiles => async (z, x, y) => {
+/** A server's tiles, asked for one after another, and each kept in a folder once it has come. */
+export const keptIn = (folder: string, from: Tiles, count = { asked: 0, bytes: 0 }): Tiles => { let last: Promise<unknown> = Promise.resolve(); return (z, x, y) => { const mine = last.then(() => one(z, x, y)); last = mine.catch(() => undefined); return mine; };
+ async function one(z: number, x: number, y: number): Promise<Uint8Array | undefined> {
   const path = join(folder, `${z}/${x}/${y}.webp`), kept = Bun.file(path); if (await kept.exists()) { const b = await kept.bytes(); return b.length ? b : undefined; }
   const got = await from(z, x, y); count.asked++; count.bytes += got?.length ?? 0; mkdirSync(dirname(path), { recursive: true }); await Bun.write(path, got ?? new Uint8Array()); return got;
-};
+ } };
 export const written = (c: RailHeights): string => { const { pieces, ...head } = c; return `${JSON.stringify(head).slice(0, -1)},\n"pieces": [\n${pieces.map((p) => JSON.stringify(p)).join(",\n")}\n]}\n`; };
 
 if (import.meta.main) {
