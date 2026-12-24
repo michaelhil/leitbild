@@ -51,7 +51,7 @@ export class Pieces {
   private geometry(a: Arrays) { const g = shapeOf(a); if (a.split) g.userData.split = a.split; return g; }
   /** Shapes with triangles drawn only while the eye is inside a tunnel's tube, or only while it is outside every one (./tunnel.ts). */
   private splits = new Set<THREE.BufferGeometry>(); private inTube = false;
-  private range(g: THREE.BufferGeometry) { const { at, when } = g.userData.split as NonNullable<Arrays["split"]>; g.setDrawRange(0, (when === "inside") === this.inTube ? Infinity : at); }
+  private range(g: THREE.BufferGeometry) { const { at, when, from = 0 } = g.userData.split as NonNullable<Arrays["split"]>; g.setDrawRange(this.inTube ? from : 0, (when === "inside") === this.inTube ? Infinity : at); }
   /** A mesh sent to the graphics card as nothing is drawn from now on. */
   private whole(o: THREE.Mesh) { if (o instanceof THREE.InstancedMesh) o.count = o.instanceMatrix.count; else if (o.geometry.userData.split) this.range(o.geometry); else o.geometry.setDrawRange(0, Infinity); o.frustumCulled = true; }
   /** Whether the eye is inside a tunnel's tube now. */
@@ -90,8 +90,10 @@ export class Pieces {
   private need(t: Piece, e: THREE.Vector3) {
     const g = t.of.ground, x = g.mid.x + EDGE + t.a * SIDE, z = g.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, this.above - 8)); t.want = t.d < settings.fullAsk || have === 2 && t.d < settings.fullDrop ? 2 : t.d < settings.gardenAsk || have >= 1 && t.d < settings.gardenDrop ? 1 : 0; return turnOf(t.d, this.frame, x, z, SIDE, e.y);
   }
-  /** The turn (`turnOf`) of the next piece a builder has to make where nothing stands yet. */
-  next(by: number, e: THREE.Vector3) { let least = Infinity; for (const h of this.held) if (h.ground.by === by) for (const t of h.pieces) if (!t.now && !this.coming.some((c) => c.piece === t)) least = Math.min(least, this.need(t, e)); return least; }
+  /** Nothing was left to ask for, and the eye has hardly moved since. */
+  private idle(e: THREE.Vector3) { return this.still && !this.unseen && this.from.distanceToSquared(e) < 9; }
+  /** The turn (`turnOf`) of the next piece a builder has to make: where nothing stands yet, or what stands is coarser than its distance calls for. */
+  next(by: number, e: THREE.Vector3) { let least = Infinity; if (this.idle(e)) return least; for (const h of this.held) if (h.ground.by === by) for (const t of h.pieces) { const turn = this.need(t, e); if (turn < least && (t.now?.level ?? -1) < t.want && !this.coming.some((c) => c.piece === t)) least = turn; } return least; }
   /** Whether every piece in the picture and within `reach` metres stands at its detail. */
   framed(e: THREE.Vector3, reach: number) { return this.held.every((h) => h.pieces.every((t) => this.need(t, e) >= UNSEEN || t.d >= reach || (t.now?.level ?? -1) >= t.want)); }
   /** Where the eye is and what it sees, before anything is asked. `above`: how high the eye is over the ground. */
@@ -104,7 +106,7 @@ export class Pieces {
       if (!tile.now || this.unseen) { for (const o of c.s.meshes.slice(c.at)) this.scene.add(o); for (const o of c.s.meshes.slice(0, c.at)) this.whole(o); this.drop(tile.now); tile.now = c.s; this.coming.splice(n--, 1); continue; }
       if (c.at < c.s.meshes.length) { if (sent) continue; sent = true; const o = c.s.meshes[c.at++]!; if (o instanceof THREE.InstancedMesh) o.count = 0; else o.geometry.setDrawRange(0, 0); o.frustumCulled = false; this.scene.add(o); continue; }   // one mesh a picture goes to the graphics card, drawn as nothing
       const z = this.slots.find((z) => !z.fade); if (!z) break; for (const o of c.s.meshes) this.whole(o); z.come.value = 0; z.go.value = -1e-4; z.half = false; z.live = []; this.paint(c.s, 0, z, 0); this.paint(tile.now, undefined, z, 1); for (const m of z.live) m.opacity = 0; z.fade = { piece: tile, s: c.s, old: tile.now, t: 0 }; tile.now = c.s; this.coming.splice(n--, 1); }
-    if (this.busy.every((b) => b) || this.coming.length > 4 && !this.unseen || this.still && this.from.distanceToSquared(e) < 9) return;
+    if (this.busy.every((b) => b) || this.coming.length > 4 && !this.unseen || this.idle(e)) return;
     const best: (Piece | undefined)[] = [], score = this.busy.map(() => Infinity); let waits = false; this.late = 0;
     for (const h of this.held) for (const t of h.pieces) {
       const turn = this.need(t, e), have = t.now?.level ?? -1, by = h.ground.by; if (t.want === have) continue;

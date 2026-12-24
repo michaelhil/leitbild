@@ -75,6 +75,14 @@ with `--map trial`.
 The edition it made is the served one to the byte: all 518 files have the SHA-256 that the edition of 19 December lists; its
 `edition.json` differs only in the time it was made and the licence line, which the bake writes since 19 December (2805d010).
 
+**The railway file, a step of its own (24 December 2026; made once from the full map, on the PC; not published).** `bun worlds/norway/bake/rails.ts <extract.osm.pbf> <out folder>` writes `rails.json`
+from the same extract: the country's rails with what a train needs and the squares leave out (where a train can change track, speeds above 130 and by direction, stations, stops, platforms as
+drawn, crossings with their barriers). What the map does not say is absent and counted, never guessed. The form stands at the head of `rails.ts`; Leitbild reads the file by a description of its own.
+
+**Heights along the rails (24 December 2026; made once for the ways between the stations from Oslo S to Halden, in both directions: 249 tiles, asked for one after another; not published).** `bun worlds/norway/bake/rail-heights.ts <rails.json> <out folder> --pieces <file> [--tiles <folder>]`
+writes `rail-heights.json`: the ground's height every ten metres along the pieces a list names, for exactly that `rails.json`. Pieces it has are kept, and with `--tiles` no
+height tile is asked for twice. Of a tunnel only the two ends are asked; whoever lays a line evens the heights out.
+
 ## 3. Check before serving
 
 | Check | Passes when |
@@ -94,7 +102,7 @@ The edition it made is the served one to the byte: all 518 files have the SHA-25
 ## 5. At the visitor
 
 1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings). The picture opens when all that lies in it within 1 km stands at its detail: 4.4 s after "go" in the middle of 24 places, 10.2 s at the worst ([measured](measurements.md#the-first-picture-and-a-lost-connection-19-december)). What is behind the visitor comes while they look.
-2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, and a missing piece near the visitor before a square far off; a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
+2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, the one the visitor stands in first, and every piece near the visitor that is missing or too coarse before a square far off (also before the first picture, since 24 December 2026); a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
    - assembling the tile (ground, evened out under roads and lowered under houses; houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;

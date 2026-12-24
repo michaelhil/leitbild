@@ -4573,9 +4573,34 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The first picture comes sooner.** The Halden quarry's ground is prepared beside the loading (measured on a fast PC with an empty cache: 8.2 s before, 5.0 s after), and a page that opens at a told place does not wait for the names of all places (on a line of 8 Mbit/s: a train's cab 9.5 s before, 6.9 s after).
 - **In a frame** the word that the connection to the map is lost stands just over the middle, clear of what the page round it lays on top.
 
+## 2026-12-24 · A builder for the country's railway file
+
+- **`worlds/norway/bake/rails.ts`** makes one file of a country's railway from the extract of the map ([from download to scene](79-geo-data/process.md)). Tried on small extracts written by hand; not yet on the full map, and nothing serves it.
 ## 2026-12-24 · The cab's picture shows the keys of today
 
 - **The picture from the regional train's cab at Halden is new:** Space brakes to a stand and Q says that the driver is awake, as in the page. The old one still had Awake on Space.
+
+## 2026-12-24 · Heights along a railway
+
+- **`worlds/norway/bake/rail-heights.ts`** looks up the ground's height along the pieces of the railway file that are asked for ([from download to scene](79-geo-data/process.md)). Written and tested on made-up rails; not yet run on real ones, and nothing serves its file.
+- The railway file itself has been made from the full map once, on the PC. Nothing serves it yet.
+
+## 2026-12-24 · What stands beside and over a told line
+
+- A page that shows the Norway page can tell it raised floors beside a line, `floors` ([the framed page](50-implementation/framed-page.md)): their edge is laid along the track, the ground close under them. Tried with the 51 platforms along the way from Oslo S to Halden: 28 lie near enough to that track to be laid, and every stop has one beside the whole train.
+- The map's own things now give way to a told line: a house is cut off 2.6 m from the middle of a track (three buildings on that way), and a bridge over the open track leaves 5 m free over the rails (20 of the 67 bridges measured there lay lower, some at the height of the rails, because the ground at their ends is the foot of their stairs or ramp).
+- Known and left: stairs up to a raised footbridge are not drawn.
+
+## 2026-12-24 · Every track of the map has sleepers and lies even
+
+- Near by, the map's rails are drawn with sleepers every 0.6 m and rails with sides (`worlds/norway/rails.ts`, `squares.ts`); farther off they are bands as before, a little lighter.
+- Tracks get level ground of their own by the rule that roads have (`RAILS` in `worlds/norway/beds.ts`), evened out over about 25 m along them; a track more than a metre higher or lower beside them does not count. Seen from a train at Ski, where the track beside it had gone up and down with every bump.
+- The picture ran as fast as before in one comparison from the cab at Oslo S; no other place was measured.
+
+## 2026-12-24 · The railway file: heights both ways, and how it is published
+
+- The heights cover the ways between the stations from Oslo S to Halden in both directions; before, the way back was refused, because the parallel tracks had none. Three tiles more, 249 in all.
+- [Deployment](50-implementation/deployment.md#the-map-data-of-the-norway-page) says where the file lies on the server, who reads it and in which order it comes and goes. Nothing is published.
 ## 2026-12-23 · A pump that hangs in lead
 
 - **The lead pump** is a component, the first of LFR-01, the fictional lead-cooled plant in Leitbild. In its run one of eight pumps loses its power: its lead turns round after three seconds, a one-way clutch holds the shaft, and the core still gets 88 %. With a broken clutch it loses more. The run is held against the plant's own results. Its job lifts the pump out of the lead in a flask full of argon.
@@ -4598,3 +4623,37 @@ All 49 assets were audited against one list of questions, each family by its own
 - **Unmanned machines.** The inspection quadcopter and the heavy lifter fold with their blades laid along the arms, and both have a clearance table; the lifter's arms fold 54 degrees, as far as its pods pass each other (1.00 x 2.17 x 0.95 m), and it draws 98 parts where 80 is the rule, which waits for the owner's word. The first-person drone's battery lead runs behind the battery, 28 mm from the nearest blade. The supply vehicle's tyres stand on the floor.
 - **Wheel loader.** Headlamps, indicators, tail and brake lamps can be switched (91 draws where the owner had granted 87: waits for the owner's word); its beacon and work lamps wait for a word of the library. Its seven lessons have a mistakes test. The sheet maker photographs a driven lesson's yard instead of waiting out.
 - **Words.** The wiki was brought up to today (64 pages, stale counts dated or taken from the description files); the asset contract says what is true of ranges, editions and the description file; the component skill and the package's guide name the package's place, the short-check rule and a house style for sources, units, roles and a job's basis.
+## 2026-12-24 · Tracks and fences over a shallow tunnel stay outside it
+
+- **Where a tunnel lies so shallow that its tube comes up through the ground, the map's tracks and fences on that ground no longer lie across it inside.** They go with the ground they lie on (`crossed`, `worlds/norway/tunnel.ts`): seen from outside, not from inside a tube, and not at all where the ground is opened at a mouth. Seen on the train's way out of Oslo S.
+- **A road's tunnel no longer cuts through the tunnel of a train.** The map knows how deep a road's tunnel lies, but a railway's only at its ends, and between them it is laid evenly: so under Oslo two of them met, and the road's vault stood across the rails. Where they meet the road's is left open; the train's is whole. A house that would stand in the train's tunnel is left out for the same reason, on the map that is told a railway and nowhere else. The train's depth between the ends stays a guess.
+
+## 2026-12-24 · What is near a visitor is built before far squares, also before the first picture
+
+- **The builders no longer begin far squares while something near is missing.** The rule was there, but switched off until the first picture had been drawn, and it did not count a piece that stood too coarse. So after a move of a few hundred metres every free builder took a square of 2 to 4 seconds' work, and the pieces in view waited behind it. Now only the square the visitor stands in waits for nothing (`worlds/norway/country.ts`, `view.ts` `next`, `world.ts` `seek`).
+- **Measured** in Oslo on the PC with 32 threads, two spots 400 m apart, back and forth, by hand driving, everything built anew, old and new in turn: the first picture at the other spot after 1.8 to 2.4 s, before 4.3 to 6.5 s; squares finished before it 0 or 1, before 3. The first visit of all: 5.6 and 5.9 s, before 5.7 and 6.2 s.
+
+## 2026-12-24 · The framed page rests between rides
+
+- **A page that shows a ride in a frame can be kept and told `rest`** ([framed-page.md](50-implementation/framed-page.md)): it draws, moves and builds nothing, forgets whom it was with, and keeps the ground and houses. The next vehicle told of is shown in the same world. Until now Leitbild made the frame anew for every ride, so each began with loading the page, the map and the whole place.
+- **Another vehicle told of while the place of the one before is still being built is gone to at once,** and the one before is not waited for (`worlds/norway/framed.ts`). A quick press on two units one after the other no longer waits for both.
+- **Seen** with a local Leitbild and this page, in the Halden scene: the first opening took 4 to 5 s; the same unit opened again where it stood was there within 0.1 s with nothing built; units 340 to 450 m away after 0.6 to 1.2 s with no square built; a car of the traffic after 0.7 s. The page said `ready` once in all. A unit 2.5 km away and back is still built anew: 1.7 to 4.4 s.
+
+## 2026-12-24 · The screens of the driver's desk show something
+
+- **The two dark screens before the driver of the regional train show what Leitbild says:** on the left the speed, what is allowed and what the train stop holds it to, on the right the signals with their lamps and the next stop ([the framed page](50-implementation/framed-page.md), `eye.desk`). The same words as in the strip over the picture; the page works nothing out. Without them the screens stay dark, as in the component's own page.
+- The model has a sheet for each screen of the front cab, `S_cab_front_screen_left` and `_right`, 1 mm before the glass. The heads of the levers stand before the middle of the screens, so two rows stand above them and the third under them.
+- While a person drives, the key bar lies over the third row.
+
+## 2026-12-24 · Speed boards beside a told line
+
+- **A page that tells of a line may tell of three-cornered yellow boards beside it** (`signs`, [the framed page](50-implementation/framed-page.md)), drawn by `worlds/norway/signs.ts` with a black border and figures, or plain where one only marks a place. Leitbild tells them as Norway's traffic rules, chapter 8, have them: the corner down warns of a lower speed (68 A), which holds from the plain marker (68 D); the corner up is a higher speed (68 B). The large figures are tens of km/h, a small 5 five more.
+- Where they stand is worked out from the speeds of the map and not known from the real line. Their size (0.9 m a side, the marker 0.6 m) and height are ours: the drawings of the signs could not be read.
+
+## 2026-12-24 · Tunnel mouths without points of rock and without holes
+
+- **At a tunnel's mouth the ground is now cut exactly along the opening** (`openings` and `outside` in `worlds/norway/tunnel.ts`, used by the ground of every square). It was kept or dropped cell by cell, by each cell's middle: at a steep mouth points of rock stood in the opening, and white corners were seen at the floor where a cell was missing.
+- Where the cut leaves earth standing over the floor, its face is drawn down to under the floor, so that nobody looks under the ground from inside. The cut begins 2 m before a mouth, or a cell where the ground is drawn coarser.
+- Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
+- What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
+- Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.

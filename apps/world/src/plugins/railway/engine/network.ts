@@ -9,12 +9,14 @@ import type { Direction, Leg, Line, Points, Section, Signal, Track } from '../li
 /** m a train may slip past the signal its route ends at without meeting anything (the safety stretch). */
 export const SAFETY_STRETCH = 250
 
+/** m before the signal at its end in which a train stands in a station. */
+export const STANDS_BEFORE = 20
 export interface Place { readonly track: string; readonly at: number }
 /** A stretch of one track, `from` < `to` in the track's own metres whichever way a train runs. */
 export interface Stretch { readonly track: string; readonly from: number; readonly to: number }
 
-/** What lies past a track's end: nothing, or points and the leg this track is of them. */
-interface Join { readonly points: Points; readonly as: 'stem' | Leg }
+/** What lies past a track's end: nothing, or points and the leg this track is of them, or the track it runs straight on into. */
+export type Join = { readonly points: Points; readonly as: 'stem' | Leg } | { readonly on: string }
 
 export interface Route {
   /** `<signal>><signal>`: there is one way at most between two signals next to each other. */
@@ -49,10 +51,16 @@ export interface Network {
   /** Sections each set of points lies in. */
   readonly sectionsOfPoints: (id: string) => ReadonlyArray<string>
   readonly joinAt: (track: string, direction: Direction) => Join | undefined
+  /** m from a signal back to its distant signal; undefined where it has none of its own beside the track. */
+  readonly warnsAt: (signal: string) => number | undefined
+  /** m, the farthest any distant signal of the line stands from its signal. */
+  readonly farthestWarning: number
   /** Kilometre of the line at a place. */
   readonly km: (place: Place) => number
   /** Main signals on a track for one direction, in the order a train meets them. */
   readonly signalsOn: (track: string, direction: Direction) => ReadonlyArray<Signal>
+  /** m along a station's track where the head of a train of this length stands when it stops there: its middle at the platform's middle, or, without a platform, before the signal. */
+  readonly standsAt: (track: string, direction: Direction, lengthM: number) => number | undefined
   readonly speedAt: (place: Place, direction: Direction) => number
 }
 
@@ -72,7 +80,7 @@ export const createNetwork = (line: Line): Network => {
   const joins = new Map<string, Join>()
   const join = (id: string, end: Direction, value: Join): void => {
     track(id)
-    if (joins.has(`${id} ${end}`)) wrong(`the ${end === 'down' ? 'far' : 'near'} end of track ${id} is in two sets of points`)
+    if (joins.has(`${id} ${end}`)) wrong(`the ${end === 'down' ? 'far' : 'near'} end of track ${id} is joined twice`)
     joins.set(`${id} ${end}`, value)
   }
   for (const p of line.points) {
@@ -82,6 +90,7 @@ export const createNetwork = (line: Line): Network => {
     join(p.main, back, { points: p, as: 'main' })
     join(p.side, back, { points: p, as: 'side' })
   }
+  for (const { from, to } of line.joints ?? []) { join(from, 'down', { on: track(to).id }); join(to, 'up', { on: from }) }
   const joinAt = (id: string, direction: Direction): Join | undefined => joins.get(`${id} ${direction}`)
 
   // Every metre of every track lies in exactly one section: a train is always seen, and never by two.
@@ -126,7 +135,16 @@ export const createNetwork = (line: Line): Network => {
     signals.get(key)!.push(s)
   }
   for (const [key, list] of signals) list.sort((a, b) => key.endsWith('down') ? a.at - b.at : b.at - a.at)
+  const warns = new Map(line.signals.flatMap(s => s.distant === undefined || 'mast' in s.distant ? [] : [[s.id, Math.round(Math.abs(s.at - s.distant.at) * 1_000) / 1_000] as const]))
   const signalsOn = (id: string, direction: Direction): ReadonlyArray<Signal> => signals.get(`${id} ${direction}`) ?? []
+  const standsAt = (id: string, direction: Direction, lengthM: number): number | undefined => {
+    const { station, number, platform } = track(id), signal = signalsOn(id, direction).at(-1), sign = direction === 'down' ? 1 : -1
+    if (station === undefined || number === undefined || signal === undefined) return undefined
+    const last = signal.at - sign * STANDS_BEFORE
+    if (platform === undefined) return last
+    const [from, to] = platform, head = (from + to) / 2 + sign * Math.min(lengthM, to - from) / 2
+    return sign > 0 ? Math.min(head, last) : Math.max(head, last)
+  }
 
   interface Way { stretches: Stretch[]; points: Record<string, Leg>; diverging: boolean; lengthM: number; at: Place }
   /** Every way on from a place in a direction, until `stop` says so on a track or the line ends. */
@@ -140,7 +158,9 @@ export const createNetwork = (line: Line): Network => {
       const next: Way = { ...way, stretches: stretch.to > stretch.from ? [...way.stretches, stretch] : way.stretches, lengthM: way.lengthM + Math.abs(last - at.at), at: { track: t.id, at: last } }
       const met = joinAt(t.id, direction)
       if (until !== undefined || met === undefined) { out.push(next); return }
-      const on = (id: string, leg: Leg): void => go({ track: id, at: direction === 'down' ? 0 : track(id).lengthM }, { ...next, points: { ...next.points, [met.points.id]: leg }, diverging: next.diverging || leg === 'side' })
+      const start = (id: string): Place => ({ track: id, at: direction === 'down' ? 0 : track(id).lengthM })
+      if ('on' in met) { go(start(met.on), next); return }
+      const on = (id: string, leg: Leg): void => go(start(id), { ...next, points: { ...next.points, [met.points.id]: leg }, diverging: next.diverging || leg === 'side' })
       if (met.as === 'stem') { on(met.points.main, 'main'); on(met.points.side, 'side') } else on(met.points.stem, met.as)
     }
     go(from, { stretches: [], points: {}, diverging: false, lengthM: 0, at: from })
@@ -199,7 +219,7 @@ export const createNetwork = (line: Line): Network => {
   const route = index('route', routes)
 
   return {
-    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, signalsOn,
+    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, standsAt,
     sectionsOfPoints: id => pointsSections.get(id) ?? wrong(`there are no points ${id}`),
     km: ({ track: id, at }) => track(id).km + at / 1_000,
     speedAt: ({ track: id, at }, direction) => {

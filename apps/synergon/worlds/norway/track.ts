@@ -14,6 +14,8 @@ function placeOf(x: unknown): Place | undefined {
 }
 /** Every vehicle of a `set` message (`{ type: "set", eye: { from: "seat", vehicle }, vehicles }`), without those that are not in this form; nothing where it tells of none at all. */
 export function placesIn(data: unknown): Place[] | undefined { const m = data as { type?: unknown; vehicles?: unknown } | null; return typeof m === "object" && m?.type === "set" && Array.isArray(m.vehicles) ? m.vehicles.map(placeOf).filter((p) => p !== undefined) : undefined; }
+/** Whether it is the word that nobody looks at the frame now. */
+export const restIn = (data: unknown): boolean => typeof data === "object" && (data as { type?: unknown } | null)?.type === "rest";
 /** Whether the person in it drives it by hand, or would if the scene were not paused. */
 export function handIn(data: unknown): "drives" | "waits" | undefined { const hand = (data as { eye?: { hand?: unknown } }).eye?.hand; return hand === "drives" || hand === "waits" ? hand : undefined; }
 /** Which of those the message puts one into, if any. */

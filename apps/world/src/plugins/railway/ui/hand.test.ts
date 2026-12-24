@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { arrivedAt, askedIn, braked, BUTTONS, createDeskKeys, handleAt, holdsTo, HORN, keyOf, protectionSays, soundKey, standingSays, stepped } from './hand.ts'
+import { arrivedAt, askedIn, braked, BUTTONS, createDeskKeys, deskSays, handleAt, holdsTo, HORN, keyOf, protectionSays, soundKey, standingSays, stepped } from './hand.ts'
 
 const key = (code: string, repeat = false, more = {}) => ({ code, repeat, ctrlKey: false, metaKey: false, altKey: false, ...more })
 test('W and S go one notch a press and on while held, and never into the emergency brake', () => {
@@ -50,7 +50,20 @@ test('who leaves on green before the train stop knows of it is told what it stil
   expect([standingSays({ speedKmh: 0, lamps: main('stop') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, 2, false), standingSays({ speedKmh: 20, lamps: main('stop') }, -3, false)]).toEqual(['The signal is at stop: wait here', 'The signal is clear: W to go', undefined, undefined])
 })
 test('at the last station, and only standing there, the driver is told that the trip is over, whatever the signal shows', () => {
-  const timetable = [{ station: 'berg', at: 1 }, { station: 'halden', at: 2 }] as never, at = (station: string, km: number) => ({ station, at: 1, km }), lamps = { main: { aspect: 'stop', label: 'Halden S2' }, distant: null } as never
+  const timetable = [{ station: 'berg', at: 1 }, { station: 'halden', at: 2 }] as never, at = (station: string, km: number) => ({ station, at: 1, stops: true, km }), lamps = { main: { aspect: 'stop', label: 'Halden S2' }, distant: null } as never
   expect([arrivedAt({ speedKmh: 0, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 5, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 0, next: at('halden', 0.4), timetable }), arrivedAt({ speedKmh: 0, next: at('berg', 0), timetable })]).toEqual([true, false, false, false])
   expect([standingSays({ speedKmh: 0, lamps }, -3, true), standingSays({ speedKmh: 0, lamps }, -3, false)]).toEqual(['The trip is over: you have arrived', 'The signal is at stop: wait here'])
+})
+test('the two screens of the desk say speed, limit, signals and the next stop, and never how far off a signal is', () => {
+  const view = { speedKmh: 131.6, limitKmh: 130, board: { kmh: 160, km: 1 }, lamps: { main: { label: 'Ski S2', kind: 'exit' as const, aspect: 'proceed' as const, size: 0.4 }, distant: { label: 'Moss S1', aspect: 'expect-reduced' as const } }, stop: { state: 'watches' as never, shows: null, creepKmh: 40, past: false }, timetable: [{ station: 'moss', at: 1_800, stops: true }], next: { station: 'moss', at: 1_800, stops: true, km: 10.4 }, stations: { moss: 'Moss' }, began: '2026-06-03T10:00:00.000Z' }
+  const clock = (_: string, ms: number) => `${ms / 1_000} s`, [left, right] = deskSays(view, 3, clock)
+  expect(left).toEqual([{ says: 'Speed', is: '132 km/h', more: 'Power 3', marked: true }, { says: 'Allowed', is: '130 km/h', more: '160 in 1.0 km' }])
+  expect(right).toEqual([
+    { says: 'Main signal Ski S2', is: 'Proceed', lamps: { colours: ['green', 'red', 'green'], lit: 'ldl' } },
+    { says: 'Distant signal for Moss S1', is: 'Expect reduced speed', lamps: { colours: ['yellow', 'green'], lit: 'bb' } },
+    { says: 'Stop at, due 1800 s', is: 'Moss', more: '10.4 km' },
+  ])
+  const [slow, none] = deskSays({ ...view, speedKmh: 0, board: null, lamps: { main: null, distant: null }, stop: { ...view.stop, shows: 0 }, next: null }, 0, clock)
+  expect(slow).toEqual([{ says: 'Speed', is: '0 km/h', more: 'Rolling' }, { says: 'Allowed', is: '130 km/h' }, { says: 'Train stop', is: 'expects a stop at the next signal', marked: true }])
+  expect(none.map(row => row.is)).toEqual(['None in sight', 'None in sight', 'None'])
 })

@@ -4,6 +4,7 @@ import { createNetwork } from './network.ts'
 import { practiceLine } from '../line/practice.ts'
 import { beginRailway, createRailway, type Railway, type RailwayState, type TrainPlan } from './railway.ts'
 import { kinds, regional } from './random-run.ts'
+import { plainLine } from './random-runs.ts'
 
 // Station 0 and 2 have two tracks and an end; trains meet at station 1.
 const line = practiceLine({ loops: [{ tracks: 2, lengthM: 700 }, { tracks: 2, lengthM: 780 }, { tracks: 2, lengthM: 700 }], between: [{ lengthM: 5_000, kmh: 130, crossings: [2_500] }, { lengthM: 5_000, kmh: 130, crossings: [] }] })
@@ -209,4 +210,19 @@ test('a run that is saved and read again goes on exactly as it would have', () =
   run(one, 200); run(two, 200)
   expect(two.state).toEqual(one.state)
   expect(two.state.trains['S']!.motion.run).toBeGreaterThan(3_000)
+})
+test('a train at 200 km/h stands before a signal at stop, at a station it runs through too, and nothing brakes it but its driver', () => {
+  const fast = createNetwork(plainLine), exit = fast.signal('st0-s1')
+  const go = (...routes: string[]): Railway => {
+    const r = createRailway(fast, norway, kinds, beginRailway(fast)); let top = 0
+    r.add({ id: 'F', kind: regional.id, direction: 'down', comesAt: 0, comes: { track: exit.track, at: exit.at - 20 }, driver: 'automatic' }); r.step()
+    for (const route of routes) expect(r.ask(route, 'a')).toBeUndefined()
+    for (let n = 0; n < 9_000 && !(r.state.trains.F!.motion.speed === 0 && top > 0); n++) { r.step(); top = Math.max(top, speed(r, 'F')) }
+    expect(top).toBeGreaterThan(195); expect(what(r)).toEqual([]); return r
+  }
+  expect(fast.warnsAt('st1-a')).toBeGreaterThan(3_000); expect(fast.warnsAt('st0-s1')).toBeUndefined()
+  for (const [signal, ...routes] of [['st1-a', 'st0-s1>st1-a'], ['st1-s1', 'st0-s1>st1-a', 'st1-a>st1-s1']] as const) {
+    const at = head(go(...routes), 'F'), there = fast.signal(signal)
+    expect(at.track).toBe(there.track); expect(there.at - at.at).toBeWithin(10, 60)
+  }
 })

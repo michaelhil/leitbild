@@ -3,7 +3,7 @@ import { z } from 'zod'
 /**
  * A railway line as data. Everything on it is found by track, metres and direction: metres rise from a track's `a` end to
  * its `b` end, and every track is laid so that they rise the same way along the line (`down`, away from the capital).
- * Tracks meet at points, and nowhere else: two pieces of plain track are one track.
+ * Tracks meet at points, or one runs straight on into the next at a joint: between a station's track and the open line.
  */
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/)
 const metres = z.number().finite().min(0)
@@ -18,6 +18,8 @@ export const trackSchema = z.object({
   station: id.optional(),
   /** Its number at its station, as people there call it. */
   number: z.string().min(1).max(8).optional(),
+  /** From where to where a platform lies along it, m, where the map has one. */
+  platform: z.tuple([metres, metres]).optional(),
   /** Longitude, latitude and metres along the track, rising; the first at 0 and the last at its length. */
   shape: z.array(z.tuple([z.number(), z.number(), metres])).min(2),
   /** Speed of the line, km/h, from each place to the next; the first at 0. */
@@ -31,6 +33,9 @@ export const pointsSchema = z.object({
   /** One track on the blunt side, two on the other. `main` is the way that is straight on. */
   stem: id, main: id, side: id,
 }).strict()
+
+/** The far end of one track is the near end of another, without points. */
+export const jointSchema = z.object({ from: id, to: id }).strict()
 
 export const sectionSchema = z.object({
   id, label: z.string().min(1), kind: z.enum(['line', 'approach', 'points', 'track']), station: id.optional(),
@@ -57,6 +62,7 @@ export const lineSchema = z.object({
   stations: z.array(stationSchema).min(2),
   tracks: z.array(trackSchema).min(1),
   points: z.array(pointsSchema),
+  joints: z.array(jointSchema).optional(),
   sections: z.array(sectionSchema).min(1),
   signals: z.array(signalSchema).min(1),
   crossings: z.array(crossingSchema),

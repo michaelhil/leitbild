@@ -45,4 +45,8 @@ export const WIRE = .011;
 /** Metres above the sea at which a bridge's deck lies, `t` metres from its beginning of `long`: a slight rise between its banks. */
 /** How far past its own ends a deck is still found, metres: a point that lies on a deck's end, rounded, still finds it (N10). */
 export const DECK_END = .05;
-export const deckAt = (d: { y0: number; y1: number; kind: string }, t: number, long: number) => d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);
+/** How far a deck rises over that to leave room for a train: `by` metres, `at` metres from its beginning, down to nothing at its ends. */
+export interface Rise { at: number; by: number }
+/** How deep a deck of a length is under its surface, m. */ export const deepOf = (long: number) => Math.min(1.1, .35 + long * .012);
+const gentle = (u: number) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+export const deckAt = (d: { y0: number; y1: number; kind: string; rise?: Rise }, t: number, long: number) => (d.rise ? d.rise.by * gentle(t < d.rise.at ? t / d.rise.at : (long - t) / (long - d.rise.at)) : 0) + d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);

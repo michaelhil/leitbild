@@ -8,7 +8,7 @@
   import type { InsideAs } from '../../../core/plugins/protocol.ts'
   import type { DeskView } from './desk.svelte.ts'
   import { askRailway, clockAt, oneAtATime } from './client.ts'
-  import { arrivedAt, askedIn, BUTTONS, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
+  import { arrivedAt, askedIn, BUTTONS, deskSays, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
   import Lamps from './Lamps.svelte'
   import Seat from './Seat.svelte'
 
@@ -34,13 +34,14 @@
   let ready = false, track: Promise<TrackView> | undefined, sight: SightView | undefined
   const mine = $derived(view.seat?.mine === true), forced = $derived(view.stop.state === 'brakes' || view.awake === 'brakes'), warns = $derived(!forced && (view.stop.state !== 'quiet' || view.awake === 'warns'))
   const arrived = $derived(arrivedAt(view)), standing = $derived(standingSays(view, notch, arrived)), holds = $derived(holdsTo(view))
+  /** What stands on the two screens of the desk in the picture: the same the strip says. */
+  const desk = $derived(deskSays(view, notch, clockAt))
   /** Where its run ends it stops; at the others it is due, and only a signal holds it. */
   /** Whoever only rides along is asked for no name before they want to drive. */
   let asks = $state(untrack(() => page !== 'ride'))
-  const last = $derived(view.next !== null && view.next.station === view.timetable.at(-1)?.station)
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
   const show = (): void => {
-    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id !== 'release' || forced), HORN] } } : {}) }, vehicles: [], ...sight })
+    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, desk, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id !== 'release' || forced), HORN] } } : {}) }, vehicles: [], ...sight })
   }
   const tell = oneAtATime(async () => {
     if (!ready) return
@@ -70,7 +71,7 @@
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('message', hear); document.removeEventListener('fullscreenchange', sized); window.clearTimeout(patience) }
   })
   $effect(() => { void dataRevision; void train; void untrack(tell) })
-  $effect(() => { void notch; void mine; void sound; void forced; untrack(show) })
+  $effect(() => { void notch; void mine; void sound; void forced; void desk; untrack(show) })
   // Whoever sits down to drive has the picture's keys at once.
   $effect(() => { if (mine && phase === 'ready' && !untrack(() => typesIn(document.activeElement))) frame?.focus() })
   // On a page of its own whoever rides along has the picture's keys at once, and whoever comes to drive types the name.
@@ -100,7 +101,7 @@
   <div class="strip">
     <div class="speed" class:over={view.speedKmh > view.limitKmh + 1}><output>{Math.round(view.speedKmh)}</output> km/h<span>Limit <strong>{view.limitKmh}</strong>{#if view.board !== null}, <strong>{view.board.kmh}</strong> in {view.board.km.toFixed(1)} km{/if}</span></div>
     <div class="signals"><Lamps main={view.lamps.main} distant={view.lamps.distant} small />{#if holds !== undefined}<span class="holds">Train stop: <strong>{holds}</strong></span>{/if}</div>
-    <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : arrived ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
+    <div class="next"><span>{view.next === null ? 'Next station' : arrived ? 'Arrived at' : view.next.stops ? 'Stop at' : 'Drive through'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>{view.next.at === null ? '' : `due ${clockAt(view.began, view.next.at * 1_000)}, `}{view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
   {#if !mine}<div class="seat-here">{#if asks || view.seat !== null}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{:else}<button type="button" onclick={() => { asks = true }}>Drive this train</button>{/if}</div>{/if}

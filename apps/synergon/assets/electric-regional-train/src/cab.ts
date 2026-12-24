@@ -73,5 +73,7 @@ function needle(c: Ctx): Part {
   const [tip, tail, w0, w1, hub] = c.arr("dial.needle") as number[] as [number, number, number, number, number], [at, thick] = c.arr("dial.needle_at") as Vec2, lies = (o: Vec2[], more = 0) => sheet(c, o, at + thick + more, thick + more);
   return c.kit.part("door_yellow", clockwise(c, lies([[-w0, -tail], [w0, -tail], [w1, tip], [-w1, tip]]), angleOf(c, 0)), lies(c.kit.circleOutline(hub, c.p("handle.corners")), thick));
 }
+/** What a screen of the panel shows: a sheet just before its glass, with the picture's corners, which a program paints; unpainted it is as dark as the glass. */
+const picture = (c: Ctx): Part => { const [, w, h] = c.arr("panel.screen") as Vec3; return c.kit.part("screen_black", c.kit.translate(c.kit.sheet(w, h), [-(c.arr("panel.frame") as Vec3)[2] - c.p("panel.picture"), 0, 0])); };
 const handle = (c: Ctx): Part => c.kit.part("door_yellow", ...lever(c));
-export const components: GroupModule["components"] = Object.fromEntries(["front", "rear"].flatMap((end) => [[`C_cab_${end}`, cab], [`C_cab_${end}_speed_needle`, needle], [`C_cab_${end}_handle`, handle]]));
+export const components: GroupModule["components"] = { S_cab_front_screen_left: picture, S_cab_front_screen_right: picture, ...Object.fromEntries(["front", "rear"].flatMap((end) => [[`C_cab_${end}`, cab], [`C_cab_${end}_speed_needle`, needle], [`C_cab_${end}_handle`, handle]])) };

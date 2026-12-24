@@ -68,3 +68,8 @@ export const dispatchWords = {
   controlTaken: 'It goes its own way again, so you no longer drive it.',
   rideUnavailable: 'The ride cannot be shown now. Close it and try again later.',
 } as const
+
+/** The words of a ride with a car of the background traffic, or of a walk with somebody on foot. */
+export const markRideWords = (person: boolean) => person
+  ? { name: dispatchWords.passerBy, along: dispatchWords.walkAlong, says: dispatchWords.personTakesNoOrders, gone: dispatchWords.personGone }
+  : { name: dispatchWords.backgroundCar, along: dispatchWords.rideAlong, says: dispatchWords.carTakesNoOrders, gone: dispatchWords.carGone }

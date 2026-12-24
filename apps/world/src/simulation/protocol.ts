@@ -200,7 +200,7 @@ export interface PluginRuntimeAdapter {
    * of this plugin and its retained runtime state. The registry asks every plugin before any of them connects and before
    * any file of the scene is opened for writing, so a refused scene is refused whole and stays as it was. Reads only.
    */
-  readonly refuseRestore?: (retained: { readonly objects: ReadonlyArray<OperationalObject>; readonly runtimeState: unknown }) => void
+  readonly refuseRestore?: (retained: { readonly objects: ReadonlyArray<OperationalObject>; readonly runtimeState: unknown }) => void | Promise<void>
 }
 
 export interface PluginWorkspaceCapability {

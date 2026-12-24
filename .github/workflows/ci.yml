@@ -59,7 +59,8 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run check:boundaries && bun run check packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
-      - run: bun run test --run-on scripts packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
+      # Planning's two files: the only ones of its tests that a check on Windows, where releases are made, leaves out.
+      - run: bun run test --run-on scripts packages/contracts packages/map packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild apps/planning/src/plan/store.test.ts apps/planning/src/solve/pool.kill.test.ts
       - run: bun run build:agents
   validate:
     needs: [operating-equations, world, platform]

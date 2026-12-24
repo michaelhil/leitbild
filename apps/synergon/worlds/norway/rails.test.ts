@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { bedAt, hangs, TRACK } from "./rails.ts";
+import { expect, test } from "bun:test"; import { bedAt, hangs, sleepers, TRACK } from "./rails.ts";
 /** How far the two rails of a near piece from `x` on stand over the ground, at the least; the line runs along x. */
 const least = (ground: (x: number, z: number) => number, from: number, bed: (x: number) => number) => { let low = Infinity; const a = bed(from), b = bed(from + TRACK.piece); for (let s = 0; s <= TRACK.piece; s += .25) for (const z of [-TRACK.rail, TRACK.rail]) low = Math.min(low, a + (b - a) * s / TRACK.piece + TRACK.top - ground(from + s, z)); return low; };
 const slopes: [string, (x: number, z: number) => number][] = [["level", () => 10], ["falls 40 % across", (_, z) => 10 + .4 * z], ["falls 40 % across, climbs 3 %", (x, z) => 10 + .4 * z + .03 * x], ["the foot of a bank", (_, z) => 10 + Math.max(0, z) * .6]];
@@ -11,3 +11,4 @@ test("ballast only on the side where the track stands clear of the ground", () =
   expect(sides(() => 10)).toEqual([]); expect(sides((_, z) => 10 + .03 * z)).toEqual([]);   // a level crossing keeps its road
   expect(sides((_, z) => 10 + .4 * z)).toEqual([-1]); expect(sides((_, z) => 10 - .4 * z)).toEqual([1]);
 });
+test("sleepers lie evenly along a line, however it is cut", () => { const whole = sleepers(0, 30), cut = [[0, 3.1], [3.1, 9], [9, 30]].flatMap(([s, t]) => sleepers(s!, t!).map((m) => m + s!)); expect(whole).toHaveLength(50); expect(cut).toHaveLength(50); cut.forEach((m, k) => expect(m).toBeCloseTo(whole[k]!, 6)); });

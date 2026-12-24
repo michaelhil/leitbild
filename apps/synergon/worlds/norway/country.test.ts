@@ -11,8 +11,9 @@ const visit = (e: number, n: number, missing = [Infinity, Infinity]) => {
 test("two builders make one square each, the visitor's own first; whoever is done takes the next", () => {
   const { c, asked, at } = visit(5200, 7600); at(5200, 7600); expect(asked).toEqual([["open 5/7", 0], ["open 4/7", 1]]); at(5200, 7600); expect(asked).toHaveLength(2); c.hear({ opened: square(4, 7) }, 1); at(5200, 7600); expect(asked[2]).toEqual(["open 5/8", 1]);
 });
-test("on a kilometre corner all four squares come while nobody looks yet, whatever pieces are missing", () => {
-  const { c, asked, at } = visit(5000, 7000, [0, 0]); for (let k = 0; k < 4; k++) { at(5000, 7000); for (const [what, by] of asked.slice(-2)) { const [i, j] = what.slice(5).split("/").map(Number); c.hear({ opened: square(i!, j!) }, by); } } expect(asked.slice(0, 4).map(([w]) => w).sort()).toEqual(["open 4/6", "open 4/7", "open 5/6", "open 5/7"]);
+test("the square somebody stands in comes first and waits for nothing; every other waits for nearer pieces, also while nobody looks yet", () => {
+  const { c, asked, at, missing } = visit(5000, 7000, [0, 0]); at(5000, 7000); expect(asked).toEqual([["open 5/7", 0]]);   // on a kilometre corner, among pieces that are missing
+  c.hear({ opened: square(5, 7) }, 0); at(5000, 7000); expect(asked).toHaveLength(1); missing[1] = Infinity; at(5000, 7000); expect(asked.slice(1).map(([, by]) => by)).toEqual([1]);
 });
 test("while somebody looks, a builder makes its missing pieces before a square that is needed later", () => {
   const all = new THREE.Frustum(...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => new THREE.Plane(new THREE.Vector3(...v), 1e6)) as [THREE.Plane]), { c, asked, at, missing } = visit(5500, 7500); at(5500, 7500, all); c.hear({ opened: square(5, 7) }, 0); missing[0] = 100; at(5500, 7500, all); expect(asked).toHaveLength(2); expect(c.framed).toBe(false); missing[0] = 600; at(5500, 7500, all); expect(asked).toHaveLength(3);

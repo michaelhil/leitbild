@@ -1,8 +1,8 @@
 import { geoPointFromLonLat, meters, objectIdSchema, type IsoTimestamp, type OperationalObject, type PluginId } from '../../core/model/index.ts'
 import type { PluginRole, PluginSceneSupport, PluginSceneThing } from '../../core/plugins/protocol.ts'
-import { networkOf } from './line/lines.ts'
+import type { Lines } from './line/lines.ts'
 import { lonLatAt } from './line/places.ts'
-import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type TrainData } from './model.ts'
+import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type LineRef, type TrainData } from './model.ts'
 import { beginsAt } from './run/begins.ts'
 
 /** The roles it plays, with the schema it checks a thing of each with. */
@@ -18,26 +18,27 @@ const objectOf = (thing: PluginSceneThing, at: IsoTimestamp, point: readonly [nu
   alerts: [], provenance: { source: 'simulator', adapterId: railwayAdapterId, externalId: thing.id }, timestamps: { createdAt: at, updatedAt: at }, pluginData,
 })
 
-export const railwaySceneSupport: PluginSceneSupport = {
-  make: (thing, context) => {
+export const createRailwaySceneSupport = (lines: Lines): PluginSceneSupport => ({
+  make: async (thing, context) => {
     if (thing.as === LINE) {
-      const { line } = lineSettingsSchema.parse(thing.inForce), net = networkOf(line), middle = net.line.stations[Math.floor(net.line.stations.length / 2)]!
+      const { line, trip } = lineSettingsSchema.parse(thing.inForce), ref: LineRef = trip === undefined ? { line } : { trip: { ...trip, map: lines.edition } }, { net } = await lines.open(ref), middle = net.line.stations[Math.floor(net.line.stations.length / 2)]!
       const track = net.line.tracks.find(t => t.station === middle.id && t.number !== undefined)!
-      return { objects: [objectOf(thing, context.at, lonLatAt(net, { track: track.id, at: track.lengthM / 2 }), { type: 'railway-line', line, trains: 0, routes: 0, incidents: 0 })] }
+      return { objects: [objectOf(thing, context.at, lonLatAt(net, { track: track.id, at: track.lengthM / 2 }), { type: 'railway-line', ...ref, trains: 0, routes: 0, incidents: 0 })] }
     }
     const settings = trainSettingsSchema.parse(thing.inForce), line = context.objects.map(lineDataOf).find(data => data !== undefined)
     if (line === undefined) throw new Error(`${thing.id}: a train needs a railway line before it in the scene; a part named with digits alone always comes first, so name a train train-1, not 1`)
-    const net = networkOf(line.line)
+    const { net } = await lines.open(line)
+    if (line.trip !== undefined && settings.direction === 'up') throw new Error(`${thing.id}: on a trip every train runs down, from ${line.trip.from} towards ${line.trip.to}; for one that runs the other way, turn the trip round`)
     return { objects: [objectOf(thing, context.at, lonLatAt(net, beginsAt(net, thing.id, settings)), { type: 'train', settings, now: { here: false, section: null, driver: settings.driver, state: 'not here yet' } })] }
   },
   // An order to a train names it; the dispatcher's own orders name none.
   act: (act, thing) => 'tell' in act ? { capabilityId: `world.${railwayPluginId}.${act.tell}`, input: { ...act.with, ...(thing === undefined || thing.as === LINE ? {} : { train: thing.id }) } } : undefined,
   validateInitialObjects: (objects, _config, _at, sides) => {
-    const own = objects.filter(object => object.pluginId === railwayPluginId), lines = own.filter(object => lineDataOf(object) !== undefined)
-    if (own.length > 0 && lines.length !== 1) throw new Error(`a scene with trains has one railway line; this one has ${lines.length}`)
+    const own = objects.filter(object => object.pluginId === railwayPluginId), count = own.filter(object => lineDataOf(object) !== undefined).length
+    if (own.length > 0 && count !== 1) throw new Error(`a scene with trains has one railway line; this one has ${count}`)
     if (own.length > 0 && sides.length > 0) throw new Error('a scene with sides has no railway: every side would see the same trains, whatever it can see')
     if (own.length === 0) return
-    const net = networkOf(lineDataOf(lines[0]!)!.line), stations = new Set(net.line.stations.map(s => s.id)), stand = new Map<string, string>()
+    const { net } = lines.opened(lineDataOf(own.find(object => lineDataOf(object) !== undefined)!)!), stations = new Set(net.line.stations.map(s => s.id)), stand = new Map<string, string>()
     for (const object of own) {
       const data = trainDataOf(object)
       if (data === undefined) continue
@@ -52,4 +53,4 @@ export const railwaySceneSupport: PluginSceneSupport = {
       stand.set(place, object.id)
     }
   },
-}
+})

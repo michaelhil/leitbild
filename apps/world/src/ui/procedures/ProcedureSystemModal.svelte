@@ -270,6 +270,8 @@
   /** The AI start this window was asked to show, until it does; and the last start taken. */
   let aiStartRunId: ProcedureRunId | null = null
   let takenAiStart: { readonly runId: ProcedureRunId } | undefined
+  /** The last request to focus this window that was carried out. */
+  let takenFocusRequest = 0
   /** When the person last pointed, wheeled, touched or typed in this window. */
   let lastInteractionAt: number | null = null
 
@@ -1556,10 +1558,13 @@
     })
   })
 
-  // Opening this unit's procedures again focuses this window instead of a second one.
+  // Opening this unit's procedures again focuses this window instead of a second one. Every new reading of the unit passes
+  // the same request back; only a new one asks for its procedure, or the window would leave the one the person went on to.
   $effect(() => {
-    if (focusRequest === 0 || inputFocus !== undefined) return
+    const request = focusRequest
+    if (request === takenFocusRequest || inputFocus !== undefined) return
     untrack(() => {
+      takenFocusRequest = request
       procedureWindowElement?.focus()
       if (initialProcedureId !== undefined && initialProcedureId !== document?.procedureId) void loadProcedure(initialProcedureId)
     })

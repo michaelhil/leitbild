@@ -364,6 +364,10 @@ new bake. The page reads where it lies from `worlds/norway/public.json`, and tak
    both.
 4. The old folder goes by hand, once nobody can have a page open that reads it. Free disk while two lie side by side: 4.5 GB.
 
+**The railway file** (prepared 24 December 2026, not published) lies beside it in a folder of its own, `/srv/synergon/data/maps/norway-railway-20261008/`: `rails.json` (5.3 MB) and `rail-heights.json` (78 KB). No page of Synergon reads it;
+Leitbild's server does, once after each start, on the first trip somebody asks for. So it is there before the Leitbild that asks for it, and it is taken away only after that Leitbild has gone. Like every edition it is never changed: more
+heights are a new folder, and a Leitbild release that names it. Without it Leitbild refuses a scene with a trip, with the file's name and the answer it got, and everything else runs as before.
+
 The heights are read by the visitor's browser from `tiles.mapterhorn.com`, which answers any site; a missing tile (404 or 204) is a hole that the
 coarser one fills. A lost connection, a busy server or its fault is asked again for as long as the page is open, every few seconds, and the page names the file (`packages/ground/ask.ts`).
 

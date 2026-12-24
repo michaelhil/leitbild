@@ -1,4 +1,4 @@
-# A railway line trains run on, with its tracks, points, signals and level crossings. Which line it is, a scene says.
+# A railway line trains run on, with its tracks, points, signals and level crossings. Which line it is, or from which station to which, a scene says.
 label = "Railway line"
 roles = ["railway-line"]
 

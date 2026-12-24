@@ -14,3 +14,7 @@ test("a vehicle goes left past a car that has pulled over on its side, not for o
 test("whoever is no longer told of is gone, but for the one that is sat in", () => {
   const o = new Others(); o.hear([at("a", 1), at("b", 1), at("c", 1)]); const b = o.of("b"); o.seat = "a"; o.hear([at("b", 2)]); expect([!!o.of("a"), o.of("b") === b, !!o.of("c")]).toEqual([true, true, false]); o.hear([]); expect([!!o.of("a"), !!o.of("b")]).toEqual([true, false]);
 });
+test("after a rest nobody is sat in, and whoever has moved on meanwhile is where the next word says, not on the way there", () => {
+  const o = new Others(), b = (when: number, lon: number) => ({ id: "a", at: [lon, 59] as const, when }); o.hear([b(1000, 11)], 501_000); o.seat = "a"; o.byHand = true; o.rest(); expect(o.seat).toBeUndefined(); expect([o.byHand, o.heard]).toEqual([false, false]);
+  o.hear([b(61_000, 11.001)], 561_000); const now = o.of("a")!.spot(o.time(561_000)), there = new Others(); there.hear([b(61_000, 11.001)], 561_000); expect(now).toEqual(there.spot("a")!);
+});

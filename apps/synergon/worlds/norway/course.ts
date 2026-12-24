@@ -2,15 +2,19 @@
 // bridge or through a tunnel, masts with lamps beside them and barriers across the road. This page knows nothing else of what it is. Everything on it is found by a track
 // and metres along it. The builders lay the ground under it and keep it clear (./make.ts, ./builder.ts), every square from the same numbers, so that the ground agrees on both sides of a
 // line between squares; the page draws it (./trackway.ts) and what runs on it (./bodies.ts). The map's own rails are left out where the told ones lie.
-import { national } from "../../packages/ground/frame.ts"; import { HALO, SIDE, type DeckFact, type Facts, type RoadFact } from "./facts.ts"; import { S } from "./region.ts"; import { WIDE } from "./ways.ts";
+import { national } from "../../packages/ground/frame.ts"; import { HALO, SIDE, type DeckFact, type Facts, type RoadFact } from "./facts.ts"; import { S } from "./region.ts"; import { WIDE } from "./ways.ts"; import { deckAt, deepOf, type Rise } from "./street.ts";
 
 export type Colour = "red" | "yellow" | "green"; const COLOURS: readonly string[] = ["red", "yellow", "green"];
 /** `faces`: which way somebody goes who reads it, 1 with rising metres. */
 export interface Mast { id: string; track: string; m: number; faces: 1 | -1; /** Its lamps from the top down, each board by itself. */ boards: Colour[][] }
+/** A three-cornered board, its corner up or down: large figures and a small one after them; without any it only marks a place. */
+export interface Sign { track: string; m: number; faces: 1 | -1; points: "up" | "down"; says?: string; small?: string }
 export interface Gate { id: string; track: string; m: number; /** s it takes to shut. */ shutsS: number }
 export type Span = [track: string, from: number, to: number, kind: "bridge" | "tunnel"];
 /** As it is told, and given on to the builders. `at`: longitude, latitude, metres above the sea in turn, evenly from the track's one end to its other. */
-export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[] }
+/** A raised floor beside a track: its border, longitude and latitude in turn; how high over where the wheels run, and how far from the middle of a track its edge is, m. */
+export interface Floor { id: string; up: number; aside: number; at: number[] }
+export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[]; floors?: Floor[]; signs?: Sign[] }
 /** A track on the national grid: east, north, height in turn. */
 export interface Track { id: string; long: number; count: number; step: number; at: Float64Array }
 /** A place of it: where, how high, which way it goes there (a unit vector, east and north) and its climb. */
@@ -18,6 +22,11 @@ export interface Spot { e: number; n: number; h: number; de: number; dn: number;
 
 /** m: from the middle of the track, the ground that is its own; the sleepers' top is the height told, and the ground lies so far under it. */
 export const BED = 3.4, UNDER = .12;
+/** m over the height told (the sleepers' top): where a wheel runs. */ export const RAIL = .17;
+/** m from the middle of a track within which no house stands: what of one is drawn nearer is cut off, for the map draws houses and rails each a little off. */ export const ROOM = 2.6;
+/** m² of a house that must be left then; a smaller rest is no house. */ const REST = 12;
+/** m: a floor's border this near to a track is the edge that people board from, and is laid along the track; m between its places; m of its top over the ground under it. */ const EDGE = 3.6, FINE = 5, SLAB = .1;
+/** m free over the rails under any bridge, and how steep a deck may rise for it. */ export const HEAD = 5; const STEEP = .07;
 /** m: no tree stands nearer to the middle of a track, so that nothing hides the lamps beside it. */ export const CLEAR = 6.5;
 /** m: a rail of the map's this near to a told one is the same rail. */ const SAME = 2.2;
 /** m: a road that crosses comes up or down to the track over so far. */ const EASE = 16;
@@ -32,16 +41,28 @@ export function courseIn(data: unknown): CourseWord | undefined {
   if (!d.spans.every((s) => list(s, 4) && has(s[0]) && num(s[1]) && num(s[2]) && (s[3] === "bridge" || s[3] === "tunnel"))) return undefined;
   if (!(d.masts as Partial<Mast>[]).every((m) => m && name(m.id) && has(m.track) && num(m.m) && (m.faces === 1 || m.faces === -1) && list(m.boards, 4) && m.boards.every((b) => list(b, 6) && b.every((c) => COLOURS.includes(c as string))))) return undefined;
   if (!(d.gates as Partial<Gate>[]).every((g) => g && name(g.id) && has(g.track) && num(g.m) && num(g.shutsS))) return undefined;
-  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[] };
+  if (d.floors !== undefined && !(list(d.floors, 5000) && (d.floors as Partial<Floor>[]).every((f) => f && name(f.id) && num(f.up) && num(f.aside) && list(f.at, 20_000) && f.at.length >= 6 && f.at.length % 2 === 0 && f.at.every(num)))) return undefined;
+  const figures = (v: unknown, most: number) => v === undefined || typeof v === "string" && /^\d+$/.test(v) && v.length <= most;
+  if (d.signs !== undefined && !(list(d.signs, 5000) && (d.signs as Partial<Sign>[]).every((s) => s && has(s.track) && num(s.m) && (s.faces === 1 || s.faces === -1) && (s.points === "up" || s.points === "down") && figures(s.says, 2) && figures(s.small, 1)))) return undefined;
+  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[], ...(d.floors === undefined ? {} : { floors: d.floors as Floor[] }), ...(d.signs === undefined ? {} : { signs: d.signs as Sign[] }) };
 }
 const CELL = 50, WIDTH = 100_000, WEST = 50_000, cell = (i: number, j: number) => j * WIDTH + i + WEST;   // the national grid begins west of nought
 interface Near { track: Track; m: number; off: number; h: number }
+/** A floor as it is laid: its border against the clock (east, north and the height of its top at each place), whether people board there, and how far it reaches. */
+export interface Laid { id: string; ring: [e: number, n: number, h: number][]; edge: boolean[]; box: [w: number, s: number, e: number, n: number] }
+type Place = [number, number];
+const inside = (e: number, n: number, ring: readonly (readonly number[])[]) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i]!, b = ring[j]!; if ((a[1]! > n) !== (b[1]! > n) && e < (b[0]! - a[0]!) * (n - a[1]!) / (b[1]! - a[1]!) + a[0]!) c = !c; } return c; };
+const surface = (ring: readonly (readonly number[])[]) => { let s = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += ring[j]![0]! * ring[i]![1]! - ring[i]![0]! * ring[j]![1]!; return s / 2; };
+/** What of a ring lies on the side of a line that `keep` counts up on, 0 on the line itself. */
+const cutOff = (ring: Place[], keep: (p: Place) => number): Place[] => ring.flatMap((b, k) => { const a = ring[(k + ring.length - 1) % ring.length]!, u = keep(a), v = keep(b), on = (): Place => [a[0] + (b[0] - a[0]) * u / (u - v), a[1] + (b[1] - a[1]) * u / (u - v)]; return v >= 0 ? u < 0 ? [on(), b] : [b] : u >= 0 ? [on()] : []; });
 
 export class Course {
   readonly tracks = new Map<string, Track>(); /** Of every cell of the grid, which pieces of which track reach into it. */ private readonly cells = new Map<number, [Track, number][]>();
+  readonly floors: Laid[];
   constructor(readonly word: CourseWord) {
     for (const [id, { long, at }] of Object.entries(word.tracks)) { const count = at.length / 3, a = new Float64Array(at.length); for (let k = 0; k < count; k++) { const [e, n] = national(at[k * 3]!, at[k * 3 + 1]!); a[k * 3] = e; a[k * 3 + 1] = n; a[k * 3 + 2] = at[k * 3 + 2]!; } this.tracks.set(id, { id, long, count, step: long / (count - 1), at: a }); }
     for (const t of this.tracks.values()) for (let k = 1; k < t.count; k++) { const q = k * 3, a = t.at; for (let i = Math.floor(Math.min(a[q - 3]!, a[q]!) / CELL); i <= Math.floor(Math.max(a[q - 3]!, a[q]!) / CELL); i++) for (let j = Math.floor(Math.min(a[q - 2]!, a[q + 1]!) / CELL); j <= Math.floor(Math.max(a[q - 2]!, a[q + 1]!) / CELL); j++) { const key = cell(i, j), had = this.cells.get(key); if (had) had.push([t, k]); else this.cells.set(key, [[t, k]]); } }
+    this.floors = (word.floors ?? []).flatMap((f) => this.laid(f) ?? []);
   }
   /** Where `m` metres along a track is; on past an end it goes straight. The way it goes turns evenly from one place to the next, so nothing that runs on it jerks. */
   spot(id: string, m: number): Spot {
@@ -57,8 +78,39 @@ export class Course {
       if (off <= most && (!best || off < best.off || off === best.off && (t.id < best.track.id || t.id === best.track.id && (k - 1 + u) * t.step < best.m))) best = { track: t, m: (k - 1 + u) * t.step, off, h: a[q - 1]! + (a[q + 2]! - a[q - 1]!) * u };
     } return best;
   }
+  /** Lays a floor's border: brought to the edge of the track it lies at, each place as high as the track beside it. None where that track is in a tunnel, or no track is near. */
+  private laid(f: Floor): Laid | undefined {
+    const pts: Place[] = []; for (let k = 0; k < f.at.length; k += 2) pts.push(national(f.at[k]!, f.at[k + 1]!) as Place); if (Math.hypot(pts[0]![0] - pts.at(-1)![0], pts[0]![1] - pts.at(-1)![1]) < .01) pts.pop(); if (surface(pts) < 0) pts.reverse();
+    const fine = pts.flatMap((a, k): Place[] => { const b = pts[(k + 1) % pts.length]!, parts = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / FINE)); return Array.from({ length: parts }, (_, q) => [a[0] + (b[0] - a[0]) * q / parts, a[1] + (b[1] - a[1]) * q / parts]); });
+    const by = fine.map(([e, n]) => { const q = this.near(e, n, CELL - 1); if (!q) return undefined; const s = this.spot(q.track.id, q.m); return { q, s, right: (e - s.e) * s.dn - (n - s.n) * s.de }; }), known = by.filter((b) => !!b); if (known.length < 2 || known.some(({ q }) => this.carried(q.track.id, q.m)?.[3] === "tunnel")) return undefined;
+    // the side of the track it lies on: a place drawn over the track belongs there too
+    const side = known.reduce((sum, b) => sum + b.right, 0) < 0 ? -1 : 1, ring: Laid["ring"] = [], edge: boolean[] = []; let h = known[0]!.q.h;
+    fine.forEach(([e, n], k) => { const b = by[k]; if (b) h = b.q.h; const at = !!b && b.right * side < EDGE && b.q.off < EDGE, p: Place = at ? [b.s.e + b.s.dn * f.aside * side, b.s.n - b.s.de * f.aside * side] : [e, n], was = ring.at(-1); if (was && Math.hypot(was[0] - p[0], was[1] - p[1]) < .05) return; ring.push([...p, h + RAIL + f.up]); edge.push(at); });
+    if (surface(ring) < REST) return undefined; return { id: f.id, ring, edge, box: [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))] };
+  }
+  /** The floor that lies there, or at most `more` metres away from there. */
+  floor(e: number, n: number, more = 0): Laid | undefined { return this.floors.find(({ ring, box: [w, s, x, y] }) => e >= w - more && e <= x + more && n >= s - more && n <= y + more && (inside(e, n, ring) || more > 0 && ring.some((a, k) => { const b = ring[(k + 1) % ring.length]!, dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((e - a[0]) * dx + (n - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * u - e, a[1] + dy * u - n) <= more; }))); }
+  /** A house's outline without what stands in the way of a track, or nothing if too little is left; the same one if none does. The rails stay where they are told: the house is cut straight along them, on the side where more of it stands. */
+  clear(ring: Place[]): Place[] | undefined {
+    let left = ring; for (let round = 0; round < 12; round++) {
+      const xs = left.map((p) => p[0]), ys = left.map((p) => p[1]), w = Math.min(...xs) - ROOM, s = Math.min(...ys) - ROOM, x = Math.max(...xs) + ROOM, y = Math.max(...ys) + ROOM; let worst: { by: number; at: Spot } | undefined; const seen = new Set<string>();
+      for (let i = Math.floor(w / CELL); i <= Math.floor(x / CELL); i++) for (let j = Math.floor(s / CELL); j <= Math.floor(y / CELL); j++) for (const [t, k] of this.cells.get(cell(i, j)) ?? []) { const name = t.id + "/" + k; if (seen.has(name)) continue; seen.add(name);
+        for (let q = 0; q < 5; q++) { const m = (k - 1 + q / 5) * t.step, at = this.spot(t.id, m); if (at.e < w || at.e > x || at.n < s || at.n > y || this.carried(t.id, m)?.[3] === "tunnel") continue;
+          let off = Infinity; for (let k = 0; k < left.length; k++) { const a = left[k]!, b = left[(k + 1) % left.length]!, dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((at.e - a[0]) * dx + (at.n - a[1]) * dy) / (dx * dx + dy * dy || 1))); off = Math.min(off, Math.hypot(a[0] + dx * u - at.e, a[1] + dy * u - at.n)); }
+          const by = inside(at.e, at.n, left) ? ROOM + off : ROOM - off; if (by > .02 && (!worst || by > worst.by)) worst = { by, at }; } }
+      if (!worst) return left; const { at } = worst, right = (p: Place) => (p[0] - at.e) * at.dn - (p[1] - at.n) * at.de, a = cutOff(left, (p) => right(p) - ROOM), b = cutOff(left, (p) => -right(p) - ROOM), A = Math.abs(surface(a)), B = Math.abs(surface(b)); left = (A >= B ? a : b).filter((p, k, all) => { const was = all[(k + all.length - 1) % all.length]!; return Math.hypot(p[0] - was[0], p[1] - was[1]) > .02; }); if (left.length < 3 || Math.max(A, B) < REST) return undefined;
+    } return undefined;
+  }
+  /** What makes a deck (its line on the national grid) leave HEAD metres free over the tracks it crosses in the open: it rises between its ends as far as that is not steep, and for what is still missing its ends stand higher; what leads on is brought up to them as to any bridge. Nothing where there is room. */
+  over(d: { y0: number; y1: number; kind: string }, line: readonly (readonly number[])[]): { y0: number; y1: number; rise?: Rise } | undefined {
+    let long = 0; for (let k = 1; k < line.length; k++) long += Math.hypot(line[k]![0]! - line[k - 1]![0]!, line[k]![1]! - line[k - 1]![1]!); let run = 0, most: { at: number; by: number } | undefined;
+    for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, b = line[k]!, dx = b[0]! - a[0]!, dy = b[1]! - a[1]!, l = Math.hypot(dx, dy), parts = Math.max(1, Math.ceil(l / .5));
+      for (let q = 0; q < parts; q++) { const u = (q + .5) / parts, at = this.near(a[0]! + dx * u, a[1]! + dy * u, .6); if (!at || this.carried(at.track.id, at.m)) continue; const s = this.spot(at.track.id, at.m); if (Math.abs(dx * s.dn - dy * s.de) < .26 * l) continue; /* it runs along, not across */ const by = at.h + RAIL + HEAD + deepOf(long) - deckAt(d, run + l * u, long); if (by > .05 && by > (most?.by ?? 0)) most = { at: run + l * u, by }; }
+      run += l; }
+    if (!most) return undefined; const by = Math.min(most.by, STEEP / 1.5 * Math.min(most.at, long - most.at)), ends = most.by - by; return { y0: d.y0 + ends, y1: d.y1 + ends, rise: { at: most.at, by } };
+  }
   /** Whether nothing may grow there. */
-  bare(e: number, n: number) { const q = this.near(e, n, CLEAR); return !!q && this.carried(q.track.id, q.m)?.[3] !== "tunnel"; }
+  bare(e: number, n: number) { if (this.floor(e, n, 1.5)) return true; const q = this.near(e, n, CLEAR); return !!q && this.carried(q.track.id, q.m)?.[3] !== "tunnel"; }
   /** What the map knows of a square, without the rails that are told: a way of the map's may run on where none is, and stays there. */
   without(f: Facts): Facts {
     const E = f.i * SIDE, N = f.j * SIDE, same = (l: ArrayLike<number>, k: number) => { const e = (l[k * 2 - 2]! + l[k * 2]!) / 200 + E, n = (l[k * 2 - 1]! + l[k * 2 + 1]!) / 200 + N; return !!this.near(e, n, SAME); };
@@ -69,7 +121,8 @@ export class Course {
     /** A tunnel of a told track as the map tells a road's: its line in whole centimetres with the floor under every point, open at both ends. */
     const tubes = this.word.spans.flatMap(([id, from, to, kind], k): RoadFact[] => { if (kind !== "tunnel") return []; const line: number[] = [], heights: number[] = [], n = Math.max(1, Math.ceil((to - from) / 5)); let here = false; for (let q = 0; q <= n; q++) { const s = this.spot(id, from + (to - from) * q / n), x = s.e - E, y = s.n - N; line.push(Math.round(x * 100), Math.round(y * 100)); heights.push(Math.round((s.h - UNDER) * 100)); if (x > -HALO - 60 && x < SIDE + HALO + 60 && y > -HALO - 60 && y < SIDE + HALO + 60) here = true; }
       return here ? [{ id: TUBE + k, kind: "rail", from: 0, long: Math.round((to - from) * 100), surface: "", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: -1, bridge: false, tunnel: true, lit: false, round: false, closed: false, line, heights, mouths: 3 }] : []; });
-    return { ...f, roads: [...f.roads.flatMap((r): RoadFact[] => r.kind !== "rail" || !told(r.line) ? [r] : r.tunnel ? [] : rest(r.line).map(({ line, run }) => ({ ...r, line, from: r.from + Math.round(run) }))), ...tubes], decks: f.decks.filter((d: DeckFact) => d.kind !== "rail" || !told(d.line)) };
+    const houses = f.houses.flatMap((h) => { const ring: Place[] = []; for (let k = 0; k < h.ring.length; k += 2) ring.push([h.ring[k]! / 100 + E, h.ring[k + 1]! / 100 + N]); const left = this.clear(ring); return left === ring ? [h] : left ? [{ ...h, ring: left.flatMap(([e, n]) => [Math.round((e - E) * 100), Math.round((n - N) * 100)]) }] : []; });
+    return { ...f, houses, roads: [...f.roads.flatMap((r): RoadFact[] => r.kind !== "rail" || !told(r.line) ? [r] : r.tunnel ? [] : rest(r.line).map(({ line, run }) => ({ ...r, line, from: r.from + Math.round(run) }))), ...tubes], decks: f.decks.filter((d: DeckFact) => d.kind !== "rail" || !told(d.line)) };
   }
   /** Lays the ground of a square under the tracks (rows from the north, a cell a metre; `own`, `high`: the roads' own ground and its heights, ./beds.ts, which this goes over), and brings the roads that cross
    *  up or down to them. Every cell from its own place on the national grid, so two squares that share it say the same. Not where a bridge or a tunnel carries the track. */
@@ -84,6 +137,9 @@ export class Course {
       const s = this.spot(hit.track.id, hit.m), side = (x: number, y: number) => (x - s.e) * s.dn - (y - s.n) * s.de, u = side(ax, ay), v = side(ax + dx, ay + dy); if (u * v > 0 || u === v || this.carried(hit.track.id, hit.m)) continue; const w = u / (u - v); meets.push({ e: ax + dx * w, n: ay + dy * w, h: hit.h }); } }
     for (const m of meets) for (let y = Math.max(0, Math.floor(T - m.n - EASE)); y <= Math.min(S - 1, Math.floor(T - m.n + EASE)); y++) for (let x = Math.max(0, Math.floor(m.e - W - EASE)); x <= Math.min(S - 1, Math.floor(m.e - W + EASE)); x++) {
       const c = y * S + x; if (!own[c] || under[c]) continue; const d = Math.hypot(W + x + .5 - m.e, T - y - .5 - m.n); if (d >= EASE) continue; const at = this.near(W + x + .5, T - y - .5, EASE), t = 1 - Math.max(0, (at?.off ?? EASE) - BED) / (EASE - BED), w = Math.max(0, Math.min(1, t * 1.2)) * Math.min(1, (EASE - d) / 4), g = w * w * (3 - 2 * w); high[c] = high[c]! + ((at?.h ?? m.h) + .04 - high[c]!) * g; }
+    // a floor beside the track has the ground close under it, but for the track's own
+    for (const { ring, box: [w, s, x, y] } of this.floors) for (let r = Math.max(0, Math.floor(T - y)); r <= Math.min(S - 1, Math.floor(T - s)); r++) for (let i = Math.max(0, Math.floor(w - W)); i <= Math.min(S - 1, Math.floor(x - W)); i++) {
+      const c = r * S + i, [e, n] = mid(c); if (under[c] || !inside(e, n, ring)) continue; let best = Infinity, h = 0; for (const p of ring) { const d = Math.hypot(p[0] - e, p[1] - n); if (d < best) { best = d; h = p[2]; } } own[c] = 1; high[c] = h - SLAB; }
     for (let c = 0; c < S * S; c++) if (under[c]) own[c] = 1;
   }
 }

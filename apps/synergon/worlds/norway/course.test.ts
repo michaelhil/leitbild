@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { BED, Course, courseIn, UNDER } from "./course.ts"; import { HALO, nothing, SIDE, type Facts, type RoadFact } from "./facts.ts"; import { S } from "./region.ts";
+import { expect, test } from "bun:test"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import { BED, Course, courseIn, HEAD, RAIL, ROOM, UNDER } from "./course.ts"; import { deckAt, deepOf } from "./street.ts"; import { HALO, nothing, SIDE, type Facts, type RoadFact } from "./facts.ts"; import { S } from "./region.ts";
 
 const I = 250, J = 6550, place = (e: number, n: number, h: number) => [...lonLat(...mercator(e, n)), h];
 /** A track in a wide bend over the line between two squares, a place every 5 m, rising by 1 in 100. */
@@ -28,4 +28,27 @@ test("a road that crosses comes up to the track over some metres, and one that r
 test("the map's own rail is left out where the told one lies, and goes on where that ends", () => {
   const pts = [0, 100, 200].map((m) => course.spot("one", m)), on = pts.flatMap((s) => [...cm(s.e + .4, s.n, I, J)]), away = cm(pts[0]!.e - 200, pts[0]!.n + 5, I, J), f: Facts = { ...nothing(I, J), roads: [road(1, [...away, ...on], { kind: "rail" }), road(2, [0, 0, 5000, 0], { kind: "rail" }), road(3, on)] }, out = course.without(f);
   const left = out.roads.filter((r) => r.id === 1); expect(left).toHaveLength(1); expect([left[0]!.line[0], left[0]!.line[1]]).toEqual([...away]); const last = left[0]!.line.length - 2; expect(left[0]!.line[last]! / 100).toBeWithin(pts[0]!.e - I * SIDE - 25, pts[0]!.e - I * SIDE + 1); expect(out.roads.filter((r) => r.id !== 1)).toEqual(f.roads.slice(1));
+});
+/** A place beside the track: metres along it, and to its right. */
+const beside = (m: number, o: number) => { const s = course.spot("one", m); return [s.e + s.dn * o, s.n - s.de * o] as const; };
+test("a floor beside the track has its edge along the track, its top at one height over it, and level ground close under it", () => {
+  const along = Array.from({ length: 16 }, (_, k) => 100 + k * 10), corners = [...along.map((m) => beside(m, m % 20 ? 2.4 : 2.1)), ...along.toReversed().map((m) => beside(m, 8))], told = (at: number[]) => courseIn({ ...word, floors: [{ id: "f", up: .76, aside: 1.7, at }] }); expect(told([1, 2, 3])).toBeUndefined();
+  const c = new Course(told(corners.flatMap(([e, n]) => [...lonLat(...mercator(e, n))]))!), f = c.floors[0]!; expect(c.floors).toHaveLength(1); let edges = 0;
+  f.ring.forEach(([e, n, h], k) => { const q = course.near(e, n, 40)!; expect(h).toBeCloseTo(q.h + RAIL + .76, 2); if (f.edge[k]) { edges++; expect(q.off).toBeCloseTo(1.7, 1); } else expect(q.off).toBeGreaterThan(3.6); }); expect(edges).toBeGreaterThan(25);
+  const own = new Uint8Array(S * S), high = new Float32Array(S * S).fill(30); c.lay(nothing(I, J), own, high); const [e, n] = beside(170, 5.2), at = Math.floor((J + 1) * SIDE + HALO - n) * S + Math.floor(e - I * SIDE + HALO); expect(own[at]).toBe(1); expect(high[at]!).toBeWithin(course.spot("one", 170).h + .6, course.spot("one", 170).h + .93);
+  expect(c.bare(...beside(170, 8.8))).toBe(true); expect(c.bare(...beside(170, 11))).toBe(false); expect(c.bare(...beside(400, 8.8))).toBe(false);
+});
+test("a house drawn over the track is cut off beside it, one with little left is gone, and one that stands clear is as it was", () => {
+  const house = (m: number, from: number, to: number, long = 14) => ([[m, from], [m + long, from], [m + long, to], [m, to]] as const).map(([a, o]) => [...beside(a, o)] as [number, number]), far = house(150, 4, 12); expect(course.clear(far)).toBe(far); expect(course.clear(house(150, -1, 3.2))).toBeUndefined();
+  for (const [from, to, side] of [[-1.4, 11, 1], [-16, 5, -1], [1, 9, 1]] as const) { const left = course.clear(house(150, from, to))!; expect(left.length).toBeGreaterThan(3); for (const [e, n] of left) { const q = course.near(e, n, 40)!, s = course.spot("one", q.m); expect(q.off).toBeGreaterThan(ROOM - .1); expect(Math.sign((e - s.e) * s.dn - (n - s.n) * s.de)).toBe(side); } }
+  const ring = house(150, -1.4, 11).flatMap(([e, n]) => [...cm(e, n, I, J)]), f = { ...nothing(I, J), houses: [{ kind: "yes", register: 0, age: 0, levels: 0, height: 0, roof: "", worship: false, ring }] } as Facts, out = course.without(f).houses; expect(out).toHaveLength(1); expect(out[0]!.ring).not.toEqual(ring);
+});
+test("a bridge over the track leaves room for a train: a long one rises between its ends, a short one stands higher, and one with room or beside the track is let be", () => {
+  const line = (half: number, m = 150) => [beside(m, -half), beside(m, half)], h = course.spot("one", 150).h, room = (d: { y0: number; y1: number }, half: number) => { const more = course.over({ ...d, kind: "footway" }, line(half)); return { more, free: deckAt({ ...d, kind: "footway", ...more }, half, half * 2) - deepOf(half * 2) - h - RAIL }; };
+  expect(room({ y0: h + 9, y1: h + 8 }, 20).more).toBeUndefined(); expect(course.over({ y0: h, y1: h, kind: "footway" }, [beside(140, 5), beside(160, 5)])).toBeUndefined(); expect(course.over({ y0: h, y1: h, kind: "footway" }, line(20, 310))).toBeUndefined();
+  const short = room({ y0: h, y1: h + .5 }, 8), long = room({ y0: h + 3, y1: h + 3 }, 80); for (const r of [short, long]) expect(r.free).toBeWithin(HEAD - .05, HEAD + .1); expect(short.more!.y0).toBeGreaterThan(h + 4.5); expect(long.more).toMatchObject({ y0: h + 3, y1: h + 3 }); expect(long.more!.rise!.by).toBeGreaterThan(1.5);
+});
+test("three-cornered boards may be told: their corner up or down, two figures and a small one at most, on a track there is", () => {
+  const sign = { track: "one", m: 50, faces: 1, points: "down", says: "13", small: "5" }; expect(courseIn({ ...word, signs: [sign, { track: "one", m: 90, faces: -1, points: "down" }] })?.signs).toHaveLength(2); expect(courseIn(word)?.signs).toBeUndefined();
+  for (const bad of [{ ...sign, track: "two" }, { ...sign, m: "50" }, { ...sign, faces: 0 }, { ...sign, points: "left" }, { ...sign, says: "135" }, { ...sign, says: "<b>" }, { ...sign, small: 5 }]) expect(courseIn({ ...word, signs: [bad] })).toBeUndefined();
 });
