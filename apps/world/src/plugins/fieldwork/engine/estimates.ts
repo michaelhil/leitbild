@@ -44,7 +44,9 @@ export const stopDoneInS = (state: EngineState, unit: UnitRecord): number | unde
 /**
  * Seconds until a busy unit's work on its task is done (`stopDoneInS`, its
  * task being its active stop). Undefined for a unit serving no task, and
- * where the engine cannot tell.
+ * where the engine cannot tell. Undefined also where the scene hides what
+ * calls need: a unit that only stands by has no such time, so giving one
+ * would say that this unit is needed.
  */
 export const freeInS = (state: EngineState, unit: UnitRecord): number | undefined =>
-  unit.taskId === undefined ? undefined : stopDoneInS(state, unit)
+  unit.taskId === undefined || state.catalog.config.needsHidden === true ? undefined : stopDoneInS(state, unit)

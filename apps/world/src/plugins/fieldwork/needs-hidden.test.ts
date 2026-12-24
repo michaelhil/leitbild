@@ -55,6 +55,18 @@ describe('Fieldwork hidden needs', () => {
     }
   })
 
+  test('when a busy unit is free is not said: a unit that only stands by has no such time, so it would tell the needed one', async () => {
+    for (const [scene, told] of [[shown, true], [hidden, false]] as const) {
+      const open = await openScene({ scene })
+      expect((await open.invoke(fieldworkCommandIds.order, { units: ['g1'], stops: [{ taskId: 'w1' }] })).ok).toBe(true)
+      const { code, reason } = await open.refusal(fieldworkCommandIds.order, { units: ['g1'], stops: [{ taskId: 'w2' }] })
+      expect([code, reason.includes('free in about')]).toEqual(['when_required', told])
+      const options = await open.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId: 'g1' })
+      expect(options.busy).toMatchObject({ taskId: 'w1', freeInS: told ? expect.any(Number) : null })
+      await open.close()
+    }
+  })
+
   test('the same refusals name the need where it is not hidden, and neither the record nor the situation says it is', async () => {
     const open = await openScene({ scene: shown })
     expect((await open.refusal(fieldworkCommandIds.order, { units: ['h1'], stops: [{ taskId: 'w1' }] })).reason).toBe('requirement_unmet: H1 provides nothing W1 needs')
