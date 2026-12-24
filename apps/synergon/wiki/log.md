@@ -4641,3 +4641,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - They stand behind the white line, clear of the floor's borders and of each other; most look towards the track, some talk in pairs. A floor with less than 20 m of edge, or too narrow to stand behind the line, stays empty.
 - Who stands where comes from the floor's id and border alone, so everybody who rides sees the same people. They do not move, and nobody gets on or off: the page round this one tells of no travellers.
 - Seen from the cab at Moss, Halden and Ås.
+
+## 2026-12-24 · A dry pit below the sea is no sea
+
+- The map has no sea, so ground surveyed lower than 0.35 m is drawn as sea. That also filled dry pits: beside the tunnel out of Oslo S a side track, 1.7 m below the sea in its cutting, lay in water.
+- In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
+- Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
+- Seen from the cab out of Oslo S.
