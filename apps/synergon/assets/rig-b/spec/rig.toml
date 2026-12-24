@@ -16,6 +16,7 @@
 
 asset = "rig-b"
 title = "Rig B"
+frame = "Metres, right-handed, Z up, X forward (from the operator toward the main display), Y to the operator's left. The origin is the centre of the top surface of the platform's deck, above the room's floor (D_floor)."
 groups = ["platform", "seat", "pods", "stand", "pedals"]
 
 # ------------------------------------------------------------------------------------------------ root
