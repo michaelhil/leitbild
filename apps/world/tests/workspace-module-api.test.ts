@@ -375,6 +375,21 @@ Action: Inspect «OTHER-STEP».
       .toMatchObject({ playback: 'paused', pace: 'realtime' })
   })
 
+  test('a scene Capability called without a Resource, or a Workspace one with a Resource, is the caller\'s mistake: 400, never a failure of World', async () => {
+    const registry = await createRegistry()
+    const workspaceId = newWorkspaceId()
+    await provision(registry, workspaceId)
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-response' })
+    const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'human', id: 'operator' } })
+    const invoke = async (capabilityId: string, resource?: unknown) => await call<{ error: { code: string; message: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspaceId, capabilityId, ...(resource === undefined ? {} : { resource }), input: {}, access }),
+    })
+    expect(await invoke('world.scene.execution.read')).toMatchObject({ status: 400, body: { error: { code: 'capability_scope_mismatch', message: expect.stringContaining('requires a Resource') } } })
+    expect(await invoke('world.map.symbols', { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }))
+      .toMatchObject({ status: 400, body: { error: { code: 'capability_scope_mismatch', message: expect.stringContaining('does not accept a Definition or Resource') } } })
+  })
+
   test('lists execution summaries without loading idle scenes', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
