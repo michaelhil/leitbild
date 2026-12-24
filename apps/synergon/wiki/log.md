@@ -4672,3 +4672,6 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
 - Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
 - Seen from the cab out of Oslo S.
+## 2026-12-24 · A scene link no longer calls a scene missing when the other site gave no answer
+
+- **A link to a scene this site does not hold said "There is no such scene." whenever the other site did not answer**, and took the scene out of My scenes: a site that was down for a moment looked like a mistyped link. Now only that site's own answer that it has no such scene (`scene_not_found`) says so. No answer, or any other answer, gives "The other site could not be reached.", and the scene stays in My scenes (`openAddress`, `viewer/src/scene-address.ts`, with its test). Page: [[scenes-and-sessions]]. Not tried in a browser against the live sites.
