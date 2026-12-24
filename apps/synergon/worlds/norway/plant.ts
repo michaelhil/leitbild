@@ -2,18 +2,21 @@
 // A belt is the library's conveyor at a length, slope and foot of its own: its pieces are taken out of its model once, and every belt sets copies of them (shared/copies.ts), so that
 // all belts together are one drawing a piece. Near the eye they are the full pieces, farther off those of its light version. Stone goes along the belts that run.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { pieceOf, undone, type Copies, type Layout } from "../../shared/copies.ts"; import { LAYOUTS } from "../../shared/layouts/index.ts"; import { matMul, type Mat4 } from "../../shared/math.ts"; import { DRAWN, Heap } from "./plant-machines.ts";
+import { pieceOf, undone, type Copies, type Layout } from "../../shared/copies.ts"; import { LAYOUTS } from "../../shared/layouts/index.ts"; import { matMul, type Mat4 } from "../../shared/math.ts"; import { DRAWN, gives, Heap, type Thing } from "./plant-machines.ts";
 
 type P3 = readonly [number, number, number];
-/** From where stone gets on to where it falls off, in the place's own frame (the middle of the belt); `bend`: at which end it goes on as another without a drum. */
-export interface Belt { id: string; from: P3; to: P3; bend?: "from" | "to" | "both"; covered?: true; empty?: true }
-export interface Thing { id: string; is: string; at: readonly [number, number]; yaw: number; size: P3; low: number }
+/** From where stone gets on to where it falls off, in the place's own frame (the middle of the belt); `bend`: at which end it goes on as another without a drum;
+ *  `fed`: the machine or house a chute brings the stone from; `into`: the belt or thing it falls into, else it falls on a heap. */
+export interface Belt { id: string; from: P3; to: P3; bend?: "from" | "to" | "both"; covered?: true; empty?: true; fed?: string; into?: string }
 export interface PlantFile { belts: readonly Belt[]; things: readonly Thing[] }
 
 /** m from the eye: nearer, a belt is drawn with the full pieces; it keeps them a tenth farther, so that it does not change to and fro. From here on nothing thinner than `THIN` m is drawn. */ const FULL = 45, THIN = .2;
 /** m from the eye within which the stone is seen to move. */ const SEEN = 300;
 /** Which model is drawn as a belt; how wide its belts are here, m, and how fast they run, m/s. */ const CONVEYOR = "belt-conveyor", WIDE = .8, PACE = 1.6;
 
+/** Where stone gets into a belt's hopper, at its rim, and where it falls out of the hood at its head (the conveyor's `feed.funnel` and `hood.side`). */
+export const hopper = (b: Belt): P3 => past(b, b.from, .9, .9), falls = (b: Belt): P3 => past(b, b.to, .55, -.72);
+const past = (b: Belt, [x, y, z]: P3, on: number, up: number): P3 => { const dx = b.to[0] - b.from[0], dy = b.to[1] - b.from[1], flat = Math.hypot(dx, dy); return [x + dx / flat * on, y + dy / flat * on, z + up]; };
 /** The settings of one belt, and where its model stands: on the ground under where it begins. `ground`: how high it lies at a point of the place. */
 export function laid(b: Belt, ground: (x: number, y: number) => number) {
   const [x, y, z] = b.from, dx = b.to[0] - x, dy = b.to[1] - y, dz = b.to[2] - z, flat = Math.hypot(dx, dy), low = ground(x, y), [cx, cy] = [dx / flat, dy / flat];
@@ -33,27 +36,28 @@ export class Plant {
   constructor(private readonly file: PlantFile, private readonly compile: (o: THREE.Object3D) => Promise<unknown>) { this.root.rotation.x = -Math.PI / 2; this.root.visible = false; this.waits = [...file.belts]; }
   /** Fetches its models and shows it all once it can be drawn without a stop; the first time only. */
   async load() {
-    this.root.add(plain(this.file.things));
-    const { releases = [] } = await (await fetch("/api/catalog")).json() as { releases?: Release[] }, r = releases.find((x) => x.asset === CONVEYOR); if (!r) throw new Error("the library has no " + CONVEYOR);
-    const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [told, full, light, { layout }] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Told>), load(r.modelUrl), r.lightUrl ? load(r.lightUrl) : undefined, LAYOUTS[CONVEYOR]!()]);
+    this.root.add(plain(this.file));
+    const answer = await fetch("/api/catalog"); if (!answer.ok) throw new Error("the library answered " + answer.status);
+    const { releases = [] } = await answer.json() as { releases?: Release[] }, r = releases.find((x) => x.asset === CONVEYOR); if (!r?.lightUrl) throw new Error("the library has no " + CONVEYOR + " with a light version");
+    const load = (url: string) => new GLTFLoader().loadAsync(url).then((x) => x.scene), [told, full, light, { layout }] = await Promise.all([fetch(r.manifestUrl).then((x) => x.json() as Promise<Told>), load(r.modelUrl), load(r.lightUrl), LAYOUTS[CONVEYOR]!()]);
     this.size = (key) => told.parameters[key]!.value; const first = layout(Object.fromEntries(told.joints.filter((j) => j.setting).map((j) => [j.id, j.neutral])), this.size);
-    this.pieces = [...taken(full, first, true), ...(light ? taken(light, first, false) : [])]; for (const p of this.pieces) this.root.add(p.mesh); await this.compile(this.root); this.layout = layout; this.root.visible = true;
+    this.pieces = [...taken(full, first, true), ...taken(light, first, false)]; for (const p of this.pieces) this.root.add(p.mesh); await this.compile(this.root); this.layout = layout; this.root.visible = true;
   }
   /** One picture. `eye`: where it is seen from, in the place's own frame; `ground`: how high the ground lies there, nothing where none has come yet. Whether something is drawn otherwise than before (its shadow too). */
   step(dt: number, eye: P3, ground: (x: number, y: number) => number | undefined): boolean {
     if (!this.layout) return false; this.eye.set(...eye); let anew = false;
     if (this.waits.length && (this.late -= dt) <= 0) {
       this.late = .5; const [now, later]: [Belt[], Belt[]] = [[], []]; for (const b of this.waits) ([b.from, b.to].every(([x, y]) => ground(x, y) !== undefined) ? now : later).push(b); this.waits = later;
-      for (const b of now) { this.standing.push(this.stand(b, (x, y) => ground(x, y) ?? ground(b.from[0], b.from[1])!)); anew = true; }
+      for (const b of now) { this.standing.push(this.stand(b, (x, y) => ground(x, y)!)); anew = true; }
     }
     const to = new THREE.Vector3(), line = new THREE.Line3(); let least = Infinity;
-    for (const s of this.standing) { const d = line.set(s.a, s.b).closestPointToPoint(this.eye, true, to).distanceTo(this.eye), near = d < (s.near ? FULL * 1.1 : FULL) || !this.pieces.some((p) => !p.full); if (!s.belt.empty) least = Math.min(least, d); if (near !== s.near) { s.near = near; anew = true; } }
+    for (const s of this.standing) { const d = line.set(s.a, s.b).closestPointToPoint(this.eye, true, to).distanceTo(this.eye), near = d < (s.near ? FULL * 1.1 : FULL); if (!s.belt.empty) least = Math.min(least, d); if (near !== s.near) { s.near = near; anew = true; } }
     this.gone += PACE * dt; if (anew) this.fill(); else if (least < SEEN && dt > 0) for (const s of this.stones) this.slide(s);
     return anew;
   }
   private stand(belt: Belt, ground: (x: number, y: number) => number): Standing {
     const { at, stands, under } = laid(belt, ground), out = this.layout!(at, this.size, under), copies = Object.fromEntries(Object.entries(out).map(([node, rows]) => [node, rows.map((m) => new THREE.Matrix4().set(...(matMul(stands, m) as Parameters<THREE.Matrix4["set"]>)))]));
-    const a = new THREE.Vector3(...belt.from), b = new THREE.Vector3(...belt.to), way = b.clone().sub(a).normalize(), [one, two] = copies.C_stone ?? []; return { belt, copies, near: false, a, b, way, pitch: one && two ? one.elements[12] === two.elements[12] && one.elements[13] === two.elements[13] ? 1 : Math.hypot(two.elements[12]! - one.elements[12]!, two.elements[13]! - one.elements[13]!, two.elements[14]! - one.elements[14]!) : 1 };
+    const a = new THREE.Vector3(...belt.from), b = new THREE.Vector3(...belt.to), way = b.clone().sub(a).normalize(), [one, two] = copies.C_stone ?? []; return { belt, copies, near: false, a, b, way, pitch: one && two ? Math.hypot(two.elements[12]! - one.elements[12]!, two.elements[13]! - one.elements[13]!, two.elements[14]! - one.elements[14]!) : 1 };
   }
   /** Every drawing gets the copies of the belts that are near, or of those that are not. */
   private fill() {
@@ -71,11 +75,12 @@ export class Plant {
     for (const s of of) { const on = this.gone % s.pitch; for (const { elements: e } of s.copies.C_stone ?? []) { a[i * 16 + 12] = e[12]! + s.way.x * on; a[i * 16 + 13] = e[13]! + s.way.y * on; a[i * 16 + 14] = e[14]! + s.way.z * on; i++; } }
     mesh.instanceMatrix.needsUpdate = true;
   }
-  /** For tests and figures: the belts that stand, and how many triangles and drawings they are now. */
-  get told() { const seen = this.pieces.filter((p) => p.mesh.visible); return { belts: this.standing.length, near: this.standing.filter((s) => s.near).length, drawings: seen.length, triangles: seen.reduce((n, p) => n + p.mesh.count * p.geometry.index!.count / 3, 0) }; }
 }
-/** Machines, huts and boulders in one drawing. */
-function plain(things: readonly Thing[]): THREE.Mesh { const o = new Heap(); for (const [n, t] of things.entries()) DRAWN[t.is]!(o.at(t.at[0], t.at[1], t.low, t.yaw), t.size, n); return o.mesh(); }
+/** Machines, huts and boulders in one drawing, with the chutes from machine to belt. */
+function plain({ things, belts }: PlantFile): THREE.Mesh {
+  const o = new Heap(); for (const [n, t] of things.entries()) DRAWN[t.is]!(o.at(t.at[0], t.at[1], t.low, t.yaw), t.size, n); o.at(0, 0, 0, 0);
+  for (const b of belts) { const t = things.find((t) => t.id === b.fed); if (t && t.is !== "crusher") { const to = hopper(b); o.chute(gives(t, to), to); } } return o.mesh();
+}
 const drawing = (g: THREE.BufferGeometry, m: THREE.Material, room: number) => { const t = new THREE.InstancedMesh(g, m, room); t.count = 0; t.visible = false; t.castShadow = t.receiveShadow = true; return t; };
 /** The pieces of a model as it is stored, each in its own frame: Z up. */
 function taken(model: THREE.Object3D, first: Copies, full: boolean): Piece[] {

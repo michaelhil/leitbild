@@ -1,7 +1,7 @@
 // Where each piece of a belt conveyor stands, for any length, slope, belt width and height of its foot. Settings: J_length (m, from drum to drum),
 // J_slope (rad), J_belt_width (m, width of the belt), J_foot_height (m, the belt above the ground at the tail drum), J_cover (above a half: covered),
 // J_stone_load (above a half: stone lies on it) and, for a belt that runs empty or fills, J_load_from and J_load_to (m, from where stone first can lie).
-// Only a caller who draws a whole plant gives these: `tail` and `head` 0 leave that end out, where two belts are one with a bend; `slide`, 0 to 1: how far the stone has gone on towards the place of the piece before it.
+// Only a caller who draws a whole plant gives these: `tail` and `head` 0 leave that end out, where two belts are one with a bend.
 // Along the belt runs s, from the tail drum; n stands square on it, nought where the belt's middle lies; y across. The frame stretches with the belt.
 import type { Mat4 } from "../math.ts";
 import type { Copies, Layout } from "../copies.ts";
@@ -28,8 +28,8 @@ export const layout: Layout = (at, size, ground = () => 0) => {
   const legs = [...(low(0) && has.tail ? [size("ends.leg")] : []), ...rails.map((s) => s + step), ...(low(L) && has.head ? [L - size("ends.leg")] : [])];
 
   const carry = size("rollers.pitch"), sets = Math.ceil(middle / carry[0] - 1e-6), backs = Math.max(1, Math.ceil((L - 2 * carry[2]) / carry[1] - 1e-6)), returns = row(backs + 1, (i) => carry[2] + ((L - 2 * carry[2]) * i) / backs);
-  const [enters, leaves, lump] = size("stone.run"), begin = has.tail ? enters : 0, long = L - (has.head ? leaves : 0) - begin, pieces = Math.max(1, Math.round(long / lump)), pitch = long / pieces, slide = at.slide ?? 0, loaded = (at.J_stone_load ?? 1) > .5, first = at.J_load_from ?? 0, past = at.J_load_to ?? Infinity;
-  const cord = size("cord.place"), beside = side + cord[0], reach = (at.head === 0 ? L : L - cord[2]) - cord[2];
+  const [enters, leaves, lump] = size("stone.run"), begin = has.tail ? enters : 0, long = L - (has.head ? leaves : 0) - begin, pieces = Math.max(1, Math.round(long / lump)), pitch = long / pieces, loaded = (at.J_stone_load ?? 1) > .5, first = at.J_load_from ?? 0, past = at.J_load_to ?? Infinity;
+  const cord = size("cord.place"), beside = side + cord[0], starts = has.tail ? cord[2] : 0, ends = has.head ? L - cord[2] : L;
 
   // the hood hangs under the head: over low ground it is lower, and right on the ground there is none
   const hood = Math.min(k, (high(L) - size("hood.clear")) / -size("hood.side")[0][1]);
@@ -47,12 +47,12 @@ export const layout: Layout = (at, size, ground = () => 0) => {
     C_belt_ramps: [...(has.tail ? [on(0, 0, 0, 1, k, k)] : []), ...(has.head ? [on(L, 0, 0, 1, k, k, true)] : [])],
     C_belt_turns: [...(has.tail ? [on(0, 0, 0, 1, k)] : []), ...(has.head ? [turned(on(L, 0, -2 * R, 1, k))] : [])],
     C_belt_return: [on(0, 0, -2 * R, L, k)],
-    C_stone: loaded ? row(pieces, (i) => i).filter((i) => i * pitch > first - 1e-6 && i * pitch < past - 1e-6).map((i) => on(begin + (i + slide) * pitch, 0, 0, pitch / lump, k, k)) : [],
+    C_stone: loaded ? row(pieces, (i) => i).filter((i) => i * pitch > first - 1e-6 && i * pitch < past - 1e-6).map((i) => on(begin + i * pitch, 0, 0, pitch / lump, k, k)) : [],
     C_tail_frame: has.tail ? [on(0, 0, 0, 1, k)] : [], C_tail_drum: has.tail ? [on(0, 0, -R, 1, k)] : [], C_tail_guard: has.tail ? [on(0, 0, -R, 1, k)] : [], C_feed_hopper: has.tail ? [on(0, 0, 0, 1, k, k)] : [], C_hopper_stone: has.tail && loaded && first === 0 ? [on(0, 0, 0, 1, k, k)] : [],
     C_head_frame: has.head ? [on(L, 0, 0, 1, k)] : [], C_head_drum: has.head ? [on(L, 0, -R, 1, k)] : [], C_head_hood: has.head && hood > .5 ? [on(L, 0, 0, 1, k, hood)] : [], C_scraper: has.head ? [on(L, 0, -R, 1, k)] : [], C_drive: has.head ? [on(L, size("drive.beside") * k, -R)] : [],
-    C_pull_cord: both((y) => on(cord[2], y * beside, cord[1], reach)),
+    C_pull_cord: both((y) => on(starts, y * beside, cord[1], ends - starts)),
     C_cord_posts: row(sections + 1, (i) => both((y) => on(from(i), y * beside, cord[1], 1, 1, 1, y < 0))).flat(),
-    C_cord_switches: [cord[2], cord[2] + reach].flatMap((s) => both((y) => on(s, y * beside, cord[1], 1, 1, 1, y < 0))),
+    C_cord_switches: [...(has.tail ? [starts] : []), ...(has.head ? [ends] : [])].flatMap((s) => both((y) => on(s, y * beside, cord[1], 1, 1, 1, y < 0))),
     C_cover: at.J_cover! > .5 ? row(sections, (i) => on(from(i), 0, 0, step / bay, k, k)) : [],
   };
   return out;

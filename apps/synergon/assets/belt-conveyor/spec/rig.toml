@@ -20,7 +20,7 @@ roller_steel  = { color = "#6d767c", metallic = 0.55, roughness = 0.4 }
 shaft_steel   = { color = "#c5cbce", metallic = 0.8, roughness = 0.3 }
 drum_steel    = { color = "#8b9296", metallic = 0.6, roughness = 0.42 }
 lagging       = { color = "#33363a", metallic = 0.0, roughness = 0.8 }       # rubber on the drum that drives, so that the belt does not slip
-belt_rubber   = { color = "#26282a", metallic = 0.0, roughness = 0.78 }
+belt_rubber   = { color = "#3f403e", metallic = 0.0, roughness = 0.9 }       # with the dust of the stone on it
 stone_grey    = { color = "#8f8b85", metallic = 0.0, roughness = 0.95 }
 sheet_steel   = { color = "#7f8b90", metallic = 0.3, roughness = 0.6 }
 cover_sheet   = { color = "#b9c0c0", metallic = 0.4, roughness = 0.5 }

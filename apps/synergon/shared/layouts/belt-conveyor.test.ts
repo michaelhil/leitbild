@@ -67,6 +67,13 @@ test("the belt is one closed band, as wide as it is set, and stone lies on it fr
 test("a conveyor above five metres has a pull cord on both sides from end to end, with a switch at each end", () => {
   each((at, out, name) => { expect(out.C_pull_cord!.map((m) => Math.sign(m[7]!)), name).toEqual([1, -1]); expect(stretch(out.C_pull_cord![0]!), name).toBeCloseTo(at.J_length - 1.4, 6); expect(out.C_cord_switches!.length, name).toBe(4); });
 });
+test("two belts that are one with a bend meet there: cord, frame, belt and return belt go up to it, and no end stands in the way", () => {
+  const at = { ...stored, J_length: 30, J_slope: 0, J_foot_height: 4 }, reaches = (out: Copies, node: string) => { const b = boxes(out, node); return [Math.min(...b.map((x) => x.lo[0]!)), Math.max(...b.map((x) => x.hi[0]!))] as const; };
+  const before = layout({ ...at, head: 0 }, size), after = layout({ ...at, tail: 0 }, size);
+  for (const node of ["C_pull_cord", "C_girder", "C_belt", "C_belt_return"]) { expect(reaches(before, node)[1], node).toBeCloseTo(30, 1); expect(reaches(after, node)[0], node).toBeCloseTo(0, 1); }
+  for (const node of ["C_head_frame", "C_head_drum", "C_head_hood", "C_drive", "C_scraper"]) expect([before[node]!.length, after[node]!.length], node).toEqual([0, 1]); for (const node of ["C_tail_frame", "C_tail_drum", "C_tail_guard", "C_feed_hopper"]) expect([before[node]!.length, after[node]!.length], node).toEqual([1, 0]);
+  expect([before.C_cord_switches!.length, after.C_cord_switches!.length]).toEqual([2, 2]);
+});
 test("a return roller that can be reached from the ground has a guard", () => {
   each((at, out, name) => { const held = out.C_roller_guards!.map((m) => m[3]!); for (const m of out.C_return_rollers!) if (m[11]! < 2.4 && along(at, m) > 3) expect(held.some((x) => Math.abs(x - m[3]!) < 1e-6), `${name} at ${m[11]!.toFixed(2)} m`).toBe(true); });
 });

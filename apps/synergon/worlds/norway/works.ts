@@ -59,7 +59,7 @@ export class Works {
   }
   /** The crushing plant, on the country's ground as it is drawn. It begins when the first picture stands: before, its programs would hold up those of the country. */
   private works(world: World, dt: number) {
-    if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => { world.compile(o); return world.renderer.compileAsync(o, world.camera, world.scene); }); this.root.add(p.root); world.scene.add(this.root); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
+    if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => world.compile(o)); this.root.add(p.root); world.scene.add(this.root); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
     const eye = this.root.worldToLocal(world.camera.position.clone()), at = new THREE.Vector3(), up = earth.up ?? 0;
     if (this.plant.step(dt, [eye.x, -eye.z, eye.y], (x, y) => { const p = this.root.localToWorld(at.set(x, 0, -y)), h = world.country.height(p.x, p.z); return h === undefined ? undefined : h - up; })) world.moved = true;
   }

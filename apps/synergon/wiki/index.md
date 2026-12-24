@@ -164,7 +164,7 @@ tags: [meta, generated]
 
 ## Belt conveyor
 
-- [Belt conveyor: one machine at any length, and the quarry's crushing plant](82-belt-conveyor/overview.md): A belt conveyor for broken stone whose length, slope, belt width, foot height and cover are set on its page; every size is a whole machine again. One plain function says where each piece stands, and the 29 belts of the Halden quarry's crushing plant are copies of the same pieces. What stands beside them there is plain, and nobody can touch it. *(draft, updated 2026-12-24)*
+- [Belt conveyor: one machine at any length, and the quarry's crushing plant](82-belt-conveyor/overview.md): A belt conveyor for broken stone whose length, slope, belt width, foot height and cover are set on its page; every size is a whole machine again. One plain function says where each piece stands, and the 22 belts of the Halden quarry's crushing plant are copies of the same pieces. What stands beside them there is plain, and nobody can touch it. *(draft, updated 2026-12-24)*
 
 ## Standards
 
