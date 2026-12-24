@@ -4634,3 +4634,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
 - What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
 - Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
+
+## 2026-12-24 · People wait on the platforms beside a told line
+
+- Raised floors beside a told line have people on them: the two figures of the footways, standing, about one to every 25 m of the edge, at most 16 on a floor. That number is ours; nobody has counted them.
+- They stand behind the white line, clear of the floor's borders and of each other; most look towards the track, some talk in pairs. A floor with less than 20 m of edge, or too narrow to stand behind the line, stays empty.
+- Who stands where comes from the floor's id and border alone, so everybody who rides sees the same people. They do not move, and nobody gets on or off: the page round this one tells of no travellers.
+- Seen from the cab at Moss, Halden and Ås.
