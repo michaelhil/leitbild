@@ -106,6 +106,23 @@ export const requirementSchema = z.object({
   where: z.array(conditionSchema).max(8).default([]),
 }).strict()
 
+/** So many units of a type: an entry of what scripted advice proposes to send. */
+export const unitCountSchema = z.object({
+  type: configIdSchema.describe('A unit type, by its id'),
+  count: z.number().int().min(1).max(20).describe('How many of it'),
+}).strict()
+
+/**
+ * Advice the scene scripts for calls of a template. The desk shows it in place of its own suggestion where the scene
+ * says so (`scriptedAdvice`), from `after` seconds after the call came in. With `units`, the call's record says whether
+ * the person then sent exactly that (`engine/desk.ts`).
+ */
+export const adviceSchema = z.object({
+  text: z.string().trim().min(1).max(400).describe('What the adviser says, as the person reads it'),
+  after: seconds.describe('Seconds after the call came in from which the advice shows'),
+  units: z.array(unitCountSchema).min(1).max(12).optional().describe('What it proposes to send, as unit types and counts; stated, the record says whether the person then sent exactly that'),
+}).strict()
+
 /**
  * `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority.
  * `extra-units` lets units the task does not need be sent to it (`engine/coverage.ts`, `takesExtraUnits`); without it such an order is refused.
@@ -117,6 +134,7 @@ export const taskTemplateSchema = z.object({
   priority: configIdSchema.optional().describe("The priority of a call made from it, by the priority's id, unless the call names its own"),
   requires: z.array(requirementSchema).max(12).default([]).describe('The units a call needs: for each, how many (count) of those that provide a service (provides), each meeting every comparison of its properties (where), and what they are called (label, one and other)'),
   'extra-units': z.boolean().optional().describe('Whether units the call does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs'),
+  advice: adviceSchema.optional().describe('Scripted advice for a call of this kind: its text, the seconds after the call came in from which it shows (after), and what it proposes to send (units); the desk shows it where the scene sets scriptedAdvice'),
 }).strict()
 
 /**
@@ -168,6 +186,7 @@ export const fieldworkConfigShapeSchema = z.object({
   priorities: z.array(prioritySchema).max(12).default([]).describe('The priorities of calls, the most urgent first: each with its id, label, short code and, if stated, how long a call of it may wait before it is overdue (responseTargetS, in seconds)'),
   groups: z.array(groupSchema).max(100).default([]),
   needsHidden: z.boolean().optional().describe('Whether the desk hides what calls need: the card, the list, the map and the reasons of refusals then say nothing of what a call needs or whether it is covered; the needs still hold, and the record keeps them'),
+  scriptedAdvice: z.boolean().optional().describe('Whether the desk shows scripted advice in place of its own suggestion: it then asks for and shows no suggestion of its own, and a call shows the advice its kind states (advice) once the time for it has come'),
 }).strict()
 
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>
@@ -183,6 +202,8 @@ export type UnitType = z.output<typeof unitTypeSchema>
 export type UnitProperty = z.output<typeof propertySchema>
 export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
+export type Advice = z.output<typeof adviceSchema>
+export type UnitCount = z.output<typeof unitCountSchema>
 export type Condition = z.output<typeof conditionSchema>
 export type LoadClass = z.output<typeof loadClassSchema>
 export type Priority = z.output<typeof prioritySchema>

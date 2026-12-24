@@ -168,6 +168,10 @@ const callRowSchema = z.object({
     stop: z.number().int().positive().describe('The task\'s place in the unit\'s plan, from 1 for its current stop.'),
     eta: etaSchema.nullable().describe('Estimated arrival there, after the stops before it.'),
   }).strict()).describe('Other units whose plan holds this task as a later stop, by unit id. They do not count in the needs\' coverage, which only current stops fill; each need says what they will add (planned). world.fieldwork.recommend counts them as on their way, so it proposes no unit for what they will cover.'),
+  advice: z.object({
+    text: text.describe('What the adviser says.'),
+    shown: z.boolean().describe('Whether the desk has reported showing it to a person (world.fieldwork.task.advice.shown).'),
+  }).strict().optional().describe('The scripted advice for the call, present once the scene has said it; only in a scene with scripted advice.'),
   states: rowStatesSchema,
 }).strict()
 
@@ -219,6 +223,7 @@ export const situationSchema = z.object({
       id: configIdSchema.describe('The property id.'),
       label: text.describe('The property\'s label.'),
     }).strict()).describe('The properties unit types show, in declaration order.'),
+    scriptedAdvice: z.literal(true).optional().describe('Present when the scene scripts advice in place of the desk\'s own suggestion: a surface for a person then asks for no recommendation and shows each call\'s advice once the scene has said it.'),
     needsHidden: z.literal(true).optional().describe('Present when the scene hides what calls need from the desk: a surface for a person then shows no need, no cover and no state that tells of either. This read still carries them.'),
   }).strict().describe('What the configuration declares, which decides the sections and columns.'),
 }).strict()

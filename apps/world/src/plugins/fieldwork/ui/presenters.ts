@@ -401,6 +401,12 @@ export interface CallCardView {
   readonly overdue: string | null
   readonly needs: ReadonlyArray<{ readonly text: string; readonly met: boolean }>
   readonly proposal: ProposalView
+  /**
+   * Where the scene scripts advice in place of the desk's suggestion: the advice for this call once the scene has said
+   * it (`text` null until then), and whether the panel has yet to report showing it. Null where the desk suggests
+   * itself; otherwise the command block is not drawn and no proposal is asked for.
+   */
+  readonly advice: { readonly text: string | null; readonly unreported: boolean } | null
   /** The proposed carriers' Deliver-to chips, directly under the command block: shown from pinning, live once the carrier is on the call. */
   readonly deliverTo: ReadonlyArray<DeliverToView>
   /** Per need: other free units, each a labelled order ("Dispatch E3 · 9 min"). */
@@ -499,6 +505,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
     overdue: target === undefined ? null : waitedS < target ? `overdue in ${clockText(target - waitedS)}` : `${dispatchWords.overdue} by ${clockText(waitedS - target)}`,
     needs: hidden ? [] : needs.map(({ text, met }) => ({ text, met })),
     proposal: proposalView(situation, answer, coverOf(needs)),
+    advice: situation.features.scriptedAdvice !== true ? null : { text: call.advice?.text ?? null, unreported: call.advice?.shown === false },
     deliverTo: answer === null ? [] : answer.answer.deliverTo.map(entry => {
       const enabled = live && assignedIds.has(entry.unitId)
       const carrier = situation.units.find(unit => unit.id === entry.unitId)

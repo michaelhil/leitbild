@@ -330,6 +330,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     if (unavailable()) return refused(unavailableReason)
     if (!isFieldworkCommand(command.kind)) return refused(refusal('command_not_accepted', `Fieldwork does not accept ${command.kind}`))
     if (command.kind === fieldworkCommandIds.place && context.origin === 'ai') return refused(refusal('command_not_accepted', 'Only a person drives a unit by hand; order it instead'))
+    if (command.kind === fieldworkCommandIds.adviceShown && context.origin === 'ai') return refused(refusal('command_not_accepted', 'Only the desk reports what it showed a person'))
     try {
       await advance(clockMs())
     } catch (error) {

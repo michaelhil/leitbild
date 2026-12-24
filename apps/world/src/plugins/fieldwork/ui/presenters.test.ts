@@ -581,3 +581,21 @@ describe('Hidden needs', () => {
     expect(overview(situation, none, opened, 0).calls.rows.map(row => row.needs)).toEqual(['2 crates 0/2 · 1 kite (Camera = yes) 0/1', '1 crate 1/1'])
   })
 })
+
+describe('Scripted advice', () => {
+  const scripted = (advice?: { text: string; shown: boolean }): Situation => {
+    const base = situationOf({ features: { ...baseSituation.features, scriptedAdvice: true } })
+    return advice === undefined ? base : { ...base, calls: base.calls.map((call, index) => index === 0 ? { ...call, advice } : call) }
+  }
+  const adviceOf = (at: Situation) => callCard(at, at.calls[0]!, null, opened, 0).advice
+
+  test('the card carries the advice in place of a suggestion: none yet, then its text, to be reported once', () => {
+    expect(adviceOf(scripted())).toEqual({ text: null, unreported: false })
+    expect(adviceOf(scripted({ text: 'Send two crews', shown: false }))).toEqual({ text: 'Send two crews', unreported: true })
+    expect(adviceOf(scripted({ text: 'Send two crews', shown: true }))).toEqual({ text: 'Send two crews', unreported: false })
+  })
+
+  test('where the desk suggests itself the card has no advice', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).advice).toBeNull()
+  })
+})

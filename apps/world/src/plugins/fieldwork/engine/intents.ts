@@ -38,6 +38,9 @@ export const intentFields = {
     taskId: idSchema.describe('The task to close.'),
     reason: reasonSchema.optional().describe('Why, in words, recorded with the close.'),
   },
+  adviceShown: {
+    taskId: idSchema.describe('The call whose advice the desk has shown to a person.'),
+  },
   siteSet: {
     siteId: idSchema.describe('A site: a unit whose type receives load.'),
     accepting: z.boolean().describe('Whether it accepts arrivals.'),
@@ -102,6 +105,8 @@ export const chainNextIntentSchema = z.object({ kind: z.literal('chain.next'), u
 export const taskCreateIntentSchema = z.object({ kind: z.literal('task.create'), id: idSchema, ...intentFields.taskCreate }).strict()
 export const taskCloseIntentSchema = z.object({ kind: z.literal('task.close'), ...intentFields.taskClose }).strict()
 export const siteSetIntentSchema = z.object({ kind: z.literal('site.set'), ...intentFields.siteSet }).strict()
+/** The desk showed a call's scripted advice to a person (`desk.ts`). */
+export const adviceShownIntentSchema = z.object({ kind: z.literal('advice.shown'), ...intentFields.adviceShown }).strict()
 
 /**
  * A new unit of a declared type. Its base is where it is created unless one
@@ -128,6 +133,7 @@ export const intentSchema = z.discriminatedUnion('kind', [
   stopRemoveIntentSchema,
   taskCreateIntentSchema,
   taskCloseIntentSchema,
+  adviceShownIntentSchema,
   siteSetIntentSchema,
   unitCreateIntentSchema,
   unitAdjustIntentSchema,

@@ -1,0 +1,69 @@
+import { assignedTo } from './coverage.ts'
+import { stageTask, taskIn, type Draft } from './draft.ts'
+import { notInPicture, refused } from './intent-support.ts'
+import type { IntentOf, Plan } from './intents.ts'
+import { templateOf, type Catalog, type EngineState, type TaskRecord } from './model.ts'
+import { patch } from './values.ts'
+
+/**
+ * What the desk keeps on a call beside its work, each a transition of the
+ * call's record at the scene time it happened.
+ *
+ * Scripted advice (`scriptedAdvice`, and a template's `advice`): the scene
+ * says it so long after the call came in (`saidAtMs`); the desk reports the
+ * first time it showed it to a person (`shownAtMs`); the first order that
+ * then sends units to the call is recorded (`orderedAtMs`), and with it and
+ * every later one what then stands committed to the call by unit type
+ * (`sent`) and, where the advice names units, whether that is exactly them
+ * (`followed`). A person may send them one by one: the last order says how
+ * it ended, and the record's history keeps each.
+ */
+
+const unchanged = (note: string): Plan => ({ ok: true, routes: [], notes: [note], apply: () => undefined })
+const applied = (apply: (draft: Draft) => void): Plan => ({ ok: true, routes: [], notes: [], apply: draft => apply(draft) })
+
+/** When the scene says a call's scripted advice; undefined where it scripts none for it or shows none. */
+const adviceDueMs = (catalog: Catalog, task: TaskRecord): number | undefined => {
+  const advice = catalog.config.scriptedAdvice === true ? templateOf(catalog, task).advice : undefined
+  return advice === undefined ? undefined : Math.ceil(task.createdAtMs + advice.after * 1_000)
+}
+
+/** The next scene time the desk has something to say on an open call; undefined while nothing is pending. */
+export const nextDeskMs = (catalog: Catalog, task: TaskRecord): number | undefined =>
+  task.closedAtMs !== undefined || task.advice !== undefined ? undefined : adviceDueMs(catalog, task)
+
+/** An open call with everything said that the desk has to say on it by `timeMs`. */
+export const deskDue = (catalog: Catalog, task: TaskRecord, timeMs: number): TaskRecord => {
+  const due = nextDeskMs(catalog, task)
+  return due !== undefined && due <= timeMs ? patch(task, { advice: { saidAtMs: timeMs } }) : task
+}
+
+/** The desk showed a call's advice to a person. The record keeps the first time; a repeat changes nothing. */
+export const planAdviceShown = (state: EngineState, intent: IntentOf<'advice.shown'>): Plan => {
+  const task = state.tasks.get(intent.taskId)
+  if (task === undefined) return notInPicture()
+  if (task.closedAtMs !== undefined) return refused('task_closed', `${task.label} is closed`)
+  if (task.advice === undefined) return refused('no_advice', `${task.label} has no advice to show`)
+  if (task.advice.shownAtMs !== undefined) return unchanged(`${task.label}: its advice was shown before`)
+  return applied(draft => {
+    const current = taskIn(draft, task.id)
+    stageTask(draft, patch(current, { advice: { ...current.advice!, shownAtMs: draft.timeMs } }))
+  })
+}
+
+/**
+ * An order has just sent units to a call. Where its advice has been shown,
+ * the record says when the first such order came, what now stands committed
+ * to the call by unit type, and, where the advice names units, whether that
+ * is exactly them.
+ */
+export const adviceOrdered = (draft: Draft, taskId: string): void => {
+  const task = taskIn(draft, taskId)
+  const said = task.advice
+  if (said?.shownAtMs === undefined) return
+  const sent: Record<string, number> = {}
+  for (const unit of assignedTo(draft.units.values(), task)) sent[unit.unitType] = (sent[unit.unitType] ?? 0) + 1
+  const proposed = templateOf(draft.catalog, task).advice?.units
+  const followed = proposed === undefined ? undefined : proposed.length === Object.keys(sent).length && proposed.every(entry => sent[entry.type] === entry.count)
+  stageTask(draft, patch(task, { advice: { ...said, orderedAtMs: said.orderedAtMs ?? draft.timeMs, sent, ...(followed === undefined ? {} : { followed }) } }))
+}

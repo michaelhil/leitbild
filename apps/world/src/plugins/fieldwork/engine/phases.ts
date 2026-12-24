@@ -1,6 +1,7 @@
 import { afterActive, refreshChains, skipSteps } from './chain-steps.ts'
 import { engagementActive, engagementDue, runEngagement } from './combat.ts'
 import { assignedTo, coverageOf, hasWorkAt, isDone, loadAllocation, takesExtraUnits } from './coverage.ts'
+import { deskDue, nextDeskMs } from './desk.ts'
 import { closeDraft, openDraft, putUnit, recordTask, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { clearAlerts, raiseAlert, templateOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type TaskRecord, type Transition, type UnitRecord } from './model.ts'
 import { advanceProgress, hasArrived, legEnd, legPosition, msToArrival, paceOf } from './movement.ts'
@@ -47,7 +48,7 @@ export const releaseFromTask = (draft: Draft, unit: UnitRecord, action: LastActi
   return patch(unit, { taskId: undefined, lastAction: action })
 }
 
-/** Recomputes coverage of open tasks, closes done ones and records every task that changed. */
+/** Recomputes coverage of open tasks, says what the desk has to say on them by now, closes done ones and records every task that changed. */
 export const refreshTasks = (draft: Draft): void => {
   for (const task of [...draft.tasks.values()].sort(byId)) {
     if (task.closedAtMs !== undefined) {
@@ -55,7 +56,7 @@ export const refreshTasks = (draft: Draft): void => {
       continue
     }
     const assigned = assignedTo(draft.units.values(), task)
-    const current = patch(task, { coverage: coverageOf(draft.catalog, task, assigned) })
+    const current = patch(deskDue(draft.catalog, task, draft.timeMs), { coverage: coverageOf(draft.catalog, task, assigned) })
     if (!isDone(draft.catalog, current, current.coverage)) {
       recordTask(draft, current)
       continue
@@ -174,9 +175,13 @@ export const settle = (draft: Draft): void => {
   }
 }
 
-/** The next scene time something happens: a timed phase ends, a unit arrives, a standing order falls due, or an engagement step runs. */
+/** The next scene time something happens: a timed phase ends, a unit arrives, a standing order falls due, the desk has something to say on a call, or an engagement step runs. */
 const nextEventMs = (draft: Draft, targetMs: number): number => {
   let next = engagementActive(draft) ? Math.min(targetMs, nextBoundaryMs(draft.timeMs)) : targetMs
+  for (const task of draft.tasks.values()) {
+    const due = nextDeskMs(draft.catalog, task)
+    if (due !== undefined && due > draft.timeMs) next = Math.min(next, due)
+  }
   for (const unit of draft.units.values()) {
     if (isDestroyed(unit)) continue
     const motion = draft.motion.get(unit.id)!

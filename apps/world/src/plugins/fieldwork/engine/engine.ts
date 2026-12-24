@@ -4,6 +4,7 @@ import { refusalCode } from '../refusal.ts'
 import { planChainNext, planStopRemove, skipHead } from './chain.ts'
 import { chainBy } from './chain-steps.ts'
 import { nearestAcceptingSite } from './delivery.ts'
+import { planAdviceShown } from './desk.ts'
 import { planEngage, planSetRoe } from './engagement-orders.ts'
 import { closeDraft, openDraft, putUnit, setMotion, unitIn } from './draft.ts'
 import { planUnitHalt, planUnitPlace } from './halt.ts'
@@ -50,6 +51,7 @@ export const planIntent = (state: EngineState, intent: Intent, actor: EngineActo
     case 'stop.remove': return planStopRemove(state, intent, actor)
     case 'task.create': return planTaskCreate(state, intent, actor)
     case 'task.close': return planTaskClose(state, intent, actor)
+    case 'advice.shown': return planAdviceShown(state, intent)
     case 'site.set': return planSiteSet(state, intent, actor)
     case 'unit.create': return planUnitCreate(state, intent, actor)
     case 'unit.adjust': return planUnitAdjust(state, intent, actor)

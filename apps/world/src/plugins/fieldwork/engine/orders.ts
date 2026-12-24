@@ -4,6 +4,7 @@ import { maxHeldSteps, maxSteps, type Step, type StepTarget } from '../steps.ts'
 import { activeStep, clearedByOrder, newStep, nextStepCause, restOf, skipSteps, started, targetLabel } from './chain-steps.ts'
 import type { TrackRecord } from './combat-model.ts'
 import { contributionOf, countedFor, roleViewFor, stillNeeds, takesExtraUnits, type Contribution } from './coverage.ts'
+import { adviceOrdered } from './desk.ts'
 import { putUnit, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { engageRefusal } from './engagement-orders.ts'
 import { planGoOn } from './halt.ts'
@@ -225,6 +226,8 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
     const task = taskIn(draft, target.task.id)
     const alerts = clearAlerts(task.alerts, [workReturnedCode])
     if (alerts.length !== task.alerts.length) stageTask(draft, patch(task, { alerts }))
+    // An order given now, not a stop that comes up: where the call's advice has been shown, its record says what was sent.
+    if (mode.kind === 'now') adviceOrdered(draft, target.task.id)
   }
 }
 

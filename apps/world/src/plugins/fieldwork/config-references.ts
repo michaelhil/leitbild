@@ -11,6 +11,8 @@ export const uniqueIds: ConfigCheck = config => [
   ...repeatedValues(config.taskTemplates.map(template => template.id), index => ['taskTemplates', index, 'id'], 'Task template'),
   ...config.taskTemplates.flatMap((template, index) =>
     repeatedValues(template.requires.map(requirement => requirement.provides), entry => ['taskTemplates', index, 'requires', entry, 'provides'], 'Requirement')),
+  ...config.taskTemplates.flatMap((template, index) =>
+    repeatedValues((template.advice?.units ?? []).map(entry => entry.type), entry => ['taskTemplates', index, 'advice', 'units', entry, 'type'], 'Advised unit type')),
   ...repeatedValues(config.priorities.map(priority => priority.id), index => ['priorities', index, 'id'], 'Priority'),
   ...repeatedValues(config.priorities.map(priority => priority.code), index => ['priorities', index, 'code'], 'Priority code', 'duplicate_code'),
   ...Object.entries(config.hostility).flatMap(([side, hostile]) => repeatedValues(hostile, listItem(['hostility', side]), 'Hostile side')),
@@ -33,8 +35,9 @@ const uniqueWithinType = (type: UnitType, at: ConfigPath): ConfigIssue[] => {
 const notDeclared = (what: string) => (value: string) => `${what} "${value}" is not declared`
 const notTagged = (value: string) => `No unit type is tagged "${value}"`
 
-/** Every load class, priority, task template and tag a declaration names exists. */
+/** Every load class, priority, task template, unit type and tag a declaration names exists. */
 export const knownReferences: ConfigCheck = config => {
+  const unitTypes = new Set(config.unitTypes.map(type => type.id))
   const loadClasses = new Set(config.loadClasses.map(loadClass => loadClass.id))
   const priorities = new Set(config.priorities.map(priority => priority.id))
   const templates = new Map(config.taskTemplates.map(template => [template.id, template]))
@@ -51,6 +54,8 @@ export const knownReferences: ConfigCheck = config => {
     }),
     ...config.taskTemplates.flatMap((template, index) => template.priority === undefined || priorities.has(template.priority) ? []
       : [configIssue(['taskTemplates', index, 'priority'], 'unknown_priority', notDeclared('Priority')(template.priority))]),
+    ...config.taskTemplates.flatMap((template, index) => (template.advice?.units ?? []).flatMap((entry, at) => unitTypes.has(entry.type) ? []
+      : [configIssue(['taskTemplates', index, 'advice', 'units', at, 'type'], 'unknown_unit_type', notDeclared('Unit type')(entry.type))])),
     ...(config.taskTemplates.length > 0 && config.priorities.length === 0
       ? [configIssue(['priorities'], 'priorities_required', 'Task templates are declared, so declare priorities, highest first: every task ranks by one')]
       : []),

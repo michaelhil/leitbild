@@ -199,6 +199,9 @@
       receipts = withReceipts(receipts, receiptsFromSituation(situation, next, Date.now()))
       situation = next
       problem = null
+      const wanted = pinWanted, shown = selection.selection
+      pinWanted = null
+      if (wanted !== null && next.features.scriptedAdvice !== true && shown.kind === 'call' && shown.callId === wanted) void pin(wanted)
       icons.request([...situationIconIds(next), ...contactRows(props.objects, null, null).map(row => row.icon)])
     } catch (error) {
       if (!disposed && read === situationRead) problem = `${dispatchWords.readFailed}: ${messageOf(error)}`
@@ -220,6 +223,8 @@
     }
   }
 
+  /** A call opened before the first situation was read: whether the desk suggests is known only then. */
+  let pinWanted: string | null = null
   let pinRead = 0
   /** Pins the call's proposal; asked again (Refresh), the old answer stays, greyed, until the new one arrives. */
   const pin = async (callId: string): Promise<void> => {
@@ -261,7 +266,9 @@
         return
       case 'recommend':
         opened = new Set([...opened, effect.callId])
-        void pin(effect.callId)
+        // Where the scene scripts advice, the desk asks for no suggestion of its own.
+        if (situation === null) pinWanted = effect.callId
+        else if (situation.features.scriptedAdvice !== true) void pin(effect.callId)
         return
       case 'submit': {
         const unitId = effect.input.units[0]!
@@ -502,6 +509,21 @@
     untrack(() => {
       const event = selectionChangeEvent(selection, objectId, kindOfObject, Date.now())
       if (event !== null) send(event)
+    })
+  })
+
+  // Scripted advice the open card shows for the first time: the call's record keeps when (`task.advice.shown`). Reported
+  // once for each call: a report that is refused is said, and not sent again while this panel lives.
+  const adviceReported = new Set<string>()
+  $effect(() => {
+    const shown = card
+    if (!open || shown === null || shown.kind !== 'call' || shown.advice === null || !shown.advice.unreported) return
+    untrack(() => {
+      if (adviceReported.has(shown.id)) return
+      adviceReported.add(shown.id)
+      void outcomeOf(async () => await client.adviceShown(shown.id)).then(outcome => {
+        if (!outcome.ok && !disposed) say(outcome.text)
+      })
     })
   })
 

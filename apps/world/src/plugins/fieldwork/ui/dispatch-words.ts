@@ -25,6 +25,9 @@ export const dispatchWords = {
   noSuggestion: 'No suggestion',
   /** The heading of the other free units where the scene hides what calls need. */
   otherUnits: 'Other units',
+  /** The heading of a call's scripted advice, which stands where the desk's own suggestion would, and what stands there until the scene has said any. */
+  advice: 'Advice',
+  noAdvice: 'No advice',
   /** A need's count of what later stops in other units' plans will add: "0/1 · 1 planned". */
   planned: 'planned',
   plannedAs: 'planned as',

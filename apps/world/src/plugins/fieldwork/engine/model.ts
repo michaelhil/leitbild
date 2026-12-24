@@ -167,6 +167,18 @@ export const taskDataSchema = z.object({
   closedAtMs: simulationMs.optional(),
   /** When each unit reached it, in order; absent until one has (world.fieldwork.outcomes). */
   arrivedAtMs: z.array(simulationMs).optional(),
+  /**
+   * Scripted advice on the call (`desk.ts`), absent until the scene has said it: when it said it, when the desk first
+   * showed it to a person, when the first order then sent units to the call, and after the last such order what stood
+   * committed to the call by unit type and, where the advice names units, whether that was exactly them.
+   */
+  advice: z.object({
+    saidAtMs: simulationMs,
+    shownAtMs: simulationMs.optional(),
+    orderedAtMs: simulationMs.optional(),
+    sent: countsSchema.optional(),
+    followed: z.boolean().optional(),
+  }).strict().optional(),
   lastAction: lastActionSchema.optional(),
   alerts: alertsSchema,
 }).strict()

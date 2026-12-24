@@ -156,6 +156,12 @@
     <ul class="needs">
       {#each card.needs as need, index (index)}<li class:met={need.met}>{need.met ? '✓' : '✗'} {need.text}</li>{/each}
     </ul>
+    {#if card.advice !== null}
+      <div class="advice" role="group" aria-label={dispatchWords.advice}>
+        <span class="chips-label">{dispatchWords.advice}</span>
+        <p class="advice-text" class:none={card.advice.text === null}>{card.advice.text ?? dispatchWords.noAdvice}</p>
+      </div>
+    {:else}
     <div class="command" class:waiting={proposal.waiting}>
       <div class="command-row">
         <button type="button" class="primary" disabled={!proposal.button.enabled} onclick={() => { if (proposal.order !== null) props.order(proposal.order) }}>{proposal.button.label}</button>
@@ -171,6 +177,7 @@
       {/if}
       {#if proposal.covers !== null}<p class="facts">{proposal.covers}{#if proposal.remainder !== null} · {proposal.remainder}{/if}</p>{/if}
     </div>
+    {/if}
     {#each card.deliverTo as carrier (carrier.unitLabel)}
       <div class="chips" role="group" aria-label={carrier.heading}>
         <span class="chips-label">{carrier.heading}</span>
@@ -255,6 +262,10 @@
   .command.waiting { opacity: .7; }
   .command-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
   .refresh { text-align: center; font-size: 12px; }
+  /* Scripted advice stands where the command block would: a bordered note, so it reads as said to the person. */
+  .advice { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 8px; }
+  .advice-text { font-size: 14px; overflow-wrap: anywhere; }
+  .advice-text.none { color: var(--muted); font-size: 12px; }
   .status { color: var(--text); }
   .status[data-tone='free'] .dot { color: var(--success); }
   .status[data-tone='busy'] .dot { color: var(--accent); }

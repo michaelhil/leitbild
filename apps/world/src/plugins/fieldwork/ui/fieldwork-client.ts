@@ -17,7 +17,7 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  * - `situation` on open and on each data revision; `unitOptions` when a
  *   unit is selected and on each data revision while it stays selected;
  *   `recommend` once when a call card opens (the pinned proposal) and on
- *   Refresh.
+ *   Refresh, and never in a scene with scripted advice.
  * - Commands resolve with their outcome: accepted with its `commandId`, or
  *   refused with the refusal's `code` and message, which the panel shows at
  *   the target or in the card. A failed request rejects.
@@ -40,6 +40,7 @@ export const dispatchCommandIds = {
   halt: 'world.fieldwork.unit.halt',
   place: 'world.fieldwork.unit.place',
   taskClose: 'world.fieldwork.task.close',
+  adviceShown: 'world.fieldwork.task.advice.shown',
   siteSet: 'world.fieldwork.site.set',
 } as const satisfies Readonly<Record<string, FieldworkCommandId>>
 
@@ -64,6 +65,8 @@ export interface FieldworkClient {
   /** Says where a stopped unit is while a person drives it. */
   readonly place: (unitId: string, at: GeoJsonPoint, speedMps: number) => Promise<CommandOutcome>
   readonly closeTask: (taskId: string) => Promise<CommandOutcome>
+  /** Reports that the panel has shown a call's scripted advice to the person. */
+  readonly adviceShown: (taskId: string) => Promise<CommandOutcome>
   readonly setSite: (siteId: string, accepting: boolean) => Promise<CommandOutcome>
 }
 
@@ -94,6 +97,7 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
     halt: async (unitId, halted, byHand) => await command(dispatchCommandIds.halt, { unitId, halted, ...(byHand === undefined ? {} : { byHand }) }),
     place: async (unitId, at, speedMps) => await command(dispatchCommandIds.place, { unitId, at, speedMps }),
     closeTask: async taskId => await command(dispatchCommandIds.taskClose, { taskId }),
+    adviceShown: async taskId => await command(dispatchCommandIds.adviceShown, { taskId }),
     setSite: async (siteId, accepting) => await command(dispatchCommandIds.siteSet, { siteId, accepting }),
   }
 }

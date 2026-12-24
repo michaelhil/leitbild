@@ -13,7 +13,7 @@ import { recommendAnswerSchema } from './recommendation-schema.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
 
 /**
- * The Fieldwork Capabilities: seven queries and thirteen commands. Commands are
+ * The Fieldwork Capabilities: seven queries and fourteen commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
  * words and sets `code`. Every command but `unit.place`, a hand at the
@@ -28,6 +28,9 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  *
  * `unit.halt` stops a unit where it is with its plan kept and lets it go on;
  * `unit.place` says where a stopped one is while a person drives it.
+ *
+ * `task.advice.shown` is the desk's own report: it showed a call's scripted
+ * advice to a person (`engine/desk.ts`).
  */
 
 export const fieldworkCommandIds = {
@@ -36,6 +39,7 @@ export const fieldworkCommandIds = {
   undo: 'world.fieldwork.unit.undo',
   recall: 'world.fieldwork.unit.recall',
   taskClose: 'world.fieldwork.task.close',
+  adviceShown: 'world.fieldwork.task.advice.shown',
   siteSet: 'world.fieldwork.site.set',
   taskCreate: 'world.fieldwork.task.create',
   unitCreate: 'world.fieldwork.unit.create',
@@ -61,6 +65,7 @@ export const commandInputSchemas = {
   [fieldworkCommandIds.undo]: unitUndoInputSchema,
   [fieldworkCommandIds.recall]: unitRecallInputSchema,
   [fieldworkCommandIds.taskClose]: z.object(intentFields.taskClose).strict(),
+  [fieldworkCommandIds.adviceShown]: z.object(intentFields.adviceShown).strict(),
   [fieldworkCommandIds.siteSet]: z.object(intentFields.siteSet).strict(),
   [fieldworkCommandIds.taskCreate]: z.object({ ...intentFields.taskCreate, id: idSchema.optional().describe('The task\'s id, which no record of the scene holds; without one the runtime gives one. A call an event of a scene adds is given its name in the scene.') }).strict(),
   [fieldworkCommandIds.unitCreate]: z.object({ ...intentFields.unitCreate, label: intentFields.unitCreate.label.optional().describe('The unit\'s label; without one, the type\'s label and the next free number.') }).strict(),
@@ -195,6 +200,15 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     description: 'Close a task, such as a report that needs no unit. Load not yet picked up is dropped; units still on it stop and are free. A served task closes by itself. Example: `{taskId:\'c-4\', reason:\'False alarm\'}`.',
     searchTerms: ['close', 'cancel call', 'false alarm'],
     idempotent: false,
+    targets: input => objectIds(input.taskId),
+  }),
+  command({
+    id: fieldworkCommandIds.adviceShown,
+    title: 'Record that a call\'s advice was shown',
+    description: 'The desk\'s own report, in a scene with scripted advice (`scriptedAdvice`), where the desk suggests nothing itself: a person has been shown the advice the scene said for a call (`advice` on the call in world.fieldwork.situation). The call\'s record keeps the first time; a repeat changes nothing. Orders that then send units to the call are recorded with it: when the first came, and whether the units on the call are exactly those the advice proposes. Refused no_advice while the scene has said none for the call. Example: `{taskId:\'c-4\'}`.',
+    searchTerms: ['advice', 'advice shown', 'adviser'],
+    idempotent: true,
+    byHand: true,
     targets: input => objectIds(input.taskId),
   }),
   command({
