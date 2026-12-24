@@ -45,7 +45,7 @@ describe('what is refused', () => {
   test('a name in place of a code, a missing option, an unknown one and one said twice', () => {
     const words = ['--session', 'http://127.0.0.1:1/x/', '--participant', 'P01', '--block', '2', '--order', '3', '--out', 'a.json']
     expect(collectOptions(words)).toEqual({ session: 'http://127.0.0.1:1/x', participant: 'P01', block: 2, order: 3, out: 'a.json' })
-    expect(() => collectOptions(words.with(3, 'Kari Nordmann'))).toThrow('never a name')
+    expect(() => collectOptions(words.map((word, i) => i === 3 ? 'Kari Nordmann' : word))).toThrow('never a name')
     expect(() => collectOptions(words.slice(0, 8))).toThrow('--out is missing')
     expect(() => collectOptions([...words, '--age', '40'])).toThrow()
     expect(() => collectOptions([...words, '--out', 'b.json'])).toThrow('twice')
