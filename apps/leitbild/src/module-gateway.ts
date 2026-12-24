@@ -58,10 +58,22 @@ const normalizeBaseUrl = (value: string): string => {
   return url.toString().replace(/\/$/, '')
 }
 
-const failure = <T>(config: ModuleFailure): ModuleCallResult<T> => ({
-  ok: false,
-  failure: moduleFailureSchema.parse(config),
+// A Module's faulty answer is the Module's failure, never the caller's invalid request: what would not fit the failure
+// envelope is cut to fit (a message past its 2,048 characters), so that no schema error of the Host's own is thrown here
+// and answered as `invalid_request`.
+const MESSAGE_MAX = 2_048
+const fitted = (config: ModuleFailure): ModuleFailure => moduleFailureSchema.parse({
+  ...config,
+  message: config.message.length > MESSAGE_MAX ? `${config.message.slice(0, MESSAGE_MAX - 1)}…` : config.message,
 })
+const failure = <T>(config: ModuleFailure): ModuleCallResult<T> => ({ ok: false, failure: fitted(config) })
+
+/** The message of an error answer that is not a valid platform error, when it has one: the Module's own words are kept. */
+const ownWords = (body: unknown): string | undefined => {
+  const error = typeof body === 'object' && body !== null ? (body as { readonly error?: unknown }).error : undefined
+  const message = typeof error === 'object' && error !== null ? (error as { readonly message?: unknown }).message : undefined
+  return typeof message === 'string' && message.trim() !== '' ? message : undefined
+}
 
 const responseFailure = async <T>(
   response: Response,
@@ -71,8 +83,8 @@ const responseFailure = async <T>(
   const parsed = platformErrorSchema.safeParse(body)
   return failure({
     code: parsed.success ? parsed.data.error.code : fallback.code,
-    message: parsed.success ? parsed.data.error.message : fallback.message,
-    status: response.status,
+    message: parsed.success ? parsed.data.error.message : ownWords(body) ?? fallback.message,
+    status: response.status >= 400 ? response.status : 502,
     ...(parsed.success && parsed.data.error.details ? { details: parsed.data.error.details } : {}),
     retryable: parsed.success
       ? (parsed.data.error.retryable ?? response.status >= 500)
@@ -142,7 +154,7 @@ export const createModuleGateway = (config: {
       }
       return manifest
     } catch (error) {
-      return moduleFailureSchema.parse({
+      return fitted({
         code: 'module_contract_invalid',
         message: error instanceof Error ? error.message : String(error),
         retryable: false,
