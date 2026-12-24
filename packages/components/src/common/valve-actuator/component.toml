@@ -24,8 +24,8 @@ function = { value = "Opens and shuts a valve by motor, and by hand when there i
 sources = { value = [
   "[1] Motor-operated valve actuator motor and gearbox testing, NUREG/CR-6478, a public laboratory for the US regulator, 1997, https://www.osti.gov/servlets/purl/515583, read",
   "[2] Maker's sales brochure with dimension tables, about 2000, https://acrodyne.com.au/wp-content/uploads/smb_sales_brochure.pdf, read",
-  "[3] Maker's brochure LMENBR1400, 2018, https://www.fergusonindustrial.com/wp-content/uploads/2022/09/LMENBR1400_EN_SMB.pdf, read",
-  "[4] Design calculation of a plant with the maker's sheet SEL-11, Standard hand-wheel ratios, 1991, https://www.nrc.gov/docs/ML1715/ML17157A873.pdf, read",
+  "[3] Maker's brochure of this family of actuators, 2018, https://www.fergusonindustrial.com/wp-content/uploads/2022/09/LMENBR1400_EN_SMB.pdf, read",
+  "[4] Design calculation of a plant with the maker's sheet 11, Standard hand-wheel ratios, 1991, https://www.nrc.gov/docs/ML1715/ML17157A873.pdf, read",
   "[5] Motor-operated valves course manual, section 2.3.2, training centre of the US regulator, 2010, https://www.nrc.gov/docs/ML1134/ML11346A631.pdf, read",
   "[6] The same course, procedures for taking apart, https://www.nrc.gov/docs/ML1134/ML11346A630.pdf, read",
   "[7] Gate valve and motor-operator research findings, NUREG/CR-6100, 1995, https://www.osti.gov/servlets/purl/106407, read",
@@ -70,7 +70,6 @@ warmest-room = { value = "339 K", label = "Warmest surroundings, standard make",
 grease = { value = "6.6 kg", range = 0.5, label = "Grease inside", class = "document", evidence = "[6] p. II-64: 14.5 lb for this size." }
 room-for-motor = { value = "102 mm", unit = "mm", label = "Free space behind the motor to take it off", class = "document", evidence = "[2] p. 18, letter C." }
 before-running = { value = ["Grease checked, worm in grease", "Limit and torque switches set", "Switch cover on, with its gasket", "Moved off its end by hand, then started by motor and stopped half way"], label = "Before it runs again, in this order" }
-off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 # asked for, and found in no open source
 motor-power = { unit = "kW", label = "Motor, rated power" }
@@ -101,7 +100,7 @@ removable = false
 is = "machine-part"
 label = "Motor"
 [types.motor.properties]
-function = { value = "Starts against full load, then runs almost idle. A plain part here: the shared motor is a large one." }
+function = { value = "Starts against full load, then runs almost idle. Shown here as one piece, not taken apart." }
 material = "Squirrel-cage motor in a steel shell, cast end shields"
 mass = { value = "90 kg", range = 25, evidence = "Not published; judged from its envelope, 305 mm across and 440 long. The published weight of the whole is with the largest motor." }
 removable = true

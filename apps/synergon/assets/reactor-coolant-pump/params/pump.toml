@@ -12,9 +12,9 @@ bore = { value = 6, unit = "mm", range = 4, class = "assumed", basis = "conventi
 [casing]
 suction_bore = { value = 0.787, unit = "m", fact = "suction-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "31 inches, the opening the shared component states; the drawing has 0.78 m." }
 discharge_bore = { value = 0.699, unit = "m", fact = "discharge-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "27.5 inches, the opening the shared component states; published pumps have 0.70 to 0.78 m." }
-width = { value = 2.2, unit = "m", range = 0.11, class = "document", tier = "critical", evidence = "The drawing: width over the volute." }
-cavity_width = { value = 1.88, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "The drawing: inner width of the volute, twice 0.94 m." }
-bore = { value = 1.26, unit = "m", range = 0.06, class = "document", tier = "critical", evidence = "The drawing: bore under the main flange." }
+width = { value = 2.2, unit = "m", range = 0.11, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Width over the volute. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+cavity_width = { value = 1.88, unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Inner width of the volute, twice 0.94 m. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+bore = { value = 1.26, unit = "m", range = 0.06, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Bore under the main flange. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 neck = { value = [0.98, 0.27], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of the thick ring at the top that holds the main studs, a little wider than the stand on the flange." }
 shoulder_ease = { value = [0.46, 0.5], unit = "ratio", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how softly the neck runs into the bowl, above and below." }
 bowl_depth = { value = 0.74, unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth of the bowl's lower half, chosen for a wall of about 0.16 m." }
@@ -29,13 +29,13 @@ seat = { value = [0.45, 0.52, 0.6], unit = "m", range = 0.04, class = "assumed",
 blends = { value = [0.2, 0.14, 0.08], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the cast blends at the nozzle, the feet and inside at the discharge opening." }
 edge = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edges of the casting." }
 foot = { value = [0.36, 0.26, 0.16, 0.15, 0.06], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a foot's width, height, extra height at its root, distance below the top face, and corner radius." }
-foot_reach = { value = 1.6, unit = "m", range = 0.08, class = "document", tier = "layout", evidence = "The drawing: shaft axis to the outer edge of a foot." }
-foot_angles = { value = [60, 180, 300], unit = "deg", range = 5, class = "document", tier = "layout", evidence = "Three feet about 120 degrees apart, the discharge passing between two of them, as in the published description." }
+foot_reach = { value = 1.6, unit = "m", range = 0.08, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Shaft axis to the outer edge of a foot. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+foot_angles = { value = [60, 180, 300], unit = "deg", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Three feet about 120 degrees apart, the discharge passing between two of them, as a published description of such a pump has it; the exact angles are own." }
 haunch = { value = [1.0, 1.23], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distances between which the underside of a foot rises to its flat end." }
 
 [flange]
-diameter = { value = 1.75, unit = "m", range = 0.08, class = "document", tier = "critical", evidence = "The drawing: the upper flange, through which the main studs pass." }
-lower = { value = 0.7, unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The drawing: radius of the lower flange, which lies on the casing inside the circle of the studs; 0.716 there, a little less here so that the studs' holes stay whole." }
+diameter = { value = 1.75, unit = "m", range = 0.08, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The upper flange, through which the main studs pass. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+lower = { value = 0.7, unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Radius of the lower flange, which lies on the casing inside the circle of the studs; 0.716 there, a little less here so that the studs' holes stay whole. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 well = { value = [0.57, 0.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the well the seals stand in, and the round at its bottom. The drawing has 0.46 m, narrowing to 0.38; here the small pipes rise inside it." }
 spigot_bore = { value = 0.43, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the skirt that reaches into the casing and clamps the thermal barrier." }
 bore = { value = [0.287, 0.262], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the bore that takes the pump bearing, and of the lip it sits on." }
@@ -45,12 +45,12 @@ edge = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye"
 
 [studs]
 count = { value = 20, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 16 to 24 fit the published circle and size." }
-circle = { value = 1.56, unit = "m", range = 0.08, class = "document", tier = "critical", evidence = "The drawing: diameter of the stud circle." }
-size = { value = 105, unit = "mm", range = 6, class = "document", tier = "layout", evidence = "The drawing: diameter of the main studs." }
+circle = { value = 1.56, unit = "m", range = 0.08, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Diameter of the stud circle. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+size = { value = 105, unit = "mm", range = 6, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Diameter of the main studs. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 nut = { value = [155, 110], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: nut across flats and height, as usual for this thread." }
 
 [stand]
-diameter = { value = 1.93, unit = "m", range = 0.1, class = "document", tier = "critical", evidence = "The drawing: width of the motor stand; here its foot ring and top ring." }
+diameter = { value = 1.93, unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Width of the motor stand; here its foot ring and top ring. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 ring_step = { value = 15, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two rings stand out from the drum between them." }
 wall = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plate of the drum, chosen with the rings for a stand of about 6 t." }
 rings = { value = [0.63, 0.7, 0.16], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the foot ring, inner radius and thickness of the top ring; the drawing has it about 0.24 m thick, here the openings reach higher." }
@@ -71,8 +71,8 @@ bolts = { value = [0.05, 0.035], unit = "m", range = 0.01, class = "assumed", ba
 foot_nut = { value = [0.11, 0.07, 0.085, 0.014, 0.037, 0.035], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A vertical stud goes through each foot to its column, as published; the sizes are own: nut across flats and height, washer radius and thickness, radius of the stud and how far it stands out." }
 
 [impeller]
-diameter = { value = 0.75, unit = "m", fact = "impeller-diameter", range = 0.05, class = "document", tier = "critical", evidence = "Outlet diameter, worked out from a published model pump by flow, head and speed." }
-blades = { value = 5, unit = "count", range = 2, class = "document", tier = "layout", evidence = "Five in two published machines; 4 to 7 occur." }
+diameter = { value = 0.75, unit = "m", fact = "impeller-diameter", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Outlet diameter. Not printed for this pump: worked out from a published model pump by flow, head and speed, with the similarity rules for pumps of one shape." }
+blades = { value = 5, unit = "count", range = 2, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Carried over from other machines: five in two published ones; 4 to 7 occur." }
 hub_line = { value = [[0.3, 0.2], [0.35, 0.45], [0.61, 0.76], [0.96, 0.88]], unit = "ratio", range = 0.1, class = "invented", tier = "layout", evidence = "Four points that draw the hub in half section, radius and height over half the diameter. No public source." }
 tip_line = { value = [[0.892, 0.01], [0.892, 0.21], [0.93, 0.45], [1.0, 0.6]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "The same for the blade tips; the eye, 0.67 m wide, is read from the drawing." }
 blade_angles = { value = [[40, 30], [20, 27]], unit = "deg", range = 8, class = "invented", tier = "cosmetic", evidence = "Blade angle at the leading and trailing edge, at the hub and at the tip; follows from speed, flow and head." }
@@ -83,7 +83,7 @@ nose = { value = [[0.97, 0.86], [0.85, 0.5], [0.6, 0.22], [0.3, 0.07]], unit = "
 clearance = { value = 3, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between the blade tips and the wall round them." }
 
 [diffuser]
-vanes = { value = 13, unit = "count", range = 4, class = "document", tier = "layout", evidence = "11 to 18 in published machines." }
+vanes = { value = 13, unit = "count", range = 4, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own choice among other machines: 11 to 18 in published ones." }
 low_line = { value = [[0.643, 0.41], [0.7, 0.47], [0.825, 0.49], [0.976, 0.479]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "Lower wall of the passage in half section, radius and height over half the casing bore. No public source." }
 high_line = { value = [[0.635, 0.611], [0.675, 0.683], [0.794, 0.743], [0.976, 0.754]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "Upper wall of the passage, the same way. No public source." }
 lips = { value = [0.233, 0.36], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Heights above the impeller's lower edge where the passage starts, below and above." }
@@ -103,13 +103,13 @@ coil_radii = { value = [0.365, 0.285], unit = "m", range = 0.03, class = "assume
 rings = { value = [0.178, 0.226, 0.283], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of the carbon liner, radius of the ball seat, outer radius of the housing. The bore of 0.3 m is read from the drawing." }
 
 [shaft]
-journals = { value = [0.145, 0.149, 0.121], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "Radius at the thermal barrier (0.29 m across) and in the bearing (bore 0.3 m), from the drawing; through the seals it is own." }
+journals = { value = [0.145, 0.149, 0.121], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Radius at the thermal barrier (0.29 m across) and in the bearing (bore 0.3 m); through the seals it is own. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 backseat = { value = [0.172, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the collar that closes the pump when the shaft is lowered, and how far it stands above its seat: less than the way the impeller has above the diffuser's wall." }
 lower_taper = { value = [0.08, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the taper the impeller sits on, at the lower and the upper end of its hub." }
 upper_taper = { value = [0.112, 0.1], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius at the lower end of the coupling half and at the shaft's top end." }
 
 [seals]
-housing = { value = 0.52, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: diameter of the seal housings." }
+housing = { value = 0.52, unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Diameter of the seal housings. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 first_flange = { value = [0.345, 0.07, 0.303], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and thickness of the first seal's lower flange, radius of its bolt circle." }
 first_cavity = { value = [0.195, 0.07, 0.07], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Radius of the space for the rings, thickness of floor and lid. No public source." }
 first_rings = { value = [0.139, 0.18, 0.022], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Inner and outer radius and height of the two face rings; published rings are 180 to 300 mm across." }
@@ -122,8 +122,8 @@ cartridge_bolts = { value = [12, 0.03, 0.02, 0.2385], unit = "m", range = 0.01, 
 cover_bolts = { value = [8, 0.024, 0.016, 0.192], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for its cover." }
 
 [coupling]
-flange = { value = 0.63, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: diameter of the spool piece's lower joint; the upper one is taken the same." }
-tube = { value = 0.36, unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The drawing: diameter of the spool piece." }
+flange = { value = 0.63, unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Diameter of the spool piece's lower joint; the upper one is taken the same. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
+tube = { value = 0.36, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Diameter of the spool piece. Scaled: the section drawing of a larger pump (safety report of a 1,650 MWe plant, sub-chapter 5.4), read to about 5 %, times 0.90; a size named here is the scaled one." }
 spool = { value = [0.1, 0.075], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the hole through the spool piece, thickness of its flanges." }
 half = { value = [0.165, 0.075], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the coupling half's sleeve, thickness of its flange." }
 fillet = { value = 22, unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fillet between a flange and its tube." }

@@ -2,12 +2,12 @@
 # against the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Lift out the column"
 about = "The whole pump below the floor comes up out of the pit, section by section, to look at its shafts, rubber bearings and wear rings, and goes back the same way. Between two lifts it stands in a clamp on two beams over the hole. The motor, half of what it all weighs, comes off first."
-basis = "The order is that of a pump maker's manual, read backwards as the manual says (installation, operation and maintenance instructions of a maker of vertical turbine pumps, pages 12, 13, 15 and 30); a second maker's manual sets the sections the same way, on two beams over the hole, with a clamp of two halves round the pipe (page 25). The stuffing box before the hold-down bolts, where the thrust bearing comes in the order, the star under the head and the top shaft before the top piece, the cover, the fence, the hold points, the people and the hours are our own estimates; nobody has published hours for this job that we could compare them with. Ours come to about three working days."
-note = "Fictional pump. Nobody who does this work has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off, not the height it is worked at, nor beams, clamp, slings or a cover split round the shaft."
+basis = "The order is that of a pump maker's manual, read backwards as the manual says (number 3 among the pump's sources: pages 12, 13, 15 and 30); a second maker's manual sets the sections the same way, on two beams over the hole, with a clamp of two halves round the pipe (number 5, page 25). The stuffing box before the hold-down bolts, where the thrust bearing comes in the order, the star under the head and the top shaft before the top piece, the cover, the fence, the hold points, the eye bolts and shackles with their loads, how the gland is set beside the turning shaft, the people and the hours are our own; nobody has published hours for this job that we could compare them with. Ours come to 31 to 44 hours on the clock: four to six working days of one crew."
+note = "Fictional pump. Nobody who does this work has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off, not the height it is worked at, nor beams, clamp, slings or a cover split round the shaft. The eye bolts for the column, the shackles, the platform, the step and the fence are not drawn either, and the motor's two eye bolts are drawn smaller than bolts for half its weight each would be."
 start = ["The other train running, and nothing planned that would stop it", "Crane, beams, clamps, spreader bar and eye bolts on site and inspected"]
 
 [gear.crane]
-label = "Overhead crane of 6.3 t, with a spreader beam wider than the motor's cap; a spreader bar with two eye bolts M30 for the column's flanges, each good for at least 2 t in a straight pull; a lifting eye nut for the top shaft's thread, a split clamp for the section shafts"
+label = "Overhead crane of 6.3 t, with a spreader beam wider than the motor's cap; a spreader bar with two high-strength eye bolts M24 for the stud holes of the column's flanges, each rated for at least 2 t in a straight pull; a lifting eye nut for the top shaft's thread, a split clamp for the section shafts"
 carries = "6300 kg"
 
 [gear.hoist]
@@ -72,7 +72,7 @@ hours = [0.5, 0.5]
 [[step]]
 id = "motor-off"
 do = "Lift off the motor"
-say = "From a platform about 0.6 m high take out the motor's flange bolts, 2.0 m above the floor. Lift the motor by its own two eye bolts on the spreader beam, straight up until its half of the coupling is clear of the head, and set it down beside the pump on wooden blocks higher than its shaft end. Nobody stands under it."
+say = "From a platform about 0.6 m high take out the motor's flange bolts, 2.0 m above the floor. Lift the motor by its own two eye bolts on the spreader beam: each carries half of it, 2.35 t, at most 2.6 t (4,700 kg, at most 5,170 by its maker's tolerance). Lift it straight up until its half of the coupling is clear of the head, and set it down beside the pump on wooden blocks higher than its shaft end. Nobody stands under it."
 off = ["motor"]
 lift = "crane"
 wrong = "Its eye bolts are for the motor alone: the whole pump must never hang on them."
@@ -130,7 +130,7 @@ hours = [1, 1]
 [[step]]
 id = "on-beams"
 do = "Set the pump on the beams"
-say = "Sling the head by its two lugs and raise the whole pump 0.6 m. Lay the two beams beside the hole, 640 mm apart, and tie them together. Bolt the clamp round the pipe right under the top flange of the column, its ears over the beams, and let the pump down until the ears rest on them."
+say = "Sling the head by its two lugs, with a bow shackle rated for at least 3 t in each: 4,404 kg hang on the two, at most 4,754, so up to 2.4 t each. The pin must be thinner than the lugs' holes of 50 mm and the jaw wider than their 30 mm; the lugs' sizes and the shackles' rating are our own. Raise the whole pump 0.6 m. Lay the two beams beside the hole, 640 mm apart, and tie them together. Bolt the clamp round the pipe right under the top flange of the column, its ears over the beams, and let the pump down until the ears rest on them."
 show = ["top-column", "sole-plate"]
 lift = "crane"
 hold = { ask = "Does nothing tie the head to the building any more, and once it is down, is the hook slack and do the beams bear on both sides?", by = "the rigger", then = ["Pump stands on the beams"] }
@@ -168,7 +168,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "top-shaft-off"
 do = "Free the top shaft and take it out"
-say = "Cover off. Two eye bolts in the top piece's upper flange, fully home, on the spreader bar so that they pull straight. Take the weight, clamp off, raise the pump 0.9 m, clamp right under the first section's upper flange and let it down again. Kneeling beside the beams, the joint at 0.5 m, take out the joint's studs. Raise the top piece 0.6 m up the shaft, so that the shaft's sleeve shows in the gap; loosen the sleeve's screws and drive it off the lower shaft's cone as the maker says; set the top piece back down. Then a lifting eye nut on the shaft's thread, 3.2 m up, from the platform, and the shaft on the hoist up out through the top piece and away. Cover back on."
+say = "Cover off. Two eye bolts M24 in opposite holes of the top piece's upper flange, on the spreader bar so that they pull straight. These holes are plain, for the head's screws: each eye bolt gets a nut and washer below, drawn up tight; in the sections' flanges further down the holes are threaded. They carry all that hangs below: 3,132 kg, at most 3,327 (top piece 173, top shaft 101, four sections of 312 and the bowls of 1,610, with their ranges), so up to 1.7 t each. The stud holes are M24, our own choice in the column's facts. A plain forged eye bolt of that thread is usually rated for about 1.8 t, which leaves too little to spare: high-strength eye bolts rated for at least 2 t each are asked for. Both ratings are assumed, from no cited source. Take the weight, clamp off, raise the pump 0.9 m, clamp right under the first section's upper flange and let it down again. Kneeling beside the beams, the joint at 0.5 m, take out the joint's studs. Raise the top piece 0.6 m up the shaft, so that the shaft's sleeve shows in the gap; loosen the sleeve's screws and drive it off the lower shaft's cone as the maker says; set the top piece back down. Then a lifting eye nut on the shaft's thread, 3.2 m up, from the platform, and the shaft on the hoist up out through the top piece and away. Cover back on."
 off = ["cover", "top-shaft"]
 on = ["cover"]
 lift = "crane"
@@ -208,7 +208,7 @@ hours = [1, 1.5]
 [[step]]
 id = "section-2-off"
 do = "Lift out the second section"
-say = "The same: cover off, star, raise and clamp, studs, pipe, sleeve, shaft, cover back on."
+say = "As the first section. Take the cover off and lift the bearing star off over the shaft's end on the hoist. Screw the eye bolts into two opposite stud holes of the flange, fully home, take the weight, take the clamp off, raise the pump 1.53 m, clamp right under the next flange and let it down. Take out the 16 studs of the joint and lift the pipe on a tag line up 1.8 m over the shaft and away. Drive the sleeve off the lower shaft's cone as the maker says, take the shaft away on its split clamp, and put the cover back on."
 off = ["cover", "column-2"]
 on = ["cover"]
 lift = "crane"
@@ -220,7 +220,7 @@ hours = [1, 1.5]
 [[step]]
 id = "section-3-off"
 do = "Lift out the third section"
-say = "The same again."
+say = "As the first section. Take the cover off and lift the bearing star off over the shaft's end on the hoist. Screw the eye bolts into two opposite stud holes of the flange, fully home, take the weight, take the clamp off, raise the pump 1.53 m, clamp right under the next flange and let it down. Take out the 16 studs of the joint and lift the pipe on a tag line up 1.8 m over the shaft and away. Drive the sleeve off the lower shaft's cone as the maker says, take the shaft away on its split clamp, and put the cover back on."
 off = ["cover", "column-3"]
 on = ["cover"]
 lift = "crane"
@@ -232,7 +232,7 @@ hours = [1, 1.5]
 [[step]]
 id = "section-4-off"
 do = "Lift out the fourth section"
-say = "The same again; now only the bowls hang in the clamp."
+say = "As the first section. Take the cover off and lift the bearing star off over the shaft's end on the hoist. Screw the eye bolts into two opposite stud holes of the flange, fully home, take the weight, take the clamp off, raise the pump 1.53 m, clamp right under the next flange and let it down. Take out the 16 studs of the joint and lift the pipe on a tag line up 1.8 m over the shaft and away. Drive the sleeve off the lower shaft's cone as the maker says, take the shaft away on its split clamp, and put the cover back on. Now only the bowls hang in the clamp."
 off = ["cover", "column-4"]
 on = ["cover"]
 lift = "crane"
@@ -281,7 +281,7 @@ hours = [0.5, 1]
 [[step]]
 id = "section-4-in"
 do = "Put back the fourth section"
-say = "Shaft first: on the hoist by its split clamp, down onto the shaft below; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (asked for, not public). Then its pipe over it, the faces clean, the studs tightened crosswise, the star on top. Eye bolts fully home, raise the pump, clamp right under the new top flange, let down."
+say = "Shaft first: on the hoist by its split clamp, down onto the shaft below; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (not published). Then its pipe over it, the faces clean, the studs tightened crosswise, the star on top. Eye bolts fully home, raise the pump, clamp right under the new top flange, let down."
 off = ["cover"]
 on = ["column-4", "cover"]
 lift = "crane"
@@ -294,7 +294,7 @@ hours = [1.5, 2]
 [[step]]
 id = "section-3-in"
 do = "Put back the third section"
-say = "The same: shaft and sleeve, pipe, star."
+say = "As the fourth section. Take the cover off. Lower the shaft on the hoist by its split clamp onto the shaft below, clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (not published). Lower the pipe over it onto clean faces, tighten the studs crosswise and set the star on top. Screw the eye bolts in, fully home, raise the pump, clamp right under the new top flange and let it down. Put the cover back on."
 off = ["cover"]
 on = ["column-3", "cover"]
 lift = "crane"
@@ -306,7 +306,7 @@ hours = [1.5, 2]
 [[step]]
 id = "section-2-in"
 do = "Put back the second section"
-say = "The same."
+say = "As the fourth section. Take the cover off. Lower the shaft on the hoist by its split clamp onto the shaft below, clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (not published). Lower the pipe over it onto clean faces, tighten the studs crosswise and set the star on top. Screw the eye bolts in, fully home, raise the pump, clamp right under the new top flange and let it down. Put the cover back on."
 off = ["cover"]
 on = ["column-2", "cover"]
 lift = "crane"
@@ -318,7 +318,7 @@ hours = [1.5, 2]
 [[step]]
 id = "section-1-in"
 do = "Put back the first section"
-say = "The same."
+say = "As the fourth section. Take the cover off. Lower the shaft on the hoist by its split clamp onto the shaft below, clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (not published). Lower the pipe over it onto clean faces, tighten the studs crosswise and set the star on top. Screw the eye bolts in, fully home, raise the pump, clamp right under the new top flange and let it down. Put the cover back on."
 off = ["cover"]
 on = ["column-1", "cover"]
 lift = "crane"
@@ -342,7 +342,7 @@ hours = [0.5, 0.5]
 [[step]]
 id = "top-shaft-in"
 do = "Put back the top shaft and join it"
-say = "Cover off. The shaft on the hoist by its lifting eye nut, from the platform, down through the top piece onto the first section's shaft. Raise the top piece 0.6 m up the shaft, so that the joint shows in the gap; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (asked for, not public). The top piece back down, its studs tightened crosswise. Eye bolts fully home; raise the pump, clamp right under the top piece's upper flange, let down. Cover back on."
+say = "Cover off. The shaft on the hoist by its lifting eye nut, from the platform, down through the top piece onto the first section's shaft. Raise the top piece 0.6 m up the shaft, so that the joint shows in the gap; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (not published). The top piece back down, its studs tightened crosswise. Eye bolts fully home; raise the pump, clamp right under the top piece's upper flange, let down. Cover back on."
 off = ["cover"]
 on = ["top-shaft", "cover"]
 lift = "crane"
@@ -366,7 +366,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "head-on"
 do = "Put back the head and stand the pump on its plate"
-say = "Cover off, the head over the shaft and onto the column, its screws in from below. Raise the whole pump, beams and clamp out, down onto the floor plate. The four hold-down nuts on; the blind flange off the outlet pipe, then the outlet flange, without pulling the pump towards the pipe. Close the head's drain and vent: the air leaves through the air-release valve."
+say = "Cover off, the head over the shaft and onto the column, its screws in from below. Raise the whole pump, beams and clamp out, down onto the floor plate. The four hold-down nuts on; the blind flange off the outlet pipe, then the outlet flange, without pulling the pump towards the pipe. Connect the small pipe that wets the rubber bearings again. Close the head's drain and vent: the air leaves through the air-release valve."
 off = ["cover"]
 on = ["discharge-head"]
 lift = "crane"
@@ -401,7 +401,7 @@ hours = [1, 1.5]
 [[step]]
 id = "test-turn"
 do = "Start the motor once, uncoupled"
-say = "The electrician measures the insulation of motor and cable, takes off the earths, racks the breaker in and cancels the permit. The guards are still off and the motor's half of the coupling turns bare: everybody clear of the head. Unlock the motor and start it for a moment: it must turn counter-clockwise, seen from above."
+say = "The electrician measures the insulation of motor and cable, takes off the earths, racks the breaker in and cancels the permit. The guards are still off and the motor's half of the coupling turns bare: everybody clear of the head. Unlock the motor and start it for a moment: it must turn anticlockwise, seen from above."
 show = ["motor"]
 hold = { ask = "Is the coupling apart and everybody clear of the head?", by = "the control room and the electrician", then = ["Motor seen to turn the right way, uncoupled"] }
 critical = "Turned backwards it still gives some water at much less pressure: flow alone proves nothing."
@@ -425,9 +425,9 @@ hours = [1, 1]
 [[step]]
 id = "start"
 do = "Wet the rubber bearings and start the pump"
-say = "Through the small pipe, run water onto the rubber bearings above the water level. The electrician takes off the earths, racks the breaker in and cancels the permit. Unlock the motor, open the outlet valve against the running pump as the plant's rule for this pump says, and watch it come up to its pressure. Take the fence away."
+say = "Through the small pipe, run water onto the rubber bearings above the water level. The electrician takes off the earths, gives the motor's heater its supply back, racks the breaker in and cancels the permit. Unlock the motor, open the outlet valve against the running pump as the plant's rule for this pump says, and watch it come up to its pressure. Take the fence away."
 show = ["discharge-head"]
-hold = { ask = "Are drain and vent shut, the bearings wet, everybody clear and the outlet free to open?", by = "the control room", then = ["Rubber bearings wetted"] }
+hold = { ask = "Are drain and vent shut, the small pipe connected and the bearings wet, the heater's supply back, everybody clear and the outlet free to open?", by = "the control room", then = ["Rubber bearings wetted"] }
 critical = "Dry rubber on a turning shaft is ruined in moments."
 ends = ["Outlet valve locked shut, head empty", "Floor opening fenced"]
 facts = ["lowest-water"]
@@ -437,9 +437,9 @@ hours = [0.5, 0.5]
 [[step]]
 id = "packing"
 do = "Set the packing"
-say = "Tighten the gland a little at a time while the pump runs, through the window under the guard: a tall man sees both its nuts and reaches them leaning forward; whether a small woman sees them both is too close to call, and she reaches them leaning forward. It must leak: at least 6 litres an hour, a thin steady trickle into the cup, which drains through the leak-off pipe. Watch the thrust bearing's housing: at most 70 °C."
+say = "The pump runs. The guard covers the coupling, not the gland: below it the window is open, so that the gland can be set, and the bare shaft turns there at 996 turns a minute, a hand's width from the gland's two nuts. Before going near: no gloves, no rag in the hand, sleeves buttoned tight or rolled up, nothing hanging from the neck, long hair tied back. A second fitter stands at the pump's stop button, in sight of the first, and does nothing else. Use a ring spanner with a long handle, so that the hand stays outside the window. Tighten the gland a little at a time, one nut by one flat, then the other, and wait some minutes for the leak to settle before the next: a tall man sees both its nuts and reaches them leaning forward; whether a small woman sees them both is too close to call, and she reaches them leaning forward. It must leak: at least 6 litres an hour, a thin steady trickle into the cup, which drains through the leak-off pipe. Watch the thrust bearing's housing: at most 70 °C."
 show = ["stuffing-box", "thrust-bearing"]
-wrong = "A gland tightened dry burns packing and shaft."
-facts = ["packing-leak", "bearing-limit"]
-who = ["1 fitter"]
+wrong = "A glove, a sleeve or a rag caught by the turning shaft pulls the hand in after it. A gland tightened dry burns packing and shaft."
+facts = ["packing-leak", "bearing-limit", "rated-speed"]
+who = ["2 fitters"]
 hours = [1, 2]

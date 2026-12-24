@@ -16,8 +16,8 @@ pressure-to-run = { value = "1.4 MPa", range = 0.5, unit = "MPa", label = "Least
 barrier-flow = { value = "9 m3/h", unit = "m3/h", allowed = [5.7, 10], label = "Cooling water to the thermal barrier", class = "document", evidence = "[1] The same on a maker's page; 5.7 in [2]." }
 barrier-cooling = { value = "4000 W/K", allowed = [2500, 10000], label = "Cooling the thermal barrier gives", evidence = "Own judgement: enough that cooling water alone keeps a sound seal cool, as published; below 2,500 the leak and its heat would drive each other up." }
 water-below-seal = { value = "147 kg", allowed = [20, 160], label = "Cool water held below the first seal", class = "computed", evidence = "Published: hot water reaches the seal after 13 minutes at 0.19 kg/s. Other published times give as little as 23 kg." }
-temperature-alarm = { value = "355 K", range = 5, label = "Seal water temperature, alarm", evidence = "82 °C, seen in search extracts only." }
-temperature-stop = { value = "383 K", range = 4, label = "Seal water temperature, stop the pump", evidence = "110 °C; plants state 107 to 113 °C, seen in search extracts only." }
+temperature-alarm = { value = "355 K", range = 5, label = "Seal water temperature, alarm", evidence = "82 °C. Not read in the document itself; known only from a line of it in a search result." }
+temperature-stop = { value = "383 K", range = 4, label = "Seal water temperature, stop the pump", evidence = "110 °C; plants state 107 to 113 °C. Not read in the documents themselves; known only from lines of them in search results." }
 both-coolings-lost = { value = "2 min", unit = "min", label = "Time to bring back one cooling, or stop the pump", class = "document", evidence = "[1] Less than two minutes; some say 1 minute." }
 leak-temperature = { value = [323, 561], unit = "K", label = "Seal water temperature, the two points of the leaks below", class = "document", evidence = "[3] Cold and hot case of the published leak figures." }
 leak-sound = { value = [0.188, 1.318], unit = "kg/s", label = "Leak with all seals sound, cold and hot", class = "document", evidence = "[3] 3 and 21 US gallons a minute, turned into mass here as cold water." }
@@ -29,7 +29,7 @@ mass = { value = "900 kg", range = 300, label = "Mass, with housings", class = "
 sources = { value = [
   "[1] Safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download, read",
   "[2] Shaft seal guidelines, EPRI NP-2965 vol. 2, https://www.osti.gov/servlets/purl/6243871, read",
-  "[3] Seal leak sizes and times, WCAP-17100-NP, https://www.nrc.gov/docs/ML1010/ML101020568.pdf, read",
+  "[3] Seal leak sizes and times, a pump maker's report filed with the US regulator, https://www.nrc.gov/docs/ML1010/ML101020568.pdf, read",
   "[4] Training manual of the US regulator, section 3.2, https://www.nrc.gov/docs/ML1122/ML11223A213.pdf, read",
 ], label = "Sources" }
 off-first = { label = "Must be off first" }

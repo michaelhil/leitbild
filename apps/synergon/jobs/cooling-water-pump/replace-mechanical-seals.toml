@@ -2,9 +2,9 @@
 # everything back and the pump started. Written for understanding and planning. Checked against the pump's facts (shared/job.ts) and its
 # 3-D model (tools/ways.ts).
 job = "Replace the mechanical seals"
-about = "Both seals are changed, because the same work reaches both. The upper half of the casing comes off, the rotor comes out whole and is taken apart on a stand beside the pump. The motor stays where it is. This train is out of service meanwhile and the other train's pump runs on; the rules for such plants usually allow that for 72 hours."
+about = "Both seals are changed, because the same work reaches both. The upper half of the casing comes off, the rotor comes out whole and is taken apart on a stand beside the pump. The motor stays where it is. This train is out of service meanwhile and the other train's pump runs on. How long that may last is set by the plant's own operating rules; 72 hours is a common limit, given here from general knowledge and from no cited source."
 basis = "The order is that of another maker's published manual for the same kind of pump, a casing split along the shaft with two ball bearings and two seal chambers (number 3 among the pump's sources: pages 21 to 26 for taking apart and putting together, 15 and 16 for stopping and starting, 9 for lining up). Taken from the type series' sectional drawing: the seal covers, the snap ring at the drive end and the lugs. Our own, and said so in the step: pulling back the coupling's claw ring, unbolting the bearing housings from their brackets, draining the suction pipe and proving the valves tight, breaking the joint with the nuts still on, the sheet over the open casing, and every hold. The people and the hours are our own estimate; no open document gives a total time for this job to compare it with."
-note = "Fictional pump. Nobody who maintains pumps has read this job yet. For understanding and planning, not for carrying out work."
+note = "Fictional pump. Nobody who maintains pumps has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off and where it goes. They do not show the beam, the hoists, the slings and shackles, the timber, or the rotor's stand with its two V-blocks: none of these is drawn. So from the step that lifts the rotor out, the pictures show it lying on the floor on its impeller, which that step forbids."
 start = ["The other train running, and nothing planned that would stop it", "Two new seals, two new bearings, a joint gasket and a set of rubber rings on site, checked against the pump's record"]
 
 [gear.hoist]
@@ -31,7 +31,7 @@ hours = [0.5, 1]
 [[step]]
 id = "guard-off"
 do = "Take off the coupling guard"
-say = "Undo the bolts that hold the guard to the frame. It can weigh more than one person should lift: take it on the hoist and guide it clear of the coupling."
+say = "Undo the bolts that hold the guard to the frame. It can weigh 26 kg (20 kg and its range of 6), a little more than the 25 kg one person should lift, and it is a bulky hood 830 mm high: take it on the hoist and guide it clear of the coupling."
 off = ["coupling-guard"]
 lift = "hoist"
 who = ["2 fitters"]
@@ -51,7 +51,7 @@ hours = [0.5, 1.5]
 [[step]]
 id = "pipes-off"
 do = "Take off the flush pipes"
-say = "Stand beside the pump. Undo the unions of the flush pipes on both seal glands and at the vent on the crown with an open spanner, and lift the pipes off. Cap every open end at once."
+say = "Stand beside the pump. Undo the unions of the flush pipes on both seal covers and at the vent on the crown with an open spanner, and lift the pipes off. Cap every open end at once."
 off = ["flush-pipes"]
 wrong = "An end left open lets dirt in, and the dirt goes straight to the new seals' faces."
 who = ["1 fitter"]
@@ -223,7 +223,7 @@ hours = [0.5, 1]
 [[step]]
 id = "pipes-on"
 do = "Put back the flush pipes"
-say = "Take each cap off just before its pipe is connected, and count the caps. Tighten the unions on both seal glands and at the vent."
+say = "Take each cap off just before its pipe is connected, and count the caps. Tighten the unions on both seal covers and at the vent."
 on = ["flush-pipes"]
 wrong = "A cap forgotten in a pipe starves a new seal of its water."
 who = ["1 fitter"]
@@ -247,15 +247,15 @@ do = "Put back the coupling guard"
 say = "On the hoist, set the guard over the coupling and bolt it to the frame."
 on = ["coupling-guard"]
 lift = "hoist"
-then = ["Coupling guard on"]
 who = ["2 fitters"]
 hours = [0.2, 0.4]
 
 [[step]]
 id = "fill"
 do = "Fill and vent it"
-say = "Close both drains, open the suction valve fully, and let the air out at the vent on the crown and at both seal glands until water comes without air. Everybody stays clear of the joints while the water comes in. With the casing full, look at the joint and both seals for leaks."
+say = "Close both drains. Take the lock and tag off the suction valve and its actuator, and open it fully; the discharge valve and the motor's breaker stay locked. Let the air out at the vent on the crown and at both seal covers until water comes without air. Everybody stays clear of the joints while the water comes in. With the casing full, look at the joint and both seals for leaks."
 show = ["casing-upper", "flush-pipes"]
+hold = { ask = "Is the joint pinned and bolted, are the flush pipes on and all drains shut, is the coupling guard on, and is everybody clear of the joints?", by = "the lead fitter and the control room", then = ["Coupling guard on"] }
 ends = ["Pump shut off and drained"]
 wrong = "The drain of the suction pipe forgotten open. Started dry, the new seals are gone in seconds."
 who = ["1 operator", "1 fitter"]
@@ -264,7 +264,7 @@ hours = [0.3, 0.6]
 [[step]]
 id = "start"
 do = "Unlock it and start it"
-say = "The electricians open the cable's earthing switch, take their locks and tags off and rack the breaker in; take the locks and tags off the valves and their actuators. Start the pump with the discharge valve a little open, and open it slowly."
+say = "The electricians open the cable's earthing switch, take their locks and tags off and rack the breaker in; take the last locks and tags off the discharge valve and its actuator. Start the pump with the discharge valve a little open, and open it slowly."
 show = ["motor"]
 hold = { ask = "Is the pump full, with no air left at the vents, is everybody clear of it, and are all tools and parts counted?", by = "the control room and the lead fitter", then = ["Pump filled and vented"] }
 ends = ["Motor locked off"]

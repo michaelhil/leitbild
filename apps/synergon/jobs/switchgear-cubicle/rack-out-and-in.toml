@@ -2,8 +2,8 @@
 # time. Written for understanding and planning. Checked against the cubicle's facts and its 3-D model (shared/job.ts, generator/jobs.ts).
 job = "Make the motor's circuit dead, and live again"
 about = "The breaker is switched off, wound 200 mm back behind its shut door, and the cable is earthed. Then people can work on the cable or the motor. Afterwards everything goes back the same way. The door of the breaker stays shut from the first step to the last: behind it, 6.6 kV is pulled apart about a metre from somebody's face."
-basis = "The order from the crank to the earthing switch, and back, is published by a maker for a similar, smaller cubicle: instruction manual, pages 30, 31 and 33, its locks on page 43, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf. Turns, torque, direction and how to stand are also in the instructions for a sister breaker of this cubicle, pages 40 and 41, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773%28EN%29H.pdf. Ours: naming the cubicle, the lamps looked at twice, tags and padlocks at the control switch and the crank hole, clothing, the second person, the test at the cable ends, the count of tools, who says go, and all the hours; no published time was found. What is done on the motor is not in this job and not in its hours."
-note = "Fictional cubicle. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model shows the control plug parked on the breaker; during this job it is plugged in."
+basis = "Published: the order from the crank to the earthing switch, and back, by a maker for a similar, smaller cubicle ([2] in the sources of the cubicle, pages 30, 31 and 33; its locks on page 43); turns, torque, direction and how to stand are also in the instructions for a sister breaker of this cubicle ([3], pages 40 and 41). Ours, and read in no source: naming the cubicle, the lamps looked at twice, tags and padlocks at the control switch and the crank hole, clothing, the second person, the test at the cable ends, the count of tools, the insulation measured before the breaker goes in again, who says go, and all the hours, for which no published time was found; what is done on the motor is not in this job and not in its hours. A plant has its own written steps for all of it."
+note = "Fictional cubicle. No operator has read this job yet. For understanding and planning, not for carrying out work. The model shows the control plug parked on the breaker; during this job it is plugged in."
 start = ["The plant can do without this motor", "Two people there who are trained on this switchgear, with a written order", "Breaker in the service position", "Breaker on its rail, hooked in"]
 set = { J_breaker = "0 mm", J_contacts = "10 mm", J_earthing = "0 deg", J_crank_slide = "0 deg", J_cable_door = "0 deg" }
 
@@ -53,10 +53,10 @@ hours = [0.05, 0.1]
 id = "rack-out"
 do = "Wind the breaker back, behind the shut door"
 say = "Stand in front of the door, a little to the side of the hole, both hands on the crank, as in the maker's photograph; bend, or go down on one knee if the crank is below your hands. Turn anticlockwise, steadily, about 20 turns, until it stops. The fingers leave their contacts, then the two shutters slide over the sleeves."
-hold = { ask = "Is the door shut, with all its locks? Is the cable door shut? Does the sign on the breaker say open, and spring wound? Is the control plug in, and the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person, before the first one touches the crank", then = ["Control plug in, spring wound", "Door shut", "Control plug in", "Earthing switch open", "Cable door shut"] }
+hold = { ask = "Is the door shut, with all its locks? Is the cable door shut? Does the sign on the breaker say open, and spring wound? Is the control plug in, and the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person, before the first one touches the crank", then = ["Control plug in", "Spring wound", "Breaker door shut", "Earthing switch open", "Cable door shut"] }
 needs = ["before-racking"]
 critical = "Contacts at 6.6 kV are pulled apart close to a person. If the breaker were still closed, they would draw an arc; a lock stops the crank after half a turn, and the shut door is what is left if the lock fails; it holds an arc only with the gas duct on the roof, which is not drawn here."
-wrong = "It turns hard: more than 25 newton metres means that something is locked. Do not force it, find out what is missing. And never leave it half way: between its two places it is neither in nor out."
+wrong = "It turns hard: more than 25 N·m means that something is locked. Do not force it, find out what is missing. And never leave it half way: between its two places it is neither in nor out."
 set = { J_breaker = "200 mm" }
 cut = true
 show = ["breaker", "shutters"]
@@ -80,7 +80,7 @@ hours = [0.05, 0.1]
 id = "earth"
 do = "Earth the cable"
 say = "Press the slide down, put the lever on the shaft and turn it half a turn clockwise, to its stop. A spring does the last part by itself: the three blades snap onto the cable bars. The slide stays down, and with it the breaker cannot come in."
-hold = { ask = "Are both doors shut? Were the lamps alight before, and are all three out now? Does the motor stand still? If anybody is in doubt: what does a tester say at the sockets of the lamps?", by = "the second person", then = ["Both doors shut", "Motor stands still, all three lamps out", "In doubt: a tester at the sockets of the lamps", "Three lamps out"] }
+hold = { ask = "Are both doors shut? Were the lamps alight before, and are all three out now? Does the motor stand still? If anybody is in doubt: what does a tester say at the sockets of the lamps?", by = "the second person", then = ["Breaker door shut", "Cable door shut", "Motor stands still", "Three lamps out", "In doubt: a tester at the sockets of the lamps"] }
 needs = ["before-earthing"]
 critical = "On a live cable this makes a short circuit. The switch is made to be closed on one and the doors to hold the arc if the gas duct is on the roof, but nobody plans to find out."
 wrong = "The motor still turns and feeds the cable, or another supply does. Stopped, and lamps out: both, not one of them."
@@ -111,7 +111,7 @@ critical = "Behind this door were 6.6 kV ten minutes ago, and nothing but the st
 set = { J_cable_door = "155 deg" }
 show = ["cable-door", "cables"]
 then = ["Cable door open"]
-ends = ["Cable door shut", "Both doors shut"]
+ends = ["Cable door shut"]
 who = ["2 electricians"]
 hours = [0.05, 0.1]
 
@@ -142,7 +142,7 @@ hours = [0.1, 0.2]
 [[step]]
 id = "close-cable-door"
 do = "Work over: count, and shut the cable room"
-say = "Shut the lower door and all its locks. From now on nobody touches the cable or the motor: it counts as live."
+say = "Shut the lower door and all its locks. From now on the cable and the motor count as live: nobody touches them, but for the one measurement of the insulation two steps on, which the one who leads the work on the motor orders."
 hold = { ask = "Are all people away from the cable and the motor? Is every tool and every loose earth back, counted against the list?", by = "the one who leads the work on the motor", then = ["Tools and earths counted, none missing"] }
 critical = "What is forgotten in there makes a short circuit when the breaker is closed."
 set = { J_cable_door = "0 deg" }
@@ -165,6 +165,17 @@ who = ["2 electricians"]
 hours = [0.1, 0.2]
 
 [[step]]
+id = "insulation"
+do = "Have the insulation of cable and motor measured"
+say = "The earthing switch is open, the breaker stands in the test position and the cable door is shut: cable and motor are joined to nothing. The one who leads the work on the motor has the insulation of all three phases measured against earth at the motor's terminal box, which was left open for it, with the test voltage and the least value that the plant's instruction gives for a motor and a cable of 6.6 kV. The tester then discharges the cable, and nobody touches a terminal before it has. Then the terminal box is shut, the tester and its leads are counted back, and the value goes on the order. The doors of this cubicle stay shut meanwhile: the cable ends behind them are at the test voltage."
+cut = true
+show = ["cables", "earthing_blades"]
+wrong = "A crushed cable or an earth left on at the motor shows here as a low value, and not as an arc when the breaker closes. Measured with the earthing switch still closed, every cable reads nothing."
+then = ["Insulation of cable and motor measured with the earthing switch open"]
+who = ["2 electricians", "1 leader of the work"]
+hours = [0.25, 0.5]
+
+[[step]]
 id = "crank-on-again"
 do = "Take the lock off the crank hole, crank on"
 say = "Turn the slide away and push the crank onto the screw."
@@ -178,7 +189,7 @@ hours = [0.05, 0.1]
 id = "rack-in"
 do = "Wind the breaker in, behind the shut door"
 say = "The same place and the same posture as before. Clockwise, about 20 turns, until it stops. The shutters open first, then the fingers close round their contacts."
-hold = { ask = "Read it all again: does the breaker say open, and spring wound? Are both doors shut, with all their locks? Is the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person", then = ["Breaker open, seen on its sign"] }
+hold = { ask = "Read it all again: does the breaker say open, and spring wound? Are both doors shut, with all their locks? Is the earthing switch open? Has the insulation of cable and motor been measured since it was opened, and does the value stand on the order? Are both dressed against an arc, and does the second one stand well back?", by = "the second person", then = ["Breaker open, seen on its sign"] }
 needs = ["before-racking"]
 critical = "With the breaker closed, the motor would start on the contacts as they touch, with an arc. With the cable earthed it would be a short circuit. Locks stop both: after half a turn the one, after two turns the other."
 wrong = "It stops early. Do not force it: the control plug, the earthing switch or the control supply is not as it should be."
@@ -204,7 +215,7 @@ hours = [0.05, 0.1]
 id = "hand-back"
 do = "Hand it back to the control room"
 say = "The tag comes off the control switch. Both people go away from the doors before anything is switched."
-hold = { ask = "Is the crank off and the hole shut? Are both doors shut, and is everybody away from them?", by = "the control room, before it lifts the block", then = ["Door shut"] }
+hold = { ask = "Is the crank off and the hole shut? Are both doors shut, and is everybody away from them?", by = "the control room, before it lifts the block", then = ["Breaker door shut"] }
 show = ["control_door"]
 ends = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"]
 who = ["2 electricians", "1 control room operator"]
