@@ -54,7 +54,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
     async fetch(request) {
       const { pathname, origin } = new URL(request.url);
       if (!LOCAL_HOSTS.test(request.headers.get("host") ?? "") || (request.headers.has("origin") && request.headers.get("origin") !== origin)) return new Response("Local access only", { status: 403 });
-      if (pathname.startsWith("/api/") || pathname === "/mcp") return pathname.endsWith("/live") ? api.fetch(request) : compressAnswer(request, await api.fetch(request));
+      if (pathname.startsWith("/api/")) return pathname.endsWith("/live") ? api.fetch(request) : compressAnswer(request, await api.fetch(request));
       if (!["GET","HEAD"].includes(request.method)) return new Response(null, { status: 405 });
       if (pathname === "/" || pathname === "/components/") {
         return new Response(pathname === "/components/" ? componentsPage(await html.text()) : html, { headers: { "Content-Type": "text/html;charset=utf-8", "Link": '</llms.txt>; rel="help", </api/commands>; rel="service-desc"', "Cache-Control": "no-cache", "Content-Security-Policy": LOCAL_FRAME_POLICY } });

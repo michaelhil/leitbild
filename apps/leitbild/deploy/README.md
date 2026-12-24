@@ -15,6 +15,3 @@ Every product deployment must take `/run/lock/caddy-config.lock` while updating,
 validating, reloading and checking its site. Leitbild validates the full shared
 configuration and restores only its own snippet on validation, reload or public
 health failure. The shared root and other products' snippets remain untouched.
-
-Critical backups include the root and site directory. See
-[backup recovery notes](backup/README.md) before restoring shared configuration.

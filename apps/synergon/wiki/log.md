@@ -4702,3 +4702,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
 - **On its card** the weight of an end car says that its 44 seats are the mean of car 1's 46 and car 5's 42; the driver's eye is the cab's floor at 1.18 m and 1.27 m to the eye, which is the 2.45 m that is drawn; the two speedometers are named without their axes; and what is drawn says that the step under a door stays in.
+
+## 2026-12-24 · The guides name the answer a refused undo really gives
+
+- An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
+- The local server (`tools/room-serve.ts`) no longer passes on `/mcp`: nothing answered there. The door is `/api/scenes/<id>/mcp`.

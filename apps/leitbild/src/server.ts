@@ -5,11 +5,10 @@ import {
   capabilityIdSchema,
   moduleIdSchema,
   newRequestId,
-  platformError,
   workspaceIdSchema,
   workspaceCapabilityInvocationRequestSchema,
 } from '@leitbild/contracts'
-import { isHostError } from './errors.ts'
+import { isHostError, jsonError } from './errors.ts'
 import type { WorkspaceHost } from './host.ts'
 import { knowledgeResponse } from './knowledge-api.ts'
 
@@ -57,17 +56,6 @@ const revalidatedJson = (request: Request, body: string, cacheControl: string): 
     ? new Response(null, { status: 304, headers })
     : new Response(body, { headers })
 }
-
-const jsonError = (
-  status: number,
-  code: string,
-  message: string,
-  retryable = false,
-  details?: Readonly<Record<string, unknown>>,
-): Response => Response.json(
-  platformError({ code, message, retryable, ...(details === undefined ? {} : { details }) }),
-  { status },
-)
 
 const parseJson = async (request: Request): Promise<unknown> => {
   try {

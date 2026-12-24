@@ -1,5 +1,4 @@
 // The conformance corpus: each folder under fixtures/corpus holds one or more roots and a case.toml of answers.
-// The same corpus runs from Leitbild and from Synergon's checked copy.
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

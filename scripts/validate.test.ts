@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { git } from './git.ts'
 import { cleanRevision } from './prepare-platform.ts'
-import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
+import { GITHUB_REST, passedOnGithub, receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
 import { leftOut, NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortLeavesOut, shortWork, testFiles, wholeWork } from './validate.ts'
@@ -79,6 +79,7 @@ test('only the newest whole run of exactly these files lets them be released', (
   expect(receiptRefusal(null, 'b')).toContain('has not run')
   expect(receiptRefusal(of(run('passed'), run('failed')), 'b')).toContain('last failed on them (then): a.test.ts')
   expect(receiptRefusal(of(run('failed')), 'b', ['a.test.ts'])).toBeNull()
+  expect(receiptRefusal(of({ ...run('failed'), notRun: ['b.test.ts'] }), 'b', ['a.test.ts'])).toContain('1 jobs never ran')
   expect(receiptRefusal(of(run('failed')), 'b', ['other.test.ts'])).toContain('last failed')
   expect(receiptRefusal(of(run('stopped')), 'b', ['a.test.ts'])).toContain('was stopped')
   expect(receiptRefusal(of(run('passed'), run('stopped')), 'b')).toContain('was stopped')
@@ -101,6 +102,34 @@ test('the receipt is for the commit that was checked, not for what the folder ho
     expect(requireReceipt(repo, later, 'k')).rejects.toThrow('has not run on exactly this code and wiki')
     expect(requireReceipt(repo, checked, 'other')).rejects.toThrow('has not run')
   } finally { await rm(repo, { recursive: true, force: true }) }
+})
+
+test('GitHub\'s passed run stands in for the check here: the same code, everything run, a wiki known here, and no failure here', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'receipt-github-')), bun = `${Bun.version}+${Bun.revision} ${process.platform}-${process.arch}`
+  const run = (result: Run['result']): Run => ({ result, at: 'then', seconds: 1, code: 'c', bun, workers: 1, tests: { pass: 1, fail: 0, skip: 0 }, notRun: [], jobs: [{ name: 'a.test.ts', ok: result === 'passed', seconds: 1, pass: 1, fail: 0, skip: 0 }] })
+  const commit = async (version: string): Promise<string> => { await Bun.write(join(repo, '.bun-version'), version); await git(repo, 'add', '.'); await git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', version); return await git(repo, 'rev-parse', 'HEAD') }
+  const write = async (code: string, knowledge: string, result: Run['result']) => { const { path, tree } = await receiptFile(repo, code, knowledge); await Bun.write(path, JSON.stringify({ tree, knowledge, runs: [run(result)] } satisfies Receipt)) }
+  const github = (sha: string, job = GITHUB_REST) => async (_: string, path: string) => path.startsWith('workflows/ci.yml/runs?branch=main&event=push&status=success')
+    ? { workflow_runs: [{ id: 7, head_sha: 'f'.repeat(40) }, { id: 8, head_sha: sha, html_url: 'https://github.test/8', updated_at: 'then' }] }
+    : { jobs: path === 'runs/8/jobs' ? [{ name: 'world', conclusion: 'success' }, { name: job, conclusion: 'success' }] : [] }
+  const on = async (code: string, knowledge: string, ask: Parameters<typeof passedOnGithub>[2]) => passedOnGithub(repo, (await receiptFile(repo, code, knowledge)).path, ask)
+  try {
+    await git(repo, 'init', '-q')
+    const other = await commit('0.0.1'), old = await commit(`${Bun.version}\n\n`), code = await commit(`${Bun.version}\n`)
+    expect(await on(code, 'wiki', github(code))).toBeNull() // no check here has seen any wiki
+    await write(old, 'wiki', 'passed'); await write(old, 'bad', 'failed')
+    expect(await on(code, 'wiki', github(code))).toEqual({ url: 'https://github.test/8', at: 'then' })
+    for (const knowledge of ['new', 'bad']) expect(await on(code, knowledge, github(code))).toBeNull()
+    expect(await on(code, 'wiki', github(code, 'platform'))).toBeNull() // a run from before December 2026, which left tests out
+    expect(await on(code, 'wiki', github(old))).toBeNull()
+    expect(await on(other, 'wiki', github(other))).toBeNull() // these files ask for another Bun
+    expect(await on(code, 'wiki', async () => null)).toBeNull()
+    await requireReceipt(repo, code, 'wiki', [], github(code))
+    expect(requireReceipt(repo, code, 'new', [], github(code))).rejects.toThrow('has not run on exactly this code and wiki')
+    await write(code, 'wiki', 'failed')
+    expect(requireReceipt(repo, code, 'wiki', [], github(code))).rejects.toThrow('last failed on them')
+  } finally { await rm(repo, { recursive: true, force: true }) }
+  expect(await Bun.file(join(root, '.github/workflows/ci.yml')).text()).toContain(`name: ${GITHUB_REST}\n`)
 })
 
 test('every test left out on Windows is named, whatever the writing of its file', async () => {
