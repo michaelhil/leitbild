@@ -1,0 +1,25 @@
+{
+  "about": "The special places of Norway: harbours and works whose standing parts, cleared ground and changed buildings are said here and in the scene files beside this one, not generated. ../register.ts says what each word means.",
+  "places": {
+    "moss-harbour": {
+      "name": "Moss harbour",
+      "outline": [[10.6531741,59.4320424],[10.6539689,59.4320424],[10.6550286,59.4313238],[10.6569184,59.4308027],[10.6576779,59.4306231],[10.6581018,59.4304255],[10.658402,59.429617],[10.6584373,59.428],[10.6584991,59.4260237],[10.658561,59.4240025],[10.6581194,59.4234186],[10.6567065,59.4234186],[10.656,59.4248559],[10.6561766,59.4262034],[10.6569714,59.4271017],[10.6575013,59.428539],[10.6573246,59.4297068],[10.6550286,59.428539],[10.6550286,59.4275508],[10.653439,59.4275508],[10.6532624,59.4302458]],
+      "reach": 4000,
+      "clears": ["growth"],
+      "houses": [
+        {"at":[10.6536227,59.4318259],"gone":true},
+        {"at":[10.6544246,59.4286261],"gone":true},
+        {"at":[10.656159,59.430641],"height":7.5,"roof":"flat"},
+        {"at":[10.6547531,59.4279632],"height":8.8},
+        {"at":[10.6577768,59.4235956],"height":13.4,"roof":"flat","kind":"warehouse"},
+        {"at":[10.6538294,59.4304192],"height":3.5,"roof":"flat"},
+        {"at":[10.6548873,59.4305871],"height":3.6,"roof":"flat"},
+        {"at":[10.6547495,59.4291939],"height":3.4,"roof":"flat"},
+        {"at":[10.6570297,59.4305907],"height":3,"roof":"flat"},
+        {"at":[10.6579287,59.4289864],"height":3,"roof":"flat"}
+      ],
+      "sets": {"base":"moss-harbour.json","afloat":"moss-harbour-afloat.json","incident":"moss-harbour-incident.json"},
+      "awaits": ["berthing-dolphin","charging-tower","container-feeder-ship","double-ended-car-ferry","ferry-berth","freight-container-20","freight-container-40","guard-booth","guide-wall","mobile-harbour-crane","quay-gantry-crane","reach-stacker","security-fence","sliding-gate","ticket-roof","toll-gantry","yard-light-mast"]
+    }
+  }
+}
