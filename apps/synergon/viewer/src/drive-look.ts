@@ -62,6 +62,9 @@ const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varyin
 
 // ---- what is far away
 const SUN = new THREE.Vector3(-.42, .56, .71).normalize(), HAZE = 0xc3cbd0, THICK = .0021;
+/** How far is drawn from the ground, m. Water: its colour; how far out its shore lies, in widths of the yard; and how thick the haze is, as a share of one over that
+ *  width, so that the far side of a wide water is seen as faintly as the far end of a yard on land. */
+const FAR = 3000, SEA = 0x1c4856, SHORE = 2.15, ACROSS = 1.1;
 /** The light from the sky: what shines from all round, and from above. */
 const ROUND = .4, ABOVE = .5;
 /** Half of what the shadow reaches round the machine, metres; how far it is from the near to the far end of the sun's rays that are looked at; the points along each side of its map. */
@@ -74,12 +77,13 @@ export interface Around {
   dispose(): void;
 }
 /** Sky, sun and its light, hills with trees round a yard of `wide` metres. `scale`: how much smaller or larger than usual the machine is; a small one has fine parts, and
- *  throws its shadow on a finer map. */
-export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1): Around {
+ *  throws its shadow on a finer map. `water`: the yard is water as far as the hills; it can be miles wide, so the haze lets its far side be seen, and so far is drawn. */
+export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1, water = false): Around {
+  const thick = water ? Math.min(THICK, ACROSS / wide) : THICK, sight = water ? Math.max(FAR, SHORE * 1.5 * wide) : FAR;
   const sky = new Sky(), u = (sky.material as THREE.ShaderMaterial).uniforms; sky.scale.setScalar(1600); sky.frustumCulled = false;
   for (const [k, v] of Object.entries({ turbidity: 5, rayleigh: .62, mieCoefficient: .004, mieDirectionalG: .76, cloudCoverage: .52, cloudDensity: .42, cloudElevation: .55, showSunDisc: 0 })) u[k]!.value = v; u.sunPosition!.value.copy(SUN);
   const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
-  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, THICK);
+  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, thick);
   const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.setScalar(scale === 1 ? SHARP : 2 * SHARP); box.near = 1; sun.shadow.radius = 2.2;
   const above = new THREE.HemisphereLight(0xd5dbe0, 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
   // hills: rings further and further out; the yard is cut out of a wood
@@ -94,8 +98,9 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   for (let k = 0; k < 16000 && places.length < 5200; k++) { const a = rnd() * 6.283, r = wide * (2.35 + 8 * rnd() ** 2.1), x = Math.cos(a) * r, z = Math.sin(a) * r; if (rough(x * .012 + 4, z * .012) < .4) continue; const tall = 5 + 9 * rnd() ** .8; o.position.set(x, rise(x, z) - .5, z); o.rotation.y = rnd() * 6; o.scale.set(tall * (.75 + .5 * rnd()), tall, tall * (.75 + .5 * rnd())); o.updateMatrix(); places.push(o.matrix.clone()); }
   const wood = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ color: 0xffffff }), places.length), c = new THREE.Color(); places.forEach((m, i) => { wood.setMatrixAt(i, m); wood.setColorAt(i, c.setHSL(.22 + .1 * rnd(), .13 + .08 * rnd(), .07 + .06 * rnd())); }); wood.frustumCulled = false; scene.add(wood);
   // the hard ground goes on beyond the loose, and other heaps stand on it
-  const flat = new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); flat.position.y = -.015; flat.receiveShadow = true; scene.add(flat);
-  const heaps = ([[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
+  // or, where the yard is water, the water: calm, and as far as the hills
+  const flat = water ? new THREE.Mesh(new THREE.CircleGeometry(wide * SHORE, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SEA, roughness: .16, metalness: 0 })) : new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); flat.position.y = water ? 0 : -.015; flat.receiveShadow = true; scene.add(flat);
+  const heaps = (water ? [] : [[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
     const g = new THREE.CylinderGeometry(.02, 1, 1, 72, 26, true).translate(0, .5, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getZ(i), l = Math.hypot(a, b), k = 1 + (rough(a / l * 1.6 + x * 9, b / l * 1.6) - .5) * .5, d = Math.min(1.1, l * 1.02); p.setXYZ(i, a * r * k, Math.max(0, (1 - d - .06 * Math.exp(-l * 14)) * r * .7 + (rough(a * 5 + x, b * 5) - .5) * .5 * Math.min(1, (1 - l) * 5)), b * r * k); }
     g.computeVertexNormals(); const m = new THREE.Mesh(g, ground.material()); m.position.set(x * wide, 0, z * wide); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
   });
@@ -109,9 +114,9 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   }; const usual = REACH * Math.max(1, scale); fit(usual, DEEP * usual / REACH);
   return {
     rise(up, eye) {
-      sky.position.copy(eye); fog.density = THICK / (1 + up / 60); beyond.visible = up > 0;
+      sky.position.copy(eye); fog.density = thick / (1 + up / 60); beyond.visible = up > 0;
       // three grounds lie a few centimetres apart: from far up the chip cannot tell that, and is told which is the lowest
-      for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return 3000 + 20 * up;
+      for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return sight + 20 * up;
     },
     shine(at, up) {
       // the machine and its shadow on the ground lie on one ray. The higher it is the wider the square, in steps, so that what lies under it has its shadow too
@@ -130,7 +135,7 @@ const matt = (color: number, roughness = .7, metalness = 0) => new THREE.MeshSta
 /** What is drawn plainly, as its boxes: colour, roughness, metal. */
 const PLAIN: Readonly<Record<string, readonly [number, number, number]>> = {
   room: [0x85827b, .95, 0], pad: [0xb4b6b1, .9, 0], mast: [0x9aa0a2, .55, .6], wire: [0x2c3033, .6, .4], insulator: [0x5d3527, .25, 0], crate: [0x8f7048, .85, 0], load: [0xd3d5d2, .6, 0], mark: [0xe9eae6, .7, 0],
-  road: [0x45474a, .92, 0], line: [0xe4e5e0, .8, 0], house: [0xb7a68c, .9, 0], hydrant: [0xb3261c, .5, .1],
+  road: [0x45474a, .92, 0], line: [0xe4e5e0, .8, 0], house: [0xb7a68c, .9, 0], hydrant: [0xb3261c, .5, .1], buoy: [0xc8321e, .5, 0], quay: [0x8d8a83, .95, 0],
 };
 /** One box of concrete, or, where it is large, as many as it takes: blocks in bond, each a little off its neighbours in tone and place. */
 function blocks({ at, size }: Boxes[number]): THREE.Object3D {
