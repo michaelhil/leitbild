@@ -3,7 +3,7 @@ import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../.
 import { assertMapTargeting, mapTargetingMaxTags } from '../../../ui/surface-panel-interaction.ts'
 import { fieldworkPluginId } from '../ids.ts'
 import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
-import { situationSchema, unitOptionsSchema, type Situation, type UnitOptions } from '../situation/schema.ts'
+import { situationSchema, unitOptionsSchema, type Situation, type SituationUnit, type UnitOptions } from '../situation/schema.ts'
 import {
   callCard,
   cardFor,
@@ -573,6 +573,14 @@ describe('Hidden needs', () => {
     expect(card.proposal.button).toEqual({ label: 'Task', enabled: false, reason: dispatchWords.noSuggestion })
     expect(card.states).toEqual([])
     expect(callCard(situation, situation.calls[1]!, null, opened, 0).states).toEqual(['No free crew can serve'])
+  })
+
+  test('a unit on task shows no time left, which only one the call needs has; one under way shows its own', () => {
+    const onTask = situation.units.find(entry => entry.id === 'r1')!
+    const at = (phase: string): SituationUnit => ({ ...onTask, phase, phaseDueInS: 90 }) as SituationUnit
+    expect(unitCard(situation, at('on-task'), null, 0)).toMatchObject({ status: { due: '1:30' } })
+    expect(unitCard(hidden, at('on-task'), null, 0)).toMatchObject({ status: { due: null } })
+    expect(unitCard(hidden, at('mobilizing'), null, 0)).toMatchObject({ status: { due: '1:30' } })
   })
 
   test('a call\'s row names no need and never shows as covered', () => {

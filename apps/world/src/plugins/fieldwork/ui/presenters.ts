@@ -209,7 +209,9 @@ export interface UnitCardView {
 
 const taskStopLabels = (unit: SituationUnit): ReadonlyArray<string> => unit.plan.filter(stop => 'taskId' in stop.target).map(stop => stop.label)
 const loadLabels = (unit: SituationUnit): ReadonlyArray<string> => unit.carry?.load.filter(entry => entry.count > 0).map(entry => entry.label) ?? []
-const dueText = (unit: SituationUnit, elapsedS: number): string | null => unit.phaseDueInS === null ? null : clockText(unit.phaseDueInS - elapsedS)
+/** What is left of the unit's phase. Where needs are hidden, a unit on task shows none: only one the call needs has an end there, so its time would tell of the need. */
+const dueText = (situation: Situation, unit: SituationUnit, elapsedS: number): string | null =>
+  unit.phaseDueInS === null || (needsHidden(situation) && unit.phase === 'on-task') ? null : clockText(unit.phaseDueInS - elapsedS)
 export const jobText = (job: CurrentJob): string => `${job.label} · ${job.code}`
 
 /** The engine's refusal to take back a unit's command, kept against that command: the card's Undo shows it until the unit's last order changes. */
@@ -265,7 +267,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
     icon: unit.icon,
     title: [unit.label, unit.typeLabel].join(' · '),
     describedBy: unit.describedBy,
-    status: { word: unit.status.word, tone: unit.status.tone, due: dueText(unit, elapsedS) },
+    status: { word: unit.status.word, tone: unit.status.tone, due: dueText(situation, unit, elapsedS) },
     readOnly,
     stopped: unit.stopped,
     rideable: unit.travels !== null && destroyed === null,
@@ -278,7 +280,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
       text: `${verbText(stop.verb, words)} ${stop.label}`,
       removeLabel: `Remove ${words.stop.toLowerCase()} ${index + 1}: ${verbText(stop.verb, words)} ${stop.label}`,
       eta: (unit.stopped || stop.state === 'queued') && stop.eta?.kind === 'unavailable' ? null
-        : stop.eta === null ? (index === 0 ? dueText(unit, elapsedS) : null) : etaText(stop.eta, elapsedS),
+        : stop.eta === null ? (index === 0 ? dueText(situation, unit, elapsedS) : null) : etaText(stop.eta, elapsedS),
       active: stop.state === 'active',
       by: stop.by.isViewer ? null : `by ${stop.by.label}`,
     })),

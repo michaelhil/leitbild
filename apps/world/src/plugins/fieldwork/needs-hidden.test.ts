@@ -42,6 +42,19 @@ describe('Fieldwork hidden needs', () => {
     await open.close()
   })
 
+  test('a call that a unit\'s later stop will cover carries no warning of it for another unit, which it does where needs are shown', async () => {
+    for (const [scene, warned] of [[shown, true], [hidden, false]] as const) {
+      const open = await openScene({ scene })
+      for (const id of ['g1', 'g2']) {
+        expect((await open.invoke(fieldworkCommandIds.order, { units: [id], stops: [{ taskId: 'w1' }, { taskId: 'w2' }] })).ok).toBe(true)
+      }
+      const options = await open.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId: 'g3' })
+      const target = options.targets.find(entry => entry.label === 'W2')!
+      expect('planned' in target).toBe(warned)
+      await open.close()
+    }
+  })
+
   test('the same refusals name the need where it is not hidden, and neither the record nor the situation says it is', async () => {
     const open = await openScene({ scene: shown })
     expect((await open.refusal(fieldworkCommandIds.order, { units: ['h1'], stops: [{ taskId: 'w1' }] })).reason).toBe('requirement_unmet: H1 provides nothing W1 needs')
