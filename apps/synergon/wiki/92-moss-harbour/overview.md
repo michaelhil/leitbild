@@ -22,8 +22,9 @@ The state is that of 2026, as far as open sources tell it.
 
 | Part of the harbour | What a visitor sees |
 |---|---|
-| Ferry quay | Two berths one behind the other, both open to the south, each with its bridge. Between them a guide wall of 79 m and two dolphins with walkways. A charging tower on the quay beside the outer berth |
-| Entry of the ferry queue | Three toll gantries, then a roof over three passages. The nineteen waiting lanes are the map's own roads |
+| Ferry quay | Two berths one behind the other, both open to the south, each with its bridge. Between them a guide wall of 79 m and two dolphins with walkways. A charging tower on the outer berth's own side quay |
+| Entry of the ferry queue | One toll gantry over the three lanes, then a roof over three passages. The nineteen waiting lanes are the map's own roads |
+| Quays | Straight concrete faces at the container quay, the small pier, the ferry quay's pier and the quay north of the yard; open water under both bridges and under the guide wall |
 | Container quay | 145 m, facing west, deck 1.9 m above the sea. On it the mark of the harbour: a gantry crane on two rails 15 m apart |
 | Yard | A strip about 70 to 95 m wide between the quay and the railway, 600 m long: 30 blocks of boxes, two reach stackers, one light mast |
 | Small pier south of the quay | A mobile harbour crane, the reserve |
@@ -50,11 +51,13 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 | What | How it is known |
 |---|---|
 | Berths, guide wall, dolphins, container quay, gates, houses | *Measured* on the open map; two independent maps agree within about 1.5 m |
+| Quays: faces and levels | *Measured*: faces on the open map, deck levels in the height survey. The landward sides are drawn by hand, since nothing shows there |
+| Toll gantry: place, direction | *Measured*: the map's three points and one line of high points in the survey are the same portal |
 | Gantry crane: place, direction, rails 15 m apart | *Measured* in the height survey, about 1 m |
 | Blocks of boxes: place, number of rows, height | *Measured* in the height survey: at least 65 % of every block's ground was higher than half a box, and its highest stacks are as written |
 | Light mast | *Measured*: the only tall thin thing in the yard. It is 19 m high in the survey; the component is 30 m |
 | Mobile crane | *Read* from one published picture of September 2022; its exact spot on the pier is *judgment* |
-| Charging tower | *Judgment*: the map has three small footprints of 2026 there, and it is where the berth's drawing asks for the charger. No source names the tower's place |
+| Charging tower | *Judgment*: its place follows the ship's hatch, not a mapped point. No source names the real tower's place |
 | Fence along the railway | *Assumed*: no open map has it. A street picture of July 2018 shows a fence on that side just inside the main gate; how it goes on is not seen. Drawn along the port's mapped edge |
 | Fence from the main gate to the warehouse | *Judgment*: seen by eye in the same picture; its line is drawn between the mapped gate and the mapped house |
 | Leaf of each gate, booths beside the lift gates, reach stackers | *Assumed*; the gates' and lift gates' places are mapped |
@@ -63,6 +66,9 @@ In both survey and set the ship lies bow south and the ferry in the inner berth:
 ## What differs from the real harbour, on purpose
 
 - **Side quays.** Both real berths have their quay on the right as one drives ashore; the berth in the library has it on the left. It is used as it is. A mirrored berth is asked for.
+- **Charging tower.** It stands on the berth's own side quay, so on the wrong side too. Its arm goes straight out and cannot follow the ship, so it stands where the
+  hatch of a ferry lying as ours does comes: 75 m out from the bridge's front. The map's three small houses, one of which is probably the real tower, stand across
+  the berth on the pier's edge, about 26 m to the east. The outer berth is free in all sets, so the arm is in.
 - **Highest stacks.** The zoning plan allows five boxes. On the day of the survey no stack was higher than four, so none is here.
 - **Colours** of the boxes are drawn by chance from five. The survey has no colours.
 - **The new electric crane** that the port has announced for 2026 is not here: no open source shows it.
