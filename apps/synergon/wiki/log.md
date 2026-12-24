@@ -4626,3 +4626,11 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **A page that shows a ride in a frame can be kept and told `rest`** ([framed-page.md](50-implementation/framed-page.md)): it draws, moves and builds nothing, forgets whom it was with, and keeps the ground and houses. The next vehicle told of is shown in the same world. Until now Leitbild made the frame anew for every ride, so each began with loading the page, the map and the whole place.
 - **Another vehicle told of while the place of the one before is still being built is gone to at once,** and the one before is not waited for (`worlds/norway/framed.ts`). A quick press on two units one after the other no longer waits for both.
 - **Seen** with a local Leitbild and this page, in the Halden scene: the first opening took 4 to 5 s; the same unit opened again where it stood was there within 0.1 s with nothing built; units 340 to 450 m away after 0.6 to 1.2 s with no square built; a car of the traffic after 0.7 s. The page said `ready` once in all. A unit 2.5 km away and back is still built anew: 1.7 to 4.4 s.
+
+## 2026-12-24 · Finished scenery is kept in the visitor's browser
+
+- **A place seen before opens without being made** ([process.md](79-geo-data/process.md#5-at-the-visitor), [measured](79-geo-data/measurements.md#scenery-kept-in-the-browser-24-december-2026)): along with a unit in Halden, back from 2.5 km in 0.16 to 0.33 s instead of about 4; Oslo by car after another town in 1.35 s instead of 5.5. It also holds after the page is loaded again.
+- **One code path for the lab and the page:** `worlds/norway/kept.ts` stands between the page and a builder; the store is the browser's (`store.ts`) or the lab's server (`lab/keep.ts`). `pack.ts` moved out of the lab.
+- **What a square is made into is kept beside it,** so a piece nobody had asked for costs its plan alone. In the lab such a piece cost the whole square again.
+- **The lab's key was too short:** it did not name the places and the line a page is started with. It does now.
+- **Not reached:** 200 m from a spot seen before, by car in Oslo, takes 2.5 s where 2 was the aim; one builder has all the work there.

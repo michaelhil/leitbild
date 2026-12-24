@@ -15,6 +15,7 @@ const BEFORE: Record<string, [where: string, value: number | boolean]> = {
 const AFTER: Record<string, [why: string, value: number | boolean]> = {
   firstReach: ["start-up try A, 21 December 2026: the first picture waits only for what is in view this near (before: the whole reach)", 500],
   heightTiles: ["quick win Q7, 21 December 2026: a builder keeps about two squares' tiles, so that a neighbour fetches and decodes fewer again (before: 16, builder.ts new Heights(…, 16))", 48],
+  keepMost: ["kept scenery, 24 December 2026: gigabytes the visitor's browser keeps (before: none)", 2],
 };
 
 test("every default is the constant it replaced or the value it came with, and every setting is one of them", () => {

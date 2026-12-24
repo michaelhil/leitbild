@@ -378,6 +378,23 @@ at 1 in 4, never above the road it holds up, never below the road it was cut for
 - **For later, none of it started:** a door that moves to another wall when the ground stands before it; the open sea as water on the map; the van's heading, which turns 90 degrees in one picture when it
   turns round; and the asphalt that is drawn down into a stream under a 6 m bridge (way 547260110; not counted how many short bridges look like that).
 
+## Scenery kept in the browser (24 December 2026)
+
+On the owner's Windows PC (32 threads, 12 to 19 % busy), four builders, Chrome 159, heights from this PC. Seconds from "go" to the picture; one run each.
+
+| | Made | Kept |
+|---|---|---|
+| Oslo by car, after another town | 5.5 (first visit) | 1.35 |
+| Oslo by car, back from 400 m | | 0.67 |
+| Oslo by car, 200 m from a spot seen before, after another town | 5.9 | 2.5 |
+| Halden, along with a unit, back from 2.5 km | 3.7–4.4 | 0.16–0.33 |
+| Halden, along with a unit 340 m from one seen before, after 2.5 km | | 1.6 |
+
+- **Why 2.5 s:** the visitor's square has one builder, which made its plan and its three detailed pieces (1.7 s together) while two others had nothing to do. The street engine, which only driving uses, took 1.9 s of the page at the same time.
+- **The first visit is no slower for the keeping:** 8.0 and 7.9 s with it, 8.8 and 7.6 s without, in turn, on the same PC at 68 % load.
+- **Room:** nine squares of Oslo took 502 MB. Under a cap of 0.3 GB a real Chrome came down to 271 MB. A square of 16 MB is read in about 30 ms, one of 40 MB in 70 ms, in Chrome and in Edge, in a worker of a frame on another site.
+- **Exact:** a kept square, its pieces, and a piece made from what was kept are the same to the last bit as those of a builder that keeps nothing (`builder.test.ts`).
+
 ## Not measured yet
 
 - NVDB's national count of sign plates.

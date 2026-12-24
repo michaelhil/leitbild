@@ -13,7 +13,7 @@ const FAR = 32000;
 const STEP = 1;
 interface Tile { i: number; j: number; /** Its builder. */ by: number; ground?: Ground; told?: Opened; end: (() => void)[]; asked: number; came?: number }
 export class Country {
-  private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string; /** The square each builder is at. */ private readonly making: (string | undefined)[]; /** Which builders ask for a file without an answer, and which file. */ private readonly vain = new Map<number, string>(); private eye = new THREE.Vector3();
+  private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string; /** Whether the builders keep what they make: "on", "off", "full" or "refused: …" (./store.ts). */ kept?: string; /** The square each builder is at. */ private readonly making: (string | undefined)[]; /** Which builders ask for a file without an answer, and which file. */ private readonly vain = new Map<number, string>(); private eye = new THREE.Vector3();
   /** Every road a square has brought, by way id and `from`; none is let go. */
   readonly ways = new Map<string, Way>();
   /** Told of every road a square brings as it comes, known before or not, in the order of the facts (id, then `from`). */
@@ -60,7 +60,7 @@ export class Country {
   /** The streets of the squares that stand, in the scene. */
   *streets() { for (const t of this.tiles.values()) if (t.told) for (const s of t.told.streets) yield { kind: s.kind, line: s.line.map(([x, z]): [number, number] => [x + t.ground!.mid.x, z + t.ground!.mid.y]) }; }
   /** A word from a builder. */
-  hear(m: Told, by: number) { if ("failed" in m) this.failed = m.failed; else if ("vain" in m) { if (m.vain) this.vain.set(by, m.vain); else this.vain.delete(by); } else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j, by); else { this.making[by] = undefined; if ("opened" in m) this.take(m.opened, by); } }
+  hear(m: Told, by: number) { if ("failed" in m) this.failed = m.failed; else if ("kept" in m) { if (!this.kept || m.kept !== "on") this.kept = m.kept; } else if ("vain" in m) { if (m.vain) this.vain.set(by, m.vain); else this.vain.delete(by); } else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j, by); else { this.making[by] = undefined; if ("opened" in m) this.take(m.opened, by); } }
   /** A file of the map that stays without an answer, if there is one. */
   get waits(): string | undefined { return this.vain.values().next().value; }
   private take(o: Opened, by: number) {

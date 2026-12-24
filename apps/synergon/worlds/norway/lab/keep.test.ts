@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"; import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, relative, resolve } from "node:path";
-import { pack, unpack } from "./pack.ts"; import { keptScenery } from "./serve.ts";
+import { pack, unpack } from "../pack.ts"; import { keptScenery } from "./serve.ts";
 const WORLD = join(import.meta.dir, "..");
 
 test("a builder's word comes back exactly, what JSON cannot say and arrays cut from a larger buffer too", () => {
@@ -15,7 +15,7 @@ test("another builder script has another name; what was handed in comes back, wh
     mkdirSync(join(dir, "old/m"), { recursive: true }); writeFileSync(join(dir, "old/m/1_1"), "abcd"); utimesSync(join(dir, "old/m"), 1, 1); keptScenery(dir, 5); expect(readdirSync(dir)).toEqual([at.slice(6)]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-test("a builder reads no setting that changes what it makes: only how many height tiles it holds", async () => {
+test("a builder reads no setting that changes what it makes: only how many height tiles it holds and how much is kept", async () => {
   const r = await Bun.build({ entrypoints: [join(WORLD, "builder.ts")], target: "browser", format: "esm", metafile: true, external: ["three", "three/*"] } as Bun.BuildConfig) as unknown as { metafile: { inputs: Record<string, unknown> } }, files = Object.keys(r.metafile.inputs).map((f) => resolve(process.cwd(), f)).filter((f) => f.endsWith(".ts") && relative(WORLD, f) !== "settings.ts");
-  expect(files.length).toBeGreaterThan(10); const read = new Set<string>(); for (const f of files) for (const m of (await Bun.file(f).text()).matchAll(/\bsettings(?:\.(?!ts\b)(\w+)|\[)/g)) read.add(m[1] ?? "[…]"); expect([...read]).toEqual(["heightTiles"]);
+  expect(files.length).toBeGreaterThan(10); const read = new Set<string>(); for (const f of files) for (const m of (await Bun.file(f).text()).matchAll(/\bsettings(?:\.(?!ts\b)(\w+)|\[)/g)) read.add(m[1] ?? "[…]"); expect([...read]).toEqual(["heightTiles", "keepMost"]);
 });

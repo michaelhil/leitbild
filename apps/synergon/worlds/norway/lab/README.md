@@ -37,9 +37,9 @@ itself, as the released page does. Timings are taken with the heights kept.
 **From another computer**: without `--host` only this computer reaches the lab. With `--host <this computer's address on the home network>` others on
 that network do. The lab has no password: whoever reaches that address can use it, and write into the kept scenery.
 
-**Scenery kept** (`keep.ts`, the server's `keptScenery`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
+**Scenery kept** (`../kept.ts` with the lab's server for a store: `keep.ts`, the server's `keptScenery`; the released page keeps in the visitor's browser, `../store.ts`): every square and piece a builder finishes is kept in `work/drive-lab/scenery`, and handed
 to the next page that asks for it, in any browser, so that a place opened before opens again without being made (Oslo by car on the PC: 3.3 s
-instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights and their level:
+instead of 6.8). What is kept is filed under the hash of the builder script as built, the maps' editions, the map, the heights, their level, and the places and line the page was started with:
 a change of a builder's code or tables finds nothing old and makes everything anew, a change of the page alone keeps it all. At most 10 GB; the
 build longest unused goes when a server starts. `--fresh` (here and in `run.ts`) keeps and hands over nothing; `time.ts` always works so.
 Pictures from kept scenery are those of made scenery but for a few dozen dots of a million, which the order of arrival decides (as between 2

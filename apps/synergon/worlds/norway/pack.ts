@@ -1,4 +1,4 @@
-// A builder's word (plain objects, lists, numbers, texts and typed arrays) as bytes and back, exactly: how the lab keeps finished scenery (./keep.ts).
+// A builder's word (plain objects, lists, numbers, texts and typed arrays) as bytes and back, exactly: how finished scenery is kept (./kept.ts).
 // A first number says how long the text part is; it is JSON in which a value JSON cannot say stands as { "$": … }; the arrays' bytes follow, each from a multiple of 8.
 const KINDS = { Float32Array, Float64Array, Int8Array, Int16Array, Int32Array, Uint8Array, Uint8ClampedArray, Uint16Array, Uint32Array } as const;
 type Kind = keyof typeof KINDS; const up = (n: number) => n + 7 & ~7;
