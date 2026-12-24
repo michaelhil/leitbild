@@ -1,10 +1,11 @@
-// What is seen of the pump from outside, all that its light version draws: the column with the head it hangs on, the bearing stand, the hood of the flywheel, the motor.
+// What is seen of the pump from outside, all that its light version draws: the column with the head it hangs on, the bowl at its lower end, the bearing stand, the hood of the flywheel, the motor.
 // Sizes: params/pump.toml, params/head.toml; what the light version draws no finer or leaves out: params/light.toml.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { TAU, mix, polar, turned } from "../../../generator/skin.ts";
+import { Skin, TAU, mix, polar, turned } from "../../../generator/skin.ts";
 import { lattice } from "../../../generator/lattice.ts";
-import { heads, lathe, look, ring, slab } from "./lib/shapes.ts";
+import { bladeRow } from "../../../generator/blades.ts";
+import { HAND, heads, lathe, look, points, ring, slab, through } from "./lib/shapes.ts";
 
 /** The column's tube: the window towards the steam generator (-X), and gas holes on the other three sides above the lead. */
 function tube(c: Ctx) {
@@ -13,6 +14,23 @@ function tube(c: Ctx) {
   const angles = [...cuts, ...Array.from({ length: big }, (_, i) => -Math.PI + i * step).filter((a) => !cuts.some((q) => Math.abs(q - a) < step / 3))].sort((a, b) => a - b), rows = [z1 - 4 * g, low, high, v0, v1, foot + 4 * g];
   const mid = (i: number) => (angles[i]! + (angles[i + 1] ?? angles[0]! + TAU)) / 2;
   return lattice(angles.length, rows.length - 1, (i, j, s) => polar(s ? ro : ri, angles[i]!, rows[j]!), { wrap: true, open: (i, j) => j === 1 ? Math.abs(mid(i)) > Math.PI - w : j === 3 && holes.some((a) => Math.abs(mid(i) - a) < v) });
+}
+
+/** One casting: the wall that narrows round the wheel and widens after it, the vanes, and the body in the middle with the bearing. Its flange and bolts at the top. */
+function bowl(c: Ctx) {
+  const { k, e, big, fine } = look(c), s = new Skin(), inner = c.arr("bowl.inner") as Vec2[], spread = c.arr("bowl.spread") as Vec2[], core = c.arr("bowl.core") as Vec2[], outer = c.arr("bowl.outer") as Vec2[], [tip, room, deep] = c.arr("bowl.core_end") as Vec3;
+  const [f0, f1, z2, z3] = c.arr("bowl.flange") as number[], [throat, past] = inner.at(-2)!;
+  const [pitch, thread, flats, high, reach] = c.arr("bowl.bolts") as number[];
+  // the light version: the wall and its flange, without vanes and body; one ring inside the column's wall stands for the ends of the bolts
+  if (!fine) return [k.part("bowl_steel", lathe(k, [...outer.slice(0, -1), [outer.at(-1)![0], z2!], [f1!, z2!], [f1!, z3!], [pitch! + thread! / 2, z3!], [pitch! + thread! / 2, z3! + reach!], [pitch! - thread! / 2, z3! + reach!], [pitch! - thread! / 2, z3!], [throat, z3!], [throat, past], spread.at(-1)!].map(([r, z]) => [r, z, 0]), big))];
+  const row = bladeRow(s, { count: c.p("bowl.vanes"), low: through(core), high: through(spread), angles: c.arr("bowl.vane_angles") as [Vec2, Vec2], turn: 1, thickness: c.p("bowl.vane"), along: 14, across: 3, between: 6, free: false });
+  const wall = s.lathe([...outer, ...points(inner, 14).slice(0, -1)], big); s.zip(row.high![1], wall[0]); s.zip(row.high![0], wall[1]);
+  const [r0, z0] = core[0]!, end = core.at(-1)!, bore = s.lathe([[r0 - e, z0 + e / 2], [room, z0 + e / 2], [room, deep]], HAND); s.zip(row.low[0], bore[0]); s.fan(bore[1], [0, 0, deep]);
+  const nose = s.lathe([[end[0] * 0.55, end[1] - (end[1] - tip) * 0.7]], HAND); s.zip(row.low[1], nose[0]); s.fan(nose[0], [0, 0, tip]);
+  const n = c.p("bowl.bolt_count"), back = c.p("look.gap");
+  const flange = turned(k, [[f0!, z2!], [f1! - e, z2!], [f1!, z2! + e], [f1!, z3! - back], [f0!, z3! - back]], big, { holes: { count: n, pitch: pitch!, radius: thread! / 2 + e / 2, sides: 10 } });
+  const shank = k.merge(Array.from({ length: n }, (_, i) => k.translate(k.cylinder(thread! / 2, reach! + z3! - z2! + high! / 2, { segments: 10 }), polar(pitch!, i / n * TAU, z2! - high! / 2))));
+  return [k.part("bowl_steel", s.solid(k, 40), flange), k.part("fastener", heads(k, n, pitch!, flats!, high!, z2! - high! - back), shank)];
 }
 
 export const components: GroupModule["components"] = {
@@ -25,6 +43,7 @@ export const components: GroupModule["components"] = {
     const plate = k.translate(k.rotate(lattice(24, 1, (i, j, s) => { const q = i / 24 * TAU, x = Math.cos(q), y = Math.sin(q), far = 1 / Math.max(Math.abs(x) / (wide / 2), Math.abs(y) / (up / 2)), r = j ? Math.min(far, wide * 0.62) : eye! * 0.8; return [x * r, y * r, s ? thick! / 2 : -thick! / 2]; }, { wrap: true }), [1, 0, 0], TAU / 4), [(l0! + l1!) / 2, 0, z1! + up / 2 - c.p("look.gap")]);
     return k.part("column_steel", head, tube(c), end, k.rotate(plate, [0, 0, 1], a), k.rotate(plate, [0, 0, 1], a + TAU / 2));
   },
+  C_bowl: bowl,
   C_bearing_stand(c) {
     const { k, e, soft, big, fine } = look(c), [rf, z0, z1] = c.arr("stand.foot") as Vec3, [o0, i0, o1, i1] = c.arr("stand.wall") as number[], [rd, d0, d1, hole] = c.arr("stand.deck") as number[], [s0, , h0, h1] = c.arr("stand.shelf") as number[], [w0, w1] = c.arr("stand.openings") as Vec2, half = c.p("stand.opening_half"), g = c.p("look.gap");
     const rows = [z1 - g, w0, w1, d0! + g], share = (z: number) => (z - z1) / (d0! - z1), wide = Math.round(half / TAU * big), quarter = big / 4;

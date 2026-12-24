@@ -16,11 +16,11 @@ groups = ["pump", "head", "outside", "around"]
 stage = { min = [-1.9, -0.5, -5.4], max = [2.8, 1.0, 1.7] }
 whole = ["C_shaft", "C_impeller", "C_flywheel", "C_beads_generator", "C_beads_duct", "C_beads_pump", "C_outlet_lead"]
 
-# A light version for a scene with many pumps (the reactor building of LFR-01): what is seen from outside, four parts.
+# A light version for a scene with many pumps (the reactor building of LFR-01): what is seen from outside, five parts.
 [light]
 groups = ["outside"]
 materials = { box_paint = "motor_paint" }
-triangles = 7636
+triangles = 8276
 
 [materials]
 column_steel   = { color = "#9aa2a6", metallic = 0.6, roughness = 0.42 }
@@ -71,7 +71,7 @@ C_column = { parent = "C_lead_coolant_pump", group = "outside", label = "Column 
 D_lead_in = { parent = "C_column", label = "Lead from the steam generator: window in the column", pos = ["-column.r[0]", "0", "(column.window[0] + column.window[1]) / 2"], rpy = ["0", "-pi / 2", "0"] }
 C_shaft = { parent = "C_lead_coolant_pump", group = "pump", label = "Shaft", joints = ["J_shaft"] }
 C_impeller = { parent = "C_lead_coolant_pump", group = "pump", label = "Pump wheel", joints = ["J_impeller"], from = [-60, 20] }
-C_bowl = { parent = "C_lead_coolant_pump", group = "pump", label = "Bowl with the fixed vanes" }
+C_bowl = { parent = "C_lead_coolant_pump", group = "outside", label = "Bowl with the fixed vanes" }
 D_lead_out = { parent = "C_bowl", label = "Lead to the cold pool: end of the pump", pos = ["0", "0", "bowl.outer[0][1]"], rpy = ["pi", "0", "0"] }
 C_lead_bearing = { parent = "C_bowl", group = "pump", label = "Bearing in the lead: fixed ring" }
 C_lead_bearing_sleeve = { parent = "C_lead_coolant_pump", group = "pump", label = "Bearing in the lead: sleeve on the shaft", joints = ["J_sleeve"] }
