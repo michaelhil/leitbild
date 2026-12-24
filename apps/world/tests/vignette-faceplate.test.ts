@@ -11,7 +11,7 @@ import { createViewHost, type ReceivedMessage } from '../src/ui/embed/view-host.
 import { FACEPLATE_HEIGHT_AT_REST, FACEPLATE_LEAD_ROWS, faceplateRows, faceplateStates, FACEPLATES_PER_STATE, hostFirst, ownAlerts, readingLabel, readingsOf, shortOfRoom, shownReadings, type FaceplateReadings } from '../src/ui/embed/vignette/faceplate.ts'
 import {
   elementOffer, FACEPLATE_CLOSED, FACEPLATE_MARGIN, FACEPLATE_ROW, FACEPLATE_WIDTH, faceplateHeight, faceplatePlacement, keptInRoom, movedOverlay, nextFaceplate,
-  openElementDefault, OVERLAY_WIDTH, raisedOverlay, readPins, replacedOverlays, resizedOverlay, togglePinned, writePins, type PinnedOverlay,
+  openElementDefault, OVERLAY_WIDTH, raisedOverlay, readPins, replacedOverlays, resizedOverlay, stoodPlacement, togglePinned, writePins, type PinnedOverlay,
 } from '../src/ui/embed/vignette/popover.ts'
 
 // An element's faceplate (L2, plan v5 §3, W3.2–W3.4): operated only where a display window presents its display; in a
@@ -149,6 +149,22 @@ describe('the room a faceplate stands in (spike must-fix 1–3)', () => {
     expect(place.y + 280).toBeLessThanOrEqual(room.y + room.height - FACEPLATE_MARGIN)
     expect(place.y).toBeGreaterThanOrEqual(room.y + FACEPLATE_MARGIN)
     expect(faceplateHeight(room, 1)).toBe(674 - 2 * FACEPLATE_MARGIN)
+  })
+
+  // A press on the feed pumps' card met a button that had moved: choosing "By hand" made the card grow, and it went up.
+  test('a card a person uses stays where it stood while it grows and shrinks, and moves once, with room for the next choice', () => {
+    const room = { x: 0, y: 0, width: 1400, height: 1000 }
+    const stood = { x: 700, y: 500 }
+    expect(stoodPlacement(stood, { width: 380, height: 360 }, 80, room, 1)).toBe(stood)
+    expect(stoodPlacement(stood, { width: 380, height: 440 }, 80, room, 1)).toBe(stood)
+    // Unfolded to 520 px it has to move; what it moves to holds a choice too, so choosing moves nothing more.
+    const moved = stoodPlacement(stood, { width: 380, height: 520 }, 80, room, 1)
+    expect(moved).toEqual({ x: 700, y: 1000 - FACEPLATE_MARGIN - 520 - 80 })
+    expect(stoodPlacement(moved, { width: 380, height: 600 }, 80, room, 1)).toBe(moved)
+    expect(stoodPlacement(moved, { width: 380, height: 300 }, 80, room, 1)).toBe(moved)
+    // Taller than the room it starts at the top; a room that narrows takes it along.
+    expect(stoodPlacement(stood, { width: 380, height: 984 }, 80, room, 1)).toEqual({ x: 700, y: FACEPLATE_MARGIN })
+    expect(stoodPlacement(stood, { width: 380, height: 360 }, 80, { ...room, width: 1000 }, 1)).toEqual({ x: 1000 - FACEPLATE_MARGIN - 380, y: 500 })
   })
 
   test('after the window narrows, an overlay that no longer fits goes beside its item again, never over it', () => {
