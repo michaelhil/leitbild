@@ -79,6 +79,7 @@ import { mainCheckout, sourceTree, uncommitted } from "./source.ts";
 import { modelsLine } from "./live-models.ts";
 import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
+import { liveRevision, walksSaid } from "./walked.ts";
 import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
 import { findChrome } from "./render.ts";
 import { quote as q, unix, WINDOWS } from "./unix.ts";
@@ -481,6 +482,7 @@ function requireReceipt() {
   const r = receipts.at(-1)!, earlier = receipts.slice(0, -1).filter((x) => x.result === "failed");
   say(`  receipt: check of ${r.started} on ${r.commit}, ${r.seconds} s, ${r.checks.length} results, ${failedChecks(r).length} failed; ${r.power.start}${r.timingsVoid ? "; the Mac slept during it" : ""}; Bun ${r.versions.bun}, ${r.versions.chrome}`);
   say(`  dist/ is the one it built and tested (${r.dist!.revision}, built ${r.dist!.built}); no check runs here`);
+  say(`  ${walksSaid(liveRevision())}`);
   // a check that passes at the second try is a flaky check, and worth a line in the log
   for (const x of earlier) say(`  note: an earlier check of the same files (${x.started}) failed: ${failedChecks(x).join(", ")}`);
   if (forced.length) { say(`  RELEASED IN SPITE OF FAILED CHECKS (--force-check): ${forced.join(", ")}`); timeline("deploy: checks forced", null, forced.join(", ")); }
@@ -656,7 +658,7 @@ export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requi
   if (checked?.forced.length) say(`  released in spite of failed check(s), named with --force-check: ${checked.forced.join(", ")}`);
   if (warn.length) say(`  ${warn.length} warning(s) about the server configuration: ${warn.map((c) => c.what).join("; ")}`);
   say(`  receipt: ${relative(ROOT, join(dist, "deploy-receipt.json"))}`);
-  if (checked && !version.page) say("  still to do, once, when nothing else needs this computer: bun run check --walks --run-on (every component's links, moves and driving, about 15 minutes). What fails goes on the list with the component's name");
+  if (checked && !version.page) say("  still to do, once, when nothing else needs this computer: bun run check --walks --run-on (every component's links, moves and driving, about 15 minutes). What fails goes on the list with the component's name; the next release says it again");
   timeline("deploy", secs(t0), `${name} live at ${cfg.publicUrl}; ${checks.filter((c) => c.ok).length}/${checks.length} checks ok${checked?.forced.length ? `; FORCED past failed: ${checked.forced.join(", ")}` : ""}`);
 }
 

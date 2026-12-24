@@ -54,8 +54,8 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   release, and three unlike ones for what all pages share (`tools/walked.ts`); without a copy of the live release, every component. The run says which.
   The row's name ends in "(changed and three unlike)".
 - `--walks` is those three rows on every component. It is run once after each release, with `--run-on`, by whoever released, when nothing else needs the computer;
-  the deploy prints the command, and GitHub does not run it. What fails goes on the list with the component's name. Until then a fault in
-  a component this release did not touch can be live. A partial run, like `--worlds`.
+  the deploy prints the command, and GitHub does not run it. What fails goes on the list with the component's name, and stands in the main checkout's
+  `work/walks.json`, from which every release says it again, or that the walks were not run. Until then a fault in a component this release did not touch can be live. A partial run, like `--worlds`.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet; from `dist/` with that release's own server and files round it (20 December 2026), built alone with this worktree's vehicle. Without a
   map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
   the place, drive the van when W is held, and give the same picture after a lost graphics context, pixel for pixel.

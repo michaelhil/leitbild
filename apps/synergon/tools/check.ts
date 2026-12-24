@@ -51,7 +51,7 @@ import { python3, WINDOWS } from "./unix.ts";
 import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
-import { changedSinceLive, walked } from "./walked.ts";
+import { changedSinceLive, keepWalks, walked } from "./walked.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 // --short keeps the first asset as the run's own: each of its --asset options names a further asset whose row is added (`added`)
@@ -89,13 +89,14 @@ const here = new AsyncLocalStorage<{ row: string; at: number }>(), run = { row: 
 /** The rows ended before their end because another failed: what they still say is about the ending, not about the files. */
 const cut = new Set<string>();
 let failures = 0, warnings = 0, lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
-const results: CheckReceipt["checks"] = [];
+const results: CheckReceipt["checks"] = [], found: string[] = [];
 const report = (ok: boolean | "warn", name: string, summary: string, details: string[] = []) => {
   const by = here.getStore() ?? run; if (cut.has(by.row)) return;
   if (ok === false) failures++; if (ok === "warn") warnings++;
   results.push({ name, result: ok === true ? "ok" : ok === "warn" ? "warn" : "FAIL", summary, seconds: Math.round((performance.now() - by.at) / 10) / 100 }); by.at = performance.now();
   lock?.note(`after '${name}'`);
   console.log(`${ok === true ? "ok  " : ok === "warn" ? "warn" : "FAIL"} ${name}: ${summary}`);
+  if (ok === false) found.push(`${name}: ${summary}`, ...details.slice(0, 15).map((d) => "  " + d.trim()));
   for (const d of details.slice(0, 15)) console.log("       " + d);
   if (details.length > 15) console.log(`       … and ${details.length - 15} more`);
 };
@@ -156,6 +157,7 @@ function finish(result?: "aborted"): never {
     r.treeAtEnd = sourceTree("now"); r.result = result ?? (failures ? "failed" : "passed"); r.finished = new Date(end).toISOString(); r.seconds = Math.round((end - Date.parse(r.started)) / 100) / 10;
     if (r.treeAtEnd !== r.tree) console.log("files changed while the check ran: its receipt is not good for a release");
     console.log(`receipt: ${relative(ROOT, writeReceipt(r))}`);
+    if (walks) keepWalks({ commit: r.commit, finished: r.finished, result: r.result, failed: found });
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
