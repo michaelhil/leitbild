@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { handIn, placesIn, seatIn, Track, type Flat } from "./track.ts";
+import { expect, test } from "bun:test"; import { handIn, placesIn, restIn, seatIn, Track, type Flat } from "./track.ts";
 
 const set = (...vehicles: unknown[]) => ({ type: "set", eye: { from: "seat", vehicle: "a" }, vehicles }), plain = { id: "a", at: [11, 59], when: 5 };
 test("every vehicle of a message is taken, with its way if it has one that holds; one that is not in this form is left out", () => {
@@ -10,6 +10,7 @@ test("what is no such message says nothing; the seat is one of the vehicles told
   for (const no of [null, "set", 7, {}, { type: "set" }, { type: "ready" }]) expect(placesIn(no), JSON.stringify(no)).toBeUndefined();
   const seat = (m: object) => seatIn(m, placesIn(m)!); expect(seat(set(plain))).toBe("a"); expect(seat(set({ ...plain, id: "b" }))).toBeUndefined(); expect(seat({ ...set(plain), eye: { from: "walk" } })).toBeUndefined(); expect(seat({ type: "set", vehicles: [plain] })).toBeUndefined();
 });
+test("the word that nobody looks is that word alone", () => { expect([restIn({ type: "rest" }), restIn(set(plain)), restIn({ type: "ready" }), restIn("rest"), restIn(null)]).toEqual([true, false, false, false, false]); expect(placesIn({ type: "rest" })).toBeUndefined(); });
 test("where it is going, and whether a hand drives it", () => {
   expect(placesIn(set({ ...plain, to: [11.2, 59] }))![0]!.to).toEqual([11.2, 59]); expect(placesIn(set({ ...plain, to: [11.2, "x"] }))![0]!.to).toBeUndefined();
   const hand = (hand: unknown) => handIn({ ...set(plain), eye: { from: "seat", vehicle: "a", hand } }); expect([hand("drives"), hand("waits"), hand("x"), handIn(set(plain)), handIn({})]).toEqual(["drives", "waits", undefined, undefined, undefined]);

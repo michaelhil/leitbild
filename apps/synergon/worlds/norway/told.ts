@@ -49,6 +49,8 @@ export class Told {
       o.fixes.push({ ...c, when }); while (o.fixes.length > 8) o.fixes.shift();
     }
   }
+  /** Nobody looks: all of them are told of anew when somebody does. */
+  rest() { delete this.seat; this.all.clear(); }
   /** Where one is at a time; nothing before it was first told of and after it was last, but for the one that is ridden, which stands there. */
   at(id: string, t: number): { at: Flat; yaw: number; ms: number; brakes: boolean } | undefined {
     const o = this.all.get(id), f = o?.fixes; if (!f?.length) return undefined; const first = f[0]!, last = f.at(-1)!, rests = (p: Fix) => ({ at: p.at, yaw: p.yaw, ms: 0, brakes: true });
