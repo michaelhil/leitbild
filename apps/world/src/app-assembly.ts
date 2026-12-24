@@ -14,6 +14,8 @@ import { createSharedPlaceRuntimeAdapter } from './plugins/shared-place/runtime.
 import { railwayPlugin } from './plugins/railway/plugin.ts'
 import { publishedLines } from './plugins/railway/line/published.ts'
 import { createRailwayRuntimeAdapter } from './plugins/railway/runtime.ts'
+import { firePlugin } from './plugins/fire/plugin.ts'
+import { createFireRuntimeAdapter } from './plugins/fire/runtime.ts'
 import type { RoutingAdapter } from './routing/protocol.ts'
 import type { PluginRuntimeAdapter } from './simulation/protocol.ts'
 import { validateWorldAssembly } from './core/plugins/assembly.ts'
@@ -42,6 +44,7 @@ export const worldPlugins: ReadonlyArray<WorldPlugin> = [
   physicalLayoutPlugin,
   trafficPlugin,
   railwayPlugin,
+  firePlugin,
   withReferenceDatasetBuilders(electricGridPlugin, electricGridReferenceDatasetBuilders),
 ]
 
@@ -62,6 +65,7 @@ export const createWorldApplicationAssembly = (config: {
       createLocalElectricGridPluginRuntimeAdapter(),
       createTrafficRuntimeAdapter(),
       createRailwayRuntimeAdapter(publishedLines),
+      createFireRuntimeAdapter(),
     ]
   return validateWorldAssembly({ plugins: worldPlugins, runtimeAdapters })
 }
