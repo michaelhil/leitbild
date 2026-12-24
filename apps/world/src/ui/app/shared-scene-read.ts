@@ -1,4 +1,4 @@
-// One scene read for the pages of one browser that open the same scene at once (with shared-run-socket.ts): the screens
+// One scene read for the pages of one browser that open the same scene at once (with shared-scene-socket.ts): the screens
 // of a framing site start together, and each joined the scene with its own read of the whole snapshot. The page that
 // takes the read's lock first asks the server and passes the answer's text on a BroadcastChannel; a page that asked
 // meanwhile takes that text instead of asking again. An answer counts only when its read began no earlier than
