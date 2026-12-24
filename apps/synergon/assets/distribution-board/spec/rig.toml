@@ -11,8 +11,13 @@ frame = "Metres, right-handed, Z up. The door faces -X; the back face is on the 
 layer = "cabling"
 groups = ["equipment"]
 
+# Materials of this asset only: plain and opaque.
 [materials]
-enclosure_grey = { color = "#c9cbc7", roughness = 0.55, note = "light grey powder-coated steel: enclosure, door and trunking" }
+enclosure_grey = { color = "#bcbfbb", roughness = 0.55, note = "light grey powder-coated steel: enclosure, door and glands" }
+trunking_white = { color = "#cdcec8", roughness = 0.6, note = "grey-white plastic: the trunking with its lid, coupling and end piece" }
+joint_dark = { color = "#2c2e31", roughness = 0.7, note = "dark grey: the seal the door closes on (it shows in the shadow gap), the window's frame, the lock's bar" }
+device_white = { color = "#d9d7d0", roughness = 0.5, note = "off-white plastic: the fronts of the devices behind the window and their label strip" }
+label_yellow = { color = "#dfb21f", roughness = 0.5, note = "the yellow of the warning sign on the door" }
 
 [nodes.C_board]
 label = "Distribution board"
@@ -25,12 +30,12 @@ label = "Floor anchor: on the floor below the centre of the back face"
 [nodes.C_board_body]
 parent = "C_board"
 group = "equipment"
-label = "Enclosure"
+label = "Enclosure with its row of devices"
 
 [nodes.C_board_door]
 parent = "C_board"
 group = "equipment"
-label = "Door with window and latch"
+label = "Door with window, hinges and lock"
 
 [nodes.C_board_trunking]
 parent = "C_board"

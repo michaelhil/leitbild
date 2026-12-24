@@ -1,17 +1,32 @@
-# Floor box: nominal dimensions of a generic flush floor box for raised floors (no particular product), metres.
+# Floor box: sizes of a flush floor box for raised floors, of no particular make, in metres. "assumed" = the usual size of such
+# products; "invented" = chosen for the drawing.
+
 [box]
-lid_size = { value = 0.30, unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Outer size of the lid with its trim: flush floor boxes for raised floors are commonly 0.25 to 0.35 m square, so that one fits in a 0.6 m floor tile." }
-lid_thickness = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "Lid plate thickness; modelling device." }
-lid_proud = { value = 0.002, unit = "m", range = 0.001, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The lid plate's face stands about 2 mm above the floor covering inside its trim (products sit flush within a few millimetres); a face exactly on the floor's plane would flicker against it in the 3D view." }
+lid_size = { value = 0.30, unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Outer size of the lid with its frame: flush floor boxes for raised floors are commonly 0.25 to 0.35 m square, so that one fits in a 0.6 m floor tile." }
+lid_thickness = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "How deep the frame and the lid's pan reach below the floor's surface; drawing device." }
+lid_proud = { value = 0.002, unit = "m", range = 0.001, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The lid's inlay stands about 2 mm above the floor covering inside its frame (products sit flush within a few millimetres); a face exactly on the floor's plane would flicker against it in the 3D view." }
 trim_width = { value = 0.012, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Metal frame round the lid, about a centimetre wide on products of this kind." }
-trim_height = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The trim stands a few millimetres proud of the floor covering." }
+trim_height = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The frame stands a few millimetres proud of the floor covering." }
+corner = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the frame seen from above; chosen for the drawing." }
+joint = { value = [0.0025, 0.003], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The joint between frame and lid [its width, the width of the lid's steel edge beside it]: a lid that lifts out has a joint of 2 to 3 mm all round." }
+inlay_thickness = { value = 0.004, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Thickness of the piece of floor covering laid in the lid: lids of this kind take 3 to 8 mm of carpet or vinyl." }
+handle = { value = [0.04, 0.07, 0.016], unit = "m", class = "invented", tier = "cosmetic", evidence = "Hand hole for lifting the lid [x of its middle, length, width], beside the cord outlet; a recessed pull of about this size is usual, its place is chosen for the drawing." }
 body_size = { value = 0.27, unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Plan size of the body under the lid, a little smaller than the lid." }
 body_depth = { value = 0.10, unit = "m", range = 0.03, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Depth below the floor's top surface; floor boxes for raised floors take 0.08 to 0.12 m of the void." }
-bevel = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge chamfer; modelling device." }
-flap = { value = [0.04, 0.18], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Brush strip [x, y] in the lid through which the cords leave the closed box." }
+body_corner = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "Corner radius of the folded sheet-steel body seen from above; chosen for the drawing." }
+body_bevel = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge break of the body's upper and lower rim; drawing device." }
+collar = { value = [0.29, 0.012], unit = "m", class = "invented", tier = "cosmetic", evidence = "The collar at the body's top that lies in the floor tile's cut-out [plan size, height]; chosen for the drawing, between the body's and the lid's size." }
+knockout = { value = [0.0125, 0.0015], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Knock-outs for conduits in the body's sides [radius, how far the pressed disc stands out]: entries of about 25 mm are usual." }
+knockout_count = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Knock-outs drawn in each side of the body; chosen for the drawing." }
+round_sides = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Corners a round knock-out is drawn with; drawing device." }
+bevel = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge break of the frame and the collar; drawing device." }
+flap = { value = [0.04, 0.18], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Cord outlet [x, y] in the lid, through which the cords leave the closed box." }
+brush_surround = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Width of the metal surround of the cord outlet; chosen for the drawing." }
+brush_ribs = { value = 30, unit = "count", class = "invented", tier = "cosmetic", evidence = "Ribs the brush is drawn with; drawing device." }
+brush_share = { value = 0.5, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Share of its pitch a brush rib fills; drawing device." }
 
 [ports]
-flap_x = { value = 0.09, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Brush strip near one edge of the lid, inside the trim (from the lid centre along x)." }
-socket_y = { value = -0.045, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cords leave along the brush strip: its one half." }
-data_y = { value = 0.045, unit = "m", class = "invented", tier = "layout", evidence = "Where the data cords leave along the brush strip: its other half." }
+flap_x = { value = 0.09, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Cord outlet near one edge of the lid, inside the frame (from the lid centre along x)." }
+socket_y = { value = -0.045, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cords leave along the cord outlet: its one half." }
+data_y = { value = 0.045, unit = "m", class = "invented", tier = "layout", evidence = "Where the data cords leave along the cord outlet: its other half." }
 feed_y = { value = -0.08, unit = "m", class = "invented", tier = "layout", evidence = "Entry of the installed power feed in the body's floor, on the sockets' side." }

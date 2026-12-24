@@ -1,5 +1,5 @@
-# Video wall: the overview display at the head of a control room. A CONCEPT asset (no photographs): a seamless direct-view
-# LED wall of 36 cabinets behind one slim trim frame, hung on uprights that stand off the wall on three wall rails.
+# Video wall: the overview display at the head of a control room. A CONCEPT asset (no photographs): a direct-view
+# LED wall of 36 cabinets with fine joints between them, behind one slim trim frame, hung on uprights that stand off the wall on three wall rails.
 #
 # Frame: metres, radians, right-handed, Z up. The screen faces -X (toward the room); the wall plane is x = 0 and every part
 # lies at x <= 0. Origin: on the floor, under the middle of the wall's width, on the wall plane.
@@ -19,11 +19,11 @@ max = [3.9, 3.9, 3.7]
 triangles = 8000
 primitives = 16
 
-# Materials of this asset only. The first three have the values of the operator desk's materials of the same names, so the
-# room reads as one family. `screen` makes a material a lit screen that shows a built-in picture (generator/textures.ts).
+# Materials of this asset only. The trim and the aluminium have the values of the operator desk's materials of the same names, so the
+# room reads as one family; the cabinets are a step lighter than the desk's display housings, so that their joints read. `screen` makes a material a lit screen that shows a built-in picture (generator/textures.ts).
 [materials]
-housing_black   = { color = "#1f2022", roughness = 0.5, note = "LED cabinets (satin black, as the desk's display housings)" }
-edge_anthracite = { color = "#3d4046", roughness = 0.55, note = "anthracite: the trim frame round the active area" }
+housing_black   = { color = "#2d2f33", roughness = 0.5, note = "LED cabinets and the joints between their faces (satin dark grey)" }
+edge_anthracite = { color = "#5c6067", roughness = 0.55, note = "anthracite: the trim frame round the active area" }
 aluminium       = { color = "#d3d5d8", metallic = 0.3, roughness = 0.35, note = "bright aluminium: wall rails and uprights of the mounting" }
 screen_wall     = { color = "#000000", roughness = 0.5, screen = "screen_wall", note = "active area: an abstract plant overview composed for a 32:9 wall (emissive, no text)" }
 
@@ -57,7 +57,7 @@ tags = ["structure"]
 [nodes.C_cabinet]
 parent = "C_carrier"
 group = "display"
-label = "LED cabinets (twelve columns, three rows)"
+label = "LED cabinets (twelve columns, three rows) with the joints between their faces"
 pos = ["-mount.standoff - cabinet.depth / 2", 0, "screen.lower_edge + screen.height / 2"]
 
 [nodes.C_trim]
@@ -68,7 +68,7 @@ label = "Trim frame round the active area"
 [nodes.S_screen]
 parent = "C_cabinet"
 group = "display"
-label = "Active screen (one seamless surface, 32:9)"
+label = "Active screen (one surface, 32:9)"
 pos = ["-cabinet.depth / 2 - screen.lift", 0, 0]
 
 [nodes.D_screen_center]

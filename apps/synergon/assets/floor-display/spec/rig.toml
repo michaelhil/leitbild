@@ -1,7 +1,14 @@
 asset = "floor-display"
 title = "Freestanding display"
-frame = "Metres, right-handed, Z up. The screen faces -X. The origin is the floor projection of the mounting centre."
+frame = "Metres, right-handed, Z up. The screen faces -X. The origin is on the floor at the centre of the stand's column; the set hangs in front of the column, toward -X."
 groups = ["display"]
+
+# Materials of this asset only: plain and opaque.
+[materials]
+bezel_dark = { color = "#2a2c30", roughness = 0.45, note = "the bezel round the lit area: satin dark grey (black on most sets; a step lighter here, so that its shape reads)" }
+shell_grey = { color = "#4b4e54", roughness = 0.6, note = "the set's rear shell: dark grey plastic" }
+stand_silver = { color = "#b3b6ba", metallic = 0.3, roughness = 0.4, note = "silver-grey: the stand's column and the head that holds the set" }
+stand_graphite = { color = "#50545a", roughness = 0.6, note = "graphite grey: the base plate and the cover of the column's cable channel" }
 
 [nodes.C_display]
 label = "Freestanding display"
@@ -14,7 +21,7 @@ label = "Floor anchor"
 [nodes.C_mount]
 parent = "C_display"
 group = "display"
-label = "Floor stand"
+label = "Floor stand (base plate, column, head)"
 
 [nodes.C_panel]
 parent = "C_display"

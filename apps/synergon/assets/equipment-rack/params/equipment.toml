@@ -1,16 +1,34 @@
-# Equipment cabinet: nominal dimensions of a generic quiet equipment cabinet (no particular product), metres.
+# Equipment cabinet: sizes of a quiet equipment cabinet, of no particular make, in metres. "assumed" = the usual size of such
+# products; "invented" = chosen for the drawing.
+
 [rack]
 width = { value = 0.60, unit = "m", range = 0.05, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Cabinet width: the usual outer width of cabinets for standard-width equipment racks." }
 depth = { value = 0.80, unit = "m", range = 0.1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Cabinet depth, door included: quiet cabinets for servers and controllers are 0.8 to 1.0 m deep." }
 height = { value = 1.20, unit = "m", range = 0.2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Outer height, plinth included: a low cabinet of about 20 rack units, which stays under a window sill or a desk-height counter." }
-plinth_height = { value = 0.10, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Plinth under the cabinet, through which the cables pass into the floor." }
-plinth_inset = { value = 0.03, unit = "m", class = "invented", tier = "cosmetic", evidence = "Plinth set in from the cabinet's faces." }
-door_thickness = { value = 0.04, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Insulated door leaf of a quiet cabinet." }
-door_gap = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Joint round the door; modelling device." }
-bevel = { value = 0.006, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge chamfer; modelling device." }
-grille = { value = [0.42, 0.12, 0.88], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Air inlet grille on the door [width, height, height of its lower edge above the plinth]." }
-grille_lift = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "Grille stands this much out of the door's face; modelling device." }
-handle = { value = [0.025, 0.03, 0.16, -0.25, 0.42], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Door handle [depth, width, height, y of centre, height of its lower end above the plinth], on the door's free edge." }
+corner = { value = 0.012, unit = "m", class = "invented", tier = "cosmetic", evidence = "Radius of the cabinet's folded edges and of its door's corners; chosen for the drawing." }
+bevel = { value = 0.006, unit = "m", class = "invented", tier = "cosmetic", evidence = "Edge break of the panels; drawing device." }
+round_sides = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Corners a round part (foot, hinge, lock) is drawn with; drawing device." }
+plinth_height = { value = 0.10, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Plinth under the cabinet, feet included, through which the cables pass into the floor." }
+plinth_inset = { value = 0.03, unit = "m", class = "invented", tier = "cosmetic", evidence = "Plinth set in from the cabinet's faces; chosen for the drawing." }
+foot = { value = [0.02, 0.012, 0.05], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Levelling feet under the plinth [radius, height, set in from the plinth's corners]: cabinets on a raised floor stand on four such feet." }
+side_panel = { value = [0.006, 0.025, 0.03, 0.003], unit = "m", class = "invented", tier = "cosmetic", evidence = "The removable panel on each side [how far it stands out of the carcass, margin to the carcass's edges, width of its raised rim, how far the field inside the rim is sunk]; chosen for the drawing." }
+top = { value = [0.03, 0.035, 0.008], unit = "m", class = "invented", tier = "cosmetic", evidence = "The top cover [height, width of its rim, how far its field is sunk]; chosen for the drawing." }
+fan_outlet = { value = [0.36, 0.22, 0.20], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Air outlet in the top over the fans [width, depth, its middle from the back face]: a quiet cabinet that stands against a wall blows its air out at the top rear." }
+fan_frame = { value = [0.012, 0.005], unit = "m", class = "invented", tier = "cosmetic", evidence = "Frame of the air outlet's louvre [width, height above the top's sunk field, below the rim]; chosen for the drawing." }
+fan_slats = { value = 8, unit = "count", class = "invented", tier = "cosmetic", evidence = "Slats drawn in the air outlet; chosen for the drawing." }
+door_thickness = { value = 0.04, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Insulated door leaf of a quiet cabinet, the joint behind it included." }
+door_gap = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Joint round the door and between the door and the cabinet's front; chosen for the drawing." }
+door_seat = { value = [0.004, 0.02], unit = "m", class = "invented", tier = "cosmetic", evidence = "The dark seal the door closes on [set in from the door's edge, width]; it is what shows in the joint. Chosen for the drawing." }
+door_rim = { value = [0.04, 0.006], unit = "m", class = "invented", tier = "cosmetic", evidence = "The door leaf's raised rim [width, how far the field inside it is sunk]; chosen for the drawing." }
+grille = { value = [0.42, 0.16, 0.10], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Louvred air inlet on the door [width, height, height of its lower edge above the plinth]: a quiet cabinet draws its air in low on the front." }
+grille_frame = { value = [0.014, 0.006], unit = "m", class = "invented", tier = "cosmetic", evidence = "Frame of the air inlet's louvre [width, how far it stands out of the door's field]; chosen for the drawing." }
+grille_slats = { value = 7, unit = "count", class = "invented", tier = "cosmetic", evidence = "Slats drawn in the air inlet; chosen for the drawing." }
+slat_share = { value = 0.55, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Share of its pitch a louvre's slat fills; the rest is the dark between two slats. Drawing device." }
+handle = { value = [0.025, 0.03, 0.16, -0.24, 0.42], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Swing handle on the door's free edge [how far it stands out of the door, width, height, y of centre, height of its lower end above the plinth]: handles of this kind are about 30 by 160 mm." }
+handle_pad = { value = 0.008, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the handle's base stands out of the door's rim; chosen for the drawing." }
+handle_lever = { value = 0.62, unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Share of the handle's height its lever takes; the lock cylinder sits in the rest. Chosen for the drawing." }
+hinge = { value = [0.006, 0.07], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "A door hinge's barrel [radius, length]; steel hinges of about this size are usual on such doors." }
+hinge_levels = { value = [0.1, 0.5, 0.9], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Heights of the three hinges as shares of the door's height; chosen for the drawing." }
 
 [ports]
 rear_offset = { value = 0.10, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Cable entry in the cabinet's floor near the rear, where the patch panel and the equipment's rear connections are." }

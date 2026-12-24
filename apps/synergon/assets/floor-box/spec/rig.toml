@@ -11,6 +11,11 @@ frame = "Metres, right-handed, Z up. The origin is the centre of the lid, on the
 layer = "cabling"
 groups = ["equipment"]
 
+# Materials of this asset only: plain and opaque.
+[materials]
+box_zinc = { color = "#a3a7ab", metallic = 0.3, roughness = 0.5, note = "galvanised sheet steel: the body under the floor" }
+inlay_grey = { color = "#62676f", roughness = 0.95, note = "the floor covering laid in the lid: a neutral mid-grey carpet (the floor of a scene may have another colour)" }
+
 [nodes.C_box]
 label = "Floor box"
 assembly = true
@@ -27,7 +32,7 @@ label = "Box body under the floor"
 [nodes.C_box_lid]
 parent = "C_box"
 group = "equipment"
-label = "Lid and trim frame, flush with the floor"
+label = "Lid with its inlay in the trim frame, flush with the floor"
 
 [nodes.C_box_flap]
 parent = "C_box"

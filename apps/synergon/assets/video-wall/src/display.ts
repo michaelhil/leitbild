@@ -1,9 +1,11 @@
-// Video wall, group "display": LED cabinets behind one seamless lit sheet, a mitred trim frame round it, the mounting that
-// stands it off the wall (wall rails, uprights) and the entry box behind the lower edge. The screen faces -x; the wall is x = 0.
+// Video wall, group "display": LED cabinets behind one lit sheet, with the fine joints between their faces, a trim frame round the
+// active area, the mounting that stands it off the wall (wall rails, uprights) and the entry box behind the lower edge. The screen
+// faces -x; the wall is x = 0.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
+import { about, band } from "../../../generator/enclosure.ts";
+import { seams } from "../../../generator/flat-panel.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 
-type P3 = [number, number, number];
 const size = (c: Ctx) => ({ w: c.p("screen.width"), h: c.p("screen.height") });
 
 export const components: GroupModule["components"] = {
@@ -18,23 +20,18 @@ export const components: GroupModule["components"] = {
     const uprights = Array.from({ length: n }, (_, i) => k.translate(upright, [-rd - ud / 2, (i - (n - 1) / 2) * pitch, -uh / 2]));
     return k.part("aluminium", rails, uprights);
   },
-  // Node: the middle of the cabinet body. One body per cabinet, a fine joint between neighbours.
+  // Node: the middle of the cabinet body. One body per cabinet with a joint between neighbours, and on the lit side the fine dark
+  // lines where the faces of neighbouring cabinets meet: they stand a hair in front of the lit sheet.
   C_cabinet(c) {
-    const k = c.kit, { w, h } = size(c), cols = c.p("cabinet.columns"), rows = c.p("cabinet.rows"), seam = c.p("cabinet.seam"), cw = w / cols, ch = h / rows;
+    const k = c.kit, { w, h } = size(c), cols = c.p("cabinet.columns"), rows = c.p("cabinet.rows"), seam = c.p("cabinet.seam"), cw = w / cols, ch = h / rows, face = c.p("cabinet.depth") / 2;
     const body = k.box(c.p("cabinet.depth"), cw - seam, ch - seam, { bevel: c.p("cabinet.bevel") }), all: Mesh[] = [];
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) all.push(k.translate(body, [0, (i - (cols - 1) / 2) * cw, (j - rows / 2) * ch + seam / 2]));
-    return k.part("housing_black", all);
+    return k.part("housing_black", all, seams(w, h, cols, rows, c.p("cabinet.face_joint"), face - c.p("cabinet.bevel"), face + c.p("screen.lift") + c.p("cabinet.face_joint_proud")));
   },
-  // Cabinet frame. Four profiles round the active area, mitred at the corners; the front stands a little proud of the LED faces.
+  // Cabinet frame: one profile round the active area with rounded outer corners; its front stands a little proud of the LED faces.
   C_trim(c) {
-    const k = c.kit, { w, h } = size(c), t = c.p("trim.width"), front = -c.p("cabinet.depth") / 2 - c.p("trim.proud"), rear = front + c.p("trim.depth");
-    const ring = (y: number, z: number): [number, number][] => [[-y, z], [y, z], [y, -z], [-y, -z]];
-    const outer = ring(w / 2 + t, h / 2 + t), inner = ring(w / 2, h / 2);
-    const bars = outer.map((_, i) => {
-      const j = (i + 1) % outer.length, face = [outer[i], outer[j], inner[j], inner[i]];
-      return k.prism(face.map(([y, z]): P3 => [front, y, z]), face.map(([y, z]): P3 => [rear, y, z]), { bevel: c.p("trim.bevel") });
-    });
-    return k.part("edge_anthracite", bars);
+    const { w, h } = size(c), t = c.p("trim.width"), front = c.p("cabinet.depth") / 2 + c.p("trim.proud");
+    return c.kit.part("edge_anthracite", band(about(0, 0, w + 2 * t, h + 2 * t), c.p("trim.corner"), t, front - c.p("trim.depth"), front, c.p("trim.bevel")));
   },
   S_screen(c) {
     const { w, h } = size(c);
