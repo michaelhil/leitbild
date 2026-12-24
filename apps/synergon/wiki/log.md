@@ -4572,3 +4572,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Whoever waits longer than 15 seconds for the first picture of the Norway page is told so,** and what to do if none comes, also in Leitbild's frames.
 - **The first picture comes sooner.** The Halden quarry's ground is prepared beside the loading (measured on a fast PC with an empty cache: 8.2 s before, 5.0 s after), and a page that opens at a told place does not wait for the names of all places (on a line of 8 Mbit/s: a train's cab 9.5 s before, 6.9 s after).
 - **In a frame** the word that the connection to the map is lost stands just over the middle, clear of what the page round it lays on top.
+
+## 2026-12-24 · The cab's picture shows the keys of today
+
+- **The picture from the regional train's cab at Halden is new:** Space brakes to a stand and Q says that the driver is awake, as in the page. The old one still had Awake on Space.
