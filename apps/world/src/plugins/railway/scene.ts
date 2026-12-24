@@ -43,10 +43,13 @@ export const railwaySceneSupport: PluginSceneSupport = {
       if (data === undefined) continue
       for (const stop of data.settings.timetable) if (!stations.has(stop.station)) throw new Error(`${object.id}: the line has no station ${stop.station}`)
       if (data.settings.ready[1] < data.settings.ready[0]) throw new Error(`${object.id}: ready names the earliest second first`)
-      if (data.settings.comes > 0) continue
-      const other = stand.get(data.settings.from)
-      if (other !== undefined) throw new Error(`${object.id} and ${other} begin on the same track`)
-      stand.set(data.settings.from, object.id)
+      const { from, comes, ready, driver } = data.settings, moves = data.settings['on-the-way'] !== undefined
+      if (moves && (comes > 0 || ready[1] > 0)) throw new Error(`${object.id}: a train on its way is there and runs from the beginning; leave comes and ready out`)
+      if (moves && driver === 'hand') throw new Error(`${object.id}: a train on its way has a driver already; leave driver automatic, and whoever takes its seat drives it by hand from then on`)
+      if (comes > 0) continue
+      const place = moves ? beginsAt(net, object.id, data.settings).track : from!, other = stand.get(place)
+      if (other !== undefined) throw new Error(`${object.id} and ${other} begin on the same track${moves ? ', and between two stations there is room for one' : ''}`)
+      stand.set(place, object.id)
     }
   },
 }

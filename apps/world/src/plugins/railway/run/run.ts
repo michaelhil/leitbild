@@ -82,14 +82,14 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
   let log: LogEntry[] = (old?.log ?? []).map(({ from, to, ...entry }) => ({ ...entry, ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) })), logged = old?.logged ?? 0, heard = old?.heard ?? 0, says = old?.says ?? [], changed = 0
 
   const note = (who: string, what: string, text: string, to?: string, from?: string): void => {
-    log.push({ n: ++logged, t: state.t, who, what, text, ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) }); changed++
+    log.push({ n: ++logged, t: Math.max(0, state.t), who, what, text, ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) }); changed++
     if (log.length > KEEPS) log = log.slice(-KEEPS)
   }
   const missed = new Set(old?.missed)
   if (old === undefined) note(AUTOMATIC, 'dispatcher', 'Dispatcher: automatic, until somebody takes the seat')
   if (old === undefined) for (const { id, label, settings } of given) {
     const [when, off] = drawn(`${name} ${id}`), [first, latest] = settings.ready, readyAt = Math.round((first + (latest - first) * when) * 1_000)
-    railway.add({ id, kind: id, direction: settings.direction, comesAt: settings.comes * 1_000, comes: beginsAt(net, id, settings), driver: 'automatic', readyAt })
+    railway.add({ id, kind: id, direction: settings.direction, comesAt: settings.comes * 1_000, comes: beginsAt(net, id, settings), driver: 'automatic', readyAt, ...(settings['on-the-way'] === undefined ? {} : { moves: settings['on-the-way'].speed ?? Infinity }) })
     if (settings.driver === 'hand') railway.setDriver(id, 'hand')
     if (latest === first) continue
     // The first word is a guess, up to two minutes wrong; the second, half way there, is right.
@@ -199,6 +199,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     })
   }
   let seen = ''
+  if (old === undefined && given.some(({ settings }) => settings['on-the-way'] !== undefined)) railway.prepare(automatic)
   listen()
   return {
     railway, trains, order,

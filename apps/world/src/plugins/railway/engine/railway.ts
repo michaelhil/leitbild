@@ -64,6 +64,8 @@ export interface TrainPlan {
   readonly comesAt: number; readonly comes: Place
   readonly driver: 'automatic' | 'hand'
   readonly readyAt?: number; readonly held?: boolean
+  /** It runs already when the run begins, at so many km/h at most. */
+  readonly moves?: number
 }
 /** Where the way ahead leads as it lies now: signals, crossings and places, with metres from the head. */
 export interface Ahead {
@@ -98,6 +100,8 @@ export interface Railway {
   readonly ahead: (train: string, metres: number) => Ahead
   /** A train whose time has come stands on the line at once, if its place is free. */
   readonly add: (plan: TrainPlan) => void
+  /** Before the run begins: the way of the trains that run already is set by these orders and their crossings are shut, as if they had come from further off, and then they run as fast as they may. */
+  readonly prepare: (orders: () => void) => void
   /** Trains that can never go on: every way ahead of each is taken by a train that cannot go on either. */
   readonly blocked: () => ReadonlyArray<string>
 }
@@ -111,6 +115,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
   const here = (): TrainState[] => Object.values(state.trains).filter(x => x.stands === 'here')
   const bodyOf = (x: TrainState): Stretch[] => body(net, x.motion, kind(x.id).lengthM)
   let occupied: Map<string, Set<string>> = new Map()
+  /** Trains that run already when the run begins, and how fast at most, km/h. */
+  const moving = new Map<string, number>()
   const look = (): void => {
     occupied = new Map()
     for (const x of here()) for (const s of net.sectionsOf(bodyOf(x))) { if (!occupied.has(s)) occupied.set(s, new Set()); occupied.get(s)!.add(x.id) }
@@ -255,17 +261,9 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     return Math.min(slow, kind(x.id).topKmh, ...(all.length === 0 ? [net.speedAt(x.motion.head, x.direction)] : all))
   }
 
-  /** The automatic driver: does what the lamps and the boards say, and brakes in good time for the nearest thing that asks it to. */
-  const drive = (x: TrainState): number => {
+  /** m/s a train may run at now, so that it can still do what the lamps and the boards ahead ask of it. */
+  const mayRun = (x: TrainState, next: { signal: Signal; metres: number } | undefined): number => {
     const k = kind(x.id), v = x.motion.speed, brake = k.service * 0.75
-    const next = nextSignal(x)
-    if (next !== undefined && next.signal.kind !== 'end' && next.metres <= country.sightM) tell(x, next.signal.id, locks.aspect(next.signal.id, occupied))
-    if (v === 0) {
-      if (x.held || state.t < x.readyAt) return -1
-      const clear = next === undefined || next.metres > country.sightM || next.signal.kind !== 'end' && x.told?.aspect !== 'stop'
-      if (!clear && next!.metres <= country.stopsBeforeM + 3) { delete x.goesAt; return -1 }
-      if (clear) { x.goesAt ??= state.t + 4_000; if (state.t < x.goesAt) return -1 }
-    } else delete x.goesAt
     /** m/s it may have now if it must have `to` m/s in so many metres. */
     const allowed = (metres: number, to: number): number => {
       const room = metres - v * 0.4
@@ -292,6 +290,19 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       })
       far += s.to - s.from
     }
+    return may
+  }
+  /** The automatic driver: does what the lamps and the boards say, and brakes in good time for the nearest thing that asks it to. */
+  const drive = (x: TrainState): number => {
+    const v = x.motion.speed, next = nextSignal(x)
+    if (next !== undefined && next.signal.kind !== 'end' && next.metres <= country.sightM) tell(x, next.signal.id, locks.aspect(next.signal.id, occupied))
+    if (v === 0) {
+      if (x.held || state.t < x.readyAt) return -1
+      const clear = next === undefined || next.metres > country.sightM || next.signal.kind !== 'end' && x.told?.aspect !== 'stop'
+      if (!clear && next!.metres <= country.stopsBeforeM + 3) { delete x.goesAt; return -1 }
+      if (clear) { x.goesAt ??= state.t + 4_000; if (state.t < x.goesAt) return -1 }
+    } else delete x.goesAt
+    const may = mayRun(x, next)
     if (may <= 0) return -1
     const over = v - may
     return over > 0 ? Math.max(-1, -0.35 - over * 0.8) : over > -0.6 ? 0 : Math.min(1, -over * 0.5)
@@ -445,7 +456,27 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
         driver: plan.driver, notch: plan.driver === 'hand' ? -3 : 0, readyAt: plan.readyAt ?? 0, held: plan.held ?? false,
         stop: { state: 'quiet' }, awake: { lastAt: 0, state: 'quiet' },
       }
+      if (plan.moves !== undefined) moving.set(plan.id, plan.moves)
       arrive()
+    },
+    prepare: orders => {
+      for (let s = -(country.pointsS + country.crossingClosesS + 15); s < 0; s++) {
+        state.t = s * 1_000; orders(); state.wanted = [...crossingsWanted()]
+        locks.step(state.t, occupied, new Set(state.wanted), new Set())
+      }
+      state.t = 0
+      for (const [id, kmh] of moving) {
+        const x = train(id), next = nextSignal(x), d = next?.signal.distant
+        if (x.stands !== 'here') throw new Error(`train ${called(id)} cannot begin on its way: its place is taken`)
+        // It has read the distant signal it is past already.
+        if (next !== undefined && d !== undefined && 'at' in d && d.track === x.motion.head.track && (x.motion.head.at - d.at) * rises(x.direction) > 0) {
+          const shows = locks.distant(next.signal.id, occupied)
+          hear(x, next.signal.id, shows); tell(x, next.signal.id, shows === 'expect-stop' ? 'stop' : shows === 'expect-reduced' ? 'reduced' : 'proceed')
+        }
+        x.motion.speed = limit(x) / 3.6
+        x.motion.speed = Math.max(0, Math.min(kmh / 3.6, mayRun(x, next))); x.motion.demand = 0; x.motion.brake = 0
+      }
+      moving.clear()
     },
   }
 }

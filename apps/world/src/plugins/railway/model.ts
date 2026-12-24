@@ -21,13 +21,20 @@ const numbers = {
   'standing-drag': z.number().min(0), 'rolling-drag': z.number().min(0), 'air-drag': z.number().min(0), 'service-brake': z.number().positive(), 'emergency-brake': z.number().positive(), 'brake-build-up': z.number().positive(), 'emergency-build-up': z.number().positive(),
 }
 export const timetableStopSchema = z.object({ station: placeName, at: seconds.describe('Seconds after the beginning at which it is due there') }).strict()
+/** A train that is out on the open line already when the scene begins. */
+export const onTheWaySchema = z.object({
+  past: placeName.describe('The station it has passed last, by its id'),
+  km: z.number().positive().max(100).optional().describe('How far past that station its front is, by the kilometre posts; left out: just past it, with the whole train out on the line'),
+  speed: z.number().positive().max(400).optional().describe('km/h it runs at most when the scene begins; left out: as fast as the line and the signals allow. It is never faster than they allow'),
+}).strict()
 export const trainSettingsSchema = z.object({
   ...numbers,
   'described-by': placeName.optional().describe('The shared component that shows it'),
   direction: directionSchema.describe('down: away from the capital; up: towards it'),
-  from: placeName.describe('The track it begins on, in front of the signal at its end'),
+  from: placeName.optional().describe('The station track it begins on, standing in front of the signal at its end, such as skjeberg-1: the station and the number of the track. Say either this or on-the-way'),
+  'on-the-way': onTheWaySchema.optional().describe('Instead of from: it is on its way when the scene begins, running between two stations, with its signals set. Leave driver automatic: whoever takes its seat drives it by hand from then on'),
   comes: seconds.default(0).describe('Seconds after the beginning at which it comes onto the line'),
-  driver: z.enum(['hand', 'automatic']).default('automatic').describe('hand: a person drives it from the driver\'s desk'),
+  driver: z.enum(['hand', 'automatic']).default('automatic').describe('automatic: it drives itself until a person takes its seat. hand: it stands and waits for a person to take its seat. To put somebody straight into the train, add &surface=ride:<part> (rides along) or &surface=drive:<part> (sits down to drive) to the scene link'),
   ready: z.tuple([seconds, seconds]).default([0, 0]).describe('Earliest and latest second at which it is ready to leave; when exactly is drawn anew for each run'),
   timetable: z.array(timetableStopSchema).max(40).default([]).describe('When it is due at the stations on its way, in order'),
 }).strict()
