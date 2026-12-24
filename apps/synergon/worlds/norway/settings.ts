@@ -17,7 +17,9 @@ export const SETTINGS = {
   // which squares are wanted
   reach: { value: 1000, min: 250, max: 4000, what: "Metres: squares nearer than this to the visitor, or to where they will be, are built.", shows: "now" },
   slack: { value: 100, min: 0, max: 1000, what: "Metres beyond the reach before a square is let go, so that standing on the line changes nothing.", shows: "now" },
-  firstReach: { value: 500, min: 250, max: 4000, what: "Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it).", shows: "now" },
+  firstReach: { value: 150, min: 50, max: 4000, what: "Metres: the hands are given after a go once what is in view nearer than this stands, coarse or fine; the rest of the reach comes after it, nearest first.", shows: "now" },
+  coarseFirst: { value: 40, min: 0, max: 4000, what: "Metres: a piece farther off than this of which nothing stands yet is made coarse first and finer after that; a nearer one at once as it stays.", shows: "now" },
+  horizon: { value: 35000, min: 0, max: 45000, what: "Metres out to which the far land lies round the visitor (./far.ts); 0: none.", shows: "rebuild" },
   ahead: { value: 5, min: 0, max: 30, what: "Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come.", shows: "now" },
   // the detail of the pieces of 125 m
   fullAsk: { value: 110, min: 20, max: 1000, what: "Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop).", shows: "now" },
@@ -26,7 +28,7 @@ export const SETTINGS = {
   gardenDrop: { value: 370, min: 50, max: 3500, what: "Metres: a piece in the middle detail further than this goes back to the far detail.", shows: "now" },
   fade: { value: 600, min: 0, max: 5000, what: "Milliseconds a piece fades over the one before.", shows: "rebuild" },
   // the picture
-  far: { value: 12000, min: 1000, max: 50000, what: "Metres: nothing further than this is drawn.", shows: "now" },
+  far: { value: 40000, min: 1000, max: 60000, what: "Metres: nothing further than this is drawn.", shows: "now" },
   fog: { value: .00044, min: 0, max: .005, what: "Thickness of the haze (exponential fog density per metre).", shows: "now" },
   exposure: { value: .64, min: .1, max: 3, what: "Brightness of the whole picture (tone mapping exposure).", shows: "now" },
   sun: { value: 5, min: 0, max: 20, what: "Strength of the sunlight.", shows: "now" },

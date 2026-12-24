@@ -3,6 +3,12 @@
 A place to try changes to the Norway page ("Anywhere in Norway") quickly, on your own computer (the Mac or the Windows PC), and to steer the page by commands, by hand in the
 browser's console or by an agent in a script. Nothing in this folder is part of the released page.
 
+## From the lab to the page and back
+
+1. There is one code: the lab bundles the page's own files (`../page.ts`, `../builder.ts`) with `window.lab` before them, so a change made for the lab is a change of the page. Only scenery is kept elsewhere (`keep.ts`: the lab's server, not the visitor's browser).
+2. A change goes out as any other: a branch, one `time.ts --against` and a pair of pictures, the short check (`bun run check --worlds`), the owner's yes, `main`, Synergon's release.
+3. A new value to try is a setting (`../settings.ts`) whose default is what the released page does; after a release a lab branch takes `main` in before it goes on, so that both start from the same commit.
+
 ## Start it
 
 ```
@@ -146,7 +152,7 @@ released page a mark is a call that checks one flag and returns. The builders se
 - `settled`: from the pick until the page says every square within reach stands and every piece is at its detail, as the lab sees it once a frame.
 - `steps`: the go's stretches before the first picture, one after the other: make the world (the first go of a page only); the square under the
   spot stands (on foot) or the road's square stands and the road is found (by car); the way begins (by car: waits for the car and its roads and
-  starts the street engine); everything in view stands at its detail; the first draw (shaders compiled, buffers sent).
+  starts the street engine); what the hands wait for stands (the ground near the eye, `firstReach`); the first draw (shaders compiled, buffers sent).
 - `toFirst`, `firstToSettled`: where the seconds of the stretch from the pick to the first picture, and from there to settled, went. Each event
   counts for the part of it inside the stretch.
   - `builders`, thread-seconds of all builders added up: `squares: make` (making a square, less its waits for heights), `make: <lap>` (its laps:
@@ -259,14 +265,16 @@ after `lab.rebuild()`.
 | keepMost | 2 | 0 to 50 | after rebuild | Gigabytes of finished scenery the visitor's browser keeps for the next time (./store.ts); a place is about a third of one. Over it the squares made longest ago go. Nothing is kept by the lab's page this way. |
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
-| firstReach | 500 | 250 to 4000 | now | Metres: the first picture after a go waits only for what is in view nearer than this; the rest of the reach comes after it, nearest first (at the reach or above: all of it). |
+| firstReach | 150 | 50 to 4000 | now | Metres: the hands are given after a go once what is in view nearer than this stands, coarse or fine; the rest of the reach comes after it, nearest first. |
+| coarseFirst | 40 | 0 to 4000 | now | Metres: a piece farther off than this of which nothing stands yet is made coarse first and finer after that; a nearer one at once as it stays. |
+| horizon | 35000 | 0 to 45000 | after rebuild | Metres out to which the far land lies round the visitor (./far.ts); 0: none. |
 | ahead | 5 | 0 to 30 | now | Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come. |
 | fullAsk | 110 | 20 to 1000 | now | Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop). |
 | fullDrop | 135 | 20 to 1200 | now | Metres: a piece in full detail further than this goes back to the middle detail. |
 | gardenAsk | 330 | 50 to 3000 | now | Metres: a piece nearer than this is asked for in the middle detail (gardens, houses; keep it below gardenDrop). |
 | gardenDrop | 370 | 50 to 3500 | now | Metres: a piece in the middle detail further than this goes back to the far detail. |
 | fade | 600 | 0 to 5000 | after rebuild | Milliseconds a piece fades over the one before. |
-| far | 12000 | 1000 to 50000 | now | Metres: nothing further than this is drawn. |
+| far | 40000 | 1000 to 60000 | now | Metres: nothing further than this is drawn. |
 | fog | 0.00044 | 0 to 0.005 | now | Thickness of the haze (exponential fog density per metre). |
 | exposure | 0.64 | 0.1 to 3 | now | Brightness of the whole picture (tone mapping exposure). |
 | sun | 5 | 0 to 20 | now | Strength of the sunlight. |
