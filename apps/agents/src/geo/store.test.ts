@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { categoryStats, listCategory, lookupInCategory, removeCategory, removeFeature, upsertFeature } from './store.ts'
@@ -205,4 +205,18 @@ describe('store — stats', () => {
     expect(stats.local).toBe(1)
     expect(stats.plugin).toBe(0)
   })
+})
+
+describe('store — a damaged file', () => {
+  // What a crash in the middle of a write by another program, or an edit by hand, leaves behind.
+  for (const [what, damaged] of [['cut off in the middle', '{ "type": "FeatureCollection", "features": [ { "type": "Feat'], ['of another shape', '{ "features": "none" }']] as const) {
+    test(`${what}: a write is refused with an error that names the file, and the file is left as it is`, async () => {
+      await upsertFeature(makeFeature({ name: 'Bergen', lat: 60.39, lng: 5.32, verified: true }))
+      const file = join(testDir, 'authoring', 'geodata', 'geodata.geojson')
+      expect(readFileSync(file, 'utf8')).toContain('Bergen')
+      writeFileSync(file, damaged)
+      await expect(upsertFeature(makeFeature({ name: 'Oslo', lat: 59.91, lng: 10.75, verified: true }))).rejects.toThrow(file)
+      expect(readFileSync(file, 'utf8')).toBe(damaged)
+    })
+  }
 })
