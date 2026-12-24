@@ -33,6 +33,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `79-geo-data/` | Geo data for scenery anywhere in Norway: the open national sources, how they are merged into one map-data archive, data types, the process from download to scene, principles, measurements, options set aside and ideas for later | Where does the scenery's data come from, how is it fused, and how do I improve it? |
 | `80-reference/` | Skills and agents, tools, standards, research sources | Where is the detail? |
 | `81-regional-train/` | A Norwegian regional train that is driven from its cab, ridden in and heard: how it is built, how it drives, what is documented and what is our own | What can it do, and how far can it be believed? |
+| `83-ferry-berth/` | A Norwegian ferry berth: a quay bridge that follows the tide and the ferry's deck, its lifting towers and a side quay with fender panels: what is documented, how far it moves, what is left out | What can a ferry lie at? |
 | `90-next/` | Next steps and open questions | What now? |
 | `img/` | Images, by topic | — |
 

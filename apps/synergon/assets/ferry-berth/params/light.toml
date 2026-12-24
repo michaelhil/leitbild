@@ -1,0 +1,24 @@
+# The light version, for a berth seen from far off (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there).
+
+[bridge]
+close = 0
+round = 8
+
+[nose]
+corners = 12
+
+[fender]
+corners = 12
+
+[tower]
+corners = 12
+
+[cylinder]
+corners = 8
+
+[quay]
+corners = 8
+
+[panel]
+corners = 8
