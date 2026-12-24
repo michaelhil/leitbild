@@ -4693,3 +4693,8 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
 - A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
 - The released page was not touched by this: it keeps in the visitor's browser.
+
+## 2026-12-24 · The Norway page test keeps the pictures that differ
+
+- Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
+- The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.
