@@ -94,6 +94,7 @@
 </script>
 
 <div class="view" class:page={page !== undefined} bind:this={place}>
+  <p class="cover" aria-hidden="true">Loading the landscape …</p>
   <iframe bind:this={frame} src={LANDSCAPE_FRAME} title="View from the cab" referrerpolicy="no-referrer" allow="autoplay"></iframe>
   {#if phase !== 'ready'}<p class="cover" role="status">{phase === 'late' ? 'The view from the cab does not answer. The desk below works without it.' : 'Opening the view from the cab …'}</p>{/if}
   <div class="strip">
@@ -112,7 +113,8 @@
   .view:fullscreen { height: 100%; border: 0; border-radius: 0; }
   .view:popover-open { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--text); }
   .view.page { height: 100%; border: 0; border-radius: 0; }
-  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  /* Over the loading text, which shows as long as the frame has painted nothing: its page says it listens before that. */
+  iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
   p { margin: 0; }
   .cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--panel); color: var(--muted); }
   /* What the driver needs stands over the picture and lets every hand through to it, but for its buttons. */
