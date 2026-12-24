@@ -56,11 +56,14 @@ export const courseOf = (east: Float64Array, north: Float64Array): { readonly ea
  * Heights along it from those of the ground, m. A bank or a ditch beside the track counts less the more it stands out;
  * under a bridge and over a tunnel the ground says nothing of where the track lies. A long tunnel's own heights are not
  * known: its slope is taken to be even from one mouth to the other, but where the ground over it is low it goes down, no
- * steeper than COURSE.dives more than even, until it lies COURSE.cover under the ground.
+ * steeper than COURSE.dives more than even, until it lies COURSE.cover under the ground. One that the line ends in has only
+ * the one mouth: it stays as high as that.
  */
 export const heightsOf = (ground: Float64Array, carried: ReadonlyArray<{ readonly from: number; readonly to: number; readonly under?: boolean }>, step: number): Float64Array => {
   const want = Float64Array.from(ground), least = new Float64Array(ground.length), weight = new Float64Array(ground.length).fill(1)
   for (const { from, to } of carried) for (let i = from; i <= to; i++) { least[i] = 1e-6; weight[i] = 1e-6 }
+  const open = carried.filter(({ from, to }) => from === 0 || to === ground.length - 1)
+  for (const { from, to } of open) { const mouth = from > 0 ? ground[from - 1]! : to < ground.length - 1 ? ground[to + 1]! : Math.min(...ground); for (let i = from; i <= to; i++) { want[i] = mouth; least[i] = 0; weight[i] = 1 } }
   let h: Float64Array = want
   const settle = (): void => {
     for (let round = 0; round < 12; round++) {
@@ -69,7 +72,7 @@ export const heightsOf = (ground: Float64Array, carried: ReadonlyArray<{ readonl
     }
   }
   settle()
-  const long = carried.filter(({ from, to }) => (to - from) * step >= COURSE.even)
+  const long = carried.filter(on => !open.includes(on) && (on.to - on.from) * step >= COURSE.even)
   if (long.length === 0) return h
   for (const { from, to, under } of long) {
     const a = h[Math.max(0, from - 2)]!, b = h[Math.min(h.length - 1, to + 2)]!, even = (i: number): number => a + (b - a) * (i - from) / (to - from), dive = COURSE.dives * step

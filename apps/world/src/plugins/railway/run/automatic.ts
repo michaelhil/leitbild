@@ -1,5 +1,5 @@
 import type { Country } from '../engine/country.ts'
-import type { Route } from '../engine/network.ts'
+import type { Network, Route } from '../engine/network.ts'
 import type { Railway, TrainState } from '../engine/railway.ts'
 import type { Forecast } from './forecast.ts'
 
@@ -38,8 +38,15 @@ const MOST = 20_000
 type Spot = number
 interface Runs { readonly at: Spot; readonly way: 1 | -1; readonly goal: Spot }
 
-/** Whether all these trains can get to their last stations: at most one on each single track, and no more in a station than it has tracks. */
-export const canAllArrive = (trains: ReadonlyArray<Runs>, tracks: ReadonlyArray<number>): boolean => {
+/** Whether another is where the way there and the way back are the same rails, and this one would come there too. */
+const meets = (to: Spot, others: ReadonlyArray<Spot>, alone: ReadonlyArray<readonly [Spot, Spot]>): boolean => alone.some(([lo, hi]) => to >= lo && to <= hi && others.some(other => other >= lo && other <= hi))
+
+/** Whether all these trains can get to their last stations: at most one on each single track, and no more in a station than it has tracks. `alone`: from where to where one train at a time may be, for the same rails lead there and back. */
+export const canAllArrive = (trains: ReadonlyArray<Runs>, tracks: ReadonlyArray<number>, alone: ReadonlyArray<readonly [Spot, Spot]> = []): boolean => {
+  // Where more end than there is room for, no order of going helps.
+  const ending = new Map<Spot, number>(); for (const { goal } of trains) ending.set(goal, (ending.get(goal) ?? 0) + 1)
+  const room = (spot: Spot): number => spot % 2 === 0 ? tracks[spot / 2]! : 1
+  for (const [goal, many] of ending) if (many > room(goal)) return false
   const seen = new Set<string>(), open: Spot[][] = [trains.map(x => x.at)]
   while (open.length > 0) {
     const now = open.pop()!, key = now.join()
@@ -51,10 +58,32 @@ export const canAllArrive = (trains: ReadonlyArray<Runs>, tracks: ReadonlyArray<
       const { way, goal } = trains[k]!, to = at + way
       if (at === goal) return
       const there = now.filter(other => other === to).length
-      if (there < (to % 2 === 0 ? tracks[to / 2]! : 1)) open.push(now.map((old, n) => n === k ? to : old))
+      if (there < room(to) && !meets(to, now.filter((_, n) => n !== k), alone)) open.push(now.map((old, n) => n === k ? to : old))
     })
   }
   return false
+}
+
+/** The spot of a track. */
+const spotOn = (net: Network) => {
+  const stations = [...net.line.stations].sort((a, b) => a.km - b.km), of = (station: string): Spot => stations.findIndex(s => s.id === station) * 2
+  return (id: string): Spot => {
+    const { station } = net.track(id), met = net.joinAt(id, 'down')
+    return station !== undefined ? of(station) : of(met !== undefined && 'on' in met ? net.track(met.on).station! : met!.points.station) - 1
+  }
+}
+/** Whether two trains on these tracks would meet face to face, for the way there and the way back are the same rails. */
+export const faceEachOther = (net: Network, a: string, b: string): boolean => { const spot = spotOn(net); return meets(spot(a), [spot(b)], aloneOf(net)) }
+
+/** Where the way there and the way back from where trains change ends are the same rails, and the stations between. */
+const aloneOn = new WeakMap<Network, ReadonlyArray<readonly [Spot, Spot]>>()
+const aloneOf = (net: Network): ReadonlyArray<readonly [Spot, Spot]> => {
+  const had = aloneOn.get(net)
+  if (had !== undefined) return had
+  const spot = spotOn(net)
+  const pairs = [...(net.line.turns ?? []).map(({ from, to }) => [spot(from), spot(to)]), ...(net.line.same ?? []).map(s => [spot(s.track), spot(s.other)])].map(two => [Math.min(...two), Math.max(...two)] as [Spot, Spot]).sort((a, b) => a[0] - b[0]), all: [Spot, Spot][] = []
+  for (const [lo, hi] of pairs) { const last = all.at(-1); if (last !== undefined && lo <= last[1]) last[1] = Math.max(last[1], hi); else all.push([lo, hi]) }
+  aloneOn.set(net, all); return all
 }
 
 interface Wish { readonly x: TrainState; readonly routes: ReadonlyArray<Route>; readonly to: Spot; readonly from: Spot }
@@ -63,7 +92,7 @@ export const direct = (p: Directs): void => {
   const { railway: r, country } = p, { net, state } = r, t = state.t
   const stations = [...net.line.stations].sort((a, b) => a.km - b.km), spotOf = (station: string): Spot => stations.findIndex(s => s.id === station) * 2
   const tracks = stations.map(s => net.line.tracks.filter(o => o.station === s.id && o.number !== undefined).length)
-  const lead = country.pointsS + country.crossingClosesS + SPARE_S
+  const alone = aloneOf(net), lead = country.pointsS + country.crossingClosesS + SPARE_S
   const wayOf = (x: TrainState): 1 | -1 => x.direction === 'down' ? 1 : -1
   const routeAt = (signal: string) => { const set = r.interlocking.routeFrom(signal); return set?.state === 'leaving' ? undefined : set }
 
@@ -102,7 +131,7 @@ export const direct = (p: Directs): void => {
   }
 
   const ids = [...places.keys()]
-  const works = (moved?: string, to?: Spot): boolean => canAllArrive(ids.map(id => id === moved ? { ...places.get(id)!, at: to! } : places.get(id)!), tracks)
+  const works = (moved?: string, to?: Spot): boolean => canAllArrive(ids.map(id => id === moved ? { ...places.get(id)!, at: to! } : places.get(id)!), tracks, alone)
   const dueAt = (x: string, spot: Spot): number | undefined => { const s = stations[spot / 2]; return s === undefined ? undefined : p.due(x).get(s.id) }
   const arrives = (x: string, spot: Spot): number | undefined => p.expected(x).find(f => f.station === stations[spot / 2]?.id)?.expectedMs
 
@@ -128,7 +157,7 @@ export const direct = (p: Directs): void => {
   const waiting: Wish[] = []
   for (const w of wishes.sort((a, b) => order(a) - order(b) || (a.x.id < b.x.id ? -1 : 1))) {
     // Where a person has left things so that not all can arrive, whatever can still move does.
-    if ((works(w.x.id, w.to) || !works()) && !waitsFor(w) && w.routes.some(route => p.set(route.id))) places.set(w.x.id, { ...places.get(w.x.id)!, at: w.to })
+    if ((works(w.x.id, w.to) || !works()) && !meets(w.to, ids.filter(id => id !== w.x.id).map(id => places.get(id)!.at), alone) && !waitsFor(w) && w.routes.some(route => p.set(route.id))) places.set(w.x.id, { ...places.get(w.x.id)!, at: w.to })
     else waiting.push(w)
   }
 

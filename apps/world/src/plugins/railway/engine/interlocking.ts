@@ -108,6 +108,8 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
   const lie = (wanted: Readonly<Record<string, Leg>>): boolean => Object.entries(wanted).every(([id, leg]) => state.points[id]!.lies === leg)
   const routeFrom = (signal: string): SetRoute | undefined => Object.values(state.routes).find(r => r.state !== 'passed' && net.route(r.id).from.id === signal)
 
+  /** Another train than the one that waits at its signal stands on its rails where they lie in the line a second time. */
+  const metThere = (route: Route, section: string, occupied: Occupied): string | undefined => [...trains(occupied, section)].find(train => !trains(occupied, route.own).has(train))
   /** Why these sections and points cannot be had for a route, or nothing. `mine` are holds the route may take over. */
   const hindered = (sections: ReadonlyArray<string>, points: Readonly<Record<string, Leg>>, occupied: Occupied, mine: (section: string, hold: Hold) => boolean, but?: string): Refusal | undefined => {
     for (const s of sections) {
@@ -146,6 +148,12 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
     const before = (s: string, held: Hold): boolean => held.by === 'safety' && net.route(held.of).to.id === route.from.id && s !== undefined
     const refused = hindered(route.sections, route.points, seen.occupied, before, slipped)
     if (refused !== undefined) return refused
+    for (const s of route.also) {
+      const held = state.holds[s], there = metThere(route, s, seen.occupied)
+      // What its own train came in by is still held for it, and is its own.
+      if (held !== undefined && !(held.by !== 'closed' && [...trains(seen.occupied, route.own)].includes(state.routes[held.of]?.train ?? ''))) return no(held.by === 'closed' ? 'closed' : 'held', heldText(s, held))
+      if (there !== undefined) return no('occupied', `${name(s)} is taken by train ${called(there)}`)
+    }
     // Where the way on after its last signal is set already, the train runs through and needs no safety stretch.
     const on = routeFrom(route.to.id), onwards = on !== undefined && on.state !== 'leaving'
     if (!onwards) {
@@ -153,7 +161,7 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
       if (hindrance !== undefined) return no(hindrance.code, `The safety stretch after ${route.to.label} is not free: ${hindrance.reason}`)
     }
     for (const r of Object.values(state.routes)) if (r.safety && net.route(r.id).to.id === route.from.id) { r.safety = false; give(net.route(r.id).safety.sections, 'safety', r.id) }
-    hold(route.sections, 'route', routeId, who, t)
+    hold(route.sections, 'route', routeId, who, t); hold(route.also.filter(s => state.holds[s] === undefined), 'route', routeId, who, t)
     if (!onwards) hold(route.safety.sections, 'safety', routeId, who, t)
     throwPoints({ ...route.points, ...(onwards ? {} : route.safety.points) }, t)
     state.routes[routeId] = { id: routeId, who, state: 'setting', released: 0, reached: -1, safety: !onwards && route.safety.sections.length > 0, ...(slipped === undefined ? {} : { train: slipped }) }
@@ -162,7 +170,7 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
 
   const drop = (route: Route, t: number): void => {
     const set = state.routes[route.id]!
-    give(route.sections, 'route', route.id); give(route.safety.sections, 'safety', route.id)
+    give([...route.sections, ...route.also], 'route', route.id); give(route.safety.sections, 'safety', route.id)
     delete state.routes[route.id]
     // A train on its way to this route's signal was to run through; now it needs room to stop past it.
     for (const r of Object.values(state.routes)) {
@@ -176,7 +184,7 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
     const set = routeFrom(signal)
     if (set?.state !== 'set') return 'stop'
     const route = net.route(set.id)
-    if (!lie(route.points) || route.sections.some(s => trains(occupied, s).size > 0) || guarded.get(route.id)!.some(c => state.crossings[c]!.state !== 'closed')) return 'stop'
+    if (!lie(route.points) || route.sections.some(s => trains(occupied, s).size > 0) || route.also.some(s => metThere(route, s, occupied) !== undefined) || guarded.get(route.id)!.some(c => state.crossings[c]!.state !== 'closed')) return 'stop'
     return route.diverging ? 'reduced' : 'proceed'
   }
 
@@ -241,7 +249,7 @@ export const createInterlocking = (net: Network, country: Country, state: Interl
         if (rolling.has(set.train!)) set.safetyUntil = Math.max(set.safetyUntil, t + 1)
         if (set.safety && t >= set.safetyUntil) { set.safety = false; give(route.safety.sections, 'safety', route.id) }
         if (set.released === last && !set.safety && (t >= set.safetyUntil || route.safety.sections.length === 0 || !trains(occupied, route.sections[last]!).has(set.train!))) {
-          give([route.sections[last]!], 'route', route.id); delete state.routes[route.id]
+          give([route.sections[last]!, ...route.also], 'route', route.id); delete state.routes[route.id]
         }
       }
       return ranOut

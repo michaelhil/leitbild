@@ -121,7 +121,10 @@ export const search = (net: CountryNetwork, starts: ReadonlyArray<Spot>, goals: 
         if (before !== undefined) { const last = runOf(before); to = on >= TURNED && on < STARTED ? ahead(last, turns[(on - TURNED) >> 1]!.at) : net.pieces[last >> 1]!.lengthM }
         on = before
       }
-      return { legs: legs.filter(leg => leg.from !== leg.to || legs.length === 1), cost: at }
+      // A leg of no length goes; that the train turned round before it stays with the next.
+      const kept: Leg[] = []; let turned = false
+      for (const leg of legs) { turned ||= leg.turned; if (leg.from === leg.to && legs.length > 1) continue; kept.push({ ...leg, turned }); turned = false }
+      return { legs: kept, cost: at }
     }
     const run = runOf(state), k = run >> 1, piece = net.pieces[k]!, from = begins(state), rate = piece.lengthM > 0 ? cost(run) / piece.lengthM : 0
     const end = goal.get(k)

@@ -34,7 +34,7 @@ test('Space brakes to a stand and never lets the emergency brake go; Awake has a
   expect(says(80, 'warns')).toBe('Press Awake: Q, or the train brakes')
   // How to go on is said once it can be done.
   expect(says(80, 'brakes')).toBe('Nobody touched the controls: braking'); expect(says(0, 'brakes')).toBe('Nobody touched the controls. Let the brake go: R'); expect(says(0, 'brakes', 5)).toBe('Nobody touched the controls. Take the handle out of power: S')
-  expect(BUTTONS.map(b => keyOf(b.id))).toEqual(['Space', 'Q', 'Backspace', 'R'])
+  expect(BUTTONS.map(b => keyOf(b.id))).toEqual(['Space', 'Q', 'Backspace', 'R', 'T'])
 })
 test('the picture is heard for the train it shows, and only in words the desk has', () => {
   expect(askedIn({ type: 'hand', body: 't', does: 'up' }, 't')).toBe('up')
@@ -47,12 +47,14 @@ test('who leaves on green before the train stop knows of it is told what it stil
   expect(holdsTo({ stop: stop(0), lamps: main('proceed') })).toBe('at most 30 km/h until past Berg S1')
   expect(holdsTo({ stop: stop(0), lamps: main('stop') })).toBe('expects a stop at the next signal')
   expect(holdsTo({ stop: stop(40), lamps: main('proceed') })).toBe('at most 40 km/h at the next signal'); expect(holdsTo({ stop: stop(null), lamps: main('proceed') })).toBeUndefined()
-  expect([standingSays({ speedKmh: 0, lamps: main('stop') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, -3, false), standingSays({ speedKmh: 0, lamps: main('proceed') }, 2, false), standingSays({ speedKmh: 20, lamps: main('stop') }, -3, false)]).toEqual(['The signal is at stop: wait here', 'The signal is clear: W to go', undefined, undefined])
+  expect([standingSays({ speedKmh: 0, turn: null, lamps: main('stop') }, -3, false), standingSays({ speedKmh: 0, turn: null, lamps: main('proceed') }, -3, false), standingSays({ speedKmh: 0, turn: null, lamps: main('proceed') }, 2, false), standingSays({ speedKmh: 20, turn: null, lamps: main('stop') }, -3, false)]).toEqual(['The signal is at stop: wait here', 'The signal is clear: W to go', undefined, undefined])
 })
 test('at the last station, and only standing there, the driver is told that the trip is over, whatever the signal shows', () => {
   const timetable = [{ station: 'berg', at: 1 }, { station: 'halden', at: 2 }] as never, at = (station: string, km: number) => ({ station, at: 1, stops: true, km }), lamps = { main: { aspect: 'stop', label: 'Halden S2' }, distant: null } as never
   expect([arrivedAt({ speedKmh: 0, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 5, next: at('halden', 0), timetable }), arrivedAt({ speedKmh: 0, next: at('halden', 0.4), timetable }), arrivedAt({ speedKmh: 0, next: at('berg', 0), timetable })]).toEqual([true, false, false, false])
-  expect([standingSays({ speedKmh: 0, lamps }, -3, true), standingSays({ speedKmh: 0, lamps }, -3, false)]).toEqual(['The trip is over: you have arrived', 'The signal is at stop: wait here'])
+  expect([standingSays({ speedKmh: 0, turn: null, lamps }, -3, true), standingSays({ speedKmh: 0, turn: null, lamps }, -3, false)]).toEqual(['The trip is over: you have arrived', 'The signal is at stop: wait here'])
+  // Where the trip turns round the driver is told how, and then how long the walk takes.
+  expect([standingSays({ speedKmh: 0, turn: { leftS: null }, lamps }, -3, false), standingSays({ speedKmh: 0, turn: { leftS: 124 }, lamps }, -3, false)]).toEqual(['The train goes on the other way from here: T to change ends', 'You walk to the other end: 2:04'])
 })
 test('the two screens of the desk say speed, limit, signals and the next stop, and never how far off a signal is', () => {
   const view = { speedKmh: 131.6, limitKmh: 130, board: { kmh: 160, km: 1 }, lamps: { main: { label: 'Ski S2', kind: 'exit' as const, aspect: 'proceed' as const, size: 0.4 }, distant: { label: 'Moss S1', aspect: 'expect-reduced' as const } }, stop: { state: 'watches' as never, shows: null, creepKmh: 40, past: false }, timetable: [{ station: 'moss', at: 1_800, stops: true }], next: { station: 'moss', at: 1_800, stops: true, km: 10.4 }, stations: { moss: 'Moss' }, began: '2026-06-03T10:00:00.000Z' }

@@ -39,8 +39,10 @@ export const forecast = (known: Known, x: TrainState, settings: TrainSettings): 
   const loses = begun && entered !== undefined && section?.kind !== 'track' ? 0 : settings['top-speed'] === 0 ? 0 : STARTS_MS
   /** What the stops before a station cost: standing there, and braking and starting. */
   const stopping = (km: number): number => (x.calls ?? []).reduce((sum, call) => { const at = net.stop(call.station).km; return (km - at) * sign > 0.05 && call.standsMs !== null ? sum + call.standsMs + STARTS_MS : sum }, 0)
+  /** What changing ends on the way there costs. */
+  const turning = (km: number): number => (net.line.turns ?? []).reduce((sum, { to }) => { const at = net.track(to).km; return (km - at) * sign > 0 && (at - came) * sign > 0 ? sum + known.railway.turnsMs(x.id) + STARTS_MS : sum }, 0)
   return net.line.stations.filter(s => (s.km - came) * sign > 0.05 && (begun || s.km !== start)).sort((a, b) => (a.km - b.km) * sign).map(s => {
-    const expected = since + loses + runs(net, came, s.km) + stopping(s.km), least = now + (section === undefined ? 0 : runs(net, leaves, s.km) * ((s.km - leaves) * sign > 0 ? 1 : 0))
+    const expected = since + loses + runs(net, came, s.km) + stopping(s.km) + turning(s.km), least = now + (section === undefined ? 0 : runs(net, leaves, s.km) * ((s.km - leaves) * sign > 0 ? 1 : 0))
     const due = settings.timetable.find(stop => stop.station === s.id)?.at
     return { station: s.id, dueMs: due === undefined ? null : due * 1_000, expectedMs: Math.round(Math.max(expected, least)) }
   })

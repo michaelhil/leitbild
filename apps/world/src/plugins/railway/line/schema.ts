@@ -58,6 +58,11 @@ export const haltSchema = z.object({ id, label: z.string().min(1), km: z.number(
 
 export const stationSchema = z.object({ id, label: z.string().min(1), km: z.number().finite() }).strict()
 
+/** Where trains change ends: at the end of one track, to go on over the other, which begins there and leads back. The driver walks to the cab at the other end. */
+export const turnSchema = z.object({ from: id, to: id }).strict()
+/** The same rails a second time: what lies from `from` to `to` on `track` is what lies from `begins` to `ends` on `other`, the other way round where it falls. */
+export const sameSchema = z.object({ track: id, from: metres, to: metres, other: id, begins: metres, ends: metres }).strict()
+
 export const lineSchema = z.object({
   id, label: z.string().min(1),
   about: z.string().min(1),
@@ -67,11 +72,14 @@ export const lineSchema = z.object({
   tracks: z.array(trackSchema).min(1),
   points: z.array(pointsSchema),
   joints: z.array(jointSchema).optional(),
+  turns: z.array(turnSchema).optional(),
+  same: z.array(sameSchema).optional(),
   sections: z.array(sectionSchema).min(1),
   signals: z.array(signalSchema).min(1),
   crossings: z.array(crossingSchema),
 }).strict()
 export type Line = z.infer<typeof lineSchema>
+export type Same = z.infer<typeof sameSchema>
 export type Halt = z.infer<typeof haltSchema>
 export type Track = z.infer<typeof trackSchema>
 export type Points = z.infer<typeof pointsSchema>

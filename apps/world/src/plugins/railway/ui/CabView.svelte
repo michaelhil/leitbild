@@ -41,7 +41,7 @@
   let asks = $state(untrack(() => page !== 'ride'))
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
   const show = (): void => {
-    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, desk, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id !== 'release' || forced), HORN] } } : {}) }, vehicles: [], ...sight })
+    if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, desk, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id === 'release' ? forced : b.id !== 'turn' || !forced && view.turn?.leftS === null), HORN] } } : {}) }, vehicles: [], ...sight })
   }
   const tell = oneAtATime(async () => {
     if (!ready) return

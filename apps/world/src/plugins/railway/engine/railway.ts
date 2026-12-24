@@ -47,6 +47,8 @@ export interface TrainState {
     state: 'quiet' | 'warns' | 'slows' | 'brakes'
   }
   awake: { lastAt: number; state: 'quiet' | 'warns' | 'brakes' }
+  /** Its driver walks to the cab at the other end, and is there at this ms of the run. */
+  turnsUntil?: number
   /** It cannot go on: what it ran into. */
   stuck?: string
 }
@@ -94,6 +96,11 @@ export interface Railway {
   readonly reopen: (section: string) => Refusal | undefined
   readonly setNotch: (train: string, notch: number) => Refusal | undefined
   readonly pressAwake: (train: string) => void
+  /** The driver goes to the cab at the other end. `canTurn`: why not, or nothing. */
+  readonly turn: (train: string) => Refusal | undefined
+  readonly canTurn: (train: string) => Refusal | undefined
+  /** ms it takes a train's driver to change ends. */
+  readonly turnsMs: (train: string) => number
   readonly releaseStop: (train: string) => Refusal | undefined
   readonly setDriver: (train: string, driver: 'automatic' | 'hand') => void
   readonly setHeld: (train: string, held: boolean) => void
@@ -207,6 +214,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
         far += s.to - s.from
       }
     }
+    // One road is shut at once, however often the line leads over it.
+    for (const id of [...wanted]) for (const other of net.sameCrossing(id)) wanted.add(other)
     return wanted
   }
 
@@ -299,6 +308,42 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     return undefined
   }
 
+  const changesMs = (x: TrainState): number => (country.changesEnds.readyS + kind(x.id).lengthM / country.changesEnds.walksMps) * 1_000
+  const cannotTurn = (x: TrainState): Refusal | undefined => {
+    const refuse = (code: string, reason: string): Refusal => ({ code, reason }), places = (net.line.turns ?? []).map(({ from }) => net.stop(net.track(from).station!).label)
+    if (x.stands !== 'here') return refuse('not_here', `Train ${called(x.id)} is not on the line yet`)
+    if (x.turnsUntil !== undefined) return refuse('changing_ends', 'The driver is on the way to the other end')
+    if (net.turnAt(x.motion.head.track) === undefined) return refuse('no_turn', places.length === 0 ? 'On this line no train changes ends' : `Trains change ends only at ${[...new Set(places)].join(' and ')}`)
+    if (x.motion.speed > 0) return refuse('moving', 'The driver can change ends when the train stands')
+    if (x.stuck !== undefined || x.stop.past !== undefined) return refuse('stuck', `Train ${called(x.id)} has run past the end of its track and cannot go on`)
+    if (x.motion.head.at < kind(x.id).lengthM) return refuse('not_in', 'The whole train must stand in the station first: draw forward')
+    return net.turned(x.motion.head, kind(x.id).lengthM) === undefined ? refuse('not_in', 'The tail stands past the signal the train must leave by: draw forward') : undefined
+  }
+  const turn = (x: TrainState): Refusal | undefined => {
+    const refused = cannotTurn(x)
+    if (refused === undefined) { x.turnsUntil = state.t + changesMs(x); x.notch = -3 }
+    return refused
+  }
+  /** The other end is the head now. The train has not moved: it lies on the same rails, on the track that leads back. */
+  const turnDone = (x: TrainState): void => {
+    const on = net.track(x.motion.head.track), head = net.turned(x.motion.head, kind(x.id).lengthM)!
+    x.motion.head = head; x.motion.way = [head.track]; x.stop = { state: 'quiet' }; x.awake = { lastAt: state.t, state: 'quiet' }
+    delete x.turnsUntil; delete x.told; delete x.goesAt; delete x.slow
+    // Those who get on have had their time meanwhile, or have the rest of it.
+    if (x.calls?.[0]?.station === on.station) { x.readyAt = Math.max(x.readyAt, x.leavesAt ?? 0); x.calls = x.calls!.slice(1); delete x.leavesAt }
+    look()
+  }
+  /** m to where an automatic driver stops to change ends, if that is near. */
+  const nextTurn = (x: TrainState): number | undefined => {
+    if (net.line.turns === undefined) return undefined
+    let far = 0
+    for (const s of ahead(x, stopsIn(x.motion.speed, kind(x.id).service * 0.75, kind(x.id).buildUpS) + 1_000, 'all').stretches) {
+      if (net.turnAt(s.track) !== undefined) return far + net.standsAt(net.track(s.track).station!, s.track, x.direction, kind(x.id).lengthM)! - s.from
+      far += s.to - s.from
+    }
+    return undefined
+  }
+
   /** m/s a train may run at now, so that it can still do what the lamps and the boards ahead ask of it. */
   const mayRun = (x: TrainState, next: { signal: Signal; metres: number } | undefined, call?: { readonly metres: number }): number => {
     const k = kind(x.id), v = x.motion.speed, brake = k.service * 0.75
@@ -333,22 +378,24 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
   }
   /** The automatic driver: does what the lamps and the boards say, and brakes in good time for the nearest thing that asks it to. */
   const drive = (x: TrainState): number => {
-    const v = x.motion.speed, next = nextSignal(x); let call = nextCall(x)
+    const v = x.motion.speed, next = nextSignal(x), turns = nextTurn(x); let call = nextCall(x)
     if (next !== undefined && next.signal.kind !== 'end' && next.metres <= country.sightM) tell(x, next.signal.id, locks.aspect(next.signal.id, occupied))
     if (v === 0) {
       if (call !== undefined && call.metres <= THERE_M) {
         const { standsMs } = x.calls![0]!
         if (standsMs === null) return -1
         x.leavesAt ??= state.t + standsMs
+        if (turns !== undefined && turns <= THERE_M) { turn(x); return -1 }
         if (state.t < x.leavesAt) return -1
         x.calls = x.calls!.slice(1); delete x.leavesAt; call = nextCall(x)
       }
+      if (turns !== undefined && turns <= THERE_M) { turn(x); return -1 }
       if (x.held || state.t < x.readyAt) return -1
       const clear = next === undefined || next.metres > country.sightM || next.signal.kind !== 'end' && x.told?.aspect !== 'stop'
       if (!clear && next!.metres <= country.stopsBeforeM + 3) { delete x.goesAt; return -1 }
       if (clear) { x.goesAt ??= state.t + 4_000; if (state.t < x.goesAt) return -1 }
     } else delete x.goesAt
-    const may = mayRun(x, next, call)
+    const may = mayRun(x, next, turns !== undefined && turns < (call?.metres ?? Infinity) ? { metres: turns } : call)
     if (may <= 0) return -1
     const over = v - may
     return over > 0 ? Math.max(-1, -0.35 - over * 0.8) : over > -0.6 ? 0 : Math.min(1, -over * 0.5)
@@ -390,7 +437,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       // The dispatcher has set the way for it after all: its driver lets the brake go, the automatic one by itself.
       if (x.driver === 'automatic') goOnBlind(x)
     } else if (x.driver === 'automatic' && x.stop.past === undefined && x.stop.state === 'brakes' && x.motion.speed === 0) x.stop.state = 'quiet'
-    const forced = x.stuck !== undefined || x.stop.state === 'brakes' || x.awake.state === 'brakes'
+    if (x.turnsUntil !== undefined && state.t >= x.turnsUntil) turnDone(x)
+    const forced = x.stuck !== undefined || x.turnsUntil !== undefined || x.stop.state === 'brakes' || x.awake.state === 'brakes'
     const asked = forced ? -2 : x.driver === 'hand' ? demandOf(x.notch) : drive(x), demand = x.stop.state === 'slows' ? Math.min(-1, asked) : asked
     advance(x.motion, kind(x.id), demand, DT)
     if (x.motion.speed > 0) moveOn(x)
@@ -401,7 +449,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     const all = here().map(x => ({ x, on: bodyOf(x) }))
     all.forEach(({ x, on }, n) => { for (const other of all.slice(n + 1)) {
       if (x.stuck !== undefined && other.x.stuck !== undefined) continue
-      if (!on.some(a => other.on.some(b => a.track === b.track && a.from < b.to && b.from < a.to))) continue
+      const there = [...on, ...net.same(on)]
+      if (!there.some(a => other.on.some(b => a.track === b.track && a.from < b.to && b.from < a.to))) continue
       for (const t of [x, other.x]) { t.stuck = 'another train'; t.motion.speed = 0 }
       incident('collision', `Trains ${called(x.id)} and ${called(other.x.id)} have run into each other`, { train: x.id })
     } })
@@ -434,7 +483,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
   const blocked = (): string[] => {
     /** Each train as it will stand at its next signal; one that ends there or cannot move stays for good. */
     const all = here().map(x => {
-      const next = x.stuck === undefined ? nextSignal(x)?.signal : undefined
+      // One that changes ends goes on from the signal at the other end.
+      const next = x.stuck !== undefined ? undefined : net.signalsOn(net.turnAt(x.motion.head.track)?.id ?? '', x.direction).at(-1) ?? nextSignal(x)?.signal
       const on = next === undefined ? net.sectionsOf(bodyOf(x)) : new Set([net.sectionAt(next, x.direction === 'down' ? 'up' : 'down')])
       return { id: x.id, on, ways: next === undefined || next.kind === 'end' ? undefined : net.routes.filter(r => r.from.id === next.id) }
     })
@@ -456,8 +506,10 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     takeBack: route => locks.takeBack(route, state.t, seen()),
     close: (section, who, why) => locks.close(section, who, why, state.t),
     reopen: section => locks.reopen(section),
+    turn: id => turn(train(id)), canTurn: id => cannotTurn(train(id)), turnsMs: id => changesMs(train(id)),
     setNotch: (id, notch) => {
       const x = train(id)
+      if (x.turnsUntil !== undefined) return refuse('changing_ends', 'The driver is on the way to the other end; the handle there can be moved in a moment')
       if (x.stands !== 'here') return refuse('not_here', `Train ${called(id)} is not on the line yet`)
       if (x.driver !== 'hand') return refuse('automatic', `Train ${called(id)} is driven by the automatic driver; take the driver's seat first`)
       x.notch = notch; x.awake.lastAt = state.t

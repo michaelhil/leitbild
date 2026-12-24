@@ -77,7 +77,12 @@ test('a siding is left aside even where it is shorter, and told of where there i
 
 test('a gap in the map is not run over: it is said how far the ends are apart', () => {
   const gap: Drawing = { points: { a: [0, 0], b: [1_000, 0], c: [1_012, 0], d: [2_000, 0] }, rails: [{ through: 'a b' }, { through: 'c d' }], stations: { West: [100, 10], East: [1_900, 10] } }
-  expect(refused(gap, 'West', 'East')).toBe('The rails at West and those at East do not join in the map; at the nearest there are 10 m between their ends.')
+  expect(refused(gap, 'West', 'East')).toBe('The rails at West and those at East do not join in the map; at the nearest there are 10 m between their ends. East is on a line of its own, 1.0 km of track.')
+})
+test('a line that stands apart is named: where else it goes, its narrower rails, and that it is kept for visitors', () => {
+  const apart: Drawing = { points: { a: [0, 0], b: [9_000, 0], c: [9_000, 60], d: [14_000, 3_000] }, rails: [{ through: 'a b', gauge: 1435 }, { through: 'b c d', kind: 'narrow_gauge', gauge: 1067, use: 'tourism' }], stations: { West: [100, 10], Middle: [8_900, 10], Mill: [9_010, 60], Lake: [11_000, 1_190], Farm: [12_000, 1_770, 'halt'], Top: [13_900, 2_950] } }
+  // The rails touch at the station, and no train goes from the one on to the other.
+  for (const why of [refused(apart, 'West', 'Top'), refused(apart, 'Top', 'West')]) expect(why).toEndWith('do not join in the map. Top is on a line of its own, 5.9 km of track, with Middle, Mill, Lake and Farm, its rails 1067 mm apart and not 1435, kept for visitors.')
 })
 test('a gap between two stretches of one speed is filled at the end of a way too', () => {
   const [way] = ways({ points: { a: [0, 0], b: [3_000, 0], c: [6_000, 0], d: [7_000, 0], e: [10_000, 0] }, rails: [{ through: 'a b', speed: 80 }, { through: 'b c', speed: 130 }, { through: 'c d' }, { through: 'd e', speed: 130 }], stations: { West: [100, 10], East: [9_900, 10] } }, 'West', 'East')
@@ -85,7 +90,7 @@ test('a gap between two stretches of one speed is filled at the end of a way too
 })
 test('a stretch without a speed is named', () => {
   const drawing: Drawing = { points: { a: [0, 0], b: [2_000, 0], c: [3_200, 0], d: [6_000, 0] }, rails: [{ through: 'a b', speed: 100 }, { through: 'b c' }, { through: 'c d', speed: 80 }], stations: { West: [100, 10], East: [5_900, 10] } }, [way] = ways(drawing, 'West', 'East')
-  expect(way!.speeds.map(([, kmh]) => kmh)).toEqual([100, undefined, 80]); expect(way!.warnings).toMatchObject([{ kind: 'speed', text: 'No speed is known for 1.2 km of the way; the longest stretches are 2.5 km after West (1.2 km).' }])
+  expect(way!.speeds.map(([, kmh]) => kmh)).toEqual([100, undefined, 80]); expect(way!.warnings).toMatchObject([{ kind: 'speed', text: 'No speed is known for 1.2 km of the way, where trains keep to 50 km/h; the longest stretches are 2.5 km after West (1.2 km).' }])
 })
 
 // North and South both reach the terminus from the east; a loop of track for freight trains joins them without going there.

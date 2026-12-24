@@ -28,6 +28,10 @@ export interface Route {
   readonly stretches: ReadonlyArray<Stretch>
   /** In the order a train meets them; the section the first signal stands in is the first only where the signal stands at its beginning. */
   readonly sections: ReadonlyArray<string>
+  /** The section its first signal stands in, where its train waits. */
+  readonly own: string
+  /** Sections of the same rails where they lie in the line a second time: held as long as the route is. */
+  readonly also: ReadonlyArray<string>
   readonly points: Readonly<Record<string, Leg>>
   readonly lengthM: number
   /** It leaves the straight way somewhere: its signal then says reduced speed. */
@@ -46,11 +50,19 @@ export interface Network {
   readonly routes: ReadonlyArray<Route>
   /** Whether a place lies in a section; at a boundary, the section the train is entering. */
   readonly sectionAt: (place: Place, direction: Direction) => string
-  /** Sections any part of these stretches touches. */
+  /** The same rails where they lie in the line a second time, on the way back from where trains change ends. */
+  readonly same: (stretches: ReadonlyArray<Stretch>) => ReadonlyArray<Stretch>
+  /** Sections any part of these stretches touches, on the same rails a second time too. */
   readonly sectionsOf: (stretches: ReadonlyArray<Stretch>) => ReadonlySet<string>
   /** Sections each set of points lies in. */
   readonly sectionsOfPoints: (id: string) => ReadonlyArray<string>
   readonly joinAt: (track: string, direction: Direction) => Join | undefined
+  /** Where trains change ends at the end of this track: the track they go on over. */
+  readonly turnAt: (track: string) => Track | undefined
+  /** Where the head of a train that stands on such a track is once the other end is its head: m along the track it goes on over. None where not all of it stands between that track's two signals. */
+  readonly turned: (place: Place, lengthM: number) => Place | undefined
+  /** The same level crossing where it lies in the line a second time. */
+  readonly sameCrossing: (id: string) => ReadonlyArray<string>
   /** m from a signal back to its distant signal; undefined where it has none of its own beside the track. */
   readonly warnsAt: (signal: string) => number | undefined
   /** m, the farthest any distant signal of the line stands from its signal. */
@@ -101,6 +113,23 @@ export const createNetwork = (line: Line): Network => {
   }
   for (const { from, to } of line.joints ?? []) { join(from, 'down', { on: track(to).id }); join(to, 'up', { on: from }) }
   const joinAt = (id: string, direction: Direction): Join | undefined => joins.get(`${id} ${direction}`)
+  const turns = new Map<string, Track>()
+  for (const { from, to } of line.turns ?? []) {
+    if (joinAt(from, 'down') !== undefined || joinAt(to, 'up') !== undefined || track(from).station === undefined || track(to).station === undefined) wrong(`trains cannot change ends from ${from} to ${to}: both are tracks of a station, and no way leads on past the end of either`)
+    turns.set(from, track(to))
+  }
+  for (const s of line.same ?? []) {
+    if (s.to <= s.from || s.to > track(s.track).lengthM + 0.02 || Math.max(s.begins, s.ends) > track(s.other).lengthM + 0.02) wrong(`the rails that ${s.track} and ${s.other} share do not lie on them`)
+  }
+  const twins = (line.same ?? []).flatMap(s => {
+    const back = s.ends < s.begins, lo = Math.min(s.begins, s.ends), hi = Math.max(s.begins, s.ends)
+    return [s, { track: s.other, from: lo, to: hi, other: s.track, begins: back ? s.to : s.from, ends: back ? s.from : s.to }]
+  })
+  const same = (stretches: ReadonlyArray<Stretch>): ReadonlyArray<Stretch> => twins.length === 0 ? [] : stretches.flatMap(({ track: id, from, to }) => twins.flatMap(t => {
+    if (t.track !== id || from >= t.to - EPS || to <= t.from + EPS) return []
+    const at = (m: number): number => t.begins + (Math.max(t.from, Math.min(t.to, m)) - t.from) / (t.to - t.from) * (t.ends - t.begins), a = at(from), b = at(to)
+    return [{ track: t.other, from: Math.min(a, b), to: Math.max(a, b) }]
+  }))
 
   // Every metre of every track lies in exactly one section: a train is always seen, and never by two.
   const cuts = new Map<string, { from: number; to: number; section: string }[]>()
@@ -126,7 +155,7 @@ export const createNetwork = (line: Line): Network => {
   }
   const sectionsOf = (stretches: ReadonlyArray<Stretch>): ReadonlySet<string> => {
     const found = new Set<string>()
-    for (const s of stretches) for (const part of cuts.get(s.track)!) if (s.from < part.to - EPS && s.to > part.from + EPS) found.add(part.section)
+    for (const s of [...stretches, ...same(stretches)]) for (const part of cuts.get(s.track)!) if (s.from < part.to - EPS && s.to > part.from + EPS) found.add(part.section)
     return found
   }
   const pointsSections = new Map(line.points.map(p => {
@@ -156,6 +185,15 @@ export const createNetwork = (line: Line): Network => {
     const head = along(platform)
     return sign > 0 ? Math.min(head, last) : Math.max(head, last)
   }
+
+  const turned = ({ track: id, at }: Place, lengthM: number): Place | undefined => {
+    const on = turns.get(id), t = track(id)
+    if (on === undefined || at < lengthM - EPS) return undefined
+    const head = t.lengthM - (at - lengthM), signal = signalsOn(on.id, 'down').at(-1)
+    return signal === undefined || head > signal.at - 1 ? undefined : { track: on.id, at: head }
+  }
+  const crossed = (id: string): ReadonlyArray<string> => { const c = line.crossings.find(o => o.id === id)!, there = same([{ track: c.track, from: c.at - 1, to: c.at + 1 }]); return line.crossings.filter(o => o !== c && there.some(s => s.track === o.track && o.at >= s.from - 1 && o.at <= s.to + 1)).map(o => o.id) }
+  const crossings = new Map(line.crossings.map(c => [c.id, crossed(c.id)]))
 
   interface Way { stretches: Stretch[]; points: Record<string, Leg>; diverging: boolean; lengthM: number; at: Place }
   /** Every way on from a place in a direction, until `stop` says so on a track or the line ends. */
@@ -213,7 +251,7 @@ export const createNetwork = (line: Line): Network => {
         return { sections: ordered(one.stretches, direction).filter(id => id !== inside), points: one.points }
       })()
       routes.push({
-        id: `${from.id}>${to.id}`, from, to, direction, stretches: way.stretches, sections, points: way.points, lengthM: way.lengthM, diverging: way.diverging, safety,
+        id: `${from.id}>${to.id}`, from, to, direction, stretches: way.stretches, sections, own, also: [...sectionsOf(same(way.stretches))].filter(id => id !== own && !sections.includes(id)), points: way.points, lengthM: way.lengthM, diverging: way.diverging, safety,
       })
     }
     if (from.kind === 'entry') {
@@ -232,7 +270,7 @@ export const createNetwork = (line: Line): Network => {
   const route = index('route', routes)
 
   return {
-    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, stop, stops, halts, tracksAt, standsAt,
+    line, track, signal, section, points, route, routes, sectionAt, same, sectionsOf, joinAt, turnAt: id => turns.get(id), turned, sameCrossing: id => crossings.get(id) ?? [], warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, stop, stops, halts, tracksAt, standsAt,
     sectionsOfPoints: id => pointsSections.get(id) ?? wrong(`there are no points ${id}`),
     km: ({ track: id, at }) => track(id).km + at / 1_000,
     speedAt: ({ track: id, at }, direction) => {

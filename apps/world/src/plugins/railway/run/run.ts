@@ -108,6 +108,8 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
 
   /** The station each train stands at, by its name. One that begins there, or whose run goes on after a pause of the server, is not said to have stopped again. */
   const standing = new Map<string, string | undefined>()
+  /** Those whose driver is on the way to the other end. */
+  const turning = new Set(Object.values(state.trains).filter(x => x.turnsUntil !== undefined).map(x => x.id))
   const stationOf = (x: TrainState): string | undefined => { const { track, at } = x.motion.head, station = net.track(track).station; return station !== undefined ? net.stop(station).label : net.halts.find(h => h.track === track && at > h.platform[0] - BESIDE_M && at < h.platform[1] + BESIDE_M)?.label }
   const calls = (x: TrainState): void => {
     const was = standing.get(x.id), here = stationOf(x)
@@ -129,6 +131,8 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     }
     for (const x of Object.values(state.trains)) if (x.stands === 'here') {
       calls(x)
+      if (x.turnsUntil !== undefined && !turning.has(x.id)) { turning.add(x.id); note(label(x.id), 'turning', `${label(x.id)}: the driver goes to the other end`) }
+      if (x.turnsUntil === undefined && turning.delete(x.id)) note(label(x.id), 'turned', `${label(x.id)} has changed ends at ${stationOf(x)} and goes on the other way`)
       const section = net.sectionAt(x.motion.head, x.direction)
       if (entered[x.id]?.section !== section) { entered[x.id] = { section, at: state.t }; changed++ }
     }
@@ -179,6 +183,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     },
     'message.send': ({ to, text }) => to !== DISPATCHER && !trains.has(to) ? { refused: no('no_seat', `There is no seat ${to}`) } : { done: text, to },
     'handle.set': ({ train, notch }) => { const refused = railway.setNotch(train, notch); return refused === undefined ? { done: `Handle of ${label(train)} to ${notch}` } : { refused } },
+    'train.turn': ({ train }) => { const refused = railway.turn(train); return refused === undefined ? { done: `${label(train)} changes ends` } : { refused } },
     'awake.press': ({ train }) => { railway.pressAwake(train); return { done: `Awake button of ${label(train)}` } },
     'brake.release': ({ train }) => { const refused = railway.releaseStop(train); return refused === undefined ? { done: `Forced brake of ${label(train)} let go` } : { refused } },
   }
