@@ -67,6 +67,7 @@ export const editions = [
   { asset: "main-steam-isolation-valve", version: "1" },
   { asset: "feedwater-control-valve", version: "1" },
   { asset: "safety-injection-pump", version: "1" },
+  { asset: "lead-coolant-pump", version: "1" },
   { asset: "safety-injection-accumulator", version: "1" },
   { asset: "electric-regional-train", version: "1" },
 ] as const;
