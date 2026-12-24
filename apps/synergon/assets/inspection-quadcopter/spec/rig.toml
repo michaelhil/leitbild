@@ -4,6 +4,7 @@
 # Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the hull; X points forward, Y to the left.
 # Names: the component's part "camera-mount" is the node C_camera_mount. What is there at four places and folds or turns is one node for the kind (C_arm, C_motor, C_propeller,
 # C_lamps) with one node a place right under it. So motors, lamps and propellers do not hang under their arm in the tree: they follow its hinge (`follows`).
+# A propeller is its clamp (C_rotor_<place>) with two blades under it, each on its pin (C_blade_<place>_1 and _2).
 # The load is the node C_load_parcel, its id as in simulations/flight/rows.ts, tagged "load"; its origin, the middle of its upper side, is the point that meets D_load.
 #
 # The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of work/drones/looks/inspection-quadcopter.md.
@@ -14,6 +15,13 @@ frame = "Metres, right-handed, Z up. The origin is on the ground under the middl
 groups = ["body", "camera", "arms"]
 stage = { min = [-0.65, -0.70, -0.05], max = [0.65, 1.0, 0.6] }
 budget = { equal_once = true }
+
+# Clearance sweep at the joint limits (tools/clearance.ts, part of the check): no motion of an unlocked joint, alone or with the others, may bring two parts
+# nearer than this unless they were that near at rest. What folds is watched against what it passes: arms and laid blades against legs, camera, lid and hull, and
+# against each other.
+[clearance]
+min = 0.005
+watch = [["C_blade_rear_*,C_arm_rear_*,C_motor_rear_*", "C_leg"], ["C_blade_rear_*", "C_camera_*"], ["C_blade_front_*", "C_lid,C_hull,C_position_aerial,C_lamps"], ["C_blade_*_left_*,C_arm_*_left", "C_blade_*_right_*,C_arm_*_right"], ["C_blade_front_*,C_arm_front_*,C_motor_front_*", "C_blade_rear_*,C_arm_rear_*,C_motor_rear_*"]]
 
 [materials]
 # The colours of the family: light grey shell, blacks a step apart, orange where a hand takes hold, yellow only on the blades' ends.
@@ -67,10 +75,18 @@ C_bell_front_right = { parent = "C_motor_front_right", group = "arms", label = "
 C_bell_rear_left = { parent = "C_motor_rear_left", group = "arms", label = "Bell, rear left", joints = ["J_bell_rear_left"] }
 C_bell_rear_right = { parent = "C_motor_rear_right", group = "arms", label = "Bell, rear right", joints = ["J_bell_rear_right"] }
 C_propeller = { parent = "C_inspection_quadcopter", group = "arms", label = "Propellers", assembly = true }
-C_rotor_front_left = { parent = "C_propeller", group = "arms", label = "Propeller, front left", joints = ["J_carry_front_left", "J_rotor_front_left"] }
-C_rotor_front_right = { parent = "C_propeller", group = "arms", label = "Propeller, front right", joints = ["J_carry_front_right", "J_rotor_front_right"] }
-C_rotor_rear_left = { parent = "C_propeller", group = "arms", label = "Propeller, rear left", joints = ["J_carry_rear_left", "J_rotor_rear_left"] }
-C_rotor_rear_right = { parent = "C_propeller", group = "arms", label = "Propeller, rear right", joints = ["J_carry_rear_right", "J_rotor_rear_right"] }
+C_rotor_front_left = { parent = "C_propeller", group = "arms", label = "Propeller, front left", joints = ["J_carry_front_left", "J_park_front_left", "J_rotor_front_left"] }
+C_blade_front_left_1 = { parent = "C_rotor_front_left", group = "arms", label = "First blade, front left", joints = ["J_blade_front_left_1"] }
+C_blade_front_left_2 = { parent = "C_rotor_front_left", group = "arms", label = "Second blade, front left", joints = ["J_blade_front_left_2"] }
+C_rotor_front_right = { parent = "C_propeller", group = "arms", label = "Propeller, front right", joints = ["J_carry_front_right", "J_park_front_right", "J_rotor_front_right"] }
+C_blade_front_right_1 = { parent = "C_rotor_front_right", group = "arms", label = "First blade, front right", joints = ["J_blade_front_right_1"] }
+C_blade_front_right_2 = { parent = "C_rotor_front_right", group = "arms", label = "Second blade, front right", joints = ["J_blade_front_right_2"] }
+C_rotor_rear_left = { parent = "C_propeller", group = "arms", label = "Propeller, rear left", joints = ["J_carry_rear_left", "J_park_rear_left", "J_rotor_rear_left"] }
+C_blade_rear_left_1 = { parent = "C_rotor_rear_left", group = "arms", label = "First blade, rear left", joints = ["J_blade_rear_left_1"] }
+C_blade_rear_left_2 = { parent = "C_rotor_rear_left", group = "arms", label = "Second blade, rear left", joints = ["J_blade_rear_left_2"] }
+C_rotor_rear_right = { parent = "C_propeller", group = "arms", label = "Propeller, rear right", joints = ["J_carry_rear_right", "J_park_rear_right", "J_rotor_rear_right"] }
+C_blade_rear_right_1 = { parent = "C_rotor_rear_right", group = "arms", label = "First blade, rear right", joints = ["J_blade_rear_right_1"] }
+C_blade_rear_right_2 = { parent = "C_rotor_rear_right", group = "arms", label = "Second blade, rear right", joints = ["J_blade_rear_right_2"] }
 C_lamps = { parent = "C_inspection_quadcopter", group = "body", label = "Lamps", from = [60, 30] }
 D_lamp_flash = { parent = "C_lamps", label = "White flash on top", pos = ["lamps.flash", "0", "lid.roof[1] + lamps.dome[5][1]"] }
 C_lamp_front_left = { parent = "C_lamps", group = "arms", label = "Red lamp, front left", joints = ["J_lamp_front_left"], pos = ["arms.length[0]", "0", "arms.rise[0]"] }
@@ -103,11 +119,25 @@ J_carry_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0
 J_carry_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0][0]", "-arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "-arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
 J_carry_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[1][0]", "arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
 J_carry_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[1][0]", "-arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "-arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+# what a hand does before it folds an arm, here done by the arm's first `rotor.lay` of way: the propeller is turned until its clamp stands across the arm
+J_park_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], lower = "min(0, pi / 2 - rotor.rest[0])", upper = "max(0, pi / 2 - rotor.rest[0])", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["rotor.lay", "pi / 2 - rotor.rest[0]"], ["arms.fold[0]", "pi / 2 - rotor.rest[0]"]] } }
+J_park_front_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], lower = "min(0, pi / 2 - rotor.rest[1])", upper = "max(0, pi / 2 - rotor.rest[1])", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["rotor.lay", "pi / 2 - rotor.rest[1]"], ["arms.fold[0]", "pi / 2 - rotor.rest[1]"]] } }
+J_park_rear_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], lower = "min(0, pi / 2 - rotor.rest[2])", upper = "max(0, pi / 2 - rotor.rest[2])", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["rotor.lay", "pi / 2 - rotor.rest[2]"], ["arms.fold[1]", "pi / 2 - rotor.rest[2]"]] } }
+J_park_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], lower = "min(0, pi / 2 - rotor.rest[3])", upper = "max(0, pi / 2 - rotor.rest[3])", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["rotor.lay", "pi / 2 - rotor.rest[3]"], ["arms.fold[1]", "pi / 2 - rotor.rest[3]"]] } }
 # the propellers, each the way it works; neighbours turn opposite ways. The front ones lie over their arm, the rear ones under it
-J_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
-J_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# the two blades of each on their pins, nought: thrown straight, as they turn. With the arm they swing back until they lie along it, side by side
+J_blade_front_left_1 = { type = "revolute", axis = [0, 0, 1], pos = ["rotor.bolt", "0", "0"], rpy = ["0", "0", "rotor.off[0]"], lower = "0", upper = "rotor.tuck - rotor.off[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["rotor.lay", "rotor.tuck - rotor.off[0]"], ["arms.fold[0]", "rotor.tuck - rotor.off[0]"]] } }
+J_blade_front_left_2 = { type = "revolute", axis = [0, 0, 1], pos = ["-rotor.bolt", "0", "0"], rpy = ["0", "0", "pi + rotor.off[1]"], lower = "-rotor.tuck - rotor.off[1]", upper = "0", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["rotor.lay", "-rotor.tuck - rotor.off[1]"], ["arms.fold[0]", "-rotor.tuck - rotor.off[1]"]] } }
+J_blade_front_right_1 = { type = "revolute", axis = [0, 0, 1], pos = ["rotor.bolt", "0", "0"], rpy = ["0", "0", "rotor.off[0]"], lower = "0", upper = "rotor.tuck - rotor.off[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["rotor.lay", "rotor.tuck - rotor.off[0]"], ["arms.fold[0]", "rotor.tuck - rotor.off[0]"]] } }
+J_blade_front_right_2 = { type = "revolute", axis = [0, 0, 1], pos = ["-rotor.bolt", "0", "0"], rpy = ["0", "0", "pi + rotor.off[1]"], lower = "-rotor.tuck - rotor.off[1]", upper = "0", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["rotor.lay", "-rotor.tuck - rotor.off[1]"], ["arms.fold[0]", "-rotor.tuck - rotor.off[1]"]] } }
+J_blade_rear_left_1 = { type = "revolute", axis = [0, 0, 1], pos = ["rotor.bolt", "0", "0"], rpy = ["0", "0", "rotor.off[0]"], lower = "0", upper = "rotor.tuck - rotor.off[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["rotor.lay", "rotor.tuck - rotor.off[0]"], ["arms.fold[1]", "rotor.tuck - rotor.off[0]"]] } }
+J_blade_rear_left_2 = { type = "revolute", axis = [0, 0, 1], pos = ["-rotor.bolt", "0", "0"], rpy = ["0", "0", "pi + rotor.off[1]"], lower = "-rotor.tuck - rotor.off[1]", upper = "0", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["rotor.lay", "-rotor.tuck - rotor.off[1]"], ["arms.fold[1]", "-rotor.tuck - rotor.off[1]"]] } }
+J_blade_rear_right_1 = { type = "revolute", axis = [0, 0, 1], pos = ["rotor.bolt", "0", "0"], rpy = ["0", "0", "rotor.off[0]"], lower = "0", upper = "rotor.tuck - rotor.off[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["rotor.lay", "rotor.tuck - rotor.off[0]"], ["arms.fold[1]", "rotor.tuck - rotor.off[0]"]] } }
+J_blade_rear_right_2 = { type = "revolute", axis = [0, 0, 1], pos = ["-rotor.bolt", "0", "0"], rpy = ["0", "0", "pi + rotor.off[1]"], lower = "-rotor.tuck - rotor.off[1]", upper = "0", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["rotor.lay", "-rotor.tuck - rotor.off[1]"], ["arms.fold[1]", "-rotor.tuck - rotor.off[1]"]] } }
 # a run turns a propeller on from nought through a whole turn, so what follows it is told of that too
 J_bell_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
 J_bell_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
@@ -122,25 +152,37 @@ J_arm_front_left = ["C_arm_front_left"]
 J_motor_front_left = ["C_motor_front_left", "C_bell_front_left"]
 J_bell_front_left = ["C_bell_front_left"]
 J_lamp_front_left = ["C_lamp_front_left", "D_lamp_front_left"]
-J_carry_front_left = ["C_rotor_front_left"]
-J_rotor_front_left = ["C_rotor_front_left"]
+J_carry_front_left = ["C_rotor_front_left", "C_blade_front_left_1", "C_blade_front_left_2"]
+J_park_front_left = ["C_rotor_front_left", "C_blade_front_left_1", "C_blade_front_left_2"]
+J_rotor_front_left = ["C_rotor_front_left", "C_blade_front_left_1", "C_blade_front_left_2"]
+J_blade_front_left_1 = ["C_blade_front_left_1"]
+J_blade_front_left_2 = ["C_blade_front_left_2"]
 J_arm_front_right = ["C_arm_front_right"]
 J_motor_front_right = ["C_motor_front_right", "C_bell_front_right"]
 J_bell_front_right = ["C_bell_front_right"]
 J_lamp_front_right = ["C_lamp_front_right", "D_lamp_front_right"]
-J_carry_front_right = ["C_rotor_front_right"]
-J_rotor_front_right = ["C_rotor_front_right"]
+J_carry_front_right = ["C_rotor_front_right", "C_blade_front_right_1", "C_blade_front_right_2"]
+J_park_front_right = ["C_rotor_front_right", "C_blade_front_right_1", "C_blade_front_right_2"]
+J_rotor_front_right = ["C_rotor_front_right", "C_blade_front_right_1", "C_blade_front_right_2"]
+J_blade_front_right_1 = ["C_blade_front_right_1"]
+J_blade_front_right_2 = ["C_blade_front_right_2"]
 J_arm_rear_left = ["C_arm_rear_left"]
 J_motor_rear_left = ["C_motor_rear_left", "C_bell_rear_left"]
 J_bell_rear_left = ["C_bell_rear_left"]
 J_lamp_rear_left = ["C_lamp_rear_left", "D_lamp_rear_left"]
-J_carry_rear_left = ["C_rotor_rear_left"]
-J_rotor_rear_left = ["C_rotor_rear_left"]
+J_carry_rear_left = ["C_rotor_rear_left", "C_blade_rear_left_1", "C_blade_rear_left_2"]
+J_park_rear_left = ["C_rotor_rear_left", "C_blade_rear_left_1", "C_blade_rear_left_2"]
+J_rotor_rear_left = ["C_rotor_rear_left", "C_blade_rear_left_1", "C_blade_rear_left_2"]
+J_blade_rear_left_1 = ["C_blade_rear_left_1"]
+J_blade_rear_left_2 = ["C_blade_rear_left_2"]
 J_arm_rear_right = ["C_arm_rear_right"]
 J_motor_rear_right = ["C_motor_rear_right", "C_bell_rear_right"]
 J_bell_rear_right = ["C_bell_rear_right"]
 J_lamp_rear_right = ["C_lamp_rear_right", "D_lamp_rear_right"]
-J_carry_rear_right = ["C_rotor_rear_right"]
-J_rotor_rear_right = ["C_rotor_rear_right"]
+J_carry_rear_right = ["C_rotor_rear_right", "C_blade_rear_right_1", "C_blade_rear_right_2"]
+J_park_rear_right = ["C_rotor_rear_right", "C_blade_rear_right_1", "C_blade_rear_right_2"]
+J_rotor_rear_right = ["C_rotor_rear_right", "C_blade_rear_right_1", "C_blade_rear_right_2"]
+J_blade_rear_right_1 = ["C_blade_rear_right_1"]
+J_blade_rear_right_2 = ["C_blade_rear_right_2"]
 J_camera_pan = ["C_camera_head", "C_camera_body", "D_camera"]
 J_camera_tilt = ["C_camera_body", "D_camera"]

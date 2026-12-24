@@ -4,7 +4,7 @@
 track = { value = 1.3, unit = "m", range = 0.03, fact = "track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact, worked out there: the width less one tyre." }
 base = { value = 1.72, unit = "m", range = 0.04, fact = "wheelbase", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: from the first axle to the last, the middle one halfway. Leaves 12 cm between two tyres." }
 radius = { value = 0.37, unit = "m", range = 0.02, fact = "wheel-radius", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: over the bars." }
-height = { value = 0.36, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the axles, 10 mm lower than the radius: the soft tyres give that much, and their lowest bars lie in the ground." }
+height = { value = 0.37, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the axles, as high as the radius. The tyres are drawn round, as they are without a load, and stand on the ground. Under its weight a soft tyre gives about 10 mm; that is not drawn, for a wheel that turns cannot carry a flat place round with it." }
 turn = { value = 360, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes one turn each way." }
 
 [tyre]

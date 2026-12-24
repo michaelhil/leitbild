@@ -25,7 +25,7 @@ picture = { value = [0.66, 0.18, 0.0], unit = "m", class = "assumed", basis = "b
 
 [rods]
 hinge = { value = [-0.18, 0.345, -0.09], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: at the tank's rear corners [ahead, aside, height]; folded, a rod lies 6 mm beside the tank." }
-apart = { value = 1.57, unit = "m", range = 0.01, fact = "nozzles-apart", class = "document", tier = "critical", evidence = "The component's fact: a maker's page of a sprayer, the rear pair." }
+apart = { value = 1.57, unit = "m", range = 0.01, fact = "nozzles-apart", class = "document", tier = "critical", evidence = "A maker's page of a sprayer, source [2] of the component's facts (nozzles-apart): the rear pair." }
 back = { value = 0.44, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the nozzles lie behind the hinges, so that they come under the rear rotors." }
 fold = { value = 135, unit = "deg", range = 3, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: until a rod lies straight along the tank." }
 sag = { value = [1, 3], unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the left and the right rod hang down; no two are quite alike." }
@@ -63,4 +63,4 @@ corners = { value = 40, unit = "count", class = "assumed", basis = "convention",
 box = { value = [0.95, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 sack = { value = [0.20, 2.15, 0.33], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own; and the height of its plate, for it leans." }
 canister = { value = [-0.75, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
-aerial = { value = [-1.65, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+aerial = { value = [-1.65, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the satellite aerial lies beside the machine [ahead, aside]. It goes on the lid only with the dark dress, and this is the light one." }
