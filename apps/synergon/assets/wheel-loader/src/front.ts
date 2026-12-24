@@ -28,8 +28,12 @@ export const components: GroupModule["components"] = {
     return [k.part(BODY, ...towers(c), ...middle(c), ...seat(c), ...joint(c), ...lugs(c, c.arr("pins.steer_ear") as Vec2, c.arr("steer.lug_foot") as Vec2[]), ...barSeat(c), ...both(c, sheet(c)), ...right(steps(c))),
       k.part(GREY, ...both(c, lip(c), ...light.housing, ...bolts(c), ...over.steel, ...over_pins.bolts), ...cross.steel),
       k.part(BLACK, ...both(c, ...over_pins.plates, flap(c), ...light.arm, ...over.black, ...loops(c)), ...cross.black),
-      k.part("lamp_clear", ...both(c, ...light.lens)), k.part("rail_orange", ...both(c, ...light.amber), ...right(hold(c)))];
+      k.part("rail_orange", ...right(hold(c)))];
   },
+  // each lamp that lights by itself is a part of its own: the lenses of both headlamps, and the orange block under each
+  C_lamp_head: (c) => c.kit.part("lamp_clear", ...both(c, ...lamp(c).lens)),
+  C_lamp_indicator_left: (c) => c.kit.part("rail_orange", ...lamp(c).amber),
+  C_lamp_indicator_right: (c) => c.kit.part("rail_orange", ...lamp(c).amber.map((m) => c.kit.mirrorY(m))),
   // the two upright pins as caps over the rear frame's ears, bolted except the uppermost, whose bolts nobody sees under the cab's floor; and the rear frame's half of the hoses across the joint
   C_hitch(c) {
     const k = c.kit, [cap, lid, out] = c.arr("hitch.cap") as Vec3, [n, pitch, flats] = c.arr("hitch.cap_bolts") as Vec3, rear = c.arr("hitch.rear_levels") as Vec2[];
