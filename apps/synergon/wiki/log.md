@@ -4672,6 +4672,38 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - In 8,986 height tiles along Norway's railways the sea itself was surveyed down to -1.4 m, at low tide (Mosjøen, Fauske). Ground lower than -1.5 m is taken for a dry pit now, with the low ground joined to it as far as 90 m, and its slope (`worlds/norway/water.ts`, `sea`). Water that the map does have stays.
 - Of the 12 squares with such ground, 11 change, by 32 to 41,850 m²; most by less than 3,000 m². A pit that is nowhere deeper than 1.5 m below the sea is still drawn under water. Squares far from a railway were not looked at.
 - Seen from the cab out of Oslo S.
+
+## 2026-12-24 · What stands over a shallow tunnel no longer hangs inside it
+
+- In the shallow road tunnel at Smestad in Oslo a parked car and pointed pieces came through the vault. The pieces were the skirt that hangs 1.2 m down from the edge of each piece of ground: it goes with the ground now, drawn only while the eye is outside (`worlds/norway/squares.ts`).
+- Every other solid thing that reaches into a tube from above goes the same way, found over its whole surface and not by its corners (`tunnel.ts`, `reaching`). In four squares of Oslo that took 89 to 1,019 triangles in all. Cars do not park, and trees and bushes do not grow, where the ground itself lies inside a tube.
+- Building time in three of those squares, twice with and without: no difference beyond the spread between runs.
+- Left: leaves of a tree that stands beside a tunnel can still come through (a branch at 258707, 6650516).
+
+## 2026-12-24 · A roof without walls is drawn as one
+
+- What the map calls `roof` or `carport` was drawn as a closed shed. At Ski the sheds stood along both platforms up to the edge, and 6 of the 16 people who wait there stood inside one. Now it is a slab on posts (`worlds/norway/open-roof.ts`), everywhere: over platforms, pumps, bus stops and cars.
+- Ours, as the map seldom tells a height: 4.2 m for a roof of 40 m² or more, 3.3 m for a smaller one, 2.5 m for a carport. Posts stand at most 8 m apart, in one row under a slim roof, else in two; a carport has them at its sides.
+- A car or a walker meets the posts only. A road that runs under such a roof may still be drawn as a tunnel.
 ## 2026-12-24 · A scene link no longer calls a scene missing when the other site gave no answer
 
 - **A link to a scene this site does not hold said "There is no such scene." whenever the other site did not answer**, and took the scene out of My scenes: a site that was down for a moment looked like a mistyped link. Now only that site's own answer that it has no such scene (`scene_not_found`) says so. No answer, or any other answer, gives "The other site could not be reached.", and the scene stays in My scenes (`openAddress`, `viewer/src/scene-address.ts`, with its test). Page: [[scenes-and-sessions]]. Not tried in a browser against the live sites.
+## 2026-12-24 · Drive lab: a train trip's scenery is kept too
+
+- The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
+- A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
+- The released page was not touched by this: it keeps in the visitor's browser.
+
+## 2026-12-24 · The Norway page test keeps the pictures that differ
+
+- Twice on this day, on a busy PC and beside other tests, a few dots differed after a lost and restored graphics context; run alone the test passed each time, also eight times in a row with the PC 62 % busy at the start. The cause is not known.
+- The test is as strict as before. It now says how many dots differ and where, takes a third picture 3 s later to tell which of the two was not finished, and leaves all three in `work/page-differs`.
+## 2026-12-24 · The regional train's rear cab moves, and its card agrees with itself
+
+- **The handle and the speed needle of the rear cab move as those of the front do:** both ends have the signals `handle` and `speed` (`assets/electric-regional-train/spec/rig.toml`), so the page of Norway, which sets every joint of a signal, moves both desks, and the component's own page offers the two as sliders. The rear cab's screens stay dark.
+- **On its card** the weight of an end car says that its 44 seats are the mean of car 1's 46 and car 5's 42; the driver's eye is the cab's floor at 1.18 m and 1.27 m to the eye, which is the 2.45 m that is drawn; the two speedometers are named without their axes; and what is drawn says that the step under a door stays in.
+
+## 2026-12-24 · The guides name the answer a refused undo really gives
+
+- An undo that later edits stand on answers `undo_unavailable` and names the edit to undo first. The guide for agents, the skill and [Remote commands](80-reference/remote-commands.md) still named `id_taken`, which no code gives any more.
+- The local server (`tools/room-serve.ts`) no longer passes on `/mcp`: nothing answered there. The door is `/api/scenes/<id>/mcp`.

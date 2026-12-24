@@ -117,7 +117,7 @@ Changed on 17 December. The design had z15 web-map tiles for storing and nationa
   - The sound rule is one flag per tunnel, decided from all outlines when the map is next made. Until then such passages stay tubes.
 - **Measured on the sweep's 36 squares, against the code before the batch** (f01c76e8): steps 77 → 72. The steps at Lillehammer went from 73 to 8 cm (Jernbanetorg) and from 82 to 29 cm (Busmoen). Holes (33), houses, seams and inside are as before. The rule costs no measurable builder time.
 - **Still wrong:**
-  - Short roads under buildings (gateways, drives under a wing, lanes under a canopy) are drawn as rock tubes standing on the street. A canopy (`roof`, `carport`) is drawn as a closed shed.
+  - Short roads under buildings (gateways, drives under a wing, lanes under a canopy) are drawn as rock tubes standing on the street. A canopy (`roof`, `carport`) is drawn as a slab on posts (`worlds/norway/open-roof.ts`); how high it lies is ours where the map tells no height.
   - Near some real mouths the tube's shell stands above the ground: 3 to 9 m of it, 23 m at Jernbanetorg.
   - A mouth on a hillside is torn: cells of the hill hang into the opening (at Løvstakk 8 of 575 lines from a walker's eye meet ground inside the vault).
   - The pale, ragged ground in front of a mouth is still there: cells in front of a mouth are never opened.

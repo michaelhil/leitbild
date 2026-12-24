@@ -1,3 +1,17 @@
+import { platformError } from '@leitbild/contracts'
+
+/** Every refusal of the Host, in the platform's one form. */
+export const jsonError = (
+  status: number,
+  code: string,
+  message: string,
+  retryable = false,
+  details?: Readonly<Record<string, unknown>>,
+): Response => Response.json(
+  platformError({ code, message, retryable, ...(details === undefined ? {} : { details }) }),
+  { status },
+)
+
 export type HostError = Error & {
   readonly status: number
   readonly code: string

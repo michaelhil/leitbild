@@ -152,7 +152,7 @@ tags: [meta, generated]
 ## Reference
 
 - [How to work with Synergon through an AI agent](80-reference/agent-how-to.md): Step by step, with screenshots and example requests, how to use an agent harness such as Claude Code or Codex to change, measure and assess a Synergon scene in plain words while you watch the result in the viewer beside the conversation. *(living, updated 2026-12-22)*
-- [Remote commands](80-reference/remote-commands.md): Make a scene, send it with its edit token, start sessions, edit or measure a scene or session and configure what its screens show over HTTP, MCP or the command line. The same paths work locally and on the public site. *(living, updated 2026-12-21)*
+- [Remote commands](80-reference/remote-commands.md): Make a scene, send it with its edit token, start sessions, edit or measure a scene or session and configure what its screens show over HTTP, MCP or the command line. The same paths work locally and on the public site. *(living, updated 2026-12-24)*
 - [Skills and agents](80-reference/skills-and-agents.md): The four Agent Skills of this repository - making a component from published documents, modelling an object from photographs, operating scenes, assessing a room - and the three agent definitions of the photograph method; when to use which, what each holds, how to invoke it, and how they are refined. *(living, updated 2026-12-14)*
 - [Research sources](80-reference/sources.md): One short section for each of the sixteen documents behind the plan (eight specialist reports, two critiques, five adversarial reviews, one closure check), giving the question it answered, what it established with the key numbers, what it could not verify, and which wiki pages carry its content. The full texts are in the project's private archive. *(stable, updated 2026-11-23)*
 - [Human-factors standards and the seat reference](80-reference/standards.md): Which ergonomic standards bear on a seated remote-operation station, as far as this project established it, what each would need from the 3D asset, and why the asset carries "estimated seat reference" frames instead of a standardised seat index point. No standard was read in full; every statement is marked read in part or recalled, and must be confirmed against purchased texts. *(living, updated 2026-11-23)*
@@ -160,7 +160,7 @@ tags: [meta, generated]
 
 ## Regional train
 
-- [Electric regional train: driven, ridden in and heard](81-regional-train/overview.md): The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own. *(stable, updated 2026-12-23)*
+- [Electric regional train: driven, ridden in and heard](81-regional-train/overview.md): The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own. *(stable, updated 2026-12-24)*
 
 ## Standards
 

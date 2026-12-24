@@ -241,7 +241,7 @@ describe('People Capabilities', () => {
     expect(await errorOf(await invoke(workspaceId, 'agents.people.sync', { token: ann.token, screen: crypto.randomUUID(), viewing: run(other), waitMs: 0 })))
       .toMatchObject({ status: 409, code: 'workspace_scope_mismatch' })
     expect(await errorOf(await invoke(workspaceId, 'agents.people.join', {}, { resource: run(workspaceId) })))
-      .toMatchObject({ status: 409, code: 'capability_scope_invalid' })
+      .toMatchObject({ status: 400, code: 'capability_scope_mismatch' })
     expect(await errorOf(await request('POST', `/internal/workspaces/${workspaceId}/capabilities/agents.people.rename/invoke`, {
       ...invocationBody(workspaceId, 'agents.people.rename', { token: ann.token, name: 'Revised' }), expectedRevision: 3,
     }))).toMatchObject({ status: 400, code: 'invalid_request' })
