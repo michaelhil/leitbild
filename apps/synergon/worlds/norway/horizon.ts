@@ -9,6 +9,7 @@ const BENDS = (1 - .13) / (2 * 6371000);
 const AIR = 4.6e-5;
 /** Whether a piece stands at a place, in a shader. */
 const STANDS = (at: string) => `texelFetch(stands, ivec2(mod(floor((${at}.xz + base) / ${SIDE.toFixed(1)}), ${N}.)), 0).r > .5`;
+/** m: so far it goes on under the edge of a piece that stands, which may lie higher: no gap shows between them. */ const UNDER = 16;
 export class Horizon {
   private readonly stands = new THREE.DataTexture(new Uint8Array(N * N), N, N, THREE.RedFormat); private readonly base = { value: new THREE.Vector2() }; /** 1: it lies whole, under what stands as well. */ readonly whole = { value: 0 }; private mesh?: THREE.Mesh; private around = 1; /** Its middle on the national grid. */ at?: [number, number];
   /** `into`: from the national grid into the scene, as the country has it now. */
@@ -19,7 +20,7 @@ export class Horizon {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, m.userData.own); const put = (at: "vertexShader" | "fragmentShader", from: string, to: string) => { if (!s[at].includes(from)) throw new Error("the far land's look: three.js has changed"); s[at] = s[at].replace(from, to); };
       put("vertexShader", "#include <common>", "#include <common>\nvarying vec3 vFar;"); put("vertexShader", "#include <begin_vertex>", `#include <begin_vertex>\n{ vFar = (modelMatrix * vec4(transformed, 1.)).xyz; vec2 off = vFar.xz - cameraPosition.xz; transformed.y -= dot(off, off) * ${BENDS.toExponential(4)}; }`);
-      put("fragmentShader", "#include <common>", "#include <common>\nvarying vec3 vFar; uniform sampler2D stands; uniform vec2 base; uniform float whole;"); put("fragmentShader", "#include <color_fragment>", `if (whole < .5 && max(abs(vFar.x - cameraPosition.x), abs(vFar.z - cameraPosition.z)) < ${COUNTS.toFixed(1)} && ${STANDS("vFar")}) discard;\ndiffuseColor.rgb *= vColor.rgb * vColor.rgb;`);
+      put("fragmentShader", "#include <common>", "#include <common>\nvarying vec3 vFar; uniform sampler2D stands; uniform vec2 base; uniform float whole;"); put("fragmentShader", "#include <color_fragment>", `if (whole < .5 && max(abs(vFar.x - cameraPosition.x), abs(vFar.z - cameraPosition.z)) < ${COUNTS.toFixed(1)} && ${[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => STANDS(`(vFar + vec3(${x! * UNDER}., 0., ${z! * UNDER}.))`)).join(" && ")}) discard;\ndiffuseColor.rgb *= vColor.rgb * vColor.rgb;`);
       put("fragmentShader", "#include <fog_fragment>", `#include <fog_fragment>\ngl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, exp(-vFogDepth * ${AIR.toExponential(3)}));`); };
     return m;
   }

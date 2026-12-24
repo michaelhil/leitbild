@@ -65,7 +65,7 @@ export class Pieces {
   }
   private stood(p: Piece, stands: boolean) { const { mid } = p.of.ground; this.onStand?.(mid.x + EDGE + (p.a + .5) * SIDE, mid.y + EDGE + (p.b + .5) * SIDE, stands); }
   /** The scene's middle has been laid elsewhere: every square's own middle has moved with it. */
-  moved() { this.changed = true; for (const h of this.held) for (const p of h.pieces) for (const s of [p.now, ...this.coming.filter((c) => c.piece === p).map((c) => c.s), ...this.slots.filter((z) => z.fade?.piece === p).map((z) => z.fade!.old)]) if (s) { s.lay?.(); for (const o of s.meshes) for (const q of [o, o.userData.first as THREE.Mesh | undefined]) if (q) this.place(q, h.ground, o.userData.down); } this.from.set(1e9, 0, 0); }
+  moved() { this.changed = true; this.eye = undefined; for (const h of this.held) for (const p of h.pieces) for (const s of [p.now, ...this.coming.filter((c) => c.piece === p).map((c) => c.s), ...this.slots.filter((z) => z.fade?.piece === p).map((z) => z.fade!.old)]) if (s) { s.lay?.(); for (const o of s.meshes) for (const q of [o, o.userData.first as THREE.Mesh | undefined]) if (q) this.place(q, h.ground, o.userData.down); } this.from.set(1e9, 0, 0); }
   private place(o: THREE.Object3D, g: Ground, down = o.userData.down as number | undefined) { o.matrix.setPosition(g.mid.x, -(down ?? 0), g.mid.y); o.matrixWorldNeedsUpdate = true; }
   /** A piece from a builder. */
   take(q: Square, i: number, j: number, by: number) {
@@ -79,7 +79,7 @@ export class Pieces {
       t.computeBoundingSphere(); t.receiveShadow = true; t.matrixAutoUpdate = false; this.place(t, g); t.userData = { plain: this.m.grass, kind: "grass" }; s.meshes.push(t); s.end.push(() => t.dispose());
     }
     if (q.cars) for (const t of copies(q.cars, this.m.bodies, this.shared.cars!)) { Object.assign(t, { castShadow: true, receiveShadow: true, matrixAutoUpdate: false }); this.place(t, g); t.userData = { plain: this.shared.cars, kind: "cars" }; s.meshes.push(t); s.end.push(() => t.dispose()); }   // parked cars, as copies of three bodies
-    this.coming.push({ piece: of.pieces[q.j * ACROSS + q.i]!, s, at: 0 });
+    this.coming.push({ piece: of.pieces[q.j * ACROSS + q.i]!, s, at: 0 }); if (this.eye && !this.unseen) this.send(this.eye);   // its builder goes on at once, not after the next picture
   }
   /** Plain, or blending in (0) or out (1); the shadow has its own grain as long as a slot is given. */
   private paint(s: Shown, way?: 0 | 1, slot?: Slot, dark: 0 | 1 = 0) {
@@ -90,7 +90,7 @@ export class Pieces {
   private drop(s?: Shown) { if (!s) return; for (const o of s.meshes) { this.scene.remove(o); this.bare(o); o.userData.own?.dispose(); } for (const f of s.end) f(); }
   /** How far a piece is from the eye, and the detail that calls for. */
   private need(t: Piece, e: THREE.Vector3) {
-    const g = t.of.ground, x = g.mid.x + EDGE + t.a * SIDE, z = g.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, this.above - 8)); t.want = t.d < settings.fullAsk || have === 2 && t.d < settings.fullDrop ? 2 : t.d < settings.gardenAsk || have >= 1 && t.d < settings.gardenDrop ? 1 : 0; if (have < 0 && t.d > settings.coarseFirst) t.want = 0; return turnOf(t.d, this.frame, x, z, SIDE, e.y);
+    const g = t.of.ground, x = g.mid.x + EDGE + t.a * SIDE, z = g.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, this.above - 8)); t.want = t.d < settings.fullAsk || have === 2 && t.d < settings.fullDrop ? 2 : t.d < settings.gardenAsk || have >= 1 && t.d < settings.gardenDrop ? 1 : 0; const turn = turnOf(t.d, this.frame, x, z, SIDE, e.y); /* only what the hands wait for: every other piece is made once, as it stays */ if (have < 0 && this.unseen && turn < UNSEEN && t.d > settings.coarseFirst && t.d < settings.firstReach) t.want = 0; return turn;
   }
   /** Nothing was left to ask for, and the eye has hardly moved since. */
   private idle(e: THREE.Vector3) { return this.still && !this.unseen && this.from.distanceToSquared(e) < 9; }
@@ -112,6 +112,11 @@ export class Pieces {
       if (!tile.now || this.unseen) { for (const o of c.s.meshes.slice(c.at)) this.scene.add(o); for (const o of c.s.meshes.slice(0, c.at)) this.whole(o); if (tile.now) this.drop(tile.now); else this.stood(tile, true); tile.now = c.s; this.coming.splice(n--, 1); continue; }
       if (c.at < c.s.meshes.length) { if (sent) continue; sent = true; const o = c.s.meshes[c.at++]!; if (o instanceof THREE.InstancedMesh) o.count = 0; else o.geometry.setDrawRange(0, 0); o.frustumCulled = false; this.scene.add(o); continue; }   // one mesh a picture goes to the graphics card, drawn as nothing
       const z = this.slots.find((z) => !z.fade); if (!z) break; for (const o of c.s.meshes) this.whole(o); z.come.value = 0; z.go.value = -1e-4; z.half = false; z.live = []; this.paint(c.s, 0, z, 0); this.paint(tile.now, undefined, z, 1); for (const m of z.live) m.opacity = 0; z.fade = { piece: tile, s: c.s, old: tile.now, t: 0 }; tile.now = c.s; this.coming.splice(n--, 1); }
+    (this.eye ??= new THREE.Vector3()).copy(e); this.send(e);
+  }
+  private eye?: THREE.Vector3;
+  /** Gives every builder that has none its next piece. */
+  private send(e: THREE.Vector3) {
     if (this.busy.every((b) => b) || this.coming.length > 4 && !this.unseen || this.idle(e)) return;
     const best: (Piece | undefined)[] = [], score = this.busy.map(() => Infinity); let waits = false; this.late = 0;
     for (const h of this.held) for (const t of h.pieces) {

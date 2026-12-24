@@ -18,7 +18,7 @@ export const SETTINGS = {
   reach: { value: 1000, min: 250, max: 4000, what: "Metres: squares nearer than this to the visitor, or to where they will be, are built.", shows: "now" },
   slack: { value: 100, min: 0, max: 1000, what: "Metres beyond the reach before a square is let go, so that standing on the line changes nothing.", shows: "now" },
   firstReach: { value: 150, min: 50, max: 4000, what: "Metres: the hands are given after a go once what is in view nearer than this stands, coarse or fine; the rest of the reach comes after it, nearest first.", shows: "now" },
-  coarseFirst: { value: 40, min: 0, max: 4000, what: "Metres: a piece farther off than this of which nothing stands yet is made coarse first and finer after that; a nearer one at once as it stays.", shows: "now" },
+  coarseFirst: { value: 40, min: 0, max: 4000, what: "Metres: before the hands are given, a piece in view farther off than this and within firstReach is made coarse first and finer after that; every other piece at once as it stays.", shows: "now" },
   horizon: { value: 35000, min: 0, max: 45000, what: "Metres out to which the far land lies round the visitor (./far.ts); 0: none.", shows: "rebuild" },
   ahead: { value: 5, min: 0, max: 30, what: "Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come.", shows: "now" },
   // the detail of the pieces of 125 m

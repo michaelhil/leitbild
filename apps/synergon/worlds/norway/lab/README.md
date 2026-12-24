@@ -266,7 +266,7 @@ after `lab.rebuild()`.
 | reach | 1000 | 250 to 4000 | now | Metres: squares nearer than this to the visitor, or to where they will be, are built. |
 | slack | 100 | 0 to 1000 | now | Metres beyond the reach before a square is let go, so that standing on the line changes nothing. |
 | firstReach | 150 | 50 to 4000 | now | Metres: the hands are given after a go once what is in view nearer than this stands, coarse or fine; the rest of the reach comes after it, nearest first. |
-| coarseFirst | 40 | 0 to 4000 | now | Metres: a piece farther off than this of which nothing stands yet is made coarse first and finer after that; a nearer one at once as it stays. |
+| coarseFirst | 40 | 0 to 4000 | now | Metres: before the hands are given, a piece in view farther off than this and within firstReach is made coarse first and finer after that; every other piece at once as it stays. |
 | horizon | 35000 | 0 to 45000 | after rebuild | Metres out to which the far land lies round the visitor (./far.ts); 0: none. |
 | ahead | 5 | 0 to 30 | now | Seconds ahead the visitor's way is looked at: what is asked for now must stand when they come. |
 | fullAsk | 110 | 20 to 1000 | now | Metres: a piece nearer than this is asked for in full detail (keep it below fullDrop). |
