@@ -7,6 +7,8 @@
 [roles.site-layout]
 
 [units]
+"kg/m" = { of = "mass of each metre", factor = 1 }
+"t/h" = { of = "mass flow", factor = 0.2777777777777778 }
 "J/K" = { of = "heat capacity", factor = 1 }
 "MJ/K" = { of = "heat capacity", factor = 1000000 }
 "W/K" = { of = "thermal conductance", factor = 1 }

@@ -134,6 +134,8 @@ export interface RoomJoint {
   /** As in the description file (shared/manifest.ts): what moves it, the words for its two ends, and where the component's own page
    *  first shows it when that is not where it is stored. */
   follows?: Follows; says?: [string, string]; shown?: number;
+  /** It is a setting of the whole model, with its steps or its choices (shared/manifest.ts). */
+  setting?: { step?: number; choices?: [string, number][] };
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";

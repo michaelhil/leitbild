@@ -1158,7 +1158,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       pick.onchange = () => choose(item.id, pick.value);
       controls.append(details(prefix + 'components', 'Components', [field('Selected component', pick)], String(parts.length)));
     }
-    const joints = release.joints.filter(j => !j.locked || j.assumed);
+    const joints = release.joints.filter(j => !j.setting && (!j.locked || j.assumed));
     if (joints.length) {
       const joint = joints.find(j => j.id === chosenJoints.get(item.id)) ?? joints[0];
       const picker = select('Adjustment', joints.map(j => ({ value: j.id, label: j.label || j.id })), joint.id);

@@ -1,0 +1,20 @@
+# The light version, for a distance: how finely the pieces are drawn, nothing else.
+[belt]
+steps = 3
+round = 6
+[rollers]
+faces = 6
+pins = 3
+[stone]
+along = 5
+across = 4
+lumps = 2
+[guard]
+mesh = 400
+[ends]
+faces = 12
+[drive]
+ribs = 8
+[cover]
+faces = 8
+waves = 1

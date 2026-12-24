@@ -1,0 +1,236 @@
+# A belt conveyor for broken stone, as it stands beside a crushing plant: a rubber belt in a trough of rollers, on a slim lattice girder.
+# Fictional: no real one is exactly this. For understanding and planning, not for carrying out work.
+# Chosen: 30 m, 15 degrees, a belt of 800 mm, with the belt, rollers, speed and stone of a published worked example [1]. The model's page sets another
+# length, slope, width and foot; the values here are those of the conveyor as it is stored.
+#
+# Does the value set fit together? (own arithmetic)
+#   lift       30 m x sin 15 = 7.8 m, from 1.0 m to 8.8 m above the ground.
+#   stone      400 t/h at 1.6 m/s = 69.4 kg on every metre, as in [1]; 0.046 m2 of it at 1.5 t/m3. The trough (35 degrees, the usual free
+#              edges, a heap of 20 degrees) holds 0.070 m2: two thirds full, as one plans it for uneven feeding.
+#   lifting    111 kg a second x 9.81 x 7.8 m = 8.5 kW; rubbing adds little on so short a belt. A motor of 15 kW is the next that starts it full.
+label = "Belt conveyor"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Carries broken stone up from a crusher or a screen to the next machine or onto a heap, without stopping. The motor turns the drum at the upper end; the belt grips it by friction alone.", label = "What it does" }
+length = { value = "30 m", unit = "m", label = "Length, from drum to drum", class = "decided", evidence = "A common size beside a crushing plant." }
+slope = { value = "15 deg", unit = "deg", label = "Slope", class = "decided", evidence = "Under the usual limit for crushed stone." }
+steepest = { value = "18 deg", unit = "deg", label = "Steepest slope for crushed stone", class = "document", evidence = "[1] and [3]; washed round gravel begins to roll back at about 12 degrees [3]." }
+belt-width = { value = "800 mm", unit = "mm", label = "Width of the belt", class = "document", evidence = "[1]." }
+foot-height = { value = "1.0 m", unit = "m", label = "Height of the belt at its foot", class = "decided", evidence = "Low enough for a loader or another belt to fill the hopper." }
+belt-speed = { value = "1.6 m/s", range = 0.2, unit = "m/s", label = "Speed of the belt", class = "document", evidence = "[1]; [2] allows up to 1.5 to 2.5 m/s for stone, faster on a wider belt." }
+flow = { value = "400 t/h", unit = "t/h", label = "Stone it carries in an hour", class = "document", evidence = "[1]." }
+stone-on-a-metre = { value = "69.4 kg/m", unit = "kg/m", label = "Stone on each metre of belt", class = "computed", evidence = "400 t an hour at 1.6 m/s; [1] has the same." }
+stone-density = { value = "1500 kg/m3", range = 100, unit = "kg/m3", label = "Density of loose broken stone", class = "document", evidence = "[1]: limestone." }
+surcharge-angle = { value = "20 deg", range = 5, unit = "deg", label = "How steep the heap lies on the moving belt", class = "document", evidence = "[3] crushed rock. Standing still, it would lie at almost twice that." }
+trough-angle = { value = "35 deg", unit = "deg", label = "Tilt of the outer rollers", class = "assumed", evidence = "The usual one; [1] does not say." }
+roller-spacing = { value = "1.0 m", unit = "m", label = "Between two rows of rollers under the stone", class = "document", evidence = "[1]; [2] at most 1.07 to 1.2 m for these widths and stone." }
+return-roller-spacing = { value = "3.0 m", unit = "m", label = "Between two rollers under the empty belt", class = "document", evidence = "[2]: 10 feet; [1] has 2.2 m." }
+belt-mass = { value = "14.3 kg/m", unit = "kg/m", label = "Belt, each metre", class = "document", evidence = "[1], at 800 mm." }
+carrying-rollers-mass = { value = "18.3 kg/m", unit = "kg/m", label = "What turns under the stone, each metre", class = "document", evidence = "[1], a row every metre." }
+return-rollers-mass = { value = "4.8 kg/m", unit = "kg/m", label = "What turns under the empty belt, each metre", class = "computed", evidence = "[1] has 6.5 kg/m with a roller every 2.2 m; here every 3 m." }
+drum-diameter = { value = "500 mm", unit = "mm", label = "Both drums, across with the belt on", class = "decided", evidence = "From the usual row of drum sizes." }
+motor-power = { value = "15 kW", unit = "kW", label = "Power of the motor", class = "computed", evidence = "Own arithmetic: about 12 kW at the drum when it runs full; the next usual size that also starts it full." }
+rolling-friction = { value = 0.02, range = 0.005, label = "Friction of a belt on its rollers", class = "document", evidence = "[1], after the standard method; 0.03 where it is dusty or badly kept is own." }
+tail-guard-reach = { value = "600 mm", unit = "mm", label = "The guard reaches past the place where the belt runs onto the tail drum by at least", class = "document", evidence = "[4]." }
+cord-from-length = { value = "5 m", unit = "m", label = "Length from which it must have a pull cord", class = "document", evidence = "[4]: along every side a person can reach; pulled in either direction it stops the belt, and the switch stays off until someone resets it by hand." }
+unknown = { value = "How thick a drum must be for each belt width: no open source found. Ours is 500 mm, own choice.", label = "Not found" }
+sources = { value = [
+  "[1] A worked example of a stone conveyor, four methods compared, 2019, https://mgu.bg/wp-content/uploads/2025/02/Journal-3-MEMF-2019-54-59.pdf, read",
+  "[2] A conveyor maker's tables of roller spacing and belt speed, https://superior-ind.com/knowledge-base/003-correct-conveyor-maintenance, read as text",
+  "[3] Tables of conveyor slopes and of how loose materials lie, https://www.engineeringtoolbox.com, read",
+  "[4] A safety authority's training pack on guards in quarries, https://hsa.ie/eng/your_industry/quarrying/maintenance_operations/machinery_guarding_training_pack.pdf, read",
+], label = "Sources" }
+
+# ---- the frame
+[types.girder]
+is = "machine-part"
+label = "Girder"
+[types.girder.properties]
+function = { value = "Carries the rollers across the open. A lattice of thin bars is as stiff as a plate and lets stone dust fall through." }
+material = "Steel, galvanised"
+
+[types.cross-members]
+is = "machine-part"
+label = "Cross members"
+[types.cross-members.properties]
+function = { value = "Hold the two sides of the girder apart and keep it from twisting." }
+material = "Steel, galvanised"
+
+[types.rails]
+is = "machine-part"
+label = "Low rails"
+[types.rails.properties]
+function = { value = "Take the girder's place near the ground, where there is no room for it." }
+material = "Steel, galvanised"
+
+[types.legs]
+is = "machine-part"
+label = "Legs"
+[types.legs.properties]
+function = { value = "Carry the low end." }
+material = "Steel, galvanised"
+
+[types.trestles]
+is = "machine-part"
+label = "Trestles"
+[types.trestles.properties]
+function = { value = "Carry the high part. One stands at about two thirds of the length; a longer conveyor has more. The head hangs free, so that the heap can grow under it." }
+material = "Steel, galvanised"
+
+[types.cover]
+is = "machine-part"
+label = "Cover"
+[types.cover.properties]
+function = { value = "Keeps rain off the stone and dust out of the wind. Many conveyors in a quarry have none." }
+material = "Corrugated sheet steel"
+
+# ---- the belt
+[types.belt]
+is = "machine-part"
+label = "Belt"
+[types.belt.properties]
+function = { value = "Carries the stone in a trough. One endless band: what goes up on the rollers comes back empty below." }
+material = "Rubber on layers of cloth"
+
+[types.carrying-rollers]
+is = "machine-part"
+label = "Carrying rollers"
+[types.carrying-rollers.properties]
+function = { value = "Three in a row bend the belt into a trough. They have no drive: the belt turns them." }
+material = "Steel"
+daily-check = true
+
+[types.return-rollers]
+is = "machine-part"
+label = "Return rollers"
+[types.return-rollers.properties]
+function = { value = "Carry the empty belt back." }
+material = "Steel"
+
+[types.roller-guards]
+is = "machine-part"
+label = "Roller guards"
+[types.roller-guards.properties]
+function = { value = "Keep hands from the place where the belt runs onto a return roller, wherever one can be reached from the ground." }
+material = "Steel mesh"
+
+[types.stone]
+is = "machine-part"
+label = "Stone on the belt"
+[types.stone.properties]
+function = { value = "Lies still on the moving belt, about two thirds of what the trough can hold, so that an uneven feed does not spill." }
+material = "Broken stone"
+
+# ---- the ends
+[types.feed-hopper]
+is = "machine-part"
+label = "Feed hopper with skirts"
+[types.feed-hopper.properties]
+function = { value = "Lets the stone fall onto the middle of the belt. The skirts keep it there until it moves as fast as the belt." }
+material = "Sheet steel, a rubber curtain"
+
+[types.tail-drum]
+is = "machine-part"
+label = "Tail drum"
+[types.tail-drum.properties]
+function = { value = "Turns the belt round at the foot. The most dangerous place: the belt pulls in whatever comes between it and the drum." }
+material = "Steel"
+
+[types.tail-frame]
+is = "machine-part"
+label = "Tail frame"
+[types.tail-frame.properties]
+function = { value = "Holds the tail drum. A screw on each side pushes the drum back: that keeps the belt tight and in the middle." }
+material = "Steel"
+daily-check = true
+
+[types.tail-guard]
+is = "machine-part"
+label = "Tail guard"
+[types.tail-guard.properties]
+function = { value = "Mesh so far past the drum that no arm reaches the place where the belt runs onto it. It comes off only when the drive is locked off." }
+material = "Steel mesh"
+
+[types.head-drum]
+is = "machine-part"
+label = "Head drum"
+[types.head-drum.properties]
+function = { value = "Drives the belt. Rubber on it gives grip; water or too loose a belt makes it slip." }
+material = "Steel, rubber"
+
+[types.head-frame]
+is = "machine-part"
+label = "Head frame"
+[types.head-frame.properties]
+function = { value = "Holds the head drum and the drive." }
+material = "Steel"
+
+[types.head-hood]
+is = "machine-part"
+label = "Head hood"
+[types.head-hood.properties]
+function = { value = "Turns the stone down where it flies off the drum, and holds back dust." }
+material = "Sheet steel, a rubber curtain"
+
+[types.scraper]
+is = "machine-part"
+label = "Scraper"
+[types.scraper.properties]
+function = { value = "Peels off what sticks to the belt. Without it the fine stone falls off along the whole way back and builds up on the rollers." }
+material = "Hard plastic blade on a steel arm"
+daily-check = true
+
+[types.drive]
+is = "machine-part"
+label = "Motor with gear"
+[types.drive.properties]
+function = { value = "The gear sits on the drum's shaft and slows the motor down to about one turn a second. The arm keeps it from turning round with the drum." }
+material = "Cast iron"
+
+# ---- the pull cord
+[types.pull-cord]
+is = "machine-part"
+label = "Pull cord"
+[types.pull-cord.properties]
+function = { value = "Stops the belt from any place along it: one pull is enough." }
+material = "Steel wire in red plastic"
+daily-check = true
+
+[types.cord-switches]
+is = "machine-part"
+label = "Cord switches"
+[types.cord-switches.properties]
+function = { value = "Cut the motor's current when the cord is pulled or goes slack, and stay off until someone resets them there." }
+count = "4 count"
+
+[parts]
+belt = { is = "./belt" }
+carrying-rollers = { is = "./carrying-rollers" }
+return-rollers = { is = "./return-rollers" }
+stone = { is = "./stone" }
+feed-hopper = { is = "./feed-hopper" }
+tail-drum = { is = "./tail-drum" }
+tail-frame = { is = "./tail-frame" }
+tail-guard = { is = "./tail-guard" }
+head-drum = { is = "./head-drum" }
+head-frame = { is = "./head-frame" }
+head-hood = { is = "./head-hood" }
+scraper = { is = "./scraper" }
+drive = { is = "./drive" }
+girder = { is = "./girder" }
+cross-members = { is = "./cross-members" }
+rails = { is = "./rails" }
+legs = { is = "./legs" }
+trestles = { is = "./trestles" }
+cover = { is = "./cover" }
+roller-guards = { is = "./roller-guards" }
+pull-cord = { is = "./pull-cord" }
+cord-switches = { is = "./cord-switches" }
+
+[carried.synergon]   # the heading it stands under
+group = "Earth moving"
