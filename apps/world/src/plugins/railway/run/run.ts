@@ -5,7 +5,7 @@ import { AT_THE_CONTROLS, railwayInputs, type RailwayOrder } from '../capabiliti
 import type { Country, TrainKind } from '../engine/country.ts'
 import type { Refusal } from '../engine/interlocking.ts'
 import type { Network } from '../engine/network.ts'
-import { beginRailway, createRailway, type Call, type Railway, type RailwayState } from '../engine/railway.ts'
+import { beginRailway, createRailway, type Call, type Railway, type RailwayState, type TrainState } from '../engine/railway.ts'
 import { DISPATCHER, kindOf, seatSchema, type LogEntry, type Seat, type TrainSettings } from '../model.ts'
 import { direct } from './automatic.ts'
 import { beginsAt } from './begins.ts'
@@ -65,6 +65,8 @@ const callsOf = ({ timetable }: TrainSettings): Call[] => timetable.flatMap(({ s
 const AUTOMATIC = 'automatic'
 /** ms from one look of the automatic dispatcher to the next. */
 const LOOKS_MS = 1_000
+/** m/s above which a train that stood at a station has left it: one that only moves up along the platform has not. */
+const LEFT_MPS = 3
 const minutes = (ms: number): number => Math.max(1, Math.round(ms / 60_000))
 
 /** Two numbers from 0 to 1 that hang on the run's name alone, so that a run begun again as another differs and a restored one does not. */
@@ -101,6 +103,17 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     says.push({ at: Math.round(readyAt / 2), train: id, readyAt }, { at: readyAt, train: id, readyAt })
   }
 
+  /** The station each train stands at, by its name. One that begins there, or whose run goes on after a pause of the server, is not said to have stopped again. */
+  const standing = new Map<string, string | undefined>()
+  const stationOf = (x: TrainState): string | undefined => { const at = net.track(x.motion.head.track).station; return net.line.stations.find(({ id }) => id === at)?.label }
+  const calls = (x: TrainState): void => {
+    const was = standing.get(x.id), here = stationOf(x)
+    if (!standing.has(x.id)) {
+      const last = log.filter(({ who, what }) => who === label(x.id) && (what === 'stopped' || what === 'left')).at(-1)
+      standing.set(x.id, (last === undefined ? x.motion.speed === 0 : last.what === 'stopped') ? here : undefined)
+    } else if (was === undefined && here !== undefined && x.motion.speed === 0) { standing.set(x.id, here); note(label(x.id), 'stopped', `${label(x.id)} has stopped at ${here}`) }
+    else if (was !== undefined && (here !== was || x.motion.speed > LEFT_MPS)) { standing.set(x.id, undefined); note(label(x.id), 'left', `${label(x.id)} has left ${was}`) }
+  }
   const listen = (): void => {
     for (const { at, train, readyAt } of says) if (at <= state.t) {
       estimates[train] = readyAt
@@ -112,6 +125,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
       heard = state.incidentCount
     }
     for (const x of Object.values(state.trains)) if (x.stands === 'here') {
+      calls(x)
       const section = net.sectionAt(x.motion.head, x.direction)
       if (entered[x.id]?.section !== section) { entered[x.id] = { section, at: state.t }; changed++ }
     }

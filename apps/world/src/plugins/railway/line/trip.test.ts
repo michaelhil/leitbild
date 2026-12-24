@@ -98,6 +98,8 @@ test('a train stops where its timetable says: its middle at the platform\'s midd
   while ((await driverOf(again, 'train-1')).speedKmh === 0) { await again.advance(1); if (++stood > 120) throw new Error('it never leaves') }
   expect(stood + 20).toBeWithin(60, 72)
   await again.advance(900); expect(await trainOf(again)).toMatchObject({ motion: { speed: 0, head: { track: 'ost-1' } }, calls: [{ station: 'ost', standsMs: null }] }); expect(stateOf(again).incidents).toEqual([])
+  // The record names every stop once, over the server's pause too.
+  const { entries } = await again.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Ås', 'left Ås', 'stopped at Øst'])
 })
 test('a long stop leaves the way out to others until shortly before it ends', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'as', stands: 400 }, { station: 'ost', stands: 60 }] }) })
