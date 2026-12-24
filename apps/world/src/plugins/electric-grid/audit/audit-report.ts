@@ -31,7 +31,7 @@ export interface CurationStatus {
 
 export interface GridAuditReport {
   readonly modelId: string
-  readonly modelKind: 'grid-model-v1' | 'grid-model-v2'
+  readonly modelKind: 'grid-model-v2'
   readonly goldenId: string
   readonly asOf: string
   readonly verdict: AuditVerdict

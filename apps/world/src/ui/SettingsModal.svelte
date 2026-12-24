@@ -82,7 +82,7 @@
     </section>
     {#if resetRequested}
       <InlineConfirmation
-        question="Begin this scene again from its start?"
+        question="Begin this scene again from its start? Everything that has happened in it so far is deleted."
         confirmLabel="Reset"
         opener={resetToggle}
         confirm={confirmReset}

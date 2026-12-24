@@ -2,7 +2,7 @@
 title: "Electric regional train: driven, ridden in and heard"
 tldr: The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own.
 status: stable
-updated: 2026-12-23
+updated: 2026-12-24
 order: 1
 tags: [train, component, driving, vehicle, sound]
 ---
@@ -30,7 +30,7 @@ tags: [train, component, driving, vehicle, sound]
 | Five cars on seven bogies | Neighbours share a bogie; cars 2 and 3 have one each where they meet. Every car lies on its own two bogies, so the train bends in a curve | *documented* |
 | Doors | 20, each of two leaves that move out and slide | places *measured* on a published side view |
 | Curves | Fits a curve of 125 m and an S-curve of 190 m; the least room between cars is 23 mm and 30 mm | *tested* in the build; the two radii are *assumed* |
-| Cab, the same at both ends | One handle to pull and brake, air brake, dial, two screens, foot pedal. The driver sees the track from 7.9 m ahead of the nose; the European rule asks for 15 m at most | *tested*; the desk's sizes are *assumed* |
+| Cab, the same at both ends | One handle to pull and brake, air brake, dial, two screens, foot pedal. The handle and the dial's needle move at both ends alike. The driver sees the track from 7.9 m ahead of the nose; the European rule asks for 15 m at most | *tested*; the desk's sizes are *assumed* |
 | Colours | White, petrol blue, yellow doors | our own; see below |
 
 The full model has 97,980 triangles in 126 draws. The usual limit is 80 draws; a train is five vehicles and has a named exception
@@ -68,7 +68,7 @@ Real makers' and models' names stand only in the links of the sources; the check
 
 ## Open
 
-- The screens in the cab are dark here; on the Norway page those of the front cab show what the page round it says. The air brake's lever and the buttons do not move.
+- The screens in the cab are dark here; on the Norway page those of the front cab show what the page round it says, and those of the rear cab stay dark. The air brake's lever and the buttons do not move.
 - The sleeves between the cars are plain shapes, not bellows. The ceiling is too dark.
 - No sound of points, tunnels or other trains.
 - The desk rests on one private page about a similar train; a driver has not looked at it.
