@@ -99,6 +99,8 @@ export const engineRefusalCodes = [
   'group_side_mismatch',
   'public_takes_no_group',
   'no_advice',
+  'unknown_question',
+  'already_asked',
 ] as const
 
 export type EngineRefusalCode = typeof engineRefusalCodes[number]

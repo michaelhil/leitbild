@@ -28,6 +28,12 @@ export const dispatchWords = {
   /** The heading of a call's scripted advice, which stands where the desk's own suggestion would, and what stands there until the scene has said any. */
   advice: 'Advice',
   noAdvice: 'No advice',
+  /** A call's questions: the heading, the button of one not yet asked ("Ask: …"), and the line under one that was ("Asked 08:02:10 UTC · answered 08:02:40 UTC"). */
+  questions: 'Questions',
+  ask: 'Ask',
+  asked: 'Asked',
+  answered: 'answered',
+  waitingForAnswer: 'waiting for the answer',
   /** A need's count of what later stops in other units' plans will add: "0/1 · 1 planned". */
   planned: 'planned',
   plannedAs: 'planned as',

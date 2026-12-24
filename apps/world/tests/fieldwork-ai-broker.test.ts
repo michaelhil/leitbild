@@ -73,7 +73,7 @@ describe('an AI agent dispatches in the open halden-emergency scene', () => {
     expect(situation.searchTerms).toEqual(expect.arrayContaining(['dispatch', 'what is running']))
     expect(situation.description).toContain('Start here')
     expect(listed.capabilities.filter(capability => capability.id.startsWith('world.fieldwork.')).map(capability => String(capability.id)).sort()).toEqual([
-      'world.fieldwork.configuration', 'world.fieldwork.outcomes', 'world.fieldwork.recommend', 'world.fieldwork.site.set', 'world.fieldwork.situation', 'world.fieldwork.task.advice.shown', 'world.fieldwork.task.close', 'world.fieldwork.task.create',
+      'world.fieldwork.configuration', 'world.fieldwork.outcomes', 'world.fieldwork.recommend', 'world.fieldwork.site.set', 'world.fieldwork.situation', 'world.fieldwork.task.advice.shown', 'world.fieldwork.task.ask', 'world.fieldwork.task.close', 'world.fieldwork.task.create',
       'world.fieldwork.unit.adjust', 'world.fieldwork.unit.create', 'world.fieldwork.unit.engage', 'world.fieldwork.unit.halt', 'world.fieldwork.unit.options', 'world.fieldwork.unit.order',
       'world.fieldwork.unit.place', 'world.fieldwork.unit.plan.routes', 'world.fieldwork.unit.recall', 'world.fieldwork.unit.set-roe',
       'world.fieldwork.unit.stop.remove', 'world.fieldwork.unit.undo',

@@ -124,6 +124,17 @@ export const adviceSchema = z.object({
 }).strict()
 
 /**
+ * A question the person at the desk may ask on a call of a template, once: the scene's answer shows on the call `delay`
+ * seconds after it was asked (`engine/desk.ts`).
+ */
+export const callQuestionSchema = z.object({
+  id: configIdSchema.describe('The question\'s id, its own among the questions of the kind of call'),
+  text: z.string().trim().min(1).max(160).describe('The question, as the person reads it on the call\'s card'),
+  answer: z.string().trim().min(1).max(400).describe('The answer the scene gives'),
+  delay: seconds.describe('Seconds from the asking until the answer shows'),
+}).strict()
+
+/**
  * `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority.
  * `extra-units` lets units the task does not need be sent to it (`engine/coverage.ts`, `takesExtraUnits`); without it such an order is refused.
  */
@@ -135,6 +146,7 @@ export const taskTemplateSchema = z.object({
   requires: z.array(requirementSchema).max(12).default([]).describe('The units a call needs: for each, how many (count) of those that provide a service (provides), each meeting every comparison of its properties (where), and what they are called (label, one and other)'),
   'extra-units': z.boolean().optional().describe('Whether units the call does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs'),
   advice: adviceSchema.optional().describe('Scripted advice for a call of this kind: its text, the seconds after the call came in from which it shows (after), and what it proposes to send (units); the desk shows it where the scene sets scriptedAdvice'),
+  questions: z.array(callQuestionSchema).min(1).max(8).optional().describe('Questions the person at the desk may ask on a call of this kind, each once: its id, its text, the answer the scene gives, and the seconds from the asking until the answer shows (delay)'),
 }).strict()
 
 /**
@@ -192,17 +204,32 @@ export const fieldworkConfigShapeSchema = z.object({
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>
 
 /**
- * The `world.fieldwork.configuration` answer: the whole configuration in force
- * and its revision. It lives here, beside the structure it carries, so the
+ * The `world.fieldwork.configuration` answer: the configuration in force and
+ * its revision, without what the scene says only at its time: the scripted
+ * advice, and the answers to the questions on a call (`configurationRead`). It lives here, beside the structure it carries, so the
  * Dispatch panel validates the answer in the browser with the schema the Capability
  * declares, without loading the engine.
  */
-export const configurationOutputSchema = z.object({ revision: z.number().int().nonnegative(), config: fieldworkConfigShapeSchema }).strict()
+const readTemplateSchema = taskTemplateSchema.omit({ advice: true }).extend({ questions: z.array(callQuestionSchema.omit({ answer: true })).optional() }).strict()
+export const configurationOutputSchema = z.object({
+  revision: z.number().int().nonnegative(),
+  config: fieldworkConfigShapeSchema.extend({ taskTemplates: z.array(readTemplateSchema) }).strict(),
+}).strict()
+
+/** A configuration as `world.fieldwork.configuration` reads it out. */
+export const configurationRead = (config: FieldworkConfig): z.output<typeof configurationOutputSchema>['config'] => ({
+  ...config,
+  taskTemplates: config.taskTemplates.map(({ advice: _advice, questions, ...template }) => ({
+    ...template,
+    ...(questions === undefined ? {} : { questions: questions.map(({ answer: _answer, ...question }) => question) }),
+  })),
+})
 export type UnitType = z.output<typeof unitTypeSchema>
 export type UnitProperty = z.output<typeof propertySchema>
 export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
 export type Advice = z.output<typeof adviceSchema>
+export type CallQuestion = z.output<typeof callQuestionSchema>
 export type UnitCount = z.output<typeof unitCountSchema>
 export type Condition = z.output<typeof conditionSchema>
 export type LoadClass = z.output<typeof loadClassSchema>

@@ -1,7 +1,7 @@
 import { assignedTo } from './coverage.ts'
 import { stageTask, taskIn, type Draft } from './draft.ts'
 import { notInPicture, refused } from './intent-support.ts'
-import type { IntentOf, Plan } from './intents.ts'
+import type { EngineActor, IntentOf, Plan } from './intents.ts'
 import { templateOf, type Catalog, type EngineState, type TaskRecord } from './model.ts'
 import { patch } from './values.ts'
 
@@ -17,6 +17,10 @@ import { patch } from './values.ts'
  * (`sent`) and, where the advice names units, whether that is exactly them
  * (`followed`). A person may send them one by one: the last order says how
  * it ended, and the record's history keeps each.
+ *
+ * Questions (a template's `questions`): a person asks one, once (`asked`,
+ * with who and when); the scene's answer comes so long after (`dueMs`), and
+ * the record says when it came (`answeredAtMs`).
  */
 
 const unchanged = (note: string): Plan => ({ ok: true, routes: [], notes: [note], apply: () => undefined })
@@ -28,14 +32,25 @@ const adviceDueMs = (catalog: Catalog, task: TaskRecord): number | undefined => 
   return advice === undefined ? undefined : Math.ceil(task.createdAtMs + advice.after * 1_000)
 }
 
-/** The next scene time the desk has something to say on an open call; undefined while nothing is pending. */
-export const nextDeskMs = (catalog: Catalog, task: TaskRecord): number | undefined =>
-  task.closedAtMs !== undefined || task.advice !== undefined ? undefined : adviceDueMs(catalog, task)
+type Asked = NonNullable<TaskRecord['asked']>[number]
+const unanswered = (entry: Asked): boolean => entry.answeredAtMs === undefined
+
+/** The next scene time the desk has something to say on an open call, its advice or an answer; undefined while nothing is pending. */
+export const nextDeskMs = (catalog: Catalog, task: TaskRecord): number | undefined => {
+  if (task.closedAtMs !== undefined) return undefined
+  const advice = task.advice === undefined ? adviceDueMs(catalog, task) : undefined
+  const times = [...(advice === undefined ? [] : [advice]), ...(task.asked ?? []).filter(unanswered).map(entry => entry.dueMs)]
+  return times.length === 0 ? undefined : Math.min(...times)
+}
 
 /** An open call with everything said that the desk has to say on it by `timeMs`. */
 export const deskDue = (catalog: Catalog, task: TaskRecord, timeMs: number): TaskRecord => {
-  const due = nextDeskMs(catalog, task)
-  return due !== undefined && due <= timeMs ? patch(task, { advice: { saidAtMs: timeMs } }) : task
+  const adviceDue = task.advice === undefined ? adviceDueMs(catalog, task) : undefined
+  const said = adviceDue !== undefined && adviceDue <= timeMs
+  const due = (entry: Asked): boolean => unanswered(entry) && entry.dueMs <= timeMs
+  const asked = task.asked?.some(due) === true ? task.asked.map(entry => due(entry) ? { ...entry, answeredAtMs: timeMs } : entry) : undefined
+  if (!said && asked === undefined) return task
+  return { ...task, ...(said ? { advice: { saidAtMs: timeMs } } : {}), ...(asked === undefined ? {} : { asked }) }
 }
 
 /** The desk showed a call's advice to a person. The record keeps the first time; a repeat changes nothing. */
@@ -48,6 +63,21 @@ export const planAdviceShown = (state: EngineState, intent: IntentOf<'advice.sho
   return applied(draft => {
     const current = taskIn(draft, task.id)
     stageTask(draft, patch(current, { advice: { ...current.advice!, shownAtMs: draft.timeMs } }))
+  })
+}
+
+/** A person asks one of the questions a call's kind states. Each is asked once; the scene's answer comes its delay later, at once where that is none. */
+export const planQuestionAsk = (state: EngineState, intent: IntentOf<'question.ask'>, actor: EngineActor): Plan => {
+  const task = state.tasks.get(intent.taskId)
+  if (task === undefined) return notInPicture()
+  if (task.closedAtMs !== undefined) return refused('task_closed', `${task.label} is closed`)
+  const question = templateOf(state.catalog, task).questions?.find(entry => entry.id === intent.question)
+  if (question === undefined) return refused('unknown_question', `${task.label} has no question "${intent.question}"`)
+  if (task.asked?.some(entry => entry.question === question.id) === true) return refused('already_asked', `That was already asked on ${task.label}`)
+  return applied(draft => {
+    const current = taskIn(draft, task.id)
+    const asked: Asked = { question: question.id, askedAtMs: draft.timeMs, dueMs: Math.ceil(draft.timeMs + question.delay * 1_000), by: actor.by }
+    stageTask(draft, patch(current, { asked: [...current.asked ?? [], asked] }))
   })
 }
 

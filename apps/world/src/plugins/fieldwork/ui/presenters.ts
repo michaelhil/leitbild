@@ -409,6 +409,11 @@ export interface CallCardView {
    * itself; otherwise the command block is not drawn and no proposal is asked for.
    */
   readonly advice: { readonly text: string | null; readonly unreported: boolean } | null
+  /**
+   * The questions that can be asked on the call. One not yet asked is a button (`times` null); one asked says when,
+   * and when its answer came, in scene time; `answer` is null until it has.
+   */
+  readonly questions: ReadonlyArray<{ readonly id: string; readonly text: string; readonly times: string | null; readonly answer: string | null }>
   /** The proposed carriers' Deliver-to chips, directly under the command block: shown from pinning, live once the carrier is on the call. */
   readonly deliverTo: ReadonlyArray<DeliverToView>
   /** Per need: other free units, each a labelled order ("Dispatch E3 · 9 min"). */
@@ -429,6 +434,18 @@ export interface ClosedCallView {
   readonly label: string
   readonly text: string
 }
+
+/** A scene time as the surface's own clock prints it (`ui/world-clock.ts`): "08:02:10 UTC". */
+const sceneClock = (at: string): string => `${at.slice(11, 19)} UTC`
+
+/** A call's questions for its card: asked or not, and the answer once it has come. */
+const questionViews = (call: SituationCall): CallCardView['questions'] => (call.questions ?? []).map(question => ({
+  id: question.id,
+  text: question.text,
+  times: question.askedAt === undefined ? null
+    : `${dispatchWords.asked} ${sceneClock(question.askedAt)} · ${question.answer === undefined ? dispatchWords.waitingForAnswer : `${dispatchWords.answered} ${sceneClock(question.answer.at)}`}`,
+  answer: question.answer?.text ?? null,
+}))
 
 /** A need, "1 crate 0/1 · 1 planned": met by current stops, and whether it is once later stops come up. */
 const needText = (need: SituationCall['needs'][number]): { readonly text: string; readonly met: boolean; readonly metOncePlanned: boolean } => {
@@ -508,6 +525,7 @@ export const callCard = (situation: Situation, call: SituationCall, pinned: Pinn
     needs: hidden ? [] : needs.map(({ text, met }) => ({ text, met })),
     proposal: proposalView(situation, answer, coverOf(needs)),
     advice: situation.features.scriptedAdvice !== true ? null : { text: call.advice?.text ?? null, unreported: call.advice?.shown === false },
+    questions: questionViews(call),
     deliverTo: answer === null ? [] : answer.answer.deliverTo.map(entry => {
       const enabled = live && assignedIds.has(entry.unitId)
       const carrier = situation.units.find(unit => unit.id === entry.unitId)

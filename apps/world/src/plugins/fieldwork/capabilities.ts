@@ -13,7 +13,7 @@ import { recommendAnswerSchema } from './recommendation-schema.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
 
 /**
- * The Fieldwork Capabilities: seven queries and fourteen commands. Commands are
+ * The Fieldwork Capabilities: seven queries and fifteen commands. Commands are
  * validated against the current state when they commit, never against a
  * token: a refusal reads `<code>: <message>` in the configuration's own
  * words and sets `code`. Every command but `unit.place`, a hand at the
@@ -30,7 +30,8 @@ import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOpti
  * `unit.place` says where a stopped one is while a person drives it.
  *
  * `task.advice.shown` is the desk's own report: it showed a call's scripted
- * advice to a person (`engine/desk.ts`).
+ * advice to a person (`engine/desk.ts`). `task.ask` asks one of the questions
+ * a call's kind states; the scene answers it after its delay.
  */
 
 export const fieldworkCommandIds = {
@@ -40,6 +41,7 @@ export const fieldworkCommandIds = {
   recall: 'world.fieldwork.unit.recall',
   taskClose: 'world.fieldwork.task.close',
   adviceShown: 'world.fieldwork.task.advice.shown',
+  ask: 'world.fieldwork.task.ask',
   siteSet: 'world.fieldwork.site.set',
   taskCreate: 'world.fieldwork.task.create',
   unitCreate: 'world.fieldwork.unit.create',
@@ -66,6 +68,7 @@ export const commandInputSchemas = {
   [fieldworkCommandIds.recall]: unitRecallInputSchema,
   [fieldworkCommandIds.taskClose]: z.object(intentFields.taskClose).strict(),
   [fieldworkCommandIds.adviceShown]: z.object(intentFields.adviceShown).strict(),
+  [fieldworkCommandIds.ask]: z.object(intentFields.questionAsk).strict(),
   [fieldworkCommandIds.siteSet]: z.object(intentFields.siteSet).strict(),
   [fieldworkCommandIds.taskCreate]: z.object({ ...intentFields.taskCreate, id: idSchema.optional().describe('The task\'s id, which no record of the scene holds; without one the runtime gives one. A call an event of a scene adds is given its name in the scene.') }).strict(),
   [fieldworkCommandIds.unitCreate]: z.object({ ...intentFields.unitCreate, label: intentFields.unitCreate.label.optional().describe('The unit\'s label; without one, the type\'s label and the next free number.') }).strict(),
@@ -149,7 +152,7 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
   defineSimulationQueryCapability({
     id: fieldworkQueryIds.configuration,
     title: 'Read the Fieldwork configuration',
-    description: 'The whole configuration in force (unit types, properties, task templates, load classes, priorities, groups, wording) and its revision. Authoring material: no instances or positions. Example: `{}`.',
+    description: 'The configuration in force (unit types, properties, task templates, load classes, priorities, groups, wording) and its revision. Authoring material: no instances or positions, and nothing of scripted advice or of the answers to a call\'s questions, which the scene says at their time. Example: `{}`.',
     searchTerms: ['configuration', 'unit types', 'task templates', 'priorities'],
     input: z.object({}).strict(),
     output: configurationOutputSchema,
@@ -209,6 +212,14 @@ export const fieldworkCapabilities: ReadonlyArray<SimulationCapability> = [
     searchTerms: ['advice', 'advice shown', 'adviser'],
     idempotent: true,
     byHand: true,
+    targets: input => objectIds(input.taskId),
+  }),
+  command({
+    id: fieldworkCommandIds.ask,
+    title: 'Ask a question on a call',
+    description: 'Ask one of the questions a call lists (`questions` on the call in world.fieldwork.situation; a scene states them per kind of call). Each can be asked once. The scene\'s answer shows on the call after the question\'s delay, with the scene time it came: read world.fieldwork.situation again then. The call\'s record keeps who asked what and when, and when the answer came. Refused unknown_question for an id the call does not list, already_asked for a repeat. Example: `{taskId:\'c-4\', question:\'<question id>\'}`.',
+    searchTerms: ['ask', 'question', 'answer', 'more information'],
+    idempotent: false,
     targets: input => objectIds(input.taskId),
   }),
   command({

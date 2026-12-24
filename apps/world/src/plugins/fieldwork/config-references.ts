@@ -13,6 +13,8 @@ export const uniqueIds: ConfigCheck = config => [
     repeatedValues(template.requires.map(requirement => requirement.provides), entry => ['taskTemplates', index, 'requires', entry, 'provides'], 'Requirement')),
   ...config.taskTemplates.flatMap((template, index) =>
     repeatedValues((template.advice?.units ?? []).map(entry => entry.type), entry => ['taskTemplates', index, 'advice', 'units', entry, 'type'], 'Advised unit type')),
+  ...config.taskTemplates.flatMap((template, index) =>
+    repeatedValues((template.questions ?? []).map(question => question.id), entry => ['taskTemplates', index, 'questions', entry, 'id'], 'Question')),
   ...repeatedValues(config.priorities.map(priority => priority.id), index => ['priorities', index, 'id'], 'Priority'),
   ...repeatedValues(config.priorities.map(priority => priority.code), index => ['priorities', index, 'code'], 'Priority code', 'duplicate_code'),
   ...Object.entries(config.hostility).flatMap(([side, hostile]) => repeatedValues(hostile, listItem(['hostility', side]), 'Hostile side')),

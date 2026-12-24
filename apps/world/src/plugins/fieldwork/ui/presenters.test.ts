@@ -607,3 +607,20 @@ describe('Scripted advice', () => {
     expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).advice).toBeNull()
   })
 })
+
+describe('Questions on a call', () => {
+  const asking = (questions: NonNullable<Situation['calls'][number]['questions']>): Situation => ({ ...situation, calls: situation.calls.map((call, index) => index === 0 ? { ...call, questions } : call) })
+  const where = { id: 'where', text: 'Where exactly?' }
+
+  test('a question is a button until it is asked; then the card says when, and the answer with its scene time once it has come', () => {
+    const card = (at: Situation) => callCard(at, at.calls[0]!, pinnedOf(), opened, 0).questions
+    expect(card(asking([where]))).toEqual([{ id: 'where', text: 'Where exactly?', times: null, answer: null }])
+    expect(card(asking([{ ...where, askedAt: '2030-03-04T08:02:10.000Z' }]))).toEqual([{ id: 'where', text: 'Where exactly?', times: 'Asked 08:02:10 UTC · waiting for the answer', answer: null }])
+    expect(card(asking([{ ...where, askedAt: '2030-03-04T08:02:10.000Z', answer: { text: 'Behind the depot', at: '2030-03-04T08:02:40.000Z' } }])))
+      .toEqual([{ id: 'where', text: 'Where exactly?', times: 'Asked 08:02:10 UTC · answered 08:02:40 UTC', answer: 'Behind the depot' }])
+  })
+
+  test('a call whose kind states no questions has none on its card', () => {
+    expect(callCard(situation, situation.calls[0]!, pinnedOf(), opened, 0).questions).toEqual([])
+  })
+})

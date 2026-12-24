@@ -19,6 +19,8 @@ import { stepStates } from '../steps.ts'
 const seconds = z.number().finite().nonnegative()
 const count = z.number().int().nonnegative()
 const text = z.string().min(1)
+/** A scene time, as the surface's clock gives it: an ISO timestamp in UTC. */
+const instant = z.string().datetime()
 
 /** The verb a stop gives, from its target and the unit's capabilities: a task is served, or its load picked up by a carrier; a site takes a delivery or is gone to; a point is gone to; a track is engaged. */
 export const stopVerbs = ['serve', 'pick-up', 'deliver', 'go-to', 'engage'] as const
@@ -172,6 +174,15 @@ const callRowSchema = z.object({
     text: text.describe('What the adviser says.'),
     shown: z.boolean().describe('Whether the desk has reported showing it to a person (world.fieldwork.task.advice.shown).'),
   }).strict().optional().describe('The scripted advice for the call, present once the scene has said it; only in a scene with scripted advice.'),
+  questions: z.array(z.object({
+    id: configIdSchema.describe('The question id, for world.fieldwork.task.ask.'),
+    text: text.describe('The question.'),
+    askedAt: instant.optional().describe('The scene time it was asked; absent while it has not been.'),
+    answer: z.object({
+      text: text.describe('The answer.'),
+      at: instant.describe('The scene time the answer came.'),
+    }).strict().optional().describe('The scene\'s answer; absent until it has come.'),
+  }).strict()).optional().describe('The questions that can be asked on the call (world.fieldwork.task.ask), in the order its kind states them; present only when it states any.'),
   states: rowStatesSchema,
 }).strict()
 

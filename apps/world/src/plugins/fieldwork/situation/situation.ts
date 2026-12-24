@@ -233,6 +233,15 @@ const callRow = (state: EngineState, viewer: FieldworkViewer, task: TaskRecord, 
     }),
     planned: planned.map(entry => ({ unitId: entry.unit.id, label: entry.unit.label, stop: entry.stop, eta: rows.get(entry.unit.id)!.plan[entry.stop - 1]!.eta })),
     ...(task.advice === undefined || template.advice === undefined ? {} : { advice: { text: template.advice.text, shown: task.advice.shownAtMs !== undefined } }),
+    ...(template.questions === undefined ? {} : { questions: template.questions.map(question => {
+      const asked = task.asked?.find(entry => entry.question === question.id)
+      return {
+        id: question.id,
+        text: question.text,
+        ...(asked === undefined ? {} : { askedAt: new Date(asked.askedAtMs).toISOString() }),
+        ...(asked?.answeredAtMs === undefined ? {} : { answer: { text: question.answer, at: new Date(asked.answeredAtMs).toISOString() } }),
+      }
+    }) }),
     states: [
       ...task.alerts.map(alert => ({ code: alert.code, text: alert.message })),
       ...(overdue === true ? [{ code: 'overdue', text: `Waiting past its ${priorityOf(state.catalog, task.priority).code} response target` }] : []),

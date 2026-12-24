@@ -128,6 +128,10 @@ const intentFor = (context: CommandContext, kind: FieldworkCommandId, payload: u
       const input = parse(fieldworkCommandIds.adviceShown)
       return ok({ kind: 'advice.shown', ...input }, queued(context, input.taskId))
     }
+    case fieldworkCommandIds.ask: {
+      const input = parse(fieldworkCommandIds.ask)
+      return ok({ kind: 'question.ask', ...input }, queued(context, input.taskId))
+    }
     case fieldworkCommandIds.siteSet: {
       const input = parse(fieldworkCommandIds.siteSet)
       return ok({ kind: 'site.set', ...input }, commanded(context, input.siteId))

@@ -10,6 +10,7 @@ import { readSituation } from '../situation/situation.ts'
 import { readUnitOptions } from '../situation/unit-options.ts'
 import { readOutcomes } from '../outcomes.ts'
 import { prepareCommand } from '../commands.ts'
+import { configurationRead } from '../config-schema.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
 import { advanceEngine, commitIntent, executeIntent, planIntent, prepareLegs, type EnginePorts } from '../engine/engine.ts'
 import { loadedText } from '../engine/intent-support.ts'
@@ -310,7 +311,7 @@ const connectFieldwork = async (config: PluginRuntimeConnectionConfig, routing: 
     },
     [fieldworkQueryIds.queuedRoutes]: async (query, viewer) =>
       await readQueuedRoutes(withoutDeleted(current).state, published, viewer, queuedPlanRoutesInputSchema.parse(query.input)),
-    [fieldworkQueryIds.configuration]: async () => ({ revision, config: current.catalog.config }),
+    [fieldworkQueryIds.configuration]: async () => ({ revision, config: configurationRead(current.catalog.config) }),
     [fieldworkQueryIds.outcomes]: async (_, viewer) =>
       readOutcomes({ state: withoutDeleted(current).state, viewer, beganMs: Date.parse(config.scene.world.startsAt), ordersRefused }),
   }

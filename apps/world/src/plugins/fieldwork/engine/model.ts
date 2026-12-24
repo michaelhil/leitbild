@@ -179,6 +179,14 @@ export const taskDataSchema = z.object({
     sent: countsSchema.optional(),
     followed: z.boolean().optional(),
   }).strict().optional(),
+  /** The questions asked on the call (`desk.ts`), in the order asked: which, when and by whom, when its answer is due, and when the answer came. */
+  asked: z.array(z.object({
+    question: configIdSchema,
+    askedAtMs: simulationMs,
+    dueMs: simulationMs,
+    answeredAtMs: simulationMs.optional(),
+    by: z.string().trim().min(1).max(lastActionByMaxLength),
+  }).strict()).optional(),
   lastAction: lastActionSchema.optional(),
   alerts: alertsSchema,
 }).strict()

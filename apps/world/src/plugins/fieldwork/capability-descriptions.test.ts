@@ -4,7 +4,7 @@ import { fieldworkCapabilities, fieldworkGuidance } from './capabilities.ts'
 import { fieldworkPlugin } from './plugin.ts'
 
 /**
- * The Fieldwork Capability surface an agent reads: twenty-one Capabilities, each
+ * The Fieldwork Capability surface an agent reads: twenty-two Capabilities, each
  * public one described in at most 600 characters with an example, every
  * input field described, search terms set, and one line of plugin guidance.
  * The planning projection is World core's system read, not an agent's.
@@ -23,8 +23,8 @@ const fields = (schema: JsonSchema, path: string): Array<readonly [string, boole
 ]
 
 describe('Fieldwork Capability descriptions', () => {
-  test('twenty-one Capabilities: seven queries, fourteen commands, none of the cut ids', () => {
-    expect(fieldworkCapabilities).toHaveLength(21)
+  test('twenty-two Capabilities: seven queries, fifteen commands, none of the cut ids', () => {
+    expect(fieldworkCapabilities).toHaveLength(22)
     expect(fieldworkCapabilities.filter(capability => capability.kind === 'query')).toHaveLength(7)
     const ids = fieldworkCapabilities.map(capability => capability.id)
     // Driving by hand, and the desk's report that a person was shown a call's advice, are no step of a scene and no command of an AI agent.

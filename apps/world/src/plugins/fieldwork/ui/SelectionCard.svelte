@@ -43,6 +43,8 @@
     readonly askClose: (callId: string) => void
     readonly cancelClose: () => void
     readonly closeTask: (callId: string) => void
+    /** Asks one of the call's questions. */
+    readonly ask: (callId: string, questionId: string) => void
     readonly setSite: (siteId: string, accepting: boolean) => void
   }
 
@@ -178,6 +180,22 @@
       {#if proposal.covers !== null}<p class="facts">{proposal.covers}{#if proposal.remainder !== null} · {proposal.remainder}{/if}</p>{/if}
     </div>
     {/if}
+    {#if card.questions.length > 0}
+      <div class="questions" role="group" aria-label={dispatchWords.questions}>
+        <span class="chips-label">{dispatchWords.questions}</span>
+        {#each card.questions as question (question.id)}
+          {#if question.times === null}
+            <button type="button" class="secondary ask" onclick={() => props.ask(card.id, question.id)}>{dispatchWords.ask}: {question.text}</button>
+          {:else}
+            <div class="asked">
+              <p class="question">{question.text}</p>
+              {#if question.answer !== null}<p class="answer">{question.answer}</p>{/if}
+              <p class="facts num">{question.times}</p>
+            </div>
+          {/if}
+        {/each}
+      </div>
+    {/if}
     {#each card.deliverTo as carrier (carrier.unitLabel)}
       <div class="chips" role="group" aria-label={carrier.heading}>
         <span class="chips-label">{carrier.heading}</span>
@@ -266,6 +284,12 @@
   .advice { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 8px; }
   .advice-text { font-size: 14px; overflow-wrap: anywhere; }
   .advice-text.none { color: var(--muted); font-size: 12px; }
+  /* A call's questions: one to ask is a full-width button; one asked stands as text, its answer under it. */
+  .questions { display: grid; gap: 4px; }
+  .ask { text-align: left; overflow-wrap: anywhere; }
+  .asked { display: grid; gap: 2px; padding: 4px 8px; border-left: 2px solid var(--border); }
+  .question { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .answer { font-size: 14px; overflow-wrap: anywhere; }
   .status { color: var(--text); }
   .status[data-tone='free'] .dot { color: var(--success); }
   .status[data-tone='busy'] .dot { color: var(--accent); }

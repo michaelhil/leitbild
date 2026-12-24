@@ -645,6 +645,7 @@
               askClose={act((callId: string) => { confirming = callId })}
               cancelClose={act(() => { confirming = null })}
               closeTask={act((taskId: string) => { confirming = null; void command(async () => await client.closeTask(taskId), null) })}
+              ask={act((taskId: string, question: string) => { void command(async () => await client.ask(taskId, question), null) })}
               setSite={act((siteId: string, accepting: boolean) => { void command(async () => await client.setSite(siteId, accepting), null) })}
             />
           {:else}

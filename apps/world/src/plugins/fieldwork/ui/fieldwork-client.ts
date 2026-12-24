@@ -41,6 +41,7 @@ export const dispatchCommandIds = {
   place: 'world.fieldwork.unit.place',
   taskClose: 'world.fieldwork.task.close',
   adviceShown: 'world.fieldwork.task.advice.shown',
+  ask: 'world.fieldwork.task.ask',
   siteSet: 'world.fieldwork.site.set',
 } as const satisfies Readonly<Record<string, FieldworkCommandId>>
 
@@ -67,6 +68,8 @@ export interface FieldworkClient {
   readonly closeTask: (taskId: string) => Promise<CommandOutcome>
   /** Reports that the panel has shown a call's scripted advice to the person. */
   readonly adviceShown: (taskId: string) => Promise<CommandOutcome>
+  /** Asks one of the questions a call lists. */
+  readonly ask: (taskId: string, question: string) => Promise<CommandOutcome>
   readonly setSite: (siteId: string, accepting: boolean) => Promise<CommandOutcome>
 }
 
@@ -98,6 +101,7 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
     place: async (unitId, at, speedMps) => await command(dispatchCommandIds.place, { unitId, at, speedMps }),
     closeTask: async taskId => await command(dispatchCommandIds.taskClose, { taskId }),
     adviceShown: async taskId => await command(dispatchCommandIds.adviceShown, { taskId }),
+    ask: async (taskId, question) => await command(dispatchCommandIds.ask, { taskId, question }),
     setSite: async (siteId, accepting) => await command(dispatchCommandIds.siteSet, { siteId, accepting }),
   }
 }
