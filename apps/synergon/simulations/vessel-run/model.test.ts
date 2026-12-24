@@ -70,7 +70,7 @@ describe("what the drive check asks of the first vessel in the table", () => {
 });
 
 describe("orders", () => {
-  test("an arrow that is only pushed part of its way gives one step however long, as a tap does at any speed of the run", () => { const m = begin(STAND_IN); go(m, { turn: -.5, go: .9 }, 5); expect(now(m).course).toBe(5); expect(now(m).ordered).toBeCloseTo(1, 9); go(m, {}, .2); go(m, { turn: -.5 }, 5); expect(now(m).course).toBe(10); });
+  test("an arrow that is only pushed part of its way gives one step however long", () => { const m = begin(STAND_IN); go(m, { turn: -.5, go: .9 }, 5); expect(now(m).course).toBe(5); expect(now(m).ordered).toBeCloseTo(1, 9); go(m, {}, .2); go(m, { turn: -.5 }, 5); expect(now(m).course).toBe(10); });
   test("one touch of an arrow is one step: five degrees, one knot; held, it goes on step by step", () => {
     const m = begin(STAND_IN); go(m, { turn: -1 }, .1); go(m, {}, .5); expect(now(m).course).toBe(5); go(m, { go: 1 }, .1); go(m, {}, .5); expect(now(m).ordered).toBeCloseTo(1, 9);
     go(m, { turn: 1 }, 2); go(m, {}, .5); expect(now(m).course).toBe(340); go(m, { go: 1 }, 1.2); expect(now(m).ordered).toBeCloseTo(4, 9);

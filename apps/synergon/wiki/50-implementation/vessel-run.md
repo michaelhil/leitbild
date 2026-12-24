@@ -48,7 +48,7 @@ A vessel that sails states five facts more: the wind its speeds are given for, h
 
 ## The practice water
 
-Four marks stand at the corners of a square, one leg apart, and are rounded to starboard. A quay lies up and to port of the last mark; the vessel lies alongside it port side to. A leg is the largest of ten of the vessel's lengths, four times the room its steersman takes to bring it round at service speed, and one and a half times its stopping distance from that speed. So a 15 m boat has legs of some 220 m and a 149 m ship legs of some 2.3 km; marks and quay are sized with the vessel so that they are seen from a leg away.
+Four marks stand at the corners of a square, one leg apart, and are rounded to starboard. A quay lies up and to port of the last mark; the vessel lies alongside it port side to. A leg is the largest of ten of the vessel's lengths, four times the room its steersman takes to bring it round at service speed, and one and a half times its stopping distance from that speed. So a 15 m boat has legs of some 220 m and a 149 m ship legs of some 2.3 km; marks and quay are sized with the vessel so that they are seen from a leg away. The run goes at the speed of life, as every machine a person drives: the whole round takes the 15 m boat some 6 minutes and a ferry or ship of 140 m some 50. The start "Off the quay" is the short exercise.
 
 Alongside means: slower than 0.1 m/s, within 10 degrees of the quay's line, and the hull no further off the quay's face than its own width. A hull that would go into the quay stops dead where it is, a grave note says at how many knots it touched, and it can only come away. The law has no sideways motion and no lines ashore, so nobody is brought the last metres in: lying close and still is what can be asked.
 
@@ -64,7 +64,7 @@ Alongside means: slower than 0.1 m/s, within 10 degrees of the quay's line, and 
 | Steady | 2, E | button | orders the heading it has |
 | Sails | 3, X | button | only on a vessel that sails |
 
-The arrows are the simple way, as on every machine of the house: a guest sails by orders alone. An order takes effect after its delay (one second here; a scene with a bridge team sets its own), and the steersman uses at most half the helm. A tap on an arrow is one step at any speed of the run, because a lever needs a third of a second of the person's own time to reach its end, and only a lever at its end walks on.
+The arrows are the simple way, as on every machine of the house: a guest sails by orders alone. An order takes effect after its delay (one second here; a scene with a bridge team sets its own), and the steersman uses at most half the helm. A tap on an arrow is one step, because a key needs a third of a second to bring a lever to its end, and only a lever at its end walks on.
 
 Readings are in knots and degrees: speed, heading, ordered course and speed, rate of turn, helm, the engine's thrust, distance and bearing of the next mark, and how far the hull is off the quay.
 

@@ -30,8 +30,8 @@ export const controls: readonly Control[] = [
   { signal: "go", label: "Ordered speed", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Orders", glyphs: ["drive-back", "drive-ahead"] },
   { signal: "turn", label: "Ordered course", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Orders", glyphs: ["steer-right", "steer-left"] },
 ];
-/** A lever is touched when it is this far from its rest, and held at its end from here on. A key takes a third of a second of a person's own time to bring a lever
- *  to its end (HAND), however fast the run goes: so a tap on an arrow is one step of an order at any speed, and only an arrow that is held walks on. */
+/** A lever is touched when it is this far from its rest, and held at its end from here on. A key takes a third of a second to bring a
+ *  lever to its end (HAND): so a tap on an arrow is one step of an order, and only an arrow that is held walks on. */
 const LEVER = { touched: .1, held: .95 } as const;
 type Levers = { steer: number; ahead: number; go: number; turn: number };
 const held = (a: readonly number[]): Levers => ({ steer: a[0]!, ahead: a[1]!, go: a[2]!, turn: a[3]! });
@@ -154,6 +154,6 @@ export const vesselRun = (r: Vessel): Simulation => ({
   ],
   ...(r.screws ? { turns: [{ by: "screw", parts: r.screws }] } : {}),
   starts: Object.entries(STARTS).map(([id, { label }]) => ({ id, label })),
-  speeds: [1, 4, 16],
+  speeds: [1],
   begin: (values, start) => open(r, values, start).run,
 });
