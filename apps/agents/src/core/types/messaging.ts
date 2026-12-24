@@ -8,7 +8,8 @@
 
 // === Message — the fundamental unit of communication ===
 
-export type MessageType = 'chat' | 'join' | 'leave' | 'system' | 'room_summary' | 'pass' | 'mute' | 'error'
+export const MESSAGE_TYPES = ['chat', 'join', 'leave', 'system', 'room_summary', 'pass', 'mute', 'error'] as const
+export type MessageType = typeof MESSAGE_TYPES[number]
 
 // Discriminator for error messages — drives UI styling and the "Change model"
 // affordance. Mirrors AgentResponseErrorCode in core/types/agent.ts; kept here
