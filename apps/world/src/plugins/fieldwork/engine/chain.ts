@@ -2,7 +2,7 @@ import { refusalCode } from '../refusal.ts'
 import type { PlanExpectation } from '../order-schema.ts'
 import { maxSteps, stepKindFor, stepTargetId, type Step, type StepKind, type StepTarget } from '../steps.ts'
 import { clearedByOrder, heldText, newStep, skipSteps, targetLabel } from './chain-steps.ts'
-import { assignedTo, contributionOf, loadAllocation } from './coverage.ts'
+import { assignedTo, contributionOf, loadAllocation, takesExtraUnits } from './coverage.ts'
 import { putUnit, setMotion, unitIn, type Draft } from './draft.ts'
 import { engageRefusal } from './engagement-orders.ts'
 import { actionBy, immobile, loadedText, notInPicture, refused, type Refused } from './intent-support.ts'
@@ -98,8 +98,8 @@ const queueRefusal = (state: EngineState, unit: UnitRecord, target: Target, load
   if (target.kind !== 'task') return undefined
   const task = target.task
   if (!linksToTask(unit, task)) return refused('cross_side_reference', `${unit.label} cannot serve another side's ${task.label}`)
-  // A further trip for load still waiting there.
-  if (trips > 0) return undefined
+  // A further trip for load still waiting there; and a task that takes extra units refuses none for what it adds.
+  if (trips > 0 || takesExtraUnits(state.catalog, task)) return undefined
   // By then the unit carries nothing and serves no other task.
   const free = patch(unit, { load: {}, taskId: undefined })
   const contribution = contributionOf(state.catalog, task, assignedTo(state.units.values(), task), free)

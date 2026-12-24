@@ -3,7 +3,7 @@ import { isStandingOrderBy, standingOrderBy } from '../ids.ts'
 import { maxHeldSteps, maxSteps, type Step, type StepTarget } from '../steps.ts'
 import { activeStep, clearedByOrder, newStep, nextStepCause, restOf, skipSteps, started, targetLabel } from './chain-steps.ts'
 import type { TrackRecord } from './combat-model.ts'
-import { contributionOf, countedFor, roleViewFor, stillNeeds } from './coverage.ts'
+import { contributionOf, countedFor, roleViewFor, stillNeeds, takesExtraUnits } from './coverage.ts'
 import { putUnit, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { engageRefusal } from './engagement-orders.ts'
 import { planGoOn } from './halt.ts'
@@ -11,7 +11,7 @@ import { actionBy, committedText, immobile, loadedText, notInPicture, refused, t
 import type { EngineActor, IntentOf, Plan, RouteNeed } from './intents.ts'
 import { clearAlerts, isHigherPriority, motionOf, priorityOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type Leg, type TaskRecord, type UnitRecord } from './model.ts'
 import { releaseFromTask } from './phases.ts'
-import { divertablePhases, hasLoad, isMoving, isSite, linksToSite, linksToTask } from './rules.ts'
+import { divertablePhases, hasLoad, isMoving, isSite, isStandingBy, linksToSite, linksToTask } from './rules.ts'
 import { patch } from './values.ts'
 import { phaseWord } from './wording.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
@@ -84,7 +84,7 @@ const checkSender = (state: EngineState, unit: UnitRecord, target: Target, fromT
     if (unit.taskId !== fromTaskId) return refused('unit_committed', committedText(state, unit))
     if (hasLoad(unit)) return refused('unit_loaded', loadedText(state, unit))
     if (target.kind === 'task' && fromTaskId === target.task.id) return already(`to ${target.task.label}`)
-    if (target.kind === 'task' && !divertablePhases.includes(unit.phase)) {
+    if (target.kind === 'task' && !divertablePhases.includes(unit.phase) && !isStandingBy(unit)) {
       return refused('divert_after_arrival', `${unit.label} is ${phaseWord(state.catalog, unit)} at ${taskIn(state, fromTaskId).label}; recall it or move it`)
     }
   } else if (target.kind === 'task' && unit.taskId === target.task.id) return already(`to ${target.task.label}`)
@@ -107,23 +107,27 @@ const checkSender = (state: EngineState, unit: UnitRecord, target: Target, fromT
  * another task may come only from one of equal or lower priority: diverting
  * from strictly more urgent work is refused, while an equal priority is the
  * caller's decision, made knowingly through `drops`.
+ * A task that takes extra units (`extra-units`) refuses none for what it
+ * adds. A unit standing by at such a task does none of its work, so it may
+ * be ordered elsewhere whatever the priorities.
  */
 const checkTaskCoverage = (state: EngineState, task: TaskRecord, movers: ReadonlyArray<Mover>, actor: EngineActor): Refused | undefined => {
+  const extra = takesExtraUnits(state.catalog, task)
   const counted = countedFor(state, task, movers.map(mover => mover.unit))
-  for (const { unit } of movers) {
+  for (const { unit } of extra ? [] : movers) {
     const contribution = contributionOf(state.catalog, task, counted, unit)
     if (contribution.adds) continue
     if (contribution.unmet[0] !== undefined) return refused('requirement_unmet', contribution.unmet[0])
     if (contribution.covered) return refused('requirement_covered', `${task.label} needs nothing more than ${unit.label} provides`)
     return refused('requirement_unmet', `${unit.label} provides nothing ${task.label} needs`)
   }
-  const diverted = movers.filter(mover => mover.fromTaskId !== undefined)
+  const diverted = movers.filter(mover => mover.fromTaskId !== undefined && !isStandingBy(mover.unit))
   if (diverted.length === 0) return undefined
   const plain = movers.filter(mover => mover.fromTaskId === undefined).map(mover => mover.unit)
   const needs = stillNeeds(state, task, roleViewFor(state, actor.commandable, task), plain)
   for (const mover of diverted) {
     const from = taskIn(state, mover.fromTaskId!)
-    if (!needs) return refused('requirement_covered', `${task.label} needs nothing ${mover.unit.label} could be taken off ${from.label} for`)
+    if (!needs && !extra) return refused('requirement_covered', `${task.label} needs nothing ${mover.unit.label} could be taken off ${from.label} for`)
     if (isHigherPriority(state.catalog, from.priority, task.priority)) {
       return refused('divert_from_higher_priority', `${from.label} (${priorityOf(state.catalog, from.priority).code}) is more urgent than ${task.label} (${priorityOf(state.catalog, task.priority).code})`)
     }

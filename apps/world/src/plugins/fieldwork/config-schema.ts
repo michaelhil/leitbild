@@ -106,13 +106,17 @@ export const requirementSchema = z.object({
   where: z.array(conditionSchema).max(8).default([]),
 }).strict()
 
-/** `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority. */
+/**
+ * `priority` is the priority of tasks made from the template unless the task names its own; without one, a task takes the lowest declared priority.
+ * `extra-units` lets units the task does not need be sent to it (`engine/coverage.ts`, `takesExtraUnits`); without it such an order is refused.
+ */
 export const taskTemplateSchema = z.object({
   id: configIdSchema,
   label: labelSchema,
   icon: iconSchema,
   priority: configIdSchema.optional().describe("The priority of a call made from it, by the priority's id, unless the call names its own"),
   requires: z.array(requirementSchema).max(12).default([]).describe('The units a call needs: for each, how many (count) of those that provide a service (provides), each meeting every comparison of its properties (where), and what they are called (label, one and other)'),
+  'extra-units': z.boolean().optional().describe('Whether units the call does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs'),
 }).strict()
 
 /**
