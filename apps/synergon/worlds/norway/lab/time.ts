@@ -87,9 +87,9 @@ try {
 // the tables: each run, then the middle of the runs with figures; the three parts that are biggest in the middle over all runs (of both versions)
 const both = [...done.now, ...done.before], partsOf = (r: Run) => r.timing ? Object.fromEntries(biggest(r.timing, 6)) : {};
 const names = [...new Set(both.flatMap((r) => Object.keys(partsOf(r))))].map((n) => [n, middle(both.filter(counts).map((r) => partsOf(r)[n] ?? 0))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
-const head = ["run", "first picture s", "settled s", ...names.map((n) => n + (n.startsWith("make") ? " thread-s" : " s")), "frame ms middle", "95th", "card ms", ...(filling ? ["land half s", "land 90 % s", "fill index s"] : [])];
+const head = ["run", "land s", "first picture s", "settled s", ...names.map((n) => n + (n.startsWith("make") ? " thread-s" : " s")), "frame ms middle", "95th", "card ms", ...(filling ? ["land half s", "land 90 % s", "fill index s"] : [])];
 function table(list: Run[]) {
-  const rows = list.map((r, k) => counts(r) ? [String(k + 1), r.timing!.firstPicture, r.timing!.settled, ...names.map((n) => partsOf(r)[n] ?? 0), r.frames?.frames.middle, r.frames?.frames.p95, r.frames?.gpuMs?.middle, ...(filling ? [r.fill?.half, r.fill?.ninety, r.fill?.index] : [])] : [String(k + 1), ...head.slice(1).map(() => undefined)]);
+  const rows = list.map((r, k) => counts(r) ? [String(k + 1), r.timing!.land, r.timing!.firstPicture, r.timing!.settled, ...names.map((n) => partsOf(r)[n] ?? 0), r.frames?.frames.middle, r.frames?.frames.p95, r.frames?.gpuMs?.middle, ...(filling ? [r.fill?.half, r.fill?.ninety, r.fill?.index] : [])] : [String(k + 1), ...head.slice(1).map(() => undefined)]);
   const good = rows.filter((_, k) => counts(list[k]!)), counted = good.length;
   const mid = head.map((_, c) => c === 0 ? (counted === list.length ? "middle" : `middle of ${counted}`) : middle(good.map((r) => r[c]).filter((v): v is number => typeof v === "number")));
   return { rows, mid, counted };

@@ -44,3 +44,6 @@ test("a browser that refuses says so once and nothing more is asked of it; short
   const m = memory(20), { store, said } = await open(m); store.write("1_1", some(15)); await tick(); m.at.now = 1; store.write("2_2", some(15)); await tick(); expect(m.squares()).toEqual(["2_2"]); expect(said).toEqual(["on", "full"]); store.write("3_3", some(50)); store.write("3_3_made", some(50)); await tick(); expect(said).toEqual(["on", "full", "refused: no room"]);
   const none: string[] = []; expect(await browserStore(START, (w) => none.push(w), () => { throw new Error("no store here"); })).toBeUndefined(); expect(await browserStore({ ...START, keep: undefined }, (w) => none.push(w))).toBeUndefined(); expect(none).toEqual(["refused: no store here", "off"]);
 });
+test("the far land is asked of the builder itself, whether scenery is kept or not", async () => {
+  for (const store of [undefined, { read: async () => undefined, write: () => {} } satisfies Store]) { const own: Own = { onmessage: null, postMessage: () => {} }, asked: Ask[] = []; own.onmessage = ({ data }) => { asked.push(data); }; keeping(own, () => store); await own.onmessage!({ data: { start: START } }); await own.onmessage!({ data: { land: [250_000, 6_700_000], out: 35_000, few: false } }); expect(asked.at(-1)).toEqual({ land: [250_000, 6_700_000], out: 35_000, few: false }); }
+});

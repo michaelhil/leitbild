@@ -42,10 +42,10 @@ export function timingOf(ev: Ev[], settledAt?: number) {
   const go = ev.filter((e) => e.k === "go.start").at(-1); if (!go) throw new Error("no go among the marks: go somewhere first");
   const G0 = go.s, mine = ev.filter((e) => e.e >= G0), at = (k: string) => mine.find((e) => e.k === k)?.e, F = at("go.first"); if (F === undefined) throw new Error("the first picture of the last go has not stood yet");
   const S = settledAt !== undefined && settledAt >= F ? settledAt : undefined, steps: Record<string, number> = {}; let last = G0;
-  for (const [k, name] of [["go.world", "make the world"], ["go.spot", "the square under the spot stands"], ["go.road", "the road's square stands and the road is found"], ["go.begun", "the way begins"], ["go.framed", "everything in view stands at its detail"], ["go.first", "first draw"]] as const) { const t = at(k); if (t !== undefined) { steps[name] = sec(t - last); last = t; } }
+  for (const [k, name] of [["go.world", "make the world"], ["go.spot", "the square under the spot stands"], ["go.road", "the road's square stands and the road is found"], ["go.begun", "the way begins"], ["go.framed", "what the hands wait for stands"], ["go.first", "first draw"]] as const) { const t = at(k); if (t !== undefined) { steps[name] = sec(t - last); last = t; } }
   const before = (k: string, t: number) => mine.filter((e) => e.k === k && e.s >= G0 && e.e <= t).length, levels = (t: number) => [0, 1, 2].map((n) => mine.filter((e) => e.k === "piece" && e.n === n && e.s >= G0 && e.e <= t).length);
   const end = S ?? Math.max(...mine.map((e) => e.e));
-  return { firstPicture: sec(F - G0), settled: S === undefined ? null : sec(S - G0), steps, toFirst: partsOf(mine, G0, F), firstToSettled: S === undefined ? null : partsOf(mine, F, S),
+  const L = at("go.land"); return { ...(L === undefined ? {} : { /** The land out to the horizon was in the picture, from over the place. */ land: sec(L - G0) }), firstPicture: sec(F - G0), settled: S === undefined ? null : sec(S - G0), steps, toFirst: partsOf(mine, G0, F), firstToSettled: S === undefined ? null : partsOf(mine, F, S),
     squares: { beforeFirst: before("open", F), all: before("open", end) }, pieces: { beforeFirst: levels(F), all: levels(end) }, heightTiles: before("net.height", end), ...(before("kept", end) ? { kept: before("kept", end), note: "scenery was handed over as kept, not made: these are no start-up figures (serve and run with --fresh)" } : {}) };
 }
 export type Timing = ReturnType<typeof timingOf>;

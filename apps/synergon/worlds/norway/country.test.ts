@@ -1,11 +1,11 @@
 // Which squares are asked for, of which builder, and in what order (country.ts).
-import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts"; import { roomFor } from "./world.ts";
+import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import type { Far } from "./far.ts"; import type { Horizon } from "./horizon.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts"; import { roomFor } from "./world.ts";
 /** A square as a builder answers, flat and empty. */
 const square = (i: number, j: number) => ({ i, j, bed: { steps: new Float32Array(1), base: 0 }, relief: new Uint8Array(RELIEF * RELIEF * 4), wide: { data: new Uint16Array(4), n: 1, step: 1, x: 0, z: 0 }, water: { pos: new Float32Array(0), idx: new Uint32Array(0) }, streets: [], decks: [], ways: [], count: {}, ms: { fetched: 0, made: 0, planned: 0 } }) as unknown as Opened;
 /** A visit at [east, north] with two builders; `missing`: how soon each builder's next missing piece is needed. */
 const visit = (e: number, n: number, missing = [Infinity, Infinity]) => {
-  const asked: [string, number][] = [], none = () => {}, pieces = { next: (by: number) => missing[by]!, framed: () => true, add: none, remove: none, take: none, moved: none } as unknown as Pieces, growth = { add: none, remove: none } as unknown as Growth;
-  const c = new Country(new THREE.Scene(), (m: Ask, by) => { asked.push(["open" in m ? "open " + m.open.join("/") : "close" in m ? "close " + m.close.join("/") : "?", by]); }, pieces, growth, new THREE.Material(), [Math.floor(e / 1000), Math.floor(n / 1000)], 2);
+  const asked: [string, number][] = [], none = () => {}, pieces = { next: (by: number) => missing[by]!, framed: () => true, under: () => true, add: none, remove: none, take: none, moved: none } as unknown as Pieces, growth = { add: none, remove: none } as unknown as Growth;
+  const c = new Country(new THREE.Scene(), (m: Ask, by) => { asked.push(["open" in m ? "open " + m.open.join("/") : "close" in m ? "close " + m.close.join("/") : "land" in m ? "land " + m.land : "?", by]); }, pieces, growth, new THREE.Material(), [Math.floor(e / 1000), Math.floor(n / 1000)], 2);
   const at = (e: number, n: number, frame?: THREE.Frustum) => { const [x, z] = c.into(e, n); c.update(new THREE.Vector3(x, 0, z), new THREE.Vector3(), frame); }; return { c, asked, at, missing };
 };
 test("two builders make one square each, the visitor's own first; whoever is done takes the next", () => {
@@ -33,3 +33,15 @@ test("before the first picture only the first builders make squares; the others 
   try { settings.firstBuilders = 1; at(5500, 7500); at(5500, 7500); expect(asked).toEqual([["open 5/7", 0]]); at(5500, 7500, all); expect(asked.map(([, by]) => by)).toEqual([0, 1]); expect(c.waits).toBeUndefined(); } finally { settings.firstBuilders = had; }
 });
 test("a computer has room for one builder with few cores, three with eight, and more only from twelve", () => { expect([2, 4, 8, 10, 12, 32].map(roomFor)).toEqual([1, 2, 3, 3, 8, 28]); });
+test("the far land is one builder's work, before its first square; it is made anew only far from its middle, and never for two places at once", () => {
+  const { c, asked, at } = visit(5200, 7600); let mid = [0, 0]; const horizon = c.horizon = { round: (e: number, n: number, most: number) => Math.hypot(e - mid[0]!, n - mid[1]!) < most, take: ({ at }: Far) => { mid = at; }, lay: () => {} } as unknown as Horizon;
+  at(5200, 7600); expect(asked).toEqual([["land 5200,7600", 1], ["open 5/7", 0]]); at(5200, 7600); expect(asked).toHaveLength(2); expect(c.settled).toBe(false);
+  c.hear({ land: { at: [5200, 7600] } as Far }, 1); at(5200, 7600); expect(asked[2]).toEqual(["open 4/7", 1]); c.hear({ opened: square(4, 7) }, 1); at(6200, 7600); expect(asked.at(-1)![0]).toMatch(/^open/); c.hear({ opened: square(...asked.at(-1)![0].slice(5).split("/").map(Number) as [number, number]) }, 1); c.hear({ opened: square(5, 7) }, 0); at(8900, 7600); expect(asked.slice(-2).map(([m]) => m)).toEqual(["land 8900,7600", "open 8/7"]); expect(horizon).toBe(c.horizon!);
+});
+test("a far land that cannot be made is said and not asked for again at once; the squares come all the same", () => {
+  const { c, asked, at } = visit(5200, 7600), warn = console.warn, said: string[] = []; c.horizon = { round: () => false } as unknown as Horizon; console.warn = (m: string) => { said.push(m); };
+  try { at(5200, 7600); c.hear({ land: "no heights" }, 1); at(5200, 7600); expect(said).toEqual(["far land: no heights"]); expect(asked.at(-1)).toEqual(["open 4/7", 1]); expect(c.failed).toBeUndefined(); } finally { console.warn = warn; }
+});
+test("a builder that is alone makes the square somebody stands in before the far land", () => {
+  const { c, asked, at } = visit(5200, 7600), had = settings.firstBuilders; c.horizon = { round: () => false } as unknown as Horizon; (c as unknown as { making: unknown[] }).making.length = 1; at(5200, 7600); expect(asked).toEqual([["open 5/7", 0]]); c.hear({ opened: square(5, 7) }, 0); at(5200, 7600); expect(asked.at(-1)).toEqual(["land 5200,7600", 0]); expect(settings.firstBuilders).toBe(had);
+});
