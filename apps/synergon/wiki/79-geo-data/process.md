@@ -79,7 +79,7 @@ The edition it made is the served one to the byte: all 518 files have the SHA-25
 from the same extract: the country's rails with what a train needs and the squares leave out (where a train can change track, speeds above 130 and by direction, stations, stops, platforms as
 drawn, crossings with their barriers). What the map does not say is absent and counted, never guessed. The form stands at the head of `rails.ts`; Leitbild reads the file by a description of its own.
 
-**Heights along the rails (24 December 2026; made once for the way from Oslo S to Halden: 246 tiles, asked for one after another; nothing serves it yet).** `bun worlds/norway/bake/rail-heights.ts <rails.json> <out folder> --pieces <file> [--tiles <folder>]`
+**Heights along the rails (24 December 2026; made once for the ways between the stations from Oslo S to Halden, in both directions: 249 tiles, asked for one after another; not published).** `bun worlds/norway/bake/rail-heights.ts <rails.json> <out folder> --pieces <file> [--tiles <folder>]`
 writes `rail-heights.json`: the ground's height every ten metres along the pieces a list names, for exactly that `rails.json`. Pieces it has are kept, and with `--tiles` no
 height tile is asked for twice. Of a tunnel only the two ends are asked; whoever lays a line evens the heights out.
 
