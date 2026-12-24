@@ -1,0 +1,45 @@
+# What is bolted on or stowed: wheel and engine lever, rails, cleats, the ladder, the fuel tank and the battery. All our own judgement of what such a boat has.
+[helm]
+wheel_at = { value = [0.0884, 0.29, 0.9481], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wheel's hub: along the boat, to port of the middle, above the sole. It stands 0.09 m off the console's leaning face, at its middle height. Its lower rim is 0.11 m over the seat's cushion." }
+lean = { value = 64.98, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the wheel's axis leans aft from upright: square to the console's face." }
+turns = { value = 5, unit = "count", fact = "steering-turns", class = "document", tier = "layout", evidence = "The component's fact: turns of the wheel from side to side." }
+rim = { value = [0.17, 0.012], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius to the middle of the rim, radius of the rim: a wheel of 0.34 m." }
+hub = { value = [0.035, 0.03, 0.022, 0.008, 0.089], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and depth of the hub, width and thickness of the three spokes, length of the column to the console." }
+lever_at = { value = [0.035, 0.01, 0.96], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the engine lever turns: along the boat, to port of the middle, above the sole. Between wheel and panel, beside its housing, for the right hand: from a seated man's shoulder about 0.59 m to the upright lever and 0.75 m to full ahead." }
+lever = { value = [0.022, 0.016, 0.17, 0.03, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lever's width, thickness and length; its grip's thickness and width." }
+lever_pin = { value = [0.014, 0.0275], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pin the lever turns on: radius, and its length from the lever's middle to the housing." }
+lever_ends = { value = [-60, 80], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The component's fact: full astern and full ahead, our own ends." }
+[rails]
+bow = { value = [1.25, 2.62, 0.075, 0.22, 0.0125, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a bow rail: from and to along the boat, in from the sheer, height above the gunwale, the tube's radius, its bends." }
+console = { value = [0.25, 0.70, 0.05, 0.80, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a grab rail on each side of the console: from and to along the boat, how far it stands off, its height above the sole, its bends." }
+foot = { value = [0.14, 0.46, 0.09, 0.22, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a foot bar for the seated helmsman, whose feet do not reach the sole: from and to across the boat, how far it stands off the console, its height above the sole, its bends." }
+posts = { value = [1.75, 2.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where its two middle posts stand." }
+step = { value = 0.15, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "How far apart the points lie along a rail that follows the sheer." }
+[cleats]
+along = { value = [2.72, -2.2], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the bow cleats and the stern cleats stand along the boat, before the hull's aft end is leant. The bow cleats stand ahead of the rail, so that a rope's eye goes over them." }
+size = { value = [0.075, 0.16, 0.026, 0.034, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: in from the sheer; length, width and height of a cleat; its two posts' radius." }
+bow_port = { value = [2.72, 0.302, 0.824], unit = "m", label = "Mooring cleat at the bow, port", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The top of the port bow cleat as drawn, worked out from the form (src/lib/form.ts); the starboard one mirrored." }
+stern_port = { value = [-2.35, 0.969, 0.749], unit = "m", label = "Mooring cleat at the stern, port", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The top of the port stern cleat as drawn, worked out from the form, the hull's aft end leant; the starboard one mirrored." }
+[fenders]
+fore = { value = [1.2, 1.057, 0.756], unit = "m", label = "Where the forward fender hangs, port", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the forward fender hangs: on the rubbing strake's outer edge, port; the starboard one mirrored." }
+aft = { value = [-1.4, 1.116, 0.708], unit = "m", label = "Where the after fender hangs, port", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the after fender hangs: on the rubbing strake's outer edge, port; the starboard one mirrored." }
+[ladder]
+frame = { value = [0.44, 0.15, 0.011, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a telescopic ladder pushed together: its length, half its width, its tubes' radius, the bend at its end." }
+at = { value = [-0.03, 0.66], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it lies on the port platform: its hinge ahead of the platform's aft end, its middle from the boat's middle." }
+rungs = { value = [0.12, 0.26, 0.40], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its three rungs, from the hinge." }
+[tank]
+size = { value = [0.90, 0.50, 0.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a block that holds the 110 l of the component's fact, hung under the sole." }
+at = { value = -0.75, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its middle along the boat, between bench and console." }
+[battery]
+size = { value = [0.30, 0.18, 0.21], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a starter battery of about 75 Ah." }
+at = { value = [-1.45, -0.60], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: under the bench, starboard." }
+[small]
+round = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounded edges of small things." }
+faces = { value = [24, 8], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the wheel and round a tube." }
+# ---- how each thing is taken out: straight moves in the boat's frame, in the order of the spec's [ways]
+[ways]
+light_mast = { value = [[0.0, 0.0, 0.25], [0.0, 1.3, 0.0], [0.0, 0.0, -0.62]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: pulled up out of its socket and handed over the side. Taken apart, it ends beside the boat at the height of a low pontoon, 0.3 m over the water." }
+bench_lid = { value = [[0.0, 0.0, 0.30], [0.0, 2.3, 0.0], [0.0, 0.0, -0.50]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lifted off the bench and over the port gunwale. Taken apart, it ends beside the boat at the height of a low pontoon." }
+battery = { value = [[0.0, 0.0, 0.70], [0.0, -1.2, 0.0], [0.0, 0.0, -0.55]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up out of the locker and over the starboard gunwale. Taken apart, it ends beside the boat at the height of a low pontoon." }
+outboard = { value = [[-0.15, 0.0, 0.0], [0.0, 0.0, 0.30], [-0.85, 0.0, 0.0], [0.0, -2.0, 0.0], [0.0, 0.0, 0.75]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: drawn off the leaning transom, lifted on a hoist, aft and to the side, where it hangs with its skeg at the height of a low pontoon." }
+propeller = { value = [[-0.3, 0.0, 0.0], [0.0, -0.4, 0.0]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: aft off its shaft, as it also comes off with the engine tilted up on the boat, and laid beside the engine." }
