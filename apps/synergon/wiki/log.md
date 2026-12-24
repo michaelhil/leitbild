@@ -4589,4 +4589,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - A page that shows the Norway page can tell it raised floors beside a line, `floors` ([the framed page](50-implementation/framed-page.md)): their edge is laid along the track, the ground close under them. Tried with the 51 platforms along the way from Oslo S to Halden: 28 lie near enough to that track to be laid, and every stop has one beside the whole train.
 - The map's own things now give way to a told line: a house is cut off 2.6 m from the middle of a track (three buildings on that way), and a bridge over the open track leaves 5 m free over the rails (20 of the 67 bridges measured there lay lower, some at the height of the rails, because the ground at their ends is the foot of their stairs or ramp).
-- Known and left: the map's other rails beside a told line are still flat bands, and stairs up to a raised footbridge are not drawn.
+- Known and left: stairs up to a raised footbridge are not drawn.
+
+## 2026-12-24 · Every track of the map has sleepers and lies even
+
+- Near by, the map's rails are drawn with sleepers every 0.6 m and rails with sides (`worlds/norway/rails.ts`, `squares.ts`); farther off they are bands as before, a little lighter.
+- Tracks get level ground of their own by the rule that roads have (`RAILS` in `worlds/norway/beds.ts`), evened out over about 25 m along them; a track more than a metre higher or lower beside them does not count. Seen from a train at Ski, where the track beside it had gone up and down with every bump.
+- The picture ran as fast as before in one comparison from the cab at Oslo S; no other place was measured.
