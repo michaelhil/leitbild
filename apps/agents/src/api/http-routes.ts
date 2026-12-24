@@ -118,10 +118,14 @@ export const handleUnscopedAPI = async (
 ): Promise<Response | null> => {
   if (pathname === '/health' && req.method === 'GET') {
     const diagnostics = deps.diagnostics?.snapshot() ?? { workspaces: [], wsSessions: 0 }
+    // A Workspace whose last save failed loses what was said since at the next
+    // restart. Only the number here: this answer is open, a Workspace id is not.
+    const failedSaves = diagnostics.workspaces.filter(workspace => workspace.saveFailed).length
     return json({
-      status: 'ok',
+      status: failedSaves > 0 ? 'degraded' : 'ok',
       scope: 'process',
       workspaces: diagnostics.workspaces.length,
+      failedSaves,
       wsSessions: diagnostics.wsSessions,
     })
   }

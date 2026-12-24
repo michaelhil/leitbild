@@ -101,6 +101,8 @@ export interface WorkspaceRuntimeMeta {
   readonly id: WorkspaceId
   readonly lastTouchedAt: number
   readonly state: 'active' | 'evicting' | 'save-failed'
+  /** Its last try to save failed: what has changed since the last good save is in memory only. */
+  readonly saveFailed: boolean
 }
 
 /** Aggregate People counters plus live gauges, for operator diagnostics. */
@@ -615,6 +617,7 @@ export const createWorkspaceRuntimeRegistry = (opts: WorkspaceRuntimeRegistryOpt
       id,
       lastTouchedAt: e.lastTouchedAt,
       state: e.state,
+      saveFailed: e.state === 'save-failed' || e.autoSaver.failed(),
     }))
 
   const listOnDisk = async (): Promise<ReadonlyArray<WorkspaceModuleOnDisk>> => {

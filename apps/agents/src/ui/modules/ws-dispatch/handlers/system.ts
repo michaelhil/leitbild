@@ -4,6 +4,7 @@
 // coupling to this dispatcher.
 
 import type { WSOutbound } from '../../../../core/types/ws-protocol.ts'
+import { showToast } from '../../toast.ts'
 
 type OutboundByType<K extends WSOutbound['type']> = Extract<WSOutbound, { readonly type: K }>
 
@@ -52,6 +53,10 @@ export const systemHandlers: SystemHandlers = {
 
   error(msg) {
     console.error('Server error:', msg.message)
+  },
+
+  save_failed(_msg) {
+    showToast(document.body, 'This Workspace could not be saved. What is said from now on may be lost when the server restarts.', { type: 'error', position: 'fixed' })
   },
 
 }
