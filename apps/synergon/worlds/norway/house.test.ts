@@ -1,0 +1,11 @@
+import { expect, test } from "bun:test"; import { join } from "node:path"; import { Heights } from "../../packages/ground/heights.ts"; import type { Cls } from "./character.ts"; import { SIDE } from "./facts.ts"; import { house, type Built } from "./house.ts"; import { Packs } from "./packs.ts"; import { frameOf } from "./region.ts";
+const FIX = join(import.meta.dir, "fixtures"), file = (f: string) => Bun.file(join(FIX, f));
+// The houses of three squares of the fixtures, each measured on ground that climbs both ways beside the fixtures' own. Their numbers were taken before the survey stopped asking the ground twice for one point (24 December 2026):
+// a house's outline, heights, slope and parts hang on every one of its spots, so a survey that skips or moves a spot shows here.
+test("a house's numbers are those of the full survey, and the ground is asked less than twice a square metre", async () => {
+  const packs = new Packs(async (f, a, b) => await file(f).exists() ? new Uint8Array(await file(f).slice(a, b).arrayBuffer()) : undefined), tiles = new Heights(async (z, x, y) => { const f = file(`heights/${z}/${x}/${y}.webp`); return await f.exists() ? new Uint8Array(await f.arrayBuffer()) : undefined; }, 64), out: string[] = []; let reads = 0, spots = 0, n = 0;
+  const two = (v: unknown): unknown => typeof v === "number" ? Math.round(v * 1000) / 1000 || 0 : Array.isArray(v) ? v.map(two) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, two(w)])) : v;
+  for (const [i, j] of [[294, 6659], [295, 6660], [296, 6661]] as const) { const facts = (await packs.get(i, j))!, h = await tiles.over([i * SIDE - 400, j * SIDE - 400, (i + 1) * SIDE + 400, (j + 1) * SIDE + 400], 12);
+    for (const climb of [0, .3]) for (const q of facts.houses) { const b = house(q, i, j, frameOf(i, j), (): Cls => "town", (e, no) => { reads++; return h(e, no) + climb * (Math.sin(e / 7) * 5 + Math.cos(no / 11) * 8); }, { town: () => 301, here: "east" }) as Built | undefined; if (!b) continue; n++; spots += b.size; const { ring, ...rest } = b; out.push(JSON.stringify(two({ ring: ring.length, ...rest }))); } }
+  expect(n).toBe(936); expect(Bun.hash(out.join("\n")).toString(36)).toBe("1mg1mugkzf2a1"); expect(reads / spots).toBeLessThan(2);
+}, 30_000);
