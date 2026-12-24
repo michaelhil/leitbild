@@ -12,8 +12,8 @@ import type { Forecast } from './forecast.ts'
 export interface Directs {
   readonly railway: Railway
   readonly country: Country
-  /** Stations at which a train is due, in ms of the run; the last one is where its run ends. */
-  readonly due: (train: string) => ReadonlyMap<string, number>
+  /** The stations of a train's timetable, with the ms of the run at which it is due there; the last one is where its run ends. */
+  readonly due: (train: string) => ReadonlyMap<string, number | undefined>
   /** When a train is expected at the stations before it, as the dispatcher reckons. */
   readonly expected: (train: string) => ReadonlyArray<Forecast>
   /** When a train that stands was said to be ready, or is planned to be; ms of the run. */
@@ -88,6 +88,9 @@ export const direct = (p: Directs): void => {
     // The next signal; or, where that one is set already, the one after it, whose distant signal a driver may see sooner.
     const wanted = let_ ? signals[1] : next!
     if (wanted === undefined || wanted.signal.kind === 'end' || routeAt(wanted.signal.id) !== undefined) continue
+    // A short stop has its way out from the start; while a train stands longer, others may have the track.
+    const call = x.calls?.[0]
+    if (call?.standsMs != null && call.standsMs > SLEEPS_MS / 2 && wanted.signal.kind === 'exit' && wanted.signal.station === call.station && (x.leavesAt === undefined || x.leavesAt > t + lead * 1_000)) continue
     const { distant } = wanted.signal, seenAt = distant === undefined ? wanted.metres : 'mast' in distant ? signals.find(s => s.signal.id === distant.mast)?.metres ?? 0 : wanted.metres - (net.warnsAt(wanted.signal.id) ?? country.distantM)
     const fast = Math.max(x.motion.speed, r.limit(x.id) / 3.6)
     if (seenAt - country.sightM > fast * lead) continue

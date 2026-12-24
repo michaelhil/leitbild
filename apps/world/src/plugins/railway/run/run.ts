@@ -5,7 +5,7 @@ import { AT_THE_CONTROLS, railwayInputs, type RailwayOrder } from '../capabiliti
 import type { Country, TrainKind } from '../engine/country.ts'
 import type { Refusal } from '../engine/interlocking.ts'
 import type { Network } from '../engine/network.ts'
-import { beginRailway, createRailway, type Railway, type RailwayState } from '../engine/railway.ts'
+import { beginRailway, createRailway, type Call, type Railway, type RailwayState } from '../engine/railway.ts'
 import { DISPATCHER, kindOf, seatSchema, type LogEntry, type Seat, type TrainSettings } from '../model.ts'
 import { direct } from './automatic.ts'
 import { beginsAt } from './begins.ts'
@@ -59,6 +59,8 @@ export interface Run {
 }
 
 const no = (code: string, reason: string): Refusal => ({ code, reason })
+/** Where an automatic driver stops: at the last station of its timetable it stays. */
+const callsOf = ({ timetable }: TrainSettings): Call[] => timetable.flatMap(({ station, stands }, k) => stands === undefined ? [] : [{ station, standsMs: k === timetable.length - 1 ? null : stands * 1_000 }])
 /** How the automatic dispatcher signs what it orders. */
 const AUTOMATIC = 'automatic'
 /** ms from one look of the automatic dispatcher to the next. */
@@ -89,7 +91,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
   if (old === undefined) note(AUTOMATIC, 'dispatcher', 'Dispatcher: automatic, until somebody takes the seat')
   if (old === undefined) for (const { id, label, settings } of given) {
     const [when, off] = drawn(`${name} ${id}`), [first, latest] = settings.ready, readyAt = Math.round((first + (latest - first) * when) * 1_000)
-    railway.add({ id, kind: id, direction: settings.direction, comesAt: settings.comes * 1_000, comes: beginsAt(net, id, settings), driver: 'automatic', readyAt, ...(settings['on-the-way'] === undefined ? {} : { moves: settings['on-the-way'].speed ?? Infinity }) })
+    railway.add({ id, kind: id, direction: settings.direction, comesAt: settings.comes * 1_000, comes: beginsAt(net, id, settings), driver: 'automatic', readyAt, calls: callsOf(settings), ...(settings['on-the-way'] === undefined ? {} : { moves: settings['on-the-way'].speed ?? Infinity }) })
     if (settings.driver === 'hand') railway.setDriver(id, 'hand')
     if (latest === first) continue
     // The first word is a guess, up to two minutes wrong; the second, half way there, is right.
@@ -183,7 +185,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
   }
 
   const known = (paused: boolean): Known => ({ railway, country, seats, log, trains, entered, estimates, paused })
-  const dues = new Map(given.map(({ id, settings }) => [id, new Map(settings.timetable.map(stop => [stop.station, stop.at * 1_000]))]))
+  const dues = new Map(given.map(({ id, settings }) => [id, new Map(settings.timetable.map(stop => [stop.station, stop.at === undefined ? undefined : stop.at * 1_000]))]))
   /** The automatic dispatcher gives its orders as a person's go: through the same acts, and into the same record. */
   const automatic = (): void => {
     const gives = (kind: 'route.set' | 'route.cancel', route: string): boolean => {

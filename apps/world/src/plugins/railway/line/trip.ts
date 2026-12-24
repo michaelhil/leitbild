@@ -5,6 +5,7 @@ import { buildLine, entrySignals, RULES } from './build.ts'
 import { COURSE, courseOf, heightsOf } from './course.ts'
 import type { Line, Track } from './schema.ts'
 import type { Shape } from './shape.ts'
+import { wordOf } from './word.ts'
 
 /**
  * A line cut out of a country's railway for one trip: the tracks a train takes from one station to another, as a single
@@ -26,11 +27,7 @@ export const TRIP = {
 export type GroundOf = (piece: number) => ArrayLike<number> | undefined
 export interface Trip { readonly line: Line; readonly shape: Shape }
 
-const LETTERS: Readonly<Record<string, string>> = { æ: 'ae', ø: 'o', đ: 'd', ŋ: 'n', ŧ: 't' }
-/** A name as the word a scene calls a station by: Ås is as, Oslo S is oslo-s. */
-export const wordOf = (name: string): string => name.toLowerCase().replace(/[æøđŋŧ]/g, letter => LETTERS[letter]!).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
-
-interface Stop { readonly id: string; readonly label: string; readonly kind: string; readonly at: number; readonly number: string; readonly from: number; readonly to: number }
+interface Stop { readonly id: string; readonly label: string; readonly kind: string; readonly at: number; readonly number: string; readonly from: number; readonly to: number; readonly platform: readonly [number, number] | undefined }
 
 /** What of a row of values, each good from its place on, lies between two places, counted from the first. */
 const cut = <T>(row: ReadonlyArray<readonly [number, T]>, from: number, to: number): [number, T][] =>
@@ -49,7 +46,7 @@ export const cutTrip = (net: CountryNetwork, way: TrainWay, ground: GroundOf): T
     let from = Math.min(middle - half, (s.platform?.from ?? s.at) - TRIP.before), to = Math.max(middle + half, (s.platform?.to ?? s.at) + TRIP.past)
     if (s === ends[0]) { from = 0; to = Math.max(to, TRIP.track) }
     if (s === ends[1]) { to = way.lengthM; from = Math.min(from, way.lengthM - TRIP.track) }
-    return { id: many === 1 ? word : `${word}-${many}`, label: s.name, kind: s.kind, at: Math.max(from, Math.min(to, s.at)), number: s.track ?? '1', from: Math.max(0, from), to: Math.min(way.lengthM, to) }
+    return { id: many === 1 ? word : `${word}-${many}`, label: s.name, kind: s.kind, at: Math.max(from, Math.min(to, s.at)), number: s.track ?? '1', from: Math.max(0, from), to: Math.min(way.lengthM, to), platform: s.platform === undefined ? undefined : [s.platform.from, s.platform.to] }
   })
   const first = stops[0], last = stops.at(-1)
   if (first === undefined || last === undefined || first === last) throw new Error(`${title}: it does not begin and end at a station`)
@@ -78,7 +75,7 @@ export const cutTrip = (net: CountryNetwork, way: TrainWay, ground: GroundOf): T
   const tracks: Track[] = [], joints: { from: string; to: string }[] = []
   kept.forEach((stop, k) => {
     if (k > 0) tracks.push(openLine(kept[k - 1]!, stop))
-    tracks.push(trackOf(`${stop.id}-${wordOf(stop.number)}`, stop.from, stop.to, { station: stop.id, number: stop.number.slice(0, 8) }))
+    tracks.push(trackOf(`${stop.id}-${wordOf(stop.number)}`, stop.from, stop.to, { station: stop.id, number: stop.number.slice(0, 8), ...(stop.platform === undefined ? {} : { platform: [round(Math.max(0, stop.platform[0] - stop.from)), round(Math.min(stop.to, stop.platform[1]) - stop.from)] }) }))
   })
   tracks.forEach((track, k) => { if (k > 0) joints.push({ from: tracks[k - 1]!.id, to: track.id }) })
   const starts: number[] = []; for (const track of tracks) starts.push((starts.at(-1) ?? 0) + (starts.length === 0 ? 0 : tracks[starts.length - 1]!.lengthM))

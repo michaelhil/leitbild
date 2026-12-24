@@ -8,6 +8,8 @@ export interface Forecast { readonly station: string; readonly dueMs: number | n
 
 /** m/s² a train gains and loses, taken together, for a start from standing. */
 const PICKS_UP = 0.45
+/** ms such a start costs. */
+const STARTS_MS = (100 / 3.6 / PICKS_UP / 2) * 1_000
 /** A train runs a little under the speed the line allows. */
 const KEEPS = 0.95
 
@@ -34,9 +36,12 @@ export const forecast = (known: Known, x: TrainState, settings: TrainSettings): 
   const ends = section === undefined ? [start] : section.parts.flatMap(p => [net.km({ track: p.track, at: p.from }), net.km({ track: p.track, at: p.to })])
   const came = part === undefined || !begun ? start : sign > 0 ? Math.min(...ends) : Math.max(...ends), leaves = sign > 0 ? Math.max(...ends) : Math.min(...ends)
   const since = !begun ? Math.max(now, x.comesAt, known.estimates[x.id] ?? 0) : entered?.at ?? now
-  const loses = begun && entered !== undefined && section?.kind !== 'track' ? 0 : settings['top-speed'] === 0 ? 0 : (100 / 3.6 / PICKS_UP / 2) * 1_000
+  const loses = begun && entered !== undefined && section?.kind !== 'track' ? 0 : settings['top-speed'] === 0 ? 0 : STARTS_MS
+  /** What the stops before a station cost: standing there, and braking and starting. */
+  const stopping = (km: number): number => (x.calls ?? []).reduce((sum, call) => { const at = net.line.stations.find(s => s.id === call.station)!.km; return (km - at) * sign > 0.05 && call.standsMs !== null ? sum + call.standsMs + STARTS_MS : sum }, 0)
   return net.line.stations.filter(s => (s.km - came) * sign > 0.05 && (begun || s.km !== start)).sort((a, b) => (a.km - b.km) * sign).map(s => {
-    const expected = since + loses + runs(net, came, s.km), least = now + (section === undefined ? 0 : runs(net, leaves, s.km) * ((s.km - leaves) * sign > 0 ? 1 : 0))
-    return { station: s.id, dueMs: settings.timetable.find(stop => stop.station === s.id)?.at === undefined ? null : settings.timetable.find(stop => stop.station === s.id)!.at * 1_000, expectedMs: Math.round(Math.max(expected, least)) }
+    const expected = since + loses + runs(net, came, s.km) + stopping(s.km), least = now + (section === undefined ? 0 : runs(net, leaves, s.km) * ((s.km - leaves) * sign > 0 ? 1 : 0))
+    const due = settings.timetable.find(stop => stop.station === s.id)?.at
+    return { station: s.id, dueMs: due === undefined ? null : due * 1_000, expectedMs: Math.round(Math.max(expected, least)) }
   })
 }

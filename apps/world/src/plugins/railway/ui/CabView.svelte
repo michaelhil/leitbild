@@ -37,7 +37,6 @@
   /** Where its run ends it stops; at the others it is due, and only a signal holds it. */
   /** Whoever only rides along is asked for no name before they want to drive. */
   let asks = $state(untrack(() => page !== 'ride'))
-  const last = $derived(view.next !== null && view.next.station === view.timetable.at(-1)?.station)
   const say = (word: object): void => { frame?.contentWindow?.postMessage(word, COMPONENT_SITE) }
   const show = (): void => {
     if (ready && sight !== undefined) say({ type: 'set', eye: { from: 'body', body: train, sound, ...(mine ? { hand: { at: handleAt(notch), says: handleSays(notch), keys: [...BUTTONS.filter(b => b.id !== 'release' || forced), HORN] } } : {}) }, vehicles: [], ...sight })
@@ -99,7 +98,7 @@
   <div class="strip">
     <div class="speed" class:over={view.speedKmh > view.limitKmh + 1}><output>{Math.round(view.speedKmh)}</output> km/h<span>Limit <strong>{view.limitKmh}</strong>{#if view.board !== null}, <strong>{view.board.kmh}</strong> in {view.board.km.toFixed(1)} km{/if}</span></div>
     <div class="signals"><Lamps main={view.lamps.main} distant={view.lamps.distant} small />{#if holds !== undefined}<span class="holds">Train stop: <strong>{holds}</strong></span>{/if}</div>
-    <div class="next"><span>{view.next === null ? 'Next station' : !last ? 'Drive through' : arrived ? 'Arrived at' : 'Stop at'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>due {clockAt(view.began, view.next.at * 1_000)}, {view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
+    <div class="next"><span>{view.next === null ? 'Next station' : arrived ? 'Arrived at' : view.next.stops ? 'Stop at' : 'Drive through'}</span>{#if view.next === null}<strong>None</strong>{:else}<strong>{view.stations[view.next.station] ?? view.next.station}</strong><span>{view.next.at === null ? '' : `due ${clockAt(view.began, view.next.at * 1_000)}, `}{view.next.km < 0.1 ? 'here' : `${view.next.km.toFixed(1)} km`}</span>{/if}</div>
     <div class="right"><span>{clockAt(view.began, view.t, true)} UTC{view.paused ? ', paused' : ''}</span><span class="switches"><button type="button" aria-pressed={sound} aria-keyshortcuts="M" onclick={() => { sound = !sound; frame?.focus() }}>{sound ? 'Sound on' : 'Sound off'} <kbd>M</kbd></button><button type="button" onclick={enlarge}>{large ? 'Small picture' : 'Large picture'}</button></span></div>
   </div>
   {#if !mine}<div class="seat-here">{#if asks || view.seat !== null}<Seat {sceneId} seat={train} sits={view.seat} work="Drive this train" />{:else}<button type="button" onclick={() => { asks = true }}>Drive this train</button>{/if}</div>{/if}

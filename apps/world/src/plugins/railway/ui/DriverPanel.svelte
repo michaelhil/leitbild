@@ -65,7 +65,7 @@
     </div>
     {#if said !== undefined}<p role="alert">{said}</p>{/if}
     <div class="columns">
-      <div><h3>Timetable</h3><ol>{#each view.timetable as stop (stop.station)}<li><time>{clockAt(view.began, stop.at * 1_000)}</time> {view.stations[stop.station] ?? stop.station}</li>{:else}<li>None</li>{/each}</ol></div>
+      <div><h3>Timetable</h3><ol>{#each view.timetable as stop (stop.station)}<li>{#if stop.at !== null}<time>{clockAt(view.began, stop.at * 1_000)}</time>{' '}{/if}{view.stations[stop.station] ?? stop.station}{stop.stops ? '' : ', drive through'}</li>{:else}<li>None</li>{/each}</ol></div>
       <Messages {sceneId} began={view.began} messages={view.messages} from={train} to={[{ id: DISPATCHER, label: 'the dispatcher' }]} {mine} ready={['Ready to leave', 'I stand at a signal at stop', 'I passed a signal at stop', 'Understood']} />
     </div>
     <footer>Signals are placed by our rule, not as in reality. The train knows only what the lamps have told it.</footer>

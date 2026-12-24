@@ -9,6 +9,8 @@ import type { Direction, Leg, Line, Points, Section, Signal, Track } from '../li
 /** m a train may slip past the signal its route ends at without meeting anything (the safety stretch). */
 export const SAFETY_STRETCH = 250
 
+/** m before the signal at its end in which a train stands in a station. */
+export const STANDS_BEFORE = 20
 export interface Place { readonly track: string; readonly at: number }
 /** A stretch of one track, `from` < `to` in the track's own metres whichever way a train runs. */
 export interface Stretch { readonly track: string; readonly from: number; readonly to: number }
@@ -57,6 +59,8 @@ export interface Network {
   readonly km: (place: Place) => number
   /** Main signals on a track for one direction, in the order a train meets them. */
   readonly signalsOn: (track: string, direction: Direction) => ReadonlyArray<Signal>
+  /** m along a station's track where the head of a train of this length stands when it stops there: its middle at the platform's middle, or, without a platform, before the signal. */
+  readonly standsAt: (track: string, direction: Direction, lengthM: number) => number | undefined
   readonly speedAt: (place: Place, direction: Direction) => number
 }
 
@@ -133,6 +137,14 @@ export const createNetwork = (line: Line): Network => {
   for (const [key, list] of signals) list.sort((a, b) => key.endsWith('down') ? a.at - b.at : b.at - a.at)
   const warns = new Map(line.signals.flatMap(s => s.distant === undefined || 'mast' in s.distant ? [] : [[s.id, Math.round(Math.abs(s.at - s.distant.at) * 1_000) / 1_000] as const]))
   const signalsOn = (id: string, direction: Direction): ReadonlyArray<Signal> => signals.get(`${id} ${direction}`) ?? []
+  const standsAt = (id: string, direction: Direction, lengthM: number): number | undefined => {
+    const { station, number, platform } = track(id), signal = signalsOn(id, direction).at(-1), sign = direction === 'down' ? 1 : -1
+    if (station === undefined || number === undefined || signal === undefined) return undefined
+    const last = signal.at - sign * STANDS_BEFORE
+    if (platform === undefined) return last
+    const [from, to] = platform, head = (from + to) / 2 + sign * Math.min(lengthM, to - from) / 2
+    return sign > 0 ? Math.min(head, last) : Math.max(head, last)
+  }
 
   interface Way { stretches: Stretch[]; points: Record<string, Leg>; diverging: boolean; lengthM: number; at: Place }
   /** Every way on from a place in a direction, until `stop` says so on a track or the line ends. */
@@ -207,7 +219,7 @@ export const createNetwork = (line: Line): Network => {
   const route = index('route', routes)
 
   return {
-    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn,
+    line, track, signal, section, points, route, routes, sectionAt, sectionsOf, joinAt, warnsAt: id => warns.get(id), farthestWarning: Math.max(0, ...warns.values()), signalsOn, standsAt,
     sectionsOfPoints: id => pointsSections.get(id) ?? wrong(`there are no points ${id}`),
     km: ({ track: id, at }) => track(id).km + at / 1_000,
     speedAt: ({ track: id, at }, direction) => {

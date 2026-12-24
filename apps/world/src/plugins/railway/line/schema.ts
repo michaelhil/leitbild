@@ -18,6 +18,8 @@ export const trackSchema = z.object({
   station: id.optional(),
   /** Its number at its station, as people there call it. */
   number: z.string().min(1).max(8).optional(),
+  /** From where to where a platform lies along it, m, where the map has one. */
+  platform: z.tuple([metres, metres]).optional(),
   /** Longitude, latitude and metres along the track, rising; the first at 0 and the last at its length. */
   shape: z.array(z.tuple([z.number(), z.number(), metres])).min(2),
   /** Speed of the line, km/h, from each place to the next; the first at 0. */

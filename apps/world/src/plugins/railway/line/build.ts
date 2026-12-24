@@ -1,4 +1,5 @@
 import type { Direction, Line, Signal, Track } from './schema.ts'
+import { wordOf } from './word.ts'
 
 /**
  * Signals and sections placed by rule on tracks that come without them. No open source says where they stand on a real
@@ -87,11 +88,11 @@ export const buildLine = (draft: LineDraft): Line => {
       continue
     }
     if (t.station !== undefined) {
-      const at = station(t.station), name = `track ${t.number} at ${at.label}`
+      const at = station(t.station), name = `track ${t.number} at ${at.label}`, number = wordOf(t.number!)
       const from = near === undefined ? 0 : RULES.clear, to = far === undefined ? t.lengthM : t.lengthM - RULES.clear
       if (to - from < 2 * RULES.exitBefore + 100) throw new Error(`track ${t.id} is too short to stand on`)
       if (near !== undefined) { const s = throat(near); put(s.id, s.label, 'points', at.id, { track: t.id, from: 0, to: from }) }
-      put(`${at.id}-${t.number}`, name, 'track', at.id, { track: t.id, from, to })
+      put(`${at.id}-${number}`, name, 'track', at.id, { track: t.id, from, to })
       if (far !== undefined) { const s = throat(far); put(s.id, s.label, 'points', at.id, { track: t.id, from: to, to: t.lengthM }) }
       for (const direction of ['down', 'up'] as const) {
         const ends = (direction === 'down' ? far : near) === undefined && !joined(t.id, direction)
@@ -99,7 +100,7 @@ export const buildLine = (draft: LineDraft): Line => {
         const entryId = `${at.id}-${direction === 'down' ? 'a' : 'b'}`
         const entered = direction === 'down' ? near !== undefined || joined(t.id, 'up') : far !== undefined || joined(t.id, 'down')
         signals.push({
-          id: `${at.id}-${direction === 'down' ? 's' : 'n'}${t.number}`, label: `${at.label} ${direction === 'down' ? 'S' : 'N'}${t.number}`, station: at.id,
+          id: `${at.id}-${direction === 'down' ? 's' : 'n'}${number}`, label: `${at.label} ${direction === 'down' ? 'S' : 'N'}${t.number}`, station: at.id,
           kind: ends ? 'end' : 'exit', direction, track: t.id, at: place, ...(entered ? { distant: { mast: entryId } } : {}),
         })
       }

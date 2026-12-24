@@ -25,7 +25,11 @@ const numbers = {
   length: z.number().positive(), mass: z.number().positive(), 'turning-parts': z.number().min(1).max(1.5), power: z.number().positive(), pull: z.number().positive(), 'top-speed': z.number().positive(),
   'standing-drag': z.number().min(0), 'rolling-drag': z.number().min(0), 'air-drag': z.number().min(0), 'service-brake': z.number().positive(), 'emergency-brake': z.number().positive(), 'brake-build-up': z.number().positive(), 'emergency-build-up': z.number().positive(),
 }
-export const timetableStopSchema = z.object({ station: placeName, at: seconds.describe('Seconds after the beginning at which it is due there') }).strict()
+export const timetableStopSchema = z.object({
+  station: placeName,
+  at: seconds.optional().describe('Seconds after the beginning at which it is due there'),
+  stands: z.number().min(10).max(3_600).optional().describe('It stops there, at the platform where the map has one, and stands so many seconds, 60 for an ordinary stop; left out: it runs through. At the last station of the timetable it stays'),
+}).strict().refine(s => s.at !== undefined || s.stands !== undefined, 'say when it is due at the station, with at, or how long it stands there, with stands')
 /** A train that is out on the open line already when the scene begins. */
 export const onTheWaySchema = z.object({
   past: placeName.describe('The station it has passed last, by its id'),
@@ -41,7 +45,7 @@ export const trainSettingsSchema = z.object({
   comes: seconds.default(0).describe('Seconds after the beginning at which it comes onto the line'),
   driver: z.enum(['hand', 'automatic']).default('automatic').describe('automatic: it drives itself until a person takes its seat. hand: it stands and waits for a person to take its seat. To put somebody straight into the train, add &surface=ride:<part> (rides along) or &surface=drive:<part> (sits down to drive) to the scene link'),
   ready: z.tuple([seconds, seconds]).default([0, 0]).describe('Earliest and latest second at which it is ready to leave; when exactly is drawn anew for each run'),
-  timetable: z.array(timetableStopSchema).max(40).default([]).describe('When it is due at the stations on its way, in order'),
+  timetable: z.array(timetableStopSchema).max(40).default([]).describe('The stations on its way, in order: when it is due there, and where it stops. The last one is where its run ends; without a timetable it runs to the end of the line'),
 }).strict()
 export type TrainSettings = z.infer<typeof trainSettingsSchema>
 

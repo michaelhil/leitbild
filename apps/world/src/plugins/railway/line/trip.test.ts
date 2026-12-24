@@ -3,9 +3,9 @@ import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.
 import { railwayOf } from '../country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
-import { BEGIN, driverOf, openSession } from '../test-session.ts'
+import { BEGIN, driverOf, openSession, type Session } from '../test-session.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
-import { wordOf } from './trip.ts'
+import { wordOf } from './word.ts'
 
 // Eighteen kilometres of double track from Vest by Ås and a halt to Øst, with a tunnel, a bridge and a road; the lower track is the right one towards Øst. The branch to Nord leaves the wrong way.
 const country: Drawing = {
@@ -14,11 +14,11 @@ const country: Drawing = {
     b1: [11_000, 0], b2: [11_120, 0], v: [15_900, 5], q: [16_000, 0, { kind: ['switch'] }], w: [17_000, 0, { kind: ['switch'] }], z: [18_000, 0], n1: [16_900, 4], n2: [16_500, 60], n: [15_000, 330],
   },
   rails: [
-    { through: 'a p', speed: 80, track: '3' }, { through: 'p t1', speed: 130 }, { through: 't1 t2', speed: 200, tunnel: 'yes' }, { through: 't2 x h', speed: 200, track: '2' }, { through: 'h r r2 b1', speed: 130 }, { through: 'b1 b2', speed: 130, bridge: 'yes' },
+    { through: 'a p', speed: 80, track: '3A' }, { through: 'p t1', speed: 130 }, { through: 't1 t2', speed: 200, tunnel: 'yes' }, { through: 't2 x h', speed: 200, track: '2' }, { through: 'h r r2 b1', speed: 130 }, { through: 'b1 b2', speed: 130, bridge: 'yes' },
     { through: 'b2 q', speed: 130 }, { through: 'p u v q', speed: 100 }, { through: 'q w z', track: '1' }, { through: 'w n1 n2 n', speed: 40 },
   ],
   stations: { Vest: [200, 10], Ås: [8_200, 10], Haug: [9_600, 10, 'halt'], Øst: [17_800, 10], Nord: [15_050, 330] },
-  platforms: [{ rail: 0, side: 'right', from: 100, to: 300, ref: '3' }, { rail: 3, side: 'left', from: 3_100, to: 3_300 }, { rail: 4, side: 'right', from: 1_150, to: 1_250 }, { rail: 8, side: 'right', from: 700, to: 900 }],
+  platforms: [{ rail: 0, side: 'right', from: 100, to: 300, ref: '3A' }, { rail: 3, side: 'left', from: 3_100, to: 3_300 }, { rail: 4, side: 'right', from: 1_150, to: 1_250 }, { rail: 8, side: 'right', from: 700, to: 900 }],
 }
 const rails = JSON.stringify(drawn(country)), sha256 = new Bun.CryptoHasher('sha256').update(rails).digest('hex')
 /** The ground rises from 10 m to 100 m and carries a hill of 150 m over the tunnel. */
@@ -29,6 +29,9 @@ const heights = (more: object = {}): string => {
 const linesOf = (edition = 'one', files: Readonly<Record<string, string>> = { 'rails.json': rails, 'rail-heights.json': heights() }): Lines => createLines(edition, () => railwayOf(async name => files[name]!, edition))
 const trip = (from: string, to: string, lines = linesOf()): Promise<LineInUse> => lines.open({ trip: { from, to, map: lines.edition } })
 
+interface Shown { readonly trains: Record<string, { readonly motion: { readonly speed: number; readonly head: { readonly track: string; readonly at: number } } }>; readonly incidents: unknown[] }
+const stateOf = (r: Session): Shown => (r.state() as { railway: Shown }).railway
+const trainOf = async (r: Session): Promise<Shown['trains'][string]> => { await r.runtime.checkpoint!(); return stateOf(r).trains['train-1']! }
 const NUMBERS = { length: 105.5, mass: 230, 'turning-parts': 1.05, power: 4_500, pull: 240, 'top-speed': 200, 'standing-drag': 1.5, 'rolling-drag': 0.013, 'air-drag': 0.00039, 'service-brake': 0.9, 'emergency-brake': 1.25, 'brake-build-up': 3, 'emergency-build-up': 1.5 }
 const scene = async (lines: Lines, set: object, train: object): Promise<OperationalObject[]> => {
   const support = createRailwaySceneSupport(lines), objects: OperationalObject[] = []
@@ -38,8 +41,8 @@ const scene = async (lines: Lines, set: object, train: object): Promise<Operatio
 
 test('a trip has the stations on its way, the tracks\' own numbers, speeds and crossings', async () => {
   const { line } = (await trip('Vest', 'Øst')).net
-  expect(line.label).toBe('Vest to Øst'); expect(line.points).toEqual([]); expect(line.stations.map(s => s.id)).toEqual(['vest', 'as', 'ost'])
-  expect(line.tracks.map(t => t.id)).toEqual(['vest-3', 'vest-as', 'as-2', 'as-ost', 'ost-1']); expect(line.tracks.reduce((sum, t) => sum + t.lengthM, 0)).toBeCloseTo(17_600, 0)
+  expect(line.label).toBe('Vest to Øst'); expect(line.points).toEqual([]); expect(line.signals[0]).toMatchObject({ id: 'vest-s3a', label: 'Vest S3A' }); expect(line.stations.map(s => s.id)).toEqual(['vest', 'as', 'ost'])
+  expect(line.tracks.map(t => t.id)).toEqual(['vest-3a', 'vest-as', 'as-2', 'as-ost', 'ost-1']); expect(line.tracks.reduce((sum, t) => sum + t.lengthM, 0)).toBeCloseTo(17_600, 0)
   // One road with a path beside it is one crossing; where the map has no speed, it is the rule's.
   expect(line.crossings.length).toBe(1); expect(line.crossings[0]!.label).toBe('Crossing 0.8 km past Ås'); expect(line.tracks.at(-1)!.speeds).toEqual([[0, 50]])
   expect(line.about).toContain('No speed is known for 1.8 km'); expect(line.attribution).toContain('Heights: none.')
@@ -62,6 +65,26 @@ test('a train put on its way runs to the end, sees its signals and is braked by 
   const other = linesOf(), again = await openSession({ net, lines: other, things }, r.state(), undefined, true)
   expect(JSON.stringify((await trip('Vest', 'Øst', other)).net.line)).toBe(JSON.stringify(net.line)); expect((await driverOf(again, 'train-1')).speedKmh).toBe(0)
   await expect(openSession({ net, lines: linesOf('two'), things }, r.state(), undefined, true)).rejects.toThrow('another edition')
+})
+test('a train stops where its timetable says: its middle at the platform\'s middle, for as long as it says, and at the last one for good', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [from, to] = net.track('as-2').platform!, middle = async (r: Session): Promise<number> => { const { motion: { head } } = await trainOf(r); expect(head.track).toBe('as-2'); return head.at - 105.5 / 2 }
+  expect(to - from).toBeCloseTo(200, 0)
+  const things = await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable: [{ station: 'as', stands: 60 }, { station: 'ost', at: 900, stands: 60 }] }), r = await openSession({ net, lines, things })
+  expect((await driverOf(r, 'train-1')).timetable).toEqual([{ station: 'as', at: null, stops: true }, { station: 'ost', at: 900, stops: true }])
+  let stood = 0, second = 0
+  while ((await driverOf(r, 'train-1')).speedKmh > 0 || second < 60) { await r.advance(1); if (++second > 900) throw new Error('it never stops') }
+  expect(Math.abs(await middle(r) - (from + to) / 2)).toBeLessThan(3)
+  // A server that begins again in the middle of a stop stands there no longer than the rest of it.
+  await r.advance(20); await r.runtime.checkpoint!(); const again = await openSession({ net, lines: linesOf(), things }, r.state(), r.clock.read().currentTime, true)
+  while ((await driverOf(again, 'train-1')).speedKmh === 0) { await again.advance(1); if (++stood > 120) throw new Error('it never leaves') }
+  expect(stood + 20).toBeWithin(60, 72)
+  await again.advance(900); expect(await trainOf(again)).toMatchObject({ motion: { speed: 0, head: { track: 'ost-1' } }, calls: [{ station: 'ost', standsMs: null }] }); expect(stateOf(again).incidents).toEqual([])
+})
+test('a long stop leaves the way out to others until shortly before it ends', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'as', stands: 400 }, { station: 'ost', stands: 60 }] }) })
+  const out = async (): Promise<boolean> => { await r.runtime.checkpoint!(); return Object.keys((stateOf(r) as unknown as { interlocking: { routes: object } }).interlocking.routes).some(id => id.startsWith('as-s2')) }
+  await r.advance(400); expect((await driverOf(r, 'train-1')).speedKmh).toBe(0); expect(await out()).toBe(false)
+  await r.advance(350); expect((await driverOf(r, 'train-1')).speedKmh).toBeGreaterThan(20); expect(stateOf(r).incidents).toEqual([])
 })
 test('what cannot be cut is refused in words', async () => {
   await expect(trip('Vest', 'Østby')).rejects.toThrow('the railway has no station Østby; perhaps Øst'); await expect(trip('Vest', 'Vest')).rejects.toThrow('begins and ends at Vest')

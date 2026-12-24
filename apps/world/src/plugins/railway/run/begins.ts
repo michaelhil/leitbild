@@ -1,9 +1,7 @@
-import type { Network, Place } from '../engine/network.ts'
+import { STANDS_BEFORE, type Network, type Place } from '../engine/network.ts'
 import { RULES } from '../line/build.ts'
 import type { TrainSettings } from '../model.ts'
 
-/** m a train stands before the signal it begins at. */
-const BEGINS_BEFORE = 20
 /** m a train on its way begins at least before the signal of the next station. */
 const ENDS_BEFORE = 200
 /** Where a train on its way is when the scene begins: on the open line past a station, all of it. */
@@ -32,5 +30,5 @@ export const beginsAt = (net: Network, id: string, s: Begins): Place => {
   if (from === undefined) throw new Error(`${id}: ${s.from} is no station track; a train begins standing on one of ${net.line.tracks.filter(t => t.number !== undefined).map(t => t.id).join(', ')}, or on its way with on-the-way`)
   const signal = net.signalsOn(from.id, s.direction).at(-1)
   if (signal === undefined || signal.kind !== 'exit') throw new Error(`${id}: there is no signal at the end of track ${from.id} for a train that runs ${s.direction}`)
-  return { track: from.id, at: signal.at + (s.direction === 'down' ? -BEGINS_BEFORE : BEGINS_BEFORE) }
+  return { track: from.id, at: signal.at + (s.direction === 'down' ? -STANDS_BEFORE : STANDS_BEFORE) }
 }

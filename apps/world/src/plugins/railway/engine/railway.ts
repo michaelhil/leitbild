@@ -13,6 +13,7 @@ const DT = STEP_MS / 1_000
 
 /** What a train knows of the main signal ahead of it. Nobody tells a driver more than the lamps did. */
 export interface Told { readonly signal: string; readonly aspect: Aspect }
+export interface Call { readonly station: string; readonly standsMs: number | null }
 export interface TrainState {
   readonly id: string
   readonly kind: string
@@ -28,6 +29,10 @@ export interface TrainState {
   /** The automatic driver stands until its train is ready and nobody has told it to wait. */
   readyAt: number
   held: boolean
+  /** Stations its automatic driver still stops at, the next first, and how long it stands there; null: its run ends there. */
+  calls?: Call[]
+  /** ms at which it may leave the station it stands at. */
+  leavesAt?: number
   told?: Told
   /** ms at which an automatic driver standing at a signal saw it clear. */
   goesAt?: number
@@ -64,6 +69,7 @@ export interface TrainPlan {
   readonly comesAt: number; readonly comes: Place
   readonly driver: 'automatic' | 'hand'
   readonly readyAt?: number; readonly held?: boolean
+  readonly calls?: ReadonlyArray<Call>
   /** It runs already when the run begins, at so many km/h at most. */
   readonly moves?: number
 }
@@ -107,6 +113,9 @@ export interface Railway {
 }
 
 export const beginRailway = (net: Network): RailwayState => ({ t: 0, trains: {}, interlocking: beginInterlocking(net), incidents: [], incidentCount: 0, wanted: [] })
+
+/** m from its place at a platform within which a train has arrived, and so many past it a running train leaves the stop out. */
+const THERE_M = 3, MISSED_M = 10
 
 export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap<string, TrainKind>, state: RailwayState, called: (train: string) => string = id => id): Railway => {
   const locks = createInterlocking(net, country, state.interlocking, called)
@@ -263,8 +272,33 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     return Math.min(slow, kind(x.id).topKmh, ...(all.length === 0 ? [net.speedAt(x.motion.head, x.direction)] : all))
   }
 
+  /** The station track ahead or under its head at which it calls next, and metres from the head to where it stands there: past that place they are less than nothing. */
+  const nextCall = (x: TrainState): { readonly metres: number } | undefined => {
+    const down = x.direction === 'down'
+    for (let call = x.calls?.[0]; call !== undefined; call = x.calls![0]) {
+      const at = call.station, tracks = net.line.tracks.filter(t => t.station === at), here = tracks.find(t => t.id === x.motion.head.track)
+      const passed = here === undefined && tracks.every(t => (net.km(x.motion.head) - t.km - (down ? t.lengthM / 1_000 : 0)) * rises(x.direction) > 0)
+      if (!passed) {
+        let far = 0
+        for (const s of ahead(x, stopsIn(x.motion.speed, kind(x.id).service * 0.75, kind(x.id).buildUpS) + 1_000, 'all').stretches) {
+          const t = net.track(s.track), place = net.standsAt(t.id, x.direction, kind(x.id).lengthM)
+          if (t.station === at && place !== undefined) {
+            const metres = far + (down ? place - s.from : s.to - place)
+            if (metres > -MISSED_M || x.motion.speed === 0) return { metres }
+            break
+          }
+          far += s.to - s.from
+        }
+        if (here === undefined) return undefined
+      }
+      // A person has driven it past, or it got this driver too late to stop.
+      x.calls = x.calls!.slice(1); delete x.leavesAt
+    }
+    return undefined
+  }
+
   /** m/s a train may run at now, so that it can still do what the lamps and the boards ahead ask of it. */
-  const mayRun = (x: TrainState, next: { signal: Signal; metres: number } | undefined): number => {
+  const mayRun = (x: TrainState, next: { signal: Signal; metres: number } | undefined, call?: { readonly metres: number }): number => {
     const k = kind(x.id), v = x.motion.speed, brake = k.service * 0.75
     /** m/s it may have now if it must have `to` m/s in so many metres. */
     const allowed = (metres: number, to: number): number => {
@@ -273,6 +307,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     }
     let may = limit(x) / 3.6 - 0.3
     if (x.held && v > 0) may = 0
+    if (call !== undefined) may = Math.min(may, call.metres <= 0.5 ? 0 : Math.max(allowed(call.metres, 0), 0.8))
     if (next !== undefined) {
       const known = x.told?.signal === next.signal.id ? x.told.aspect : undefined
       if (next.signal.kind === 'end' || known === 'stop') {
@@ -296,15 +331,22 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
   }
   /** The automatic driver: does what the lamps and the boards say, and brakes in good time for the nearest thing that asks it to. */
   const drive = (x: TrainState): number => {
-    const v = x.motion.speed, next = nextSignal(x)
+    const v = x.motion.speed, next = nextSignal(x); let call = nextCall(x)
     if (next !== undefined && next.signal.kind !== 'end' && next.metres <= country.sightM) tell(x, next.signal.id, locks.aspect(next.signal.id, occupied))
     if (v === 0) {
+      if (call !== undefined && call.metres <= THERE_M) {
+        const { standsMs } = x.calls![0]!
+        if (standsMs === null) return -1
+        x.leavesAt ??= state.t + standsMs
+        if (state.t < x.leavesAt) return -1
+        x.calls = x.calls!.slice(1); delete x.leavesAt; call = nextCall(x)
+      }
       if (x.held || state.t < x.readyAt) return -1
       const clear = next === undefined || next.metres > country.sightM || next.signal.kind !== 'end' && x.told?.aspect !== 'stop'
       if (!clear && next!.metres <= country.stopsBeforeM + 3) { delete x.goesAt; return -1 }
       if (clear) { x.goesAt ??= state.t + 4_000; if (state.t < x.goesAt) return -1 }
     } else delete x.goesAt
-    const may = mayRun(x, next)
+    const may = mayRun(x, next, call)
     if (may <= 0) return -1
     const over = v - may
     return over > 0 ? Math.max(-1, -0.35 - over * 0.8) : over > -0.6 ? 0 : Math.min(1, -over * 0.5)
@@ -455,6 +497,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
         id: plan.id, kind: plan.kind, direction: plan.direction, stands: 'coming', comesAt: plan.comesAt, comes: plan.comes,
         motion: { head: plan.comes, direction: plan.direction, way, speed: 0, acceleration: 0, demand: -1, brake: 1, run: 0 },
         driver: plan.driver, notch: plan.driver === 'hand' ? -3 : 0, readyAt: plan.readyAt ?? 0, held: plan.held ?? false,
+        ...(plan.calls === undefined || plan.calls.length === 0 ? {} : { calls: [...plan.calls] }),
         stop: { state: 'quiet' }, awake: { lastAt: 0, state: 'quiet' },
       }
       if (plan.moves !== undefined) moving.set(plan.id, plan.moves)
@@ -475,7 +518,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
           hear(x, next.signal.id, shows); tell(x, next.signal.id, shows === 'expect-stop' ? 'stop' : shows === 'expect-reduced' ? 'reduced' : 'proceed')
         }
         x.motion.speed = limit(x) / 3.6
-        x.motion.speed = Math.max(0, Math.min(kmh / 3.6, mayRun(x, next))); x.motion.demand = 0; x.motion.brake = 0
+        x.motion.speed = Math.max(0, Math.min(kmh / 3.6, mayRun(x, next, nextCall(x)))); x.motion.demand = 0; x.motion.brake = 0
       }
       moving.clear()
     },
