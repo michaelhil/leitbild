@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleSceneApi } from '../src/core/api/scene-routes.ts'
+import { createServer } from '../src/core/api/server.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
@@ -51,4 +52,14 @@ test('a procedure source nobody has: World\'s own refusal', async () => {
   const refused = await ask('procedures?sourceId=nobody')
   expect(refused).toMatchObject({ status: 404, body: { error: { code: 'capability_target_not_found' } } })
   expect(refused.body.error!.message).toStartWith('Unknown procedure source: nobody')
+})
+
+test('an error nobody answered for: the platform\'s form with 500, and the reason only in the log', async () => {
+  const log = spyOn(console, 'error').mockImplementation(() => {})
+  const server = createServer({ workspaces: { list: async () => { throw new Error('a path of the server') }, shutdown: async () => {} } as never, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })
+  try {
+    const response = await fetch(`http://127.0.0.1:${server.port}/health/details`)
+    expect([response.status, await response.json()]).toEqual([500, { error: { code: 'internal_error', message: 'World could not answer; its log says why' } }])
+    expect(log).toHaveBeenCalledTimes(1)
+  } finally { log.mockRestore(); await server.stop() }
 })
