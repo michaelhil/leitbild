@@ -60,7 +60,8 @@ test('on double track a train keeps to the right, both ways', () => {
 test('what the map says trains keep to comes before the sides, and a stretch on the left is told in metres', () => {
   const left = double({ south: { prefers: 'backward' }, north: { prefers: 'forward' } }); expect(rails(left, ways(left, 'West', 'East')[0]!)).toEqual([1, 3, 4])
   const only: Drawing = { ...double(), rails: double().rails.map((rail, k) => k === 1 ? { ...rail, through: 'p s', speed: 100 } : rail), points: { ...double().points, s: [5_950, 0] } }, [way] = ways(only, 'West', 'East')
-  expect(rails(only, way!)).toEqual([1, 3, 4]); expect(kinds(way!)).toEqual(['left']); expect(way!.warnings[0]!.metres).toBeGreaterThan(4_700); expect(way!.warnings[0]!.text).toStartWith('4.9 km of the way run on the left one of two tracks')
+  expect(rails(only, way!)).toEqual([1, 3, 4]); expect(kinds(way!)).toEqual(['left']); expect(way!.warnings[0]!.metres).toBeGreaterThan(4_700); expect(way!.warnings[0]!.text).toStartWith('4.9 km of the way run on the left one of two tracks'); expect(way!.warnings[0]!.text).toEndWith('The map does not say there which track is for which direction.')
+  const said: Drawing = { ...only, rails: only.rails.map((rail, k) => k === 2 ? { ...rail, prefers: 'backward' } : rail) }; expect(kinds(ways(said, 'West', 'East')[0]!)).toEqual(['against']); expect(kinds(ways(said, 'East', 'West')[0]!)).toEqual([])
 })
 test('speeds may differ by direction', () => {
   const drawing: Drawing = { ...branch, rails: [{ through: 'w p e', speed: 100, speedBackward: 70 }, branch.rails[1]!] }
@@ -92,6 +93,20 @@ test('the way for passengers comes first, with its turn; the freight link stands
   const looped: Drawing = { ...drawing, points, rails: [drawing.rails[0]!, { through: 'p a a2 n', speed: 60, passenger: true }, { through: 'p b b2 s', speed: 60, passenger: true }, { through: `a2 u2 u1 ${Array.from({ length: 17 }, (_, k) => `o${k}`).join(' ')} v1 v2 b2`, speed: 60, use: 'freight' }] }, all = ways(looped, 'North', 'South')
   expect(all.map(way => rails(looped, way))).toEqual([[2, 1, 3], [2, 4, 3]]); expect(kinds(all[0]!)).toEqual(['turn'])
   expect(all[1]!.warnings[0]).toMatchObject({ kind: 'misses', text: 'This way does not pass Terminus.' }); expect(kinds(all[1]!)).toContain('freight'); expect(all[1]!.warnings.find(w => w.kind === 'freight')!.text).toContain('are for freight trains, by the map')
+})
+
+test('where the map knows passenger trains on one of two tracks, they run on the other too', () => {
+  const one = double({ north: { passenger: true } }), known: Drawing = { ...one, rails: one.rails.map((rail, k) => k === 0 || k === 3 ? { ...rail, passenger: true } : rail) }
+  const [east] = ways(known, 'West', 'East'), [west] = ways(known, 'East', 'West')
+  expect(rails(known, east!)).toEqual([1, 2, 4]); expect(kinds(east!)).toEqual([]); expect(rails(known, west!)).toEqual([4, 3, 1]); expect(kinds(west!)).toEqual([])
+})
+test('a few hundred metres without a known passenger train are a gap in the map, not a link for freight trains', () => {
+  // straight on with a stretch no passenger train is known on, or round by a slow line for passengers
+  const gap = (to: number): Drawing => ({ points: { a: [0, 0], p: [1_000, 0], x: [3_000, 0], y: [to, 0], q: [8_000, 0], b: [9_000, 0], l1: [3_000, 500], l2: [6_000, 500] },
+    rails: [{ through: 'a p', speed: 100, passenger: true }, { through: 'p x', speed: 100, passenger: true }, { through: 'x y', speed: 100 }, { through: 'y q', speed: 100, passenger: true }, { through: 'p l1 l2 q', speed: 40, passenger: true }, { through: 'q b', speed: 100, passenger: true }], stations: { West: [100, 10], East: [8_900, 10] } })
+  const short = ways(gap(3_400), 'West', 'East'), long = ways(gap(5_000), 'West', 'East')
+  expect(rails(gap(3_400), short[0]!)).toEqual([1, 2, 3, 4, 6]); expect(short[0]!.warnings).toMatchObject([{ kind: 'freight', text: 'On 400 m of the way the map knows of no passenger train: 3.1 km after West (400 m).' }])
+  expect(rails(gap(5_000), long[0]!)).toEqual([1, 5, 6]); expect(kinds(long[0]!)).toEqual([])
 })
 
 test('platforms, crossings, tunnels and stops along the way are told as the train runs', () => {

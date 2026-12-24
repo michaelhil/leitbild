@@ -14,6 +14,8 @@ export const RULE = {
   turnS: 600,
   /** s that a way over tracks for passengers may take longer, turns and all, and still come before one over a link for freight trains. decided */
   passengersFirstS: 1_800,
+  /** m without a known passenger train from which on it is such a link; shorter, it is a gap in what the map tells. decided */
+  linkM: 1_000,
   /** s, for changing track at a crossing of which the map does not say whether that can be done. decided */
   unsureS: 30,
 } as const
@@ -36,7 +38,7 @@ export const passengersOn = (net: CountryNetwork, piece: number): 'yes' | 'freig
   const { way } = net.pieces[piece]!
   if (way.passenger === true) return 'yes'
   if (FREIGHT.includes(way.use) || way.traffic === 'freight') return 'freight'
-  return net.knowsPassengers ? 'unknown' : 'yes'
+  return net.knowsPassengers && !net.passengers(piece) ? 'unknown' : 'yes'
 }
 
 /** Whether a train that comes out of `from` can go on into `to`; `unsure`: the map does not say whether tracks that cross here are joined. */

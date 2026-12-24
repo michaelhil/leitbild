@@ -105,9 +105,11 @@ export const createCountryNetwork = (file: CountryRails) => {
     }
   })
   first.push(looks.length)
+  /** Of each piece, at how many looks a main track lies beside it that passenger trains are known on. */
+  const known = new Uint32Array(pieces.length)
   const besides = Uint8Array.from(looks, look => {
     if (!pieces[look.piece]!.main) return 0
-    const sin = Math.sin(look.heading * RAD), cos = Math.cos(look.heading * RAD); let is = 0
+    const sin = Math.sin(look.heading * RAD), cos = Math.cos(look.heading * RAD); let is = 0, passengers = false
     for (const other of near.near(look.lon, look.lat, LIMITS.besideM[1] + LIMITS.lookM / 2)) {
       if (other.piece === look.piece || !pieces[other.piece]!.main) continue
       const turned = between(look.heading, other.heading)
@@ -115,7 +117,9 @@ export const createCountryNetwork = (file: CountryRails) => {
       const [east, north] = step(look.lon, look.lat, other.lon, other.lat), right = east * sin - north * cos, along = Math.abs(east * cos + north * sin)
       if (along > LIMITS.lookM / 2 + 0.1 || Math.abs(right) < LIMITS.besideM[0] || Math.abs(right) > LIMITS.besideM[1]) continue
       is |= right > 0 ? 1 : 2
+      if (pieces[other.piece]!.way.passenger === true) passengers = true
     }
+    if (passengers) known[look.piece]!++
     return is
   })
   /** What a train on this run sees every ten metres: metres from the piece's `a` end, and whether it is on the left or the right one of two tracks. */
@@ -124,6 +128,8 @@ export const createCountryNetwork = (file: CountryRails) => {
     for (let q = first[k]!; q < first[k + 1]!; q++) { const is = besides[q]!; all.push({ at: looks[q]!.at, side: is !== 1 && is !== 2 ? undefined : (is === 1) !== back ? 'left' as const : 'right' as const }) }
     return back ? all.reverse() : all
   }
+  /** Whether passenger trains are known on a piece, or on the main track beside most of it: the map's lists of passenger lines often name only one of two tracks. */
+  const passengers = (k: number): boolean => pieces[k]!.way.passenger === true || known[k]! * 2 > first[k + 1]! - first[k]!
   /** The share of a run that lies on the wrong track of two: by what the map says trains keep to, or else by the sides. */
   const wrong = Float64Array.from({ length: pieces.length * 2 }, (_, run) => {
     const piece = pieces[run >> 1]!, back = (run & 1) === 1
@@ -161,7 +167,7 @@ export const createCountryNetwork = (file: CountryRails) => {
   const platforms = new Map<number, PlatformAt[]>()
   for (const row of file.platforms) for (const [piece, side, from, to] of row.tracks) platforms.set(piece, [...platforms.get(piece) ?? [], { id: row.id, ref: row.ref, lengthM: row.long, side, from, to }])
   return {
-    source: file.source, builder: file.builder, pieces, joints, stations, bend, sides, wrong, spotsNear,
+    source: file.source, builder: file.builder, pieces, joints, stations, bend, sides, wrong, passengers, spotsNear,
     /** Whether the map tells of any passenger train where it runs; if not, nothing can be said of a track that none is known on. */
     knowsPassengers: file.ways.some(way => way.passenger === true),
     platformsAt: (piece: number): ReadonlyArray<PlatformAt> => platforms.get(piece) ?? [],

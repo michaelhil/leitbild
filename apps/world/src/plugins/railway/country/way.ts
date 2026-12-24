@@ -3,7 +3,7 @@ import { RULE, isSiding, leads, passengersOn, search, speedOn, type Found, type 
 
 /** What the person is to know of a way before taking it, in plain words; `from` and `to` in metres along the way where it has a place. */
 export interface Warning {
-  readonly kind: 'turn' | 'speed' | 'left' | 'freight' | 'siding' | 'unsure' | 'bend' | 'misses'
+  readonly kind: 'turn' | 'speed' | 'against' | 'left' | 'freight' | 'siding' | 'unsure' | 'bend' | 'misses'
   readonly text: string
   readonly metres?: number
   readonly places: ReadonlyArray<{ readonly from: number; readonly to: number }>
@@ -12,8 +12,8 @@ export interface StationOnWay {
   readonly id: number; readonly name: string; readonly kind: string; readonly at: number
   /** The track's number there, where the map has one. */
   readonly track: string | undefined
-  /** The platform it lies along; its side as the train runs, its length as drawn. */
-  readonly platform: { readonly ref: string | undefined; readonly side: 'left' | 'right'; readonly lengthM: number } | undefined
+  /** The platform it lies along; its side as the train runs, its length as drawn, and from where to where on the way it lies. */
+  readonly platform: { readonly ref: string | undefined; readonly side: 'left' | 'right'; readonly lengthM: number; readonly from: number; readonly to: number } | undefined
 }
 export interface TrainWay {
   readonly lengthM: number
@@ -95,7 +95,7 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
   }
   const stations: StationOnWay[] = [...passed].map(([station, { at, leg }]) => {
     const platform = [...platformsAlong.values()].filter(p => p.to >= at - PLATFORM && p.from <= at + PLATFORM).sort((a, b) => (b.to - b.from) - (a.to - a.from))[0]
-    return { id: station.id, name: station.name!, kind: station.kind, at, track: leg.way.track, platform: platform === undefined ? undefined : { ref: platform.ref, side: platform.side, lengthM: platform.lengthM } }
+    return { id: station.id, name: station.name!, kind: station.kind, at, track: leg.way.track, platform: platform === undefined ? undefined : { ref: platform.ref, side: platform.side, lengthM: platform.lengthM, from: platform.from, to: platform.to } }
   }).sort((a, b) => a.at - b.at || a.id - b.id)
   const near = (at: number): string => {
     const best = stations.reduce<StationOnWay | undefined>((b, s) => b === undefined || Math.abs(s.at - at) < Math.abs(b.at - at) ? s : b, undefined)
@@ -109,13 +109,16 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
   for (const turn of turns) warn('turn', `The train must turn round at ${turn.station}: it goes on the other way from there.`, [{ from: turn.at, to: turn.at }])
   const slow = where(leg => speedOn(net, leg.piece, leg.back) === undefined)
   if (total(slow) >= WORTH) warn('speed', `No speed is known for ${far(total(slow))} of the way; the longest stretches are ${longest(slow)}.`, slow, total(slow))
+  const directed = (leg: typeof on[number]): boolean => leg.way.prefers === 'forward' || leg.way.prefers === 'backward'
+  const against = where(leg => directed(leg) && net.wrong[leg.piece * 2 + (leg.back ? 1 : 0)] === 1).filter(s => s.to - s.from >= PARTING)
+  if (against.length > 0) warn('against', `${far(total(against))} of the way run against the direction the map gives the track: ${longest(against)}.`, against, total(against))
   const left = stretches(function* () {
     for (const leg of on) {
-      if (leg.way.prefers === 'forward' || leg.way.prefers === 'backward') { if (net.wrong[leg.piece * 2 + (leg.back ? 1 : 0)] === 1) yield { from: leg.start, to: leg.start + leg.lengthM }; continue }
+      if (directed(leg)) continue
       for (const look of net.sides(leg.piece * 2 + (leg.back ? 1 : 0))) if (look.side === 'left' && holds(leg, look.at)) { const m = along(leg, look.at); yield { from: Math.max(leg.start, m - LIMITS.lookM / 2), to: Math.min(leg.start + leg.lengthM, m + LIMITS.lookM / 2) } }
     }
   }()).filter(s => s.to - s.from >= PARTING)
-  if (left.length > 0) warn('left', `${far(total(left))} of the way run on the left one of two tracks: ${longest(left)}.`, left, total(left))
+  if (left.length > 0) warn('left', `${far(total(left))} of the way run on the left one of two tracks: ${longest(left)}. The map does not say there which track is for which direction.`, left, total(left))
   const freight = where(leg => passengersOn(net, leg.piece) === 'freight'), unknown = where(leg => passengersOn(net, leg.piece) === 'unknown')
   if (total(freight) >= WORTH) warn('freight', `${far(total(freight))} of the way are for freight trains, by the map: ${longest(freight)}.`, freight, total(freight))
   if (total(unknown) >= WORTH) warn('freight', `On ${far(total(unknown))} of the way the map knows of no passenger train: ${longest(unknown)}.`, unknown, total(unknown))
@@ -190,10 +193,11 @@ export const findWays = (net: CountryNetwork, from: Station, to: Station): WayAn
   if (a.length === 0 || b.length === 0) return { is: 'none', why: `No track is known at ${(a.length === 0 ? from : to).name}.` }
   const asked = ([['only', false], ['only', true], ['rather', false], ['rather', true], ['any', false]] as const).flatMap(([passengers, turns]) => search(net, a, b, { passengers, turns }) ?? [])
   if (asked.length === 0) return { is: 'none', why: whyNot(net, from, to, a, b) }
+  /** Seconds as the driver has them, sidings and wrong tracks counted by the rule, and what a link for freight trains puts a way behind. */
   const price = ({ legs }: Found): number => legs.reduce((sum, leg) => {
     const run = leg.piece * 2 + (leg.back ? 1 : 0)
-    return sum + (leg.turned ? RULE.turnS : 0) + Math.abs(leg.to - leg.from) * 3.6 / (speedOn(net, leg.piece, leg.back) ?? RULE.unknownKmh) * (isSiding(net, leg.piece) ? RULE.siding : 1) * (1 + (RULE.wrongSide - 1) * net.wrong[run]!) * (passengersOn(net, leg.piece) !== 'yes' ? RULE.noPassengers : 1)
-  }, legs.reduce((sum, leg) => sum + (passengersOn(net, leg.piece) === 'yes' ? 0 : Math.abs(leg.to - leg.from)), 0) >= WORTH ? RULE.passengersFirstS : 0)
+    return sum + (leg.turned ? RULE.turnS : 0) + Math.abs(leg.to - leg.from) * 3.6 / (speedOn(net, leg.piece, leg.back) ?? RULE.unknownKmh) * (isSiding(net, leg.piece) ? RULE.siding : 1) * (1 + (RULE.wrongSide - 1) * net.wrong[run]!)
+  }, stretches(measure(net, legs).filter(leg => passengersOn(net, leg.piece) !== 'yes').map(leg => ({ from: leg.start, to: leg.start + leg.lengthM }))).some(s => s.to - s.from >= RULE.linkM) ? RULE.passengersFirstS : 0)
   const ways: { found: Found; way: TrainWay }[] = []
   for (const found of [...asked].sort((x, y) => price(x) - price(y))) {
     const pieces = new Map(found.legs.map(leg => [leg.piece, Math.abs(leg.to - leg.from)])), way = describe(net, found), first = ways[0]
