@@ -4693,3 +4693,9 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - The lab's page put everything a builder was started with into the address of each request for kept scenery. A railway's line is too long for that: the server refused every request (431), and on a train trip nothing was kept.
 - A builder now tells the server its start once and gets a short name for it (`worlds/norway/lab/keep.ts`). Out of Oslo S in the cab: first opening 11.7 s, the next 3.1 s.
 - The released page was not touched by this: it keeps in the visitor's browser.
+
+## 2026-12-24 · The Norway page shows the land first, then the detail
+
+- The land out to 35 km is made from about 22 coarse height tiles and is in the picture about a second after "go"; houses, trees and roads follow from near to far. Figures: [the land first](79-geo-data/measurements.md#the-land-first-24-december-2026).
+- The hands are given when what lies within 150 m stands: in Oslo after 4.2 s instead of 6.3.
+- [Process](79-geo-data/process.md), [overview](79-geo-data/overview.md) and [the framed page](50-implementation/framed-page.md) say so. On its branch, not released yet.
