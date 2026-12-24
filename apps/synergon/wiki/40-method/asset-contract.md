@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-18
+updated: 2026-12-24
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -30,16 +30,19 @@ assets/<asset>/
   params/devices.toml        optional; purchased parts (maker's data)
   params/<group>.toml        one file per group named in the spec; all must exist
   params/measured.toml       optional; real measurements; read last (photographs)
+  params/light.toml          optional; other numbers for the light version (section 12)
   spec/rig.toml              tree, mounts, joints, datums, expected motion, left/right table
   src/<group>.ts             one module per group
   src/lib/<group>-*.ts       optional helpers of a group
+  textures/<file>            optional; the swatches that its own materials name with `texture` (section 5, `[materials]`)
+  releases/<version>/params  optional; the parameters, and beside them in spec/ the spec, of an edition kept apart (Editions, below)
   build/<asset>.glb          compiled; not committed
   build/<asset>.manifest.json
   build/lifted/<asset>/*.toml  the lifted view for the component library (below); not committed
 ```
 
 `component.toml` is the asset's entry in the shared component library (the
-writer's guide is `packages/components/GUIDE.md` of the house). It holds the asset's roles, for example `roles = ["display", "wall-mounted"]`,
+writer's guide is `../../packages/components/GUIDE.md`, at the root of the house). It holds the asset's roles, for example `roles = ["display", "wall-mounted"]`,
 and sometimes a `[carried.synergon]` table. Synergon's general code finds an asset by its roles alone and never by its
 name; only the editions table in `server/room-library.ts` names assets, and a test fails on a name anywhere else in the
 server, shared or viewer code. A furnished room's fixed instance ids that are spelled like an asset are the one other
@@ -55,6 +58,8 @@ release's asset view by role (the first station), `tools/serve.ts` still default
   record and the cushion surface). A station does not also state `seat`; `bun run check` refuses the two together.
 - `operator`, `supervisor` (desks), `tiled` (a display), `rack`, `power-distribution` and `floor-outlet` (equipment)
   say what a thing serves as where the demo rooms are furnished by role; a chair stands at an asset whose role is `desk`.
+- `road-vehicle`: a vehicle of the road, which the street engine drives (`../../packages/street`); the Norway page offers a
+  visitor every asset that states it to drive (`choices` in `worlds/norway/vehicle.ts`).
 - `[carried.synergon]` holds what Synergon reads of the asset beside its roles: `display-centre`, the member a reading of
   its display is bound to (the assessment), and `located-by`, the parameter records that locate the seated eye and each
   screen (the viewing check). They travel to the public server with the roles, in one table keyed by asset
@@ -85,12 +90,22 @@ The [component page](../50-implementation/component-page.md) shows every number 
 `bun ../../packages/components/cli.ts show <asset> --lib assets --lib assets/<asset>/build/lifted` prints the same as text. The parameter
 files stay the authority. `bun run check` reads the view with `component.toml` (roots `assets/` and `build/lifted/`) and
 fails on any error, on a node of the manifest that is no frame, and on an asset that no edition builds (C-122); `generator/lift.test.ts`
-compares every edition's view with its build field by field. Units the loader knows and the library's table does not
-(`in`, `ratio`, `A`) are listed in `assets/library.toml`.
+compares every edition's view with its build field by field. The one unit the loader knows and the library's table does not
+(`ratio`) is listed in `assets/library.toml`.
 
 `build`, `check`, `render`, `tools/serve.ts` and `tools/clearance.ts` take `--asset <id>`; without it they mean `rig-b`.
 
-**A component of the shared library** (its facts are in `packages/components/src/common/<id>` of the house) has an asset of the same id. Their names tie them
+**Editions.** The library serves an asset as one or more editions: the rows `{ asset, version }` of the `editions` table in
+`server/room-library.ts`, with versions "1", "2" and so on. An edition is built from `assets/<asset>/releases/<version>/params`
+and `releases/<version>/spec` where those folders exist, each by itself, and otherwise from the asset's own `params/` and
+`spec/` (`editionSources`). `src/` is always the asset's own: one code draws every edition. On 24 December 2026 four editions
+are kept so: edition 2 of the freestanding display and of the sit-stand desk (parameters only), editions 2 and 3 of the wall
+display (parameters and spec). A scene names an edition by its release id: the asset's id for version 1, `<asset>@<version>`
+after it (`releaseId` in `shared/room.ts`). The component page shows the last edition the table lists for an asset.
+`bun run build --asset <id>` and the tools read the asset's own `params/` and `spec/`, and the check refuses an asset that no
+edition builds from them (C-122). `component.toml` is one file for all editions of an asset.
+
+**A component of the shared library** that has a model of its own (its facts are in `../../packages/components/src/common/<id>`, at the root of the house) has an asset of the same id. Their names tie them
 together, with hyphens there and underscores here: the root is `C_<id>`, the part `spool-piece` is `C_spool_piece`, the connection
 `seal-injection` is `D_seal_injection`. Two parts that would be one node are refused.
 
@@ -142,6 +157,7 @@ class = "photo"              # measured | document | photo | assumed | invented
 basis = "by_eye"             # optional; user | by_eye | cross_instance | symmetry | convention | standard_default
 tier = "critical"            # critical | layout | cosmetic
 evidence = "One photo ray on the symmetry plane …"   # or "[2] page 41: …"
+label = "Height of the back" # optional; the plain name the component page lists the record under; without one the page does not list it
 fact = "height"              # optional; the fact of the component (component.toml) that states the same size
 fine = true                  # optional; the number says only how finely something is drawn (facets, steps), never a size or a place
 ```
@@ -153,7 +169,7 @@ fine = true                  # optional; the number says only how finely somethi
 | a bare value instead of a record; a table mixing record fields with sub-tables | build stops |
 | `fact` that is no name; for a list, not one name for each number (`""` for none: `fact = ["", "height"]`) | build stops |
 | `assumed` without `basis`; basis not in the list; unknown field | warning |
-| a `.toml` file in `params/` that is neither `devices`, a group, nor `measured` | warning, file ignored |
+| a `.toml` file in `params/` that is neither `devices`, a group, `measured` nor `light` | warning, file ignored |
 | a group file missing | build stops |
 | **Load order** | `devices.toml`, the group files in the order of the spec's `groups`, `measured.toml`. A later record with the same key replaces the earlier one; the manifest notes `replaces` |
 | `fact` | a size that the component states and the model is drawn with stands in both files; a kit test (`generator/component-cards.test.ts`) fails when the numbers or their units differ. Class and evidence may differ |
@@ -165,7 +181,17 @@ fine = true                  # optional; the number says only how finely somethi
   data sheet or drawing), `photo` (calculated from photographs), `assumed` (a stated basis, no calculation from the object), `invented` (a plain guess, or a device of the
   model such as a number of segments). A size scaled from a published drawing of another size is `assumed`, basis `cross_instance`, with source and factor in
   the evidence.
-- **Range** claims to hold the truth nine times in ten. Values set by eye and invented ones claim nothing and have none.
+- **Range** claims to hold the truth nine times in ten. The loader asks it of no class: it is optional on every record. A size
+  that was measured, read in a document or calculated from photographs should state one; some do not. A value that is assumed,
+  set by eye included, may carry one, and many do: it is then the builder's estimate of how far off the value can be, not a
+  measured spread. An invented value (a device of the model) needs none. Only the manikin's run-time records (section 14) must
+  each have one (`shared/runtime-params.ts`).
+- **What reads a range.** See and reach: the build takes every record that a place of work reads as far off as its range says
+  and puts the effects together as independent errors (the `range` of a `work` entry, `generator/assemble.ts`); a record
+  without a range counts as exact there. What lies nearer to a limit than that is "too close to call" (`shared/reach.ts`,
+  `viewer/src/component-reach.ts`). The viewing check: it names the records that locate the eye and a screen with their
+  ranges, and says "no stated range" when one of them has none or is invented (`server/assess.ts`). The component page shows
+  "Give or take" beside a value, and the lifted view carries the range to the library.
 - **Tier:** `critical` feeds an assessment, a size the body touches or a stated fact; `layout` places parts; `cosmetic` only affects looks.
 - **Evidence** names the source, the assumption made and what it rests on. Sources that disagree stand in the same text.
 - **(photographs)** The evidence of a `photo` value begins with the method: two-view, one ray on a measured plane, one ray on an assumed plane, model
@@ -179,7 +205,7 @@ How values, ranges and classes are chosen: [Filling gaps](filling-gaps.md).
 ```toml
 asset = "rig-b"
 title = "Rig B"
-# frame = "Metres, right-handed, Z up. The origin is …"    # expected of every asset but Rig B, whose frame is the default sentence
+frame = "Metres, right-handed, Z up, X forward (from the operator toward the main display), Y to the operator's left. The origin is …"    # expected of every asset, and every spec has one; without it the description file carries a default sentence, which describes Rig B's frame
 groups = ["platform", "seat", "pods", "stand", "pedals"]
 # layer = "cabling"     # optional: an information layer's equipment (shown only while that layer is on; its kind is its first role)
 # whole = ["C_injector"]  # optional: parts the component page's cut goes round, left whole, as a drawing leaves a shaft (one leaning out of the plane is still seen)
@@ -369,7 +395,10 @@ The kit's operations are listed in `generator/README.md` (box, rounded box, cyli
 extrude, revolve, loft, arc sweep, tube along a path, faceted cage, prism, screen sheets, outlines,
 transforms). Kit primitives sit on z = 0 and grow upward, centred in x and y. Closed solids for machines are in `generator/` too and
 refuse an open edge: `skin.ts` (turned parts with holes, bolts, plates, pipes, free shapes), `lattice.ts` (housings with openings, frames, lugs), `casting.ts`
-(cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers), `panels.ts` (curved sheet with a thickness, ribbons on it, soft boxes with a real radius on every edge: bodies, linings, upholstery, bags). An asset never imports another asset's `src/`.
+(cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers), `panels.ts` (curved sheet with a thickness, ribbons on it, soft boxes with a real radius on every edge: bodies, linings, upholstery, bags).
+More builders of closed solids stand beside them: `field.ts` (cast and welded bodies with cavities and fillets, told as distances that are joined and cut), `wheel.ts` (a wheel on a soft tyre),
+`rotor.ts` (propellers and their motors), `wing.ts` (wings and tails), `lens.ts` (the eyes and small lamps of machines), `enclosure.ts` (sheet-metal
+housings with doors, louvres, breakers and glands) and `flat-panel.ts` (displays with a bezel, a bracket, a column and a base). An asset never imports another asset's `src/`.
 
 **Lamps.** A component function may also return lamps with `c.kit.lamp({...})` beside its parts: a `spot` (position,
 direction, half beam angle, soft edge) or a `strip` (a lit rectangle of a length and width facing a direction), each
@@ -467,7 +496,7 @@ the model frame at the neutral pose.
 | `components` | object[] | every `C_` node, assemblies and root included (53 as of round 2); see below |
 | `surfaces` | object[] | every `S_` node, same record shape with `kind: "surface"` (2) |
 | `joints` | object[] | every joint (20); see below |
-| `datums` | object[] | every `D_` node (23 since 2026-11-25): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge` |
+| `datums` | object[] | every `D_` node (23 on 2026-11-25, 25 on 2026-12-24): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge`; where it gives a `view`, also `view` (a place to look from: `label`, `across` and `high` in radians, `zoom`, `mirror`, `head`, `look`) |
 | `motion` | object | the spec's expected-motion table, unchanged |
 | `whole` | list | the spec's `whole`: parts the page's cut goes round; absent without it |
 | `ways` | list | how the product is taken apart, in order: `node`, its `moves` in metres, the parameter `param` that states them, and `with`, the part that takes it along; absent without a `[ways]` table |
@@ -475,12 +504,15 @@ the model frame at the neutral pose.
 | `omitted` | `{ id, reason }[]` | components left out on purpose (empty as of round 2) |
 | `missing` | string[] | nodes with neither mesh nor reason; must be empty |
 | `not_built` | string[] | nodes skipped by a partial build |
-| `materials` | object | per palette key: `color` (sRGB, 3 numbers), `metallic`, `roughness`, `note`. The whole palette, used or not; clearcoat and texture are **not** listed here (**provisional**) |
-| `parameters` | object | every resolved record by key (303); see below |
+| `materials` | object | per palette key, the asset's own materials included: `color` (sRGB, 3 numbers), `metallic`, `roughness`, `note`, and where the material has them `emissive` and `texture` (the swatch's `file`, `tile`, `gain`). The whole palette, used or not; clearcoat, opacity and a screen's picture are **not** listed here (**provisional**) |
+| `parameters` | object | every resolved record by key (303 as of round 2); see below |
 | `parameter_class_counts` | object | records per class |
 | `parameters_unused` | string[] | keys read by nothing |
+| `stage` | object | the spec's `[stage]`: `min` and `max` of the fixed frame of the orthographic pictures; absent without it |
+| `layer` | string | the spec's `layer`, the information layer the product belongs to (`cabling`); absent without it |
 | `totals` | object | `triangles`, `vertices`, `primitives`, `nodes`, `meshes`, `materials`, `textures`, `bbox { min, max }` |
 | `glb` | object | `file`, `bytes`, `sha256` of the GLB written with this manifest |
+| `light` | object | the light version for far away (section 12): its `file`, `bytes`, `sha256`, `triangles`, `primitives`, and `fine`, the records that `params/light.toml` replaced; absent without a `[light]` table |
 
 Component and surface record:
 
@@ -492,6 +524,7 @@ Component and surface record:
 | `label` | plain label from the spec |
 | `tags` | tags from the spec (**provisional** vocabulary; see [Decomposition](decomposition.md)) |
 | `assembly` | true if the node has no mesh by design |
+| `from` | the spec's `from`: the side the component page first shows this part from; only where the spec states it |
 | `lit`, `lamp` | a switched lamp: the colour it glows in when on (`#rrggbb`) and the word of the signal that switches it on; only on such parts |
 | `class` | least certain class among the non-cosmetic parameters the node reads; `null` if it reads none |
 | `class_counts` | number of parameters read, per class |
@@ -516,12 +549,13 @@ Joint record:
 | `evidence` | `seen`, `inferred` or `assumed` |
 | `locked` | true: a script may not move it without `force` |
 | `signal` | stable name a simulator binds to; `null` for adjustments |
+| `follows`, `says`, `shown` | as in the spec (section 5), each only where the spec states it: the joint that moves this one with its pairs of values, the names of its two ends, and where the component's own page first shows it |
 | `rest` | `{ t, q }`: the stored node transform in its parent frame, at neutral |
 | `origin` | position of the joint frame |
 
 Parameter record: `key`; `value` (SI); `unit` (`m`, `rad` or `1`); `given` and `given_unit` (as
 written in the file); `range` (SI, optional); `class`; `basis` (optional); `tier`; `evidence`;
-`source` (file name); `replaces` (file whose record this one replaced, optional).
+`fact` and `fine` (optional, as written); `source` (file name); `replaces` (file whose record this one replaced, optional).
 
 ## 10. Three kinds of variable
 
@@ -574,14 +608,16 @@ Enforced by `bun run check` (C-14, C-18, C-19) for every asset. One node with tw
 | Frame rate at 1600 × 1000, headless | ≥ 55 fps (warning below) | 60 fps (the display rate caps it) |
 | Build time | "well under 5 s" (brief) | 0.13–0.2 s |
 
+An asset may state other limits in its spec (`[budget]`, section 5), and the check then holds it to those.
+
 **A light version for far away** (`[light]`, `generator/light.ts`). An asset that is seen from a distance (traffic in a driving simulation) may
 have a light version beside it, `<asset>.light.glb`, which the build makes from the same parameters, spec and generators: never a second model. It builds
 only the spec's `[light] groups`; the other groups' parts stay as empty frames with their joints, so that it moves by the same signals and what follows a
 joint still follows it. Reference frames are left out. `params/light.toml` gives other numbers, in each record's own unit, only for records marked
 `fine = true`; what the light version draws no finer or leaves out of the parts it builds (inner faces, small trim) is said by switches of the asset's own,
 records that are 1 in the full model and 0 in `light.toml`. The description file names it under `light`; the check holds it to its `triangles` and every part
-it builds to the full model's place and box within 20 mm. Judge it by pictures beside the full model from the distances it is meant for. The first one is the
-[emergency ambulance](../74-ambulance/overview.md)'s. The library serves it beside the model (`light.glb`, the release's `lightUrl`), and the Norway page shows it
+it builds to the full model's place and box within 20 mm. Judge it by pictures beside the full model from the distances it is meant for. The first was the
+[emergency ambulance](../74-ambulance/overview.md)'s; the fire engine, the patrol car, the tipper truck and the regional train have one too. The library serves it beside the model (`light.glb`, the release's `lightUrl`), and the Norway page shows it
 from 40 m on (`worlds/norway/lighter.ts`, `vehicle.ts`): both models move and light their lamps alike. A lamp that is to be seen from afar has to be in a group the light version builds.
 
 ## 13. What is provisional
@@ -589,14 +625,14 @@ from 40 m on (`worlds/norway/lighter.ts`, `vehicle.ts`): both models move and li
 | Item | Why it may change |
 |---|---|
 | `D_eye_provisional` | an alias of `D_eye_median`, kept for older references; remove at version 2 |
-| Tag vocabulary | nine flat words; an assessment phase will need role, body part, priority |
+| Tag vocabulary | eleven flat words in use; code reads two of them, `surroundings` and `load` (section 5); an assessment phase will need role, body part, priority |
 | Screen surfaces | their normal, size and curvature are in the parameters, not in dedicated manifest fields |
-| States of buttons, key switch, emergency stop; named poses | not modelled |
-| `materials` in the manifest | no clearcoat or texture information |
+| States of Rig B's buttons, key switch and emergency stop; named poses | not modelled. A lamp of a thing can be switched (`lit` and `lamp`, section 6), and a joint can say where the component's page first shows it (`shown`, section 5); Rig B uses neither |
+| `materials` in the manifest | no clearcoat, no opacity, no picture of a screen |
 | Evidence for `photo` values (photographs) | free text; a link to a measurement record is planned |
-| `evidence: assumed` ⇒ `locked: true` | true in the data, not enforced by the spec loader |
+| `evidence: assumed` ⇒ `locked: true` | not enforced by the spec loader, and no longer true of the data: on 24 December 2026, 24 joints of ten assets are assumed and not locked (the task chair's three, two desks' heights, the wheel loader's levers and pedals among them) |
 | Per-component mesh export (OBJ) and batch export of frames for many poses | planned for assessment tools; not implemented |
-| Not in the contract | several user positions at one interface; a module level in the names of repeated identical units; motion that is passive (a suspension); a reference that is a region; closed mechanical loops; a mark that a value filled from a standard cannot be assessed against that standard; a class for a value that is a tool's output |
+| Not in the contract | several user positions at one interface; a module level in the names of repeated identical units; motion that is passive (a suspension); a reference that is a region; a mark that a value filled from a standard cannot be assessed against that standard; a class for a value that is a tool's output |
 
 **What the checks prove.** That the GLB, the description file and the spec agree, that the files are valid and, with `[ways]`, that the solids are
 closed and the parts come out. They do not prove that the real object is built or moves that way, that a size is right, or that

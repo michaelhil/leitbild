@@ -2,7 +2,7 @@
 title: Cabling layer
 tldr: The first information layer. Assets carry ports, cabling equipment is ordinary assets shown only while the layer is on, a scene stores its raised floor, trays and connections, and routes, lengths, fill and problems are worked out; agents use layer.list, layer.connect and layer.set.
 status: living
-updated: 2026-12-16
+updated: 2026-12-24
 tags: [implementation, layers, cabling, agents, viewer, assets]
 ---
 
@@ -57,6 +57,11 @@ outlets), the distribution board (twelve 16 A ways, a supply), the equipment rac
 wall controller, a 600 W power inlet). Loads and ratings are typical values, class *assumed*. The assets' geometry did not
 change; adding the port datums gave them new builds. Since 2026-12-16 the library holds today's builds alone, and every
 scene is seen with them, so every placed asset has its ports.
+
+**Since 2026-12-24** the three pieces of distribution equipment are drawn as what they are, and no longer as plain boxes. The floor box: a steel tub with a collar and knock-outs, a lid in its frame with the floor covering laid in, a hand hole, and a brush outlet for the cords.
+The distribution board: an enclosure with a door, a window over a main switch and twelve breakers, a lock, two hinges, a plain yellow warning triangle, glands, and its trunking down to the floor. The equipment rack: a plinth on four levelling feet, pressed side panels, a door with a louvred air inlet low on it and a swing handle, and an air outlet in the top.
+None of them opens, and none has an inside. Outer sizes, ports and reference frames are as before. Their shapes are put together from one shared builder, `generator/enclosure.ts`. A second, `generator/flat-panel.ts`, gives the room's displays theirs: the freestanding display is a set with a bezel and a rear shell on a column with a cable channel, on a rounded base plate with feet;
+the wall display is the same set on a bracket of rails; the video wall takes the joints between its cabinets from it. No asset of these six imports another asset's source any more.
 
 **Since 2026-12-01**: the video wall (power 2200 W, HDMI in) and the supervisor desk (power
 320 W, one network port, HDMI in) carry ports too, their loads *assumed*; the task chair has none.

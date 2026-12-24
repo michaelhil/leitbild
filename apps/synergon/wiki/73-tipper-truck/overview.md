@@ -1,8 +1,8 @@
 ---
 title: "Tipper truck: a finished truck that works"
-tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives on the roads of Norway with its load, and tips it there. Not yet together with the loader.
-status: draft
-updated: 2026-12-22
+tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives and tips on the roads of Norway, and works with the wheel loader in one yard and in the Norway page's quarry: tried by tests, not by a person.
+status: living
+updated: 2026-12-24
 order: 1
 tags: [tipper-truck, component, simulation, driving]
 ---
@@ -12,9 +12,8 @@ tags: [tipper-truck, component, simulation, driving]
 ## TL;DR
 
 - **What:** a four-axle road truck with a steel body that tips over its tail: 15.1 t empty, 16.8 t of gravel, 32 t on the road. Make and model, Grovberg ROY-320, are fictional.
-- **Where it stands:** three of four steps. It drives, reverses, tips, spills and falls over on a page of its own, it has its finished look, and it can be chosen on the [roads of Norway](#on-the-roads-of-norway).
-- **Not yet:** work together with the [wheel loader](../77-wheel-loader/overview.md).
-- **Light:** 50,852 triangles in 45 draws, 1.12 MB; the version for a distance 15,164 in 37, 0.40 MB. The limits are 60,000, 45 and 2 MB. A second of driving costs 2 ms of computing, a second of tipping 3.7.
+- **Where it stands:** it drives, reverses, tips, spills and falls over on a page of its own, it has its finished look, and it can be chosen on the [roads of Norway](#on-the-roads-of-norway).
+- **With the loader:** it takes what the [wheel loader](../77-wheel-loader/overview.md) digs, in the loader's yard and in the Halden quarry of the Norway page ([below](#together-with-the-loader)). Tests hold this; no person has tried it yet.
 - **Not for:** a licence, a safe slope or a decision on a site. Nobody from the trade has tried it.
 
 ![The truck tips: the body is up at 25 degrees and gravel runs out over the tail](../img/tipper-truck/tipping.jpg)
@@ -33,7 +32,7 @@ The small arrow at the right of the bar opens all levers; with those, or a contr
 
 ## What it does, and how far it can be believed
 
-Somebody who did not build the truck wrote seventeen checks beforehand, from published documents and sums. Ten were open to the builder. Seven were kept back, and were run when the truck was finished.
+Somebody who did not build the truck wrote seventeen checks beforehand, from published documents and sums. Ten were open to the builder. Seven were kept back, and were run when the truck was finished. The seven are not in the repository, so the rows of the table that rest on them cannot be run again from it.
 
 | | The truck | Expected | Known from |
 |---|---|---|---|
@@ -75,7 +74,7 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 **As on its own page,** with the same numbers and the same stone:
 
 - **Weight and slope:** full, it slows down on a hill: 37 km/h on 10 %, 28 on 14 %. Empty, it is quicker everywhere.
-- **Tipping:** 30 s up, 20 s down. The heap lies on the real ground and holds back what is still in the body, so the driver creeps forward. With the body up it goes no faster than 2 km/h. No stone is lost.
+- **Tipping:** 30 s up, about 20 s down (the truck's fact says 20 s; the table above measured 21). The heap lies on the real ground and holds back what is still in the body, so the driver creeps forward. With the body up it goes no faster than 2 km/h. No stone is lost.
 - **The last axle** steers with the front, stands straight from 38 km/h on, and lifts when there is little in the body.
 - **Lamps:** head, brake, reverse and indicators.
 
@@ -100,16 +99,25 @@ Tried by tests (`together.test.ts`, and with two people in the Halden quarry `pa
 
 ## How it is built
 
+Paths are from Synergon's folder, `apps/synergon`; the shared package of facts lies two folders up, in the house's `packages/`. `packages/place` is Synergon's own; `packages/street` is the house's.
+
 | | Where |
 |---|---|
-| Its facts and their sources | `packages/components/src/common/tipper-truck/` |
+| Its facts and their sources | `../../packages/components/src/common/tipper-truck/` |
 | Its shapes | `assets/tipper-truck/` |
 | How it moves, and its yard | `simulations/truck-hauling/`: `model.ts` the truck, `body.ts` the stone in its body, `lot.ts` the ground and the falling stone where it works alone, `yard.ts` the place |
-| Its load on the roads of Norway | `worlds/norway/load.ts`; the street engine's word `pull` (`packages/street`) |
-| The open checks | `bun simulations/truck-hauling/table.ts`; the rest in `model.test.ts` |
+| Its load on the roads of Norway | `worlds/norway/load.ts`; the street engine's word `pull` (`../../packages/street`) |
+| The open checks | `bun simulations/truck-hauling/table.ts`; the truck's other tests in `model.test.ts` |
+
+Size of the model: 50,852 triangles in 45 draw calls, 1.12 MB; the lighter version, shown from 40 m on, 15,164 triangles in 37 draw calls, 0.40 MB.
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)). The plan's limits were 60,000 triangles, 45 draw calls and 2 MB; the build holds the model to the 45
+(`[budget]` in its spec). When it was built, a second of driving cost 2 ms of computing and a second of tipping 3.7; on which
+machine is not recorded.
 
 The stone uses the loader's own grid, so that both can later work on the same ground. The body's floor is a grid that tilts with it: a pillar of stone slides when the floor is steeper than the stone will lie, and leaves over the tail as wide as the gate is open.
 
 ## What is next
 
-Loader and truck in one real quarry, with a person in each: the program for it is being built.
+Loader and truck work in one real quarry, with a person in each: the Halden quarry of the Norway page, where the page offers
+Loader, Truck and Invite ([the Halden quarry in the Norway page](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)).
+What is next is for people to try it: nobody from the trade has.

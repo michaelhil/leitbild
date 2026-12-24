@@ -2,7 +2,7 @@
 title: Geo data sizes, speeds and proofs
 tldr: The numbers behind the Norway scenery data, as of 19 December 2026. About 9–10 GB downloaded, about 3.4 GB served as planned (the national edition of facts 2.245 GB in form 5, after 2.86 GB in form 4) and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
 status: living
-updated: 2026-12-19
+updated: 2026-12-24
 order: 7
 tags: [geo-data, measurements, proofs, sizes]
 ---
@@ -110,7 +110,7 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 
 ## The ambulance as the car (N10, 18 December)
 
-The visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: today the ambulance. The page reads its
+As built on 18 December: the visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: then the ambulance. (Today the page offers every release with that role and drives the one asked for, else the ambulance, `worlds/norway/vehicle.ts`.) The page reads its
 model, its joints and its card from the library and nothing of it by name: the street engine plays it as long as its facts say (5.932 m) and as
 fast as the road allows, keeping its body (2.02 m, the card's `width`) 0.2 m inside the road's edge; its wheels turn and steer by its own joints, and
 its lamps light as the engine's row says (one bit each for brake, reverse, left, right, blue and head; the indicators blink 1.5 times a

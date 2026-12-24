@@ -2,7 +2,7 @@
 title: What live screens cost
 tldr: Every measurement of what live screen content costs a browser, oldest first - orbiting and a still camera (2026-11-29), sixteen screens, pictures drawn alone, resting and waking - and the whole public demo measured again on 2026-12-05 in three engines. A watched room costs today what it did before the December work; what improved is start-up and resting when nobody looks.
 status: living
-updated: 2026-12-05
+updated: 2026-12-24
 tags: [implementation, live-content, performance, measurement]
 ---
 
@@ -19,7 +19,7 @@ The feature itself: [live screen content](live-screen-content.md). The rules a f
 
 ## Running cost: orbiting and a still camera
 
-Measured 2026-11-29 on the development Mac (Apple M2, Metal, on mains power) in **headed** Chrome (a visible window,
+Measured 2026-11-29 on the project's laptop (on mains power) in **headed** Chrome (a visible window,
 real site isolation and compositor; 1,470 × 790 at device pixel ratio 2, the largest window this display gives) on a
 fresh demo scene framing the production apps: 5 Leitbild views on the desk, the Leitbild map on the wall, ife.no on the
 freestanding display, two Fieldwork cameras on the rig monitors, lighting view on. Each case in a fresh browser, median
@@ -147,7 +147,7 @@ Five small changes to when a page is told to rest (`rate 0`) and when its frame 
   at most twice a second; each change redrew the shadow maps. Area lights cast no shadow, so it is now a look-only redraw.
 
 The whole demo with its real pages (the production apps and pages framed by a local server of each build; headless Chrome for
-Testing 156 on the M2, 1,470 × 790 at ratio 2, the browser's CPU summed over its processes, one run per build, *tested once*):
+Testing 156 on the project's laptop, 1,470 × 790 at ratio 2, the browser's CPU summed over its processes, one run per build, *tested once*):
 
 | | Before | After |
 |---|---|---|
@@ -163,7 +163,7 @@ fell from 46.6 to 21.2 %. Not verified: a really hidden tab, a real app reloadin
 
 For the review of 2026-12-05 ([log](../log.md)) the public demo was opened seven times and measured with what is now
 `tools/live-measure.ts` ([how to measure](timeline-and-performance.md#how-to-measure)): all 16 screens in sight (13
-Leitbild views of one run, two Fieldwork cameras, one other page), headless and silent, on the development Mac (Apple M2)
+Leitbild views of one run, two Fieldwork cameras, one other page), headless and silent, on the project's laptop
 on battery, 1,470 × 879 at device pixel ratio 2. CPU is % of one processor core summed over the browser's processes;
 memory is the footprint Activity Monitor shows. The machine's load average was 2.4 to 4.3 in most windows and 5 to 8.7 in
 the late windows of the second Chromium visit and the first WebKit visit. All *tested*; "before" is 2026-12-04 from
@@ -198,8 +198,8 @@ unknown part ([lessons](../60-lessons/lessons-learned.md#l-59)).
 |---|---|---|---|
 | WebKit (Playwright's build 2227, WebKit 26.0), desktop size, **2 visits** | 97 to 118 %; 47 to 53 frames a second, 14 to 40 frames over 50 ms in 20 s, stalls up to 0.7 s | 80 %, 38 to 40 frames a second | room drawn in 20 and 24 s; wake 0.34 to 0.87 s; 3.8 to 4.5 GB |
 | Firefox 144 (Playwright's own; an older Gecko than Zen's, not comparable with it), **1 visit** | 163 to 183 %, 60 frames a second | 263 to 287 %, 38.5 to 39.8 frames a second, 77 frames over 50 ms in 20 s | 3.7 to 4.8 GB; the framed documents could not be reached, so no wake figure |
-| WebKit at an iPhone's size, live content off, **1 visit** | 540 MB, page and graphics together (447 to 470 MB on a local server on 2026-12-03, [room memory](room-memory.md)) | | |
-| WebKit at an iPhone's size, all screens on, **1 visit** | 8.85 GB and rising 8.5 s after the switch, 11 of 16 showing; stopped | | unchanged: a phone cannot hold it ([phones](live-screen-content.md#phones)) |
+| WebKit at an iOS phone's screen size, live content off, **1 visit** | 540 MB, page and graphics together (447 to 470 MB on a local server on 2026-12-03, [room memory](room-memory.md)) | | |
+| WebKit at an iOS phone's screen size, all screens on, **1 visit** | 8.85 GB and rising 8.5 s after the switch, 11 of 16 showing; stopped | | unchanged: a phone cannot hold it ([phones](live-screen-content.md#phones)) |
 | **Zen** | **not measured** | | Starting it hidden raised a password prompt of its pending update on the owner's screen four times; stopped, nothing installed. On 2026-12-04: 94 to 112 % at rest, 148 to 248 % turning at 54 to 59 frames a second, and nothing released since addresses what made it slow |
 
 **What the figures say.**
@@ -218,7 +218,7 @@ unknown part ([lessons](../60-lessons/lessons-learned.md#l-59)).
 - **Turning the room costs the same with every Leitbild document frozen** (149 against 154 %, one visit): the pages
   rest during a turn anyway, so it is not what they do. Whether lighter pages would be cheaper to move is untested.
 - WebKit is the least comfortable engine measured: there every framed page shares the room's process, and the room's
-  own frame clock stalls at rest. Safari itself and a real iPhone were not measured.
+  own frame clock stalls at rest. Safari itself and a real phone were not measured.
 - Leitbild's process grew about 0.1 GB a minute over the first four minutes (three visits); not followed further.
 
 The logs and raw rows are in the review's working folder, which is not committed.

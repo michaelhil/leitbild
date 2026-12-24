@@ -1,8 +1,8 @@
 ---
 title: Timeline and performance
-tldr: How long everything took on 2026-11-23, phase by phase - about 3.5 hours of planning with 16 agents, then 2 hours 46 minutes from the first implementation step to the round-2 verdict with 14 agent runs - with every agent run's duration, tokens and tool calls, the measured run times of every tool, and the model's size at each stage. All figures come from one Apple M2 machine and one run.
+tldr: How long everything took on 2026-11-23, phase by phase - about 3.5 hours of planning with 16 agents, then 2 hours 46 minutes from the first implementation step to the round-2 verdict with 14 agent runs - with every agent run's duration, tokens and tool calls, the measured run times of every tool, and the model's size at each stage. All figures come from one machine, the project's laptop, and one run.
 status: living
-updated: 2026-12-05
+updated: 2026-12-24
 tags: [performance, timeline, agents, implementation]
 ---
 
@@ -16,7 +16,7 @@ tags: [performance, timeline, agents, implementation]
 - **Model size by stage:** blockout 11,162 triangles → round 1 30,742 → round 2 28,042 → round 3 28,070; budget 150,000. The GLB stayed under 0.8 MB against a 4 MB budget.
 - A **usage limit** stopped seven agents at about 20:03 UTC; work resumed on another model at 20:32 with nothing lost. Documentation, round 3 and deployment figures from the agent harness are pending.
 
-All figures come from **one Apple M2 machine and one run** of the project; treat them as indications,
+All figures come from **one machine, the project's laptop, and one run** of the project; treat them as indications,
 not benchmarks. Times are **UTC** on 2026-11-23 (local time is UTC+1).
 
 ## Where the figures come from
@@ -236,7 +236,7 @@ a time at low priority, six once the visitor points at the button or reaches it 
 screen, when the browser asks to save data or on a slow line, it stops when the first files show the line to be under 2 Mbit/s,
 it pauses while the page is not in front, and it runs once per browser and release.
 
-Measured at 20 Mbit/s and 40 ms (headless Chrome on the M2, mains, the local server, live content off, a fresh browser for each
+Measured at 20 Mbit/s and 40 ms (headless Chrome on the project's laptop, mains, the local server, live content off, a fresh browser for each
 run, shaders already compiled, the click 10 s after the homepage opened; two runs each way, alternating; the two agreed within 0.1 s):
 
 | From the click on Open demo | Without | With |
@@ -259,7 +259,7 @@ driver builds on a thread of its own, and at its first draw a pipeline, which th
 waits. All 50 were asked for at once, and the page showed an empty room, then stood still for up to 3.7 s at a time.
 
 Measured with shader text made unique per page (no cache helps), a fresh browser profile each, Open demo clicked on the homepage, the
-control-room demo, live content off, 1600 × 1000 at pixel ratio 2, M2 on mains, the code before (a8d5877) and after alternating;
+control-room demo, live content off, 1600 × 1000 at pixel ratio 2, the project's laptop on mains, the code before (a8d5877) and after alternating;
 medians, seconds from the click to the picture on the screen (`work/campaign/d/first.ts`, `ab.sh`, not committed):
 
 | | headless (3 runs each) | in a window behind others (2) | 20 Mbit/s, 40 ms (2) |
@@ -300,7 +300,7 @@ What the room holds in memory, in WebKit at a phone's screen and in Chrome, and 
 ### Editing and dragging (2026-12-02)
 
 What an edit and a drag cost the open page before and after release A's viewer work ([what they do
-now](room-layout.md#what-an-edit-and-a-drag-do)). The control-room demo, headless Chrome on the M2, mains, device pixel ratio 2,
+now](room-layout.md#what-an-edit-and-a-drag-do)). The control-room demo, headless Chrome on the project's laptop, mains, device pixel ratio 2,
 1,600 × 1,000, live content off; the old and the new tree served side by side, four pairs, alternating, one page each; every run is
 listed, because the main thread's times jump with the processor's clock.
 
@@ -327,7 +327,7 @@ people's surroundings were worked out three times a change (1.6 ms each).
 ### Starting and ending an orbit (2026-12-04, measured, nothing changed)
 
 A moving camera draws at pixel ratio 1 and a still one at ratio 2 ([live screen content](live-screen-cost.md#running-cost-orbiting-and-a-still-camera)).
-Each switch resizes the drawing buffer, and that frame blocks. Measured (*tested*) in headless Chrome for Testing 156 on the M2
+Each switch resizes the drawing buffer, and that frame blocks. Measured (*tested*) in headless Chrome for Testing 156 on the project's laptop
 (Metal), the control-room demo, live content off, device pixel ratio 2, a local server, six 1.5 s drags per case, one run each:
 
 | Window | First moving frame (resize to ratio 1) | First still frame after it (resize back) | An ordinary frame |
@@ -351,7 +351,7 @@ Scripts and results: `work/perf-plan-2026-12-04/s1/` (`stall.ts`, `orbit.ts`, `o
 ### The live frames' brightness filter stays (2026-12-04)
 
 Every live frame carries a CSS `brightness()` filter (it dims a page to sit beside the built-in pictures). Taking it off was
-measured twice in Chromium (2026-12-03 and 2026-12-04, headless Chrome on the M2): no gain. In Firefox's engine (headless Zen
+measured twice in Chromium (2026-12-03 and 2026-12-04, headless Chrome on the project's laptop): no gain. In Firefox's engine (headless Zen
 161, software WebRender, the public demo at 1,470 × 879, one run) it is a cliff: orbiting fell from 54 to 22 frames a second and
 the browser's CPU rose from 248 to 311 % of a core, because the pages' text was drawn again on every frame (about 34 ms of glyph
 drawing a frame). So the filter stays, and a comment at the line in `viewer/src/room-frames.ts` says why. Evidence:
@@ -363,7 +363,7 @@ The people's meshes were drawn in every render and in every lamp's shadow map, i
 because three works out a skinned mesh's bounding sphere once, from a part of its weights, and never again). Now each mesh
 carries a sphere about the whole person as posed in that frame, padded by the 0.22 m the room already uses for a person's box
 (`room_pad` in `assets/manikin/params/runtime-person.toml`), and three culls them like everything else (`viewer/src/person/avatar.ts`, `enclose()`).
-Measured (*tested*, headless Chrome for Testing 156 on the M2, the control-room demo, live content off, 1,470 × 790 at pixel
+Measured (*tested*, headless Chrome for Testing 156 on the project's laptop, the control-room demo, live content off, 1,470 × 790 at pixel
 ratio 2, one whole render each, one run per build, a second run for the pictures):
 
 | View | Draw calls before → after | Triangles before → after | The picture |

@@ -2,7 +2,7 @@
 title: Modelling rounds
 tldr: The model's story in pictures - two planning trials that silently lacked the left pod, a complete blockout, a first formed model that the independent reviewer rejected as "in between" (8 of 45 components rejected), a second round that closed 24 of 28 findings and was accepted after three small fixes, and a third round of those fixes.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [modelling, review, results, images]
 ---
 
@@ -250,8 +250,8 @@ all four changes in 17 minutes.
 | Fix 3 (N3) | shared materials | `rubber_black` #0c0c0d roughness 0.97 → #1c1c1e roughness 0.62; `plastic_black` #141516 roughness 0.82 → #1e1f21 roughness 0.64; still black, no white-out at grazing angles, leather stays the lightest black | grip buttons, bellows pleats and pedal pads now visible from the operator's eye |
 | N5 | joint limits | limit tolerance in the shared pose function raised from 1e-9 to 1e-6, so a pose exactly at a stated limit is accepted; limits stay rounded in the description file because the viewer's sliders stop on those values; the independent reader needed no change | 15° accepted, 15.001° refused |
 
-Final build: **28,070 triangles, 67 draw primitives, 719,872 bytes, SHA-256 `0b6d8248b63f…`**,
-305 parameter records. `bun run check` passed (0 failures, 1 warning about unused parameters) and
+The build of round 3, 2026-11-23, the last of these rounds: **28,070 triangles, 67 draw primitives, 719,872 bytes, SHA-256 `0b6d8248b63f…`**,
+305 parameter records (the model as it is today: [Rig B's model card](../70-results/rig-b-model-card.md)). `bun run check` passed (0 failures, 1 warning about unused parameters) and
 the viewer's acceptance script passed (53 checks, one of which is a comparison that is skipped
 when no baseline server is given). Not done: the reviewer's optional lighter heel plate (it would
 need a third black material).

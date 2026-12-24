@@ -12,13 +12,13 @@ description: >-
 # Making a component
 
 A component is one machine, shown on one page, `/components/#<id>`. Its **facts** live in Leitbild's component package
-(`packages/components` of the house, which both apps read). Its **shape**, **jobs** and **run** (a small simulation) are made here, in Synergon. The page shows each
+(`../../packages/components` from here, at the root of the house; both apps read it there). Its **shape**, **jobs** and **run** (a small simulation) are made here, in Synergon. The page shows each
 component as a **card**, built from its facts and its model. The example is `reactor-coolant-pump`. Open a file at the step that
 names it, not before. How the tools behave where they do not say so is in `traps.md`, beside this file, by step.
 
-- `<id>`: what the trade calls it, with hyphens (`vacuum-circuit-breaker`). No general word (`motor`), no name that
-  Leitbild's plant simulation has (`apps/world/src/plugins/process-plant/library`).
-- **One machine, one component.** Its motor and its seals are parts inside it (the rule: `packages/components/GUIDE.md`, "Parts and connections").
+- `<id>`: what the trade calls it, with hyphens (`medium-voltage-breaker`). No general word (`motor`), no name that
+  Leitbild's plant simulation has (`H/apps/world/src/plugins/process-plant/library`).
+- **One machine, one component.** Its motor and its seals are parts inside it (the rule: `H/packages/components/GUIDE.md`, "Shared components").
 - `H`: your worktree of the house, the repository both apps live in (main checkout `ChatGPT/Leitbild`): Synergon is
   `H/apps/synergon`, the facts are in `H/packages/components`. On a branch of its own, `bun install` once at its root; commit in
   small steps, never push.
@@ -35,6 +35,20 @@ names it, not before. How the tools behave where they do not say so is in `traps
 - A limit, check or range that stops you is not yours to change. Two fix rounds on one thing: a simpler exact rule, or leave it
   out and say so.
 - Only on the owner's own word: a download, a purchase, a release, a change in how a Leitbild plant behaves.
+
+**House style**, for every text a reader sees on a card, in a job and in a run
+
+- **Sources.** A source is cited as `[n]` of the component's own `sources` list, with "page 4" or "pages 4 to 6". A job and a run say whose
+  list it is: "[7] in the sources of the valve, pages 9 and 10". No web address, author or title outside that list.
+- **Units** are written as the page writes them for a value (`packages/bar/words.ts`): m², m³, kg/m³, N·m, W/(m²·K), °C; "t" from 2,000 kg;
+  a comma between thousands ("20,400"). In a value's `unit` the package's plain spelling stays (`m3`, `N.m`, `K`): the page turns it.
+- **People in a job** come from one list: fitter, electrician, operator, engineer, inspector, rigger, crane driver, welder, instrument
+  technician, chemistry technician, radiation protection technician, shift supervisor, leader of the work, and a watch named by what it
+  watches (fire watch, rescue watch). A person is "they".
+- **A job's `basis`** is three sentences, in these words: "Published: … ([n], pages …)." "Ours, and read in no source: …." "A plant has its
+  own written steps for all of it." Its `note` says "No <maintenance planner, operator> has read this job yet." and, in one sentence, what a
+  step needs that the model does not draw.
+- **Spelling** is British. "pressurizer" and "pressurized water reactor" are the two fixed names of the trade.
 
 ## The nine steps
 
@@ -180,9 +194,10 @@ Never import another asset's `src/`. **Five rules for looks:**
 **Job.** Open `jobs/reactor-coolant-pump/replace-shaft-seal.toml` and `wiki/50-implementation/component-page.md`, "A job" (the words
 and what the check refuses). Write `jobs/<id>/<job>.toml`.
 
-- The order is published. People and hours are our own: `basis` says so and compares the total with a published one.
+- The order is published. People and hours are our own: `basis` says so, in the three sentences of the house style (above), and compares
+  the total with a published one.
 - Name every bolt, tool, lifting point and standing place. Where nobody reaches by hand, name the long tool. `note` says that nobody
-  from the trade has read it.
+  from the trade has read it, and what is not drawn (the house style).
 - A hold comes before its step, and its `then` gives only sentences the facts ask for (step 3); a check nothing asks for goes into
   `say`. The lock begins and ends only at a step with a hold.
 - What is drawn for the run and is not there during the work, such as the water of a drained vessel, is left out: `without = ["water"]`.
@@ -249,7 +264,9 @@ Before the last round's pictures, merge the branch yours will be merged into.
 4. Every line of the table below, every tab looked at, wide and narrow, and every step of a job (`--jobs`).
 
 Then hand over the commits, the picture sheet, what is not known, both verdicts and two lines for `wiki/log.md`; a component has no
-wiki page. Who merges writes the log and runs the wiki and full checks (`CLAUDE.md`). A release, when the owner asks for one: Leitbild,
+wiki page. Who merges writes the log and runs `bun run wiki index`, `bun run wiki lint` and `bun run check --short --asset <id>`; a change
+in `H/packages/components` also needs Leitbild's `bun run check:short` at the root of the house. The whole `bun run check` runs at most
+once per release, never to prove one fix (`CLAUDE.md`, "When to check and release"). A release, when the owner asks for one: Leitbild,
 then Synergon; say beforehand what users lose (with the pump: undo history, saved runs).
 
 ## The standard, and what blocks a merge

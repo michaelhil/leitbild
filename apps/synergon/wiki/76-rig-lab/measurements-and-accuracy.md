@@ -2,7 +2,7 @@
 title: "Rig lab: measurements and accuracy"
 tldr: The room was measured from two phone photos taken nine seconds apart, with the 600 mm ceiling grid as the ruler. A second agent measured eight key sizes its own way; the two agree within about 1.5 % wherever both could measure. The width (4.57 m) and the ceiling height (2.61 m) are solid; the length (9.36 m) rests on where the second photo was taken and needs a tape.
 status: living
-updated: 2026-12-11
+updated: 2026-12-24
 order: 3
 tags: [rig-lab, measurement, accuracy, room]
 ---
@@ -35,7 +35,7 @@ Masked copies: [photo A](../img/rig-lab/photos/photo-a.jpg), [photo B](../img/ri
 |---|---|---|
 | Ceiling tile, 600 mm (assumed standard) | Square to 0.2 % (measurer) and 0.7 % (check) | The ruler |
 | Wall TVs, 70-inch class, 1.569 m wide | 1.569 m (measurer), 1.58 m (check), both sets | Closes to 0.7 %; a 625 mm tile would give no standard size |
-| Rig deck width, 1.50 m (Rig B, taped) | 1.46 m over the top edge | Closes to about 1 % once the rounded rim is allowed for |
+| Rig deck width, 1.50 m (Rig B, the owner's stated figure) | 1.46 m over the top edge | Closes to about 1 % once the rounded rim is allowed for |
 | Rig deck depth, 1.41 m (Rig B, from photos) | 1.30–1.37 m | **Conflict**, recorded, not explained away: either Rig B's figure is off or these decks are shorter |
 | A room of 4.5 × 5.8 × 2.48 m in Rig B's report | width fits; length and height do not | Another room (Rig B's reference room) |
 
@@ -81,6 +81,19 @@ frosted band from 0.95 to 1.74 m. Two doors: a glass door centred 7.37 m from th
 dark door centred at 4.45 m, about 0.9 m wide (photo C shows it open onto the hall). The partition south of 3.95 m is
 seen only at a grazing angle in photo C; its division into bays is assumed.
 
+## The furniture
+
+No piece of furniture was measured with the cameras' accuracy. What the photos give is stated in the parameter records of the two assets (`assets/bookcase/params/`, `assets/sit-stand-desk/params/`), which cite photo A:
+
+| Item | What the photos give | The model takes | Class |
+|---|---|---|---|
+| Bookcase, width across the open front | two readings of photo A, made apart: 0.93 m and 0.54 m | 0.54 m | assumed, by eye |
+| Bookcase, depth | the same two readings: 0.30 m and 0.41 m | 0.41 m | assumed, by eye |
+| Bookcase, height | two readings: 2.0 m and 1.95 m | 1.95 m (1.89–2.01) | photo |
+| Desks of the east run | two or three desks along 3.4 m of the east wall, reaching 0.77 m from it, a monitor included; one desk along 2.0 m of the partition | 1.60 × 0.80 m, a usual size | assumed |
+
+The photos cannot decide between the bookcase's two footprints; a tape on the real unit does.
+
 ## What the photos cannot check
 
 - The east wall between 0.7 and 3.7 m from the south wall (no door or window is assumed there).
@@ -101,6 +114,7 @@ seen only at a grazing angle in photo C; its division into bays is assumed.
 8. The trunking: bottom, top and depth.
 9. The north wall to the north-west rig's deck.
 10. A look at the east wall between 0.7 and 3.7 m from the south wall.
+11. The bookcase: width across its open front, and depth.
 
-The full table, 65 records each with its class, range and evidence, is kept with the agent working files
-(`work/rig-lab/measure/dimensions.toml`, not in the repository); the scene script cites its rows.
+The full table, 65 records each with its class, range and evidence, is kept with the agents' working files
+(the untracked `work/` folder of the checkout the project had before 21 December 2026, on the project's computer; not in the repository). The scene script names its rows in its comments; a reader of the repository cannot open them.

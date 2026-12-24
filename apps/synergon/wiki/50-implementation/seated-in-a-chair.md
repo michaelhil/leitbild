@@ -2,7 +2,7 @@
 title: A person seated in a task chair
 tldr: A person can be seated in the task chair, at a desk or anywhere, by a second binding beside the rig's - back on the backrest, feet on the floor, hands at the desk's keyboard, on the armrests or in the lap. The control-room demo seats its supervisor and an operator at each operator desk. An independent reviewer passed the look against the rig's seated operator. Released on 2026-12-01.
 status: draft
-updated: 2026-12-16
+updated: 2026-12-24
 tags: [implementation, manikin, viewer, commands, scene-format, assessment, demo]
 ---
 
@@ -248,7 +248,8 @@ of the keyboard was dropped: the wrists sank into the worktop.
 - **A forward lean.** A person reaching far onto a desk keeps the back on the backrest; a real person would lean
   forward. The solver has a lean, the binding does not use it yet.
 - **Hands on a worktop without a keyboard** are placed by the binding (*tested* in numbers) but were not reviewed in
-  pictures: both desks of the library have a keyboard.
+  pictures: the two desks it was reviewed at both have a keyboard. The sit-stand desk, added later, has none, and a
+  person seated at it has not been reviewed in pictures.
 - **Armrest height** is fixed in the chair; a real chair's is adjustable.
 - **Other chairs.** The binding reads the points and records named above; no second chair exists to try it on.
 - **Frame cost of seven people** and the load time on Windows: *not measured*.

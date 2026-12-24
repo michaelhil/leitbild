@@ -1,8 +1,8 @@
 ---
 title: "Patrol car: an estate car that drives, brakes and runs wide"
 tldr: The Grovberg VIK-260, a white estate car equipped for the police, with blue lights, a driver's place and a lighter version for a distance. It drives on a practice road of its own, where one learns what blue lights change, and on the roads of the Norway page. The make and the marking are our own; the sizes and the driving numbers are those of a real car.
-status: draft
-updated: 2026-12-23
+status: living
+updated: 2026-12-24
 order: 1
 tags: [patrol-car, component, simulation, driving]
 ---
@@ -11,10 +11,9 @@ tags: [patrol-car, component, simulation, driving]
 
 ## TL;DR
 
-- **What:** a small patrol car, 4.96 m long, 140 kW, four driven wheels. Make and model, Grovberg VIK-260, are fictional; it has nothing to do with the police.
+- **What:** an estate car fitted out for patrol, 4.96 m long, 140 kW, four driven wheels. Make and model, Grovberg VIK-260, are fictional; it has nothing to do with the police.
 - **On its own page:** a level road with two straights of 350 m, a stop line and bends of 50 m radius, dry or wet. It says at every speed how far it takes to stop.
 - **On the Norway page:** choose it under *Drive with*, or open the page with `?vehicle=police-patrol-car`. B switches the blue lights.
-- **Light:** 55,940 triangles in 36 draws, 1.24 MB; the lighter version, shown from 40 m on, 13,428 triangles in 29 draws, 0.33 MB.
 - **Not for:** learning emergency driving. Nobody from the police has tried it.
 
 ![The patrol car on its practice road, blue lights on](../img/police-patrol-car/blue-lights.jpg)
@@ -22,7 +21,7 @@ tags: [patrol-car, component, simulation, driving]
 
 ## Driving it
 
-`/components/#police-patrol-car?tab=run`. The simple way: W A S D or the arrows, Space to brake, 1 for the blue lights, C changes the view. A careful driver then sits at the wheel: 50 km/h at most, 90 with blue lights, slower in a bend.
+`/components/#police-patrol-car?tab=run`. The simple way: W A S D or the arrows, Space to brake, 1 or B for the blue lights, C changes the view. A careful driver then sits at the wheel: 50 km/h at most, 90 with blue lights, slower in a bend.
 The small arrow at the right of the bar opens all levers; with those, or a controller, one drives it oneself.
 
 What there is to learn:
@@ -55,12 +54,17 @@ This is our own reading of the law, not a lawyer's.
 
 ## How it is built
 
+Paths are from Synergon's folder, `apps/synergon`; the shared package of facts lies two folders up, in the house's `packages/`.
+
 | | Where |
 |---|---|
-| Its facts and their sources | `packages/components/src/common/police-patrol-car/` |
+| Its facts and their sources | `../../packages/components/src/common/police-patrol-car/` |
 | Its shapes, and the lighter version (`params/light.toml`) | `assets/police-patrol-car/` |
 | How it drives, and its checks | `simulations/patrol-driving/` |
 | The practice road, made to be shared with the fire engine | `simulations/practice-road.ts` |
 | How blue lights flash | `shared/lamps.ts`; a run says which lamps are on (`lamps()`) |
+
+Size of the model: 55,940 triangles in 36 draw calls, 1.24 MB; the lighter version, shown from 40 m on, 13,428 triangles in 29 draw calls, 0.33 MB.
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)).
 
 In Leitbild the patrol car of the dispatch scenes names this component (`described-by`).

@@ -2,7 +2,7 @@
 title: "Electric regional train: driven, ridden in and heard"
 tldr: The Grovberg FREM 200, a fictional Norwegian regional train of five cars, is a component that is driven from its cab on a real line in the 3D world; sizes, weight and brakes come from published documents of real trains, the look is our own.
 status: stable
-updated: 2026-12-23
+updated: 2026-12-24
 order: 1
 tags: [train, component, driving, vehicle, sound]
 ---
@@ -33,8 +33,10 @@ tags: [train, component, driving, vehicle, sound]
 | Cab, the same at both ends | One handle to pull and brake, air brake, dial, two screens, foot pedal. The driver sees the track from 7.9 m ahead of the nose; the European rule asks for 15 m at most | *tested*; the desk's sizes are *assumed* |
 | Colours | White, petrol blue, yellow doors | our own; see below |
 
-The full model has 97,980 triangles in 126 draws. The usual limit is 80 draws; a train is five vehicles and has a named exception
-of 130. In the page of Norway only the car one sits in and its neighbours are drawn in full, the others in a light version.
+The full model has 97,980 triangles in 126 draw calls. A draw call is one piece the graphics chip draws at a time
+([glossary](../00-overview/glossary.md)). The usual limit is 80; a train is five vehicles, and its spec allows it 130
+(`[budget]`). In the page of Norway each car is drawn by its light version from 40 m away, so from a seat only one's own
+car and its neighbours are drawn in full.
 
 ![The saloon](../img/regional-train/saloon.jpg)
 *The saloon. The light strips glow but do not light the room, so the ceiling looks darker than it would be.*

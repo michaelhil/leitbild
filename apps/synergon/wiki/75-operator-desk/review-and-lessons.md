@@ -2,7 +2,7 @@
 title: "Desk reviews, method changes, lessons"
 tldr: Three fresh reviewers accepted the desk model with minor fixes and found, in every round, things the builder could not see. Two auditors then showed that the record claimed more accuracy than it had tested, that some values had been set to satisfy a check, and that nobody had judged the sizes independently. The model card, the record and the written method were corrected; twelve lessons follow.
 status: living
-updated: 2026-12-01
+updated: 2026-12-24
 order: 4
 tags: [operator-desk, review, lessons, method]
 ---
@@ -31,8 +31,9 @@ A reviewer is a fresh AI agent that receives a packet: renders of the model, the
 purpose, and the photos. It never sees the builder's notes or explanations. Each round used a new
 one, so no reviewer could grow used to the model. The last fixes (after review 3 and the audits) were
 checked by a fourth fresh reviewer, who accepted the model and noted two small leftovers: a display
-mount that sits 16 mm inside the wall base, and a faint shading crease on one end screen. Both are
-left as they are and listed as known deviations.
+mount that sat 16 mm inside the wall base, and a faint shading crease on one end screen. Both were
+left as they were and listed as known deviations. (The 16 mm is of 27 November 2026. The base was made
+2.5 cm shallower on 1 December, and the overlap has not been measured again.)
 
 ## What the reviewers found
 
@@ -108,7 +109,7 @@ record notes when one is used up.
 - The app's labels had been filed as "measured", the strongest class. They are now "stated figures, ± 3 cm".
 - The model had no eye position, so no sight line could be measured at the desk. Assumed seated and standing eye references were added, clearly labelled as design references.
 - The standing checks did not cover the new object. They now run for every object in the project.
-- In the room editor, a person cannot yet be seated at the desk (it has no chair). Sight lines are measured from the assumed eye references for now.
+- At the time (27 November 2026) nobody could be seated at the desk in the room editor: there was no chair. Since 1 December a person sits at it in the library's task chair ([the control-room demo](../50-implementation/control-room-demo.md)); the desk's own assumed eye references remain for sight lines without a person.
 
 ## What changed in the written method
 

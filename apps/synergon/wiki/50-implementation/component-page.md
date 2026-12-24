@@ -1,8 +1,8 @@
 ---
 title: The component page
-tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
+tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model of its own, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-23
+updated: 2026-12-24
 tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 ---
 
@@ -10,14 +10,14 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 
 ## TL;DR
 
-- `/components/` is a gallery: a picture of every component that has a 3-D model ([below](#the-gallery)); `/components/#<component>/<part>` opens one, or one of its parts. To make one or
+- `/components/` is a gallery: a picture of every component that has a 3-D model of its own ([below](#the-gallery)); `/components/#<component>/<part>` opens one, or one of its parts. To make one or
   change one, use the Skill `making-components` ([skills](../80-reference/skills-and-agents.md)).
 - **One address, one picture.** Whatever is shown is in the address, for every component: copy it from the address bar or with the link icon
   beside the title, and who opens it sees the same ([below](#links)).
 - The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
-- The gallery stands under headings: the workplace, and for each shared component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
+- The gallery stands under headings: the workplace, and for each shared component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in the shared package (`../../packages/components/src/common/<id>/`), "Power plant" where it says nothing.
   Its card says `shared`, and the tests for shared components go by that, not by the heading. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
   A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
@@ -34,7 +34,8 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
   it, and whether they can reach it by hand. For work in the open, where the floor is given, it says the same of the place they stand.
-- **In a headset** (a Meta Quest 3's browser, or any with WebXR) the bar has **Virtual reality** and **Mixed reality**: the wearer
+- **Move**, where a model has joints, lets a person open, turn or lift what moves by hand; the chosen part can be dragged as well.
+- **In a headset** (a standalone headset's own browser, or any browser that offers WebXR, the browsers' way to a headset) the bar has **Virtual reality** and **Mixed reality**: the wearer
   stands beside the component, walks round it, and takes hold of it with a grip button to move and turn it ([below](#in-a-headset)).
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
@@ -46,11 +47,16 @@ group comes first, and groups of a single component share a row. The search goes
 
 - **A part of a machine is not in it**, also when it has a description of its own (the coolant pump's motor, the battery's cell): the machine is, with
   the part inside it. Its own address still opens, and the search finds it, marked "Part of: …". `index.json` says so with `in`.
-- **A component without a model is not in it**: at present the types of Leitbild's plant simulation ([below](#the-types-of-the-plant-simulation)). Their own
+- **A component without a model is not in it**: at present the types of Leitbild's plant simulation ([below](#the-types-of-the-plant-simulation)), and
+  the things of the shared library that have no shape of their own (plants, grids, another scene, a web page, a person, a workstation, a cable way). Their own
   addresses still open, and `/components/index.json` still lists them, with `model: false`.
 - **The pictures** are made by `bun tools/component-pictures.ts`: each component alone, whole, from the side its page shows first, as large as every other's.
-  They are committed, `viewer/components/<component>.<model>.webp`, about 17 kB each. The name carries the first signs of the model's digest, so a changed model
-  needs a new picture, and a browser never shows the old one. A test (`generator/component-cards.test.ts`) fails while one is missing or shows an earlier model.
+  They are committed, `viewer/components/<component>.<model>.webp`, about 17 kB each. The name carries the first signs of the model's fingerprint, so a changed model
+  needs a new picture, and a browser never shows the old one. The fingerprint is that of the model as the page serves it. Two computers build the same
+  sources into files that differ in a few triangles, so a model whose sources are those of the live release is served from the kept copy of that release and
+  not built again (`tools/live-models.ts`). The pictures are therefore made on the machine that makes the release. A test (`generator/component-cards.test.ts`)
+  fails while a picture is missing or shows an earlier model; on another machine the name of a picture can differ from the model built there, for a
+  component that is not yet in the live release.
 
 ## Links
 
@@ -67,7 +73,8 @@ group comes first, and groups of a single component share a row. The search goes
 | See and reach | `?reach=first-seal-bolts`, `&below=1.10` (metres), `&who=tall-man` |
 | The simulation | `?tab=run`, `&start=standing`, `&set.supply=none` |
 | Furniture, adjusted | `?set.<joint>=<value>` |
-| With or without a person beside it | `?person=yes`, `?person=no`; without either, a model higher, longer or wider than 2.5 m has one |
+| Its joints by hand | `?move=yes` |
+| With or without a person beside it | `?person=yes`, `?person=no`; without either, a model higher, longer or wider than 2.5 m has one, and so has a piece of equipment smaller than 1.4 m every way (a valve, a drone), whose size nobody knows by sight; furniture and what is laid in a room has none |
 | From a certain side | `view=…`, written once somebody has turned the model by hand |
 
 Rules:
@@ -75,7 +82,7 @@ Rules:
 - A link opens a state, not a movement: nothing moves on arrival. Only the simulation starts by itself, as it does when
   its tab is pressed; with something set otherwise than usual it waits at 0:00 for **Start**, so that nobody misses what follows.
 - A step in the page (a tab, a part, a step of a job) can be taken back with the browser's Back. Tools and sliders change the address in place.
-- A part that is gone gives way to the one it was in, a job to the list of jobs, a component to the list of components, and the page
+- A part that is gone gives way to the one it was in, a job to the list of jobs, a component to the gallery, and the page
   says what is no longer here ("The job in this link is no longer here.").
 - A link shows the component as it is today, not as it was when the link was sent. A report has to print the value and the date beside it.
 - Not in a link: uncovered answers of a briefing (they would be given away), the clock of a run, the search, how wide the panel is.
@@ -95,6 +102,8 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | `tools/component-links-check.ts` | Opens every kind of view of every component by its address, and compares it with the same view reached by clicking |
 | `viewer/src/component-facts.ts` | How values and units are written |
 | `viewer/src/component-job.ts` | The steps and the briefing, and the `Look` of a step |
+| `viewer/src/component-lesson.ts`, `viewer/src/component-drive.ts` | A job that is driven: the line over the 3-D view, when a step is done, the marks at the end; and the driving itself |
+| `viewer/src/component-move.ts` | **Move**: the joints of a model by hand, a row for each |
 | `viewer/src/component-reach.ts` | See and reach: the answer, the slider, the bars, what the picture shows |
 | `shared/reach.ts` | Its geometry: two people at an opening, or in the open |
 | `generator/sight.ts` | What is in sight through each opening, or from a place in the open, at every eye height, where there is room to stand, and how big the part is that is reached over, worked out at build |
@@ -115,10 +124,19 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
   model is drawn with is held against it: its volume times the part's `density`, or 7,850 kg/m³ where none is stated.
 - **Connections.** Every connection of a shared component that has a model of its own has a place in it, `D_<its name>`, and what can be
   taken out of one has a mass. Tests hold both.
-- **In Leitbild's plant.** Where the reference plant of Leitbild has this machine, the page names which ones they are, shows the numbers that
-  differ side by side with the reason, and names those that agree. The component says it itself (`[carried.leitbild]`, `packages/components/GUIDE.md`); tests in
+- **In Leitbild's plant.** Where a plant of Leitbild has this machine, the page has a section for that plant, with the plant's name in its heading
+  if it is not the reference plant. The section names which machines they are, shows the numbers that
+  differ side by side with the reason, and names those that agree. The component says it itself (`[carried.leitbild]`, and `[carried.leitbild.<plant>]` for a further plant; `../../packages/components/GUIDE.md`); tests in
   Leitbild's World hold each pair to the plant and refuse a difference of more than 3 % without a reason.
-- **Units** are written with their signs (`viewer/src/component-facts.ts`); a test refuses one the library has and the page cannot write.
+- **Units** are written with their signs (the table `SIGNS` in `packages/bar/words.ts`, which `viewer/src/component-facts.ts` reads); a test refuses one the library has and the page cannot write.
+  Since 2026-12-24 six more are written as people write them: years, m/s², m/s³, J/(kg·K), kN/(km/h)² and l/100 km. A unit typed into running text ("150 W per m2" in an evidence) is not rewritten: the table touches units, not sentences.
+- **What it does.** The sentence under a card's title is the component's fact `function`, and no row of the list. A shared component states it in the library. An asset that is not in the shared library states it in its own `assets/<id>/component.toml`:
+  `[properties] function = { value = "…", label = "What it does" }`, with an `[origin]` that says who made it and how it is known. Since 2026-12-24 the eleven room items do (bookcase, distribution board, equipment rack, floor box, the three displays, the three desks, the task chair), and Rig B; each says it is our own description, read from no source.
+- **A part's name and sentence.** A part that the library gives no sentence takes both from its label in the spec. The name is the label up to its first bracket or colon. The sentence is what follows the colon, or what stands in the bracket if that bracket ends the label:
+  "Left leg (fixed: pale blade between dark edges)" gives "Left leg" and "Fixed: pale blade between dark edges." A label that cannot be cut into two whole pieces, such as "Five-star base (aluminium) with its hub", stays whole as the name and has no sentence. A label over 40 letters without bracket or colon is cut at its first comma.
+  Until 2026-12-24 eleven parts showed a sentence with half a bracket (`named` in `generator/component-cards.ts`; a test holds every card to "no half bracket").
+- **A part that is a component of its own** (a pump's motor, a breaker, a battery cell) has a card of its own. A fact it declares without a value, and that a machine states for it as its part (what must be off before it is lifted there), is left out of the part's own card: it stands on that machine's card, under the part.
+  Until 2026-12-24 such a fact read "Not known" on the part's card. A gap that no machine fills still reads "Not known".
 
 ## A job
 
@@ -131,6 +149,12 @@ Where nothing comes off but something is turned, pushed or opened, a step sets j
 `"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
 step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
+
+**Things of the job.** A job can bring things along and take them away again (`things`): a lid that lies where a part was (`over`); water, drawn blue
+and see-through (`is = "water"`); a tube of a stated height in place of a lid (`high`: a flask that stands over the part while it is in its place and round
+it when it is out); or a round lid narrower than its part (`wide`), so that what lies round the opening, a seal, stays seen. `gear` names what heavy
+parts are lifted with and how many kilograms it carries. `through` names parts that stand before the work: they are drawn as an outline while
+something moves.
 
 In the picture of a step, what came off before is not seen, nor what rides on it, unless the step moves or shows something in it or on it
 (a screen cleaned on a cover that was lifted off): then that stands where it was put, and the camera goes there.
@@ -162,9 +186,18 @@ The check refuses a job in which
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It
 cannot see a step nobody thought of, a tool nobody named, a wrong limit, or that the one who does the work also says go (`jobs/*/mistakes.test.ts` lists what it
-sees and what it does not): a person who knows the work has to read a job before it is used for anything. **No maintenance planner of flesh and
-blood has read the seal job yet**, and the job says so under its steps until one has. What it says of the deck's height, of who sees the nuts
+sees and what it does not): a person who knows the work has to read a job before it is used for anything. **No person of the trade has read any of
+the jobs yet**, and each job says so under its steps until one has. What it says of the deck's height, of who sees the nuts
 and of who reaches them is held to what see and reach works out (the same test file).
+
+## A job that is driven
+
+Some jobs take nothing apart: they are lessons on a machine one drives, such as the wheel loader's (`jobs/wheel-loader/`,
+[driving and lessons](../77-wheel-loader/driving-and-lessons.md)). Such a job says where in the component's run it begins (`begin`), and
+**Drive it** starts it. A line over the 3-D view tells the present step. The run itself says when the step is done (`until`: readings and
+settings that have to hold for so many seconds) and when a mistake is being made (`wrong-when`); what a step shows are levers and switches, not
+parts. At the end the run's own numbers say how it went, each beside what it should be (`score`). A job can have a page to read before it
+(`brief`), with facts of the component or of its run.
 
 ## The briefing
 
@@ -174,7 +207,7 @@ the last answer is uncovered the picture shows the component as it is before the
 
 ## In a headset
 
-Asked for by the owner on 2026-12-17: the component in a Quest 3, with a way to move about and to turn the component. In a VR
+Asked for by the owner on 2026-12-17: the component in the owner's headset, with a way to move about and to turn the component. In a VR
 headset's own browser the bar under the model has two more buttons, **Virtual reality** and **Mixed reality** (as in a scene:
 [the scene editor](room-layout.md#headset)); on a job's bar and beside **Drive it** too, not while driving. A browser without a headset
 shows neither and loads none of the headset's code.
@@ -273,6 +306,12 @@ turns: [{ by: "speed", parts: ["motor-shaft"] }],      // a reading in rpm
 The build refuses a joint the model does not have, a ball joint, a unit of another kind, two readings for one joint, and a run that would
 begin where the joint cannot stand. Later in a run a joint stops at its limit.
 
+The three simulations described below are examples, not all there are. `simulations/index.ts` lists every component that has one; several
+components can share one model (every water pump, every aircraft). The runs of the vehicles and of the machines nobody sits in are described on
+their own pages: the [patrol car](../71-patrol-car/overview.md), the [fire engine](../72-fire-engine/overview.md), the
+[tipper truck](../73-tipper-truck/overview.md), the [wheel loader](../77-wheel-loader/driving-and-lessons.md) and the
+[drones and ground vehicles](../78-drones/how-they-move.md).
+
 ## The simulation of the coolant pump
 
 One pump alone in its loop: rotor, motor, the loop's water, bearing oil, motor windings, and the water below the first seal. A person
@@ -290,6 +329,12 @@ values are facts of the shared pump; the test loop and the table of water are it
 
 Before it starts it also checks that the values fit together: a pump that would not run at its own rated speed and flow, or that would
 stand above an alarm in normal running, is refused with the reason.
+
+**Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how much water stands below the first seal, and so
+how fast the seals heat up. Twelve amounts between the least and the most are followed side by side, and the curve is the band they
+cover; the two ends alone would miss what lies between once the water comes back. Nothing breaks, the other three pumps are not there,
+no protection stops the pump, repeated starts are not judged, and losing the supply takes neither water away. A rotor that seizes is left
+out on purpose: with one pump alone it looks harmless, and it is not.
 
 ## The simulation of a water pump
 
@@ -325,9 +370,3 @@ to 8 hours and to nothing else (`simulations/blackout/component.toml`).
 
 The measurements are a laboratory's, on the same type of cell (NUREG/CR-7188). At the lowest voltage the loads go off, as they did there: nothing
 was measured below it.
-
-**Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how much water stands below the first seal, and so
-how fast the seals heat up. Twelve amounts between the least and the most are followed side by side, and the curve is the band they
-cover; the two ends alone would miss what lies between once the water comes back. Nothing breaks, the other three pumps are not there,
-no protection stops the pump, repeated starts are not judged, and losing the supply takes neither water away. A rotor that seizes is left
-out on purpose: with one pump alone it looks harmless, and it is not.

@@ -1,8 +1,8 @@
 ---
 title: Decomposition and connections
-tldr: How an object is split into components - one structural tree plus tags for function - how connections and pivots are established from photos and recorded, and the real tree of Rig B as built, with its 20 joints and 14 reference frames.
+tldr: How an object is split into components - one structural tree plus tags for function - how connections and pivots are established from photos and recorded, and the real tree of Rig B as built, with its joints and reference frames.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [method, decomposition, joints, datums]
 ---
 
@@ -14,7 +14,7 @@ tags: [method, decomposition, joints, datums]
 - A thing gets its own node only if it moves, is adjustable, is replaceable, is purchased, is something the operator uses or touches, needs its own material, or is a reference frame. Otherwise it stays inside its parent.
 - A connection is three records: the parent link, a **mount frame** given by parameters, and a **joint** (type, axis, limits, neutral, kind, evidence, locked). Pivots sit on the physical axis.
 - The spec carries an **expected-motion table**; every check run poses each joint and compares what moved with that table.
-- Rig B as built: 5 groups, 46 components with geometry, 2 screen surfaces, 7 assemblies, 20 joints (6 assumed and locked), 14 reference frames.
+- Rig B as built: 5 groups, 46 components with geometry, 2 screen surfaces, 7 assemblies, 20 joints (6 assumed and locked), and its reference frames: the 14 of the first build are listed below, those added since are on [Rig B's model card](../70-results/rig-b-model-card.md).
 
 Terms: node, joint, datum (reference frame), mount frame, surface are in the
 [glossary](../00-overview/glossary.md). Formats are in the [asset contract](asset-contract.md).
@@ -87,7 +87,7 @@ Each joint carries an **evidence level**, separate from its range:
 |---|---|---|
 | `seen` | the motion or the mechanism is visible in a photo (E1, E2, or the part photographed in two poses) | free to move |
 | `inferred` | follows from E3, E4, or E5 with E6 | free to move |
-| `assumed` | E6 alone, or a typical feature of the product class | `locked = true`: scripts cannot move it without `force`; the viewer lets a person move it, tagged "assumed range" |
+| `assumed` | E6 alone, or a typical feature of the product class | `locked = true`: a command cannot move it without `allowAssumed` (`pose.set`, `pose.apply`); the scene page sets that itself when a person moves such a joint |
 
 For each uncertain connection, write down the observation that would settle it. That list is the
 shot list for the next site visit.
@@ -130,7 +130,8 @@ by the generator and the viewer. An independent implementation in Python is comp
 Built from parameters by the spec, never placed by eye. Convention: metres; Z up; X forward
 (operator toward the main display); Y to the operator's left; origin at the centre of the deck top.
 
-Reference frames of Rig B (positions in the model frame, **as of round 2**):
+Reference frames of Rig B (positions in the model frame, **as of round 2**, 2026-11-23; frames added since, for the
+person seated in the rig and for two cable ports, are on [Rig B's model card](../70-results/rig-b-model-card.md)):
 
 | Frame | Child of | What it is | Position (m) |
 |---|---|---|---|
@@ -298,10 +299,12 @@ Every id with a side marker must have a counterpart at the mirrored position, un
 | Adjustable | `adjustable` | seat carrier, seat base, seat back, both armrest pads, touchscreen arm and screen, monitor arm base and links, monitor |
 | Structure | `structure` (+ `floor`) | platform, pedestal, carrier, base, both columns, shelf |
 | What it stands on, no part of it | `surroundings` | not in Rig B; the branch of the steam line under the safety valve |
+| What a driven machine can carry | `load` | not in Rig B; a part named `C_load_<id>` of a machine that is driven |
 
-The tag set used so far is small and flat (ten words). The richer vocabulary considered in the
+The tag set in use is small and flat: eleven words across the library, as the
+[asset contract](asset-contract.md#13-what-is-provisional) counts them. Rig B uses nine of them; `surroundings` and `load` came with the machines. The richer vocabulary considered in the
 investigation (role, control type, body part, priority, station) was not needed for the viewer and
-is left for the assessment phase. Tags are in the spec and the manifest; the viewer does not use them. The component cards use one: the size a card shows as drawn leaves out a node tagged `surroundings` and what hangs under it (generator/component-cards.ts `sizeOf`).
+is left for the assessment phase. Tags are in the spec and the manifest. Code reads two of them, `surroundings` and `load`. The size a card shows as drawn leaves out a node tagged `surroundings` and what hangs under it (`generator/component-cards.ts` `sizeOf`); the solids check leaves such a node out when it looks for pieces that hang in the air (`tools/solids.ts`); and where a machine is driven on the component page, the page finds what the machine carries by `load` and takes away what only stands around (`viewer/src/component-drive.ts`). The scene viewer reads none.
 
 ## Uncertain connections, and what would settle them
 

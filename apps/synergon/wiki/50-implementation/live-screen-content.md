@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -94,7 +94,7 @@ An app may hold a session whose screens all rest: Leitbild holds a run's clock a
 
 ## Phones
 
-**Measured (2026-12-02).** Playwright's WebKit (Safari's engine) on the development Mac, an iPhone 15 Pro's screen (393 × 852, pixel ratio 3, touch), the furnished demo on a local server framing the production apps, after 40–50 s; `footprint` of WebKit's page process (WebContent) and its graphics process (GPU), one sample each (`phone-memory.ts`, a scratch script, not committed):
+**Measured (2026-12-02).** Playwright's WebKit (Safari's engine) on the development Mac, at the screen size of a current iOS phone (393 × 852, pixel ratio 3, touch), the furnished demo on a local server framing the production apps, after 40–50 s; `footprint` of WebKit's page process (WebContent) and its graphics process (GPU), one sample each (`phone-memory.ts`, a scratch script, not committed):
 
 | Live screens | Page process | Graphics process |
 |---|---|---|
@@ -105,7 +105,7 @@ An app may hold a session whose screens all rest: Leitbild holds a run's clock a
 | 4 frames | 1.9 GB | 2.0 GB |
 | All 16 | 2.7–2.9 GB | 4.6–6.6 GB |
 
-At pixel ratio 1 the same 16 frames still need 2.5 GB in the page process (graphics 1.4 GB): the pages themselves cost the memory, so sharper or blurrier frames are no lever. Safari on an iPhone ends a page at about 1.5 GB under memory pressure and at about 2 GB in any case, counting the graphics process's memory for the page to the page (WebKit's engineers, in [WebKit bug 253172](https://bugs.webkit.org/show_bug.cgi?id=253172) and [Apple's developer forums](https://developer.apple.com/forums/thread/823061)); it then loads the page again in the same tab, and after the second time shows "A problem repeatedly occurred". No number of Leitbild frames fits beside the room on a phone, so a phone starts with live content off. Not measured on an iPhone itself: WebKit on a Mac is not iOS, and the macOS figures are only a guide.
+At pixel ratio 1 the same 16 frames still need 2.5 GB in the page process (graphics 1.4 GB): the pages themselves cost the memory, so sharper or blurrier frames are no lever. Safari on an iOS phone ends a page at about 1.5 GB under memory pressure and at about 2 GB in any case, counting the graphics process's memory for the page to the page (WebKit's engineers, in [WebKit bug 253172](https://bugs.webkit.org/show_bug.cgi?id=253172) and [its maker's developer forums](https://developer.apple.com/forums/thread/823061)); it then loads the page again in the same tab, and after the second time shows "A problem repeatedly occurred". No number of Leitbild frames fits beside the room on a phone, so a phone starts with live content off. Not measured on a phone itself: WebKit on a Mac is not iOS, and the macOS figures are only a guide.
 
 **The crash guard.** While a tab shows live frames in front, its session storage holds a mark (`synergon.live.showing`), which the page removes when it unloads (reload, another address, the tab closed), when the tab is hidden and when it drops its frames. A page that a browser ends for its memory does not unload, and the browser loads it again in the same tab, whose session storage survives. That page finds the mark, turns this browser's switch off and starts with the built-in pictures; the status lines say "Live screen content was turned off for this browser: the page closed while showing it, as a phone does when its memory runs out (Settings)." Ticking the switch again brings the frames back. So a phone or tablet whose switch was ticked, or a computer short of memory, loses one load, not every one. A browser that is closed without unloading its pages while a scene shows live frames (power off, a force quit) and restores the tab trips it too; the switch is then one tick away. Tested in Chrome (`room-live-content-check.ts`: the page process crashed by the debugger, the tab reloaded); in WebKit the end of the page process was tried, but the test browser cannot reload a crashed tab, and on an iPhone it is not tested.
 

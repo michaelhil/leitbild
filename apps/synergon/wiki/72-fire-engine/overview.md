@@ -1,8 +1,8 @@
 ---
 title: "Fire engine: drives, and works at the scene"
 tldr: The Grovberg LIV-180, a Norwegian fire engine of 18 tonnes for a crew of four, with 3,000 litres of water. It is driven on a practice road, falls over in a bend taken too fast, and works at a scene in the order a crew does - pump, crew out, water, hydrant. Make and model are fictional, the sizes are not. Nobody from a fire service has tried it.
-status: draft
-updated: 2026-12-23
+status: living
+updated: 2026-12-24
 order: 1
 tags: [fire-engine, component, simulation, driving, emergency]
 ---
@@ -14,7 +14,6 @@ tags: [fire-engine, component, simulation, driving, emergency]
 - **What:** a Norwegian crew engine on two axles: 13.2 t without water and crew, 16.6 t ready to go, 18 t allowed. Cab for five, 3,000 l of water, a pump of 3,500 l/min at the back. Make and model, Grovberg LIV-180, are fictional.
 - **What it does:** drives, brakes, slides on a wet road and on snow, falls over; blue lights and siren; pump, one or two nozzles, water from its tank or a hydrant.
 - **What it teaches:** the tank is the first water, not the last. One nozzle empties it in 13 minutes, two in six and a half.
-- **Light:** 41,836 triangles in 43 draws, 1.37 MB; the version for a distance 11,242 in 31, 0.39 MB.
 - **Not for:** training of drivers or crews, or a decision at a fire. Nobody from a fire service has tried it.
 
 ![The fire engine from ahead: red, with yellow fields along its side](../img/fire-engine/front.jpg)
@@ -53,7 +52,7 @@ Away again in the other order: nozzles shut, hose taken in, crew in, pump off. I
 | Falls in a bend of 40 m, full; empty | 54 km/h, 0.57 g; 56 km/h | 0.45 to 0.60 g | studies of loaded trucks |
 | One nozzle; two; hydrant fills it | 13 min; 6.5; 2.5 | 13; 6.5; 2.5 | the litres |
 
-- **On a wet road and on snow it slides wide and does not fall over.** It warns in a bend from 39 km/h, where 54 is the end.
+- **On a wet road and on snow it slides wide and does not fall over.** In a bend of 40 m radius it warns from 39 km/h, where 54 is the end; the practice road's own bends of 50 m take a little more speed.
 - **Full and empty differ little in a bend**, only 2 km/h: the water is lower than the rest. They differ more when it pulls away and stops.
 - **Our own estimates:** where its weight sits, how stiff its springs are, how its engine pushes in each gear, what a road holds. No open source states them for such a vehicle.
 - **Left out:** the sound of the siren (it is a switch that shows its state), water that moves in the tank, foam, water from a lake, the pressure in the hoses, what lies in the lockers, the mast, people and hoses on the ground.
@@ -64,14 +63,19 @@ Away again in the other order: nozzles shut, hose taken in, crew in, pump off. I
 
 ## How it is built
 
+Paths are from Synergon's folder, `apps/synergon`; the shared package of facts lies two folders up, in the house's `packages/`.
+
 | | Where |
 |---|---|
-| Its facts and their sources | `packages/components/src/common/emergency-fire-engine/` |
+| Its facts and their sources | `../../packages/components/src/common/emergency-fire-engine/` |
 | Its shapes | `assets/emergency-fire-engine/` |
 | How it drives and works | `simulations/fire-engine/model.ts` |
-| The road | `simulations/practice-road.ts`, shared with the police car |
+| The road | `simulations/practice-road.ts`, shared with the patrol car |
 | The checks | `bun simulations/fire-engine/table.ts`; the rest in `model.test.ts` |
 
-About 30 lines of the motion are written after the [tipper truck's](../73-tipper-truck/overview.md) and stand twice. They may become one when the truck is finished.
+Size of the model: 41,836 triangles in 43 draw calls, 1.37 MB; the lighter version, shown from 40 m on, 11,242 triangles in 31 draw calls, 0.39 MB.
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)).
+
+About 30 lines of the motion are written after the [tipper truck's](../73-tipper-truck/overview.md) and stand twice. Making them one is open; nothing else waits for it.
 
 In Leitbild the dispatch exercises' fire engine names this component as what it looks like.

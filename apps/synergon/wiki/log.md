@@ -3015,7 +3015,7 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 ## 2026-12-11 · Rig lab and links released (b3f226d, 0e28a09), seen on the public site
 
 - b3f226d (the rig lab, rebased onto 3922c62 after a refused push) and 0e28a09 (links) are live. The room was made on the
-  public site in workspace Michael › project RemoteRig › scene Rig lab by the scene script; the public site's 10 writes a
+  public site in the owner's workspace, as the scene Rig lab, by the scene script; the public site's 10 writes a
   second stopped the script at step 10, and the rest was sent paced into the same scene. The default demo room is unchanged.
 - Live look: the workspace's, the project's and the scene's links each open the Rig lab; an unknown id answers 404; the
   workspace menu's "Copy link to this workspace" showed the address in a selected field where the browser refused the
@@ -4585,3 +4585,16 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **A lid in a job may be narrower than its part** (`wide`): the slide over the lead pump's opening lies inside the seal, and the step that lays in a new seal shows it.
 - **The lead pump was looked at by somebody who had not built it.** Its cables are now measured dead before they are touched, its flask has a weight and a crane that carries it, and what no source gives is no longer laid to one. Its page says that LFR-01 is not open to visitors yet.
+
+## 2026-12-24 · The component library, looked at as a whole: the first mends
+
+All 49 assets were audited against one list of questions, each family by its own auditors from pictures and files, with one auditor for looks and one for words across all of them. What was wrong or inconsistent is mended in this order; the plant components of 23 December, the fire engine and the patrol car follow.
+
+- **The cards.** A part's label is cut into a name and a sentence only where both come out whole: eleven parts no longer show a sentence with half a bracket. A part's own card no longer says "Not known" for what its machine states for it. Years, m/s², m/s³, J/(kg·K) and l/100 km are written as people write them. The eleven room items and Rig B open with what the thing is.
+- **Eight room items are drawn as products:** floor box, distribution board, equipment cabinet, the two displays and the video wall (two shared builders, `generator/enclosure.ts` and `generator/flat-panel.ts`; no asset imports another's source), the sit-stand desk (a frame under its top, two-stage columns, a hand control) and the bookcase (back panel, plinth, shelves on pins). Sizes, ports, joints and screens are as they were. Wall display edition 3 offers mounting heights that fit under its room's ceiling. Somebody who had not built them judged them from pictures: all eight stand beside the operator desk; cut open, the three enclosures are still solid.
+- **Sizes say how they were got.** Records classed as read from a document that were scaled from a drawing or set by eye are classed so: 42 of the reactor coolant pump, 12 of the gate valve, 83 of the switchgear cubicle, 80 of the wheel loader. No value changed, and no shape.
+- **Jobs of the older plant components.** The safety valve's gags are proved off after the test, counted by someone who did not fit them. The strainer's job names the platform it needs and locks the pump. The service water pump's gland is set with a warning beside the turning shaft. The switchgear's circuit is not made live before its insulation is measured. The heat exchanger's spool piece, test pump and locks are undone. Every job says what lifts each part and with what rating, and what its pictures do not draw. No person's name stands in a card, a job or a run.
+- **Rig B's card** no longer shows an eye height, an eye-to-display distance and a stop-button size the model does not have; the owner's 1.20 m is kept as `layout.head_to_display_user` with what it fits. Its spec states its frame. Same shape, 317 records.
+- **Unmanned machines.** The inspection quadcopter and the heavy lifter fold with their blades laid along the arms, and both have a clearance table; the lifter's arms fold 54 degrees, as far as its pods pass each other (1.00 x 2.17 x 0.95 m), and it draws 98 parts where 80 is the rule, which waits for the owner's word. The first-person drone's battery lead runs behind the battery, 28 mm from the nearest blade. The supply vehicle's tyres stand on the floor.
+- **Wheel loader.** Headlamps, indicators, tail and brake lamps can be switched (91 draws where the owner had granted 87: waits for the owner's word); its beacon and work lamps wait for a word of the library. Its seven lessons have a mistakes test. The sheet maker photographs a driven lesson's yard instead of waiting out.
+- **Words.** The wiki was brought up to today (64 pages, stale counts dated or taken from the description files); the asset contract says what is true of ranges, editions and the description file; the component skill and the package's guide name the package's place, the short-check rule and a house style for sources, units, roles and a job's basis.

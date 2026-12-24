@@ -1,8 +1,8 @@
 ---
 title: "Wheel loader: driving and lessons"
 tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way: W A S D or the arrows, I J K L for the bucket, Space to brake and four digits, or two round sticks by finger. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
-status: draft
-updated: 2026-12-18
+status: living
+updated: 2026-12-24
 order: 4
 tags: [wheel-loader, driving, simulation, training, remote-operation]
 ---
@@ -14,7 +14,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 - **The levers go as in the machine:** back raises, forward lowers, left rolls the bucket back, right tips it. The steering lever sets how fast the machine bends; let go, it *stays* bent.
 - **For guests there is a simple way:** W A S D or the arrows to drive, I J K L for the bucket, Space to brake, and four digits; or two round sticks by finger or mouse. A careful driver in the run moves the other real levers, no faster than a hand. Only the button that opens the line leaves it.
 - **Digging is worked out, not played back:** the gravel keeps its amount, the wheels can spin, the engine can be held down, the machine can tip over.
-- **Honest on flat ground, up to 15 % straight up or down and 10 % across.** The yard shown is flat; the run can do more than the page shows. Do not use it to judge a real slope.
+- **Honest on flat ground, up to 15 % straight up or down and 10 % across.** The loader's own page shows a flat yard; the quarry of the Norway page has real ground ([other ground](#other-ground-than-the-flat-yard)). Do not use either to judge a real slope.
 - **Tried by scripts.** The owner drove an early version; nobody else has, and no operator.
 
 ![The view from the cab while the bucket is in the heap, the small line of controls at the foot](../img/wheel-loader/cab-digging.jpg)
@@ -111,11 +111,12 @@ How well this fits what is published: [Measurements and accuracy](measurements-a
 ### Other ground than the flat yard
 
 Since 2026-12-18 the run no longer takes its yard from fixed numbers in the code. Floor, heap, lorry, solid things and starts come from a *layout* (`simulations/wheel-loading/yard.ts`); the yard on the page
-is one, made from the loader's own values (`today.ts`), and goes on exactly as before: `same.test.ts` holds a whole round and a minute of random hands to the last digit. No page offers another yard yet.
+is one, made from the loader's own values (`today.ts`), and goes on exactly as before: `same.test.ts` holds a whole round and a minute of random hands to the last digit. Since 2026-12-23 one page offers other ground: the Norway
+page, where the loader works in the Halden quarry on the country's own heights, in crushed stone, beside the tipper truck ([the Halden quarry in the Norway page](../50-implementation/deployment.md#the-halden-quarry-in-the-norway-page)). Nobody has tried the points below there yet.
 
 - **The floor has a height.** Gravel slides on floor and layer together, the bucket and its edge rest on the floor, and nothing is dug out of it.
 - **A ramp is firm.** Only *loose* gravel steeper than 15° stops a tyre. Full pedal at a firm ramp of 30 %: it stopped dead before, now it climbs at 6 km/h.
-- **The weight leans downhill.** Parked, empty, the rear tyres carry 17.2 t on the level, 18.3 t facing up 10 % and 16.1 t facing down it. Before, it was 17.2 t everywhere.
+- **The weight leans downhill.** Parked, empty, the rear tyres carry 17.2 t on the level (inside what the machine's facts state: 16.8 t, give or take 1 t, with the bucket down), 18.3 t facing up 10 % and 16.1 t facing down it. Before, it was 17.2 t everywhere.
 - **The careful driver of the simple way knows hills:** he holds the machine where it would roll, and lets go only when the push carries it. Loaded and down 15 % he needs some 32 m to stop from 14 km/h.
 - **Crushed stone** is a second set of values beside gravel (`[types.crushed-stone]` in `component.toml`). Its slope at rest, 35°, is measured at the Halden quarry; the rest are guesses, but for how full the bucket gets.
   The good bucket brings 8.9 t instead of 9.1, and full pedal drives half a metre less deep into the heap.
@@ -160,6 +161,9 @@ load, payload, height of the lorry's side, dumping and carrying height, which wa
 *The brief for somebody who knows the work.*
 
 **Checked so far:** on 2026-12-15 a script took the guest's round and lessons 1 to 6 to "Done." on the finished page. No person has tried them.
+
+Since 2026-12-24 a test holds the seven jobs (the guest's round and the six lessons) against mistakes (`jobs/wheel-loader/mistakes.test.ts`). A beginner's hands make each of the 17 mistakes a step tells of, in the real run, and the step's sentence has to be told. Fourteen mistakes are planted in the lessons as written, two in each job, and the fit against the run refuses each by name.
+Seven more are planted that neither sees, such as left and right exchanged in a step's words, or a carrying height too high to see over the bucket: only somebody who knows the work can find those. Lesson 3 tells no mistake at all.
 
 ### What was planned and is not there
 

@@ -2,7 +2,7 @@
 title: Filling gaps (augmentation)
 tldr: How values that the photos do not give are filled in, how each value says where it came from, what the build enforces so invented values cannot pass as measured, and how a real measurement overrides an estimate.
 status: living
-updated: 2026-11-23
+updated: 2026-12-24
 tags: [method, parameters, uncertainty, provenance]
 ---
 
@@ -10,9 +10,9 @@ tags: [method, parameters, uncertainty, provenance]
 
 ## TL;DR
 
-- Most of the model is not measured. As of round 2, of 303 parameter records, 3 are the owner's figures, 22 come from makers' data, 80 from photo measurement, **177 are assumed and 21 invented**.
+- Most of the model is not measured. The example throughout is the reference rig, Rig B. As of round 2 (2026-11-23), of its 303 parameter records, 3 were the owner's figures, 22 came from makers' data, 80 from photo measurement, **177 were assumed and 21 invented**. Today's counts are on [Rig B's model card](../70-results/rig-b-model-card.md).
 - Every number is a record with a **class** (how it is known), a **basis** (for assumptions: which kind), a **range**, a **tier** (how much it matters) and an **evidence** sentence. The build refuses an incomplete record.
-- A component's class is the least certain class among the non-cosmetic values it reads. The viewer colours parts by it ("How sure are we?").
+- A component's class is the least certain class among the non-cosmetic values it reads. The asset renderer can colour parts by it (`mode=class`).
 - A real measurement goes into `measured.toml`, which is read last and replaces the estimate without any code change (*tested*).
 - Several rules of the approved plan are conventions today, not build failures. They are marked "not enforced" below.
 
@@ -51,12 +51,16 @@ proportion and marked `assumed` (see [Measuring from photos](measuring-from-phot
 | `cross_instance` | the value measured on the other rig | the difference seen between rigs plus the measuring range (here usually ±0.03–0.05 m) |
 | `symmetry` | the mirrored value | the range of the visible side |
 | `convention` | what the convention gives (a 16:9 panel: active width = active height × 16/9) | the spread of the convention |
-| `standard_default` | the centre of the product class or of the standard's range | the span of the class; often left without a range because no coverage is claimed |
-| `by_eye` | the proportion judged in the photo | none claimed. The plan's guide: think of at least ±15 % or ±60 mm, whichever is larger |
+| `standard_default` | the centre of the product class or of the standard's range | the span of the class, where one is stated; without a range the record claims no coverage |
+| `by_eye` | the proportion judged in the photo | optional. Where one is written, it is the builder's estimate of how far off the value can be, not a measured spread. The plan's guide: think of at least ±15 % or ±60 mm, whichever is larger |
 
 A range written "± x" claims to contain the truth about nine times in ten. A record without a range
-makes no claim. As of round 2, 126 of 303 records carry a range: 73 of 80 photo values, 16 of 22
-vendor values, 35 of 177 assumed values, none of the invented ones.
+makes no claim. The loader asks a range of no class: it is optional on every record. A size that was
+measured, read in a document or calculated from photographs should state one. A value that is assumed,
+set by eye included, may carry one, and many do: it is then the builder's estimate, not a measured
+spread. An invented value needs none. What reads a range, and what a missing one means there, is in the
+[asset contract](asset-contract.md#4-parameter-records). As of round 2, 126 of 303 records carry a range: 73 of 80 photo values, 16 of 22
+document values, 35 of 177 assumed values, none of the invented ones.
 
 ## The tier: how much a value matters
 
@@ -68,7 +72,7 @@ vendor values, 35 of 177 assumed values, none of the invented ones.
 
 The tier decides what counts toward a component's class: cosmetic values are ignored unless the
 component reads nothing else. So a joystick base built from the maker's flange size, with assumed
-bevels, is classed `vendor`, not `assumed`.
+bevels, is classed `document`, not `assumed`.
 
 ## What keeps invented values from looking measured
 
@@ -80,9 +84,9 @@ bevels, is classed `vendor`, not `assumed`.
 | Numbers live in parameter files, not in component code | `check` lists decimal literals and integers of three or more digits in `assets/*/src` (C-16) | advisory (a warning, not a failure); currently none found |
 | A misspelt parameter key cannot silently read nothing | unknown key stops the build and suggests the closest names | **enforced**, *tested* |
 | Each component knows which values it rests on | every read is recorded; the manifest lists per component the keys, the count per class, and the weakest non-cosmetic class | **enforced** by construction |
-| A parameter nobody reads is visible | build note and `check` warning "read by nothing" | warned (11 as of round 2: maker's figures kept for reference and two of the owner's figures) |
-| Uncertain parts can be seen | viewer mode `mode=class` ("How sure are we?") colours each part by class, with a count per class | available |
-| A motion that was never seen cannot pass as known | joints carry `evidence` (seen, inferred, assumed) and `locked`; scripts cannot move a locked joint without `force`; the viewer tags it "assumed range" and shows a notice on the picture and in saved pictures | **enforced** in the viewer (acceptance checks T31–T37); the six assumed joints are all locked, but the spec loader does not yet force that pairing |
+| A parameter nobody reads is visible | build note and `check` warning "read by nothing" | warned (11 as of round 2: maker's figures kept for reference and two of the owner's figures; today's on [Rig B's model card](../70-results/rig-b-model-card.md)) |
+| Uncertain parts can be seen | the asset renderer's `mode=class` colours each part by class (`bun run render --mode class`) | available |
+| A motion that was never seen cannot pass as known | joints carry `evidence` (seen, inferred, assumed) and `locked`; a command cannot move a joint that is assumed and locked without `allowAssumed` (`pose.set`, `pose.apply`, `parts.add` with a pose) | **enforced** by the server (`server/room-model.ts`). The reference rig's six assumed joints are all locked; the spec loader does not force that pairing, and the concept assets' assumed joints are free. The viewer whose notice on the picture this row used to name was removed on 2026-12-02 |
 | A `photo` value is backed by a machine-written measurement record; changing it without a new record fails the build | — | **not enforced.** Evidence is free text |
 | Rounding by class (photo to 5 or 10 mm, assumptions to 10 or 50 mm) | — | **not enforced.** Converted pod-frame coordinates such as 0.0274 appear in photo records |
 | Surfaces no photo shows are flagged "unseen" | — | **not implemented** |
@@ -154,7 +158,7 @@ values in `pods.toml` replace those of `devices.toml`, and the manifest says so.
 | Class | Records | critical | layout | cosmetic | With a range |
 |---|---|---|---|---|---|
 | measured | 3 | 3 | 0 | 0 | 2 |
-| vendor | 22 | 6 | 12 | 4 | 16 |
+| document | 22 | 6 | 12 | 4 | 16 |
 | photo | 80 | 22 | 34 | 24 | 73 |
 | assumed | 177 | 2 | 50 | 125 | 35 |
 | invented | 21 | 0 | 0 | 21 | 0 |
@@ -168,7 +172,7 @@ Records by file: `devices.toml` 39, `platform.toml` 20, `seat.toml` 88, `pods.to
 `stand.toml` 30, `pedals.toml` 22.
 
 Components (54 nodes with a class: the 52 component nodes below the root and the 2 screen surfaces)
-by weakest non-cosmetic class: **32 assumed, 20 photo, 2 vendor, 0 measured**; the root has no class.
+by weakest non-cosmetic class: **32 assumed, 20 photo, 2 document, 0 measured**; the root has no class.
 No component is classed `measured`, because every component also reads photo or assumed values.
 
 Three things a reader should take from these numbers:

@@ -2,7 +2,7 @@
 title: From download to scene
 tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
 status: living
-updated: 2026-12-20
+updated: 2026-12-24
 order: 5
 tags: [geo-data, process, pipeline]
 ---
@@ -135,7 +135,7 @@ The edition it made is the served one to the byte: all 518 files have the SHA-25
 - **Looks are judged blind:** a fresh reviewer gets pairs in random order and writes a verdict before the key is opened. The key stays sealed until then.
 - **Hold-outs:** places the rules were never tuned on, sealed out of the builders' sight.
 - **Every team has a member asking "could this be simpler?"**
-- **Heavy jobs** go through the Mac's gate (`work/wheel-loader/slot.ts`), at most two at once.
+- **Heavy jobs** go through the Mac's gate, at most two at once. The gate is a script, `slot.ts`, in the untracked `work/wheel-loader/` folder of the checkout the project had before 21 December 2026; it is not in the repository and has nothing to do with the wheel loader but the folder it was written in.
 
 ## 10. Trying a change in the page: the drive lab
 
