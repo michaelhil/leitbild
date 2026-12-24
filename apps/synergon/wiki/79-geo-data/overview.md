@@ -59,6 +59,7 @@ tags: [geo-data, overview, norway, scenery]
 | [From download to scene](process.md) | the planned steps: download, bake, check, serve, fetch, build; updates; how to add a new source |
 | [Principles](principles.md) | the philosophy behind every choice, and the owner's words it comes from |
 | [Sizes, speeds and proofs](measurements.md) | the one size budget, the measured speeds, every proof with its bar and result |
+| [The sea file of Norway](sea-file.md) | what the country's sea is stored as (coast and depths by the chart, fairways, lanes, marks and lights, ferry quays), how it is made and proved, and what is left out |
 | [Options weighed and set aside](options-considered.md) | the designs and formats that lost, and why |
 | [Ideas for later](future-improvements.md) | improvements worth doing next, with what each would give and cost |
 
