@@ -110,7 +110,7 @@ describe('rate and margin (#47, #48)', () => {
   })
 
   test('a row states the trends\' rate (trend.ts rateNow): only where the 30 s and the 2 min changes agree, at the value\'s decimals', () => {
-    const rate = (points: ReadonlyArray<SeriesPoint>) => tendencyOf(points, now, HOLD, 0.01).rate
+    const rate = (points: ReadonlyArray<SeriesPoint>) => tendencyOf({ points: points, holdMs: HOLD }, now, 0.01).rate
     expect(rateText(rate(falling)!, 'MPa', 'pressure')).toBe('▼ 0.30/min')
     expect(rate(falling)).toBe(rateNow({ points: falling, holdMs: HOLD }, now, 0.01))
     // Just turned: 2 min falling, the last 30 s rising.
@@ -126,24 +126,37 @@ describe('rate and margin (#47, #48)', () => {
     // 15.46 MPa falling 0.3 MPa/min: 0.66 above LO 14.80 MPa · ALM, about 2 min off.
     const value = falling.at(-1)!.v + 0.96
     const shifted = falling.map(point => ({ t: point.t, v: point.v + 0.96 }))
-    const margin = marginOf(value, pressure, undefined, tendencyOf(shifted, now, HOLD, 0.01), mpa)!
+    const margin = marginOf(value, pressure, undefined, tendencyOf({ points: shifted, holdMs: HOLD }, now, 0.01), mpa)!
     expect(margin.text).toBe('0.66 above LO 14.80 MPa · ALM · falling · ≈2 min')
     expect(margin.past).toBe(false)
     // The trip at power only is not named: World reads no condition, so a limit with one is in force only where the plugin says it is past it.
     expect(margin.text).not.toContain('RX TRIP')
     // Slowing: the last 30 s fall at half the 2 min rate or less.
     const slowing = [...every(1_000, now - 180_000, now - 30_000, t => 16.9 - (0.6 * (t - (now - 180_000))) / 60_000), ...every(1_000, now - 29_000, now, t => 15.4 - (0.1 * (t - (now - 30_000))) / 60_000)]
-    expect(marginOf(slowing.at(-1)!.v, pressure, undefined, tendencyOf(slowing, now, HOLD, 0.01), mpa)!.text).toBe('0.55 above LO 14.80 MPa · ALM · falling, slowing · ≈6 min')
+    expect(marginOf(slowing.at(-1)!.v, pressure, undefined, tendencyOf({ points: slowing, holdMs: HOLD }, now, 0.01), mpa)!.text).toBe('0.55 above LO 14.80 MPa · ALM · falling, slowing · ≈6 min')
     // Steady at power, 0.5 MPa under the high alarm: not near.
-    expect(marginOf(15.5, pressure, undefined, tendencyOf(every(1_000, now - 180_000, now, () => 15.5), now, HOLD, 0.01), mpa)).toBeNull()
+    expect(marginOf(15.5, pressure, undefined, tendencyOf({ points: every(1_000, now - 180_000, now, () => 15.5), holdMs: HOLD }, now, 0.01), mpa)).toBeNull()
     // Within a hundredth of the limit while steady, no time: near.
     expect(marginOf(14.9, pressure, undefined, { short: 0, long: 0, rate: null }, mpa)!.text).toBe('0.10 above LO 14.80 MPa · ALM · steady')
+  })
+
+  test('a value that has turned is never said to go on: no way and no time, until its new way stands', () => {
+    // Up to its peak 12 s ago, falling since: the 30 s as a whole still rise.
+    const turned = [...every(1_000, now - 180_000, now - 12_000, t => 14.9 + (0.6 * (t - (now - 180_000))) / 60_000), ...every(1_000, now - 11_000, now, t => 16.58 - (0.9 * (t - (now - 12_000))) / 60_000)]
+    expect(slopePerMinute(turned, now, 30_000, HOLD)).toBeGreaterThan(0)
+    const tendency = tendencyOf({ points: turned, holdMs: HOLD }, now, 0.01)
+    expect(tendency).toMatchObject({ short: null, rate: null })
+    expect(marginOf(14.9, pressure, undefined, tendency, mpa)!.text).toBe('0.10 above LO 14.80 MPa · ALM')
+    // Read across the moment its object was put in another state, a steady value would rise.
+    const back = { holdMs: HOLD, points: every(1_000, now - 180_000, now, t => t <= now - 20_000 ? 12 : 15.5) }
+    expect(tendencyOf(back, now, 0.01).rate).toBeGreaterThan(0)
+    expect(tendencyOf({ ...back, recordFrom: now - 20_000 }, now, 0.01)).toEqual({ short: null, long: null, rate: null })
   })
 
   test('past a limit: how far below, and back above in the time the established trend gives', () => {
     const rising = every(1_000, now - 180_000, now, t => 13.5 + (0.3 * (t - (now - 180_000))) / 60_000)
     const value = rising.at(-1)!.v
-    const margin = marginOf(value, pressure, 'alarm-low', tendencyOf(rising, now, HOLD, 0.01), mpa)!
+    const margin = marginOf(value, pressure, 'alarm-low', tendencyOf({ points: rising, holdMs: HOLD }, now, 0.01), mpa)!
     expect(margin).toMatchObject({ past: true, text: '0.40 below LO 14.80 MPa · ALM · rising · back above in ≈80 s' })
     // Without a record, only how far and what it does.
     expect(marginOf(value, pressure, 'alarm-low', { short: null, long: null, rate: null }, mpa)!.text).toBe('0.40 below LO 14.80 MPa · ALM')
@@ -228,6 +241,20 @@ describe('kept series (W8.5)', () => {
     expect([...next.keys()]).toEqual(['u#a'])
     expect(next.get('u#a')!.points.at(-1)).toEqual({ t: now + 1_000, v: 1.5 })
     expect(unkept(shownSeries(section(['u#a', 'u#c'])), next)).toEqual(['u#c'])
+  })
+
+  test('a record keeps from when its object was put in another state, until the record is read afresh without it', () => {
+    const view = section(['u#a'])
+    const served = { 'u.a': { holdMs: HOLD, points: [{ t: now - 5_000, v: 0.5 }] } }
+    const putBack = (sample: VignetteSample): VignetteSample => ({ ...sample, observations: sample.observations.map(reading => ({ ...reading, recordFrom: new Date(now + 500).toISOString() })) })
+    const first = keptAfter(new Map(), shownSeries(view), sampleAt(now, { 'u#a': 1 }, served), true)
+    expect(first.get('u#a')!.recordFrom).toBeUndefined()
+    const jumped = keptAfter(first, shownSeries(view), putBack(sampleAt(now + 1_000, { 'u#a': 9 })), false)
+    expect(jumped.get('u#a')!).toMatchObject({ recordFrom: now + 500, points: [{ v: 0.5 }, { v: 1 }, { v: 9 }] })
+    expect(keptAfter(jumped, shownSeries(view), putBack(sampleAt(now + 1_000, { 'u#a': 9 })), false)).toBe(jumped)
+    // Read again after a gap, the reading still says it; after a reset it no longer does.
+    expect(keptAfter(jumped, shownSeries(view), putBack(sampleAt(now + 2_000, { 'u#a': 9 }, served)), true).get('u#a')!.recordFrom).toBe(now + 500)
+    expect(keptAfter(jumped, shownSeries(view), sampleAt(now, { 'u#a': 1 }, served), true).get('u#a')!.recordFrom).toBeUndefined()
   })
 
   test('what a sample did not change keeps its object: the sample\'s parts, each record, each row and its look', () => {

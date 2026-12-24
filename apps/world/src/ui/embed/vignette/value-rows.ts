@@ -102,7 +102,7 @@ export const valueRows = (input: {
   const series = input.series.get(value.ref)
   // A rate and a margin are read off a value in its span: never off a pinned end, nor off a wider range standing in.
   const number = look.kind === 'number' && !look.doubtful && look.offSpan === null && typeof observation?.value === 'number' && observation.quality === 'good'
-  const tendency = number && series !== undefined && Number.isFinite(input.now) ? tendencyOf(series.points, input.now, series.holdMs, numberStep(observation!.value as number, value.unit, value.quantity)) : null
+  const tendency = number && series !== undefined && Number.isFinite(input.now) ? tendencyOf(series, input.now, numberStep(observation!.value as number, value.unit, value.quantity)) : null
   const written = { unit: value.unit, quantity: value.quantity, ...(value.decades === true ? { decades: true as const } : {}) }
   const recorded = value.series !== null && (value.valueType === 'number' || value.valueType === 'duration')
   return {

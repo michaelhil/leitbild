@@ -21,11 +21,14 @@ export interface Window {
 }
 
 /**
- * A pen's record as a display draws it: the record served with its hold, the live points after it, and from when its
- * reading has measured nothing (bad, or outside its declared validity), which its last value holds no further.
+ * A pen's record as a display draws it: the record served with its hold, the live points after it, from when its
+ * reading has measured nothing (bad, or outside its declared validity), which its last value holds no further, and when
+ * its object was last put in another state (`recordFrom`): the points up to then are drawn, but no way it goes is read
+ * from them.
  */
 export interface DrawnSeries extends RecordedSeries {
   readonly silentFrom?: number
+  readonly recordFrom?: number
 }
 
 /** Where a point's value ends: at the next point, at its hold, at the window's end, or the last where its reading went silent, whichever comes first. */
@@ -78,15 +81,58 @@ const heldAt = (points: ReadonlyArray<SeriesPoint>, t: number, holdMs: number): 
   return point === undefined || t - point.t > holdMs ? undefined : point.v
 }
 
+/** The record since its object was last put in another state: all a rate or a slope is read from. */
+export const ownPoints = (series: Pick<DrawnSeries, 'points' | 'recordFrom'>): ReadonlyArray<SeriesPoint> =>
+  series.recordFrom === undefined ? series.points : series.points.filter(point => point.t > series.recordFrom!)
+
+/** The stretch a rate states, and how long a value must have been on its way back in it to have turned. */
+const RATE_MS = 30_000
+const TURNED_MS = 2_000
+/** A move counts from this many times a value's own wobble, so that noise about a steady value shows no rate; fewer points than these show no wobble. */
+const WOBBLES = 6
+const WOBBLE_POINTS = 10
+
+/**
+ * How far a value typically strays to and fro about its own course: each point's stray from the line between its
+ * neighbours in time, counted with the next one's where the two lie on opposite sides, else 0. A smooth course strays to
+ * one side, however sharp its bend.
+ */
+const wobbleOf = (points: ReadonlyArray<SeriesPoint>): number => {
+  const strays = points.slice(1, -1).map((point, index) => {
+    const [before, after] = [points[index]!, points[index + 2]!]
+    return point.v - before.v - ((after.v - before.v) * (point.t - before.t)) / (after.t - before.t)
+  })
+  const sways = strays.slice(1).map((stray, index) => (stray * strays[index]! < 0 ? (Math.abs(stray) + Math.abs(strays[index]!)) / 2 : 0)).sort((left, right) => left - right)
+  return points.length < WOBBLE_POINTS ? 0 : sways[Math.floor(sways.length / 2)]!
+}
+
+/** The least change that says a value moved over the last 30 s: a step of its decimals, and more than its own wobble. */
+const leastMove = (points: ReadonlyArray<SeriesPoint>, now: number, step: number): number =>
+  Math.max(step, WOBBLES * wobbleOf(points.filter(point => point.t >= now - RATE_MS && point.t <= now)))
+
+/**
+ * Whether a value that went `way` (its sign) over the last 30 s has turned in them: it has come back from the furthest it
+ * got for some seconds, by a move that counts. What the 30 s say of its way is then no longer so.
+ */
+export const hasTurned = (points: ReadonlyArray<SeriesPoint>, now: number, step: number, way: number): boolean => {
+  const inside = points.filter(point => point.t >= now - RATE_MS && point.t <= now)
+  const furthest = inside.reduce((best, point, index) => ((point.v - (inside[best]?.v ?? point.v)) * way >= 0 ? index : best), 0)
+  const left = inside[furthest + 1]
+  return left !== undefined && now - left.t >= TURNED_MS && (inside[furthest]!.v - inside.at(-1)!.v) * way >= leastMove(points, now, step)
+}
+
 /**
  * A value's rate per minute now: its change over the last 30 s, where that and its change over 2 min agree in
- * direction and each is at least a step of its decimals (W4.2's rule); null where they do not or the record is shorter.
+ * direction, each is at least a step of its decimals (W4.2's rule) and more than its wobble, and it has not turned since;
+ * null where they do not or the record is shorter.
  */
-export const rateNow = (series: Pick<DrawnSeries, 'points' | 'holdMs'>, now: number, step: number): number | null => {
-  const [value, before, longBefore] = [now, now - 30_000, now - 120_000].map(t => heldAt(series.points, t, series.holdMs))
+export const rateNow = (series: Pick<DrawnSeries, 'points' | 'holdMs' | 'recordFrom'>, now: number, step: number): number | null => {
+  const points = ownPoints(series)
+  const [value, before, longBefore] = [now, now - RATE_MS, now - 120_000].map(t => heldAt(points, t, series.holdMs))
   if (value === undefined || before === undefined || longBefore === undefined) return null
   const [short, long] = [value - before, value - longBefore]
-  return Math.abs(short) >= step && Math.abs(long) >= step && Math.sign(short) === Math.sign(long) ? short * 2 : null
+  const least = leastMove(points, now, step)
+  return Math.abs(short) >= least && Math.abs(long) >= least && Math.sign(short) === Math.sign(long) && !hasTurned(points, now, step, Math.sign(short)) ? short * 2 : null
 }
 
 /** A rate as a legend reads it: "▼ 0.12/min", at its value's decimals. */

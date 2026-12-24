@@ -1,6 +1,6 @@
 // How a values row reads its reading's recent record (plan v5 W4.2; owner
 // finding 1; #47, #48): its rate per minute is the trends' (trend.ts rateNow:
-// only where the last 30 s and the last 2 min agree on the way it goes); its
+// only where the last 30 s and the last 2 min agree on the way it goes, and it has not turned since); its
 // margin to a limit in force it is near or past says which way it goes and
 // how that changes, and, only where a rate is stated (the trend is
 // established), the time to the limit or back across it. A limit in force
@@ -9,7 +9,7 @@
 import { numberShown, numberText, unitSymbol, type Observable, type Quantity } from '../../../core/observation/model.ts'
 import type { SeriesPoint } from '../../../features/displays/compose/model.ts'
 import { orderWord } from './readout.ts'
-import { rateNow } from './trend.ts'
+import { hasTurned, ownPoints, rateNow, type DrawnSeries } from './trend.ts'
 
 type Threshold = Observable['thresholds'][number]
 
@@ -45,7 +45,7 @@ export const slopePerMinute = (points: ReadonlyArray<SeriesPoint>, now: number, 
 }
 
 export interface Tendency {
-  /** Per minute over the last 30 s and the last 2 min (least squares): which way it goes and how that changes. */
+  /** Per minute over the last 30 s (null where it has turned in them) and the last 2 min (least squares): which way it goes and how that changes. */
   readonly short: number | null
   readonly long: number | null
   /** The rate a row and a trend state (trend.ts rateNow, W4.2's rule): its 30 s change a minute where the 30 s and 2 min changes agree; null otherwise. */
@@ -53,8 +53,11 @@ export interface Tendency {
 }
 
 /** A record's tendency now; `step`: the least change its value's written number shows (numberStep). */
-export const tendencyOf = (points: ReadonlyArray<SeriesPoint>, now: number, holdMs: number, step: number): Tendency =>
-  ({ short: slopePerMinute(points, now, SHORT_MS, holdMs), long: slopePerMinute(points, now, LONG_MS, holdMs), rate: rateNow({ points, holdMs }, now, step) })
+export const tendencyOf = (series: Pick<DrawnSeries, 'points' | 'holdMs' | 'recordFrom'>, now: number, step: number): Tendency => {
+  const [points, { holdMs }] = [ownPoints(series), series]
+  const short = slopePerMinute(points, now, SHORT_MS, holdMs)
+  return { short: short === null || hasTurned(points, now, step, Math.sign(short)) ? null : short, long: slopePerMinute(points, now, LONG_MS, holdMs), rate: rateNow(series, now, step) }
+}
 
 /** A reading's way of writing a number: its unit, its declared quantity, read over decades. */
 export interface Written { readonly unit: string; readonly quantity?: Quantity; readonly decades?: true }
