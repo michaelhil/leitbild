@@ -7,12 +7,14 @@ import { national } from "../../packages/ground/frame.ts"; import { HALO, SIDE, 
 export type Colour = "red" | "yellow" | "green"; const COLOURS: readonly string[] = ["red", "yellow", "green"];
 /** `faces`: which way somebody goes who reads it, 1 with rising metres. */
 export interface Mast { id: string; track: string; m: number; faces: 1 | -1; /** Its lamps from the top down, each board by itself. */ boards: Colour[][] }
+/** A three-cornered board, its corner up or down: large figures and a small one after them; without any it only marks a place. */
+export interface Sign { track: string; m: number; faces: 1 | -1; points: "up" | "down"; says?: string; small?: string }
 export interface Gate { id: string; track: string; m: number; /** s it takes to shut. */ shutsS: number }
 export type Span = [track: string, from: number, to: number, kind: "bridge" | "tunnel"];
 /** As it is told, and given on to the builders. `at`: longitude, latitude, metres above the sea in turn, evenly from the track's one end to its other. */
 /** A raised floor beside a track: its border, longitude and latitude in turn; how high over where the wheels run, and how far from the middle of a track its edge is, m. */
 export interface Floor { id: string; up: number; aside: number; at: number[] }
-export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[]; floors?: Floor[] }
+export interface CourseWord { tracks: Record<string, { long: number; at: number[] }>; spans: Span[]; masts: Mast[]; gates: Gate[]; floors?: Floor[]; signs?: Sign[] }
 /** A track on the national grid: east, north, height in turn. */
 export interface Track { id: string; long: number; count: number; step: number; at: Float64Array }
 /** A place of it: where, how high, which way it goes there (a unit vector, east and north) and its climb. */
@@ -40,7 +42,9 @@ export function courseIn(data: unknown): CourseWord | undefined {
   if (!(d.masts as Partial<Mast>[]).every((m) => m && name(m.id) && has(m.track) && num(m.m) && (m.faces === 1 || m.faces === -1) && list(m.boards, 4) && m.boards.every((b) => list(b, 6) && b.every((c) => COLOURS.includes(c as string))))) return undefined;
   if (!(d.gates as Partial<Gate>[]).every((g) => g && name(g.id) && has(g.track) && num(g.m) && num(g.shutsS))) return undefined;
   if (d.floors !== undefined && !(list(d.floors, 5000) && (d.floors as Partial<Floor>[]).every((f) => f && name(f.id) && num(f.up) && num(f.aside) && list(f.at, 20_000) && f.at.length >= 6 && f.at.length % 2 === 0 && f.at.every(num)))) return undefined;
-  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[], ...(d.floors === undefined ? {} : { floors: d.floors as Floor[] }) };
+  const figures = (v: unknown, most: number) => v === undefined || typeof v === "string" && /^\d+$/.test(v) && v.length <= most;
+  if (d.signs !== undefined && !(list(d.signs, 5000) && (d.signs as Partial<Sign>[]).every((s) => s && has(s.track) && num(s.m) && (s.faces === 1 || s.faces === -1) && (s.points === "up" || s.points === "down") && figures(s.says, 2) && figures(s.small, 1)))) return undefined;
+  return { tracks: Object.fromEntries(all.map(([id, t]) => [id, { long: t.long as number, at: t.at as number[] }])), spans: d.spans as Span[], masts: d.masts as Mast[], gates: d.gates as Gate[], ...(d.floors === undefined ? {} : { floors: d.floors as Floor[] }), ...(d.signs === undefined ? {} : { signs: d.signs as Sign[] }) };
 }
 const CELL = 50, WIDTH = 100_000, WEST = 50_000, cell = (i: number, j: number) => j * WIDTH + i + WEST;   // the national grid begins west of nought
 interface Near { track: Track; m: number; off: number; h: number }

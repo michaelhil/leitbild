@@ -1,4 +1,5 @@
 import type { Railway } from '../engine/railway.ts'
+import { speedBoards } from '../engine/boards.ts'
 import type { Country } from '../engine/country.ts'
 import type { Network } from '../engine/network.ts'
 import { placeOn, type Shape } from '../line/shape.ts'
@@ -14,11 +15,14 @@ export interface TrackView {
   readonly spans: Shape['spans']
   /** `faces`: which way whoever reads it goes, 1 with rising metres. `boards`: its lamps from the top down, each board by itself. */
   readonly masts: ReadonlyArray<{ readonly id: string; readonly track: string; readonly m: number; readonly faces: 1 | -1; readonly boards: ReadonlyArray<ReadonlyArray<LampColour>> }>
+  /** Three-cornered boards: which way the corner points, and the figures, a large one and a small one after it; without any it is a plain marker. */
+  readonly signs: ReadonlyArray<{ readonly track: string; readonly m: number; readonly faces: 1 | -1; readonly points: 'up' | 'down'; readonly says?: string; readonly small?: string }>
   readonly gates: ReadonlyArray<{ readonly id: string; readonly track: string; readonly m: number; readonly shutsS: number }>
   /** Platforms: the border of each, how high it is over the rails and how far its edge is from the middle of a track. */
   readonly floors: ReadonlyArray<{ readonly id: string; readonly up: number; readonly aside: number; readonly at: ReadonlyArray<number> }>
 }
-export const trackView = (net: Network, shape: Shape, { crossingClosesS: shutsS, platform }: Country): TrackView => {
+export const trackView = (net: Network, shape: Shape, country: Country): TrackView => {
+  const { crossingClosesS: shutsS, platform } = country
   const { line } = net
   const missing = line.tracks.find(t => shape.tracks[t.id] === undefined)
   if (missing !== undefined) throw new Error(`track ${missing.id} has no shape`)
@@ -32,6 +36,11 @@ export const trackView = (net: Network, shape: Shape, { crossingClosesS: shutsS,
         ...(s.distant !== undefined && 'track' in s.distant ? [{ id: `${s.id}-distant`, track: s.distant.track, m: s.distant.at, faces, boards: [DISTANT_LAMPS] }] : []),
       ]
     }),
+    // A speed in tens, and a small 5 after it for five more.
+    signs: speedBoards(net, country).map(({ track, at, direction, kind, kmh }) => ({
+      track, m: at, faces: direction === 'down' ? 1 as const : -1 as const, points: kind === 'higher' ? 'up' as const : 'down' as const,
+      ...(kind === 'begins' ? {} : { says: String(Math.floor(kmh / 10)), ...(kmh % 10 >= 5 ? { small: '5' } : {}) }),
+    })),
     gates: line.crossings.map(c => ({ id: c.id, track: c.track, m: c.at, shutsS })),
     floors: (shape.platforms ?? []).map(({ id, at }) => ({ id, up: platform.upM, aside: platform.asideM, at })),
   }

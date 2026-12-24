@@ -4640,3 +4640,21 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The part of a square that makes its houses is 23 to 25 % faster, and nothing is different.** The survey measured the slope beside every spot by asking the ground four times more, though the neighbouring spots had just been asked (`worlds/norway/house.ts`; the same for a house's parts in `boxes.ts`). An answer is used again only where the place is the same to the last bit.
 - **Checked:** 1,009 fingerprints of all that is made of seven squares (three of the fixtures, Oslo, Lillehammer, Hjerkinn, Lom) are equal before and after. Time of the houses alone, old and new in turn: Oslo 1,229 and 940 ms, Lillehammer 651 and 492, Halden 642 and 488. Ground reads fell by about three quarters. `house.test.ts` pins the numbers from now on.
 - **Counted and not built: a builder that remembers houses it has made.** A house in the strip between two squares is made for both, but seldom by the same builder: 363 of 8,241 houses round a spot in Oslo (4 %), 74 of 8,809 in Lillehammer, none of 9,200 in Halden.
+## 2026-12-24 · The screens of the driver's desk show something
+
+- **The two dark screens before the driver of the regional train show what Leitbild says:** on the left the speed, what is allowed and what the train stop holds it to, on the right the signals with their lamps and the next stop ([the framed page](50-implementation/framed-page.md), `eye.desk`). The same words as in the strip over the picture; the page works nothing out. Without them the screens stay dark, as in the component's own page.
+- The model has a sheet for each screen of the front cab, `S_cab_front_screen_left` and `_right`, 1 mm before the glass. The heads of the levers stand before the middle of the screens, so two rows stand above them and the third under them.
+- While a person drives, the key bar lies over the third row.
+
+## 2026-12-24 · Speed boards beside a told line
+
+- **A page that tells of a line may tell of three-cornered yellow boards beside it** (`signs`, [the framed page](50-implementation/framed-page.md)), drawn by `worlds/norway/signs.ts` with a black border and figures, or plain where one only marks a place. Leitbild tells them as Norway's traffic rules, chapter 8, have them: the corner down warns of a lower speed (68 A), which holds from the plain marker (68 D); the corner up is a higher speed (68 B). The large figures are tens of km/h, a small 5 five more.
+- Where they stand is worked out from the speeds of the map and not known from the real line. Their size (0.9 m a side, the marker 0.6 m) and height are ours: the drawings of the signs could not be read.
+
+## 2026-12-24 · Tunnel mouths without points of rock and without holes
+
+- **At a tunnel's mouth the ground is now cut exactly along the opening** (`openings` and `outside` in `worlds/norway/tunnel.ts`, used by the ground of every square). It was kept or dropped cell by cell, by each cell's middle: at a steep mouth points of rock stood in the opening, and white corners were seen at the floor where a cell was missing.
+- Where the cut leaves earth standing over the floor, its face is drawn down to under the floor, so that nobody looks under the ground from inside. The cut begins 2 m before a mouth, or a cell where the ground is drawn coarser.
+- Deep in a tunnel the ground is hidden from 0.3 m under the floor, and by a cell's corners as well as its middle: where a street lies at the floor's own height, patches of it showed through the floor and the walls.
+- What lies on the ground goes with it there: kerbs, garden hedges, fences and walls, grass at the kerbs, the yellow line and mended patches of the road above no longer hang inside a tunnel (`crossed`, as tracks and fences did before).
+- Seen from the cab at the three tunnels before Halden, out of Oslo S and south of Ski, and at three road tunnels in Oslo.
