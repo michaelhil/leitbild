@@ -17,7 +17,7 @@ const begin = () => {
 const long = (way: ReadonlyArray<readonly [string, number, number]>): number => way.reduce((sum, [, a, b]) => sum + Math.abs(b - a), 0)
 
 test('a page is told every mast with its lamps, and every barrier', () => {
-  const t = trackView(net, shape, 25)
+  const t = trackView(net, shape, norway)
   expect(t.masts.filter(m => !m.id.endsWith('-distant'))).toHaveLength(net.line.signals.length)
   expect(t.masts.find(m => m.id === 'ingedal-a')!.boards).toEqual([['green', 'red', 'green'], ['yellow', 'green']])
   expect(t.masts.find(m => m.id === 'ingedal-a-distant')!.boards).toEqual([['yellow', 'green']])

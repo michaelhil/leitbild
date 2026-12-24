@@ -80,8 +80,8 @@ test('a gap in the map is not run over: it is said how far the ends are apart', 
   expect(refused(gap, 'West', 'East')).toBe('The rails at West and those at East do not join in the map; at the nearest there are 10 m between their ends.')
 })
 test('a stretch without a speed is named', () => {
-  const drawing: Drawing = { points: { a: [0, 0], b: [2_000, 0], c: [3_200, 0], d: [6_000, 0] }, rails: [{ through: 'a b', speed: 100 }, { through: 'b c' }, { through: 'c d', speed: 100 }], stations: { West: [100, 10], East: [5_900, 10] } }, [way] = ways(drawing, 'West', 'East')
-  expect(way!.speeds.map(([, kmh]) => kmh)).toEqual([100, undefined, 100]); expect(way!.warnings).toMatchObject([{ kind: 'speed', text: 'No speed is known for 1.2 km of the way; the longest stretches are 2.5 km after West (1.2 km).' }])
+  const drawing: Drawing = { points: { a: [0, 0], b: [2_000, 0], c: [3_200, 0], d: [6_000, 0] }, rails: [{ through: 'a b', speed: 100 }, { through: 'b c' }, { through: 'c d', speed: 80 }], stations: { West: [100, 10], East: [5_900, 10] } }, [way] = ways(drawing, 'West', 'East')
+  expect(way!.speeds.map(([, kmh]) => kmh)).toEqual([100, undefined, 80]); expect(way!.warnings).toMatchObject([{ kind: 'speed', text: 'No speed is known for 1.2 km of the way; the longest stretches are 2.5 km after West (1.2 km).' }])
 })
 
 // North and South both reach the terminus from the east; a loop of track for freight trains joins them without going there.

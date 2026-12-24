@@ -98,6 +98,34 @@ const placeOn = (shape: TrainWay['shape'], at: number, as: number): [number, num
   return [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share, as]
 }
 
+/** m on each side of a platform that the map draws as a line along its middle, and across one drawn as its edge; degrees of longitude and latitude in which a platform is near the way, a hundred metres or two. */
+const HALF = 1.75, NEAR = [0.002, 0.001] as const
+
+/** The platforms near the way as areas, degrees. One that the map draws as an area counts before its edge or its middle at the same track. */
+const platformsOf = (net: CountryNetwork, way: TrainWay): NonNullable<Shape['platforms']> => {
+  const cell = (lon: number, lat: number): string => `${Math.floor(lon / NEAR[0])}/${Math.floor(lat / NEAR[1])}`, cells = new Set<string>(), areas = new Map<number, (readonly [number, number])[]>()
+  for (let at = 0; at <= way.lengthM; at += 40) { const [lon, lat] = placeOn(way.shape, at, at); for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) cells.add(cell(lon + i * NEAR[0], lat + j * NEAR[1])) }
+  const near = net.platforms.filter(({ shape }) => { for (let k = 0; k < shape.length; k += 2) if (cells.has(cell(shape[k]! / 1e7, shape[k + 1]! / 1e7))) return true; return false })
+  for (const { kind, tracks } of near) if (kind === 'area') for (const [piece, , from, to] of tracks) areas.set(piece, [...areas.get(piece) ?? [], [from, to]])
+  return near.flatMap(({ id, kind, shape, tracks }) => {
+    const at = shape.map(v => v / 1e7)
+    if (kind === 'area') return at.length < 6 ? [] : [{ id: `platform-${id}`, at }]
+    if (at.length < 4 || tracks.some(([piece, , from, to]) => areas.get(piece)?.some(([a, b]) => a < to && b > from) === true)) return []
+    // To the right of the line as it is drawn, and back on its left; an edge has the platform on the side away from its track.
+    const flat = Math.cos(at[1]! * Math.PI / 180) * 111_320, count = at.length / 2, [piece] = tracks[0] ?? []
+    const aside = (by: number): number[][] => Array.from({ length: count }, (_, k) => {
+      const a = Math.max(0, k - 1) * 2, b = Math.min(count - 1, k + 1) * 2, x = (at[b]! - at[a]!) * flat, y = (at[b + 1]! - at[a + 1]!) * 111_200, l = Math.hypot(x, y) || 1
+      return [at[k * 2]! + y / l * by / flat, at[k * 2 + 1]! - x / l * by / 111_200]
+    })
+    let right = HALF, left = HALF
+    if (kind === 'edge' && piece !== undefined) {
+      const far = (by: number): number => { const [lon, lat] = aside(by)[count >> 1]!; return net.spotsNear(lon! * 1e7, lat! * 1e7, 20, p => p === net.pieces[piece])[0]?.far ?? Infinity }
+      if (far(1) > far(-1)) { right = 2 * HALF; left = 0 } else { right = 0; left = 2 * HALF }
+    }
+    return [{ id: `platform-${id}`, at: [...aside(right), ...aside(-left).reverse()].flat().map(v => Math.round(v * 1e7) / 1e7) }]
+  })
+}
+
 /** How the trip's tracks lie in the country, smooth and with heights. */
 const shapeOf = (net: CountryNetwork, way: TrainWay, tracks: ReadonlyArray<Track>, ground: GroundOf): Shape => {
   // Every track has places at even steps, and its last one is the next one's first.
@@ -128,7 +156,7 @@ const shapeOf = (net: CountryNetwork, way: TrainWay, tracks: ReadonlyArray<Track
   }
   const round = (v: number, by: number): number => Math.round(v * by) / by
   return {
-    step: COURSE.step, spans,
+    step: COURSE.step, spans, platforms: platformsOf(net, way),
     tracks: Object.fromEntries(runs.map(({ id, from, n }) => [id, Array.from({ length: n + 1 }, (_, i) => [round(east[from + i]! / flat, 1e7), round(north[from + i]! / 111_200, 1e7), round(h[from + i]!, 1e3)]).flat()])),
   }
 }

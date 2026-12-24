@@ -7,7 +7,7 @@ export interface Drawing {
   /** Each rail through its points; the inner ones that other rails or things use become joints. */
   readonly rails: ReadonlyArray<Partial<WayRow> & { readonly through: string }>
   readonly stations: Readonly<Record<string, readonly [east: number, north: number, kind?: string]>>
-  readonly platforms?: ReadonlyArray<{ readonly rail: number; readonly side: 'left' | 'right'; readonly from: number; readonly to: number; readonly ref?: string }>
+  readonly platforms?: ReadonlyArray<{ readonly rail: number; readonly side: 'left' | 'right'; readonly from: number; readonly to: number; readonly ref?: string; readonly kind?: 'area' | 'line' | 'edge'; readonly drawn?: ReadonlyArray<readonly [east: number, north: number]> }>
 }
 const LON = 100_000_000, LAT = 600_000_000, east = 1 / step(LON, LAT, LON + 1, LAT)[0], north = 1 / step(LON, LAT, LON, LAT + 1)[1]
 const placed = (e: number, n: number): [number, number] => [LON + Math.round(e * east), LAT + Math.round(n * north)]
@@ -30,6 +30,6 @@ export const drawn = ({ points, rails, stations, platforms = [] }: Drawing): Cou
     ways: rails.map(({ through: _, ...row }, k) => ({ id: k + 1, kind: 'rail', ...row })),
     joints: names.map((name, k) => { const [e, n, row] = points[name]!; return row === undefined ? [k + 1, ...placed(e, n)] : [k + 1, ...placed(e, n), row] }), pieces,
     stations: Object.entries(stations).map(([name, [e, n, kind]], k) => ({ id: k + 1, kind: kind ?? 'station', name, at: placed(e, n) })),
-    platforms: platforms.map((p, k) => ({ id: k + 1, kind: 'line', long: p.to - p.from, shape: [], ...(p.ref === undefined ? {} : { ref: p.ref }), tracks: [[pieces.findIndex(row => row[0] === p.rail), p.side, p.from, p.to]] })),
+    platforms: platforms.map((p, k) => ({ id: k + 1, kind: p.kind ?? 'line', long: p.to - p.from, shape: (p.drawn ?? []).flatMap(([e, n]) => placed(e, n)), ...(p.ref === undefined ? {} : { ref: p.ref }), tracks: [[pieces.findIndex(row => row[0] === p.rail), p.side, p.from, p.to]] })),
   })
 }

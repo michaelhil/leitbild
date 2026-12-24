@@ -7,6 +7,8 @@ import { LIMITS, type CountryNetwork, type PieceEnd, type Spot } from './network
 export const RULE = {
   /** km/h where the map has no speed. */
   unknownKmh: 50,
+  /** m without a speed over which the one that is known before and after, if it is the same, is taken to hold as well. */
+  sameSpeedM: 2_000,
   siding: 3, wrongSide: 4,
   /** A track that no passenger train is known to use, where the way for passengers is asked for. */
   noPassengers: 3,

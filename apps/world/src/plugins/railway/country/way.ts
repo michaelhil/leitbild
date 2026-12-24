@@ -3,7 +3,7 @@ import { RULE, isSiding, leads, passengersOn, search, speedOn, type Found, type 
 
 /** What the person is to know of a way before taking it, in plain words; `from` and `to` in metres along the way where it has a place. */
 export interface Warning {
-  readonly kind: 'turn' | 'speed' | 'against' | 'left' | 'freight' | 'siding' | 'unsure' | 'bend' | 'misses'
+  readonly kind: 'turn' | 'speed' | 'against' | 'left' | 'freight' | 'siding' | 'unsure' | 'bend' | 'misses' | 'assumed'
   readonly text: string
   readonly metres?: number
   readonly places: ReadonlyArray<{ readonly from: number; readonly to: number }>
@@ -73,6 +73,13 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
     runningS += leg.lengthM * 3.6 / (kmh ?? RULE.unknownKmh)
     if (speeds.length === 0 || speeds.at(-1)![1] !== kmh) speeds.push([leg.start, kmh])
   }
+  // Where the map has no speed for a short stretch between two with the same one, that one is taken; a warning says where.
+  const assumed: Stretch[] = []
+  for (let k = speeds.length - 2; k > 0; k--) {
+    const [from, kmh] = speeds[k]!, before = speeds[k - 1]![1], [to, after] = speeds[k + 1]!
+    if (kmh !== undefined || before === undefined || before !== after || to - from > RULE.sameSpeedM) continue
+    assumed.unshift({ from, to }); speeds.splice(k, 2)
+  }
   const shape: [number, number, number][] = []
   for (const leg of on) {
     const piece = net.pieces[leg.piece]!, inside = piece.at.filter(at => at > Math.min(leg.from, leg.to) && at < Math.max(leg.from, leg.to)), places = [leg.from, ...(leg.back ? inside.reverse() : inside), leg.to]
@@ -107,7 +114,8 @@ export const describe = (net: CountryNetwork, found: Found): TrainWay => {
   const turns = on.filter(leg => leg.turned).map(leg => ({ at: leg.start, station: stationsOf.get(leg.piece)?.find(({ station, spot }) => station.kind === 'station' && Math.abs(spot.at - leg.from) < 1)?.station.name ?? near(leg.start) }))
   const warnings: Warning[] = [], warn = (kind: Warning['kind'], text: string, places: ReadonlyArray<Stretch>, metres?: number): void => { warnings.push({ kind, text, places, ...(metres === undefined ? {} : { metres }) }) }
   for (const turn of turns) warn('turn', `The train must turn round at ${turn.station}: it goes on the other way from there.`, [{ from: turn.at, to: turn.at }])
-  const slow = where(leg => speedOn(net, leg.piece, leg.back) === undefined)
+  const slow = where(leg => speedOn(net, leg.piece, leg.back) === undefined).filter(s => !assumed.some(a => s.from >= a.from - 0.5 && s.to <= a.to + 0.5))
+  if (total(assumed) >= WORTH) warn('assumed', `No speed is known for ${far(total(assumed))} of the way, and the one before and after, the same on both sides, is taken there: ${longest(assumed)}.`, assumed, total(assumed))
   if (total(slow) >= WORTH) warn('speed', `No speed is known for ${far(total(slow))} of the way; the longest stretches are ${longest(slow)}.`, slow, total(slow))
   const directed = (leg: typeof on[number]): boolean => leg.way.prefers === 'forward' || leg.way.prefers === 'backward'
   const against = where(leg => directed(leg) && net.wrong[leg.piece * 2 + (leg.back ? 1 : 0)] === 1).filter(s => s.to - s.from >= PARTING)

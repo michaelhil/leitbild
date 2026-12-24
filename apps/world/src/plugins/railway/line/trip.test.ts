@@ -4,6 +4,8 @@ import { railwayOf } from '../country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
 import { BEGIN, driverOf, openSession, type Session } from '../test-session.ts'
+import { norway } from '../engine/country.ts'
+import { trackView } from '../run/sight.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
 import { wordOf } from './word.ts'
 
@@ -55,6 +57,23 @@ test('its shape is a railway\'s: even in the tunnel, whatever hill is over it, a
     for (const h of up) expect(h).toBeWithin(9.9, 10.1)
     if (k > 0) expect(at.slice(0, 3)).toEqual(shape.tracks[line.tracks[k - 1]!.id]!.slice(-3))
   }
+})
+test('the platforms near the way are told as areas: as they are drawn, a line made as wide as one, and an edge away from its track', async () => {
+  const at = (rail: number, more: object) => ({ rail, side: 'right' as const, from: 100, to: 300, ...more })
+  const files = { 'rails.json': JSON.stringify(drawn({ ...country, platforms: [
+    at(0, { kind: 'area', drawn: [[100, -2], [300, -2], [300, -8], [100, -8]] }), at(0, { kind: 'edge', drawn: [[120, -2], [280, -2]] }), at(8, { from: 700, to: 900, kind: 'edge', drawn: [[16_700, -2], [16_900, -2]] }),
+    at(4, { from: 1_150, to: 1_250, drawn: [[10_150, -4], [10_250, -4]] }), at(9, { kind: 'area', drawn: [[15_100, 330], [15_200, 330], [15_200, 336]] }),
+  ] })) }, of = { date: '2026-10-08', sha256: new Bun.CryptoHasher('sha256').update(files['rails.json']).digest('hex') }
+  const { shape, net } = await trip('Vest', 'Øst', linesOf('one', { ...files, 'rail-heights.json': heights({ of }) })), flat = shape.tracks['vest-3a']![1]!
+  const across = (shape.platforms ?? []).map(({ id, at }) => { const north = at.filter((_, k) => k % 2 === 1).map(v => (v - flat) * 111_400); return [id, Math.round(Math.max(...north)), Math.round(Math.min(...north))] })
+  expect(across).toEqual([['platform-1', -2, -8], ['platform-3', -2, -6], ['platform-4', -2, -6]]); expect(trackView(net, shape, norway).floors[0]).toMatchObject({ id: 'platform-1', up: 0.76, aside: 1.7 })
+})
+test('a short stretch without a speed takes the one that is the same on both sides, and the map\'s silence is told; a long one and one between two speeds stay careful', async () => {
+  const points = { a: [0, 0], b: [3_000, 0], c: [4_000, 0], d: [7_000, 0], e: [10_000, 0], f: [12_000, 0], g: [13_000, 0], z: [16_000, 0] } as const
+  const files = { 'rails.json': JSON.stringify(drawn({ points, rails: [{ through: 'a b', speed: 130 }, { through: 'b c' }, { through: 'c d', speed: 130 }, { through: 'd e' }, { through: 'e f', speed: 130 }, { through: 'f g' }, { through: 'g z', speed: 100 }], stations: { Vest: [200, 10], Øst: [15_800, 10] } })) }
+  const of = { date: '2026-10-08', sha256: new Bun.CryptoHasher('sha256').update(files['rails.json']).digest('hex') }, { line } = (await trip('Vest', 'Øst', linesOf('one', { ...files, 'rail-heights.json': heights({ of }) }))).net
+  const at = (m: number): number => { let q = m; for (const t of line.tracks) { if (q < t.lengthM) return t.speeds.filter(([from]) => from <= q).at(-1)![1]; q -= t.lengthM } return NaN }
+  expect([2_000, 3_300, 5_000, 8_000, 11_000, 12_300, 14_000].map(at)).toEqual([130, 130, 130, 50, 130, 50, 100]); expect(line.about).toContain('No speed is known for 1.0 km of the way, and the one before and after'); expect(line.about).toContain('No speed is known for 4.0 km')
 })
 test('a train put on its way runs to the end, sees its signals and is braked by nobody but its driver', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), things = await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' } }), r = await openSession({ net, lines, things })

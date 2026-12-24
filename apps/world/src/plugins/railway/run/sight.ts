@@ -1,4 +1,5 @@
 import type { Railway } from '../engine/railway.ts'
+import type { Country } from '../engine/country.ts'
 import type { Network } from '../engine/network.ts'
 import { placeOn, type Shape } from '../line/shape.ts'
 import { DISTANT_LAMPS, distantLamps, MAIN_LAMPS, mainLamps, type Lamp, type LampColour } from './lamps.ts'
@@ -14,8 +15,10 @@ export interface TrackView {
   /** `faces`: which way whoever reads it goes, 1 with rising metres. `boards`: its lamps from the top down, each board by itself. */
   readonly masts: ReadonlyArray<{ readonly id: string; readonly track: string; readonly m: number; readonly faces: 1 | -1; readonly boards: ReadonlyArray<ReadonlyArray<LampColour>> }>
   readonly gates: ReadonlyArray<{ readonly id: string; readonly track: string; readonly m: number; readonly shutsS: number }>
+  /** Platforms: the border of each, how high it is over the rails and how far its edge is from the middle of a track. */
+  readonly floors: ReadonlyArray<{ readonly id: string; readonly up: number; readonly aside: number; readonly at: ReadonlyArray<number> }>
 }
-export const trackView = (net: Network, shape: Shape, shutsS: number): TrackView => {
+export const trackView = (net: Network, shape: Shape, { crossingClosesS: shutsS, platform }: Country): TrackView => {
   const { line } = net
   const missing = line.tracks.find(t => shape.tracks[t.id] === undefined)
   if (missing !== undefined) throw new Error(`track ${missing.id} has no shape`)
@@ -30,6 +33,7 @@ export const trackView = (net: Network, shape: Shape, shutsS: number): TrackView
       ]
     }),
     gates: line.crossings.map(c => ({ id: c.id, track: c.track, m: c.at, shutsS })),
+    floors: (shape.platforms ?? []).map(({ id, at }) => ({ id, up: platform.upM, aside: platform.asideM, at })),
   }
 }
 

@@ -168,6 +168,8 @@ export const createCountryNetwork = (file: CountryRails) => {
   for (const row of file.platforms) for (const [piece, side, from, to] of row.tracks) platforms.set(piece, [...platforms.get(piece) ?? [], { id: row.id, ref: row.ref, lengthM: row.long, side, from, to }])
   return {
     source: file.source, builder: file.builder, pieces, joints, stations, bend, sides, wrong, passengers, spotsNear,
+    /** The platforms as the map draws them: some as areas, some as a line along them or their edge. */
+    platforms: file.platforms,
     /** Whether the map tells of any passenger train where it runs; if not, nothing can be said of a track that none is known on. */
     knowsPassengers: file.ways.some(way => way.passenger === true),
     platformsAt: (piece: number): ReadonlyArray<PlatformAt> => platforms.get(piece) ?? [],
