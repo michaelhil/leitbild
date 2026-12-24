@@ -12,7 +12,6 @@ Rules for working in this repo. Architecture overview is in [README.md](README.m
   - `bun run test:ollama` — opts into real Ollama integration (`OLLAMA_INTEGRATION=1`); requires the configured endpoint and `llama3.2:latest`
   - `bun test path/to/file.test.ts` — one file; `bun test -t "pattern"` filters by name
   - `bun run start` / `dev`. Set `OLLAMA_URL` explicitly when using a remote Ollama endpoint.
-  - `bun run health` — strict typecheck, type coverage, and dependency-boundary audit
 - **Runtime**: Bun 1.4.0 is pinned locally and in production. Some code uses `Bun.serve`, `Bun.file`, `bun:test`; do not assume Node.
 - **TypeScript toolchain**: `@typescript/native` supplies the TypeScript 7 `tsc` used by `bun run check`. Standard `typescript` supplies the TypeScript 6 compiler API required by analysis tools. Keep both until those tools support the native compiler API.
 
@@ -34,8 +33,6 @@ These have been evaluated and rejected as motion-without-progress. Re-propose on
 - **Replacing the `setOn*` late-bound callback slots in `workspace-runtime.ts` with an event bus.** The typed callback slots are intentional: parallel, independent, compile-time typed, and localized.
 
 - **Extracting `createAgentsWorkspaceRuntime` into arbitrary boot-phase sub-functions.** Prefer targeted extraction of self-contained subsystems rather than scattering factory wiring.
-
-- **MCP-vs-REST tool-surface "parity".** Different audiences, intentional divergence. REST/built-in is the agent-facing surface (in-process AI agent: `list_rooms`, `pass`, `geo_lookup`, `install_pack`, `write_skill`). MCP is the host-facing surface (external Codex: `create_agent`, `update_agent_persona`, `wait_for_idle`, `export_room`, `reset_system`). Each side has tools the other doesn't, by design.
 
 - **Reviving a second artifact or workspace abstraction.** Agents handles workflows conversationally or through the script engine; Mermaid and maps render inline. If a workflow genuinely needs persistent shared objects, establish the specific second consumer before adding another abstraction.
 
