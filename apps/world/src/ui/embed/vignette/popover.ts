@@ -86,6 +86,27 @@ export const faceplatePlacement = (item: Box, size: { readonly width: number; re
   return chosen === undefined ? { x: clampX(item.x + item.width + gap), y: clampY(item.y) } : { x: chosen.x, y: chosen.y }
 }
 
+/**
+ * What a person's choice adds to a faceplate's controls, in its own px: the button that carries it out, a line on it and
+ * their gaps. A choice that lists its consequences adds more, and its card may move once; what trips a unit is slid.
+ */
+export const FACEPLATE_CHOICE = 80
+
+/**
+ * Where a faceplate a person uses goes on standing: where it stood, whatever
+ * grows or shrinks in it, so that no press meets another button than the one
+ * aimed at. Only where it would reach past the room it moves, and then once,
+ * with the room for a choice (`spare`, its own px) already kept under it.
+ */
+export const stoodPlacement = (stood: { readonly x: number; readonly y: number }, size: { readonly width: number; readonly height: number }, spare: number, room: Box, scale: number): { readonly x: number; readonly y: number } => {
+  const margin = FACEPLATE_MARGIN / scale
+  const [left, top, right, bottom] = [room.x + margin, room.y + margin, room.x + room.width - margin, room.y + room.height - margin]
+  const [width, height] = [size.width / scale, size.height / scale]
+  const x = stood.x >= left && stood.x + width <= right ? stood.x : Math.min(Math.max(left, stood.x), Math.max(left, right - width))
+  const y = stood.y >= top && stood.y + height <= bottom ? stood.y : Math.min(Math.max(top, stood.y), Math.max(top, bottom - height - spare / scale))
+  return x === stood.x && y === stood.y ? stood : { x, y }
+}
+
 /** The tallest a faceplate may be, in its own px: the room's height on screen less its margins; what it holds beyond scrolls inside it. */
 export const faceplateHeight = (room: Pick<Box, 'height'>, scale: number): number => Math.max(0, room.height * scale - 2 * FACEPLATE_MARGIN)
 
