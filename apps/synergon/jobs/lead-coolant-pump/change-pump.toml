@@ -2,23 +2,24 @@
 # Checked against the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Change the pump"
 about = "The wheel in the lead wears, and nobody can reach it there. So the pump comes out in one piece, 4.8 m long and hot. Three things make this different from a pump in water. Steel floats in lead: while the pump hangs in it, the hook feels only 160 kg, and 2,260 when it is out. Lead freezes at 327 °C: what clings to the pump has to run off while it is still hot. And air must not get in: it makes rust of lead, which floats, and clogs narrow places. So everything happens in a closed tube full of argon."
-basis = "No published list of steps for lifting a pump out of lead was found, and none is claimed here. Known is that lead freezes at 327 °C and that steel floats in it. All else, the flask with its slide, the time for running off, the speeds, the order, the people and the hours is our own, worked out from the weights, the melting point and the gas pressure of this plant. A plant has its own written steps for all of it."
-note = "Fictional pump in a fictional plant, its sizes and weights our own. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+basis = "No published list of steps for lifting a pump out of lead was found, and none is claimed here. Known is that lead freezes at 327 °C and that steel floats in it. All else, the flask with its slide, the time for running off, the speeds, the order, the people and the hours is our own, worked out from the weights, the melting point and the gas pressure of this plant. The 160 kg are what is left between two big numbers, each known to about 200 kg: a real pump would be weighed in the lead once, when it is new. A plant has its own written steps for all of it."
+note = "Fictional pump in a fictional plant, its sizes and weights our own. In steps 7 and 10 the flask is drawn beside the opening. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
 start = ["Reactor shut down for a week, and its lead kept at 400 °C, by the heaters if need be", "New pump on site: put together, measured, turned by hand, and hanging in a second heated flask", "Crane, weighing hook, flask and slide checked and marked with what they carry"]
 without = ["column-lead", "outlet-lead"]
 
 [things.flask]
-label = "Flask: a closed, heated tube with thick walls, 6.5 m high, bolted on the lid"
+label = "Flask: a closed, heated tube with thick walls, 6.5 m high, about 5 tonnes empty, bolted on the lid"
 over = "column"
 high = "6500 mm"
 
 [things.slide]
 label = "Slide under the flask, shut over the opening"
 over = "column"
+wide = "530 mm"
 
 [gear.crane]
 label = "Crane with a weighing hook"
-carries = "5000 kg"
+carries = "10000 kg"
 
 [[step]]
 id = "off"
@@ -45,7 +46,7 @@ hours = [0.5, 1]
 [[step]]
 id = "drive"
 do = "Take off the motor, the hood and the flywheel"
-say = "Take the cables off and mark them. Lift the motor straight up, a tonne with its rotor, then the hood and the flywheel. They are only warm and stand in air: all this is a job like any other. The shaft cannot fall. Without this weight the lead presses it up, and the bearing on the stand holds it."
+say = "The drive that sets the speed stays charged for minutes. So the electrician waits, measures in the cable box that the cables are dead, with a tester tried before and after, and only then takes them off and marks them. Lift the motor straight up, a tonne with its rotor, then the hood and the flywheel. They are only warm and stand in air: all this is a job like any other. The shaft cannot fall. Without this weight the lead presses it up, and the bearing on the stand holds it."
 off = ["motor", "flywheel-casing", "flywheel"]
 lift = "crane"
 facts = ["flywheel-inertia"]
@@ -68,7 +69,7 @@ hours = [1, 2]
 [[step]]
 id = "flask"
 do = "Set the flask over the pump and fill it with argon"
-say = "With the crane, lower the flask over the stand and the head, and bolt it on the lid with its own seal. The slide in its foot is open. Hook the pump on the rod that goes up through the top of the flask, through a seal of its own. Press the air out with argon, from below to above, until less than a hundredth of a percent of oxygen is left. Then heat its walls to 400 °C."
+say = "Pin the lifting rod to the two lugs on the head of the pump. With the crane, lower the flask over rod, stand and head, so that the rod comes out through a seal in its top, and bolt it on the lid with a seal of its own. The slide in its foot is drawn back. Press the air out with argon, from below to above, until less than a hundredth of a percent of oxygen is left. Then heat its walls to 400 °C."
 on = ["flask"]
 then = ["Flask tight on the lid, filled with argon"]
 wrong = "The gas is measured at the bottom only, where the argon comes in. The air is at the top."
@@ -79,7 +80,7 @@ hours = [6, 10]
 [[step]]
 id = "lift-out"
 do = "Lift the pump out of the lead and let it run off"
-say = "Raise it 30 cm a minute and read the scale all the way. It has to climb evenly, from 160 kg to 2,260, just as steel comes out of the lead. If it jumps, stop: something holds the pump. When the wheel has left the lead, stop again. Let it hang an hour in the hot gas, above 350 °C, until no more drops fall. Only then draw it up into the flask and shut the slide."
+say = "Raise it 30 cm a minute and read the scale all the way. It has to climb evenly, from 160 kg to 2,260, just as steel comes out of the lead. If it jumps, stop: something holds the pump. When the wheel has left the lead, stop again. Let it hang an hour in the hot gas, above 350 °C, until no more drops fall. Only then draw it up into the flask and push the slide over the opening. It is a plate that lies inside the old seal."
 off = ["column"]
 on = ["slide"]
 lift = "crane"
@@ -93,7 +94,7 @@ hours = [3, 6]
 [[step]]
 id = "away"
 do = "Carry it away in the flask and let it cool down"
-say = "Bolt a lid under the flask, take it off above the slide and carry it with the pump to the pit. Leave it closed and full of argon until the pump is cold: that takes a day or two. Drops that hung on it are now beads of grey metal. When it is opened there, wear a mask, wipe with wet cloths and never blow or sweep: the dust of lead is a poison, and this lead has stood beside a reactor."
+say = "Bolt a lid under the flask, take it off and carry it with the pump to the pit; the slide stays on the opening. Together they weigh more than 7 tonnes: nobody stands under them or in their way. Leave it closed and full of argon until the pump is cold: that takes a day or two. Drops that hung on it are now beads of grey metal. When it is opened there, wear a mask, wipe with wet cloths and never blow or sweep: the dust of lead is a poison, and this lead has stood beside a reactor."
 off = ["flask"]
 lift = "crane"
 wrong = "The flask is opened while the pump is still hot, to save the day. The lead on it turns yellow, and the dust is everywhere."
@@ -104,7 +105,7 @@ hours = [2, 4]
 [[step]]
 id = "old-seal"
 do = "Take the old metal seal away"
-say = "Work through the gloves of the tent that stands over the slide, in argon. Lift the old seal off with two hooks. The slide below it stays shut. Count what you bring in and what you take out: a dropped screw floats on the lead, and ends in the window of the next pump."
+say = "Work through the gloves of the tent that stands over the opening, in argon. Lift the old seal off with two hooks. The slide inside it stays shut. Count what you bring in and what you take out: a dropped screw floats on the lead, and ends in the window of the next pump."
 off = ["head-gasket"]
 wrong = "A small tool is laid on the slide and forgotten there."
 who = ["2 mechanics"]
@@ -200,7 +201,7 @@ hours = [0.5, 1]
 id = "slow"
 do = "Start all eight together, slowly, and try the clutch"
 say = "Bring all eight to 20 % at the same time. If seven were faster than the new one, lead would run backwards through it. Read its flow, and the heat of its top bearing for an hour. Then switch the new one off once, for five minutes. Its lead turns round, and its shaft has to stand still. Switch it on again."
-show = ["impeller", "clutch-rollers", "flywheel"]
+show = ["clutch-rollers", "impeller", "flywheel"]
 cut = true
 then = ["Lead runs forwards through this pump, read at low speed"]
 ends = ["All eight pumps switched off, and the air cooling carries the heat"]

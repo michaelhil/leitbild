@@ -32,19 +32,19 @@ sources = { value = [
   "[2] Tests of model pumps for a lead-cooled plant, 2013, abstract, https://www.osti.gov/etdeweb/biblio/22428929, extract",
   "[3] Tests of an axial lead pump, 2019, https://nuclear-power-engineering.ru/en/article/2019/02/14/, read",
   "[4] Materials for pumps in lead, 2009, abstract, https://www.osti.gov/etdeweb/biblio/21363529, extract",
-  "[5] Lexicon of a pump maker: specific speed, https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/specific-speed-1116898, extract",
+  "[5] Lexicon of a pump maker: specific speed, https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/specific-speed-1116898, read",
   "[6] The four quadrants in which a pump can work, https://docs.aft.com/impulse/FourQuadrantZonesOfOperation.html, read",
 ], label = "Sources" }
 # what it does
 flow = { value = "922 kg/s", unit = "kg/s", range = 1, label = "Lead it moves at full power", class = "computed", evidence = "An eighth of the 7,377 kg/s that carry 140 MW from 420 to 550 °C." }
 head-pressure = { value = "140 kPa", unit = "kPa", label = "Pressure it adds at that flow", class = "computed", evidence = "0.80 bar for the core and 0.60 for the steam generator and the ducts. 1.35 m of lead: with lead a little height is much pressure." }
-speed = { value = "450 rpm", unit = "rpm", label = "Full speed", class = "decided", evidence = "Own: the middle of the mixed-flow kind. 600 rpm would bring the edge of the wheel to 8 to 9 m/s." }
+speed = { value = "450 rpm", unit = "rpm", label = "Full speed", class = "decided", evidence = "Own: the middle of the mixed-flow kind. 600 rpm would bring the edge of the wheel to 8 to 9 m/s. A test pump for lead with a wheel of 213 mm ran at 600 to 1,100 rpm ([3])." }
 wheel-diameter = { value = "300 mm", unit = "mm", range = 10, label = "Pump wheel across", class = "computed", evidence = "Rule of pump handbooks at this speed and head." }
 wheel-blades = { value = "5 count", unit = "count", label = "Blades of the wheel", class = "decided", evidence = "Own; four to seven are usual for this kind." }
 fixed-vanes = { value = "7 count", unit = "count", label = "Fixed vanes behind it", class = "decided", evidence = "Own: another number than that of the blades, so that they do not pass all at once." }
 rim-speed = { value = "7.1 m/s", unit = "m/s", label = "Speed of its edge through the lead", class = "computed", evidence = "450 rpm at 300 mm. Fast lead wears steel: this, and not bubbles or strength, limits the speed." }
-published-rim-speed = { value = "10 m/s", unit = "m/s", label = "Published limit inside a lead pump", class = "document", evidence = "[1] For a pump with a screw; 2 m/s are given there as the general limit for lead in ducts. In other tests a wheel showed no wear at 20 m/s ([2], abstract only)." }
-specific-speed = { value = 106, label = "Specific speed", class = "computed", evidence = "450 rpm, 0.0874 m³/s, 1.35 m. Mixed-flow wheels have about 80 to 160 ([5], seen in an extract only)." }
+published-rim-speed = { value = "10 m/s", unit = "m/s", label = "Published limit inside a lead pump", class = "document", evidence = "[1] For a pump with a screw. For all three kinds it compares it allows 15 m/s, and it gives 2 m/s as the general limit for flowing lead. In other tests a wheel showed no wear at 20 m/s ([2], abstract only)." }
+specific-speed = { value = 106, label = "Specific speed", class = "computed", evidence = "450 rpm, 0.0874 m³/s, 1.35 m. Mixed-flow wheels stand between radial and axial ones ([5]). That they go from about 80 to 160 is a rule we know, not one we read there." }
 efficiency = { value = 0.75, allowed = [0.65, 0.85], label = "Share of its power that the lead gets", class = "decided", evidence = "Own, below the 85 % that [1] calculates: tests of models fell short of what was expected ([2])." }
 shaft-power = { value = "16.4 kW", unit = "kW", label = "Power at the shaft at full flow", class = "computed", evidence = "Flow times pressure at 75 %." }
 motor-power = { value = "30 kW", unit = "kW", label = "Power of the motor", class = "decided", evidence = "Own: carries 149 % of the usual torque, which the pump needs when nothing flows. With variable speed." }
@@ -66,7 +66,7 @@ clutch-rollers = { value = "10 count", unit = "count", label = "Rollers of the o
 curve-note = { value = "How such a pump behaves with the lead running the wrong way is taken from a classic set of curves for water pumps of nearly this kind (specific speed 147), written down from memory. It fits together and gives the usual point, but nobody has held it against the printed table yet. No measured curve of a lead pump with backflow was found.", label = "Where the pump curve comes from", class = "decided", evidence = "That a pump without power first slows, then stands, then turns backwards is described in [6]." }
 # where it stands
 pumps = { value = "8 count", unit = "count", label = "Pumps in the plant", class = "decided", evidence = "One for each steam generator." }
-lead-temperature = { value = "693.15 K", unit = "K", label = "Lead it stands in", class = "decided", evidence = "420 °C, the temperature at which the lead enters the core in the plant simulation; from an earlier published version of the same kind of plant." }
+lead-temperature = { value = "693.15 K", unit = "K", label = "Lead it stands in", class = "decided", evidence = "420 °C, the temperature at which the lead enters the core in the plant simulation." }
 hot-temperature = { value = "823.15 K", unit = "K", label = "Lead that leaves the core", class = "decided", evidence = "550 °C, as the plant simulation." }
 freezes-at = { value = "600.6 K", unit = "K", label = "Lead freezes at", class = "decided", evidence = "327.5 °C, as the plant simulation; the melting point of lead, in every table of materials." }
 lead-density = { value = "10554 kg/m3", unit = "kg/m3", label = "Density of this lead", class = "computed", evidence = "11,441 less 1.2795 for each kelvin." }
@@ -97,7 +97,7 @@ group = "Lead-cooled power plant"
 title = "LFR-01"
 plant = ["LP1", "LP2", "LP3", "LP4", "LP5", "LP6", "LP7", "LP8"]
 name = "Lead pumps 1 to 8 of LFR-01, one behind each steam generator"
-note = "The simulated plant has no broken clutch, no worn bearing and no leaking seal yet."
+note = "LFR-01 is not open to visitors yet. It has no broken clutch, no worn bearing and no leaking seal."
 [carried.leitbild.lfr-1.values]
 flow = { plant = 922.1, key = "leadFlowKgPerS", times = 0.125 }
 head-pressure = { plant = 140, key = "leadPumpHeadPa", times = 0.001 }
@@ -162,7 +162,7 @@ off-first = ["bowl", "lead-bearing-sleeve", "impeller", "bearing-stand", "gas-se
 is = "machine-part"
 label = "Pump wheel"
 [types.impeller.properties]
-function = { value = "Five thick blades on a hub that grows wider downwards. It gives the lead 1.40 bar. Lead wears the steel here first, for nowhere else does it go so fast. Nobody has published how many years a wheel lasts at 7 m/s and 420 °C." }
+function = { value = "Five thick blades on a hub that grows wider downwards. It gives the lead 1.40 bar. Lead wears the steel here first, for nowhere else does it go so fast. How many years a wheel lasts at 7 m/s and 420 °C we found published nowhere." }
 material = "Alumina-forming steel, or steel with a hard coat: our choice"
 mass = { value = "14.6 kg", unit = "kg", range = 2, class = "computed", evidence = "From the sizes drawn, which are our own." }
 removable = true
@@ -190,9 +190,9 @@ removable = false
 
 [types.lead-bearing-sleeve]
 is = "machine-part"
-label = "Bearing in the lead, sleeve on the shaft"
+label = "Bearing in the lead, sleeve"
 [types.lead-bearing-sleeve.properties]
-function = { value = "Runs in the fixed ring. A nut below it holds it and the wheel on the shaft." }
+function = { value = "Sits on the shaft and runs in the fixed ring. A nut below it holds it and the wheel on the shaft." }
 material = "Silicon carbide, steel nut"
 mass = { value = "2.8 kg", unit = "kg", range = 0.8, class = "computed", evidence = "From the sizes drawn, which are our own." }
 density = { value = "3100 kg/m3", evidence = "Silicon carbide; the small nut is counted with it." }

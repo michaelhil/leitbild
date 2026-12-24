@@ -43,5 +43,9 @@ const MISSED: [string, (j: Job) => void][] = [
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));
+test("the slide covers the opening in the lid and leaves the seal round it free", () => {
+  const size = (file: string, group: string, name: string) => (Bun.TOML.parse(readFileSync(join(import.meta.dir, `../../assets/lead-coolant-pump/params/${file}.toml`), "utf8")) as Record<string, Record<string, { value: number[] }>>)[group]![name]!.value[0]!;
+  expect(job.things!.slide!.wide! * 500).toBeWithin(size("around", "lid", "openings"), size("head", "head_bolts", "gasket"));
+});
 describe("the check sees it", () => { test.each(SEEN)("%s", (_, spoil, says) => expect(spoilt(spoil).join("\n")).toMatch(says)); });
 describe("the check cannot see it", () => { test.each(MISSED)("%s", (_, spoil) => expect(spoilt(spoil)).toEqual([])); });

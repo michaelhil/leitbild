@@ -97,7 +97,7 @@ function begin(values: Values, start: string): Run {
     tell("held", holds && stands && back, () => "The shaft stands. The lead wants to turn it backwards. The rollers of the clutch are carried into the narrow end and hold it.", 1);
     tell("driven back", mine.speed < -.05, () => "Nothing holds the shaft, and the lead turns it backwards, like a water wheel. A wheel that turns lets more lead through than one that stands.", 2);
     tell("core", rest.driven && c.core < .905, () => `The core still gets ${hundred(c.core)} % of its lead. The other pumps move more than before, ${hundred(rest.flow)} % each, but part of it runs back through this one.`, 1);
-    tell("still", !mine.driven && !rest.driven && c.core < .25, () => `All pumps have run down. ${hundred(c.core)} % of the lead still moves. More and more it is only the heat that keeps it going: hot lead is lighter and rises.`, 1);
+    tell("still", !mine.driven && !rest.driven && c.core < .25, () => `The pumps have almost run down. ${hundred(c.core)} % of the lead still moves. More and more it is only the heat that keeps it going: hot lead is lighter and rises.`, 1);
     steps++;
   }
   return {
@@ -129,7 +129,7 @@ export const simulation: Simulation = {
     "A broken clutch is not in the plant's simulation. What is shown is our own sum with the same laws.",
     "When a second pump stops, the plant shuts its reactor down and slows all pumps to 20 %. Here the others run on at full speed, so that the backflow can be seen.",
     "The free surfaces of the lead are drawn where they stand at full flow. When all pumps stop, they really move by some tens of centimetres until they are level. The beads are far too large and too slow.",
-    "What was asked of the start with all eight pumps was changed after this run had been written. First the core was to have 84, 64 and 20 % of its flow after 3, 5 and 10 seconds. That was for a smaller vessel. The vessel of the plant was then made 6 m wide. Its pools take longer to level out, and the plant itself now gives 89, 75 and 33 %, with up to 14 % running backwards for some seconds. The run is held to these.",
+    "When all eight stop, the core has 89, 75 and 33 % of its flow after 3, 5 and 10 seconds, as in the plant. Before we wrote this run we had asked for 84, 64 and 20 %. That was for an earlier, smaller vessel, whose pools level out sooner. The plant was changed, not the run.",
   ],
   needs,
   settings: [choice("pump", "This pump", ["runs", "Runs"], ["stopped", "No power"]), choice("clutch", "One-way clutch", ["sound", "Whole"], ["broken", "Broken"]), choice("others", "The other seven", ["run", "Run"], ["one", "One stops"], ["all", "All stop"])],
