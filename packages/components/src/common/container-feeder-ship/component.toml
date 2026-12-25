@@ -1,0 +1,266 @@
+# A short-sea container feeder of 140 m: one engine at the stern on one controllable-pitch propeller, a spade rudder, a thruster at each end, three holds under folding
+# covers and boxes six high on deck, a slim house right aft. It carries boxes between the large ports and the small ones, and it is the large ship a ferry meets in a fairway.
+# Fictional in name only: sizes, engine and behaviour are those of a real type, whose builder's sheet is [1] and one of whose pilot cards is [3]. For understanding,
+# planning and practice; nothing here replaces a ship's own pilot card and wheelhouse poster, and nobody learns to handle a ship from it alone.
+#
+# Heights are told from the design waterline, at a draught of 7.33 m; lengths along the ship from amidships, ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight      empty ship 4,000 t and all it can carry 9,300 t are 13,300 t. The drawn hull holds 12,890 m³ under water without bulb and skeg, about 13,050 m³ with them:
+#               13,380 t of sea water. Block coefficient 13,300 / 1.025 / (130 x 21.8 x 7.33) = 0.62: a fine ship, as one of 17 to 18 knots is.
+#   empty ship  no document states it for this type. A kindred ship of 134 m displaces 15,747 t with 11,150 t in it [9]: 4,597 t empty. By length, beam and depth ours is 0.85 of it.
+#   speed       18 knots at 8,400 kW [3] and 17 at 6,000 [1]: power goes with about the fifth to sixth power of speed here. Froude number 0.26.
+#   turning     no trial of this type is published. Another yard's design of 149 m and the same power turned on 4.6 of its lengths and stopped in 6.7 [6][7]; ours are those,
+#               told in this ship's lengths: assumed, not measured.
+#   seeing      eye 22.8 m up and 57 m abaft amidships, the full stack before it: the water is hidden for about 220 m ahead of the bow. Twice the length, 281 m, is allowed [11].
+#   lights      forward masthead light 15.4 m above the main deck (12 asked), the after one 13 m higher (4.5 asked) and 119 m behind it (70 asked) [2].
+#               Not kept: the sidelights stand on the bridge wings, 20.1 m above the main deck; the rule allows at most three quarters of the forward masthead light's height, 11.6 m.
+label = "Container feeder ship"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no source is named."
+
+[properties]
+function = { value = "Carries containers between a large port and the smaller ones of a coast; it has places for 788 twenty-foot units. In moderate wind it berths without tugs, with its two thrusters. In a fairway it is the ship that cannot give way quickly: at sea speed in deep water a ship like it needs some 900 m to stop and 600 m to turn, and in shallow water it turns wider.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "FRAKT 140", label = "Model", class = "decided", evidence = "Frakt is freight; 140 is its length in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Outline, decks, house, masts, boats, rudder and propeller by the sources; the look is the make's own. The hull is drawn solid: holds, engine room and tanks are not drawn, and the wheelhouse has one console inside. No name, number or mark of an owner is on it.", label = "What is drawn", class = "decided", evidence = "A ship that is seen from outside, from 200 m to 5 km." }
+# what people look up first
+length = { value = "140.64 m", label = "Length over all", class = "document", evidence = "[1] The builder's sheet; the pilot card says the same [3]." }
+length-between-perpendiculars = { value = "130 m", label = "Length between perpendiculars", class = "document", evidence = "[1] [3]" }
+width = { value = "21.8 m", label = "Breadth", class = "document", evidence = "[1] Moulded; [3] the same." }
+depth = { value = "9.5 m", label = "Depth to the main deck", class = "document", evidence = "[1] Depth moulded, page 1." }
+draught = { value = "7.33 m", label = "Draught, as designed", class = "document", evidence = "[1] The design draught; the pilot card gives 7.327 m as summer draught [3]." }
+draught-ballast = { value = "4.8 m", range = 0.7, label = "Draught without cargo, in ballast, mean", class = "computed", evidence = "Own sum: 8,000 t at a block coefficient of 0.575. The stern lies about a metre deeper, to keep the propeller under. A kindred ship ran its trials at 4.6 m forward and 5.7 m aft [7]." }
+air-draught = { value = "33.3 m", range = 0.5, label = "Top of the mast above the design waterline", class = "photo", evidence = "[1] Measured on the sheet's side view: 40.6 m above the keel. In ballast it is some 2.5 m more." }
+height-over-keel = { value = "40.6 m", range = 0.5, label = "Top of the mast above the keel", class = "photo", evidence = "[1] Measured on the side view. A kindred ship states 40.45 m [9]." }
+eye-height = { value = "22.8 m", range = 1.0, label = "Eye at the conning place above the design waterline", class = "photo", evidence = "[1] The wheelhouse's floor measured on the side view, and 1.7 m for a standing person. No document states it." }
+displacement = { value = "13300000 kg", range = 500000, label = "Displacement at the design draught", class = "computed", evidence = "The empty ship and what it carries. No document states it." }
+mass = { value = "4000 t", range = 500, label = "Weight of the empty ship (light ship)", class = "computed", evidence = "[9] By the kindred ship's 4,597 t and the ratio of length, beam and depth. No document states it for this type." }
+deadweight = { value = "9300 t", label = "All it can carry: cargo, fuel, water, stores", class = "document", evidence = "[1] At the design draught; the pilot card says the same [3]." }
+block-coefficient = { value = "0.62 1", range = 0.03, label = "Block coefficient", class = "computed", evidence = "The displacement over the box of length between perpendiculars, breadth and draught. The kindred ship has 0.63 [9]." }
+gross-tonnage = { value = "7852 1", label = "Gross tonnage", class = "document", evidence = "[3] The pilot card. The builder's sheet gives 7,950 for the type [1]." }
+capacity = { value = "788 count", label = "Places for twenty-foot units", class = "document", evidence = "[1] 206 in the holds and 582 on deck; 90 sockets for refrigerated ones. Places, not a load: 788 units of 14 t would weigh more than the ship can carry. The drawn boxes are forty-foot ones, 8 ft 6 in high: with higher boxes the bridge sees less." }
+boxes-on-deck = { value = "264 count", label = "Forty-foot boxes drawn on a full deck", class = "document", evidence = "[1] As many forty-foot places as the sheet names on deck: seven bays, six tiers aft down to three forward." }
+crew = { value = "15 count", label = "Crew", class = "document", evidence = "[1] Fifteen persons, page 1." }
+# what drives and steers
+power = { value = "8400 kW", label = "Engine power", class = "document", evidence = "[3] The pilot card: one diesel engine of 8,400 kW through a gearbox. The builder's sheet offers the type with 6,000 kW at 750 rpm for 17 knots, too [1]." }
+engine-speed = { value = "500 rpm", label = "The engine turns at one speed, at every order", class = "document", evidence = "[3] The pilot card gives 500 rpm for every order from dead slow to full sea speed, ahead and astern: the pitch sets the thrust. A recorder on board showed a constant 496." }
+propeller = { value = "One, of controllable pitch, left-handed, 4.9 m across. The shaft turns one way at one speed whether the ship goes ahead, stops or goes astern; a shaft generator on it feeds the thrusters.", label = "Propeller", class = "document", evidence = "[1] Controllable pitch, 4,900 mm, shaft generator of 1,600 kW. [3] Left-handed." }
+propeller-diameter = { value = "4.9 m", label = "Propeller, across", class = "document", evidence = "[1] 4,900 mm, of controllable pitch, page 1." }
+top-speed = { value = "33.3 km/h", unit = "km/h", label = "Top speed, loaded: 18 knots", class = "document", evidence = "[3] The pilot card: full sea speed, 100 % pitch, 18 knots loaded and 19 in ballast." }
+service-speed = { value = "31.5 km/h", unit = "km/h", label = "Speed in service: 17 knots", class = "decided", evidence = "[1] The builder's sheet gives the type 17.0 knots at the design draught. The report on a ship with the larger engine calls 18 its service speed [3]; 17 leaves the margin a timetable keeps." }
+speeds-loaded = { value = [5.6, 11.1, 18.5, 27.8, 33.3], unit = "km/h", label = "Speed loaded: 3, 6, 10, 15 and 18 knots at dead slow, slow, half, full ahead and full sea speed", class = "document", evidence = "[3] The pilot card, at 10, 20, 50, 80 and 100 % pitch. In a river with the tide a ship of the type, 5.3 and 5.6 m deep, made 9 knots at 25 % and 12.7 at 50 %: lightly loaded it is faster than the card." }
+speeds-ballast = { value = [7.4, 13.0, 20.4, 29.6, 35.2], unit = "km/h", label = "Speed in ballast: 4, 7, 11, 16 and 19 knots at the same orders", class = "document", evidence = "[3] The pilot card." }
+reversal-time = { value = "47 s", label = "Pitch from full ahead to full astern, in an emergency", class = "document", evidence = "[3] The pilot card; from stop to full astern 23 s. Astern it has the full power. Going astern, a left-handed propeller throws the stern to starboard and the bow to port; the kindred ship's stopping trial turned the other way [7], so which way this one swings is not known." }
+rudder = { value = "One rudder behind the propeller. It steers only while water flows past it: with the pitch taken off quickly the ship stops answering.", label = "Rudder", class = "document", evidence = "[1] The sheet of the type says spade type, electro-hydraulic gear; a rudder that goes over to 60 degrees [3] is usually a high-lift one, which no document says. Its kind is not known for certain. [3] The master's warning about taking the pitch off; [6] a pilot on a kindred ship: below 40 % pitch, about 8 knots, 20 degrees of rudder were needed each way." }
+rudder-angle = { value = "35 deg", label = "Rudder hard over, at sea speed", class = "assumed", evidence = "Usual, and what turning circles are measured with [8]. Not stated for the type." }
+rudder-angle-slow = { value = "60 deg", label = "Rudder hard over, manoeuvring at slow speed", class = "document", evidence = "[3] The report: the steering gear lets the rudder go over to 60 degrees at slow speed." }
+bow-thruster-power = { value = "700 kW", label = "Bow thruster", class = "document", evidence = "[1] [3] Electric, controllable pitch." }
+stern-thruster-power = { value = "500 kW", label = "Stern thruster", class = "document", evidence = "[1] [3]" }
+thruster-speed-limit = { value = "5.6 km/h", unit = "km/h", label = "Above 3 knots the thrusters do little", class = "document", evidence = "[3] The pilot card." }
+thruster-turn = { value = [23, 31], unit = "deg", label = "Heading turned in a minute, at rest: by the bow thruster alone, by both", class = "document", evidence = "[3] The pilot card; full thrust comes 14 s after the order for the bow thruster, 20 s for both." }
+# how it turns and stops: measured on a kindred design, told here in this ship's lengths
+tactical-diameter = { value = "600 m", range = 220, label = "Tactical diameter: how far to the side it is after turning half round, rudder hard over at sea speed, in deep water", class = "assumed", evidence = "[6] No trial of this type is published. Another yard's design, lengthened to 149 m, 13,700 t deadweight, the same power, its rudder not changed when it was lengthened, turned to starboard on 640 m at 18.3 knots: 4.6 of its lengths between perpendiculars, and so 4.6 x 130 m here. To port it turned tighter; no figure is given. Trials in that family scatter from 2.9 to 5.3 lengths, here 380 to 690 m; 5 lengths are allowed [8]. Draught and depth of water of the trial are not stated; in shallow water a ship turns wider." }
+advance = { value = "520 m", range = 150, label = "Advance: how far ahead it runs until it has turned a quarter round", class = "assumed", evidence = "[6] The same trial of the other design: 558 m, 4.0 of its lengths. 4.5 are allowed [8]." }
+stopping-distance = { value = "870 m", range = 250, label = "Track reach in a crash stop: full astern from 15.7 knots, loaded, in deep water", class = "assumed", evidence = "[7] No trial of this type is published. The other design of 149 m, far heavier than this ship, stopped in 938 m and 234 s from 15.7 knots at 8.5 m draught, turning 92 degrees to starboard on the way: 6.7 of its lengths, and so 6.7 x 130 m here. How far a ship runs goes with its weight and the square of its speed, not with its length: this lighter ship from its own 18 knots would need about as much, which is why the figure is kept. 15 lengths are allowed [8]." }
+stopping-time = { value = "220 s", range = 60, label = "Time for that stop", class = "assumed", evidence = "[7] The same trial: 234 s, shortened as the distance is." }
+stopping-distance-coasting = { value = "1090 m", range = 300, label = "Run from 18 knots with the pitch at zero until 2 knots are left, in ballast", class = "assumed", evidence = "[7] The other design: 1,171 m in 357 s at 4.6 and 5.7 m draught, 8.4 of its lengths." }
+zigzag-overshoot = { value = [6, 8, 16], unit = "deg", range = 3, label = "Overshoot in the zig-zag trial: first and second at 10 degrees, first at 20", class = "assumed", evidence = "[6] The other design's trial, 6.4, 7.8 and 15.5 degrees, rounded: another hull. It reached 10 degrees of new heading 30 s and 2.0 lengths after 10 degrees of rudder." }
+blind-ahead = { value = "220 m", range = 150, label = "Water hidden ahead of the bow from the conning place, deck full", class = "computed", evidence = "[11] Own sight line over the drawn stack of boxes 8 ft 6 in high, on an even keel, the eye 22.8 m up. At most two lengths, 281 m, are allowed. The eye's height is known to a metre only: a metre less gives 390 m and a metre more 145 m. A ship is loaded so that the rule is kept; a stack of high boxes six tiers up would break it." }
+sources = { value = [
+  "[1] Builder's standard specification of the type, a container feeder of 800 units, with side view, deck plan and a picture, https://www.marine-marchande.net/Voyage/Bruno/Henrike-Schepers/specification-container-feeders-800.pdf, read",
+  "[2] Merchant shipping notice 1781: the collision regulations with their annexes, https://assets.publishing.service.gov.uk/media/5a7ca25340f0b65b3de0a2bc/msn1781.pdf, read",
+  "[3] Marine accident report 5/2007 with its annexes, annex 4: the pilot card of a ship of the type, https://assets.publishing.service.gov.uk/media/547c705ced915d4c10000089/SkagernSamskipCourierAnnexes.pdf, read",
+  "[4] Classification rule for anchors and chain, requirement A1, https://ww2.eagle.org/content/dam/eagle/regulatory-news/2022/IACS-UR-A1.pdf, read",
+  "[5] Maker's leaflet of tunnel thrusters, https://www.kongsberg.com/contentassets/f5b6d4fd72884224a0f7c01ee5a2d4f5/03.tunnel_4p_06.05.11.pdf, read",
+  "[6] Marine casualty report 117/11: turning and zig-zag trials of a kindred feeder of 149 m, https://www.bsu-bund.de/SharedDocs/pdf/EN/Investigation_Report/2014/Investigation_Report_117_11.pdf?__blob=publicationFile, read",
+  "[7] Marine casualty report 52/18: stopping trials of the same design, https://www.bsu-bund.de/SharedDocs/pdf/EN/Investigation_Report/2019/Investigation_Report_52_18.pdf?__blob=publicationFile&v=2, read",
+  "[8] Standards for ship manoeuvrability, resolution MSC.137(76), https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/MSCResolutions/MSC.137(76).pdf, read",
+  "[9] Brochure of a kindred feeder of 134 m with its displacement, https://mmred.no/images/Dina_Trader_Brochure-2022.pdf, read",
+  "[10] Pilot transfer arrangements, resolution A.1045(27), https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/Documents/A%20-%20Assembly/1045(27).pdf, read",
+  "[11] View from the navigation bridge, circular MSC.1/Circ.1350/Rev.1, https://www.traficom.fi/files/media/regulation/22703-MSC_1-Circ_1350_rev_1_-_Tulkinta_SOLAS_V_22_1_6_Rev_1.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+# ---- hull
+[types.hull]
+is = "machine-part"
+label = "Hull above the waterline"
+[types.hull.properties]
+function = { value = "The ship's side and decks. Along the holds the side runs up to the hatch covers, and the passage behind it looks out through openings; forward it rises to the closed forecastle." }
+material = "Steel"
+removable = false
+
+[types.hull-under]
+is = "machine-part"
+label = "Hull under water"
+[types.hull-under.properties]
+function = { value = "What floats the ship: it pushes 13,300 t of water aside. The bulb at the bow makes a wave that cancels part of the bow wave; the skeg under the stern carries the shaft and the stern thruster's tunnel. It lies 7.33 m deep, so the ship keeps to the dredged channel." }
+material = "Steel"
+removable = false
+
+[types.forecastle]
+is = "machine-part"
+label = "Closed forecastle"
+[types.forecastle.properties]
+function = { value = "A closed shell over the bow that throws off the sea before it reaches the boxes. Anchor windlasses and forward mooring winches stand under it; the lines run out through the ports in its side." }
+material = "Steel"
+removable = false
+
+[types.hatch-covers]
+is = "machine-part"
+label = "Hatch covers"
+[types.hatch-covers.properties]
+function = { value = "Folding steel covers over the three holds, opened by hydraulics. Closed, they carry the boxes on deck: a stack may weigh 80 to 100 t and no more." }
+material = "Steel"
+removable = false
+
+# ---- house
+[types.wheelhouse]
+is = "machine-part"
+label = "Wheelhouse with its wings"
+[types.wheelhouse.properties]
+function = { value = "Where the ship is conned from, 22.8 m above the water, above the highest stack. The wings reach to the ship's side: leaning on a wing's bulwark the officer and the pilot see the side down to the water when berthing." }
+material = "Steel and glass"
+removable = false
+
+[types.funnel]
+is = "machine-part"
+label = "Funnel"
+[types.funnel.properties]
+function = { value = "Leads the exhaust of the main engine and the auxiliaries up behind the house. Its colour is the make's." }
+material = "Steel"
+removable = false
+
+# ---- what steers and drives
+[types.rudder]
+is = "machine-part"
+label = "Rudder"
+[types.rudder.properties]
+function = { value = "A rudder in the propeller's stream. Hard over at sea speed is 35 degrees; at slow speed the gear lets it go to 60. Without flow from the propeller it does little." }
+material = "Steel"
+removable = false
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Four blades whose pitch is set from the bridge, 4.9 m across. It turns one way at one speed; the pitch alone gives ahead, stop and astern. At zero pitch it still turns, and it shields the rudder from the flow." }
+material = "Bronze"
+removable = false
+
+[types.anchors]
+is = "machine-part"
+label = "Anchors"
+[types.anchors.properties]
+function = { value = "Two stockless anchors at the bow, each on its chain. Let go in an emergency they are the last brake. Here they stay in their place." }
+material = "Cast steel"
+count = "2 count"
+mass = { value = "5000 kg", range = 400, class = "computed", evidence = "[4] Own sum of the rule's equipment number, with the house's tiers counted: about 1,650 to 1,700, for which the rule asks 4,890 to 5,250 kg. No document states the ship's own." }
+removable = false
+
+[types.thruster-mouths]
+is = "machine-part"
+label = "Mouths of the thrusters' tunnels"
+[types.thruster-mouths.properties]
+function = { value = "A tunnel across the bow with a propeller of 700 kW in it, and one of 500 kW through the skeg. They push the ends sideways at the berth; above 3 knots they do little. Keep small craft clear of the mouths." }
+removable = false
+
+[types.lifeboat]
+is = "machine-part"
+label = "Free-fall lifeboat"
+[types.lifeboat.properties]
+function = { value = "A closed boat for the whole crew on a ramp over the stern. Released, it slides off and falls into the water astern: nothing may lie close under the stern then." }
+removable = false
+
+# ---- the lamps a ship shows at night
+[types.lamp-mast-fore]
+is = "machine-part"
+label = "Masthead light, forward"
+[types.lamp-mast-fore.properties]
+function = { value = "White, seen from ahead round to a little abaft the beam on both sides. The forward one is the lower of two: seen from ahead, the after light stands above it, and the way the two open tells which way the ship is heading." }
+removable = false
+
+[types.lamp-mast-main]
+is = "machine-part"
+label = "Masthead light, after"
+[types.lamp-mast-main.properties]
+function = { value = "White, the higher of the two masthead lights. A power-driven ship of 50 m or more must show two; a shorter one may." }
+removable = false
+
+[types.lamp-side-port]
+is = "machine-part"
+label = "Sidelight, port"
+[types.lamp-side-port.properties]
+function = { value = "Red, seen from ahead to a little abaft the port beam. Who sees red sees her port side and, crossing, gives way. On this type it stands on the bridge wing, 20.1 m above the main deck: that is above the rule's limit of three quarters of the forward masthead light's height, 11.6 m, as on many ships with the house aft. From ahead, red and green show above the forward white light, not below it." }
+removable = false
+
+[types.lamp-side-starboard]
+is = "machine-part"
+label = "Sidelight, starboard"
+[types.lamp-side-starboard.properties]
+function = { value = "Green, seen from ahead to a little abaft the starboard beam." }
+removable = false
+
+[types.lamp-stern]
+is = "machine-part"
+label = "Sternlight"
+[types.lamp-stern.properties]
+function = { value = "White, seen only from astern, where none of the others show. Who sees it alone is overtaking." }
+removable = false
+
+[types.lamp-anchor]
+is = "machine-part"
+label = "Anchor lights"
+[types.lamp-anchor.properties]
+function = { value = "Two white lights seen all round, the forward one higher: a ship at anchor. The deck lights burn with them." }
+removable = false
+
+[types.lamp-not-under-command]
+is = "machine-part"
+label = "Two red lights, not under command"
+[types.lamp-not-under-command.properties]
+function = { value = "Two red lights one over the other, seen all round: the ship cannot manoeuvre, after a blackout or a failed rudder. Everyone else keeps clear." }
+removable = false
+
+# ---- the boxes
+[types.boxes-lower]
+is = "machine-part"
+label = "Boxes on deck, the lower tiers"
+[types.boxes-lower.properties]
+function = { value = "The lower tiers of forty-foot boxes in seven bays, eight across: about half a deck's load. With these alone the bridge sees the water 94 m ahead of the bow. With none on deck the hatch covers show and the ship rides higher: in ballast about 4.8 m deep instead of 7.33." }
+removable = false
+
+[types.boxes-upper]
+is = "machine-part"
+label = "Boxes on deck, the upper tiers"
+[types.boxes-upper.properties]
+function = { value = "What a full deck adds: with the lower tiers 264 boxes, six tiers high aft and three forward, so that the bridge still sees the water 220 m ahead of the bow." }
+removable = false
+
+[parts]
+hull = { is = "./hull" }
+hull-under = { is = "./hull-under" }
+forecastle = { is = "./forecastle" }
+hatch-covers = { is = "./hatch-covers" }
+wheelhouse = { is = "./wheelhouse" }
+funnel = { is = "./funnel" }
+rudder = { is = "./rudder" }
+propeller = { is = "./propeller" }
+anchors = { is = "./anchors" }
+thruster-mouths = { is = "./thruster-mouths" }
+lifeboat = { is = "./lifeboat" }
+lamp-mast-fore = { is = "./lamp-mast-fore" }
+lamp-mast-main = { is = "./lamp-mast-main" }
+lamp-side-port = { is = "./lamp-side-port" }
+lamp-side-starboard = { is = "./lamp-side-starboard" }
+lamp-stern = { is = "./lamp-stern" }
+lamp-anchor = { is = "./lamp-anchor" }
+lamp-not-under-command = { is = "./lamp-not-under-command" }
+boxes-lower = { is = "./boxes-lower" }
+boxes-upper = { is = "./boxes-upper" }

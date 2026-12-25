@@ -13,7 +13,7 @@ tags: [norway, places, harbour, containers, ferry]
 - **One place, id `moss-harbour`:** the ferry quay in the north-west and the container port south of it, 0.9 km from end to end, on the Norway page.
 - **Placed from open data only:** OpenStreetMap for the plan, the mapping authority's 1 m height survey for the crane, the stacks and the heights. Every part and its source: [positions and sources](positions-and-sources.md).
 - **Three sets:** `base` always; `afloat` (a container ship and a ferry at their quays) and `incident` (a box across the port road, a stacker with its boom up) when asked for.
-- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths and the ferry were seen on the page on 25 December 2026. The cranes, the boxes and the ferry are seen from 2 km out too. *Not verified:* the container ship, whose component is not here yet.
+- **Checked:** no standing part lies in the water, on a road or in another; quays, cranes, boxes, fence, berths, the ferry and the container ship were seen on the page on 25 December 2026. The cranes, the boxes and the ships are seen from 2 km out too.
 - **Not as in reality:** the inner ferry berth has its side quay on the wrong side, the yard's fence is assumed, and stacks are as on one unknown day.
 
 ## What is there
@@ -38,7 +38,7 @@ The large shed on the ferry quay, the warehouse north of it and all other houses
 | Set | Address | Shows |
 |---|---|---|
 | `base` | always | Everything that stands there. The gantry crane has its boom up (80 degrees), as a crane without a ship has; so it stood in a street picture of July 2018 |
-| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south, and a car ferry in the inner berth, its gate up and its flap down on the bridge. The gantry crane and the inner berth stand in place of those in `base`: the crane with its boom down over the ship, the berth with its bridge on the ferry. The outer berth stays free |
+| `afloat` | `?sets=moss-harbour/afloat` | A container feeder of 140 m along the quay with its bow to the south and a full deck, and a car ferry in the inner berth, its gate up and its flap down on the bridge. The gantry crane and the inner berth stand in place of those in `base`: the crane with its boom down over the ship, the berth with its bridge on the ferry. The outer berth stays free |
 | `incident` | `?sets=moss-harbour/incident` | One forty-foot box lying across the road through the yard at the north end of the quay, and beside it a reach stacker with its boom at 55 degrees and run out 4 m |
 
 A crane that works a ship has its boom down, one without a ship has it up. So the crane is in two files under one name: a part of `incident` goes

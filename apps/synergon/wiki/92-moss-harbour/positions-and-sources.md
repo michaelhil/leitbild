@@ -193,10 +193,11 @@ With the components themselves, the same day:
 | Do the ferry and the bridge meet? | Yes: the flap lies on the bridge, and the way from the car deck over the bridge to the road is level to within 0.2 m |
 | Does a box, a pole or a wire of the page touch another? | No. Every box keeps 0.5 m from the line of poles along the port road |
 | Is anything of the page's own in the way? | No longer. The page built a small pier with a boat at the outer dolphin, since the map has the dolphins as a pier. The entry takes it out by a point on it. The page keeps one straight piece of a pier that is drawn as an area, so the point is the middle of that piece, not of the map's outline |
-| What is seen from 2 km out on the water? | Both cranes, the boxes and the ferry. The quays and the berths are not made out |
-| What does it cost to draw? | From the water at 200 m, the set `afloat` without the container ship: 463 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
+| How does the container ship lie? | On its waterline, along the quay under the crane's boom. Its boxes reach about 20 m above the water; the spreader is parked 25 m above the quay, between the crane's legs |
+| What is seen from 2 km out on the water? | Both cranes, the boxes and the ships. The quays and the berths are not made out |
+| What does it cost to draw? | From the water at 200 m, the set `afloat` with both ships: 480 draw calls, 1.9 million triangles, 60 pictures a second on an Apple M2 |
 
-*Not verified yet:* the container ship; the other views beside published pictures.
+*Not verified yet:* the other views beside published pictures.
 
 **Beside picture 1** (the yard from the air, September 2022; looked at on 25 December 2026, nothing measured in it):
 

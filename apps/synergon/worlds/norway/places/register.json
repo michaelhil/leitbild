@@ -48,7 +48,7 @@
       ],
       "sets": {"base":"moss-harbour.json","afloat":"moss-harbour-afloat.json","incident":"moss-harbour-incident.json"},
       "piers": [[10.6536651,59.4290443]],
-      "awaits": ["container-feeder-ship"]
+      "awaits": []
     }
   }
 }

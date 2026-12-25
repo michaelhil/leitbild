@@ -1,0 +1,107 @@
+# A short-sea container feeder of 140 m, seen from outside. Its facts are the shared component's (packages/components/src/common/container-feeder-ship); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is amidships on the centreline at the design waterline; X points ahead, Y to port. D_floor lies at the origin, on the water:
+# what moves the ship puts it there. Places along the ship are told in params/ from the transom ("s"), x = s - length / 2.
+# One model. The hull is drawn solid: holds, engine room and tanks are not drawn, and the wheelhouse has one console inside.
+# What moves: the rudder (signal "steer", to port is positive) and the propeller's shaft. The thrusters are places (D_thruster_…) and mouths in the shell; the anchors stay at the bow.
+# The boxes on deck are two parts that share no box: C_boxes_lower (a half-full deck) and C_boxes_upper (what a full deck adds). Both drawn: full; neither: empty.
+# The house's rule for a part that is seen only in some states will switch them by one joint; until it is there both are drawn.
+# Lamps: each a part that is its lens alone; the screens (C_lamp_screens) hide a lens outside its arc.
+#
+# No name is on it; the funnel has the make's colour.
+
+asset = "container-feeder-ship"
+title = "Container feeder ship"
+frame = "Metres, right-handed, Z up. The origin is amidships on the centreline at the design waterline; X points ahead, Y to port."
+groups = ["hull", "deck", "house", "masts", "boats", "gear", "bridge", "cargo", "lamps"]
+stage = { min = [-73, -13, -9], max = [73, 13, 36] }
+budget = { equal_once = true }
+
+# The light version, for a ship seen from a distance: the same frames and joints; no rudder, propeller, anchors, marks or console, and windows that are not seen through.
+[light]
+groups = ["hull", "deck", "house", "masts", "boats", "cargo", "lamps"]
+materials = { glass_clear = "glass_dark" }
+triangles = 10000
+
+[materials]
+hull_blue   = { color = "#2c5088", metallic = 0.0, roughness = 0.45 }   # the hull above the water
+hull_red    = { color = "#7b3128", metallic = 0.0, roughness = 0.70 }   # the paint under water, and the rudder
+deck_green  = { color = "#476b58", metallic = 0.0, roughness = 0.75 }   # decks, coamings and what the boxes stand on
+hatch_grey  = { color = "#7f8588", metallic = 0.1, roughness = 0.65 }   # hatch covers
+paint_white = { color = "#e7e8e4", metallic = 0.0, roughness = 0.50 }   # house, forecastle, masts
+make_yellow = { color = "#d19a1f", metallic = 0.0, roughness = 0.45 }   # the make's yellow, on the funnel
+gear_dark   = { color = "#3a3d40", metallic = 0.1, roughness = 0.65 }   # funnel top, winches, anchors, screens, console
+bronze      = { color = "#a98a45", metallic = 0.8, roughness = 0.35 }   # the propeller
+boat_orange = { color = "#e2601c", metallic = 0.0, roughness = 0.50 }   # lifeboat and rescue boat
+mark_white  = { color = "#f1f1ee", metallic = 0.0, roughness = 0.60 }   # the marks on the hull's side
+glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.18 }   # the wheelhouse's windows, seen through
+glass_dark  = { color = "#27343b", metallic = 0.0, roughness = 0.20 }   # cabin windows, mooring ports
+lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
+lamp_green  = { color = "#12693a", metallic = 0.0, roughness = 0.25 }
+box_rust    = { color = "#8a3f2c", metallic = 0.0, roughness = 0.80 }   # the boxes' five colours
+box_blue    = { color = "#6f9fc0", metallic = 0.0, roughness = 0.80 }
+box_ochre   = { color = "#c07a2b", metallic = 0.0, roughness = 0.80 }
+box_grey    = { color = "#9aa0a3", metallic = 0.0, roughness = 0.80 }
+box_white   = { color = "#dcdedc", metallic = 0.0, roughness = 0.75 }
+
+[nodes]
+C_container_feeder_ship = { label = "Container feeder ship", assembly = true }
+D_floor = { parent = "C_container_feeder_ship", label = "The design waterline amidships, on the centreline" }
+D_waterline_ballast = { parent = "C_container_feeder_ship", label = "The waterline without cargo, in ballast: its x and y lie on the water, the stern a metre deeper than the bow", pos = ["0", "0", "hull.ballast[0] - hull.draught"], rpy = ["0", "atan(hull.ballast[1] / hull.between)", "0"] }
+# ---- hull
+C_hull = { parent = "C_container_feeder_ship", group = "hull", label = "Hull above the waterline, with its decks", from = [35, 12] }
+C_hull_under = { parent = "C_container_feeder_ship", group = "hull", label = "Hull under water, with bulb and skeg", from = [35, -20] }
+D_pilot_ladder_L = { parent = "C_container_feeder_ship", label = "Where the pilot ladder is rigged to port: the sill of the side door; x outboard, z up", pos = ["side.door[0] - hull.length / 2", "hull.beam / 2", "hull.depth - hull.draught"], rpy = ["0", "0", "pi / 2"] }
+D_pilot_ladder_R = { parent = "C_container_feeder_ship", label = "Where the pilot ladder is rigged to starboard: the sill of the side door; x outboard, z up", pos = ["side.door[0] - hull.length / 2", "-hull.beam / 2", "hull.depth - hull.draught"], rpy = ["0", "0", "-pi / 2"] }
+D_thruster_bow = { parent = "C_container_feeder_ship", label = "Bow thruster: the middle of its tunnel; y the way it pushes the bow to port", pos = ["thruster.bow[0] - hull.length / 2", "0", "thruster.bow[1]"] }
+D_thruster_stern = { parent = "C_container_feeder_ship", label = "Stern thruster: the middle of its tunnel; y the way it pushes the stern to port", pos = ["thruster.stern[0] - hull.length / 2", "0", "thruster.stern[1]"] }
+# ---- decks
+C_deck = { parent = "C_container_feeder_ship", group = "deck", label = "Decks, hatch coamings and the frames under the boxes", from = [60, 40] }
+C_hatch_covers = { parent = "C_container_feeder_ship", group = "deck", label = "Hatch covers", from = [60, 50] }
+C_forecastle = { parent = "C_container_feeder_ship", group = "deck", label = "Closed forecastle", from = [25, 20] }
+# ---- house
+C_house = { parent = "C_container_feeder_ship", group = "house", label = "Accommodation and engine casing", from = [40, 10] }
+C_wheelhouse = { parent = "C_container_feeder_ship", group = "house", label = "Wheelhouse with its wings", from = [30, 10] }
+C_funnel = { parent = "C_container_feeder_ship", group = "house", label = "Funnel", from = [150, 15] }
+C_bridge_console = { parent = "C_wheelhouse", group = "bridge", label = "Console", from = [160, 30] }
+D_eye_conning = { parent = "C_wheelhouse", label = "Eye of the officer at the conning place, standing; x the way they look, z up", pos = ["eye.conning[0] - hull.length / 2", "eye.conning[1]", "eye.conning[2]"], rpy = ["0", "eye.down", "0"], view = { label = "Bridge", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+D_eye_wing_L = { parent = "C_wheelhouse", label = "Eye on the port wing, standing; x the way they look, z up", pos = ["eye.wing[0] - hull.length / 2", "eye.wing[1]", "eye.wing[2]"], rpy = ["0", "eye.down", "0"], view = { label = "Port wing", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+D_eye_wing_R = { parent = "C_wheelhouse", label = "Eye on the starboard wing, standing; x the way they look, z up", pos = ["eye.wing[0] - hull.length / 2", "-eye.wing[1]", "eye.wing[2]"], rpy = ["0", "eye.down", "0"], view = { label = "Starboard wing", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+# ---- masts
+C_mast_main = { parent = "C_container_feeder_ship", group = "masts", label = "Main mast with the radar scanners", from = [30, 10] }
+C_mast_fore = { parent = "C_container_feeder_ship", group = "masts", label = "Foremast", from = [30, 10] }
+# ---- boats
+C_lifeboat = { parent = "C_container_feeder_ship", group = "boats", label = "Free-fall lifeboat on its ramp", from = [150, 15] }
+C_rescue_boat = { parent = "C_container_feeder_ship", group = "boats", label = "Rescue boat with its davit", from = [-150, 20] }
+# ---- what steers, drives and holds
+C_rudder = { parent = "C_container_feeder_ship", group = "gear", label = "Rudder", joints = ["J_rudder"], from = [150, -10] }
+C_propeller = { parent = "C_container_feeder_ship", group = "gear", label = "Propeller", joints = ["J_propeller_main"], from = [150, -10] }
+C_anchors = { parent = "C_container_feeder_ship", group = "gear", label = "Anchors", from = [25, 5] }
+C_mooring_gear = { parent = "C_container_feeder_ship", group = "gear", label = "Mooring winches and bollards", from = [150, 30] }
+C_thruster_mouths = { parent = "C_container_feeder_ship", group = "gear", label = "Mouths of the thrusters' tunnels", from = [40, -15] }
+C_hull_marks = { parent = "C_container_feeder_ship", group = "gear", label = "Marks on the hull's side", from = [60, 5] }
+C_rails = { parent = "C_container_feeder_ship", group = "gear", label = "Rails of the poop and of the wheelhouse's roof", from = [150, 30] }
+# ---- the boxes on deck
+C_boxes_lower = { parent = "C_container_feeder_ship", group = "cargo", label = "Boxes on deck, the lower tiers", from = [50, 25] }
+C_boxes_upper = { parent = "C_container_feeder_ship", group = "cargo", label = "Boxes on deck, the upper tiers", from = [50, 25] }
+# ---- lamps. lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_lamp_mast_fore = { parent = "C_container_feeder_ship", group = "lamps", label = "Masthead light, forward", lit = "#fff3d6", lamp = "mast", from = [20, 10] }
+C_lamp_mast_main = { parent = "C_container_feeder_ship", group = "lamps", label = "Masthead light, after", lit = "#fff3d6", lamp = "mast", from = [20, 10] }
+C_lamp_side_port = { parent = "C_container_feeder_ship", group = "lamps", label = "Sidelight, port", lit = "#ff2a1a", lamp = "side", from = [50, 5] }
+C_lamp_side_starboard = { parent = "C_container_feeder_ship", group = "lamps", label = "Sidelight, starboard", lit = "#19ff6a", lamp = "side", from = [-50, 5] }
+C_lamp_stern = { parent = "C_container_feeder_ship", group = "lamps", label = "Sternlight", lit = "#fff3d6", lamp = "stern", from = [170, 5] }
+C_lamp_anchor = { parent = "C_container_feeder_ship", group = "lamps", label = "Anchor lights", lit = "#fff3d6", lamp = "anchor", from = [60, 10] }
+C_lamp_not_under_command = { parent = "C_container_feeder_ship", group = "lamps", label = "Two red lights, not under command", lit = "#ff2a1a", lamp = "not-under-command", from = [60, 10] }
+C_lamp_deck = { parent = "C_container_feeder_ship", group = "lamps", label = "Deck floodlights", lit = "#fff3d6", lamp = "deck", from = [20, 20] }
+C_lamp_screens = { parent = "C_container_feeder_ship", group = "lamps", label = "Screens and posts of the lamps", from = [40, 10] }
+
+[joints]
+# signal: a drive moves the joint by this word. Positive is rudder to port: the ship turns to port.
+J_rudder = { type = "revolute", axis = [0, 0, -1], pos = ["hull.aft_mark - hull.length / 2", "0", "rudder.top"], lower = "-rudder.most", upper = "rudder.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["To starboard", "To port"], signal = "steer" }
+# the shaft of a controllable-pitch propeller turns one way at one speed; half a turn either way stands for it
+J_propeller_main = { type = "revolute", axis = [1, 0, 0], pos = ["propeller.at[0] - hull.length / 2", "0", "propeller.at[1]"], lower = "-propeller.turn", upper = "propeller.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+
+[motion]
+J_rudder = ["C_rudder"]
+J_propeller_main = ["C_propeller"]
