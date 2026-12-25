@@ -31,6 +31,13 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - It may use `packages/components`, `packages/street`, `packages/map` and `packages/sea`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
 
+## Leitfaden (`apps/leitfaden`)
+
+- Leitfaden plays films and tutorials at leitfaden.mightwork.ai, each under its own link. It is a site of its own, not a Module of the Host: one page
+  and plain files, no server program. It imports nothing of any other app or package, and none imports it (`bun run check:boundaries`).
+- Its instructions are in `apps/leitfaden/README.md`; its check (`bun run check`) and its release (`bun run release`) are its own, and Leitbild's leave
+  the folder to it (`scripts/own-check.ts`). Films and pieces are not in the repository.
+
 ## Checking and releasing
 
 The owner's rules of 22 December 2026, for Leitbild and Synergon. They replace the rule that a whole check passes before every push to `main`. The whole check is `bun run validate` here and `bun run check` in `apps/synergon`.

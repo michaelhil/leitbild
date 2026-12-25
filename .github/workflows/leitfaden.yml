@@ -1,0 +1,33 @@
+# Leitfaden (apps/leitfaden): its types and its tests, on every push that changes it. It reaches no server and releases nothing.
+name: Leitfaden
+
+on:
+  push:
+    paths:
+      - apps/leitfaden/**
+      - bun.lock
+      - .bun-version
+      - .github/workflows/leitfaden.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leitfaden-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+        working-directory: apps/leitfaden
