@@ -34,6 +34,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `80-reference/` | Skills and agents, tools, standards, research sources | Where is the detail? |
 | `81-regional-train/` | A Norwegian regional train that is driven from its cab, ridden in and heard: how it is built, how it drives, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
+| `83-ferry-berth/` | A Norwegian ferry berth: a quay bridge that follows the tide and the ferry's deck, its lifting towers and a side quay with fender panels: what is documented, how far it moves, what is left out | What can a ferry lie at? |
 | `90-next/` | Next steps and open questions | What now? |
 | `img/` | Images, by topic | — |
 

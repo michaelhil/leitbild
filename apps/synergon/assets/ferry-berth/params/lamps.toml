@@ -1,0 +1,16 @@
+# Lamps of the berth itself: the floodlights on the masts, the red mark at the quay's outer end and the row of signal lamps to the ferry [4].
+# Metres in the berth's frame; heights from the deck's level (levels.quay).
+
+[flood]
+head = { value = [0.4, 0.3, 0.12], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[4] One fitting of 250 W over the bridge and two or three of 150 W on the quay; all are drawn alike, and the size is own: across, along its arm, height." }
+
+[marker]
+at = { value = [-109.4, 12.4], unit = "m", range = 0.5, class = "document", tier = "layout", evidence = "[3] A red light at the quay's outer end." }
+post = { value = [0.04, 0.92], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[3] About 1 m over the quay: radius of its post, its height." }
+light = { value = [0.07, 0.16], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of the light." }
+
+[signal]
+board = { value = [10.94, 11.0, 15.4, 17.2, 1.45, 1.95], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[4] Four lamps of different colours in a row across, on the machine house or a tower, seen from the ferry's bridge and deck, and not to be taken for a traffic light; the board on the house's seaward wall is own." }
+lamps = { value = [15.7, 16.9], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the row of lamps on the board: first, last." }
+lamp_count = { value = 4, unit = "count", class = "document", tier = "layout", evidence = "[4] Four lamps of four colours. White, yellow and green are named; the fourth is assumed red." }
+lamp = { value = [0.11, 0.05, 1.7], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a lamp, how far it stands out of the board, its height." }

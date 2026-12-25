@@ -1,0 +1,73 @@
+# Abutment, side quay, fender panels, and what stands on the quay. The abutment by the standard's building model [2]; the quay by the handbook's rules and sketches [3]
+# and the rules' loads [5]. Metres in the berth's frame; heights from the deck's level (levels.quay) unless a record says "over the sea". The side quay lies on the left.
+
+[abutment]
+block = { value = [[17.427, -1.986], [19.502, -1.986], [19.502, 0], [19.349, 0], [19.349, -0.0184], [18.852, -0.0724], [18.852, -1.058], [17.427, -1.058]], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "[2] Seen from the side: the seat the bearings stand on, the back wall the fenders bear on, the sloping ledge under the fixed plate, and the road's edge [towards land, up]." }
+half = { value = 7.5, unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[2] Half its width." }
+cover = { value = [[18.85, -0.0574], [19.349, -0.0034], [19.349, -0.0184], [18.85, -0.0724]], unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] The fixed steel plate of 15 mm that the apron's tail rides on, seen from the side: it falls 54 mm towards the bridge, so that the apron's tail stays down as the bridge goes up. Lowered 2 mm from the model's, so that the level apron lies on it." }
+cover_half = { value = 6.215, unit = "m", range = 0.005, class = "document", tier = "layout", evidence = "[2] Half the fixed plate's width." }
+seats = { value = [[17.726, 18.751, 5.79, 6.89, -1.058, -1.028], [17.726, 18.751, 2.65, 3.35, -1.058, -1.028], [17.726, 18.751, -0.35, 0.35, -1.058, -1.028]], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "[2] Steel plates cast into the seat under the bearings: an outer one, an inner one and the middle one (left and middle; the right is their mirror)." }
+guides = { value = [[17.872, 18.651, 6.615, 6.645, -1.028, -0.818], [17.872, 18.651, 6.645, 6.776, -1.028, -0.901], [17.842, 17.872, 6.41, 6.855, -1.028, -0.818], [18.651, 18.681, 6.41, 6.855, -1.028, -0.818], [17.772, 18.751, 6.41, 6.645, -0.818, -0.788], [17.782, 18.741, 6.512, 6.543, -0.788, -0.688]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[2] The housing round an outer bearing's end: a side wall with its stiffener, a plate before and one behind, a lid 10 mm over the bar and a rib on the lid. It keeps the bridge from sliding sideways or along and holds it down." }
+buffer = { value = [17.872, 17.989, 6.51, -0.923, 0.08], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "[1] [2] A rubber roll of 160 mm before each outer bearing, lying along the bridge between the housing's front plate and the bearing bar: from, to, how far out, how high, radius. It takes the pull of the ferry's hook; the drawing has it 125 mm long and a little squeezed, here it stops 3 mm short of the bar." }
+
+[quay]
+face = { value = 10.5, unit = "m", range = 0.05, fact = "centre-distance", class = "document", tier = "critical", evidence = "The component's fact: the fenders' face, to the left." }
+edge = { value = 11.7, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the quay's front, behind the fenders' face by a rubber element of 800 mm [3] and a shield." }
+back = { value = 17.7, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[3] 6.0 m behind its front (the component's fact quay-width)." }
+span = { value = [-110, 19.502], unit = "m", range = 0.5, class = "document", tier = "critical", evidence = "[3] From its outer end (the component's fact quay-length from the bridge's front) to where the land's road begins." }
+bay = { value = [5.4, 7.9, 17.427, 7.5], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from the towers' line the quay reaches in beside the bridge, to a hand from the inner tower, and behind the abutment's front to the abutment: from where, to which line; and the same for the abutment. Seaward of the towers it keeps clear of a ferry's end." }
+slab = { value = 0.6, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[3] At least 0.5 m thick; its 2 % fall is not drawn." }
+thick = { value = [1.0, 1.6], unit = "m", range = 0.2, class = "document", tier = "layout", evidence = "[3] At least 1.0 m where raking piles end, the more taken underneath: thickness, and how far to each side of a pair." }
+kerb = { value = [0.15, 0.15, 0], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] Kerbs along the quay's edges, painted signal yellow; size own: width, height, in from the edge." }
+piles = { value = [-107, 13], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: piles every 6 m along the quay: first, last." }
+pile_count = { value = 21, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how many piles a line." }
+bay_piles = { value = [[8.0, 9.4], [14.0, 9.4]], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two piles under the part beside the bridge, which carries a light mast and takes the inner tower's side force [3]." }
+raked_aside = { value = 0.65, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a raking pile stands so far to one side of its place along the quay, its partner as far to the other, so that the two pass one another." }
+pile_rows = { value = [12.7, 16.7], unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[3] Figure 3-3: two lines of piles 4.0 m apart, a metre in from each edge." }
+pile = { value = [0.4065, -7.0], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the towers' tube of 813 mm [2] for the piles too (the component's fact pile-diameter); [3] asks for at least 0.80 m for a pile anchored in rock. Radius; drawn down to just under the dredged bottom, over the sea." }
+raked = { value = [-104, -86, -68, -50, -32, -14], unit = "m", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] Raking piles take the ferry's blows, best in tension: where pairs of them stand is own." }
+rake = { value = 0.25, unit = "ratio", range = 0.02, class = "document", tier = "layout", evidence = "[3] Figure 5-2: 10 down on 2.5 across. One of a pair leans from the back line towards the ferry, and is pulled; one from the front line away from it, and is pressed." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a pile." }
+
+[panel]
+at = { value = [-5, -10, -19, -28, -41, -50, -59, -69.5, -81, -90, -98.5, -103, -107], unit = "m", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "[5] No ferry strikes nearer the bridge's front than 5 m; [3] they stand closer at the inner and outer ends. Their number and where each stands are own; gaps are left at the mooring units' and the charger's places." }
+levels = { value = [-0.5, 4.5], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "The component's fact fender-levels, over the sea." }
+shield = { value = [[0, 0.3], [0.12, 0], [0.3, 0], [0.3, 5.0], [0.12, 5.0], [0, 4.7]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] Figure 4-5: steel beams, whose ends lean back so that a ledge does not catch; drawn as one body [behind the plates, above the lower level]." }
+wide = { value = 2.4, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of a shield." }
+plates = { value = [0.04, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] Faced with plates of polyethylene, which slide: thickness, the gap between them." }
+plate_rows = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many plates up a shield." }
+element = { value = [[0, -0.5], [0.86, -0.65], [0.86, -0.05], [0, -0.2]], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[3] Table 4-3: two rubber elements of 800 by 1,000 mm a panel, lying against the quay's slab; their section is own [behind the shield, from the deck's level]." }
+elements = { value = [0.6, 0.5], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far an element's middle is from the panel's, and half its length (1,000 mm [3])." }
+lower = { value = [0.8, 0.5], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] Table 4-3: the outermost panel has two by two elements. Own: the second pair lies so far under the first, against a downstand of the slab that is so thick." }
+legs = { value = [0.16, 0.8, -7.0], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] A panel stands on the bottom, on a bolt of 80 mm in rock or in a driven pipe; drawn as two legs: radius, how far from the panel's middle, foot over the sea." }
+chain = { value = [0.02, 1.0, 0.9, 0.3, 0.04, 0.08], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[3] Each panel is held by chains both ways along the quay: drawn as a bar: radius, how far from the panel's middle it leaves, how far along the quay it runs, how far in from the quay's edge it ends, how far behind the shield and how far under its top it leaves." }
+stay = { value = 0.05, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[3] The outermost panels are coupled by a steel stay on top; its radius is own." }
+coupled = { value = 3, unit = "count", class = "document", tier = "layout", evidence = "[3] The outermost two or three panels are coupled." }
+corners = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a leg." }
+
+[bollard]
+at = { value = [-105, -55, -1], unit = "m", range = 1, class = "document", tier = "layout", evidence = "[3] Three: at the outer end, in the middle and at the bridge's front. Each stands in a gap between fender panels, clear of their chains and of the ladders." }
+across = { value = 12.7, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: over the front line of piles." }
+shape = { value = [[0, 0], [0.32, 0], [0.32, 0.04], [0.17, 0.08], [0.17, 0.33], [0.25, 0.37], [0.25, 0.43], [0.2, 0.46], [0, 0.46]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "[3] At least 400 mm high and 450 mm across its head; the outline is own [radius, up]." }
+
+[ladder]
+at = { value = [-7.5, -45.5, -100.7], unit = "m", range = 1, class = "document", tier = "layout", evidence = "[3] Three on a large quay: one at the bridge, one at the quay's end and one between, each between two fender panels." }
+rails = { value = [0.2, 0.02, -1.4, 3.2], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[3] To a metre below the lowest tide: half its width, radius of a rail, foot and top over the sea." }
+rungs = { value = [0.3, 0.012], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rung every 0.3 m, its radius." }
+
+[house]
+body = { value = [[15.3, 0], [17.3, 0], [17.3, 2.1], [15.3, 2.83]], unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[4] Figure of a machine house: 2.0 m deep, its wall 2.1 m high at the low side, under a roof of one pitch of 20 degrees [across, up]." }
+span = { value = [11.0, 15.0], unit = "m", range = 0.5, class = "document", tier = "layout", evidence = "[4] 4.0 m long; where it stands on the quay is own." }
+roof = { value = [[15.15, 2.89], [17.45, 2.05], [17.45, 2.13], [15.15, 2.97]], unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[4] The roof [across, up]." }
+door = { value = [12.5, 13.5, 15.26, 15.3, 0, 2.1], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "[4] A door 1.0 by 2.1 m, towards the bridge." }
+eaves = { value = 0.15, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the roof reaches over the walls' ends." }
+
+[mast]
+at = { value = [[14.0, 8.6], [-30, 17.3], [-80, 17.3]], unit = "m", range = 2, class = "document", tier = "layout", evidence = "[3] [4] At least three, on the side away from the ferry: one lights the bridge, two the quay." }
+pole = { value = [0.07, 0.04, 7.0], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "[4] 7 m high: radius at the foot and at the top, height." }
+foot = { value = [0.3, 0.02], unit = "m", range = 0.05, class = "document", tier = "cosmetic", evidence = "[4] A hinged foot plate, so that the mast can be laid down: width, thickness." }
+arm = { value = [0.6, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the arm at its top, towards what it lights: length, radius." }
+
+[berth]
+mooring = { value = [-35, -75], unit = "m", range = 5, label = "Places kept for two mooring units, from the bridge's front", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where the two mooring units would stand, in gaps between fender panels. They are components to make next; only their places are here." }
+charger = { value = [-65, 1.0], unit = "m", range = 5, label = "Place kept for a charging tower: from the bridge's front, in from the quay's edge", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where the charging tower would stand, opposite the socket in the ferry's side, and how far in from the quay's front. A component to make next; only its place is here." }
