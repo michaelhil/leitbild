@@ -30,7 +30,8 @@ export const objectAt = (object: OperationalObject, data: VesselData, sailing: S
       position: { point: geoPointFromLonLat(lon, lat), headingDeg: v.m.heading, speedMps: Math.abs(v.m.speed), accuracyM: meters(1), observedAt: at },
       ...(goes === undefined ? {} : { route: {
         planned: geoJsonLineStringSchema.parse({ type: 'LineString', coordinates: points.map(point => point.at) }), etaSeconds: Math.round(goes.seconds), source: 'simulator' as const,
-        progress: { segmentIndex: v.way === 1 ? v.at : n - 1 - v.at, remainingDistanceM: meters(goes.metres), updatedAt: at },
+        // the next point of the way it goes, from which on the map draws what is left
+        progress: { segmentIndex: v.way === 1 ? v.at + 1 : n - v.at, remainingDistanceM: meters(goes.metres), updatedAt: at },
       } }),
     },
   }

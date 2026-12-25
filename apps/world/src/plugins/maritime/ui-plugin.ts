@@ -18,7 +18,7 @@ const presentation = (object: OperationalObject): PluginObjectPresentation => {
       ...(guided ? [pluginField('guided', 'Guided', 'a drawn curve moves it here, nothing pushes it: nothing about docking can be learnt from this part')] : []),
     ],
     glance: [says, ...(does === 'lies' || does === 'stopped' ? [] : [`${knots} on ${heading}${there === undefined ? '' : `, there in ${there}`}`])],
-    mapIconVisible: true, mapIconSizePx: 22,
+    mapIconVisible: true, mapIconSizePx: 22, mapLabel: guided || does === 'stopped' ? `${object.label} · ${guided ? 'guided' : 'stopped'}` : object.label,
   }
 }
 

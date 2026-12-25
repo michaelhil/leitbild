@@ -66,13 +66,16 @@ test('while the scene plays it follows the clock by itself, and stands while the
 test('its object carries the place, the way it has left and the time to the next berth, and the page says when it is guided', async () => {
   const r = await openSession(things), show = maritimePluginView.presentation.presentObject, now = async () => (await r.objects())[0]!
   expect((await now()).spatial.route).toBeUndefined(); expect(show(await now()).summary).toBe('lies at Horten')
-  await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' } })
+  await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' }, mapLabel: 'Ferry · guided' })
   await r.advance(850)
   const out = await now(), route = out.spatial.route!
   expect(route.planned!.coordinates[0]).toEqual(HORTEN as never); expect(route.progress!.segmentIndex).toBeGreaterThan(0); expect(show(out).glance![1]).toMatch(/^13\.\d kn on \d{3}°, there in \d+ min$/)
   await r.advance(1_400)
   const back = (await now()).spatial.route!; expect(back.planned!.coordinates[0]).toEqual(MOSS as never)
-  expect(back.progress!.segmentIndex).toBeLessThan(3)
+  expect(back.progress!.segmentIndex).toBe(1)
+  // Whichever way it goes, the next point lies ahead of it: nearer to the berth it goes to than the vessel is.
+  const [here, next] = [(await now()).spatial.position!.point.coordinates, back.planned!.coordinates[back.progress!.segmentIndex]!]
+  expect(metres(next, HORTEN)).toBeLessThan(metres(here, HORTEN))
   await r.runtime.close()
 })
 
