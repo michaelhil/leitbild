@@ -1,0 +1,161 @@
+# A dolphin at a car-ferry berth: a block of concrete on steel piles that stands in the water beyond the quay's end, so that a long ferry has something to lie against,
+# and the walkway that leads to it. Fictional in name only ("Grovberg DALB 8"). Its plan is that of a mapped one at a real crossing [1]; the piles and the cap's thickness follow the
+# drawing of a dolphin at another car-ferry port [2]; the walkway is seen from above [3]; the rest is our own, and says so. For understanding, planning and practice; nothing here
+# replaces the design of a real one, which is made for its ground, its ferries and its ice.
+#
+# Does the value set fit together? (own arithmetic; the first line is held by a test)
+#   cap         8.0 x 7.0 x 1.0 m and two walls of 6.6 x 0.6 x 2.2 m: 73.4 m3, 184 t at 2,500 kg/m3.
+#   piles       six pipes of 1.2 m with a wall of 30 mm weigh 866 kg a metre: 8.7 t each for the 10 m drawn.
+#   energy      this library's ferry of 4,960 t that comes in at 0.15 m/s brings 56 kJ, and half as much again for the water that moves with it. The fender of the berth takes 500 kN.m.
+label = "Berthing dolphin"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named."
+
+[properties]
+function = { value = "Stands in the water off the end of a quay and gives a ferry something to lie against and moor to where the quay is shorter than the ship. It takes the push of the ship through fenders into its piles. People walk out to it for mooring and inspection.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "DALB 8", label = "Model", class = "decided", evidence = "DALB from Norwegian dykdalb, a dolphin; 8 is the cap's length in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Cap, piles, fender panels on both long sides, a double bollard, railings, a ladder, a red light, and one walkway. The piles are drawn to 7.5 m under the sea, about where the sea floor lies at the outer of the two mapped ones (7.3 m, [5]), not into it. Water, power and cables are not drawn.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+cap-size = { value = [8, 7], unit = "m", range = 0.5, label = "Cap, along the walkway and across", class = "computed", evidence = "Scaled from the map [1]: the inner of two; the outer is about 10 by 9 m, as the drawn one at another port is [2]." }
+cap-thick = { value = "1 m", label = "Cap, thick", class = "document", evidence = "[2] Section of the dolphin." }
+cap-top = { value = "3.5 m", range = 0.3, label = "Top of the cap over mean sea level", class = "computed", evidence = "The height model at the middle of the two mapped dolphins: 3.56 and 3.49 m [5]. The drawn one stands at 2.0 m [2]." }
+fender-line = { value = "4.1 m", range = 0.1, label = "Fenders' face from the middle of the cap, on either side", class = "assumed", evidence = "Ours: 0.6 m out from the cap. The drawing has 1.25 m [2]." }
+fender-top = { value = "4.5 m", range = 0.1, label = "Top of the fender panels over mean sea level", class = "assumed", evidence = "Ours: as at the ferry berth of this library, for the same ferry. The drawn ones reach from 0.8 to 5.6 m [2]." }
+pile-count = { value = "6 count", label = "Piles", class = "document", evidence = "[2] Two rows of three." }
+pile-diameter = { value = "1.2 m", label = "Steel pipe piles, across", class = "document", evidence = "[2] With a wall of 30 mm." }
+pile-wall = { value = "30 mm", label = "Wall of a pile", class = "document", evidence = "[2] In the drawing's section." }
+bollard-pull = { value = "981 kN", label = "Pull the double bollard is made for", class = "document", evidence = "[2] 100 t." }
+walkway-length = { value = "23.3 m", range = 1.5, label = "Walkway, from its feet on the cap to its far end", class = "computed", evidence = "The map has 22.1 m from this cap's edge to the wall, and 20.6 m to another such cap [1]; with 0.6 m on this cap and 0.6 m on the wall." }
+walkway-width = { value = "1.4 m", range = 0.15, label = "Walkway, between its girders", class = "computed", evidence = "Seen from above, 1.3 to 1.6 m [3]. The drawing's port asks for 1.5 m at least [2]." }
+cap-mass = { value = "184 t", range = 10, label = "Weight of the concrete", class = "computed", evidence = "73.4 m3 at 2,500 kg/m3." }
+sources = { value = [
+  "[1] Open map, outline of a dolphin pier with two dolphins and its walkways, https://www.openstreetmap.org/way/1552789044, read",
+  "[2] Transport authority's drawing of a dolphin for a new car-ferry berth, plan and section, https://www.trafikstyrelsen.dk/Media/637973689886708654/SWE-1-25%20Duc%20dalbe_section%20and%20plan.PDF, read",
+  "[3] Photograph of a car-ferry berth from straight above, https://cdn.prod.website-files.com/601cfbf1f24194147652f3e6/658dc266f26933c487edac98_Bast%C3%B8_Fosen_Moss_Havn_Elektrisk.jpg, read",
+  "[4] Road authority's handbook on designing ferry quays, edition of 2017 (a newer one exists and was not read), https://www.vegvesen.no/globalassets/fag/handboker/hb-v431.pdf, read",
+  "[5] Mapping authority's height model of the ground and what stands on it, https://ws.geonorge.no/hoydedata/v1/, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.piles]
+is = "machine-part"
+label = "Piles"
+[types.piles.properties]
+function = { value = "Six steel pipes driven or drilled into the ground. They bend a little when a ship pushes, and carry the cap." }
+material = "Steel pipe, 1.2 m across"
+count = "6 count"
+removable = false
+
+[types.cap]
+is = "machine-part"
+label = "Cap"
+[types.cap.properties]
+function = { value = "One block of concrete that ties the piles together, so that they take the push as one. Walls under both long sides carry the fenders." }
+material = "Reinforced concrete"
+removable = false
+daily-check = "Kerb whole and yellow; nothing left lying on the cap."
+
+[types.fender-panels]
+is = "machine-part"
+label = "Fender panels"
+[types.fender-panels.properties]
+function = { value = "Four steel shields with plates that slide, two to a side. Rubber behind each gives when a ship comes against it. Their upper and lower edges lean back, so that a ledge on the ship does not catch." }
+material = "Steel, polyethylene and rubber"
+count = "4 count"
+removable = false
+daily-check = "No plate loose or missing."
+
+[types.bollard]
+is = "machine-part"
+label = "Double bollard"
+[types.bollard.properties]
+function = { value = "Two posts on one plate for mooring lines." }
+material = "Cast steel, painted signal yellow"
+removable = false
+
+[types.railing]
+is = "machine-part"
+label = "Railing"
+[types.railing.properties]
+function = { value = "Guards both ends of the cap. The long sides are open, because ships lie there; the gaps in the middle are where walkways land." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.rescue-ladder]
+is = "machine-part"
+label = "Rescue ladder"
+[types.rescue-ladder.properties]
+function = { value = "The way out of the water. It reaches a metre below the lowest tide." }
+material = "Steel, signal yellow"
+removable = false
+daily-check = "Clear of ice and weed."
+
+[types.marker-light]
+is = "machine-part"
+label = "Marker light"
+[types.marker-light.properties]
+function = { value = "The post of the red light at the cap's seaward corner." }
+material = "Steel tube"
+removable = false
+
+[types.marker-lamp]
+is = "machine-part"
+label = "Marker light, the lamp"
+[types.marker-lamp.properties]
+function = { value = "Red, so that a ship sees in the dark where the dolphin ends." }
+material = "Light-emitting diodes behind a red cover"
+removable = false
+
+[types.walkway]
+is = "machine-part"
+label = "Walkway girders"
+[types.walkway.properties]
+function = { value = "Two lattice girders that carry the walkway from the cap to land or to the next dolphin, and are its railings." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.walkway-deck]
+is = "machine-part"
+label = "Walkway grating"
+[types.walkway-deck.properties]
+function = { value = "An open grating to walk on; water and snow fall through." }
+material = "Steel, hot-dip galvanised"
+removable = false
+daily-check = "No ice."
+
+[types.walkway-feet]
+is = "machine-part"
+label = "Walkway feet"
+[types.walkway-feet.properties]
+function = { value = "Hold the girders on the cap at one end and let them slide at the other, so that a push on the dolphin does not reach the land." }
+material = "Steel"
+count = "4 count"
+removable = false
+
+[types.walkway-steps]
+is = "machine-part"
+label = "Walkway steps"
+[types.walkway-steps.properties]
+function = { value = "One step up from the cap, two down at the far end." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[parts]
+piles = { is = "./piles" }
+cap = { is = "./cap" }
+fender-panels = { is = "./fender-panels" }
+bollard = { is = "./bollard" }
+railing = { is = "./railing" }
+rescue-ladder = { is = "./rescue-ladder" }
+marker-light = { is = "./marker-light" }
+marker-lamp = { is = "./marker-lamp" }
+walkway = { is = "./walkway" }
+walkway-deck = { is = "./walkway-deck" }
+walkway-feet = { is = "./walkway-feet" }
+walkway-steps = { is = "./walkway-steps" }

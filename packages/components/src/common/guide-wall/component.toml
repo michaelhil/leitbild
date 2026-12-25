@@ -1,0 +1,104 @@
+# One length of a guide wall: the long narrow quay beside a ferry berth that a ferry leans on as it comes in, and lies along while it loads. A site sets as many lengths behind one
+# another as its wall is long; six make the wall of one real berth. Fictional in name only ("Grovberg LEDE 13"). How long, wide and high the whole wall is comes from a map and a
+# height model [1] [2]; how it is built follows the road authority's handbook on ferry quays [3], as the side quay of this library's ferry berth does. For understanding, planning and
+# practice; nothing here replaces the drawings of a real one.
+#
+# Does the value set fit together? (own arithmetic, held by tests)
+#   length      six lengths of 13.1 m are the 78.6 m of the mapped wall.
+#   width       4.8 m of deck and 1.2 m of rubber, shield and plates are the 6.0 m from the back to the fenders' face.
+#   deck        13.08 x 4.8 x 0.6 m, and 0.4 m more under 3.2 m of its length over the raking piles: 43.8 m3, 110 t at 2,500 kg/m3.
+label = "Guide wall"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named."
+
+[properties]
+function = { value = "Leads a ferry into its berth and holds it straight there. The ferry comes in with one side against the fenders, slides along them until its bow meets the bridge, and leans on them while cars drive off and on. One length is drawn; a wall is several of them in a row.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "LEDE 13", label = "Model", class = "decided", evidence = "LEDE is Norwegian for leading; 13 is a length in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Deck, piles, fender panels, a bollard, a railing and a ladder of one length. The piles are drawn to 7.5 m under the sea, not into the ground. Lights, water and cables are not drawn.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+piece-length = { value = "13.1 m", range = 0.1, label = "One length", class = "computed", evidence = "A sixth of the mapped wall. That a wall is made of such lengths is ours: it lets a site build one as long as it needs." }
+wall-length = { value = "78.6 m", range = 1.5, label = "The whole wall at one real berth", class = "computed", evidence = "Between two corners of the map's shoreline [1]; the topographic map agrees." }
+piece-count = { value = "6 count", label = "Lengths that make that wall", class = "decided", evidence = "Ours." }
+width = { value = "6 m", range = 0.5, label = "From the back to the fenders' face", class = "computed", evidence = "Measured on the map [1]. The handbook's least width of a side quay is the same 6.0 m [3]." }
+deck-width = { value = "4.8 m", range = 0.3, label = "Deck, across", class = "computed", evidence = "6.0 m less 1.2 m of fender." }
+deck-top = { value = "3.2 m", range = 0.2, label = "Top of the deck over mean sea level", class = "computed", evidence = "The height model at the real wall, 3.2 to 3.4 m [2]. That is a metre higher than the handbook's guide level for such a quay [3]." }
+deck-thick = { value = "0.6 m", label = "Deck, thick", class = "decided", evidence = "[3] 0.50 m at least." }
+fender-levels = { value = [-0.5, 4.5], unit = "m", range = 0.1, label = "Fender panels: bottom and top over mean sea level", class = "decided", evidence = "As at the ferry berth of this library, for the same ferry." }
+pile-diameter = { value = "0.813 m", label = "Steel pipe piles, across", class = "decided", evidence = "The tube of this library's ferry berth. The handbook asks for at least 0.80 m for a pile anchored in rock [3]." }
+rake = { value = 0.25, label = "Slope of the raking piles, across for each metre down", class = "document", evidence = "[3] 10 down on 2.5 across." }
+deck-thicker = { value = "1 m", label = "Deck, thick over the raking piles", class = "document", evidence = "[3] At least 1.0 m, where raking piles end." }
+deck-mass = { value = "110 t", range = 5, label = "Weight of one length's deck", class = "computed", evidence = "43.8 m3 at 2,500 kg/m3." }
+sources = { value = [
+  "[1] Open map, shoreline of a ferry port with its guide wall, https://www.openstreetmap.org/way/373411859, read",
+  "[2] Mapping authority's height model of the ground and what stands on it, https://ws.geonorge.no/hoydedata/v1/, read",
+  "[3] Road authority's handbook on designing ferry quays, edition of 2017 (a newer one exists and was not read), https://www.vegvesen.no/globalassets/fag/handboker/hb-v431.pdf, read",
+  "[4] Photograph of a car-ferry berth from straight above, https://cdn.prod.website-files.com/601cfbf1f24194147652f3e6/658dc266f26933c487edac98_Bast%C3%B8_Fosen_Moss_Havn_Elektrisk.jpg, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.piles]
+is = "machine-part"
+label = "Piles"
+[types.piles.properties]
+function = { value = "Four upright steel pipes carry the deck. Two raking ones take a ship's push: one is pulled, the other pressed." }
+material = "Steel pipe, 813 mm across"
+count = "6 count"
+removable = false
+
+[types.deck]
+is = "machine-part"
+label = "Deck"
+[types.deck.properties]
+function = { value = "A slab of concrete on the piles, with yellow kerbs along both edges. People walk on it to moor and to look after the fenders." }
+material = "Reinforced concrete"
+removable = false
+daily-check = "Kerbs whole and yellow; no ice."
+
+[types.fender-panels]
+is = "machine-part"
+label = "Fender panels"
+[types.fender-panels.properties]
+function = { value = "Two steel shields faced with plates that slide, each on two legs on the bottom, with rubber between it and the deck. The ferry leans on them." }
+material = "Steel, polyethylene and rubber"
+count = "2 count"
+removable = false
+daily-check = "No plate loose or missing."
+
+[types.bollard]
+is = "machine-part"
+label = "Bollard"
+[types.bollard.properties]
+function = { value = "For a mooring line." }
+material = "Cast steel, painted signal yellow"
+removable = false
+
+[types.railing]
+is = "machine-part"
+label = "Railing"
+[types.railing.properties]
+function = { value = "Guards the edge away from the ship. The ship's side is open." }
+material = "Steel, hot-dip galvanised"
+removable = false
+
+[types.rescue-ladder]
+is = "machine-part"
+label = "Rescue ladder"
+[types.rescue-ladder.properties]
+function = { value = "The way out of the water. It reaches a metre below the lowest tide." }
+material = "Steel, signal yellow"
+removable = false
+daily-check = "Clear of ice and weed."
+
+[parts]
+piles = { is = "./piles" }
+deck = { is = "./deck" }
+fender-panels = { is = "./fender-panels" }
+bollard = { is = "./bollard" }
+railing = { is = "./railing" }
+rescue-ladder = { is = "./rescue-ladder" }

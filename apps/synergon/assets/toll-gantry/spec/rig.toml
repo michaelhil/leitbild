@@ -1,0 +1,31 @@
+# The gantry over the lanes at the head of a car ferry's waiting place: one lattice beam over three lanes, on two short cross beams and four lattice legs, with the units that
+# read who drives under it. Its facts are the shared component's (packages/components/src/common/toll-gantry); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the road under the middle of the beam, on the middle lane; X points the way the cars drive, Y to their left. The
+# cameras look back at the cars that come (to -X). A site sets one over all its lanes.
+
+asset = "toll-gantry"
+title = "Toll gantry"
+frame = "Metres, right-handed, Z up. The origin is on the road under the middle of the beam; X points the way the cars drive, Y to their left."
+groups = ["gantry"]
+stage = { min = [-1.8, -9.6, 0], max = [1.8, 9.6, 6.8] }
+
+[light]
+groups = ["gantry"]
+materials = { glass_black = "roof_dark" }
+triangles = 4800
+
+[materials]
+zinc_grey = { color = "#9aa0a3", metallic = 0.5, roughness = 0.55 }   # hot-dip galvanised steel
+wall_grey = { color = "#dcdcd6", metallic = 0.0, roughness = 0.50 }   # the units' housings
+roof_dark = { color = "#1d2023", metallic = 0.1, roughness = 0.60 }
+
+[nodes]
+C_toll_gantry = { label = "Toll gantry", assembly = true }
+D_floor = { parent = "C_toll_gantry", label = "On the road under the middle of the beam" }
+C_beam = { parent = "C_toll_gantry", group = "gantry", label = "Beam", from = [205, 8] }
+C_supports = { parent = "C_toll_gantry", group = "gantry", label = "Legs and cross beams", from = [205, 8] }
+C_feet = { parent = "C_supports", group = "gantry", label = "Feet", from = [205, 25] }
+C_tag_readers = { parent = "C_beam", group = "gantry", label = "Tag readers", from = [205, 20] }
+C_cameras = { parent = "C_beam", group = "gantry", label = "Cameras", from = [205, 15] }
+C_cabinet = { parent = "C_supports", group = "gantry", label = "Cabinet", from = [120, 10] }

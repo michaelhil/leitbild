@@ -1,0 +1,140 @@
+# The roof over the ticket point at the head of a car ferry's waiting lanes: three passages, two islands with a booth each, six columns. Fictional in name only ("Grovberg TAK 22").
+# Its outline, its passages and islands are those of the ferry landing that is laid out around this library's ferry berth; that landing took the passages' widths from a real one [2].
+# The roof of another real one is mapped at nearly the same size [1]. How the roof and the booths are built is our own. For understanding, planning and practice.
+#
+# Does the value set fit together? (own arithmetic, held by tests)
+#   across      passages of 4.7, 2.6 and 2.6 m and two islands of 2.5 m are 14.9 m; the roof is 22.0 m wide and reaches 3.55 m past them on either side.
+#   area        16.0 x 22.0 m are 352 m2; the two mapped roofs have 361 and 357 m2.
+#   booth       2.4 x 1.2 m on an island 2.5 m wide leaves 0.65 m on either side.
+label = "Ticket roof"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, where no document is named."
+
+[properties]
+function = { value = "Keeps rain and snow off the place where drivers buy their ticket or show it, before they are sent into the waiting lanes. The wide passage takes lorries and buses, the two narrow ones cars.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "TAK 22", label = "Model", class = "decided", evidence = "TAK is Norwegian for roof; 22 is its width in metres. A fictional make and model that stands in for the real ones." }
+drawn = { value = "Roof, columns, islands, posts, lamps and two booths with a desk inside. Signs, lane marks, gutters, barriers and the payment machines are not drawn. The booths are drawn empty.", label = "What is drawn", class = "decided", evidence = "The scope of the component." }
+# what people look up first
+size = { value = [16, 22], unit = "m", range = 0.5, label = "Roof, along the passages and across", class = "decided", evidence = "The landing of this library. A mapped roof is 16.0 by 22.6 m [1]." }
+clear-height = { value = "4.7 m", range = 0.1, label = "Clear under the roof's edge", class = "document", evidence = "[2] The map gives 4.7 m for each of three passages at one real ticket point; the road register has 4.5 m for one of them. Such a stated height is 0.2 m less than the measured one [3]." }
+height = { value = "5.6 m", range = 0.3, label = "Top of the roof's edge over the road", class = "assumed", evidence = "Ours; the landing of this library gives only the clear height. The height survey gives 5.5 m over the road at the middle of each of the two real roofs [5]." }
+passage-widths = { value = [4.7, 2.6, 2.6], unit = "m", range = 0.1, label = "Passages, from the right as one looks to land", class = "document", evidence = "[2] The widths of the three passages at one real ticket point." }
+island-width = { value = "2.5 m", range = 0.3, label = "Islands between the passages", class = "decided", evidence = "The landing of this library. An American guide asks for 1.83 m at least [4]." }
+island-length = { value = "14 m", range = 1, label = "Islands, long", class = "assumed", evidence = "Ours: 1 m short of the roof at either end. The passages of one real ticket point are 12.9 to 15.1 m long [2]." }
+booth-size = { value = [2.4, 1.2], unit = "m", range = 0.2, label = "A booth, along the passage and across", class = "decided", evidence = "The landing of this library. No size of a real one was found." }
+booth-height = { value = "2.5 m", range = 0.2, label = "A booth, over its island", class = "decided", evidence = "The landing of this library." }
+sources = { value = [
+  "[1] Open map, outline of the roof over a ferry's ticket point, https://www.openstreetmap.org/way/958306361, read",
+  "[2] Open map, the widest of three covered passages at a ferry's ticket point, with its greatest height and width; the other two are beside it, https://www.openstreetmap.org/way/1426475057, read",
+  "[3] Road register, how a height limit is measured and stated, https://www.vegvesen.no/nvdb/datakatalog/eksport/produktspesifikasjon-2.32/591.pdf, read",
+  "[4] Guide on toll plazas and their traffic control, chapter on islands and booths, https://mutcd.fhwa.dot.gov/rpt/tcstoll/chapter645.htm, read",
+  "[5] Mapping authority's height model of the ground and what stands on it, https://ws.geonorge.no/hoydedata/v1/, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Ships and harbours"
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "A flat roof with a painted edge and a ceiling of pale boards." }
+material = "Steel frame, sheet panels, boards"
+removable = false
+daily-check = "No long icicles over the passages."
+
+[types.columns]
+is = "machine-part"
+label = "Columns"
+[types.columns.properties]
+function = { value = "Six, clear of the passages. A yellow band makes them seen." }
+material = "Steel, hot-dip galvanised"
+count = "6 count"
+removable = false
+
+[types.islands]
+is = "machine-part"
+label = "Islands"
+[types.islands.properties]
+function = { value = "Raised kerbs between the passages. They keep cars off the booths and the people who step out of them." }
+material = "Concrete, paved"
+count = "2 count"
+removable = false
+
+[types.island-posts]
+is = "machine-part"
+label = "Island posts"
+[types.island-posts.properties]
+function = { value = "Two at each end of an island, before the columns and booths." }
+material = "Steel tube, signal yellow"
+count = "8 count"
+removable = false
+
+[types.ceiling-lamps]
+is = "machine-part"
+label = "Ceiling lamps"
+[types.ceiling-lamps.properties]
+function = { value = "Light the passages." }
+material = "Light-emitting diodes behind clear covers"
+count = "12 count"
+removable = false
+
+[types.booths]
+is = "machine-part"
+label = "Booths"
+[types.booths.properties]
+function = { value = "One on each island, with windows all round and a flat roof. A person inside serves a passage on either side." }
+material = "Sheet panels on a frame"
+count = "2 count"
+removable = false
+
+[types.booth-glass]
+is = "machine-part"
+label = "Booth windows"
+[types.booth-glass.properties]
+function = { value = "Panes on every side; the middle one on each long side slides open." }
+material = "Glass"
+removable = false
+
+[types.booth-doors]
+is = "machine-part"
+label = "Booth doors"
+[types.booth-doors.properties]
+function = { value = "At the landward end, so that nobody steps out into a passage." }
+material = "Sheet panel with a window"
+count = "2 count"
+removable = false
+
+[types.booth-counters]
+is = "machine-part"
+label = "Counters"
+[types.booth-counters.properties]
+function = { value = "A shelf outside each sliding window." }
+material = "Steel sheet"
+count = "4 count"
+removable = false
+
+[types.booth-desks]
+is = "machine-part"
+label = "Desks"
+[types.booth-desks.properties]
+function = { value = "A desk round two sides with a screen, in each booth." }
+material = "Board"
+count = "2 count"
+removable = false
+
+[parts]
+roof = { is = "./roof" }
+columns = { is = "./columns" }
+islands = { is = "./islands" }
+island-posts = { is = "./island-posts" }
+ceiling-lamps = { is = "./ceiling-lamps" }
+booths = { is = "./booths" }
+booth-glass = { is = "./booth-glass" }
+booth-doors = { is = "./booth-doors" }
+booth-counters = { is = "./booth-counters" }
+booth-desks = { is = "./booth-desks" }
