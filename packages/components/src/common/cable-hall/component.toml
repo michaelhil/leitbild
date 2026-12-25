@@ -1,0 +1,116 @@
+# The tall orange and white hall by the quay of a works for sea cables, with a low hall in front of it and an annex beside it. Fictional in name; its sizes and its look are
+# those of the hall at the cable works at Halden, from the open map, the national laser survey and two small photographs. The outside only: it is a landmark seen from the fjord.
+#
+# Does the value set fit together? (own arithmetic)
+#   bays       56.4 m in 11 bays are 5.13 m, 31.3 m in 6 are 5.22 m: the photographs show bays of one width on both sides.
+#   band       43 of 58.6 picture points for a bay: 3.8 m. Below it 29.6 m are left, in 7 fields of bracing of 4.2 m; the photograph has the upper two at 4.2 and 4.5 m.
+#   heights    roof at 37.95 m over the sea less the floor at 4.5 m: 33.4 m; low front 15.2 less 4.5: 10.7 m; annex 16.05 less 4.5: 11.5 m.
+label = "Hall by the quay, orange and white"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. Its bays, its bracing and its openings are read by eye off two small photographs."
+
+[properties]
+function = { value = "A tall hall beside the quay of a works for sea cables, and its landmark from the fjord. What stands inside is not told in what was read.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "KAIHALL 33", label = "Model", class = "decided", evidence = "Kaihall is Norwegian for a hall on a quay; 33 is its height in metres. A fictional make and model that stands in for the real ones." }
+not-drawn = { value = ["Everything inside", "Doors and gates that no picture shows", "Gutters, pipes and ladders", "Signs"], label = "Left out", class = "decided", evidence = "It is seen from outside and from afar." }
+length = { value = "56.4 m", range = 0.5, label = "Length of the tall hall", class = "document", evidence = "[1] The outline on the open map; its south end from the survey [2]." }
+width = { value = "31.3 m", range = 0.3, label = "Width of the tall hall", class = "document", evidence = "[1] The outline on the open map." }
+height = { value = "33.4 m", range = 0.4, label = "Roof of the tall hall, over the floor", class = "document", evidence = "[2] +37.95 m, flat, less the floor's +4.5 m." }
+front-length = { value = "20.5 m", range = 0.5, label = "Depth of the low front", class = "document", evidence = "[2] From the step in the roof to the outline's end [1]." }
+front-width = { value = "31.4 m", range = 0.3, label = "Width of the low front", class = "document", evidence = "[1] The outline on the open map." }
+front-height = { value = "10.7 m", range = 0.4, label = "Roof of the low front, over the floor", class = "document", evidence = "[2] +15.2 m, flat." }
+annex-length = { value = "25.7 m", range = 0.5, label = "Length of the annex", class = "document", evidence = "[1] The outline on the open map." }
+annex-width = { value = "12.7 m", range = 0.3, label = "Width of the annex", class = "document", evidence = "[1] The outline on the open map." }
+annex-height = { value = "11.5 m", range = 0.4, label = "Roof of the annex, over the floor", class = "document", evidence = "[2] +16.05 m, flat." }
+ground-level = { value = "4.5 m", range = 0.3, label = "Its floor, over the sea", class = "document", evidence = "[2] The yard: 4.5 m in the east, 4.8 m in the west, 3.8 m in the south." }
+bays-long = { value = "11 count", label = "Bays on a long side (counted by eye)", evidence = "Counted on the west side [3]; the east side agrees as far as it can be seen [4]." }
+bays-short = { value = "6 count", label = "Bays on a short side (counted by eye)", evidence = "Counted on the south side [4]. The north side is seen in no picture: taken to be like it." }
+band-height = { value = "3.8 m", range = 0.4, label = "Orange band under the roof (our own estimate)", evidence = "By eye, against the width of a bay [3]." }
+colours = { value = "Orange end bays and roof band with slim white bracing before them; white panels between, with dark joints.", label = "Colours (by eye)", evidence = "Two small photographs of 2021 or earlier [3] [4]." }
+sources = { value = [
+  "[1] OpenStreetMap (ODbL), way 614506130, https://www.openstreetmap.org/way/614506130, read",
+  "[2] The mapping authority's height data through its open services: laser surface model and terrain model, https://hoydedata.no, read",
+  "[3] The town's landscape analysis for the works' plan, 2021, the photograph on its cover, looked at, https://www.halden.kommune.no/_f/ic1f72162-dc04-4824-9d2d-118beddd46a9/00723887_b_landskapsanalyse.pdf, read",
+  "[4] The town's plan for the works, an aerial photograph from the south-east, looked at, https://www.halden.kommune.no/_f/i4e7c87e8-0e1a-4550-9e8b-8bbb37327e41/d-planbeskrivelsepdf.pdf, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Cable works"
+
+[parts]
+walls = { is = "./walls" }
+panels = { is = "./panels" }
+orange-bays = { is = "./orange-bays" }
+bracing = { is = "./bracing" }
+roof = { is = "./roof" }
+low-front = { is = "./low-front" }
+openings = { is = "./openings" }
+annex = { is = "./annex" }
+
+[types.walls]
+is = "machine-part"
+label = "Walls"
+[types.walls.properties]
+function = { value = "The dark wall behind the panels; it is seen in the joints and at the foot." }
+material = "Sheet steel"
+removable = false
+
+[types.panels]
+is = "machine-part"
+label = "White panels"
+[types.panels.properties]
+function = { value = "Close the bays between the orange ends." }
+material = "Coated aluminium sheet"
+removable = false
+
+[types.orange-bays]
+is = "machine-part"
+label = "Orange end bays and roof band"
+[types.orange-bays.properties]
+function = { value = "The colour by which the hall is known from the fjord." }
+material = "Coated aluminium sheet"
+removable = false
+
+[types.bracing]
+is = "machine-part"
+label = "White posts and bracing"
+[types.bracing.properties]
+function = { value = "Slim steel before the orange sheet; the braced bays at the ends take up the wind." }
+material = "Painted steel"
+removable = false
+
+[types.roof]
+is = "machine-part"
+label = "Roof"
+[types.roof.properties]
+function = { value = "Flat, with nothing big on it." }
+material = "Roofing felt"
+removable = false
+
+[types.low-front]
+is = "machine-part"
+label = "Low front"
+[types.low-front.properties]
+function = { value = "A low hall before the south end, white, with an orange edge to its roof." }
+material = "Coated aluminium sheet"
+removable = false
+
+[types.openings]
+is = "machine-part"
+label = "Windows and gate of the low front"
+[types.openings.properties]
+function = { value = "Six small windows to the south, and a gate towards the quay." }
+material = "Glass and steel"
+removable = false
+
+[types.annex]
+is = "machine-part"
+label = "Annex"
+[types.annex.properties]
+function = { value = "A low white building against the west side." }
+material = "Coated aluminium sheet"
+removable = false

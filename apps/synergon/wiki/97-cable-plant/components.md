@@ -1,17 +1,17 @@
 ---
-title: "Cable plant: towers, turntable, reel, barge and cable way"
-tldr: Seven components for a works that makes sea cable and the quays that ship it - two concrete towers seen from kilometres away, two outdoor turntables, a barge that carries one, a 9.2 m reel and a piece of cable way; sizes come from open maps, the laser map and published sheets, the names are fictional.
+title: "Cable plant: towers, turntable, reel, barge, cable way and hall"
+tldr: Eight components for a works that makes sea cable and the quays that ship it - two concrete towers seen from kilometres away, two outdoor turntables, a barge that carries one, a 9.2 m reel, a piece of cable way and the orange and white hall by the quay; sizes come from open maps, the laser map and published sheets, the names are fictional.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [component, cable, landmark, vessel, harbour]
 ---
 
-# Cable plant: towers, turntable, reel, barge and cable way
+# Cable plant: towers, turntable, reel, barge, cable way and hall
 
 ## TL;DR
 
-- **What:** seven components that stand at the cable works at Halden and on the harbour's quays. Make and models are fictional
+- **What:** eight components that stand at the cable works at Halden and on the harbour's quays. Make and models are fictional
   (Grovberg); no sign or logo is on them.
 - **Why so tall a tower:** sea cable for high voltage gets its plastic insulation while it hangs straight down. That keeps it round.
   The two towers are the landmark of the fjord, so they are drawn to be seen from 50 m to several kilometres.
@@ -25,7 +25,7 @@ tags: [component, cable, landmark, vessel, harbour]
 ![The newer tower](../img/cable-plant/tower-153.jpg)
 *The newer tower, 148.5 m over its ground. Its raised head runs along one whole side.*
 
-## The seven
+## The eight
 
 | Component | Size | How the size is known |
 |---|---|---|
@@ -36,6 +36,7 @@ tags: [component, cable, landmark, vessel, harbour]
 | Turntable barge (`turntable-barge`) | 91.4 × 27.4 m, table 23 m across, draught 3.1 m | data sheet of one barge of the class; draught is our own sum |
 | Cable reel (`cable-reel`) | flange 9.2 m, 5.4 m wide, 9.6 m high on its cradle | three free photographs, scaled by mapped quay lines |
 | Cable way on rollers (`cable-roller-way`) | a piece of 12 m, 3 m wide, the cable at 8.5 m | laser map; the length is our own |
+| Hall by the quay (`cable-hall`) | 56.4 × 31.3 m, roof at 33.4 m; low front 20.5 m deep and annex, both about 11 m high | open map, laser map; its look by eye from two small photographs |
 
 ![The turntable](../img/cable-plant/turntable.jpg)
 *The turntable, partly full. The table turns under the arm; the arm stands still.*
@@ -45,6 +46,9 @@ tags: [component, cable, landmark, vessel, harbour]
 
 ![The reel](../img/cable-plant/reel.jpg)
 *The reel on its cradle.*
+
+![The hall by the quay](../img/cable-plant/hall.jpg)
+*The hall by the quay from the south-east, with its low front.*
 
 ## Things that are easy to get wrong
 
@@ -56,6 +60,9 @@ tags: [component, cable, landmark, vessel, harbour]
   not found; ours follow the Norwegian rule for 100 to 150 m.
 - **The table and the reel turn by one joint each,** `J_table` and `J_reel`. Nothing else moves. The coil turns with the table; the
   piece of cable on the arm does not.
+- **The hall's orange is not a row of frames.** It is the end bays and the band under the roof; slim white posts and diagonals stand before
+  them, and white panels with dark joints lie between. 11 bays along, 6 across. No photograph shows the north side: it is drawn like
+  the south.
 - **The barge is a vessel:** its origin lies on its waterline, amidships, X ahead. Its table stands in a frame of its own on the deck.
 
 ## How they are made
