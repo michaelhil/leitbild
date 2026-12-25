@@ -6,7 +6,8 @@ import { builtinScene } from '../../src/scenes/definitions.ts'
  * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The
  * offsite-power scene's plants, drawings and grid without its events, the supply run's depots, trucks, calls and their
  * kinds with its desk's words, a weather area and probe, a feed the monitor does not read, a machine of a shared
- * place that this server does not have, and a train on a line.
+ * place that this server does not have, a train on a line, and a bin that is lit at one of the calls after ten
+ * minutes, with the truth of its fire recorded.
  */
 export const allPluginAuthoringExample = (): GivenScene => {
   const { arranged: { events: _events, ...power }, told: { says: _says, ...told } } = givenSceneOf(builtinScene('halden-offsite-power-restoration'))
@@ -25,7 +26,8 @@ export const allPluginAuthoringExample = (): GivenScene => {
         'example-train': { is: 'regional-train', label: 'Example train', set: { direction: 'down', from: 'skjeberg-1' } },
       },
       types: { ...power.types, ...supply.types },
+      events: { 'example-fire': { at: 600, label: 'A bin burns at the field kitchen', do: [{ tell: 'ignite', by: 'fire', with: { at: [11.3381, 59.1491], call: 'field-kitchen', kind: 'bin' } }] } },
     },
-    told: { ...told, ...(wording !== undefined && { wording }) },
+    told: { ...told, ...(wording !== undefined && { wording }), records: { ...told.records, fire: { profileId: 'truth' } } },
   })
 }

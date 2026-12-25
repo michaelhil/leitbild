@@ -29,7 +29,7 @@ export function keeping(own: Own, store: (s: Start) => Store | undefined | Promi
   const open = (sq: [number, number], from?: Made) => line = line.then(() => make({ data: { open: sq, from, made: ({ place, bed, onto }) => write(`${sq.join("_")}_made`, { place, bed, onto: [...onto] } satisfies Whole) } }));
   const close = (key: string, sq: [number, number]) => { if (!kept.delete(key)) make({ data: { close: sq } }); };
   own.onmessage = async ({ data }) => {
-    if ("paint" in data) return make({ data });
+    if ("paint" in data || "land" in data) return make({ data });
     if ("start" in data) { make({ data }); coming = Promise.resolve(store(data.start)).then((s) => { at = s; }); return; }
     await coming; if (!at) return make({ data });
     if ("open" in data) {

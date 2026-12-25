@@ -19,7 +19,7 @@ const go: Ev[] = [
 test("the figures of a go: first picture, settled, the steps before it, and its parts", () => {
   const t = timingOf([{ k: "go.start", s: G - 9000, e: G - 9000 }, ...go], G + 8000);   // only the last go counts
   expect(t.firstPicture).toBe(5); expect(t.settled).toBe(8);
-  expect(t.steps).toEqual({ "make the world": 1.5, "the square under the spot stands": 2.6, "the way begins": .05, "everything in view stands at its detail": .55, "first draw": .3 });
+  expect(t.steps).toEqual({ "make the world": 1.5, "the square under the spot stands": 2.6, "the way begins": .05, "what the hands wait for stands": .55, "first draw": .3 });
   expect(t.toFirst.builders).toEqual({ "squares: make": 1.5, "make: roads+houses": .9, "make: plants": .5, "squares: plan": .3, "squares: pack and send": .1, "pieces: level 2": .2, "piece: houses": .15, "piece: land": .03, "piece: pack": .02, "pieces: level 1": .05, "pieces: send": .01 });
   expect(t.toFirst.wall).toEqual({ "squares: heights": .5, "height tiles: fetch": .5, "squares: facts": .1, "textures: painted beside the page": 1 });   // the two fetches overlap: 1700 to 2200
   expect(t.toFirst.page).toEqual({ world: 1.5, draw: .3, "textures: to the graphics card": .04 }); expect(t.toFirst.busy).toEqual([.43]);   // 1.5 + .3 + .1 + .2 + .05 + .01 = 2.16 of 5 s
