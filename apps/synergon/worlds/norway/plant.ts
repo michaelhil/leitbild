@@ -1,10 +1,10 @@
-// The crushing plant of a quarry as it is drawn (places/halden-quarry-plant.json): belts, machines, huts and boulders. Nobody can touch it, and the exercise there knows nothing of it.
+// The crushing plant of a quarry as it is drawn (places/halden-quarry-plant.json): belts, machines, huts and boulders. A vehicle stops before it (./drive.ts); the exercise there knows nothing of it.
 // A belt is the library's conveyor at a length, slope and foot of its own: its pieces are taken out of its model once, and every belt sets copies of them (shared/copies.ts), so that
 // all belts together are one drawing a piece. Near the eye they are the full pieces, farther off those of its light version. Stone goes along the belts that run.
 import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { pieceOf, undone, type Copies, type Layout } from "../../shared/copies.ts"; import { LAYOUTS } from "../../simulations/layouts/index.ts"; import { matMul, type Mat4 } from "../../shared/math.ts"; import { DRAWN, gives, Heap, type Thing } from "./plant-machines.ts";
 
-type P3 = readonly [number, number, number];
+type P2 = readonly [number, number]; type P3 = readonly [number, number, number];
 /** From where stone gets on to where it falls off, in the place's own frame (the middle of the belt); `bend`: at which end it goes on as another without a drum;
  *  `fed`: the machine or house a chute brings the stone from; `into`: the belt or thing it falls into, else it falls on a heap. */
 export interface Belt { id: string; from: P3; to: P3; bend?: "from" | "to" | "both"; covered?: true; empty?: true; fed?: string; into?: string }
@@ -29,11 +29,17 @@ interface Told { parameters: Record<string, { value: unknown }>; joints: { id: s
 /** One piece of the model in one material, and the drawing that holds its copies. */ interface Piece { node: string; full: boolean; mesh: THREE.InstancedMesh; geometry: THREE.BufferGeometry; thin: boolean }
 /** One belt as it stands. */ interface Standing { belt: Belt; copies: Record<string, THREE.Matrix4[]>; near: boolean; a: THREE.Vector3; b: THREE.Vector3; /** Along it, m. */ way: THREE.Vector3; pitch: number }
 
+/** m between two points of what a vehicle stops before: no vehicle is so narrow that it fits between them. m over the ground: what hangs higher is driven under. */ const APART = 1.4, UNDER = 3.2;
+/** Points round a box. */
+const round = ({ at: [x, y], yaw, size: [long, wide] }: Pick<Thing, "at" | "yaw" | "size">): P2[] => { const out: P2[] = [], c = Math.cos(yaw), s = Math.sin(yaw), put = (u: number, v: number) => out.push([x + u * c - v * s, y + u * s + v * c]), [a, b] = [long / 2, wide / 2], [n, m] = [Math.ceil(long / APART), Math.ceil(wide / APART)]; for (let i = 0; i <= n; i++) for (const e of [-b, b]) put(-a + long * i / n, e); for (let i = 1; i < m; i++) for (const e of [-a, a]) put(e, -b + wide * i / m); return out; };
+/** Where a belt is in a vehicle's way: along it wherever it hangs low, and at its trestles. */
+export const inWay = (b: Belt, ground: (x: number, y: number) => number, trestles: readonly P2[]): P2[] => { const [x, y, z] = b.from, [dx, dy, dz] = [b.to[0] - x, b.to[1] - y, b.to[2] - z], n = Math.ceil(Math.hypot(dx, dy) / APART); return [...Array.from({ length: n + 1 }, (_, i): P3 => [x + dx * i / n, y + dy * i / n, z + dz * i / n]).filter(([x, y, z]) => z - 1 < ground(x, y) + UNDER).map(([x, y]): P2 => [x, y]), ...trestles]; };
+
 export class Plant {
-  /** In the place's own frame, Z up. */ readonly root = new THREE.Group();
+  /** In the place's own frame, Z up. */ readonly root = new THREE.Group(); /** What no vehicle goes through: points round every machine and heap, and of the belts that stand. */ readonly solid: P2[];
   private pieces: Piece[] = []; private layout?: Layout; private size: (key: string) => any = () => 0; private readonly standing: Standing[] = []; private waits: Belt[]; private gone = 0; private late = 0; private stones: { full: boolean; mesh: THREE.InstancedMesh; of: Standing[] }[] = []; private readonly eye = new THREE.Vector3();
   /** `compile`: makes the programs of what it is given beside the page, and says when they are there. */
-  constructor(private readonly file: PlantFile, private readonly compile: (o: THREE.Object3D) => Promise<unknown>) { this.root.rotation.x = -Math.PI / 2; this.root.visible = false; this.waits = [...file.belts]; }
+  constructor(private readonly file: PlantFile, private readonly compile: (o: THREE.Object3D) => Promise<unknown>) { this.root.rotation.x = -Math.PI / 2; this.root.visible = false; this.waits = [...file.belts]; this.solid = file.things.flatMap(round); }
   /** Fetches its models and shows it all once it can be drawn without a stop; the first time only. */
   async load() {
     this.root.add(plain(this.file));
@@ -57,6 +63,7 @@ export class Plant {
   }
   private stand(belt: Belt, ground: (x: number, y: number) => number): Standing {
     const { at, stands, under } = laid(belt, ground), out = this.layout!(at, this.size, under), copies = Object.fromEntries(Object.entries(out).map(([node, rows]) => [node, rows.map((m) => new THREE.Matrix4().set(...(matMul(stands, m) as Parameters<THREE.Matrix4["set"]>)))]));
+    this.solid.push(...inWay(belt, ground, (copies.C_trestles ?? []).map(({ elements: e }): P2 => [e[12]!, e[13]!])));
     const a = new THREE.Vector3(...belt.from), b = new THREE.Vector3(...belt.to), way = b.clone().sub(a).normalize(), [one, two] = copies.C_stone ?? []; return { belt, copies, near: false, a, b, way, pitch: one && two ? Math.hypot(two.elements[12]! - one.elements[12]!, two.elements[13]! - one.elements[13]!, two.elements[14]! - one.elements[14]!) : 1 };
   }
   /** Every drawing gets the copies of the belts that are near, or of those that are not. */

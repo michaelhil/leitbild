@@ -1,8 +1,8 @@
 ---
 title: "Belt conveyor: one machine at any length, and the quarry's crushing plant"
-tldr: A belt conveyor for broken stone whose length, slope, belt width, foot height and cover are set on its page; every size is a whole machine again. One plain function says where each piece stands, and the 22 belts of the Halden quarry's crushing plant are copies of the same pieces. What stands beside them there is plain, and nobody can touch it.
+tldr: A belt conveyor for broken stone whose length, slope, belt width, foot height and cover are set on its page; every size is a whole machine again. One plain function says where each piece stands, and the 29 belts of the Halden quarry's crushing plant, on both its floors, are copies of the same pieces. What stands beside them is plain; vehicles stop before it, and it is heard.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [belt-conveyor, component, settings, quarry, norway]
 ---
@@ -13,7 +13,7 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 
 - **What:** a belt in a trough of rollers on a slim lattice girder, for stone from a crusher or a screen. Fictional; its figures come from a published worked example and a safety authority's pages, named on its card.
 - **Settings, on its page:** length 6 to 60 m, slope 0 to 20°, belt 500 to 1,200 mm, height of the foot, open or covered, empty or loaded. Trestles, rollers, wires and rails follow from them. They stay in the page's link.
-- **In the Halden quarry:** 22 belts, four screens, a crusher, a dark house, a platform, containers, boulders and heaps, most of them where they were measured. Only drawn: the exercise there does not know them.
+- **In the Halden quarry:** 29 belts on two floors, three crushers, four screens, a dark house, a platform, containers, boulders and heaps, most of them where they were measured. A visitor's vehicle stops before them and one hears them; the exercise there does not know them.
 - **Not for:** designing or judging a real conveyor. Its run is held against published *calculations*; no published measurement with all it needs was found.
 
 ## How a length becomes a machine
@@ -40,11 +40,16 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 - The plant begins when the page's first picture stands, and is shown when its programs are ready. So it holds up nothing before that: the first picture took 3.59 s with it and 3.56 s without in the quietest of five pairs (this PC, busy, 24 December 2026).
 - `fed` and `into` in that file say which machine or belt the stone comes from and goes to. Where stone would have missed the next one, an end or a machine is moved by up to 9 m; `plant.test.ts` holds that every such belt ends over the next hopper or feed box, and that every chute is steep enough.
 - Each trestle stands on the ground **as the page draws it**, which is not everywhere the measured one.
-- Under a head where the page's ground has no heap, one is drawn (six).
-- `worlds/norway/plant-machines.ts` draws the rest plainly. What one of the screens (S58) is is a guess, and so is the way some belts run.
-- **The lower floor is missing.** The page's height map is older than the survey the plant was measured in: where that has a floor 17 m deeper, the page still has ground. The six belts, the crusher, the screen and the boulders down there are left out, and so is what a heap covers (one belt, one group of boulders). The chain begins at the crusher on the upper floor.
+- Under a head where the survey has no heap, because it had been carted off that day, a small one is drawn (four).
+- `worlds/norway/plant-machines.ts` draws the rest plainly. What two machines are is read from the survey's shapes and from what runs in and out, and may be wrong. S58 has one belt in and one out, so nothing is sorted there: it is drawn as a crusher. S16 has three belts out and none in: it is drawn as a screen on tracks that a wheel loader fills.
+- **The ground is the newer survey's.** The country's height map is older and has no lower floor there. So `halden-quarry-heights.json` holds a second sheet, `land`: the whole quarry at a point every 2 m, from the national 1 m model of 2026, with the machines taken out. It is laid into the country first and the exercise's own floor on top (`packages/place/ground.ts`). The file grew from 28 to 215 kB as it is sent; the first picture took as long as before (2.7 s, two pairs, this PC, 25 December 2026).
+- **Vehicles stop before it.** The page tells the street engine points round every machine, along every belt that hangs lower than 3.2 m and at every trestle, as it tells it of people beside a road; a vehicle driven by hand brakes for them, forwards and backwards. A belt that hangs higher is driven under. The engine itself is unchanged.
+- **One hears it** (`worlds/norway/plant-sound.ts`): crushers, screens and running belts, louder the nearer and from their side, up to 450 m away. About 20 dB quieter than a real plant. The button Sound and the key M switch it, and the choice is kept together with that of the machines' own pages.
 
 ![A belt fills a screen, a chute leads to the next belt](../img/belt-conveyor/screen.jpg)
 *Screen S53: the belt behind fills it, its coarse stone goes down the chute.*
 
-**What to know there.** Outside the exercise's own square a car can drive through the steel. Nobody can walk on the plant, and it makes no sound.
+![The lower floor](../img/belt-conveyor/lower-floor.jpg)
+*The lower floor on the local page, 25 December 2026: the crusher behind, its stone goes over a screen and up to the upper floor.*
+
+**What to know there.** Nobody can walk on the plant, and whoever walks goes through it. Houses elsewhere on the map still stop no car.

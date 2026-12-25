@@ -1,19 +1,32 @@
-// The quarry's crushing plant as it is drawn: every belt can be laid, runs into the next one, and stays inside what machines already bump into where they drive.
+// The quarry's crushing plant as it is drawn: every belt can be laid, stands on the ground, runs into the next one, stays inside what machines already bump into where they drive, and stops a vehicle.
 import { expect, test } from "bun:test";
-import { falls, hopper, laid, type PlantFile } from "./plant.ts"; import { gives, takes } from "./plant-machines.ts";
-import file from "./places/halden-quarry-plant.json"; import ground from "./places/halden-quarry-ground.json";
+import { falls, hopper, inWay, laid, Plant, type PlantFile } from "./plant.ts"; import { gives, takes } from "./plant-machines.ts";
+import { read, type Sheet } from "../../packages/place/ground.ts"; import { addRoads, network, street, type Out } from "@leitbild/street"; import { parcelOf } from "./streets.ts"; import type { Way } from "./ways.ts";
+import floor from "./places/halden-quarry-heights.json"; import file from "./places/halden-quarry-plant.json"; import ground from "./places/halden-quarry-ground.json";
 
 const { belts, things } = file as unknown as PlantFile, far = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!), belt = (id: string) => belts.find((b) => b.id === id)!;
 test("every belt has a name of its own, a length and a slope that stone stays on", () => {
-  expect(new Set(belts.map((b) => b.id)).size).toBe(belts.length); expect(belts.length).toBe(22);
+  expect(new Set(belts.map((b) => b.id)).size).toBe(belts.length); expect(belts.length).toBe(29);
   for (const b of belts) { const { at } = laid(b, () => Math.min(b.from[2], b.to[2]) - 1); expect(at.J_length, b.id).toBeWithin(11, 172); expect(at.J_slope * 180 / Math.PI, b.id).toBeWithin(-6, 20); }
 });
 test("a belt's model stands where it begins and points where it goes", () => {
   const { at, stands: m, under } = laid({ id: "t", from: [10, 20, 3], to: [10, 50, 7] }, (x, y) => x / 10 + y / 100), s = Math.cos(at.J_slope) * at.J_length, z = m[11]! + at.J_foot_height + Math.sin(at.J_slope) * at.J_length;
   expect([m[0]! * s + m[3]!, m[4]! * s + m[7]!, z].map((x) => +x.toFixed(6))).toEqual([10, 50, 7]); expect(m[11]).toBeCloseTo(1.2, 9); expect(under(30)).toBeCloseTo(.3, 9);
 });
+test("belts and machines stand on the ground there, on both floors, and no belt runs into it", () => {
+  const { hard, land } = floor as unknown as { hard: Sheet; land: Sheet }, [a, b] = [read(hard), read(land)], ground = (x: number, y: number) => a(x, y) ?? b(x, y)!, low: number[] = [];
+  for (const { id, from, to } of belts) { expect(from[2] - ground(from[0], from[1]), id).toBeWithin(.3, 5.7); for (let k = 0; k <= 40; k++) { const p = from.map((v, i) => v + (to[i]! - v) * k / 40) as [number, number, number], over = p[2] - ground(p[0], p[1]); expect(over, id + " at " + k / 40).toBeGreaterThan(.3); } low.push(from[2]); }
+  for (const t of things.filter((t) => t.is !== "heap")) expect(Math.abs(t.low - ground(t.at[0], t.at[1])), t.id).toBeLessThan(.6); expect(Math.min(...low)).toBeLessThan(-15);
+});
+test("a vehicle stops before the plant, forwards and backwards, and drives under a belt that hangs high", () => {
+  const { solid } = new Plant(file as unknown as PlantFile, async () => 0), crusher = things.find((t) => t.id === "S45")!; for (const t of things) expect(Math.min(...solid.map((p) => far(p, t.at))), t.id).toBeLessThan(Math.hypot(t.size[0], t.size[1]) / 2 + .01); expect(solid.filter((p) => far(p, crusher.at) < 12).length).toBeGreaterThan(30);
+  const high = inWay({ id: "t", from: [0, 0, 1], to: [50, 0, 11] }, () => 0, [[30, 0]]); expect(Math.max(...high.filter(([x]) => x !== 30).map(([x]) => x))).toBeWithin(12, 18); expect(high).toContainEqual([30, 0]);
+  const way = { id: 1, from: 0, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from([0, 3000, 30000, 3000]) } as unknown as Way, R = network(); addRoads(R, parcelOf(0, 0, [way]));
+  const S = street.begin({ roads: R, seed: "t", cars: 0, things: [{ id: "me", at: { east: 150, north: 30, yaw: 0 }, length: 5, width: 2 }] }), at = (out: Out) => out.rows[0]![1], first = at(S.step([], [])), wall = [-20, 25].flatMap((x) => [-3, -1.6, -.2, 1.2, 2.6].map((y) => ({ at: { east: first.east + x, north: first.north + y, yaw: 0 }, long: .7, width: .7, speed: 0, foot: "beside" as const })));
+  let out = S.step([], wall); for (let k = 0; k < 150; k++) out = S.step([{ thing: "me", levers: { steer: 0, go: -1 } }], wall); expect(at(out).east - 2.5 - (first.east - 20)).toBeWithin(.2, 1.5); for (let k = 0; k < 200; k++) out = S.step([{ thing: "me", levers: { steer: 0, go: 1 } }], wall); expect(first.east + 25 - at(out).east - 2.5).toBeWithin(.2, 1.5);
+});
 test("the stone falls where the next one takes it: into the hopper of a belt or the feed box of a screen, and down a chute steep enough", () => {
-  const thing = (id: string) => things.find((t) => t.id === id)!, thrown = belts.filter((b) => b.into), led = belts.filter((b) => b.fed); expect([thrown.length, led.length]).toEqual([7, 8]);
+  const thing = (id: string) => things.find((t) => t.id === id)!, thrown = belts.filter((b) => b.into), led = belts.filter((b) => b.fed); expect([thrown.length, led.length]).toEqual([13, 13]);
   for (const b of thrown) {
     const t = thing(b.into!), at = falls(b); if (t?.is === "house") { const [dx, dy] = [at[0] - t.at[0], at[1] - t.at[1]], c = Math.cos(t.yaw), s = Math.sin(t.yaw); expect(Math.abs(dx * c + dy * s), b.id).toBeLessThan(t.size[0] / 2); expect(Math.abs(dy * c - dx * s), b.id).toBeLessThan(t.size[1] / 2); continue; }
     const to = t ? takes(t) : hopper(belt(b.into!)); expect(far(at, to), `${b.id} into ${b.into}`).toBeLessThan(.15); expect(at[2] - to[2], `${b.id} into ${b.into}`).toBeWithin(0, 3);

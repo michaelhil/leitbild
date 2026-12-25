@@ -10,7 +10,7 @@ export function humsOf({ wheel, ratio, teeth, poles, switches }: { wheel?: numbe
 }
 export interface Heard { /** m/s */ speed: number; /** -1 full brake, 1 full power. */ pull: number; inside: boolean; horn?: boolean }
 /** dB(A): what is as loud as this is drawn at LOUD of what a loudspeaker can; all else by its distance to it. */ const REF = 72, LOUD = .27;
-const share = (dB: number) => LOUD * 10 ** ((dB - REF) / 20), part = (x: number, most = 1) => Math.min(1, Math.max(0, x / most));
+export const share = (dB: number) => LOUD * 10 ** ((dB - REF) / 20), part = (x: number, most = 1) => Math.min(1, Math.max(0, x / most));
 /** Two notes of the horn, Hz: what the European rule gives. Air conditioning, dB(A); rolling at 80 km/h, dB(A), and how much more at ten times that. */
 const HORN = [370, 660] as const, AIR = { inside: 52, outside: 50 }, ROLLS = { inside: [57, 30], outside: [58, 30] } as const;
 /** Between two sleepers, m. */ const SLEEPERS = .6;
@@ -47,14 +47,19 @@ export function voices(ctx: BaseAudioContext, hums: () => Hums): (is?: Heard) =>
     const what = pull === undefined || now - puffed < AGAIN ? undefined : air(pull, is.pull); if (what || pull === undefined || now - puffed >= AGAIN) pull = is.pull; if (what) { puffed = now; puff(what === "on" ? .3 : 1.2, share(is.inside ? 56 : 64)); }
   };
 }
-/** The sound of the page's ride. Nothing of the browser's audio is touched before the first word that something sounds; a browser that wants a press of its own first gets it with the next one. */
-export class LineSound {
-  private ctx?: AudioContext; private tell?: ReturnType<typeof voices>; private rest = 0; private plays = false; private hums: Hums = {};
-  constructor() { for (const name of ["keydown", "pointerup"] as const) globalThis.addEventListener?.(name, () => this.wake(), true); }
+/** Voices of a kind for as long as they are told of something. Nothing of the browser's audio is touched before the first word that something sounds; a browser that wants a press of its own first gets it with the next one. */
+export class Sound<T> {
+  private ctx?: AudioContext; private tell?: (is?: T) => void; private rest = 0; private plays = false;
+  constructor(private readonly voices: (ctx: AudioContext) => (is?: T) => void) { for (const name of ["keydown", "pointerup"] as const) globalThis.addEventListener?.(name, () => this.wake(), true); }
   private wake() { if (this.plays && this.ctx && this.ctx.state !== "running") void this.ctx.resume(); }
-  /** How it runs at this picture, or nothing: silent. */
-  hear(is?: Heard, hums: Hums = {}) {
-    this.plays = !!is; if (!is) { this.tell?.(); return; } this.hums = hums; if (!this.ctx) this.tell = voices(this.ctx = new AudioContext(), () => this.hums); this.wake(); this.tell!(is);
+  /** How it is at this picture, or nothing: silent. */
+  hear(is?: T) {
+    this.plays = !!is; if (!is) { this.tell?.(); return; } if (!this.ctx) this.tell = this.voices(this.ctx = new AudioContext()); this.wake(); this.tell!(is);
     clearTimeout(this.rest); this.rest = window.setTimeout(() => { this.plays = false; void this.ctx?.suspend(); }, 1500);
   }
+}
+/** The sound of the page's ride. */
+export class LineSound {
+  private hums: Hums = {}; private readonly sound = new Sound<Heard>((ctx) => voices(ctx, () => this.hums));
+  hear(is?: Heard, hums: Hums = {}) { if (is) this.hums = hums; this.sound.hear(is); }
 }
