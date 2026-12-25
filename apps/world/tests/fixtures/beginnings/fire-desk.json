@@ -2,7 +2,7 @@
   "id": "fire-desk",
   "schemaVersion": 1,
   "title": "Fire desk",
-  "description": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in 45 minutes for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
+  "description": "A fictional exercise for one person at a fire dispatch desk in Halden: six calls in under an hour for three fire engines and a water tanker, and fires that grow until enough water reaches them. Ask the caller, choose what kind of incident it is, and send what you think it needs; the desk does not say whether that is right, and the advice it shows is not always good. Two engines are staffed and leave after 90 seconds; the third engine and the tanker are part-time and leave after 5 minutes. A unit stays at a call until you close the call or send it elsewhere, and reports what it sees there. A fire that is held can flare up again if you take the water away too early. Places, calls, crews, timings and advice are invented, have not been checked by a fire service and make no claim about real ones.",
   "objectives": [
     "Send every call what it needs, and no more than that.",
     "Keep an engine free for the next call when you can."
@@ -91,7 +91,7 @@
           "requires": [
             {
               "provides": "fire-suppression",
-              "count": 1,
+              "count": 2,
               "label": {
                 "one": "fire engine",
                 "other": "fire engines"
@@ -561,7 +561,7 @@
         "id": "bin-behind-the-shop",
         "at": {
           "kind": "after_scene_start",
-          "seconds": 960
+          "seconds": 1260
         },
         "title": "C-4 Torget: a call comes in",
         "actions": [
@@ -601,7 +601,7 @@
         "id": "flames-through-the-roof",
         "at": {
           "kind": "after_scene_start",
-          "seconds": 1560
+          "seconds": 1920
         },
         "title": "C-5 Os: a call comes in",
         "actions": [
@@ -641,7 +641,7 @@
         "id": "kitchen-fire",
         "at": {
           "kind": "after_scene_start",
-          "seconds": 1740
+          "seconds": 2100
         },
         "title": "C-6 Guest harbour: a call comes in",
         "actions": [
@@ -681,7 +681,7 @@
         "id": "exercise-end",
         "at": {
           "kind": "after_scene_start",
-          "seconds": 2700
+          "seconds": 3180
         },
         "title": "The exercise ends",
         "actions": [
@@ -708,7 +708,7 @@
     "steps": [
       {
         "id": "explore",
-        "title": "Six calls in 45 minutes",
+        "title": "Six calls in under an hour",
         "instruction": "The first call comes in after four minutes. Click a call to ask the caller questions, to choose what kind of incident it is and to send units. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere.",
         "effects": [],
         "completion": {
