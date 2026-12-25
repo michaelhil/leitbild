@@ -1,0 +1,16 @@
+# The free-fall lifeboat on its ramp over the stern, and the rescue boat on the poop.
+
+[lifeboat]
+profile = { value = [[0, 0], [0.8, 0.4], [1.2, 1.5], [1.25, 3.8], [1.0, 5.5], [0, 6.2]], unit = "m", range = 0.3, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: a closed free-fall boat for the crew of 15 [1], as a body turned round its axis [radius, along the axis from its lower end]." }
+foot = { value = [0.25, 9.5], unit = "m", range = 0.5, class = "photo", tier = "layout", evidence = "Measured on the sheet's side view [1]: the boat's lower end over the transom [from the transom, height]." }
+slope = { value = 38, unit = "deg", range = 5, class = "photo", tier = "layout", evidence = "Measured on the side view [1]." }
+rails = { value = [5.4, 0.16, 0.24, 0.85, 1.32], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two rails of the ramp [length, breadth, height, to port of the middle, under the boat's axis]." }
+legs = { value = [[1.2, 0.85, 5.2, 8.9, 0.11], [1.2, -0.85, 5.2, 8.9, 0.11], [4.3, 0.85, 5.2, 11.3, 0.11], [4.3, -0.85, 5.2, 11.3, 0.11]], unit = "m", range = 0.4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ramp's legs on the poop." }
+round = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: pieces round a boat." }
+
+[rescue]
+profile = { value = [[0, 0], [0.7, 0.5], [0.95, 2.0], [0.9, 3.8], [0, 4.6]], unit = "m", range = 0.3, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: a rescue boat of 4.6 m [radius, along]; the sheet lists one [1]." }
+flat = { value = 0.55, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower than wide." }
+at = { value = [3.9, -8.3, 6.05], unit = "m", range = 0.8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the poop to starboard, where its davit can put it over the side; the sheet does not show its place [1]." }
+davit = { value = [[6.2, -6.4, 5.2, 8.5, 0.14]], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the davit's post." }
+arm = { value = [[5.9, 6.5, -9.4, -6.3, 8.3, 8.5], [3.9, 4.3, -9.3, -7.3, 5.2, 5.65], [7.6, 8.0, -9.3, -7.3, 5.2, 5.65]], unit = "m", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the davit's arm and the boat's two chocks." }
