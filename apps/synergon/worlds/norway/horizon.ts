@@ -35,6 +35,17 @@ export class Horizon {
   round(e: number, n: number, most: number) { return !!this.at && Math.hypot(e - this.at[0], n - this.at[1]) < most; }
   /** Metres above the sea at a place on it, as its nearest point has them. */
   up(e: number, n: number) { const R = this.around, p = this.mesh!.geometry.getAttribute("position").array, x = e - this.at![0], z = this.at![1] - n, r = Math.hypot(x, z), k = (Math.round(Math.atan2(x, -z) / 2 / Math.PI * R) + R) % R; let a = 0; while ((a + 2) * R * 3 < p.length && -p[(a + 1) * R * 3 + 2]! < r) a++; return p[(a * R + k) * 3 + 1]!; }
+  /** Where the far land's surface lies at a place, m above the sea at its middle, before the earth's round takes it down; nothing where it does not lie. Its cells are the triangles of ./far.ts. */
+  private at3(e: number, n: number): number | undefined {
+    const R = this.around, p = this.mesh!.geometry.getAttribute("position").array, x = e - this.at![0], z = this.at![1] - n, r = Math.hypot(x, z), turn = (Math.atan2(x, -z) / 2 / Math.PI * R + R) % R, k = Math.floor(turn) % R, l = (k + 1) % R; let a = 0; while ((a + 1) * R * 3 < p.length && -p[a * R * 3 + 2]! < r) a++; if (!a || -p[a * R * 3 + 2]! < r) return undefined;
+    const on = (i: number, j: number, m: number) => { const [ax, ay, az, bx, by, bz, cx, cy, cz] = [i, j, m].flatMap((q) => [p[q * 3]!, p[q * 3 + 1]!, p[q * 3 + 2]!]) as [number, number, number, number, number, number, number, number, number], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; return { y: u * ay + v * by + (1 - u - v) * cy, least: Math.min(u, v, 1 - u - v) }; };
+    const i = (a - 1) * R, o = a * R, one = on(i + k, o + l, o + k), two = on(i + k, i + l, o + l); return (one.least > two.least ? one : two).y;
+  }
+  /** How high the foot of something that stands on the far land is, seen from an eye in the scene: a little under the lowest place under it, `half` m about its middle, so that no edge of it hangs in the air; less how far the earth's round takes the land down there. */
+  under(e: number, n: number, half: number, eye: { x: number; z: number }): number | undefined {
+    if (!this.mesh) return undefined; let low = Infinity; for (let k = 0; k < 9; k++) { const w = k * Math.PI / 4, h = this.at3(e + (k < 8 ? Math.cos(w) * half : 0), n + (k < 8 ? Math.sin(w) * half : 0)); if (h === undefined) return undefined; low = Math.min(low, h); }
+    const [x, z] = this.into(e, n); return low - .3 - ((x - eye.x) ** 2 + (z - eye.z) ** 2) * BENDS;
+  }
   /** The water of the squares is drawn only where the ground under it stands: till then the far land's own lies there. */
   only(wet: THREE.Material) { const was = wet.onBeforeCompile.bind(wet); wet.onBeforeCompile = (s, r) => { was(s, r); Object.assign(s.uniforms, this.look.userData.own); s.fragmentShader = s.fragmentShader.replace("varying vec3 vW;", "varying vec3 vW; uniform sampler2D stands; uniform vec2 base;").replace("{ float wind", `if (!(${STANDS("vW")})) discard;\n{ float wind`); }; }
   /** Something with its look, for the graphics card to make its program from. */

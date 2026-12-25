@@ -1,7 +1,7 @@
 // A block of the same thing laid by one statement: a yard of boxes, a row of reels, a run of fence. The same statement always gives the same block.
 import { hash } from "./region.ts";
 
-/** `long` m along the part's own x, `wide` along its y; stacks of `tiers` or one or two less, in a share `fill` of the places; m between units along and across. */
+/** `long` m along the part's own x, `wide` along its y; stacks of `tiers` or one or two less, in a share `fill` of the places; m between units along and across, along also a little under nought: a fence whose bays share a post. */
 export interface Block { long: number; wide: number; tiers: number; fill: number; seed: number; gap?: readonly [along: number, across: number] }
 /** A component's own box about the point it is placed by, m. */
 export interface Box { min: readonly [number, number]; max: readonly [number, number]; high: number }

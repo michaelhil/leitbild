@@ -6,6 +6,8 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 - `roads.ts`: nodes where road lines meet, directed edges, the biggest piece in which every road reaches every other, signs tied to the
   road they stand beside (the nearest, on its last 30 m before a node, within half its width and 5 m: measured on the give-way signs
   of the national road database at Halden and Aurland). Roads that only end are marked (from them the only way on is to turn round).
+  A map may call a road `quiet` one way or both (the way up to a gate): no background car begins there or turns in by chance, as far back
+  as nothing but service roads leads on beside it. Whoever is sent there, or drives there themselves, does as ever.
   Told what stands beside the roads (`near`: walls, parked cars), it notes where a lane must go round it.
   A map too big to read at once hands its roads out by parcels (`Parcel`: the roads that touch a square, whole, and the nodes that lie in
   it), settled over the whole map first; the network grows by them (`addRoads`, `Traffic.fill`). A whole place is one parcel. A lane is
