@@ -4789,3 +4789,13 @@ All 49 assets were audited against one list of questions, each family by its own
 
 - The introduction of a component's run was hidden on a phone; it now stands there in two lines, and a touch opens the rest (`viewer/component.css`, `viewer/src/component-run.ts`). Seen at 375 x 812 with 28 of the 29 components that have a run.
 - Whoever stands beside a model goes with its end when a setting gives it another size; before, the picture opened by its address stood 2 mm off. A label keeps its capitals ("°C"), and a run no longer says "0 of them estimates".
+## 2026-12-25 · The Halden quarry has its lower floor, and its plant stops vehicles and is heard
+
+- The ground of the whole quarry now comes from the survey of 2026, so the lower floor is there with its crusher, its screen and six belts. The exercise's floor, walls and rules are as before.
+- Two machines whose kind was unclear are read from their shape and their belts: one is drawn as a crusher, the other as a screen on tracks that a loader fills.
+- A visitor's vehicle stops before machines, belts and trestles. The plant is heard within 450 m; the button Sound and the key M switch it.
+## 2026-12-25 · Each conveyor in a scene has its own length, slope and width
+
+- A scene keeps the settings of a model whose size is set, for each placement, with its other joint settings; no new field. It was refused before.
+- The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. While the length of a 60 m conveyor is dragged, a picture takes 20 to 30 ms in the plan and 100 to 140 ms in 3D (this PC, busy with other work).
+- See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).

@@ -83,6 +83,7 @@ export class World {
   private face(e: number, n: number) { const a = anchorAt(...lonLat(...mercator(e, n))), [x, y] = wayToGrid(a, 0, 0, SUN.x, -SUN.z), k = Math.hypot(SUN.x, SUN.z) / Math.hypot(x, y); this.light.set(x * k, SUN.y, -y * k); const u = (this.sky.material as THREE.ShaderMaterial).uniforms; u.sunPosition!.value.copy(this.light); }
   size() { this.renderer.setSize(innerWidth, innerHeight); this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); }
   /** How high something lies on the ground there that a person stands on, in a place of its own (./works.ts). */ lies?: (x: number, z: number) => number | undefined;
+  /** What stands there that no vehicle goes through, points on the national grid, in a place of its own. */ solid?: (east: number, north: number) => readonly (readonly [number, number])[];
   /** The ground at a place, or `otherwise` where none stands yet. */
   ground(x: number, z: number, otherwise = 0) { return this.country.height(x, z) ?? otherwise; }
   /** Eye and aim, in the scene; the shadow's square follows, in whole dots of its own map so that edges do not crawl. */

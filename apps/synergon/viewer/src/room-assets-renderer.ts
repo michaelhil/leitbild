@@ -9,8 +9,10 @@ import type { AssetPlace, RoomLighting, RoomRelease } from "../../shared/room.ts
 import { LIGHTING } from "./room-lighting-params.ts";
 import { patchLightChunks } from "./light-chunks.ts";
 import { LeanPictures, dropImage } from "./lean-pictures.ts";
+import { layoutOf, settingRows, type SettingRows } from "./setting-rows.ts";
+import type { Layout } from "../../shared/copies.ts";
 
-export interface RoomAsset { source: THREE.Group; manifest: Manifest; nodes: KNode[]; /** its decoded pictures, let go of once the chip has them */ pictures?: LeanPictures }
+export interface RoomAsset { source: THREE.Group; manifest: Manifest; nodes: KNode[]; /** its decoded pictures, let go of once the chip has them */ pictures?: LeanPictures; /** what lays its parts out, for a model whose size is set */ layout?: Layout }
 /** What a screen sheet draws: its built-in picture, a depth-correct hole for the live page under the canvas, or a
  *  texture in the sheet's own material as its glowing picture (a status plate, or a live page's picture), so the
  *  screen glow, the lamps view and tone mapping apply, the curve is followed and nearer things hide it. */
@@ -44,12 +46,19 @@ function edges(mesh: THREE.Mesh, edge: DesignEdges | undefined) {
   let lines = mesh.userData.designEdges as THREE.LineSegments | undefined;
   if (edge && !lines) {
     let g = EDGES.get(mesh.geometry);
-    if (!g) EDGES.set(mesh.geometry, g = new THREE.EdgesGeometry(mesh.geometry, edge.angle));
+    if (!g) { const lined = g = new THREE.EdgesGeometry(mesh.geometry, edge.angle); EDGES.set(mesh.geometry, g); mesh.geometry.addEventListener("dispose", () => lined.dispose()); }
     lines = new THREE.LineSegments(g, edge.material);
     lines.name = "design-edges"; lines.raycast = () => {}; lines.matrixAutoUpdate = false;
     mesh.add(lines); mesh.userData.designEdges = lines;
   }
   if (lines) lines.visible = !!edge;
+}
+/** A mesh with another shape than before: its lines are drawn anew. */
+function relined(mesh: THREE.Mesh) {
+  const lines = mesh.userData.designEdges as THREE.LineSegments | undefined;
+  if (!lines) return;
+  lines.removeFromParent(); delete mesh.userData.designEdges;
+  edges(mesh, (mesh.userData.designLook as THREE.Material | undefined)?.userData.edges as DesignEdges | undefined);
 }
 export interface PlanPart { id: string; path: string; fill: string; top: number }
 
@@ -85,7 +94,7 @@ function leanModel(release: RoomRelease, data: ArrayBuffer, textures: THREE.Text
 }
 
 export async function loadRoomAsset(release: RoomRelease): Promise<RoomAsset> {
-  const [model, description] = await Promise.all([fetch(release.modelUrl), fetch(release.manifestUrl)]);
+  const [model, description, layout] = await Promise.all([fetch(release.modelUrl), fetch(release.manifestUrl), layoutOf(release.asset)]);
   if (!model.ok || !description.ok) throw new Error(`Cannot load ${release.label} ${release.version} (${model.status}/${description.status}).`);
   const [data, manifest]: [ArrayBuffer, Manifest] = await Promise.all([model.arrayBuffer(), description.json()]);
   if (crypto.subtle) {
@@ -93,7 +102,7 @@ export async function loadRoomAsset(release: RoomRelease): Promise<RoomAsset> {
     if (hash !== manifest.glb.sha256) throw new Error(`Geometry and manifest disagree for ${release.label} ${release.version}.`);
   }
   const source = await parseModel(release, data);
-  return { source, manifest, nodes: nodesFromGlb(new Uint8Array(data)), pictures: leanModel(release, data, modelTextures(source)) };
+  return { source, manifest, nodes: nodesFromGlb(new Uint8Array(data)), pictures: leanModel(release, data, modelTextures(source)), layout };
 }
 
 export function disposeRoomAsset(asset: RoomAsset) {
@@ -109,7 +118,7 @@ export function disposeRoomAsset(asset: RoomAsset) {
     for (const value of Object.values(mat)) if (value instanceof THREE.Texture) textures.add(value);
     mat.dispose();
   }
-  for (const g of geometry) { EDGES.get(g)?.dispose(); g.dispose(); }
+  for (const g of geometry) g.dispose();
   for (const t of textures) t.dispose();
 }
 
@@ -177,6 +186,8 @@ export class PlacedAsset {
   private readonly lampGlow: THREE.MeshStandardMaterial[] = [];
   readonly rest = new Map<string, Trs>();
   planParts: PlanPart[] = [];
+  /** Of a model whose size is set. */
+  readonly rows?: SettingRows;
   private poseKey?: string;
   private planKey?: string;
   private projections=new Map<THREE.Mesh,{matrix:THREE.Matrix4;part:PlanPart}>();
@@ -213,6 +224,7 @@ export class PlacedAsset {
       const light = screenLight(mesh);
       if (light) { mesh.add(light); this.screenLights.push(light); }
     }
+    if (asset.layout) this.rows = settingRows(this, asset.layout, new Set(release.joints.flatMap(j => j.setting ? [j.id] : [])));
     for (const j of asset.manifest.joints) {
       const o = this.objects.get(j.id);
       if (o) this.rest.set(j.id, { t: o.position.toArray(), q: o.quaternion.toArray() });
@@ -231,6 +243,11 @@ export class PlacedAsset {
       this.planParts=this.plan();
       this.planKey=nextPose;
     }
+  }
+
+  /** A model whose size is set: its parts are laid anew for these settings. */
+  size(pose: AssetPlace["pose"]) {
+    for (const mesh of this.rows?.set(pose as Record<string, number>) ?? []) { this.projections.delete(mesh); relined(mesh); }
   }
 
   private pose(given: Record<string, JointValue>) {
@@ -365,6 +382,7 @@ export class PlacedAsset {
 
   dispose() {
     this.holder.removeFromParent();
+    this.rows?.dispose();
     for (const l of this.lamps) if (l instanceof THREE.SpotLight) l.shadow.dispose();
     for (const mesh of this.parts) {
       for (const m of ownList(mesh)) m.dispose();

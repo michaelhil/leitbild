@@ -3,6 +3,7 @@ import { openingLabel, roomArea, shapeRuns, wallRunOn, type OpeningSpan } from "
 import { PERSON_SELECTION, roomPoint, seatedAt, type AssetPlace, type RoomPerson, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
 import type { SceneView, ViewAsset } from "../../shared/scene-view.ts";
 import type { PlanCamera } from "./room-camera-state.ts";
+import { outline } from "../../shared/room-geometry.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { CABLING, planCabling, shownRelease, type CablingList } from "./room-cabling.ts";
@@ -250,7 +251,7 @@ export class RoomPlan {
     let [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms);
     for (const i of assets) {
       // every asset, shown or not, so that switching a layer does not move the drawing
-      const box = this.drawing.releases.find(r => r.id === i.release)?.footprint;
+      const rel = this.drawing.releases.find(r => r.id === i.release), box = rel && outline(i, rel);
       if (!box) continue;
       for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) {
         const [wx, wy] = roomPoint(i, [x, y, 0]);
@@ -375,7 +376,7 @@ export class RoomPlan {
     for (const i of assets) {
       const rel = releases.find(r => r.id === i.release);
       if (!rel || !shownRelease(rel, this.drawing.layers)) continue;
-      const { min, max } = rel.footprint, [cx,cy] = P(i.x,i.y);
+      const { min, max } = outline(i, rel), [cx,cy] = P(i.x,i.y);
       const sel = i.id === selected, group = element("g", { "data-instance": i.id, role: "button", "aria-label": i.label, class: "rv-object",
         transform: `translate(${cx},${cy}) scale(${s},${-s}) rotate(${i.yaw})` });
       group.append(element("title", {}, i.label + " · " + rel.label));
@@ -503,7 +504,7 @@ export class RoomPlan {
     const turn = (parts.length > 1 ? first.yaw - local : first.yaw) * Math.PI / 180, c = Math.cos(turn), s = Math.sin(turn);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const i of parts) {
-      const box = releases.find(r => r.id === i.release)?.footprint;
+      const rel = releases.find(r => r.id === i.release), box = rel && outline(i, rel);
       if (!box) continue;
       for (const x of [box.min[0], box.max[0]]) for (const y of [box.min[1], box.max[1]]) {
         const [wx, wy] = roomPoint(i, [x, y, 0]), u = c * wx + s * wy, v = -s * wx + c * wy;

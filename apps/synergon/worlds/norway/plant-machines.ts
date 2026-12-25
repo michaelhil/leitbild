@@ -1,4 +1,4 @@
-// The machines and buildings of a crushing plant beside its belts (plant.ts): a crusher on tracks, a screen on a steel stand, a dark clad house, a platform, containers, boulders and heaps.
+// The machines and buildings of a crushing plant beside its belts (plant.ts): a crusher on tracks, one on a steel stand, a screen on such a stand, one on tracks that a loader fills, a dark clad house, a platform, containers, boulders and heaps.
 // Each is drawn into the box it was measured in, in its own frame: x the way the stone goes, z up from the ground. Sizes in metres. Nothing here is copied from a maker's drawing: the
 // proportions are those that such machines share.
 import * as THREE from "three";
@@ -25,6 +25,8 @@ export class Heap {
   }
   /** A drum lying across, about y. */
   drum(x: number, y: number, z: number, r: number, wide: number, k: THREE.Color, faces = 14) { this.put(new THREE.CylinderGeometry(r, r, wide, faces), new THREE.Matrix4().setPosition(x, y, z), k); }
+  /** A drum standing upright: its middle, how wide below and above, how high. */
+  round(x: number, y: number, z: number, low: number, up: number, high: number, k: THREE.Color, faces = 20) { this.put(new THREE.CylinderGeometry(up, low, high, faces), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, z), k); }
   /** Four leaning walls of sheet from a lower to an upper opening: each from x, to x, half its width, its height. */
   funnel(low: readonly [number, number, number, number], high: readonly [number, number, number, number], k: THREE.Color) {
     const ring = ([x0, x1, y, z]: typeof low): P3[] => [[x0, -y, z], [x1, -y, z], [x1, y, z], [x0, y, z]], a = ring(low), b = ring(high), pos: number[] = [];
@@ -82,6 +84,29 @@ function screen(o: Heap, size: P3) {
   o.put(new THREE.ConeGeometry(1.5, 1, 14), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(-.1, 0, .4), WORN); // what falls through both decks
   if (wide > W + 1.3) { const y0 = y1 + .15, y = Math.min(wide / 2, y0 + .8); o.block([-end + .4, y0, deck - .06], [end - .4, y, deck], STEEL); o.rail([-end + .4, y0, deck], [-end + .4, y, deck], [end - 1.1, y, deck]); if (long > L + 1.4) o.stairs(end + Math.min(1.6, deck * .6), end - .4, (y0 + y) / 2, deck); for (const x of [-end + .5, end - .5]) o.bar([x, y - .05, 0], [x, y - .05, deck], .1, STEEL); }
 }
+/** A crusher that a belt fills from above, on a steel stand: a round bowl in which a cone turns, a hopper over it, its motor beside it, and under it a belt that carries the stone out ahead. */
+const CONE = { x: -2.2, deck: 3, rim: 6.4, out: 3.6, end: 4 };
+function cone(o: Heap) {
+  const { x, deck, rim, out, end } = CONE, up = (a: number) => 1.35 + (end - 1.35) * (a - x + 1.4) / (out - x + 1.4), [x0, x1] = [x - 1.6, x + 3.4];
+  for (const a of [x0, x1]) for (const b of [-1.5, 1.5]) { o.bar([a, b, 0], [a, b, deck], .24, STEEL); o.block([a - .3, b - .3, 0], [a + .3, b + .3, .06], STEEL); } for (const b of [-1.5, 1.5]) { o.bar([x0, b, deck], [x1, b, deck], .24, STEEL); o.bar([x0, b, .3], [x + .9, b, deck - .1], .1, STEEL); o.bar([x1, b, .3], [x + .9, b, deck - .1], .1, STEEL); } for (const a of [x0, x + 1.2, x1]) o.bar([a, -1.5, deck], [a, 1.5, deck], .24, STEEL);
+  o.round(x, 0, deck + .5, .95, .95, 1, PAINT); o.round(x, 0, deck + 1.08, 1.12, 1.12, .16, STEEL, 24); o.round(x, 0, deck + 1.55, 1.1, .8, .8, PAINT); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; o.round(x + 1.03 * Math.cos(a), 1.03 * Math.sin(a), deck + .85, .07, .07, .5, DARK, 8); } o.round(x, 0, deck - .35, .7, .6, .7, SHEET);
+  o.funnel([x - .5, x + .5, .5, deck + 1.9], [x - 1.1, x + 1.1, 1.1, rim], SHEET); for (const a of [-.95, .95]) for (const b of [-.95, .95]) o.bar([x + a, b, deck], [x + a, b, rim - .1], .1, PAINT);
+  o.block([x + 1.8, -.55, deck + .12], [x + 3.1, .35, deck + .95], PAINT); o.drum(x + 1.6, -.1, deck + .55, .4, .16, DARK, 18); o.bar([x + .95, -.1, deck + .55], [x + 1.6, -.1, deck + .55], .2, STEEL); for (let a = x + 1.95; a < x + 3; a += .16) o.block([a, .35, deck + .2], [a + .08, .39, deck + .85], GRILL);
+  o.block([x0, 1.5, deck + .02], [x1, 2.05, deck + .1], STEEL); o.rail([x0, 1.5, deck + .1], [x0, 2.05, deck + .1], [x1 - .9, 2.05, deck + .1]); o.stairs(x1 + 2.2, x1, 1.75, deck + .1);
+  for (const b of [-.55, .55]) o.bar([x - 1.4, b, up(x - 1.4)], [out, b, up(out)], .07, PAINT, .24); o.bar([x - 1.4, 0, up(x - 1.4) + .1], [out, 0, up(out) + .1], .9, RUBBER, .03); o.bar([x - .3, 0, up(x - .3) + .16], [out - .1, 0, up(out - .1) + .16], .5, WORN, .12); o.drum(out, 0, up(out), .2, 1, DARK); for (const b of [-.55, .55]) o.bar([out - .9, b, 0], [out - .9, b, up(out - .9)], .1, STEEL);
+}
+/** A screen on tracks that a wheel loader fills: a low hopper behind, a belt from it up to the leaning box, and three belts of its own that carry the sizes out, ahead and to both sides. */
+const SIEVE = { side: 1.3, high: 3.3 };
+function sieve(o: Heap, [long, wide]: P3) {
+  const { side, high } = SIEVE, x = long / 2, y = wide / 2;
+  for (const b of [-1.15, 1.15]) { o.block([-1.9, b - .25, .06], [1.9, b + .25, .84], DARK); for (const a of [-1.9, 1.9]) o.drum(a, b, .45, .4, .5, DARK); for (const z of [.02, .82]) for (let a = -2; a < 2; a += .22) o.block([a, b - .28, z], [a + .16, b + .28, z + .06], RUBBER); o.bar([-x + .5, b * .7, 1.05], [x - 2.2, b * .7, 1.05], .16, PAINT, .3); }
+  o.funnel([-x + .8, -x + 3.2, .55, 1.5], [-x, -x + 4, 1.7, 3], SHEET); for (const b of [-1, 1]) { o.bar([-x, b * 1.7, 3], [-x + 4, b * 1.7, 3], .1, PAINT); for (const a of [-x + .7, -x + 3.3]) o.bar([a, b * .8, 1.05], [a, b * 1.55, 2.9], .1, PAINT); } o.bar([-x + .9, 0, 1.4], [-x + 3.1, 0, 2.2], 1.1, WORN, .5);
+  o.bar([-x + .6, 0, 1.25], [-.6, 0, 3.9], .95, RUBBER, .06); for (const b of [-.55, .55]) o.bar([-x + .6, b, 1.2], [-.6, b, 3.85], .07, PAINT, .26);
+  { const at = (s: number, n: number): P3 => [1.2 + s * Math.cos(.26) + n * Math.sin(.26), 0, 3.25 - s * Math.sin(.26) + n * Math.cos(.26)], beside = (s: number, n: number, b: number): P3 => { const [a, , z] = at(s, n); return [a, b, z]; }; for (const b of [-.85, .85]) { o.bar(beside(-2, 0, b), beside(2, 0, b), .06, PAINT, .9); for (let k = 0; k <= 5; k++) o.bar(beside(-1.9 + k * .76, -.45, b * 1.04), beside(-1.9 + k * .76, .45, b * 1.04), .07, PAINT); } for (const n of [.25, -.2]) o.bar(at(-1.95, n), at(2.1, n), 1.62, WORN, .06); o.drum(...at(-.1, .05), .14, 2.1, DARK, 12); for (const a of [-.5, 2.7]) for (const b of [-.8, .8]) o.bar([a, b, 1.1], [a, b, 2.75 - (a - 1.2) * .27], .13, STEEL); }
+  o.funnel([side - .9, side + .9, .35, 1.6], [-.4, 2.8, .8, 2.5], SHEET); o.block([-3.1, -1.5, 1.2], [-1.6, -.75, 2.2], PAINT); for (let a = -3; a < -1.7; a += .15) o.block([a, -1.53, 1.35], [a + .08, -1.5, 2.1], GRILL);
+  const belt = (a: P3, b: P3, w: number) => { o.bar(a, b, w, RUBBER, .04); o.bar([a[0], a[1], a[2] + .07], [b[0], b[1], b[2] + .07], w * .55, WORN, .1); o.bar([a[0], a[1], a[2] - .14], [b[0], b[1], b[2] - .14], w * .8, PAINT, .16); };
+  belt([.4, 0, 1.25], [x, 0, high], .9); for (const b of [-1, 1]) { belt([side, b * .5, 1.35], [side, b * y, high], .7); o.bar([side, b * .9, 1.1], [side, b * (y - .8), high - .55], .08, STEEL); } o.bar([2.2, 0, 1.05], [x - 1, 0, high - .5], .1, STEEL);
+}
 /** A long dark house of ribbed sheet with a flat gable, a door and openings where the belts go in and out. */
 function house(o: Heap, [long, wide, high]: P3) {
   const x = long / 2, y = wide / 2, eaves = high - .5; o.block([-x, -y, .15], [x, y, eaves], CLAD); o.block([-x - .05, -y - .05, 0], [x + .05, y + .05, .2], STEEL);
@@ -116,13 +141,15 @@ function heap(o: Heap, [long, wide, high]: P3, n: number) {
 }
 /** A point of a thing's own frame in the place's. */
 const out = ({ at, yaw, low }: Thing, [x, y, z]: P3): P3 => [at[0] + x * Math.cos(yaw) - y * Math.sin(yaw), at[1] + x * Math.sin(yaw) + y * Math.cos(yaw), low + z];
-/** Where a thing takes stone in: the middle of a screen's feed box, at its rim. */
-export const takes = (t: Thing): P3 => { const [x, , z] = leaning(t.size).box; return out(t, [x, 0, z + .8]); };
-/** Where a thing gives stone out towards `to`: off the crusher's belt, off a screen's lower end, or through the wall of a house, a man's height over `to`. */
+/** Where a thing takes stone in: the middle of a crusher's hopper or of a screen's feed box, at its rim. */
+export const takes = (t: Thing): P3 => { if (t.is === "crusher") return out(t, [2.05 - Math.min(6.2, reach(t.size).ahead), 0, 3.35]); if (t.is === "cone") return out(t, [CONE.x, 0, CONE.rim]); const [x, , z] = leaning(t.size).box; return out(t, [x, 0, z + .8]); };
+/** Where a thing gives stone out towards `to`: off a crusher's belt, off the nearest belt of a screen on tracks, off a screen's lower end, or through the wall of a house, a man's height over `to`. */
 export function gives(t: Thing, to: P3): P3 {
   if (t.is === "crusher") { const { ahead, slope } = reach(t.size); return out(t, [ahead + .35, 0, .75 + (ahead - .4) * slope]); }
+  if (t.is === "cone") return out(t, [CONE.out + .3, 0, CONE.end]);
+  if (t.is === "sieve") { const { side, high } = SIEVE, far = (p: P3) => Math.hypot(p[0] - to[0], p[1] - to[1]); return ([[t.size[0] / 2 + .3, 0, high], [side, t.size[1] / 2 + .3, high], [side, -t.size[1] / 2 - .3, high]] as P3[]).map((p) => out(t, p)).sort((a, b) => far(a) - far(b))[0]!; }
   if (t.is === "screen") { const { along, end } = leaning(t.size), [x, , z] = along(end + .1, 0); return out(t, [x + .25, 0, z - .5]); }
   const [dx, dy] = [to[0] - t.at[0], to[1] - t.at[1]], held = (v: number, half: number) => Math.max(-half, Math.min(half, v)), c = Math.cos(t.yaw), s = Math.sin(t.yaw); const [x, y] = out(t, [held(dx * c + dy * s, t.size[0] / 2 - .6), held(dy * c - dx * s, t.size[1] / 2), 0]); return [x, y, to[2] + 1 + .5 * Math.hypot(to[0] - x, to[1] - y)];
 }
 /** What each kind of thing is drawn as. */
-export const DRAWN: Readonly<Record<string, (o: Heap, size: P3, n: number) => void>> = { crusher, screen, house, platform, rocks, heap, box: (o, size, n) => box(o, size, HUTS[n % HUTS.length]!) };
+export const DRAWN: Readonly<Record<string, (o: Heap, size: P3, n: number) => void>> = { crusher, cone, screen, sieve, house, platform, rocks, heap, box: (o, size, n) => box(o, size, HUTS[n % HUTS.length]!) };

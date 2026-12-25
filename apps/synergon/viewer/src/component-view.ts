@@ -11,7 +11,7 @@ import { place } from "../../shared/reach.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { cutColour, shades, type Face } from "./component-cut.ts";
 import { upright } from "./component-upright.ts";
-import { layoutOf, settingRows, type SettingRows } from "./setting-rows.ts";
+import type { SettingRows } from "./setting-rows.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
@@ -265,7 +265,7 @@ export class ComponentView {
 
   /** `root`: only this node of the model and what is under it, stood upright if it leans there, so that a cut runs along its own axis. `side`: where it is seen from first. */
   async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
-    this.halt(); const asset = await loadRoomAsset(release), layout = await layoutOf(release.asset);
+    this.halt(); const asset = await loadRoomAsset(release);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
     const p = this.placed = new PlacedAsset(asset, release, "component");
@@ -278,7 +278,7 @@ export class ComponentView {
     const own = root && p.objects.get(root); if (own) { this.footing.quaternion.copy(upright(own.getWorldQuaternion(new THREE.Quaternion()))); this.footing.updateMatrixWorld(true); }
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
-    if (layout && !root) this.rows = settingRows(p, layout, new Set(release.joints.flatMap((j) => j.setting ? [j.id] : [])));
+    if (!root) this.rows = p.rows;
     this.measure(this.own.keys());
     // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
     const free = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"), joints = free.filter((j) => !j.setting); this.room = joints.length ? this.box.clone() : undefined;
