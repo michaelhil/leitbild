@@ -1,0 +1,164 @@
+# A double-ended car and passenger ferry of 143 m for a sheltered crossing, battery-electric, with a thruster under each end. Its facts are the
+# shared component's (packages/components/src/common/double-ended-car-ferry); a size that is drawn too names its fact (`fact` in params/).
+# Fictional in name and colours, and it bears no emblem. Its main sizes are published ones and what stands over the water is scaled from photographs; what
+# is under the water, inside the hull and inside the wheelhouse and the sizes of what moves are our own, and the component says so.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is amidships on the middle line at the design waterline (draught 4.5 m); X points to
+# end 1, Y to port of a ship that sails towards end 1. It has no bow: it sails either way. "Port" and "starboard" are said only for the ship
+# sailing towards end 1; what is fixed is also named by what stands there, the boat side (+Y) and the funnel side (-Y).
+#
+# What a program moves. `steer-1` and `steer-2` turn the thrusters about the ship's Z, from a full turn one way to a full turn the other, so that
+# every direction can be held and corrected from both sides; a program wraps the value itself. At nought a thruster's propeller is on the +X side
+# of its leg and pulls the ship towards +X; a positive angle is anticlockwise seen from above (at sea a bearing counts the other way).
+# `thrust-1` and `thrust-2`, from -1 to 1, tilt the levers at steering place 1, as the real handle sets thrust; the propellers' blades are drawn
+# at one angle. J_propeller_1 and J_propeller_2 are spun by their name. The levers turn with the thrusters, and their pointers show where the
+# thrust goes in the ship's own directions at both places; those of place 2 follow those of place 1.
+# Each end is one subtree, C_end_1 and C_end_2, the second the same turned half round: its origin is on the middle line at the back wall of the
+# landing shelf, at car-deck level, x outward. There the berth's bridge stops (D_berth_1, D_berth_2). A positive angle opens: J_gate_<n> raises
+# the gate, J_flap_<n> lowers the drop flap onto the bridge. At sea both are at nought; at a berth the gate goes up first.
+# Lamps by the words that vessels have, a set for each sailing direction: `mast-1`, `side-1` (red and green) and `stern-1` are the lamps of the
+# ship sailing towards end 1, `mast-2`, `side-2`, `stern-2` those of the other way; `anchor`, `not-under-command` and `deck` serve both.
+
+asset = "double-ended-car-ferry"
+title = "Double-ended car ferry"
+frame = "Metres, right-handed, Z up. The origin is amidships on the middle line at the design waterline; X points to end 1, Y to port of a ship sailing that way."
+groups = ["hull", "machinery", "decks", "house", "wheelhouse", "bridge", "thrusters", "ends", "gear", "lamps"]
+stage = { min = [-72, -11, -5], max = [72, 11, 30] }
+budget = { equal_once = true }
+
+# The ship from far away: what is seen from outside. Machinery, steering places and thrusters stay as empty frames with their joints.
+[light]
+groups = ["hull", "decks", "house", "wheelhouse", "ends", "gear", "lamps"]
+materials = { glass_bridge = "glass_dark" }
+triangles = 30454
+
+[materials]
+hull_white   = { color = "#eceae4", metallic = 0.0, roughness = 0.45 }   # the sides over the car deck, the houses
+hull_blue    = { color = "#1f4a5c", metallic = 0.0, roughness = 0.40 }   # the side from the bottom paint to the car deck
+bottom_red   = { color = "#7a3b32", metallic = 0.0, roughness = 0.70 }   # bottom paint
+ledge_dark   = { color = "#2b3033", metallic = 0.0, roughness = 0.80 }   # the rubbing ledges
+inside_grey  = { color = "#aeb3b2", metallic = 0.0, roughness = 0.75 }   # plates and walls inside the hull
+deck_red     = { color = "#8c4a3c", metallic = 0.0, roughness = 0.85 }   # the car deck's paint
+deck_grey    = { color = "#7f8685", metallic = 0.0, roughness = 0.85 }   # the sun deck, floors
+steel_dark   = { color = "#4a4f52", metallic = 0.3, roughness = 0.60 }   # machines, gear, the thrusters
+bronze       = { color = "#9a7a45", metallic = 0.7, roughness = 0.40 }   # propellers
+desk_black   = { color = "#1c1f21", metallic = 0.0, roughness = 0.60 }   # desks, chairs, levers
+boat_orange  = { color = "#c9642a", metallic = 0.0, roughness = 0.55 }   # the rescue boat
+mark_white   = { color = "#d9d9d2", metallic = 0.0, roughness = 0.80 }   # lane lines, marks
+mark_yellow  = { color = "#c9a227", metallic = 0.0, roughness = 0.80 }   # hazard edges
+walk_blue    = { color = "#4d7186", metallic = 0.0, roughness = 0.85 }   # walk strips on the car deck
+glass_dark   = { color = "#22303a", metallic = 0.1, roughness = 0.15 }   # windows of saloon and houses, seen from outside
+glass_bridge = { color = "#9fb8c2", metallic = 0.0, roughness = 0.10, opacity = 0.25 }   # the wheelhouse's glass: seen through from the steering places
+rail_grey    = { color = "#b9bdbd", metallic = 0.2, roughness = 0.60 }   # rails, stairs
+desk_edge    = { color = "#5b6266", metallic = 0.1, roughness = 0.60 }   # desk tops and trims
+floor_wood   = { color = "#6f5a44", metallic = 0.0, roughness = 0.80 }   # the wheelhouse's floor
+screen_black = { color = "#0d1114", metallic = 0.2, roughness = 0.20 }   # screens
+stop_red     = { color = "#a3271f", metallic = 0.0, roughness = 0.50 }   # emergency stops: small
+lamp_clear   = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
+lamp_green   = { color = "#0f6a3a", metallic = 0.0, roughness = 0.25 }
+
+[nodes]
+C_double_ended_car_ferry = { label = "Double-ended car ferry", assembly = true }
+D_floor = { parent = "C_double_ended_car_ferry", label = "The design waterline amidships, on the middle line" }
+C_hull = { parent = "C_double_ended_car_ferry", group = "hull", label = "Hull: its shell is drawn 0.25 m thick, for plate and frames", from = [35,12] }
+C_machinery = { parent = "C_double_ended_car_ferry", group = "machinery", label = "Batteries, generator sets, thruster motors", from = [35,12] }
+C_car_deck = { parent = "C_double_ended_car_ferry", group = "decks", label = "Car deck", from = [60,55] }
+C_superstructure = { parent = "C_double_ended_car_ferry", group = "house", label = "Sun deck, saloon and crew house", from = [35,20] }
+C_wheelhouse = { parent = "C_double_ended_car_ferry", group = "wheelhouse", label = "Wheelhouse", from = [35,15] }
+C_radar_scanner = { parent = "C_wheelhouse", group = "wheelhouse", label = "Radar scanner", joints = ["J_radar"], from = [35,15] }
+C_bridge = { parent = "C_double_ended_car_ferry", group = "bridge", label = "Steering places, inside the wheelhouse", from = [60,50] }
+C_lever_1_a = { parent = "C_bridge", group = "bridge", label = "Steering place 1, right hand: lever of thruster 1, the one ahead", joints = ["J_lever_1_a", "J_lever_1_a_thrust"], from = [60,50] }
+C_lever_1_b = { parent = "C_bridge", group = "bridge", label = "Steering place 1, left hand: lever of thruster 2, the one behind", joints = ["J_lever_1_b", "J_lever_1_b_thrust"], from = [60,50] }
+C_lever_2_a = { parent = "C_bridge", group = "bridge", label = "Steering place 2, right hand: lever of thruster 2, the one ahead", joints = ["J_lever_2_a", "J_lever_2_a_thrust"], from = [240,50] }
+C_lever_2_b = { parent = "C_bridge", group = "bridge", label = "Steering place 2, left hand: lever of thruster 1, the one behind", joints = ["J_lever_2_b", "J_lever_2_b_thrust"], from = [240,50] }
+D_eye_end_1 = { parent = "C_bridge", label = "Eye at steering place 1, seated in the right-hand chair; x the way they look, towards end 1, z up", pos = ["eye.at[0]","-eye.at[1]","eye.at[2]"], view = { label = "Steering place 1", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+D_eye_end_2 = { parent = "C_bridge", label = "Eye at steering place 2, seated in the right-hand chair; x the way they look, towards end 2, z up", pos = ["-eye.at[0]","eye.at[1]","eye.at[2]"], rpy = ["0","0","pi"], view = { label = "Steering place 2", across = "eye.across", high = ["eye.tall[0]", "eye.tall[1]"], head = true } }
+C_thruster_1 = { parent = "C_double_ended_car_ferry", group = "thrusters", label = "Thruster 1, under end 1", joints = ["J_thruster_1"], from = [40,-15] }
+C_propeller_1 = { parent = "C_thruster_1", group = "thrusters", label = "Propeller of thruster 1", joints = ["J_propeller_1"], from = [40,-15] }
+C_thruster_2 = { parent = "C_double_ended_car_ferry", group = "thrusters", label = "Thruster 2, under end 2", joints = ["J_thruster_2"], from = [220,-15] }
+C_propeller_2 = { parent = "C_thruster_2", group = "thrusters", label = "Propeller of thruster 2", joints = ["J_propeller_2"], from = [220,-15] }
+D_lane_1 = { parent = "C_double_ended_car_ferry", label = "Lane 1, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[0]","lane.middles[0]","deck.high"] }
+D_lane_2 = { parent = "C_double_ended_car_ferry", label = "Lane 2, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[1]","lane.middles[1]","deck.high"] }
+D_lane_3 = { parent = "C_double_ended_car_ferry", label = "Lane 3, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[2]","lane.middles[2]","deck.high"] }
+D_lane_4 = { parent = "C_double_ended_car_ferry", label = "Lane 4, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[3]","lane.middles[3]","deck.high"] }
+D_lane_5 = { parent = "C_double_ended_car_ferry", label = "Lane 5, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[4]","lane.middles[4]","deck.high"] }
+D_lane_6 = { parent = "C_double_ended_car_ferry", label = "Lane 6, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[5]","lane.middles[5]","deck.high"] }
+D_lane_7 = { parent = "C_double_ended_car_ferry", label = "Lane 7, counted from the boat side: the middle of its end towards end 2, on the deck; x along the lane towards end 1", pos = ["-lane.half[6]","lane.middles[6]","deck.high"] }
+# ---- the two ends
+C_end_1 = { parent = "C_double_ended_car_ferry", group = "ends", label = "End 1", assembly = true, pos = ["deck.long / 2","0","deck.high"] }
+D_berth_1 = { parent = "C_end_1", label = "End 1: where the berth's bridge stops, on the middle line at the back wall of the landing shelf, at car-deck level; x outward" }
+C_gate_1 = { parent = "C_end_1", group = "ends", label = "Gate of end 1", joints = ["J_gate_1"], from = [25,15] }
+C_flap_1 = { parent = "C_end_1", group = "ends", label = "Drop flap of end 1", joints = ["J_flap_1"], from = [25,15] }
+C_end_2 = { parent = "C_double_ended_car_ferry", group = "ends", label = "End 2", assembly = true, pos = ["-deck.long / 2","0","deck.high"], rpy = ["0","0","pi"] }
+D_berth_2 = { parent = "C_end_2", label = "End 2: where the berth's bridge stops, on the middle line at the back wall of the landing shelf, at car-deck level; x outward" }
+C_gate_2 = { parent = "C_end_2", group = "ends", label = "Gate of end 2", joints = ["J_gate_2"], from = [205,15] }
+C_flap_2 = { parent = "C_end_2", group = "ends", label = "Drop flap of end 2", joints = ["J_flap_2"], from = [205,15] }
+# ---- gear
+C_davit = { parent = "C_double_ended_car_ferry", group = "gear", label = "Davit of the rescue boat", joints = ["J_davit"], from = [120,25] }
+C_rescue_boat = { parent = "C_davit", group = "gear", label = "Rescue boat", joints = ["J_rescue_boat"], from = [120,25] }
+C_charging_hatch_port = { parent = "C_double_ended_car_ferry", group = "gear", label = "Charging hatch, boat side", joints = ["J_charging_hatch_port"], from = [90,10] }
+C_charging_hatch_starboard = { parent = "C_double_ended_car_ferry", group = "gear", label = "Charging hatch, funnel side", joints = ["J_charging_hatch_starboard"], from = [270,10] }
+D_charging_port = { parent = "C_double_ended_car_ferry", label = "Charging point, boat side: the middle of the hatch on the side's face; z out", pos = ["(hatch.along[0] + hatch.along[1]) / 2","form.stations[0][4]","(hatch.high[0] + hatch.high[1]) / 2"], rpy = ["-pi / 2","0","0"] }
+D_charging_starboard = { parent = "C_double_ended_car_ferry", label = "Charging point, funnel side: the middle of the hatch on the side's face; z out", pos = ["(hatch.along[0] + hatch.along[1]) / 2","-form.stations[0][4]","(hatch.high[0] + hatch.high[1]) / 2"], rpy = ["pi / 2","0","0"] }
+# ---- lamps
+C_lamp_set_1_mast = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 1: the two white mast lamps", lit = "#ffffff", lamp = "mast-1", from = [10,10] }
+C_lamp_set_1_red = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 1: red side lamp, boat side", lit = "#ff2010", lamp = "side-1", from = [60,10] }
+C_lamp_set_1_green = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 1: green side lamp, funnel side", lit = "#10e060", lamp = "side-1", from = [300,10] }
+C_lamp_set_1_stern = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 1: white stern lamp, low on the mast towards end 2", lit = "#ffffff", lamp = "stern-1", from = [180,10] }
+C_lamp_set_2_mast = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 2: the two white mast lamps", lit = "#ffffff", lamp = "mast-2", from = [190,10] }
+C_lamp_set_2_red = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 2: red side lamp, funnel side", lit = "#ff2010", lamp = "side-2", from = [240,10] }
+C_lamp_set_2_green = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 2: green side lamp, boat side", lit = "#10e060", lamp = "side-2", from = [120,10] }
+C_lamp_set_2_stern = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Sailing towards end 2: white stern lamp, low on the mast towards end 1", lit = "#ffffff", lamp = "stern-2", from = [0,10] }
+C_lamp_anchor = { parent = "C_double_ended_car_ferry", group = "lamps", label = "At anchor: two white lamps all round, the one at end 1 higher", lit = "#ffffff", lamp = "anchor", from = [35,15] }
+C_lamp_not_under_command = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Not under command: two red lamps all round, one over the other", lit = "#ff2010", lamp = "not-under-command", from = [35,15] }
+C_lamp_deck = { parent = "C_double_ended_car_ferry", group = "lamps", label = "Deck lights over the cars", lit = "#fff4dc", lamp = "deck", from = [60,55] }
+
+[joints]
+J_thruster_1 = { type = "revolute", axis = [0,0,1], pos = ["thruster.at","0","thruster.middle"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "control", evidence = "inferred", locked = false, says = ["A full turn to starboard", "A full turn to port"], signal = "steer-1" }
+J_propeller_1 = { type = "revolute", axis = [1,0,0], pos = ["thruster.pod[0] / 2","0","0"], lower = "-propeller.turn", upper = "propeller.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_thruster_2 = { type = "revolute", axis = [0,0,1], pos = ["-thruster.at","0","thruster.middle"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "control", evidence = "inferred", locked = false, says = ["A full turn to starboard", "A full turn to port"], signal = "steer-2" }
+J_propeller_2 = { type = "revolute", axis = [1,0,0], pos = ["thruster.pod[0] / 2","0","0"], lower = "-propeller.turn", upper = "propeller.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_radar = { type = "revolute", axis = [0,0,1], pos = ["radar.at[0]","radar.at[1]","radar.at[2]"], lower = "-radar.turn", upper = "radar.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_lever_1_a = { type = "revolute", axis = [0,0,1], pos = ["lever.at[0]","-lever.at[1]","desk.top"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_thruster_1", points = [["-thruster.turn","-thruster.turn"],["thruster.turn","thruster.turn"]] } }
+J_lever_1_a_thrust = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-lever.tilt", upper = "lever.tilt", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["Full the other way", "Full thrust"], signal = "thrust-1" }
+J_lever_1_b = { type = "revolute", axis = [0,0,1], pos = ["lever.at[0]","-lever.at[2]","desk.top"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_thruster_2", points = [["-thruster.turn","-thruster.turn"],["thruster.turn","thruster.turn"]] } }
+J_lever_1_b_thrust = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-lever.tilt", upper = "lever.tilt", neutral = "0", kind = "control", evidence = "assumed", locked = false, says = ["Full the other way", "Full thrust"], signal = "thrust-2" }
+J_lever_2_a = { type = "revolute", axis = [0,0,1], pos = ["-lever.at[0]","lever.at[1]","desk.top"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_thruster_2", points = [["-thruster.turn","-thruster.turn"],["thruster.turn","thruster.turn"]] } }
+J_lever_2_a_thrust = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-lever.tilt", upper = "lever.tilt", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_lever_1_b_thrust", points = [["-lever.tilt","-lever.tilt"],["lever.tilt","lever.tilt"]] } }
+J_lever_2_b = { type = "revolute", axis = [0,0,1], pos = ["-lever.at[0]","lever.at[2]","desk.top"], lower = "-thruster.turn", upper = "thruster.turn", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_thruster_1", points = [["-thruster.turn","-thruster.turn"],["thruster.turn","thruster.turn"]] } }
+J_lever_2_b_thrust = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-lever.tilt", upper = "lever.tilt", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_lever_1_a_thrust", points = [["-lever.tilt","-lever.tilt"],["lever.tilt","lever.tilt"]] } }
+J_gate_1 = { type = "revolute", axis = [0,-1,0], pos = ["-gate.back","0","gate.up"], lower = "0", upper = "gate.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Lowered", "Raised"] }
+J_flap_1 = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "0", upper = "flap.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_gate_2 = { type = "revolute", axis = [0,-1,0], pos = ["-gate.back","0","gate.up"], lower = "0", upper = "gate.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Lowered", "Raised"] }
+J_flap_2 = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "0", upper = "flap.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_davit = { type = "revolute", axis = [0,0,-1], pos = ["davit.at[0]","davit.at[1]","davit.at[2]"], lower = "0", upper = "davit.most", neutral = "0", kind = "adjustment", evidence = "assumed", locked = false, says = ["Stowed", "Out"] }
+J_rescue_boat = { type = "revolute", axis = [0,0,1], pos = ["-davit.arm[0]","0","davit.post[1] - boat.hang"], lower = "0", upper = "davit.most", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_davit", points = [["0","0"],["davit.most","davit.most"]] } }
+J_charging_hatch_port = { type = "prismatic", axis = [1,0,0], pos = ["(hatch.along[0] + hatch.along[1]) / 2","form.stations[0][4] - shell.thick","hatch.high[0]"], lower = "0", upper = "hatch.slide", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+J_charging_hatch_starboard = { type = "prismatic", axis = [1,0,0], pos = ["(hatch.along[0] + hatch.along[1]) / 2","shell.thick - form.stations[0][4]","hatch.high[0]"], lower = "0", upper = "hatch.slide", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+
+[motion]
+J_thruster_1 = ["C_thruster_1","C_propeller_1"]
+J_propeller_1 = ["C_propeller_1"]
+J_thruster_2 = ["C_thruster_2","C_propeller_2"]
+J_propeller_2 = ["C_propeller_2"]
+J_radar = ["C_radar_scanner"]
+J_lever_1_a = ["C_lever_1_a"]
+J_lever_1_a_thrust = ["C_lever_1_a"]
+J_lever_1_b = ["C_lever_1_b"]
+J_lever_1_b_thrust = ["C_lever_1_b"]
+J_lever_2_a = ["C_lever_2_a"]
+J_lever_2_a_thrust = ["C_lever_2_a"]
+J_lever_2_b = ["C_lever_2_b"]
+J_lever_2_b_thrust = ["C_lever_2_b"]
+J_gate_1 = ["C_gate_1"]
+J_flap_1 = ["C_flap_1"]
+J_gate_2 = ["C_gate_2"]
+J_flap_2 = ["C_flap_2"]
+J_davit = ["C_davit","C_rescue_boat"]
+J_rescue_boat = ["C_rescue_boat"]
+J_charging_hatch_port = ["C_charging_hatch_port"]
+J_charging_hatch_starboard = ["C_charging_hatch_starboard"]
+
+# No [ways]: with it an asset gets the solids and ways checks, which put a point every 30 mm on every surface: made for machines of a few
+# metres, 20 GB for a ship of 143 m. The rescue boat and the thrusters stay removable in the facts.
