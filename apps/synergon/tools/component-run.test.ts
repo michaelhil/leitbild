@@ -19,7 +19,9 @@ window.open = (shown = {}, more = {}) => {
 window.press = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent === text).click();`);
 beforeAll(async () => {
   const made = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife" }); if (!made.success) throw new Error(made.logs.join("\n"));
-  browser = await Browser.launch(); page = await browser.page("data:text/html,<body>"); await page.evaluate(await made.outputs[0]!.text() + ";0");
+  browser = await Browser.launch(); page = await browser.page("data:text/html,<body>");
+  await page.waitFor("location.protocol === 'data:' && document.readyState === 'complete'", "the empty page");   // on a busy Mac the tab still shows about:blank, and a script put there is lost
+  await page.evaluate(await made.outputs[0]!.text() + ";0");
 }, 30_000);
 afterAll(async () => { await browser?.close(); rmSync(dir, { recursive: true, force: true }); });
 const speeds = () => page.evaluate("[...document.querySelectorAll('.cp-ways button')].filter((b) => b.textContent.endsWith('×')).map((b) => [b.textContent, b.ariaLabel, b.ariaPressed])");

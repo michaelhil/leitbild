@@ -23,7 +23,9 @@ window.made = []; const Real = AudioContext; window.AudioContext = class extends
 window.start = () => { window.drive = driveSound(ALL); document.body.replaceChildren(drive.at); }; window.told = 0; window.tell = () => { clearInterval(told); told = setInterval(() => drive.hear({ "its beat": 80, "its effort": 1 }), 16); };`);
 beforeAll(async () => {
   const made = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife" }); if (!made.success) throw new Error(made.logs.join("\n"));
-  browser = await Browser.launch(); page = await browser.page("data:text/html,<body>"); await page.evaluate(await made.outputs[0]!.text() + ";0");
+  browser = await Browser.launch(); page = await browser.page("data:text/html,<body>");
+  await page.waitFor("location.protocol === 'data:' && document.readyState === 'complete'", "the empty page");   // on a busy Mac the tab still shows about:blank, and a script put there is lost
+  await page.evaluate(await made.outputs[0]!.text() + ";0");
 }, 30_000);
 afterAll(async () => { await browser?.close(); rmSync(dir, { recursive: true, force: true }); });
 /** Seconds of sound of these readings, and what is measured on it (`d`). */
