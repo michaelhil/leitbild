@@ -1,0 +1,9 @@
+# The light version, for a gantry seen from across the terminal (spec/rig.toml [light], generator/light.ts): only records with `fine = true` there.
+# The lattice keeps every bar, with fewer corners: a coarser one would be seen to change as a person walks up to it.
+
+[lattice]
+corners = 4
+thin_corners = 3
+
+[reader]
+bevel = 0

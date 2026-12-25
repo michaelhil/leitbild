@@ -1,0 +1,47 @@
+# Cap, piles, fenders and what stands on the cap. Metres in the dolphin's frame: towards land, to the left, over mean sea level.
+# The plan is a mapped one [1]; the way it is built follows the drawing of a dolphin at another car-ferry port [2]; the fenders are those of the berth it belongs to [4].
+
+[cap]
+half = { value = [4.0, 3.5], unit = "m", range = 0.5, class = "document", tier = "critical", evidence = "[1] The inner of two mapped dolphins, about 8 by 7 m; the outer one is about 10 by 9 m. Half of each side." }
+levels = { value = [2.5, 3.5], unit = "m", range = 0.3, fact = ["", "cap-top"], class = "document", tier = "critical", evidence = "[2] 1.0 m thick; [5] the top at 3.5 m in the height model [underside, top]." }
+wall = { value = [0.6, 0.3, 3.3], unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[2] The fenders bear on concrete walls that are one with the cap. Own here: thickness, how far down over the sea, half their length." }
+edge = { value = 0.04, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: the cast edges are broken." }
+kerb = { value = [0.2, 0.2], unit = "m", range = 0.05, class = "photo", tier = "layout", evidence = "[3] A yellow kerb all round the cap: width, height by eye." }
+gap = { value = 0.95, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the opening in kerb and railing at both ends, where walkways land." }
+
+[piles]
+at = { value = [[-2.8, -2.3], [0, -2.3], [2.8, -2.3], [-2.8, 2.3], [0, 2.3], [2.8, 2.3]], unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[2] Six piles in two rows; where they stand under this smaller cap is own." }
+pile = { value = [0.6, -7.5], unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "[2] Steel pipes of 1.2 m: radius. The foot is own: drawn down to just under a dredged bottom." }
+corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a pile." }
+
+[panel]
+at = { value = [-2.0, 2.0], unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[2] Two fenders to a side; their places are own." }
+face = { value = 4.1, unit = "m", range = 0.1, fact = "fender-line", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: 0.6 m out from the cap for a rubber element, a shield and its plates. The drawing has 1.25 m on a larger dolphin [2]." }
+levels = { value = [-0.5, 4.5], unit = "m", range = 0.1, fact = ["", "fender-top"], class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: as the panels of this library's ferry berth, laid out for the same ferry [4]. The drawing has 0.8 to 5.6 m [2]." }
+wide = { value = 2.4, unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[2] The walls behind the fenders are 2.5 m wide." }
+shield = { value = [0.2, 0.3], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its thickness, and how much of its upper and lower edge leans back so that a ledge does not catch [4]." }
+plates = { value = [0.04, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] Faced with plates of polyethylene, which slide: thickness, the gap between them, own." }
+rows = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many plates up a shield." }
+elements = { value = [0.65, 0.35, 1.4, 2.25], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two rubber blocks behind a shield, against the wall under the cap: how far from its middle, half their length, from and to over the sea." }
+legs = { value = [0.1, 0.8, -7.5], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] A panel stands on the bottom; drawn as two legs: radius, how far from its middle, foot." }
+corners = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a leg." }
+
+[bollard]
+at = { value = [0.6, 0, 0.9], unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[2] One double bollard; its place, landward of where another walkway may end, and the way between its posts are own." }
+shape = { value = [[0, 0], [0.2, 0], [0.17, 0.05], [0.17, 0.4], [0.25, 0.44], [0.25, 0.5], [0.2, 0.53], [0, 0.53]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: about the bollards of the ferry berth [radius, up]." }
+base = { value = [1.6, 0.6, 0.05], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate both posts stand on." }
+
+[railing]
+at = { value = [3.72, 0.98, 3.2], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[2] On every side but a ship's: at both ends of the cap, with an opening for walkways [how far from the middle; from and to across]." }
+tube = { value = [0.025, 1.1, 0.55], unit = "m", range = 0.1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "1.1 m high with a middle rail; the drawing has 1.2 m [2]. Radius, height, middle rail." }
+posts = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: posts of one length." }
+corners = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Corners of a tube." }
+
+[ladder]
+at = { value = [0, 0.2, 0.02, 0.12], unit = "m", range = 0.2, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] Between two fender panels, on the left side: its middle towards land, half its width, radius of a rail, how far it stands out; own." }
+up = { value = [-1.4, 4.5, 0.3, 0.012], unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] To a metre below the lowest tide; the rails rise a metre over the cap to hold on to, as on this library's ferry berth: foot, top, from rung to rung, a rung's radius." }
+
+[marker]
+at = { value = [-3.45, 3.05], unit = "m", range = 0.3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] A red light marks a quay's outer end; here at the cap's seaward corner." }
+post = { value = [0.04, 0.95], unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[4] About 1 m over the deck: radius, height." }
+light = { value = [0.07, 0.16], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of the light." }

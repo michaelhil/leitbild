@@ -1,0 +1,10 @@
+# The light version, for a roof seen from across the terminal (spec/rig.toml [light], generator/light.ts): only records with `fine = true` there.
+
+[roof]
+soffit = [1, 1]
+
+[columns]
+edge = 0
+
+[islands]
+corners = 3
