@@ -1,0 +1,63 @@
+# Caddy site for leitfaden.mightwork.ai: one page and plain files. No program runs behind it.
+# `bun run release` installs it as /etc/caddy/managed-sites/leitfaden.caddy (deploy/release.sh); src/headers.ts holds the same rules for the
+# test server, and a test compares the two.
+#
+#   /files/*             films, captions and pictures, each named by its content: a browser may keep them for a year
+#   /pieces/<id>/*.json  a piece: now.json is asked for anew each time, a numbered version never changes
+#   /site/*              the page's own files
+#   everything else      the page: /<id> is a piece's address, and the page itself says when there is nothing
+#
+# What may be kept is said only of a file that is there, never of a 404. file_server without `browse` lists no folder.
+
+leitfaden.mightwork.ai {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://synergon.mightwork.ai; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /files/* {
+		root * /srv/leitfaden/data
+		@kept {
+			file
+			not path */
+		}
+		header @kept Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle /pieces/* {
+		encode zstd gzip
+		root * /srv/leitfaden/data
+		@asked {
+			file
+			path */now.json
+		}
+		header @asked Cache-Control "no-cache"
+		@kept {
+			file
+			path_regexp /[0-9]+\.json$
+		}
+		header @kept Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle /site/* {
+		encode zstd gzip
+		root * /srv/leitfaden/current
+		header Cache-Control "no-cache"
+		file_server
+	}
+
+	handle {
+		encode zstd gzip
+		root * /srv/leitfaden/current
+		rewrite * /site/index.html
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

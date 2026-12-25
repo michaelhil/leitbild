@@ -1,12 +1,12 @@
 name: CI
 
-# Synergon (apps/synergon) has a workflow of its own, synergon.yml: a change only there runs that one, not this.
+# Synergon (apps/synergon) has a workflow of its own, synergon.yml: a change only there runs that one, not this. Leitfaden likewise.
 on:
   push:
     branches: [main]
-    paths-ignore: ['apps/synergon/**']
+    paths-ignore: ['apps/synergon/**', 'apps/leitfaden/**']
   pull_request:
-    paths-ignore: ['apps/synergon/**']
+    paths-ignore: ['apps/synergon/**', 'apps/leitfaden/**']
 
 permissions:
   contents: read
@@ -64,7 +64,7 @@ jobs:
       - name: Find the folders
         run: |
           shopt -s extglob
-          echo "FOLDERS=$(echo packages/* apps/!(world|synergon))" >> "$GITHUB_ENV"
+          echo "FOLDERS=$(echo packages/* apps/!(world|synergon|leitfaden))" >> "$GITHUB_ENV"
       - run: bun run check:boundaries && bun run check $FOLDERS
       - run: bun run test --run-on scripts $FOLDERS
       - run: bun run build

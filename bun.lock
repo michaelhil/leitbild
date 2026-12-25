@@ -53,6 +53,10 @@
         "vite": "^8.0.14",
       },
     },
+    "apps/leitfaden": {
+      "name": "@leitbild/leitfaden",
+      "version": "0.1.0",
+    },
     "apps/planning": {
       "name": "@leitbild/planning",
       "version": "0.1.0",
@@ -275,6 +279,8 @@
     "@leitbild/integration-tests": ["@leitbild/integration-tests@workspace:packages/integration-tests"],
 
     "@leitbild/knowledge": ["@leitbild/knowledge@workspace:packages/knowledge"],
+
+    "@leitbild/leitfaden": ["@leitbild/leitfaden@workspace:apps/leitfaden"],
 
     "@leitbild/module-runtime": ["@leitbild/module-runtime@workspace:packages/module-runtime"],
 
