@@ -37,6 +37,11 @@ test('the first release sets the site up; a second with the same site file leave
 test('a site file that Caddy does not take is taken back, and the old release stays', async () => {
   await start('release.sh', await release('one'), 'r1'); const b = await start('release.sh', await release('two', 'broken one'), 'r2')
   expect(b.code).toBe(1); expect(b.out).toContain('the old state is back'); expect([await live(), await siteFile(), await readdir(join(root, 'releases')), await read(join(etc, 'managed-sites/other.caddy'))]).toEqual(['one', 'site one', ['r1'], 'other'])
+  expect((await read(log))!.match(/reload/g)).toHaveLength(1)
+})
+test('a reload that fails brings the old file back, and Caddy takes that', async () => {
+  await start('release.sh', await release('one'), 'r1'); await stub('systemctl', 'echo "$*" >>"$LOG"; if [ "$1" = reload ] && grep -q two "$CADDY_ETC/managed-sites/leitfaden.caddy"; then exit 1; fi; if [ "$1" = is-active ]; then echo active; fi')
+  expect((await start('release.sh', await release('two', 'site two'), 'r2')).code).toBe(1); expect([await live(), await siteFile()]).toEqual(['one', 'site one']); expect((await read(log))!.match(/reload/g)).toHaveLength(3)
 })
 test('a release that broke off before Caddy had taken the file is made good by the next', async () => {
   await start('release.sh', await release('one'), 'r1'); await rm(join(root, '.caddy-has')); expect((await start('release.sh', await release('two'), 'r2')).code).toBe(0); expect((await read(log))!.match(/reload/g)).toHaveLength(2)

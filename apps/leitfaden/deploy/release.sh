@@ -19,18 +19,19 @@ mkdir "$next"; cp -R "$here/site" "$here/leitfaden.caddy" "$next/"; chmod -R u=r
 mark=$root/.caddy-has
 if ! cmp -s "$next/leitfaden.caddy" "$site" || ! cmp -s "$site" "$mark"; then
   exec 8>"$lock"; flock -w 60 8 || { say "Another change of Caddy is running."; drop "$name"; exit 1; }
-  backup=$(mktemp) had=0
+  backup=$(mktemp) had=0 tried=0
   if test -f "$site"; then cp -a "$site" "$backup"; had=1; fi
   back() {
     trap - ERR INT TERM HUP
     if test "$had" = 1; then cp -a "$backup" "$site"; else rm -f -- "${site:?}"; fi
-    systemctl reload caddy.service || say "Caddy did not reload with the old file either: look at it now."
+    # A file that was only refused has not reached the running Caddy: no reload, no other site is touched.
+    test "$tried" = 0 || systemctl reload caddy.service || say "Caddy did not reload with the old file either: look at it now."
     drop "$name"; say "Caddy did not take the new site file; the old state is back."; exit 1
   }
   trap back ERR INT TERM HUP
   install -m 0644 "$next/leitfaden.caddy" "$site"
   caddy validate --config "$etc/Caddyfile" >"$backup.said" 2>&1 || { tail -n 5 "$backup.said"; back; }
-  systemctl reload caddy.service
+  tried=1; systemctl reload caddy.service
   test "$(systemctl is-active caddy.service)" = active
   cp "$site" "$mark"
   trap - ERR INT TERM HUP
