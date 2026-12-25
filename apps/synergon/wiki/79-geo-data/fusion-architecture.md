@@ -2,7 +2,7 @@
 title: How the data is fused
 tldr: The designed architecture of Norway-wide scenery data: every map source filtered and joined once into one archive, `facts`, with the ground's height pyramid, custom sites and regional layers beside it. The visitor's browser and the server would build everything from those bytes with the same functions.
 status: living
-updated: 2026-12-20
+updated: 2026-12-24
 order: 3
 tags: [geo-data, architecture, data-model, fusion]
 ---
@@ -92,7 +92,7 @@ How close this ground is to Kartverket's survey, against the edition it was made
 Changed on 17 December. The design had z15 web-map tiles for storing and national squares for building, joined in the browser.
 
 - **`facts` and the squares built from it:** 1 km squares on one national grid, UTM zone 33, the grid of Statistics Norway's and Kartverket's national products. Each square has a 100 m read-only halo and is drawn as 8 × 8 pieces of 125 m. One blob makes one square; nothing is put together in the browser.
-- **The ground:** web-map tiles (Web Mercator), about 600 m across at 60° N for z15, because Mapterhorn serves them so. The ground module finds the tiles under any national point. Each square kilometre keeps 25 exact points and goes between them by one polynomial, within a millionth of a metre.
+- **The ground:** web-map tiles (Web Mercator), about 600 m across at 60° N for z15, because Mapterhorn serves them so. The ground module finds the tiles under any national point. Each square kilometre keeps 25 exact points and goes between them by one polynomial, within a millionth of a metre. The ground a builder makes of them is held in steps of 2 cm, the same steps in every square, so that neighbours meet: 16 bits a point, and 32 in a square that spans more than 1,310 m.
 
 **The three seam rules** (*measured*, P2: 0 of 2,867 houses lost or doubled; 0.000 cm height step along 4 km of seams; a blind reviewer could not tell tiled from whole):
 1. **Every thing has one owner:** the tile that holds its anchor (a house's middle, a tree's cell, a parked car's slot). Neighbours compute it from the halo, but only the owner draws it.

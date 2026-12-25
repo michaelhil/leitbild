@@ -37,7 +37,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     const registry = (await workspaces.getOrLoad(workspaceId)).scenes, example = allPluginAuthoringExample()
     // A writer's edit: the weather area's label.
     const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example-weather': { ...example.arranged.parts['example-weather']!, label: 'Edited weather area' } } } }
-    // Every plugin that has things plays one of it; the traffic has none, only its condition.
+    // Every plugin that has things plays one of it; the traffic has none, only its condition, and the fire only its event.
     const form = formGiven(assembly.plugins), cast = sceneCast(written.arranged, form), pluginIds = new Set(cast.things.map(({ plugin }) => plugin.descriptor.id))
     expect(pluginIds).toEqual(new Set(assembly.plugins.filter(plugin => plugin.plays !== undefined).map(plugin => plugin.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
@@ -98,6 +98,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
       ['world.fieldwork.unit.order', { units: ['truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
       ['world.railway.seat.take', { seat: 'dispatcher', name: 'Example', holder: 'example-mark' }],
+      ['world.fire.ignite', { at: [11.36, 59.142], call: 'sports-hall-tank', kind: 'bin' }],
       ['world.process-plant.control.write', { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0 }],
     ] as const) {
       const answer = await invoke(capabilityId, input, 'human', { resource })

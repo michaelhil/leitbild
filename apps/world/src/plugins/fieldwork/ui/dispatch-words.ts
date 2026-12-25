@@ -21,6 +21,24 @@ export const dispatchWords = {
   cancel: 'Cancel',
   noFreeUnit: 'No free unit can help',
   covered: 'Every need is covered',
+  /** Why Dispatch is off where the scene hides what calls need: it says nothing of the need or its cover. */
+  noSuggestion: 'No suggestion',
+  /** The heading of the other free units where the scene hides what calls need. */
+  otherUnits: 'Other units',
+  /** The heading of a call's scripted advice, which stands where the desk's own suggestion would, and what stands there until the scene has said any. */
+  advice: 'Advice',
+  noAdvice: 'No advice',
+  /** A call's questions: the heading, the button of one not yet asked ("Ask: …"), and the line under one that was ("Asked 08:02:10 UTC · answered 08:02:40 UTC"). */
+  questions: 'Questions',
+  ask: 'Ask',
+  asked: 'Asked',
+  answered: 'answered',
+  waitingForAnswer: 'waiting for the answer',
+  /** A call's incident type: the picker's label, what it shows until a type is picked, the line of the units the type proposes, and the button that sends them. */
+  incidentType: 'Type',
+  chooseType: 'Choose a type',
+  proposed: 'Proposed',
+  sendProposed: 'Send proposed units',
   /** A need's count of what later stops in other units' plans will add: "0/1 · 1 planned". */
   planned: 'planned',
   plannedAs: 'planned as',

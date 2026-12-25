@@ -51,7 +51,8 @@ test('a Workspace that cannot be saved shows in the health answer and on its pag
     console.error = () => {}
     const saving = registry.autoSaverFor(id)!.flush()
     await failureSeen
-    await Bun.sleep(1)
+    // The saver marks the failure a moment after the write throws; every try fails until `broken` is lifted, so the mark stays.
+    for (let i = 0; i < 300 && !registry.list().some(meta => meta.saveFailed); i++) await Bun.sleep(10)
     expect(await health()).toMatchObject({ status: 'degraded', failedSaves: 1 })
     expect(registry.list().filter(meta => meta.saveFailed).map(meta => meta.id)).toEqual([id])
 

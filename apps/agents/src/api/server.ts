@@ -72,6 +72,11 @@ export const createServer = (config: ServerConfig) => {
   const server = Bun.serve<WSData>({
     port,
     hostname: bindHost,
+    // An error nobody answered for is logged; whoever asked gets it in the platform's one form.
+    error(error) {
+      console.error('Agents request failed:', error)
+      return applySecurityHeaders(Response.json({ error: { code: 'internal_error', message: 'Agents could not answer; its log says why' } }, { status: 500 }))
+    },
     async fetch(request, bunServer) {
       const url = new URL(request.url)
       const pathname = url.pathname

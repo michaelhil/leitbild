@@ -3,7 +3,8 @@ import { isStandingOrderBy, standingOrderBy } from '../ids.ts'
 import { maxHeldSteps, maxSteps, type Step, type StepTarget } from '../steps.ts'
 import { activeStep, clearedByOrder, newStep, nextStepCause, restOf, skipSteps, started, targetLabel } from './chain-steps.ts'
 import type { TrackRecord } from './combat-model.ts'
-import { contributionOf, countedFor, roleViewFor, stillNeeds } from './coverage.ts'
+import { contributionOf, countedFor, roleViewFor, stillNeeds, takesExtraUnits, type Contribution } from './coverage.ts'
+import { adviceOrdered } from './desk.ts'
 import { putUnit, setMotion, stageTask, taskIn, unitIn, type Draft } from './draft.ts'
 import { engageRefusal } from './engagement-orders.ts'
 import { planGoOn } from './halt.ts'
@@ -11,7 +12,7 @@ import { actionBy, committedText, immobile, loadedText, notInPicture, refused, t
 import type { EngineActor, IntentOf, Plan, RouteNeed } from './intents.ts'
 import { clearAlerts, isHigherPriority, motionOf, priorityOf, unitTypeOf, workReturnedCode, type EngineState, type LastAction, type Leg, type TaskRecord, type UnitRecord } from './model.ts'
 import { releaseFromTask } from './phases.ts'
-import { divertablePhases, hasLoad, isMoving, isSite, linksToSite, linksToTask } from './rules.ts'
+import { divertablePhases, hasLoad, isMoving, isSite, isStandingBy, linksToSite, linksToTask } from './rules.ts'
 import { patch } from './values.ts'
 import { phaseWord } from './wording.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
@@ -84,7 +85,7 @@ const checkSender = (state: EngineState, unit: UnitRecord, target: Target, fromT
     if (unit.taskId !== fromTaskId) return refused('unit_committed', committedText(state, unit))
     if (hasLoad(unit)) return refused('unit_loaded', loadedText(state, unit))
     if (target.kind === 'task' && fromTaskId === target.task.id) return already(`to ${target.task.label}`)
-    if (target.kind === 'task' && !divertablePhases.includes(unit.phase)) {
+    if (target.kind === 'task' && !divertablePhases.includes(unit.phase) && !isStandingBy(unit)) {
       return refused('divert_after_arrival', `${unit.label} is ${phaseWord(state.catalog, unit)} at ${taskIn(state, fromTaskId).label}; recall it or move it`)
     }
   } else if (target.kind === 'task' && unit.taskId === target.task.id) return already(`to ${target.task.label}`)
@@ -100,6 +101,21 @@ const checkSender = (state: EngineState, unit: UnitRecord, target: Target, fromT
   return { ok: true }
 }
 
+/** Whether the scene hides what calls need from the desk (`needsHidden`): a refusal then says nothing of a need or its cover. */
+export const needsHidden = (state: Pick<EngineState, 'catalog'>): boolean => state.catalog.config.needsHidden === true
+
+/**
+ * Why a unit that adds nothing to a task is not sent to it: a `where` it
+ * fails, a need covered without it, or nothing it provides. Where the scene
+ * hides what calls need, the reason says only that it is not sent.
+ */
+export const addsNothingRefusal = (state: EngineState, task: TaskRecord, unit: UnitRecord, contribution: Contribution): Refused => {
+  const code = contribution.unmet[0] === undefined && contribution.covered ? 'requirement_covered' : 'requirement_unmet'
+  if (needsHidden(state)) return refused(code, `${unit.label} cannot be sent to ${task.label}`)
+  if (contribution.unmet[0] !== undefined) return refused(code, contribution.unmet[0])
+  return refused(code, contribution.covered ? `${task.label} needs nothing more than ${unit.label} provides` : `${unit.label} provides nothing ${task.label} needs`)
+}
+
 /**
  * Coverage at commit: every unit must add something the task still lacks
  * beside the assigned units and every other unit of the order, so the
@@ -107,23 +123,24 @@ const checkSender = (state: EngineState, unit: UnitRecord, target: Target, fromT
  * another task may come only from one of equal or lower priority: diverting
  * from strictly more urgent work is refused, while an equal priority is the
  * caller's decision, made knowingly through `drops`.
+ * A task that takes extra units (`extra-units`) refuses none for what it
+ * adds. A unit standing by at such a task does none of its work, so it may
+ * be ordered elsewhere whatever the priorities.
  */
 const checkTaskCoverage = (state: EngineState, task: TaskRecord, movers: ReadonlyArray<Mover>, actor: EngineActor): Refused | undefined => {
+  const extra = takesExtraUnits(state.catalog, task)
   const counted = countedFor(state, task, movers.map(mover => mover.unit))
-  for (const { unit } of movers) {
+  for (const { unit } of extra ? [] : movers) {
     const contribution = contributionOf(state.catalog, task, counted, unit)
-    if (contribution.adds) continue
-    if (contribution.unmet[0] !== undefined) return refused('requirement_unmet', contribution.unmet[0])
-    if (contribution.covered) return refused('requirement_covered', `${task.label} needs nothing more than ${unit.label} provides`)
-    return refused('requirement_unmet', `${unit.label} provides nothing ${task.label} needs`)
+    if (!contribution.adds) return addsNothingRefusal(state, task, unit, contribution)
   }
-  const diverted = movers.filter(mover => mover.fromTaskId !== undefined)
+  const diverted = movers.filter(mover => mover.fromTaskId !== undefined && !isStandingBy(mover.unit))
   if (diverted.length === 0) return undefined
   const plain = movers.filter(mover => mover.fromTaskId === undefined).map(mover => mover.unit)
   const needs = stillNeeds(state, task, roleViewFor(state, actor.commandable, task), plain)
   for (const mover of diverted) {
     const from = taskIn(state, mover.fromTaskId!)
-    if (!needs) return refused('requirement_covered', `${task.label} needs nothing ${mover.unit.label} could be taken off ${from.label} for`)
+    if (!needs && !extra) return refused('requirement_covered', needsHidden(state) ? `${mover.unit.label} cannot be taken off ${from.label} for ${task.label}` : `${task.label} needs nothing ${mover.unit.label} could be taken off ${from.label} for`)
     if (isHigherPriority(state.catalog, from.priority, task.priority)) {
       return refused('divert_from_higher_priority', `${from.label} (${priorityOf(state.catalog, from.priority).code}) is more urgent than ${task.label} (${priorityOf(state.catalog, task.priority).code})`)
     }
@@ -209,6 +226,8 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
     const task = taskIn(draft, target.task.id)
     const alerts = clearAlerts(task.alerts, [workReturnedCode])
     if (alerts.length !== task.alerts.length) stageTask(draft, patch(task, { alerts }))
+    // An order given now, not a stop that comes up: where the call's advice has been shown, its record says what was sent.
+    if (mode.kind === 'now') adviceOrdered(draft, target.task.id)
   }
 }
 
