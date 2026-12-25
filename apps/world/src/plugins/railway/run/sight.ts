@@ -3,6 +3,7 @@ import { speedBoards } from '../engine/boards.ts'
 import type { Country } from '../engine/country.ts'
 import type { Network } from '../engine/network.ts'
 import { placeOn, type Shape } from '../line/shape.ts'
+import { toldPlaces, toldTracks } from './told-tracks.ts'
 import { DISTANT_LAMPS, distantLamps, MAIN_LAMPS, mainLamps, type Lamp, type LampColour } from './lamps.ts'
 
 /**
@@ -21,27 +22,31 @@ export interface TrackView {
   /** Platforms: the border of each, how high it is over the rails and how far its edge is from the middle of a track. */
   readonly floors: ReadonlyArray<{ readonly id: string; readonly up: number; readonly aside: number; readonly at: ReadonlyArray<number> }>
 }
+/** Whether nobody ever reads what stands there: where the line leads over the same rails twice every train runs down, once this way and once that. */
+const unread = (net: Network, direction: 'down' | 'up', track: string, at: number): boolean => direction === 'up' && toldTracks(net).twice(track, at)
+
 export const trackView = (net: Network, shape: Shape, country: Country): TrackView => {
   const { crossingClosesS: shutsS, platform } = country
-  const { line } = net
+  const { line } = net, told = toldTracks(net), place = (track: string, at: number, faces: 1 | -1) => { const on = told.place(track, at); return { track: on.track, m: on.m, faces: faces * on.faces as 1 | -1 } }
   const missing = line.tracks.find(t => shape.tracks[t.id] === undefined)
   if (missing !== undefined) throw new Error(`track ${missing.id} has no shape`)
   return {
-    tracks: Object.fromEntries(line.tracks.map(t => [t.id, { long: t.lengthM, at: shape.tracks[t.id]! }])),
-    spans: shape.spans,
+    tracks: Object.fromEntries(told.tracks.map(t => [t.id, { long: t.to - t.from, at: toldPlaces(shape, t, net.track(t.of).lengthM) }])),
+    // What the line leads over twice is there once.
+    spans: shape.spans.flatMap(([track, from, to, kind]) => told.tracks.flatMap((t): [string, number, number, typeof kind][] => t.of !== track || Math.min(to, t.to) - Math.max(from, t.from) < 0.5 ? [] : [[t.id, Math.max(from, t.from) - t.from, Math.min(to, t.to) - t.from, kind]])),
     masts: line.signals.flatMap(s => {
       const faces = s.direction === 'down' ? 1 as const : -1 as const, carries = line.signals.some(o => o.distant !== undefined && 'mast' in o.distant && o.distant.mast === s.id)
       return [
-        { id: s.id, track: s.track, m: s.at, faces, boards: carries ? [MAIN_LAMPS, DISTANT_LAMPS] : [MAIN_LAMPS] },
-        ...(s.distant !== undefined && 'track' in s.distant ? [{ id: `${s.id}-distant`, track: s.distant.track, m: s.distant.at, faces, boards: [DISTANT_LAMPS] }] : []),
+        ...(unread(net, s.direction, s.track, s.at) ? [] : [{ id: s.id, ...place(s.track, s.at, faces), boards: carries ? [MAIN_LAMPS, DISTANT_LAMPS] : [MAIN_LAMPS] }]),
+        ...(s.distant !== undefined && 'track' in s.distant && !unread(net, s.direction, s.distant.track, s.distant.at) ? [{ id: `${s.id}-distant`, ...place(s.distant.track, s.distant.at, faces), boards: [DISTANT_LAMPS] }] : []),
       ]
     }),
     // A speed in tens, and a small 5 after it for five more.
-    signs: speedBoards(net, country).map(({ track, at, direction, kind, kmh }) => ({
-      track, m: at, faces: direction === 'down' ? 1 as const : -1 as const, points: kind === 'higher' ? 'up' as const : 'down' as const,
+    signs: speedBoards(net, country).filter(({ direction, track, at }) => !unread(net, direction, track, at)).map(({ track, at, direction, kind, kmh }) => ({
+      ...place(track, at, direction === 'down' ? 1 : -1), points: kind === 'higher' ? 'up' as const : 'down' as const,
       ...(kind === 'begins' ? {} : { says: String(Math.floor(kmh / 10)), ...(kmh % 10 >= 5 ? { small: '5' } : {}) }),
     })),
-    gates: line.crossings.map(c => ({ id: c.id, track: c.track, m: c.at, shutsS })),
+    gates: line.crossings.filter(c => !told.again(c.track, c.at)).map(c => { const { track, m } = told.place(c.track, c.at); return { id: c.id, track, m, shutsS } }),
     floors: (shape.platforms ?? []).map(({ id, at }) => ({ id, up: platform.upM, aside: platform.asideM, at })),
   }
 }
@@ -71,8 +76,8 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
   const lit: Record<string, string> = {}
   for (const s of net.line.signals) {
     const d = s.distant
-    if (d !== undefined && 'track' in d && near(d.track, d.at, LAMPS_WITHIN)) lit[`${s.id}-distant`] = letters(distantLamps(r.distant(s.id)))
-    if (!near(s.track, s.at, LAMPS_WITHIN)) continue
+    if (d !== undefined && 'track' in d && !unread(net, s.direction, d.track, d.at) && near(d.track, d.at, LAMPS_WITHIN)) lit[`${s.id}-distant`] = letters(distantLamps(r.distant(s.id)))
+    if (unread(net, s.direction, s.track, s.at) || !near(s.track, s.at, LAMPS_WITHIN)) continue
     const boards = letters(mainLamps(r.aspect(s.id), s.kind))
     if (!net.line.signals.some(o => o.distant !== undefined && 'mast' in o.distant && o.distant.mast === s.id)) { lit[s.id] = boards; continue }
     // The mast of an entry signal tells what stands at the end of the track its route leads to, and nothing without one.
@@ -99,8 +104,8 @@ export const sightView = (r: Railway, shape: Shape, train: string, paused: boole
         if (last !== undefined && last[0] === s.track && last[2] === from) last[2] = to
         else way.push([s.track, from, to])
       }
-      return { id: x.id, way, front, run: m.run, speed: m.speed, gain: m.acceleration, pull: Math.max(-1, m.demand), long, ...(shows === undefined ? {} : { model: shows }) }
+      return { id: x.id, way: way.flatMap(([track, from, to]) => toldTracks(net).stretch(track, from, to)), front, run: m.run, speed: m.speed, gain: m.acceleration, pull: Math.max(-1, m.demand), long, ...(shows === undefined ? {} : { model: shows }) }
     }),
-    shut: net.line.crossings.filter(c => near(c.track, c.at, LAMPS_WITHIN) && ['closing', 'closed'].includes(state.interlocking.crossings[c.id]!.state)).map(c => c.id),
+    shut: net.line.crossings.filter(c => !toldTracks(net).again(c.track, c.at) && near(c.track, c.at, LAMPS_WITHIN) && ['closing', 'closed'].includes(state.interlocking.crossings[c.id]!.state)).map(c => c.id),
   }
 }

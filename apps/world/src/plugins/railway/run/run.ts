@@ -31,7 +31,8 @@ const runStateSchema = z.object({
   missed: z.array(z.string()),
 }).strict()
 export type RunState = z.infer<typeof runStateSchema>
-const markOfLine = (net: Network): string => createHash('sha256').update(JSON.stringify(net.line)).digest('hex')
+/** What a saved run hangs on: the tracks with their signals and sections. Halts are left out, for nothing saved refers to them but a train's calls, which are its own. */
+export const markOfLine = ({ line }: Pick<Network, 'line'>): string => createHash('sha256').update(JSON.stringify({ ...line, halts: undefined })).digest('hex')
 /** A saved run, if it fits this line and these trains; otherwise says why not. */
 export const savedRun = (net: Network, trains: ReadonlyArray<string>, saved: unknown): RunState => {
   if (saved === undefined || saved === null) throw new Error('The railway\'s saved run is missing')
@@ -67,6 +68,8 @@ const AUTOMATIC = 'automatic'
 const LOOKS_MS = 1_000
 /** m/s above which a train that stood at a station has left it: one that only moves up along the platform has not. */
 const LEFT_MPS = 3
+/** m past a halt's platform at which the front of a train that stands is still at it. */
+const BESIDE_M = 20
 const minutes = (ms: number): number => Math.max(1, Math.round(ms / 60_000))
 
 /** Two numbers from 0 to 1 that hang on the run's name alone, so that a run begun again as another differs and a restored one does not. */
@@ -105,7 +108,9 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
 
   /** The station each train stands at, by its name. One that begins there, or whose run goes on after a pause of the server, is not said to have stopped again. */
   const standing = new Map<string, string | undefined>()
-  const stationOf = (x: TrainState): string | undefined => { const at = net.track(x.motion.head.track).station; return net.line.stations.find(({ id }) => id === at)?.label }
+  /** Those whose driver is on the way to the other end. */
+  const turning = new Set(Object.values(state.trains).filter(x => x.turnsUntil !== undefined).map(x => x.id))
+  const stationOf = (x: TrainState): string | undefined => { const { track, at } = x.motion.head, station = net.track(track).station; return station !== undefined ? net.stop(station).label : net.halts.find(h => h.track === track && at > h.platform[0] - BESIDE_M && at < h.platform[1] + BESIDE_M)?.label }
   const calls = (x: TrainState): void => {
     const was = standing.get(x.id), here = stationOf(x)
     if (!standing.has(x.id)) {
@@ -126,6 +131,8 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     }
     for (const x of Object.values(state.trains)) if (x.stands === 'here') {
       calls(x)
+      if (x.turnsUntil !== undefined && !turning.has(x.id)) { turning.add(x.id); note(label(x.id), 'turning', `${label(x.id)}: the driver goes to the other end`) }
+      if (x.turnsUntil === undefined && turning.delete(x.id)) note(label(x.id), 'turned', `${label(x.id)} has changed ends at ${stationOf(x)} and goes on the other way`)
       const section = net.sectionAt(x.motion.head, x.direction)
       if (entered[x.id]?.section !== section) { entered[x.id] = { section, at: state.t }; changed++ }
     }
@@ -176,6 +183,7 @@ export const createRun = (net: Network, country: Country, given: ReadonlyArray<R
     },
     'message.send': ({ to, text }) => to !== DISPATCHER && !trains.has(to) ? { refused: no('no_seat', `There is no seat ${to}`) } : { done: text, to },
     'handle.set': ({ train, notch }) => { const refused = railway.setNotch(train, notch); return refused === undefined ? { done: `Handle of ${label(train)} to ${notch}` } : { refused } },
+    'train.turn': ({ train }) => { const refused = railway.turn(train); return refused === undefined ? { done: `${label(train)} changes ends` } : { refused } },
     'awake.press': ({ train }) => { railway.pressAwake(train); return { done: `Awake button of ${label(train)}` } },
     'brake.release': ({ train }) => { const refused = railway.releaseStop(train); return refused === undefined ? { done: `Forced brake of ${label(train)} let go` } : { refused } },
   }

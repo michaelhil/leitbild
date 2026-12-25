@@ -2,12 +2,14 @@ import { expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
 import { railwayOf } from '../country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
+import { createRailwayRuntimeAdapter } from '../runtime.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
 import { BEGIN, driverOf, openSession, type Session } from '../test-session.ts'
 import { norway } from '../engine/country.ts'
+import { markOfLine } from '../run/run.ts'
 import { trackView } from '../run/sight.ts'
 import { createLines, type LineInUse, type Lines } from './lines.ts'
-import { wordOf } from './word.ts'
+import { stationWordOf, wordOf } from './word.ts'
 
 // Eighteen kilometres of double track from Vest by Ås and a halt to Øst, with a tunnel, a bridge and a road; the lower track is the right one towards Øst. The branch to Nord leaves the wrong way.
 const country: Drawing = {
@@ -25,7 +27,7 @@ const country: Drawing = {
 const rails = JSON.stringify(drawn(country)), sha256 = new Bun.CryptoHasher('sha256').update(rails).digest('hex')
 /** The ground rises from 10 m to 100 m and carries a hill of 150 m over the tunnel. */
 const heights = (more: object = {}): string => {
-  const { pieces } = JSON.parse(rails) as { pieces: number[][] }, hill = [1_000, 1_000, 15_000, 1_000]
+  const { pieces } = JSON.parse(rails) as { pieces: number[][] }, hill = [1_000, ...Array.from({ length: 28 }, () => 15_000), 1_000]
   return JSON.stringify({ form: 1, about: 'Made up.', of: { date: '2026-10-08', sha256 }, credit: 'Heights: none', every: 10, pieces: pieces.map((row, k) => [k, ...(row[0] === 2 ? hill : Array.from({ length: 30 }, () => 1_000))]), ...more })
 }
 const linesOf = (edition = 'one', files: Readonly<Record<string, string>> = { 'rails.json': rails, 'rail-heights.json': heights() }): Lines => createLines(edition, () => railwayOf(async name => files[name]!, edition))
@@ -84,6 +86,8 @@ test('a train put on its way runs to the end, sees its signals and is braked by 
   const other = linesOf(), again = await openSession({ net, lines: other, things }, r.state(), undefined, true)
   expect(JSON.stringify((await trip('Vest', 'Øst', other)).net.line)).toBe(JSON.stringify(net.line)); expect((await driverOf(again, 'train-1')).speedKmh).toBe(0)
   await expect(openSession({ net, lines: linesOf('two'), things }, r.state(), undefined, true)).rejects.toThrow('another edition')
+  // World asks this before it opens a saved run, and begins the scene again, saying so, where it is refused.
+  await expect(Promise.resolve(createRailwayRuntimeAdapter(linesOf('two')).refuseRestore!({ objects: things, runtimeState: r.state() }))).rejects.toThrow('another edition')
 })
 test('a train stops where its timetable says: its middle at the platform\'s middle, for as long as it says, and at the last one for good', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [from, to] = net.track('as-2').platform!, middle = async (r: Session): Promise<number> => { const { motion: { head } } = await trainOf(r); expect(head.track).toBe('as-2'); return head.at - 105.5 / 2 }
@@ -101,6 +105,22 @@ test('a train stops where its timetable says: its middle at the platform\'s midd
   // The record names every stop once, over the server's pause too.
   const { entries } = await again.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Ås', 'left Ås', 'stopped at Øst'])
 })
+test('where there is no room for signals of its own a stop is a halt, and trains stop at its platform too', async () => {
+  const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), [halt] = net.halts, [from, to] = halt!.platform
+  expect(net.halts.length).toBe(1); expect(halt).toMatchObject({ id: 'haug', label: 'Haug', track: 'as-ost' }); expect(to - from).toBeCloseTo(100, 0)
+  const things = await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { from: 'vest-3a', timetable: [{ station: 'haug', stands: 60 }, { station: 'ost', stands: 60 }] }), r = await openSession({ net, lines, things })
+  expect((await r.read<{ halts: unknown[] }>('line')).halts).toEqual([{ id: 'haug', label: 'Haug', km: halt!.km }]); expect((await driverOf(r, 'train-1'))).toMatchObject({ next: { station: 'haug', stops: true } })
+  for (let second = 0; (await driverOf(r, 'train-1')).speedKmh > 0 || second < 60; second++) { await r.advance(1); if (second > 900) throw new Error('it never stops') }
+  // The platform is a little shorter than the train, which covers all of it.
+  const { motion: { head } } = await trainOf(r); expect(head.track).toBe('as-ost'); expect(Math.abs(head.at - to)).toBeLessThan(4)
+  await r.advance(900); expect(await trainOf(r)).toMatchObject({ motion: { speed: 0, head: { track: 'ost-1' } } }); expect(stateOf(r).incidents).toEqual([])
+  const { entries } = await r.read<{ entries: Array<{ what: string; text: string }> }>('record'); expect(entries.filter(({ what }) => what === 'stopped' || what === 'left').map(({ text }) => text.replace(/^.* has /, ''))).toEqual(['left Vest', 'stopped at Haug', 'left Haug', 'stopped at Øst'])
+  // A run saved before the line knew its halts goes on.
+  const { halts: _, ...without } = net.line; expect(markOfLine({ line: without })).toBe(markOfLine(net))
+  // A run may end at one.
+  const last = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'haug', stands: 60 }] }) })
+  await last.advance(1_500); expect(await trainOf(last)).toMatchObject({ motion: { speed: 0, head: { track: 'as-ost' } } }); expect(stateOf(last).incidents).toEqual([])
+})
 test('a long stop leaves the way out to others until shortly before it ends', async () => {
   const lines = linesOf(), { net } = await trip('Vest', 'Øst', lines), r = await openSession({ net, lines, things: await scene(lines, { trip: { from: 'Vest', to: 'Øst' } }, { 'on-the-way': { past: 'vest' }, timetable: [{ station: 'as', stands: 400 }, { station: 'ost', stands: 60 }] }) })
   const out = async (): Promise<boolean> => { await r.runtime.checkpoint!(); return Object.keys((stateOf(r) as unknown as { interlocking: { routes: object } }).interlocking.routes).some(id => id.startsWith('as-s2')) }
@@ -109,12 +129,13 @@ test('a long stop leaves the way out to others until shortly before it ends', as
 })
 test('what cannot be cut is refused in words', async () => {
   await expect(trip('Vest', 'Østby')).rejects.toThrow('the railway has no station Østby; perhaps Øst'); await expect(trip('Vest', 'Vest')).rejects.toThrow('begins and ends at Vest')
-  await expect(trip('Vest', 'Nord')).rejects.toThrow('Vest to Nord: the train must turn round at Øst'); await expect(trip('Ås', 'Haug')).rejects.toThrow('too close together')
+  await expect(trip('Vest', 'Nord')).rejects.toThrow('Øst and Nord are too close together'); await expect(trip('Ås', 'Haug')).rejects.toThrow('too close together')
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' } }, { direction: 'up', from: 'ost-1' })).rejects.toThrow('turn the trip round')
   await expect(scene(linesOf(), { trip: { from: 'Vest', to: 'Øst' }, line: 'sarpsborg-halden' }, {})).rejects.toThrow('either line')
   const other = { 'rails.json': rails, 'rail-heights.json': heights({ of: { date: '2026-10-08', sha256: '0'.repeat(64) } }) }, few = { ...other, 'rail-heights.json': heights({ pieces: [[0, 1, 1]] }) }
-  await expect(trip('Vest', 'Øst', linesOf('one', other))).rejects.toThrow('another file'); await expect(trip('Vest', 'Øst', linesOf('one', few))).rejects.toThrow('heights are known only between')
+  await expect(trip('Vest', 'Øst', linesOf('one', other))).rejects.toThrow('another file'); await expect(trip('Vest', 'Øst', linesOf('one', few))).rejects.toThrow('height is not known 0.8 km from the start')
 })
 test('names become words a scene can call stations by', () => {
   expect(['Oslo S', 'Ås', 'Råde', 'Trondheim lufthavn (Værnes)', 'Kjosfossen haldeplass', 'Bådåddjo'].map(wordOf)).toEqual(['oslo-s', 'as', 'rade', 'trondheim-lufthavn-vaernes', 'kjosfossen-haldeplass', 'badaddjo'])
+  expect(['Bodø - Bådåddjo', 'Fauske / Fuossko', 'Lønsdal / Luonosvágge (Lønsdalen)', 'Nodeland-Øst', 'Oslo S'].map(stationWordOf)).toEqual(['bodo', 'fauske', 'lonsdal', 'nodeland-ost', 'oslo-s'])
 })

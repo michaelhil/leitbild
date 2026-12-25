@@ -39,6 +39,7 @@ export const createDesk = (sceneId: () => SceneId, train: () => string | undefin
     else if (what === 'brake') { if (braked(notch) !== notch) put(braked(notch)) }
     else if (what === 'emergency') put(EMERGENCY)
     else if (what === 'awake') void tell('awake.press')
+    else if (what === 'turn') void tell('train.turn')
     else if (forced) void tell('brake.release')
   }
   const read = createDeskKeys(() => notch)

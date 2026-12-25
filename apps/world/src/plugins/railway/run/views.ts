@@ -23,6 +23,8 @@ const messagesFor = (known: Known, seat: string): LogEntry[] => known.log.filter
 export interface LineView {
   readonly id: string; readonly label: string; readonly about: string; readonly attribution: string
   readonly stations: ReadonlyArray<{ id: string; label: string; km: number }>
+  /** Where trains stop too, at a platform without signals of its own. */
+  readonly halts: ReadonlyArray<{ id: string; label: string; km: number }>
   readonly tracks: ReadonlyArray<{ id: string; km: number; lengthM: number; station?: string | undefined; number?: string | undefined }>
   readonly points: ReadonlyArray<{ id: string; label: string; station: string; opens: 'down' | 'up'; stem: string; main: string; side: string }>
   readonly sections: ReadonlyArray<{ id: string; label: string; kind: string; parts: ReadonlyArray<{ track: string; from: number; to: number }> }>
@@ -31,7 +33,7 @@ export interface LineView {
   readonly routes: ReadonlyArray<{ id: string; from: string; to: string; label: string }>
 }
 export const lineView = ({ net }: Railway): LineView => ({
-  id: net.line.id, label: net.line.label, about: net.line.about, attribution: net.line.attribution, stations: net.line.stations, points: net.line.points, sections: net.line.sections, crossings: net.line.crossings,
+  id: net.line.id, label: net.line.label, about: net.line.about, attribution: net.line.attribution, stations: net.line.stations, halts: net.halts.map(({ id, label, km }) => ({ id, label, km })), points: net.line.points, sections: net.line.sections, crossings: net.line.crossings,
   tracks: net.line.tracks.map(({ id, km, lengthM, station, number }) => ({ id, km, lengthM, ...(station === undefined ? {} : { station }), ...(number === undefined ? {} : { number }) })),
   signals: net.line.signals.map(({ id, label, station, kind, direction, track, at }) => ({ id, label, station, kind, direction, track, at })),
   routes: net.routes.map(r => ({ id: r.id, from: r.from.id, to: r.to.id, label: `${r.from.label} to ${r.to.label}` })),
@@ -106,6 +108,8 @@ export interface DriverView {
   /** What the train stop holds the train to at the next signal, km/h, as the last lamps told it; `creepKmh`: what it lets a train do up to a signal it takes for red. */
   readonly stop: { readonly state: TrainState['stop']['state']; readonly shows: number | null; readonly creepKmh: number; readonly past: boolean }
   readonly awake: TrainState['awake']['state']
+  /** Where the train stands to change ends: s until the driver is at the other end, or null before setting off. Null: it does not stand there. */
+  readonly turn: { readonly leftS: number | null } | null
   readonly stuck: string | null
   /** The nearest lamps in sight. No figure says how far off they are: `size` is how large the main signal looks, 1 beside it, as an eye would see it grow. */
   readonly lamps: { readonly main: { readonly label: string; readonly kind: 'entry' | 'exit'; readonly aspect: Aspect; readonly size: number } | null; readonly distant: { readonly label: string; readonly aspect: DistantAspect } | null }
@@ -147,12 +151,15 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
   }
   const km = here ? r.net.km(x.motion.head) : null
   const timetable = own.settings.timetable.map(({ station, at, stands }, k, all): TimetableRow => ({ station, at: at ?? null, stops: stands !== undefined || k === all.length - 1 }))
-  const next = km === null ? undefined : timetable.map(stop => ({ ...stop, km: (r.net.line.stations.find(s => s.id === stop.station)!.km - km) * sign })).find(stop => stop.km > -THERE_KM)
+  /** The train has changed ends there: it stands in the same station still, and has done with it. */
+  const leftBehind = (stop: string): boolean => r.net.tracksAt(stop).some(t => r.net.turnAt(t.id) !== undefined && km! > t.km + t.lengthM / 1_000)
+  const next = km === null ? undefined : timetable.map(stop => ({ ...stop, km: (r.net.stop(stop.station).km - km) * sign })).find(stop => stop.km > -THERE_KM && !leftBehind(stop.station))
   return {
     t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
     speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
     km: km === null ? null : Math.round(km * 10) / 10,
     stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, creepKmh: country.trainStop.creepKmh, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
+    turn: x.turnsUntil !== undefined ? { leftS: Math.ceil((x.turnsUntil - r.state.t) / 1_000) } : here && r.canTurn(id) === undefined ? { leftS: null } : null,
     lamps: { main: main === undefined ? null : { label: main.signal.label, kind: main.signal.kind === 'entry' ? 'entry' : 'exit', aspect: r.aspect(main.signal.id), size: Math.round(100 / (1 + main.metres / LOOKS_HALF_M)) / 100 }, distant }, board,
     timetable, next: next === undefined ? null : { ...next, km: Math.max(0, Math.round(next.km * 10) / 10) }, messages: messagesFor(known, id),
   }
