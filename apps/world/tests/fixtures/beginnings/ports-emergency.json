@@ -1,0 +1,1026 @@
+{
+  "id": "ports-emergency",
+  "schemaVersion": 1,
+  "title": "Emergency at the ports",
+  "description": "An exercise for one person who commands and also drives. A fire breaks out in the main hall of the Halden cable works, smoke drifts towards the railway, and casualties are met at the gate. Later a container falls on a lorry at the Moss quay, the ferry queue fills the junction before the port gate, and Horten sends help across. Halden harbour is the staging area. Everything that happens is invented, and says nothing about how the real places are protected or what is likely there. In the 3D view, what the exercise has put at a place stands still and is there from the beginning; the vehicles with blue lights at the cable works are the first crews, and take no orders. There is no smoke and no fire in 3D, the ferry does not sail, and from the seat of one unit the others are not seen.",
+  "objectives": [
+    "Get two fire engines to the fire in the main hall of the cable works, and keep them there until it is out.",
+    "Hold train 1107 before it reaches the smoke at the cable works.",
+    "Bring the three casualties from the works' gate to the clinic.",
+    "Free the driver at the Moss quay, and clear the junction before the port gate.",
+    "Drive one ambulance through a gate yourself."
+  ],
+  "plugins": [
+    "fieldwork",
+    "railway",
+    "traffic",
+    "fire"
+  ],
+  "pluginRuntimes": {},
+  "pluginConfigs": {
+    "fieldwork": {
+      "hostility": {},
+      "lexicon": {},
+      "loadClasses": [
+        {
+          "id": "acute",
+          "label": "Acute",
+          "code": "A",
+          "noun": {
+            "one": "patient",
+            "other": "patients"
+          }
+        },
+        {
+          "id": "urgent",
+          "label": "Urgent",
+          "code": "U",
+          "noun": {
+            "one": "patient",
+            "other": "patients"
+          }
+        },
+        {
+          "id": "routine",
+          "label": "Non-urgent",
+          "code": "N",
+          "noun": {
+            "one": "patient",
+            "other": "patients"
+          }
+        }
+      ],
+      "unitTypes": [
+        {
+          "id": "exercise-fire-engine",
+          "label": "Fire engine",
+          "icon": "fire-extinguisher",
+          "tags": [
+            "fire"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 60,
+          "provides": [
+            "fire-suppression",
+            "rescue"
+          ],
+          "on-scene-time": 86400,
+          "return-after-idle": 60,
+          "described-by": "emergency-fire-engine",
+          "properties": []
+        },
+        {
+          "id": "exercise-ambulance",
+          "label": "Ambulance",
+          "icon": "ambulance",
+          "tags": [
+            "medical"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 30,
+          "provides": [
+            "patient-care"
+          ],
+          "on-scene-time": 180,
+          "carry-capacity": 1,
+          "carry-classes": [
+            "acute",
+            "urgent",
+            "routine"
+          ],
+          "deliver-rule": "nearest-accepting",
+          "return-after-idle": 60,
+          "described-by": "emergency-ambulance",
+          "properties": []
+        },
+        {
+          "id": "exercise-patrol-car",
+          "label": "Patrol car",
+          "icon": "car",
+          "tags": [
+            "police"
+          ],
+          "public": false,
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 30,
+          "provides": [
+            "policing"
+          ],
+          "on-scene-time": 86400,
+          "return-after-idle": 60,
+          "described-by": "police-patrol-car",
+          "properties": []
+        },
+        {
+          "id": "objective",
+          "label": "Objective",
+          "icon": "flag",
+          "tags": [
+            "objective"
+          ],
+          "public": true,
+          "properties": []
+        },
+        {
+          "id": "clinic",
+          "label": "Emergency clinic",
+          "icon": "hospital",
+          "tags": [],
+          "public": true,
+          "accepts": [
+            "acute",
+            "urgent",
+            "routine"
+          ],
+          "slots": 2,
+          "handover-time": 180,
+          "accepting": true,
+          "properties": []
+        }
+      ],
+      "taskTemplates": [
+        {
+          "id": "hall-fire-call",
+          "label": "Call",
+          "icon": "flame",
+          "priority": "p1",
+          "requires": [
+            {
+              "provides": "fire-suppression",
+              "count": 2,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "where-does-the-smoke-go",
+              "text": "Where does the smoke go?",
+              "answer": "North, over the fence and towards the railway.",
+              "delay": 8
+            },
+            {
+              "id": "where-do-you-want-us",
+              "text": "Where do you want us?",
+              "answer": "Come to the gate. The barrier is up and the works road is clear.",
+              "delay": 6
+            }
+          ]
+        },
+        {
+          "id": "casualties-call",
+          "label": "Call",
+          "icon": "heart-pulse",
+          "priority": "p1",
+          "requires": [],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "can-they-walk",
+              "text": "Can they walk?",
+              "answer": "Two can. One is lying down.",
+              "delay": 8
+            }
+          ]
+        },
+        {
+          "id": "fallen-container-call",
+          "label": "Call",
+          "icon": "container",
+          "priority": "p1",
+          "requires": [
+            {
+              "provides": "rescue",
+              "count": 2,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "is-there-a-placard",
+              "text": "Is there a placard on the box?",
+              "answer": "Yes, a red diamond with a flame. Send two engines.",
+              "delay": 8
+            },
+            {
+              "id": "does-anything-leak",
+              "text": "Does anything leak?",
+              "answer": "Not that I can see from here.",
+              "delay": 8
+            }
+          ]
+        },
+        {
+          "id": "railway-call",
+          "label": "Call",
+          "icon": "alarm-smoke",
+          "priority": "p1",
+          "requires": [],
+          "extra-units": true,
+          "questions": [
+            {
+              "id": "when-is-the-train-here",
+              "text": "When is the train here?",
+              "answer": "About seven minutes after noon.",
+              "delay": 6
+            }
+          ]
+        },
+        {
+          "id": "queue-call",
+          "label": "Call",
+          "icon": "traffic-cone",
+          "priority": "p2",
+          "requires": [
+            {
+              "provides": "policing",
+              "count": 1,
+              "label": {
+                "one": "patrol car",
+                "other": "patrol cars"
+              },
+              "where": []
+            }
+          ],
+          "extra-units": true
+        }
+      ],
+      "priorities": [
+        {
+          "id": "p1",
+          "label": "Emergency",
+          "code": "P1"
+        },
+        {
+          "id": "p2",
+          "label": "Urgent",
+          "code": "P2"
+        }
+      ],
+      "groups": [
+        {
+          "id": "halden-units",
+          "label": "Halden",
+          "category": "Emergency units"
+        },
+        {
+          "id": "moss-units",
+          "label": "Moss",
+          "category": "Emergency units"
+        },
+        {
+          "id": "horten-units",
+          "label": "Horten, sent across",
+          "category": "Emergency units"
+        }
+      ],
+      "placeSets": [
+        "horten-harbour/afloat",
+        "moss-harbour/afloat",
+        "moss-harbour/incident",
+        "halden-harbour/afloat",
+        "halden-cable-works/afloat",
+        "halden-cable-works/incident"
+      ]
+    },
+    "railway": {},
+    "traffic": {
+      "traffic": {
+        "level": "light",
+        "area": {
+          "at": [
+            10.6585,
+            59.4315
+          ],
+          "radiusM": 900
+        },
+        "trips": {
+          "ferry-car-1": {
+            "label": "Car for the ferry",
+            "leave": 780,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-2": {
+            "label": "Car for the ferry",
+            "leave": 792,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-3": {
+            "label": "Car for the ferry",
+            "leave": 804,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-4": {
+            "label": "Car for the ferry",
+            "leave": 816,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-5": {
+            "label": "Car for the ferry",
+            "leave": 828,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-6": {
+            "label": "Car for the ferry",
+            "leave": 840,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-7": {
+            "label": "Car for the ferry",
+            "leave": 852,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-8": {
+            "label": "Car for the ferry",
+            "leave": 864,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-9": {
+            "label": "Car for the ferry",
+            "leave": 876,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-10": {
+            "label": "Car for the ferry",
+            "leave": 888,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-11": {
+            "label": "Car for the ferry",
+            "leave": 900,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-12": {
+            "label": "Car for the ferry",
+            "leave": 912,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-13": {
+            "label": "Car for the ferry",
+            "leave": 924,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          },
+          "ferry-car-14": {
+            "label": "Car for the ferry",
+            "leave": 936,
+            "from": [
+              10.6655,
+              59.4345
+            ],
+            "via": [
+              {
+                "at": [
+                  10.6535,
+                  59.4323
+                ],
+                "waitS": 1500
+              }
+            ],
+            "to": [
+              10.6536,
+              59.4319
+            ]
+          }
+        }
+      }
+    },
+    "fire": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-09-03T12:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.35,
+          59.121
+        ]
+      },
+      "zoom": 12.6,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "trains",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        },
+        {
+          "categoryId": "railway-lines",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        },
+        {
+          "categoryId": "fires",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [],
+  "timeline": {
+    "cues": [
+      {
+        "id": "hall-fire",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 20
+        },
+        "title": "W-1 Halden cable works: fire in the main hall",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "hall-fire-call",
+              "id": "hall-fire",
+              "label": "W-1 Halden cable works: fire in the main hall",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.3282,
+                  59.1177
+                ]
+              }
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fire.ignite",
+            "input": {
+              "at": [
+                11.3282,
+                59.1177
+              ],
+              "call": "hall-fire",
+              "kind": "room",
+              "burningForS": 60
+            }
+          }
+        ]
+      },
+      {
+        "id": "smoke-to-railway",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 60
+        },
+        "title": "W-2 Smoke drifts over the railway",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "railway-call",
+              "id": "smoke-to-railway",
+              "label": "W-2 Smoke drifts over the railway: stop train 1107",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.3275,
+                  59.11898
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "casualties",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 300
+        },
+        "title": "W-3 Halden cable works: casualties at the gate",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "casualties-call",
+              "id": "casualties",
+              "label": "W-3 Halden cable works: three casualties at the gate",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  11.3253,
+                  59.1188
+                ]
+              },
+              "loads": {
+                "acute": 1,
+                "routine": 2
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "fallen-container",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 900
+        },
+        "title": "M-1 Moss harbour: a container falls on a lorry",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "fallen-container-call",
+              "id": "fallen-container",
+              "label": "M-1 Moss harbour: container on a lorry, driver trapped",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  10.6577556,
+                  59.4273487
+                ]
+              },
+              "loads": {
+                "acute": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "ferry-queue",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 1020
+        },
+        "title": "M-2 Moss harbour: the ferry queue fills the junction",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.task.create",
+            "input": {
+              "template": "queue-call",
+              "id": "ferry-queue",
+              "label": "M-2 Moss harbour: ferry queue fills the junction before the port gate",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  10.65358,
+                  59.43311
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "horten-sends",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 1080
+        },
+        "title": "Horten sends help",
+        "actions": [
+          {
+            "type": "show_guidance",
+            "guidance": {
+              "id": "horten-sends",
+              "title": "Horten sends help",
+              "message": "One fire engine and one ambulance from Horten are on the way across. They land at the ferry quay in Moss in about 12 minutes, and are then yours to send.",
+              "objectIds": [],
+              "dismissible": true,
+              "tone": "update"
+            }
+          }
+        ]
+      },
+      {
+        "id": "horten-help",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 1800
+        },
+        "title": "Help from Horten lands at Moss",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.unit.create",
+            "input": {
+              "type": "exercise-fire-engine",
+              "label": "Horten engine 1",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  10.6536,
+                  59.4319
+                ]
+              },
+              "group": "horten-units"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.fieldwork.unit.create",
+            "input": {
+              "type": "exercise-ambulance",
+              "label": "Horten ambulance 1",
+              "at": {
+                "type": "Point",
+                "coordinates": [
+                  10.6536,
+                  59.4319
+                ]
+              },
+              "group": "horten-units"
+            }
+          }
+        ]
+      },
+      {
+        "id": "exercise-end",
+        "at": {
+          "kind": "after_scene_start",
+          "seconds": 2700
+        },
+        "title": "End of the exercise",
+        "actions": [
+          {
+            "type": "show_guidance",
+            "guidance": {
+              "id": "exercise-end",
+              "title": "End of the exercise",
+              "message": "No more calls come. Compare what happened with the objectives; what is still going on may continue.",
+              "objectIds": [],
+              "dismissible": true,
+              "tone": "update"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "id": "guide:ports-emergency",
+    "title": "Command and drive",
+    "description": "Three things to know before you start. The exercise lasts 45 minutes.",
+    "startPaused": true,
+    "steps": [
+      {
+        "id": "command",
+        "title": "Send units",
+        "instruction": "The train dispatcher's diagram lies over the map at first: close it, the next step opens it again. Calls come in on the Dispatch panel. Tap a call, then Dispatch to send the units it suggests. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready at the staging area, tap the unit and then Halden harbour on the map.",
+        "effects": [
+          {
+            "id": "desk",
+            "target": {
+              "kind": "panel",
+              "panelId": "fieldwork.dispatch"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "desk"
+        }
+      },
+      {
+        "id": "train",
+        "title": "Stop the train",
+        "instruction": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. On the Train dispatcher panel, type your name, choose Direct the trains, and then Tell it to wait; close this card if it lies over that button. When the smoke is gone, close the call, choose Let it leave and then Leave the seat, so that the signals are set for it again.",
+        "effects": [
+          {
+            "id": "railway",
+            "target": {
+              "kind": "panel",
+              "panelId": "railway.dispatcher"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "railway"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "Drive a unit yourself",
+        "instruction": "Tap an ambulance on its way and choose Ride along, then Take control. At the cable works an order ends at the gate, where the public road ends; behind the wheel you can drive on through it. A unit already at work on a call cannot be taken over, and one you drive yourself has not reached its call: let go of the wheel and it drives there by itself.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "horten-harbour",
+      "83aa82b968aff76b1fec254c0bdf5422ce1123e11e107da03dd9f21c8a299771"
+    ],
+    [
+      "moss-harbour",
+      "dd567856dfab0de0a28118ebccfb466a896f7d2c7758e6d62e6c65cd63934fd9"
+    ],
+    [
+      "halden-harbour",
+      "79f80d6fb2d06d5c77db28a26ca6ca37562bca14d4b67b58d352a0b64f93cccc"
+    ],
+    [
+      "halden-cable-works",
+      "53603cf9631dd5cc5e2980292d29666eec43d24529d9f61fe311454d75c25c93"
+    ],
+    [
+      "halden-clinic",
+      "34f683c01dd899b55e5d54fff26b7f2aeb0744d1443ae62d99e134ea1a5b99e6"
+    ],
+    [
+      "moss-clinic",
+      "08aaf3a07435414e976de7a64b27e09435f1673383e5b7751b9f96bcf82fafac"
+    ],
+    [
+      "halden-engine-1",
+      "c36305f5531ba15e2cfd41d63a4bcf1dd604c4143335b9521ef4c0ecc6849ad5"
+    ],
+    [
+      "halden-engine-2",
+      "9c8b6183e5cde5d5c9bc78fdfdce54858a92fbd5472fdefb2bba04b4b8855c1a"
+    ],
+    [
+      "halden-engine-3",
+      "42da08c2c01613610eb9608d04cdfd721dfe9582cb46ca03f1742ec704e3356d"
+    ],
+    [
+      "halden-ambulance-1",
+      "bbaf68d2a2fa9bd7327aab55de2866fe2175b2d0288234e924b9aaa8765a8069"
+    ],
+    [
+      "halden-ambulance-2",
+      "56ad668fda0eebef71149588fe1bc33e43839ac9cb4f4c46aced693d2711e243"
+    ],
+    [
+      "halden-ambulance-3",
+      "ccf8f1482a2f5c3d29e6b5b0490542e1e9168a6ec87e0df7410ad330cd841464"
+    ],
+    [
+      "halden-patrol-1",
+      "94d8061f3947bee14baa092d1f29876e0c06d5ba867cf2d86954d904a9541afb"
+    ],
+    [
+      "moss-engine-1",
+      "a6f6b0d9db3999e1747703d8067f815ee5cf2cf9fdc0208b3d0fe94789378400"
+    ],
+    [
+      "moss-ambulance-1",
+      "417c468e03925d3cef3b77d600258cae11e407133300a99e007eb54b93e0f639"
+    ],
+    [
+      "moss-patrol-1",
+      "30d29ebafc8a1fd912f4c7002960cce4255ed881cc996338dee58adec214fdc1"
+    ],
+    [
+      "line",
+      "5cb60523b54fff202b18eb73551a1cf6f2d0bf502e5408f642d8d2b2ef22becd"
+    ],
+    [
+      "train-1107",
+      "89e46b18bda1b037735d3db778b2a0e5b0c0aed70b44688dc9490086dc5fb85b"
+    ]
+  ]
+}
