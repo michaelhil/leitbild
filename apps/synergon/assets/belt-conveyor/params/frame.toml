@@ -1,0 +1,43 @@
+# What carries the belt, and what a person can set. Every size is for a belt of 800 mm; what grows with the belt is stretched from there.
+# Sources as in the shared component: [1] a worked example, [2] a maker's handbook page, [3] slopes, [5] a safety authority's training pack. "Own" means engineering judgement with no source behind it.
+# The conveyor as it is stored: what a person can set on its page. 30 m with one trestle and a little of the low frame at its foot, so that every piece is in the file.
+[setting]
+length = { value = 30, unit = "m", class = "assumed", basis = "convention", tier = "critical", fact = "length", evidence = "Own choice: a common size of belt beside a crushing plant; from the middle of one drum to that of the other." }
+length_limits = { value = [6, 60], unit = "m", class = "assumed", basis = "convention", tier = "layout", label = "Shortest and longest it can be set to", evidence = "Own choice for the page: beyond it the ends of the machine are too small to see." }
+slope = { value = 15, unit = "deg", class = "assumed", basis = "convention", tier = "critical", fact = "slope", evidence = "Own choice, under the 18 degrees at which crushed stone begins to roll back [3]." }
+slope_limits = { value = [0, 20], unit = "deg", class = "assumed", basis = "convention", tier = "layout", label = "Flattest and steepest it can be set to", evidence = "18 degrees is the usual most for crushed stone [3]; a little more is found on short belts." }
+belt = { value = 800, unit = "mm", class = "assumed", basis = "convention", tier = "critical", fact = "belt-width", evidence = "Own choice; the width of the published example [1]." }
+belt_limits = { value = [500, 1200], unit = "mm", class = "assumed", basis = "convention", tier = "layout", label = "Narrowest and widest belt it can be set to", evidence = "Own choice among the usual widths." }
+foot = { value = 1.0, unit = "m", class = "assumed", basis = "convention", tier = "critical", fact = "foot-height", evidence = "Own choice: a feed hopper on it can be filled by a loader or another belt." }
+foot_limits = { value = [0.8, 4.0], unit = "m", class = "assumed", basis = "convention", tier = "layout", label = "Lowest and highest its foot can be set to", evidence = "Own: lower, the drum's guard would touch the ground." }
+
+[frame]
+side = { value = 460, unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from the belt's middle to a side of the frame." }
+top = { value = 200, unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: belt, roller and cross bar on top of the frame." }
+section = { value = 2.0, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: one bay of the girder; stretched a little so that a whole number fits." }
+depth = { value = [700, 900], unit = "mm", range = 100, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a slim lattice girder 0.7 m deep; where less than 0.9 m would be left under it, low rails on short legs stand instead." }
+bars = { value = [60, 40], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: long bars and braces." }
+rail = { value = [60, 140, 8], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a channel of 140 mm." }
+leg = { value = [60, 180, 10], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: leg and foot plate." }
+
+[trestle]
+spacing = { value = [33, 45, 14, 16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after belts seen at gravel works: one trestle up to 33 m, two up to 45, beyond that one every 16 m at most and the last 14 m before the head, which hangs free." }
+share = { value = 0.667, unit = "1", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after belts seen at gravel works: the last trestle at two thirds." }
+splay = { value = [0.6, 1.6, 3.0], unit = "1", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far its legs lean apart along the belt, least and most, and the height in metres at which it is as drawn." }
+along = { value = [150, 700], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width along the belt at the top and at the ground." }
+across = { value = [460, 800], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width across at the top, as the frame, and at the ground." }
+bars = { value = [100, 55, 320, 4, 13], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: legs, braces, foot plates and their thickness, height of the level braces. The last two grow with the height of the trestle; as they are here, they fit one of 1 m." }
+levels = { value = [0.05, 0.5, 0.97], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: heights of the level braces, as parts of its height; crossed braces between them." }
+
+[cover]
+sheet = { value = [580, 120, 4, 18], unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half round of 580 mm over the belt, its edge 120 above it, sheet 4 thick (drawn; about 1 real), waves 18 high." }
+faces = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: flat faces of its half round." }
+waves = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: one every 100 mm." }
+post = { value = [40, 180], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what it stands on, down to the frame." }
+
+[cord]
+place = { value = [90, 150, 700], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: beside the frame, above the belt's middle, and where it begins from each drum." }
+thick = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: drawn a little thicker than a real cord of 5 mm, so that it is seen." }
+faces = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+post = { value = [30, 380, 100, 12], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: post, down to the frame's top bar, and its eye." }
+switch = { value = [120, 80, 160, 18, 380, 100], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: box of a cord switch, its reset knob, its post." }

@@ -59,7 +59,7 @@ export class World {
     const { renderer: r, scene, camera } = this, depth = new THREE.Group(), plain = new THREE.MeshDepthMaterial(), turned = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
     root.traverse((o) => { if (!(o instanceof THREE.Mesh) || !o.castShadow) return; const m = o.material as THREE.MeshStandardMaterial, d = Object.assign(o.customDepthMaterial ?? plain.clone(), { side: m.shadowSide ?? turned[m.side], map: m.map ?? null, alphaTest: m.alphaTest }); depth.add(o instanceof THREE.InstancedMesh ? Object.assign(new THREE.InstancedMesh(o.geometry, d, 1), { instanceColor: o.instanceColor }) : new THREE.Mesh(o.geometry, d)); });
     const fog = scene.fog; scene.fog = null; r.setRenderTarget(this.sun.shadow.map as THREE.WebGLRenderTarget); const shadow = r.compileAsync(depth, camera, scene); r.setRenderTarget(null); scene.fog = fog;
-    void Promise.all([r.compileAsync(root, camera, scene), shadow]).then(() => { for (const p of r.info.programs ?? []) p.getUniforms(); for (const o of warm) scene.remove(o); });
+    return Promise.all([r.compileAsync(root, camera, scene), shadow]).then(() => { for (const p of r.info.programs ?? []) p.getUniforms(); for (const o of warm) scene.remove(o); });
   }
   /** The land out to the horizon, if it is drawn (settings.horizon). */ readonly horizon?: Horizon; private readonly first = new THREE.PerspectiveCamera(); private glimpses = false;
   /** The first look at a place, while its squares are being made: the far land alone, under the sky. False while that is not there either. */

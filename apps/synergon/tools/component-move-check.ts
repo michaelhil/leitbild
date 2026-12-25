@@ -83,7 +83,7 @@ async function check(id: string, card: ComponentCard, release: RoomRelease, join
     }
     await press(p, '.cp-move header button[title="As built"]'); s = await look(p, "as built"); if (Object.keys(s.at).some((k) => k.startsWith("set.") && s.at[k])) say(`${what}: "As built" left ${s.address}`);
   }
-  const all = release.joints.filter((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card.simulation)).map((j) => j.id), lost = all.filter((j) => !had.has(j)); if (lost.length) say(`no name leads to ${lost.join(", ")}`);
+  const all = release.joints.filter((j) => !j.locked && !j.setting && typeof j.neutral === "number" && !(j.control && card.simulation)).map((j) => j.id), lost = all.filter((j) => !had.has(j)); if (lost.length) say(`no name leads to ${lost.join(", ")}`);
   // a part that only follows, behind one that a person can move: what only a simulation turns has no row, and so nothing that follows it
   const follower = card.parts.find((x) => { const own = release.members.find((m) => m.id === x.node)?.controls ?? []; return own.length && own.every((j) => { const f = release.joints.find((y) => y.id === j)!.follows; return !!f && leaders(f).some((l) => !release.joints.find((y) => y.id === l)!.locked); }) && joints.some((j) => j.child === x.node); });
   if (follower) {
@@ -110,7 +110,7 @@ try {
   // --first: only the first component that moves, in the library's list (index.json, by name), for `bun run check --short`
   const first = process.argv[2] === "--first", only = first ? undefined : process.argv[2], list = await get<CardList>("/components/index.json"), { releases } = await get<{ releases: RoomRelease[] }>("/api/catalog"), jobs: (() => Promise<void>)[] = []; let some = "";
   for (const { id, model } of list) {
-    if (first && jobs.length) break; if (!model || (only && id !== only)) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
+    if (first && jobs.length) break; if (!model || (only && id !== only)) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && !j.setting && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
     const { joints } = await get<Manifest>(new URL(release.manifestUrl, service.url.origin).pathname); jobs.push(() => check(id, card, release, joints)); const big = card.parts.find((x) => x.node === joints.find((j) => !j.locked)!.child); some ||= big ? hrefOf({ id, part: big.id, move: "yes" }) : "";
   }
   if (!jobs.length) wrong.push("no component moves"); await Promise.all([0, 1, 2].map(async () => { for (let run; (run = jobs.shift());) await run(); })); if (some) await fingers(some);

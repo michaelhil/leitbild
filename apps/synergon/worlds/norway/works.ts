@@ -3,7 +3,7 @@
 // quarry lies there as scenery. And the way of sitting in one of its machines. Which machine moves which joints with which reading is on the component's card.
 import * as THREE from "three"; import { ask } from "../../packages/ground/ask.ts"; import { anchorAt, fromGrid, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { Link, type Lying } from "../../packages/place/link.ts"; import type { Shown } from "../../packages/place/messages.ts"; import type { Scene } from "@shared/components";
 import { ARROW } from "../../packages/bar/input.ts"; import { known } from "../../packages/bar/words.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, GroundFile, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import { Chase } from "./chase.ts"; import { Goal } from "./goal.ts"; import { LOOK } from "./ride.ts"; import { tipSays, type Tip } from "./tip.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
-import scene from "./places/halden-quarry.json"; import ground from "./places/halden-quarry-ground.json";
+import { Plant, type PlantFile } from "./plant.ts"; import plant from "./places/halden-quarry-plant.json"; import scene from "./places/halden-quarry.json"; import ground from "./places/halden-quarry-ground.json";
 
 /** Where its hard floor is to be had, and the program that runs it (ws or a path of this site); without a program it is scenery alone. */ export interface Site { heights: string; line?: string }
 /** m from its middle: there one joins it, and beyond the second one leaves it, unless one sits in a machine. */ const NEAR = 450, GONE = 900; /** m of ground about its outline that is drawn as its own. */ const ABOUT = 20; /** Where one arrives, m from its own point, and which way one looks, rad from north to the east. */ const ARRIVES: { at: [number, number]; turn: number } = { at: [-14, 14], turn: 1.2 }; /** And by car: on the public road, 130 m before the way in, which goes off to the left. */ const GATE: typeof ARRIVES = { at: [-241, -101], turn: 2.7 };
@@ -18,6 +18,7 @@ export class Works {
   /** On the national grid: west, south, east, north. */ private readonly box: readonly [number, number, number, number];
   /** For the builders. */ readonly bare: Bare;
   /** The place's own frame in the scene: x its x, z its -y, heights over its origin. */ private readonly root = new THREE.Group(); private readonly cars = new THREE.Group(); private readonly drawn = new Map<string, Drawn>(); private readonly stones = new Map<string, Stone>(); private turn = 0; private readonly swing: number;
+  /** Its crushing plant: drawn only, seen from farther than one joins. */ private plant?: Plant;
   /** Where its machines are in this picture. */ now: Readonly<Record<string, Shown>> = {}; link?: Link;
   private crushed?: Crushed; private stuff?: THREE.Material; private falling?: Falling; /** The heap as it lies in the file, until somebody says how it is. */ private heap?: Map<string, Lying>; private begun = false; private sign?: Goal;
   constructor(private readonly site: Site, /** The quarry an invitation names. */ private readonly asked?: string, /** What the others read of this visitor. */ private readonly who = "Another visitor", /** Where stone is to be tipped, if somebody has set a task here. */ private readonly tip?: Tip) {
@@ -49,11 +50,18 @@ export class Works {
   step(world: World, dt: number, at: Spot) {
     const off = this.off(at.east, at.north), had = this.link, [x, z] = world.country.into(...this.origin); this.root.position.set(x, earth.up ?? 0, z); this.root.rotation.y = this.swing; this.root.visible = off < GONE; this.root.updateMatrixWorld(); this.crushed?.put(x, z, this.swing);   // its ground is seen from much farther than one joins it
     if (this.tip) (this.sign ??= new Goal()).step(world, off < GONE ? [at.east, at.north] : undefined, this.tip.at, tipSays(this.tip, had?.seat ? [at.east, at.north] : undefined));
+    if (off < GONE) this.works(world, dt);
     if (off > (had ? GONE : NEAR) && !had?.seat) { if (had) this.leave(); return; } if (!this.begun) this.begin(world);
     const link = this.join(), w = link?.whole; if (w && link!.turn !== this.turn) this.anew(world, link!); let moved = false; const lies = w ? link!.lies : this.heap; if (w) this.now = link!.now();
     for (const [id, m] of Object.entries(this.now)) { const d = this.drawn.get(id); if (!d) continue; const { at } = m; d.car.pose(Object.fromEntries(Object.entries(d.joints).map(([j, { by, times }]) => [j, (m.shows[by] ?? 0) * times]))); d.car.put([at.x, at.z, -at.y], at.yaw, -at.pitch, at.roll); moved = true; }
     for (const [id, l] of lies ?? []) { let s = this.stones.get(id); const { on, at } = l.head, holds = on ? this.drawn.get(on.machine)?.car.part(on.node)[0] : this.root; if (!holds) continue; if (!s) { this.stones.set(id, s = new Stone(l, !!on || l.head.long * l.head.cell < 20, this.stuff ??= this.floor.loose())); holds.add(s.root); moved = true; } moved = s.show() || moved; lay(s.root, at, !!on); }
     this.falling!.follow(w ? link!.falls : [], dt); if (moved) world.moved = true;
+  }
+  /** The crushing plant, on the country's ground as it is drawn. It begins when the first picture stands: before, its programs would hold up those of the country. */
+  private works(world: World, dt: number) {
+    if (!this.plant) { if (world.pieces.unseen) return; const p = this.plant = new Plant(plant as unknown as PlantFile, (o) => world.compile(o)); this.root.add(p.root); world.scene.add(this.root); p.load().catch((e: Error) => console.warn("the quarry's plant could not be loaded: " + e.message)); }
+    const eye = this.root.worldToLocal(world.camera.position.clone()), at = new THREE.Vector3(), up = earth.up ?? 0;
+    if (this.plant.step(dt, [eye.x, -eye.z, eye.y], (x, y) => { const p = this.root.localToWorld(at.set(x, 0, -y)), h = world.country.height(p.x, p.z); return h === undefined ? undefined : h - up; })) world.moved = true;
   }
   private begin(world: World) {
     this.begun = true; this.falling = new Falling(); this.root.add(this.falling.mesh); world.scene.add(this.root); world.lies = (x, z) => this.high(x, z);

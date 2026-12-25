@@ -446,6 +446,7 @@ function problem(r: RoomRelease, id: string, value: JointValue): string | null {
   const j = r.joints.find(j => j.id === id);
   if (!j) return "missing joint";
   if (j.locked && !j.assumed) return "locked joint";
+  if (j.setting) return "a setting of the whole model; a scene has the model as it is stored";
   if (j.type === "ball" ? !Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite) : !Number.isFinite(value))
     return "expected " + (j.type === "ball" ? "three finite angles" : "a finite number");
   return limitViolation({ ...j, axis: null }, value);
@@ -700,7 +701,7 @@ function discover(scene: SceneView, c: RoomCatalog, args: { query?: string; part
     const base={...describe(i),kind:r.kind,placement};
     if (!args.part && !q) return [base];
     const controls=new Set(selectedMembers.flatMap(m=>"controls" in m ? m.controls ?? [] : []));
-    const matched=r.joints.filter(j=>matches(j.id,j.label ?? "") || controls.has(j.id));
+    const matched=r.joints.filter(j=>!j.setting && (matches(j.id,j.label ?? "") || controls.has(j.id)));
     const axes=args.part && matched.length ? c.jointAxesInRoom?.(i,matched) : undefined;
     const joints=matched.map(j=>({...j,value:i.pose[j.id] ?? j.neutral,...(axes?.[j.id] ? {axisRoom:axes[j.id]} : {})}));
     return [{...base,frame:r.frame,footprintRoom:footprint(i,r).vertices,members:selectedMembers,joints}];

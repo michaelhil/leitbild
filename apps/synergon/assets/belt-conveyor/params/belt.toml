@@ -1,0 +1,35 @@
+# The belt, its rollers, the stone on it, and the guards. Every size is for a belt of 800 mm; what grows with the belt is stretched from there.
+# Sources as in the shared component: [1] a worked example, [2] a maker's handbook page, [3] slopes, [5] a safety authority's training pack. "Own" means engineering judgement with no source behind it.
+[belt]
+width = { value = 800, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The width at which the pieces are drawn, as in [1]." }
+thick = { value = 12, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: 14.3 kg a metre at 800 mm [1] is about 12 mm of rubber and cloth." }
+trough = { value = 35, unit = "deg", class = "assumed", basis = "convention", tier = "layout", fact = "trough-angle", evidence = "Own choice of the usual angle of the outer rollers." }
+steps = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: how finely the belt goes from flat to trough." }
+round = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: flat faces of the belt round a drum." }
+
+[rollers]
+pitch = { value = [1.0, 3.0, 1.2], unit = "m", class = "document", tier = "critical", fact = ["roller-spacing", "return-roller-spacing", ""], evidence = "[1] has 1 m under the stone; [2] at most 1.07 to 1.2 m for these widths and stone, and 3 m under the empty belt. Own: the first return roller 1.2 m from a drum." }
+round = { value = [54, 30], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: rollers of 108 mm across on shafts of 30." }
+middle = { value = 304, unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: three rollers of equal length, 0.38 of the belt's width each." }
+wing = { value = 300, unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "layout", evidence = "As the middle one." }
+gap = { value = 6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: between two rollers." }
+bar = { value = [70, 50, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cross bar the rollers stand on, wide and high, and the plate that holds a shaft." }
+hanger = { value = 300, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from the empty belt up to the frame." }
+pins = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: flat faces round a shaft." }
+faces = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: flat faces round a roller." }
+
+[stone]
+run = { value = [0.6, 0.9, 1.5], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the ribbon begins 0.6 m from the tail drum and ends 0.9 m before the head drum, in lengths of 1.5 m; hopper and hood hide where it begins and ends while it moves on." }
+surcharge = { value = 20, unit = "deg", class = "document", tier = "layout", fact = "surcharge-angle", evidence = "[4] crushed rock on a moving belt." }
+lies = { value = [120, 70], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: free edge of the belt, so that as much stone is drawn as 400 t an hour are at 1.6 m/s (0.046 m2 across), and how rough the stone's surface is." }
+along = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own." }
+across = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own." }
+lumps = { value = 34, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: single stones that stand out in one length." }
+sizes = { value = [25, 80], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half their size, least and most." }
+
+[guard]
+tail = { value = [430, 850, -330, 230, 600], unit = "mm", class = "document", tier = "critical", evidence = "[5] at least 600 mm past the place where the belt runs onto the drum; own: ours 850 ahead of its middle." }
+basket = { value = [260, 50, 25, 6], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the guard under a return roller, before and behind it and below, its frame and wire." }
+mesh = { value = 70, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", fine = true, evidence = "Own: from wire to wire." }
+after = { value = 2.4, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from the tail drum on, beyond its own guard." }
+reach = { value = 3.0, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: return rollers under a belt lower than this can be reached from the ground (the roller hangs 0.5 m lower) and have a guard." }
