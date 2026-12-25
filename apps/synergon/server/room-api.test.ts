@@ -22,8 +22,11 @@ const display: RoomRelease = { ...station, id: "display@1#bbb", label: "Display"
 const wide = { ...display, id: "display@2#ccc", version: "2", digest: "ccc", footprint: { min: [-.8, -.25], max: [.8, .25] } } satisfies RoomRelease;
 // the demo's people look and point at the wall display's S_screen (room-model.ts controlRoomPeople)
 const wall: RoomRelease = { ...display, id: "wall-display@1#ddd", asset: "wall-display", roles: ["display", "wall-mounted"], variant: "wall", members: [{ id: "S_screen", label: "Screen" }] };
+const conveyor: RoomRelease = { ...display, id: "belt-conveyor@1#eee", asset: "belt-conveyor", digest: "eee", kind: "equipment", roles: ["equipment"], variant: undefined, footprint: { min: [0, -1], max: [30, 1] },
+  joints: [{ id: "J_length", label: "Length", type: "prismatic", lower: 6, upper: 60, neutral: 30, setting: { step: 1 } }, { id: "J_slope", label: "Slope", type: "revolute", lower: 0, upper: .35, neutral: .26, setting: { step: 1 } },
+    { id: "J_belt_width", label: "Belt", type: "prismatic", lower: .5, upper: 1.2, neutral: .8, locked: true, setting: { step: .1 } }, { id: "J_cover", label: "Cover", type: "prismatic", lower: 0, upper: 1, neutral: 1, setting: { choices: [["Open", 0], ["Covered", 1]] } }] };
 const catalog: RoomCatalog = { editions: NO_EDITIONS,
-  releases: [station, display, wide, wall],
+  releases: [station, display, wide, wall, conveyor],
   point: i => [1, 2, .6 + Number(i.pose.J_slide ?? 0)], eye: () => [0, 0, 1.6],
   defaultPerson: () => ({ sex: "male", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "operating" }),
 };
@@ -82,6 +85,24 @@ describe("room scenes", () => {
     expect((await ws.command("parts.swap", { part: "left", release: "not-installed" })).version).toBe(2);
   });
 
+  test("two conveyors in one scene keep their own sizes, and the outline of each follows", async () => {
+    const app = setup(), ws = await app.create(), corners = async (part: string) => { const xs = (await ws.command("discover", { part })).result.parts[0].footprintRoom.map((p: number[]) => p[0]); return Math.max(...xs) - Math.min(...xs); };
+    expect((await ws.command("room.set", { width: 80, depth: 20, height: 12 })).ok).toBe(true);
+    for (const [part, y] of [["long", 5], ["short", 12]]) expect((await ws.command("parts.add", { part, release: conveyor.id, x: 5, y })).ok).toBe(true);
+    expect(await corners("long")).toBeCloseTo(30, 6);      // as the release has it, until a setting is given
+    expect((await ws.command("pose.set", { part: "long", member: "J_length", value: 60 })).ok).toBe(true);
+    expect((await ws.command("pose.apply", { part: "short", values: { J_length: 6, J_slope: .2, J_cover: 0 } })).ok).toBe(true);
+    expect((await ws.command("pose.set", { part: "short", member: "J_cover", value: .5 })).error.message).toContain("0 (Open), 1 (Covered)");
+    expect((await ws.command("pose.set", { part: "short", member: "J_length", value: 61 })).error.message).toContain("beyond its travel");
+    app.restart(); const { assets } = await ws.view();
+    expect(assets.map(i => i.pose)).toEqual([{ J_length: 60 }, { J_length: 6, J_slope: .2, J_cover: 0 }]);
+    expect(await corners("long")).toBeWithin(59, 60); expect(await corners("short")).toBeWithin(7, 7.6);      // the long one is 60 m along its slope of 15°
+    // 20 m to the west of the room the end of the long one is still in it, that of the short one is not
+    expect((await ws.command("parts.move", { part: "short", x: -20 })).error.code).toBe("outside_room"); expect((await ws.command("parts.move", { part: "long", x: -20 })).ok).toBe(true);
+    const { objects } = (await ws.command("design.list", { part: "short" })).result; expect(objects[0].decisions.filter((d: any) => d.id.startsWith("set-")).map((d: any) => [d.label, d.value])).toEqual([["Length", "6.00 m"], ["Slope", "11°"], ["Cover", "Open"]]);
+    expect((await ws.command("undo", {})).ok).toBe(true);
+  });
+
   test("independent edits commute, no-op/refused edits are atomic and restart retains scoped undo", async () => {
     const app = setup(), ws = await app.create();
     await ws.command("parts.add", { part: "left", release: station.id, x: 0, y: 0, pose: { J_slide: .15 } });
@@ -102,7 +123,6 @@ describe("room scenes", () => {
     expect(state.assets.map(i => [i.x, i.y])).toEqual([[0,0],[0,2]]);
     expect(state.assets[0].pose.J_slide).toBe(.15);
     expect((await ws.command("undo", { version: replies[0].recorded })).ok).toBe(false);
-    expect((await ws.command("pose.set", { part: "left", member: "J_length", value: .5 })).error.message).toContain("a setting of the whole model");
     await ws.command("pose.set", { part: "left", member: "J_slide", value: null });
     const swapped = await ws.command("parts.swap", { part: "left", release: wide.id });
     expect(swapped.result.part.id).toBe("left");

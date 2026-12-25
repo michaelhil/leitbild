@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { check, Refusal } from "../shared/schema.ts";
 import { AIM_LIMBS, AIM_TARGETS, type PersonAims } from "../shared/person-aims.ts";
 import { limitViolation, type JointValue } from "../shared/pose.ts";
-import { doorClearance, footprint } from "../shared/room-geometry.ts";
+import { doorClearance, footprint, outline } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
 import { inNames, inPlaces, roomHolding, SOURCES, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
 import { FLOOR, PART_ID, plain, PART_ID_MAX, reserved, ROOM, wallId, type RoomPart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
@@ -446,9 +446,10 @@ function problem(r: RoomRelease, id: string, value: JointValue): string | null {
   const j = r.joints.find(j => j.id === id);
   if (!j) return "missing joint";
   if (j.locked && !j.assumed) return "locked joint";
-  if (j.setting) return "a setting of the whole model; a scene has the model as it is stored";
   if (j.type === "ball" ? !Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite) : !Number.isFinite(value))
     return "expected " + (j.type === "ball" ? "three finite angles" : "a finite number");
+  const choices = j.setting?.choices;
+  if (choices && !choices.some(([, v]) => v === value)) return "one of " + choices.map(([name, v]) => v + " (" + name + ")").join(", ");
   return limitViolation({ ...j, axis: null }, value);
 }
 export function validateAsset(scene: Pick<SceneView, "people">, catalog: RoomCatalog, i: AssetPlace) {
@@ -530,7 +531,7 @@ function peopleRelease(scene: SceneView, catalog: RoomCatalog): string | undefin
 }
 /** Where a person seated at a station stands up: beside the station, facing as it faces (a starting spot for stand). */
 function seatSpot(scene: SceneView, catalog: RoomCatalog, seat: string) {
-  const i = getAsset(scene, catalog, seat), r = releaseFor(catalog, i.release), [x, y] = roomPoint(i, [r.footprint.min[0] - 0.4, (r.footprint.min[1] + r.footprint.max[1]) / 2, 0]);
+  const i = getAsset(scene, catalog, seat), { min, max } = outline(i, releaseFor(catalog, i.release)), [x, y] = roomPoint(i, [min[0] - 0.4, (min[1] + max[1]) / 2, 0]);
   return { x, y, heading: i.yaw };
 }
 /** A target's room point: a member's frame origin, an S_ screen's centre, or a person's eyes in its pose without aims. */
@@ -649,7 +650,7 @@ export function validateLighting(l: RoomLighting, roomHeight: number, box?: { wi
 /** Refuses a place where no part of the asset is in any room (a mistyped number, or a drag far past a wall); each room judges
  *  it in its own frame. Partly outside is allowed: an asset may stand in a doorway or be dragged along a wall. */
 function refuseOutside(rooms: readonly RoomView[], i: AssetPlace, r: RoomRelease) {
-  if (!outsideRooms(rooms, i, r)) return;
+  if (!outsideRooms(rooms, i, { ...r, footprint: outline(i, r) })) return;
   const [one] = rooms, box = (v: RoomView) => "x " + v.floor.box[0] + " to " + v.floor.box[2] + ", y " + v.floor.box[1] + " to " + v.floor.box[3];
   if (!one) throw new RoomError("outside_room", i.label + " would stand outside the scene's rooms at x " + i.x + ", y " + i.y + ": the scene has no room.", "A scene without a room has no floor to stand on.");
   if (rooms.length === 1) throw new RoomError("outside_room", i.label + " would stand wholly outside the room at x " + i.x + ", y " + i.y + ".",
@@ -701,7 +702,7 @@ function discover(scene: SceneView, c: RoomCatalog, args: { query?: string; part
     const base={...describe(i),kind:r.kind,placement};
     if (!args.part && !q) return [base];
     const controls=new Set(selectedMembers.flatMap(m=>"controls" in m ? m.controls ?? [] : []));
-    const matched=r.joints.filter(j=>!j.setting && (matches(j.id,j.label ?? "") || controls.has(j.id)));
+    const matched=r.joints.filter(j=>matches(j.id,j.label ?? "") || controls.has(j.id));
     const axes=args.part && matched.length ? c.jointAxesInRoom?.(i,matched) : undefined;
     const joints=matched.map(j=>({...j,value:i.pose[j.id] ?? j.neutral,...(axes?.[j.id] ? {axisRoom:axes[j.id]} : {})}));
     return [{...base,frame:r.frame,footprintRoom:footprint(i,r).vertices,members:selectedMembers,joints}];

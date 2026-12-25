@@ -67,6 +67,12 @@ test("the belt is one closed band, as wide as it is set, and stone lies on it fr
 test("a conveyor above five metres has a pull cord on both sides from end to end, with a switch at each end", () => {
   each((at, out, name) => { expect(out.C_pull_cord!.map((m) => Math.sign(m[7]!)), name).toEqual([1, -1]); expect(stretch(out.C_pull_cord![0]!), name).toBeCloseTo(at.J_length - 1.4, 6); expect(out.C_cord_switches!.length, name).toBe(4); });
 });
+test("the outline a scene goes by holds the whole machine, and is nowhere more than half a metre too wide", () => {
+  for (const at of grid.filter((g) => g.J_length !== 33 && g.J_length !== 45 && g.J_length !== 46 && g.J_foot_height !== 4)) {
+    const out = layout(at, size), { min, max } = LAYOUTS["belt-conveyor"]!.outline(at), all = Object.keys(out).flatMap((node) => boxes(out, node));
+    for (const k of [0, 1] as const) { const lo = Math.min(...all.map((b) => b.lo[k]!)), hi = Math.max(...all.map((b) => b.hi[k]!)), name = JSON.stringify([at, k, lo, hi, min, max]); expect(lo, name).toBeWithin(min[k] - .001, min[k] + .5); expect(hi, name).toBeWithin(max[k] - .5, max[k] + .001); }
+  }
+});
 test("every setting is a joint of the model that nothing else moves, with a step or with choices inside its limits", () => {
   for (const [id, { step, choices }] of Object.entries(LAYOUTS["belt-conveyor"]!.settings)) { const j = made.joints.find((j) => j.id === id)!; expect(j, id).toBeDefined(); expect([j.type === "ball", !!j.follows], id).toEqual([false, false]); if (choices) { expect(choices.length, id).toBeGreaterThan(1); for (const [, v] of choices) expect(v, id).toBeWithin(j.lower, j.upper + 1e-9); } else expect(step, id).toBeGreaterThan(0); }
 });

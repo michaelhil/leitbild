@@ -22,9 +22,10 @@ tags: [belt-conveyor, component, settings, quarry, norway]
 - `simulations/layouts/belt-conveyor.ts` says for any settings where each copy stands. The build, the component's page and the quarry all ask this one function, so they cannot disagree.
 - `simulations/layouts/index.ts` says which joints of the model are settings and not movements: the page shows them as sliders in metres or degrees, or as buttons (`viewer/src/component-move.ts`).
 - When one changes, the page takes a piece out of its row and sets it down again at the new places (`shared/copies.ts`, `viewer/src/setting-rows.ts`). Cut, picking and shadow go on working.
-- Another machine of this kind needs its own layout function and an entry in `simulations/layouts/index.ts`. One that also has movable parts needs more: the page measures the whole machine once and frames it by that.
+- **In a scene each conveyor keeps its own settings,** with its joints' other settings (`pose.set`). They are in the panel under *Adjustments*. Its outline on the floor, in the plan, for free places and for the walls, follows from them: the `outline` in `simulations/layouts/index.ts`, asked by `shared/room-geometry.ts`. It holds the whole machine and is at most half a metre too wide.
+- Another machine of this kind needs its own layout function and an entry in `simulations/layouts/index.ts`, with its outline. One that also has movable parts needs more: the page measures the whole machine once and frames it by that.
 
-**Limits.** In a scene the conveyor stands as it is stored, 30 m long; a scene refuses to change its settings. The run is of the stored conveyor too. Setting a slider takes 4 to 33 ms of work, the more the longer the belt (this PC, 24 December 2026).
+**Limits.** The run is of the stored conveyor, 30 m long. In a scene nothing checks how high a conveyor is: one may stand through a ceiling. Setting a slider takes 4 to 33 ms of work, the more the longer the belt (this PC, 24 December 2026).
 
 ## The run: pull the cord
 

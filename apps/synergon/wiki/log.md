@@ -4794,4 +4794,8 @@ All 49 assets were audited against one list of questions, each family by its own
 - The ground of the whole quarry now comes from the survey of 2026, so the lower floor is there with its crusher, its screen and six belts. The exercise's floor, walls and rules are as before.
 - Two machines whose kind was unclear are read from their shape and their belts: one is drawn as a crusher, the other as a screen on tracks that a loader fills.
 - A visitor's vehicle stops before machines, belts and trestles. The plant is heard within 450 m; the button Sound and the key M switch it.
+## 2026-12-25 · Each conveyor in a scene has its own length, slope and width
+
+- A scene keeps the settings of a model whose size is set, for each placement, with its other joint settings; no new field. It was refused before.
+- The 3D view, the plan, picking, free places and doorway clearance go by the size that is set. A step of the length slider takes about 5 ms (this PC).
 - See [82-belt-conveyor/overview.md](82-belt-conveyor/overview.md).
