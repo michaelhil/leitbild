@@ -1,0 +1,6 @@
+{"parts":{
+"C_box_body metal_dark":[0.25079,0,0,-0.058,0.0624,0.0624,0.0129,0,0,0],
+"C_box_lid panel_dark":[0.16118,0,0,-0.002,0.0578,0.0578,0.0001,0,0,0],
+"C_box_lid metal_bright":[0.04817,0,0,-0.0025,0.0835,0.0834,0.0001,0,0,0],
+"C_box_flap rubber_black":[0.01572,0.09,0,0.0015,0.0028,0.0513,0,0,0,0]},
+"materials":{"metal_dark":"b5ae3af12112","panel_dark":"8073cbc2f180","metal_bright":"21cafc3cfce1","rubber_black":"7eeb8ee75bce"}}

@@ -4741,3 +4741,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **The law of sailing reads a speed table of several winds** (`packages/sea/src/vessel/sail.ts`), as designers publish it, and no longer one wind. By its own table the yacht makes 7 knots under sail in 13.6 knots of wind.
 - **All six stand under one heading in the gallery,** "Ships and harbours". The names of the makers in their sources are in the name scan.
 - **Large models leave the way they are taken apart out:** the tools for it put a point every 30 mm on every surface and take 20 GB on a ship.
+
+## 2026-12-25 · A gallery picture is held against the model's shape, not its file
+
+- The test of the gallery's pictures was red on whichever computer had not made them: a Mac and the Windows PC build the same sources into files that differ in the last digit, and the picture's name was the digest of that file.
+- Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
+- The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
+- The test also runs on GitHub's Linux machine again, where it was left out.
