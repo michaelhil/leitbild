@@ -1,4 +1,4 @@
-// What stands beside a track, in the plan of one square made from a few facts: no lamp on its sleepers.
+// What stands beside a track, in the plan of one square made from a few facts: no lamp on its sleepers, and no bough in a train's way.
 import { expect, test } from "bun:test";
 import { setFrame, setGround } from "./data.ts"; import { nothing, type Facts, type RoadFact } from "./facts.ts"; import { make } from "./make.ts"; import { prepare } from "./squares.ts";
 
@@ -12,3 +12,12 @@ test("a street's lamps stand on both its sides, but none on a track that runs be
   // a track right under the lamps south of the street (z runs south, the street is at 0)
   const beside = await lamps([way(2, "rail", 500 - side)]); expect(beside.filter((z) => z > 0)).toEqual([]); expect(beside.filter((z) => z < 0)).toEqual(free.filter((z) => z < 0));
 });
+
+test("no bough reaches into a train's way: the broader the crown, the farther its trunk stands from the track; without a track all stay", async () => {
+  const [free, beside] = [await planOf([]), await planOf([way(2, "rail", 600)])], [spruce, birch, leaf] = [1, 3, 4];
+  /** How far from the track the trees of a row across it stand, a metre more or less each, nearest first. */
+  const row = ({ place, plan }: typeof free, h: number, sp: number) => { place.low = []; place.trees = Array.from({ length: 40 }, (_, k) => [-290 + k * 14, -120 + k, h, .8, 0, sp]) as typeof place.trees; const p = plan(); return Array.from({ length: p.trees }, (_, k) => Math.abs(p.plants[k * 7 + 2]! + 100)).sort((a, b) => a - b); };
+  for (const sp of [spruce, birch, leaf]) { expect(row(free, 14, sp).length).toBe(40); expect(row(free, 14, sp)[0]).toBeLessThan(1); }
+  const [slim, small, broad] = [row(beside, 14, birch)[0]!, row(beside, 5, leaf)[0]!, row(beside, 20, leaf)[0]!];
+  expect(slim).toBeGreaterThan(6); expect(slim).toBeLessThan(8); expect(small).toBeGreaterThan(4.5); expect(small).toBeLessThan(6.5); expect(broad).toBeGreaterThan(11); expect(broad).toBeLessThan(13.5);
+}, 30_000);
