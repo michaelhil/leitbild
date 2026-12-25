@@ -20,3 +20,6 @@ export const siteWord = (event: { readonly origin: string; readonly source: unkn
 
 /** How long the page may take to say it listens before its place says it cannot be shown. */
 export const SITE_PATIENCE_MS = 20_000
+
+/** A page that listens: what it is told, and the keyboard given to it. */
+export interface SitePage { readonly tell: (message: object) => void; readonly focus: () => void }

@@ -3,9 +3,10 @@ import { KNOT, range, STEP, toLocal } from '@leitbild/sea'
 import { worldPlugins } from '../../app-assembly.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import type { GivenScene } from '../../core/scenes/stored.ts'
-import type { IsoTimestamp } from '../../core/model/index.ts'
+import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { builtinScene } from '../../scenes/definitions.ts'
+import type { VesselData } from './model.ts'
 import { createMaritimeRuntimeAdapter } from './runtime.ts'
 import { BEGIN, openSession } from './test-session.ts'
 import { maritimePluginView } from './ui-plugin.ts'
@@ -98,8 +99,10 @@ test('its object carries the place, the way it has left and the time to the next
   await r.advance(150); expect(show(await now())).toMatchObject({ summary: 'leaves Horten, guided', status: { label: 'guided' }, mapLabel: 'Ferry · guided' })
   await r.advance(850)
   const out = await now(), route = out.spatial.route!
-  expect(route.planned!.coordinates[0]).toEqual(HORTEN as never); expect(route.progress!.segmentIndex).toBeGreaterThan(0); expect(show(out).glance![1]).toMatch(/^13\.\d kn on \d{3}°, there in \d+ min$/)
+  expect(route.planned!.coordinates[0]).toEqual(HORTEN as never); expect(route.progress!.segmentIndex).toBeGreaterThan(0); expect(show(out).glance![1]).toMatch(/^13\.\d kn on 08\d°, there in \d+ min$/)
   await r.advance(1_400)
+  // stern first it says the way it goes, not where its bow points
+  expect(show(await now()).glance![1]).toMatch(/ on 19\d°/)
   const back = (await now()).spatial.route!; expect(back.planned!.coordinates[0]).toEqual(MOSS as never)
   expect(back.progress!.segmentIndex).toBe(1)
   // Whichever way it goes, the next point lies ahead of it: nearer to the berth it goes to than the vessel is.
@@ -110,8 +113,9 @@ test('its object carries the place, the way it has left and the time to the next
 
 test('a state that is not of these vessels is refused, and so is a scene restored without one', async () => {
   const adapter = createMaritimeRuntimeAdapter(), r = await openSession(things), objects = await r.objects(), state = structuredClone(r.state()) as { atMs: number; voyages: Record<string, unknown> }
-  const refused = (runtimeState: unknown) => { try { void adapter.refuseRestore!({ objects, runtimeState }); return '' } catch (error) { return (error as Error).message } }
+  const refused = (runtimeState: unknown, kept = objects) => { try { void adapter.refuseRestore!({ objects: kept, runtimeState }); return '' } catch (error) { return (error as Error).message } }
   expect(refused(state)).toBe(''); expect(refused(null)).toContain('cannot be read'); expect(refused({ ...state, voyages: { other: state.voyages['ferry'] } })).toContain('other vessels')
+  const { astern: _, ...before } = (objects[0]!.pluginData as unknown as VesselData).now; expect(refused(state, [{ ...objects[0]!, pluginData: { ...objects[0]!.pluginData as object, now: before } } as OperationalObject])).toContain('not how a vessel is kept now')
   await expect(openSession(things, { state: null, at: BEGIN, objects })).rejects.toThrow('cannot be read')
   await r.runtime.close()
 })
@@ -121,4 +125,5 @@ test('a route that cannot be sailed is refused in words when the scene is made',
   const made = (points: object[]) => compile({ ...scene, arranged: { ...scene.arranged, parts: { ferry: { ...ferry, set: { route: points } } } } } as GivenScene as typeof scene)
   await expect(made([route[0]!, { at: [10.4901, 59.4105] }, ...route.slice(2)])).rejects.toThrow('inside the guided stretch')
   await expect(made(route.slice(1))).rejects.toThrow('begins and ends at a berth')
+  await expect(made([...route.slice(0, -1), { ...route.at(-1)!, berth: { ...(route.at(-1) as unknown as { berth: object }).berth, name: 'Horten' } }])).rejects.toThrow('a name of its own')
 })

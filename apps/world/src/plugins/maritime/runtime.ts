@@ -14,7 +14,7 @@ const vesselsOf = (objects: Iterable<OperationalObject>): Map<string, Sailing> =
 /** What a vessel does, in the words of its object. A vessel lies only at a berth, and stops only on its way into one. */
 const nowOf = ({ settings }: VesselData, { f, route }: Sailing, v: Voyage): VesselData['now'] => {
   const { is } = v.does, at = is === 'lies' || is === 'guided-out' ? v.at : toGo(f, route, v)?.berth ?? v.at + v.way
-  return { does: is, berth: settings.route[at]!.berth!.name, ...(v.does.is === 'stopped' ? { why: v.does.why } : {}) }
+  return { does: is, berth: settings.route[at]!.berth!.name, astern: v.ends < 0, ...(v.does.is === 'stopped' ? { why: v.does.why } : {}) }
 }
 
 /** The object of a vessel where its voyage has it. */
@@ -38,7 +38,11 @@ const objectAt = (object: OperationalObject, data: VesselData, sailing: Sailing,
 
 export const createMaritimeRuntimeAdapter = (): PluginRuntimeAdapter => ({
   id: maritimeRuntimeId, version: '1.0.0', pluginId: maritimePluginId, clock: 'simulation', capabilities: maritimeCapabilities,
-  refuseRestore: ({ objects, runtimeState }) => { const vessels = vesselsOf(objects); if (vessels.size > 0) savedRun(vessels, runtimeState) },
+  refuseRestore: ({ objects, runtimeState }) => {
+    const odd = objects.find(object => vesselDataOf(object) === undefined)
+    if (odd !== undefined) throw new Error(`what is kept of ${odd.id} is not how a vessel is kept now`)
+    const vessels = vesselsOf(objects); if (vessels.size > 0) savedRun(vessels, runtimeState)
+  },
   connect: async config => {
     const clock = config.sceneClock
     if (clock === undefined) throw new Error('Vessels sail by their scene\'s clock, and this one has none')

@@ -3,6 +3,14 @@ is = "double-ended-car-ferry"
 label = "Car ferry"
 roles = ["vessel"]
 
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What World does with the shared component."
+
+[properties]
+described-by = { value = "double-ended-car-ferry", label = "Which shared component shows it", class = "decided", evidence = "The shared component it is." }
+
 # A scene may set each of these on a vessel of its own.
 [offers]
 length = { property = "length", label = "Length over all" }
@@ -11,3 +19,4 @@ displacement = { property = "displacement", label = "Weight of the water it push
 top-speed = { property = "top-speed", label = "Top speed" }
 service-speed = { property = "service-speed", label = "Speed in service" }
 power = { property = "power", label = "Power of its propulsion together" }
+described-by = { property = "described-by", holds = "component", label = "Which shared component shows it" }

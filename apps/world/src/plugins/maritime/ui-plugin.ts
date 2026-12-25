@@ -7,7 +7,9 @@ import { maritimePluginId, maritimeRuntimeId, vesselDataOf } from './model.ts'
 const presentation = (object: OperationalObject): PluginObjectPresentation => {
   const data = vesselDataOf(object)
   if (data === undefined) throw new Error(`${object.id} is no vessel`)
-  const { does, berth, why } = data.now, { position, route } = object.spatial, knots = `${((position?.speedMps ?? 0) / KNOT).toFixed(1)} kn`, heading = `${String(Math.round(position?.headingDeg ?? 0) % 360).padStart(3, '0')}°`
+  const { does, berth, astern, why } = data.now, { position, route } = object.spatial, knots = `${((position?.speedMps ?? 0) / KNOT).toFixed(1)} kn`, degrees = (d: number): string => `${String(Math.round(d) % 360).padStart(3, '0')}°`, heading = degrees(position?.headingDeg ?? 0)
+  // the way it goes, which is not where its bow points when its stern leads
+  const goes = degrees((position?.headingDeg ?? 0) + (astern ? 180 : 0))
   const guided = does === 'guided-in' || does === 'guided-out', there = route?.etaSeconds === undefined ? undefined : `${Math.max(1, Math.round(route.etaSeconds / 60))} min`
   const says = { lies: `lies at ${berth}`, 'guided-out': `leaves ${berth}, guided`, sails: `sails to ${berth}`, 'guided-in': `comes in at ${berth}, guided`, stopped: `has stopped off ${berth}` }[does]
   return {
@@ -17,7 +19,7 @@ const presentation = (object: OperationalObject): PluginObjectPresentation => {
       ...(there === undefined ? [] : [pluginField('there', 'Next berth in', there)]),
       ...(guided ? [pluginField('guided', 'Guided', ONLY_GUIDED)] : []),
     ],
-    glance: [says, ...(does === 'lies' || does === 'stopped' ? [] : [`${knots} on ${heading}${there === undefined ? '' : `, there in ${there}`}`])],
+    glance: [says, ...(does === 'lies' || does === 'stopped' ? [] : [`${knots} on ${goes}${there === undefined ? '' : `, there in ${there}`}`])],
     mapIconVisible: true, mapIconSizePx: 22, mapLabel: guided || does === 'stopped' ? `${object.label} · ${guided ? 'guided' : 'stopped'}` : object.label,
   }
 }
@@ -32,5 +34,9 @@ export const maritimePluginView = {
   presentation: {
     categories: [{ id: 'vessels', label: 'Vessels', emptyLabel: 'No vessels', matches: object => vesselDataOf(object) !== undefined }],
     presentObject: presentation,
+  },
+  ui: {
+    insideView: { offers: object => vesselDataOf(object) !== undefined, load: async () => await import('./ui/InsideVessel.svelte') },
+    surfacePanels: [{ id: 'maritime.ride', label: 'Ride along', defaultOpen: false, load: async () => await import('./ui/RidePanel.svelte') }],
   },
 } satisfies WorldPluginView

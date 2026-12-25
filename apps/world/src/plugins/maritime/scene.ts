@@ -8,9 +8,10 @@ export const maritimePlays: Readonly<Record<string, PluginRole>> = { [VESSEL]: {
 
 export const maritimeSceneSupport: PluginSceneSupport = {
   make: async (thing, context) => {
-    const settings = vesselSettingsSchema.parse(thing.inForce), { f, route } = sailingOf(settings), faults = routeFaults(f, route)
+    const settings = vesselSettingsSchema.parse(thing.inForce), { f, route } = sailingOf(settings), faults = routeFaults(f, route), names = settings.route.flatMap(p => p.berth?.name ?? [])
+    if (new Set(names).size < names.length) faults.push('each berth needs a name of its own')
     if (faults.length > 0) throw new Error(`${thing.id}: ${faults.join('; ')}`)
-    const { at: [lon, lat], berth } = settings.route[0]!, pluginData: VesselData = { type: 'vessel', settings, now: { does: 'lies', berth: berth!.name } }
+    const { at: [lon, lat], berth } = settings.route[0]!, pluginData: VesselData = { type: 'vessel', settings, now: { does: 'lies', berth: berth!.name, astern: false } }
     return { objects: [{
       id: objectIdSchema.parse(thing.id), kind: 'mobile_entity', pluginId: maritimePluginId as PluginId, label: thing.label ?? thing.id, lifecycle: 'active', revision: 0,
       spatial: { position: { point: geoPointFromLonLat(lon, lat), headingDeg: berth!.out, speedMps: 0, accuracyM: meters(1), observedAt: context.at }, frame: { kind: 'wgs84' } },

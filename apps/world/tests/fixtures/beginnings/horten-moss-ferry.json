@@ -83,7 +83,7 @@
       {
         "id": "explore",
         "title": "And back",
-        "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round.",
+        "instruction": "It leaves Moss stern first: this ferry is the same at both ends and never turns round. Press Ride along to be on it in the 3D country, or to stand ashore as it comes in.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -94,7 +94,7 @@
   "initialObjects": [
     [
       "ferry",
-      "c343347e91482bf7b887b6b209358b3ff4bc6e874cf2c2f267ef2c2221911227"
+      "caf0eab5190593881f86e252b2a3ce262bc5e4c0adacf286369f21a4d3c5da74"
     ]
   ]
 }

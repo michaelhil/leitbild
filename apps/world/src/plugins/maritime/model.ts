@@ -18,6 +18,7 @@ const routePointSchema = z.object({
 }).strict()
 export const vesselSettingsSchema = z.object({
   length: z.number().positive(), width: z.number().positive(), displacement: z.number().positive(), 'top-speed': z.number().positive(), 'service-speed': z.number().positive(), power: z.number().positive(),
+  'described-by': z.string().regex(/^[a-z0-9-]{1,60}$/).optional().describe('The shared component that shows it in the 3D view'),
   route: z.array(routePointSchema).min(2).max(100).describe('Its way over the water, from the berth where it lies when the scene begins, with its bow pointing out, to a berth at the end. The first point after a berth, and the last before one, lies on the berth\'s own line, at least four of the vessel\'s lengths out'),
 }).strict()
 export type VesselSettings = z.infer<typeof vesselSettingsSchema>
@@ -38,6 +39,8 @@ export const vesselDataSchema = z.object({
     does: z.enum(DOES),
     /** The berth it lies at, comes from or goes to. */
     berth: z.string(),
+    /** It goes, or lies as it came, with its stern first. */
+    astern: z.boolean(),
     /** Where it has stopped, why. */
     why: z.string().optional(),
   }).strict(),
