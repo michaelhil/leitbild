@@ -56,8 +56,9 @@ release's asset view by role (the first station), `tools/serve.ts` still default
 - `operator`, `supervisor` (desks), `tiled` (a display), `rack`, `power-distribution` and `floor-outlet` (equipment)
   say what a thing serves as where the demo rooms are furnished by role; a chair stands at an asset whose role is `desk`.
 - `[carried.synergon]` holds what Synergon reads of the asset beside its roles: `display-centre`, the member a reading of
-  its display is bound to (the assessment), and `located-by`, the parameter records that locate the seated eye and each
-  screen (the viewing check). They travel to the public server with the roles, in one table keyed by asset
+  its display is bound to (the assessment); `located-by`, the parameter records that locate the seated eye and each
+  screen (the viewing check); and `carries`, the asset of the boxes a ship has on deck: a page that shows the ship draws
+  those in place of the plain ones of its own model (`packages/place/cargo.ts`). They travel to the public server with the roles, in one table keyed by asset
   (`server/room-roles.json`).
 
 Every role is listed in `assets/library.toml`. No `is` yet: Synergon reads only the asset's own roles.

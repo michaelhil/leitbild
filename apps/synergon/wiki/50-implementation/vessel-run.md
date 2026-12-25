@@ -2,7 +2,7 @@
 title: "The vessel run: one law for every vessel, and a practice water"
 tldr: Every component that states the role vessel is sailed by one run on one practice water, by its two handles or by orders of course and speed. How it moves is one law in the shared package packages/sea, read from the vessel's own facts; no vessel is known by name. The water is laid out for each vessel by its own turning and stopping. Held against one published sea trial; what misses is said on the page.
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [vessels, simulation, controls, limits, sea]
 ---
 
@@ -24,6 +24,7 @@ tags: [vessels, simulation, controls, limits, sea]
 | `packages/sea/src/vessel/figures.ts` | from a vessel's facts to the law's nine figures, with the rule for each fact nobody states; the stopping and turning trials |
 | `packages/sea/src/vessel/hull.ts` | a hull's outline from length and width, the gap between two outlines, the closest approach of two vessels |
 | `packages/sea/src/vessel/frame.ts` | longitude and latitude, local metres, true headings |
+| `packages/sea/src/vessel/stow.ts`, `load.ts` | boxes with their weights and places, and how a ship floats, leans, rolls and gathers way with them |
 | `packages/sea/src/vessel/sail.ts` | the speed a sailing vessel tends to in a stated wind |
 | `simulations/vessel-run/model.ts` | the run: handles, orders, the quay, what it tells |
 | `simulations/vessel-run/component.toml` | the run's own numbers: the delay of an order, its steps, how fast a hand moves the handle |
@@ -45,6 +46,27 @@ Five facts are needed: `length`, `width`, `displacement`, `top-speed` and `power
 | `tactical-diameter`, or `turning-circle` | its turning circle is three and a half lengths across |
 
 A vessel that sails states five facts more: the wind its speeds are given for, how close to the wind it sails, and its speeds close-hauled, with the wind abeam and with the wind astern. Under sail its speed comes from the practice water's stated wind, simply: the sails pull as a screw would. There is no heel and no leeway.
+
+## A ship that carries boxes
+
+A row with `carries: true` reads more facts: the ship's bays on deck and in the holds, its ballast tanks, its empty weight and where that lies, and a hydrostatic table; and from the component its asset says it `carries` the size, empty weight and greatest load of the box itself. The [container feeder](../84-container-feeder-ship/overview.md) is the only one. What follows from the load, each step from the one before:
+
+1. **Each box** gets its own empty weight and its own cargo, the same at every start. About one in seven is empty.
+2. **The stowage** puts the heavy ones lowest, holds before deck, no stack over its limit, and balances the two sides.
+3. **The officers** take ballast until the ship lies deep enough, stands stiffly enough and trims a little by the stern.
+4. **The ship floats** by the sum of all weights and the place of their middle: draught at bow and stern, heel, metacentric height, the time of a roll (the rule of the International Maritime Organization's resolution A.562).
+5. **It moves** by the same law with that mass: heavier, it gathers way and stops more slowly. A turn lays it over, and it rolls back.
+
+| On board | Boxes | Ship weighs | Draught, bow / stern | Metacentric height | One roll | Hard over at speed |
+|---|---|---|---|---|---|---|
+| No boxes, in ballast | 0 | 7,550 t | 4.4 / 5.2 m | 6.1 m | 7 s | leans 0.5 degrees |
+| Half a deck | 229 | 10,385 t | 5.5 / 6.6 m | 3.3 m | 10 s | 1.6 |
+| Full deck | 361 | 12,680 t | 6.5 / 7.5 m | 0.8 m | 19 s | 7.6 |
+| Full, heavy to port | 361 | 12,680 t | 6.5 / 7.5 m | 0.8 m | 19 s | 14, of which 6 already before the turn |
+
+All *computed* by the run. 97 of the boxes stand in the holds and are not seen. The load can be changed only while the ship lies still.
+
+*Assumed*, and the numbers rest on it: the weight of each box, where the empty ship and its tanks have their middle, and the stowage in the holds. *Checked*: the table against the hull as it is drawn (`model.test.ts`), the heel and the trim against a block that can be worked out by hand (`packages/sea/test/vessel/load.test.ts`). Left out: water that moves in half-full tanks, pumps that lift a list, waves, boxes that come loose.
 
 ## The practice water
 
@@ -85,7 +107,7 @@ The ranges come from sailing the trial with both published displacements and bot
 
 ## What it leaves out
 
-The run's page lists it under "what to bear in mind"; the list is the law's own (`MISSES`). In short: no wind or current as forces, no sideways motion, no thrusters, no shallow water, no bank or quay effects, no rolling or pitching, a screw that pulls as hard at every speed, and a vessel that coasts too far.
+The run's page lists it under "what to bear in mind"; the list is the law's own (`MISSES`). In short: no wind or current as forces, no sideways motion, no thrusters, no shallow water, no bank or quay effects, no waves, no rolling except of a ship with a stated load, a screw that pulls as hard at every speed, and a vessel that coasts too far.
 
 ## What is still to come
 

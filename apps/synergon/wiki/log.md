@@ -4775,3 +4775,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **Lamps and trees keep off the railway.** A street lamp is not set on a mapped track any more, and a tree stands as far from it as its boughs reach. The rule is the page's own, for the whole country (`worlds/norway/squares.ts`).
 - **A place can tell of a steel wall** that the map has: how high it is, and its colour (`walls`). [Moss harbour](92-moss-harbour/overview.md) does so for the rusty wall beside the railway, 3.1 m high by the survey.
 - **The orange hall** of the [cable plant](97-cable-plant/components.md) has the orange roof edge on its annex and the level joint in its west side.
+
+## 2026-12-25 · The container feeder carries real containers
+
+- **The container feeder carries the library's own containers**, up to 264 on deck, drawn as finely as the eye can tell, on its page, on its Run tab and in Norway. Each has its own weight; the ship floats, leans, rolls and gathers way by them, and the load is chosen on the Run tab. The ship itself has got stairs, winches, anchors, framed side openings and draught figures. [The ship](84-container-feeder-ship/overview.md), [the vessel run](50-implementation/vessel-run.md).
