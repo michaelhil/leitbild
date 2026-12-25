@@ -1,17 +1,18 @@
 // The special places (./register.ts): every entry of the register and every file it names, against what the library has today; and the rules a place is written in,
 // on a small place of its own. What needs the map (is there a building at that point, is there water under that part) the page says when somebody looks.
 import { expect, test } from "bun:test"; import { existsSync, readdirSync, readFileSync } from "node:fs"; import { join } from "node:path"; import { read, type Scene } from "@shared/components"; import { behind, faults, things, type Answers, type Settings } from "@shared/components/scene";
-import { quays } from "./quay.ts"; import { at, HALF, S, sheet, toLine } from "./region.ts"; import type { P } from "./data.ts"; import { anchorAt, toGrid } from "../../packages/ground/anchor.ts"; import { lonLat, mercator, national } from "../../packages/ground/frame.ts"; import { fits, laid, picked, type Block, type Box } from "./blocks.ts"; import { BUILDINGS, ENDS_A, ENDS_B, nothing, SIDE, type HouseFact, type RoadFact } from "./facts.ts"; import { rule } from "./house.ts"; import { changer, cleared, named, PLACES, SETS, setsIn, show, shows, type Entry, type Register, type SetName } from "./register.ts"; import { partsOf, standingNow } from "./standing.ts";
+import { quays } from "./quay.ts"; import { at, HALF, S, sheet, toLine } from "./region.ts"; import type { House, P } from "./data.ts"; import { building, newWorld } from "./town.ts"; import { anchorAt, toGrid } from "../../packages/ground/anchor.ts"; import { lonLat, mercator, national } from "../../packages/ground/frame.ts"; import { fits, laid, picked, type Block, type Box } from "./blocks.ts"; import { BUILDINGS, ENDS_A, ENDS_B, nothing, SIDE, type HouseFact, type RoadFact } from "./facts.ts"; import { rule } from "./house.ts"; import { parcelOf, Streets } from "./streets.ts"; import { wayOf } from "./ways.ts"; import { changer, cleared, named, PLACES, SETS, setsIn, show, shows, type Entry, type Register, type SetName } from "./register.ts"; import { partsOf, standingNow } from "./standing.ts";
 const HERE = join(import.meta.dir, "places"), ASSETS = join(import.meta.dir, "../../assets"), COLOUR = /^#[0-9a-f]{6}$/;
 const words = (t: object, known: readonly string[], where: string) => Object.keys(t).filter((k) => !known.includes(k)).map((k) => `${where}: "${k}" is not a word here (${known.join(", ")})`);
 const norway = (p: unknown) => Array.isArray(p) && p.length === 2 && p[0] > 4 && p[0] < 32 && p[1] > 57 && p[1] < 72;
 
 /** What is wrong with an entry by itself. */
 function entryFaults(id: string, p: Entry): string[] {
-  const out = [...words(p, ["name", "outline", "reach", "clears", "houses", "ground", "sets", "awaits"], id), ...words(p.sets, SETS, `${id}: sets`)], no = (is: boolean, text: string) => { if (is) out.push(`${id}: ${text}`); }, { outline } = p;
+  const out = [...words(p, ["name", "outline", "reach", "clears", "houses", "ground", "sets", "awaits", "works"], id), ...words(p.sets, SETS, `${id}: sets`)], no = (is: boolean, text: string) => { if (is) out.push(`${id}: ${text}`); }, { outline } = p;
   no(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id), "a place's id is small letters, digits and hyphens"); no(!p.name, "it has no name"); no(outline.length < 3 || !outline.every(norway), "its outline is a ring of [lon, lat] in Norway"); no(String(outline[0]) === String(outline.at(-1)), "its outline is not repeated at the end");
   no(!(p.reach > 0 && p.reach <= 4000), "its reach is from 0 to 4000 m"); no(p.clears.some((c) => c !== "growth"), "clears knows one word: growth"); no(!p.sets.base, "it has no base");
   for (const [set, name] of Object.entries(p.sets)) no(name !== (set === "base" ? `${id}.json` : `${id}-${set}.json`), `${set} is not called ${name}`);
+  if (p.works) { const w = p.works; out.push(...words(w, ["ground", "heights", "called", "others", "town", "note", "arrives", "gate", "above", "machines"], `${id}: works`)); no(w.ground !== `${id}-ground.json` || w.heights !== `${id}-heights.json`, "its ground and heights are called after it"); no(!Object.keys(w.machines).length, "nobody can sit in anything there"); no(!w.called || !w.town || !w.note, "works says what it is called, its town and a note"); }
   p.ground?.forEach((g, k) => { out.push(...words(g, g.is === "quay" ? ["is", "ring", "up"] : ["is", "ring"], `${id}: ground ${k + 1}`)); no(g.is !== "quay" && g.is !== "water", `ground ${k + 1}: it is quay or water`); no(g.is === "quay" && !(typeof g.up === "number" ? [g.up, g.up] : g.up?.length === 2 ? g.up : [0]).every((v) => v >= .6 && v < 20), `ground ${k + 1}: up is how many m its deck lies above the sea, .6 to 20: one number, or two, at its first corner and its second`); no(!(g.ring?.length > 2 && g.ring.every(norway)) || String(g.ring[0]) === String(g.ring.at(-1)), `ground ${k + 1}: its ring is [lon, lat] in Norway, not closed`); });
   p.houses.forEach((h, k) => { const at = `houses ${k + 1}`; out.push(...words(h, ["at", "gone", "height", "roof", "kind", "colour"], `${id}: ${at}`)); no(!norway(h.at), `${at}: at is [lon, lat]`); no(Object.keys(h).length < 2 || !!h.gone && Object.keys(h).length > 2, `${at}: it is gone, or something of it is changed`); no(h.height !== undefined && !(h.height > 1 && h.height < 200), `${at}: its height is in metres`); no(h.roof !== undefined && !["flat", "gabled", "hipped", "skillion"].includes(h.roof), `${at}: roof ${h.roof}`); no(h.kind !== undefined && !BUILDINGS.includes(h.kind), `${at}: kind ${h.kind}`); no(h.colour !== undefined && !COLOUR.test(h.colour), `${at}: a colour is #rrggbb`); });
   return out;
@@ -41,12 +42,17 @@ function fileFaults(name: string, scene: Scene, app: ReturnType<typeof libraryAn
 }
 /** Everything wrong with a register whose files are read by `file`. */
 function registerFaults(places: Register, file: (name: string) => Scene | undefined, app = libraryAnswers()): string[] {
-  return Object.entries(places).flatMap(([id, p]) => { const out = entryFaults(id, p), names = new Set<string>(); for (const name of Object.values(p.sets)) { const scene = file(name); if (!scene) { out.push(`${id}: there is no file ${name}`); continue; } const f = fileFaults(name, scene, app); out.push(...f.faults); for (const n of f.names) names.add(n); }
+  return Object.entries(places).flatMap(([id, p]) => { const out = entryFaults(id, p), names = new Set<string>(); for (const name of Object.values(p.sets)) { const scene = file(name); if (!scene) { out.push(`${id}: there is no file ${name}`); continue; } if (p.works) continue; const f = fileFaults(name, scene, app); out.push(...f.faults); for (const n of f.names) names.add(n); }
     for (const n of names) if (!app.has(n) && !p.awaits?.includes(n)) out.push(`${id}: the library has no component ${n}, and the entry does not await it`); for (const n of p.awaits ?? []) if (app.has(n)) out.push(`${id}: ${n} has arrived: take it out of awaits`); else if (!names.has(n)) out.push(`${id}: it awaits ${n}, which none of its files names`); return out; });
 }
 test("every place in the register is well said, with all its files, and the library has what they name or the entry awaits it", () => {
   expect(registerFaults(PLACES, (name) => existsSync(join(HERE, name)) ? JSON.parse(readFileSync(join(HERE, name), "utf8")) as Scene : undefined)).toEqual([]);
-  const used = new Set(Object.values(PLACES).flatMap((p) => Object.values(p.sets))); expect(readdirSync(HERE).filter((f) => f !== "register.json" && !f.startsWith("halden-quarry") && !used.has(f))).toEqual([]);
+  const used = new Set(Object.values(PLACES).flatMap((p) => [...Object.values(p.sets), ...(p.works ? [p.works.ground, p.works.heights] : [])])); expect(readdirSync(HERE).filter((f) => f !== "register.json" && !used.has(f))).toEqual([]); expect([...used].filter((f) => !existsSync(join(HERE, f)))).toEqual([]);
+});
+test("no program names a place: neither its id nor its name", () => {
+  const said = Object.entries(PLACES).flatMap(([id, p]) => [id, p.name, ...(p.works?.others ?? [])]), root = join(import.meta.dir, "../.."), out: string[] = []; expect(said.length).toBeGreaterThan(0);
+  for (const dir of ["worlds", "packages", "server", "shared"]) for (const f of new Bun.Glob("**/*.{ts,html,css}").scanSync(join(root, dir))) { if (/\.test\.ts$|(^|\/)node_modules\//.test(f)) continue; const text = readFileSync(join(root, dir, f), "utf8").toLowerCase(); for (const s of said) if (text.includes(s.toLowerCase())) out.push(`${dir}/${f} names ${s}`); }
+  expect(out).toEqual([]);
 });
 
 // A small place at Moss with what the library has today.
@@ -88,6 +94,16 @@ test("a quay and the sea are areas of the map from then on, and a road ends wher
   near(a.line, [...of(-30, 0), ...of(-20, 0), ...of(-10, 0)]); near(b.line, [...of(10, 0), ...of(30, 0)]); expect([a.from, a.street, b.street]).toEqual([1000, ENDS_B, ENDS_A]); expect(Math.abs(b.from - 5000)).toBeLessThan(3); const off = nothing(i + 40, j); expect(changer(told)(off)).toBe(off);
   // the same stretch as the square 2 km west holds it, whole: cut there too, at the same spots
   const west = { ...nothing(i - 2, j), roads: [{ ...through, line: Array.from(through.line, (v, k) => k % 2 ? v : v + 2 * SIDE * 100) }] }; expect(changer(told)(west).roads).toEqual([a, b].map((r) => ({ ...r, line: Array.from(r.line, (v, k) => k % 2 ? v : v + 2 * SIDE * 100) })));
+});
+test("the street engine reads a road as the builders do: cut at a pit, in a square that is read for its roads alone too", async () => {
+  const [e, n] = national(10.6577, 59.427), i = Math.floor(e / SIDE), j = Math.floor(n / SIDE), ring = [[-10, -10], [10, -10], [10, 10], [-10, 10]].map(([a, b]) => lonLat(...mercator(e + a!, n + b!))), of = (x: number) => [Math.round((e + x - i * SIDE) * 100), Math.round((n - j * SIDE) * 100)];
+  const road = { id: 7, kind: "service", from: 0, long: 6000, surface: "", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, line: [...of(-30), ...of(30)] } as RoadFact, f = { ...nothing(i, j), roads: [road] }, change = changer(changed({ houses: [], ground: [{ is: "water", ring }] }));
+  const s = new Streets(); Object.assign(s as object, { packs: { facts: async () => f }, change }); await s.roads(i, j); const drawn = parcelOf(i, j, change(f).roads.map((r) => wayOf(r, i, j)));
+  expect(s.parcels.get(i + "/" + j)).toEqual(drawn); expect(drawn.roads.length).toBe(2);
+});
+test("a shed that a place says is flat is a block with a flat top; one of the map keeps its pitched roof", () => {
+  const drawn = (more: object) => { const w = newWorld(), h = { ring: [[-8, -8], [8, -8], [8, 8], [-8, 8]], kind: "shed", ground: 2, eave: 15.4, ridge: 15.4, mid: 15.4, pitch: 0, sure: 0, ...more } as House; building(w, h, undefined, () => 2, 2); const y = w.solid.pos.filter((_, k) => k % 3 === 1); return Math.max(...y) - 2; };
+  expect(drawn({ whole: 1 })).toBeGreaterThan(15); expect(drawn({ whole: 1 })).toBeLessThan(15.8); expect(drawn({})).toBeGreaterThan(16.5);
 });
 test("a quay is one deck with a straight wall where water lies against it, and round a pit in it", () => {
   // land north of z = 0 in the square's own metres, the sea south of it; the quay's face runs aslant over that shore, 2 m out at one end and 1 m in at the other

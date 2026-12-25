@@ -5,11 +5,10 @@ const ROOT = join(import.meta.dir, "../..");
 export async function bundle(entry: string) { const built = await Bun.build({ entrypoints: [join(import.meta.dir, entry)], target: "browser", format: "esm", plugins: [{ name: "three", setup(b) { b.onResolve({ filter: /^three(\/|$)/ }, (a) => ({ path: Bun.resolveSync(a.path, a.importer.includes("node_modules") ? dirname(a.importer) : ROOT + "/viewer") })); } }] }); if (!built.success) throw new Error(built.logs.join("\n")); return built.outputs[0]!.text(); }
 /** A part of a file where a part is asked for. */
 export function part(path: string, q: Request) { if (!existsSync(path)) return new Response("none", { status: 404 }); const f = Bun.file(path), m = /^bytes=(\d+)-(\d+)$/.exec(q.headers.get("range") ?? ""); if (!m) return new Response(f); const from = Number(m[1]), to = Math.min(f.size, Number(m[2]) + 1); return new Response(f.slice(from, to), { status: 206, headers: { "content-range": `bytes ${from}-${to - 1}/${f.size}` } }); }
-/** The files of the special places (./standing.ts); the quarry's hard floor (./works.ts); and the files of the map to pick a spot on: its script, its worker, and Leitbild's style, tiles and fonts, handed on from where the released page reads them. */
+/** The files of the special places (./standing.ts); and the files of the map to pick a spot on: its script, its worker, and Leitbild's style, tiles and fonts, handed on from where the released page reads them. */
 export async function atlasFile(path: string) {
   const js = { headers: { "content-type": "text/javascript", "cache-control": "no-store" } }; if (path === "/atlas-map.js") return new Response(await bundle("atlas-map.ts"), js); if (path === "/map-worker.mjs") return new Response(Bun.file(workerFile), js);
   if (/^\/places\/[a-z0-9-]+\.json$/.test(path)) return part(join(import.meta.dir, path), new Request("http://localhost/"));
-  if (path === "/halden-quarry-heights.json") return new Response(Bun.file(join(import.meta.dir, "places", path)));
   if (!path.startsWith("/map/")) return undefined; const a = await fetch(new URL(path, ((await Bun.file(join(import.meta.dir, "public.json")).json()) as { map: string }).map)); return new Response(a.status === 204 ? null : a.body, { status: a.status, headers: { "content-type": a.headers.get("content-type") ?? "" } });
 }
 export async function serve(facts: string, heights: string, port = 0) {
