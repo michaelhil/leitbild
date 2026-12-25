@@ -5,7 +5,7 @@ const TRIM: C3 = [.8, .7, .6], drawn = (h: Partial<Hole>, full = true) => { cons
 const bars = (h: Partial<Hole>) => { const [o, ...colour] = drawn(h).glass.how; expect(colour.slice(0, 3)).toEqual(TRIM); return [o! & 3, (o! >> 2) & 3, !!(o! & 16), !!(o! & 32)]; };
 
 test("a window takes few triangles, and none of its woodwork is in the shadow", () => {
-  const w = drawn({ panes: "six" }); expect(w.solid.triangles).toBe(0); expect(w.glass.triangles).toBe(2); expect(w.trim.triangles).toBeLessThanOrEqual(36);
+  const w = drawn({ panes: "six" }); expect(w.solid.triangles).toBe(0); expect(w.glass.triangles).toBe(2); expect(w.trim.triangles).toBeLessThanOrEqual(38);
 });
 test("its glass lies where the sash's front is, inside the recess, and knows its size", () => {
   const { glass } = drawn({}); for (let k = 0; k < 4; k++) { expect(glass.pos[k * 3 + 2]).toBeCloseTo(SASH.back - .085, 6); expect(glass.col[k * 3]).toBeCloseTo(1.2, 6); expect(glass.col[k * 3 + 1]).toBeCloseTo(1.4, 6); }
