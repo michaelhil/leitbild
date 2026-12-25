@@ -1,0 +1,147 @@
+# A cruising sailing yacht of 10 m with one mast, two sails and an engine: a kind of cruising yacht that is common on a fjord in summer. Its facts are the shared component's
+# (packages/components/src/common/cruising-sailing-yacht); a size that is drawn too names its fact (`fact` in params/). Fictional in name; it bears no mark.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is amidships on the centreline at the design waterline; X points ahead, Y to port.
+# Names: the component's part "mainsail" is the node C_mainsail. Of rudders and wheels there are two: one assembly for the kind and a node a place under it.
+# The sails: each is there in one of two forms, and which one its halyard or its roller says (`seen`, the asset contract's section 5a). Set, a sail is two flat
+# panels that follow its sheet: flat when the sheet holds it amidships, full to the side it is let out to. Whoever drives the boat sets eight signals:
+# steer, main-sheet, jib-sheet, main-slack, jib-slack, main-hoist, jib-furl and cone. Heel is the model's roll, and nothing here moves the boat through the water.
+
+asset = "cruising-sailing-yacht"
+title = "Cruising sailing yacht"
+frame = "Metres, right-handed, Z up. The origin is amidships on the centreline at the design waterline; X points ahead, Y to port."
+groups = ["hull", "fittings", "rig", "rigging", "sails", "lamps"]
+stage = { min = [-6.5, -5.0, -2.2], max = [6.5, 5.0, 17.0] }
+budget = { equal_once = true }
+whole = ["C_mast", "C_boom", "C_rigging", "C_furler", "C_mainsail", "C_headsail", "C_keel", "C_engine", "C_propeller"]
+
+[light]
+groups = ["hull", "rig", "sails", "lamps"]
+materials = { glass_clear = "glass_far" }
+triangles = 3674
+
+[materials]
+hull_white   = { color = "#eceeed", metallic = 0.0, roughness = 0.30 }
+deck_white   = { color = "#dcdfdd", metallic = 0.0, roughness = 0.70 }
+paint_bottom = { color = "#1d2a44", metallic = 0.0, roughness = 0.75 }   # under the water: hull, keel, rudders
+stripe_blue  = { color = "#1c3560", metallic = 0.0, roughness = 0.45 }   # the line along the hull, and the cover of the lowered mainsail
+teak         = { color = "#9a7a55", metallic = 0.0, roughness = 0.80 }   # cockpit benches and sole
+glass_dark   = { color = "#161b20", metallic = 0.0, roughness = 0.10 }   # cabin windows
+glass_clear  = { color = "#2a3436", metallic = 0.0, roughness = 0.06, opacity = 0.25 }   # the windscreen
+glass_far    = { color = "#8b9296", metallic = 0.0, roughness = 0.30 }   # the windscreen in the light version: as grey as the clear one looks
+lining_wood  = { color = "#b08d62", metallic = 0.0, roughness = 0.70 }   # floor and bulkheads inside
+mast_grey    = { color = "#b9bdc0", metallic = 0.6, roughness = 0.40 }
+# rails, wires, wheels and winches are the house's metal_bright; the drive leg and the car on the mast its metal_dark
+engine_green = { color = "#3f5a4a", metallic = 0.2, roughness = 0.60 }
+bronze       = { color = "#8f7140", metallic = 0.7, roughness = 0.40 }
+rope_white   = { color = "#d8d6cc", metallic = 0.0, roughness = 0.90 }
+sail_white   = { color = "#f3f1ea", metallic = 0.0, roughness = 0.85 }
+sail_cover   = { color = "#d9d6cc", metallic = 0.0, roughness = 0.85 }   # the rolled headsail, with its strip against the sun
+shape_black  = { color = "#101112", metallic = 0.0, roughness = 0.90 }   # the motoring cone
+lamp_red     = { color = "#7c1418", metallic = 0.0, roughness = 0.25 }   # dark until it is lit
+lamp_green   = { color = "#0f5a34", metallic = 0.0, roughness = 0.25 }
+lamp_clear   = { color = "#e6ebee", metallic = 0.2, roughness = 0.15 }
+
+[nodes]
+C_cruising_sailing_yacht = { label = "Cruising sailing yacht", assembly = true }
+D_floor = { parent = "C_cruising_sailing_yacht", label = "The design waterline amidships" }
+C_hull = { parent = "C_cruising_sailing_yacht", group = "hull", label = "Hull and deck" }
+C_inside = { parent = "C_hull", group = "fittings", label = "Cabin floor and bulkheads" }
+C_keel = { parent = "C_cruising_sailing_yacht", group = "hull", label = "Keel" }
+C_windscreen = { parent = "C_cruising_sailing_yacht", group = "hull", label = "Windscreen" }
+C_rudder = { parent = "C_cruising_sailing_yacht", group = "fittings", label = "Rudders", assembly = true }
+C_rudder_port = { parent = "C_rudder", group = "fittings", label = "Rudder, port", joints = ["J_rudder_port"] }
+C_rudder_starboard = { parent = "C_rudder", group = "fittings", label = "Rudder, starboard", joints = ["J_rudder_starboard"] }
+C_engine = { parent = "C_cruising_sailing_yacht", group = "fittings", label = "Engine and drive leg" }
+C_propeller = { parent = "C_cruising_sailing_yacht", group = "fittings", label = "Propeller", joints = ["J_propeller_drive"] }
+C_wheel = { parent = "C_cruising_sailing_yacht", group = "fittings", label = "Steering wheels", assembly = true }
+C_wheel_port = { parent = "C_wheel", group = "fittings", label = "Wheel, port", joints = ["J_wheel"] }
+C_wheel_starboard = { parent = "C_wheel", group = "fittings", label = "Wheel, starboard", joints = ["J_wheel_starboard"] }
+C_pedestals = { parent = "C_wheel", group = "fittings", label = "Pedestals of the wheels" }
+C_rails = { parent = "C_cruising_sailing_yacht", group = "hull", label = "Rails and guard wires" }
+C_winch = { parent = "C_cruising_sailing_yacht", group = "fittings", label = "Winches" }
+# the mast's frame stands on the cabin roof and leans aft with it: z up the mast
+C_mast = { parent = "C_cruising_sailing_yacht", group = "rig", label = "Mast", pos = ["mast.foot[0]", "0", "mast.foot[1]"], rpy = ["0", "-mast.rake", "0"] }
+C_main_head = { parent = "C_mast", group = "rig", label = "Car at the mainsail's head", joints = ["J_main_halyard"] }
+C_boom = { parent = "C_mast", group = "rig", label = "Boom", joints = ["J_boom"] }
+D_boom_sheet = { parent = "C_boom", label = "Where the mainsheet holds the boom", pos = ["-boom.sheet[0] * cos(mast.rake) - boom.sheet[1] * sin(mast.rake)", "0", "boom.sheet[0] * sin(mast.rake) - boom.sheet[1] * cos(mast.rake)"] }
+C_cone = { parent = "C_cruising_sailing_yacht", group = "rig", label = "Cone, shown when under engine with sails set", joints = ["J_cone"], seen = { joint = "J_cone", from = "cone.shown" } }
+# the forestay's frame: z up the stay from its foot
+C_furler = { parent = "C_cruising_sailing_yacht", group = "rig", label = "Forestay with the tube that rolls the headsail", joints = ["J_furler"] }
+C_rigging = { parent = "C_cruising_sailing_yacht", group = "rigging", label = "Shrouds and backstay" }
+C_mainsheet_lower = { parent = "C_rigging", group = "rigging", label = "Mainsheet, lower part", joints = ["J_sheet_side", "J_sheet_fore"] }
+C_mainsheet_middle = { parent = "C_mainsheet_lower", group = "rigging", label = "Mainsheet, middle part", joints = ["J_sheet_middle"] }
+C_mainsheet_upper = { parent = "C_mainsheet_lower", group = "rigging", label = "Mainsheet, upper part", joints = ["J_sheet_slide"] }
+D_sheet_end = { parent = "C_mainsheet_upper", label = "Upper end of the mainsheet", pos = ["0", "0", "sheet.part[0]"] }
+# each sail: an assembly with its two forms, of which one is there
+C_mainsail = { parent = "C_boom", group = "sails", label = "Mainsail", assembly = true, pos = ["0", "0", "boom.section[0] + main.tack[1]"] }
+C_mainsail_set = { parent = "C_mainsail", group = "sails", label = "Mainsail set, front panel", joints = ["J_main_fore", "J_main_slack"], seen = { joint = "J_main_halyard", from = "(main.luff - halyard.low) / 2" } }
+C_mainsail_aft = { parent = "C_mainsail_set", group = "sails", label = "Mainsail set, aft panel", joints = ["J_main_aft", "J_main_slack_aft"] }
+C_mainsail_stowed = { parent = "C_mainsail", group = "sails", label = "Mainsail lowered, in its cover on the boom", seen = { joint = "J_main_halyard", to = "(main.luff - halyard.low) / 2" } }
+C_headsail = { parent = "C_cruising_sailing_yacht", group = "sails", label = "Headsail", assembly = true, pos = ["stays.fore[0] - jib.tack * sin(stays.lean)", "0", "stays.fore[1] + jib.tack * cos(stays.lean)"], rpy = ["0", "-stays.lean", "0"] }
+C_headsail_set = { parent = "C_headsail", group = "sails", label = "Headsail set, front panel", joints = ["J_jib", "J_jib_fore", "J_jib_slack"], seen = { joint = "J_furler", to = "stays.turns * pi" } }
+C_headsail_aft = { parent = "C_headsail_set", group = "sails", label = "Headsail set, aft panel", joints = ["J_jib_aft", "J_jib_slack_aft"] }
+C_headsail_rolled = { parent = "C_headsail", group = "sails", label = "Headsail rolled round its stay", seen = { joint = "J_furler", from = "stays.turns * pi" } }
+# lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
+C_navigation_lights = { parent = "C_cruising_sailing_yacht", group = "lamps", label = "Navigation lights", assembly = true }
+C_lamp_port = { parent = "C_navigation_lights", group = "lamps", label = "Sidelight, port", lit = "#ff1a10", lamp = "side" }
+C_lamp_starboard = { parent = "C_navigation_lights", group = "lamps", label = "Sidelight, starboard", lit = "#10e060", lamp = "side" }
+C_lamp_stern = { parent = "C_navigation_lights", group = "lamps", label = "Stern light", lit = "#ffffff", lamp = "stern" }
+C_lamp_mast = { parent = "C_navigation_lights", group = "lamps", label = "Mast light, shown under engine", lit = "#ffffff", lamp = "mast" }
+C_lamp_anchor = { parent = "C_navigation_lights", group = "lamps", label = "Anchor light", lit = "#ffffff", lamp = "anchor" }
+D_eye_helm = { parent = "C_cruising_sailing_yacht", label = "Eye of the helm, seated behind the starboard wheel; x the way they look, z up", pos = ["eye.at[0]", "eye.at[1]", "eye.at[2]"], view = { label = "Helm", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
+D_seat_helm = { parent = "C_cruising_sailing_yacht", label = "Seat of the helm, on the stern bench", pos = ["eye.seats[0][0]", "eye.seats[0][1]", "eye.seats[0][2]"] }
+D_seat_crew = { parent = "C_cruising_sailing_yacht", label = "Seat of the crew, on the port bench", pos = ["eye.seats[1][0]", "eye.seats[1][1]", "eye.seats[1][2]"] }
+
+# Steering: the port wheel leads, both rudders follow it, and the starboard wheel a rudder. + is the wheel's top to port, the rudders' aft edges to port, the bow to port.
+# A panel's stops lie a hair beyond its two poses, which are written rounded.
+# Sheets: + is the sail to port. Each sail's two panels follow its sheet. The mainsheet's rods follow the boom by tables that keep their upper end at its eye. [loops] cannot do it: its finest table, 64 lines over 140 degrees, leaves 2 mm where 1 is allowed.
+[joints]
+J_wheel = { type = "revolute", axis = [-1, 0, 0], pos = ["wheel.at[0]", "wheel.at[1]", "wheel.at[2]"], lower = "-wheel.turns * pi", upper = "wheel.turns * pi", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "steer", says = ["To starboard", "To port"] }
+J_rudder_port = { type = "revolute", axis = [0, 0, -1], pos = ["rudder.at[0]", "rudder.at[1]", "rudder.at[2]"], rpy = ["rudder.cant", "0", "0"], lower = "-rudder.angle", upper = "rudder.angle", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel", points = [["-wheel.turns * pi", "-rudder.angle"], ["wheel.turns * pi", "rudder.angle"]] } }
+J_rudder_starboard = { type = "revolute", axis = [0, 0, -1], pos = ["rudder.at[0]", "-rudder.at[1]", "rudder.at[2]"], rpy = ["-rudder.cant", "0", "0"], lower = "-rudder.angle", upper = "rudder.angle", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel", points = [["-wheel.turns * pi", "-rudder.angle"], ["wheel.turns * pi", "rudder.angle"]] } }
+J_wheel_starboard = { type = "revolute", axis = [-1, 0, 0], pos = ["wheel.at[0]", "-wheel.at[1]", "wheel.at[2]"], lower = "-wheel.turns * pi", upper = "wheel.turns * pi", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rudder_port", points = [["-rudder.angle", "-wheel.turns * pi"], ["rudder.angle", "wheel.turns * pi"]] } }
+J_propeller_drive = { type = "revolute", axis = [1, 0, 0], pos = ["engine.leg[0] - engine.gear[0] / 2", "0", "engine.leg[4]"], lower = "-prop.turn", upper = "prop.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_boom = { type = "revolute", axis = [0, 0, -1], pos = ["-mast.section[0] - boom.neck", "0", "(boom.high - boom.section[0] - mast.foot[1] + (mast.section[0] + boom.neck) * sin(mast.rake)) / cos(mast.rake)"], lower = "-boom.swing", upper = "boom.swing", neutral = "boom.neutral", kind = "control", evidence = "seen", locked = false, signal = "main-sheet", says = ["To starboard", "To port"] }
+J_main_fore = { type = "revolute", axis = [0, 0, -1], lower = "-cloth.fill - 0.0001", upper = "cloth.fill + 0.0001", neutral = "cloth.fill", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_boom", points = [["-boom.swing", "-main.eased[1]"], ["-main.eased[0]", "-cloth.fill"], ["-cloth.flat", "-cloth.fill"], ["cloth.flat", "cloth.fill"], ["main.eased[0]", "cloth.fill"], ["boom.swing", "main.eased[1]"]] } }
+J_main_aft = { type = "revolute", axis = [0, 0, 1], pos = ["-main.foot * cloth.fold * cos(mast.rake)", "0", "main.foot * cloth.fold * sin(mast.rake)"], rpy = ["0", "atan2(main.foot * cloth.fold * cos(mast.rake) - main.head, main.luff - main.foot * cloth.fold * sin(mast.rake))", "0"], lower = "-main.back - 0.0001", upper = "main.back + 0.0001", neutral = "main.back", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_boom", points = [["-boom.swing", "-main.eased[2]"], ["-main.eased[0]", "-main.back"], ["-cloth.flat", "-main.back"], ["cloth.flat", "main.back"], ["main.eased[0]", "main.back"], ["boom.swing", "main.eased[2]"]] } }
+# slack: added to the belly the sail takes from its sheet. 0 draws; against the sheet's side, half the way is flat and the whole way is full to the other side.
+J_main_slack = { type = "revolute", axis = [0, 0, -1], lower = "-2 * cloth.fill", upper = "2 * cloth.fill", neutral = "0", kind = "control", evidence = "assumed", locked = false, signal = "main-slack", says = ["Pushed to starboard", "Pushed to port"] }
+J_main_slack_aft = { type = "revolute", axis = [0, 0, 1], lower = "-2 * main.back", upper = "2 * main.back", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_main_slack", points = [["-2 * cloth.fill", "-2 * main.back"], ["2 * cloth.fill", "2 * main.back"]] } }
+J_main_halyard = { type = "prismatic", axis = [0, 0, 1], pos = ["-mast.section[0]", "0", "(boom.high - mast.foot[1]) / cos(mast.rake) + main.tack[1] + halyard.low"], lower = "0", upper = "main.luff - halyard.low", neutral = "main.luff - halyard.low", kind = "control", evidence = "seen", locked = false, signal = "main-hoist", says = ["Lowered", "Hoisted"] }
+J_furler = { type = "revolute", axis = [0, 0, 1], pos = ["stays.fore[0]", "0", "stays.fore[1]"], rpy = ["0", "-stays.lean", "0"], lower = "0", upper = "stays.turns * 2 * pi", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "jib-furl", says = ["Set", "Rolled"] }
+J_jib = { type = "revolute", axis = [0, 0, -1], lower = "-jib.swing", upper = "jib.swing", neutral = "jib.neutral", kind = "control", evidence = "seen", locked = false, signal = "jib-sheet", says = ["To starboard", "To port"] }
+J_jib_fore = { type = "revolute", axis = [0, 0, -1], lower = "-cloth.fill - 0.0001", upper = "cloth.fill + 0.0001", neutral = "cloth.fill", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_jib", points = [["-jib.swing", "-cloth.fill"], ["-cloth.flat", "-cloth.fill"], ["cloth.flat", "cloth.fill"], ["jib.swing", "cloth.fill"]] } }
+J_jib_aft = { type = "revolute", axis = [0, 0, 1], pos = ["-jib.clew[0] * cloth.fold", "0", "jib.clew[1] * cloth.fold"], rpy = ["0", "atan2(jib.clew[0] * cloth.fold, stays.long - 2 * jib.tack - jib.clew[1] * cloth.fold)", "0"], lower = "-jib.back - 0.0001", upper = "jib.back + 0.0001", neutral = "jib.back", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_jib", points = [["-jib.swing", "-jib.back"], ["-cloth.flat", "-jib.back"], ["cloth.flat", "jib.back"], ["jib.swing", "jib.back"]] } }
+J_jib_slack = { type = "revolute", axis = [0, 0, -1], lower = "-2 * cloth.fill", upper = "2 * cloth.fill", neutral = "0", kind = "control", evidence = "assumed", locked = false, signal = "jib-slack", says = ["Pushed to starboard", "Pushed to port"] }
+J_jib_slack_aft = { type = "revolute", axis = [0, 0, 1], lower = "-2 * jib.back", upper = "2 * jib.back", neutral = "0", kind = "adjustment", evidence = "assumed", locked = true, follows = { joint = "J_jib_slack", points = [["-2 * cloth.fill", "-2 * jib.back"], ["2 * cloth.fill", "2 * jib.back"]] } }
+J_cone = { type = "prismatic", axis = [0, 0, 1], pos = ["cone.at[0]", "0", "cone.at[1]"], lower = "0", upper = "cone.hoist", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "cone", says = ["Lowered", "Hoisted"] }
+J_sheet_side = { type = "revolute", axis = [-1, 0, 0], pos = ["sheet.foot[0]", "0", "sheet.foot[1]"], lower = "-sheet.lean[0]", upper = "sheet.lean[0]", neutral = "sheet.side[3]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["-sheet.turn[10]", "-sheet.side[10]"], ["-sheet.turn[9]", "-sheet.side[9]"], ["-sheet.turn[8]", "-sheet.side[8]"], ["-sheet.turn[7]", "-sheet.side[7]"], ["-sheet.turn[6]", "-sheet.side[6]"], ["-sheet.turn[5]", "-sheet.side[5]"], ["-sheet.turn[4]", "-sheet.side[4]"], ["-sheet.turn[3]", "-sheet.side[3]"], ["-sheet.turn[2]", "-sheet.side[2]"], ["-sheet.turn[1]", "-sheet.side[1]"], ["sheet.turn[0]", "sheet.side[0]"], ["sheet.turn[1]", "sheet.side[1]"], ["sheet.turn[2]", "sheet.side[2]"], ["sheet.turn[3]", "sheet.side[3]"], ["sheet.turn[4]", "sheet.side[4]"], ["sheet.turn[5]", "sheet.side[5]"], ["sheet.turn[6]", "sheet.side[6]"], ["sheet.turn[7]", "sheet.side[7]"], ["sheet.turn[8]", "sheet.side[8]"], ["sheet.turn[9]", "sheet.side[9]"], ["sheet.turn[10]", "sheet.side[10]"]] } }
+J_sheet_fore = { type = "revolute", axis = [0, 1, 0], lower = "-sheet.lean[1]", upper = "sheet.lean[1]", neutral = "sheet.fore[3]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["-sheet.turn[10]", "sheet.fore[10]"], ["-sheet.turn[9]", "sheet.fore[9]"], ["-sheet.turn[8]", "sheet.fore[8]"], ["-sheet.turn[7]", "sheet.fore[7]"], ["-sheet.turn[6]", "sheet.fore[6]"], ["-sheet.turn[5]", "sheet.fore[5]"], ["-sheet.turn[4]", "sheet.fore[4]"], ["-sheet.turn[3]", "sheet.fore[3]"], ["-sheet.turn[2]", "sheet.fore[2]"], ["-sheet.turn[1]", "sheet.fore[1]"], ["sheet.turn[0]", "sheet.fore[0]"], ["sheet.turn[1]", "sheet.fore[1]"], ["sheet.turn[2]", "sheet.fore[2]"], ["sheet.turn[3]", "sheet.fore[3]"], ["sheet.turn[4]", "sheet.fore[4]"], ["sheet.turn[5]", "sheet.fore[5]"], ["sheet.turn[6]", "sheet.fore[6]"], ["sheet.turn[7]", "sheet.fore[7]"], ["sheet.turn[8]", "sheet.fore[8]"], ["sheet.turn[9]", "sheet.fore[9]"], ["sheet.turn[10]", "sheet.fore[10]"]] } }
+J_sheet_slide = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "sheet.reach", neutral = "sheet.out[3]", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["-sheet.turn[10]", "sheet.out[10]"], ["-sheet.turn[9]", "sheet.out[9]"], ["-sheet.turn[8]", "sheet.out[8]"], ["-sheet.turn[7]", "sheet.out[7]"], ["-sheet.turn[6]", "sheet.out[6]"], ["-sheet.turn[5]", "sheet.out[5]"], ["-sheet.turn[4]", "sheet.out[4]"], ["-sheet.turn[3]", "sheet.out[3]"], ["-sheet.turn[2]", "sheet.out[2]"], ["-sheet.turn[1]", "sheet.out[1]"], ["sheet.turn[0]", "sheet.out[0]"], ["sheet.turn[1]", "sheet.out[1]"], ["sheet.turn[2]", "sheet.out[2]"], ["sheet.turn[3]", "sheet.out[3]"], ["sheet.turn[4]", "sheet.out[4]"], ["sheet.turn[5]", "sheet.out[5]"], ["sheet.turn[6]", "sheet.out[6]"], ["sheet.turn[7]", "sheet.out[7]"], ["sheet.turn[8]", "sheet.out[8]"], ["sheet.turn[9]", "sheet.out[9]"], ["sheet.turn[10]", "sheet.out[10]"]] } }
+# the middle rod is out half as far as the upper one
+J_sheet_middle = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "sheet.reach / 2", neutral = "sheet.out[3] / 2", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_sheet_slide", points = [["0", "0"], ["sheet.reach", "sheet.reach / 2"]] } }
+
+[motion]
+J_wheel = ["C_wheel_port"]
+J_rudder_port = ["C_rudder_port"]
+J_rudder_starboard = ["C_rudder_starboard"]
+J_wheel_starboard = ["C_wheel_starboard"]
+J_propeller_drive = ["C_propeller"]
+J_boom = ["C_boom", "D_boom_sheet", "C_mainsail", "C_mainsail_set", "C_mainsail_aft", "C_mainsail_stowed"]
+J_main_fore = ["C_mainsail_set", "C_mainsail_aft"]
+J_main_aft = ["C_mainsail_aft"]
+J_main_slack = ["C_mainsail_set", "C_mainsail_aft"]
+J_main_slack_aft = ["C_mainsail_aft"]
+J_main_halyard = ["C_main_head"]
+J_furler = ["C_furler"]
+J_jib = ["C_headsail_set", "C_headsail_aft"]
+J_jib_fore = ["C_headsail_set", "C_headsail_aft"]
+J_jib_aft = ["C_headsail_aft"]
+J_jib_slack = ["C_headsail_set", "C_headsail_aft"]
+J_jib_slack_aft = ["C_headsail_aft"]
+J_cone = ["C_cone"]
+J_sheet_side = ["C_mainsheet_lower", "C_mainsheet_middle", "C_mainsheet_upper", "D_sheet_end"]
+J_sheet_fore = ["C_mainsheet_lower", "C_mainsheet_middle", "C_mainsheet_upper", "D_sheet_end"]
+J_sheet_slide = ["C_mainsheet_upper", "D_sheet_end"]
+J_sheet_middle = ["C_mainsheet_middle"]
