@@ -201,6 +201,9 @@ export const groupSchema = z.object({
   side: sideIdSchema.optional(),
 }).strict()
 
+/** A set of a special place of the 3D view, by the names Synergon gives the two (wiki/50-implementation/framed-page.md there). */
+const placeSetSchema = z.string().max(120).regex(/^[a-z0-9-]+\/[a-z0-9-]+$/, 'name a set as "place/set"')
+
 /** Every field defaults to empty, so `{}` is a valid configuration declaring nothing. */
 export const fieldworkConfigShapeSchema = z.object({
   hostility: z.record(configIdSchema, idList(16)).default({}),
@@ -213,6 +216,7 @@ export const fieldworkConfigShapeSchema = z.object({
   needsHidden: z.boolean().optional().describe('Whether the desk hides what calls need: the card, the list, the map and the reasons of refusals then say nothing of what a call needs or whether it is covered; the needs still hold, and the record keeps them'),
   scriptedAdvice: z.boolean().optional().describe('Whether the desk shows scripted advice in place of its own suggestion: it then asks for and shows no suggestion of its own, and a call shows the advice its kind states (advice) once the time for it has come'),
   incidentTypes: z.array(incidentTypeSchema).min(1).max(40).optional().describe('The incident types the person at the desk picks from for a call, each with its name (label) and the units proposed for it (package: unit types and counts). Where a scene states them, a call has no type until the person picks one, and the desk sends the proposed units in one step; the package is a proposal only, never what the call needs, so the kinds of call it may be sent to set extra-units, and must where needsHidden is set'),
+  placeSets: z.array(placeSetSchema).min(1).max(40).optional().describe('The sets that Ride along shows of the special places in its 3D view, beside what always stands there: each by the place\'s name and the set\'s, as in "moss-harbour/afloat". What stands in a set is scenery: it stands still and takes no orders. A set the 3D view does not know is not shown'),
 }).strict()
 
 export type FieldworkConfig = z.output<typeof fieldworkConfigShapeSchema>

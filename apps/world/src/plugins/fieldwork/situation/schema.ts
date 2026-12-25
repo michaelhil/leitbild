@@ -247,6 +247,7 @@ export const situationSchema = z.object({
     }).strict()).optional().describe('The incident types a call may be given, present when the scene states any: a call then has no type until a person picks one, and world.fieldwork.task.package picks the units the type proposes.'),
     scriptedAdvice: z.literal(true).optional().describe('Present when the scene scripts advice in place of the desk\'s own suggestion: a surface for a person then asks for no recommendation and shows each call\'s advice once the scene has said it.'),
     needsHidden: z.literal(true).optional().describe('Present when the scene hides what calls need from the desk: a surface for a person then shows no need, no cover and no state that tells of either. This read still carries them.'),
+    placeSets: z.array(text.describe('A set, as "place/set".')).optional().describe('Present when the scene names them: the sets of the special places that Ride along shows in its 3D view, scenery only.'),
   }).strict().describe('What the configuration declares, which decides the sections and columns.'),
 }).strict()
 export type Situation = z.output<typeof situationSchema>

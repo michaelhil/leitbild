@@ -25,6 +25,7 @@ describe('bundled scene discovery', () => {
       'nordland-corridor-security',
       'norway-situation-monitor',
       'nuclear-maintenance-planning',
+      'ports-emergency',
       'supply-run',
       'two-trains-one-track',
     ])
@@ -45,6 +46,7 @@ describe('bundled scene discovery', () => {
     }
     expect(plugins('halden-emergency')).toEqual(['fieldwork', 'traffic', 'weather'])
     expect(plugins('fire-desk')).toEqual(['fieldwork', 'fire'])
+    expect(plugins('ports-emergency')).toEqual(['fieldwork', 'fire', 'railway', 'traffic'])
     expect(plugins('norway-situation-monitor')).toEqual(['situation-monitor'])
   })
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {
