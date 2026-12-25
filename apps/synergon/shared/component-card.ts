@@ -27,8 +27,6 @@ export interface ComponentCard {
   /** The edition whose model shows it (the catalogue's release id), and the model's outer size in metres. `root`: it has no model
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
-  /** The model file that shows it, by the first signs of its digest: a picture of it is of this model and of no earlier one. */
-  glb?: string;
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];

@@ -1,0 +1,17 @@
+{"parts":{
+"C_stator paint_motor":[14.847,-0.0004,-0.0003,2.8979,0.1469,0.147,0.3093,-0.0002,0.0004,0.0004],
+"C_stator laminated_iron":[3.0313,0,0,2.86,0.1527,0.1527,0.0978,0,0,0],
+"C_stator copper":[1.8619,0,0,2.86,0.1052,0.1052,0.2984,0,0,0],
+"C_motor_rotor machined_steel":[0.95567,0,0,2.8741,0.0037,0.0037,0.6251,0,0,0],
+"C_motor_rotor laminated_iron":[3.3698,0,0,2.86,0.0852,0.0852,0.1237,0,0,0],
+"C_motor_rotor copper":[0.66184,0,0,2.86,0.0743,0.0743,0.2516,0,0,0],
+"C_end_shields paint_motor":[4.1196,0,0,2.5369,0.0903,0.0903,0.6335,0,0,0],
+"C_end_shields stud_steel":[0.078846,0,0,2.0422,0.2701,0.2701,0.0001,0,0,0],
+"C_bearings machined_steel":[0.50198,0,0,2.875,0.0074,0.0074,0.743,0,0,0],
+"C_fan_cowl paint_motor":[3.4507,0,0,3.9054,0.2031,0.2031,0.0397,0,0,0],
+"C_fan_cowl dark_fitting":[2.0901,0,0,3.8783,0.1267,0.1267,0.0194,0,0,0],
+"C_terminal_box paint_box":[3.2654,0.2473,-0.6793,2.315,0.1287,0.1007,0.0819,0.0118,0,0],
+"C_terminal_box dark_fitting":[0.056482,0.235,-0.6456,2.0562,0.1281,0.0183,0.0043,0.0461,0,0],
+"C_coupling_motor_half cast_steel":[0.42808,0,0,1.8364,0.0732,0.0732,0.0116,0,0,0],
+"C_coupling_motor_half rubber_black":[0.057548,0,0,1.7666,0.0825,0.0825,0.0018,0,0,0]},
+"materials":{"paint_motor":"460ade6c4996","laminated_iron":"706cc3b542ca","copper":"e5990531a5f2","machined_steel":"c6fd64794037","stud_steel":"f93ff7ef598c","dark_fitting":"f3dbedc5744a","paint_box":"cfddbe10f19b","cast_steel":"cc7a985da7f9","rubber_black":"7eeb8ee75bce"}}

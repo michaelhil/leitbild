@@ -4755,3 +4755,10 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 - **A vessel that goes back stern first is seen from its other end.** Leitbild says which end leads (`astern`); the page does not guess it from the movement, because it could not while the clock is paused.
 - **It is seen from as far off as its size asks**, 150 times its length, as the fixed things already are. The simpler model of a long vehicle is now measured from its side and not from its middle.
 - **A vessel without a model of its own is not drawn.** A car without one still is, as the usual car.
+
+## 2026-12-25 · A gallery picture is held against the model's shape, not its file
+
+- The test of the gallery's pictures was red on whichever computer had not made them: a Mac and the Windows PC build the same sources into files that differ in the last digit, and the picture's name was the digest of that file.
+- Beside each picture now lies what it shows, in numbers (`viewer/components/<component>.shape.json`), and the test compares the model as built with those, within what no picture shows. The name comes from the committed numbers ([how it tells](40-method/checks.md#whether-a-gallery-picture-is-of-this-model)).
+- The 60 pictures were renamed, none drawn again. For each the shape was read from the very model it shows and held against this Mac's own build: no difference, also for the 16 models whose files differ.
+- The test also runs on GitHub's Linux machine again, where it was left out.

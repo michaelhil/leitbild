@@ -2,7 +2,7 @@
 title: Tool reference
 tldr: Every command of the project (build, check, render, serve, rig, dist, wiki, deploy; the deploy tests; the setup script; the independent model reader) with its options, outputs and typical run time, plus the asset renderer's options, the build folders and where every output goes.
 status: living
-updated: 2026-12-20
+updated: 2026-12-25
 tags: [reference, tools, commands, viewer, agents]
 ---
 
@@ -44,7 +44,7 @@ fit together is in [the pipeline](../40-method/pipeline.md).
 | `bun tools/jobs.ts` | holds each job of a component against its facts, and moves the parts in the job's own order, out and back (C-123) | `--asset <id>` | `jobs/<component>/*.toml`, current build → one line for each fault | 7 s for the coolant pump |
 | `bun tools/clearance.ts` | sweeps the joints' limits, alone and together, for parts that meet; part of the check for a spec with `[clearance]` | `--asset <id>`; `--build <name>`; `--min <m>`; `--solve <joint> [--end lower\|upper]`; `--gap "<ids>:<ids>" --pose J_x:val,…` | current build → a report that also says what it cannot see | — |
 | `bun tools/component-links-check.ts [component]` | opens every view of a component, or of all, from its link in a headless browser (C-127) | `--first` instead of a component: the first with a model in the library's list (as `component-move-check.ts` takes the first that moves and `component-drive-check.ts` the first steered machine; for `check --short`) | source → one line of counts, or the faults | 1 min for the coolant pump |
-| `bun tools/component-pictures.ts [component] …` | makes the pictures of [the component page's gallery](../50-implementation/component-page.md#the-gallery): those whose model has changed or that have none yet, and removes the old ones | `--all` (after a change of the page's light) | source → `viewer/components/<component>.<model>.webp`, to be committed | 3 min for all 37, most of it building the library |
+| `bun tools/component-pictures.ts [component] …` | makes the pictures of [the component page's gallery](../50-implementation/component-page.md#the-gallery): those whose model has changed or that have none yet, and removes the old ones | `--all` (after a change of the page's light) | source → `viewer/components/<component>.<shape>.webp` and `<component>.shape.json`, both to be committed | 3 min for all 37, most of it building the library |
 | `bun tools/component-sheet.ts <component>[/<part>] …` | pictures of components as [the component page](../50-implementation/component-page.md) shows them: each whole, cut open, taken apart and close up (the part named, or the middle), one sheet a component and one of them all; with `--jobs` every step of its jobs too, one sheet a job | `--jobs`, `--out <dir>` | source → `work/renders/components/<component>.png`, `all.png`, `tiles/` | 17 s for two |
 | `bun run serve` | the local installation: homepage, scene editor and the scene API over one store of scenes and sessions | `--port <n>` (default 4173); `--data <dir>` (default `work/synergon-data`; the store is its `scene-5`, begun empty on 2026-12-21, which makes the example and prints its edit token once: [the data folders](../50-implementation/deployment.md#the-data-folders)); `--empty-library` | — | starts in about 3 s |
 | `bun tools/serve.ts` | the asset renderer's server, by hand: one built asset on a plain stage to turn round; also `/private/` and `/work/` for local work, to this machine's own host names only | `--port <n>` (default 4173); `--build <name>`; `--asset <id>`; `--viewer <dir>` | — | starts in 0.2 s |
