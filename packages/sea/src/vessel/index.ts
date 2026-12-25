@@ -5,3 +5,4 @@ export * from "./law.ts";
 export * from "./figures.ts";
 export * from "./sail.ts";
 export * from "./hull.ts";
+export * from "./passage.ts";
