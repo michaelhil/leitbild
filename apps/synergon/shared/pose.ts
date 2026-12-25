@@ -90,6 +90,27 @@ export function withFollowers(joints: readonly { id: string; neutral: JointValue
   return out;
 }
 
+/** A part that is there only in some states (the spec's `seen`): while that joint stands at `from` or beyond it and short of `to`; one of the
+ *  two may be left out. A furled sail and the set one, a stack of boxes that is aboard or not. Two parts that share one number, the one's `to`
+ *  and the other's `from`, are never there together and never both away. */
+export interface Seen { joint: string; from?: number; to?: number }
+/** Whether a part with this `seen` is there where its joint stands at `value`. The numbers are written rounded to 6 decimals, as a joint's limits
+ *  are, so the line between there and not lies 1e-6 before the number written: a joint on its limit is on it. */
+export const isSeen = (s: Seen, value: number) => (s.from === undefined || value >= s.from - 1e-6) && (s.to === undefined || value < s.to - 1e-6);
+/** The parts that are not there in a pose (joint id -> value; a joint left out stands neutral): those whose `seen` says so, and all that hang
+ *  under them. Whoever draws a model, or tests its parts against each other, leaves these out. */
+export function unseen(parts: readonly { id: string; parent: string | null; seen?: Seen }[], joints: readonly { id: string; neutral: JointValue; follows?: Follows }[], values: Record<string, JointValue>): Set<string> {
+  const out = new Set<string>(); if (!parts.some((p) => p.seen)) return out;
+  const now = withFollowers(joints, values), stands = new Map(joints.map((j) => [j.id, j.neutral])), all = new Map(parts.map((p) => [p.id, p])), known = new Map<string, boolean>();
+  const gone = (id: string | null): boolean => {
+    const p = id === null ? undefined : all.get(id); if (!p) return false;
+    if (!known.has(p.id)) { known.set(p.id, false); const v = p.seen ? Number(now[p.seen.joint] ?? stands.get(p.seen.joint)) : 0; known.set(p.id, (!!p.seen && !isSeen(p.seen, v)) || gone(p.parent)); }
+    return known.get(p.id)!;
+  };
+  for (const p of parts) if (gone(p.id)) out.add(p.id);
+  return out;
+}
+
 /** null when the value is inside the limits, otherwise a message. The description file writes limits
  *  rounded to 6 decimals (15° = 0.2617994 rad is written 0.261799), so a value exactly at a stated limit
  *  may lie up to 5e-7 beyond the written one; the tolerance of 1e-6 (rad or m) accepts it. */

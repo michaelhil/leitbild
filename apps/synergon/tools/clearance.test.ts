@@ -19,9 +19,11 @@ test("the gap between two parts is the one found by trying every point against e
   const deep = pair(part("a", trisOf(sphere(0.1, { segments: 20 }))), part("b", trisOf(translate(sphere(0.2, { segments: 32 }), [0.28, 0, 0])))); expect(deep.gap).toBe(0); expect(Math.abs(deep.depth - 0.02)).toBeLessThan(0.003);
 });
 
-/** A model of blocks: one that stands, one that slides along x on it, one that slides along y. */
-function model(): string {
-  const parts: [string, Mesh, string?][] = [["C_still", translate(box(0.2, 0.2, 0.2), [0.5, 0, 0])], ["C_x", box(0.2, 0.2, 0.2), "J_x"], ["C_y", translate(box(0.1, 0.1, 0.1), [0, 0.5, 0]), "J_y"], ["C_far", translate(box(0.1, 0.1, 0.1), [0, 0, 5])]];
+/** A model of blocks: one that stands, one that slides along x on it, one that slides along y. With `sometimes`: the standing one is there only while
+ *  J_on is past its middle, with a cap that sits in it by design; another stands in its place until then, in the sliding one's way from the start. */
+function model(sometimes = false): string {
+  const parts: [string, Mesh, string?][] = [["C_still", translate(box(0.2, 0.2, 0.2), [0.5, 0, 0])], ["C_x", box(0.2, 0.2, 0.2), "J_x"], ["C_y", translate(box(0.1, 0.1, 0.1), [0, 0.5, 0]), "J_y"], ["C_far", translate(box(0.1, 0.1, 0.1), [0, 0, 5]), sometimes ? "J_on" : undefined],
+    ...(sometimes ? [["C_cap", translate(box(0.1, 0.1, 0.1), [0.5, 0, 0.1])], ["C_stowed", translate(box(0.2, 0.2, 0.2), [0.5, 0, 0])]] as [string, Mesh][] : [])];
   const bytes: Buffer[] = [], views: object[] = [], accessors: object[] = [], meshes: object[] = [], nodes: any[] = [{ name: "root", children: [] }]; let at = 0;
   const put = (b: Buffer) => { views.push({ buffer: 0, byteOffset: at, byteLength: b.length }); bytes.push(b); at += b.length; return views.length - 1; };
   for (const [name, m, joint] of parts) {
@@ -31,9 +33,11 @@ function model(): string {
   }
   let json = JSON.stringify({ asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes, meshes, accessors, bufferViews: views }); while (json.length % 4) json += " ";
   const head = Buffer.alloc(20), bin = Buffer.concat(bytes), chunk = Buffer.alloc(8); head.writeUInt32LE(0x46546c67, 0); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + json.length + bin.length, 8); head.writeUInt32LE(json.length, 12); head.writeUInt32LE(0x4e4f534a, 16); chunk.writeUInt32LE(bin.length, 0); chunk.writeUInt32LE(0x004e4942, 4);
-  writeFileSync(join(dir, "blocks.glb"), Buffer.concat([head, Buffer.from(json), chunk, bin]));
+  const name = sometimes ? "sometimes" : "blocks", part = (id: string, parent: string | null, seen?: object) => ({ id, parent, ...(seen ? { seen } : {}) }), on = { joint: "J_on", from: 0.2 };
+  writeFileSync(join(dir, name + ".glb"), Buffer.concat([head, Buffer.from(json), chunk, bin]));
   const joint = (id: string, axis: Vec3) => ({ id, node: id, type: "prismatic", axis, lower: 0, upper: 0.4, neutral: 0, unit: "m", locked: false, rest: { t: [0, 0, 0], q: [0, 0, 0, 1] } });
-  writeFileSync(join(dir, "blocks.manifest.json"), JSON.stringify({ glb: { sha256: "0".repeat(64) }, joints: [joint("J_x", [1, 0, 0]), joint("J_y", [0, -1, 0])] }));
+  writeFileSync(join(dir, name + ".manifest.json"), JSON.stringify({ glb: { sha256: "0".repeat(64) }, joints: [joint("J_x", [1, 0, 0]), joint("J_y", [0, -1, 0]), ...(sometimes ? [joint("J_on", [0, 0, 1])] : [])],
+    ...(sometimes ? { components: [part("root", null), part("C_still", "root", on), part("C_cap", "C_still"), part("C_x", "root"), part("C_y", "root"), part("C_far", "root"), part("C_stowed", "root", { joint: "J_on", to: 0.2 })], surfaces: [] } : {}) }));
   return dir;
 }
 test("named stages are told one after another, each with the pairs that came too near, once and at their worst", () => {
@@ -44,6 +48,17 @@ test("named stages are told one after another, each with the pairs that came too
   expect(x).toEqual(["C_still/C_x"]); expect(told[0]![1][0]!.gap).toBeCloseTo(0.005, 6); expect(told[0]![1][0]!.pose).toEqual({ J_x: 0.295 });
   expect(y).toEqual([]); expect(both!.sort()).toEqual(["C_still/C_x", "C_x/C_y"]);
   expect(told[2]![1].every((f) => f.depth > 0.04)).toBe(true); expect(r.corners).toHaveLength(3); expect(r.findings).toHaveLength(0);
+});
+test("a part that is there only in some states is measured only in those, against the pose in which it first is", () => {
+  const r = clearance(model(true), "sometimes", { min: 0.02, steps: 4 }), told = (f: { a: string; b: string }) => [f.a, f.b].sort().join("/");
+  // one joint at a time, the others at rest: the block is not there, what stands in its place is
+  expect(r.findings.map((f) => `${f.joint} ${f.end} ${told(f)}`).sort()).toEqual(["J_x upper C_stowed/C_x", "J_y upper C_x/C_y"]);
+  // brought there and the slide run into it: found, with its cap; the cap sits in it by design and the two stand-ins are never there together
+  const corners = r.corners.map((f) => `${told(f)} ${Object.keys(f.pose).sort().join("+")}`).sort();
+  expect(corners).toEqual(["C_cap/C_x J_on+J_x", "C_still/C_x J_on+J_x"]);
+  expect([...r.findings, ...r.corners].some((f) => ["C_cap/C_still", "C_still/C_stowed", "C_cap/C_stowed"].includes(told(f)))).toBe(false);
+  expect(r.gapAt("C_still", "C_x", { J_x: 0.4 }).gap).toBe(Infinity);
+  expect(r.gapAt("C_still", "C_x", { J_x: 0.4, J_on: 0.4 }).gap).toBeLessThan(0);
 });
 test("the three passes find what they found before the quick ways were there", () => {
   const r = clearance(model(), "blocks", { min: 0.02, steps: 4 });
