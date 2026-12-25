@@ -23,7 +23,7 @@ evidence = "Own judgement. No maker publishes the weight of a single part; ours 
 function = { value = "Carries gravel and crushed rock from a quarry or a pit to a building site, a road or a plant, on public roads, and tips it over its tail.", label = "What it does" }
 make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
 model = { value = "ROY-320", label = "Model", class = "decided", evidence = "ROY stands for Road Or Yard: it works on both. 320 is the weight it may have on the road, 32.0 t. A fictional make and model that stands in for the real ones." }
-drawn = { value = "Outline, axles, pins and wheels by the sources; the look of the cab, the body and all that is on them is the make's own. Pipes, cables and the inside of the engine are not drawn.", label = "What is drawn", class = "decided", evidence = "The finished look (the owner, 2026-12-22)." }
+drawn = { value = "Outline, axles, pins and wheels by the sources; the look of the cab, the body and all that is on them is our own. Pipes, cables and the inside of the engine are not drawn.", label = "What is drawn", class = "decided", evidence = "What the sources do not show is drawn as such trucks usually look." }
 # what people look up first
 mass = { value = "15100 kg", range = 300, label = "Weight, empty, without driver", class = "document", evidence = "[3] A registered truck of this kind with a body of this kind: 15,140 kg. The bare chassis weighs 9,545 kg, give or take 3 %, without fuel [1]." }
 gross-limit = { value = "32000 kg", label = "Highest weight on the road", class = "document", evidence = "[4] Norwegian rule for a truck with four axles. The truck itself is built for more: 35 t [1] to 44 t [3], off the road." }
@@ -39,13 +39,13 @@ power = { value = "405 kW", label = "Engine power", class = "document", evidence
 engine-brake = { value = "340 kW", label = "Engine brake, at most", class = "document", evidence = "[5] At 2,300 rpm. A retarder, which this one does not have, gives up to 440." }
 tip-angle = { value = "50 deg", range = 3, allowed = [47, 53], label = "Body fully up", evidence = "No maker of such bodies publishes it. 45 to 50 degrees are usual behind a front cylinder." }
 raise-time = { value = "30 s", allowed = [27, 35], label = "Time to raise the body", class = "decided", evidence = "[6] Front cylinders of this class are listed with 27 to 35 s." }
-lower-time = { value = "20 s", allowed = [15, 24], label = "Time to lower the body", class = "decided", evidence = "[6] Listed with 15 to 35 s; the shorter ones belong to the usual pumps." }
+lower-time = { value = "20 s", allowed = [15, 24], label = "Time to lower the body", class = "decided", evidence = "[6] Listed with 15 to 35 s; with the usual pumps, 15 to 24." }
 # axles and weights
 wheelbase = { value = "3.4 m", label = "From the front axle to the first driven one", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
 axle-gap = { value = "1.37 m", label = "Between the two driven axles", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
 last-axle-gap = { value = "1.38 m", label = "From the second driven axle to the last one", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
 front-overhang = { value = "1.52 m", label = "From the front axle to the bumper", class = "document", evidence = "[1] Stated on the sheet for this chassis." }
-front-axle-load = { value = "6400 kg", range = 400, label = "Of the empty weight, on the front axle, last axle down", class = "computed", evidence = "Own sum: 4,635 kg of the bare chassis [1], 0.8 t of the body, 0.5 of the front cylinder with its oil tank and 0.4 of driver, fuel and brackets. Two sums made before the sheet was read gave 6.7 and 6.8 t." }
+front-axle-load = { value = "6400 kg", range = 400, label = "Of the empty weight, on the front axle, last axle down", class = "computed", evidence = "Own sum: 4,635 kg of the bare chassis [1], 0.8 t of the body, 0.5 of the front cylinder with its oil tank and 0.4 of driver, fuel and brackets. Rounded up." }
 load-point = { value = "1.259 m", label = "Behind the first driven axle: where the three rear axles together carry", class = "document", evidence = "[1] The maker's theoretical wheelbase of 4,659 mm less 3,400." }
 load-middle = { value = [0.483, 1.002], unit = "m", label = "Behind the first driven axle: where the middle of a legal load may lie", class = "document", evidence = "[1] For its own weights and an evenly spread load." }
 front-axle-limit = { value = "9000 kg", label = "Front axle, at most on the road", class = "document", evidence = "[3] The registered truck. The chassis is sold with 7.5 to 10 t [1]." }
@@ -101,7 +101,7 @@ label = "Tailgate"
 function = { value = "Closes the tail while driving. It lets go and folds down by itself as the body rises, and the stone runs over it." }
 material = "Wear steel"
 mass = { value = "250 kg", range = 60 }
-density = { value = "4400 kg/m3", class = "computed", evidence = "250 kg over the 57 l its drawn shape holds: a plate with ribs, drawn solid." }
+density = { value = "3970 kg/m3", class = "computed", evidence = "250 kg over the 63 l its drawn shape holds: a plate with ribs, drawn solid." }
 removable = false
 daily-check = "Shut and locked before driving."
 
@@ -109,7 +109,7 @@ daily-check = "Shut and locked before driving."
 is = "machine-part"
 label = "Tipping cylinder"
 [types.tipping-cylinder.properties]
-function = { value = "Five tubes that slide out of each other, behind the cab. Oil pushes the body up; it comes down by its own weight. A side slope bends it: tip on level, firm ground only." }
+function = { value = "A barrel and four tubes that slide out of each other, behind the cab. Oil pushes the body up; it comes down by its own weight. A side slope bends it: tip on level, firm ground only." }
 material = "Steel"
 mass = { value = "300 kg", range = 80 }
 density = { value = "2590 kg/m3", evidence = "300 kg over the 116 l of its drawn tubes: with oil and air in them, drawn solid and one in the other." }
@@ -155,7 +155,7 @@ label = "Cab"
 function = { value = "Day cab for two. The driver sits on the left and tips from the seat. Belt on: who jumps from a falling truck is crushed by it." }
 material = "Steel, glass"
 mass = { value = "1250 kg", range = 250, evidence = "With seats and what the driver works." }
-density = { value = "470 kg/m3", class = "computed", evidence = "1,250 kg over the 2.67 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
+density = { value = "463 kg/m3", class = "computed", evidence = "1,250 kg over the 2.70 m³ its drawn shapes hold: sheet, lining and seats are drawn thicker than they are." }
 removable = false
 daily-check = "Windows and mirrors clean, horn and reversing sound work."
 

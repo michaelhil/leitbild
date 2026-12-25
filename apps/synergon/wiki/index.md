@@ -91,15 +91,15 @@ tags: [meta, generated]
 
 ## Patrol car
 
-- [Patrol car: an estate car that drives, brakes and runs wide](71-patrol-car/overview.md): The Grovberg VIK-260, a white estate car equipped for the police, with blue lights, a driver's place and a lighter version for a distance. It drives on a practice road of its own, where one learns what blue lights change, and on the roads of the Norway page. The make and the marking are our own; the sizes and the driving numbers are those of a real car. *(living, updated 2026-12-24)*
+- [Patrol car: an estate car that drives, brakes and runs wide](71-patrol-car/overview.md): The Grovberg VIK-260, a white estate car equipped for the police, with blue lights, a driver's place and a lighter version for a distance. It drives on a practice road of its own, where one learns what blue lights change, and on the roads of the Norway page. The make and the marking are our own; the sizes and the driving numbers are those of a real car. *(living, updated 2026-12-25)*
 
 ## Fire engine
 
-- [Fire engine: drives, and works at the scene](72-fire-engine/overview.md): The Grovberg LIV-180, a Norwegian fire engine of 18 tonnes for a crew of four, with 3,000 litres of water. It is driven on a practice road, falls over in a bend taken too fast, and works at a scene in the order a crew does - pump, crew out, water, hydrant. Make and model are fictional, the sizes are not. Nobody from a fire service has tried it. *(living, updated 2026-12-24)*
+- [Fire engine: drives, and works at the scene](72-fire-engine/overview.md): The Grovberg LIV-180, a Norwegian fire engine of 18 tonnes for a crew of four, with 3,000 litres of water. It is driven on a practice road, falls over in a bend taken too fast, and works at a scene in the order a crew does - pump, crew out, water, hydrant. Make and model are fictional, the sizes are not. Nobody from a fire service has tried it. *(living, updated 2026-12-25)*
 
 ## Tipper truck
 
-- [Tipper truck: a finished truck that works](73-tipper-truck/overview.md): The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives and tips on the roads of Norway, and works with the wheel loader in one yard and in the Norway page's quarry: tried by tests, not by a person. *(living, updated 2026-12-24)*
+- [Tipper truck: a finished truck that works](73-tipper-truck/overview.md): The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives and tips on the roads of Norway, and works with the wheel loader in one yard and in the Norway page's quarry: tried by tests, not by a person. *(living, updated 2026-12-25)*
 
 ## Ambulance
 

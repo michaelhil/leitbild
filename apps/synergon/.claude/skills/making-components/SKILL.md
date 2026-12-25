@@ -176,6 +176,7 @@ edge:
 | `machine-dress.ts` | what makes a machine look built: pipe flanges, a frame of hollow sections with its bolts, a motor's feet, ribs, grille and terminal box, lifting eyes, slotted guards, weld beads |
 | `valve-dress.ts` | what stands on a valve: a motor drive, hand wheel, conduits, cabinets, name plates |
 | `vessel-dress.ts` | what a vessel carries: weld seams, nozzle pads and weld ends, trunnions, bolt chairs, lagging, saddles |
+| `lorry-cab.ts`, `road-fittings.ts` | a lorry's cab, inside and out; number plates, mirrors, round lamps and dials of any road vehicle |
 
 Never import another asset's `src/`. **Five rules for looks:**
 

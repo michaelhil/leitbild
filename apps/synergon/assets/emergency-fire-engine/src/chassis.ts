@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
 import { around, turned } from "../../../generator/skin.ts";
-import { across, arc, block, blocks, from, pair, six, wide } from "./lib/plain.ts";
+import { across, arc, block, blocks, from, pair, six, wide } from "../../../generator/lorry-cab.ts";
 
 type Vec5 = readonly [number, number, number, number, number];
 /** One wheel, or two side by side behind, the outside to the left; those on the right are its mirror. The inner one of two is plain: nobody sees it. */
@@ -19,7 +19,7 @@ export const components: GroupModule["components"] = {
   C_frame(c) {
     const k = c.kit, e = c.p("frame.edge"), up: Vec3 = [0, 0, c.p("lean.height")], [, , , rail, low, high] = six(c, "frame.rails"), beams = (c.arr("frame.across") as unknown as Vec2[]).map(([a, b]) => block(k, [a, b, -rail, rail, low, high])), [r0, r1, right, left] = c.arr("frame.guards") as unknown as [number, number, number, number], [a0, a1] = c.arr("frame.guard_turn") as Vec2;
     const [ta, tb, tc, td, te, tf] = six(c, "frame.tank");
-    return [k.part("frame_dark", ...from(k, up, [...pair(k, ...["rails", "subframe", "arms", "arm_ends"].map((s) => block(k, six(c, `frame.${s}`))), wide(k, arc([0, c.p("axles.height")], r0, r1, a0, a1, c.p("frame.guard_steps")), right, left)), ...beams, block(k, [ta, tb, -td, -tc, te, tf], e)])),
+    return [k.part("frame_dark", ...from(k, up, [...pair(k, ...["rails", "subframe", "arms", "arm_ends"].map((s) => block(k, six(c, `frame.${s}`))), wide(k, arc([0, c.p("axles.height")], r0, r1, a0, a1, c.p("frame.guard_steps")), right, left), ...blocks(c, "frame.flaps")), ...beams, block(k, [ta, tb, -td, -tc, te, tf], e)])),
       k.part("rim_grey", ...from(k, up, [block(k, [ta, tb, tc, td, te, tf], 4 * e), ...blocks(c, "frame.bumper", e)]))];
   },
   ...Object.fromEntries(["front", "rear"].flatMap((at) => ["left", "right"].map((side) => [`C_wheel_${at}_${side}`, wheel]))),

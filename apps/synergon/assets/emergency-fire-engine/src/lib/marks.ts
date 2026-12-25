@@ -2,7 +2,7 @@
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh } from "../../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../../shared/math.ts";
-import { faced } from "../../../wheel-loader/src/lib/badge.ts";
+import { faced } from "../../../../generator/road-fittings.ts";
 
 /** The letters that are used, each in strokes on a field of 4 by 6. */
 const LETTERS: Readonly<Record<string, readonly (readonly Vec2[])[]>> = {
@@ -13,7 +13,7 @@ const LETTERS: Readonly<Record<string, readonly (readonly Vec2[])[]>> = {
 };
 /** Words of so high letters, upright on a face that looks the way `out`, their middle at a place on it. */
 export function words(c: Ctx, text: string, high: number, at: Vec3, out: Vec3): Mesh[] {
-  const k = c.kit, thick = (c.arr("body.mark") as number[])[1]!, half = c.p("words.thick") * high / 2, sx = (c.p("words.wide") * high - 2 * half) / 4, sy = (high - 2 * half) / 6, step = (c.p("words.wide") + c.p("words.gap")) * high, left = -((text.length - 1) * step + 4 * sx) / 2, on = faced(c, at, out);
+  const k = c.kit, thick = (c.arr("body.mark") as number[])[1]!, half = c.p("words.thick") * high / 2, sx = (c.p("words.wide") * high - 2 * half) / 4, sy = (high - 2 * half) / 6, step = (c.p("words.wide") + c.p("words.gap")) * high, left = -((text.length - 1) * step + 4 * sx) / 2, on = faced(k, at, out);
   return !c.p("words.draw") ? [] : [...text].flatMap((letter, i) => (LETTERS[letter] ?? []).flatMap((line) => line.slice(1).map((b, n) => {
     const [p, q] = [line[n]!, b].map(([x, y]): Vec2 => [left + i * step + x * sx, y * sy - 3 * sy]) as [Vec2, Vec2], l = Math.hypot(q[0] - p[0], q[1] - p[1]), ex = (q[0] - p[0]) / l * half, ey = (q[1] - p[1]) / l * half;
     return on(k.extrude([[p[0] - ex + ey, p[1] - ey - ex], [q[0] + ex + ey, q[1] + ey - ex], [q[0] + ex - ey, q[1] + ey + ex], [p[0] - ex - ey, p[1] - ey + ex]], thick));

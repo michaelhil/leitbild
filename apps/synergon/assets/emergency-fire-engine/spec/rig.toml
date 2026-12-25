@@ -10,7 +10,7 @@ title = "Fire engine"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left."
 groups = ["chassis", "under", "cab", "inside", "body", "gear", "lamps"]
 stage = { min = [-4.2, -1.8, -0.1], max = [6.2, 1.8, 3.3] }
-budget = { equal_once = true, primitives = 45 }   # the plan's limit
+budget = { equal_once = true, primitives = 50 }   # blank number plates, side marker lamps and reflectors are parts and materials of their own; the usual limit is 80
 
 # The light version for a distance (generator/light.ts), from the same drawings with the numbers of params/light.toml: without words, engine, axles, tank, pump, reel and what is in the cab, which nobody sees from there.
 [light]
@@ -19,11 +19,11 @@ materials = { glass_clear = "glass_dark", tyre_black = "trim_dark", frame_dark =
 triangles = 12000
 
 [materials]
-fire_red    = { color = "#b3150f", metallic = 0.0, roughness = 0.35 }
-mark_yellow = { color = "#dbe11e", metallic = 0.0, roughness = 0.45 }   # the bright yellow of the marking
+fire_red    = { color = "#a3170f", metallic = 0.0, roughness = 0.28 }   # a deep red with some gloss
+mark_yellow = { color = "#c9d02c", metallic = 0.0, roughness = 0.50 }   # the bright yellow of the marking
 trim_dark   = { color = "#2a2c2f", metallic = 0.0, roughness = 0.65 }   # grille, mirrors, dashboard, seats
 cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }   # the cab inside
-body_steel  = { color = "#a3a8ac", metallic = 0.6, roughness = 0.42 }   # shutters, roof, the pump's room: aluminium
+body_steel  = { color = "#8f9498", metallic = 0.6, roughness = 0.42 }   # shutters, roof, the pump's room: aluminium
 frame_dark  = { color = "#303235", metallic = 0.1, roughness = 0.60 }
 tyre_black  = { color = "#28292b", metallic = 0.0, roughness = 0.90 }
 rim_grey    = { color = "#b4b8bb", metallic = 0.5, roughness = 0.40 }   # rims, ladder, couplings, rails
@@ -34,6 +34,7 @@ screen_dark = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
 lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
 lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25 }
 lamp_amber  = { color = "#c97a12", metallic = 0.0, roughness = 0.25 }
+plate_white = { color = "#dfe1de", metallic = 0.0, roughness = 0.50 }   # number plates, left blank
 lamp_blue   = { color = "#0e2f8a", metallic = 0.0, roughness = 0.20 }   # dark until it is lit
 
 [nodes]
@@ -48,6 +49,7 @@ S_main_screen = { parent = "C_cab", group = "inside", label = "Picture of the sc
 D_eye_seated = { parent = "C_cab", label = "Eye of the driver, seated; x the way they look, z up", pos = ["eye.place[0]","eye.place[1]","eye.place[2]"], rpy = ["0","eye.down","0"], view = { label = "Cab", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
 D_camera_rear = { parent = "C_frame", label = "What the rear camera looks from; x the way it looks, z up", pos = ["rear_camera.at[0]","rear_camera.at[1]","rear_camera.at[2] - lean.height"], rpy = ["0","rear_camera.down","pi"], view = { label = "Rear", high = "rear_camera.high", mirror = true, look = true } }
 C_body = { parent = "C_frame", group = "body", label = "Body", pos = ["0","0","-lean.height"], from = [120,15] }
+C_number_plates = { parent = "C_body", group = "body", label = "Number plates, blank" }
 C_roof_ladder = { parent = "C_body", group = "body", label = "Roof ladder", from = [-120,35] }
 C_rear_hatch = { parent = "C_body", group = "body", label = "Rear hatch", joints = ["J_rear_hatch"], from = [165,15] }
 C_water_tank = { parent = "C_body", group = "gear", label = "Water tank", from = [120,20] }
@@ -56,6 +58,7 @@ C_hose_reel = { parent = "C_body", group = "gear", label = "Hose reel", from = [
 # lit: the colour a lamp glows in when it is switched on, lamp: the word that switches it on
 C_lamp_head = { parent = "C_cab", group = "lamps", label = "Headlamps", lit = "#ffffff", lamp = "head" }
 C_lamp_tail = { parent = "C_body", group = "lamps", label = "Tail lamps", lit = "#a01208", lamp = "head", from = [165,10] }
+C_lamp_marker = { parent = "C_body", group = "lamps", label = "Side marker lamps", lit = "#ff9400", lamp = "head", from = [90,5] }
 C_lamp_brake = { parent = "C_body", group = "lamps", label = "Brake lamps", lit = "#ff2010", lamp = "brake", from = [165,10] }
 C_lamp_reverse = { parent = "C_body", group = "lamps", label = "Reversing lamps", lit = "#ffffff", lamp = "reverse", from = [165,10] }
 C_lamp_indicator_left = { parent = "C_body", group = "lamps", label = "Indicators, left", lit = "#ff9400", lamp = "left" }
@@ -74,19 +77,20 @@ C_wheel_rear_right = { parent = "C_wheel", group = "chassis", label = "Rear whee
 
 [joints]
 # what a run moves. signal: a drive on the roads turns the front wheels by it
-J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "steer.front[0]", upper = "steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Right", "Left"], signal = "steer" }
+J_steering_wheel = { type = "revolute", axis = [0,0,1], pos = ["inside.wheel[0]","inside.wheel[1]","inside.wheel[2]"], rpy = ["0","-inside.wheel_lean","0"], lower = "-steer.ratio * steer.angle", upper = "steer.ratio * steer.angle", neutral = "0", kind = "control", evidence = "seen", locked = false, says = ["Right", "Left"], signal = "steer" }
 J_lean = { type = "revolute", axis = [1,0,0], pos = ["0","0","lean.height"], lower = "-lean.most", upper = "lean.most", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["To the left", "To the right"] }
 J_rear_hatch = { type = "revolute", axis = [0,1,0], pos = ["body.ends[0]","0","hatch.panel[5]"], lower = "0", upper = "hatch.opens", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Shut", "Open"] }
 J_wheel_left = { type = "revolute", axis = [0,1,0], pos = ["0","axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_wheel_right = { type = "revolute", axis = [0,1,0], pos = ["0","-axles.rear_track / 2","axles.height"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 # and what follows one of them
-J_steer_front_right = { type = "revolute", axis = [0,0,1], pos = ["axles.front","-axles.track / 2","axles.height"], lower = "-1.1 * steer.front[1]", upper = "1.1 * steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steer_front_left", points = [["1 * steer.front[0]","atan(axles.front * tan(1 * steer.front[0]) / (axles.front + axles.track * tan(1 * steer.front[0])))"],["0.75 * steer.front[0]","atan(axles.front * tan(0.75 * steer.front[0]) / (axles.front + axles.track * tan(0.75 * steer.front[0])))"],["0.5 * steer.front[0]","atan(axles.front * tan(0.5 * steer.front[0]) / (axles.front + axles.track * tan(0.5 * steer.front[0])))"],["0.25 * steer.front[0]","atan(axles.front * tan(0.25 * steer.front[0]) / (axles.front + axles.track * tan(0.25 * steer.front[0])))"],["0","atan(axles.front * tan(0) / (axles.front + axles.track * tan(0)))"],["0.25 * steer.front[1]","atan(axles.front * tan(0.25 * steer.front[1]) / (axles.front + axles.track * tan(0.25 * steer.front[1])))"],["0.5 * steer.front[1]","atan(axles.front * tan(0.5 * steer.front[1]) / (axles.front + axles.track * tan(0.5 * steer.front[1])))"],["0.75 * steer.front[1]","atan(axles.front * tan(0.75 * steer.front[1]) / (axles.front + axles.track * tan(0.75 * steer.front[1])))"],["1 * steer.front[1]","atan(axles.front * tan(1 * steer.front[1]) / (axles.front + axles.track * tan(1 * steer.front[1])))"]] } }
-J_steering_wheel = { type = "revolute", axis = [0,0,1], pos = ["inside.wheel[0]","inside.wheel[1]","inside.wheel[2]"], rpy = ["0","-inside.wheel_lean","0"], lower = "steer.hand * steer.front[0]", upper = "steer.hand * steer.front[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steer_front_left", points = [["steer.front[0]","steer.hand * steer.front[0]"],["0","0"],["steer.front[1]","steer.hand * steer.front[1]"]] } }
+# the front wheels, each on its own circle about one point on the line about which the vehicle turns
+J_steer_front_left = { type = "revolute", axis = [0,0,1], pos = ["axles.front","axles.track / 2","axles.height"], lower = "atan(axles.front / (axles.front / tan(-1 * steer.angle) - axles.track / 2))", upper = "atan(axles.front / (axles.front / tan(1 * steer.angle) - axles.track / 2))", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steering_wheel", points = [["-1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-1 * steer.angle) - axles.track / 2))"],["-0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.75 * steer.angle) - axles.track / 2))"],["-0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.5 * steer.angle) - axles.track / 2))"],["-0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.25 * steer.angle) - axles.track / 2))"],["0","0"],["0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.25 * steer.angle) - axles.track / 2))"],["0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.5 * steer.angle) - axles.track / 2))"],["0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.75 * steer.angle) - axles.track / 2))"],["1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(1 * steer.angle) - axles.track / 2))"]] } }
+J_steer_front_right = { type = "revolute", axis = [0,0,1], pos = ["axles.front","-axles.track / 2","axles.height"], lower = "atan(axles.front / (axles.front / tan(-1 * steer.angle) + axles.track / 2))", upper = "atan(axles.front / (axles.front / tan(1 * steer.angle) + axles.track / 2))", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_steering_wheel", points = [["-1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-1 * steer.angle) + axles.track / 2))"],["-0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.75 * steer.angle) + axles.track / 2))"],["-0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.5 * steer.angle) + axles.track / 2))"],["-0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(-0.25 * steer.angle) + axles.track / 2))"],["0","0"],["0.25 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.25 * steer.angle) + axles.track / 2))"],["0.5 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.5 * steer.angle) + axles.track / 2))"],["0.75 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(0.75 * steer.angle) + axles.track / 2))"],["1 * steer.ratio * steer.angle","atan(axles.front / (axles.front / tan(1 * steer.angle) + axles.track / 2))"]] } }
 J_wheel_front_left = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_left", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
 J_wheel_front_right = { type = "revolute", axis = [0,1,0], pos = ["0","0","0"], lower = "-wheel.turn", upper = "wheel.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_right", points = [["-wheel.turn","-wheel.turn"],["wheel.turn","wheel.turn"]] } }
 
 [motion]
-J_lean = ["C_frame","C_engine","C_cab","C_steering_wheel","S_main_screen","D_eye_seated","D_camera_rear","C_body","C_roof_ladder","C_rear_hatch","C_water_tank","C_pump","C_hose_reel","C_lamp_head","C_lamp_tail","C_lamp_brake","C_lamp_reverse","C_lamp_indicator_left","C_lamp_indicator_right","C_blue_light_bar","C_blue_left","C_blue_right"]
+J_lean = ["C_frame","C_engine","C_cab","C_steering_wheel","S_main_screen","D_eye_seated","D_camera_rear","C_body","C_number_plates","C_roof_ladder","C_rear_hatch","C_water_tank","C_pump","C_hose_reel","C_lamp_head","C_lamp_tail","C_lamp_marker","C_lamp_brake","C_lamp_reverse","C_lamp_indicator_left","C_lamp_indicator_right","C_blue_light_bar","C_blue_left","C_blue_right"]
 J_rear_hatch = ["C_rear_hatch"]
 J_steering_wheel = ["C_steering_wheel"]
 J_steer_front_left = ["C_wheel_front_left"]

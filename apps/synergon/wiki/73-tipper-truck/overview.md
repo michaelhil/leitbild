@@ -2,7 +2,7 @@
 title: "Tipper truck: a finished truck that works"
 tldr: The Grovberg ROY-320, a four-axle tipper truck of 32 tonnes that carries what the wheel loader digs. It is driven, tips its load, stands on hills and falls over; it has its finished look, and a lighter version for a distance. The make is fictional, the sizes are not. It drives and tips on the roads of Norway, and works with the wheel loader in one yard and in the Norway page's quarry: tried by tests, not by a person.
 status: living
-updated: 2026-12-24
+updated: 2026-12-25
 order: 1
 tags: [tipper-truck, component, simulation, driving]
 ---
@@ -56,8 +56,9 @@ The stone is counted: whatever somebody does with the levers, not a unit appears
 
 ## Its look
 
-- **The same make as the loader:** yellow, dark steel, orange rails and steps, and the badge, which is the loader's own drawing (`assets/wheel-loader/src/lib/badge.ts`). It bears no real maker's mark or name.
-- **The cab is one curved skin** (`src/lib/cab-skin.ts`). Doors, windows, grille and lamps are pieces cut from it, so that their gaps meet.
+- **The same make as the loader:** yellow, dark steel, orange rails and steps, and the same badge. It bears no real maker's mark or name.
+- **The cab is one curved skin** (`generator/lorry-cab.ts`, which draws the fire engine's cab too, in other sizes). Doors, windows, grille and lamps are pieces cut from it, so that their gaps meet.
+- **The steering wheel turns with the front wheels,** and the beacons on the roof turn while the body is up (our choice).
 - **The version for a distance** comes from the same numbers (`[light]` in `spec/rig.toml`, `params/light.toml`). It leaves out the engine, the axles, the cab's inside, the nuts and the tread, and its windows are dark. Every joint is there, so it steers and tips as the full one. The Norway page changes from one to the other at 40 m, for any vehicle that has both.
 - **Moving parts were swept for touching,** each movement alone over its whole way: steering, tipping, the last axle. Three clashes were found and mended. One was in the plain truck already: high up, the cylinder went through the foot of the body's front wall; its two pins now stand 17 cm further forward. How the truck drives does not depend on them.
 
@@ -109,9 +110,9 @@ Paths are from Synergon's folder, `apps/synergon`; the shared package of facts l
 | Its load on the roads of Norway | `worlds/norway/load.ts`; the street engine's word `pull` (`../../packages/street`) |
 | The open checks | `bun simulations/truck-hauling/table.ts`; the truck's other tests in `model.test.ts` |
 
-Size of the model: 50,852 triangles in 45 draw calls, 1.12 MB; the lighter version, shown from 40 m on, 15,164 triangles in 37 draw calls, 0.40 MB.
-A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)). The plan's limits were 60,000 triangles, 45 draw calls and 2 MB; the build holds the model to the 45
-(`[budget]` in its spec). When it was built, a second of driving cost 2 ms of computing and a second of tipping 3.7; on which
+Size of the model: 60,160 triangles in 51 draw calls, 1.36 MB; the lighter version, shown from 40 m on, 15,916 triangles in 42 draw calls, 0.42 MB.
+A draw call is one piece the graphics chip draws at a time ([glossary](../00-overview/glossary.md)). The plan's limits were 60,000 triangles, 45 draw calls and 2 MB; since the steering wheel, tail lamps, beacons and number plates
+are parts of their own, the build holds it to 52 (`budget` in its spec; the usual limit is 80). When it was built, a second of driving cost 2 ms of computing and a second of tipping 3.7; on which
 machine is not recorded.
 
 The stone uses the loader's own grid, so that both can later work on the same ground. The body's floor is a grid that tilts with it: a pillar of stone slides when the floor is steeper than the stone will lie, and leaves over the tail as wide as the gate is open.

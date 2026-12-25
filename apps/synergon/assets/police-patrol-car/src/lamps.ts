@@ -7,7 +7,7 @@ import { rounded, type Corner } from "../../../generator/skin.ts";
 import { shape } from "./lib/shape.ts";
 
 type Four = [number, number, number, number];
-function on(c: Ctx) {
+export function on(c: Ctx) {
   const k = shape(c), { kit } = c, depth = c.arr("lamp.depth") as Vec3, step = c.p("fine.line"), turn = c.p("fine.turn"), nose: Surface = (s, z, d) => k.wall(s, z, d), back: Surface = (s, z, d) => k.wall(k.whole - s, z, d);
   const glass = (key: number[], at: Surface, d0 = depth[0], d1 = depth[1]) => { const [a, b, z0, z1] = key as Four; return panel(dense(softRect(a, z0, b, z1, (z1 - z0) / 5, turn), step), at, d0, d1, { rings: 3, bevel: (d1 - d0) / 3 }); };
   const pan = (key: string, at: Surface) => panel(dense(rounded(c.arr(key) as Corner[], true, 0.0101, 1.6 / turn), step), at, -depth[1], depth[0], { rings: 5 }), both = (...m: Mesh[]) => m.flatMap((q) => [q, kit.mirrorY(q)]);
@@ -23,7 +23,7 @@ function blue(c: Ctx) {
 const turnLamp = (c: Ctx) => { const o = on(c); return [o.glass(c.arr("lamp.front_turn"), o.nose), o.glass(c.arr("lamp.rear_turn"), o.back)]; }, flip = (c: Ctx, m: Mesh[]) => m.map((q) => c.kit.mirrorY(q));
 
 export const components: GroupModule["components"] = {
-  C_lamp_head: (c) => { const o = on(c); return [c.kit.part("trim_dark", ...o.both(o.pan("lamp.front_pan", o.nose))), c.kit.part("lamp_clear", ...o.both(...(c.arr("lamp.head") as number[][]).map((q) => o.glass(q, o.nose))))]; },
+  C_lamp_head: (c) => { const o = on(c); return [c.kit.part("lamp_clear", ...o.both(...(c.arr("lamp.head") as number[][]).map((q) => o.glass(q, o.nose))))]; },
   C_lamp_tail: (c) => { const o = on(c); return [c.kit.part("lamp_red", ...o.both(o.pan("lamp.rear_pan", o.back), o.glass(c.arr("lamp.tail"), o.back)))]; },
   C_lamp_brake: (c) => { const o = on(c), [half, v0, v1] = c.arr("lamp.high_brake") as Vec3, k = o.k, n = k.half, middle = k.house(n, v0, 0), top = k.house(n, v1, 0), at: Surface = (y, t, d) => [middle[0] + (top[0] - middle[0]) * t - d, y, middle[2] + (top[2] - middle[2]) * t]; return [c.kit.part("lamp_red", ...o.both(o.glass(c.arr("lamp.brake"), o.back)), panel(softRect(-half, 0, half, 1, 0), at, -o.depth[1], o.depth[2]))]; },
   C_lamp_reverse: (c) => { const o = on(c); return [c.kit.part("lamp_clear", ...o.both(o.glass(c.arr("lamp.reverse"), o.back)))]; },

@@ -3,7 +3,7 @@ import type { GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
 import { turned } from "../../../generator/skin.ts";
-import { across, ahead, block, blocks, pair, six } from "./lib/plain.ts";
+import { across, ahead, block, blocks, pair, six } from "../../../generator/lorry-cab.ts";
 
 type Five = readonly [number, number, number, number, number];
 export const components: GroupModule["components"] = {
